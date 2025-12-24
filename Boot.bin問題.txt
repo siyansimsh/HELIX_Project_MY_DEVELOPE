@@ -1,0 +1,158 @@
+有可能「設定錯」會讓 app 沒跑，但以你目前掌握的證據（FSBL 有 log、SD driver OK、但 **ARP 0 response**），**更常見、也更符合現象的原因是：BOOT.bin 根本沒有把 baremetal_app 這個 partition 打包進去（或 FSBL 沒有跳轉到它）**。
+我把「可能性」分級，然後給你一個**不靠猜、3 分鐘就能定案**的檢查流程。
+
+---
+
+## 先講核心：`repo 有 baremetal_app` ≠ `你現在用的 BOOT.bin 內含 app`
+
+你 repo 裡看到 `arm_baremetal_app/` 只代表「有源碼」。
+**板子會不會跑它，完全取決於 BOOT.bin 有沒有把編譯後的 `app.elf` 包進去，且開機流程有沒有跳到它。**
+
+---
+
+## 你問：會不會是板子設定錯，導致沒跑 UDP/IP app？
+
+### ✅ 有可能，但機率排序大概是這樣（由高到低）
+
+### (A) 最可能：BOOT.bin 裡沒有 app.elf（只有 FSBL + bitstream）
+
+特徵：
+
+* UART 只看到 FSBL/初始化一些 driver（你現在就是）
+* Ethernet 完全沒有 ARP 回應（你現在就是）
+* `strings BOOT.bin` 幾乎沒東西（你也遇到）
+
+### (B) 次可能：BOOT.bin 有 app.elf，但 FSBL 沒有跳轉（分割區屬性或順序錯）
+
+特徵：
+
+* 一樣只會看到 FSBL log
+* ARP 也不會回
+
+### (C) 有可能：app 有跑，但 Ethernet 根本沒初始化（例如 PHY/MAC 沒起、或根本沒把 lwIP init）
+
+特徵：
+
+* UART 會多一些 app 的 log（除非 app 沒印）
+* 但 ARP 仍可能 0 response
+
+### (D) 比較少見：硬體連線/10GbE link 沒起
+
+但你這種情況通常會連「封包送不出去」的症狀不同；而且你 FSBL log 跟 SD 都正常，網路這邊更要看 link 狀態才下結論。
+
+---
+
+## 3 分鐘定案：你現在最該做的兩個檢查（不用猜）
+
+### 1) 用 bootgen 讀 BOOT.bin 的 partition table（最有力）
+
+在你的 Linux 主機上（裝了 Vivado/Vitis 就會有 bootgen），跑：
+
+```bash
+which bootgen
+bootgen -read /path/to/BOOT.bin
+```
+
+你要看的只有一件事：
+
+* ✅ 如果看到類似：
+
+  * `fsbl.elf`
+  * `system.bit`
+  * **`app.elf` / `*.elf` (非 fsbl)**
+
+  → **BOOT.bin 內有 app**（那就去查為什麼沒跑 / 沒 init Ethernet）
+
+* ❌ 如果只有：
+
+  * `fsbl.elf`
+  * `system.bit`
+
+  → **直接定案：現在這顆 BOOT.bin 沒有 app，所以 ARP 不會回。**
+
+> 這一步是「把可能性 A / B / C 一次切開」的關鍵刀。
+
+---
+
+### 2) 檢查 10GbE link 是否真的 up（避免白忙）
+
+在 Host 端：
+
+```bash
+ethtool enp131s0 | egrep "Link detected|Speed|Duplex"
+```
+
+* `Link detected: yes` 才有資格談 ARP/UDP
+* 若 `no`，先處理線材/模組/J32/插孔
+
+---
+
+## 你現在 UART log 只有 FSBL：這件事本身就很像「沒有跳到 app」
+
+正常如果 baremetal_app 有跑（尤其是網路程式），非常常見會多出：
+
+* “lwip init”
+* “udp init”
+* “IP address …”
+* 或至少 “app started …”
+
+你目前完全沒有，這非常支持 (A)/(B)。
+
+---
+
+## 你貼的 HELIX.tcl 片段也在提醒一件事：你用 Vivado 2025 跑 TCL 可能缺 IP
+
+你截圖裡有一堆 `xilinx.com:user:...` 的自訂 IP（CFO_correction、LDPCdecoder、OFDM...）。
+這種專案通常依賴作者的 IP repository / version lock：
+
+* 如果 Vivado 找不到/版本不相容，它可能建不出正確的 bitstream
+* 但更關鍵是：**不管 bitstream 對不對，你現在的 BOOT.bin 仍可能根本沒把 app 打包進去**
+
+所以現在最有效率仍是先用 `bootgen -read` 看 partition。
+
+---
+
+## 你現在該怎麼回我（我才能直接把你帶到下一步）
+
+請你貼兩個輸出（不用截圖，文字貼上就好）：
+
+1.
+
+```bash
+bootgen -read BOOT.bin
+```
+
+2.
+
+```bash
+ethtool enp131s0 | egrep "Link detected|Speed|Duplex"
+```
+
+我看完就能直接告訴你：
+
+* 是不是「BOOT.bin 缺 app」
+* 還是「app 有但沒跳轉」
+* 或「link 根本沒起」
+
+---
+
+### 最後一句（讓你安心）
+
+你現在的做法很正確：你不是在亂試，你是在做**系統開機鏈的逐層驗證**。
+而你現在這個現象（FSBL 正常 + ARP 0 response）在 ZynqMP 上**最常見就是 BOOT.bin 打包或跳轉流程問題**。
+
+
+
+--------------------------------------------
+
+4) 你現在該做的最短路徑
+
+請在你的 Linux host 上跑（不碰板子、不會有風險）：
+
+file BOOT.bin
+bootgen -read BOOT.bin
+
+
+如果 bootgen -read 只看到 fsbl + system.bit → 確定沒 app，所以 ARP 不會回
+
+如果看到還有另一個 .elf（非 fsbl）→ 才需要往「為什麼沒跳轉/沒 init Ethernet」追
