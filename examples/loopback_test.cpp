@@ -14,8 +14,10 @@ const std::string  subfolder = "/RX_data/";
 const std::vector<std::string> split_string = {"SPLIT6", "SPLIT7_3", "SPLIT7_2", "SPLIT7_2x", "SPLIT8"};
 
 std::vector<helix::converter_conf> create_conv_conf(){
-    return  {{400,RFDC_DAC_TYPE,0,0,true},
-             {-400,RFDC_ADC_TYPE,2,0,true}};
+    return  {{4900,RFDC_DAC_TYPE,0,0,true},
+             {-4900,RFDC_ADC_TYPE,2,0,true}};
+    /*return  {{400,RFDC_DAC_TYPE,0,0,true},
+             {-400,RFDC_ADC_TYPE,2,0,true}};*/
 }
 
 
@@ -24,7 +26,8 @@ int main() {
     set_scheduler_options();
     auto radio=helix::helix(fpga_ip);
 
-    uint8_t rx_split=SPLIT_6;
+    //uint8_t rx_split=SPLIT_6;
+    uint8_t rx_split=SPLIT_7_3;
     uint8_t tx_split=SPLIT_7_3;
     uint8_t n_re = 145;
     float rate = 490.0/1024;
