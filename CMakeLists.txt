@@ -69,3 +69,11 @@ add_executable(hw_accel_exp examples/hw_accel.cpp        examples/helpers.cpp
 
 target_link_libraries(hw_accel_exp
         HELIX)
+
+add_executable(experiment_runner experiments/experiment_runner.cpp
+        examples/helpers.cpp
+        examples/helpers.h
+)
+
+target_link_libraries(experiment_runner
+        HELIX)

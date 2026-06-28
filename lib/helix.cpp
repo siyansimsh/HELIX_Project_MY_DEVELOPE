@@ -1,6 +1,8 @@
 #include "../include/helix.h"
 #include "../include/defines.h"
 #include <iostream>
+#include <cstdlib>
+#include <unistd.h>
 
 namespace helix {
     helix::helix(const char* _ip):
@@ -12,9 +14,18 @@ namespace helix {
         control= new radio_control(cmd, stream);
 
         //This command will reset the TX and RX blocks
-        if(!control->init_platform()){
-            std::cerr <<"Platform is not available";
-            exit(0);
+        bool platform_ready = false;
+        for (int attempt = 0; attempt < 5; ++attempt) {
+            if (control->init_platform()) {
+                platform_ready = true;
+                break;
+            }
+            usleep(100000);
+        }
+
+        if(!platform_ready){
+            std::cerr <<"Platform is not available" << std::endl;
+            exit(EXIT_FAILURE);
         }
 
 

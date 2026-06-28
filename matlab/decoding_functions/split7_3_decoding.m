@@ -1,4 +1,4 @@
-clear, clc;
+%clear, clc;
 
 % This function will have to point to the transmitter samples to validate the data
 DEC = CONFIG_5G_DECODER(['./' rate '/slotFR2_CH1_NRE145']);

@@ -13,7 +13,7 @@ const std::string  experiments_folder = "matlab/";
 const std::string  subfolder = "/RX_data/";
 const std::vector<std::string> split_string = {"SPLIT6", "SPLIT7_3", "SPLIT7_2", "SPLIT7_2x", "SPLIT8"};
 
-std::vector<helix::converter_conf> create_conv_conf(){
+std::vector<helix::converter_conf> create_conv_conf(){ // Create a vector of converter configurations for the ADCs and DACs
     return  {{4900,RFDC_DAC_TYPE,0,0,true},
              {-4900,RFDC_ADC_TYPE,2,0,true}};
     /*return  {{400,RFDC_DAC_TYPE,0,0,true},
@@ -100,6 +100,7 @@ int main() {
     }
 
     radio.control->enable_rx_radio(false);
+    std::cout << "Experiment finished!" << std::endl;
 
     return 1;
 }

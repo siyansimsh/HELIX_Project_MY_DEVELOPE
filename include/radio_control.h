@@ -190,6 +190,16 @@ namespace helix {
          * @param config Vector of converter configuration structures.
          */
         void set_freq_band( std::vector<converter_conf> config);
+
+        /**
+         * @brief Sets the Nyquist zone for a specific converter.
+         *
+         * @param type  Converter type (RFDC_ADC_TYPE or RFDC_DAC_TYPE).
+         * @param tile  Tile number.
+         * @param block Block number.
+         * @param zone  Nyquist zone (1 or 2).
+         */
+        void set_nyquist_zone(uint32_t type, uint32_t tile, uint32_t block, uint32_t zone);
         /**
          * @brief Sets the transmit functional split configuration.
          *

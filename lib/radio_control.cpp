@@ -74,6 +74,16 @@ void radio_control::set_streaming_param(stream_str params) {
     cmdManager->writeReg(STREAM_MANAGER_ADDR+CONTROL_TX_RADIO_IFG_OFFSET,params.radio_tx_ifg/STREAM_MANAGER_DATA_WIDTH_BYTES);
 }
 
+void radio_control::set_nyquist_zone(uint32_t type, uint32_t tile, uint32_t block, uint32_t zone) {
+    cmd_struct cmd_str;
+    cmd_str.cmd="setNyquistZone ";
+    cmd_str.cmdArgs.push_back(std::to_string(type));
+    cmd_str.cmdArgs.push_back(std::to_string(tile));
+    cmd_str.cmdArgs.push_back(std::to_string(block));
+    cmd_str.cmdArgs.push_back(std::to_string(zone));
+    cmdManager->sendCmd(cmd_str,false);
+}
+
 void radio_control::set_freq_band( std::vector<converter_conf> config) {
     for (auto & conf_str : config) {
         cmd_struct cmd_str;

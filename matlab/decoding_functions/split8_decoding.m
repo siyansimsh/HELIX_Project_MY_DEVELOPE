@@ -1,7 +1,7 @@
-clear, clc;
+%clear, clc;
 
 % This function will have to point to the transmitter samples to validate the data
-DEC = CONFIG_5G_DECODER(['/slotFR2_CH1_NRE145']);
+DEC = CONFIG_5G_DECODER('slotFR2_CH1_NRE145');
 
 % This is the filename of the RX data
 folder =['../SPLIT8'];
