@@ -14,10 +14,8 @@ const std::string  subfolder = "/RX_data/";
 const std::vector<std::string> split_string = {"SPLIT6", "SPLIT7_3", "SPLIT7_2", "SPLIT7_2x", "SPLIT8"};
 
 std::vector<helix::converter_conf> create_conv_conf(){ // Create a vector of converter configurations for the ADCs and DACs
-    return  {{4900,RFDC_DAC_TYPE,0,0,true},
-             {-4900,RFDC_ADC_TYPE,2,0,true}};
-    /*return  {{400,RFDC_DAC_TYPE,0,0,true},
-             {-400,RFDC_ADC_TYPE,2,0,true}};*/
+    return  {{400,RFDC_DAC_TYPE,0,0,true},
+             {-400,RFDC_ADC_TYPE,2,0,true}};
 }
 
 
@@ -26,9 +24,8 @@ int main() {
     set_scheduler_options();
     auto radio=helix::helix(fpga_ip);
 
-    //uint8_t rx_split=SPLIT_6;
-    uint8_t rx_split= SPLIT_7_2x;
-    uint8_t tx_split= SPLIT_7_2x;
+    uint8_t rx_split=SPLIT_7_2x;
+    uint8_t tx_split=SPLIT_7_2x;
     uint8_t n_re = 145;
     float rate = 490.0/1024;
     uint8_t mod_order = MOD_QPSK;
@@ -69,28 +66,9 @@ int main() {
     radio.control->enable_rx_radio(true);
 
     for(int i=0;i<n_packets;i++){
-        radio.stream->transmit(tx_data.data(),tx_data.size()*2);// ← 發送
-        radio.stream->receive(&rx_data,num_of_rx_bytes,false,true,false);// ← 然後接收（等待發送完成後）
+        radio.stream->transmit(tx_data.data(),tx_data.size()*2);
+        radio.stream->receive(&rx_data,num_of_rx_bytes,false,false,false);
          if(!rx_data.data.empty()){
-            // --- minimal saturation check (assume int16 I/Q stream) ---
-            static size_t clip_cnt = 0;
-            static size_t total_cnt = 0;
-            const int16_t clip_th = 32760; // near int16 full-scale
-
-            const int16_t* iq = reinterpret_cast<const int16_t*>(rx_data.data.data());
-            size_t n_samp = rx_data.data.size() / sizeof(int16_t);
-            for(size_t k=0; k<n_samp; k++){
-                if(std::abs((int)iq[k]) >= clip_th) clip_cnt++;
-            }
-            total_cnt += n_samp;
-
-            double clip_ratio = total_cnt ? (100.0 * (double)clip_cnt / (double)total_cnt) : 0.0;
-            std::cout << "pkt=" << i
-                    << " sig=" << rx_data.signal_pow
-                    << " noise=" << rx_data.noise_pow
-                    << " snr=" << rx_data.snr
-                    << " clip_ratio=" << clip_ratio << "%\n";
-            // --- end minimal saturation check ---
              std::string rx_packet_fn = experiments_folder + subfolder + split_string[rx_split-1] + "/Packet_" + std::to_string(i) + ".bin";
              writeBinaryFile(rx_packet_fn,rx_data.data);
              rx_data.data.clear();

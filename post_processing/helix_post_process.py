@@ -45,6 +45,10 @@ def require_numpy():
 
 def require_matplotlib():
     try:
+        if "MPLCONFIGDIR" not in os.environ:
+            mpl_cache = Path(os.environ.get("TMPDIR", "/tmp")) / "helix_matplotlib"
+            mpl_cache.mkdir(parents=True, exist_ok=True)
+            os.environ["MPLCONFIGDIR"] = str(mpl_cache)
         import matplotlib
 
         matplotlib.use("Agg")
@@ -269,18 +273,23 @@ def save_micro_doppler(samples, out_dir: Path, window: int, hop: int) -> None:
 
 
 def run_plots(args: argparse.Namespace) -> None:
-    manifest = load_json(args.manifest)
-    manifest_path = args.manifest
-    split = args.split or split_from_manifest(manifest)
-    packet_paths = packet_files_from_manifest(manifest, manifest_path)
+    manifest = load_json(args.manifest) if args.manifest else {}
+    manifest_path = args.manifest if args.manifest else None
+    split = args.split or (split_from_manifest(manifest) if manifest else "UNKNOWN")
+    if split == "UNKNOWN":
+        raise SystemExit("Provide --split when plotting without a manifest.")
+
+    packet_paths = packet_files_from_manifest(manifest, manifest_path) if manifest and manifest_path else []
     if args.packet:
         packet_path = resolve_path(args.packet, manifest_path)
+        if not packet_paths:
+            packet_paths = [packet_path]
     elif packet_paths:
         packet_path = packet_paths[0]
     else:
-        raise SystemExit("No packet files found in manifest. Provide --packet.")
+        raise SystemExit("No packet files found. Provide --manifest or --packet.")
 
-    out_dir = args.out_dir or (manifest_path.parent / "plots")
+    out_dir = args.out_dir or ((manifest_path.parent / "plots") if manifest_path else Path("results") / "post_processing_plots")
     out_dir.mkdir(parents=True, exist_ok=True)
     samples = load_complex_samples(packet_path, split, args.view)
 
@@ -350,7 +359,7 @@ def build_parser() -> argparse.ArgumentParser:
     summary.set_defaults(func=print_summary)
 
     plots = sub.add_parser("plots", help="Generate waveform/spectrum/constellation/CIR/RD/STFT plots")
-    plots.add_argument("--manifest", type=Path, required=True)
+    plots.add_argument("--manifest", type=Path)
     plots.add_argument("--packet", type=Path)
     plots.add_argument("--split", default=None)
     plots.add_argument("--view", choices=["uint8", "uint16", "int16_quad", "int16_quad_validflag"], default=None)
@@ -374,6 +383,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "summary" and not args.manifest and not args.rx_dir:
         parser.error("summary requires --manifest or --rx-dir")
+    if args.command == "plots" and not args.manifest and not args.packet:
+        parser.error("plots requires --manifest or --packet")
     args.func(args)
     return 0
 

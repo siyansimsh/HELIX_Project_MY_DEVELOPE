@@ -6,8 +6,20 @@
 #include <string>
 #include <cstring>
 #include <cmath>
+#include <filesystem>
 #include "../include/defines.h"
 
+namespace fs = std::filesystem;
+
+namespace {
+void ensure_parent_directory(const std::string& filename) {
+    fs::path path(filename);
+    fs::path parent = path.parent_path();
+    if (!parent.empty()) {
+        fs::create_directories(parent);
+    }
+}
+}
 
 bool check_data(uint8_t * received_data, uint8_t* sent_data, int num_bytes){
     // Check if the echoed data matches the original data
@@ -57,6 +69,7 @@ void writeBinaryFile(const std::string &filename, const std::vector<uint8_t> &da
     if(data.empty())
         return;
 
+    ensure_parent_directory(filename);
     std::ofstream file(filename, std::ios::binary);
 
     // Check if the file opened successfully
@@ -65,10 +78,7 @@ void writeBinaryFile(const std::string &filename, const std::vector<uint8_t> &da
         return;
     }
 
-    // Write the data to the binary file
-    for (int value : data) {
-        file.write(reinterpret_cast<const char*>(&value), 1);
-    }
+    file.write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
 
     // Close the file
     file.close();
@@ -79,6 +89,7 @@ void writeBinaryFileDouble(const std::string &filename, const std::vector<double
     if(data.empty())
         return;
 
+    ensure_parent_directory(filename);
     std::ofstream file(filename, std::ios::binary);
 
     // Check if the file opened successfully
@@ -87,10 +98,8 @@ void writeBinaryFileDouble(const std::string &filename, const std::vector<double
         return;
     }
 
-    // Write the data to the binary file
-    for (double value : data) {
-        file.write(reinterpret_cast<const char*>(&value), sizeof(double));
-    }
+    file.write(reinterpret_cast<const char*>(data.data()),
+               static_cast<std::streamsize>(data.size() * sizeof(double)));
 
     // Close the file
     file.close();
@@ -180,4 +189,3 @@ void set_scheduler_options(){
         std::cerr << "Failed to set process priority: " << strerror(errno) << std::endl;
     }
 }
-

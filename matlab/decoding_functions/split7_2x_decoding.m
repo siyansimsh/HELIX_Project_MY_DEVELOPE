@@ -1,13 +1,20 @@
 %clear, clc;
 
+script_dir = fileparts(mfilename('fullpath'));
+matlab_root = fileparts(script_dir);
+
 % This function will have to point to the transmitter samples to validate the data
-DEC = CONFIG_5G_DECODER('slotFR2_CH1_NRE145');
+DEC = CONFIG_5G_DECODER(fullfile(matlab_root, 'TX_data', 'QPSK', 'N_RE_145_RATE_490', 'slotFR2_CH1_NRE145'));
 
 % This is the filename of the RX data
-folder =['../SPLIT7_2x'];
+folder = fullfile(matlab_root, 'RX_data', 'SPLIT7_2x');
+plot_folder = fullfile(matlab_root, '..', 'results', 'split7_2x_matlab_decoder');
+if ~exist(plot_folder, 'dir')
+    mkdir(plot_folder);
+end
 
-
-frame_num=20;
+packet_files = dir(fullfile(folder, 'Packet_*.bin'));
+frame_num = numel(packet_files);
 
 threshold=false;
 enable_plot =true;
@@ -101,7 +108,7 @@ for frame_idx= 0:frame_num-1
     tempGrid(ptrsLayerIndices) = ptrsEq;
     
     % Estimate the residual channel at the PT-RS locations in tempGrid
-    cpe = nrChannelEstimate(tempGrid,DEC_loop.ptrsIndices,DEC_loop.ptrsSymbols(1:size(DEC.ptrsIndices)));
+    cpe = nrChannelEstimate(tempGrid,DEC_loop.ptrsIndices,DEC_loop.ptrsSymbols(1:numel(DEC.ptrsIndices)));
     
     % Sum estimates across subcarriers, receive antennas, and layers. 
     % Then, get the CPE by taking the angle of the resultant sum
@@ -124,8 +131,12 @@ for frame_idx= 0:frame_num-1
     
     if enable_plot
         figure(1), clf;
+        set(gcf, 'Visible', 'off');
         scatter(real(pdsch),imag(pdsch),'.b');
         grid on; xlim([-1.2 1.2]); ylim([-1.2 1.2]);
+        title(['SPLIT7\_2x Equalized PDSCH Packet ' num2str(frame_idx)]);
+        xlabel('I'); ylabel('Q');
+        saveas(gcf, fullfile(plot_folder, ['constellation_packet_' num2str(frame_idx) '.png']));
     end
     
     
@@ -138,6 +149,20 @@ for frame_idx= 0:frame_num-1
     % Decode the DL-SCH transport channel
     
     [decbits] = DEC.decodeDLSCH(dlschLLRs,DEC.pdsch.Modulation,DEC.pdsch.NumLayers,0);
-    
-    disp(['BER = ' num2str(sum(DEC.trBlk ~= decbits)) '/' num2str(length(decbits))]);
+
+    wrong_bits(frame_idx+1) = sum(DEC.trBlk ~= decbits);
+    total_bits = total_bits + length(decbits);
+    disp(['Packet ' num2str(frame_idx) ' BER = ' num2str(wrong_bits(frame_idx+1)) '/' num2str(length(decbits))]);
 end
+
+summary_file = fullfile(plot_folder, 'BER_summary.txt');
+f = fopen(summary_file, 'w');
+fprintf(f, 'SPLIT7_2x MATLAB decoder summary\n');
+fprintf(f, 'Packets decoded: %d\n', frame_num);
+for frame_idx = 0:frame_num-1
+    fprintf(f, 'Packet %d BER = %d/%d\n', frame_idx, wrong_bits(frame_idx+1), length(DEC.trBlk));
+end
+fprintf(f, 'Total BER = %d/%d\n', sum(wrong_bits), total_bits);
+fclose(f);
+
+disp(['Saved decoder outputs to: ' plot_folder]);
