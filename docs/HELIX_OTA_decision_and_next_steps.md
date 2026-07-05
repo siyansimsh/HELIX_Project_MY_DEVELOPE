@@ -1,5 +1,14 @@
 # HELIX OTA Decision and Next Steps
 
+Update 2026-07-05:
+
+Direct-RF is now a separate active bring-up track. A direct-RF BOOT image has
+reportedly been generated in an external build tree, but runtime validation is
+still pending. Keep this file as the original risk/decision record for the
+stable I/Q cable-loopback baseline, and use
+[HELIX_directrf_boot_progress.md](/home/lab609/HELIX_Project_My_Develope/docs/HELIX_directrf_boot_progress.md)
+for the current direct-RF boot status, packaging notes, and board-test checklist.
+
 ## Executive Summary
 
 目前 HELIX repo 的可見證據只支持 **I/Q two-cable loopback**，不支持直接宣稱可做 standard SISO OTA。

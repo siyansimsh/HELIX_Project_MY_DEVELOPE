@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "experiment_name": "radio_tx_mss_check",
+  "mode": "loopback",
+  "created_local": "20260618_003154",
+  "dry_run": true,
+  "result_dir": "results/20260618_003154_radio_tx_mss_check",
+  "rf": {
+    "fpga_ip": "192.168.5.128",
+    "converter_config": [
+      {"freq": 400, "type": "DAC", "tile": 0, "block": 0},
+      {"freq": -400, "type": "ADC", "tile": 2, "block": 0}
+    ]
+  },
+  "phy": {
+    "rx_split": "SPLIT6",
+    "tx_split": "SPLIT7_3",
+    "modulation": "QPSK",
+    "mod_order": 2,
+    "rate": 0.478515625,
+    "rate_x1024": 490,
+    "n_re": 145,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "tx_ifs": 0
+  },
+  "streaming": {
+    "udp_rx_mss": 8192,
+    "udp_rx_ifg": 819,
+    "radio_tx_mss": 8192,
+    "radio_tx_ifg": 0
+  },
+  "metadata_flags": {
+    "channel_estimation": false,
+    "energy": false,
+    "cfo": false
+  },
+  "capture": {
+    "requested_packets": 1,
+    "received_packets": 0,
+    "rx_bytes_per_packet": 0,
+    "channel_estimation_bytes_per_packet": 0,
+    "raw_packet_dtype": "uint8",
+    "recommended_complex_view": "split-dependent int16/uint16; see post_processing/helix_post_process.py"
+  },
+  "waveforms": {
+    "tx_data_root": "matlab/TX_data",
+    "ssb_waveform": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+    "tx_waveform": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.3_TX1.txt"
+  },
+  "files": {
+    "log": "results/20260618_003154_radio_tx_mss_check/run.log",
+    "packets": [],
+    "channel_estimation": []
+  },
+  "measurements": {
+    "signal_power": [],
+    "noise_power": [],
+    "cfo_hz": []
+  },
+  "git": {
+    "commit": "bf2cd1af6ba0b995d627bec6569a66384c8daf4a",
+    "status_short": " M CMakeLists.txt\n M examples/loopback_test.cpp\n M include/radio_control.h\n M lib/helix.cpp\n M lib/radio_control.cpp\n M matlab/decoding_functions/split6_decoding.m\n M matlab/decoding_functions/split7_2x_decoding.m\n M matlab/decoding_functions/split7_3_decoding.m\n M matlab/decoding_functions/split8_decoding.m\n M matlab/decoding_functions/split_7_2_decoding.m\n?? .venv/\n?? build/\n?? experiments/\n?? matlab/Main_Auto_Processor.m\n?? matlab/RX_data/\n?? post_processing/\n?? results/\n?? run_experiment.sh"
+  }
+}

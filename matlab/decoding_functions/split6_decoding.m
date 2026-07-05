@@ -46,7 +46,7 @@ for frame_idx= 0:frame_num-1
    [decbits,blkErr] = nrCRCDecode(desegmented,info.CRC);
 
    wrong_bits(frame_idx+1)=sum(DEC.trBlk ~= decbits);
-   disp(['Packet ' num2str(frame_idx) ' 誤碼率 (BER) = ' num2str(sum(DEC.trBlk ~= decbits)) '/' num2str(length(decbits))]);
+   disp(['Packet ' num2str(frame_idx) ' BER = ' num2str(sum(DEC.trBlk ~= decbits)) '/' num2str(length(decbits))]);
 
    if wrong_bits(frame_idx+1) > 0
       bad_pkts_ind(frame_idx+1)=1;
@@ -85,7 +85,7 @@ disp(['總結: 成功接收並解碼 ' num2str(decoded_frame_num) ' 個封包'])
 if decoded_frame_num > 0
     disp(['總體誤碼率 (Total BER) = ' num2str(sum(wrong_bits(:))) '/' num2str(total_bits)]);
     if sum(wrong_bits(:)) == 0
-        disp('🎉 解碼大成功！資料完全無誤！');
+        disp('解碼資料無誤');
     end
 end
 

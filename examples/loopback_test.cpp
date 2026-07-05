@@ -24,8 +24,8 @@ int main() {
     set_scheduler_options();
     auto radio=helix::helix(fpga_ip);
 
-    uint8_t rx_split=SPLIT_7_2x;
-    uint8_t tx_split=SPLIT_7_2x;
+    uint8_t rx_split=SPLIT_6;
+    uint8_t tx_split=SPLIT_7_3;
     uint8_t n_re = 145;
     float rate = 490.0/1024;
     uint8_t mod_order = MOD_QPSK;
@@ -34,7 +34,7 @@ int main() {
     helix::stream_str stream_config{};
     stream_config.udp_rx_mss=1024*8;
     stream_config.udp_rx_ifg=stream_config.udp_rx_mss/10;
-    stream_config.radio_tx_mss=pow(2,32)*8-1;
+    stream_config.radio_tx_mss=pow(2,32)*8-1; //set to maximum value to avoid fragmentation
     stream_config.radio_tx_ifg=0;
     radio.control->set_streaming_param(stream_config);
 

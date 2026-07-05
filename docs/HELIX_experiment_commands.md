@@ -41,7 +41,7 @@ SPLIT8
 SPLIT7_3 / SPLIT7_2 / SPLIT8 需要下一階段整理 decoder 路徑、reference .mat、BER summary 與圖檔輸出。
 ```
 
-## 1. 開機與網路檢查
+## 1. 開機與 Performance tuning
 
 板子上電後，先確認 UART log 正常：
 
@@ -52,15 +52,44 @@ GPIO initialized
 SD Driver initialized successfully
 ```
 
-Host 端檢查 10G 網卡：
+Host 電腦每次重開機後，跑 HELIX 實驗前第一件事是重新套用 10GbE performance tuning。這一步非常重要：如果只看到
+`Connected to platform with version: 1.0`，只能代表 control plane 正常；如果 MTU 或 socket buffer 沒調好，data plane 仍可能完全收不到 packet，並出現：
+
+```text
+STREAMER_DEBUG: Less bytes received than expected: -1
+```
+
+### 1.1 重開機後必做
 
 ```bash
 cd /home/lab609/HELIX_Project_My_Develope
 
+sudo ip link set dev enp2s0 up
+sudo ip link set dev enp2s0 mtu 9000
+sudo ip addr add 192.168.5.1/24 dev enp2s0 2>/dev/null || true
+
+sudo sysctl -w net.core.rmem_max=134217728
+sudo sysctl -w net.core.rmem_default=134217728
+sudo sysctl -w net.core.wmem_max=134217728
+sudo sysctl -w net.core.wmem_default=134217728
+```
+
+README 的 network buffer 建議值是 `33554432`。目前實驗中使用 `134217728`，是更保守的大 buffer 設定，對 HELIX 這種大量 UDP burst 較穩。
+
+### 1.2 確認 tuning 是否生效
+
+Host 端檢查 10G 網卡與 buffer：
+
+```bash
 ip -br link
 ip -br addr
-ip link show enp2s0 | sed -n '1p'
+ip -d link show enp2s0 | head
 ethtool enp2s0
+
+sysctl net.core.rmem_max
+sysctl net.core.rmem_default
+sysctl net.core.wmem_max
+sysctl net.core.wmem_default
 ```
 
 期待看到：
@@ -71,17 +100,43 @@ enp2s0 UP ... LOWER_UP
 mtu 9000
 Speed: 10000Mb/s
 Link detected: yes
+net.core.rmem_max = 134217728
+net.core.rmem_default = 134217728
+net.core.wmem_max = 134217728
+net.core.wmem_default = 134217728
 ```
 
-如果 MTU 不是 9000：
-
-```bash
-sudo ip link set dev enp2s0 up
-sudo ip link set dev enp2s0 mtu 9000
-sudo ip addr add 192.168.5.1/24 dev enp2s0 2>/dev/null || true
-```
+如果 `enp2s0` 是 `mtu 1500`，代表 host 重開機後 jumbo frame 設定被還原。此時可能會出現 control channel 可連線，但完全收不到 `Packet_*.bin` 的情況。請重新執行 1.1。
 
 不要用 `sudo ./build/loopback` 跑實驗。`Failed to set process priority: Operation not permitted` 可以先忽略，普通使用者執行比較穩。
+
+### 1.3 Performance tuning 失敗時的典型症狀
+
+如果 tuning 沒做好，常見現象是：
+
+```text
+Connected to platform with version: 1.0
+Starting experiment:
+STREAMER_DEBUG: Less bytes received than expected: -1
+STREAMER_DEBUG: Less bytes received than expected: -1
+...
+Experiment finished!
+```
+
+但 `matlab/RX_data/<SPLIT>/Packet_*.bin` 沒有任何新檔案。這不代表 CMake 壞掉，也不一定是 RF 接線錯；請先檢查 MTU 與 socket buffer。
+
+目前已確認：在重開機後恢復 `mtu 9000` 與上述 socket buffer 後，`SPLIT6/SPLIT7_3` cable loopback 可以產生 5 個 packet，且 MATLAB decoder 顯示：
+
+```text
+Packet 0 BER = 0/21504
+Packet 1 BER = 0/21504
+Packet 2 BER = 0/21504
+Packet 3 BER = 0/21504
+Packet 4 BER = 0/21504
+Total BER = 0/107520
+```
+
+因此，之後若 `Packet 0` 錯誤或完全沒有 packet，先不要直接判斷為 RF warm-up / synchronization 問題；請先確認 performance tuning。
 
 ## 2. 選擇 split
 
@@ -154,7 +209,7 @@ Experiment finished!
 STREAMER DEBUG: Less bytes received than expected: -1
 ```
 
-代表該次有封包 timeout 或接收不完整。若仍有成功寫出部分 packet，可以先做 sanity check；正式 BER 建議重跑到 packet 數量完整。
+代表該次有封包 timeout 或接收不完整。最常見原因之一是 host 重開機後 `enp2s0` 回到 `mtu 1500`，或 Linux socket buffer 回到預設值。請先回到第 1 節重新套用 performance tuning。若仍有成功寫出部分 packet，可以先做 sanity check；正式 BER 建議重跑到 packet 數量完整。
 
 ## 4. Packet 輸出位置
 
@@ -332,6 +387,8 @@ MATLAB BER / constellation:
 
 ### SPLIT6 baseline
 
+0. 每次 host 重開機後，先跑第 1.1 節 performance tuning。
+
 1. 在 `loopback_test.cpp` 設：
 
 ```cpp
@@ -352,6 +409,8 @@ cat results/split6_matlab_decoder/BER_summary.txt
 ```
 
 ### SPLIT7_2x constellation / BER
+
+0. 每次 host 重開機後，先跑第 1.1 節 performance tuning。
 
 1. 在 `loopback_test.cpp` 設：
 
