@@ -38,7 +38,7 @@ namespace helix {
          * @param data      A pointer to the data to send.
          * @param num_bytes The number of bytes to send.
          */
-        void send(void *data, ssize_t num_bytes);
+        bool send(void *data, ssize_t num_bytes);
 
         /**
          * @brief Receives data over the UDP socket.  This function expects the complete message to be sent in a single or multiple packets.
@@ -56,6 +56,10 @@ namespace helix {
          * @param client_port The port number to use for the client socket. This is the port the FPGA PHY testbed will send data to.
          */
         udp_socket(const char *_ip, int client_port);
+        ~udp_socket();
+
+        udp_socket(const udp_socket&) = delete;
+        udp_socket& operator=(const udp_socket&) = delete;
 
     private:
         /** @brief The socket file descriptor. */

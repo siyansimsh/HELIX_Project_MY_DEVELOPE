@@ -39,7 +39,7 @@ int init_drivers()
 		return XST_FAILURE;
 	}
 
-	status = NCO_init();
+	//status = NCO_init();
 	if (status) {
 		printf("ERROR: Failed to run NCO initialization\n");
 		return XST_FAILURE;

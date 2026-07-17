@@ -1,0 +1,116 @@
+Title:
+Clarification on TX Split 6 and LDPC accelerator support across the main and dev branches
+
+Body:
+
+Hi HELIX authors,
+
+Thank you for releasing the HELIX artifact. I am currently using HELIX on a ZCU208/XM655 setup and testing the different TX/RX split configurations.
+
+Before opening this issue, I compared both public branches:
+
+- main: 170abd8c5d2e95b5120b820ca570d22c8b11d9ad
+- dev: 601fe3ab289001e2c0dcadec1c34fdf29c1bbe2a
+
+The dev branch adds several LDPC/demapper and hardware-acceleration-related changes, but I still cannot determine how to reproduce TX Split 6 or the standalone LDPC accelerator with the publicly available FPGA and bare-metal files.
+
+1. TX Split 6 / LDPC encoder
+
+In the paper, Figure 3(a) and the TX split description appear to define TX Split 6 as a complete transmitter pipeline:
+
+    Transport data
+      -> LDPC encoder
+      -> Modulation
+      -> RE mapping
+      -> OFDM modulation
+      -> Filter
+      -> DAC
+
+The paper also refers to transmitter evaluation using Split 6 and to a "full split-6 implementation."
+
+On the main branch, the normal TX configurations appear to be limited to:
+
+- SPLIT_7_3
+- SPLIT_7_2
+- SPLIT_7_2x
+- SPLIT_8
+
+I initially assumed that TX Split 6 might exist only on the dev branch. The dev branch does contain this line in examples/throughput_experiment_tx.cpp:
+
+    uint8_t tx_split = SPLIT_6;
+
+However, I found the following apparent inconsistencies:
+
+- arm_baremetal_app/tx_driver.c is identical in main and dev, and neither version contains a case SPLIT_6 route.
+- examples/helpers.cpp in dev still has no SPLIT_6 case in get_waveform_filename().
+- The public repository does not appear to contain a normal TX Split 6 waveform file.
+- fpga/HELIX.tcl is identical in main and dev.
+- The available SD-FEC instances are configured as LDPC_DECODE, with LDPC encoding disabled.
+- The arm_baremetal_app directory is identical in main and dev.
+
+Therefore, configure_radio(SPLIT_6, SPLIT_6, ...) in the dev throughput TX example appears to request a TX split that the included bare-metal firmware cannot configure. In addition, get_waveform_filename(..., SPLIT_6) does not appear to resolve to a waveform file.
+
+Could you please clarify:
+
+1. Is the SPLIT_6 selection in dev/examples/throughput_experiment_tx.cpp intentional?
+2. Was the TX Split 6 implementation used in the paper included in another branch or internal version?
+3. Does TX Split 6 require an additional XSA, bitstream, BOOT.bin, Vitis workspace, waveform dataset, or licensed LDPC encoder IP that is not included in the repository?
+4. Is the intended normal split matrix in the currently released artifact 5 RX splits x 4 TX splits, rather than 5 x 5?
+5. What is the recommended procedure for reproducing the TX Split 6 experiments reported in the paper?
+
+2. HW_ACCEL_TX and LDPC_ACCEL
+
+Both branches configure the hardware acceleration example with:
+
+    uint8_t rx_split = LDPC_ACCEL;
+    uint8_t tx_split = HW_ACCEL_TX;
+
+The host-side values are:
+
+    FFT_ACCEL   = 6
+    LDPC_ACCEL  = 7
+    HW_ACCEL_TX = 6
+
+My understanding is that HW_ACCEL_TX routes host UDP data through TX crossbar output M05 into the RX subsystem's external accelerator input. This appears to correspond to the standalone accelerator path in Figure 3(c), rather than to a complete over-the-air TX pipeline.
+
+The dev branch improves the hardware accelerator experiment by adding:
+
+- LDPC decoder latency reporting
+- LDPC iteration-count metadata
+- updated MCS/PRB configuration
+- updated LDPC rate-recovery and demapper configuration
+
+However, the bare-metal routing still appears unchanged:
+
+- arm_baremetal_app/rx_driver.c implements case FFT_ACCEL (value 6).
+- It does not implement case LDPC_ACCEL (value 7).
+- arm_baremetal_app/tools.h defines FFT_ACCEL and HW_ACCEL_TX, but not LDPC_ACCEL.
+- The arm_baremetal_app and fpga/HELIX.tcl files are identical in main and dev.
+
+Thus, the dev host application appears to request LDPC_ACCEL while the included bare-metal application has no corresponding RX crossbar configuration.
+
+Could you also clarify:
+
+1. Does examples/hw_accel.cpp require a different bare-metal application or BOOT.bin from the one included in either public branch?
+2. What is the intended AXI-stream switch configuration for standalone LDPC acceleration?
+3. Is the released accelerator an LDPC decoder only, or was an LDPC encoder accelerator also used in the paper?
+4. Is HW_ACCEL_TX intended only to send data from the host to a standalone accelerator and return the result through UDP?
+5. Are the dev changes intended to be used with unpublished FPGA/bare-metal files or an external experiment dataset?
+
+Environment and validation
+
+- Board: AMD/Xilinx ZCU208 with XM655
+- Tool version used for the current boot image: Vivado/Vitis 2022.2
+- RF mode: Direct-RF conducted loopback with attenuation
+- Repository: IMDEANetworksWNG/HELIX
+
+The normal public TX/RX split combinations are working in my setup. I successfully tested all 20 currently routable combinations:
+
+    RX: Split 6, 7.3, 7.2, 7.2x, 8
+    TX: Split 7.3, 7.2, 7.2x, 8
+
+For RX Split 6, I also verified the decoded transport blocks with MATLAB and obtained CRC success and zero BER for all four available TX splits.
+
+My question is therefore mainly about the exact artifact/version needed to reproduce the paper's TX Split 6 and standalone LDPC accelerator configurations, rather than a failure of the normal Direct-RF loopback path.
+
+Thank you for your help.

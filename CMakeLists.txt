@@ -63,6 +63,14 @@ add_executable(loopback examples/loopback_test.cpp
 target_link_libraries(loopback
         HELIX)
 
+add_executable(directrf_OTA_loopback_test
+        examples/directrf_OTA_loopback_test.cpp
+        examples/helpers.cpp
+        examples/helpers.h
+)
+target_link_libraries(directrf_OTA_loopback_test
+        HELIX)
+
 add_executable(hw_accel_exp examples/hw_accel.cpp        examples/helpers.cpp
         examples/helpers.h
 )

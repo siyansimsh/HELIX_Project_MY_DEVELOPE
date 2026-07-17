@@ -7,6 +7,8 @@
 #include <cstring>
 #include <cmath>
 #include <filesystem>
+#include <limits>
+#include <stdexcept>
 #include "../include/defines.h"
 
 namespace fs = std::filesystem;
@@ -74,14 +76,18 @@ void writeBinaryFile(const std::string &filename, const std::vector<uint8_t> &da
 
     // Check if the file opened successfully
     if (!file.is_open()) {
-        std::cerr << "Could not open the file for writing!  -> " <<  filename << std::endl;
-        return;
+        throw std::runtime_error("Could not open binary output file: " + filename);
     }
 
     file.write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
+    if (!file) {
+        throw std::runtime_error("Failed while writing binary output file: " + filename);
+    }
 
-    // Close the file
     file.close();
+    if (!file) {
+        throw std::runtime_error("Failed while closing binary output file: " + filename);
+    }
 }
 
 void writeBinaryFileDouble(const std::string &filename, const std::vector<double> &data) {
@@ -94,33 +100,41 @@ void writeBinaryFileDouble(const std::string &filename, const std::vector<double
 
     // Check if the file opened successfully
     if (!file.is_open()) {
-        std::cerr << "Could not open the file for writing!  -> " <<  filename << std::endl;
-        return;
+        throw std::runtime_error("Could not open double output file: " + filename);
     }
 
     file.write(reinterpret_cast<const char*>(data.data()),
                static_cast<std::streamsize>(data.size() * sizeof(double)));
+    if (!file) {
+        throw std::runtime_error("Failed while writing double output file: " + filename);
+    }
 
-    // Close the file
     file.close();
+    if (!file) {
+        throw std::runtime_error("Failed while closing double output file: " + filename);
+    }
 }
 
 std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re, float rate, uint8_t split){
     std::string filename;
-    std::to_string(mod_order);
     switch (mod_order) {
+        case MOD_BPSK:
+            filename = "/BPSK/";
+            break;
         case MOD_QPSK:
             filename = "/QPSK/";
             break;
         case MOD_16QAM:
-            filename = "/16QAM";
+            filename = "/16QAM/";
             break;
         case MOD_64QAM:
-            filename = "/64QAM";
+            filename = "/64QAM/";
             break;
         case MOD_256QAM:
-            filename = "/256QAM";
+            filename = "/256QAM/";
             break;
+        default:
+            throw std::invalid_argument("Unsupported modulation order: " + std::to_string(mod_order));
     }
 
     filename = filename + "N_RE_" + std::to_string(n_re) + "_RATE_" + std::to_string(static_cast<uint>(rate*1024));
@@ -146,7 +160,9 @@ std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re, float rate, u
             break;
         case LDPC_ACCEL:
             filename = filename + "/slotFR2_CH1_LDPC_ACCEL_TX1.txt";
-        break;
+            break;
+        default:
+            throw std::invalid_argument("Unsupported TX waveform split: " + std::to_string(split));
     }
     return  filename;
 }
@@ -155,8 +171,7 @@ std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re, float rate, u
 std::vector<int16_t> load_waveform_from_file(const std::string& filename) {
     std::ifstream file(filename);
     if (!file.is_open()) {
-        std::cerr << "Error opening file: " << filename << std::endl;
-        exit(0);
+        throw std::runtime_error("Error opening waveform file: " + filename);
     }
 
     std::vector<int16_t> values;
@@ -164,10 +179,19 @@ std::vector<int16_t> load_waveform_from_file(const std::string& filename) {
 
     while (std::getline(file, line)) {
         std::stringstream ss(line);
-        //ss << std::hex << line;
-        int16_t value;
-        ss >> value;
-        values.push_back(value);
+        long value;
+        if (!(ss >> value)) {
+            throw std::runtime_error("Invalid waveform value in " + filename + ": " + line);
+        }
+        ss >> std::ws;
+        if (!ss.eof()) {
+            throw std::runtime_error("Unexpected text in waveform file " + filename + ": " + line);
+        }
+        if (value < std::numeric_limits<int16_t>::min() ||
+            value > std::numeric_limits<int16_t>::max()) {
+            throw std::runtime_error("Waveform value is outside int16 range in " + filename);
+        }
+        values.push_back(static_cast<int16_t>(value));
     }
 
     file.close();
