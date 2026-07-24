@@ -115,7 +115,12 @@ void writeBinaryFileDouble(const std::string &filename, const std::vector<double
     }
 }
 
-std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re, float rate, uint8_t split){
+std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re,
+                                  int code_rate_x1024, uint8_t split){
+    if (code_rate_x1024 <= 0 || code_rate_x1024 > 1024) {
+        throw std::invalid_argument(
+            "code_rate_x1024 must be between 1 and 1024");
+    }
     std::string filename;
     switch (mod_order) {
         case MOD_BPSK:
@@ -137,7 +142,8 @@ std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re, float rate, u
             throw std::invalid_argument("Unsupported modulation order: " + std::to_string(mod_order));
     }
 
-    filename = filename + "N_RE_" + std::to_string(n_re) + "_RATE_" + std::to_string(static_cast<uint>(rate*1024));
+    filename = filename + "N_RE_" + std::to_string(n_re) + "_RATE_" +
+               std::to_string(code_rate_x1024);
 
     switch (split) {
         case SPLIT_7_3:
@@ -165,6 +171,17 @@ std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re, float rate, u
             throw std::invalid_argument("Unsupported TX waveform split: " + std::to_string(split));
     }
     return  filename;
+}
+
+std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re,
+                                  float legacy_rate, uint8_t split){
+    if (!std::isfinite(legacy_rate) || legacy_rate <= 0.0f ||
+        legacy_rate > 1.0f) {
+        throw std::invalid_argument("legacy code rate must be in (0, 1]");
+    }
+    const int code_rate_x1024 =
+        static_cast<int>(std::floor(legacy_rate * 1024.0f));
+    return get_waveform_filename(mod_order, n_re, code_rate_x1024, split);
 }
 
 
@@ -195,6 +212,9 @@ std::vector<int16_t> load_waveform_from_file(const std::string& filename) {
     }
 
     file.close();
+    if (values.empty()) {
+        throw std::runtime_error("Waveform file is empty: " + filename);
+    }
     return values;
 }
 

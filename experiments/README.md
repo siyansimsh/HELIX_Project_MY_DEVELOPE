@@ -4,6 +4,138 @@ This directory contains host-side experiment orchestration with strict
 transport, waveform, RF-path, and result-integrity checks. It does not require
 an FPGA or RFSoC firmware rebuild.
 
+## 2026-07-18 conducted parameter campaigns
+
+The canonical LDPC code-rate interface is now an exact fraction:
+
+```bash
+./build/experiment_runner --dry-run --code-rate 490/1024
+```
+
+`--rate` remains a deprecated compatibility alias. New experiment code and
+manifests use `code_rate` / `code_rate_x1024`; `n_re=145` means 1,740 active
+subcarriers (`n_re*12`).
+
+Re-audit or check the complete n_re145 artifact inventory without hardware:
+
+```bash
+python3 experiments/build_waveform_catalog.py \
+  --check experiments/waveform_catalog.json
+python3 experiments/conducted_campaign.py --campaign joint-sweep
+python3 experiments/conducted_campaign.py --campaign joint-sweep \
+  --rx7-analyzer-self-test-report \
+  results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/self_test_summary.json
+python3 experiments/conducted_campaign.py --campaign code-rate
+python3 experiments/conducted_campaign.py --campaign modulation
+```
+
+The seven-cell `joint-sweep` remains the requested analysis order, but the
+current RX6 FPGA demapper is QPSK-only. P01 therefore remains the RX6 QPSK
+reference. P02 has been redefined as a five-packet RX7.2x full-grid capture
+followed by a manifest-pinned software decoder; each n_re145 grid packet is
+97,440 bytes. P02 is released for one explicitly authorized pilot only when
+the exact RX7.2x analyzer self-test report is supplied. Every later pilot is
+released separately from the preceding audited result and explicit operator
+authorization. P06 additionally requires a host-only P05 LDPC
+iteration/LLR-sensitivity report that reproduces the canonical P05 result;
+P07 requires an integrity-verified P06 strict-pass summary plus explicit
+`--authorize-p07`; neither condition causes an automatic transmission. See
+`docs/OTA_AND_SENSING_NEXT_PLAN_20260718.md` for the phase order, compatibility
+matrix, decoder gate, output roots, and strict pass/fail rules.
+
+The P02 gate accepts either the original five-packet strict pilot or a longer
+strict run. A longer run must contain at least five packets, receive and
+decode every requested packet, pass every CRC with BER zero, and have exactly
+matching raw-grid and channel-product counts. This permits a 20/20 strict
+full-run result to supersede the earlier pilot without weakening integrity
+checks.
+
+The P05 sensitivity gate accepts either all five packets or an explicitly
+indexed four-packet normal-grid subset. It verifies the subset's canonical
+CRC, wrong-bit and decoded-bit totals, requires an unweighted
+10-iteration/scale-1 baseline, requires low/high LLR scales and both
+unweighted/CSI-weighted modes, and rejects any report that found a strict
+pass.
+
+The wrapper passes `--expected-rx-bytes 97440`. A live run aborts before its
+warm-up TX if the configured RX packet size differs. A dry-run records the
+contract separately as `capture.expected_rx_bytes_per_packet=97440`, while
+`capture.rx_bytes_per_packet=0` accurately states that no board was queried.
+Audited one-off controls may use `--control-tag TAG`; the validated tag is
+included in the unique result name and stored as `replicate_id`, without
+changing the RF/PHY parameters.
+
+RX7.2x data reception now validates the full UDP fragment shape with
+`recvmsg(MSG_TRUNC)`. At the campaign MSS of 8,192 bytes, a 97,440-byte grid
+must arrive as exactly 12 datagrams (`11*8192 + 7328`). Each measured packet
+writes an atomic `transport/Packet_<index>_transport.json` with fragment
+lengths, monotonic timestamps, cumulative offsets, source endpoint,
+`SO_RCVBUF`, `SO_RXQ_OVFL`, and the explicitly pinned `enp2s0` counters
+before/after/delta. A partial timeout or any shape/source/truncation/overflow
+violation marks the socket desynchronized and aborts the run instead of
+assembling a later fragment into the next packet.
+
+`--warmup-packets` transmits before RX is enabled, so it is TX-side warmup
+and must not be described as RX priming. For an opt-in timing diagnostic,
+`--rearm-rx-per-packet --rearm-before-first-packet` applies the same RX
+disable/wait/enable/wait sequence before every measured packet, including
+packet zero. The new first-packet flag is rejected unless per-packet rearm is
+also enabled; existing runs retain their original behavior. Transport report
+schema 2 records host-monotonic RX disable/enable command boundaries, TX and
+receive call boundaries, the first datagram timestamp, and derived delays.
+These are host command timestamps, not proof of the corresponding PL event.
+
+Build and run the localhost transport regression without RFSoC hardware:
+
+```bash
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --target udp_transport_tests experiment_runner
+ctest --test-dir build --output-on-failure
+```
+
+Run the analyzer regression without contacting hardware:
+
+```bash
+matlab -batch "addpath('matlab'); validate_split7_2x_analyzer"
+```
+
+The validator always creates a unique directory, copies rather than modifies
+the preserved five-packet QPSK fixture, requires CRC 5/5 and BER 0, writes five
+complex channel-estimation products, tests overwrite refusal, and constructs
+the P02 16QAM/490 decoder configuration. A construction PASS is not P02 packet
+decode evidence.
+
+Run the P05 decoder sensitivity diagnostic without contacting hardware:
+
+```bash
+matlab -batch "addpath('matlab'); \
+  analyze_split7_2x_ldpc_sensitivity('P05_RESULT_DIR')"
+```
+
+The diagnostic writes to a new timestamped analysis directory, verifies that
+its unweighted 10-iteration/scale-1 baseline exactly reproduces the canonical
+summary, then sweeps 5/10/25/50 LDPC iterations, five uniform LLR scales, and
+unweighted versus CSI-weighted inputs. It never overwrites the capture or the
+canonical decoder summary.
+
+Inspect the redefined P02 low-level command without contacting the board:
+
+```bash
+python3 experiments/conducted_campaign.py --campaign joint-sweep \
+  --cell 16QAM-n145-r490-TX7_2x --stage pilot --replicate 1 \
+  --sequence-position 2 --initial-rx-settle-us 10000 \
+  --rx7-analyzer-self-test-report \
+  results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/self_test_summary.json
+```
+
+Omitting the self-test report withholds the runner command. Even with that
+report, the wrapper is plan-only unless `--execute` and all physical/path
+attestations are explicitly provided. The post-run command for P02 is:
+
+```bash
+matlab -batch "addpath('matlab'); analyze_runner_split7_2x('RESULT_DIR')"
+```
+
 Build:
 
 ```bash
@@ -22,7 +154,7 @@ waveform:
 ```bash
 ./build/experiment_runner --mode loopback --preflight-only \
   --name directrf_2p4_no_tx_preflight --rf-profile 2p4-mfb \
-  --rx-split 6 --tx-split 7.3 --mod QPSK --n-re 73 --rate 490/1024
+  --rx-split 6 --tx-split 7.3 --mod QPSK --n-re 73 --code-rate 490/1024
 ```
 
 This still programs the requested radio/RFDC profile and reads it back, but it
@@ -36,7 +168,7 @@ sequence can be repeated while RX is disabled:
 ./build/experiment_runner --mode loopback --preflight-only \
   --name directrf_2p4_double_program_no_tx --rf-profile 2p4-mfb \
   --rfdc-program-passes 2 --rfdc-settle-ms 100 \
-  --rx-split 6 --tx-split 7.3 --mod QPSK --n-re 73 --rate 490/1024
+  --rx-split 6 --tx-split 7.3 --mod QPSK --n-re 73 --code-rate 490/1024
 ```
 
 The pass count and delay are recorded in the manifest. Repeating a pass is a
@@ -196,7 +328,7 @@ board:
   --tx-split 7.3 \
   --mod QPSK \
   --n-re 145 \
-  --rate 490/1024 \
+  --code-rate 490/1024 \
   --packets 1
 ```
 
@@ -216,7 +348,7 @@ ports through the 20-30 dB attenuated conducted path, and then run:
   --tx-split 7.3 \
   --mod QPSK \
   --n-re 145 \
-  --rate 490/1024 \
+  --code-rate 490/1024 \
   --packets 1 \
   --require-all-packets
 ```
@@ -232,8 +364,9 @@ Nyquist bits, calibration mode, NCO update-event sources, and 48-bit NCO words
 for the DAC plus both physical halves of the high-speed ADC are stable and
 match the selected profile. `--allow-unverified-rfdc` is a diagnostic-only
 override. Raw register verification still cannot prove analog RF output or the
-mixer update event, so verify the first run using UART and preferably a spectrum
-analyzer.
+mixer update event. UART and any available RF instrumentation remain useful
+observations, but the current indoor-lab campaign does not require a spectrum
+analyzer as a software execution gate.
 
 For `2p4-mfb`, the runner follows AMD PG269 NCO frequency conversion guidance:
 an even-zone up-conversion uses a negative absolute NCO request and an even-zone
@@ -266,13 +399,13 @@ Loopback capture with hardware:
 ./build/experiment_runner --mode loopback --name directrf_400_conducted \
   --rf-profile 400-lfb --rf-path-confirmed --rf-environment conducted \
   --attenuation-db 20 --packets 5 --rx-split 6 --tx-split 7.3 \
-  --mod QPSK --n-re 145 --rate 490/1024 --require-all-packets
+  --mod QPSK --n-re 145 --code-rate 490/1024 --require-all-packets
 ```
 
 Sensing channel-estimation capture:
 
 ```bash
-./build/experiment_runner --mode sensing-ce --packets 40000 --rx-split 6 --tx-split 7.2 --n-re 100 --rate 490/1024
+./build/experiment_runner --mode sensing-ce --packets 40000 --rx-split 6 --tx-split 7.2 --n-re 100 --code-rate 490/1024
 ```
 
 Each run creates `results/<timestamp>_<name>/` with raw packet files,

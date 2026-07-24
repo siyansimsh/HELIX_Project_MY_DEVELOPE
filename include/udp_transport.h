@@ -1,7 +1,11 @@
 #ifndef HELIX_UDP_TRANSPORT_H
 #define HELIX_UDP_TRANSPORT_H
 
+#include <cstdint>
 #include <netinet/ip.h>
+#include <string>
+#include <sys/types.h>
+#include <vector>
 
 /**
  * @brief Maximum payload size for UDP packets.  This value should be chosen carefully
@@ -23,6 +27,51 @@
 #endif
 
 namespace helix {
+
+    enum class udp_receive_status {
+        not_started,
+        complete,
+        timeout_no_data,
+        timeout_partial,
+        socket_error,
+        unexpected_source,
+        unexpected_datagram_size,
+        truncated,
+        queue_overflow,
+        desynchronized
+    };
+
+    const char* udp_receive_status_name(udp_receive_status status);
+
+    struct udp_datagram_record {
+        size_t index = 0;
+        size_t expected_bytes = 0;
+        ssize_t wire_bytes = 0;
+        size_t copied_bytes = 0;
+        size_t cumulative_offset = 0;
+        int64_t monotonic_timestamp_ns = 0;
+        std::string source_ip;
+        uint16_t source_port = 0;
+        bool truncated = false;
+        bool overflow_counter_present = false;
+        uint32_t rxq_overflow = 0;
+    };
+
+    struct udp_receive_report {
+        udp_receive_status status = udp_receive_status::not_started;
+        std::string error;
+        size_t expected_bytes = 0;
+        size_t received_bytes = 0;
+        size_t mss = 0;
+        std::vector<size_t> expected_datagram_lengths;
+        std::vector<udp_datagram_record> datagrams;
+        bool desynchronized = false;
+        int error_number = 0;
+        int socket_receive_buffer_bytes = 0;
+        bool socket_overflow_reporting_enabled = false;
+        uint32_t overflow_start = 0;
+        uint32_t overflow_end = 0;
+    };
 
     /**
      * @class udp_socket
@@ -50,12 +99,34 @@ namespace helix {
         ssize_t recv(void *data, ssize_t num_bytes);
 
         /**
+         * @brief Receives one logical payload as an exact sequence of UDP datagrams.
+         *
+         * recvmsg(MSG_TRUNC) is used so a truncated datagram cannot be mistaken for a
+         * valid fragment.  A partial timeout or any fragment-shape violation marks
+         * the socket desynchronized; subsequent calls fail closed.
+         */
+        udp_receive_report recv_exact_datagrams(
+            void *data,
+            size_t num_bytes,
+            size_t mss = MAX_PAYLOAD_SIZE);
+
+        void set_receive_mss(size_t mss);
+        size_t receive_mss() const;
+        bool receive_desynchronized() const;
+        const udp_receive_report& last_receive_report() const;
+        uint16_t local_port() const;
+
+        /**
          * @brief Constructor for the udp_socket class.  Creates and binds a UDP socket.
          *
          * @param _ip         The IP address of the server to connect to (e.g., "127.0.0.1").
          * @param client_port The port number to use for the client socket. This is the port the FPGA PHY testbed will send data to.
          */
-        udp_socket(const char *_ip, int client_port);
+        udp_socket(
+            const char *_ip,
+            int client_port,
+            int server_port = -1,
+            int receive_timeout_us = 200000);
         ~udp_socket();
 
         udp_socket(const udp_socket&) = delete;
@@ -69,7 +140,12 @@ namespace helix {
         /** @brief The server address structure. */
         sockaddr_in serverAddr;
         /** @brief The IP address of the server as a string. */
-        const char *ip;
+        std::string ip;
+        size_t receive_mss_;
+        bool receive_desynchronized_;
+        bool overflow_reporting_enabled_;
+        uint32_t last_rxq_overflow_;
+        udp_receive_report last_receive_report_;
     };
 
     /**

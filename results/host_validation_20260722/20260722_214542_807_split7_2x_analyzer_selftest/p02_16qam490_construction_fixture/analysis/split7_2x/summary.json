@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "analyzer": "analyze_runner_split7_2x",
+  "generated_utc": "2026-07-22T13:45:44.829Z",
+  "manifest_path": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture/manifest.json",
+  "result_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture",
+  "output_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture/analysis/split7_2x",
+  "control": {
+    "protocol": "host-only-split7_2x-analyzer-selftest-v1",
+    "replicate_id": "host_self_test",
+    "sequence_position": 0,
+    "fresh_boot_confirmed": false,
+    "boot_session_id": "NOT_APPLICABLE_HOST_ONLY",
+    "attenuator_id": "NOT_APPLICABLE_HOST_ONLY",
+    "boot_image_sha256": "",
+    "run_note": "host-only P02 analyzer construction; no packet and no hardware support claim"
+  },
+  "configuration": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "16QAM",
+    "mod_order": 4,
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "tx_reference_mat": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+    "tx_reference_sha256": "e91189a0174dea0a9d9006147f83f363f18145c87b37cbbf4e51d4e2f54ddcac",
+    "analyzer_path": "/home/lab609/HELIX_Project_My_Develope/matlab/analyze_runner_split7_2x.m",
+    "analyzer_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+    "decoder_self_test_sha256": "",
+    "ptrs_reference_mat": "/home/lab609/HELIX_Project_My_Develope/matlab/decoding_functions/Dmrs_Ptrs_Ssb_symbs.mat",
+    "ptrs_reference_sha256": "e0d06fa15d05e43c9c5995a7bbe06d40b2c0d5bb85e127bb878fb27063f7b640",
+    "transport_block_bits": 43032,
+    "expected_grid_bytes": 97440,
+    "grid_dtype": "complex int16, I0 I1 Q0 Q1 per 64-bit beat",
+    "grid_scaling": 1024,
+    "symbols_per_slot": 14
+  },
+  "rf": {
+    "profile": "host-only-legacy-fixture",
+    "center_frequency_mhz": 2400,
+    "environment": "host-only",
+    "attenuation_db": [],
+    "attenuation_db_source": "not available in legacy fixture"
+  },
+  "capture": {
+    "manifest_status": "host_only_construction",
+    "requested_packets": 5,
+    "transmitted_waveforms": 0,
+    "received_packets": 0,
+    "missing_packets": 5,
+    "receive_failures": 0,
+    "warmup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "manifest_expected_rx_bytes_per_packet": 97440,
+    "manifest_rx_bytes_per_packet": 97440
+  },
+  "metric_notes": {
+    "snr": "SNR*= -10log10(DM-RS channel-estimator noise variance), assuming unit normalized signal power; not calibrated RF SNR",
+    "cfo": "CFO is not estimated from a single frequency-domain grid; use runner CFO metadata or an RX8 time-domain capture",
+    "channel": "Saved complex estChannelGrid is the DM-RS interpolated per-slot channel estimate/CFR product"
+  },
+  "packets": [],
+  "totals": {
+    "packets_discovered": 0,
+    "packets_decoded": 0,
+    "packets_failed": 0,
+    "total_wrong_bits": 0,
+    "total_decoded_bits": 0,
+    "ber": null,
+    "crc_pass_packets": 0,
+    "crc_fail_packets": 0,
+    "all_decoded_crc_pass": false,
+    "delivery_complete": false,
+    "all_crc_pass": false,
+    "mean_snr_db_unit_signal_assumption": null,
+    "strict_run_pass": false
+  },
+  "files": {
+    "summary_json": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture/analysis/split7_2x/summary.json",
+    "packets_csv": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture/analysis/split7_2x/packets.csv",
+    "report_txt": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture/analysis/split7_2x/report.txt",
+    "channel_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture/analysis/split7_2x/channel"
+  }
+}

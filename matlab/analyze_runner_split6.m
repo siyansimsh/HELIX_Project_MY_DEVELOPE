@@ -24,6 +24,7 @@ parser = inputParser;
 parser.FunctionName = mfilename;
 addRequired(parser, 'result_or_manifest', @(x) ischar(x) || (isstring(x) && isscalar(x)));
 addParameter(parser, 'OutputDir', '', @(x) ischar(x) || (isstring(x) && isscalar(x)));
+addParameter(parser, 'Overwrite', false, @(x) islogical(x) && isscalar(x));
 parse(parser, result_or_manifest, varargin{:});
 
 matlab_root = fileparts(mfilename('fullpath'));
@@ -35,15 +36,19 @@ validate_manifest(manifest, manifest_path);
 
 modulation = normalize_modulation(manifest.phy.modulation);
 n_re = require_integer(manifest.phy.n_re, 'manifest.phy.n_re');
-if isfield(manifest.phy, 'rate_x1024')
-    rate_x1024 = require_integer(manifest.phy.rate_x1024, 'manifest.phy.rate_x1024');
+if isfield(manifest.phy, 'code_rate_x1024')
+    code_rate_x1024 = require_integer( ...
+        manifest.phy.code_rate_x1024, 'manifest.phy.code_rate_x1024');
+elseif isfield(manifest.phy, 'rate_x1024')
+    code_rate_x1024 = require_integer( ...
+        manifest.phy.rate_x1024, 'manifest.phy.rate_x1024');
 else
-    rate_x1024 = round(double(manifest.phy.rate) * 1024);
+    code_rate_x1024 = round(double(manifest.phy.rate) * 1024);
 end
-manifest_rate = double(manifest.phy.rate);
+manifest_code_rate = double(code_rate_x1024) / 1024;
 
-[tx_mat_path, tx_info] = select_tx_reference( ...
-    manifest, repo_root, matlab_root, modulation, n_re, rate_x1024);
+[tx_mat_path, tx_info, tx_reference_source] = select_tx_reference( ...
+    manifest, repo_root, matlab_root, modulation, n_re, code_rate_x1024);
 decoder = build_split6_decoder(tx_info);
 
 packet_files = collect_packet_files(result_dir, manifest, repo_root);
@@ -82,8 +87,8 @@ packet_results = repmat(packet_template, numel(packet_files), 1);
 fprintf('HELIX SPLIT6 result analysis\n');
 fprintf('  Manifest: %s\n', manifest_path);
 fprintf('  TX reference: %s\n', tx_mat_path);
-fprintf('  PHY: %s, n_re=%d, rate=%0.12g (x1024=%d)\n', ...
-    modulation, n_re, manifest_rate, rate_x1024);
+fprintf('  PHY: %s, n_re=%d (%d active subcarriers), code_rate=%d/1024\n', ...
+    modulation, n_re, n_re * 12, code_rate_x1024);
 
 for packet_number = 1:numel(packet_files)
     packet = packet_template;
@@ -155,9 +160,14 @@ summary.configuration = struct( ...
     'modulation', modulation, ...
     'mod_order', optional_number(manifest.phy, 'mod_order'), ...
     'n_re', n_re, ...
-    'rate', manifest_rate, ...
-    'rate_x1024', rate_x1024, ...
+    'code_rate', sprintf('%d/1024', code_rate_x1024), ...
+    'code_rate_value', manifest_code_rate, ...
+    'code_rate_x1024', code_rate_x1024, ...
+    'legacy_rate', manifest_code_rate, ...
+    'legacy_rate_x1024', code_rate_x1024, ...
     'tx_reference_mat', tx_mat_path, ...
+    'tx_reference_source', tx_reference_source, ...
+    'ldpc_metadata_source', decoder.ldpc_metadata_source, ...
     'transport_block_bits', numel(decoder.reference_bits), ...
     'ldpc_k', decoder.ldpc_info.K, ...
     'codewords', decoder.ldpc_info.C, ...
@@ -210,6 +220,11 @@ json_summary.packets = num2cell(packet_results);
 summary_json_path = fullfile(output_dir, 'summary.json');
 packets_csv_path = fullfile(output_dir, 'packets.csv');
 report_path = fullfile(output_dir, 'report.txt');
+if ~parser.Results.Overwrite && ...
+        (isfile(summary_json_path) || isfile(packets_csv_path) || isfile(report_path))
+    error('HELIX:Split6:RefuseOverwrite', ...
+        'Refusing to overwrite an existing analysis below %s.', output_dir);
+end
 summary.files = struct( ...
     'summary_json', summary_json_path, ...
     'packets_csv', packets_csv_path, ...
@@ -238,12 +253,20 @@ for idx = 1:numel(required_top)
     end
 end
 
-required_phy = {'rx_split', 'modulation', 'n_re', 'rate'};
+required_phy = {'rx_split', 'modulation', 'n_re'};
 for idx = 1:numel(required_phy)
     if ~isfield(manifest.phy, required_phy{idx})
         error('HELIX:Split6:ManifestField', ...
             'Manifest %s is missing phy.%s.', manifest_path, required_phy{idx});
     end
+end
+
+if ~isfield(manifest.phy, 'code_rate_x1024') && ...
+        ~isfield(manifest.phy, 'rate_x1024') && ...
+        ~isfield(manifest.phy, 'rate')
+    error('HELIX:Split6:ManifestField', ...
+        ['Manifest %s must contain phy.code_rate_x1024 or a legacy ' ...
+         'phy.rate_x1024/phy.rate field.'], manifest_path);
 end
 
 if ~strcmpi(char(string(manifest.phy.rx_split)), 'SPLIT6')
@@ -274,8 +297,46 @@ manifest_path = absolute_path(manifest_path);
 result_dir = absolute_path(result_dir);
 end
 
-function [tx_mat_path, selected] = select_tx_reference( ...
-    manifest, repo_root, matlab_root, modulation, n_re, rate_x1024)
+function [tx_mat_path, selected, source] = select_tx_reference( ...
+    manifest, repo_root, matlab_root, modulation, n_re, code_rate_x1024)
+if isfield(manifest, 'waveforms') && ...
+        isfield(manifest.waveforms, 'mat_reference')
+    manifest_reference = char(string(manifest.waveforms.mat_reference));
+    if ~isempty(manifest_reference)
+        if is_absolute(manifest_reference)
+            tx_mat_path = absolute_path(manifest_reference);
+        else
+            tx_mat_path = absolute_path(fullfile(repo_root, manifest_reference));
+        end
+        if ~isfile(tx_mat_path)
+            error('HELIX:Split6:ManifestTxMatMissing', ...
+                'Manifest-selected TX MAT does not exist: %s', tx_mat_path);
+        end
+        if isfield(manifest, 'control') && ...
+                isfield(manifest.control, 'provenance') && ...
+                isfield(manifest.control.provenance, 'mat_reference_sha256')
+            expected_hash = char(string( ...
+                manifest.control.provenance.mat_reference_sha256));
+            if ~isempty(expected_hash)
+                verify_sha256(tx_mat_path, expected_hash);
+            end
+        end
+        selected = load(tx_mat_path, 'simParameters', 'trBlk', 'FPGA_INFO');
+        [selected_modulation, selected_n_re, selected_code_rate_x1024] = ...
+            tx_reference_signature(selected);
+        if ~strcmp(selected_modulation, modulation) || ...
+                selected_n_re ~= n_re || ...
+                selected_code_rate_x1024 ~= code_rate_x1024
+            error('HELIX:Split6:ManifestTxMatMismatch', ...
+                ['Manifest-selected TX MAT does not match modulation=%s, ' ...
+                 'n_re=%d, code_rate_x1024=%d.'], ...
+                modulation, n_re, code_rate_x1024);
+        end
+        source = 'manifest.waveforms.mat_reference';
+        return
+    end
+end
+
 tx_root = fullfile(matlab_root, 'TX_data');
 if isfield(manifest, 'waveforms') && isfield(manifest.waveforms, 'tx_data_root')
     configured_root = char(string(manifest.waveforms.tx_data_root));
@@ -287,7 +348,7 @@ if isfield(manifest, 'waveforms') && isfield(manifest.waveforms, 'tx_data_root')
 end
 
 exact_dir = fullfile(tx_root, modulation, ...
-    sprintf('N_RE_%d_RATE_%d', n_re, rate_x1024));
+    sprintf('N_RE_%d_RATE_%d', n_re, code_rate_x1024));
 candidates = dir(fullfile(exact_dir, '*.mat'));
 if isempty(candidates)
     candidates = dir(fullfile(tx_root, modulation, '**', '*.mat'));
@@ -301,19 +362,26 @@ match_template = struct('path', '', 'data', struct, 'score', 0);
 matches = repmat(match_template, numel(candidates), 1);
 match_count = 0;
 for idx = 1:numel(candidates)
+    if contains(candidates(idx).name, 'HW_ACCEL', 'IgnoreCase', true)
+        continue
+    end
     candidate_path = fullfile(candidates(idx).folder, candidates(idx).name);
     try
         data = load(candidate_path, 'simParameters', 'trBlk', 'FPGA_INFO');
-        [candidate_modulation, candidate_n_re, candidate_rate_x1024] = ...
+        [candidate_modulation, candidate_n_re, candidate_code_rate_x1024] = ...
             tx_reference_signature(data);
     catch
         continue
     end
     if strcmp(candidate_modulation, modulation) && ...
-            candidate_n_re == n_re && candidate_rate_x1024 == rate_x1024
+            candidate_n_re == n_re && ...
+            candidate_code_rate_x1024 == code_rate_x1024
         score = 0;
         if strcmp(candidates(idx).name, 'slotFR2_CH1.mat')
             score = score + 100;
+        elseif strcmp(candidates(idx).name, ...
+                sprintf('slotFR2_CH1_NRE%d.mat', n_re))
+            score = score + 90;
         end
         if strcmp(absolute_path(candidates(idx).folder), absolute_path(exact_dir))
             score = score + 10;
@@ -327,20 +395,42 @@ matches = matches(1:match_count);
 
 if isempty(matches)
     error('HELIX:Split6:NoMatchingTxMat', ...
-        ['No TX MAT matches modulation=%s, n_re=%d, rate_x1024=%d. ' ...
-         'Searched below %s.'], modulation, n_re, rate_x1024, tx_root);
+        ['No TX MAT matches modulation=%s, n_re=%d, code_rate_x1024=%d. ' ...
+         'Searched below %s.'], modulation, n_re, code_rate_x1024, tx_root);
 end
 
 [~, selected_index] = max([matches.score]);
 tx_mat_path = matches(selected_index).path;
 selected = matches(selected_index).data;
+source = 'legacy_semantic_search';
 end
 
-function [modulation, n_re, rate_x1024] = tx_reference_signature(tx_info)
-if ~isfield(tx_info, 'simParameters') || ~isfield(tx_info, 'trBlk') || ...
-        ~isfield(tx_info, 'FPGA_INFO')
+function verify_sha256(path, expected)
+[status, output] = system(sprintf('sha256sum -- %s', shell_quote(path)));
+if status ~= 0
+    error('HELIX:Split6:HashFailure', ...
+        'Could not hash %s: %s', path, strtrim(output));
+end
+tokens = regexp(strtrim(output), '^([0-9a-fA-F]{64})', 'tokens', 'once');
+if isempty(tokens) || ~strcmpi(tokens{1}, expected)
+    error('HELIX:Split6:HashMismatch', ...
+        'TX MAT SHA-256 mismatch for %s.', path);
+end
+end
+
+function quoted = shell_quote(value)
+value = char(value);
+if contains(value, '''')
+    error('HELIX:Split6:UnsupportedPath', ...
+        'Paths containing single quotes are not supported.');
+end
+quoted = ['''', value, ''''];
+end
+
+function [modulation, n_re, code_rate_x1024] = tx_reference_signature(tx_info)
+if ~isfield(tx_info, 'simParameters') || ~isfield(tx_info, 'trBlk')
     error('HELIX:Split6:InvalidTxMat', ...
-        'TX MAT lacks simParameters, trBlk, or FPGA_INFO.');
+        'TX MAT lacks simParameters or trBlk.');
 end
 if ~isfield(tx_info.simParameters, 'PDSCH') || ...
         ~isfield(tx_info.simParameters, 'PDSCHExtension')
@@ -352,7 +442,7 @@ pdsch = tx_info.simParameters.PDSCH;
 extension = tx_info.simParameters.PDSCHExtension;
 modulation = normalize_modulation(pdsch.Modulation);
 n_re = numel(pdsch.PRBSet);
-rate_x1024 = round(double(extension.TargetCodeRate) * 1024);
+code_rate_x1024 = round(double(extension.TargetCodeRate) * 1024);
 end
 
 function decoder = build_split6_decoder(tx_info)
@@ -368,22 +458,23 @@ transport_block_size = nrTBS( ...
     pdsch_indices_info.NREPerPRB, extension.TargetCodeRate, extension.XOverhead);
 ldpc_info = nrDLSCHInfo(transport_block_size, extension.TargetCodeRate);
 
-if ~isfield(tx_info.FPGA_INFO, 'IP_LDPC') || ...
-        ~isfield(tx_info.FPGA_INFO.IP_LDPC, 'K') || ...
-        ~isfield(tx_info.FPGA_INFO.IP_LDPC, 'C')
-    error('HELIX:Split6:InvalidTxMat', ...
-        'TX MAT lacks FPGA_INFO.IP_LDPC.K or C.');
+ldpc_metadata_source = 'nrDLSCHInfo';
+if isfield(tx_info, 'FPGA_INFO') && ...
+        isfield(tx_info.FPGA_INFO, 'IP_LDPC') && ...
+        isfield(tx_info.FPGA_INFO.IP_LDPC, 'K') && ...
+        isfield(tx_info.FPGA_INFO.IP_LDPC, 'C')
+    fpga_k = double(tx_info.FPGA_INFO.IP_LDPC.K);
+    fpga_c = double(tx_info.FPGA_INFO.IP_LDPC.C);
+    if fpga_k ~= ldpc_info.K || fpga_c ~= ldpc_info.C
+        error('HELIX:Split6:LdpcMetadataMismatch', ...
+            ['TX MAT FPGA LDPC dimensions K=%d, C=%d disagree with ' ...
+             'nrDLSCHInfo K=%d, C=%d.'], ...
+            fpga_k, fpga_c, ldpc_info.K, ldpc_info.C);
+    end
+    ldpc_metadata_source = 'FPGA_INFO_cross_checked_with_nrDLSCHInfo';
 end
 
-fpga_k = double(tx_info.FPGA_INFO.IP_LDPC.K);
-fpga_c = double(tx_info.FPGA_INFO.IP_LDPC.C);
-if fpga_k ~= ldpc_info.K || fpga_c ~= ldpc_info.C
-    error('HELIX:Split6:LdpcMetadataMismatch', ...
-        ['TX MAT FPGA LDPC dimensions K=%d, C=%d disagree with ' ...
-         'nrDLSCHInfo K=%d, C=%d.'], fpga_k, fpga_c, ldpc_info.K, ldpc_info.C);
-end
-
-expected_packet_bits = fpga_k * fpga_c;
+expected_packet_bits = ldpc_info.K * ldpc_info.C;
 if mod(expected_packet_bits, 8) ~= 0
     error('HELIX:Split6:NonBytePacket', ...
         'Expected SPLIT6 payload size %d bits is not byte aligned.', ...
@@ -395,6 +486,7 @@ decoder.reference_bits = double(tx_info.trBlk(:));
 decoder.transport_block_size = transport_block_size;
 decoder.target_code_rate = double(extension.TargetCodeRate);
 decoder.ldpc_info = ldpc_info;
+decoder.ldpc_metadata_source = ldpc_metadata_source;
 decoder.expected_packet_bits = expected_packet_bits;
 decoder.expected_packet_bytes = expected_packet_bits / 8;
 decoder.crc_polynomial = ldpc_info.CRC;
@@ -538,9 +630,11 @@ lines = {
     'HELIX SPLIT6 analysis report'
     sprintf('Manifest: %s', summary.manifest_path)
     sprintf('TX reference: %s', summary.configuration.tx_reference_mat)
-    sprintf('Configuration: %s, n_re=%d, rate=%0.12g (x1024=%d)', ...
+    sprintf('Configuration: %s, n_re=%d (%d active subcarriers), code_rate=%s', ...
         summary.configuration.modulation, summary.configuration.n_re, ...
-        summary.configuration.rate, summary.configuration.rate_x1024)
+        summary.configuration.n_re * 12, summary.configuration.code_rate)
+    sprintf('LDPC metadata source: %s', ...
+        summary.configuration.ldpc_metadata_source)
     sprintf('Expected packet: %d bytes (%d bits)', ...
         summary.configuration.expected_packet_bytes, ...
         summary.configuration.expected_packet_bits)

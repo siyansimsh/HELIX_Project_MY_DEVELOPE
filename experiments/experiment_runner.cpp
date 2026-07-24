@@ -2,6 +2,7 @@
 #include "../include/defines.h"
 #include "../examples/helpers.h"
 
+#include <arpa/inet.h>
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -53,6 +54,7 @@ struct RunnerConfig {
     std::string runner_executable;
     std::string experiment_name = "loopback";
     std::string ip = "192.168.5.128";
+    std::string network_interface;
     std::string result_root = "results";
     std::string tx_data_root = "matlab/TX_data";
     uint8_t rx_split = SPLIT_6;
@@ -60,8 +62,8 @@ struct RunnerConfig {
     uint8_t mod_order = MOD_QPSK;
     uint8_t bandwidth_mode = BW_MODE_HIGH;
     int n_re = 145;
-    float rate = 490.0f / 1024.0f;
-    int rate_x1024 = 490;
+    int code_rate_x1024 = 490;
+    bool legacy_rate_option_used = false;
     float tx_ifs = 0.0f;
     int packets = 5;
     uint32_t udp_rx_mss = 1024 * 8;
@@ -79,10 +81,12 @@ struct RunnerConfig {
     int inter_packet_us = 100;
     int warmup_packets = 0;
     bool rearm_rx_per_packet = false;
+    bool rearm_before_first_packet = false;
     bool reinit_platform_per_packet = false;
     bool reconfigure_radio_per_packet = false;
     bool reconfigure_digital_per_packet = false;
     int rx_rearm_us = 100;
+    int initial_rx_settle_us = 0;
     std::string rf_profile = "400-lfb";
     float rf_center_mhz = 400.0f;
     float dac_nco_request_mhz = 400.0f;
@@ -106,20 +110,46 @@ struct RunnerConfig {
     std::string ssb_sha256;
     std::string tx_sha256;
     std::string mat_reference_sha256;
+    std::string waveform_catalog_sha256;
+    std::string post_decoder_sha256;
+    std::string decoder_self_test_sha256;
+    uint32_t expected_rx_bytes_per_packet = 0;
     bool require_all_packets = false;
     bool verify_rfdc_readback = true;
     int rfdc_program_passes = 1;
     int rfdc_settle_ms = 10;
 };
 
+struct NicSnapshot {
+    bool valid = false;
+    std::string interface_name;
+    std::string error;
+    int64_t monotonic_timestamp_ns = 0;
+    std::map<std::string, uint64_t> counters;
+};
+
+struct PacketControlTimeline {
+    bool rearm_applied = false;
+    int64_t rx_disable_command_ns = 0;
+    int64_t rx_disable_return_ns = 0;
+    int64_t rx_enable_command_ns = 0;
+    int64_t rx_enable_return_ns = 0;
+    int64_t tx_start_ns = 0;
+    int64_t tx_complete_ns = 0;
+    int64_t receive_start_ns = 0;
+    int64_t receive_complete_ns = 0;
+};
+
 struct RunRecord {
     fs::path result_dir;
     fs::path raw_dir;
     fs::path metadata_dir;
+    fs::path transport_dir;
     fs::path log_path;
     fs::path manifest_path;
     std::vector<std::string> packet_files;
     std::vector<std::string> channel_estimation_files;
+    std::vector<std::string> transport_files;
     std::vector<double> signal_power;
     std::vector<double> noise_power;
     std::vector<double> cfo_hz;
@@ -128,6 +158,7 @@ struct RunRecord {
     int received_packets = 0;
     int transmitted_waveforms = 0;
     int receive_failures = 0;
+    int transport_desynchronizations = 0;
     int valid_channel_estimation_packets = 0;
     std::string ssb_waveform;
     std::string tx_waveform;
@@ -168,6 +199,9 @@ struct RunRecord {
     std::string actual_tx_sha256;
     std::string actual_mat_reference_sha256;
     std::string mat_reference_path;
+    std::string network_interface;
+    NicSnapshot nic_start;
+    NicSnapshot nic_end;
 };
 
 std::string shell_capture(const std::string& command) {
@@ -387,17 +421,50 @@ uint8_t parse_modulation(const std::string& value) {
     throw std::invalid_argument("Unknown modulation: " + value);
 }
 
-float parse_rate(const std::string& value) {
+int parse_code_rate_x1024(const std::string& value) {
     auto slash = value.find('/');
-    if (slash != std::string::npos) {
-        float num = std::stof(value.substr(0, slash));
-        float den = std::stof(value.substr(slash + 1));
-        if (den == 0.0f) {
-            throw std::invalid_argument("Rate denominator cannot be zero");
-        }
-        return num / den;
+    if (slash == std::string::npos || value.find('/', slash + 1) != std::string::npos) {
+        throw std::invalid_argument(
+            "--code-rate requires an exact numerator/1024 value, for example 490/1024");
     }
-    return std::stof(value);
+    const std::string numerator_text = value.substr(0, slash);
+    const std::string denominator_text = value.substr(slash + 1);
+    if (numerator_text.empty() || denominator_text != "1024" ||
+        !std::all_of(numerator_text.begin(), numerator_text.end(),
+                     [](unsigned char c) { return std::isdigit(c); })) {
+        throw std::invalid_argument(
+            "--code-rate requires an integer numerator and denominator 1024");
+    }
+    const int numerator = std::stoi(numerator_text);
+    if (numerator <= 0 || numerator > 1024) {
+        throw std::invalid_argument(
+            "--code-rate numerator must be between 1 and 1024");
+    }
+    return numerator;
+}
+
+int parse_legacy_rate_x1024(const std::string& value) {
+    auto slash = value.find('/');
+    double rate = 0.0;
+    if (slash != std::string::npos) {
+        const double numerator = std::stod(value.substr(0, slash));
+        const double denominator = std::stod(value.substr(slash + 1));
+        if (denominator == 0.0) {
+            throw std::invalid_argument("Legacy --rate denominator cannot be zero");
+        }
+        rate = numerator / denominator;
+    } else {
+        rate = std::stod(value);
+    }
+    if (!std::isfinite(rate) || rate <= 0.0 || rate > 1.0) {
+        throw std::invalid_argument("Legacy --rate must be in (0, 1]");
+    }
+    const int numerator = static_cast<int>(std::floor(rate * 1024.0));
+    if (numerator <= 0) {
+        throw std::invalid_argument(
+            "Legacy --rate is too small after 10-bit quantization");
+    }
+    return numerator;
 }
 
 std::string timestamp_string() {
@@ -408,6 +475,108 @@ std::string timestamp_string() {
     std::ostringstream out;
     out << std::put_time(&local_tm, "%Y%m%d_%H%M%S");
     return out.str();
+}
+
+int64_t monotonic_timestamp_ns() {
+    return std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+bool safe_interface_name(const std::string& name) {
+    return !name.empty() &&
+        std::all_of(name.begin(), name.end(), [](unsigned char c) {
+            return std::isalnum(c) || c == '_' || c == '-' || c == '.';
+        });
+}
+
+std::string resolve_network_interface(const std::string& destination_ip) {
+    in_addr destination_address{};
+    if (inet_pton(AF_INET, destination_ip.c_str(), &destination_address) != 1) {
+        return "";
+    }
+
+    std::ifstream route_table("/proc/net/route");
+    if (!route_table.is_open()) {
+        return "";
+    }
+    std::string line;
+    std::getline(route_table, line);
+    std::string best_interface;
+    int best_prefix_bits = -1;
+    while (std::getline(route_table, line)) {
+        std::istringstream fields(line);
+        std::string interface_name;
+        std::string destination_hex;
+        std::string gateway_hex;
+        std::string flags_hex;
+        std::string ref_count;
+        std::string use_count;
+        std::string metric;
+        std::string mask_hex;
+        if (!(fields >> interface_name >> destination_hex >> gateway_hex >>
+              flags_hex >> ref_count >> use_count >> metric >> mask_hex)) {
+            continue;
+        }
+        try {
+            const uint32_t route_destination =
+                static_cast<uint32_t>(std::stoul(destination_hex, nullptr, 16));
+            const uint32_t route_mask =
+                static_cast<uint32_t>(std::stoul(mask_hex, nullptr, 16));
+            const uint32_t flags =
+                static_cast<uint32_t>(std::stoul(flags_hex, nullptr, 16));
+            if ((flags & 0x1U) == 0 ||
+                (destination_address.s_addr & route_mask) !=
+                    (route_destination & route_mask)) {
+                continue;
+            }
+            uint32_t bits = route_mask;
+            int prefix_bits = 0;
+            while (bits != 0) {
+                prefix_bits += static_cast<int>(bits & 1U);
+                bits >>= 1U;
+            }
+            if (prefix_bits > best_prefix_bits &&
+                safe_interface_name(interface_name)) {
+                best_prefix_bits = prefix_bits;
+                best_interface = interface_name;
+            }
+        } catch (const std::exception&) {
+            continue;
+        }
+    }
+    return best_interface;
+}
+
+NicSnapshot capture_nic_snapshot(const std::string& interface_name) {
+    NicSnapshot snapshot;
+    snapshot.interface_name = interface_name;
+    snapshot.monotonic_timestamp_ns = monotonic_timestamp_ns();
+    if (!safe_interface_name(interface_name)) {
+        snapshot.error = "no valid interface resolved for the RFSoC IPv4 route";
+        return snapshot;
+    }
+
+    static const std::array<const char*, 12> counter_names = {
+        "rx_bytes", "rx_packets", "rx_errors", "rx_dropped",
+        "rx_fifo_errors", "rx_missed_errors",
+        "tx_bytes", "tx_packets", "tx_errors", "tx_dropped",
+        "tx_fifo_errors", "collisions"
+    };
+    for (const char* counter_name : counter_names) {
+        const fs::path counter_path =
+            fs::path("/sys/class/net") / interface_name /
+            "statistics" / counter_name;
+        std::ifstream input(counter_path);
+        uint64_t value = 0;
+        if (!(input >> value)) {
+            snapshot.error = "could not read " + counter_path.string();
+            snapshot.counters.clear();
+            return snapshot;
+        }
+        snapshot.counters[counter_name] = value;
+    }
+    snapshot.valid = true;
+    return snapshot;
 }
 
 void print_usage(const char* argv0) {
@@ -423,21 +592,25 @@ void print_usage(const char* argv0) {
         << "  --preflight-only           Configure/read back hardware without loading or transmitting a waveform.\n"
         << "  --name NAME                Experiment name used in results folder.\n"
         << "  --ip ADDR                  RFSoC IP address. Default: 192.168.5.128\n"
+        << "  --network-interface IFACE  NIC used for per-packet counters; otherwise route-derived.\n"
         << "  --rx-split SPLIT           6, 7.3, 7.2, 7.2x, or 8.\n"
         << "  --tx-split SPLIT           7.3, 7.2, 7.2x, or 8 for normal TX.\n"
         << "  --mod MOD                  QPSK, 16QAM, 64QAM, or 256QAM.\n"
-        << "  --n-re N                   Number of resource elements.\n"
-        << "  --rate R                   Code rate as float or fraction, e.g. 490/1024.\n"
+        << "  --n-re N                   HELIX grid units; active subcarriers are N*12.\n"
+        << "  --code-rate N/1024         Exact LDPC code rate, e.g. 490/1024.\n"
+        << "  --rate R                   Deprecated legacy code-rate alias.\n"
         << "  --packets N                Number of packets to capture.\n"
         << "  --warmup-packets N         Extra TX waveforms before RX enable. Default: 0\n"
         << "  --rearm-rx-per-packet      Pulse the PL RX reset/enable between requested packets.\n"
+        << "  --rearm-before-first-packet  Also pulse RX before measured packet 0; requires --rearm-rx-per-packet.\n"
         << "  --reinit-platform-per-packet  Diagnostic: hard-reset both PL TX/RX between packets.\n"
         << "  --reconfigure-radio-per-packet  Diagnostic: repeat full radio setup after platform re-init.\n"
         << "  --reconfigure-digital-per-packet  Diagnostic: repeat PL/stream setup without RFDC writes.\n"
         << "  --rx-rearm-us N            Delay on each side of RX re-enable. Default: 100\n"
+        << "  --initial-rx-settle-us N   Delay after initial RX enable and before measured TX. Default: 0\n"
         << "  --rf-profile PROFILE       400-lfb, 1p8-mfb-diag, 2p4-mfb, or 5p5-hfb. Default: 400-lfb\n"
-        << "  --rf-path-confirmed        Confirm matching XM655 baluns and conducted/shielded RF path.\n"
-        << "  --rf-environment MODE      conducted or shielded-ota. Required for hardware TX.\n"
+        << "  --rf-path-confirmed        Confirm matching XM655 baluns and the declared RF path.\n"
+        << "  --rf-environment MODE      conducted, controlled-indoor-ota, or shielded-ota.\n"
         << "  --attenuation-db DB        Conducted-path attenuation. At least 20 dB is required.\n"
         << "  --experiment-protocol ID  Enable a fail-closed controlled-test contract.\n"
         << "  --ab-cell LABEL            Controlled-test cell label recorded in the manifest.\n"
@@ -452,6 +625,10 @@ void print_usage(const char* argv0) {
         << "  --ssb-sha256 HEX           Wrapper-computed SSB waveform fingerprint.\n"
         << "  --tx-sha256 HEX            Wrapper-computed TX waveform fingerprint.\n"
         << "  --mat-reference-sha256 HEX Wrapper-computed MATLAB reference fingerprint.\n"
+        << "  --waveform-catalog-sha256 HEX Machine-readable catalog fingerprint.\n"
+        << "  --post-decoder-sha256 HEX Manifest-pinned post-run decoder fingerprint.\n"
+        << "  --decoder-self-test-sha256 HEX Host-only decoder self-test report fingerprint.\n"
+        << "  --expected-rx-bytes N      Wrapper-pinned packet-size contract; zero means unspecified.\n"
         << "  --require-all-packets      Return exit code 2 unless every requested packet is captured.\n"
         << "  --allow-unverified-rfdc    Skip fail-closed raw RFDC register verification.\n"
         << "  --rfdc-program-passes N    Repeat the idempotent Nyquist/NCO sequence. Default: 1\n"
@@ -468,6 +645,8 @@ void print_usage(const char* argv0) {
 RunnerConfig parse_args(int argc, char** argv) {
     RunnerConfig cfg;
     cfg.runner_executable = argv[0];
+    bool canonical_code_rate_seen = false;
+    bool legacy_rate_seen = false;
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
         auto need_value = [&](const std::string& name) -> std::string {
@@ -487,6 +666,8 @@ RunnerConfig parse_args(int argc, char** argv) {
             cfg.experiment_name = need_value(arg);
         } else if (arg == "--ip") {
             cfg.ip = need_value(arg);
+        } else if (arg == "--network-interface") {
+            cfg.network_interface = need_value(arg);
         } else if (arg == "--rx-split") {
             cfg.rx_split = parse_split(need_value(arg));
         } else if (arg == "--tx-split") {
@@ -495,14 +676,29 @@ RunnerConfig parse_args(int argc, char** argv) {
             cfg.mod_order = parse_modulation(need_value(arg));
         } else if (arg == "--n-re") {
             cfg.n_re = std::stoi(need_value(arg));
+        } else if (arg == "--code-rate") {
+            if (legacy_rate_seen) {
+                throw std::invalid_argument(
+                    "--code-rate and deprecated --rate are mutually exclusive");
+            }
+            cfg.code_rate_x1024 = parse_code_rate_x1024(need_value(arg));
+            canonical_code_rate_seen = true;
         } else if (arg == "--rate") {
-            cfg.rate = parse_rate(need_value(arg));
+            if (canonical_code_rate_seen) {
+                throw std::invalid_argument(
+                    "--code-rate and deprecated --rate are mutually exclusive");
+            }
+            cfg.code_rate_x1024 = parse_legacy_rate_x1024(need_value(arg));
+            cfg.legacy_rate_option_used = true;
+            legacy_rate_seen = true;
         } else if (arg == "--packets") {
             cfg.packets = std::stoi(need_value(arg));
         } else if (arg == "--warmup-packets") {
             cfg.warmup_packets = std::stoi(need_value(arg));
         } else if (arg == "--rearm-rx-per-packet") {
             cfg.rearm_rx_per_packet = true;
+        } else if (arg == "--rearm-before-first-packet") {
+            cfg.rearm_before_first_packet = true;
         } else if (arg == "--reinit-platform-per-packet") {
             cfg.reinit_platform_per_packet = true;
         } else if (arg == "--reconfigure-radio-per-packet") {
@@ -511,6 +707,8 @@ RunnerConfig parse_args(int argc, char** argv) {
             cfg.reconfigure_digital_per_packet = true;
         } else if (arg == "--rx-rearm-us") {
             cfg.rx_rearm_us = std::stoi(need_value(arg));
+        } else if (arg == "--initial-rx-settle-us") {
+            cfg.initial_rx_settle_us = std::stoi(need_value(arg));
         } else if (arg == "--rf-profile") {
             apply_rf_profile(cfg, need_value(arg));
         } else if (arg == "--rf-path-confirmed") {
@@ -545,6 +743,15 @@ RunnerConfig parse_args(int argc, char** argv) {
             cfg.tx_sha256 = need_value(arg);
         } else if (arg == "--mat-reference-sha256") {
             cfg.mat_reference_sha256 = need_value(arg);
+        } else if (arg == "--waveform-catalog-sha256") {
+            cfg.waveform_catalog_sha256 = need_value(arg);
+        } else if (arg == "--post-decoder-sha256") {
+            cfg.post_decoder_sha256 = need_value(arg);
+        } else if (arg == "--decoder-self-test-sha256") {
+            cfg.decoder_self_test_sha256 = need_value(arg);
+        } else if (arg == "--expected-rx-bytes") {
+            cfg.expected_rx_bytes_per_packet = static_cast<uint32_t>(
+                std::stoul(need_value(arg)));
         } else if (arg == "--require-all-packets") {
             cfg.require_all_packets = true;
         } else if (arg == "--allow-unverified-rfdc") {
@@ -615,20 +822,17 @@ RunnerConfig parse_args(int argc, char** argv) {
     if (cfg.n_re * SUBCARRIERS_PER_RE > 2048) {
         throw std::invalid_argument("--n-re is too large for the 2048-subcarrier HELIX grid");
     }
-    if (!std::isfinite(cfg.rate) || cfg.rate <= 0.0f || cfg.rate > 1.0f) {
-        throw std::invalid_argument("--rate must be greater than 0 and at most 1");
-    }
     if (!std::isfinite(cfg.tx_ifs)) {
         throw std::invalid_argument("--tx-ifs must be a finite value");
     }
-    // HELIX waveform directory names and radio configuration use a 10-bit
-    // code-rate value. Canonicalize once so the file and configured PHY cannot
-    // disagree for decimal input such as --rate 0.9.
-    cfg.rate_x1024 = static_cast<int>(std::floor(cfg.rate * 1024.0f));
-    if (cfg.rate_x1024 <= 0) {
-        throw std::invalid_argument("--rate is too small after 10-bit quantization");
+    if (cfg.code_rate_x1024 <= 0 || cfg.code_rate_x1024 > 1024) {
+        throw std::invalid_argument("code_rate_x1024 must be between 1 and 1024");
     }
-    cfg.rate = static_cast<float>(cfg.rate_x1024) / 1024.0f;
+    if (cfg.legacy_rate_option_used) {
+        std::cerr
+            << "WARNING: --rate is deprecated; use exact --code-rate N/1024. "
+            << "Resolved legacy input to " << cfg.code_rate_x1024 << "/1024.\n";
+    }
     if (cfg.mod_order == MOD_BPSK) {
         throw std::invalid_argument(
             "BPSK is not supported by the bundled runner waveforms/RX byte sizing; "
@@ -643,6 +847,10 @@ RunnerConfig parse_args(int argc, char** argv) {
     if (cfg.rx_rearm_us < 0 || cfg.rx_rearm_us > 1000000) {
         throw std::invalid_argument("--rx-rearm-us must be between 0 and 1000000");
     }
+    if (cfg.initial_rx_settle_us < 0 || cfg.initial_rx_settle_us > 1000000) {
+        throw std::invalid_argument(
+            "--initial-rx-settle-us must be between 0 and 1000000");
+    }
     if (cfg.udp_rx_mss == 0 || cfg.radio_tx_mss == 0) {
         throw std::invalid_argument("Streaming MSS values must be positive");
     }
@@ -653,9 +861,10 @@ RunnerConfig parse_args(int argc, char** argv) {
         throw std::invalid_argument("--rfdc-settle-ms must be between 0 and 5000");
     }
     if (cfg.rf_environment != "unspecified" && cfg.rf_environment != "conducted" &&
+        cfg.rf_environment != "controlled-indoor-ota" &&
         cfg.rf_environment != "shielded-ota") {
         throw std::invalid_argument(
-            "--rf-environment must be conducted or shielded-ota");
+            "--rf-environment must be conducted, controlled-indoor-ota, or shielded-ota");
     }
     if (!std::isfinite(cfg.attenuation_db) ||
         (cfg.attenuation_db < 0.0 && cfg.attenuation_db != -1.0)) {
@@ -689,6 +898,9 @@ RunnerConfig parse_args(int argc, char** argv) {
     reject_whitespace_only(cfg.ssb_sha256, "--ssb-sha256");
     reject_whitespace_only(cfg.tx_sha256, "--tx-sha256");
     reject_whitespace_only(cfg.mat_reference_sha256, "--mat-reference-sha256");
+    reject_whitespace_only(cfg.waveform_catalog_sha256, "--waveform-catalog-sha256");
+    reject_whitespace_only(cfg.post_decoder_sha256, "--post-decoder-sha256");
+    reject_whitespace_only(cfg.decoder_self_test_sha256, "--decoder-self-test-sha256");
     if (cfg.sequence_position < 0) {
         throw std::invalid_argument("--sequence-position cannot be negative");
     }
@@ -709,6 +921,9 @@ RunnerConfig parse_args(int argc, char** argv) {
     normalize_sha256(cfg.ssb_sha256, "--ssb-sha256");
     normalize_sha256(cfg.tx_sha256, "--tx-sha256");
     normalize_sha256(cfg.mat_reference_sha256, "--mat-reference-sha256");
+    normalize_sha256(cfg.waveform_catalog_sha256, "--waveform-catalog-sha256");
+    normalize_sha256(cfg.post_decoder_sha256, "--post-decoder-sha256");
+    normalize_sha256(cfg.decoder_self_test_sha256, "--decoder-self-test-sha256");
 
     const bool normal_rx = cfg.rx_split == SPLIT_6 || cfg.rx_split == SPLIT_7_3 ||
                            cfg.rx_split == SPLIT_7_2 || cfg.rx_split == SPLIT_7_2x ||
@@ -732,6 +947,10 @@ RunnerConfig parse_args(int argc, char** argv) {
         throw std::invalid_argument(
             "--rearm-rx-per-packet is currently supported only with --mode loopback");
     }
+    if (cfg.rearm_before_first_packet && !cfg.rearm_rx_per_packet) {
+        throw std::invalid_argument(
+            "--rearm-before-first-packet requires --rearm-rx-per-packet");
+    }
     if (cfg.reinit_platform_per_packet && cfg.mode != "loopback") {
         throw std::invalid_argument(
             "--reinit-platform-per-packet is currently supported only with --mode loopback");
@@ -753,11 +972,11 @@ RunnerConfig parse_args(int argc, char** argv) {
     if (hardware_tx && !cfg.rf_path_confirmed) {
         throw std::invalid_argument(
             "Refusing RF transmission without --rf-path-confirmed. "
-            "Confirm the matching XM655 balun path and a conducted or shielded setup first.");
+            "Confirm the matching XM655 balun path and declared RF setup first.");
     }
     if (hardware_tx && cfg.rf_environment == "unspecified") {
         throw std::invalid_argument(
-            "RF transmission requires --rf-environment conducted or shielded-ota");
+            "RF transmission requires an explicit --rf-environment");
     }
     if (hardware_tx && cfg.rf_environment == "conducted" && cfg.attenuation_db < 20.0) {
         throw std::invalid_argument(
@@ -796,7 +1015,7 @@ RunnerConfig parse_args(int argc, char** argv) {
         protocol_mismatch(cfg.tx_split != SPLIT_7_3, "--tx-split 7.3");
         protocol_mismatch(cfg.mod_order != MOD_QPSK, "--mod QPSK");
         protocol_mismatch(cfg.n_re != 73, "--n-re 73");
-        protocol_mismatch(cfg.rate_x1024 != 490, "--rate 490/1024");
+        protocol_mismatch(cfg.code_rate_x1024 != 490, "--code-rate 490/1024");
         protocol_mismatch(cfg.bandwidth_mode != BW_MODE_HIGH, "--bandwidth high");
         protocol_mismatch(std::fabs(cfg.tx_ifs) > 1e-9f, "--tx-ifs 0");
         protocol_mismatch(cfg.packets != 5, "--packets 5");
@@ -981,8 +1200,29 @@ void write_manifest(const RunnerConfig& cfg, const RunRecord& record) {
         out << "]";
     };
 
+    auto write_nic_snapshot = [&](const NicSnapshot& snapshot, int indent) {
+        const std::string padding(static_cast<size_t>(indent), ' ');
+        out << "{\n";
+        out << padding << "  \"valid\": "
+            << (snapshot.valid ? "true" : "false") << ",\n";
+        out << padding << "  \"interface\": \""
+            << json_escape(snapshot.interface_name) << "\",\n";
+        out << padding << "  \"error\": \""
+            << json_escape(snapshot.error) << "\",\n";
+        out << padding << "  \"monotonic_timestamp_ns\": "
+            << snapshot.monotonic_timestamp_ns << ",\n";
+        out << padding << "  \"counters\": {";
+        size_t counter_index = 0;
+        for (const auto& counter : snapshot.counters) {
+            if (counter_index++) out << ", ";
+            out << "\"" << json_escape(counter.first) << "\": "
+                << counter.second;
+        }
+        out << "}\n" << padding << "}";
+    };
+
     out << "{\n";
-    out << "  \"schema_version\": 4,\n";
+    out << "  \"schema_version\": 5,\n";
     out << "  \"experiment_name\": \"" << json_escape(cfg.experiment_name) << "\",\n";
     out << "  \"mode\": \"" << json_escape(cfg.mode) << "\",\n";
     out << "  \"created_local\": \"" << json_escape(record.started_local) << "\",\n";
@@ -1009,6 +1249,12 @@ void write_manifest(const RunnerConfig& cfg, const RunRecord& record) {
     out << "      \"tx_sha256\": \"" << json_escape(cfg.tx_sha256) << "\",\n";
     out << "      \"mat_reference_sha256\": \""
         << json_escape(cfg.mat_reference_sha256) << "\",\n";
+    out << "      \"waveform_catalog_sha256\": \""
+        << json_escape(cfg.waveform_catalog_sha256) << "\",\n";
+    out << "      \"post_decoder_sha256\": \""
+        << json_escape(cfg.post_decoder_sha256) << "\",\n";
+    out << "      \"decoder_self_test_sha256\": \""
+        << json_escape(cfg.decoder_self_test_sha256) << "\",\n";
     out << "      \"verified_before_hardware\": "
         << (record.artifact_hashes_verified ? "true" : "false") << ",\n";
     out << "      \"actual_runner_sha256\": \""
@@ -1138,8 +1384,14 @@ void write_manifest(const RunnerConfig& cfg, const RunRecord& record) {
     out << "    \"tx_split\": \"" << split_name(cfg.tx_split) << "\",\n";
     out << "    \"modulation\": \"" << modulation_name(cfg.mod_order) << "\",\n";
     out << "    \"mod_order\": " << static_cast<int>(cfg.mod_order) << ",\n";
-    out << "    \"rate\": " << std::setprecision(12) << cfg.rate << ",\n";
-    out << "    \"rate_x1024\": " << cfg.rate_x1024 << ",\n";
+    out << "    \"code_rate\": \"" << cfg.code_rate_x1024 << "/1024\",\n";
+    out << "    \"code_rate_x1024\": " << cfg.code_rate_x1024 << ",\n";
+    out << "    \"legacy_rate_cli_used\": "
+        << (cfg.legacy_rate_option_used ? "true" : "false") << ",\n";
+    out << "    \"rate\": " << std::setprecision(12)
+        << static_cast<double>(cfg.code_rate_x1024) / 1024.0 << ",\n";
+    out << "    \"rate_x1024\": " << cfg.code_rate_x1024 << ",\n";
+    out << "    \"legacy_rate_fields_deprecated\": true,\n";
     out << "    \"n_re\": " << cfg.n_re << ",\n";
     out << "    \"bandwidth_mode\": \"" << bandwidth_name(cfg.bandwidth_mode) << "\",\n";
     out << "    \"tx_ifs\": " << cfg.tx_ifs << "\n";
@@ -1149,7 +1401,41 @@ void write_manifest(const RunnerConfig& cfg, const RunRecord& record) {
     out << "    \"udp_rx_ifg\": " << cfg.udp_rx_ifg << ",\n";
     out << "    \"radio_tx_mss\": " << cfg.radio_tx_mss << ",\n";
     out << "    \"radio_tx_ifg\": " << cfg.radio_tx_ifg << ",\n";
-    out << "    \"inter_packet_us\": " << cfg.inter_packet_us << "\n";
+    out << "    \"inter_packet_us\": " << cfg.inter_packet_us << ",\n";
+    out << "    \"transport_instrumentation\": {\n";
+    out << "      \"enabled\": true,\n";
+    out << "      \"receiver\": \"recvmsg(MSG_TRUNC)\",\n";
+    out << "      \"fragment_policy\": \"exact ordered datagram lengths derived from rx_bytes and udp_rx_mss\",\n";
+    const uint64_t transport_expected_bytes =
+        cfg.expected_rx_bytes_per_packet != 0
+            ? cfg.expected_rx_bytes_per_packet
+            : record.rx_bytes_per_packet;
+    const uint64_t expected_datagram_count =
+        cfg.udp_rx_mss == 0
+            ? 0
+            : (transport_expected_bytes + cfg.udp_rx_mss - 1) /
+                cfg.udp_rx_mss;
+    out << "      \"expected_datagram_count\": "
+        << expected_datagram_count << ",\n";
+    out << "      \"expected_fragment_lengths\": [";
+    for (uint64_t i = 0; i < expected_datagram_count; ++i) {
+        if (i) out << ", ";
+        const uint64_t offset = i * cfg.udp_rx_mss;
+        out << std::min<uint64_t>(
+            cfg.udp_rx_mss, transport_expected_bytes - offset);
+    }
+    out << "],\n";
+    out << "      \"partial_timeout_action\": \"abort run and mark socket desynchronized\",\n";
+    out << "      \"socket_overflow_source\": \"SO_RXQ_OVFL ancillary counter\",\n";
+    out << "      \"network_interface\": \""
+        << json_escape(record.network_interface) << "\",\n";
+    out << "      \"nic_start\": ";
+    write_nic_snapshot(record.nic_start, 6);
+    out << ",\n";
+    out << "      \"nic_end\": ";
+    write_nic_snapshot(record.nic_end, 6);
+    out << "\n";
+    out << "    }\n";
     out << "  },\n";
     out << "  \"metadata_flags\": {\n";
     out << "    \"channel_estimation\": " << (cfg.ce_enable ? "true" : "false") << ",\n";
@@ -1164,6 +1450,8 @@ void write_manifest(const RunnerConfig& cfg, const RunRecord& record) {
     out << "    \"warmup_packets\": " << cfg.warmup_packets << ",\n";
     out << "    \"rearm_rx_per_packet\": "
         << (cfg.rearm_rx_per_packet ? "true" : "false") << ",\n";
+    out << "    \"rearm_before_first_packet\": "
+        << (cfg.rearm_before_first_packet ? "true" : "false") << ",\n";
     out << "    \"reinit_platform_per_packet\": "
         << (cfg.reinit_platform_per_packet ? "true" : "false") << ",\n";
     out << "    \"reconfigure_radio_per_packet\": "
@@ -1171,12 +1459,17 @@ void write_manifest(const RunnerConfig& cfg, const RunRecord& record) {
     out << "    \"reconfigure_digital_per_packet\": "
         << (cfg.reconfigure_digital_per_packet ? "true" : "false") << ",\n";
     out << "    \"rx_rearm_us\": " << cfg.rx_rearm_us << ",\n";
+    out << "    \"initial_rx_settle_us\": " << cfg.initial_rx_settle_us << ",\n";
     out << "    \"inter_packet_us\": " << cfg.inter_packet_us << ",\n";
     out << "    \"transmitted_waveforms\": " << record.transmitted_waveforms << ",\n";
     out << "    \"received_packets\": " << record.received_packets << ",\n";
     out << "    \"receive_failures\": " << record.receive_failures << ",\n";
+    out << "    \"transport_desynchronizations\": "
+        << record.transport_desynchronizations << ",\n";
     out << "    \"valid_channel_estimation_packets\": "
         << record.valid_channel_estimation_packets << ",\n";
+    out << "    \"expected_rx_bytes_per_packet\": "
+        << cfg.expected_rx_bytes_per_packet << ",\n";
     out << "    \"rx_bytes_per_packet\": " << record.rx_bytes_per_packet << ",\n";
     out << "    \"channel_estimation_bytes_per_packet\": " << record.channel_estimation_bytes_per_packet << ",\n";
     out << "    \"raw_packet_dtype\": \"uint8\",\n";
@@ -1204,6 +1497,9 @@ void write_manifest(const RunnerConfig& cfg, const RunRecord& record) {
     out << ",\n";
     out << "    \"channel_estimation\": ";
     write_string_array(record.channel_estimation_files);
+    out << ",\n";
+    out << "    \"transport_diagnostics\": ";
+    write_string_array(record.transport_files);
     out << "\n";
     out << "  },\n";
     out << "  \"measurements\": {\n";
@@ -1278,16 +1574,19 @@ RunRecord prepare_result_dirs(const RunnerConfig& cfg) {
     }
     record.raw_dir = record.result_dir / "raw";
     record.metadata_dir = record.result_dir / "metadata";
+    record.transport_dir = record.result_dir / "transport";
     record.log_path = record.result_dir / "run.log";
     record.manifest_path = record.result_dir / "manifest.json";
 
     fs::create_directories(record.raw_dir);
     fs::create_directories(record.metadata_dir);
+    fs::create_directories(record.transport_dir);
     return record;
 }
 
 std::string waveform_path(const RunnerConfig& cfg, uint8_t split) {
-    fs::path relative = fs::path(get_waveform_filename(cfg.mod_order, cfg.n_re, cfg.rate, split)).relative_path();
+    fs::path relative = fs::path(get_waveform_filename(
+        cfg.mod_order, cfg.n_re, cfg.code_rate_x1024, split)).relative_path();
     return (fs::path(cfg.tx_data_root) / relative).string();
 }
 
@@ -1307,25 +1606,56 @@ uintmax_t validate_waveform_file(const fs::path& path, const std::string& label)
 }
 
 void resolve_and_validate_waveforms(const RunnerConfig& cfg, RunRecord& record) {
+    if (cfg.bandwidth_mode != BW_MODE_HIGH) {
+        throw std::runtime_error(
+            "No catalog-validated BW_MODE_LOW waveform/reference mapping exists. "
+            "The filename selector has no BW dimension, so refusing substitution.");
+    }
     record.ssb_waveform = waveform_path(cfg, SSB_FILE);
     record.tx_waveform = waveform_path(cfg, cfg.tx_split);
     record.ssb_source_file_bytes = validate_waveform_file(record.ssb_waveform, "SSB");
     record.tx_source_file_bytes = validate_waveform_file(record.tx_waveform, "TX");
-    record.mat_reference_path =
-        (fs::path(record.tx_waveform).parent_path() / "slotFR2_CH1.mat").string();
-    if (cfg.experiment_protocol == kDirectRfAbProtocol) {
-        record.mat_reference_file_bytes =
-            validate_waveform_file(record.mat_reference_path, "MATLAB reference");
+    const fs::path profile_dir = fs::path(record.tx_waveform).parent_path();
+    const std::vector<fs::path> reference_candidates = {
+        profile_dir / "slotFR2_CH1.mat",
+        profile_dir / ("slotFR2_CH1_NRE" + std::to_string(cfg.n_re) + ".mat")
+    };
+    for (const auto& candidate : reference_candidates) {
+        std::error_code ec;
+        if (fs::is_regular_file(candidate, ec) && !ec) {
+            record.mat_reference_path = candidate.string();
+            break;
+        }
     }
+    if (record.mat_reference_path.empty()) {
+        throw std::runtime_error(
+            "No normal-TX MATLAB reference mapping for modulation=" +
+            modulation_name(cfg.mod_order) + ", n_re=" + std::to_string(cfg.n_re) +
+            ", code_rate=" + std::to_string(cfg.code_rate_x1024) +
+            "/1024 below " + profile_dir.string() +
+            ". Accelerator-only MAT files are not substitutes for normal TX.");
+    }
+    record.mat_reference_file_bytes =
+        validate_waveform_file(record.mat_reference_path, "MATLAB reference");
 }
 
-void verify_protocol_artifact_hashes(const RunnerConfig& cfg, RunRecord& record) {
-    if (cfg.experiment_protocol != kDirectRfAbProtocol) return;
-
+void compute_and_verify_artifact_hashes(const RunnerConfig& cfg, RunRecord& record) {
     record.actual_runner_sha256 = sha256_file(fs::absolute(cfg.runner_executable));
     record.actual_ssb_sha256 = sha256_file(record.ssb_waveform);
     record.actual_tx_sha256 = sha256_file(record.tx_waveform);
     record.actual_mat_reference_sha256 = sha256_file(record.mat_reference_path);
+
+    const bool any_expected = !cfg.runner_sha256.empty() || !cfg.ssb_sha256.empty() ||
+                              !cfg.tx_sha256.empty() ||
+                              !cfg.mat_reference_sha256.empty();
+    const bool all_expected = !cfg.runner_sha256.empty() && !cfg.ssb_sha256.empty() &&
+                              !cfg.tx_sha256.empty() &&
+                              !cfg.mat_reference_sha256.empty();
+    if (any_expected && !all_expected) {
+        throw std::runtime_error(
+            "Artifact pinning requires runner, SSB, TX, and MATLAB reference SHA-256 values together");
+    }
+    if (!all_expected) return;
 
     auto require_hash = [](const std::string& actual, const std::string& expected,
                            const std::string& label) {
@@ -1351,6 +1681,197 @@ void save_packet(RunRecord& record, const fs::path& path, const std::vector<uint
 void save_channel_estimation(RunRecord& record, const fs::path& path, const std::vector<uint8_t>& data) {
     writeBinaryFile(path.string(), data);
     record.channel_estimation_files.push_back(relative_to_cwd(path));
+}
+
+void save_transport_report(
+    RunRecord& record,
+    const RunnerConfig& cfg,
+    int packet_index,
+    const helix::udp_receive_report& report,
+    const PacketControlTimeline& timeline,
+    const NicSnapshot& nic_before,
+    const NicSnapshot& nic_after)
+{
+    const fs::path path =
+        record.transport_dir /
+        ("Packet_" + std::to_string(packet_index) + "_transport.json");
+    const fs::path temporary = path.string() + ".tmp";
+    std::ofstream out(temporary, std::ios::trunc);
+    if (!out.is_open()) {
+        throw std::runtime_error(
+            "Could not open transport diagnostic: " + temporary.string());
+    }
+
+    auto write_counter_map = [&](const std::map<std::string, uint64_t>& counters) {
+        out << "{";
+        size_t index = 0;
+        for (const auto& counter : counters) {
+            if (index++) out << ", ";
+            out << "\"" << json_escape(counter.first) << "\": "
+                << counter.second;
+        }
+        out << "}";
+    };
+    auto write_nic = [&](const NicSnapshot& snapshot) {
+        out << "{";
+        out << "\"valid\": " << (snapshot.valid ? "true" : "false") << ", ";
+        out << "\"interface\": \"" << json_escape(snapshot.interface_name)
+            << "\", ";
+        out << "\"error\": \"" << json_escape(snapshot.error) << "\", ";
+        out << "\"monotonic_timestamp_ns\": "
+            << snapshot.monotonic_timestamp_ns << ", ";
+        out << "\"counters\": ";
+        write_counter_map(snapshot.counters);
+        out << "}";
+    };
+
+    std::map<std::string, uint64_t> nic_delta;
+    if (nic_before.valid && nic_after.valid &&
+        nic_before.interface_name == nic_after.interface_name) {
+        for (const auto& after : nic_after.counters) {
+            const auto before = nic_before.counters.find(after.first);
+            if (before != nic_before.counters.end() &&
+                after.second >= before->second) {
+                nic_delta[after.first] = after.second - before->second;
+            }
+        }
+    }
+
+    out << "{\n";
+    const int64_t first_datagram_ns =
+        report.datagrams.empty()
+            ? 0
+            : report.datagrams.front().monotonic_timestamp_ns;
+    const int64_t tx_to_first_datagram_ns =
+        timeline.tx_complete_ns > 0 && first_datagram_ns > 0
+            ? first_datagram_ns - timeline.tx_complete_ns
+            : 0;
+    const int64_t rx_enable_to_tx_ns =
+        timeline.rx_enable_return_ns > 0 && timeline.tx_start_ns > 0
+            ? timeline.tx_start_ns - timeline.rx_enable_return_ns
+            : 0;
+
+    out << "  \"schema_version\": 2,\n";
+    out << "  \"packet_index_zero_based\": " << packet_index << ",\n";
+    out << "  \"packet_position_one_based\": " << packet_index + 1 << ",\n";
+    out << "  \"profile\": {\n";
+    out << "    \"rx_split\": \"" << split_name(cfg.rx_split) << "\",\n";
+    out << "    \"tx_split\": \"" << split_name(cfg.tx_split) << "\",\n";
+    out << "    \"modulation\": \"" << modulation_name(cfg.mod_order)
+        << "\",\n";
+    out << "    \"code_rate\": \"" << cfg.code_rate_x1024
+        << "/1024\",\n";
+    out << "    \"n_re\": " << cfg.n_re << ",\n";
+    out << "    \"udp_rx_mss\": " << cfg.udp_rx_mss << "\n";
+    out << "  },\n";
+    out << "  \"control_timeline\": {\n";
+    out << "    \"clock\": \"host_monotonic\",\n";
+    out << "    \"host_command_timestamps_only\": true,\n";
+    out << "    \"rearm_applied\": "
+        << (timeline.rearm_applied ? "true" : "false") << ",\n";
+    out << "    \"rx_disable_command_ns\": "
+        << timeline.rx_disable_command_ns << ",\n";
+    out << "    \"rx_disable_return_ns\": "
+        << timeline.rx_disable_return_ns << ",\n";
+    out << "    \"rx_enable_command_ns\": "
+        << timeline.rx_enable_command_ns << ",\n";
+    out << "    \"rx_enable_return_ns\": "
+        << timeline.rx_enable_return_ns << ",\n";
+    out << "    \"tx_start_ns\": " << timeline.tx_start_ns << ",\n";
+    out << "    \"tx_complete_ns\": " << timeline.tx_complete_ns << ",\n";
+    out << "    \"receive_start_ns\": "
+        << timeline.receive_start_ns << ",\n";
+    out << "    \"receive_complete_ns\": "
+        << timeline.receive_complete_ns << ",\n";
+    out << "    \"first_datagram_ns\": " << first_datagram_ns << ",\n";
+    out << "    \"rx_enable_return_to_tx_start_ns\": "
+        << rx_enable_to_tx_ns << ",\n";
+    out << "    \"tx_complete_to_first_datagram_ns\": "
+        << tx_to_first_datagram_ns << "\n";
+    out << "  },\n";
+    out << "  \"receive\": {\n";
+    out << "    \"status\": \""
+        << helix::udp_receive_status_name(report.status) << "\",\n";
+    out << "    \"error\": \"" << json_escape(report.error) << "\",\n";
+    out << "    \"errno\": " << report.error_number << ",\n";
+    out << "    \"desynchronized\": "
+        << (report.desynchronized ? "true" : "false") << ",\n";
+    out << "    \"expected_bytes\": " << report.expected_bytes << ",\n";
+    out << "    \"received_bytes\": " << report.received_bytes << ",\n";
+    out << "    \"expected_datagram_count\": "
+        << report.expected_datagram_lengths.size() << ",\n";
+    out << "    \"observed_datagram_count\": "
+        << report.datagrams.size() << ",\n";
+    out << "    \"expected_fragment_lengths\": [";
+    for (size_t i = 0; i < report.expected_datagram_lengths.size(); ++i) {
+        if (i) out << ", ";
+        out << report.expected_datagram_lengths[i];
+    }
+    out << "],\n";
+    out << "    \"socket_counters\": {\n";
+    out << "      \"so_rcvbuf_bytes\": "
+        << report.socket_receive_buffer_bytes << ",\n";
+    out << "      \"so_rxq_ovfl_enabled\": "
+        << (report.socket_overflow_reporting_enabled ? "true" : "false")
+        << ",\n";
+    out << "      \"so_rxq_ovfl_start\": " << report.overflow_start
+        << ",\n";
+    out << "      \"so_rxq_ovfl_end\": " << report.overflow_end
+        << ",\n";
+    out << "      \"so_rxq_ovfl_delta\": "
+        << static_cast<uint32_t>(
+               report.overflow_end - report.overflow_start)
+        << "\n";
+    out << "    }\n";
+    out << "  },\n";
+    out << "  \"datagrams\": [\n";
+    for (size_t i = 0; i < report.datagrams.size(); ++i) {
+        const auto& datagram = report.datagrams[i];
+        out << "    {\"index\": " << datagram.index
+            << ", \"expected_bytes\": " << datagram.expected_bytes
+            << ", \"wire_bytes\": " << datagram.wire_bytes
+            << ", \"copied_bytes\": " << datagram.copied_bytes
+            << ", \"cumulative_offset\": " << datagram.cumulative_offset
+            << ", \"monotonic_timestamp_ns\": "
+            << datagram.monotonic_timestamp_ns
+            << ", \"source_ip\": \"" << json_escape(datagram.source_ip)
+            << "\", \"source_port\": " << datagram.source_port
+            << ", \"truncated\": "
+            << (datagram.truncated ? "true" : "false")
+            << ", \"overflow_counter_present\": "
+            << (datagram.overflow_counter_present ? "true" : "false")
+            << ", \"rxq_overflow\": " << datagram.rxq_overflow << "}";
+        if (i + 1 != report.datagrams.size()) out << ",";
+        out << "\n";
+    }
+    out << "  ],\n";
+    out << "  \"nic\": {\n";
+    out << "    \"before\": ";
+    write_nic(nic_before);
+    out << ",\n";
+    out << "    \"after\": ";
+    write_nic(nic_after);
+    out << ",\n";
+    out << "    \"delta\": ";
+    write_counter_map(nic_delta);
+    out << "\n";
+    out << "  }\n";
+    out << "}\n";
+    out.flush();
+    if (!out) {
+        throw std::runtime_error(
+            "Failed while writing transport diagnostic: " +
+            temporary.string());
+    }
+    out.close();
+    std::error_code rename_error;
+    fs::rename(temporary, path, rename_error);
+    if (rename_error) {
+        throw std::runtime_error(
+            "Could not publish transport diagnostic " + path.string() +
+            ": " + rename_error.message());
+    }
+    record.transport_files.push_back(relative_to_cwd(path));
 }
 
 uint32_t read_stable_register(helix::helix& radio, uint32_t address,
@@ -1532,8 +2053,9 @@ void configure_digital_platform(const RunnerConfig& cfg, helix::helix& radio) {
     stream_config.radio_tx_ifg = cfg.radio_tx_ifg;
     radio.control->set_streaming_param(stream_config);
 
-    radio.control->configure_radio(cfg.rx_split, cfg.tx_split, cfg.bandwidth_mode,
-                                   cfg.n_re, cfg.mod_order, cfg.rate, cfg.tx_ifs);
+    radio.control->configure_radio(
+        cfg.rx_split, cfg.tx_split, cfg.bandwidth_mode, cfg.n_re, cfg.mod_order,
+        static_cast<float>(cfg.code_rate_x1024) / 1024.0f, cfg.tx_ifs);
 }
 
 void configure_platform(const RunnerConfig& cfg, RunRecord& record,
@@ -1561,7 +2083,7 @@ void configure_platform(const RunnerConfig& cfg, RunRecord& record,
            << "; DAC(0,0) NCO=" << cfg.dac_nco_request_mhz
            << " MHz, ADC(2,0) NCO=" << cfg.adc_nco_request_mhz << " MHz.";
     write_log(log, rf_log.str());
-    write_log(log, "RFDC commands are fire-and-forget; verify application using UART and/or a spectrum analyzer.");
+    write_log(log, "RFDC commands are fire-and-forget; raw register readback is the host-side verification boundary.");
 }
 
 void run_loopback(const RunnerConfig& cfg, RunRecord& record, std::ofstream& log) {
@@ -1571,7 +2093,7 @@ void run_loopback(const RunnerConfig& cfg, RunRecord& record, std::ofstream& log
     }
 
     resolve_and_validate_waveforms(cfg, record);
-    verify_protocol_artifact_hashes(cfg, record);
+    compute_and_verify_artifact_hashes(cfg, record);
 
     write_log(log, "Reading SSB waveform: " + record.ssb_waveform);
     std::vector<int16_t> ssb = load_waveform_from_file(record.ssb_waveform);
@@ -1596,6 +2118,14 @@ void run_loopback(const RunnerConfig& cfg, RunRecord& record, std::ofstream& log
 
     auto radio_parameters = radio.control->get_radio_config();
     record.rx_bytes_per_packet = radio.control->get_num_of_rx_bytes(cfg.rx_split);
+    if (cfg.expected_rx_bytes_per_packet != 0 &&
+        record.rx_bytes_per_packet != cfg.expected_rx_bytes_per_packet) {
+        throw std::runtime_error(
+            "Configured RX packet size " +
+            std::to_string(record.rx_bytes_per_packet) +
+            " does not match wrapper contract " +
+            std::to_string(cfg.expected_rx_bytes_per_packet));
+    }
     record.channel_estimation_bytes_per_packet = radio_parameters->ofdm.num_sc * 4;
     helix::slot_str rx_data(record.rx_bytes_per_packet, record.channel_estimation_bytes_per_packet);
 
@@ -1606,9 +2136,16 @@ void run_loopback(const RunnerConfig& cfg, RunRecord& record, std::ofstream& log
         record.transmitted_waveforms++;
     }
     radio.control->enable_rx_radio(true);
+    if (cfg.initial_rx_settle_us > 0) {
+        write_log(log, "Waiting " + std::to_string(cfg.initial_rx_settle_us) +
+                       " us after initial RX enable before measured TX.");
+        std::this_thread::sleep_for(
+            std::chrono::microseconds(cfg.initial_rx_settle_us));
+    }
 
     try {
         for (int i = 0; i < cfg.packets; ++i) {
+            PacketControlTimeline timeline;
             if (i > 0) {
                 if (cfg.reinit_platform_per_packet) {
                     radio.control->enable_rx_radio(false);
@@ -1638,21 +2175,64 @@ void run_loopback(const RunnerConfig& cfg, RunRecord& record, std::ofstream& log
                     std::this_thread::sleep_for(
                         std::chrono::microseconds(cfg.rx_rearm_us));
                 } else if (cfg.rearm_rx_per_packet) {
+                    timeline.rearm_applied = true;
+                    timeline.rx_disable_command_ns =
+                        monotonic_timestamp_ns();
                     radio.control->enable_rx_radio(false);
+                    timeline.rx_disable_return_ns =
+                        monotonic_timestamp_ns();
                     std::this_thread::sleep_for(
                         std::chrono::microseconds(cfg.rx_rearm_us));
+                    timeline.rx_enable_command_ns =
+                        monotonic_timestamp_ns();
                     radio.control->enable_rx_radio(true);
+                    timeline.rx_enable_return_ns =
+                        monotonic_timestamp_ns();
                     std::this_thread::sleep_for(
                         std::chrono::microseconds(cfg.rx_rearm_us));
                 }
+            } else if (cfg.rearm_before_first_packet) {
+                timeline.rearm_applied = true;
+                timeline.rx_disable_command_ns = monotonic_timestamp_ns();
+                radio.control->enable_rx_radio(false);
+                timeline.rx_disable_return_ns = monotonic_timestamp_ns();
+                std::this_thread::sleep_for(
+                    std::chrono::microseconds(cfg.rx_rearm_us));
+                timeline.rx_enable_command_ns = monotonic_timestamp_ns();
+                radio.control->enable_rx_radio(true);
+                timeline.rx_enable_return_ns = monotonic_timestamp_ns();
+                std::this_thread::sleep_for(
+                    std::chrono::microseconds(cfg.rx_rearm_us));
             }
+            const NicSnapshot nic_before =
+                capture_nic_snapshot(record.network_interface);
+            timeline.tx_start_ns = monotonic_timestamp_ns();
             if (!radio.stream->transmit(tx_data.data(), tx_data.size() * sizeof(int16_t))) {
                 throw std::runtime_error("TX trigger/data send failed for packet " + std::to_string(i));
             }
+            timeline.tx_complete_ns = monotonic_timestamp_ns();
             record.transmitted_waveforms++;
+            timeline.receive_start_ns = monotonic_timestamp_ns();
             const bool receive_ok = radio.stream->receive(
                 &rx_data, record.rx_bytes_per_packet,
                 cfg.ce_enable, cfg.energy_enable, cfg.cfo_enable);
+            timeline.receive_complete_ns = monotonic_timestamp_ns();
+            const NicSnapshot nic_after =
+                capture_nic_snapshot(record.network_interface);
+            save_transport_report(
+                record, cfg, i, rx_data.transport, timeline,
+                nic_before, nic_after);
+
+            if (rx_data.transport.desynchronized) {
+                record.transport_desynchronizations++;
+                throw std::runtime_error(
+                    "RX transport desynchronized at packet " +
+                    std::to_string(i) + ": " +
+                    helix::udp_receive_status_name(rx_data.transport.status) +
+                    (rx_data.transport.error.empty()
+                        ? std::string()
+                        : " (" + rx_data.transport.error + ")"));
+            }
 
             if (!receive_ok) {
                 record.receive_failures++;
@@ -1729,6 +2309,14 @@ void run_sensing_ce(const RunnerConfig& cfg, RunRecord& record, std::ofstream& l
 
     auto radio_parameters = radio.control->get_radio_config();
     record.rx_bytes_per_packet = radio.control->get_num_of_rx_bytes(cfg.rx_split);
+    if (cfg.expected_rx_bytes_per_packet != 0 &&
+        record.rx_bytes_per_packet != cfg.expected_rx_bytes_per_packet) {
+        throw std::runtime_error(
+            "Configured RX packet size " +
+            std::to_string(record.rx_bytes_per_packet) +
+            " does not match wrapper contract " +
+            std::to_string(cfg.expected_rx_bytes_per_packet));
+    }
     record.channel_estimation_bytes_per_packet = radio_parameters->ofdm.num_sc * 4;
     helix::slot_str rx_data(record.rx_bytes_per_packet, record.channel_estimation_bytes_per_packet);
     std::vector<uint8_t> flattened_ce;
@@ -1737,9 +2325,27 @@ void run_sensing_ce(const RunnerConfig& cfg, RunRecord& record, std::ofstream& l
     radio.control->enable_rx_radio(true);
     try {
         for (int i = 0; i < cfg.packets; ++i) {
+            const NicSnapshot nic_before =
+                capture_nic_snapshot(record.network_interface);
             const bool receive_ok = radio.stream->receive(
                 &rx_data, record.rx_bytes_per_packet, true,
                 cfg.energy_enable, cfg.cfo_enable);
+            const NicSnapshot nic_after =
+                capture_nic_snapshot(record.network_interface);
+            const PacketControlTimeline timeline;
+            save_transport_report(
+                record, cfg, i, rx_data.transport, timeline,
+                nic_before, nic_after);
+            if (rx_data.transport.desynchronized) {
+                record.transport_desynchronizations++;
+                throw std::runtime_error(
+                    "Sensing RX transport desynchronized at packet " +
+                    std::to_string(i) + ": " +
+                    helix::udp_receive_status_name(rx_data.transport.status) +
+                    (rx_data.transport.error.empty()
+                        ? std::string()
+                        : " (" + rx_data.transport.error + ")"));
+            }
             if (!receive_ok) {
                 record.receive_failures++;
                 write_log(log, "Sensing RX packet " + std::to_string(i) +
@@ -1800,6 +2406,16 @@ int main(int argc, char** argv) {
         RunnerConfig cfg = parse_args(argc, argv);
         RunRecord record = prepare_result_dirs(cfg);
         populate_expected_rfdc_words(cfg, record);
+        record.network_interface = cfg.network_interface.empty()
+            ? resolve_network_interface(cfg.ip)
+            : cfg.network_interface;
+        if (!record.network_interface.empty() &&
+            !safe_interface_name(record.network_interface)) {
+            throw std::invalid_argument(
+                "Invalid --network-interface value: " +
+                record.network_interface);
+        }
+        record.nic_start = capture_nic_snapshot(record.network_interface);
         std::ofstream log(record.log_path);
         if (!log.is_open()) {
             throw std::runtime_error("Could not open log file: " + record.log_path.string());
@@ -1808,6 +2424,13 @@ int main(int argc, char** argv) {
         write_log(log, "HELIX experiment runner started.");
         write_log(log, "Result directory: " + record.result_dir.string());
         write_log(log, "Selected RF profile " + rf_profile_summary(cfg));
+        write_log(
+            log,
+            "Transport instrumentation: recvmsg(MSG_TRUNC), exact fragment shape, "
+            "SO_RXQ_OVFL; route interface=" +
+                (record.network_interface.empty()
+                    ? std::string("<unresolved>")
+                    : record.network_interface));
         if (cfg.rf_path_confirmed) {
             std::ostringstream safety_log;
             safety_log << "RF path confirmed: environment=" << cfg.rf_environment;
@@ -1821,10 +2444,7 @@ int main(int argc, char** argv) {
             if (cfg.dry_run) {
                 if (cfg.mode == "loopback" && !cfg.preflight_only) {
                     resolve_and_validate_waveforms(cfg, record);
-                    if (!cfg.runner_sha256.empty() || !cfg.ssb_sha256.empty() ||
-                        !cfg.tx_sha256.empty() || !cfg.mat_reference_sha256.empty()) {
-                        verify_protocol_artifact_hashes(cfg, record);
-                    }
+                    compute_and_verify_artifact_hashes(cfg, record);
                     const std::vector<int16_t> ssb = load_waveform_from_file(record.ssb_waveform);
                     const std::vector<int16_t> tx_data = load_waveform_from_file(record.tx_waveform);
                     if (ssb.empty() || tx_data.empty()) {
@@ -1848,6 +2468,7 @@ int main(int argc, char** argv) {
             record.capture_status = "failed";
             record.error_message = ex.what();
             record.finished_local = timestamp_string();
+            record.nic_end = capture_nic_snapshot(record.network_interface);
             write_log(log, "Run failed: " + record.error_message);
             try {
                 write_manifest(cfg, record);
@@ -1859,6 +2480,7 @@ int main(int argc, char** argv) {
         }
 
         record.finished_local = timestamp_string();
+        record.nic_end = capture_nic_snapshot(record.network_interface);
         write_manifest(cfg, record);
         write_log(log, "Wrote manifest: " + record.manifest_path.string());
         if (!cfg.dry_run && !cfg.preflight_only && cfg.require_all_packets &&

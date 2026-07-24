@@ -1,0 +1,1816 @@
+{
+  "schema_version": 1,
+  "scope": "repository n_re=145 artifacts; no waveform substitution",
+  "generated_by": "experiments/build_waveform_catalog.py",
+  "tx_data_root": "matlab/TX_data",
+  "terminology": {
+    "n_re": "HELIX grid units; active_subcarriers=n_re*12",
+    "code_rate": "LDPC code rate; not RFDC sample rate",
+    "rfdc_sample_rate_gsps": 3.93216
+  },
+  "rx6_hardware_decoder": {
+    "capability": "QPSK_ONLY_CURRENT_DESIGN",
+    "instantiated_ip": "xilinx.com:user:demapper_top:1.0",
+    "register_interface": "NumBLK only; no modulation-order input",
+    "source_evidence": [
+      "fpga/HELIX.tcl",
+      "fpga/IP_REPO/5G_TESTBED/DEMAPPER_5G_IP/src/demapper_top.vhd",
+      "fpga/IP_REPO/5G_TESTBED/DEMAPPER_5G_IP/src/demapper_top_wrp.vhd",
+      "lib/radio_control.cpp"
+    ],
+    "scope_note": "MAT reference construction can validate K/C and expected byte dimensions but cannot make higher-order QAM decodable by RX6."
+  },
+  "profiles": [
+    {
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "profile_directory": "matlab/TX_data/QPSK/N_RE_145_RATE_490",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+        "file_size_bytes": 751001,
+        "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262"
+      },
+      "accelerator_mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1HW_ACCEL.mat",
+        "file_size_bytes": 755344,
+        "sha256": "8fc6d2e4f12c19a4c9acf750c02e8ecf43d6109f6bfc8ab84fee2726aa571bc7"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 21504,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 3,
+        "expected_rx6_bytes": 2904,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "921/1024",
+      "code_rate_x1024": 921,
+      "profile_directory": "matlab/TX_data/QPSK/N_RE_145_RATE_921",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": null,
+      "normal_mat_reference": null,
+      "accelerator_mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_921/slotFR2_CH1HW_ACCEL.mat",
+        "file_size_bytes": 757915,
+        "sha256": "7d25759ba93c68cf765a98b40b8bf97b543f1a8c9a009299562769b8e1be3097"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 40976,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 5,
+        "expected_rx6_bytes": 5280,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "profile_directory": "matlab/TX_data/16QAM/N_RE_145_RATE_490",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 810995,
+        "sha256": "e91189a0174dea0a9d9006147f83f363f18145c87b37cbbf4e51d4e2f54ddcac"
+      },
+      "accelerator_mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 43032,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 6,
+        "expected_rx6_bytes": 5808,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "profile_directory": "matlab/TX_data/16QAM/N_RE_145_RATE_900",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 818290,
+        "sha256": "694369827a8890528c59a68cf6f73b8e3aaa3c7f473b29188eabb77144338bf6"
+      },
+      "accelerator_mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 79896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 10,
+        "expected_rx6_bytes": 10560,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "profile_directory": "matlab/TX_data/64QAM/N_RE_145_RATE_490",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 875875,
+        "sha256": "82c19e3d3eb7b3e1c9ede19048f221d97b7235456415498c2d7242bbfb5bc471"
+      },
+      "accelerator_mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 64552,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 8,
+        "expected_rx6_bytes": 8448,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "profile_directory": "matlab/TX_data/64QAM/N_RE_145_RATE_900",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 884954,
+        "sha256": "6c8a58a9c3a2fda329ce65635ec9967b9d1d409b322e8fdfc3648de0d2b30a5d"
+      },
+      "accelerator_mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 118896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 15,
+        "expected_rx6_bytes": 15840,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "profile_directory": "matlab/TX_data/256QAM/N_RE_145_RATE_490",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 941319,
+        "sha256": "70a399398b8e102dbac659923ecf1035338091e433fb37f3783ef5af76ed40f2"
+      },
+      "accelerator_mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 86040,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 11,
+        "expected_rx6_bytes": 11616,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "profile_directory": "matlab/TX_data/256QAM/N_RE_145_RATE_900",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 953346,
+        "sha256": "c57f5fcdfa81b0b37a1a0778cc84d70918b86c5fd936b0f68e54381715eb3489"
+      },
+      "accelerator_mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 159880,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 19,
+        "expected_rx6_bytes": 20064,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    }
+  ],
+  "cells": [
+    {
+      "artifact_class": "accelerator_only",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "FFT_ACCEL",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_FFT_ACCEL_TX1.txt",
+        "file_size_bytes": 325321,
+        "sha256": "5935f934f889f463caa76f5f69d29cb5081f84096b6a995bfa2b2db3c1caf1ca",
+        "sample_count_int16": 61888,
+        "payload_bytes_int16": 123776,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1HW_ACCEL.mat",
+        "file_size_bytes": 755344,
+        "sha256": "8fc6d2e4f12c19a4c9acf750c02e8ecf43d6109f6bfc8ab84fee2726aa571bc7"
+      },
+      "tx_artifact_status": "ACCELERATOR_ARTIFACT_PRESENT",
+      "current_selector_support": "HELPER_ONLY_NORMAL_RUNNER_REJECTS_ACCEL",
+      "current_decoder_support": "NOT_APPLICABLE_NORMAL_RX6",
+      "hardware_pilot_readiness": "NOT_APPLICABLE_NORMAL_TX_CAMPAIGN"
+    },
+    {
+      "artifact_class": "accelerator_only",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "LDPC_ACCEL",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_LDPC_ACCEL_TX1.txt",
+        "file_size_bytes": 284604,
+        "sha256": "028e6244efd83161511ba4a820fc0b43b8734c50b04f2c47fe3f4d5df9941f51",
+        "sample_count_int16": 43776,
+        "payload_bytes_int16": 87552,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1HW_ACCEL.mat",
+        "file_size_bytes": 755344,
+        "sha256": "8fc6d2e4f12c19a4c9acf750c02e8ecf43d6109f6bfc8ab84fee2726aa571bc7"
+      },
+      "tx_artifact_status": "ACCELERATOR_ARTIFACT_PRESENT",
+      "current_selector_support": "HELPER_ONLY_NORMAL_RUNNER_REJECTS_ACCEL",
+      "current_decoder_support": "NOT_APPLICABLE_NORMAL_RX6",
+      "hardware_pilot_readiness": "NOT_APPLICABLE_NORMAL_TX_CAMPAIGN"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2_TX1.txt",
+        "file_size_bytes": 284210,
+        "sha256": "a788d3e2c3becbe4fc274b33c36ee00a759002054d318d5610b73adfad2bb0f3",
+        "sample_count_int16": 43736,
+        "payload_bytes_int16": 87472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+        "file_size_bytes": 751001,
+        "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 21504,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 3,
+        "expected_rx6_bytes": 2904,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "READY_HOST_QPSK_5_PACKET_STRICT_REGRESSION",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "READY_EXISTING_RX6_REPLAY",
+      "hardware_pilot_readiness": "READY_AFTER_BUILD_AND_PHYSICAL_CONFIRMATION"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 313960,
+        "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+        "sample_count_int16": 48720,
+        "payload_bytes_int16": 97440,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+        "file_size_bytes": 751001,
+        "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 21504,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 3,
+        "expected_rx6_bytes": 2904,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "READY_HOST_QPSK_5_PACKET_STRICT_REGRESSION",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "READY_EXISTING_RX6_REPLAY",
+      "hardware_pilot_readiness": "READY_AFTER_BUILD_AND_PHYSICAL_CONFIRMATION"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.3_TX1.txt",
+        "file_size_bytes": 16831,
+        "sha256": "0b28bd0a58188b934d75b001e1c987e05429f6a82fcae4474b8c6f44a5e8b306",
+        "sample_count_int16": 2736,
+        "payload_bytes_int16": 5472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+        "file_size_bytes": 751001,
+        "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 21504,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 3,
+        "expected_rx6_bytes": 2904,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "READY_HOST_QPSK_5_PACKET_STRICT_REGRESSION",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "READY_EXISTING_RX6_REPLAY",
+      "hardware_pilot_readiness": "READY_AFTER_BUILD_AND_PHYSICAL_CONFIRMATION"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 329392,
+        "sha256": "e7a691fa342cc4ddf6a42615b90337601c739140c140d5fb1987a3e29194236e",
+        "sample_count_int16": 63936,
+        "payload_bytes_int16": 127872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+        "file_size_bytes": 751001,
+        "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 21504,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 3,
+        "expected_rx6_bytes": 2904,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "READY_HOST_QPSK_5_PACKET_STRICT_REGRESSION",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "READY_EXISTING_RX6_REPLAY",
+      "hardware_pilot_readiness": "READY_AFTER_BUILD_AND_PHYSICAL_CONFIRMATION"
+    },
+    {
+      "artifact_class": "accelerator_only",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "921/1024",
+      "code_rate_x1024": 921,
+      "tx_split": "FFT_ACCEL",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_921/slotFR2_CH1_FFT_ACCEL_TX1.txt",
+        "file_size_bytes": 323694,
+        "sha256": "47b370d35c930512c6646fd1524279a4b124bc22b453fe8f6decbaf708f2377d",
+        "sample_count_int16": 61888,
+        "payload_bytes_int16": 123776,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_921/slotFR2_CH1HW_ACCEL.mat",
+        "file_size_bytes": 757915,
+        "sha256": "7d25759ba93c68cf765a98b40b8bf97b543f1a8c9a009299562769b8e1be3097"
+      },
+      "tx_artifact_status": "ACCELERATOR_ARTIFACT_PRESENT",
+      "current_selector_support": "HELPER_ONLY_NORMAL_RUNNER_REJECTS_ACCEL",
+      "current_decoder_support": "NOT_APPLICABLE_NORMAL_RX6",
+      "hardware_pilot_readiness": "NOT_APPLICABLE_NORMAL_TX_CAMPAIGN"
+    },
+    {
+      "artifact_class": "accelerator_only",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "921/1024",
+      "code_rate_x1024": 921,
+      "tx_split": "LDPC_ACCEL",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_921/slotFR2_CH1_LDPC_ACCEL_TX1.txt",
+        "file_size_bytes": 284484,
+        "sha256": "257184d968d81bf0720a305925e5b5758209e368426f909f334c0fbdadcf1745",
+        "sample_count_int16": 43776,
+        "payload_bytes_int16": 87552,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_145_RATE_921/slotFR2_CH1HW_ACCEL.mat",
+        "file_size_bytes": 757915,
+        "sha256": "7d25759ba93c68cf765a98b40b8bf97b543f1a8c9a009299562769b8e1be3097"
+      },
+      "tx_artifact_status": "ACCELERATOR_ARTIFACT_PRESENT",
+      "current_selector_support": "HELPER_ONLY_NORMAL_RUNNER_REJECTS_ACCEL",
+      "current_decoder_support": "NOT_APPLICABLE_NORMAL_RX6",
+      "hardware_pilot_readiness": "NOT_APPLICABLE_NORMAL_TX_CAMPAIGN"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "921/1024",
+      "code_rate_x1024": 921,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": null,
+      "mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 40976,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 5,
+        "expected_rx6_bytes": 5280,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "tx_artifact_status": "MISSING_ARTIFACT",
+      "current_selector_support": "SELECTOR_MAPPING_EXISTS_ARTIFACT_MISSING",
+      "current_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "hardware_pilot_readiness": "MISSING_ARTIFACT"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "921/1024",
+      "code_rate_x1024": 921,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": null,
+      "mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 40976,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 5,
+        "expected_rx6_bytes": 5280,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "tx_artifact_status": "MISSING_ARTIFACT",
+      "current_selector_support": "SELECTOR_MAPPING_EXISTS_ARTIFACT_MISSING",
+      "current_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "hardware_pilot_readiness": "MISSING_ARTIFACT"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "921/1024",
+      "code_rate_x1024": 921,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": null,
+      "mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 40976,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 5,
+        "expected_rx6_bytes": 5280,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "tx_artifact_status": "MISSING_ARTIFACT",
+      "current_selector_support": "SELECTOR_MAPPING_EXISTS_ARTIFACT_MISSING",
+      "current_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "hardware_pilot_readiness": "MISSING_ARTIFACT"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "921/1024",
+      "code_rate_x1024": 921,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": null,
+      "tx_waveform": null,
+      "mat_reference": null,
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 40976,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 5,
+        "expected_rx6_bytes": 5280,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "SUPPORTED_CURRENT_QPSK_ONLY_DEMAPPER",
+      "rx7_2x_software_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "tx_artifact_status": "MISSING_ARTIFACT",
+      "current_selector_support": "SELECTOR_MAPPING_EXISTS_ARTIFACT_MISSING",
+      "current_decoder_support": "NOT_APPLICABLE_TX_ARTIFACT_MISSING",
+      "hardware_pilot_readiness": "MISSING_ARTIFACT"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_7.2_TX1.txt",
+        "file_size_bytes": 262523,
+        "sha256": "347a34e4fc3c5504baaa6667efd9fe91bef4c10e7d23e54e9b0b1dae10713a30",
+        "sample_count_int16": 43736,
+        "payload_bytes_int16": 87472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 810995,
+        "sha256": "e91189a0174dea0a9d9006147f83f363f18145c87b37cbbf4e51d4e2f54ddcac"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 43032,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 6,
+        "expected_rx6_bytes": 5808,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 288151,
+        "sha256": "52109b9d465532bfda79bc9a54993bd74650df0fd3eff22914d1ffed4c0830e4",
+        "sample_count_int16": 48720,
+        "payload_bytes_int16": 97440,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 810995,
+        "sha256": "e91189a0174dea0a9d9006147f83f363f18145c87b37cbbf4e51d4e2f54ddcac"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 43032,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 6,
+        "expected_rx6_bytes": 5808,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_7.3_TX1.txt",
+        "file_size_bytes": 33616,
+        "sha256": "be8a600b783069d6f82bb561710b7a20d902f602bbcdad805792510784098283",
+        "sample_count_int16": 5468,
+        "payload_bytes_int16": 10936,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 810995,
+        "sha256": "e91189a0174dea0a9d9006147f83f363f18145c87b37cbbf4e51d4e2f54ddcac"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 43032,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 6,
+        "expected_rx6_bytes": 5808,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 327601,
+        "sha256": "216b61064d20ed111153e1a557967ac9293c406c96d0a6175066bf6743dbb124",
+        "sample_count_int16": 63936,
+        "payload_bytes_int16": 127872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 810995,
+        "sha256": "e91189a0174dea0a9d9006147f83f363f18145c87b37cbbf4e51d4e2f54ddcac"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 43032,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 6,
+        "expected_rx6_bytes": 5808,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_7.2_TX1.txt",
+        "file_size_bytes": 262321,
+        "sha256": "1d8b0d13065fa1873a4df013cb4a31a73bfd32a9b8e71215f074a434244d03b5",
+        "sample_count_int16": 43736,
+        "payload_bytes_int16": 87472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 818290,
+        "sha256": "694369827a8890528c59a68cf6f73b8e3aaa3c7f473b29188eabb77144338bf6"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 79896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 10,
+        "expected_rx6_bytes": 10560,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 287949,
+        "sha256": "45868253f3434e19922a7e39def3e0ff9eecaa8db49332145afb91b51cee59d6",
+        "sample_count_int16": 48720,
+        "payload_bytes_int16": 97440,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 818290,
+        "sha256": "694369827a8890528c59a68cf6f73b8e3aaa3c7f473b29188eabb77144338bf6"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 79896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 10,
+        "expected_rx6_bytes": 10560,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_7.3_TX1.txt",
+        "file_size_bytes": 33694,
+        "sha256": "6120b9e1983b62e7f4ef1aa0ab6594fb474851cce2a2a1a6c2a8afc978204c59",
+        "sample_count_int16": 5468,
+        "payload_bytes_int16": 10936,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 818290,
+        "sha256": "694369827a8890528c59a68cf6f73b8e3aaa3c7f473b29188eabb77144338bf6"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 79896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 10,
+        "expected_rx6_bytes": 10560,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "16QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 329691,
+        "sha256": "b6e8b70967136df71c1c8d7344ec494369ba689a78e227d9de4b7088d78dbddc",
+        "sample_count_int16": 63936,
+        "payload_bytes_int16": 127872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/16QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 818290,
+        "sha256": "694369827a8890528c59a68cf6f73b8e3aaa3c7f473b29188eabb77144338bf6"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 79896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 10,
+        "expected_rx6_bytes": 10560,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_7.2_TX1.txt",
+        "file_size_bytes": 262323,
+        "sha256": "2bf7f0ea7b67377085c9b6dd554d3e0ca6ff2eedaef439840ed0073c5d74c4b0",
+        "sample_count_int16": 43736,
+        "payload_bytes_int16": 87472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 875875,
+        "sha256": "82c19e3d3eb7b3e1c9ede19048f221d97b7235456415498c2d7242bbfb5bc471"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 64552,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 8,
+        "expected_rx6_bytes": 8448,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 276950,
+        "sha256": "d6022c3e078c14b79b0c3d1b48b63d20b2670a50f34445bfd9767d622cbc516b",
+        "sample_count_int16": 48720,
+        "payload_bytes_int16": 97440,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 875875,
+        "sha256": "82c19e3d3eb7b3e1c9ede19048f221d97b7235456415498c2d7242bbfb5bc471"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 64552,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 8,
+        "expected_rx6_bytes": 8448,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_7.3_TX1.txt",
+        "file_size_bytes": 50505,
+        "sha256": "ebf6834bf27257a85ed5e8cb2a7097e5dc3bc00339e3fbd47117b6ecba2be6ab",
+        "sample_count_int16": 8204,
+        "payload_bytes_int16": 16408,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 875875,
+        "sha256": "82c19e3d3eb7b3e1c9ede19048f221d97b7235456415498c2d7242bbfb5bc471"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 64552,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 8,
+        "expected_rx6_bytes": 8448,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 328835,
+        "sha256": "d2c0b93e37e43b17fe07872e13b8d7084a18d03533bb487f24aeed31b462684d",
+        "sample_count_int16": 63936,
+        "payload_bytes_int16": 127872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 875875,
+        "sha256": "82c19e3d3eb7b3e1c9ede19048f221d97b7235456415498c2d7242bbfb5bc471"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 64552,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 8,
+        "expected_rx6_bytes": 8448,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_7.2_TX1.txt",
+        "file_size_bytes": 262246,
+        "sha256": "6ff59f007f934945d52f052a36d871ef5192c0783dffd6ae92859be872d519dd",
+        "sample_count_int16": 43736,
+        "payload_bytes_int16": 87472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 884954,
+        "sha256": "6c8a58a9c3a2fda329ce65635ec9967b9d1d409b322e8fdfc3648de0d2b30a5d"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 118896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 15,
+        "expected_rx6_bytes": 15840,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 277000,
+        "sha256": "0dc280a58cbe3dd746f6e192ea7f94839f96e3b25aec1084dc1da3b8812cd58e",
+        "sample_count_int16": 48720,
+        "payload_bytes_int16": 97440,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 884954,
+        "sha256": "6c8a58a9c3a2fda329ce65635ec9967b9d1d409b322e8fdfc3648de0d2b30a5d"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 118896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 15,
+        "expected_rx6_bytes": 15840,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_7.3_TX1.txt",
+        "file_size_bytes": 50590,
+        "sha256": "d2dc2cc92c76b775d4329ffa1e10ee0056a17ca69edfda534fcd8c4fbb83ccdd",
+        "sample_count_int16": 8204,
+        "payload_bytes_int16": 16408,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 884954,
+        "sha256": "6c8a58a9c3a2fda329ce65635ec9967b9d1d409b322e8fdfc3648de0d2b30a5d"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 118896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 15,
+        "expected_rx6_bytes": 15840,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "64QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 328914,
+        "sha256": "482c94a6f0a092ca391ec361378ab89db5d169b619c6160aa775159e4f9aa78e",
+        "sample_count_int16": 63936,
+        "payload_bytes_int16": 127872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/64QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 884954,
+        "sha256": "6c8a58a9c3a2fda329ce65635ec9967b9d1d409b322e8fdfc3648de0d2b30a5d"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 118896,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 15,
+        "expected_rx6_bytes": 15840,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_7.2_TX1.txt",
+        "file_size_bytes": 262746,
+        "sha256": "11bd489fdf5107d4c7364004bda19683d7a9c4ed914f81cccc932cd30aa266b6",
+        "sample_count_int16": 43736,
+        "payload_bytes_int16": 87472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 941319,
+        "sha256": "70a399398b8e102dbac659923ecf1035338091e433fb37f3783ef5af76ed40f2"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 86040,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 11,
+        "expected_rx6_bytes": 11616,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 271941,
+        "sha256": "ae19aabfadc2bf0efd46dba3bc4de657a3f2398c56e60cad24e386e3cfd7e0b9",
+        "sample_count_int16": 48720,
+        "payload_bytes_int16": 97440,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 941319,
+        "sha256": "70a399398b8e102dbac659923ecf1035338091e433fb37f3783ef5af76ed40f2"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 86040,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 11,
+        "expected_rx6_bytes": 11616,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_7.3_TX1.txt",
+        "file_size_bytes": 67410,
+        "sha256": "27b81cf7a8b95a0737f32cbe2c0fefdb8394f00c70fdfb73d9e081bb72393cc1",
+        "sample_count_int16": 10936,
+        "payload_bytes_int16": 21872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 941319,
+        "sha256": "70a399398b8e102dbac659923ecf1035338091e433fb37f3783ef5af76ed40f2"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 86040,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 11,
+        "expected_rx6_bytes": 11616,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 329558,
+        "sha256": "249f64b7b41f8307afa041fe4b553c54da617c476227570f500607430ca91d26",
+        "sample_count_int16": 63936,
+        "payload_bytes_int16": 127872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_490/slotFR2_CH1.mat",
+        "file_size_bytes": 941319,
+        "sha256": "70a399398b8e102dbac659923ecf1035338091e433fb37f3783ef5af76ed40f2"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 86040,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 11,
+        "expected_rx6_bytes": 11616,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_2",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_7.2_TX1.txt",
+        "file_size_bytes": 262274,
+        "sha256": "e8ab262809b39417dd2f29c224c3c48222c53ffff8c033a632e7d7d100a34ce7",
+        "sample_count_int16": 43736,
+        "payload_bytes_int16": 87472,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 953346,
+        "sha256": "c57f5fcdfa81b0b37a1a0778cc84d70918b86c5fd936b0f68e54381715eb3489"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 159880,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 19,
+        "expected_rx6_bytes": 20064,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 271553,
+        "sha256": "155565e3dec54e26706cbdecb0cc52cef8296d5a851f9c44f328db8a4dce33e8",
+        "sample_count_int16": 48720,
+        "payload_bytes_int16": 97440,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 953346,
+        "sha256": "c57f5fcdfa81b0b37a1a0778cc84d70918b86c5fd936b0f68e54381715eb3489"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 159880,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 19,
+        "expected_rx6_bytes": 20064,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT7_3",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_7.3_TX1.txt",
+        "file_size_bytes": 67301,
+        "sha256": "286a3b4f1359138ad057530cd5b44f0628d7519eb5073b493da75f3dfa38de50",
+        "sample_count_int16": 10936,
+        "payload_bytes_int16": 21872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 953346,
+        "sha256": "c57f5fcdfa81b0b37a1a0778cc84d70918b86c5fd936b0f68e54381715eb3489"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 159880,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 19,
+        "expected_rx6_bytes": 20064,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal_tx",
+      "modulation": "256QAM",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "900/1024",
+      "code_rate_x1024": 900,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "ssb": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+        "sample_count_int16": 2016,
+        "payload_bytes_int16": 4032,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "tx_waveform": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 328892,
+        "sha256": "582449e23b0ee6401286b1fdfd2d98277f34f81be51408d083971ad24aaafbc6",
+        "sample_count_int16": 63936,
+        "payload_bytes_int16": 127872,
+        "format_validation": "PASS_STRICT_INT16_TEXT"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/256QAM/N_RE_145_RATE_900/slotFR2_CH1.mat",
+        "file_size_bytes": 953346,
+        "sha256": "c57f5fcdfa81b0b37a1a0778cc84d70918b86c5fd936b0f68e54381715eb3489"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 159880,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 8448,
+        "ldpc_c": 19,
+        "expected_rx6_bytes": 20064,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "rx7_2x_software_decoder_support": "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED",
+      "tx_artifact_status": "EXACT_ARTIFACT_SET_PRESENT",
+      "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
+      "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
+      "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    }
+  ]
+}

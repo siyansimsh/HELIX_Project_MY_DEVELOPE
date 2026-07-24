@@ -62,6 +62,7 @@ static int getTBS(const int mod_order,const int nPRB, const double R) {
 
 
 void radio_control::set_streaming_param(stream_str params) {
+    stream->set_data_receive_mss(params.udp_rx_mss);
     cmdManager->writeReg(STREAM_MANAGER_ADDR+CONTROL_UDP_IFG_OFFSET,params.udp_rx_ifg/STREAM_MANAGER_DATA_WIDTH_BYTES);
     cmdManager->writeReg(STREAM_MANAGER_ADDR+CONTROL_UDP_MSS_OFFSET,params.udp_rx_mss/STREAM_MANAGER_DATA_WIDTH_BYTES);
 

@@ -59,11 +59,22 @@ std::vector<int16_t> load_waveform_from_file(const std::string& filename);
  * @brief Constructs a waveform filename based on modulation order, number of resource elements, rate, and split configuration.
  *
  * @param mod_order The modulation order (e.g., MOD_QPSK, MOD_16QAM).
- * @param n_re      The number of resource elements.
- * @param rate      The rate.
+ * @param n_re      HELIX grid units; active subcarriers are n_re * 12.
+ * @param code_rate_x1024 Exact LDPC code-rate numerator over 1024.
  * @param split     The split configuration (e.g., SPLIT_7_3, SPLIT_7_2).
  * @return          The constructed waveform filename.
  */
-std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re, float rate, uint8_t split);
+std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re,
+                                  int code_rate_x1024, uint8_t split);
+
+/**
+ * @brief Backward-compatible float overload for legacy examples.
+ *
+ * New experiment code must pass an exact integer code_rate_x1024. This
+ * overload preserves existing callers and applies the historical floor(rate
+ * * 1024) mapping.
+ */
+std::string get_waveform_filename(uint8_t mod_order, uint8_t n_re,
+                                  float legacy_rate, uint8_t split);
 
 #endif //HELIX_HELPERS_H

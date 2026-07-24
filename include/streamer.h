@@ -40,6 +40,8 @@ namespace helix {
         double                    signal_pow;
         /** @brief Noise power for the slot. */
         double                    noise_pow;
+        /** @brief Exact UDP datagram receive diagnostics for the slot data plane. */
+        udp_receive_report        transport;
 
         /**
          * @brief Constructor for the slot_str structure.  Initializes the data and channel estimation vectors with the specified sizes.
@@ -100,6 +102,15 @@ namespace helix {
          * @param cfo_enable    Enable CFO metadata reception.
          */
         bool receive(std::vector<slot_str>* slot_burst, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable);
+
+        /** @brief Sets the exact expected UDP fragment size for slot reception. */
+        void set_data_receive_mss(size_t mss) {
+            udp->data_socket.set_receive_mss(mss);
+        }
+
+        size_t data_receive_mss() const {
+            return udp->data_socket.receive_mss();
+        }
 
         /**
          * @brief Loads SSB (Synchronization Signal Block) data to the FPGA.

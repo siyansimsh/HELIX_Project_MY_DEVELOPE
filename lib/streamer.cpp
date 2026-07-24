@@ -141,17 +141,26 @@ namespace helix {
         slot->cfo = 0;
         slot->signal_pow = 0;
         slot->noise_pow = 0;
+        slot->transport = udp_receive_report{};
 
         if(triggerRX(num_bytes, ce_enable, energy_enable, cfo_enable,1)){
             //stop = std::chrono::high_resolution_clock::now();
-            ssize_t recv_bytes=udp->data_socket.recv(slot->data.data(),num_bytes);
-            if(recv_bytes != num_bytes) {
-                STREAM_DEBUG_PRINT("STREAMER_DEBUG: Less bytes received than expected: %zd\n", recv_bytes);
+            slot->transport = udp->data_socket.recv_exact_datagrams(
+                slot->data.data(),
+                static_cast<size_t>(num_bytes),
+                udp->data_socket.receive_mss());
+            if(slot->transport.status != udp_receive_status::complete ||
+               slot->transport.received_bytes != static_cast<size_t>(num_bytes)) {
+                STREAM_DEBUG_PRINT(
+                    "STREAMER_DEBUG: data receive failed: status=%s bytes=%zu/%zd\n",
+                    udp_receive_status_name(slot->transport.status),
+                    slot->transport.received_bytes,
+                    num_bytes);
                 slot->data.clear();
                 slot->channel_estimation.clear();
                 return false;
             }
-            slot->data.resize(recv_bytes);
+            slot->data.resize(slot->transport.received_bytes);
             if((ce_enable | energy_enable | cfo_enable) & !slot->data.empty()){
                 if (!unpack_metadata(slot,ce_enable,energy_enable,cfo_enable)) {
                     slot->data.clear();
@@ -174,14 +183,23 @@ namespace helix {
                 const size_t ce_size = ce_enable ? slot.channel_estimation.size() : 0;
                 slot.data.assign(static_cast<size_t>(num_bytes_per_slot), 0);
                 slot.channel_estimation.assign(ce_size, 0);
-                ssize_t recv_bytes=udp->data_socket.recv(slot.data.data(),num_bytes_per_slot);
-                if(recv_bytes != num_bytes_per_slot) {
-                    STREAM_DEBUG_PRINT("STREAMER_DEBUG: Less bytes received than expected: %zd\n", recv_bytes);
+                slot.transport = udp->data_socket.recv_exact_datagrams(
+                    slot.data.data(),
+                    static_cast<size_t>(num_bytes_per_slot),
+                    udp->data_socket.receive_mss());
+                if(slot.transport.status != udp_receive_status::complete ||
+                   slot.transport.received_bytes !=
+                       static_cast<size_t>(num_bytes_per_slot)) {
+                    STREAM_DEBUG_PRINT(
+                        "STREAMER_DEBUG: data receive failed: status=%s bytes=%zu/%zd\n",
+                        udp_receive_status_name(slot.transport.status),
+                        slot.transport.received_bytes,
+                        num_bytes_per_slot);
                     slot.data.clear();
                     slot.channel_estimation.clear();
                     return false;
                 }
-                slot.data.resize(recv_bytes);
+                slot.data.resize(slot.transport.received_bytes);
                 if(ce_enable | energy_enable | cfo_enable){
                     if (!unpack_metadata(&slot, ce_enable, energy_enable, cfo_enable)) {
                         slot.data.clear();
