@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.0)
 project(HELIX)
 
 set(CMAKE_CXX_STANDARD 17)
+include(CTest)
 
 add_library(HELIX
         lib/udp_transport.cpp
@@ -63,6 +64,14 @@ add_executable(loopback examples/loopback_test.cpp
 target_link_libraries(loopback
         HELIX)
 
+add_executable(directrf_OTA_loopback_test
+        examples/directrf_OTA_loopback_test.cpp
+        examples/helpers.cpp
+        examples/helpers.h
+)
+target_link_libraries(directrf_OTA_loopback_test
+        HELIX)
+
 add_executable(hw_accel_exp examples/hw_accel.cpp        examples/helpers.cpp
         examples/helpers.h
 )
@@ -77,3 +86,13 @@ add_executable(experiment_runner experiments/experiment_runner.cpp
 
 target_link_libraries(experiment_runner
         HELIX)
+
+if(BUILD_TESTING)
+    find_package(Threads REQUIRED)
+    add_executable(udp_transport_tests
+            tests/udp_transport_tests.cpp)
+    target_link_libraries(udp_transport_tests
+            HELIX
+            Threads::Threads)
+    add_test(NAME udp_transport_tests COMMAND udp_transport_tests)
+endif()

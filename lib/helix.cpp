@@ -3,6 +3,8 @@
 #include <iostream>
 #include <cstdlib>
 #include <unistd.h>
+#include <stdexcept>
+#include <string>
 
 namespace helix {
     helix::helix(const char* _ip):
@@ -15,17 +17,23 @@ namespace helix {
 
         //This command will reset the TX and RX blocks
         bool platform_ready = false;
+        std::string last_error;
         for (int attempt = 0; attempt < 5; ++attempt) {
-            if (control->init_platform()) {
-                platform_ready = true;
-                break;
+            try {
+                if (control->init_platform()) {
+                    platform_ready = true;
+                    break;
+                }
+            } catch (const std::exception& ex) {
+                last_error = ex.what();
             }
             usleep(100000);
         }
 
         if(!platform_ready){
-            std::cerr <<"Platform is not available" << std::endl;
-            exit(EXIT_FAILURE);
+            throw std::runtime_error(
+                "Platform is not available" +
+                (last_error.empty() ? std::string() : ": " + last_error));
         }
 
 

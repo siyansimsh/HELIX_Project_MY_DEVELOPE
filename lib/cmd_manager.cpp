@@ -1,5 +1,6 @@
 #include "../include/cmd_manager.h"
 #include <cstring>
+#include <stdexcept>
 
 using namespace helix;
 
@@ -24,13 +25,20 @@ uint32_t cmd_manager::sendCmd(const cmd_struct& data, bool itHasReply) {
     }
     message += " \n";
 
-    udp->control_socket.send((void*)message.c_str(),message.size());
+    if (!udp->control_socket.send((void*)message.c_str(),message.size())) {
+        throw std::runtime_error("Failed to send control command: " + data.cmd);
+    }
 
     if(itHasReply){
-        char reply[4];
-        memset(reply,0,4);
-        udp->control_socket.recv((void*)reply,sizeof(reply));
-        return *(uint32_t *)reply;
+        uint8_t reply[4]{};
+        const ssize_t received = udp->control_socket.recv((void*)reply,sizeof(reply));
+        if (received != static_cast<ssize_t>(sizeof(reply))) {
+            throw std::runtime_error("Timed out or received a short reply for control command: " + data.cmd);
+        }
+        return static_cast<uint32_t>(reply[0]) |
+               (static_cast<uint32_t>(reply[1]) << 8U) |
+               (static_cast<uint32_t>(reply[2]) << 16U) |
+               (static_cast<uint32_t>(reply[3]) << 24U);
     }
     return 0;
 }

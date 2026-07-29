@@ -40,6 +40,8 @@ namespace helix {
         double                    signal_pow;
         /** @brief Noise power for the slot. */
         double                    noise_pow;
+        /** @brief Exact UDP datagram receive diagnostics for the slot data plane. */
+        udp_receive_report        transport;
 
         /**
          * @brief Constructor for the slot_str structure.  Initializes the data and channel estimation vectors with the specified sizes.
@@ -50,7 +52,9 @@ namespace helix {
         slot_str(size_t data_size, size_t ce_size) : data(data_size),
                                                      channel_estimation(ce_size),
                                                      snr(0),
-                                                     cfo(0){}
+                                                     cfo(0),
+                                                     signal_pow(0),
+                                                     noise_pow(0){}
     };
 
     /**
@@ -67,14 +71,14 @@ namespace helix {
          * @param data      A pointer to the data to transmit.
          * @param num_bytes The number of bytes to transmit.
          */
-        void transmit(void *data, ssize_t num_bytes);
+        bool transmit(void *data, ssize_t num_bytes);
         /**
          * @brief Transmits a vector of slots, where each slot contains a vector of int16_t data.
          *
          * @param data              A vector of vectors containing the data for each slot.
          * @param num_bytes_per_slot The number of bytes to transmit for each slot.
          */
-        void transmit(const std::vector<std::vector<int16_t>>& data, ssize_t num_bytes_per_slot);
+        bool transmit(const std::vector<std::vector<int16_t>>& data, ssize_t num_bytes_per_slot);
 
 
         /**
@@ -86,7 +90,7 @@ namespace helix {
          * @param energy_enable Enable energy metadata reception.
          * @param cfo_enable    Enable CFO metadata reception.
          */
-        void receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable);
+        bool receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable);
         /**
          * @brief Receives data into a vector of slots, along with optional metadata.
          *
@@ -97,7 +101,16 @@ namespace helix {
          *
          * @param cfo_enable    Enable CFO metadata reception.
          */
-        void receive(std::vector<slot_str>* slot_burst, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable);
+        bool receive(std::vector<slot_str>* slot_burst, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable);
+
+        /** @brief Sets the exact expected UDP fragment size for slot reception. */
+        void set_data_receive_mss(size_t mss) {
+            udp->data_socket.set_receive_mss(mss);
+        }
+
+        size_t data_receive_mss() const {
+            return udp->data_socket.receive_mss();
+        }
 
         /**
          * @brief Loads SSB (Synchronization Signal Block) data to the FPGA.
@@ -153,7 +166,7 @@ namespace helix {
          * @param energy_enable Enable energy metadata reception.
          * @param cfo_enable    Enable CFO metadata reception.
          */
-        void unpack_metadata(slot_str* slot,bool ce_enable, bool energy_enable, bool cfo_enable);
+        bool unpack_metadata(slot_str* slot,bool ce_enable, bool energy_enable, bool cfo_enable);
     };
 
 } // helix

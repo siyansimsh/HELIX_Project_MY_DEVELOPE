@@ -2,6 +2,7 @@
 #include "../include/defines.h"
 #include <cmath>
 #include <iostream>
+#include <stdexcept>
 
 namespace helix {
 
@@ -61,6 +62,7 @@ static int getTBS(const int mod_order,const int nPRB, const double R) {
 
 
 void radio_control::set_streaming_param(stream_str params) {
+    stream->set_data_receive_mss(params.udp_rx_mss);
     cmdManager->writeReg(STREAM_MANAGER_ADDR+CONTROL_UDP_IFG_OFFSET,params.udp_rx_ifg/STREAM_MANAGER_DATA_WIDTH_BYTES);
     cmdManager->writeReg(STREAM_MANAGER_ADDR+CONTROL_UDP_MSS_OFFSET,params.udp_rx_mss/STREAM_MANAGER_DATA_WIDTH_BYTES);
 
@@ -82,6 +84,10 @@ void radio_control::set_nyquist_zone(uint32_t type, uint32_t tile, uint32_t bloc
     cmd_str.cmdArgs.push_back(std::to_string(block));
     cmd_str.cmdArgs.push_back(std::to_string(zone));
     cmdManager->sendCmd(cmd_str,false);
+}
+
+uint32_t radio_control::read_register(uint32_t address) {
+    return cmdManager->readReg(address);
 }
 
 void radio_control::set_freq_band( std::vector<converter_conf> config) {
@@ -208,7 +214,7 @@ void radio_control::set_rx_demap_param(uint16_t num_blocks, uint16_t mod_order) 
     cmdManager->writeReg(RX_DEMAP_ADDR,ceil((num_blocks*mod_order/4.0)));
 }
 
-void radio_control::set_rx_ldcp_param(ldpc_info params) {
+void radio_control::set_rx_ldcp_param(ldpc_info params) { // LDPC decoder parameters are set in the registers of the RX_LDCP_DECODER block
     uint32_t value= params.regs.Kdm1 |
                     params.regs.Em1[0]<<11 |
                     params.regs.Em1[1]<<22;
@@ -459,7 +465,9 @@ void radio_control::configure_tx_blocks(uint8_t tx_split){
 
 void radio_control::load_SSB(std::vector<int16_t> tx_data){
     set_tx_lbm_param(tx_data.size());
-    stream->load_SSB_data(tx_data.data(),tx_data.size() * 2);
+    if (!stream->load_SSB_data(tx_data.data(),tx_data.size() * 2)) {
+        throw std::runtime_error("Failed to load SSB data after retries");
+    }
 }
 
 void radio_control::configure_radio(uint8_t rx_split, uint8_t tx_split, uint8_t bw, int num_resource_elements, uint8_t mod_order, float rate, float tx_ifs){

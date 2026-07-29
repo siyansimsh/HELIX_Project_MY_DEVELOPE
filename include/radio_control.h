@@ -14,9 +14,9 @@ namespace helix {
      * @brief Structure to store configuration information for a frequency converter (ADC or DAC).
      */
     struct converter_conf {
-        /** @brief Frequency in Hz. */
+        /** @brief Mixer frequency in MHz, matching the XRFdc API convention. */
         float freq;
-        /** @brief True if it's an ADC, false if it's a DAC. */
+        /** @brief Converter type: RFDC_ADC_TYPE (0) or RFDC_DAC_TYPE (1). */
         bool  adc_or_dac;
         /** @brief Tile number. */
         uint8_t tile;
@@ -200,6 +200,11 @@ namespace helix {
          * @param zone  Nyquist zone (1 or 2).
          */
         void set_nyquist_zone(uint32_t type, uint32_t tile, uint32_t block, uint32_t zone);
+        /**
+         * @brief Reads a 32-bit memory-mapped register through the bare-metal
+         *        readReg control command. Throws if the UDP reply times out.
+         */
+        uint32_t read_register(uint32_t address);
         /**
          * @brief Sets the transmit functional split configuration.
          *

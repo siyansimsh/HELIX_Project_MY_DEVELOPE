@@ -81,12 +81,9 @@ end
 % 輸出最終結果
 total_bits=length(DEC.trBlk)*(decoded_frame_num);
 disp('-----------------------------------');
-disp(['總結: 成功接收並解碼 ' num2str(decoded_frame_num) ' 個封包']);
+disp(['成功接收並解碼 ' num2str(decoded_frame_num) ' 個封包']);
 if decoded_frame_num > 0
-    disp(['總體誤碼率 (Total BER) = ' num2str(sum(wrong_bits(:))) '/' num2str(total_bits)]);
-    if sum(wrong_bits(:)) == 0
-        disp('解碼資料無誤');
-    end
+    disp(['Total BER = ' num2str(sum(wrong_bits(:))) '/' num2str(total_bits)]);
 end
 
 summary_file = fullfile(plot_folder, 'BER_summary.txt');

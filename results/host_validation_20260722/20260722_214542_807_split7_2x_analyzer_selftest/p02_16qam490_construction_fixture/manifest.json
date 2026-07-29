@@ -1,0 +1,68 @@
+{
+  "schema_version": 5,
+  "experiment_name": "host_only_split7_2x_analyzer_fixture",
+  "mode": "host_only_fixture",
+  "dry_run": true,
+  "preflight_only": false,
+  "result_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260722/20260722_214542_807_split7_2x_analyzer_selftest/p02_16qam490_construction_fixture",
+  "control": {
+    "protocol": "host-only-split7_2x-analyzer-selftest-v1",
+    "fresh_boot_confirmed": false,
+    "boot_session_id": "NOT_APPLICABLE_HOST_ONLY",
+    "replicate_id": "host_self_test",
+    "sequence_position": 0,
+    "attenuator_id": "NOT_APPLICABLE_HOST_ONLY",
+    "boot_image_sha256": "",
+    "run_note": "host-only P02 analyzer construction; no packet and no hardware support claim",
+    "provenance": {
+      "mat_reference_sha256": "e91189a0174dea0a9d9006147f83f363f18145c87b37cbbf4e51d4e2f54ddcac",
+      "post_decoder_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "decoder_self_test_sha256": "",
+      "source": "host-only synthetic manifest with preserved packet copies"
+    }
+  },
+  "rf": {
+    "profile": "host-only-legacy-fixture",
+    "center_frequency_mhz": 2400,
+    "environment": "host-only",
+    "attenuation_db": [],
+    "attenuation_db_source": "not available in legacy fixture"
+  },
+  "phy": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "16QAM",
+    "mod_order": 4,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "n_re": 145,
+    "bandwidth_mode": "BW_MODE_HIGH"
+  },
+  "capture": {
+    "status": "host_only_construction",
+    "requested_packets": 5,
+    "warmup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "transmitted_waveforms": 0,
+    "received_packets": 0,
+    "receive_failures": 0,
+    "expected_rx_bytes_per_packet": 97440,
+    "rx_bytes_per_packet": 97440
+  },
+  "waveforms": {
+    "tx_data_root": "matlab/TX_data",
+    "mat_reference": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data/16QAM/N_RE_145_RATE_490/slotFR2_CH1.mat"
+  },
+  "files": {
+    "packets": []
+  },
+  "metadata_flags": {
+    "channel_estimation": false,
+    "energy": false,
+    "cfo": false
+  },
+  "git": {
+    "commit": "",
+    "status_short": ""
+  }
+}

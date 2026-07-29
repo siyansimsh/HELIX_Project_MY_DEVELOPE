@@ -24,11 +24,11 @@ int main() {
     set_scheduler_options();
     auto radio=helix::helix(fpga_ip);
 
-    uint8_t rx_split=SPLIT_6;
-    uint8_t tx_split=SPLIT_7_3;
-    uint8_t n_re = 145;
-    float rate = 490.0/1024;
-    uint8_t mod_order = MOD_QPSK;
+    uint8_t rx_split=SPLIT_7_2x;
+    uint8_t tx_split=SPLIT_7_2x; //default split configuration for the transmitter
+    uint8_t n_re = 145; //Number of resource elements,145 × 12 = 1740 個 occupied subcarriers
+    float rate = 490.0/1024; //LDPC code rate
+    uint8_t mod_order = MOD_QPSK; //Modulation order
 
     //set udp ifg and mss
     helix::stream_str stream_config{};
