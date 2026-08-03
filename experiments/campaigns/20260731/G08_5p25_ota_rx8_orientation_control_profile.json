@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G08_5p25_ota_rx8_orientation_control",
+  "status": "COMPLETED_NO_RX8_SLOT_EXPORT_AFTER_ORIENTATION_CHANGE",
+  "purpose": "Non-overwriting 5.25 GHz OTA RX8 visibility repeat after the operator adjusted antenna direction. It preserves G06 settings and boot session; only antenna orientation is intentionally changed.",
+  "physical_contract": {"tx_port_label": "5-6G HFB_DAC_02", "rx_port_label": "5-6G SHFB_ADC_01", "environment": "controlled-indoor-ota", "antenna": "VERT2450 at both endpoints", "inline_attenuator": "none", "orientation": "operator-adjusted; numeric azimuth/elevation not supplied"},
+  "fixed": {"rf_profile": "5p25-hfb-5to6", "center_frequency_mhz": 5250, "bandwidth_mode": "BW_MODE_HIGH", "modulation": "QPSK", "code_rate": "490/1024", "n_re_grid_units": 145, "active_subcarriers": 1740, "tx_split": "SPLIT7_2x", "rx_split": "SPLIT8", "priming_waveforms": 1, "measured_packets": 5, "direct_loopback_order": true, "expected_rx_bytes_per_packet": 123792, "metadata_flags": {"channel_estimation": false, "energy": false, "cfo": false}},
+  "comparison": {"G06": "same OTA profile before orientation adjustment: 0/5 RX8 exports", "G07": "same TX/RX profile in 20 dB conducted control: 5/5 RX8 exports"},
+  "pass_fail": {"visibility": "At least one exact 123792-byte RX8 time-domain slot; raw digital energy/FFT/headroom then saved by the host analyzer.", "no_export": "0/5 is reported as no PSS-gated RX8 export, not as proof of zero analogue ADC energy."},
+  "stop_point": "One authorized 1+5 orientation-control capture; no automatic repeat or further RF action.",
+  "zero_tx_preflight_20260731": {"status": "PASS", "result_dir": "results/operator_campaigns/20260731/G08_5p25_ota_rx8_orientation_control/20260731_185135_G08_5p25_ota_rx8_orientation_control_zero_tx_preflight_rf5250_rxSPLIT8_txSPLIT7_2x", "transmitted_waveforms": 0, "verification": "RFSoC control, RFDC raw readback, and 28 PL acquisition/streaming registers passed."},
+  "observed_result_20260731": {
+    "result_dir": "results/operator_campaigns/20260731/G08_5p25_ota_rx8_orientation_control/20260731_185148_G08_5p25_ota_rx8_orientation_control_pilot1_rf5250_rxSPLIT8_txSPLIT7_2x",
+    "analysis": "analysis/rx8_visibility/summary.json",
+    "capture": "0/5 complete RX8 packets after one priming waveform; every measured attempt timed out before its first UDP datagram (0/123792 bytes).",
+    "classification": "NO_RX8_SLOT_EXPORT_PSS_GATED",
+    "comparison": "G08 retains G06's 0/5 outcome despite operator-adjusted antenna directions, while G07 reached RX8 export 5/5 through the 20 dB conducted HFB control.",
+    "conclusion": "The orientation adjustment as recorded did not restore PSS-gated RX8 export. This does not prove zero analogue ADC energy; it supports an OTA physical link/received-level/acquisition-margin limitation rather than a generic RX8 or transport failure."
+  }
+}

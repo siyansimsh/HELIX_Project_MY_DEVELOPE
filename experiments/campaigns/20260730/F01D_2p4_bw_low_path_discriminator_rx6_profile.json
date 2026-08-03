@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "campaign_id": "F01D_2p4_bw_low_path_discriminator_rx6",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Discriminate the repeated 4.95/5.25 GHz BW_MODE_LOW timeout_no_data boundary by running the same low-bandwidth SSB/PSS/OFDM chain on the previously exercised 2.4 GHz XM655 MFB carrier. No live TX is authorized by creating this campaign.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260730/F01D_2p4_bw_low_path_discriminator_rx6.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "preflight_guard_token": "F01D_2p4_bw_low_path_discriminator_rx6",
+    "pilot_guard_token": "F01D_2p4_bw_low_path_discriminator_rx6",
+    "automatic_follow_on_cells": false
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "bandwidth_mode": "BW_MODE_LOW",
+    "subcarrier_spacing_khz": 30,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx6_bytes_per_packet": 2904,
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "rfdc_program_passes": 2,
+    "rfdc_settle_ms_after_each_stage": 100,
+    "waveform_profile": "experiments/waveform_profiles/2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6.json"
+  },
+  "controlled_difference_from_f01c": {
+    "changed": [
+      "RF center and RFDC Nyquist branch: 5.25 GHz/odd to 2.4 GHz/even",
+      "physical XM655 path: HFB 5-6 GHz to MFB 1.6-3.1 GHz"
+    ],
+    "unchanged": [
+      "BW_MODE_LOW and SCS=30 kHz",
+      "SSB and TX7.2x frequency-grid payload bytes",
+      "QPSK, n_re145, code_rate490",
+      "TX7.2x/RX6 split",
+      "RFDC two-pass/100-ms programming",
+      "one priming plus five measured acquisitions"
+    ],
+    "rationale": "A successful F01D would prove the existing BW-low/PSS/packet-sync/OFDM/RX6 chain can operate and would focus the fault on the 5 GHz HFB/NCO/analog branch. Repeated no-data on a physically verified MFB path would instead implicate BW-low/PSS/packet-sync before UDP export."
+  },
+  "antenna_band_note": {
+    "nominal_grid_edges_mhz": [
+      2373.9,
+      2426.1
+    ],
+    "vert2450_nominal_band_mhz": [
+      2400,
+      2500
+    ],
+    "full_grid_inside_datasheet_band": false,
+    "decision": "This is a bounded fault-isolation diagnostic at the existing 2400 MHz control center, not a VERT2450 full-band compliance claim."
+  },
+  "readback": {
+    "rfdc_register_readback_required": true,
+    "bw_low_pl_register_readback_required": true,
+    "ssb_lbm_length_readback_required_before_first_tx": true
+  },
+  "stop_point": "Stop after one five-packet pilot. Do not execute F01D, repeat it, or return to 5.25 GHz without a new explicit live-TX authorization."
+}

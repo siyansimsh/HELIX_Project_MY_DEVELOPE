@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "catalog_id": "5p25_qpsk_n145_r490_bw_high_tx7_2x_rx8_plus3db",
+  "scope": "isolated host-generated amplitude diagnostic; original artifacts unchanged",
+  "generated_by": "scripts/build_plus3db_waveform_diagnostic.py",
+  "gain": {
+    "requested_db": 3.0,
+    "linear_voltage_factor": 1.4125375446227544,
+    "rounding": "nearest_integer_half_away_from_zero",
+    "clipping": "forbidden"
+  },
+  "selector": {
+    "tx_data_root": "matlab/TX_data_DIAGNOSTIC_PLUS3DB",
+    "rf_profile": "5p25-hfb-5to6",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "modulation": "QPSK",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT8"
+  },
+  "artifacts": {
+    "ssb": {
+      "source_path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "source_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+      "path": "matlab/TX_data_DIAGNOSTIC_PLUS3DB/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "sha256": "9340bd57ec0002670d33b7437c66966543344df68a3688b5b654a17edd8ce37b",
+      "file_size_bytes": 10378,
+      "sample_count_int16": 2016,
+      "payload_bytes_int16": 4032,
+      "source_min": -16384,
+      "source_max": 16384,
+      "output_min": -23143,
+      "output_max": 23143,
+      "source_peak_abs": 16384,
+      "output_peak_abs": 23143,
+      "source_rms": 10513.166867661788,
+      "output_rms": 14850.454060151114,
+      "measured_rms_gain_db": 3.000123498575839,
+      "remaining_int16_peak_headroom_db": 3.0203405158292758,
+      "zero_samples_preserved": true,
+      "sign_preserved": true,
+      "maximum_rounding_error_lsb": 0.34000800076682935,
+      "saturation_count": 0,
+      "validation": "PASS_STRICT_INT16_DETERMINISTIC_PLUS3DB"
+    },
+    "tx": {
+      "source_path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "source_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+      "path": "matlab/TX_data_DIAGNOSTIC_PLUS3DB/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "sha256": "566499920c17c41729f96bc2b4f33ffdb34e756995c505b6e2b478b139f8d187",
+      "file_size_bytes": 313960,
+      "sample_count_int16": 48720,
+      "payload_bytes_int16": 97440,
+      "source_min": -16384,
+      "source_max": 16384,
+      "output_min": -23143,
+      "output_max": 23143,
+      "source_peak_abs": 16384,
+      "output_peak_abs": 23143,
+      "source_rms": 11542.59873240028,
+      "output_rms": 16304.110001081965,
+      "measured_rms_gain_db": 2.9998699740461654,
+      "remaining_int16_peak_headroom_db": 3.0203405158292758,
+      "zero_samples_preserved": true,
+      "sign_preserved": true,
+      "maximum_rounding_error_lsb": 0.24745445460939663,
+      "saturation_count": 0,
+      "validation": "PASS_STRICT_INT16_DETERMINISTIC_PLUS3DB"
+    },
+    "mat_reference": {
+      "source_path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "path": "matlab/TX_data_DIAGNOSTIC_PLUS3DB/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+      "file_size_bytes": 751001,
+      "validation": "PASS_BYTE_IDENTICAL_COPY"
+    }
+  },
+  "host_validation": {
+    "status": "PASS_HOST_ONLY",
+    "original_artifacts_modified": false,
+    "hardware_validation_status": "NOT_RUN",
+    "interpretation": "Digital artifact amplitude is +3 dB. Conducted RX8 comparison is required before inferring analogue RF output gain or authorizing OTA use."
+  }
+}

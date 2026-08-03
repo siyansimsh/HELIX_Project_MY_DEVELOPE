@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "campaign_id": "F02_5p25_bw_high_qpsk490_tx7_2x_rx6",
+  "status": "COMPLETED_NO_DATA_NON_COMPARABLE_TIMING_ORDER",
+  "purpose": "Bounded 5.25 GHz BW_MODE_HIGH QPSK/490 controlled-indoor OTA pilot using the existing normal-TX catalog artifact; it is independent of the suspended BW_MODE_LOW branch.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260730/F02_5p25_bw_high_qpsk490_tx7_2x_rx6.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "preflight_guard_token": "F02_5p25_bw_high_qpsk490_tx7_2x_rx6",
+    "pilot_guard_token": "F02_5p25_bw_high_qpsk490_tx7_2x_rx6",
+    "automatic_follow_on_cells": false
+  },
+  "operator_frequency_assumption": {
+    "antenna_model": "VERT2450",
+    "operator_directed_operating_range_mhz": [4900, 5900],
+    "basis": "Operator-directed deployment assumption on 2026-07-30; this repository has not independently measured antenna matching, gain, EIRP, or ADC headroom across this full interval.",
+    "consequence": "The complete nominal 5.0412-5.4588 GHz high-mode grid is accepted for this bounded campaign. This is not a general antenna-performance or regulatory compliance claim."
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "xm655_path": "HFB 5-6 GHz",
+    "xm655_path_edges_mhz": [5000, 6000],
+    "rfdc_sample_rate_msps": 3932.16,
+    "rfdc_nyquist_zone": 3,
+    "nyquist_api_value": 1,
+    "nyquist_parity": "odd",
+    "expected_folded_nco_magnitude_mhz": 1317.84,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "subcarrier_spacing_khz": 240,
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "nominal_grid_bandwidth_mhz": 417.6,
+    "nominal_lower_edge_mhz": 5041.2,
+    "nominal_upper_edge_mhz": 5458.8,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx6_bytes_per_packet": 2904,
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "rfdc_program_passes": 2,
+    "rfdc_settle_ms_after_each_stage": 100
+  },
+  "waveform_contract": {
+    "selector": "normal BW_MODE_HIGH catalog selector; no --waveform-profile",
+    "ssb": {
+      "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+    },
+    "tx": {
+      "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+    },
+    "mat_reference": {
+      "path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262"
+    },
+    "no_substitution_rule": "A BW_MODE_LOW artifact, empty vector, accelerator-only artifact, or waveform from another modulation/rate/split must not be transmitted."
+  },
+  "physical_gates": [
+    "Operator confirms XM655 HFB DAC 5-6 GHz and HFB ADC 5-6 GHz physical ports before any hardware access.",
+    "Operator records VERT2450 antennas, polarization, exact geometry, nearby-personnel state, and power-cycle state.",
+    "The runner requires both --rf-path-confirmed and --hfb-5to6-path-confirmed for preflight or live transmission."
+  ],
+  "pass_fail": {
+    "host_validation_pass": "catalog artifact exists, parses non-empty, SHA-256 pins match, 5.0412-5.4588 MHz lies inside XM655 HFB 5-6 GHz, runner tests pass, and dry-run records transmitted_waveforms=0.",
+    "preflight_pass": "zero transmitted waveforms and RFDC/PL readback matches the requested odd-Nyquist 5.25 GHz configuration.",
+    "pilot_transport_pass": "5/5 received packets, exactly 2904 bytes each, clean UDP transport diagnostics.",
+    "pilot_strict_phy_pass": "RX6 CRC 5/5 and aggregate/per-packet BER 0.",
+    "scope": "A pilot PASS proves only this five-packet operating point; it does not authorize a sweep, MP4, or sensing."
+  },
+  "stop_point": "Host validation stops after dry-run. A zero-TX preflight and a five-packet pilot each require separate explicit operator authorization.",
+  "recorded_outcome": {
+    "preflight": "PASS: zero transmitted waveforms; RFDC and PL readback passed.",
+    "pilot": "0/5 timeout_no_data after 6 transmitted waveforms.",
+    "interpretation": "Not evidence that 5.25 GHz/BW_MODE_HIGH is unsupported: the generic runner sequence differed from directrf_OTA_loopback_test. Superseded for the next pilot by F02T direct-loopback-order control.",
+    "pilot_manifest": "results/operator_campaigns/20260730/F02_5p25_bw_high_qpsk490_tx7_2x_rx6/20260730_051256_F02_5p25_bw_high_qpsk490_tx7_2x_rx6_pilot1_rf5250_rxSPLIT6_txSPLIT7_2x/manifest.json"
+  }
+}

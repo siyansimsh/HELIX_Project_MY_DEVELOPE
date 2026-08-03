@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "profile_id": "4p95_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+  "status": "PASS",
+  "validation_scope": "host-only artifact, MATLAB semantic, grid-equivalence, and nominal band-edge checks; no RFSoC connection and no analog-RF claim",
+  "hardware_tx_executed": false,
+  "rx_split": "SPLIT6",
+  "rf_profile": "4p95-hfb-4to5",
+  "center_frequency_mhz": 4950,
+  "path": "HFB-4TO5",
+  "nominal_bandwidth_mhz": 52.199999999999996,
+  "lower_edge_mhz": 4923.9,
+  "upper_edge_mhz": 4976.1,
+  "transport_block_bits": 21504,
+  "ldpc_k": 7744,
+  "ldpc_c": 3,
+  "expected_rx6_bytes": 2904,
+  "expected_rx_bytes": 2904,
+  "artifacts": {
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "mat_reference_sha256": "37619bbd4ba6704490322a6da502c80704245c934c3b530f8d899ce346a6977e"
+  },
+  "checks": {
+    "mat_semantics": true,
+    "source_artifacts_unchanged": true,
+    "frequency_grid_equivalence": true,
+    "dmrs_equivalence": true,
+    "ptrs_equivalence": true,
+    "tbs_ldpc_dimensions": true,
+    "rf_band_edges": true
+  }
+}

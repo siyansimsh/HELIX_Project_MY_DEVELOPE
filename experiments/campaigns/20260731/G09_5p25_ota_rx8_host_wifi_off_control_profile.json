@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G09_5p25_ota_rx8_host_wifi_off_control",
+  "status": "COMPLETE_NO_RX8_SLOT_EXPORT_PSS_GATED",
+  "purpose": "One bounded 5.25 GHz OTA RX8 visibility control after disabling only the host PC Wi-Fi radio. The nearby router 5 GHz radio remains active for other lab users, so this isolates host-side Wi-Fi transmission only.",
+  "physical_contract": {
+    "tx_port_label": "5-6G HFB_DAC_02",
+    "rx_port_label": "5-6G SHFB_ADC_01",
+    "environment": "controlled-indoor-ota",
+    "antenna": "VERT2450 at both endpoints",
+    "inline_attenuator": "none",
+    "host_wifi": "OFF",
+    "router_5ghz": "ACTIVE",
+    "router_distance": "nearby; not numerically measured for this control"
+  },
+  "fixed": {
+    "rf_profile": "5p25-hfb-5to6",
+    "center_frequency_mhz": 5250,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT8",
+    "priming_waveforms": 1,
+    "measured_packets": 5,
+    "direct_loopback_order": true,
+    "expected_rx_bytes_per_packet": 123792
+  },
+  "comparison": {
+    "G06": "Host Wi-Fi/router conditions were not isolated; 0/5 RX8 exports.",
+    "G08": "Antenna-orientation control before the host wired-network transition; 0/5 RX8 exports.",
+    "G07": "20 dB conducted HFB control; 5/5 RX8 exports."
+  },
+  "pass_fail": {
+    "visibility": "At least one exact 123792-byte RX8 PSS-gated slot export.",
+    "no_export": "0/5 is NO_RX8_SLOT_EXPORT_PSS_GATED under host_wifi=OFF/router_5ghz=ACTIVE, not proof of zero analogue ADC energy.",
+    "interpretation_limit": "A difference from G08 can support a host Wi-Fi contribution but cannot remove router traffic, geometry, received-level, or session variability as confounders."
+  },
+  "stop_point": "The authorized attempt stopped before RF transmission because SSB upload failed; no automatic repeat or follow-on RF action.",
+  "execution_20260731": {
+    "host_validation": "PASS: build, direct-order test, G09 contract test, and dry-run completed with no hardware TX.",
+    "network_state": "host Wi-Fi OFF; Internet via enp131s0; RFSoC control via enp2s0; nearby router 5 GHz ACTIVE.",
+    "zero_tx_preflight": {
+      "status": "PASS",
+      "result_dir": "results/operator_campaigns/20260731/G09_5p25_ota_rx8_host_wifi_off_control/20260731_213655_G09_5p25_ota_rx8_host_wifi_off_control_zero_tx_preflight_rf5250_rxSPLIT8_txSPLIT7_2x",
+      "transmitted_waveforms": 0,
+      "verification": "RFSoC connection, two RFDC programming passes/raw readback, and 28 PL acquisition/streaming register readbacks passed."
+    },
+    "live_attempt": {
+      "status": "INVALID_HOST_NETWORK_PRECONDITION",
+      "result_dir": "results/operator_campaigns/20260731/G09_5p25_ota_rx8_host_wifi_off_control/20260731_213710_G09_5p25_ota_rx8_host_wifi_off_control_pilot1_rf5250_rxSPLIT8_txSPLIT7_2x",
+      "failure": "Failed to load SSB data after retries.",
+      "transmitted_waveforms": 0,
+      "received_packets": 0,
+      "interpretation": "Not an OTA visibility result and not comparable to G06/G08 RX8 0/5 captures; priming and measured TX never started. Post-reboot enp2s0 was later found at MTU 1500 with 212992-byte socket buffers instead of the required MTU 9000 and 134217728-byte buffers."
+    },
+    "retry_after_power_cycle": {
+      "boot_session_id": "G09R1-20260731-fresh-rfsoc-boot",
+      "operator_confirmation": "RFSoC power-cycled and UART displayed SD Driver initialized successfully.",
+      "zero_tx_preflight": {
+        "status": "PASS",
+        "result_dir": "results/operator_campaigns/20260731/G09_5p25_ota_rx8_host_wifi_off_control/20260731_214347_G09_5p25_ota_rx8_host_wifi_off_control_zero_tx_preflight_rf5250_rxSPLIT8_txSPLIT7_2x",
+        "transmitted_waveforms": 0,
+        "verification": "RFSoC connection, two RFDC programming passes/raw readback, and 28 PL acquisition/streaming register readbacks passed."
+      },
+      "live_attempt": {
+        "status": "INVALID_HOST_NETWORK_PRECONDITION",
+        "result_dir": "results/operator_campaigns/20260731/G09_5p25_ota_rx8_host_wifi_off_control/20260731_214443_G09_5p25_ota_rx8_host_wifi_off_control_pilot1_rf5250_rxSPLIT8_txSPLIT7_2x",
+        "failure": "Failed to load SSB data after retries.",
+        "transmitted_waveforms": 0,
+        "received_packets": 0,
+        "interpretation": "The exact retry again failed at RFSoC SSB upload before priming or measured transmission. Post-reboot enp2s0 was later found at MTU 1500 with 212992-byte socket buffers, so this attempt had an invalid host-network precondition and does not test the host-Wi-Fi-off hypothesis."
+      },
+      "host_network_repair": {
+        "status": "PASS",
+        "interface": "enp2s0",
+        "network_manager_connection": "有線連線 1",
+        "mtu": 9000,
+        "rmem_default": 134217728,
+        "rmem_max": 134217728,
+        "wmem_default": 134217728,
+        "wmem_max": 134217728,
+        "route": "192.168.5.128 dev enp2s0 src 192.168.5.1",
+        "host_wifi": "OFF",
+        "verification": "Read back immediately before the corrected live attempt."
+      },
+      "corrected_live_attempt": {
+        "status": "COMPLETE_NO_RX8_SLOT_EXPORT_PSS_GATED",
+        "result_dir": "results/operator_campaigns/20260731/G09_5p25_ota_rx8_host_wifi_off_control/20260731_215020_G09_5p25_ota_rx8_host_wifi_off_control_pilot1_rf5250_rxSPLIT8_txSPLIT7_2x",
+        "transmitted_waveforms": 6,
+        "priming_waveforms": 1,
+        "measured_waveforms": 5,
+        "received_packets": 0,
+        "receive_failures": 5,
+        "expected_rx_bytes_per_packet": 123792,
+        "analysis_classification": "NO_RX8_SLOT_EXPORT_PSS_GATED",
+        "interpretation": "With MTU 9000 and 134217728-byte rmem/wmem settings verified, SSB upload, RFDC programming/readback, priming and five measured TX attempts completed. Host Wi-Fi OFF did not restore a PSS-gated RX8 slot export at this operating point. This remains inconclusive about absolute analogue ADC input energy because RX8 is PSS/SSB gated."
+      }
+    }
+  }
+}

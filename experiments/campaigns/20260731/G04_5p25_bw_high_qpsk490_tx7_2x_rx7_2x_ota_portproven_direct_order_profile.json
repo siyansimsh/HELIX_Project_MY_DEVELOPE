@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order",
+  "status": "COMPLETED_NO_GRID_VISIBILITY",
+  "purpose": "Compare a 5.25 GHz controlled-indoor OTA QPSK/490 pilot against the strict-pass G03 conducted anchor using the same port-proven HFB endpoints and direct-loopback order.",
+  "physical_contract": {
+    "tx_port_label": "5-6G HFB_DAC_02",
+    "rx_port_label": "5-6G SHFB_ADC_01",
+    "environment": "controlled-indoor-ota",
+    "antenna": "VERT2450 on both declared HFB endpoints",
+    "inline_attenuator": "none; antennas are connected",
+    "operator_records_before_live_tx": ["distance", "height", "orientation", "polarization", "direct-coupling geometry", "boot session ID", "power-cycle state"]
+  },
+  "controlled_change_from_G03": {
+    "only_intended_change": "Replace the G03 20 dB conducted SMA chain with the declared controlled-indoor OTA antenna path.",
+    "fixed": ["5.25 GHz HFB profile", "HFB_DAC_02 and SHFB_ADC_01 endpoints", "BW_MODE_HIGH", "QPSK", "490/1024 code_rate", "n_re=145", "TX7.2x/RX7.2x", "one priming plus five measured packets", "direct-loopback order"],
+    "interpretation": "Any degradation relative to G03 is associated with the OTA path or its acquisition conditions, not a newly changed waveform or logical split."
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "pre_rx_priming_waveforms": 1,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "expected_rx_grid_bytes": 97440,
+    "expected_udp_datagrams": 12,
+    "expected_udp_fragment_lengths": [8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 7328]
+  },
+  "direct_loopback_order": {
+    "enabled": true,
+    "ssb_post_load_settle_ms": 10,
+    "initial_rx_settle_us": 0,
+    "inter_packet_us": 100,
+    "rearm_rx_per_packet": false,
+    "rx_visible_startup_packets": 0
+  },
+  "pass_fail": {
+    "preflight_pass": "Zero-TX RFDC and PL readback pass.",
+    "grid_transport_pass": "5/5 grids, each 97440 bytes in the exact 12-datagram shape with no truncation, overflow or desynchronization.",
+    "minimum_visibility": "At least one complete grid proves that the OTA signal reached RX7.2x grid export; it is not a strict communication pass.",
+    "strict_secondary_communication_pass": "5/5 complete grids, software CRC 5/5 and BER 0.",
+    "analysis": "Run the canonical RX7.2x analyzer and diagnostic plotter on all complete grids; retain raw grids and channel products."
+  },
+  "stop_point": "One zero-TX preflight and one 1+5 OTA pilot only. No automatic repeat, RX6 run, modulation sweep or sensing capture.",
+  "host_validation": {
+    "build": "PASS",
+    "targeted_tests": "4/4 PASS: direct-loopback-order, G02, G03 and G04 campaign tests.",
+    "dry_run": "PASS: no RFSoC connection and transmitted_waveforms=0.",
+    "dry_run_manifest": "results/operator_campaigns/20260731/G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order/20260731_180902_G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order_host_validation_rf5250_rxSPLIT7_2x_txSPLIT7_2x/manifest.json"
+  },
+  "zero_tx_preflight": {
+    "status": "PASS",
+    "boot_session_id": "G04-20260731-operator-reboot",
+    "transmitted_waveforms": 0,
+    "rfdc_raw_readback": "PASS",
+    "pl_configuration_readback": "PASS",
+    "rx_enable_disable_control": "PASS",
+    "manifest": "results/operator_campaigns/20260731/G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order/20260731_180929_G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order_zero_tx_preflight_rf5250_rxSPLIT7_2x_txSPLIT7_2x/manifest.json"
+  },
+  "observed_result": {
+    "pilot_status": "COMPLETED_NO_GRID_VISIBILITY",
+    "boot_session_id": "G04-20260731-operator-reboot",
+    "transmitted_waveforms": 6,
+    "frequency_grid_transport": "0/5",
+    "expected_observed_bytes_per_packet": "97440/0",
+    "observed_datagrams_per_packet": "0/12",
+    "transport_status_for_all_packets": "timeout_no_data",
+    "transport_truncations": 0,
+    "transport_overflows": 0,
+    "transport_desynchronizations": 0,
+    "raw_grids_available": 0,
+    "cfr_cpe_constellation_available": false,
+    "software_crc_ber_available": false,
+    "pilot_manifest": "results/operator_campaigns/20260731/G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order/20260731_180945_G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2x/manifest.json",
+    "analyzer_summary": "results/operator_campaigns/20260731/G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order/20260731_180945_G04_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_ota_portproven_direct_order_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2x/analysis/split7_2x/summary.json",
+    "interpretation": "G03 and G04 share the port-proven endpoints, RF profile, waveform, logical splits and direct-loopback order. G03 conducted was strict PASS, while G04 OTA exported no grids. The new evidence associates no-grid behavior with the OTA RF/acquisition path, but does not alone distinguish insufficient received level, antenna/connector routing, geometry/polarization, direct-coupling effects, or SSB/PSS acquisition."
+  }
+}

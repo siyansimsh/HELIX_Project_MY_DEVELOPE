@@ -76,14 +76,25 @@ violation marks the socket desynchronized and aborts the run instead of
 assembling a later fragment into the next packet.
 
 `--warmup-packets` transmits before RX is enabled, so it is TX-side warmup
-and must not be described as RX priming. For an opt-in timing diagnostic,
+and must not be described as RX priming.
+`--rx-visible-startup-packets N` is different: after RX is enabled, it
+transmits and completely receives each declared startup packet, retains an
+atomic `transport/Startup_discard_<index>_transport.json`, and deliberately
+does not save its payload under `raw/`. A startup timeout or malformed
+transport aborts before measured packet zero. The optional
+`--rearm-before-startup-acquisition` flag applies one RX
+disable/wait/enable/wait pulse before the first such packet and is invalid
+when the startup count is zero.
+
+For an opt-in measured-packet timing diagnostic,
 `--rearm-rx-per-packet --rearm-before-first-packet` applies the same RX
 disable/wait/enable/wait sequence before every measured packet, including
 packet zero. The new first-packet flag is rejected unless per-packet rearm is
 also enabled; existing runs retain their original behavior. Transport report
-schema 2 records host-monotonic RX disable/enable command boundaries, TX and
-receive call boundaries, the first datagram timestamp, and derived delays.
-These are host command timestamps, not proof of the corresponding PL event.
+schema 3 identifies the packet role and payload persistence, and records
+host-monotonic RX disable/enable command boundaries, TX and receive call
+boundaries, the first datagram timestamp, and derived delays. These are host
+command timestamps, not proof of the corresponding PL event.
 
 Build and run the localhost transport regression without RFSoC hardware:
 
@@ -135,6 +146,18 @@ attestations are explicitly provided. The post-run command for P02 is:
 ```bash
 matlab -batch "addpath('matlab'); analyze_runner_split7_2x('RESULT_DIR')"
 ```
+
+For an already-analyzed RX7.2x capture, generate non-overwriting raw-grid,
+CFR magnitude/phase, CPE, equalized-constellation and complex-CFR panels:
+
+```bash
+matlab -batch "addpath('matlab'); \
+  plot_runner_split7_2x_diagnostics('RESULT_DIR')"
+```
+
+The plotter reads the canonical `summary.json`, frozen raw packets and
+`Packet_<index>_channel.mat` products. It does not decode again or contact
+hardware, and refuses to overwrite existing plot output by default.
 
 Build:
 
@@ -308,7 +331,91 @@ matching XM655 balun path as one validated profile:
 | `400-lfb` | +400 MHz | -400 MHz | 1 (odd) | LFB, 10 MHz-1 GHz |
 | `1p8-mfb-diag` | +1800 MHz | -1800 MHz | 1 (odd) | MFB, 1.6-3.1 GHz |
 | `2p4-mfb` | -2400 MHz | +2400 MHz | 2 (even) | MFB, 1.6-3.1 GHz |
+| `4p95-hfb-4to5` | +4950 MHz | -4950 MHz | 1 (odd) | HFB, 4-5 GHz |
+| `5p25-hfb-5to6` | +5250 MHz | -5250 MHz | 1 (odd) | HFB, 5-6 GHz |
 | `5p5-hfb` | +5500 MHz | -5500 MHz | 1 (odd) | HFB, 5-6 GHz |
+
+`4p95-hfb-4to5` is a bounded BW_MODE_LOW feasibility profile. With
+`n_re=145`, SCS 30 kHz occupies a nominal 52.2 MHz
+(4.9239-4.9761 GHz), while BW_MODE_HIGH is rejected because its
+4.7412-5.1588 GHz grid crosses the HFB 4-5 GHz path boundary. Generic
+BW_MODE_LOW selection remains fail-closed: loopback requires one of the two
+runner-allow-listed profile IDs, its exact split/byte contract, and pinned
+artifacts. The communication-endpoint profile is RX6:
+
+```bash
+./build/experiment_runner --dry-run --mode loopback \
+  --name 4p95_bw_low_host_check \
+  --rf-profile 4p95-hfb-4to5 \
+  --rf-environment controlled-indoor-ota \
+  --bandwidth low \
+  --rx-split 6 --tx-split 7.2x \
+  --mod QPSK --n-re 145 --code-rate 490/1024 \
+  --packets 5 --expected-rx-bytes 2904 \
+  --waveform-profile \
+    experiments/waveform_profiles/4p95_qpsk_n145_r490_bw_low_tx7_2x_rx6.json
+```
+
+The first diagnostic profile is RX8. It is PSS/SSB-gated slot-aligned
+time-domain output, not a free-running raw ADC capture. Its first diagnostic
+contract deliberately rejects `--ce`, `--energy`, and `--cfo`:
+
+```bash
+./build/experiment_runner --dry-run --mode loopback \
+  --name 4p95_bw_low_rx8_exact_profile_dry_run \
+  --rf-profile 4p95-hfb-4to5 \
+  --rf-environment controlled-indoor-ota \
+  --bandwidth low \
+  --rx-split 8 --tx-split 7.2x \
+  --mod QPSK --n-re 145 --code-rate 490/1024 \
+  --packets 1 --expected-rx-bytes 123792 \
+  --waveform-profile \
+    experiments/waveform_profiles/4p95_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag.json \
+  --waveform-profile-sha256 \
+    6986ae1ddd66a67d180bd73a4634050f8d9bad9847787b25548235e0c598f419
+```
+
+Both commands are host-only. Before any later hardware action, power down and
+route logical DAC0/ADC0 through the XM655 **HFB 4-5 GHz** DAC01/ADC01 baluns,
+not the adjacent 5-6 GHz baluns. The next authorization gate is a separate
+zero-waveform `--preflight-only`; a successful preflight does not authorize
+any RX8 TX. See `docs/4P95_BW_LOW_OTA_FEASIBILITY_20260728.md` and
+`docs/BW_MODE_LOW_SSB_CP_SLOT_FILTER_AUDIT_20260729.md`.
+
+`5p25-hfb-5to6` has two independently recorded 5.25 GHz branches. The
+historical BW-low branch remains preserved. The current F02 high-mode branch
+uses the operator-directed VERT2450 deployment assumption of 4.9-5.9 GHz and
+the normal high-mode catalog selector. With `n_re=145` it spans
+5.0412-5.4588 GHz, inside the XM655 HFB 5-6 GHz path. This is not an
+independent antenna-performance or regulatory claim. Hardware access for
+either branch requires both `--rf-path-confirmed` and
+`--hfb-5to6-path-confirmed`; the latter confirms the exact physical HFB 5-6
+GHz DAC/ADC ports, not merely the requested NCO.
+
+The preserved BW-low branch remains QPSK/490, `n_re=145`, TX7.2x/RX6, with
+2,904 expected RX6 bytes. Review it without hardware:
+
+```bash
+./experiments/campaigns/20260729/F01_5p25_bw_low_qpsk490_tx7_2x_rx6.sh \
+  --print-dry-run
+
+./experiments/campaigns/20260729/F01_5p25_bw_low_qpsk490_tx7_2x_rx6.sh \
+  --dry-run
+```
+
+Do not execute its preflight or pilot before completing the 2.4 GHz
+prerequisites and obtaining separate authorization at each hardware gate. See
+`docs/5P25_BW_LOW_OTA_PROFILE.md` and
+`docs/OTA_CAMPAIGN_SEQUENCE_2P4_TO_5P25.md`.
+
+The current 5.25 GHz/BW-high F02 operator launcher is:
+
+```bash
+./experiments/campaigns/20260730/F02_5p25_bw_high_qpsk490_tx7_2x_rx6.sh \
+  --dry-run
+```
+
+It is host-only by default. See `docs/5P25_BW_HIGH_OTA_PROFILE.md`.
 
 `1p8-mfb-diag` is a narrow, Zone-1 diagnostic profile for separating an MFB
 physical-path problem from Zone-2 behavior. Use it with an `n_re` whose full

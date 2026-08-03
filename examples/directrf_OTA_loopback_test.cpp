@@ -17,8 +17,8 @@ const std::vector<std::string> split_string = {
     "SPLIT6", "SPLIT7_3", "SPLIT7_2", "SPLIT7_2x", "SPLIT8"};
 
 std::vector<helix::converter_conf> create_conv_conf() {
-    return {{-2400, RFDC_DAC_TYPE, 0, 0, true},
-            {2400, RFDC_ADC_TYPE, 2, 0, true}};
+    return {{-5250, RFDC_DAC_TYPE, 0, 0, true},
+            {5250, RFDC_ADC_TYPE, 2, 0, true}};
 }
 
 uint8_t parse_split(const std::string& value) {
@@ -34,11 +34,17 @@ uint8_t parse_split(const std::string& value) {
 int main(int argc, char** argv) {
     uint8_t rx_split = SPLIT_6;
     uint8_t tx_split = SPLIT_7_3;
+    int n_packets = 5;
+    bool dry_run = false;
     std::string output_root =
-        "matlab/RX_data/20260717_ota_2p4_nre145_trial1";
+        "matlab/RX_data/directrf_5p25_conducted_manual";
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
+        if (arg == "--dry-run") {
+            dry_run = true;
+            continue;
+        }
         if (i + 1 >= argc) {
             throw std::invalid_argument("Missing value after " + arg);
         }
@@ -46,6 +52,8 @@ int main(int argc, char** argv) {
             rx_split = parse_split(argv[++i]);
         } else if (arg == "--tx-split") {
             tx_split = parse_split(argv[++i]);
+        } else if (arg == "--packets") {
+            n_packets = std::stoi(argv[++i]);
         } else if (arg == "--output-dir") {
             output_root = argv[++i];
         } else {
@@ -55,6 +63,24 @@ int main(int argc, char** argv) {
 
     if (tx_split == SPLIT_6) {
         throw std::invalid_argument("TX SPLIT6 is not available");
+    }
+    if (n_packets <= 0 || n_packets > 1000) {
+        throw std::invalid_argument("--packets must be in the range 1..1000");
+    }
+
+    if (dry_run) {
+        std::cout << "Direct-RF 5.25 GHz conducted host-only dry run" << std::endl;
+        std::cout << "TX split: " << split_string[tx_split - 1]
+                  << ", RX split: " << split_string[rx_split - 1] << std::endl;
+        std::cout << "QPSK, n_re=145 (1740 active subcarriers), "
+                  << "code_rate=490/1024, BW_MODE_HIGH" << std::endl;
+        std::cout << "Priming waveforms: 1, measured packets: "
+                  << n_packets << std::endl;
+        std::cout << "RX control: continuous; no per-packet rearm" << std::endl;
+        std::cout << "Output root: " << output_root << std::endl;
+        std::cout << "Hardware connection skipped; transmitted waveforms: 0"
+                  << std::endl;
+        return 0;
     }
 
     set_scheduler_options();
@@ -81,12 +107,12 @@ int main(int argc, char** argv) {
     std::vector<int16_t> ssb = load_waveform_from_file(ssb_filename);
     radio.control->load_SSB(ssb);
 
-    // Direct-RF 2.4 GHz profile: even Nyquist zone, two programming passes,
+    // Direct-RF 5.25 GHz profile: even Nyquist zone, two programming passes,
     // and 100 ms settling time after both the zone and NCO updates.
     std::vector<helix::converter_conf> conv_conf = create_conv_conf();
     for (int pass = 0; pass < 2; pass++) {
-        radio.control->set_nyquist_zone(RFDC_DAC_TYPE, 0, 0, 2);
-        radio.control->set_nyquist_zone(RFDC_ADC_TYPE, 2, 0, 2);
+        radio.control->set_nyquist_zone(RFDC_DAC_TYPE, 0, 0, 1);
+        radio.control->set_nyquist_zone(RFDC_ADC_TYPE, 2, 0, 1);
         usleep(100000);
 
         radio.control->set_freq_band(conv_conf);
@@ -105,7 +131,7 @@ int main(int argc, char** argv) {
     const std::string rx_output_folder =
         output_root + "/" + split_string[rx_split - 1];
     std::filesystem::create_directories(rx_output_folder);
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < n_packets; ++i) {
         const std::filesystem::path packet_path =
             std::filesystem::path(rx_output_folder) /
             ("Packet_" + std::to_string(i) + ".bin");
@@ -116,9 +142,8 @@ int main(int argc, char** argv) {
         }
     }
 
-    int n_packets = 5;
     int received_packets = 0;
-    std::cout << "Starting Direct-RF 2.4 GHz OTA experiment" << std::endl;
+    std::cout << "Starting Direct-RF 5.25 GHz conducted experiment" << std::endl;
     std::cout << "TX split: " << split_string[tx_split - 1]
               << ", RX split: " << split_string[rx_split - 1] << std::endl;
     std::cout << "RX output folder: " << rx_output_folder << std::endl;

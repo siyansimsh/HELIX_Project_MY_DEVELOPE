@@ -1,7 +1,7 @@
 # HELIX OTA、Conducted Sweep 與 Sensing 下一階段計畫
 
-日期：2026-07-18（2026-07-22 依 P01／P02 runtime audit 與 RX7.2x
-analyzer host validation 修訂）
+日期：2026-07-18（2026-07-29 依 runtime evidence、controlled-indoor OTA
+與 5.25 GHz frequency-plan decision 修訂）
 
 ## 1. 目的、術語與限制
 
@@ -25,8 +25,10 @@ decoder summaries 保持不動；失敗只描述該次條件，不宣稱永久�
    path 經證實支援的 cell 才能執行
 3. Phase 1／2 analysis：從同一批結果形成 code-rate 與 modulation-order views
 4. Phase 3：OTA communication regression
-5. Phase 4：sensing metadata／channel-estimation smoke
-6. Phase 5：long-duration sensing／micro-Doppler
+5. Phase 4：5.25 GHz BW-low OTA communication baseline及相容性允許的比較
+6. Phase 5：MP4 end-to-end file transmission demo
+7. Phase 6：sensing metadata／channel-estimation smoke
+8. Phase 7：long-duration sensing／micro-Doppler
 
 ## 2. Waveform／Artifact Re-audit
 
@@ -68,9 +70,12 @@ python3 experiments/build_waveform_catalog.py \
   conducted TX7.2x campaign 所需的 SSB、TX7.2x與normal MAT mapping不存在。
 - QPSK n_re145 RATE_900 directory不存在；只有在明確查詢這個 profile時才列
   `MISSING_ARTIFACT`，不要求每個 modulation具有相同 rates。
-- 所有目前 n_re145 normal references 的相容目標是
-  `BW_MODE_HIGH`／SCS 240 kHz。filename selector沒有BW維度，因此
-  `BW_MODE_LOW` 必須 fail closed，不得共用同一檔案。
+- 原始 `matlab/TX_data` 中所有 n_re145 normal references 的相容目標是
+  `BW_MODE_HIGH`／SCS 240 kHz。generic filename selector沒有BW維度，因此
+  generic `BW_MODE_LOW` 仍必須 fail closed。2026-07-28 的4.95 GHz
+  feasibility branch與2026-07-29的5.25 GHz campaign都只能透過各自獨立的
+  BW-low root、SCS=30 kHz MAT、MATLAB validation report及exact
+  `--waveform-profile`解除；不能直接讓舊selector共用原MAT。
 
 ### 2.2 TX7.2x campaign artifact摘要
 
@@ -95,7 +100,8 @@ python3 experiments/build_waveform_catalog.py \
   1024。內部唯一source of truth為integer `code_rate_x1024`。
 - Deprecated `--rate` 保留；會警告並記錄 `legacy_rate_cli_used=true`。
   `--rate 0.9`依historical semantics解析為921/1024，不能用來表示900。
-- Manifest schema 5新增`phy.code_rate`與`phy.code_rate_x1024`；保留明確標示
+- Manifest schema 6保留`phy.code_rate`與`phy.code_rate_x1024`，並新增
+  BW-low profile／validation report provenance；保留明確標示
   deprecated的legacy aliases，讓歷史summary工具仍可讀。
 - Selector以integer code-rate directory mapping選檔，normal run永遠要求：
   exact SSB、exact split waveform及normal MAT reference。
@@ -469,3 +475,113 @@ TX7.2x/RX6、QPSK、`code_rate=490/1024` primary communication baseline。
 無inline attenuator的OTA幾何。
 
 完整報告：`docs/P06_FINAL_PAIRED_DIAGNOSTIC_20260724.md`。
+
+## 10. 2026-07-28 4.95 GHz／BW_MODE_LOW feasibility branch
+
+Operator接受約13 cm的現有機構幾何，並授權建立4.9／4.95 GHz profile、
+runner與host-only validation。選定4.95 GHz搭配`BW_MODE_LOW`：
+
+```text
+center=4950 MHz
+XM655=HFB 4-5 GHz
+Nyquist=zone 3 / API odd parity 1
+n_re145=1740 active subcarriers
+SCS=30 kHz
+nominal grid=52.2 MHz
+edges=4923.9-4976.1 MHz
+TX7.2x/RX6, QPSK, code_rate=490/1024
+RX6 expected bytes=2904
+```
+
+原本2.4 GHz/BW high primary baseline沒有被刪除；4.95 GHz目前是獨立
+feasibility branch。generic BW low與4.95/BW high均fail closed。
+
+已建立並驗證：
+
+- isolated `matlab/TX_data_BW_LOW` artifacts
+- SCS30 minimal MAT，沒有stale BW high/time-domain metadata
+- exact profile JSON與MATLAB validation report
+- runner profile/hash/CLI semantic validation
+- build、MATLAB self-test、band-edge tests與dry-run
+
+Dry-run manifest記錄`transmitted_waveforms=0`；本輪未連接或控制RFSoC。
+下一個hardware停止點是斷電改接XM655 **HFB 4-5 GHz** DAC01/ADC01後，另行
+批准一次zero-TX RFDC preflight。preflight成功也不自動授權5-packet pilot。
+完整profile、hash與pass/fail criteria見
+`docs/4P95_BW_LOW_OTA_FEASIBILITY_20260728.md`。
+
+## 11. 2026-07-29 VERT2450-matched 5.25 GHz OTA campaign
+
+VERT2450 datasheet列出的工作頻帶為：
+
+```text
+2.4-2.5 / 5.15-5.35 / 5.725-5.85 GHz
+```
+
+5.25 GHz位於5.15-5.35 GHz頻帶內；datasheet在5.25 GHz的marker為
+return loss `-20.612 dB`、VSWR `1.2027`。因此新的5 GHz主campaign採用
+5.25 GHz；既有4.95 GHz feasibility artifacts與results仍保留，但4.95 GHz
+不再作為VERT2450規格內的主baseline。
+
+Exact baseline：
+
+```text
+center=5250 MHz
+XM655=HFB 5-6 GHz
+Nyquist=zone 3 / API odd parity 1
+BW_MODE_LOW / SCS=30 kHz
+n_re145=1740 active subcarriers
+nominal grid=52.2 MHz
+edges=5223.9-5276.1 MHz
+TX7.2x/RX6, QPSK, code_rate=490/1024
+RX6 expected bytes=2904
+one priming waveform, continuous RX, five measured packets
+```
+
+`BW_MODE_HIGH`在5.25 GHz會形成5041.2-5458.8 MHz，超出VERT2450的
+5.15-5.35 GHz規格頻帶，因此runner fail closed。5.25 GHz hardware access
+另要求operator確認XM655 `HFB DAC 5-6 GHz`與`HFB ADC 5-6 GHz` physical
+ports；只有exact profile、artifact hashes、band edges及兩個physical gates
+全部相符才允許進入未來的RFDC preflight。
+
+2026-07-29停止點只包含host-side generator、MAT validation、catalog、
+runner build/tests、operator campaign與dry-run，沒有連接RFSoC、program
+NCO、載入waveform或TX。正式順序仍是：
+
+```text
+完成2.4 GHz baseline與允許的2.4 GHz comparisons
+→ 5.25 GHz zero-TX preflight（另行授權）
+→ 5.25 GHz five-packet pilot（再次另行授權）
+→ 允許的5.25 GHz comparisons
+→ MP4 demo
+→ sensing
+```
+
+完整profile與operator gates見：
+
+- `docs/5P25_BW_LOW_OTA_PROFILE.md`
+- `docs/OTA_CAMPAIGN_SEQUENCE_2P4_TO_5P25.md`
+- `experiments/campaigns/20260729/F01_5p25_bw_low_qpsk490_tx7_2x_rx6_profile.json`
+
+## 12. 2026-07-30 operator decision: 5.25 GHz BW_MODE_HIGH branch
+
+Operator指定 VERT2450 的本次使用假設為 `4.9–5.9 GHz`；因此不再以舊的
+`5.15–5.35 GHz` operational gate 拒絕 5.25 GHz/BW_MODE_HIGH。新增的
+F02 profile 使用既有 normal-TX high-mode catalog artifact，不重用已暫停的
+BW-low artifact：
+
+```text
+center=5250 MHz; HFB 5-6 GHz
+BW_MODE_HIGH / SCS=240 kHz
+n_re145=1740 active subcarriers
+nominal grid=417.6 MHz; edges=5041.2-5458.8 MHz
+TX7.2x/RX6; QPSK; code_rate=490/1024
+expected RX6 bytes=2904
+```
+
+此範圍假設是operator提供的部署條件，不是repository獨立的天線性能、法規、
+EIRP或ADC headroom保證。F02目前只完成host-side validation，未連線、未控制
+RFSoC、未發射。任何硬體動作仍需確認HFB 5-6 GHz physical ports，先進行另行
+授權的zero-TX preflight，再由operator決定是否授權five-packet pilot。
+
+完整命令與stop point見 `docs/5P25_BW_HIGH_OTA_PROFILE.md`。

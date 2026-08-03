@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order",
+  "status": "COMPLETED_STRICT_SECONDARY_COMMUNICATION_PASS",
+  "purpose": "Test whether the newly selected 5.25 GHz HFB conducted path can produce an RX7.2x frequency grid after G02 OTA produced 0/5 grids.",
+  "physical_chain": {
+    "tx_port_label": "5-6G HFB_DAC_02",
+    "rx_port_label": "5-6G SHFB_ADC_01",
+    "connection": "HFB_DAC_02 -> SMA cable -> 20 dB inline attenuator -> SMA cable -> SHFB_ADC_01",
+    "environment": "conducted",
+    "attenuation_db": 20,
+    "attenuator_identity": "operator-confirmed-20dB-unlabeled unless a physical identifier is supplied"
+  },
+  "causal_scope": {
+    "changed_from_G02": [
+      "controlled-indoor OTA changes to conducted 20 dB",
+      "operator changed the RX physical connection to SHFB_ADC_01"
+    ],
+    "unchanged": [
+      "5.25 GHz HFB 5-6 GHz RF profile",
+      "BW_MODE_HIGH QPSK n_re145 code_rate490",
+      "TX7.2x/RX7.2x logical splits",
+      "normal BW-high SSB, TX waveform and MAT reference",
+      "direct-loopback control order"
+    ],
+    "interpretation_limit": "A successful G03 establishes that this combined conducted path is usable. It does not independently prove that the old RX port was defective or that OTA geometry alone caused G02 no-data; a later same-conducted-path old/new RX-port A/B is needed for that claim."
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "expected_rx7_2x_bytes_per_packet": 97440,
+    "expected_udp_datagrams_per_packet_mss8192": 12,
+    "expected_udp_fragment_lengths": [8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 7328],
+    "pre_rx_priming_waveforms": 1,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "rfdc_program_passes": 2,
+    "rfdc_settle_ms_after_each_stage": 100
+  },
+  "direct_loopback_order": {
+    "enabled": true,
+    "ssb_post_load_settle_ms": 10,
+    "initial_rx_settle_us": 0,
+    "inter_packet_us": 100,
+    "rx_visible_startup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "arm_rx_before_tx": false
+  },
+  "post_processing": {
+    "analyzer": "matlab/analyze_runner_split7_2x.m",
+    "analyzer_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+    "plotter": "matlab/plot_runner_split7_2x_diagnostics.m",
+    "plotter_sha256": "97db4965cf2060c6af98df73ae33af56ec9b8333ffa0bb775181ca05244bd6e5"
+  },
+  "pass_fail": {
+    "preflight_pass": "RFDC and PL readback pass with zero transmitted waveforms.",
+    "grid_transport_pass": "5/5 grids, each 97440 bytes in the exact 12-datagram shape, no truncation, overflow or desynchronization.",
+    "minimum_visibility": "At least one complete 97440-byte grid is evidence the combined conducted path can export a grid; it is not a strict communication pass.",
+    "strict_secondary_communication_pass": "5/5 complete grids plus software CRC 5/5 and BER 0.",
+    "no_grid": "0/5 still does not isolate a defective port; investigate common HFB/RF/acquisition behavior before a repeat."
+  },
+  "stop_point": "Host-only preparation, one zero-TX preflight and one live 1+5 pilot only. No repeat or port A/B follow-on without a new explicit authorization.",
+  "observed_result": {
+    "zero_tx_preflight_result_dir": "results/operator_campaigns/20260731/G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order/20260731_171846_G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order_zero_tx_preflight_rf5250_rxSPLIT7_2x_txSPLIT7_2x",
+    "pilot_result_dir": "results/operator_campaigns/20260731/G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order/20260731_171901_G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2x",
+    "preflight": "PASS: RFDC and PL readback passed with zero TX.",
+    "transport": "5/5 full grids; every packet 97440 bytes in the expected 12-datagram shape.",
+    "strict_secondary_communication": "CRC 5/5, aggregate BER 0/107520, strict run PASS.",
+    "snr_star_db_per_packet": [19.8992, 19.9108, 19.7425, 20.2800, 20.8178],
+    "mean_snr_star_db": 20.1301,
+    "analysis_summary": "analysis/split7_2x/summary.json",
+    "interpretation": "This proves the declared HFB_DAC_02 -> 20 dB conducted -> SHFB_ADC_01 chain can carry and export a correctly decoded 5.25 GHz QPSK/490 grid. Because G02 and G03 changed both propagation environment and RX physical port, it does not isolate the original G02 no-grid cause to either variable."
+  }
+}

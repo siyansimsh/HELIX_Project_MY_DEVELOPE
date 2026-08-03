@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "profile_id": "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag",
+  "description": "Exact host-validated 2.4 GHz MFB BW_MODE_LOW RX8 diagnostic. In conducted mode it distinguishes an OTA/acquisition-margin problem from absence of PSS/SSB-gated slot export. It is not a hardware-validation claim.",
+  "hardware_validation_status": "NOT_RUN",
+  "rf": {
+    "profile": "2p4-mfb",
+    "center_frequency_mhz": 2400,
+    "nyquist_api_value": 2,
+    "nyquist_parity": "even",
+    "xm655_path": "MFB",
+    "path_min_mhz": 1600,
+    "path_max_mhz": 3100,
+    "nominal_lower_edge_mhz": 2373.9,
+    "nominal_upper_edge_mhz": 2426.1
+  },
+  "phy": {
+    "bandwidth_mode": "BW_MODE_LOW",
+    "subcarrier_spacing_khz": 30,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT8",
+    "expected_rx_bytes": 123792
+  },
+  "diagnostic": {
+    "role": "PSS/SSB-gated slot-aligned time-domain export",
+    "rx8_is_free_running_raw_adc": false,
+    "expected_words_64bit": 15474,
+    "expected_udp_datagrams_mss8192": 16,
+    "initial_metadata": "disabled",
+    "next_gate": "A received RX8 slot proves PSS/SSB-gated export, but does not by itself prove RX6 decoding."
+  },
+  "artifacts": {
+    "ssb": {
+      "path": "../../matlab/TX_data_BW_LOW_2P4/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "file_size_bytes": 10378,
+      "sample_count_int16": 2016,
+      "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+    },
+    "tx": {
+      "path": "../../matlab/TX_data_BW_LOW_2P4/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "format": "1740x14 complex frequency grid as interleaved int16 I/Q",
+      "file_size_bytes": 313960,
+      "sample_count_int16": 48720,
+      "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+    },
+    "mat_reference": {
+      "path": "../../matlab/TX_data_BW_LOW_2P4/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "file_size_bytes": 7750,
+      "sha256": "1235d626a1efdfb4ee26b9d61a333da74eeefab6dcd7ffed913883c02f3cedf4"
+    }
+  },
+  "source_provenance": {
+    "source_root": "matlab/TX_data/QPSK/N_RE_145_RATE_490",
+    "frequency_grid_reuse": "The TX7.2x and SSB inputs are frequency-domain payloads, byte-identical to the known source. BW_MODE_LOW selects the transmitter upsampling and receiver downsampling paths in the FPGA.",
+    "legacy_filename_note": "slotFR2 is a loader filename contract only; it is not a literal NR FR2 allocation."
+  },
+  "validation": {
+    "status": "PASS_HOST_ONLY",
+    "report": {
+      "path": "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag_host_validation.json",
+      "sha256": "689af56930c15abf1e7b0f0988748936486d72a315aa3aa596f5f6b2df3642bb"
+    },
+    "scope": "Static host-only validation. The conducted diagnostic is the next required live discriminator; no RFSoC connection or RF transmission was performed while creating this profile."
+  }
+}

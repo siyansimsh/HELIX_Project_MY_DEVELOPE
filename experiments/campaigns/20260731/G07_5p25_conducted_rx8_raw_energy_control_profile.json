@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G07_5p25_conducted_rx8_raw_energy_control",
+  "status": "COMPLETED_RX8_SLOT_VISIBLE_PSS_GATED_EXPORT",
+  "purpose": "Conducted control for G06. It tests whether the active image can produce RX8 PSS-gated time-domain slot export through the independently proven 5.25 GHz HFB_DAC_02 -> 20 dB attenuator -> SHFB_ADC_01 path.",
+  "physical_contract": {"tx_port_label": "5-6G HFB_DAC_02", "rx_port_label": "5-6G SHFB_ADC_01", "environment": "conducted", "antenna": "disconnected", "inline_attenuator_db": 20},
+  "fixed": {"rf_profile": "5p25-hfb-5to6", "center_frequency_mhz": 5250, "bandwidth_mode": "BW_MODE_HIGH", "modulation": "QPSK", "code_rate": "490/1024", "n_re_grid_units": 145, "active_subcarriers": 1740, "tx_split": "SPLIT7_2x", "rx_split": "SPLIT8", "priming_waveforms": 1, "measured_packets": 5, "direct_loopback_order": true, "expected_rx_bytes_per_packet": 123792, "metadata_flags": {"channel_estimation": false, "energy": false, "cfo": false}},
+  "rx8_contract": {"export": "PSS/SSB-gated slot-aligned time-domain data", "packing": "I0 I1 Q0 Q1, signed int16 per 64-bit beat", "words_64bit": 15474, "complex_samples": 30948, "not_a_free_running_adc_capture": true},
+  "pass_fail": {"rx8_visibility": "At least one exact 123792-byte payload produces raw RX8 digital-energy statistics.", "no_rx8_export": "0 exact payloads is classified NO_RX8_SLOT_EXPORT_PSS_GATED and shows RX8 cannot currently serve as an OTA visibility discriminator.", "transport": "Each payload requires 16 exact UDP datagrams, with no truncation, overflow, or desynchronization."},
+  "decision": {"if_visible": "With G06 OTA no-export, a conducted RX8 slot localizes the present 5.25 GHz issue to OTA RF/antenna geometry/received level/PSS margin rather than RX8 export availability.", "if_not_visible": "The RX8 PSS-gated export is not demonstrated even on conducted control; do not use RX8 absence to infer OTA ADC energy."},
+  "stop_point": "One authorized 1+5 conducted control only; no automatic repeat or next experiment.",
+  "zero_tx_preflight_20260731": {"status": "PASS", "result_dir": "results/operator_campaigns/20260731/G07_5p25_conducted_rx8_raw_energy_control/20260731_184323_G07_5p25_conducted_rx8_raw_energy_control_zero_tx_preflight_rf5250_rxSPLIT8_txSPLIT7_2x", "transmitted_waveforms": 0, "verification": "RFSoC control, two RFDC programming passes/raw readback, and 28 PL acquisition/streaming register readbacks passed."},
+  "observed_result_20260731": {
+    "result_dir": "results/operator_campaigns/20260731/G07_5p25_conducted_rx8_raw_energy_control/20260731_184337_G07_5p25_conducted_rx8_raw_energy_control_pilot1_rf5250_rxSPLIT8_txSPLIT7_2x",
+    "analysis": "analysis/rx8_visibility/summary.json",
+    "boot_session_id": "G06-20260731-post-poweron",
+    "capture": "5/5 complete RX8 packets after one priming waveform; every packet was 123792 bytes and 16/16 exact UDP datagrams.",
+    "transport": "No UDP truncation, SO_RXQ_OVFL increment, or transport desynchronization.",
+    "raw_digital_energy": {"rms_full_scale_range": [0.00377287, 0.00379424], "mean_power_dbfs_range": [-48.467, -48.418], "saturation_int16_count": 0, "near_full_scale_int16_count": 0},
+    "classification": "RX8_SLOT_VISIBLE_PSS_GATED_EXPORT",
+    "paired_conclusion_with_g06": "The same RX8 PSS-gated export path works in the 5.25 GHz HFB 20 dB conducted control, whereas G06 OTA was 0/5. The current no-payload observation is therefore not a generic RX8 export/host-transport failure. It localizes to the OTA RF link, antenna geometry/polarization, received level, or PSS acquisition margin. The raw dBFS statistic is not calibrated ADC dBm."
+  }
+}

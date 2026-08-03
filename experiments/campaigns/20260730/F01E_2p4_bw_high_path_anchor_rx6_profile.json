@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "campaign_id": "F01E_2p4_bw_high_path_anchor_rx6",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Establish a known BW_MODE_HIGH 2.4 GHz MFB/RX6 path anchor on the fresh session before any further BW_MODE_LOW diagnosis.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260730/F01E_2p4_bw_high_path_anchor_rx6.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "pilot_guard_token": "F01E_2p4_bw_high_path_anchor_rx6",
+    "automatic_follow_on_cells": false
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "subcarrier_spacing_khz": 240,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx6_bytes_per_packet": 2904,
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "rfdc_program_passes": 2,
+    "rfdc_settle_ms_after_each_stage": 100
+  },
+  "controlled_difference_from_f01d": {
+    "changed": [
+      "BW_MODE_LOW/30 kHz to BW_MODE_HIGH/240 kHz",
+      "the corresponding known BW_MODE_HIGH loader paths"
+    ],
+    "unchanged": [
+      "2.4 GHz RF center and XM655 MFB physical path",
+      "QPSK, n_re145, code_rate490",
+      "TX7.2x/RX6",
+      "RFDC two-pass/100-ms programming",
+      "one priming plus five measured acquisitions"
+    ]
+  },
+  "decision_rule": {
+    "transport_received": "Current MFB/RFDC/NCO/UDP/basic synchronization path is alive; repeated BW-low no-data is localized to BW-low SSB/PSS acquisition or earlier BW-low signal formation.",
+    "transport_no_data": "Do not run another BW-low cell; investigate the current physical/session path or common TX/RX control state first."
+  },
+  "stop_point": "Stop after this one five-packet pilot. Do not execute any BW-low follow-on without a new explicit authorization."
+}

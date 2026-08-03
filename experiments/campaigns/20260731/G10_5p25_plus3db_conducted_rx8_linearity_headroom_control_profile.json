@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G10_5p25_plus3db_conducted_rx8_linearity_headroom_control",
+  "status": "STOPPED_NOMINAL_0DB_NO_RX8_EXPORT_PLUS3DB_NOT_TRANSMITTED",
+  "purpose": "Same-session conducted A/B control to verify selection of isolated +3 dB SSB and TX7.2x artifacts, test PSS-gated RX8 visibility, quantify saved-RX8 gain response, and reject clipping before any OTA authorization.",
+  "physical_contract": {
+    "tx_port_label": "5-6G HFB_DAC_02",
+    "rx_port_label": "5-6G SHFB_ADC_01",
+    "path": "HFB_DAC_02 -> SMA cable -> 20 dB inline attenuator -> SMA cable -> SHFB_ADC_01",
+    "environment": "conducted",
+    "antennas": "disconnected from active HFB endpoints",
+    "inline_attenuator_db": 20,
+    "hardware_change_between_cells": "forbidden"
+  },
+  "fixed": {
+    "rf_profile": "5p25-hfb-5to6",
+    "center_frequency_mhz": 5250,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT8",
+    "priming_waveforms_per_cell": 1,
+    "measured_packets_per_cell": 5,
+    "direct_loopback_order": true,
+    "expected_rx_bytes_per_packet": 123792,
+    "receiver_agc": "enabled by current configure_rx_blocks path; register 0x80000320"
+  },
+  "cells": [
+    {
+      "sequence": 1,
+      "label": "NOMINAL_0DB",
+      "tx_data_root": "matlab/TX_data",
+      "ssb_gain_db": 0.0,
+      "tx_grid_gain_db": 0.0
+    },
+    {
+      "sequence": 2,
+      "label": "BOOSTED_PLUS3DB",
+      "tx_data_root": "matlab/TX_data_DIAGNOSTIC_PLUS3DB",
+      "catalog": "experiments/waveform_catalogs/5p25_qpsk_n145_r490_bw_high_tx7_2x_rx8_plus3db.json",
+      "ssb_gain_db": 3.0,
+      "tx_grid_gain_db": 3.0,
+      "digital_peak_abs_int16": 23143,
+      "remaining_digital_peak_headroom_db": 3.020341
+    }
+  ],
+  "pass_fail": {
+    "artifact_gate": "Both generated waveforms pass strict int16 parsing, deterministic +3.000 dB scaling, SHA-256 pinning, zero/sign preservation, zero saturation, and retain at least 3.0 dB digital peak headroom.",
+    "nominal_gate": "NOMINAL_0DB must produce 5/5 exact 123792-byte RX8 packets before BOOSTED_PLUS3DB is allowed to transmit.",
+    "transport": "Each measured packet must be complete with the existing fragment/truncation/overflow instrumentation.",
+    "headroom": "Both cells must have zero saturated and zero near-full-scale int16 words in saved RX8 output.",
+    "linear_response": "A saved-RX8 aggregate power delta from +2.0 to +4.0 dB is classified as a visible +3 dB response. A different delta with no clipping is AGC-confounded, not automatically an RF nonlinearity failure.",
+    "ota_gate": "No OTA command is included. OTA requires a separate operator authorization after reviewing this conducted pair."
+  },
+  "interpretation_limits": [
+    "RX8 is PSS/SSB-gated and is not a free-running ADC capture.",
+    "The current PL receiver AGC is enabled, so saved RX8 amplitude may normalize between cells.",
+    "This is not a calibrated dBm measurement and cannot replace a spectrum analyzer or power meter for absolute RF output power.",
+    "The diagnostic changes both SSB and TX grid amplitude; changing only the grid would not test PSS acquisition margin."
+  ],
+  "host_validation_20260731": {
+    "status": "PASS",
+    "build": "cmake configure and build PASS",
+    "catalogs": "Main waveform catalog check PASS; isolated +3 dB catalog check PASS.",
+    "tests": "26/26 tests PASS after rerunning localhost UDP transport test outside the restricted socket sandbox.",
+    "dry_run_transmitted_waveforms": 0,
+    "nominal_manifest": "results/operator_campaigns/20260731/G10_5p25_plus3db_conducted_rx8_linearity_headroom_control/20260731_224253_G10_5p25_plus3db_conducted_rx8_linearity_headroom_control_nominal_host_validation_rf5250_rxSPLIT8_txSPLIT7_2x/manifest.json",
+    "boosted_manifest": "results/operator_campaigns/20260731/G10_5p25_plus3db_conducted_rx8_linearity_headroom_control/20260731_224253_G10_5p25_plus3db_conducted_rx8_linearity_headroom_control_boosted_host_validation_rf5250_rxSPLIT8_txSPLIT7_2x/manifest.json",
+    "hardware_preflight": "PASS_ZERO_TX",
+    "conducted_pair": "STOPPED_AFTER_NOMINAL_CELL",
+    "ota": "NOT_AUTHORIZED"
+  },
+  "hardware_execution_20260731": {
+    "boot_session_id": "G10-20260731-225052-fresh-boot",
+    "preflight": {
+      "status": "PASS_ZERO_TX",
+      "result_dir": "results/operator_campaigns/20260731/G10_5p25_plus3db_conducted_rx8_linearity_headroom_control/20260731_225338_G10_5p25_plus3db_conducted_rx8_linearity_headroom_control_zero_tx_preflight_rf5250_rxSPLIT8_txSPLIT7_2x",
+      "transmitted_waveforms": 0,
+      "rfdc_raw_readback": "PASS",
+      "pl_register_readback": "PASS_28_REGISTERS"
+    },
+    "nominal_0db": {
+      "status": "NO_RX8_SLOT_EXPORT_PSS_GATED",
+      "result_dir": "results/operator_campaigns/20260731/G10_5p25_plus3db_conducted_rx8_linearity_headroom_control/20260731_225353_G10_5p25_plus3db_conducted_rx8_linearity_headroom_control_NOMINAL_0DB_rf5250_rxSPLIT8_txSPLIT7_2x",
+      "transmitted_waveforms": 6,
+      "priming_waveforms": 1,
+      "measured_waveforms": 5,
+      "received_packets": 0,
+      "receive_failures": 5,
+      "per_attempt_transport": "timeout_no_data before first datagram; observed datagrams 0/16; received bytes 0/123792; SO_RXQ_OVFL delta 0; no desynchronization",
+      "rfdc_raw_readback": "PASS",
+      "pl_register_readback": "PASS_28_REGISTERS",
+      "artifact_selection": "PASS_ORIGINAL_NOMINAL_SHA256"
+    },
+    "boosted_plus3db": {
+      "status": "NOT_TRANSMITTED_FAIL_CLOSED",
+      "transmitted_waveforms": 0,
+      "reason": "Nominal cell did not satisfy the required RX8 5/5 gate."
+    },
+    "paired_linearity_result": "NOT_MEASURABLE",
+    "ota_authorization": "BLOCKED_PENDING_REVIEW"
+  },
+  "stop_point": "After the single authorized conducted A/B pair and host analysis; never launch OTA automatically."
+}

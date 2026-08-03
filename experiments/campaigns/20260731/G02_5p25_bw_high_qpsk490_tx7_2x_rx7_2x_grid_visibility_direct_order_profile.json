@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order",
+  "status": "COMPLETED_NO_GRID_VISIBILITY",
+  "purpose": "Determine whether the 5.25 GHz received signal reaches the SPLIT7_2x frequency-grid export before the RX6 decoder/export stage.",
+  "evidence_context": {
+    "F02T": "5.25 GHz, TX7.2x/RX6, direct order: 0/5 timeout_no_data.",
+    "G01": "2.4 GHz, TX7.2x/RX6, same direct-order branch: transport 5/5 and CRC 4/5.",
+    "controlled_change_from_F02T": "RX split changes from SPLIT6 to SPLIT7_2x; expected payload and post-processing change accordingly. RF, waveform, TX split, modulation, code_rate, n_re, BW_MODE and direct-order timing remain fixed."
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "xm655_path": "HFB 5-6 GHz",
+    "rf_environment": "controlled-indoor-ota",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "subcarrier_spacing_khz": 240,
+    "nominal_grid_bandwidth_mhz": 417.6,
+    "nominal_grid_lower_edge_mhz": 5041.2,
+    "nominal_grid_upper_edge_mhz": 5458.8,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "symbols_per_slot": 14,
+    "expected_rx7_2x_bytes_per_packet": 97440,
+    "expected_udp_datagrams_per_packet_mss8192": 12,
+    "expected_udp_fragment_lengths": [
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      7328
+    ],
+    "pre_rx_priming_waveforms": 1,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "rfdc_program_passes": 2,
+    "rfdc_settle_ms_after_each_stage": 100
+  },
+  "direct_loopback_order": [
+    "configure digital radio and streaming parameters",
+    "load SSB",
+    "perform two RFDC Nyquist/NCO programming passes with 100 ms waits after each stage",
+    "wait 10 ms",
+    "transmit one priming grid while RX is disabled",
+    "enable RX",
+    "immediately transmit measured Packet 0",
+    "transmit/receive four further measured grids with 100 us spacing",
+    "disable RX and stop"
+  ],
+  "forbidden_timing_changes": [
+    "RX-visible startup acquisition",
+    "RX rearm before or between measured packets",
+    "initial RX settle after enable",
+    "per-packet platform or radio reconfiguration",
+    "stream pre-arm before TX"
+  ],
+  "metadata_contract": {
+    "ce_enable": false,
+    "energy_enable": false,
+    "cfo_enable": false,
+    "reason": "SPLIT7_2x already exports the frequency grid. Canonical host analysis estimates CFR/CPE/SNR* from the grid and DM-RS without changing the live packet format."
+  },
+  "post_processing": {
+    "canonical_analyzer": {
+      "path": "matlab/analyze_runner_split7_2x.m",
+      "sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "command": "matlab -batch \"addpath('matlab'); analyze_runner_split7_2x('RESULT_DIR')\"",
+      "outputs": [
+        "analysis/split7_2x/summary.json",
+        "analysis/split7_2x/packets.csv",
+        "analysis/split7_2x/report.txt",
+        "analysis/split7_2x/channel/Packet_<index>_channel.mat"
+      ]
+    },
+    "diagnostic_plotter": {
+      "path": "matlab/plot_runner_split7_2x_diagnostics.m",
+      "sha256": "97db4965cf2060c6af98df73ae33af56ec9b8333ffa0bb775181ca05244bd6e5",
+      "command": "matlab -batch \"addpath('matlab'); plot_runner_split7_2x_diagnostics('RESULT_DIR')\"",
+      "outputs": [
+        "analysis/split7_2x/diagnostic_plots/Packet_<index>_diagnostics.png",
+        "analysis/split7_2x/diagnostic_plots/plot_summary.json"
+      ]
+    },
+    "required_metrics": [
+      "raw frequency-grid RMS, power, min/max, zero ratio and saturation count",
+      "per-symbol power and DM-RS correlation",
+      "CFR magnitude and phase",
+      "CPE per OFDM symbol",
+      "SNR* and noise variance",
+      "equalized constellation and EVM-equivalent error",
+      "software CRC/BER as secondary communication checks"
+    ],
+    "limitations": [
+      "SNR* is not calibrated RF SNR",
+      "CFR is host-estimated from the RX7.2x grid rather than an independently transported CE metadata plane",
+      "a five-packet diagnostic is not a sensing CPI or proof of cross-packet phase coherence",
+      "absolute CFR phase must not be compared across independent boot sessions without explicit phase alignment"
+    ]
+  },
+  "pass_fail": {
+    "zero_tx_preflight_pass": "RFDC raw readback and PL configuration readback pass with transmitted_waveforms=0.",
+    "full_grid_transport_pass": "5/5 measured grids, each exactly 97440 bytes as 12 datagrams [8192 x 11, 7328], with no truncation, overflow, desynchronization or NIC drop.",
+    "minimum_visibility_evidence": "At least one complete 97440-byte grid with valid 14x1740 parsing and non-degenerate DM-RS correlation. This proves visibility but is not a campaign pass.",
+    "analysis_complete": "Every received complete grid has a canonical packet row, complex CFR product and diagnostic plot.",
+    "strict_secondary_communication_pass": "5/5 complete grids, software CRC 5/5 and aggregate/per-packet BER 0.",
+    "no_visibility": "0/5 timeout_no_data provides no evidence that a frequency grid entered SPLIT7_2x; inspect the 5.25 GHz RF/SSB/acquisition/grid-export chain before RX6 decoding.",
+    "grid_visible_rx6_absent": "One or more valid RX7.2x grids while the paired F02T RX6 run remains 0/5 supports a fault or state difference after frequency-grid formation, including RX6-specific processing/export.",
+    "grid_visible_but_degraded": "Transported grids with abnormal raw power, DM-RS, CFR, CPE or constellation support an upstream RF/synchronization/channel-quality problem rather than a pure RX6 export problem."
+  },
+  "execution_gates": [
+    "host-only build, tests, catalog validation and dry-run",
+    "operator powers down and moves both antennas to XM655 HFB 5-6 GHz ports",
+    "operator confirms geometry, SD initialization and a new boot session ID",
+    "one zero-TX preflight requires explicit authorization",
+    "only after PASS preflight, one live pilot requires explicit authorization",
+    "no repeat, RX6 follow-on, sweep, MP4 or sensing capture"
+  ],
+  "host_validation": {
+    "build": "PASS",
+    "targeted_tests": "3/3 PASS: direct-loopback-order, G01 and G02",
+    "waveform_catalog": "PASS",
+    "dry_run": "PASS: no RFSoC connection and transmitted_waveforms=0",
+    "dry_run_manifest": "results/operator_campaigns/20260731/G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order/20260731_154744_G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order_host_validation_rf5250_rxSPLIT7_2x_txSPLIT7_2x/manifest.json"
+  },
+  "zero_tx_preflight": {
+    "status": "PASS",
+    "boot_session_id": "G02-20260731-freshboot1-operator-confirmed",
+    "transmitted_waveforms": 0,
+    "rfdc_raw_readback": "PASS",
+    "pl_configuration_readback": "PASS",
+    "rx_enable_disable_control": "PASS",
+    "manifest": "results/operator_campaigns/20260731/G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order/20260731_170110_G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order_zero_tx_preflight_rf5250_rxSPLIT7_2x_txSPLIT7_2x/manifest.json"
+  },
+  "observed_result": {
+    "pilot_status": "COMPLETED_NO_GRID_VISIBILITY",
+    "boot_session_id": "G02-20260731-freshboot1-operator-confirmed",
+    "transmitted_waveforms": 6,
+    "frequency_grid_transport": "0/5",
+    "expected_observed_bytes_per_packet": "97440/0",
+    "observed_datagrams_per_packet": "0/12",
+    "transport_status_for_all_packets": "timeout_no_data",
+    "transport_truncations": 0,
+    "transport_overflows": 0,
+    "transport_desynchronizations": 0,
+    "raw_grids_available": 0,
+    "cfr_cpe_constellation_available": false,
+    "software_crc_ber_available": false,
+    "pilot_manifest": "results/operator_campaigns/20260731/G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order/20260731_170303_G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2x/manifest.json",
+    "analyzer_summary": "results/operator_campaigns/20260731/G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order/20260731_170303_G02_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_grid_visibility_direct_order_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2x/analysis/split7_2x/summary.json",
+    "interpretation": "Together with F02T RX6 0/5 and G01 2.4 GHz direct-order RX6 transport 5/5, this result supports a failure before or at the common 5.25 GHz acquisition/grid-export stage, not a fault unique to RX6 decoding. It does not by itself distinguish analog RF path, actual NCO output, SSB/PSS acquisition, synchronization or common RX export gating."
+  },
+  "stop_point": "G02 live pilot is complete. Do not repeat G02, run an RX6 follow-on, sweep, MP4 or sensing capture without a new explicit operator authorization."
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "profile_id": "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+  "description": "Host-only 2.4 GHz MFB BW_MODE_LOW discriminator profile. It reuses the exact validated QPSK/n_re145/rate490 frequency-grid payloads and exists only to distinguish BW-low/PSS behavior from the 5 GHz HFB/NCO/analog path; it is not a hardware-validation claim.",
+  "hardware_validation_status": "NOT_RUN",
+  "rf": {
+    "profile": "2p4-mfb",
+    "center_frequency_mhz": 2400,
+    "nyquist_api_value": 2,
+    "nyquist_parity": "even",
+    "xm655_path": "MFB",
+    "path_min_mhz": 1600,
+    "path_max_mhz": 3100,
+    "antenna_model": "VERT2450",
+    "antenna_operating_min_mhz": 2400,
+    "antenna_operating_max_mhz": 2500,
+    "antenna_full_grid_coverage_required": false,
+    "antenna_band_note": "At the existing 2400 MHz control center, the 52.2 MHz BW-low grid spans 2373.9-2426.1 MHz and is not wholly inside the datasheet's nominal 2400-2500 MHz band. This bounded fault-isolation diagnostic deliberately preserves the previously exercised 2400 MHz MFB carrier; it does not claim full-band antenna compliance.",
+    "nominal_lower_edge_mhz": 2373.9,
+    "nominal_upper_edge_mhz": 2426.1
+  },
+  "phy": {
+    "bandwidth_mode": "BW_MODE_LOW",
+    "subcarrier_spacing_khz": 30,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "expected_rx_bytes": 2904
+  },
+  "artifacts": {
+    "ssb": {
+      "path": "../../matlab/TX_data_BW_LOW_2P4/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "file_size_bytes": 10378,
+      "sample_count_int16": 2016,
+      "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+    },
+    "tx": {
+      "path": "../../matlab/TX_data_BW_LOW_2P4/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "format": "1740x14 complex frequency grid as interleaved int16 I/Q",
+      "file_size_bytes": 313960,
+      "sample_count_int16": 48720,
+      "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+    },
+    "mat_reference": {
+      "path": "../../matlab/TX_data_BW_LOW_2P4/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "file_size_bytes": 7750,
+      "sha256": "1235d626a1efdfb4ee26b9d61a333da74eeefab6dcd7ffed913883c02f3cedf4"
+    }
+  },
+  "source_provenance": {
+    "source_root": "matlab/TX_data/QPSK/N_RE_145_RATE_490",
+    "source_ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "source_tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "source_mat_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "frequency_grid_reuse": "SSB and TX7.2x are byte-identical to the known frequency-domain source payloads. The isolated MAT reference carries SCS=30 kHz semantics and a 2.4 GHz discriminator profile identifier.",
+    "legacy_filename_note": "slotFR2 is retained only as the existing loader filename contract; it is not a literal NR FR2 claim."
+  },
+  "validation": {
+    "status": "PASS_HOST_ONLY",
+    "report": {
+      "path": "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6_matlab_validation.json",
+      "sha256": "2a0cca078170d341a03651af2c008570309443d9116199debb63c494cd93c17c"
+    },
+    "scope": "Artifact integrity, SCS/grid mapping, DM-RS/PT-RS equivalence, TBS/LDPC dimensions and XM655 MFB edges only. It records, but does not require, full VERT2450 datasheet coverage at the fixed 2400 MHz control center. No RFSoC connection or RF transmission was performed."
+  }
+}
