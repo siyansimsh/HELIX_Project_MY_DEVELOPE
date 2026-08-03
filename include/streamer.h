@@ -91,6 +91,31 @@ namespace helix {
          * @param cfo_enable    Enable CFO metadata reception.
          */
         bool receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable);
+
+        /**
+         * @brief Program the FPGA/firmware receive transfer before a caller
+         *        starts TX.  This is intentionally separate from
+         *        collect_armed_receive() so controlled diagnostics can
+         *        distinguish an RX trigger-timing issue from a waveform or
+         *        synchronization issue.
+         *
+         * A successful call arms exactly one receive transfer.  The caller
+         * must subsequently call collect_armed_receive() once.  Calling this
+         * method again replaces any uncollected arm.
+         */
+        bool arm_receive(ssize_t num_bytes, bool ce_enable, bool energy_enable,
+                         bool cfo_enable, int num_slots = 1);
+
+        /**
+         * @brief Collect an RX transfer previously armed by arm_receive().
+         *
+         * This method never sends another triggerRX command.  It retains the
+         * same exact-datagram, fail-closed and metadata handling contract as
+         * receive().
+         */
+        bool collect_armed_receive(slot_str* slot, ssize_t num_bytes,
+                                   bool ce_enable, bool energy_enable,
+                                   bool cfo_enable);
         /**
          * @brief Receives data into a vector of slots, along with optional metadata.
          *
@@ -137,6 +162,8 @@ namespace helix {
         udp_transport* udp;
         /** @brief Pointer to the command manager object. */
         cmd_manager* cmdManager;
+        /** True only between a successful arm_receive() and its collection. */
+        bool rx_receive_armed = false;
 
         /**
          * @brief Triggers a TX (transmit) operation on the FPGA.  Sends a command to the FPGA to prepare for transmission.

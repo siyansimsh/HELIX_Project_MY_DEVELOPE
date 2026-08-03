@@ -1,0 +1,280 @@
+function report = validate_4p95_bw_low_profile(varargin)
+%VALIDATE_4P95_BW_LOW_PROFILE Host-only audit for the 4.95 GHz profile.
+%
+% This validates MAT semantics, byte-identical frequency-grid reuse, DM-RS
+% and PT-RS equivalence, TBS/LDPC dimensions, and nominal HFB 4-5 GHz band
+% edges. It never opens a connection to the RFSoC.
+
+parser = inputParser;
+parser.FunctionName = mfilename;
+addParameter(parser, 'SourceDirectory', ...
+    fullfile(repo_root(), 'matlab', 'TX_data', 'QPSK', ...
+             'N_RE_145_RATE_490'), @is_text_scalar);
+addParameter(parser, 'ArtifactDirectory', ...
+    fullfile(repo_root(), 'matlab', 'TX_data_BW_LOW', 'QPSK', ...
+             'N_RE_145_RATE_490'), @is_text_scalar);
+addParameter(parser, 'OutputPath', '', @is_text_scalar);
+addParameter(parser, 'Overwrite', false, ...
+    @(x) islogical(x) && isscalar(x));
+parse(parser, varargin{:});
+
+source_directory = absolute_path(char(string( ...
+    parser.Results.SourceDirectory)));
+artifact_directory = absolute_path(char(string( ...
+    parser.Results.ArtifactDirectory)));
+output_path = char(string(parser.Results.OutputPath));
+if ~isempty(output_path)
+    output_path = absolute_path(output_path);
+end
+
+source_ssb = fullfile(source_directory, 'slotFR2_CH1_SSB_TX1.txt');
+source_tx = fullfile(source_directory, 'slotFR2_CH1_7.2x_TX1.txt');
+source_mat = fullfile(source_directory, 'slotFR2_CH1_NRE145.mat');
+target_ssb = fullfile(artifact_directory, 'slotFR2_CH1_SSB_TX1.txt');
+target_tx = fullfile(artifact_directory, 'slotFR2_CH1_7.2x_TX1.txt');
+target_mat = fullfile(artifact_directory, 'slotFR2_CH1_NRE145.mat');
+paths = {source_ssb, source_tx, source_mat, ...
+         target_ssb, target_tx, target_mat};
+for index = 1:numel(paths)
+    if ~isfile(paths{index})
+        error('HELIX:BWLow:MissingArtifact', ...
+            'Required file is missing: %s', paths{index});
+    end
+end
+
+source = load(source_mat, 'simParameters', 'trBlk');
+target = load(target_mat, 'simParameters', 'trBlk', 'artifact_metadata');
+if ~isfield(target, 'simParameters') || ~isfield(target, 'trBlk') || ...
+        ~isfield(target, 'artifact_metadata')
+    error('HELIX:BWLow:ReferenceFields', ...
+        'BW-low MAT lacks required minimal fields.');
+end
+if isfield(target, 'FPGA_INFO')
+    error('HELIX:BWLow:StaleFPGAInfo', ...
+        'BW-low MAT must not carry stale BW_MODE_HIGH FPGA_INFO.');
+end
+
+source_carrier = source.simParameters.Carrier;
+source_pdsch = source.simParameters.PDSCH;
+source_extension = source.simParameters.PDSCHExtension;
+target_carrier = target.simParameters.Carrier;
+target_pdsch = target.simParameters.PDSCH;
+target_extension = target.simParameters.PDSCHExtension;
+
+mat_semantics = ...
+    double(source_carrier.SubcarrierSpacing) == 240 && ...
+    double(target_carrier.SubcarrierSpacing) == 30 && ...
+    double(target_carrier.NSizeGrid) == 145 && ...
+    strcmp(normalize_modulation(target_pdsch.Modulation), 'QPSK') && ...
+    numel(target_pdsch.PRBSet) == 145 && ...
+    round(double(target_extension.TargetCodeRate) * 1024) == 490 && ...
+    strcmp(char(string(target.artifact_metadata.bandwidth_mode)), ...
+           'BW_MODE_LOW') && ...
+    strcmp(char(string(target.artifact_metadata.hardware_validation_status)), ...
+           'NOT_RUN');
+assert(mat_semantics, 'HELIX:BWLow:MATSemantics', ...
+    'BW-low MAT semantic signature is invalid.');
+
+[source_pdsch_indices, source_info] = ...
+    nrPDSCHIndices(source_carrier, source_pdsch);
+[target_pdsch_indices, target_info] = ...
+    nrPDSCHIndices(target_carrier, target_pdsch);
+source_dmrs = nrPDSCHDMRS(source_carrier, source_pdsch);
+target_dmrs = nrPDSCHDMRS(target_carrier, target_pdsch);
+source_dmrs_indices = nrPDSCHDMRSIndices(source_carrier, source_pdsch);
+target_dmrs_indices = nrPDSCHDMRSIndices(target_carrier, target_pdsch);
+source_ptrs = nrPDSCHPTRS(source_carrier, source_pdsch);
+target_ptrs = nrPDSCHPTRS(target_carrier, target_pdsch);
+source_ptrs_indices = nrPDSCHPTRSIndices(source_carrier, source_pdsch);
+target_ptrs_indices = nrPDSCHPTRSIndices(target_carrier, target_pdsch);
+
+frequency_grid_equivalence = ...
+    isequal(source_pdsch_indices, target_pdsch_indices) && ...
+    isequal(source_info, target_info);
+dmrs_equivalence = isequal(source_dmrs, target_dmrs) && ...
+    isequal(source_dmrs_indices, target_dmrs_indices);
+ptrs_equivalence = isequal(source_ptrs, target_ptrs) && ...
+    isequal(source_ptrs_indices, target_ptrs_indices);
+assert(frequency_grid_equivalence, ...
+    'HELIX:BWLow:GridEquivalence', 'PDSCH grid mapping changed.');
+assert(dmrs_equivalence, ...
+    'HELIX:BWLow:DMRSEquivalence', 'DM-RS mapping changed.');
+assert(ptrs_equivalence, ...
+    'HELIX:BWLow:PTRSEquivalence', 'PT-RS mapping changed.');
+
+source_artifacts_unchanged = ...
+    strcmp(sha256_file(source_ssb), sha256_file(target_ssb)) && ...
+    strcmp(sha256_file(source_tx), sha256_file(target_tx)) && ...
+    count_strict_int16_lines(target_ssb) == 2016 && ...
+    count_strict_int16_lines(target_tx) == 145 * 12 * 14 * 2;
+assert(source_artifacts_unchanged, ...
+    'HELIX:BWLow:ArtifactReuse', ...
+    'Copied frequency-grid artifacts changed or have the wrong shape.');
+
+transport_block_size = nrTBS( ...
+    target_pdsch.Modulation, target_pdsch.NumLayers, ...
+    numel(target_pdsch.PRBSet), target_info.NREPerPRB, ...
+    target_extension.TargetCodeRate, target_extension.XOverhead);
+ldpc_info = nrDLSCHInfo( ...
+    transport_block_size, target_extension.TargetCodeRate);
+expected_rx6_bytes = double(ldpc_info.K) * double(ldpc_info.C) / 8;
+tbs_ldpc_dimensions = ...
+    isequal(source.trBlk(:), target.trBlk(:)) && ...
+    numel(target.trBlk) == transport_block_size && ...
+    expected_rx6_bytes == 2904;
+assert(tbs_ldpc_dimensions, ...
+    'HELIX:BWLow:LDPCDimensions', ...
+    'TBS, trBlk, or RX6 K*C dimensions are inconsistent.');
+
+center_frequency_mhz = 4950;
+nominal_bandwidth_mhz = 145 * 12 * 0.030;
+lower_edge_mhz = center_frequency_mhz - nominal_bandwidth_mhz / 2;
+upper_edge_mhz = center_frequency_mhz + nominal_bandwidth_mhz / 2;
+rf_band_edges = lower_edge_mhz >= 4000 && upper_edge_mhz <= 5000;
+assert(rf_band_edges, 'HELIX:BWLow:RFBandEdges', ...
+    'Nominal grid exceeds the XM655 HFB 4-5 GHz path.');
+
+report = struct;
+report.schema_version = 1;
+report.profile_id = '4p95_qpsk_n145_r490_bw_low_tx7_2x_rx6';
+report.status = 'PASS';
+report.validation_scope = [ ...
+    'host-only artifact, MATLAB semantic, grid-equivalence, and nominal ', ...
+    'band-edge checks; no RFSoC connection and no analog-RF claim'];
+report.hardware_tx_executed = false;
+report.rx_split = 'SPLIT6';
+report.rf_profile = '4p95-hfb-4to5';
+report.center_frequency_mhz = center_frequency_mhz;
+report.path = 'HFB-4TO5';
+report.nominal_bandwidth_mhz = nominal_bandwidth_mhz;
+report.lower_edge_mhz = lower_edge_mhz;
+report.upper_edge_mhz = upper_edge_mhz;
+report.transport_block_bits = transport_block_size;
+report.ldpc_k = double(ldpc_info.K);
+report.ldpc_c = double(ldpc_info.C);
+report.expected_rx6_bytes = expected_rx6_bytes;
+report.expected_rx_bytes = expected_rx6_bytes;
+report.artifacts = struct( ...
+    'ssb_sha256', sha256_file(target_ssb), ...
+    'tx_sha256', sha256_file(target_tx), ...
+    'mat_reference_sha256', sha256_file(target_mat));
+report.checks = struct( ...
+    'mat_semantics', mat_semantics, ...
+    'source_artifacts_unchanged', source_artifacts_unchanged, ...
+    'frequency_grid_equivalence', frequency_grid_equivalence, ...
+    'dmrs_equivalence', dmrs_equivalence, ...
+    'ptrs_equivalence', ptrs_equivalence, ...
+    'tbs_ldpc_dimensions', tbs_ldpc_dimensions, ...
+    'rf_band_edges', rf_band_edges);
+
+if ~isempty(output_path)
+    if isfile(output_path) && ~parser.Results.Overwrite
+        error('HELIX:BWLow:RefuseOverwrite', ...
+            'Refusing to overwrite validation report: %s', output_path);
+    end
+    output_directory = fileparts(output_path);
+    if ~isempty(output_directory) && ~isfolder(output_directory)
+        [made, message] = mkdir(output_directory);
+        if ~made
+            error('HELIX:BWLow:OutputDirectory', ...
+                'Could not create %s: %s', output_directory, message);
+        end
+    end
+    write_text(output_path, ...
+        [jsonencode(report, 'PrettyPrint', true), newline]);
+end
+
+fprintf(['4.95 GHz BW_MODE_LOW validation PASS: %.4f-%.4f MHz, ', ...
+    'RX6=%d bytes (host-only; no TX)\n'], ...
+    lower_edge_mhz, upper_edge_mhz, expected_rx6_bytes);
+end
+
+function count = count_strict_int16_lines(path)
+file_id = fopen(path, 'r');
+if file_id == -1
+    error('Could not open %s.', path);
+end
+cleanup = onCleanup(@() fclose(file_id));
+count = 0;
+line_number = 0;
+while true
+    line = fgetl(file_id);
+    if ~ischar(line)
+        break
+    end
+    line_number = line_number + 1;
+    text = strtrim(line);
+    if isempty(regexp(text, '^[+-]?\d+$', 'once'))
+        error('HELIX:BWLow:Int16Text', ...
+            '%s:%d is not one integer.', path, line_number);
+    end
+    value = str2double(text);
+    if ~isfinite(value) || value < -32768 || value > 32767 || ...
+            fix(value) ~= value
+        error('HELIX:BWLow:Int16Text', ...
+            '%s:%d is outside int16.', path, line_number);
+    end
+    count = count + 1;
+end
+clear cleanup
+end
+
+function digest = sha256_file(path)
+[status, output] = system(sprintf('sha256sum -- %s', shell_quote(path)));
+if status ~= 0
+    error('Could not hash %s: %s', path, strtrim(output));
+end
+tokens = regexp(strtrim(output), '^([0-9a-fA-F]{64})', 'tokens', 'once');
+if isempty(tokens)
+    error('Could not parse SHA-256 for %s.', path);
+end
+digest = lower(tokens{1});
+end
+
+function quoted = shell_quote(value)
+value = char(value);
+if contains(value, '''')
+    error('Paths containing single quotes are not supported.');
+end
+quoted = ['''', value, ''''];
+end
+
+function write_text(path, content)
+file_id = fopen(path, 'w');
+if file_id == -1
+    error('Could not open %s for writing.', path);
+end
+cleanup = onCleanup(@() fclose(file_id));
+count = fwrite(file_id, char(content), 'char');
+if count ~= numel(char(content))
+    error('Short write to %s.', path);
+end
+clear cleanup
+end
+
+function value = normalize_modulation(value)
+value = upper(regexprep(char(string(value)), '[^A-Za-z0-9]', ''));
+end
+
+function tf = is_text_scalar(value)
+tf = ischar(value) || (isstring(value) && isscalar(value));
+end
+
+function path = repo_root()
+path = fileparts(fileparts(mfilename('fullpath')));
+end
+
+function path = absolute_path(path)
+path = char(string(path));
+[ok, attributes] = fileattrib(path);
+if ok
+    path = attributes.Name;
+elseif ~is_absolute(path)
+    path = fullfile(pwd, path);
+end
+end
+
+function tf = is_absolute(path)
+tf = startsWith(path, filesep) || ...
+    ~isempty(regexp(path, '^[A-Za-z]:[\\/]', 'once'));
+end

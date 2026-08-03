@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator",
+  "status": "LIVE_COMPLETE_ACQUISITION_OR_EXPORT_TIMEOUT",
+  "purpose": "Discriminate the host/stream-manager late-RX-arm race from a PSS/acquisition failure using the previously proven G03 conducted profile.",
+  "reference": {
+    "successful_G03": "results/operator_campaigns/20260731/G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order/20260731_171901_G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2x",
+    "successful_result": "5/5 complete 97440-byte grids, CRC 5/5, BER 0",
+    "failed_same_profile_anchor": "results/operator_campaigns/20260731/G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order/20260731_225811_G03_5p25_bw_high_qpsk490_tx7_2x_rx7_2x_conducted_alternate_rx_port_direct_order_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2x",
+    "failed_result": "0/5; timeout before the first UDP datagram"
+  },
+  "controlled_change": {
+    "only_intentional_change": "Before every measured TX, triggerRX is acknowledged and the stream manager receives a 1000 us guard; collection then proceeds without a second triggerRX.",
+    "unchanged": [
+      "direct-loopback initialization order: configure digital, load SSB, program/read back RFDC",
+      "one priming TX before RX enable",
+      "5.25 GHz HFB 5-6 GHz conducted path with 20 dB inline attenuation",
+      "HFB_DAC_02 to SHFB_ADC_01",
+      "BW_MODE_HIGH, QPSK, n_re145, code_rate490/1024",
+      "TX7.2x/RX7.2x and 97440 expected bytes",
+      "normal immutable SSB/TX/MAT artifacts"
+    ]
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "environment": "conducted",
+    "attenuation_db": 20,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "expected_rx_bytes_per_packet": 97440,
+    "expected_udp_datagrams_per_packet": 12,
+    "warmup_packets": 1,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "direct_loopback_order": true,
+    "arm_rx_before_tx": true,
+    "rx_prearm_settle_us": 1000
+  },
+  "decision": {
+    "payload_recovers": "If G11 recovers complete grids while the immediately preceding exact direct-order anchor was 0/5, the late stream-arm race is the primary demonstrated difference. Do not attribute the recovery to code rate or RF power.",
+    "strict_pass": "5/5 complete grids, exact 12-datagram framing, CRC 5/5 and BER 0.",
+    "still_zero_of_five": "Stop hardware repeats. The saved host data cannot distinguish PSS threshold/AGC/reset failure; add internal PSS and stream event visibility before further claims.",
+    "partial": "Treat as timing-sensitive acquisition/export. Preserve packet timelines and do not promote it to a stable baseline."
+  },
+  "stop_point": "Host validation and dry-run now. Later, at most one zero-TX preflight and one explicitly authorized live 1+5 diagnostic. No automatic repeat, +3 dB cell, OTA cell or full run.",
+  "host_validation": {
+    "status": "PASS_HOST_ONLY_NO_TX",
+    "build": "PASS",
+    "targeted_tests": "2/2 PASS",
+    "full_ctest": "27/27 PASS; udp_transport_tests required a sandbox-external localhost-socket rerun",
+    "waveform_catalog": "PASS",
+    "dry_run_result_dir": "results/operator_campaigns/20260731/G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator/20260731_232429_G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator_host_validation_rf5250_rxSPLIT7_2x_txSPLIT7_2x",
+    "dry_run_transmitted_waveforms": 0,
+    "runner_sha256": "239e3e229a8445e779a4f23e7293ab3170e594af29d7bed2dea9945f1b96e413",
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "mat_reference_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "waveform_catalog_sha256": "c566505e30b5939f1eb3638b685053a14f6ad843fd2bd15a804d3d39a672082e"
+  },
+  "zero_tx_preflight": {
+    "status": "PASS_ZERO_TX",
+    "result_dir": "results/operator_campaigns/20260731/G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator/20260731_232635_G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator_zero_tx_preflight_rf5250_rxSPLIT7_2x_txSPLIT7_2x",
+    "rfdc_programming": "PASS 2/2",
+    "rfdc_raw_readback": "PASS",
+    "pl_readback": "PASS 28 acquisition/streaming registers",
+    "transmitted_waveforms": 0,
+    "waveforms_loaded": 0,
+    "next_gate": "Explicit operator authorization is required before the single live 1+5 diagnostic."
+  },
+  "observed_result": {
+    "status": "ACQUISITION_OR_EXPORT_TIMEOUT",
+    "result_dir": "results/operator_campaigns/20260731/G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator/20260731_234600_G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator_diagnostic1_rf5250_rxSPLIT7_2x_txSPLIT7_2x",
+    "transmitted_waveforms": 6,
+    "received_packets": 0,
+    "receive_failures": 5,
+    "per_packet_status": [
+      "timeout_no_data",
+      "timeout_no_data",
+      "timeout_no_data",
+      "timeout_no_data",
+      "timeout_no_data"
+    ],
+    "observed_datagrams_per_packet": [0, 0, 0, 0, 0],
+    "socket_overflow_delta_per_packet": [0, 0, 0, 0, 0],
+    "transport_desynchronizations": 0,
+    "rx_prearm_applied_per_packet": [true, true, true, true, true],
+    "rx_arm_return_to_tx_start_ns": [1079639, 1131442, 1063397, 1170086, 1124188],
+    "rfdc_raw_readback": "PASS",
+    "pl_readback": "PASS 28 acquisition/streaming registers",
+    "interpretation": "A 1 ms pre-arm was demonstrably in force before all five measured TX triggers, yet no first datagram arrived. Late host triggerRX alone is therefore not sufficient to explain the current 0/5 condition. The saved data still cannot distinguish no PSS event from a failure between PSS/packet_sync and stream export because the active bitstream exposes no pre-gate event counters.",
+    "stop_action": "No automatic repeat and no +3 dB or OTA follow-on. Next work is host-only design of internal PSS/AGC/packet_sync/stream observability; RTL/bitstream changes require separate approval."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "campaign_id": "E02_2p4_qpsk490_rx6_ota_startup_discard",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Test whether explicitly consuming and discarding the first complete RX-visible packet removes the repeatable measured-packet-0 startup transient seen in E01.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260729/E02_2p4_qpsk490_rx6_ota_startup_discard.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "live_guard_token": "E02_2p4_qpsk490_rx6_ota_startup_discard",
+    "automatic_follow_on_cells": false
+  },
+  "physical_setup": {
+    "environment": "controlled-indoor-ota",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "antennas": "VERT2450 x2",
+    "polarization": "vertical",
+    "orientation": "TX and RX face each other for direct LOS communication",
+    "inline_attenuator": "none",
+    "operator_must_record": [
+      "actual antenna distance",
+      "actual antenna height",
+      "antenna positions and orientation",
+      "boot session ID",
+      "SD initialization status",
+      "whether a fresh power cycle occurred"
+    ]
+  },
+  "rf_phy": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "rfdc_sample_rate_msps": 3932.16,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx6_bytes_per_packet": 2904
+  },
+  "timing": {
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "rearm_before_startup_acquisition": true,
+    "rx_rearm_us_each_side": 10000,
+    "rx_visible_startup_packets": 1,
+    "startup_packet_receive_contract": "must receive exactly 2904 bytes with complete transport; otherwise abort before measured packet 0",
+    "startup_payload_persistence": "discard payload after complete receive; persist transport and timing JSON only",
+    "rearm_rx_per_measured_packet": true,
+    "rearm_before_measured_packet_0": false,
+    "measured_packet_0_relationship": "starts after the startup packet has been completely consumed, with no intervening RX rearm",
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 7
+  },
+  "pass_fail": {
+    "startup_gate_pass": "1/1 startup packet, exactly 2904 bytes, complete clean transport; payload deliberately absent from raw/",
+    "transport_pass": "5/5 measured packets, exactly 2904 bytes each, no truncation, overflow, desynchronization, or NIC drops",
+    "strict_phy_pass": "measured RX6 CRC 5/5 and aggregate/per-packet BER 0",
+    "diagnostic_interpretation": {
+      "pass": "Supports a first-RX-visible-packet acquisition transient; the sacrificial packet must remain excluded from measured CRC/BER.",
+      "fail": "Stop after this cell. Compare the startup transport record and measured packet pattern against E01; do not repeat automatically."
+    }
+  },
+  "stop_point": "Always stop after this single diagnostic. No automatic repeat, full run, modulation sweep, code-rate sweep, or 4.95 GHz transmission."
+}

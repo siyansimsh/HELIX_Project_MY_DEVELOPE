@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "campaign_id": "F02T_5p25_bw_high_qpsk490_tx7_2x_rx6_direct_order",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Correct the F02 timing-control mismatch by reproducing the directrf_OTA_loopback_test sequence without modifying that original application.",
+  "predecessor": {
+    "F02_zero_tx_preflight": "PASS: 5.25 GHz RFDC and PL readback passed with zero transmitted waveforms.",
+    "F02_pilot": "NON_DIAGNOSTIC_FOR_RF_SUPPORT: 0/5 timeout_no_data; generic runner order differed from directrf_OTA_loopback_test."
+  },
+  "fixed_rf_phy": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "expected_rx6_bytes": 2904,
+    "rfdc_program_passes": 2,
+    "rfdc_settle_ms": 100
+  },
+  "direct_loopback_order": [
+    "configure digital radio and streaming parameters",
+    "load SSB",
+    "perform the two RFDC Nyquist/NCO programming passes with 100 ms waits after each stage",
+    "wait 10 ms",
+    "transmit one priming grid while RX is disabled",
+    "enable RX",
+    "immediately transmit measured Packet 0; no post-enable settle",
+    "transmit/receive four further measured packets with 100 us spacing",
+    "disable RX and stop"
+  ],
+  "required_runner_flags": {
+    "direct_loopback_order": true,
+    "realtime": true,
+    "warmup_packets": 1,
+    "ssb_post_load_settle_ms": 10,
+    "initial_rx_settle_us": 0,
+    "inter_packet_us": 100,
+    "rx_visible_startup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "arm_rx_before_tx": false
+  },
+  "waveform_contract": {
+    "source": "normal BW_MODE_HIGH catalog selector",
+    "ssb": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+    "tx": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+    "mat_reference": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+    "substitution_forbidden": true
+  },
+  "stop_point": "Host-only build/test/dry-run only. A single five-packet live F02T pilot requires a new explicit authorization and never launches a repeat or sweep."
+}

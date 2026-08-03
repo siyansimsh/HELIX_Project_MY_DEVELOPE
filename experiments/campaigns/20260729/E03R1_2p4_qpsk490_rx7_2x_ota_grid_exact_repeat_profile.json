@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "campaign_id": "E03R1_2p4_qpsk490_rx7_2x_ota_grid_exact_repeat",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Execute one exact E03 profile/timing repeat to test whether the Packet 1 intra-slot acquisition signature, with its strongest boundary at zero-based OFDM symbol 6, recurs.",
+  "paired_source_capture": {
+    "campaign_id": "E03_2p4_qpsk490_rx7_2x_ota_grid_control",
+    "result_dir": "results/operator_campaigns/20260729/E03_2p4_qpsk490_rx7_2x_ota_grid_control/20260729_024314_E03_2p4_qpsk490_rx7_2x_ota_grid_control_rf2400_rxSPLIT7_2x_txSPLIT7_2x",
+    "host_transition_report": "analysis/host_transition_packet1_vs_0_2_20260729_v2/report.md",
+    "observed_signature": [
+      "Packet 1 was already abnormal at zero-based symbol 0 and DM-RS symbol 2",
+      "largest adjacent raw-power change entered zero-based symbol 6: -1.572602 dB",
+      "largest unwrapped-CPE change entered zero-based symbol 6: +2.388347 rad",
+      "raw power returned near Packet 0/2 controls by zero-based symbol 7",
+      "canonical CFR was derived from the abnormal early DM-RS state and interpolated across the slot"
+    ]
+  },
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260729/E03R1_2p4_qpsk490_rx7_2x_ota_grid_exact_repeat.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "live_guard_token": "E03R1_2p4_qpsk490_rx7_2x_ota_grid_exact_repeat",
+    "automatic_follow_on_cells": false
+  },
+  "physical_setup": {
+    "environment": "controlled-indoor-ota",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "antennas": "VERT2450 x2",
+    "polarization": "vertical",
+    "orientation": "TX and RX face each other for direct LOS communication",
+    "inline_attenuator": "none",
+    "operator_must_record": [
+      "actual antenna distance",
+      "actual antenna height",
+      "antenna positions and orientation",
+      "whether geometry and nearby personnel state match E03",
+      "boot session ID",
+      "SD initialization status",
+      "whether this is the same boot session as E03",
+      "whether a fresh power cycle occurred"
+    ]
+  },
+  "rf_phy": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "rfdc_sample_rate_msps": 3932.16,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "symbols_per_slot": 14,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx7_2x_bytes_per_packet": 97440,
+    "expected_udp_datagrams_per_packet_mss8192": 12,
+    "expected_udp_fragment_lengths": [
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      7328
+    ]
+  },
+  "timing": {
+    "exact_repeat_of": "E03_2p4_qpsk490_rx7_2x_ota_grid_control",
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "rearm_before_startup_acquisition": true,
+    "rx_rearm_us_each_side": 10000,
+    "rx_visible_startup_packets": 1,
+    "startup_packet_receive_contract": "must receive exactly 97440 bytes as 12 exact UDP datagrams; otherwise abort before measured packet 0",
+    "startup_payload_persistence": "discard payload after complete receive; persist transport and timing JSON only",
+    "rearm_rx_per_measured_packet": true,
+    "rearm_before_measured_packet_0": false,
+    "measured_packet_0_relationship": "starts after the startup grid has been completely consumed, with no intervening RX rearm",
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 7
+  },
+  "immutability": {
+    "must_not_change_for_this_repeat": [
+      "center frequency",
+      "RF profile and XM655 path",
+      "bandwidth mode",
+      "TX/RX split",
+      "waveform artifact",
+      "modulation",
+      "code_rate",
+      "n_re",
+      "priming count",
+      "startup-discard behavior",
+      "initial RX settle",
+      "per-packet rearm behavior and timing",
+      "measured packet count"
+    ],
+    "reason": "Changing timing or PHY would confound recurrence testing of the E03 symbol-6 transition."
+  },
+  "post_processing": {
+    "canonical_analyzer": {
+      "path": "matlab/analyze_runner_split7_2x.m",
+      "sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "command": "matlab -batch \"addpath('matlab'); analyze_runner_split7_2x('RESULT_DIR')\""
+    },
+    "diagnostic_plotter": {
+      "path": "matlab/plot_runner_split7_2x_diagnostics.m",
+      "sha256": "97db4965cf2060c6af98df73ae33af56ec9b8333ffa0bb775181ca05244bd6e5",
+      "command": "matlab -batch \"addpath('matlab'); plot_runner_split7_2x_diagnostics('RESULT_DIR')\""
+    },
+    "transition_analyzer": {
+      "path": "scripts/analyze_e03_packet_transition.py",
+      "sha256_before_live": "24224b04da632b82a18ca2c7b6fcd35fbee929f49b2598497eca1c53c8c62217",
+      "command": "python3 scripts/analyze_e03_packet_transition.py --result-dir RESULT_DIR --output-dir UNIQUE_OUTPUT_DIR",
+      "scope": "compare a failing packet against adjacent clean controls; do not overwrite canonical analysis"
+    },
+    "required_outputs": [
+      "canonical summary/report/packets CSV",
+      "five complex CFR products",
+      "five diagnostic packet plots",
+      "per-symbol raw-grid/CFR/CPE transition summary when a failing packet exists"
+    ]
+  },
+  "pass_fail": {
+    "startup_gate_pass": "1/1 startup grid, exactly 97440 bytes and 12 exact datagrams, with no truncation, overflow, desynchronization, or NIC drops",
+    "transport_pass": "5/5 measured grids, exactly 97440 bytes and 12 exact datagrams each, with no truncation, overflow, desynchronization, or NIC drops",
+    "strict_secondary_communication_pass": "software CRC 5/5 and aggregate/per-packet BER 0",
+    "recurrence_rules": {
+      "same_symbol6_signature_recurs": "Prioritize RX rearm/acquisition/slot-framing investigation; only then design a paired no-rearm or changed-settle diagnostic.",
+      "all_packets_clean": "Classify E03 Packet 1 as a sporadic acquisition transient; do not claim unconditional stability from one clean repeat.",
+      "different_transient_location": "Treat the state as non-deterministic acquisition instability and do not expand modulation or code rate."
+    }
+  },
+  "stop_point": "Always stop after this one five-grid exact repeat. Analyze frozen products before any further TX; no automatic repeat, timing change, full run, sweep, or 4.95 GHz transmission."
+}

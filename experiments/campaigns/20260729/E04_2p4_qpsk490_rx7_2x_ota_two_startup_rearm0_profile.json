@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "campaign_id": "E04_2p4_qpsk490_rx7_2x_ota_two_startup_rearm0",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Test whether two fully received sacrificial RX7.2x acquisitions plus an explicit RX rearm before measured Packet 0 remove the two-packet E03R1 startup transient.",
+  "evidence_source": {
+    "campaign_id": "E03R1_2p4_qpsk490_rx7_2x_ota_grid_exact_repeat",
+    "result_dir": "results/operator_campaigns/20260729/E03R1_2p4_qpsk490_rx7_2x_ota_grid_exact_repeat/20260729_032231_E03R1_2p4_qpsk490_rx7_2x_ota_grid_exact_repeat_rf2400_rxSPLIT7_2x_txSPLIT7_2x",
+    "host_comparison": "analysis/host_startup_transient_p01_vs_p2_4_20260729_v2/report.md",
+    "observations": [
+      "All five measured grids were transport-complete with no socket overflow or NIC error",
+      "Packet 0 first UDP datagram was delayed 62.139954 ms and BER was 49.9209449%",
+      "Packet 1 transport timing recovered but BER remained 9.7702753%",
+      "Packets 2-4 were CRC PASS with BER 0 and mean SNR* 17.680842 dB",
+      "The anomaly was visible before LDPC in raw-grid, DM-RS/CFR/CPE and equalized-symbol products"
+    ]
+  },
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260729/E04_2p4_qpsk490_rx7_2x_ota_two_startup_rearm0.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "live_guard_token": "E04_2p4_qpsk490_rx7_2x_ota_two_startup_rearm0",
+    "automatic_follow_on_cells": false
+  },
+  "physical_setup": {
+    "environment": "controlled-indoor-ota",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "antennas": "VERT2450 x2",
+    "polarization": "vertical",
+    "orientation": "TX and RX face each other for direct LOS communication",
+    "inline_attenuator": "none",
+    "operator_must_record": [
+      "actual antenna distance and height",
+      "antenna positions, polarization and orientation",
+      "nearby personnel or object movement",
+      "boot session ID and SD initialization status",
+      "whether the board was power-cycled after E03R1"
+    ]
+  },
+  "rf_phy": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "rfdc_sample_rate_msps": 3932.16,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "symbols_per_slot": 14,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx7_2x_bytes_per_packet": 97440,
+    "expected_udp_datagrams_per_packet_mss8192": 12,
+    "expected_udp_fragment_lengths": [
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      7328
+    ]
+  },
+  "timing": {
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "rearm_before_startup_acquisition": true,
+    "rx_rearm_us_each_side": 10000,
+    "rx_visible_startup_packets": 2,
+    "rearm_between_startup_packets": false,
+    "startup_packet_receive_contract": "each startup acquisition must receive exactly 97440 bytes as 12 exact UDP datagrams; either failure aborts before measured Packet 0",
+    "startup_payload_persistence": "discard each payload after complete receive; persist separate transport/timing JSON only",
+    "rearm_rx_per_measured_packet": true,
+    "rearm_before_measured_packet_0": true,
+    "measured_packet_0_relationship": "an explicit 10 ms disable plus 10 ms post-enable rearm separates both completed startup discards from measured Packet 0",
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 8
+  },
+  "controlled_delta_from_e03r1": {
+    "changed": [
+      "rx_visible_startup_packets: 1 -> 2",
+      "rearm_before_measured_packet_0: false -> true"
+    ],
+    "unchanged": [
+      "RF center/profile/path and BW_MODE_HIGH",
+      "TX7.2x/RX7.2x",
+      "QPSK, code_rate=490/1024 and n_re=145",
+      "waveform and MAT reference artifacts",
+      "one pre-RX priming waveform",
+      "10 ms initial settle and 10 ms/10 ms rearm timing",
+      "five measured packets and complete transport instrumentation"
+    ]
+  },
+  "post_processing": {
+    "canonical_analyzer": {
+      "path": "matlab/analyze_runner_split7_2x.m",
+      "sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "command": "matlab -batch \"addpath('matlab'); analyze_runner_split7_2x('RESULT_DIR')\""
+    },
+    "diagnostic_plotter": {
+      "path": "matlab/plot_runner_split7_2x_diagnostics.m",
+      "sha256": "97db4965cf2060c6af98df73ae33af56ec9b8333ffa0bb775181ca05244bd6e5",
+      "command": "matlab -batch \"addpath('matlab'); plot_runner_split7_2x_diagnostics('RESULT_DIR')\""
+    },
+    "evidence_analyzer": {
+      "path": "scripts/analyze_e03r1_startup_transient.py",
+      "sha256": "087d11a1682342a818b857e7a96e1bf1d1029b9c52ea4cd8077c99ac4404d779",
+      "hardware_accessed": false
+    }
+  },
+  "pass_fail": {
+    "startup_gate_pass": "2/2 startup grids, each exactly 97440 bytes and 12 exact datagrams, with no truncation, overflow, desynchronization or NIC drops",
+    "transport_pass": "5/5 measured grids, each exactly 97440 bytes and 12 exact datagrams, with no transport fault",
+    "strict_secondary_communication_pass": "software CRC 5/5 and aggregate/per-packet BER 0",
+    "timing_diagnostic_pass": "each measured TX-to-first-datagram latency is within the normal sub-millisecond cluster; report exact values rather than silently imposing a hard RF timing threshold",
+    "interpretation": {
+      "strict_pass": "The changed acquisition protocol is viable at this operating point; it does not yet prove unconditional stability.",
+      "startup_gate_fail": "Stop before measured Packet 0 and classify as startup acquisition no-data/partial-data, not PHY BER failure.",
+      "early_packet_phy_fail_with_complete_transport": "Compare raw-grid/DM-RS/CFR/CPE and timing against E03R1; do not retry automatically.",
+      "all_packets_transport_complete_but_not_strict": "Preserve products and stop; do not expand modulation, rate, packet count or frequency."
+    }
+  },
+  "stop_point": "This phase ends after host-only build, tests and dry-run. Live E04 TX is not authorized by this profile and requires a separate explicit operator authorization."
+}

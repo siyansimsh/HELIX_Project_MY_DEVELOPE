@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G05_5p25_ota_qpsk490_split_discovery",
+  "status": "COMPLETED_NO_PAYLOAD_ALL_TESTED_SPLITS",
+  "purpose": "Bounded 5.25 GHz OTA split-discovery after G03 conducted strict PASS and G04 TX7.2x/RX7.2x OTA no-grid result.",
+  "physical_contract": {"tx_port_label": "5-6G HFB_DAC_02", "rx_port_label": "5-6G SHFB_ADC_01", "environment": "controlled-indoor-ota", "antenna": "VERT2450 on both endpoints", "inline_attenuator": "none"},
+  "fixed": {"rf_profile": "5p25-hfb-5to6", "center_frequency_mhz": 5250, "bandwidth_mode": "BW_MODE_HIGH", "modulation": "QPSK", "code_rate": "490/1024", "n_re_grid_units": 145, "active_subcarriers": 1740, "priming_waveforms": 1, "measured_packets_per_cell": 5, "direct_loopback_order": true},
+  "cells": [
+    {"id": "S1_TX7_2X_RX6", "tx_split": "SPLIT7_2x", "rx_split": "SPLIT6", "tx_waveform": "slotFR2_CH1_7.2x_TX1.txt", "expected_rx_bytes": 2904, "analysis": "analyze_runner_split6.m", "purpose": "RX6 decoder/export control on the port-proven OTA endpoints."},
+    {"id": "S2_TX7_3_RX7_2X", "tx_split": "SPLIT7_3", "rx_split": "SPLIT7_2x", "tx_waveform": "slotFR2_CH1_7.3_TX1.txt", "expected_rx_bytes": 97440, "analysis": "analyze_runner_split7_2x.m", "purpose": "Alternative normal TX split; grid observation before decoder."},
+    {"id": "S3_TX7_2_RX7_2X", "tx_split": "SPLIT7_2", "rx_split": "SPLIT7_2x", "tx_waveform": "slotFR2_CH1_7.2_TX1.txt", "expected_rx_bytes": 97440, "analysis": "analyze_runner_split7_2x.m", "purpose": "Alternative normal TX split; grid observation before decoder."},
+    {"id": "S4_TX8_RX7_2X", "tx_split": "SPLIT8", "rx_split": "SPLIT7_2x", "tx_waveform": "slotFR2_CH1_8_TX1.txt", "expected_rx_bytes": 97440, "analysis": "analyze_runner_split7_2x.m", "purpose": "Alternative normal TX split; grid observation before decoder."}
+  ],
+  "excluded": ["TX7.2x/RX7.2x: already G04 no-grid under this RF setup.", "RX7.3 and RX7.2: no pinned high-mode payload/analyzer contract for this test.", "RX8: no validated high-mode raw-IQ contract; it is not a communication transport comparison."],
+  "pass_fail": {"transport": "Per cell: all five exact-size UDP payloads with no truncation, overflow or desynchronization.", "RX6_strict": "CRC 5/5 and BER 0.", "RX7_2x_strict": "host software CRC 5/5 and BER 0 after canonical analysis.", "minimum_visibility": "one complete payload only shows that the selected split reaches its export point."},
+  "stop_point": "Four individually authorized cells, each 1+5 only; no repeat, high-order QAM, rate sweep or automatic follow-on.",
+  "host_validation": {"build": "PASS", "targeted_tests": "4/4 PASS: direct-loopback-order, G03, G04 and G05.", "dry_run": "PASS for all four cells; transmitted_waveforms=0."},
+  "zero_tx_preflight": {"status": "PASS for all four cells", "boot_session_id": "G04-20260731-operator-reboot", "transmitted_waveforms": 0, "rfdc_and_pl_readback": "PASS for S1, S2, S3 and S4."},
+  "observed_result": {
+    "boot_session_id": "G04-20260731-operator-reboot",
+    "all_cells": "Each cell used one priming waveform plus five measured packets; all used exact artifact SHA-256 pins and direct-loopback order.",
+    "matrix": [
+      {"cell": "S1_TX7_2X_RX6", "transport": "0/5", "expected_observed_bytes": "2904/0", "status": "timeout_no_data for all packets", "summary": "results/operator_campaigns/20260731/G05_5p25_ota_qpsk490_split_discovery/20260731_181936_G05_5p25_ota_qpsk490_split_discovery_S1_TX7_2X_RX6_pilot1_rf5250_rxSPLIT6_txSPLIT7_2x/analysis/split6/summary.json"},
+      {"cell": "S2_TX7_3_RX7_2X", "transport": "0/5", "expected_observed_bytes": "97440/0", "status": "timeout_no_data for all packets", "summary": "results/operator_campaigns/20260731/G05_5p25_ota_qpsk490_split_discovery/20260731_181938_G05_5p25_ota_qpsk490_split_discovery_S2_TX7_3_RX7_2X_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_3/analysis/split7_2x/summary.json"},
+      {"cell": "S3_TX7_2_RX7_2X", "transport": "0/5", "expected_observed_bytes": "97440/0", "status": "timeout_no_data for all packets", "summary": "results/operator_campaigns/20260731/G05_5p25_ota_qpsk490_split_discovery/20260731_181940_G05_5p25_ota_qpsk490_split_discovery_S3_TX7_2_RX7_2X_pilot1_rf5250_rxSPLIT7_2x_txSPLIT7_2/analysis/split7_2x/summary.json"},
+      {"cell": "S4_TX8_RX7_2X", "transport": "0/5", "expected_observed_bytes": "97440/0", "status": "timeout_no_data for all packets", "summary": "results/operator_campaigns/20260731/G05_5p25_ota_qpsk490_split_discovery/20260731_181942_G05_5p25_ota_qpsk490_split_discovery_S4_TX8_RX7_2X_pilot1_rf5250_rxSPLIT7_2x_txSPLIT8/analysis/split7_2x/summary.json"}
+    ],
+    "interpretation": "Together with G03 conducted strict PASS and G04 TX7.2x/RX7.2x OTA no-grid, this result rules out a failure unique to the tested normal TX split implementations or to the RX6 versus RX7.2x export selection. It localizes the current no-payload behavior to the shared 5.25 GHz OTA RF/acquisition path before any tested RX split exports data. It does not identify the physical cause."
+  }
+}

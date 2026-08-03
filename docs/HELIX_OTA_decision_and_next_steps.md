@@ -1,5 +1,15 @@
 # HELIX OTA Decision and Next Steps
 
+> **Historical decision record — superseded for current execution.**
+> This file preserves the pre-runtime Direct-RF risk assessment and is not the
+> current operator procedure. Direct-RF runtime validation and controlled
+> indoor OTA have since succeeded. Use
+> `docs/HELIX_experiment_commands.md`,
+> `docs/OTA_AND_SENSING_NEXT_PLAN_20260718.md`, and
+> `docs/OTA_CAMPAIGN_SEQUENCE_2P4_TO_5P25.md` for the active sequence. Do not
+> delete this file; its earlier conclusions describe the evidence available
+> at that time.
+
 Update 2026-07-05:
 
 Direct-RF is now a separate active bring-up track. A direct-RF BOOT image has

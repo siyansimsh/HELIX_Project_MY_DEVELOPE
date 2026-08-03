@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "campaign_id": "F01_5p25_bw_low_qpsk490_tx7_2x_rx6",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Establish the first bounded 5.25 GHz controlled-indoor OTA communication baseline after the 2.4 GHz campaign, using a VERT2450-matched BW-low waveform and the XM655 HFB 5-6 GHz path.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260729/F01_5p25_bw_low_qpsk490_tx7_2x_rx6.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "preflight_guard_token": "F01_5p25_bw_low_qpsk490_tx7_2x_rx6",
+    "pilot_guard_token": "F01_5p25_bw_low_qpsk490_tx7_2x_rx6",
+    "automatic_follow_on_cells": false
+  },
+  "sequence": {
+    "prerequisites": [
+      "complete the current 2.4 GHz TX7.2x/RX6 baseline",
+      "complete only compatibility-gated 2.4 GHz parameter experiments",
+      "operator powers down before moving to XM655 HFB 5-6 GHz ports"
+    ],
+    "gates": [
+      "host-only artifact/profile validation and dry-run",
+      "separately authorized zero-TX RFDC preflight",
+      "separately authorized five-packet pilot",
+      "future full run or parameter matrix only after pilot review"
+    ]
+  },
+  "physical_setup": {
+    "environment": "controlled-indoor-ota",
+    "xm655_tx_path": "HFB DAC 5-6 GHz",
+    "xm655_rx_path": "HFB ADC 5-6 GHz",
+    "antennas": "VERT2450 x2",
+    "antenna_datasheet_operating_bands_ghz": [
+      "2.4-2.5",
+      "5.15-5.35",
+      "5.725-5.85"
+    ],
+    "datasheet_5p25_return_loss_db": -20.612,
+    "datasheet_5p25_vswr": 1.2027,
+    "polarization": "linear; use vertical for both TX and RX",
+    "orientation": "TX and RX face each other for direct LOS communication",
+    "inline_attenuator": "none for OTA",
+    "operator_must_record": [
+      "antenna_model",
+      "TX and RX polarization",
+      "antenna spacing in cm",
+      "antenna height and orientation",
+      "exact XM655 TX and RX silk-screen port labels",
+      "boot session ID",
+      "SD initialization status",
+      "whether a fresh power cycle occurred",
+      "nearby-personnel and environment state"
+    ]
+  },
+  "rf_phy": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "bandwidth_mode": "BW_MODE_LOW",
+    "subcarrier_spacing_khz": 30,
+    "rfdc_sample_rate_msps": 3932.16,
+    "rfdc_nyquist_zone": 3,
+    "nyquist_api_value": 1,
+    "nyquist_parity": "odd",
+    "expected_folded_nco_magnitude_mhz": 1317.84,
+    "xm655_path_min_mhz": 5000,
+    "xm655_path_max_mhz": 6000,
+    "vert2450_validated_min_mhz": 5150,
+    "vert2450_validated_max_mhz": 5350,
+    "nominal_grid_bandwidth_mhz": 52.2,
+    "nominal_lower_edge_mhz": 5223.9,
+    "nominal_upper_edge_mhz": 5276.1,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "symbols_per_slot": 14,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx6_bytes_per_packet": 2904,
+    "expected_udp_datagrams_per_packet_mss8192": 1,
+    "expected_udp_fragment_lengths": [
+      2904
+    ]
+  },
+  "waveform_profile": {
+    "path": "experiments/waveform_profiles/5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
+    "profile_id": "5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+    "artifact_root": "matlab/TX_data_BW_LOW_5P25/QPSK/N_RE_145_RATE_490",
+    "validation_report": "experiments/waveform_profiles/5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6_matlab_validation.json",
+    "hardware_validation_status": "NOT_RUN"
+  },
+  "timing": {
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "rx_visible_startup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "rearm_before_measured_packet_0": false,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "control_style": "continuous RX; aligned with the current direct-loopback baseline"
+  },
+  "preflight": {
+    "waveforms_loaded": false,
+    "transmitted_waveforms": 0,
+    "required_physical_gates": [
+      "--rf-path-confirmed",
+      "--hfb-5to6-path-confirmed"
+    ],
+    "actions": [
+      "disable RX",
+      "configure BW-low digital profile",
+      "program odd Nyquist parity and 5.25 GHz DAC/ADC requests",
+      "wait configured RFDC settle interval",
+      "read back RFDC programming registers",
+      "assert RX enable control once without starting a streamer or loading a waveform",
+      "leave RX disabled on exit as a fail-safe"
+    ]
+  },
+  "pass_fail": {
+    "preflight_pass": "zero transmitted waveforms; RFDC readback matches odd parity and expected folded NCO words; no configuration error",
+    "pilot_transport_pass": "5/5 packets, exactly 2904 bytes each, one complete UDP datagram each, no truncation, overflow, desynchronization, or NIC drops",
+    "pilot_strict_phy_pass": "RX6 CRC 5/5 and aggregate/per-packet BER 0",
+    "scope": "A PASS proves only this five-packet operating point; it does not authorize a sweep."
+  },
+  "stop_point": "Host work stops after build/tests/dry-run. Future preflight and pilot require separate operator authorizations and never chain automatically."
+}

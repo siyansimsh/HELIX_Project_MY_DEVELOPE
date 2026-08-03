@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G01_2p4_bw_high_qpsk490_tx7_2x_rx6_direct_order",
+  "status": "COMPLETED_TRANSPORT_PASS_STRICT_PHY_FAIL",
+  "purpose": "Use the same direct-loopback-order runner branch as F02T at the known 2.4 GHz MFB operating point, separating common runner/digital/UDP behavior from the 5.25 GHz HFB branch.",
+  "predecessors": {
+    "F01E": "2.4 GHz BW_MODE_HIGH generic-order anchor: transport 5/5, CRC 4/5, aggregate BER 0.1181%.",
+    "F02T": "5.25 GHz BW_MODE_HIGH direct-order pilot: 0/5 timeout_no_data."
+  },
+  "fixed_contract": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "rf_environment": "controlled-indoor-ota",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "subcarrier_spacing_khz": 240,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "expected_rx6_bytes_per_packet": 2904,
+    "pre_rx_priming_waveforms": 1,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "rfdc_program_passes": 2,
+    "rfdc_settle_ms_after_each_stage": 100
+  },
+  "direct_loopback_order": [
+    "configure digital radio and streaming parameters",
+    "load SSB",
+    "perform two RFDC Nyquist/NCO programming passes with 100 ms waits after each stage",
+    "wait 10 ms",
+    "transmit one priming grid while RX is disabled",
+    "enable RX",
+    "immediately transmit measured Packet 0",
+    "transmit/receive four further measured packets with 100 us spacing",
+    "disable RX and stop"
+  ],
+  "required_runner_flags": {
+    "direct_loopback_order": true,
+    "realtime": true,
+    "warmup_packets": 1,
+    "ssb_post_load_settle_ms": 10,
+    "initial_rx_settle_us": 0,
+    "inter_packet_us": 100,
+    "rx_visible_startup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "arm_rx_before_tx": false
+  },
+  "execution_gates": [
+    "host-only build, tests, catalog validation, and dry-run",
+    "one zero-TX hardware preflight",
+    "only after PASS preflight, one live pilot with one priming plus five measured waveforms",
+    "no repeat, sweep, MP4, sensing, or 5.25 GHz follow-on"
+  ],
+  "decision_rule": {
+    "payload_received": "The direct-order runner and common digital/RX6/UDP chain can operate at 2.4 GHz; localize the F02T no-data condition to the 5.25 GHz HFB/RF/acquisition branch.",
+    "no_payload": "Stop 5.25 GHz attempts and audit the common direct-order branch, session state, and acquisition/export flow."
+  },
+  "observed_result": {
+    "boot_session_id": "G01-20260731-freshboot1-operator-confirmed",
+    "zero_tx_preflight": {
+      "status": "PASS",
+      "transmitted_waveforms": 0,
+      "rfdc_raw_readback": "PASS",
+      "pl_configuration_readback": "PASS",
+      "manifest": "results/operator_campaigns/20260731/G01_2p4_bw_high_qpsk490_tx7_2x_rx6_direct_order/20260731_153308_G01_2p4_bw_high_qpsk490_tx7_2x_rx6_direct_order_zero_tx_preflight_rf2400_rxSPLIT6_txSPLIT7_2x/manifest.json"
+    },
+    "pilot": {
+      "transmitted_waveforms": 6,
+      "transport": "5/5",
+      "expected_observed_bytes_per_packet": "2904/2904",
+      "transport_truncations": 0,
+      "transport_overflows": 0,
+      "transport_desynchronizations": 0,
+      "crc": "4/5",
+      "aggregate_ber": 0.0113374255952,
+      "aggregate_wrong_bits": 1219,
+      "aggregate_decoded_bits": 107520,
+      "strict_run_pass": false,
+      "per_packet": [
+        {"packet_index": 0, "crc_pass": true, "ber": 0.0},
+        {"packet_index": 1, "crc_pass": true, "ber": 0.0},
+        {"packet_index": 2, "crc_pass": true, "ber": 0.0},
+        {"packet_index": 3, "crc_pass": true, "ber": 0.0},
+        {"packet_index": 4, "crc_pass": false, "ber": 0.0566871279762}
+      ],
+      "manifest": "results/operator_campaigns/20260731/G01_2p4_bw_high_qpsk490_tx7_2x_rx6_direct_order/20260731_153322_G01_2p4_bw_high_qpsk490_tx7_2x_rx6_direct_order_pilot1_rf2400_rxSPLIT6_txSPLIT7_2x/manifest.json",
+      "decoder_summary": "results/operator_campaigns/20260731/G01_2p4_bw_high_qpsk490_tx7_2x_rx6_direct_order/20260731_153322_G01_2p4_bw_high_qpsk490_tx7_2x_rx6_direct_order_pilot1_rf2400_rxSPLIT6_txSPLIT7_2x/analysis/split6/summary.json"
+    },
+    "interpretation": "G01 satisfies its discriminator purpose: the exact direct-loopback-order runner branch and common RX6/UDP path produced five complete payloads at 2.4 GHz. The F02T 5.25 GHz 0/5 condition is therefore not caused solely by the direct-order branch or common host transport. G01 is not a strict PHY pass because Packet 4 failed CRC."
+  }
+}

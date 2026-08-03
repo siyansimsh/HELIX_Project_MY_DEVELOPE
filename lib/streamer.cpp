@@ -132,8 +132,24 @@ namespace helix {
         return false;
     }
 
-    //void streamer::receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable, std::chrono::time_point<std::chrono::high_resolution_clock>& stop ) {
-    bool streamer::receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable) {
+    bool streamer::arm_receive(ssize_t num_bytes, bool ce_enable,
+                                bool energy_enable, bool cfo_enable,
+                                int num_slots) {
+        // A second arm must never leave an old transfer appearing valid to a
+        // later collector.  Firmware accepts the newest triggerRX command.
+        rx_receive_armed = false;
+        if (!triggerRX(num_bytes, ce_enable, energy_enable, cfo_enable,
+                       num_slots)) {
+            return false;
+        }
+        rx_receive_armed = true;
+        return true;
+    }
+
+    bool streamer::collect_armed_receive(slot_str* slot, ssize_t num_bytes,
+                                          bool ce_enable,
+                                          bool energy_enable,
+                                          bool cfo_enable) {
         const size_t ce_size = ce_enable ? slot->channel_estimation.size() : 0;
         slot->data.assign(static_cast<size_t>(num_bytes), 0);
         slot->channel_estimation.assign(ce_size, 0);
@@ -143,36 +159,52 @@ namespace helix {
         slot->noise_pow = 0;
         slot->transport = udp_receive_report{};
 
-        if(triggerRX(num_bytes, ce_enable, energy_enable, cfo_enable,1)){
-            //stop = std::chrono::high_resolution_clock::now();
-            slot->transport = udp->data_socket.recv_exact_datagrams(
-                slot->data.data(),
-                static_cast<size_t>(num_bytes),
-                udp->data_socket.receive_mss());
-            if(slot->transport.status != udp_receive_status::complete ||
-               slot->transport.received_bytes != static_cast<size_t>(num_bytes)) {
-                STREAM_DEBUG_PRINT(
-                    "STREAMER_DEBUG: data receive failed: status=%s bytes=%zu/%zd\n",
-                    udp_receive_status_name(slot->transport.status),
-                    slot->transport.received_bytes,
-                    num_bytes);
+        if (!rx_receive_armed) {
+            STREAM_DEBUG_PRINT(
+                "STREAMER_DEBUG: collect_armed_receive called without a successful arm\n");
+            slot->data.clear();
+            slot->channel_estimation.clear();
+            return false;
+        }
+        // Consume the local arm before blocking on the socket.  A failed or
+        // desynchronized receive therefore cannot be collected again later.
+        rx_receive_armed = false;
+
+        slot->transport = udp->data_socket.recv_exact_datagrams(
+            slot->data.data(),
+            static_cast<size_t>(num_bytes),
+            udp->data_socket.receive_mss());
+        if(slot->transport.status != udp_receive_status::complete ||
+           slot->transport.received_bytes != static_cast<size_t>(num_bytes)) {
+            STREAM_DEBUG_PRINT(
+                "STREAMER_DEBUG: data receive failed: status=%s bytes=%zu/%zd\n",
+                udp_receive_status_name(slot->transport.status),
+                slot->transport.received_bytes,
+                num_bytes);
+            slot->data.clear();
+            slot->channel_estimation.clear();
+            return false;
+        }
+        slot->data.resize(slot->transport.received_bytes);
+        if((ce_enable | energy_enable | cfo_enable) & !slot->data.empty()){
+            if (!unpack_metadata(slot,ce_enable,energy_enable,cfo_enable)) {
                 slot->data.clear();
                 slot->channel_estimation.clear();
                 return false;
             }
-            slot->data.resize(slot->transport.received_bytes);
-            if((ce_enable | energy_enable | cfo_enable) & !slot->data.empty()){
-                if (!unpack_metadata(slot,ce_enable,energy_enable,cfo_enable)) {
-                    slot->data.clear();
-                    slot->channel_estimation.clear();
-                    return false;
-                }
-            }
-            return true;
         }
-        slot->data.clear();
-        slot->channel_estimation.clear();
-        return false;
+        return true;
+    }
+
+    //void streamer::receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable, std::chrono::time_point<std::chrono::high_resolution_clock>& stop ) {
+    bool streamer::receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable) {
+        if (!arm_receive(num_bytes, ce_enable, energy_enable, cfo_enable, 1)) {
+            slot->data.clear();
+            slot->channel_estimation.clear();
+            return false;
+        }
+        return collect_armed_receive(
+            slot, num_bytes, ce_enable, energy_enable, cfo_enable);
     }
 
     bool streamer::receive(std::vector<slot_str>* slot_burst, ssize_t num_bytes_per_slot, bool ce_enable, bool energy_enable, bool cfo_enable) {

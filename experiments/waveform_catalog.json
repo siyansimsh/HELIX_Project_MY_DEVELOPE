@@ -299,6 +299,76 @@
       "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
     }
   ],
+  "bounded_bw_low_profiles": [
+    {
+      "profile_id": "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+      "profile_path": "experiments/waveform_profiles/2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
+      "profile_sha256": "9341619a2dd71481893425a3071e3472229a0879e6698afd75a8b7665c60afa0",
+      "rf_profile": "2p4-mfb",
+      "center_frequency_mhz": 2400,
+      "xm655_path": "MFB",
+      "antenna_model": "VERT2450",
+      "antenna_operating_band_mhz": [
+        2400,
+        2500
+      ],
+      "antenna_full_grid_coverage_required": false,
+      "bandwidth_mode": "BW_MODE_LOW",
+      "subcarrier_spacing_khz": 30,
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "tx_split": "SPLIT7_2x",
+      "rx_split": "SPLIT6",
+      "expected_rx6_bytes": 2904,
+      "nominal_lower_edge_mhz": 2373.9,
+      "nominal_upper_edge_mhz": 2426.1,
+      "artifact_status": "PASS_HOST_ONLY",
+      "hardware_validation_status": "NOT_RUN",
+      "parameter_campaign_status": "ONLY_THIS_EXACT_DIAGNOSTIC_CELL_IS_ALLOWLISTED",
+      "unsupported_scope": [
+        "other modulation orders",
+        "other code rates",
+        "other TX or RX splits",
+        "accelerator-only artifacts"
+      ]
+    },
+    {
+      "profile_id": "5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+      "profile_path": "experiments/waveform_profiles/5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
+      "profile_sha256": "b7f43be67c57a2c31002752a397b46807c2687d214a845472f91600d2a8bd9ad",
+      "rf_profile": "5p25-hfb-5to6",
+      "center_frequency_mhz": 5250,
+      "xm655_path": "HFB-5TO6",
+      "antenna_model": "VERT2450",
+      "antenna_operating_band_mhz": [
+        5150,
+        5350
+      ],
+      "antenna_full_grid_coverage_required": true,
+      "bandwidth_mode": "BW_MODE_LOW",
+      "subcarrier_spacing_khz": 30,
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "code_rate": "490/1024",
+      "tx_split": "SPLIT7_2x",
+      "rx_split": "SPLIT6",
+      "expected_rx6_bytes": 2904,
+      "nominal_lower_edge_mhz": 5223.9,
+      "nominal_upper_edge_mhz": 5276.1,
+      "artifact_status": "PASS_HOST_ONLY",
+      "hardware_validation_status": "NOT_RUN",
+      "parameter_campaign_status": "ONLY_THIS_EXACT_DIAGNOSTIC_CELL_IS_ALLOWLISTED",
+      "unsupported_scope": [
+        "other modulation orders",
+        "other code rates",
+        "other TX or RX splits",
+        "accelerator-only artifacts"
+      ]
+    }
+  ],
   "cells": [
     {
       "artifact_class": "accelerator_only",

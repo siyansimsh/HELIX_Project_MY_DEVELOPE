@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "profile_id": "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag",
+  "status": "PASS",
+  "validation_scope": "host-only artifact integrity, MATLAB grid semantics, RX8 export routing, and static slot-byte contract; no RFSoC connection, no hardware TX, no PSS-lock claim, and no analog-RF claim",
+  "hardware_tx_executed": false,
+  "rx_split": "SPLIT8",
+  "expected_rx_bytes": 123792,
+  "expected_words_64bit": 15474,
+  "expected_udp_datagrams_mss8192": 16,
+  "expected_udp_fragment_lengths_mss8192": [8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 912],
+  "rf_profile": "2p4-mfb",
+  "center_frequency_mhz": 2400,
+  "path": "MFB",
+  "nominal_bandwidth_mhz": 52.2,
+  "lower_edge_mhz": 2373.9,
+  "upper_edge_mhz": 2426.1,
+  "transport_block_bits": 21504,
+  "ldpc_k": 7744,
+  "ldpc_c": 3,
+  "source_expected_rx6_bytes": 2904,
+  "artifacts": {
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "mat_reference_sha256": "1235d626a1efdfb4ee26b9d61a333da74eeefab6dcd7ffed913883c02f3cedf4"
+  },
+  "checks": {
+    "mat_semantics": true,
+    "source_artifacts_unchanged": true,
+    "frequency_grid_equivalence": true,
+    "dmrs_equivalence": true,
+    "ptrs_equivalence": true,
+    "tbs_ldpc_dimensions": true,
+    "rf_band_edges": true,
+    "rx8_export_path": true,
+    "slot_length_byte_contract": true
+  },
+  "routing_evidence": {
+    "rx8": "SSB packet-sync M00/M01 exported by the bare-metal RX switch",
+    "rx7_2x": "OFDM-demod M00/M01",
+    "rx6": "LDPC-decoder output",
+    "rx8_is_free_running_raw_adc": false
+  },
+  "slot_contract": {
+    "configured_slot_samples": 30944,
+    "configured_slot_words_ssr2": 15472,
+    "packet_sync_output_words": 15474,
+    "packet_sync_output_bytes": 123792,
+    "explanation": "one sync word plus 15472 counted words plus one terminal TLAST word"
+  },
+  "limitations": {
+    "ssb_latency_status": "UNPROVEN",
+    "ssb_sync_words": 10447,
+    "statement": "PASS validates the static profile only. It does not prove that the active BOOT image produces a live BW_MODE_LOW PSS/SSB trigger."
+  }
+}

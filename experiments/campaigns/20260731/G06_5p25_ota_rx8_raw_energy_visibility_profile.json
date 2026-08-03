@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "campaign_id": "G06_5p25_ota_rx8_raw_energy_visibility",
+  "status": "COMPLETED_NO_RX8_SLOT_EXPORT_PSS_GATED",
+  "purpose": "Bounded RX8 raw-RX / digital-energy visibility discriminator after G03 conducted PASS and G04/G05 OTA no-payload results.",
+  "physical_contract": {
+    "tx_port_label": "5-6G HFB_DAC_02",
+    "rx_port_label": "5-6G SHFB_ADC_01",
+    "environment": "controlled-indoor-ota",
+    "antenna": "VERT2450 at both endpoints",
+    "inline_attenuator": "none"
+  },
+  "fixed": {
+    "rf_profile": "5p25-hfb-5to6",
+    "center_frequency_mhz": 5250,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT8",
+    "priming_waveforms": 1,
+    "measured_packets": 5,
+    "direct_loopback_order": true,
+    "expected_rx_bytes_per_packet": 123792,
+    "metadata_flags": {"channel_estimation": false, "energy": false, "cfo": false}
+  },
+  "rx8_contract": {
+    "export": "PSS/SSB-gated slot-aligned time-domain data",
+    "packing": "I0 I1 Q0 Q1, signed int16 per 64-bit beat",
+    "words_64bit": 15474,
+    "complex_samples": 30948,
+    "not_a_free_running_adc_capture": true,
+    "why_metadata_is_off": "Current streamer requests energy metadata only after a complete data payload; it cannot diagnose an absent pre-export RX8 payload and may discard useful raw data if metadata reception fails."
+  },
+  "pass_fail": {
+    "rx8_visibility": "At least one exact 123792-byte RX8 payload, with packet SHA-256 and host-derived raw RMS/peak/FFT statistics.",
+    "no_rx8_export": "0 exact payloads: classify as NO_RX8_SLOT_EXPORT_PSS_GATED. This localizes before RX8 export, not to a definite zero-ADC-energy claim.",
+    "saturation": "Any int16 saturation or near-full-scale count is recorded; it is a digital headroom flag, not a calibrated RF power measurement."
+  },
+  "stop_point": "One separately authorized 1+5 diagnostic only; no automatic repeat, split sweep, RF retune, or follow-on TX.",
+  "interpretation": {
+    "if_rx8_visible": "The live 5.25 GHz OTA signal/acquisition reached PSS-gated RX8 export. Compare raw energy/FFT and then investigate downstream 7.2x/RX6 acquisition or decode stages.",
+    "if_rx8_not_visible": "The live path did not produce an RX8 PSS-gated export. This supports a common RF/acquisition-path issue, but a free-running ADC capture would be required to separate absent RF from insufficient PSS acquisition margin conclusively."
+  },
+  "zero_tx_preflight_20260731": {
+    "status": "BLOCKED",
+    "result_dir": "results/operator_campaigns/20260731/G06_5p25_ota_rx8_raw_energy_visibility/20260731_183039_G06_5p25_ota_rx8_raw_energy_visibility_zero_tx_preflight_rf5250_rxSPLIT8_txSPLIT7_2x",
+    "transmitted_waveforms": 0,
+    "failure": "initPlatform control command timed out or received a short reply before any SSB/waveform load or RF transmission.",
+    "host_network_evidence": {
+      "interface": "enp2s0",
+      "host_ipv4": "192.168.5.1/24",
+      "link_state": "UP, LOWER_UP",
+      "neighbor": "192.168.5.128 resolved as 02:00:00:00:00:00 (REACHABLE)",
+      "icmp": "no ICMP reply; this alone is not a control-plane test"
+    },
+    "conclusion": "Do not run the G06 live pilot until the RFSoC control service again answers initPlatform. This is not an RX8, acquisition, or OTA result."
+  },
+  "zero_tx_preflight_retry_after_power_on_20260731": {
+    "status": "PASS",
+    "result_dir": "results/operator_campaigns/20260731/G06_5p25_ota_rx8_raw_energy_visibility/20260731_183528_G06_5p25_ota_rx8_raw_energy_visibility_zero_tx_preflight_rf5250_rxSPLIT8_txSPLIT7_2x",
+    "boot_session_id": "G06-20260731-post-poweron",
+    "transmitted_waveforms": 0,
+    "verification": "RFSoC control connection, two RFDC programming passes/raw readback, and 28 PL acquisition/streaming register readbacks passed."
+  },
+  "observed_result_20260731": {
+    "result_dir": "results/operator_campaigns/20260731/G06_5p25_ota_rx8_raw_energy_visibility/20260731_183542_G06_5p25_ota_rx8_raw_energy_visibility_pilot1_rf5250_rxSPLIT8_txSPLIT7_2x",
+    "analysis": "analysis/rx8_visibility/summary.json",
+    "boot_session_id": "G06-20260731-post-poweron",
+    "transmitted_waveforms": 6,
+    "capture": "0/5 complete RX8 packets; each 0/123792 bytes and timeout_no_data before its first UDP datagram.",
+    "transport": "0/16 expected UDP datagrams per packet, no transport desynchronization, zero SO_RXQ_OVFL increment, no truncated payload.",
+    "classification": "NO_RX8_SLOT_EXPORT_PSS_GATED",
+    "conclusion": "The current 5.25 GHz OTA setup did not reach the PSS-gated RX8 export point. RX8 therefore does not expose any raw samples from which host energy can be computed. This rules out an explanation unique to RX6/RX7.2x export, but it does not distinguish zero analogue input energy from an RF/acquisition condition that fails the PSS gate."
+  }
+}

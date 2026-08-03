@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "profile_id": "4p95_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag",
+  "description": "Exact host-validated RX8 diagnostic for the bounded 4.95 GHz BW_MODE_LOW profile; intended to isolate PSS/SSB-gated slot export before OFDM/LDPC; not a hardware validation claim.",
+  "hardware_validation_status": "NOT_RUN",
+  "rf": {
+    "profile": "4p95-hfb-4to5",
+    "center_frequency_mhz": 4950,
+    "nyquist_api_value": 1,
+    "nyquist_parity": "odd",
+    "xm655_path": "HFB-4TO5",
+    "path_min_mhz": 4000,
+    "path_max_mhz": 5000,
+    "nominal_lower_edge_mhz": 4923.9,
+    "nominal_upper_edge_mhz": 4976.1
+  },
+  "phy": {
+    "bandwidth_mode": "BW_MODE_LOW",
+    "subcarrier_spacing_khz": 30,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT8",
+    "expected_rx_bytes": 123792
+  },
+  "diagnostic": {
+    "role": "PSS/SSB-gated slot-aligned time-domain export",
+    "rx8_is_free_running_raw_adc": false,
+    "expected_words_64bit": 15474,
+    "expected_udp_datagrams_mss8192": 16,
+    "initial_metadata": "disabled",
+    "next_gate": "Only after exact RX8 transport succeeds may a separate RX7.2x BW_MODE_LOW profile be created."
+  },
+  "artifacts": {
+    "ssb": {
+      "path": "../../matlab/TX_data_BW_LOW/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "file_size_bytes": 10378,
+      "sample_count_int16": 2016,
+      "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+    },
+    "tx": {
+      "path": "../../matlab/TX_data_BW_LOW/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "format": "1740x14 complex frequency grid as interleaved int16 I/Q",
+      "file_size_bytes": 313960,
+      "sample_count_int16": 48720,
+      "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+    },
+    "mat_reference": {
+      "path": "../../matlab/TX_data_BW_LOW/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "file_size_bytes": 7749,
+      "sha256": "37619bbd4ba6704490322a6da502c80704245c934c3b530f8d899ce346a6977e"
+    }
+  },
+  "source_provenance": {
+    "source_root": "matlab/TX_data/QPSK/N_RE_145_RATE_490",
+    "source_ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "source_tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "source_mat_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "frequency_grid_reuse": "SSB and TX7.2x are byte-identical frequency-domain payloads; the isolated MAT reference carries SCS=30 kHz semantics and omits stale BW_MODE_HIGH/time-domain metadata.",
+    "legacy_filename_note": "slotFR2 is retained only because it is the existing loader filename contract; it is not a claim that the 4.95 GHz carrier is a literal NR FR2 allocation."
+  },
+  "validation": {
+    "status": "PASS_HOST_ONLY",
+    "report": {
+      "path": "4p95_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag_host_validation.json",
+      "sha256": "f3273a5150013ac7fd97401888d690db6bc89e356293d9312015b8bf39b693fb"
+    },
+    "scope": "Artifact integrity, SCS/grid mapping, DM-RS/PT-RS equivalence, TBS/LDPC dimensions, nominal band edges, RX8 routing, and static slot-byte contract only. SSB latency remains explicitly unproven. No RFSoC connection or RF transmission was performed."
+  }
+}

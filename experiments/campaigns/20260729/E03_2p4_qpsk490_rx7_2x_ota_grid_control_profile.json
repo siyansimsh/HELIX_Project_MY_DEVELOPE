@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "campaign_id": "E03_2p4_qpsk490_rx7_2x_ota_grid_control",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Acquire the symmetric TX7.2x/RX7.2x frequency grid under the E02 RF/PHY/timing conditions to separate OTA/raw-grid quality from RX6 decoder/export behavior.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260729/E03_2p4_qpsk490_rx7_2x_ota_grid_control.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "live_guard_token": "E03_2p4_qpsk490_rx7_2x_ota_grid_control",
+    "automatic_follow_on_cells": false
+  },
+  "physical_setup": {
+    "environment": "controlled-indoor-ota",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "antennas": "VERT2450 x2",
+    "polarization": "vertical",
+    "orientation": "TX and RX face each other for direct LOS communication",
+    "inline_attenuator": "none",
+    "operator_must_record": [
+      "actual antenna distance",
+      "actual antenna height",
+      "antenna positions and orientation",
+      "boot session ID",
+      "SD initialization status",
+      "whether physical geometry changed after E02",
+      "whether a fresh power cycle occurred"
+    ]
+  },
+  "rf_phy": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "rfdc_sample_rate_msps": 3932.16,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "symbols_per_slot": 14,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx7_2x_bytes_per_packet": 97440,
+    "expected_udp_datagrams_per_packet_mss8192": 12,
+    "expected_udp_fragment_lengths": [
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      7328
+    ]
+  },
+  "timing": {
+    "paired_with": "E02_2p4_qpsk490_rx6_ota_startup_discard",
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "rearm_before_startup_acquisition": true,
+    "rx_rearm_us_each_side": 10000,
+    "rx_visible_startup_packets": 1,
+    "startup_packet_receive_contract": "must receive exactly 97440 bytes as 12 exact UDP datagrams; otherwise abort before measured packet 0",
+    "startup_payload_persistence": "discard payload after complete receive; persist transport and timing JSON only",
+    "rearm_rx_per_measured_packet": true,
+    "rearm_before_measured_packet_0": false,
+    "measured_packet_0_relationship": "starts after the startup grid has been completely consumed, with no intervening RX rearm",
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 7
+  },
+  "post_processing": {
+    "canonical_analyzer": {
+      "path": "matlab/analyze_runner_split7_2x.m",
+      "sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "command": "matlab -batch \"addpath('matlab'); analyze_runner_split7_2x('RESULT_DIR')\"",
+      "outputs": [
+        "analysis/split7_2x/summary.json",
+        "analysis/split7_2x/packets.csv",
+        "analysis/split7_2x/report.txt",
+        "analysis/split7_2x/channel/Packet_<index>_channel.mat"
+      ]
+    },
+    "diagnostic_plotter": {
+      "path": "matlab/plot_runner_split7_2x_diagnostics.m",
+      "sha256": "97db4965cf2060c6af98df73ae33af56ec9b8333ffa0bb775181ca05244bd6e5",
+      "command": "matlab -batch \"addpath('matlab'); plot_runner_split7_2x_diagnostics('RESULT_DIR')\"",
+      "outputs": [
+        "analysis/split7_2x/diagnostic_plots/Packet_<index>_diagnostics.png",
+        "analysis/split7_2x/diagnostic_plots/plot_summary.json"
+      ]
+    },
+    "metrics": [
+      "raw frequency-grid magnitude",
+      "complex CFR magnitude and phase",
+      "CPE per OFDM symbol",
+      "SNR* under unit-signal assumption",
+      "equalized constellation",
+      "BER and CRC as secondary software-decode checks"
+    ],
+    "limitations": [
+      "SNR* is not calibrated RF SNR",
+      "absolute CFR phase is not compared across independent boot sessions",
+      "single frequency-domain grids do not provide an independent CFO estimate"
+    ]
+  },
+  "pass_fail": {
+    "startup_gate_pass": "1/1 startup grid, exactly 97440 bytes and 12 exact datagrams, with no truncation, overflow, desynchronization, or NIC drops",
+    "transport_pass": "5/5 measured grids, exactly 97440 bytes and 12 exact datagrams each, with no truncation, overflow, desynchronization, or NIC drops",
+    "analysis_completeness": "5/5 canonical packet rows, five complex CFR products, and five diagnostic plot files",
+    "strict_secondary_communication_pass": "software CRC 5/5 and aggregate/per-packet BER 0",
+    "diagnostic_interpretation": {
+      "grid_clean_rx6_bad": "If E03 raw grid/CFR/CPE/constellation is stable and software decode is clean while paired RX6 is bad, evidence favors RX6 decode/export state.",
+      "grid_bad": "If E03 contains matching raw-grid/CFR/CPE/constellation transients, evidence favors an upstream RF/synchronization/grid problem.",
+      "mixed": "Packet-dependent or transport-incomplete output remains diagnostic only; stop and compare per-packet signatures before another TX."
+    }
+  },
+  "stop_point": "Always stop after this single five-grid secondary control. No automatic repeat, full run, modulation sweep, code-rate sweep, or 4.95 GHz transmission."
+}

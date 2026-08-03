@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "campaign_id": "E01_2p4_qpsk490_rx6_ota_rearm",
+  "status": "PROPOSED_NOT_AUTHORIZED",
+  "purpose": "Test whether per-packet RX rearm prevents the post-packet-0 PHY degradation observed in the 2026-07-29 2.4 GHz OTA recovery anchor.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260729/E01_2p4_qpsk490_rx6_ota_rearm.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "live_guard_token": "E01_2p4_qpsk490_rx6_ota_rearm",
+    "automatic_follow_on_cells": false
+  },
+  "physical_setup": {
+    "environment": "controlled-indoor-ota",
+    "xm655_path": "MFB 1.6-3.1 GHz",
+    "antennas": "VERT2450 x2",
+    "polarization": "vertical",
+    "orientation": "TX and RX face each other for direct LOS communication",
+    "inline_attenuator": "none",
+    "operator_must_record": [
+      "actual antenna distance",
+      "actual antenna height",
+      "antenna positions and orientation",
+      "boot session ID",
+      "SD initialization status",
+      "whether a fresh power cycle occurred"
+    ]
+  },
+  "rf_phy": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "rfdc_sample_rate_msps": 3932.16,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx6_bytes_per_packet": 2904
+  },
+  "timing": {
+    "priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "rearm_rx_per_packet": true,
+    "rearm_before_first_packet": true,
+    "rx_rearm_us_each_side": 10000,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6
+  },
+  "pass_fail": {
+    "transport_pass": "5/5 packets, exactly 2904 bytes each, no truncation, overflow, desynchronization, or NIC drops",
+    "strict_phy_pass": "RX6 CRC 5/5 and aggregate/per-packet BER 0",
+    "diagnostic_interpretation": {
+      "pass": "Supports RX enable/rearm state as a contributor to the prior post-packet-0 degradation.",
+      "fail": "Stop after this cell; do not repeat automatically. Compare against the unrearmed recovery anchor before changing RF or PHY parameters."
+    }
+  },
+  "stop_point": "Always stop after this single five-packet diagnostic. No automatic repeat, full run, modulation sweep, code-rate sweep, or 4.95 GHz transmission."
+}

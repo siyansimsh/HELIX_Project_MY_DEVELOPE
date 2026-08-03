@@ -240,6 +240,70 @@ def rx7_2x_software_decoder_support(
     return "CONSTRUCTION_READY_FIRST_HARDWARE_PILOT_REQUIRED"
 
 
+def bounded_bw_low_profiles(repo_root: Path) -> list[dict[str, Any]]:
+    """Catalog explicitly allow-listed non-default bandwidth profiles.
+
+    These profiles are intentionally not discovered by walking TX_data:
+    each one has an isolated artifact root and an exact, reviewed profile
+    document.  Missing or malformed profile documents therefore fail the
+    catalog build instead of silently widening the hardware campaign.
+    """
+    profile_names = (
+        "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
+        "5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
+    )
+    entries: list[dict[str, Any]] = []
+    for profile_name in profile_names:
+        profile_path = (
+            repo_root
+            / "experiments"
+            / "waveform_profiles"
+            / profile_name
+        )
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        rf = profile["rf"]
+        phy = profile["phy"]
+        entries.append({
+            "profile_id": profile["profile_id"],
+            "profile_path": relative(profile_path, repo_root),
+            "profile_sha256": sha256(profile_path),
+            "rf_profile": rf["profile"],
+            "center_frequency_mhz": rf["center_frequency_mhz"],
+            "xm655_path": rf["xm655_path"],
+            "antenna_model": rf["antenna_model"],
+            "antenna_operating_band_mhz": [
+                rf["antenna_operating_min_mhz"],
+                rf["antenna_operating_max_mhz"],
+            ],
+            "antenna_full_grid_coverage_required": rf.get(
+                "antenna_full_grid_coverage_required", True
+            ),
+            "bandwidth_mode": phy["bandwidth_mode"],
+            "subcarrier_spacing_khz": phy["subcarrier_spacing_khz"],
+            "modulation": phy["modulation"],
+            "n_re": phy["n_re"],
+            "active_subcarriers": phy["active_subcarriers"],
+            "code_rate": phy["code_rate"],
+            "tx_split": phy["tx_split"],
+            "rx_split": phy["rx_split"],
+            "expected_rx6_bytes": phy["expected_rx_bytes"],
+            "nominal_lower_edge_mhz": rf["nominal_lower_edge_mhz"],
+            "nominal_upper_edge_mhz": rf["nominal_upper_edge_mhz"],
+            "artifact_status": profile["validation"]["status"],
+            "hardware_validation_status": profile["hardware_validation_status"],
+            "parameter_campaign_status": (
+                "ONLY_THIS_EXACT_DIAGNOSTIC_CELL_IS_ALLOWLISTED"
+            ),
+            "unsupported_scope": [
+                "other modulation orders",
+                "other code rates",
+                "other TX or RX splits",
+                "accelerator-only artifacts",
+            ],
+        })
+    return entries
+
+
 def build_catalog(repo_root: Path, tx_root: Path) -> dict[str, Any]:
     cache: dict[Path, dict[str, Any]] = {}
     profiles: list[dict[str, Any]] = []
@@ -400,6 +464,7 @@ def build_catalog(repo_root: Path, tx_root: Path) -> dict[str, Any]:
             ),
         },
         "profiles": profiles,
+        "bounded_bw_low_profiles": bounded_bw_low_profiles(repo_root),
         "cells": cells,
     }
 

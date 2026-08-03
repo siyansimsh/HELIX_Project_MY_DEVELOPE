@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "campaign_id": "F01C_5p25_bw_low_rfdc2pass100ms_rx6",
+  "status": "HOST_VALIDATED_NOT_AUTHORIZED",
+  "purpose": "Single-variable diagnostic for repeated F01 BW_MODE_LOW timeout_no_data: retain the exact F01 RF/PHY/waveform/acquisition profile and change only RFDC programming from one pass with 10 ms settling to two passes with 100 ms settling after each stage.",
+  "execution": {
+    "entrypoint": "experiments/campaigns/20260730/F01C_5p25_bw_low_rfdc2pass100ms_rx6.sh",
+    "engine": "build/experiment_runner",
+    "default_action": "HOST_ONLY_DRY_RUN",
+    "preflight_guard_token": "F01C_5p25_bw_low_rfdc2pass100ms_rx6",
+    "pilot_guard_token": "F01C_5p25_bw_low_rfdc2pass100ms_rx6",
+    "automatic_follow_on_cells": false
+  },
+  "fixed_f01_contract": {
+    "center_frequency_mhz": 5250,
+    "rf_profile": "5p25-hfb-5to6",
+    "bandwidth_mode": "BW_MODE_LOW",
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "n_re_grid_units": 145,
+    "active_subcarriers": 1740,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "expected_rx6_bytes_per_packet": 2904,
+    "pre_rx_priming_waveforms": 1,
+    "initial_rx_settle_us": 10000,
+    "measured_packets": 5,
+    "maximum_transmitted_waveforms": 6,
+    "waveform_profile": "experiments/waveform_profiles/5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6.json"
+  },
+  "single_changed_variable": {
+    "original_f01_rfdc_program_passes": 1,
+    "f01c_rfdc_program_passes": 2,
+    "original_f01_settle_ms_after_nyquist_and_nco": 10,
+    "f01c_settle_ms_after_nyquist_and_nco": 100,
+    "f01c_total_programmed_stage_wait_ms": 400,
+    "rationale": "Match the already validated direct-loopback RFDC repetition and settling pattern without changing waveform, carrier, split, RX timing or antenna geometry."
+  },
+  "readback": {
+    "rfdc_register_readback_required": true,
+    "bw_low_pl_register_readback_required": true,
+    "ssb_lbm_length_readback_required_before_first_tx": true,
+    "limitation": "Register readback does not prove analog RF output or active mixer update."
+  },
+  "decision": {
+    "if_data_returns": "Supports RFDC programming/update settling as the dominant cause; immediately preserve the capture and repeat only the paired original F01 timing if separately authorized.",
+    "if_timeout_no_data_repeats": "Reject RFDC repetition/settling as a sufficient fix and move to analog RF output plus PSS-event diagnostics; do not change NCO sign blindly.",
+    "stop_point": "Stop after one five-packet pilot; no automatic repeat or follow-on."
+  }
+}

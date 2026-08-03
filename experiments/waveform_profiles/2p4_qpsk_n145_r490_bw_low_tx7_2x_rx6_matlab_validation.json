@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "profile_id": "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+  "status": "PASS",
+  "validation_scope": "host-only artifact, MATLAB semantic, grid-equivalence, and nominal band-edge checks; no RFSoC connection and no analog-RF claim",
+  "hardware_tx_executed": false,
+  "rx_split": "SPLIT6",
+  "rf_profile": "2p4-mfb",
+  "center_frequency_mhz": 2400,
+  "path": "MFB",
+  "antenna_model": "VERT2450",
+  "antenna_operating_band_mhz": [
+    2400,
+    2500
+  ],
+  "antenna_full_grid_coverage_required": false,
+  "nominal_bandwidth_mhz": 52.199999999999996,
+  "lower_edge_mhz": 2373.9,
+  "upper_edge_mhz": 2426.1,
+  "transport_block_bits": 21504,
+  "ldpc_k": 7744,
+  "ldpc_c": 3,
+  "expected_rx6_bytes": 2904,
+  "expected_rx_bytes": 2904,
+  "artifacts": {
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "mat_reference_sha256": "1235d626a1efdfb4ee26b9d61a333da74eeefab6dcd7ffed913883c02f3cedf4"
+  },
+  "checks": {
+    "mat_semantics": true,
+    "source_artifacts_unchanged": true,
+    "frequency_grid_equivalence": true,
+    "dmrs_equivalence": true,
+    "ptrs_equivalence": true,
+    "tbs_ldpc_dimensions": true,
+    "xm655_path_edges": true,
+    "antenna_operating_band_edges": false,
+    "rf_band_edges": true
+  }
+}
