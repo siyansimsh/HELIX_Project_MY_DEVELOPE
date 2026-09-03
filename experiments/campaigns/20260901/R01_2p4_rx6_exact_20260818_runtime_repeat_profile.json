@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "campaign_id": "R01_2p4_rx6_exact_20260818_runtime_repeat",
+  "status": "PREPARED_NO_LIVE_TX",
+  "purpose": "Reproduce the runtime-control contract of the 2026-08-18 2.4 GHz conducted RX6 3x20 experiment before any timing A/B or observability change.",
+  "reference": {
+    "manifest": "results/phase1_2_conducted_joint_sweep_20260718/20260818_234946_phase1_2_joint-sweep_p01_QPSK-n145-r490-TX7_2x_full_rep2_rf2400_rxSPLIT6_txSPLIT7_2x/manifest.json",
+    "manifest_sha256": "2322cb497393152f00bc1d4924ab626b0ab431e8276561d347f6b69a99210f3b",
+    "historical_runner_sha256": "e2fa58694a296e9464430c8dfd0c496c2ceef8c6da496b8e5df8907339eac2ad",
+    "scope": "Runtime-control reproduction. The launcher records the current runner SHA and does not falsely claim byte-identical historical host executable identity."
+  },
+  "boot": {
+    "required_active_sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c",
+    "description": "Archived custom DirectRF + PMUFW known-good BOOT; its SD-card hash must be verified before board insertion."
+  },
+  "physical_path": "XM655 P0_228 -> DC block -> fixed 20 dB, 50-ohm attenuator -> P0_226",
+  "fixed_contract": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "rf_environment": "conducted",
+    "attenuation_db": 20,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "subcarrier_spacing_khz": 240,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "expected_rx6_bytes_per_packet": 2904,
+    "measured_packets_per_repeat": 20,
+    "warmup_packets": 1,
+    "maximum_transmitted_waveforms_per_live_repeat": 21,
+    "rfdc_program_passes": 1,
+    "rfdc_settle_ms_after_each_stage": 10,
+    "ssb_post_load_settle_ms": 0,
+    "initial_rx_settle_us": 0,
+    "rx_rearm_us_metadata_value": 100,
+    "inter_packet_us": 100,
+    "udp_rx_mss": 8192,
+    "udp_rx_ifg": 819,
+    "radio_tx_mss": 34359738367,
+    "radio_tx_ifg": 0,
+    "tx_ifs": 0,
+    "realtime": false,
+    "direct_loopback_order": false,
+    "rx_visible_startup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "arm_rx_before_tx": false,
+    "metadata": false
+  },
+  "provenance": {
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "mat_reference_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "post_decoder_sha256": "a2eabdf22be6e8c6c00834832fce48df0c64354627a73b6f1929d84609fabb3a",
+    "waveform_catalog_policy": "The launcher records the current catalog SHA because the current catalog is not byte-identical to the historical catalog."
+  },
+  "identity_policy": {
+    "boot_session_id": "Omitted: runner auto-generates a host run identity; it is not a physical experimental variable.",
+    "attenuator_id": "Omitted: runner derives the canonical fixed_20dB_50ohm descriptor from declared attenuation.",
+    "fresh_boot_confirmed": "Omitted: a power cycle is not required for every repeat and is not asserted as a runtime equivalence variable."
+  },
+  "safety": {
+    "host_only": "--dry-run performs no RFSoC connection and no TX.",
+    "zero_tx_preflight": "--execute-preflight configures and reads back hardware without waveform load or TX.",
+    "live": "--execute-live requires the exact campaign/repeat guard token and HELIX_LIVE_TX_AUTHORIZATION=campaign_id:repeat after an explicit separate authorization. --print-live remains review-only."
+  }
+}

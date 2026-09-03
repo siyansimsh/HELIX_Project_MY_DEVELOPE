@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "policy_id": "exact4900_bw_low_rx7_2x_b1_thresholds_approved_v1",
+  "supersedes_policy_sha256": "ca7e82726d587afbb7a29b83ae43e6ce1e38b951b3ae373a2fd3c973713eda70",
+  "approval_status": "PREDECLARED_APPROVED",
+  "approval_scope": "THRESHOLDS_AND_HOST_GATE_ONLY_NO_LIVE_RF_AUTHORITY",
+  "live_tx_authorization": false,
+  "approval_record": {
+    "approved_by": "PROJECT_OWNER",
+    "approved_local_date": "2026-09-03",
+    "source": "Explicit project-owner request: threshold approval and B1 Host-only gate implementation",
+    "numeric_values_changed_from_proposed_v2": false,
+    "boundary": "This approval freezes the numeric thresholds and permits Host-only gate implementation. It does not approve a B1 live process, hardware access, or RF transmission."
+  },
+  "evidence_scope": "Immutable predeclared exact-4900/BW_MODE_LOW B1 threshold policy. The A2 TX-off receipt and owner-attested conducted path support Host readiness only; neither is exact-4900 received-grid evidence.",
+  "profile": {
+    "center_frequency_mhz": 4900,
+    "bandwidth_mode": "BW_MODE_LOW",
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "n_re": 145,
+    "code_rate_x1024": 490,
+    "warmup_packets": 1,
+    "expected_packets": 5,
+    "max_live_process_attempts": 1,
+    "expected_grid_bytes": 97440,
+    "expected_udp_datagrams_per_grid": 12,
+    "waveform_profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1",
+    "waveform_profile_sha256": "bd07043a3e1a75d01dbc0451f7169ff31c4f2dbf5b1393720a6d9f347c903f5d",
+    "waveform_profile_binding_status": "EXACT_VERSION_AND_SHA_BOUND",
+    "golden_boot_sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c",
+    "metrics_analyzer_sha256": "3c8d1188539d5299d4ef12f012b9f23879f5b18a8eb3f612ed19fef40beb001d",
+    "acceptance_analyzer_sha256": "3c8d1188539d5299d4ef12f012b9f23879f5b18a8eb3f612ed19fef40beb001d",
+    "canonical_decoder_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+    "ptrs_reference_sha256": "e0d06fa15d05e43c9c5995a7bbe06d40b2c0d5bb85e127bb878fb27063f7b640",
+    "a2_tx_off_receipt_sha256": "277361d8b3ded70c21a11171a6ff12ab46d8ea2d967e409f92b956b7df6a7939",
+    "a2_tx_off_manifest_sha256": "441ec857f30d1df5c1c4b8ae52288f7d5327c07d1d798a212fc70a8026a84f0c",
+    "attenuation_db": 20,
+    "attenuator_id": "lab609_fixed_20dB_dc8GHz_50ohm_reused_owner_attested",
+    "attenuator_id_kind": "PROJECT_OWNER_DURABLE_DESCRIPTOR",
+    "attenuator_identity_status": "ACCEPTED_BY_PROJECT_OWNER_NO_PHOTO_OR_SERIAL_REQUIRED",
+    "attenuator_frequency_range_mhz": [0, 8000],
+    "attenuator_impedance_ohm": 50,
+    "attenuator_prior_use": "REPEATED_HELIX_EXPERIMENT_USE_PROJECT_OWNER_ATTESTED",
+    "attenuator_evidence_source": "PROJECT_OWNER_STATEMENT_2026-09-03",
+    "rfdc_program_passes": 1,
+    "rfdc_settle_ms": 100
+  },
+  "thresholds": {
+    "min_dmrs_equalized_normalized_correlation_per_symbol": 0.95,
+    "max_qpsk_evm_rms_percent": 30.0,
+    "max_qpsk_evm_per_symbol_rms_percent": 40.0,
+    "min_raw_tail_mean_power_ratio": 0.85,
+    "min_raw_tail_per_symbol_power_ratio": 0.75,
+    "max_exact_saturation_count": 0
+  },
+  "engineering_rationale": {
+    "classification": "STRICT_STARTING_GUARD_NOT_EXACT4900_CALIBRATION",
+    "text": "The approved values are unchanged from proposed v2. Historical 2.4 GHz observations inform metric coverage only and are not exact-4900 calibration. Any later threshold change requires a new versioned policy and must occur before the affected acquisition.",
+    "post_result_retuning_for_pass": "PROHIBITED"
+  },
+  "analog_safety": {
+    "classification": "OWNER_ATTESTED_ENGINEERING_SAFETY_SCREEN_PASS",
+    "attenuator_reconfirmation_policy": "DO_NOT_REASK_UNLESS_THE_PHYSICAL_COMPONENT_OR_PATH_CHANGES",
+    "screening_assumptions": [
+      "The project owner attests that the same repeatedly used lab attenuator is 20 dB, DC-8 GHz, and 50 ohm.",
+      "The installed conducted chain contains no active gain.",
+      "A +6.5 dBm RF-DAC data-sheet value specified below 200 MHz is used only as an engineering screening proxy, not as a certified 4.9 GHz output bound.",
+      "RF-ADC DSA state is not read back by the current HELIX host path, so +1 dBm full scale at DSA=0 dB is used as the no-clipping reference; the +14.6 dBm protection value is not relied upon."
+    ],
+    "screening_calculation": {
+      "dac_proxy_dbm": 6.5,
+      "external_attenuation_db": 20.0,
+      "upper_adc_input_proxy_dbm_ignoring_other_passive_losses": -13.5,
+      "adc_full_scale_reference_dbm_at_dsa_0": 1.0,
+      "screening_margin_to_full_scale_db": 14.5,
+      "margin_with_3db_attenuation_shortfall_sensitivity_db": 11.5
+    },
+    "accepted_boundary": "The owner's attenuator specification and repeated-use statement close the attenuator evidence gate without a photo, serial, model lookup, or repeated confirmation."
+  },
+  "selection_protocol": {
+    "protocol_id": "helix-exact4900-b1-1plus5-v1",
+    "required_before_any_future_live_capture": true,
+    "required_manifest_pin": "control.provenance.b1_threshold_policy_sha256",
+    "required_host_gate_receipt_kind": "HELIX_B1_EXACT4900_HOST_GATE_V1",
+    "required_future_live_approval_receipt_kind": "HELIX_B1_LIVE_APPROVAL_V1",
+    "required_future_live_approval_status": "B1_LIVE_APPROVED",
+    "runner_exact_evidence_source": "RUNNER_DERIVED_FROM_EXECUTION_STATE",
+    "dry_run_qualifies_as_exact_evidence": false,
+    "preflight_qualifies_as_exact_evidence": false,
+    "primary_metrics": [
+      "equalized DM-RS correlation",
+      "exact-reference QPSK EVM",
+      "raw symbols 10-13 tail health"
+    ],
+    "supportive_nonbinding_metrics": [
+      "known-grid reference-aided CFR tail health"
+    ],
+    "nonbinding_metrics": [
+      "raw unequalized DM-RS correlation",
+      "DMRS-interpolated CFR temporal tail ratio"
+    ],
+    "live_authority_boundary": "PREDECLARED_APPROVED is a threshold state, not live-RF authorization."
+  },
+  "immutability": {
+    "status": "FINAL_VERSIONED_DO_NOT_EDIT_IN_PLACE",
+    "change_rule": "Copy to a new version, change policy_id, and pin the new SHA-256 before acquisition.",
+    "historical_proposals_preserved": true
+  }
+}

@@ -215,65 +215,11 @@ void radio_control::set_rx_demap_param(uint16_t num_blocks, uint16_t mod_order) 
 }
 
 void radio_control::set_rx_ldcp_param(ldpc_info params) { // LDPC decoder parameters are set in the registers of the RX_LDCP_DECODER block
-    uint32_t value= params.regs.Kdm1 |
-                    params.regs.Em1[0]<<11 |
-                    params.regs.Em1[1]<<22;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR,value);
-
-    value= params.regs.Em1[1] >> 10 |
-           params.regs.Em1[2]<<1 |
-           params.regs.Em1[3]<<12 |
-           params.regs.Em1[4]<<23;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x4,value);
-
-    value= params.regs.Em1[4] >> 9 |
-           params.regs.Em1[5]<< 2 |
-           params.regs.E_F1<<13;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x8,value);
-
-    value= params.regs.E_F1 >> 19 |
-           params.regs.E_L1 << 5 |
-           params.regs.E_F2 << 29;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0xC,value);
-
-    value= params.regs.E_F2 >> 3 |
-           params.regs.E_L2 << 21;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x10,value);
-
-    value= params.regs.E_L2 >> 11 |
-           params.regs.E_jump1 << 13 |
-           params.regs.E_jump2 << 19 |
-           params.regs.nPunctured << 25;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x14,value);
-
-    value= params.regs.lastPunctured |
-           params.regs.Fm1 << 4 |
-           params.regs.lastFillers << 15 |
-           params.regs.nZeros[0] << 19 |
-           params.regs.nZeros[1] << 30 ;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x18,value);
-
-    value= params.regs.nZeros[1] >> 2 |
-           params.regs.nZeros[2] << 9 |
-           params.regs.nZeros[3] << 20 |
-           params.regs.nZeros[4] << 31 ;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x1C,value);
-
-    value= params.regs.nZeros[4] >> 1 |
-           params.regs.nZeros[5] << 10 |
-           params.regs.lastZeros << 21 ;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x20,value);
-
-    value= params.regs.lastZeros >> 11 |
-           params.regs.CM1 << 13 |
-           params.regs.ldpc_ctrl_regs << 16 ;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x24,value);
-
-    value= params.regs.ldpc_ctrl_regs >> 16 |
-           params.regs.F_R << 24;
-    cmdManager->writeReg(RX_LDCP_DECODER_ADDR+0x28,value);
-
-
+    const auto words = pack_LDPC_register_words(params.regs);
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        cmdManager->writeReg(RX_LDCP_DECODER_ADDR + static_cast<uint32_t>(4 * i),
+                             words[i]);
+    }
 }
 
 void radio_control::set_tx_split_config(uint8_t split){

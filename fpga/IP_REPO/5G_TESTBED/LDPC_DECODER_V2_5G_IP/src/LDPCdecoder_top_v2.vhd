@@ -69,9 +69,24 @@ Port (  clk : in std_logic;
         dataOutHD : out std_logic_vector(63 downto 0);
         validOutHD : out std_logic;
         lastOutHD : out std_logic;
-        readyOutHD : out std_logic;
+        -- Common downstream-ready for the 64-bit decoded stream.  The
+        -- wrapper fans this out to two 32-bit branches and must hold the
+        -- decoder whenever either branch is stalled.
+        readyOutHD : in std_logic;
         dataOutStatus : out std_logic_vector(39 downto 0);
-        validOutStatus : out std_logic
+        validOutStatus : out std_logic;
+        -- Passive RX6 evidence page.  These ports are snapshots only; they
+        -- do not feed ready/valid, FIFO, SD-FEC, or output control logic.
+        observability_status0 : out std_logic_vector(31 downto 0);
+        observability_status1 : out std_logic_vector(31 downto 0);
+        observability_status2 : out std_logic_vector(31 downto 0);
+        observability_status3 : out std_logic_vector(31 downto 0);
+        observability_status4 : out std_logic_vector(31 downto 0);
+        observability_status5 : out std_logic_vector(31 downto 0);
+        observability_status6 : out std_logic_vector(31 downto 0);
+        observability_status7 : out std_logic_vector(31 downto 0);
+        observability_status8 : out std_logic_vector(31 downto 0);
+        observability_status9 : out std_logic_vector(31 downto 0)
 );
 end LDPCdecoder_top_v2;
 
@@ -139,6 +154,42 @@ signal b2_wr_rst_busy : std_logic;
 
 type b3_stateType is (idle, send_punctured, send_bit1, send_bit2, send_fillers, send_zeros, waiting, configureLDPCblock, configureLDPCblock2);
 signal b3_state : b3_stateType;
+
+-- Stable numeric encoding for a snapshot only.  The state machine continues
+-- to use the enum above; this function cannot influence state transitions.
+function observability_b3_state_code(state : b3_stateType)
+    return std_logic_vector is
+begin
+    case state is
+        when idle                  => return "0000";
+        when send_punctured        => return "0001";
+        when send_bit1             => return "0010";
+        when send_bit2             => return "0011";
+        when send_fillers          => return "0100";
+        when send_zeros            => return "0101";
+        when waiting               => return "0110";
+        when configureLDPCblock    => return "0111";
+        when configureLDPCblock2   => return "1000";
+    end case;
+end observability_b3_state_code;
+
+type observability_u16_array is array (0 to 2) of unsigned(15 downto 0);
+type observability_u8_array is array (0 to 2) of unsigned(7 downto 0);
+signal observability_accepted_beats : unsigned(31 downto 0) := (others => '0');
+signal observability_stalled_cycles : unsigned(31 downto 0) := (others => '0');
+signal observability_cycles_from_trigger : unsigned(15 downto 0) := (others => '0');
+signal observability_lastin_cycles : unsigned(15 downto 0) := (others => '0');
+signal observability_lastin_events : unsigned(7 downto 0) := (others => '0');
+signal observability_lastin_state : std_logic_vector(3 downto 0) := (others => '0');
+signal observability_lastin_cb : unsigned(2 downto 0) := (others => '0');
+signal observability_lastin_seen : std_logic := '0';
+signal observability_zero_substitution_seen : std_logic := '0';
+signal observability_cb_overflow : std_logic := '0';
+signal observability_invalid_byte_count : std_logic := '0';
+signal observability_cb_index : integer range 0 to 3 := 0;
+signal observability_cb_bytes : observability_u16_array := (others => (others => '0'));
+signal observability_cb_zero_value_bytes : observability_u16_array := (others => (others => '0'));
+signal observability_cb_tlast_counts : observability_u8_array := (others => (others => '0'));
 signal b3_readRe, b3_readIm : std_logic;
 signal b3_realDone, b3_imagDone, b3_fillDone : std_logic; 
 signal jumpFirst1_s, jumpFirst2_s, b3_jump : std_logic;
@@ -186,6 +237,10 @@ signal b5_ready : std_logic;
 
 signal b6_triggerOut : std_logic;
 signal lastOutHD_s : std_logic;
+-- Internal storage for the output-valid state.  VHDL-93 does not permit
+-- reading an entity output port, so the handshake register is kept here and
+-- mirrored to the public port below.
+signal validOutHD_r : std_logic := '0';
 signal wait_last : std_logic;
 signal b6_countC : integer range 0 to 7;
 signal b6_countC_s : std_logic_vector(2 downto 0);
@@ -1076,15 +1131,161 @@ port map(
     m_axis_status_tvalid => b5_m_axis_status_tvalid,
     m_axis_status_tdata => b5_m_axis_status_tdata,
     m_axis_dout_aclk => clk,
-    m_axis_dout_tready => '1',
+    m_axis_dout_tready => readyOutHD,
     m_axis_dout_tvalid => b5_validOut,
     m_axis_dout_tlast => b5_lastOut,
     m_axis_dout_tdata => b5_dataOut
 );
 
+-- RX6 passive handoff observability.
+--
+-- The sole sampled acceptance condition is exactly the existing SD-FEC
+-- handshake: b4_valid_r and b5_ready.  Nothing below drives a data-path or
+-- control-path signal.  A zero-valued payload is recorded as such, rather
+-- than being labelled "injected": the latter would require an intrusive tag
+-- to be carried through the existing deinterleaving FIFOs.
+observability_capture: process(clk)
+    variable accepted_bytes : integer range 0 to 255;
+begin
+    if rising_edge(clk) then
+        if rstn = '0' then
+            observability_accepted_beats <= (others => '0');
+            observability_stalled_cycles <= (others => '0');
+            observability_cycles_from_trigger <= (others => '0');
+            observability_lastin_cycles <= (others => '0');
+            observability_lastin_events <= (others => '0');
+            observability_lastin_state <= (others => '0');
+            observability_lastin_cb <= (others => '0');
+            observability_lastin_seen <= '0';
+            observability_zero_substitution_seen <= '0';
+            observability_cb_overflow <= '0';
+            observability_invalid_byte_count <= '0';
+            observability_cb_index <= 0;
+            observability_cb_bytes <= (others => (others => '0'));
+            observability_cb_zero_value_bytes <= (others => (others => '0'));
+            observability_cb_tlast_counts <= (others => (others => '0'));
+        elsif triggerIn = '1' then
+            -- One packet/trigger owns one snapshot.  The host reads it after
+            -- receive() returns and before the next trigger can clear it.
+            observability_accepted_beats <= (others => '0');
+            observability_stalled_cycles <= (others => '0');
+            observability_cycles_from_trigger <= (others => '0');
+            observability_lastin_cycles <= (others => '0');
+            observability_lastin_events <= (others => '0');
+            observability_lastin_state <= (others => '0');
+            observability_lastin_cb <= (others => '0');
+            observability_lastin_seen <= '0';
+            observability_zero_substitution_seen <= '0';
+            observability_cb_overflow <= '0';
+            observability_invalid_byte_count <= '0';
+            observability_cb_index <= 0;
+            observability_cb_bytes <= (others => (others => '0'));
+            observability_cb_zero_value_bytes <= (others => (others => '0'));
+            observability_cb_tlast_counts <= (others => (others => '0'));
+        else
+            if observability_cycles_from_trigger /=
+                    (observability_cycles_from_trigger'range => '1') then
+                observability_cycles_from_trigger <=
+                    observability_cycles_from_trigger + 1;
+            end if;
+
+            -- b3_extraRe is the RTL's own post-lastIn substitution state.
+            -- It is kept separately from the literal zero-payload count.
+            if b3_extraRe = '1' then
+                observability_zero_substitution_seen <= '1';
+            end if;
+
+            if lastIn = '1' then
+                observability_lastin_seen <= '1';
+                observability_lastin_state <=
+                    observability_b3_state_code(b3_state);
+                observability_lastin_cb <=
+                    to_unsigned(b3_countC, observability_lastin_cb'length);
+                observability_lastin_cycles <=
+                    observability_cycles_from_trigger;
+                if observability_lastin_events /=
+                        (observability_lastin_events'range => '1') then
+                    observability_lastin_events <=
+                        observability_lastin_events + 1;
+                end if;
+            end if;
+
+            if b4_valid_r = '1' and b5_ready = '1' then
+                if observability_accepted_beats /=
+                        (observability_accepted_beats'range => '1') then
+                    observability_accepted_beats <=
+                        observability_accepted_beats + 1;
+                end if;
+                accepted_bytes := to_integer(unsigned(b4_data_r(7 downto 0)));
+                if accepted_bytes > 16 then
+                    observability_invalid_byte_count <= '1';
+                elsif observability_cb_index <= 2 then
+                    observability_cb_bytes(observability_cb_index) <=
+                        observability_cb_bytes(observability_cb_index) +
+                        to_unsigned(accepted_bytes, 16);
+                    if b4_data_r(135 downto 8) =
+                            (b4_data_r(135 downto 8)'range => '0') then
+                        observability_cb_zero_value_bytes(observability_cb_index) <=
+                            observability_cb_zero_value_bytes(observability_cb_index) +
+                            to_unsigned(accepted_bytes, 16);
+                    end if;
+                    if b4_last_r = '1' then
+                        if observability_cb_tlast_counts(observability_cb_index) /=
+                                (observability_cb_tlast_counts(observability_cb_index)'range => '1') then
+                            observability_cb_tlast_counts(observability_cb_index) <=
+                                observability_cb_tlast_counts(observability_cb_index) + 1;
+                        end if;
+                        if observability_cb_index = 2 then
+                            observability_cb_index <= 3;
+                        else
+                            observability_cb_index <= observability_cb_index + 1;
+                        end if;
+                    end if;
+                else
+                    observability_cb_overflow <= '1';
+                end if;
+            elsif b4_valid_r = '1' then
+                if observability_stalled_cycles /=
+                        (observability_stalled_cycles'range => '1') then
+                    observability_stalled_cycles <=
+                        observability_stalled_cycles + 1;
+                end if;
+            end if;
+        end if;
+    end if;
+end process;
+
+-- 0x30: magic/version/flags; 0x34: accepted beats; 0x38: stalled cycles;
+-- 0x3c: lastIn snapshot; 0x40..0x48: CB0..CB2 bytes/TLAST count;
+-- 0x4c..0x54: CB0..CB2 literal-zero accepted bytes.
+observability_status0 <= x"4C44" & x"01" & "0000" &
+                         observability_lastin_seen &
+                         observability_zero_substitution_seen &
+                         observability_cb_overflow &
+                         observability_invalid_byte_count;
+observability_status1 <= std_logic_vector(observability_accepted_beats);
+observability_status2 <= std_logic_vector(observability_stalled_cycles);
+observability_status3 <= std_logic_vector(observability_lastin_events) &
+                         std_logic_vector(observability_lastin_cycles) &
+                         std_logic_vector(observability_lastin_cb) &
+                         observability_lastin_state &
+                         observability_lastin_seen;
+observability_status4 <= std_logic_vector(observability_cb_tlast_counts(0)) &
+                         x"00" & std_logic_vector(observability_cb_bytes(0));
+observability_status5 <= std_logic_vector(observability_cb_tlast_counts(1)) &
+                         x"00" & std_logic_vector(observability_cb_bytes(1));
+observability_status6 <= std_logic_vector(observability_cb_tlast_counts(2)) &
+                         x"00" & std_logic_vector(observability_cb_bytes(2));
+observability_status7 <= x"0000" &
+                         std_logic_vector(observability_cb_zero_value_bytes(0));
+observability_status8 <= x"0000" &
+                         std_logic_vector(observability_cb_zero_value_bytes(1));
+observability_status9 <= x"0000" &
+                         std_logic_vector(observability_cb_zero_value_bytes(2));
+
 dataOutStatus <= b5_m_axis_status_tdata;
 validOutStatus <= b5_m_axis_status_tvalid;
---        readyOutHD : out std_logic;
+--        readyOutHD : in std_logic;
 
 --b6: triggerOut generation
 process(clk)
@@ -1128,27 +1329,46 @@ process(clk)
 --    variable wait_last : std_logic;
 begin 
     if rising_edge(clk) then
-        dataOutHD <= b5_dataOut(63 downto 0);
-        validOutHD <= b5_validOut;
-        lastOutHD_s <= '0';
-        if rstn = '0'  or triggerIn = '1' then
+        -- This register is the one-entry boundary between the SD-FEC
+        -- stream and the wrapper fork.  Do not overwrite a pending beat
+        -- (including its final-beat marker) while the common downstream
+        -- ready is low.
+        if rstn = '0' then
+            dataOutHD <= (others => '0');
+            validOutHD_r <= '0';
+            lastOutHD_s <= '0';
             wait_last <= '0';
             b6_countC <= 0;
         else
-            if b5_m_axis_status_tvalid = '1' then
-                if b6_countC = to_integer(unsigned(Cm1)) then
-                    wait_last <= '1'; 
-                else
-                    b6_countC <= b6_countC + 1;
+            if readyOutHD = '1' or validOutHD_r = '0' then
+                dataOutHD <= b5_dataOut(63 downto 0);
+                validOutHD_r <= b5_validOut;
+                lastOutHD_s <= '0';
+                if wait_last = '1' and b5_lastOut = '1' and
+                   b5_validOut = '1' then
+                    -- Mark the beat being captured.  The flag is held with
+                    -- data/valid until the wrapper actually accepts it.
+                    lastOutHD_s <= '1';
+                    wait_last <= '0';
                 end if;
-            elsif wait_last = '1' and b5_lastOut = '1' and b5_validOut = '1' then
-                lastOutHD_s <= '1';
+            end if;
+            if triggerIn = '1' then
                 wait_last <= '0';
+                b6_countC <= 0;
+            else
+                if b5_m_axis_status_tvalid = '1' then
+                    if b6_countC = to_integer(unsigned(Cm1)) then
+                        wait_last <= '1';
+                    else
+                        b6_countC <= b6_countC + 1;
+                    end if;
+                end if;
             end if;
         end if;
     end if;
 end process;
 b6_countC_s <= std_logic_vector(to_unsigned(b6_countC,3));
+validOutHD <= validOutHD_r;
 lastOutHD <= lastOutHD_s;
 triggerOut <= b6_triggerOut;
 

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "status": "PASS_HOST_ONLY",
+  "generated_utc": "2026-09-03T14:05:14.257Z",
+  "hardware_accessed": false,
+  "network_accessed": false,
+  "rf_transmitted": false,
+  "live_authorization_created": false,
+  "source_capture_modified": false,
+  "session_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation",
+  "matlab_validation_log": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/matlab_validation.log",
+  "bindings": {
+    "profile_path": "/home/lab609/HELIX_Project_My_Develope/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1.json",
+    "profile_sha256": "bd07043a3e1a75d01dbc0451f7169ff31c4f2dbf5b1393720a6d9f347c903f5d",
+    "policy_path": "/home/lab609/HELIX_Project_My_Develope/experiments/b1_policies/exact4900_bw_low_rx7_2x_b1_thresholds_APPROVED_v1.json",
+    "policy_sha256": "ff9ec9f550141e6feeca3eae48e3c68ddd26c438de399845c0b5d3c805dc6ddf",
+    "metrics_acceptance_analyzer_path": "/home/lab609/HELIX_Project_My_Develope/matlab/analyze_rx7_2x_b1_metrics_v2.m",
+    "metrics_acceptance_analyzer_sha256": "3c8d1188539d5299d4ef12f012b9f23879f5b18a8eb3f612ed19fef40beb001d",
+    "host_gate_receipt_path": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/b1_host_gate_implementation_v2/evidence/B1_HOST_GATE_RECEIPT_v2.json",
+    "host_gate_receipt_sha256": "96e23081909af8fee5a6ffb759ee2e4a7d9b2cd0bba5000e79d4fbbb83fe2685",
+    "host_gate_runner_path": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/b1_host_gate_implementation_v2/build/b1_exact4900_host_runner_v2",
+    "host_gate_runner_sha256": "8c38be47b711cf29ba38080e4b261fd2757c43904ac2f2f7e5a8c87125bebe4d"
+  },
+  "tests": {
+    "approved_policy_and_profile_loaded": true,
+    "dry_fixture_hard_contract_pass": true,
+    "dry_fixture_thresholds_pass": true,
+    "dry_fixture_exact_evidence": false,
+    "dry_fixture_b1_acceptance": false,
+    "preflight_fixture_hard_contract_pass": true,
+    "preflight_fixture_thresholds_pass": true,
+    "preflight_fixture_exact_evidence": false,
+    "preflight_fixture_b1_acceptance": false,
+    "host_gate_receipt_valid_in_analyzer": true,
+    "live_approval_receipt_present": false,
+    "proposed_v2_rejected": true,
+    "proposed_v2_error_identifier": "HELIX:B1Metrics:PolicyField"
+  },
+  "boundary": "Both generated manifests retain dry_run=true. The preflight fixture additionally sets preflight_only=true. Approved thresholds can evaluate, but no fixture or Host-gate receipt can satisfy exact live evidence or create live authority."
+}

@@ -32,6 +32,8 @@ namespace helix {
         std::vector<uint8_t>     data;
         /** @brief Channel estimation data for the slot. */
         std::vector<uint8_t>     channel_estimation;
+        /** @brief Passive OFDM/DM-RS grid captured immediately before CE. */
+        std::vector<uint8_t>     pre_ce_grid;
         /** @brief Signal-to-noise ratio (SNR) for the slot. */
         double                    snr;
         /** @brief Carrier frequency offset (CFO) for the slot. */
@@ -49,12 +51,14 @@ namespace helix {
          * @param data_size The size of the data vector.
          * @param ce_size   The size of the channel estimation vector.
          */
-        slot_str(size_t data_size, size_t ce_size) : data(data_size),
-                                                     channel_estimation(ce_size),
-                                                     snr(0),
-                                                     cfo(0),
-                                                     signal_pow(0),
-                                                     noise_pow(0){}
+        slot_str(size_t data_size, size_t ce_size, size_t pre_ce_size = 0)
+            : data(data_size),
+              channel_estimation(ce_size),
+              pre_ce_grid(pre_ce_size),
+              snr(0),
+              cfo(0),
+              signal_pow(0),
+              noise_pow(0){}
     };
 
     /**
@@ -90,7 +94,9 @@ namespace helix {
          * @param energy_enable Enable energy metadata reception.
          * @param cfo_enable    Enable CFO metadata reception.
          */
-        bool receive(slot_str* slot, ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable);
+        bool receive(slot_str* slot, ssize_t num_bytes, bool ce_enable,
+                     bool energy_enable, bool cfo_enable,
+                     bool pre_ce_enable = false);
 
         /**
          * @brief Program the FPGA/firmware receive transfer before a caller
@@ -104,7 +110,8 @@ namespace helix {
          * method again replaces any uncollected arm.
          */
         bool arm_receive(ssize_t num_bytes, bool ce_enable, bool energy_enable,
-                         bool cfo_enable, int num_slots = 1);
+                         bool cfo_enable, int num_slots = 1,
+                         bool pre_ce_enable = false);
 
         /**
          * @brief Collect an RX transfer previously armed by arm_receive().
@@ -115,7 +122,8 @@ namespace helix {
          */
         bool collect_armed_receive(slot_str* slot, ssize_t num_bytes,
                                    bool ce_enable, bool energy_enable,
-                                   bool cfo_enable);
+                                   bool cfo_enable,
+                                   bool pre_ce_enable = false);
         /**
          * @brief Receives data into a vector of slots, along with optional metadata.
          *
@@ -135,6 +143,23 @@ namespace helix {
 
         size_t data_receive_mss() const {
             return udp->data_socket.receive_mss();
+        }
+
+        struct stale_receive_drain_report {
+            udp_drain_report data;
+            udp_drain_report metadata;
+        };
+
+        /**
+         * @brief Nonblockingly removes datagrams queued before a new run on
+         *        the data and metadata sockets.  The control socket is never
+         *        drained because it may contain a command response.
+         */
+        stale_receive_drain_report drain_stale_receive_datagrams() {
+            stale_receive_drain_report report;
+            report.data = udp->data_socket.drain_pending_datagrams();
+            report.metadata = udp->metadata_socket.drain_pending_datagrams();
+            return report;
         }
 
         /**
@@ -183,7 +208,9 @@ namespace helix {
          * @param num_slots Number of slots to receive
          * @return          True if the trigger was successful, false otherwise.
          */
-        bool triggerRX(ssize_t num_bytes, bool ce_enable, bool energy_enable, bool cfo_enable,int num_slots);
+        bool triggerRX(ssize_t num_bytes, bool ce_enable, bool energy_enable,
+                       bool cfo_enable, int num_slots,
+                       bool pre_ce_enable = false);
 
         /**
          * @brief Unpacks metadata (channel estimation, energy, CFO) received along with the data.
@@ -193,7 +220,9 @@ namespace helix {
          * @param energy_enable Enable energy metadata reception.
          * @param cfo_enable    Enable CFO metadata reception.
          */
-        bool unpack_metadata(slot_str* slot,bool ce_enable, bool energy_enable, bool cfo_enable);
+        bool unpack_metadata(slot_str* slot, bool ce_enable,
+                             bool energy_enable, bool cfo_enable,
+                             bool pre_ce_enable = false);
     };
 
 } // helix

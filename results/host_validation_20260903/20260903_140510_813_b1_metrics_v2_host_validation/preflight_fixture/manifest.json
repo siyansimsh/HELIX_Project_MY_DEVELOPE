@@ -1,0 +1,757 @@
+{
+  "schema_version": 10,
+  "experiment_name": "HOST_ONLY_PREFLIGHT_FIXTURE",
+  "mode": "loopback",
+  "created_local": "HOST_ONLY_FIXTURE",
+  "started_local": "HOST_ONLY_FIXTURE",
+  "finished_local": "HOST_ONLY_FIXTURE",
+  "dry_run": true,
+  "preflight_only": true,
+  "result_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/preflight_fixture",
+  "execution": {
+    "working_directory": "/home/lab609/HELIX_Project_My_Develope",
+    "argv": [
+      "build/experiment_runner",
+      "--dry-run",
+      "--host-fixture-only"
+    ],
+    "shell_escaped_command": "HOST_ONLY_FIXTURE_NO_RUNNER_EXECUTED",
+    "command_file": "",
+    "scheduler": {
+      "requested": false,
+      "apply_attempted": false,
+      "requested_policy": "SCHED_FIFO",
+      "requested_priority": 99,
+      "requested_cpu_affinity": 0,
+      "affinity_apply_succeeded": false,
+      "affinity_apply_error": "",
+      "policy_apply_succeeded": false,
+      "policy_apply_error": "",
+      "effective_query_succeeded": true,
+      "effective_query_error": "",
+      "effective_policy_value": 0,
+      "effective_policy": "SCHED_OTHER",
+      "effective_priority": 0,
+      "effective_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "request_fully_effective": false
+    }
+  },
+  "control": {
+    "protocol": "helix-exact4900-b1-1plus5-v1",
+    "ab_cell": "",
+    "fresh_boot_confirmed": false,
+    "fresh_boot_confirmation_source": "operator assertion; not electrically observable by host software",
+    "boot_session_id": "HOST_ONLY_FIXTURE_NO_BOOT",
+    "boot_session_id_source": "operator-supplied-override",
+    "replicate_id": "HOST_ONLY_FIXTURE",
+    "sequence_position": 1,
+    "attenuator_id": "lab609_fixed_20dB_dc8GHz_50ohm_reused_owner_attested",
+    "attenuator_id_source": "operator-supplied-override",
+    "boot_image_sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c",
+    "boot_image_confirmation_source": "operator assertion; host cannot hash the active SD-card image",
+    "provenance": {
+      "runner_sha256": "d34d02b26268e2280127e03453cd56615109f8075e9253d48bf248b715ba143a",
+      "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+      "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+      "mat_reference_sha256": "1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336",
+      "waveform_catalog_sha256": "",
+      "waveform_profile_sha256": "bd07043a3e1a75d01dbc0451f7169ff31c4f2dbf5b1393720a6d9f347c903f5d",
+      "post_decoder_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "decoder_self_test_sha256": "",
+      "b1_threshold_policy_sha256": "ff9ec9f550141e6feeca3eae48e3c68ddd26c438de399845c0b5d3c805dc6ddf",
+      "verified_before_hardware": true,
+      "actual_runner_sha256": "d34d02b26268e2280127e03453cd56615109f8075e9253d48bf248b715ba143a",
+      "actual_ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+      "actual_tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+      "actual_mat_reference_sha256": "1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336",
+      "actual_waveform_profile_sha256": "bd07043a3e1a75d01dbc0451f7169ff31c4f2dbf5b1393720a6d9f347c903f5d",
+      "waveform_profile_validation_report_sha256": "77e007dbd5e113c1c4d3d63b50dc07baf89dee1de3368c94135cfa27af7737ba",
+      "host_analyzer_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "source": "wrapper-computed before RF transmission; post-run validator recomputes local files",
+      "b1_host_gate_receipt": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/b1_host_gate_implementation_v2/evidence/B1_HOST_GATE_RECEIPT_v2.json",
+      "b1_host_gate_receipt_sha256": "96e23081909af8fee5a6ffb759ee2e4a7d9b2cd0bba5000e79d4fbbb83fe2685",
+      "actual_b1_host_gate_receipt_sha256": "96e23081909af8fee5a6ffb759ee2e4a7d9b2cd0bba5000e79d4fbbb83fe2685",
+      "b1_host_gate_runner": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/b1_host_gate_implementation_v2/build/b1_exact4900_host_runner_v2",
+      "b1_host_gate_runner_sha256": "8c38be47b711cf29ba38080e4b261fd2757c43904ac2f2f7e5a8c87125bebe4d",
+      "actual_b1_host_gate_runner_sha256": "8c38be47b711cf29ba38080e4b261fd2757c43904ac2f2f7e5a8c87125bebe4d"
+    },
+    "run_note": "A2_TX_OFF; operator-confirmed XM655 HFB-4TO5 DAC01-to-ADC01; XM655 native DC block; fixed 20 dB inline; HELIX image ICMP unsupported; L2 ARP 3/3; no board waveform load and no TX",
+    "realtime_requested": false,
+    "inference_scope": "unspecified"
+  },
+  "rf": {
+    "fpga_ip": "192.168.5.128",
+    "profile": "4p9-hfb-4to5",
+    "center_frequency_mhz": 4900,
+    "nyquist_api_value": 1,
+    "nyquist_parity": "odd",
+    "xm655_path": "HFB-4TO5",
+    "xm655_nominal_band": "4-5 GHz",
+    "rfdc_sample_rate_mhz": 3932.16,
+    "nominal_grid_bandwidth_mhz": 52.2,
+    "nominal_lower_edge_mhz": 4873.9,
+    "nominal_upper_edge_mhz": 4926.1,
+    "rf_path_confirmed": true,
+    "hfb_5to6_path_confirmed": false,
+    "environment": "conducted",
+    "attenuation_db": 20,
+    "attenuation_db_source": "operator assertion supplied to --attenuation-db; not electrically measured by software",
+    "ab_cell": "",
+    "run_note": "A2_TX_OFF; operator-confirmed XM655 HFB-4TO5 DAC01-to-ADC01; XM655 native DC block; fixed 20 dB inline; HELIX image ICMP unsupported; L2 ARP 3/3; no board waveform load and no TX",
+    "configuration_delivery": "requested_fire_and_forget",
+    "program_passes": 1,
+    "settle_ms_after_each_stage": 100,
+    "total_programmed_stage_wait_ms": 200,
+    "semantic_api_readback": "unavailable_with_current_firmware",
+    "spectral_orientation": "non_inverted_odd_zone_sign_convention",
+    "raw_register_readback": {
+      "enabled": true,
+      "performed": true,
+      "passed": true,
+      "error": "",
+      "tiles_enabled_register": "0x00000014",
+      "dac_datapath_register": "0x00000000",
+      "dac_mixer_mode_register": "0x00000C03",
+      "adc_mixer_mode_register": "0x00001C15",
+      "adc_paired_mixer_mode_register": "0x00001C15",
+      "dac_nyquist_register": "0x0000A21D",
+      "adc_nyquist_register": "0x0000D44B",
+      "adc_paired_nyquist_register": "0x0000D44B",
+      "adc_calibration_mode_register": "0x00000001",
+      "adc_calibration_mode": "Mode2",
+      "dac_nco_update_register": "0x00000002",
+      "dac_nco_event_source": "tile",
+      "adc_nco_update_register": "0x00000002",
+      "adc_nco_event_source": "tile",
+      "adc_paired_nco_update_register": "0x00000002",
+      "adc_paired_nco_event_source": "tile",
+      "expected_dac_nco_word": "0x3F02AAAAAAAA",
+      "actual_dac_nco_word": "0x3F02AAAAAAAA",
+      "expected_adc_nco_word": "0xC0FD55555556",
+      "actual_adc_nco_word": "0xC0FD55555556",
+      "actual_adc_paired_nco_word": "0xC0FD55555556",
+      "limitation": "proves programming-register values, not analog RF output or mixer update event"
+    },
+    "converter_config": [
+      {
+        "freq_mhz": 4900,
+        "effective_nco_mhz": 967.84,
+        "type": "DAC",
+        "tile": 0,
+        "block": 0
+      },
+      {
+        "freq_mhz": -4900,
+        "effective_nco_mhz": -967.84,
+        "type": "ADC",
+        "tile": 2,
+        "block": 0
+      }
+    ],
+    "exact_4900_rf_evidence": false,
+    "exact_4900_rf_evidence_source": "HOST_FIXTURE_NON_EVIDENCE"
+  },
+  "phy": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "mod_order": 2,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "legacy_rate_cli_used": false,
+    "rate": 0.478515625,
+    "rate_x1024": 490,
+    "legacy_rate_fields_deprecated": true,
+    "n_re": 145,
+    "bandwidth_mode": "BW_MODE_LOW",
+    "tx_ifs": 0,
+    "pl_configuration_readback": {
+      "performed": true,
+      "passed": true,
+      "error": "",
+      "registers": [
+        {
+          "name": "stream UDP RX MSS",
+          "address": "0xB000A004",
+          "expected": "0x00000400",
+          "actual": "0x00000400"
+        },
+        {
+          "name": "stream UDP RX IFG",
+          "address": "0xB000A008",
+          "expected": "0x00000066",
+          "actual": "0x00000066"
+        },
+        {
+          "name": "stream radio TX MSS",
+          "address": "0xB000A010",
+          "expected": "0xFFFFFFFF",
+          "actual": "0xFFFFFFFF"
+        },
+        {
+          "name": "stream radio TX IFG",
+          "address": "0xB000A014",
+          "expected": "0x00000000",
+          "actual": "0x00000000"
+        },
+        {
+          "name": "TX OFDM R0",
+          "address": "0xB000B000",
+          "expected": "0x003890C8",
+          "actual": "0x003890C8"
+        },
+        {
+          "name": "TX OFDM R1",
+          "address": "0xB000B004",
+          "expected": "0x00026B66",
+          "actual": "0x00026B66"
+        },
+        {
+          "name": "TX upsample IFS",
+          "address": "0xB000C000",
+          "expected": "0x00000000",
+          "actual": "0x00000000"
+        },
+        {
+          "name": "TX upsample BW",
+          "address": "0xB000C004",
+          "expected": "0x00000001",
+          "actual": "0x00000001"
+        },
+        {
+          "name": "TX grid DMRS first",
+          "address": "0xB000F010",
+          "expected": "0x00000002",
+          "actual": "0x00000002"
+        },
+        {
+          "name": "TX grid DMRS repeat",
+          "address": "0xB000F018",
+          "expected": "0x00000002",
+          "actual": "0x00000002"
+        },
+        {
+          "name": "TX grid SSB first symbol",
+          "address": "0xB000F020",
+          "expected": "0x00000007",
+          "actual": "0x00000007"
+        },
+        {
+          "name": "TX grid SSB last symbol",
+          "address": "0xB000F028",
+          "expected": "0x0000000C",
+          "actual": "0x0000000C"
+        },
+        {
+          "name": "TX grid last active index",
+          "address": "0xB000F030",
+          "expected": "0x000006C8",
+          "actual": "0x000006C8"
+        },
+        {
+          "name": "TX grid last symbol",
+          "address": "0xB000F038",
+          "expected": "0x0000000D",
+          "actual": "0x0000000D"
+        },
+        {
+          "name": "TX grid DMRS stride",
+          "address": "0xB000F040",
+          "expected": "0x00000002",
+          "actual": "0x00000002"
+        },
+        {
+          "name": "TX grid DMRS offset",
+          "address": "0xB000F048",
+          "expected": "0x00000000",
+          "actual": "0x00000000"
+        },
+        {
+          "name": "TX grid PTRS offset",
+          "address": "0xB000F050",
+          "expected": "0x00000000",
+          "actual": "0x00000000"
+        },
+        {
+          "name": "TX grid SSB lower edge",
+          "address": "0xB000F058",
+          "expected": "0x000002E6",
+          "actual": "0x000002E6"
+        },
+        {
+          "name": "TX grid SSB upper edge",
+          "address": "0xB000F060",
+          "expected": "0x000003E4",
+          "actual": "0x000003E4"
+        },
+        {
+          "name": "TX grid enable",
+          "address": "0xB000F068",
+          "expected": "0x00000001",
+          "actual": "0x00000001"
+        },
+        {
+          "name": "RX CFO control",
+          "address": "0xB0003000",
+          "expected": "0x00000001",
+          "actual": "0x00000001"
+        },
+        {
+          "name": "RX filter BW",
+          "address": "0xB0005000",
+          "expected": "0x00000001",
+          "actual": "0x00000001"
+        },
+        {
+          "name": "RX SSB delay",
+          "address": "0xB0009000",
+          "expected": "0x000028CF",
+          "actual": "0x000028CF"
+        },
+        {
+          "name": "RX SSB BW/slot",
+          "address": "0xB0009004",
+          "expected": "0x000078E1",
+          "actual": "0x000078E1"
+        },
+        {
+          "name": "RX OFDM R0",
+          "address": "0xB0007000",
+          "expected": "0x00392190",
+          "actual": "0x00392190"
+        },
+        {
+          "name": "RX OFDM R1",
+          "address": "0xB0007004",
+          "expected": "0x00766099",
+          "actual": "0x00766099"
+        },
+        {
+          "name": "RX AGC",
+          "address": "0xB0016000",
+          "expected": "0x80000320",
+          "actual": "0x80000320"
+        },
+        {
+          "name": "RX dynamic buffer",
+          "address": "0xB0014000",
+          "expected": "0x0000D06C",
+          "actual": "0x0000D06C"
+        }
+      ]
+    },
+    "ldpc_register_receipt": {
+      "performed": true,
+      "passed": true,
+      "started_local": "20260903_203913",
+      "finished_local": "20260903_203913",
+      "error": "",
+      "registers_per_verification": 11,
+      "semantics": "two independent readReg commands per address after each LDPC rewrite; register-bank receipt only",
+      "limitation": "proves the desired stable AXI-Lite state at read time; an identical prior value cannot acknowledge which write established it, and this does not prove decoder consumption at a packet boundary",
+      "registers": [
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 0,
+          "address": "0xB000D000",
+          "expected": "0x71CE3994",
+          "read1": "0x71CE3994",
+          "read1_monotonic_timestamp_ns": 2.689334428132413E+15,
+          "read1_completed": true,
+          "read2": "0x71CE3994",
+          "read2_monotonic_timestamp_ns": 2.68933442987377E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 1,
+          "address": "0xB000D004",
+          "expected": "0x0000038E",
+          "read1": "0x0000038E",
+          "read1_monotonic_timestamp_ns": 2.689334432925101E+15,
+          "read1_completed": true,
+          "read2": "0x0000038E",
+          "read2_monotonic_timestamp_ns": 2.68933443515854E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 2,
+          "address": "0xB000D008",
+          "expected": "0x01ADE000",
+          "read1": "0x01ADE000",
+          "read1_monotonic_timestamp_ns": 2.689334437501293E+15,
+          "read1_completed": true,
+          "read2": "0x01ADE000",
+          "read2_monotonic_timestamp_ns": 2.689334440422856E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 3,
+          "address": "0xB000D00C",
+          "expected": "0xE00031E0",
+          "read1": "0xE00031E0",
+          "read1_monotonic_timestamp_ns": 2.689334443165027E+15,
+          "read1_completed": true,
+          "read2": "0xE00031E0",
+          "read2_monotonic_timestamp_ns": 2.689334446109241E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 4,
+          "address": "0xB000D010",
+          "expected": "0x430001AD",
+          "read1": "0x430001AD",
+          "read1_monotonic_timestamp_ns": 2.689334449128476E+15,
+          "read1_completed": true,
+          "read2": "0x430001AD",
+          "read2_monotonic_timestamp_ns": 2.689334452034242E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 5,
+          "address": "0xB000D014",
+          "expected": "0x54008001",
+          "read1": "0x54008001",
+          "read1_monotonic_timestamp_ns": 2.689334454989021E+15,
+          "read1_completed": true,
+          "read2": "0x54008001",
+          "read2_monotonic_timestamp_ns": 2.689334457950601E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 6,
+          "address": "0xB000D018",
+          "expected": "0x8FD7821F",
+          "read1": "0x8FD7821F",
+          "read1_monotonic_timestamp_ns": 2.689334460890757E+15,
+          "read1_completed": true,
+          "read2": "0x8FD7821F",
+          "read2_monotonic_timestamp_ns": 2.689334463830142E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 7,
+          "address": "0xB000D01C",
+          "expected": "0x0003F47E",
+          "read1": "0x0003F47E",
+          "read1_monotonic_timestamp_ns": 2.689334466843343E+15,
+          "read1_completed": true,
+          "read2": "0x0003F47E",
+          "read2_monotonic_timestamp_ns": 2.689334469378892E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 8,
+          "address": "0xB000D020",
+          "expected": "0xBBA00000",
+          "read1": "0xBBA00000",
+          "read1_monotonic_timestamp_ns": 2.689334472042318E+15,
+          "read1_completed": true,
+          "read2": "0xBBA00000",
+          "read2_monotonic_timestamp_ns": 2.689334474979283E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 9,
+          "address": "0xB000D024",
+          "expected": "0x582D4001",
+          "read1": "0x582D4001",
+          "read1_monotonic_timestamp_ns": 2.689334477917423E+15,
+          "read1_completed": true,
+          "read2": "0x582D4001",
+          "read2_monotonic_timestamp_ns": 2.689334480858986E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        },
+        {
+          "verification_index": 0,
+          "phase": "post_digital_and_rfdc_configuration",
+          "index": 10,
+          "address": "0xB000D028",
+          "expected": "0x012E0029",
+          "read1": "0x012E0029",
+          "read1_monotonic_timestamp_ns": 2.689334483839561E+15,
+          "read1_completed": true,
+          "read2": "0x012E0029",
+          "read2_monotonic_timestamp_ns": 2.689334486452924E+15,
+          "read2_completed": true,
+          "stable": true,
+          "match": true,
+          "error": ""
+        }
+      ]
+    },
+    "ssb_lbm_readback": {
+      "performed": false,
+      "passed": false,
+      "error": "",
+      "registers": []
+    },
+    "ldpc_handshake_observability": {
+      "requested": false,
+      "available": false,
+      "unavailable_reason": "not requested",
+      "preflight": {
+        "performed": false,
+        "passed": false,
+        "magic_and_flags": "0x00000000",
+        "error": ""
+      },
+      "register_map": {
+        "magic_and_flags": "0xB000D030",
+        "accepted_beats": "0xB000D034",
+        "stalled_cycles": "0xB000D038",
+        "lastin_snapshot": "0xB000D03C"
+      },
+      "counter_scope": "reset by each RX trigger",
+      "zero_value_semantics": "literal all-zero accepted SD-FEC payload bytes; not asserted to be artificial substitution without a FIFO-carried provenance tag",
+      "snapshots": []
+    }
+  },
+  "streaming": {
+    "udp_rx_mss": 8192,
+    "udp_rx_ifg": 819,
+    "radio_tx_mss": 3.4359738367E+10,
+    "radio_tx_ifg": 0,
+    "inter_packet_us": 100,
+    "stale_udp_queue_preflight": {
+      "performed": true,
+      "passed": true,
+      "error": "",
+      "prebind_monotonic_timestamp_ns": 2.689333956027887E+15,
+      "prebind_proc_check_passed": true,
+      "prebind_port": 10001,
+      "prebind_queued_bytes": 0,
+      "bound_drain_performed": true,
+      "bound_drain_monotonic_timestamp_ns": 2.689334489477325E+15,
+      "data": {
+        "port": 10001,
+        "drained_datagrams": 0,
+        "drained_bytes": 0
+      },
+      "metadata": {
+        "port": 10002,
+        "drained_datagrams": 0,
+        "drained_bytes": 0
+      },
+      "control_socket_drained": false,
+      "nonzero_drain_action": "discard stale datagrams, record evidence, and fail before any TX/RX trigger"
+    },
+    "transport_instrumentation": {
+      "enabled": true,
+      "receiver": "recvmsg(MSG_TRUNC)",
+      "fragment_policy": "exact ordered datagram lengths derived from rx_bytes and udp_rx_mss",
+      "expected_datagram_count": 12,
+      "expected_fragment_lengths": [
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        7328
+      ],
+      "partial_timeout_action": "abort run and mark socket desynchronized",
+      "socket_overflow_source": "SO_RXQ_OVFL ancillary counter",
+      "network_interface": "enp2s0",
+      "nic_start": {
+        "valid": true,
+        "interface": "enp2s0",
+        "error": "",
+        "monotonic_timestamp_ns": 2.689333955922673E+15,
+        "counters": {
+          "collisions": 0,
+          "rx_bytes": 7.844338E+6,
+          "rx_dropped": 0,
+          "rx_errors": 0,
+          "rx_fifo_errors": 0,
+          "rx_missed_errors": 0,
+          "rx_packets": 7367,
+          "tx_bytes": 4.4222471E+7,
+          "tx_dropped": 0,
+          "tx_errors": 0,
+          "tx_fifo_errors": 0,
+          "tx_packets": 17417
+        }
+      },
+      "nic_end": {
+        "valid": true,
+        "interface": "enp2s0",
+        "error": "",
+        "monotonic_timestamp_ns": 2.689334489522194E+15,
+        "counters": {
+          "collisions": 0,
+          "rx_bytes": 7.851598E+6,
+          "rx_dropped": 0,
+          "rx_errors": 0,
+          "rx_fifo_errors": 0,
+          "rx_missed_errors": 0,
+          "rx_packets": 7488,
+          "tx_bytes": 4.423428E+7,
+          "tx_dropped": 0,
+          "tx_errors": 0,
+          "tx_fifo_errors": 0,
+          "tx_packets": 17599
+        }
+      }
+    }
+  },
+  "metadata_flags": {
+    "channel_estimation": false,
+    "energy": false,
+    "cfo": false,
+    "pre_ce_grid": false
+  },
+  "pre_ce_debug": {
+    "semantics": "cumulative_since_packetizer_reset; passive counters and sticky flags only",
+    "status0_address": "0xB001500C",
+    "snapshots": []
+  },
+  "capture": {
+    "status": "complete",
+    "error": "",
+    "requested_packets": 1,
+    "require_all_packets": true,
+    "warmup_packets": 0,
+    "direct_loopback_order": false,
+    "rx_visible_startup_packets_requested": 0,
+    "rearm_before_startup_acquisition": false,
+    "startup_acquisitions_received": 0,
+    "startup_acquisition_failures": 0,
+    "startup_discarded_bytes": 0,
+    "rearm_rx_per_packet": false,
+    "rearm_before_first_packet": false,
+    "reinit_platform_per_packet": false,
+    "reconfigure_radio_per_packet": false,
+    "reconfigure_digital_per_packet": false,
+    "rx_rearm_us": 100,
+    "ssb_post_load_settle_ms": 0,
+    "initial_rx_settle_us": 0,
+    "arm_rx_before_tx": false,
+    "rx_prearm_settle_us": 0,
+    "inter_packet_us": 100,
+    "transmitted_waveforms": 0,
+    "received_packets": 1,
+    "receive_failures": 0,
+    "transport_desynchronizations": 0,
+    "valid_channel_estimation_packets": 0,
+    "expected_rx_bytes_per_packet": 97440,
+    "rx_bytes_per_packet": 97440,
+    "channel_estimation_bytes_per_packet": 6960,
+    "raw_packet_dtype": "uint8",
+    "recommended_complex_view": "split-dependent int16/uint16; see post_processing/helix_post_process.py"
+  },
+  "waveforms": {
+    "tx_data_root": "matlab/TX_data",
+    "waveform_profile": "/home/lab609/HELIX_Project_My_Develope/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1.json",
+    "waveform_profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1",
+    "waveform_profile_validation_status": "PASS_HOST_ONLY",
+    "waveform_profile_validation_report": "/home/lab609/HELIX_Project_My_Develope/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1_matlab_validation.json",
+    "ssb_waveform": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+    "ssb_source_file_bytes": 10378,
+    "ssb_sample_count": 0,
+    "ssb_payload_bytes": 0,
+    "tx_waveform": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+    "tx_source_file_bytes": 313960,
+    "tx_sample_count": 0,
+    "tx_payload_bytes": 0,
+    "mat_reference": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+    "mat_reference_file_bytes": 7750,
+    "host_analyzer": "/home/lab609/HELIX_Project_My_Develope/matlab/analyze_runner_split7_2x.m",
+    "host_analyzer_file_bytes": 34285
+  },
+  "files": {
+    "log": "results/hardware_validation_20260903/20260903_203912_A2_exact4900_bw_low_rx7_2x_txoff_preflight_rf4900_rxSPLIT7_2x_txSPLIT7_2x/run.log",
+    "executed_command": "results/hardware_validation_20260903/20260903_203912_A2_exact4900_bw_low_rx7_2x_txoff_preflight_rf4900_rxSPLIT7_2x_txSPLIT7_2x/executed_command.txt",
+    "packets": [
+      "raw/Packet_0.bin"
+    ],
+    "channel_estimation": [],
+    "pre_ce_grid": [],
+    "transport_diagnostics": [
+      "transport/Packet_0_transport.json"
+    ]
+  },
+  "measurements": {
+    "signal_power": [],
+    "noise_power": [],
+    "cfo_hz": []
+  },
+  "git": {
+    "commit": "0e869000bbe794ccd3f1654e63429919a3776761",
+    "status_short": " M CMakeLists.txt\n M experiments/README.md\n M experiments/build_waveform_catalog.py\n M experiments/campaigns/README.md\n M experiments/conducted_campaign.py\n M experiments/experiment_runner.cpp\n M experiments/waveform_catalog.json\n M experiments/waveform_profiles/2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6.json\n M experiments/waveform_profiles/2p4_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag.json\n M fpga/HELIX.tcl\n M fpga/IP_REPO/5G_TESTBED/LDPC_DECODER_V2_5G_IP/component.xml\n M fpga/IP_REPO/5G_TESTBED/LDPC_DECODER_V2_5G_IP/src/LDPCdecoder_AXI_LITE.vhd\n M fpga/IP_REPO/5G_TESTBED/LDPC_DECODER_V2_5G_IP/src/LDPCdecoder_top_v2.vhd\n M fpga/IP_REPO/5G_TESTBED/LDPC_DECODER_V2_5G_IP/src/LDPCdecoder_top_v2_tb.vhd\n M fpga/IP_REPO/5G_TESTBED/LDPC_DECODER_V2_5G_IP/src/LDPCdecoder_top_v2_wrp.vhd\n M fpga/IP_REPO/5G_TESTBED/LDPC_DECODER_V2_5G_IP/src/constraints.xdc\n M fpga/IP_REPO/packetizer_RT/src/CHAN_FIFO_2/CHAN_FIFO_2.xci\n M fpga/IP_REPO/packetizer_RT/src/PACKETIZER_AXI_LITE.vhd\n M include/defines.h\n M include/ldpc_configuration.h\n M include/streamer.h\n M include/udp_transport.h\n M lib/ldpc_configuration.cpp\n M lib/radio_control.cpp\n M lib/streamer.cpp\n M lib/udp_transport.cpp\n M matlab/validate_5p25_bw_low_profile.m\n M results/split7_2x_matlab_decoder/BER_summary.txt\n M results/split7_2x_matlab_decoder/constellation_packet_0.png\n M results/split7_2x_matlab_decoder/constellation_packet_1.png\n M results/split7_2x_matlab_decoder/constellation_packet_2.png\n M results/split7_2x_matlab_decoder/constellation_packet_3.png\n M results/split7_2x_matlab_decoder/constellation_packet_4.png\n M tests/experiment_runner_bw_low_profile_tests.py\n M tests/operator_campaign_e03_tests.py\n M tests/operator_campaign_g02_tests.py\n M tests/udp_transport_tests.cpp\n?? .gen/\n?? .srcs/\n?? HELIX/\n?? HELIX_2022_license_run/\n?? HELIX_2022_license_run2/\n?? HELIX_PROJECT_CONSOLIDATION_AUDIT_20260903.md\n?? ZCU111_fs3966_4x4_5G_NR_2022_2/\n?? ZCU111_fs3966_4x4_5G_NR_2022_2_v2/\n?? _run.log\n?? docs/20260806_DIRECTION_PIVOT.md\n?? docs/CODEX_HELIX_CONDUCTED_REPRODUCIBILITY_PIVOT_20260806.md\n?? docs/HELIX_A1_DELIVERY_AND_B1_RUNBOOK_20260903.md\n?? docs/HELIX_CARRIER_FREQUENCY_POLICY_20260831.md\n?? docs/HELIX_EVIDENCE_DRIVEN_STAGE_GATES_20260902.md\n?? docs/HELIX_G0_CONTROL_AND_SEQUENCE_AUDIT_20260902.md\n?? docs/HELIX_HOST_ONLY_EVIDENCE_PATCH_20260902.md\n?? docs/HELIX_P0_IMPLEMENTATION_AND_PREFLIGHT_20260803.md\n?? docs/HELIX_P0_PORT_MAPPING_CORRECTION_20260804.md\n?? docs/HELIX_PROGRESS_REVIEW_20260817_20260821.md\n?? docs/HELIX_RX6_NONDET_001_DEFECT_RECORD.md\n?? docs/HELIX_SCOPE_PIVOT_DECISION_20260903.md\n?? docs/HISTORICAL_EVIDENCE_INDEX.md\n?? docs/Next_sensing_and_MP4/\n?? docs/R1_RUNNER_LDPC_BOOT_AUDIT_20260901.md\n?? docs/RX6_C3_JUMP_LLR_HANDOFF_AUDIT_20260902.md\n?? docs/RX6_C3_LASTIN_TIMING_SWEEP_20260902.md\n?? docs/RX6_C3_OFFLINE_ROOT_CAUSE_REVIEW_20260901.md\n?? docs/RX6_LDPC_PASSIVE_OBSERVABILITY_V1_20260902.md\n?? docs/RX_OBSERVABILITY_MATRIX.md\n?? experiments/campaigns/20260901/\n?? experiments/campaigns/20260902/\n?? experiments/p0/\n?? experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6.json\n?? experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6_matlab_validation.json\n?? experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x.json\n?? experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_matlab_validation.json\n?? matlab/TX_data_BW_LOW_4P9/\n?? matlab/analyze_runner_rx6_sideinfo.m\n?? matlab/analyze_rx7_2x_b1_metrics.m\n?? matlab/analyze_rx8_pss_correlation.m\n?? matlab/audit_bw_high_ssb_pss_chain.m\n?? matlab/generate_4p9_bw_low_qpsk_profile.m\n?? matlab/p0_decode_rx6_batch.m\n?? matlab/p0_historical_rx6_gate.m\n?? matlab/p0_prepare_sequence.m\n?? matlab/p0_sha256_file.m\n?? matlab/validate_4p9_bw_low_profile.m\n?? matlab/validate_4p9_bw_low_rx7_2x_analyzer_replay.m\n?? matlab/validate_4p9_bw_low_rx7_2x_profile.m\n?? matlab/validate_rx7_2x_b1_metrics.m\n?? results/hardware_validation_20260831/\n?? results/hardware_validation_20260901/\n?? results/hardware_validation_20260903/\n?? results/host_analysis_20260723/20260723_095112_153_p06_p07_transient_cfr_comparison/\n?? results/host_analysis_20260724/20260724_101218_692_p06_current_0of5_vs_historical_5of5_exact_chain/\n?? results/host_analysis_20260901/\n?? results/host_analysis_20260902/\n?? results/host_validation_20260728/\n?? results/host_validation_20260729/\n?? results/host_validation_20260730/\n?? results/host_validation_20260819/\n?? results/host_validation_20260831/\n?? results/host_validation_20260901/\n?? results/host_validation_20260902/\n?? results/host_validation_20260903/\n?? results/live_validation_20260902/\n?? results/manual_constellation_20260727_try1/\n?? results/manual_ota/\n?? results/operator_campaigns/\n?? results/p0_host_validation_20260803/\n?? results/p0_host_validation_20260804/\n?? results/p0_live_conducted_20260804/\n?? results/p0_live_decode_20260804/\n?? results/phase1_2_conducted_joint_sweep_20260718/20260818_234804_phase1_2_joint-sweep_p01_QPSK-n145-r490-TX7_2x_full_rep1_rf2400_rxSPLIT6_txSPLIT7_2x/\n?? results/phase1_2_conducted_joint_sweep_20260718/20260818_234820_phase1_2_joint-sweep_p01_QPSK-n145-r490-TX7_2x_full_rep1_rf2400_rxSPLIT6_txSPLIT7_2x/\n?? results/phase1_2_conducted_joint_sweep_20260718/20260818_234946_phase1_2_joint-sweep_p01_QPSK-n145-r490-TX7_2x_full_rep2_rf2400_rxSPLIT6_txSPLIT7_2x/\n?? results/phase1_2_conducted_joint_sweep_20260718/20260818_235007_phase1_2_joint-sweep_p01_QPSK-n145-r490-TX7_2x_full_rep3_rf2400_rxSPLIT6_txSPLIT7_2x/\n?? results/phase3_controlled_indoor_ota_20260728/\n?? results/phase3_controlled_indoor_ota_20260729/\n?? results/phase3_controlled_indoor_ota_4p95_20260729/\n?? results/phase3_ota_parameter_sweep_20260730/\n?? results/quick_continuous_rx_2p4_qpsk490_20260729/\n?? results/rx_observability_20260819/\n?? scripts/helix_p0_host_gates.py\n?? scripts/helix_p0_protocol.py\n?? scripts/helix_p0_rx7_adapter.py\n?? sdimage/BOOT_directrf_with_pmufw.bin\n?? tests/automatic_provenance_tests.py\n?? tests/experiment_runner_4p9_bw_low_profile_tests.py\n?? tests/experiment_runner_4p9_rx7_2x_profile_tests.py\n?? tests/experiment_runner_host_evidence_tests.py\n?? tests/experiment_runner_p0_sequence_tests.py\n?? tests/experiment_runner_source_faithful_2p4_order_tests.py\n?? tests/fpga/\n?? tests/helix_p0_protocol_tests.py\n?? tests/helix_p0_rx7_adapter_tests.py\n?? tests/ldpc_configuration_tests.cpp\n?? tests/ldpc_rx6_observability_rtl_contract_tests.py\n?? tests/operator_campaign_b01_tests.py\n?? tests/operator_campaign_r01_tests.py\n?? tests/operator_campaign_s01_tests.py\n?? tests/run_ldpc_3cb_handshake_sim.sh\n?? tests/run_ldpc_3cb_lastin_timing_sim.sh\n?? tests/runner_ldpc_handshake_observability_tests.py\n?? tests/rx6_c3_failure_model_tests.py\n?? tests/rx6_c3_lastin_llr_boundary_tests.py\n?? tests/rx6_c3_rate_state_model_tests.py\n?? tests/rx6_original_fork_min_model_tests.py\n?? tests/rx_pipeline_observability_tests.py\n?? tools/\n?? unwrapped.stdout\n?? vivado.jou\n?? vivado.log\n?? vivado_3472050.backup.jou\n?? vivado_3472050.backup.log\n?? vivado_3489604.backup.jou\n?? vivado_3489604.backup.log\n?? vivado_3490674.backup.jou\n?? vivado_3490674.backup.log\n?? vivado_3491365.backup.jou\n?? vivado_3491365.backup.log\n?? vivado_37.backup.jou\n?? vivado_37.backup.log\n?? xelab.log\n?? xelab.pb\n?? xvhdl.log\n?? xvhdl.pb\n?? xvlog.pb"
+  }
+}

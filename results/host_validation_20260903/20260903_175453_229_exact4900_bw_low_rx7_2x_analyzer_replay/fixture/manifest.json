@@ -1,0 +1,73 @@
+{
+  "schema_version": 9,
+  "experiment_name": "host_only_exact4900_bw_low_rx7_2x_contract_replay",
+  "mode": "host_only_fixture",
+  "dry_run": true,
+  "preflight_only": false,
+  "result_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_175453_229_exact4900_bw_low_rx7_2x_analyzer_replay/fixture",
+  "control": {
+    "protocol": "host-only-exact4900-rx7-contract-replay-v1",
+    "fresh_boot_confirmed": false,
+    "boot_session_id": "NOT_APPLICABLE_HOST_ONLY",
+    "replicate_id": "host_replay",
+    "sequence_position": 0,
+    "attenuator_id": "NOT_APPLICABLE_HOST_ONLY",
+    "boot_image_sha256": "",
+    "run_note": "Preserved 2.4 GHz/BW_MODE_HIGH raw grids replayed with the exact-4900 BW_MODE_LOW MAT; not 4.9 GHz RF evidence.",
+    "provenance": {
+      "waveform_profile_sha256": "711b4650e13a81dbb3f49f9f10bd9630e8a4b8d27a520cc577d6f48ef96bbba9",
+      "mat_reference_sha256": "1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336",
+      "post_decoder_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "decoder_self_test_sha256": "",
+      "source": "host-only synthetic manifest; raw source remains the preserved 2.4 GHz/BW_MODE_HIGH fixture"
+    }
+  },
+  "rf": {
+    "profile": "4p9-hfb-4to5",
+    "center_frequency_mhz": 4900,
+    "environment": "host-only-cross-semantics-replay",
+    "attenuation_db": [],
+    "attenuation_db_source": "not applicable to host replay",
+    "source_capture_center_frequency_mhz": 2400,
+    "source_capture_bandwidth_mode": "BW_MODE_HIGH",
+    "exact_4900_rf_evidence": false
+  },
+  "phy": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "mod_order": 2,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "n_re": 145,
+    "bandwidth_mode": "BW_MODE_LOW"
+  },
+  "capture": {
+    "status": "complete",
+    "requested_packets": 5,
+    "warmup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "transmitted_waveforms": 0,
+    "received_packets": 5,
+    "receive_failures": 0,
+    "expected_rx_bytes_per_packet": 97440,
+    "rx_bytes_per_packet": 97440
+  },
+  "waveforms": {
+    "waveform_profile": "/home/lab609/HELIX_Project_My_Develope/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x.json",
+    "waveform_profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x",
+    "mat_reference": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat"
+  },
+  "files": {
+    "packets": []
+  },
+  "metadata_flags": {
+    "channel_estimation": false,
+    "energy": false,
+    "cfo": false
+  },
+  "git": {
+    "commit": "",
+    "status_short": ""
+  }
+}

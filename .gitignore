@@ -8,3 +8,35 @@ build/
 matlab/RX_data/
 __pycache__/
 *.pyc
+
+# Local Vivado project outputs and tool transcripts.  Canonical FPGA sources
+# live under fpga/; these paths are reproducible working products.
+/.gen/
+/.srcs/
+/HELIX/
+/HELIX_2022_license_run*/
+/ZCU111_fs3966_4x4_5G_NR_2022_2*/
+/_run.log
+/unwrapped.stdout
+/vivado*.jou
+/vivado*.log
+/xelab.*
+/xvhdl.*
+/xvlog.*
+
+# Generated build/project trees embedded in experiment result directories.
+# Receipts, manifests, summaries, and compact evidence remain trackable.
+/results/**/build/
+/results/**/.Xil/
+/results/**/*.cache/
+/results/**/*.gen/
+/results/**/*.hw/
+/results/**/*.ip_user_files/
+/results/**/*.runs/
+/results/**/*.sim/
+/results/**/project/
+/results/**/project_r*/
+/results/**/license_project*/
+/results/**/*.dcp
+/results/**/*.bit
+/results/**/analysis/**/channel/

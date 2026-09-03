@@ -138,6 +138,7 @@ def main() -> int:
             "channel_estimation": False,
             "energy": False,
             "cfo": False,
+            "pre_ce_grid": False,
         }
         capture = manifest["capture"]
         assert capture["transmitted_waveforms"] == 0

@@ -1,4 +1,5 @@
 #include "../include/udp_transport.h"
+#include "../include/streamer.h"
 
 #include <arpa/inet.h>
 #include <chrono>
@@ -288,6 +289,60 @@ void partial_timeout_blocks_stale_fragment_test() {
             "desynchronized receive consumed stale fragments");
 }
 
+void nonblocking_stale_drain_reports_and_empties_test() {
+    localhost_sender sender;
+    helix::udp_socket receiver(
+        "127.0.0.1", 0, sender.port(), 25000);
+
+    sender.send_fragments(receiver.local_port(), {17, 31, 4097});
+    const auto first = receiver.drain_pending_datagrams();
+    require(first.datagrams == 3,
+            "stale drain did not report every queued datagram");
+    require(first.bytes == 17 + 31 + 4097,
+            "stale drain did not preserve the queued wire-byte total");
+
+    const auto second = receiver.drain_pending_datagrams();
+    require(second.datagrams == 0 && second.bytes == 0,
+            "stale drain did not leave the socket empty");
+}
+
+void zero_length_stale_datagram_is_counted_test() {
+    localhost_sender sender;
+    helix::udp_socket receiver(
+        "127.0.0.1", 0, sender.port(), 25000);
+
+    sender.send_fragments(receiver.local_port(), {0, 7});
+    const auto report = receiver.drain_pending_datagrams();
+    require(report.datagrams == 2,
+            "zero-length stale datagram was mistaken for an empty queue");
+    require(report.bytes == 7,
+            "zero-length stale datagram changed the wire-byte total");
+}
+
+void streamer_stale_drain_excludes_control_socket_test() {
+    localhost_sender sender;
+    helix::udp_transport transport("127.0.0.1", 0, 0, 0);
+    helix::streamer stream(&transport, nullptr);
+
+    sender.send_fragments(transport.data_socket.local_port(), {29, 37});
+    sender.send_fragments(transport.metadata_socket.local_port(), {41});
+    sender.send_fragments(transport.control_socket.local_port(), {43});
+
+    const auto report = stream.drain_stale_receive_datagrams();
+    require(report.data.datagrams == 2 && report.data.bytes == 66,
+            "streamer did not drain/report the complete stale data queue");
+    require(report.metadata.datagrams == 1 && report.metadata.bytes == 41,
+            "streamer did not drain/report the complete stale metadata queue");
+
+    require(transport.data_socket.drain_pending_datagrams().datagrams == 0,
+            "streamer left a stale data datagram queued");
+    require(transport.metadata_socket.drain_pending_datagrams().datagrams == 0,
+            "streamer left a stale metadata datagram queued");
+    const auto control = transport.control_socket.drain_pending_datagrams();
+    require(control.datagrams == 1 && control.bytes == 43,
+            "streamer stale drain consumed the control response queue");
+}
+
 } // namespace
 
 int main() {
@@ -302,6 +357,12 @@ int main() {
         {"no_data_timeout_is_retryable", no_data_timeout_is_retryable_test},
         {"partial_timeout_blocks_stale_fragment",
          partial_timeout_blocks_stale_fragment_test},
+        {"nonblocking_stale_drain_reports_and_empties",
+         nonblocking_stale_drain_reports_and_empties_test},
+        {"zero_length_stale_datagram_is_counted",
+         zero_length_stale_datagram_is_counted_test},
+        {"streamer_stale_drain_excludes_control_socket",
+         streamer_stale_drain_excludes_control_socket_test},
     };
 
     int failures = 0;

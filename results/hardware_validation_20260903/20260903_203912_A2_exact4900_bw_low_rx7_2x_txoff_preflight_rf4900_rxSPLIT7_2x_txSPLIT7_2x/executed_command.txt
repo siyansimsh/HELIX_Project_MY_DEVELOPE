@@ -1,0 +1,12 @@
+# HELIX experiment command
+# This file is written before any hardware operation.
+# Working directory used by the runner:
+cd '/home/lab609/HELIX_Project_My_Develope'
+# Exact argv rendered as a shell-safe command:
+'./build/experiment_runner' '--mode' 'loopback' '--preflight-only' '--name' 'A2_exact4900_bw_low_rx7_2x_txoff_preflight' '--ip' '192.168.5.128' '--network-interface' 'enp2s0' '--rf-profile' '4p9-hfb-4to5' '--rf-path-confirmed' '--rf-environment' 'conducted' '--attenuation-db' '20' '--attenuator-id' 'fixed_20dB_50ohm_operator_attested' '--bandwidth' 'low' '--rx-split' '7.2x' '--tx-split' '7.2x' '--mod' 'QPSK' '--n-re' '145' '--code-rate' '490/1024' '--packets' '1' '--warmup-packets' '0' '--expected-rx-bytes' '97440' '--udp-mss' '8192' '--udp-ifg' '819' '--rfdc-program-passes' '1' '--rfdc-settle-ms' '100' '--fresh-boot-confirmed' '--boot-session-id' 'A2_20260903_uart_boot_01' '--replicate-id' 'A2_PREFLIGHT_01' '--sequence-position' '1' '--boot-image-sha256' '0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c' '--runner-sha256' 'd34d02b26268e2280127e03453cd56615109f8075e9253d48bf248b715ba143a' '--ssb-sha256' '2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175' '--tx-sha256' 'fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c' '--mat-reference-sha256' '1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336' '--waveform-profile' 'experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x.json' '--waveform-profile-sha256' '711b4650e13a81dbb3f49f9f10bd9630e8a4b8d27a520cc577d6f48ef96bbba9' '--run-note' 'A2_TX_OFF; operator-confirmed XM655 HFB-4TO5 DAC01-to-ADC01; XM655 native DC block; fixed 20 dB inline; HELIX image ICMP unsupported; L2 ARP 3/3; no board waveform load and no TX' '--result-root' 'results/hardware_validation_20260903'
+# Resolved BOOT/session identity (generated when omitted):
+# boot_session_id=A2_20260903_uart_boot_01
+# boot_session_id_source=operator-supplied-override
+# Resolved attenuator descriptor (generated when omitted):
+# attenuator_id=fixed_20dB_50ohm_operator_attested
+# attenuator_id_source=operator-supplied-override
