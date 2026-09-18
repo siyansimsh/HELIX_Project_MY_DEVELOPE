@@ -3,11 +3,15 @@
 > Decision ID：`HELIX-ADR-20260903-EXACT4900-RX72X`  
 > 日期：2026-09-03  
 > 狀態：`ACCEPTED / BOUNDED_CAMPAIGN_AUTHORIZATION_ADDENDUM_ACTIVE`  
-> 決策者：Project owner  
+> 決策者：Siyan(Liu Wei Cheng)  
 > 內部規劃期：自本決策起約三個月，以 2026 年底前完成 MP4 為目標；目前不是 advisor formal hard deadline。  
 > 本文件性質：scope／stage-gate 語意決策；不構成 FPGA source edit、Vivado build、BOOT packaging／deployment、RFSoC 操作或 live-TX 授權。
 
 ## 1. Decision
+
+2026-09-08 20:36後續狀態：[owner新批准的接線修正後Campaign A RETEST_01](../results/operator_campaigns/exact4900_campaign_a_retest_01/REPORT.md)已完成，preflight PASS、首筆0 bytes／0 datagrams、timeout_no_data後停止，本次只有1 priming＋1 measured。原次20:22之後owner回報接線錯誤，原資料不改但分類為setup-confounded，不算正確接線failure樣本；本次則有修正接線／原20 dB／重新golden cold-boot的owner confirmation。兩份批准／ledger分開且均已terminal，不自動再跑。B1仍未通過，內部根因未確認；既有exact4.900 GHz／BW_LOW主線及Host-only工作不改，production RTL／BOOT未動。以下較早進度保留為歷史。
+
+2026-09-08最新實測狀態：[固定Campaign A](../results/operator_campaigns/exact4900_campaign_a_v1/REPORT.md)已完成owner-confirmed golden冷開機與runtime preflight；首個measured RX7.2x grid為0/97440 bytes、0/12 datagrams、timeout_no_data。唯一process共1 priming＋1 measured，fail即停，沒有補發後4筆；離線CRC／BER unavailable，B1未通過。這更新本文件較後方「等待cold-boot」的歷史進度，不改變決策：exact4.900 GHz／BW_LOW主線不變，shared packet_sync候選機制仍需source/image與runtime因果證據，RX6/production RTL/BOOT未更動；Host-only P0／MP4可持續。原Campaign A配額已terminal，不能重試或自行切BW/carrier/split。
 
 HELIX 自本日起採用兩條彼此解耦的工作軌：
 
@@ -42,6 +46,18 @@ Status = EXACT_4900_CANDIDATE_MAINLINE
 - 在 exact 4.900 GHz、`BW_MODE_LOW` live smoke 通過前，不得稱為 established baseline。
 - B1 smoke 與跨 cold-boot／session qualification 通過後，才可升格為 `CANONICAL_EXACT_4900_BASELINE`。
 - `3 independent sessions × 20 measured packets` 是 formal reproducibility claim 的證據門檻；它不阻止 A1 的 Host-only P0／MP4 software development。
+
+2026-09-07 共用路徑風險補記：`BW_LOW_PACKET_SYNC_SPARSE_VALID_OPEN`。BW_LOW packet_sync sparse-valid 相容性尚待閉合；[歷史 campaign](BW_MODE_LOW_CAMPAIGN_DECISION_20260730.md) 曾因 no-data／incomplete-slot 暫停，[新 shadow simulation](../research/helix_rx6_shadow_chain_20260904/REPORT.md) 提供「PSS 成立、packet_sync 遇合法 valid gap 後不能完成 frame」的具體候選機制。12/12 lifecycle repeatability 不代表 BW_LOW function PASS，也尚非歷史 live 根因證明。Current source 的 RX8／RX7.2x／RX6 共用此成框入口；golden XSA 支持共用外部拓撲，內部 FSM 與 deployed live cadence 仍未證實。RX7.2x 只繞過 RX6 downstream，不能據此豁免同步風險；不將本 finding 歸因於 BW_HIGH CRC/BER 或 `STRICT_THIRD_ONLY`。Source/image 分級、單一變因 simulation 提案與下一次 Campaign A 的五層 evidence／fail-stop 已加入 [current runbook §5.1、§8.1](HELIX_A1_DELIVERY_AND_B1_RUNBOOK_20260903.md#51-bw_low-packet_sync-sparse-valid歷史停用共用路徑與證據界線)。Exact 4.900 GHz 主線與 Host P0／MP4 工作持續；原 bounded-campaign 授權方式不變。
+
+同日追加的 [單一變因 R4-host A/B](../research/helix_rx6_shadow_chain_20260904/packet_sync_gap_hold_ab/REPORT.md) 已完成：control 仍為 1 valid／0 TLAST，只有在 invalid cycle 保持 lock 的 research candidate 取得 15,474 valid／1 TLAST，PSS/CFO 及全部 upstream streams 相同。這使局部 valid-gap 機制獲得 intervention evidence；但 reference 也顯示 frame 含 prelude／model-startup-zero 歷史，slot alignment、deployed-image 對應與 export 仍待驗證。因此上述主線風險仍 OPEN，不能宣稱 BW_LOW baseline 已建立；production RTL、BOOT 與 RF 授權未改變。
+
+後續 [固定 candidate／delay 完整-slot replay](../research/helix_rx6_shadow_chain_20260904/packet_sync_gap_hold_ab/full_slot_alignment/REPORT.md) 已把 alignment 未知縮小為受測條件下的具體 FAIL：RAM／actual OFDM CP-FIFO 資料追蹤相符，但名義 packet 起點 −111 samples，完整 short-CP symbols 各有 39 個名義來源 indices 越過 symbol CP 起點。前三組完整 14-symbol FFT inputs 可逐 word 重現，不代表 alignment 正確；連續 PSS 又在原 15,474-beat counter 完成前每 15,472 beats retrigger，總計 0 TLAST。這些是 research gap-hold candidate／固定 fixture 的 source-level 結果，不是已部署 golden 或歷史 live 根因證明；本輪未調 delay／counter、未跑完整 grid／UDP／Host decode，主線與既有授權邊界不變。
+
+2026-09-08 [僅改 isolated delay 10447→10392](../research/helix_rx6_shadow_chain_20260904/packet_sync_gap_hold_ab/full_slot_alignment/delay_10392/REPORT.md) 已確認局部改善：10447 boundary replay 先與原全鏈 653,144 clocks 逐 byte 相同，再實際模擬 10392；名義 phase −111→−1、完整 short-CP 越界 indices 1638→0，actual CP/FIFO word mapping 零 mismatch。然而 packet 仍 51,479 valid／4 sync／0 TLAST，counter/retrigger 未解；upstream 為原固定 records，未重跑完整 FFT/grid/UDP。此為受測 candidate／fixture 的 CP boundary PASS，不是 deployed/live baseline，整體風險仍 OPEN；沒有疊加 counter 或 production RTL／BOOT／RF 修改。
+
+後續 [frame/TLAST/IFS audit](../research/helix_rx6_shadow_chain_20260904/packet_sync_gap_hold_ab/full_slot_alignment/frame_contract_ifs/REPORT.md) 將此限制縮小：保留 candidate／10392／IQ-valid-reset，只遮掉後三個 packet-input PSS pulses，原 counter 可完成 **15474 words／1 TLAST**，第一組 14-symbol pre-FFT words/timing 與對照相同。15474 亦為既有 RX8 Host contract，不直接修改 counter；synthetic 連續 slots 不等於 `tx_ifs=0` 的 live cadence。Packet TLAST 對 AGC/overflow 邊界有 source-level 作用，但 OFDM/UDP 不直接以它成框，不能由 0 TLAST 推導末端 no-data。整體風險仍 OPEN；下一個 bounded offline boundary 是 actual FFT/crop→97440-byte RX7.2x grid，非 deployed-image／RF 驗證。主線 carrier/BW、frozen RTL 與歷史停用結論均不變。
+
+2026-09-08 [actual FFT/crop grid replay](../research/helix_rx6_shadow_chain_20260904/packet_sync_gap_hold_ab/full_slot_alignment/ofdm_grid/REPORT.md) 已確認同一 candidate／10392／single-PSS simulation fixture 的 **14×1740 complex grid、97440 bytes、最後word TLAST PASS**，target 逐段資料核對相符；沒有變更 frozen RTL。另發現 dirty hard-reset 的內部 retained-valid 與兩拍 assertion-edge crop/grid，保留為 reset/export-impact OPEN；尚不能推論實板 transport 可見，原 aggregate mapping=false 不覆寫。此進展是離線除錯分支推進至主線的 RX7.2x grid 邊界，非 Host decode／live baseline。後續可核對 fixture provenance 後做固定 grid 的 Host 離線解碼；actual TX IFS、deployed lineage、transport 及七月 failure 根因界線仍不變。
 
 ## 3. Deliverable priority
 
@@ -140,6 +156,10 @@ Strict failure時必須立即停止該repetition及後續未獲准的hardware動
 | D. Exact-4900 OTA and Sensing Campaign | MP4後另行固定OTA路徑、控制組、動作與sensing acceptance |
 
 Frozen B1 Host policy中的`HELIX_B1_LIVE_APPROVAL_V1`名稱保留以維持歷史與analyzer相容性；未來Campaign A receipt必須另含`authorization_model=HELIX_BOUNDED_CAMPAIGN_V1`、campaign ID／version及完整bounds，且一份receipt涵蓋該campaign，不得轉回per-run token。Machine enforcement應由immutable campaign spec、綁定spec SHA的authorization receipt與append-only runtime budget ledger三者組成；receipt可跨該campaign已列明的stages／repetitions使用，到terminal state或budget耗盡即失效。現有V2 Host-gate receipt不是campaign authorization。
+
+2026-09-08授權／進度補記：project owner要求「做到板子上電驗證前」；[隔離準備版](../research/exact4900_campaign_a_preparation/REPORT.md)已完成固定grid Host decode（CRC1/1、BER0/21504）、Campaign A binary/spec/admission/ledger及45個無network-syscall Host/mock cases，另有10項ledger core checks。這是Host preparation授權，不是live campaign批准；真正approval未簽發，沒有上電驗證、連板或RF。Current source sparse-valid、reset retained-valid、golden內部FSM／live cadence仍未閉合；不以模擬／mock PASS解除風險，也不因此凍結整個主線。下一個hardware步驟是完整Campaign A一次批准後的physical checkpoint與runtime preflight，接著以該campaign既有第一個measured grid作最早外部判別，fail即停，不追加TX或切carrier/BW/split。
+
+同日後續owner批准：[固定Campaign A](../research/exact4900_campaign_a_preparation/OWNER_APPROVAL.json)已完成證據審閱並獲一次性整體批准；bounds與runner/spec SHA不變。目前尚待本次golden cold-boot physical confirmation，Host `enp2s0`無link，尚無live process／board command／TX。這是physical checkpoint，不是要求另一份campaign授權；完成後依同一批准核對actual route並執行既定runtime preflight與bounded 1+5，首個不完整grid即停後續TX。準備歷史、simulation／source/image證據界線及禁止RTL/BOOT變更均保留。
 
 ## 5. Active mainline stage order
 

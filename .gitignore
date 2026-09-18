@@ -40,3 +40,48 @@ __pycache__/
 /results/**/*.dcp
 /results/**/*.bit
 /results/**/analysis/**/channel/
+
+# Local editor/simulation state.
+/.vscode/
+/xsim.dir/
+
+# Generated experiment/research evidence.  Keep source/configuration JSON
+# under experiments/ and tools/ trackable; these rules target result data only.
+**/*.bin
+**/*.sha256
+**/SHA256SUMS
+**/*SHA256*
+**/*sha256*
+/results/**/*.json
+/results/**/*.csv
+/results/**/*.png
+/results/**/*.jpg
+/results/**/*.dat
+/results/**/*.hex
+/results/**/*.wdb
+/results/**/raw/
+/results/**/captures/
+/results/**/waveforms/
+/research/**/*.json
+/research/**/*.csv
+/research/**/*.txt
+/research/**/*.diff
+/research/**/*.log
+/research/**/*.jou
+/research/**/*.pb
+/research/**/*.vdb
+/research/**/*.wdb
+/research/**/*.zip
+/research/**/build/
+/research/**/vivado_project*/
+/research/**/simulation/
+/research/**/runs/
+/research/**/inputs/
+/research/**/fixtures/
+/research/**/evidence/
+/research/**/work/
+/research/**/artifacts/
+/research/**/logs/
+
+# Small replay captures used during local monitor development.
+/tools/helix_live_monitor/tests/fixtures/replay/

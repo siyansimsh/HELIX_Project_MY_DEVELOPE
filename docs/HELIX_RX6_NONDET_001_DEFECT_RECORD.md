@@ -54,6 +54,7 @@ control / acquisition / RFDC / synchronization
 - 未證明 observability sidecar failure 與 RX6 data corruption 是同一缺陷。
 - 未證明 current dirty `fpga/` source 是 golden BOOT 的 byte-reproducible source。
 - 未證明 changing carrier 或改用 RX7.2x 已修復 RX6。
+- 2026-09-07 boundary update：BW_LOW packet_sync sparse-valid 成框 FAIL 已有 [shadow simulation evidence](../research/helix_rx6_shadow_chain_20260904/REPORT.md)，但尚未證明與歷史 BW_LOW live no-data 的因果關係，更未證明是本記錄 BW_HIGH intermittent CRC/BER 或 `STRICT_THIRD_ONLY` 的根因。此共用同步風險同時涉及 RX7.2x mainline，列於 [current runbook §5.1、§8.1](HELIX_A1_DELIVERY_AND_B1_RUNBOOK_20260903.md#51-bw_low-packet_sync-sparse-valid歷史停用共用路徑與證據界線)，不因此將本 defect 標為 resolved，也不自動重開 production RTL／BOOT track。
 
 ## 3. Current containment
 
@@ -271,4 +272,3 @@ RX7.2x + Host mainline 通過只允許記錄 `WORKAROUND_VALIDATED`；本 defect
 - [`RX6_C3_OFFLINE_ROOT_CAUSE_REVIEW_20260901.md`](RX6_C3_OFFLINE_ROOT_CAUSE_REVIEW_20260901.md)
 - [`RX6_LDPC_PASSIVE_OBSERVABILITY_V1_20260902.md`](RX6_LDPC_PASSIVE_OBSERVABILITY_V1_20260902.md)
 - [`HELIX_PROJECT_CONSOLIDATION_AUDIT_20260903.md`](../HELIX_PROJECT_CONSOLIDATION_AUDIT_20260903.md)
-
