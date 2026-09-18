@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "analyzer": "analyze_runner_split7_2x",
+  "generated_utc": "2026-09-03T14:05:11.893Z",
+  "manifest_path": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/dry_fixture/manifest.json",
+  "result_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/dry_fixture",
+  "output_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/dry_fixture/analysis/split7_2x",
+  "control": {
+    "protocol": "helix-exact4900-b1-1plus5-v1",
+    "replicate_id": "HOST_ONLY_FIXTURE",
+    "sequence_position": 1,
+    "fresh_boot_confirmed": false,
+    "boot_session_id": "HOST_ONLY_FIXTURE_NO_BOOT",
+    "attenuator_id": "lab609_fixed_20dB_dc8GHz_50ohm_reused_owner_attested",
+    "boot_image_sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c",
+    "run_note": "A2_TX_OFF; operator-confirmed XM655 HFB-4TO5 DAC01-to-ADC01; XM655 native DC block; fixed 20 dB inline; HELIX image ICMP unsupported; L2 ARP 3/3; no board waveform load and no TX"
+  },
+  "configuration": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "mod_order": 2,
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "tx_reference_mat": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+    "tx_reference_sha256": "1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336",
+    "analyzer_path": "/home/lab609/HELIX_Project_My_Develope/matlab/analyze_runner_split7_2x.m",
+    "analyzer_sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+    "decoder_self_test_sha256": "",
+    "ptrs_reference_mat": "/home/lab609/HELIX_Project_My_Develope/matlab/decoding_functions/Dmrs_Ptrs_Ssb_symbs.mat",
+    "ptrs_reference_sha256": "e0d06fa15d05e43c9c5995a7bbe06d40b2c0d5bb85e127bb878fb27063f7b640",
+    "transport_block_bits": 21504,
+    "expected_grid_bytes": 97440,
+    "grid_dtype": "complex int16, I0 I1 Q0 Q1 per 64-bit beat",
+    "grid_scaling": 1024,
+    "symbols_per_slot": 14
+  },
+  "rf": {
+    "profile": "4p9-hfb-4to5",
+    "center_frequency_mhz": 4900,
+    "environment": "conducted",
+    "attenuation_db": 20,
+    "attenuation_db_source": "operator assertion supplied to --attenuation-db; not electrically measured by software"
+  },
+  "capture": {
+    "manifest_status": "complete",
+    "requested_packets": 1,
+    "transmitted_waveforms": 0,
+    "received_packets": 1,
+    "missing_packets": 0,
+    "receive_failures": 0,
+    "warmup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "manifest_expected_rx_bytes_per_packet": 97440,
+    "manifest_rx_bytes_per_packet": 97440
+  },
+  "metric_notes": {
+    "snr": "SNR*= -10log10(DM-RS channel-estimator noise variance), assuming unit normalized signal power; not calibrated RF SNR",
+    "cfo": "CFO is not estimated from a single frequency-domain grid; use runner CFO metadata or an RX8 time-domain capture",
+    "channel": "Saved complex estChannelGrid is the DM-RS interpolated per-slot channel estimate/CFR product"
+  },
+  "packets": [
+    {
+      "packet_index": 0,
+      "file": "raw/Packet_0.bin",
+      "raw_sha256": "30bfc856aa676697feeff041bb18e9459ccd678b08c9d28b8ea4ef766c349783",
+      "status": "decoded",
+      "error": "",
+      "bytes": 97440,
+      "expected_bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "wrong_bits": 0,
+      "ber": 0,
+      "decoder_crc_error": false,
+      "crc_pass": true,
+      "noise_variance": 0.011603761308024169,
+      "snr_db_unit_signal_assumption": 19.354012133125096,
+      "mean_equalized_symbol_power": 0.98114844191969175,
+      "mean_abs_cpe_rad": 0.0087282274403234789,
+      "channel_product": "analysis/split7_2x/channel/Packet_0_channel.mat"
+    }
+  ],
+  "totals": {
+    "packets_discovered": 1,
+    "packets_decoded": 1,
+    "packets_failed": 0,
+    "total_wrong_bits": 0,
+    "total_decoded_bits": 21504,
+    "ber": 0,
+    "crc_pass_packets": 1,
+    "crc_fail_packets": 0,
+    "all_decoded_crc_pass": true,
+    "delivery_complete": true,
+    "all_crc_pass": true,
+    "mean_snr_db_unit_signal_assumption": 19.354012133125096,
+    "strict_run_pass": true
+  },
+  "files": {
+    "summary_json": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/dry_fixture/analysis/split7_2x/summary.json",
+    "packets_csv": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/dry_fixture/analysis/split7_2x/packets.csv",
+    "report_txt": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/dry_fixture/analysis/split7_2x/report.txt",
+    "channel_dir": "/home/lab609/HELIX_Project_My_Develope/results/host_validation_20260903/20260903_140510_813_b1_metrics_v2_host_validation/dry_fixture/analysis/split7_2x/channel"
+  }
+}

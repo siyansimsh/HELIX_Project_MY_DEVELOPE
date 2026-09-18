@@ -73,6 +73,12 @@ namespace helix {
         uint32_t overflow_end = 0;
     };
 
+    /** @brief Summary of datagrams removed by a nonblocking stale-queue drain. */
+    struct udp_drain_report {
+        uint64_t datagrams = 0;
+        uint64_t bytes = 0;
+    };
+
     /**
      * @class udp_socket
      * @brief A class for managing a UDP socket connection.  Provides functionality for
@@ -115,6 +121,15 @@ namespace helix {
         bool receive_desynchronized() const;
         const udp_receive_report& last_receive_report() const;
         uint16_t local_port() const;
+
+        /**
+         * @brief Removes every datagram already queued on this socket without
+         *        waiting for new traffic.
+         *
+         * The caller must treat a non-zero report as stale cross-run input;
+         * draining makes the socket clean but does not make that run valid.
+         */
+        udp_drain_report drain_pending_datagrams();
 
         /**
          * @brief Constructor for the udp_socket class.  Creates and binds a UDP socket.

@@ -110,9 +110,19 @@ Port (  clk : in std_logic;
         dataOutHD : out std_logic_vector(63 downto 0);
         validOutHD : out std_logic;
         lastOutHD : out std_logic;
-        readyOutHD : out std_logic;
+        readyOutHD : in std_logic;
         dataOutStatus : out std_logic_vector(39 downto 0);
-        validOutStatus : out std_logic
+        validOutStatus : out std_logic;
+        observability_status0 : out std_logic_vector(31 downto 0);
+        observability_status1 : out std_logic_vector(31 downto 0);
+        observability_status2 : out std_logic_vector(31 downto 0);
+        observability_status3 : out std_logic_vector(31 downto 0);
+        observability_status4 : out std_logic_vector(31 downto 0);
+        observability_status5 : out std_logic_vector(31 downto 0);
+        observability_status6 : out std_logic_vector(31 downto 0);
+        observability_status7 : out std_logic_vector(31 downto 0);
+        observability_status8 : out std_logic_vector(31 downto 0);
+        observability_status9 : out std_logic_vector(31 downto 0)
 );
 end component;
 
@@ -464,8 +474,19 @@ Port map (  clk => clk,
             dataOutHD => dataOutHD,
             validOutHD => validOutHD,
             lastOutHD => lastOutHD,
+            readyOutHD => '1',
             dataOutStatus => dataOutStatus,
-            validOutStatus => validOutStatus
+            validOutStatus => validOutStatus,
+            observability_status0 => open,
+            observability_status1 => open,
+            observability_status2 => open,
+            observability_status3 => open,
+            observability_status4 => open,
+            observability_status5 => open,
+            observability_status6 => open,
+            observability_status7 => open,
+            observability_status8 => open,
+            observability_status9 => open
 
 );
 

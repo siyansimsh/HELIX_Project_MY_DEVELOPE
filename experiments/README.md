@@ -1,5 +1,14 @@
 # HELIX Experiment Runner
 
+> **CARRIER POLICY — 2026-08-31:** All new HELIX live-RF experiments must use exact **4.900 GHz (4900 MHz)**. The live examples below for 2.4, 4.95, and 5.25 GHz are `HISTORICAL_ONLY` and must not be used for a new transmission. The exact-4900 profile is host-validated; after the full profile/artifact contract is checked, it permits only an explicitly authorized zero-waveform `--preflight-only` readback, while every live attempt is rejected. See [`../docs/HELIX_CARRIER_FREQUENCY_POLICY_20260831.md`](../docs/HELIX_CARRIER_FREQUENCY_POLICY_20260831.md). Do not substitute the existing 4950 MHz profile.
+
+> **AUTHORIZATION MODEL — 2026-09-03:** Future live execution uses one approval per
+> versioned bounded campaign, not one approval per command, packet, run or analysis
+> step. See [`../docs/HELIX_SCOPE_PIVOT_DECISION_20260903.md` §4.4](../docs/HELIX_SCOPE_PIVOT_DECISION_20260903.md).
+> Existing per-pilot/per-repeat wording and dated launchers below are preserved as
+> historical evidence and do not define authorization for a new campaign. No live
+> campaign is approved or executable by this notice.
+
 This directory contains host-side experiment orchestration with strict
 transport, waveform, RF-path, and result-integrity checks. It does not require
 an FPGA or RFSoC firmware rebuild.
@@ -158,6 +167,20 @@ matlab -batch "addpath('matlab'); \
 The plotter reads the canonical `summary.json`, frozen raw packets and
 `Packet_<index>_channel.mat` products. It does not decode again or contact
 hardware, and refuses to overwrite existing plot output by default.
+
+### Automatic live-run provenance
+
+The current `conducted_campaign.py` workflow no longer asks the operator to
+invent a BOOT/session ID or a serial number for an unlabelled attenuator.  For
+live conducted runs, omit `--boot-session-id`, `--attenuator-id`, and
+`--operator-note`.  After `--fresh-boot-confirmed` and the fixed-path gate are
+set, `experiment_runner` records a host-generated run identity and a canonical
+descriptor such as `fixed_20dB_50ohm_operator_attested`.  The manifest also
+records the source of each value, so the generated identity is not mistaken
+for electrical proof of the power cycle or for a unique hardware serial.
+
+The physical path remains a campaign contract and an operator safety check;
+it is not a free-text field that must be retyped for every run.
 
 Build:
 
@@ -329,18 +352,48 @@ matching XM655 balun path as one validated profile:
 | `--rf-profile` | DAC NCO | ADC NCO | Nyquist API value | XM655 path |
 |---|---:|---:|---:|---|
 | `400-lfb` | +400 MHz | -400 MHz | 1 (odd) | LFB, 10 MHz-1 GHz |
-| `1p8-mfb-diag` | +1800 MHz | -1800 MHz | 1 (odd) | MFB, 1.6-3.1 GHz |
-| `2p4-mfb` | -2400 MHz | +2400 MHz | 2 (even) | MFB, 1.6-3.1 GHz |
+| `1p8-mfb-diag` | +1800 MHz | -1800 MHz | 1 (odd) | MFB, 1-4 GHz |
+| `2p4-mfb` | -2400 MHz | +2400 MHz | 2 (even) | MFB, 1-4 GHz |
+| `4p9-hfb-4to5` | +4900 MHz | -4900 MHz | 1 (odd) | HFB, 4-5 GHz |
 | `4p95-hfb-4to5` | +4950 MHz | -4950 MHz | 1 (odd) | HFB, 4-5 GHz |
 | `5p25-hfb-5to6` | +5250 MHz | -5250 MHz | 1 (odd) | HFB, 5-6 GHz |
 | `5p5-hfb` | +5500 MHz | -5500 MHz | 1 (odd) | HFB, 5-6 GHz |
 
-`4p95-hfb-4to5` is a bounded BW_MODE_LOW feasibility profile. With
+The only current exact-4900 entry is QPSK, `n_re=145`, 490/1024,
+TX7.2x/RX6 and BW_MODE_LOW. Its nominal 52.2 MHz grid is
+4873.9–4926.1 MHz. This command validates the profile, MATLAB report,
+artifact hashes, RFDC request/folding model, expected 48-bit NCO words and
+manifest without opening an RFSoC connection:
+
+```bash
+./build/experiment_runner --dry-run --mode loopback \
+  --name exact_4900_bw_low_rx6_host_check \
+  --rf-profile 4p9-hfb-4to5 \
+  --rf-environment conducted \
+  --bandwidth low \
+  --rx-split 6 --tx-split 7.2x \
+  --mod QPSK --n-re 145 --code-rate 490/1024 \
+  --packets 1 --expected-rx-bytes 2904 \
+  --waveform-profile \
+    experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6.json \
+  --waveform-profile-sha256 \
+    ccb5784d4ee7580ca3e6b2cb63e31f5805ef83bdcf7429709d1af38d2b8feb59
+```
+
+This PASS is `PASS_HOST_ONLY`, not a conducted baseline or hardware
+validation. The runner fail-closes every exact-4900 live-TX invocation;
+only an explicitly authorized `--preflight-only` path can perform
+zero-waveform register readback. Physical HFB-4TO5 port mapping,
+active BOOT/RFDC readback, analog carrier and live-TX authorization remain
+unresolved. BW_MODE_HIGH at `n_re=145` is rejected because its
+4691.2–5108.8 MHz grid crosses the 5 GHz path boundary.
+
+`4p95-hfb-4to5` is a preserved historical BW_MODE_LOW feasibility profile. With
 `n_re=145`, SCS 30 kHz occupies a nominal 52.2 MHz
 (4.9239-4.9761 GHz), while BW_MODE_HIGH is rejected because its
 4.7412-5.1588 GHz grid crosses the HFB 4-5 GHz path boundary. Generic
-BW_MODE_LOW selection remains fail-closed: loopback requires one of the two
-runner-allow-listed profile IDs, its exact split/byte contract, and pinned
+BW_MODE_LOW selection remains fail-closed: loopback requires a
+runner-allow-listed profile ID, its exact split/byte contract, and pinned
 artifacts. The communication-endpoint profile is RX6:
 
 ```bash

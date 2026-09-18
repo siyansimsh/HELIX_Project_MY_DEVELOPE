@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1",
+  "description": "Versioned exact-4900 BW_MODE_LOW TX7.2x to RX7.2x B1 Host-gate profile. Thresholds and Host readiness are approved; live RF remains separately unauthorized.",
+  "hardware_validation_status": "A2_TX_OFF_TECHNICAL_PASS_B1_LIVE_NOT_RUN",
+  "parameter_campaign_status": "HOST_GATE_APPROVED_LIVE_NOT_AUTHORIZED",
+  "host_gate_status": "PASS_HOST_ONLY_B1_READY",
+  "rf": {
+    "profile": "4p9-hfb-4to5",
+    "center_frequency_mhz": 4900,
+    "rfdc_sample_rate_mhz": 3932.16,
+    "physical_nyquist_zone": 3,
+    "nyquist_api_value": 1,
+    "nyquist_parity": "odd",
+    "dac_nco_request_mhz": 4900,
+    "adc_nco_request_mhz": -4900,
+    "dac_effective_nco_mhz": 967.84,
+    "adc_effective_nco_mhz": -967.84,
+    "expected_dac_nco_word_hex": "0x3F02AAAAAAAA",
+    "expected_adc_nco_word_hex": "0xC0FD55555556",
+    "xm655_path": "HFB-4TO5",
+    "path_min_mhz": 4000,
+    "path_max_mhz": 5000,
+    "nominal_lower_edge_mhz": 4873.9,
+    "nominal_upper_edge_mhz": 4926.1,
+    "intended_environment": "conducted",
+    "physical_port_mapping_status": "OWNER_ATTESTED_CONDUCTED_PATH_FIXED",
+    "physical_port_mapping": {
+      "tx_sma": "DAC01",
+      "rx_sma": "ADC01",
+      "route": "XM655_DAC01_TO_ADC01_CONDUCTED",
+      "dc_block": "XM655_NATIVE",
+      "evidence_kind": "PROJECT_OWNER_ATTESTATION_PLUS_A2_TX_OFF_RECEIPT",
+      "reconfirmation_policy": "DO_NOT_REASK_UNLESS_PHYSICAL_COMPONENT_OR_PATH_CHANGES"
+    }
+  },
+  "phy": {
+    "bandwidth_mode": "BW_MODE_LOW",
+    "subcarrier_spacing_khz": 30,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT7_2x",
+    "expected_rx_bytes": 97440
+  },
+  "rx_grid_contract": {
+    "active_subcarriers": 1740,
+    "symbols_per_slot": 14,
+    "complex_components": 2,
+    "bytes_per_component": 2,
+    "expected_bytes": 97440,
+    "udp_payload_bytes": 8192,
+    "expected_udp_datagrams": 12,
+    "full_udp_datagrams": 11,
+    "last_udp_datagram_bytes": 7328
+  },
+  "artifacts": {
+    "ssb": {
+      "path": "../../matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "file_size_bytes": 10378,
+      "sample_count_int16": 2016,
+      "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+    },
+    "tx": {
+      "path": "../../matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "format": "1740x14 complex frequency grid as interleaved int16 I/Q",
+      "file_size_bytes": 313960,
+      "sample_count_int16": 48720,
+      "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+    },
+    "mat_reference": {
+      "path": "../../matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "file_size_bytes": 7750,
+      "sha256": "1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336"
+    }
+  },
+  "host_receiver": {
+    "analyzer": {
+      "path": "../../matlab/analyze_runner_split7_2x.m",
+      "file_size_bytes": 34285,
+      "sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d"
+    },
+    "role": "manifest-pinned DM-RS channel estimation, MMSE equalization, CPE correction, PDSCH/LDPC decode, BER, CRC, and channel-product export",
+    "evidence_boundary": "Historical 2.4 GHz BW_MODE_HIGH RX7.2x replay may qualify decoder/grid semantics only; it is not exact-4900 or BW_MODE_LOW RF evidence."
+  },
+  "b1_acceptance": {
+    "protocol_id": "helix-exact4900-b1-1plus5-v1",
+    "warmup_packets": 1,
+    "measured_packets": 5,
+    "max_live_process_attempts": 1,
+    "rfdc_program_passes": 1,
+    "rfdc_settle_ms": 100,
+    "metrics_analyzer": {
+      "path": "../../matlab/analyze_rx7_2x_b1_metrics_v2.m",
+      "sha256": "3c8d1188539d5299d4ef12f012b9f23879f5b18a8eb3f612ed19fef40beb001d"
+    },
+    "acceptance_analyzer": {
+      "path": "../../matlab/analyze_rx7_2x_b1_metrics_v2.m",
+      "sha256": "3c8d1188539d5299d4ef12f012b9f23879f5b18a8eb3f612ed19fef40beb001d",
+      "note": "The versioned analyzer computes metrics and applies the separate receipt/authority acceptance contract."
+    },
+    "canonical_decoder": {
+      "path": "../../matlab/analyze_runner_split7_2x.m",
+      "sha256": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d"
+    },
+    "ptrs_reference": {
+      "path": "../../matlab/decoding_functions/Dmrs_Ptrs_Ssb_symbs.mat",
+      "sha256": "e0d06fa15d05e43c9c5995a7bbe06d40b2c0d5bb85e127bb878fb27063f7b640"
+    },
+    "threshold_policy": {
+      "path": "../b1_policies/exact4900_bw_low_rx7_2x_b1_thresholds_APPROVED_v1.json",
+      "policy_id": "exact4900_bw_low_rx7_2x_b1_thresholds_approved_v1",
+      "approval_status": "PREDECLARED_APPROVED",
+      "live_rf_authorization": false,
+      "hash_binding": "PROFILE_SHA_IS_BOUND_BY_POLICY; PROFILE_AND_POLICY_HASHES_ARE_BOUND_TOGETHER_BY_HOST_GATE_RECEIPT"
+    },
+    "required_receipts": {
+      "host_gate": "HELIX_B1_EXACT4900_HOST_GATE_V1",
+      "live_approval": "HELIX_B1_LIVE_APPROVAL_V1",
+      "live_approval_status": "B1_LIVE_APPROVED"
+    },
+    "runner_evidence_contract": {
+      "exact_evidence_boolean": "rf.exact_4900_rf_evidence",
+      "exact_evidence_source": "RUNNER_DERIVED_FROM_EXECUTION_STATE",
+      "dry_run_must_equal": false,
+      "preflight_only_must_equal": false
+    }
+  },
+  "source_provenance": {
+    "source_root": "matlab/TX_data/QPSK/N_RE_145_RATE_490",
+    "source_ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "source_tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "source_mat_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "matlab_release": "R2025b Update 4",
+    "mat_reference_rebuild_policy": "The current MAT is an immutable hash-pinned artifact shared with the exact-4900 RX6 profile. MATLAB -v7 headers can contain generation metadata, so semantic regeneration is not claimed to be byte-identical; the generator refuses overwrite by default.",
+    "mat_profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+    "mat_profile_id_note": "The MAT profile_id records the source artifact construction. RX split changes only the receive/export contract; PHY grid and decoder reference semantics are unchanged.",
+    "frequency_grid_reuse": "SSB and TX7.2x are byte-identical source frequency-grid payloads; the separate exact-4p9 MAT carries SCS=30 kHz semantics.",
+    "legacy_filename_note": "slotFR2 is retained only by the existing loader filename contract; it is not a literal NR FR2 allocation claim."
+  },
+  "safety": {
+    "live_rf_authorized": false,
+    "thresholds_approved": true,
+    "host_gate_approved": true,
+    "next_gate": "SEPARATE_LIVE_APPROVAL_RECEIPT_REQUIRED",
+    "hardware_access_requires": [
+      "a separately issued and manifest-pinned HELIX_B1_LIVE_APPROVAL_V1 receipt before any controlled live TX"
+    ],
+    "limitation": "Threshold approval and PASS_HOST_ONLY_B1_READY are not live-TX authority. A2 proves TX-off digital configuration/readback only. Exact-4900 received-grid performance remains unmeasured until a separately approved B1 live run."
+  },
+  "fixed_attenuator": {
+    "attenuator_id": "lab609_fixed_20dB_dc8GHz_50ohm_reused_owner_attested",
+    "attenuation_db": 20,
+    "frequency_range_mhz": [0, 8000],
+    "impedance_ohm": 50,
+    "prior_use": "REPEATED_HELIX_EXPERIMENT_USE_PROJECT_OWNER_ATTESTED",
+    "evidence_source": "PROJECT_OWNER_STATEMENT_2026-09-03",
+    "photo_or_serial_required": false,
+    "reconfirmation_policy": "DO_NOT_REASK_UNLESS_PHYSICAL_COMPONENT_OR_PATH_CHANGES"
+  },
+  "a2_tx_off_provenance": {
+    "receipt": {
+      "path": "../../results/hardware_validation_20260903/20260903_203912_A2_exact4900_bw_low_rx7_2x_txoff_preflight_rf4900_rxSPLIT7_2x_txSPLIT7_2x/A2_TX_OFF_RECEIPT.md",
+      "sha256": "277361d8b3ded70c21a11171a6ff12ab46d8ea2d967e409f92b956b7df6a7939"
+    },
+    "manifest": {
+      "path": "../../results/hardware_validation_20260903/20260903_203912_A2_exact4900_bw_low_rx7_2x_txoff_preflight_rf4900_rxSPLIT7_2x_txSPLIT7_2x/manifest.json",
+      "sha256": "441ec857f30d1df5c1c4b8ae52288f7d5327c07d1d798a212fc70a8026a84f0c"
+    },
+    "classification": "TECHNICAL_TX_OFF_PASS",
+    "transmitted_waveforms": 0,
+    "exact_live_rf_evidence": false
+  },
+  "validation": {
+    "status": "PASS_HOST_ONLY",
+    "report": {
+      "path": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1_matlab_validation.json",
+      "sha256": "77e007dbd5e113c1c4d3d63b50dc07baf89dee1de3368c94135cfa27af7737ba"
+    },
+    "scope": "MAT semantics, source-grid identity, DM-RS/PT-RS equivalence, TBS/LDPC dimensions, the 97,440-byte RX7.2x contract, exact 4900 MHz RFDC math, immutable A2 TX-off provenance, approved thresholds, and owner-attested fixed conducted path. This remains Host-only; no B1 live RF was run or authorized."
+  }
+}

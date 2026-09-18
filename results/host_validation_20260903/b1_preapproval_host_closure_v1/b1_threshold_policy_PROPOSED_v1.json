@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "policy_id": "exact4900_bw_low_rx7_2x_b1_thresholds_proposed_v1",
+  "approval_status": "PROPOSED_AWAITING_PROJECT_OWNER_APPROVAL",
+  "evidence_scope": "Host-only preapproval proposal. This file is not live-TX authorization and must not be accepted as PREDECLARED_APPROVED.",
+  "profile": {
+    "center_frequency_mhz": 4900,
+    "bandwidth_mode": "BW_MODE_LOW",
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "n_re": 145,
+    "code_rate_x1024": 490,
+    "warmup_packets": 1,
+    "expected_packets": 5,
+    "expected_grid_bytes": 97440,
+    "expected_udp_datagrams_per_grid": 12,
+    "waveform_profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x",
+    "waveform_profile_binding_status": "A1_HOST_ONLY_PROFILE; FINAL_B1_REQUIRES_A_NEW_VERSIONED_LIVE_PROFILE",
+    "golden_boot_sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c",
+    "metrics_analyzer_sha256": "b7d14219856a7f47aa2c8e2ec7f6ae3de54a0f828ea781f2a19da8a99cc05af8",
+    "ptrs_reference_sha256": "e0d06fa15d05e43c9c5995a7bbe06d40b2c0d5bb85e127bb878fb27063f7b640",
+    "attenuation_db": 20,
+    "attenuator_id": "fixed_20dB_50ohm_operator_attested",
+    "attenuator_id_kind": "ROLE_DESCRIPTOR_NOT_UNIQUE_ASSET_ID",
+    "attenuator_identity_status": "OPERATOR_ATTESTED_PENDING_RATING_AND_DURABLE_ID",
+    "rfdc_program_passes": 1,
+    "rfdc_settle_ms": 100
+  },
+  "thresholds": {
+    "min_dmrs_equalized_normalized_correlation_per_symbol": 0.95,
+    "max_qpsk_evm_rms_percent": 30.0,
+    "max_qpsk_evm_per_symbol_rms_percent": 40.0,
+    "min_raw_tail_mean_power_ratio": 0.85,
+    "min_raw_tail_per_symbol_power_ratio": 0.75,
+    "max_exact_saturation_count": 0
+  },
+  "engineering_rationale": {
+    "classification": "STRICT_STARTING_GUARD_NOT_EXACT4900_CALIBRATION",
+    "text": "The thresholds separate merely decodable historical behavior from a stable-quality exact-4900 smoke. Historical 2.4 GHz observations inform metric coverage only; they are not represented as exact-4900 calibration. Any change must occur before B1 and produce a new hash-pinned policy.",
+    "post_result_retuning_for_pass": "PROHIBITED"
+  },
+  "analog_safety": {
+    "classification": "CONDITIONAL_SAFETY_SCREEN_PASS_ANALOG_CLOSURE_OPEN",
+    "screening_assumptions": [
+      "The installed external attenuator provides at least 20 dB attenuation across the full 4873.9-4926.1 MHz occupied band.",
+      "The conducted chain contains no active gain.",
+      "A +6.5 dBm RF-DAC data-sheet value specified below 200 MHz is used only as a conservative screening proxy, not as a certified 4.9 GHz output bound.",
+      "RF-ADC DSA state is not read back by the current HELIX host path, so +1 dBm full scale at DSA=0 dB is used as the no-clipping reference; the +14.6 dBm protection value is not relied upon."
+    ],
+    "screening_calculation": {
+      "dac_proxy_dbm": 6.5,
+      "external_attenuation_db": 20.0,
+      "upper_adc_input_proxy_dbm_ignoring_other_passive_losses": -13.5,
+      "adc_full_scale_reference_dbm_at_dsa_0": 1.0,
+      "screening_margin_to_full_scale_db": 14.5
+    },
+    "must_close_before_live_tx": [
+      "Record a durable physical attenuator identity without inventing a manufacturer serial.",
+      "Verify the attenuator frequency range covers 4.8739-4.9261 GHz, its nominal value is 20 dB, its power rating is adequate, and connector condition is acceptable.",
+      "Capture an endpoint-visible photo or measurement receipt linking DAC01, the attenuator, and ADC01.",
+      "Project owner explicitly accepts the conditional link-budget basis or supplies a calibrated 4.9 GHz insertion-loss/power measurement."
+    ]
+  },
+  "selection_protocol": {
+    "required_before_live_capture": true,
+    "required_manifest_pin": "control.provenance.b1_threshold_policy_sha256",
+    "transitive_code_pins": [
+      "profile.metrics_analyzer_sha256",
+      "profile.ptrs_reference_sha256"
+    ],
+    "primary_metrics": [
+      "equalized DM-RS correlation",
+      "exact-reference QPSK EVM",
+      "raw symbols 10-13 tail health"
+    ],
+    "supportive_nonbinding_metrics": [
+      "known-grid reference-aided CFR tail health"
+    ],
+    "nonbinding_metrics": [
+      "raw unequalized DM-RS correlation",
+      "DMRS-interpolated CFR temporal tail ratio"
+    ],
+    "approval_transition": "Copy to a new versioned file, bind the final versioned B1 profile and durable attenuator identity, set PREDECLARED_APPROVED only after explicit project-owner approval, then hash-pin that immutable file.",
+    "fail_closed_note": "The current analyzer must reject this proposal because approval_status is not PREDECLARED_APPROVED."
+  }
+}

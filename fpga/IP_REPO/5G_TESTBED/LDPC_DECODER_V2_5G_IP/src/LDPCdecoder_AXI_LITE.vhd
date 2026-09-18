@@ -32,8 +32,9 @@ generic (
 
     -- Width of S_AXI data bus
     C_S_AXI_DATA_WIDTH	: integer	:= 32;
-    -- Width of S_AXI address bus
-    C_S_AXI_ADDR_WIDTH	: integer	:= 6
+    -- Width of S_AXI address bus.  The legacy configuration words use
+    -- 0x00..0x2c; the passive observation page uses 0x30..0x54.
+    C_S_AXI_ADDR_WIDTH	: integer	:= 7
 );
 port (
     -- Users to add ports here
@@ -49,6 +50,18 @@ port (
     R9	: out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
     R10	: out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
     R11	: out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    -- Read-only packet-status inputs.  There are deliberately no matching
+    -- AXI write cases, so observation cannot modify LDPC behaviour.
+    OBS_STATUS0 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS1 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS2 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS3 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS4 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS5 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS6 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS7 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS8 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS9 : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
     -- User ports ends
     -- Do not modify the ports beyond this line
 
@@ -135,7 +148,7 @@ architecture Behavioral of LDPCdecoder_AXI_LITE is
 	-- ADDR_LSB = 2 for 32 bits (n downto 2)
 	-- ADDR_LSB = 3 for 64 bits (n downto 3)
 	constant ADDR_LSB  : integer := (C_S_AXI_DATA_WIDTH/32)+ 1;
-	constant OPT_MEM_ADDR_BITS : integer := 3;
+	constant OPT_MEM_ADDR_BITS : integer := 4;
 	------------------------------------------------
 	---- Signals for user logic register space example
 	--------------------------------------------------
@@ -270,7 +283,7 @@ begin
 	      loc_addr := axi_awaddr(ADDR_LSB + OPT_MEM_ADDR_BITS downto ADDR_LSB);
 	      if (slv_reg_wren = '1') then
 	        case loc_addr is
-	          when b"0000" =>
+	          when b"00000" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -278,7 +291,7 @@ begin
 	                slv_reg0(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"0001" =>
+	          when b"00001" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -286,7 +299,7 @@ begin
 	                slv_reg1(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"0010" =>
+	          when b"00010" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -294,7 +307,7 @@ begin
 	                slv_reg2(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"0011" =>
+	          when b"00011" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -302,7 +315,7 @@ begin
 	                slv_reg3(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"0100" =>
+	          when b"00100" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -310,7 +323,7 @@ begin
 	                slv_reg4(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"0101" =>
+	          when b"00101" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -318,7 +331,7 @@ begin
 	                slv_reg5(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"0110" =>
+	          when b"00110" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -326,7 +339,7 @@ begin
 	                slv_reg6(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"0111" =>
+	          when b"00111" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -334,7 +347,7 @@ begin
 	                slv_reg7(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"1000" =>
+	          when b"01000" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -342,7 +355,7 @@ begin
 	                slv_reg8(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"1001" =>
+	          when b"01001" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -350,7 +363,7 @@ begin
 	                slv_reg9(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"1010" =>
+	          when b"01010" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -358,7 +371,7 @@ begin
 	                slv_reg10(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
 	              end if;
 	            end loop;
-	          when b"1011" =>
+	          when b"01011" =>
 	            for byte_index in 0 to (C_S_AXI_DATA_WIDTH/8-1) loop
 	              if ( S_AXI_WSTRB(byte_index) = '1' ) then
 	                -- Respective byte enables are asserted as per write strobes                   
@@ -466,36 +479,57 @@ begin
 	-- and the slave is ready to accept the read address.
 	slv_reg_rden <= axi_arready and S_AXI_ARVALID and (not axi_rvalid) ;
 
-	process (slv_reg0, slv_reg1, slv_reg2, slv_reg3, slv_reg4, slv_reg5, slv_reg6, slv_reg7, axi_araddr, S_AXI_ARESETN, slv_reg_rden)
+	process (slv_reg0, slv_reg1, slv_reg2, slv_reg3, slv_reg4, slv_reg5, slv_reg6, slv_reg7, slv_reg8, slv_reg9, slv_reg10, slv_reg11, OBS_STATUS0, OBS_STATUS1, OBS_STATUS2, OBS_STATUS3, OBS_STATUS4, OBS_STATUS5, OBS_STATUS6, OBS_STATUS7, OBS_STATUS8, OBS_STATUS9, axi_araddr, S_AXI_ARESETN, slv_reg_rden)
 	variable loc_addr :std_logic_vector(OPT_MEM_ADDR_BITS downto 0);
 	begin
 	    -- Address decoding for reading registers
 	    loc_addr := axi_araddr(ADDR_LSB + OPT_MEM_ADDR_BITS downto ADDR_LSB);
 	    case loc_addr is
-	      when b"0000" =>
+	      when b"00000" =>
 	        reg_data_out <= slv_reg0;
-	      when b"0001" =>
+	      when b"00001" =>
 	        reg_data_out <= slv_reg1;
-	      when b"0010" =>
+	      when b"00010" =>
 	        reg_data_out <= slv_reg2;
-	      when b"0011" =>
+	      when b"00011" =>
 	        reg_data_out <= slv_reg3;
-	      when b"0100" =>
+	      when b"00100" =>
 	        reg_data_out <= slv_reg4;
-	      when b"0101" =>
+	      when b"00101" =>
 	        reg_data_out <= slv_reg5;
-	      when b"0110" =>
+	      when b"00110" =>
 	        reg_data_out <= slv_reg6;
-	      when b"0111" =>
+	      when b"00111" =>
 	        reg_data_out <= slv_reg7;
-	      when b"1000" =>
+	      when b"01000" =>
 	        reg_data_out <= slv_reg8;
-	      when b"1001" =>
+	      when b"01001" =>
 	        reg_data_out <= slv_reg9;
-	      when b"1010" =>
+	      when b"01010" =>
 	        reg_data_out <= slv_reg10;
-	      when b"1011" =>
+	      when b"01011" =>
 	        reg_data_out <= slv_reg11;
+	      -- 0x30..0x54: immutable snapshot of the just-finished RX6 packet.
+	      when b"01100" =>
+	        reg_data_out <= OBS_STATUS0;
+	      when b"01101" =>
+	        reg_data_out <= OBS_STATUS1;
+	      when b"01110" =>
+	        reg_data_out <= OBS_STATUS2;
+	      when b"01111" =>
+	        reg_data_out <= OBS_STATUS3;
+	      when b"10000" =>
+	        reg_data_out <= OBS_STATUS4;
+	      when b"10001" =>
+	        reg_data_out <= OBS_STATUS5;
+	      when b"10010" =>
+	        reg_data_out <= OBS_STATUS6;
+	      when b"10011" =>
+	        reg_data_out <= OBS_STATUS7;
+	      when b"10100" =>
+	        reg_data_out <= OBS_STATUS8;
+	      when b"10101" =>
+	        reg_data_out <= OBS_STATUS9;
 	       when others =>
 	        reg_data_out  <= (others => '0');
         end case;
@@ -536,4 +570,3 @@ begin
 	-- User logic ends
 
 end Behavioral;
-

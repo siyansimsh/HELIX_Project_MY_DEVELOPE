@@ -169,6 +169,7 @@ def main() -> int:
             "channel_estimation": False,
             "energy": False,
             "cfo": False,
+            "pre_ce_grid": False,
         }
 
         provenance = manifest["control"]["provenance"]

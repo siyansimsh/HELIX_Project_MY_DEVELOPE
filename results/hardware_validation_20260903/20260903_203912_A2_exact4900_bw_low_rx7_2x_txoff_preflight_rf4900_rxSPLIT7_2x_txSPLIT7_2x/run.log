@@ -1,0 +1,20 @@
+HELIX experiment runner started.
+Result directory: results/hardware_validation_20260903/20260903_203912_A2_exact4900_bw_low_rx7_2x_txoff_preflight_rf4900_rxSPLIT7_2x_txSPLIT7_2x
+Saved exact command: results/hardware_validation_20260903/20260903_203912_A2_exact4900_bw_low_rx7_2x_txoff_preflight_rf4900_rxSPLIT7_2x_txSPLIT7_2x/executed_command.txt
+Selected RF profile 4p9-hfb-4to5: center=4900 MHz, Nyquist=1 (odd), XM655 path=HFB-4TO5 4-5 GHz
+Transport instrumentation: recvmsg(MSG_TRUNC), exact fragment shape, SO_RXQ_OVFL; route interface=enp2s0
+RF path confirmed: environment=conducted, attenuation=20 dB
+Pre-bind stale UDP queue check passed for HELIX data port 10001. Bound data/metadata sockets will be drained and checked before any TX/RX trigger.
+Preflight-only mode: no SSB/TX waveform will be loaded or transmitted.
+Connecting to RFSoC at 192.168.5.128
+RFDC programming pass 1/1 completed.
+RFDC raw readback passed: DAC NCO=0x3F02AAAAAAAA, ADC NCO=0xC0FD55555556, ADC paired NCO=0xC0FD55555556, ADC calibration=Mode2, NCO events DAC=tile, ADC pair=tile/tile.
+PL configuration readback passed for 28 acquisition/streaming registers, including TX/RX BW_MODE, SSB timing, OFDM, grid insertion, AGC and packet buffer settings.
+Requested RF profile 4p9-hfb-4to5: center=4900 MHz, Nyquist=1 (odd), XM655 path=HFB-4TO5 4-5 GHz; DAC(0,0) NCO=4900 MHz, ADC(2,0) NCO=-4900 MHz.
+RFDC commands are fire-and-forget; raw register readback is the host-side verification boundary.
+RX LDPC register receipt passed before TX: verification 0 (post_digital_and_rfdc_configuration), 11/11 addresses stable across two reads and equal to the host-computed image.
+Stale UDP queue preflight passed: pre-bind queue was empty and newly bound data/metadata sockets contained zero datagrams.
+Preflight RX enable control asserted (no streamer and no waveform loaded).
+Preflight RX returned to disabled fail-safe state.
+Hardware preflight completed with zero transmitted waveforms.
+Wrote manifest: results/hardware_validation_20260903/20260903_203912_A2_exact4900_bw_low_rx7_2x_txoff_preflight_rf4900_rxSPLIT7_2x_txSPLIT7_2x/manifest.json

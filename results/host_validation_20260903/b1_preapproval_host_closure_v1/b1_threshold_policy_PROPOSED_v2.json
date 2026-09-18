@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "policy_id": "exact4900_bw_low_rx7_2x_b1_thresholds_proposed_v2",
+  "supersedes_policy_sha256": "6c42dd70953a2a91e5c28c6d353454fed55fb4d6354d46772eb7e61bd3aafabf",
+  "approval_status": "PROPOSED_AWAITING_PROJECT_OWNER_THRESHOLD_APPROVAL",
+  "evidence_scope": "Host-only preapproval proposal. Attenuator specification and reuse are accepted by project-owner attestation; this file is not live-TX authorization and must not be accepted as PREDECLARED_APPROVED.",
+  "profile": {
+    "center_frequency_mhz": 4900,
+    "bandwidth_mode": "BW_MODE_LOW",
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "n_re": 145,
+    "code_rate_x1024": 490,
+    "warmup_packets": 1,
+    "expected_packets": 5,
+    "expected_grid_bytes": 97440,
+    "expected_udp_datagrams_per_grid": 12,
+    "waveform_profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x",
+    "waveform_profile_binding_status": "A1_HOST_ONLY_PROFILE; FINAL_B1_REQUIRES_A_NEW_VERSIONED_LIVE_PROFILE",
+    "golden_boot_sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c",
+    "metrics_analyzer_sha256": "b7d14219856a7f47aa2c8e2ec7f6ae3de54a0f828ea781f2a19da8a99cc05af8",
+    "ptrs_reference_sha256": "e0d06fa15d05e43c9c5995a7bbe06d40b2c0d5bb85e127bb878fb27063f7b640",
+    "attenuation_db": 20,
+    "attenuator_id": "lab609_fixed_20dB_dc8GHz_50ohm_reused_owner_attested",
+    "attenuator_id_kind": "PROJECT_OWNER_DURABLE_DESCRIPTOR",
+    "attenuator_identity_status": "ACCEPTED_BY_PROJECT_OWNER_NO_PHOTO_OR_SERIAL_REQUIRED",
+    "attenuator_frequency_range_mhz": [0, 8000],
+    "attenuator_impedance_ohm": 50,
+    "attenuator_prior_use": "REPEATED_HELIX_EXPERIMENT_USE_PROJECT_OWNER_ATTESTED",
+    "attenuator_evidence_source": "PROJECT_OWNER_STATEMENT_2026-09-03",
+    "rfdc_program_passes": 1,
+    "rfdc_settle_ms": 100
+  },
+  "thresholds": {
+    "min_dmrs_equalized_normalized_correlation_per_symbol": 0.95,
+    "max_qpsk_evm_rms_percent": 30.0,
+    "max_qpsk_evm_per_symbol_rms_percent": 40.0,
+    "min_raw_tail_mean_power_ratio": 0.85,
+    "min_raw_tail_per_symbol_power_ratio": 0.75,
+    "max_exact_saturation_count": 0
+  },
+  "engineering_rationale": {
+    "classification": "STRICT_STARTING_GUARD_NOT_EXACT4900_CALIBRATION",
+    "text": "The thresholds separate merely decodable historical behavior from a stable-quality exact-4900 smoke. Historical 2.4 GHz observations inform metric coverage only; they are not represented as exact-4900 calibration. Any change must occur before B1 and produce a new hash-pinned policy.",
+    "post_result_retuning_for_pass": "PROHIBITED"
+  },
+  "analog_safety": {
+    "classification": "OWNER_ATTESTED_ENGINEERING_SAFETY_SCREEN_PASS",
+    "attenuator_reconfirmation_policy": "DO_NOT_REASK_UNLESS_THE_PHYSICAL_COMPONENT_OR_PATH_CHANGES",
+    "screening_assumptions": [
+      "The project owner attests that the same repeatedly used lab attenuator is 20 dB, DC-8 GHz, and 50 ohm.",
+      "The installed conducted chain contains no active gain.",
+      "A +6.5 dBm RF-DAC data-sheet value specified below 200 MHz is used only as an engineering screening proxy, not as a certified 4.9 GHz output bound.",
+      "RF-ADC DSA state is not read back by the current HELIX host path, so +1 dBm full scale at DSA=0 dB is used as the no-clipping reference; the +14.6 dBm protection value is not relied upon."
+    ],
+    "screening_calculation": {
+      "dac_proxy_dbm": 6.5,
+      "external_attenuation_db": 20.0,
+      "upper_adc_input_proxy_dbm_ignoring_other_passive_losses": -13.5,
+      "adc_full_scale_reference_dbm_at_dsa_0": 1.0,
+      "screening_margin_to_full_scale_db": 14.5,
+      "margin_with_3db_attenuation_shortfall_sensitivity_db": 11.5
+    },
+    "accepted_boundary": "The owner's attenuator specification and repeated-use statement close the attenuator evidence gate for B1 preparation without a photo, serial, model lookup, or repeated confirmation. Actual received level and signal quality remain B1 measurements, not preconditions to B1 preparation."
+  },
+  "selection_protocol": {
+    "required_before_live_capture": true,
+    "required_manifest_pin": "control.provenance.b1_threshold_policy_sha256",
+    "transitive_code_pins": [
+      "profile.metrics_analyzer_sha256",
+      "profile.ptrs_reference_sha256"
+    ],
+    "primary_metrics": [
+      "equalized DM-RS correlation",
+      "exact-reference QPSK EVM",
+      "raw symbols 10-13 tail health"
+    ],
+    "supportive_nonbinding_metrics": [
+      "known-grid reference-aided CFR tail health"
+    ],
+    "nonbinding_metrics": [
+      "raw unequalized DM-RS correlation",
+      "DMRS-interpolated CFR temporal tail ratio"
+    ],
+    "approval_transition": "Copy to a new versioned file, bind the final versioned B1 profile, set PREDECLARED_APPROVED only after explicit project-owner threshold approval, then hash-pin that immutable file.",
+    "fail_closed_note": "The current analyzer must reject this proposal because approval_status is not PREDECLARED_APPROVED."
+  }
+}

@@ -2,6 +2,8 @@
 #define HELIX_LDPC_CONFIGURATION_H
 
 #include "cmd_manager.h"
+#include <array>
+#include <cstdint>
 #include <vector> // Make sure this is included, needed for std::vector in structs
 
 /**
@@ -48,7 +50,7 @@ struct ldpc_regs{
     /** @brief Kdm1 register value. */
     uint16_t Kdm1=0;
     /** @brief Em1 register values for each code block. */
-    std::vector<uint16_t> Em1;
+    std::array<uint16_t, 6> Em1{};
     /** @brief E_F1 register value. */
     uint32_t E_F1=0;
     /** @brief E_F2 register value. */
@@ -70,7 +72,7 @@ struct ldpc_regs{
     /** @brief lastFillers register value. */
     uint16_t lastFillers=0;
     /** @brief nZeros register values for each code block. */
-    std::vector<uint16_t> nZeros;
+    std::array<uint16_t, 6> nZeros{};
     /** @brief lastZeros register value. */
     uint32_t lastZeros=0;
     /** @brief LDPC control register value. */
@@ -122,5 +124,15 @@ struct ldpc_info {
  * @return              The LDPC configuration information.
  */
 ldpc_info get_LDPC_config(int tbs, float TargetCodeRate, int nLLRs, int modOrder);
+
+/**
+ * @brief Packs the LDPC decoder register fields into the eleven 32-bit AXI-Lite
+ * words consumed by LDPCdecoder_top_v2_wrp.
+ *
+ * The hardware exposes six code-block slots even when C is smaller. Unused
+ * slots must remain zero; keeping the packing here prevents callers from
+ * indexing past a variable-length container.
+ */
+std::array<uint32_t, 11> pack_LDPC_register_words(const ldpc_regs& regs);
 
 #endif //HELIX_LDPC_CONFIGURATION_H

@@ -87,6 +87,16 @@ add_executable(experiment_runner experiments/experiment_runner.cpp
 target_link_libraries(experiment_runner
         HELIX)
 
+# Exact-4900 B1 Host-only contract validator.  This target intentionally does
+# not link HELIX: it has no board transport or RF execution path.
+add_executable(b1_exact4900_host_runner_v1
+        experiments/b1_exact4900_host_runner_v1.cpp)
+
+# V2 preserves the V1 implementation and adds binary-hard-pinned canonical
+# profile/policy/self-test/catalog trust roots. It remains Host-only.
+add_executable(b1_exact4900_host_runner_v2
+        experiments/b1_exact4900_host_runner_v2.cpp)
+
 if(BUILD_TESTING)
     find_package(Threads REQUIRED)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -96,6 +106,23 @@ if(BUILD_TESTING)
             HELIX
             Threads::Threads)
     add_test(NAME udp_transport_tests COMMAND udp_transport_tests)
+    add_executable(ldpc_configuration_tests
+            tests/ldpc_configuration_tests.cpp)
+    target_link_libraries(ldpc_configuration_tests HELIX)
+    add_test(NAME ldpc_configuration_tests COMMAND ldpc_configuration_tests)
+    add_test(
+            NAME helix_p0_protocol_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/helix_p0_protocol_tests.py)
+    add_test(
+            NAME helix_p0_rx7_adapter_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/helix_p0_rx7_adapter_tests.py)
+    add_test(
+            NAME experiment_runner_p0_sequence_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/experiment_runner_p0_sequence_tests.py
+                    $<TARGET_FILE:experiment_runner>)
     add_test(
             NAME experiment_runner_bw_low_profile_tests
             COMMAND ${Python3_EXECUTABLE}
@@ -103,6 +130,42 @@ if(BUILD_TESTING)
                     $<TARGET_FILE:experiment_runner>
                     ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p95_qpsk_n145_r490_bw_low_tx7_2x_rx6.json
                     ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p95_qpsk_n145_r490_bw_low_tx7_2x_rx8_diag.json)
+    add_test(
+            NAME experiment_runner_4p9_bw_low_profile_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/experiment_runner_4p9_bw_low_profile_tests.py
+                    $<TARGET_FILE:experiment_runner>
+                    ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6.json
+                    ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p95_qpsk_n145_r490_bw_low_tx7_2x_rx6.json)
+    add_test(
+            NAME experiment_runner_4p9_rx7_2x_profile_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/experiment_runner_4p9_rx7_2x_profile_tests.py
+                    $<TARGET_FILE:experiment_runner>
+                    ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x.json
+                    ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6.json)
+    add_test(
+            NAME b1_exact4900_host_runner_v1_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/b1_exact4900_host_runner_v1_tests.py
+                    $<TARGET_FILE:b1_exact4900_host_runner_v1>
+                    ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1.json
+                    ${CMAKE_SOURCE_DIR}/experiments/b1_policies/exact4900_bw_low_rx7_2x_b1_thresholds_APPROVED_v1.json
+                    ${CMAKE_SOURCE_DIR})
+    add_test(
+            NAME b1_exact4900_host_runner_v2_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/b1_exact4900_host_runner_v2_tests.py
+                    $<TARGET_FILE:b1_exact4900_host_runner_v2>
+                    ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1.json
+                    ${CMAKE_SOURCE_DIR}/experiments/b1_policies/exact4900_bw_low_rx7_2x_b1_thresholds_APPROVED_v1.json
+                    ${CMAKE_SOURCE_DIR})
+    add_test(
+            NAME waveform_catalog_drift_check
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/experiments/build_waveform_catalog.py
+                    --repo-root ${CMAKE_SOURCE_DIR}
+                    --check ${CMAKE_SOURCE_DIR}/experiments/waveform_catalog.json)
     add_test(
             NAME experiment_runner_5p25_bw_low_profile_tests
             COMMAND ${Python3_EXECUTABLE}
@@ -120,11 +183,34 @@ if(BUILD_TESTING)
                     ${CMAKE_SOURCE_DIR}/tests/experiment_runner_direct_loopback_order_tests.py
                     $<TARGET_FILE:experiment_runner>)
     add_test(
+            NAME experiment_runner_source_faithful_2p4_order_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/experiment_runner_source_faithful_2p4_order_tests.py
+                    $<TARGET_FILE:experiment_runner>)
+    add_test(
+            NAME runner_ldpc_handshake_observability_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/runner_ldpc_handshake_observability_tests.py)
+    add_test(
+            NAME ldpc_rx6_observability_rtl_contract_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/ldpc_rx6_observability_rtl_contract_tests.py)
+    add_test(
+            NAME experiment_runner_host_evidence_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/experiment_runner_host_evidence_tests.py
+                    $<TARGET_FILE:experiment_runner>)
+    add_test(
             NAME experiment_runner_2p4_bw_low_profile_tests
             COMMAND ${Python3_EXECUTABLE}
                     ${CMAKE_SOURCE_DIR}/tests/experiment_runner_2p4_bw_low_profile_tests.py
                     $<TARGET_FILE:experiment_runner>
                     ${CMAKE_SOURCE_DIR}/experiments/waveform_profiles/2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6.json)
+    add_test(
+            NAME automatic_provenance_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/automatic_provenance_tests.py
+                    $<TARGET_FILE:experiment_runner>)
     add_test(
             NAME operator_campaign_tests
             COMMAND ${Python3_EXECUTABLE}
@@ -288,5 +374,26 @@ if(BUILD_TESTING)
                     ${CMAKE_SOURCE_DIR}/tests/operator_campaign_g11_tests.py
                     $<TARGET_FILE:experiment_runner>
                     ${CMAKE_SOURCE_DIR}/experiments/campaigns/20260731/G11_5p25_conducted_rx7_2x_direct_order_prearm_discriminator.sh
+                    ${CMAKE_SOURCE_DIR})
+    add_test(
+            NAME operator_campaign_r01_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/operator_campaign_r01_tests.py
+                    $<TARGET_FILE:experiment_runner>
+                    ${CMAKE_SOURCE_DIR}/experiments/campaigns/20260901/R01_2p4_rx6_exact_20260818_runtime_repeat.sh
+                    ${CMAKE_SOURCE_DIR})
+    add_test(
+            NAME operator_campaign_b01_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/operator_campaign_b01_tests.py
+                    $<TARGET_FILE:experiment_runner>
+                    ${CMAKE_SOURCE_DIR}/experiments/campaigns/20260901/B01_2p4_rx6_sdboot_known_good_3x20.sh
+                    ${CMAKE_SOURCE_DIR})
+    add_test(
+            NAME operator_campaign_s01_tests
+            COMMAND ${Python3_EXECUTABLE}
+                    ${CMAKE_SOURCE_DIR}/tests/operator_campaign_s01_tests.py
+                    $<TARGET_FILE:experiment_runner>
+                    ${CMAKE_SOURCE_DIR}/experiments/campaigns/20260902/S01_2p4_rx6_source_faithful_startup_control.sh
                     ${CMAKE_SOURCE_DIR})
 endif()

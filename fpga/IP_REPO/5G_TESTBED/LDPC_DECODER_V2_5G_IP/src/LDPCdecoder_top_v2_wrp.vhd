@@ -26,7 +26,7 @@ use IEEE.NUMERIC_STD.ALL;
 entity LDPCdecoder_top_v2_wrp is
 generic (   -- Parameters of Axi Slave Bus Interface S00_AXI
             C_S00_AXI_DATA_WIDTH	: integer	:= 32;
-            C_S00_AXI_ADDR_WIDTH	: integer	:= 6;
+            C_S00_AXI_ADDR_WIDTH	: integer	:= 7;
             -- Parameters of Axi Slave Bus Interface S00_AXIS
             C_S00_AXIS_TDATA_WIDTH	: integer	:= 32;
             -- Parameters of Axi Slave Bus Interface S01_AXIS
@@ -146,16 +146,26 @@ Port (  clk : in std_logic;
         dataOutHD : out std_logic_vector(63 downto 0);
         validOutHD : out std_logic;
         lastOutHD : out std_logic;
-        readyOutHD : out std_logic;
+        readyOutHD : in std_logic;
         dataOutStatus : out std_logic_vector(39 downto 0);
-        validOutStatus : out std_logic
+        validOutStatus : out std_logic;
+        observability_status0 : out std_logic_vector(31 downto 0);
+        observability_status1 : out std_logic_vector(31 downto 0);
+        observability_status2 : out std_logic_vector(31 downto 0);
+        observability_status3 : out std_logic_vector(31 downto 0);
+        observability_status4 : out std_logic_vector(31 downto 0);
+        observability_status5 : out std_logic_vector(31 downto 0);
+        observability_status6 : out std_logic_vector(31 downto 0);
+        observability_status7 : out std_logic_vector(31 downto 0);
+        observability_status8 : out std_logic_vector(31 downto 0);
+        observability_status9 : out std_logic_vector(31 downto 0)
 );
 end component;
 
 component LDPCdecoder_AXI_LITE is
 generic (
     C_S_AXI_DATA_WIDTH	: integer	:= 32;
-    C_S_AXI_ADDR_WIDTH	: integer	:= 6
+    C_S_AXI_ADDR_WIDTH	: integer	:= 7
 );
 port (
     R0  	        : out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
@@ -170,6 +180,16 @@ port (
     R9  	        : out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
     R10  	        : out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
     R11  	        : out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS0    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS1    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS2    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS3    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS4    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS5    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS6    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS7    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS8    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+    OBS_STATUS9    : in std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
     S_AXI_ACLK	    : in std_logic;
     S_AXI_ARESETN	: in std_logic;
     S_AXI_AWADDR	: in std_logic_vector(C_S_AXI_ADDR_WIDTH-1 downto 0);
@@ -209,12 +229,26 @@ end component;
 --Signals
 signal b0_R0, b0_R1, b0_R2, b0_R3, b0_R4, b0_R5, b0_R6, b0_R7, b0_R8, b0_R9, b0_R10, b0_R11 : std_logic_vector(31 downto 0);
 signal b0_R0_s, b0_R1_s, b0_R2_s, b0_R3_s, b0_R4_s, b0_R5_s, b0_R6_s, b0_R7_s, b0_R8_s, b0_R9_s, b0_R10_s, b0_R11_s : std_logic_vector(31 downto 0);
+-- Packet counters are clocked by S00_AXIS/decoder logic, while the
+-- read-only register page is served by S00_AXI.  Synchronize every status
+-- bit twice here before AXI-Lite can consume it.  There is no reverse path
+-- into the decoder or its AXI-stream handshake.
+type observability_status_array_t is array (0 to 9) of std_logic_vector(31 downto 0);
+signal observability_status_async : observability_status_array_t;
+signal observability_status_meta  : observability_status_array_t;
+signal observability_status_sync  : observability_status_array_t;
+attribute ASYNC_REG : string;
+attribute ASYNC_REG of observability_status_meta : signal is "TRUE";
+attribute ASYNC_REG of observability_status_sync : signal is "TRUE";
 signal validIn : std_logic_vector(1 downto 0);
 signal LDPC_Ctrl_1, LDPC_Ctrl_2, LDPC_Ctrl_3 : std_logic_vector(39 downto 0);
 signal dataOutHD : std_logic_vector(63 downto 0);
 signal validOutHD : std_logic;
 signal lastOutHD : std_logic;
-signal readyOutHD : std_logic;
+-- The child emits one 64-bit beat which is forked into the two 32-bit
+-- output streams below.  A beat is accepted atomically only when both
+-- downstream branches are ready.
+signal core_ready : std_logic;
 signal dataOutStatus : std_logic_vector(39 downto 0);
 signal validOutStatus : std_logic;
 
@@ -257,6 +291,16 @@ port map (
     R9	=> b0_R9,
     R10	=> b0_R10,
     R11	=> b0_R11,
+    OBS_STATUS0 => observability_status_sync(0),
+    OBS_STATUS1 => observability_status_sync(1),
+    OBS_STATUS2 => observability_status_sync(2),
+    OBS_STATUS3 => observability_status_sync(3),
+    OBS_STATUS4 => observability_status_sync(4),
+    OBS_STATUS5 => observability_status_sync(5),
+    OBS_STATUS6 => observability_status_sync(6),
+    OBS_STATUS7 => observability_status_sync(7),
+    OBS_STATUS8 => observability_status_sync(8),
+    OBS_STATUS9 => observability_status_sync(9),
     S_AXI_ACLK => s00_axi_aclk,
     S_AXI_ARESETN => s00_axi_aresetn,
     S_AXI_AWADDR => s00_axi_awaddr,
@@ -279,6 +323,22 @@ port map (
     S_AXI_RVALID	=> s00_axi_rvalid,
     S_AXI_RREADY	=> s00_axi_rready
 );
+
+-- The counters are frozen after a packet until the next trigger.  The
+-- two-stage CDC adds readout latency only; host software reads each word
+-- twice and rejects a changing value instead of treating it as evidence.
+observability_status_cdc: process(s00_axi_aclk)
+begin
+    if rising_edge(s00_axi_aclk) then
+        if s00_axi_aresetn = '0' then
+            observability_status_meta <= (others => (others => '0'));
+            observability_status_sync <= (others => (others => '0'));
+        else
+            observability_status_meta <= observability_status_async;
+            observability_status_sync <= observability_status_meta;
+        end if;
+    end if;
+end process;
 
 vt_single_sync_gen: for I in 0 to 31 generate
 
@@ -491,26 +551,39 @@ Port map (  clk => s00_axis_aclk,
             dataOutHD => dataOutHD,
             validOutHD => validOutHD,
             lastOutHD => lastOutHD,
-            readyOutHD => readyOutHD,
+            readyOutHD => core_ready,
             dataOutStatus => dataOutStatus,
-            validOutStatus => validOutStatus
+            validOutStatus => validOutStatus,
+            observability_status0 => observability_status_async(0),
+            observability_status1 => observability_status_async(1),
+            observability_status2 => observability_status_async(2),
+            observability_status3 => observability_status_async(3),
+            observability_status4 => observability_status_async(4),
+            observability_status5 => observability_status_async(5),
+            observability_status6 => observability_status_async(6),
+            observability_status7 => observability_status_async(7),
+            observability_status8 => observability_status_async(8),
+            observability_status9 => observability_status_async(9)
 );
 
-readyOutHD <= m00_axis_tready;
+core_ready <= m00_axis_tready and m01_axis_tready;
 m00_axis_tkeep	<= (others => '1');
 m00_axis_tdata	<= dataOutHD(31 downto 0);
-m00_axis_tvalid <= validOutHD;
+-- Both branches expose a beat only at the common commit point.  This
+-- prevents either consumer from handshaking half of a 64-bit beat while
+-- the other branch is stalled.
+m00_axis_tvalid <= validOutHD and core_ready;
 m00_axis_tlast	<= lastOutHD;
 
 m01_axis_tkeep	<= (others => '1');
 m01_axis_tdata	<= dataOutHD(63 downto 32);
-m01_axis_tvalid <= validOutHD;
+m01_axis_tvalid <= validOutHD and core_ready;
 m01_axis_tlast	<= lastOutHD;
 
 --signal dataOutHD : std_logic_vector(63 downto 0);
 --signal validOutHD : std_logic;
 --signal lastOutHD : std_logic;
---signal readyOutHD : std_logic;
+--signal core_ready : std_logic;
 --signal dataOutStatus : std_logic_vector(39 downto 0);
 --signal validOutStatus : std_logic;
 

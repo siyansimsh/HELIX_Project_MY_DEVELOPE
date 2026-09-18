@@ -2,6 +2,7 @@
 #include <cmath>
 #include <algorithm>
 #include <iostream>
+#include <stdexcept>
 
 
 bgn_info getBGNInfo(int A, double R) {
@@ -302,6 +303,10 @@ ldpc_info get_LDPC_config(int tbs, float TargetCodeRate, int nLLRs, int modOrder
 
     ldpc_config = getSCHInfo(tbs,TargetCodeRate);
 
+    if (ldpc_config.C < 1 || ldpc_config.C > 6) {
+        throw std::runtime_error("FPGA_IP: LDPC decoder supports 1 to 6 code blocks");
+    }
+
     if (ldpc_config.bgn > 1) {
         std::cerr << "FPGA_IP: LDPC only supports base graph 1\n";
     }
@@ -434,8 +439,8 @@ ldpc_info get_LDPC_config(int tbs, float TargetCodeRate, int nLLRs, int modOrder
 
     for (int i=0;i<ldpc_config.C;i++)
     {
-        ldpc_config.regs.Em1.push_back((E_tranf[i]-1));
-        ldpc_config.regs.nZeros.push_back ((static_cast<int>(ceil(static_cast<double>(ldpc_config.N-ldpc_config.E[i]-ldpc_config.F)/ldpc_config.ssr))-1));
+        ldpc_config.regs.Em1[i] = (E_tranf[i]-1);
+        ldpc_config.regs.nZeros[i] = (static_cast<int>(ceil(static_cast<double>(ldpc_config.N-ldpc_config.E[i]-ldpc_config.F)/ldpc_config.ssr))-1);
 
         ldpc_config.regs.E_F1 |= (rF1[i]-1) <<(i*4);
         ldpc_config.regs.E_F2 |= (rF2[i]-1) <<(i*4);
@@ -517,4 +522,53 @@ ldpc_info get_LDPC_config(int tbs, float TargetCodeRate, int nLLRs, int modOrder
 
 
     return ldpc_config;
+}
+
+std::array<uint32_t, 11> pack_LDPC_register_words(const ldpc_regs& regs) {
+    std::array<uint32_t, 11> words{};
+    std::size_t bit_offset = 0;
+
+    const auto append = [&words, &bit_offset](uint64_t value, unsigned width) {
+        const uint64_t mask = width == 64 ? ~uint64_t{0}
+                                          : ((uint64_t{1} << width) - 1);
+        value &= mask;
+
+        unsigned remaining = width;
+        while (remaining != 0) {
+            const std::size_t word_index = bit_offset / 32;
+            const unsigned word_bit = static_cast<unsigned>(bit_offset % 32);
+            const unsigned available = 32 - word_bit;
+            const unsigned take = std::min(remaining, available);
+            const uint64_t chunk_mask = (uint64_t{1} << take) - 1;
+            words.at(word_index) |= static_cast<uint32_t>(value & chunk_mask)
+                                    << word_bit;
+            value >>= take;
+            bit_offset += take;
+            remaining -= take;
+        }
+    };
+
+    append(regs.Kdm1, 11);
+    for (const uint16_t value : regs.Em1) {
+        append(value, 11);
+    }
+    append(regs.E_F1, 24);
+    append(regs.E_L1, 24);
+    append(regs.E_F2, 24);
+    append(regs.E_L2, 24);
+    append(regs.E_jump1, 6);
+    append(regs.E_jump2, 6);
+    append(regs.nPunctured, 7);
+    append(regs.lastPunctured, 4);
+    append(regs.Fm1, 11);
+    append(regs.lastFillers, 4);
+    for (const uint16_t value : regs.nZeros) {
+        append(value, 11);
+    }
+    append(regs.lastZeros, 24);
+    append(regs.CM1, 3);
+    append(regs.ldpc_ctrl_regs, 40);
+    append(regs.F_R, 1);
+
+    return words;
 }

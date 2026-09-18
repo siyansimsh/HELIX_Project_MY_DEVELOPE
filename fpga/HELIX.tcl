@@ -1923,24 +1923,24 @@ proc create_hier_cell_MTS_Block { parentCell nameHier } {
     CONFIG.ADC_Data_Type20 {1} \
     CONFIG.ADC_Data_Width20 {2} \
     CONFIG.ADC_Decimation_Mode20 {8} \
-    CONFIG.ADC_Mixer_Mode20 {1} \
+    CONFIG.ADC_Mixer_Mode20 {0} \
     CONFIG.ADC_Mixer_Type20 {2} \
     CONFIG.ADC_NCO_Freq20 {-0.4} \
     CONFIG.ADC_Slice00_Enable {false} \
     CONFIG.ADC_Slice02_Enable {false} \
     CONFIG.ADC_Slice20_Enable {true} \
-    CONFIG.ADC_Slice22_Enable {true} \
+    CONFIG.ADC_Slice22_Enable {false} \
     CONFIG.DAC0_Clock_Dist {0} \
     CONFIG.DAC0_PLL_Enable {true} \
     CONFIG.DAC0_Sampling_Rate {3.93216} \
-    CONFIG.DAC_Data_Type00 {1} \
+    CONFIG.DAC_Data_Type00 {0} \
     CONFIG.DAC_Data_Width00 {4} \
     CONFIG.DAC_Interpolation_Mode00 {8} \
-    CONFIG.DAC_Mixer_Mode00 {1} \
+    CONFIG.DAC_Mixer_Mode00 {0} \
     CONFIG.DAC_Mixer_Type00 {2} \
     CONFIG.DAC_NCO_Freq00 {0.4} \
     CONFIG.DAC_Slice00_Enable {true} \
-    CONFIG.DAC_Slice02_Enable {true} \
+    CONFIG.DAC_Slice02_Enable {false} \
   ] $usp_rf_data_converter_0
 
 
@@ -3046,9 +3046,7 @@ Port;FD4A0000;FD4AFFFF;0|FPD;DPDMA;FD4C0000;FD4CFFFF;0|FPD;DDR_XMPU5_CFG;FD05000
   connect_bd_intf_net -intf_net udp_stack_0_M01_AXIS [get_bd_intf_pins eth_dma_internal/S_AXIS_S2MM1] [get_bd_intf_pins udp_stack_0/M01_AXIS]
   connect_bd_intf_net -intf_net user_mgt_si570_sysclk_1 [get_bd_intf_ports user_mgt_si570_sysclk] [get_bd_intf_pins util_ds_buf_0/CLK_IN_D]
   connect_bd_intf_net -intf_net usp_rf_data_converter_0_vout00 [get_bd_intf_ports vout00_0] [get_bd_intf_pins usp_rf_data_converter_0/vout00]
-  connect_bd_intf_net -intf_net usp_rf_data_converter_0_vout02 [get_bd_intf_ports vout02_0] [get_bd_intf_pins usp_rf_data_converter_0/vout02]
   connect_bd_intf_net -intf_net vin2_01_0_1 [get_bd_intf_ports vin2_01_0] [get_bd_intf_pins usp_rf_data_converter_0/vin2_01]
-  connect_bd_intf_net -intf_net vin2_23_0_1 [get_bd_intf_ports vin2_23_0] [get_bd_intf_pins usp_rf_data_converter_0/vin2_23]
   connect_bd_intf_net -intf_net zynq_ultra_ps_e_0_M_AXI_HPM1_FPD [get_bd_intf_pins axi_interconnect_7/S00_AXI] [get_bd_intf_pins zynq_ultra_ps_e_0/M_AXI_HPM1_FPD]
 
   # Create port connections

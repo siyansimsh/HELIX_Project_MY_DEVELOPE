@@ -907,6 +907,17 @@ def split_cli(split: str) -> str:
     }[split]
 
 
+DEFAULT_CONDUCTED_OPERATOR_NOTE = (
+    "operator-confirmed conducted path: MFB_DAC_01 -> SMA cable -> DC block -> "
+    "fixed 20 dB 50 ohm attenuator -> SMA cable -> MFB_ADC_01"
+)
+
+
+def is_placeholder(value: str) -> bool:
+    normalized = value.strip()
+    return normalized.startswith("<") or normalized.startswith("REPLACE_")
+
+
 def runner_command(
     root: Path,
     runner: Path,
@@ -958,6 +969,7 @@ def runner_command(
     prior_gate = acquisition.get("prior_gate")
     sensitivity_gate = acquisition.get("sensitivity_gate")
     sequence_label = sequence_position if sequence_position is not None else "view"
+    operator_note = operator_note.strip() or DEFAULT_CONDUCTED_OPERATOR_NOTE
     run_note = (
         f"{operator_note}; campaign={campaign}; stage={stage}; "
         f"replicate={replicate}; sequence_position={sequence_label}; "
@@ -1017,9 +1029,11 @@ def runner_command(
         command.append("--rearm-before-first-packet")
     if fresh_boot_confirmed:
         command.append("--fresh-boot-confirmed")
+    if boot_session_id.strip():
+        command.extend(["--boot-session-id", boot_session_id])
+    if attenuator_id.strip():
+        command.extend(["--attenuator-id", attenuator_id])
     command.extend([
-        "--boot-session-id", boot_session_id,
-        "--attenuator-id", attenuator_id,
         "--boot-image-sha256", boot_image_sha256,
         "--runner-sha256", runner_hash,
         "--ssb-sha256", cell["ssb"]["sha256"],
@@ -1108,10 +1122,8 @@ def print_hardware_pilot_commands(
             "--sequence-position", str(position),
             "--execute",
             "--confirm-conducted-20db",
-            "--boot-session-id", f"BOOT_SESSION_ID_P{position:02d}",
-            "--attenuator-id", "ATTENUATOR_ID_20DB",
+            "--fresh-boot-confirmed",
             "--boot-image-sha256", VALIDATED_BOOT_SHA256,
-            "--operator-note", f"OPERATOR_NOTE_P{position:02d}",
         ]
         if position >= 2:
             report_path = (
@@ -1287,10 +1299,19 @@ def main() -> int:
         ),
     )
     parser.add_argument("--rx-rearm-us", type=int, default=100)
-    parser.add_argument("--boot-session-id", default="<BOOT_SESSION_ID>")
-    parser.add_argument("--attenuator-id", default="<20DB_ATTENUATOR_ID>")
+    parser.add_argument(
+        "--boot-session-id", default="",
+        help="Optional override; the runner generates a run-scoped identity when omitted",
+    )
+    parser.add_argument(
+        "--attenuator-id", default="",
+        help="Optional override; the runner records a fixed dB/50-ohm descriptor when omitted",
+    )
     parser.add_argument("--boot-image-sha256", default=VALIDATED_BOOT_SHA256)
-    parser.add_argument("--operator-note", default="<OPERATOR_NOTE>")
+    parser.add_argument(
+        "--operator-note", default="",
+        help="Optional context note; the fixed conducted path note is generated when omitted",
+    )
     args = parser.parse_args()
     if args.rearm_before_first_packet and not args.rearm_rx_per_packet:
         raise RuntimeError(
@@ -1439,11 +1460,15 @@ def main() -> int:
         raise RuntimeError("full run requires --confirm-pilot-pass")
     if not args.confirm_conducted_20db:
         raise RuntimeError("--execute requires --confirm-conducted-20db")
-    placeholders = {
-        "<BOOT_SESSION_ID>", "<20DB_ATTENUATOR_ID>", "<OPERATOR_NOTE>"
-    }
-    if args.boot_session_id in placeholders or args.attenuator_id in placeholders or args.operator_note in placeholders:
-        raise RuntimeError("--execute requires concrete boot session, attenuator, and operator note")
+    if any(
+        is_placeholder(value)
+        for value in (args.boot_session_id, args.attenuator_id, args.operator_note)
+        if value.strip()
+    ):
+        raise RuntimeError(
+            "--execute does not accept placeholder provenance values; omit the "
+            "BOOT/session, attenuator, and operator-note options to use automatic provenance"
+        )
     if args.boot_image_sha256 != VALIDATED_BOOT_SHA256:
         raise RuntimeError("active BOOT hash differs from the validated Direct-RF image")
 

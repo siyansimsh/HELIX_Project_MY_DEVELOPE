@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "campaign_id": "B01_2p4_rx6_sdboot_known_good_3x20",
+  "status": "PREPARED_NO_LIVE_TX",
+  "purpose": "New BOOT-controlled 2.4 GHz RX6 reference 3x20 series. R1 is retained as BOOT-UNVERIFIED evidence and is not a member of this series.",
+  "carrier_policy": {
+    "classification": "debug_reference_exception",
+    "carrier_mhz": 2400,
+    "future_experimental_carrier_policy": "4.9 GHz"
+  },
+  "reference": {
+    "manifest": "results/phase1_2_conducted_joint_sweep_20260718/20260818_234946_phase1_2_joint-sweep_p01_QPSK-n145-r490-TX7_2x_full_rep2_rf2400_rxSPLIT6_txSPLIT7_2x/manifest.json",
+    "manifest_sha256": "2322cb497393152f00bc1d4924ab626b0ab431e8276561d347f6b69a99210f3b",
+    "historical_runner_sha256": "e2fa58694a296e9464430c8dfd0c496c2ceef8c6da496b8e5df8907339eac2ad",
+    "scope": "Runtime-control reproduction with a current, frozen runner. It is not historical-executable-identical."
+  },
+  "boot_control": {
+    "receipt": "results/host_validation_20260901/20260901_224518_sd_boot_known_good_receipt/boot_hash_receipt.json",
+    "receipt_sha256": "6daf793156de967124d7e1645bd79b36c4549dff0198047db89ed7415b3b167f",
+    "active_boot_sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c",
+    "sd_label": "HELIX_DIREC",
+    "receipt_created_local": "2026-09-01T22:45:18+08:00",
+    "operational_chain": "The receipt was made before insertion; the same SD was inserted and UART application-ready was operator-observed.",
+    "limitation": "This is a host-side SD-card identity plus boot observation, not cryptographic runtime attestation from the FPGA."
+  },
+  "physical_path": "XM655 P0_228 -> DC block -> fixed 20 dB, 50-ohm attenuator -> P0_226",
+  "fixed_contract": {
+    "center_frequency_mhz": 2400,
+    "rf_profile": "2p4-mfb",
+    "rf_environment": "conducted",
+    "attenuation_db": 20,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "subcarrier_spacing_khz": 240,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re_grid_units": 145,
+    "expected_rx6_bytes_per_packet": 2904,
+    "measured_packets_per_repeat": 20,
+    "warmup_packets": 1,
+    "maximum_transmitted_waveforms_per_live_repeat": 21,
+    "rfdc_program_passes": 1,
+    "rfdc_settle_ms_after_each_stage": 10,
+    "ssb_post_load_settle_ms": 0,
+    "initial_rx_settle_us": 0,
+    "rx_rearm_us_metadata_value": 100,
+    "inter_packet_us": 100,
+    "udp_rx_mss": 8192,
+    "udp_rx_ifg": 819,
+    "radio_tx_mss": 34359738367,
+    "radio_tx_ifg": 0,
+    "tx_ifs": 0,
+    "realtime": false,
+    "direct_loopback_order": false,
+    "rx_visible_startup_packets": 0,
+    "rearm_rx_per_packet": false,
+    "arm_rx_before_tx": false,
+    "metadata": false
+  },
+  "frozen_host_artifacts": {
+    "runner_sha256": "5f29509217075646a897c57f072f8c7d331b3b04d0f9dfc029e01a10a0af5e5b",
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "mat_reference_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "waveform_catalog_sha256": "2ce3e7ca5944324d1a3d18ec68896ef24f5cbde4a6324416d8d458442c09b4c2",
+    "post_decoder_sha256": "a2eabdf22be6e8c6c00834832fce48df0c64354627a73b6f1929d84609fabb3a"
+  },
+  "identity_policy": {
+    "boot_session_id": "Omitted: host run identity is not a physical experimental variable.",
+    "attenuator_id": "Omitted: runner derives the canonical fixed_20dB_50ohm descriptor.",
+    "fresh_boot_confirmed": "Not required per repeat: one boot precedes B1/B2/B3, with no power cycle between repeats."
+  },
+  "safety": {
+    "host_only": "--dry-run performs no RFSoC connection and no TX.",
+    "zero_tx_preflight": "--execute-preflight configures/readbacks hardware, briefly enables then disables RX, and does not load or transmit a waveform.",
+    "live": "--execute-live requires the exact campaign/repeat guard plus HELIX_LIVE_TX_AUTHORIZATION=campaign_id:repeat after separate explicit authorization. No automatic B2/B3 execution exists."
+  }
+}

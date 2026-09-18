@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "profile_id": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6",
+  "description": "Exact 4900 MHz host-validated BW_MODE_LOW conducted RX6 profile; not a hardware or reproducibility claim.",
+  "hardware_validation_status": "NOT_RUN",
+  "parameter_campaign_status": "HOST_ONLY_NOT_HARDWARE_AUTHORIZED",
+  "rf": {
+    "profile": "4p9-hfb-4to5",
+    "center_frequency_mhz": 4900,
+    "rfdc_sample_rate_mhz": 3932.16,
+    "physical_nyquist_zone": 3,
+    "nyquist_api_value": 1,
+    "nyquist_parity": "odd",
+    "dac_nco_request_mhz": 4900,
+    "adc_nco_request_mhz": -4900,
+    "dac_effective_nco_mhz": 967.84,
+    "adc_effective_nco_mhz": -967.84,
+    "expected_dac_nco_word_hex": "0x3F02AAAAAAAA",
+    "expected_adc_nco_word_hex": "0xC0FD55555556",
+    "xm655_path": "HFB-4TO5",
+    "path_min_mhz": 4000,
+    "path_max_mhz": 5000,
+    "nominal_lower_edge_mhz": 4873.9,
+    "nominal_upper_edge_mhz": 4926.1,
+    "intended_environment": "conducted",
+    "physical_port_mapping_status": "UNRESOLVED"
+  },
+  "phy": {
+    "bandwidth_mode": "BW_MODE_LOW",
+    "subcarrier_spacing_khz": 30,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "expected_rx_bytes": 2904
+  },
+  "artifacts": {
+    "ssb": {
+      "path": "../../matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+      "file_size_bytes": 10378,
+      "sample_count_int16": 2016,
+      "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+    },
+    "tx": {
+      "path": "../../matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+      "format": "1740x14 complex frequency grid as interleaved int16 I/Q",
+      "file_size_bytes": 313960,
+      "sample_count_int16": 48720,
+      "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+    },
+    "mat_reference": {
+      "path": "../../matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+      "file_size_bytes": 7750,
+      "sha256": "1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336"
+    }
+  },
+  "source_provenance": {
+    "source_root": "matlab/TX_data/QPSK/N_RE_145_RATE_490",
+    "source_ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "source_tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "source_mat_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "matlab_release": "R2025b Update 4",
+    "mat_reference_rebuild_policy": "The current MAT is an immutable hash-pinned artifact. MATLAB -v7 headers can contain generation metadata, so semantic regeneration is not claimed to be byte-identical; the generator refuses overwrite by default.",
+    "frequency_grid_reuse": "SSB and TX7.2x are byte-identical source frequency-grid payloads; the separate exact-4p9 MAT carries SCS=30 kHz semantics and an exact profile_id.",
+    "legacy_filename_note": "slotFR2 is retained only by the existing loader filename contract; it is not a literal NR FR2 allocation claim."
+  },
+  "safety": {
+    "live_rf_authorized": false,
+    "hardware_access_requires": [
+      "resolve and independently confirm the physical XM655 HFB-4TO5 TX/RX port mapping",
+      "separate human authorization for a no-TX hardware readback",
+      "separate human authorization for any later controlled live TX"
+    ],
+    "limitation": "The host profile proves metadata, artifact, RF-math, and nominal band-edge consistency only. Exact XM655 SMA ports, active BOOT, RFDC readback, analog carrier, and power remain unverified."
+  },
+  "validation": {
+    "status": "PASS_HOST_ONLY",
+    "report": {
+      "path": "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6_matlab_validation.json",
+      "sha256": "20e4d7c0ffd00db16009742f86d5a03046e010329a7afc74fb0ac7a1f14702a3"
+    },
+    "scope": "MAT semantics, source-grid identity, DM-RS/PT-RS equivalence, TBS/LDPC dimensions, exact 4900 MHz RFDC request/folding/48-bit-word model, and nominal 4873.9-4926.1 MHz HFB-4TO5 edges only. No RFSoC connection, register readback, analog measurement, or RF transmission was performed."
+  }
+}

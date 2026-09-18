@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "profile_id": "helix_p0_qpsk_n145_r490_tx7_2x_rx6",
+  "scope": "P0_ARBITRARY_APPLICATION_BYTES_CONDUCTED_ONLY",
+  "protocol": {
+    "version": 1,
+    "data_magic": "HLXAPPV1",
+    "priming_magic": "HLXPRMV1",
+    "header_format": "<8sHHI16sIIHHQIII",
+    "header_size_bytes": 64,
+    "transport_block_size_bytes": 2688,
+    "transport_block_size_bits": 21504,
+    "payload_capacity_bytes": 2624,
+    "integer_endianness": "little",
+    "tb_bit_order": "per-byte bit7_to_bit0",
+    "crc": "CRC-32/ISO-HDLC",
+    "header_crc_zeroed_offsets": [56, 57, 58, 59],
+    "last_flag": 1,
+    "priming_flag": 2,
+    "unused_data_payload_tail": "zero"
+  },
+  "fixture": {
+    "algorithm_version": "HELIX-P0-FIXTURE-V1",
+    "seed_utf8": "HELIX-P0-APP-BYTES-V1",
+    "seed_hex": "48454c49582d50302d4150502d42595445532d5631",
+    "counter_encoding": "uint32_be",
+    "counter_start": 0,
+    "counter_end": 371,
+    "blocks": 372,
+    "size_bytes": 11875,
+    "sha256": "777e94044835cc9148f782c06ff64ba9cdaa95f0d3b6252b70db02e45b04aa7c",
+    "file_id_hex": "777e94044835cc9148f782c06ff64ba9",
+    "chunk_sizes_bytes": [2624, 2624, 2624, 2624, 1379]
+  },
+  "priming": {
+    "payload_source": "fixture_chunk_0",
+    "payload_length": 2624,
+    "payload_sha256": "18b511464b054a5ee889bfea842245cadb33d2ac14b8419fdeb205757b277a48",
+    "chunk_index": 4294967295,
+    "total_chunks": 0,
+    "original_file_size": 0,
+    "file_id_hex": "00000000000000000000000000000000",
+    "reserved0": 0,
+    "reserved1": 0,
+    "assembler_eligible": false
+  },
+  "phy": {
+    "rf_center_mhz": 2400,
+    "rf_environment": "conducted_20db_inline_attenuator",
+    "xm655_path": "MFB",
+    "xm655_nominal_band_mhz": [1000, 4000],
+    "tx_port_label": "MFB_DAC_01",
+    "rx_port_label": "MFB_ADC_01",
+    "conducted_connection": "MFB_DAC_01 -> SMA cable -> 20 dB inline attenuator -> SMA cable -> MFB_ADC_01",
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "modulation": "QPSK",
+    "n_re": 145,
+    "active_subcarriers": 1740,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "expected_rx6_capture_bytes": 2904,
+    "measured_packets": 5
+  },
+  "canonical": {
+    "mat_path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+    "mat_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "mat_size_bytes": 751001,
+    "tx7_2x_text_path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+    "tx7_2x_text_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "tx7_2x_text_size_bytes": 313960,
+    "tx7_2x_binary_size_bytes": 97440,
+    "tx7_2x_binary_sha256": "b16cfc06ad881b0ca3d8a4b3dcbd8dbd6c8c3afc1950669bb4297bd0e443e29b",
+    "ssb_path": "matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "ssb_size_bytes": 10378
+  },
+  "historical_rx6": {
+    "capture_path": "matlab/RX_data/20260718_conducted_2p4_nre145_20db_control/SPLIT6/Packet_0.bin",
+    "capture_sha256": "f30f82d7a24a36e621abeaeb652c8d6c22afe9eb95247969d60cb4920ef11877",
+    "capture_size_bytes": 2904,
+    "decoded_tb_bits": 21504,
+    "decoded_tb_bytes": 2688,
+    "canonical_tb_sha256": "abb6c05f86e9dc5c8817f54997396c9ee68895d5f41e35ba34a5877f501c1e1b"
+  },
+  "validated_boot": {
+    "path": "sdimage/BOOT_directrf_with_pmufw.bin",
+    "sha256": "0da7ec420dbfca589da2d805291a90c3e810484370ade65ecd96015a1112793c"
+  },
+  "quantization": {
+    "scale": 16384.0,
+    "rounding": "sign(x)*floor(abs(x)+0.5)",
+    "saturation_min": -32768,
+    "saturation_max": 32767,
+    "packing": "MATLAB_column_major_subcarrier_fastest_pairs_[I0,I1,Q0,Q1]",
+    "integer_format": "little_endian_signed_int16",
+    "tx7_2x_waveform_bytes": 97440
+  },
+  "sequence": {
+    "priming_entries": 1,
+    "measured_entries": 5,
+    "capture_names": [
+      "Priming.bin",
+      "Packet_0.bin",
+      "Packet_1.bin",
+      "Packet_2.bin",
+      "Packet_3.bin",
+      "Packet_4.bin"
+    ]
+  },
+  "atomic_output": {
+    "working_suffix": ".partial",
+    "success_marker": "SUCCESS.json",
+    "failure_marker": "FAILED.json",
+    "refuse_overwrite": true
+  }
+}

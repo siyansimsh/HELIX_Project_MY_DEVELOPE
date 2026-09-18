@@ -4,6 +4,7 @@
 #include <arpa/inet.h> // For sockaddr_in
 #include <sys/socket.h>
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <climits>
 #include <cstring>
@@ -162,6 +163,51 @@ uint16_t udp_socket::local_port() const {
             "UDP getsockname failed: " + std::string(std::strerror(errno)));
     }
     return ntohs(local.sin_port);
+}
+
+udp_drain_report udp_socket::drain_pending_datagrams() {
+    udp_drain_report report;
+    std::array<uint8_t, 1> byte{};
+    for (;;) {
+        iovec iov{};
+        iov.iov_base = byte.data();
+        iov.iov_len = byte.size();
+        msghdr message{};
+        message.msg_iov = &iov;
+        message.msg_iovlen = 1;
+        alignas(cmsghdr) char control[CMSG_SPACE(sizeof(uint32_t))]{};
+        message.msg_control = control;
+        message.msg_controllen = sizeof(control);
+
+        errno = 0;
+        const ssize_t wire_bytes =
+            recvmsg(socket_, &message, MSG_DONTWAIT | MSG_TRUNC);
+        const int receive_errno = errno;
+        if (wire_bytes < 0) {
+            if (receive_errno == EAGAIN || receive_errno == EWOULDBLOCK) {
+                break;
+            }
+            throw std::runtime_error(
+                "UDP nonblocking stale-queue drain failed: " +
+                std::string(std::strerror(receive_errno)));
+        }
+        ++report.datagrams;
+        report.bytes += static_cast<uint64_t>(wire_bytes);
+#ifdef SO_RXQ_OVFL
+        for (cmsghdr* control_message = CMSG_FIRSTHDR(&message);
+             control_message != nullptr;
+             control_message = CMSG_NXTHDR(&message, control_message)) {
+            if (control_message->cmsg_level == SOL_SOCKET &&
+                control_message->cmsg_type == SO_RXQ_OVFL &&
+                control_message->cmsg_len >= CMSG_LEN(sizeof(uint32_t))) {
+                std::memcpy(
+                    &last_rxq_overflow_, CMSG_DATA(control_message),
+                    sizeof(last_rxq_overflow_));
+            }
+        }
+#endif
+    }
+    return report;
 }
 
 udp_receive_report udp_socket::recv_exact_datagrams(

@@ -141,6 +141,7 @@ def run_profile_success(
         "channel_estimation": False,
         "energy": False,
         "cfo": False,
+        "pre_ce_grid": False,
     }
     return manifest
 

@@ -1,0 +1,26 @@
+{
+  "experiment_name": "User-supplied monitor contract; not hardware attestation",
+  "phy": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "n_re": 145,
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "bandwidth_mode": "BW_MODE_LOW"
+  },
+  "rf": {"center_frequency_mhz": 4900},
+  "capture": {
+    "expected_rx_bytes_per_packet": 97440,
+    "rx_bytes_per_packet": 97440
+  },
+  "monitor_requirements": {
+    "experiment_name_contains": "FRESH015",
+    "control_protocol_contains": ["exact4900", "bwlow", "10392", "completion-barrier"],
+    "runtime_ssb_delay": 10392,
+    "byte_order": "little-endian",
+    "component_type": "int16",
+    "beat_order": "I0 I1 Q0 Q1",
+    "grid_rows": 1740,
+    "grid_columns": 14
+  }
+}

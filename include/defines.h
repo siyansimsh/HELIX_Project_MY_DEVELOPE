@@ -47,6 +47,18 @@
 #define RX_PTRS_BLOCK_ADDR      0xB0008000
 #define RX_SSB_ADDR             0xB0009000
 #define RX_LDCP_DECODER_ADDR    0xB000D000
+// RX6 passive LDPC observability page (read-only; reset by each RX trigger).
+// The legacy LDPC configuration image remains at offsets 0x00..0x2c.
+#define RX_LDPC_OBSERVABILITY_MAGIC_OFFSET       0x30
+#define RX_LDPC_ACCEPTED_COUNT_OFFSET            0x34
+#define RX_LDPC_STALLED_COUNT_OFFSET             0x38
+#define RX_LDPC_LASTIN_SNAPSHOT_OFFSET           0x3c
+#define RX_LDPC_CB0_INPUT_OFFSET                 0x40
+#define RX_LDPC_CB1_INPUT_OFFSET                 0x44
+#define RX_LDPC_CB2_INPUT_OFFSET                 0x48
+#define RX_LDPC_CB0_ZERO_VALUE_BYTES_OFFSET      0x4c
+#define RX_LDPC_CB1_ZERO_VALUE_BYTES_OFFSET      0x50
+#define RX_LDPC_CB2_ZERO_VALUE_BYTES_OFFSET      0x54
 #define RX_DYNAMIC_BUFFER_ADDR  0xB0014000
 #define RX_AGC_ADDR             0xB0016000
 

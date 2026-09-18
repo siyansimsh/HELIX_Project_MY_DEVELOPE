@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "campaign_id": "S01_2p4_rx6_source_faithful_startup_control",
+  "status": "HOST_ONLY_VALIDATED_NO_LIVE_TX",
+  "purpose": "Separate the original examples/loopback_test.cpp 2.4-GHz startup/control ordering from the B-series generic runner. This is a one-time startup/acquisition discriminator, not a new reproducibility series.",
+  "carrier_policy": {
+    "classification": "2.4GHz_debug_reference_exception",
+    "future_experimental_carrier_policy": "4.9 GHz"
+  },
+  "fixed_contract": {
+    "rf_profile": "2p4-mfb",
+    "rf_environment": "conducted",
+    "physical_path": "XM655 P0_228 -> DC block -> fixed 20 dB, 50-ohm attenuator -> P0_226",
+    "center_frequency_mhz": 2400,
+    "bandwidth_mode": "BW_MODE_HIGH",
+    "subcarrier_spacing_khz": 240,
+    "tx_split": "SPLIT7_2x",
+    "rx_split": "SPLIT6",
+    "modulation": "QPSK",
+    "n_re": 145,
+    "code_rate": "490/1024",
+    "expected_rx_bytes_per_packet": 2904,
+    "measured_packets": 20,
+    "warmup_packets_while_rx_disabled": 1,
+    "maximum_waveforms_if_later_authorized": 21,
+    "inter_packet_us": 100,
+    "source_faithful_2p4_order": true,
+    "direct_loopback_order": false,
+    "rfdc_frequency_commands": 1,
+    "nyquist_rewrites": 0,
+    "rfdc_register_readback_before_priming": false,
+    "post_ssb_and_frequency_guard_ms": 10,
+    "initial_rx_settle_us": 0,
+    "realtime_scheduler_requested": true,
+    "rx_rearm": false,
+    "rx_prearm": false,
+    "metadata": false
+  },
+  "sequence": [
+    "configure stream and radio once; configure_radio supplies the original single RX disable/reset",
+    "load SSB",
+    "issue exactly one set_freq_band command",
+    "wait 10 ms",
+    "send one warm-up waveform while RX is disabled",
+    "enable RX once",
+    "send Packet 0 immediately, then 19 further TX/receive operations at 100-us spacing",
+    "disable RX"
+  ],
+  "frozen_host_artifacts": {
+    "runner_sha256": "c698cdfaef567099be2970381936ece508b3984c6fe951bf22c0d619d483812a",
+    "ssb_sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175",
+    "tx_sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c",
+    "mat_reference_sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262",
+    "waveform_catalog_sha256": "2ce3e7ca5944324d1a3d18ec68896ef24f5cbde4a6324416d8d458442c09b4c2",
+    "post_decoder_sha256": "a2eabdf22be6e8c6c00834832fce48df0c64354627a73b6f1929d84609fabb3a"
+  },
+  "live_gate": {
+    "host_only": "--dry-run performs no RFSoC connection and no TX.",
+    "no_live_executor": "The wrapper intentionally cannot execute live TX.",
+    "requirements_before_a_separate_live_action": [
+      "fresh operator-confirmed SD/BOOT identity",
+      "UART application-ready",
+      "physical 2.4-GHz conducted path confirmation",
+      "explicit, one-time user authorization for exactly one 20-packet comparison"
+    ]
+  }
+}

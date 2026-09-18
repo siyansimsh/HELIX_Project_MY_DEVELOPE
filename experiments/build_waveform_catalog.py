@@ -250,6 +250,8 @@ def bounded_bw_low_profiles(repo_root: Path) -> list[dict[str, Any]]:
     """
     profile_names = (
         "2p4_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
+        "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
+        "4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x.json",
         "5p25_qpsk_n145_r490_bw_low_tx7_2x_rx6.json",
     )
     entries: list[dict[str, Any]] = []
@@ -263,20 +265,45 @@ def bounded_bw_low_profiles(repo_root: Path) -> list[dict[str, Any]]:
         profile = json.loads(profile_path.read_text(encoding="utf-8"))
         rf = profile["rf"]
         phy = profile["phy"]
+        antenna_band = None
+        if (
+            "antenna_operating_min_mhz" in rf
+            and "antenna_operating_max_mhz" in rf
+        ):
+            antenna_band = [
+                rf["antenna_operating_min_mhz"],
+                rf["antenna_operating_max_mhz"],
+            ]
         entries.append({
             "profile_id": profile["profile_id"],
             "profile_path": relative(profile_path, repo_root),
             "profile_sha256": sha256(profile_path),
             "rf_profile": rf["profile"],
             "center_frequency_mhz": rf["center_frequency_mhz"],
+            "rfdc_sample_rate_mhz": rf.get("rfdc_sample_rate_mhz"),
+            "physical_nyquist_zone": rf.get("physical_nyquist_zone"),
+            "nyquist_api_value": rf.get("nyquist_api_value"),
+            "nyquist_parity": rf.get("nyquist_parity"),
+            "dac_nco_request_mhz": rf.get("dac_nco_request_mhz"),
+            "adc_nco_request_mhz": rf.get("adc_nco_request_mhz"),
+            "dac_effective_nco_mhz": rf.get("dac_effective_nco_mhz"),
+            "adc_effective_nco_mhz": rf.get("adc_effective_nco_mhz"),
+            "expected_dac_nco_word_hex": rf.get(
+                "expected_dac_nco_word_hex"
+            ),
+            "expected_adc_nco_word_hex": rf.get(
+                "expected_adc_nco_word_hex"
+            ),
             "xm655_path": rf["xm655_path"],
-            "antenna_model": rf["antenna_model"],
-            "antenna_operating_band_mhz": [
-                rf["antenna_operating_min_mhz"],
-                rf["antenna_operating_max_mhz"],
-            ],
+            "antenna_model": rf.get("antenna_model"),
+            "antenna_operating_band_mhz": antenna_band,
             "antenna_full_grid_coverage_required": rf.get(
-                "antenna_full_grid_coverage_required", True
+                "antenna_full_grid_coverage_required",
+                rf.get("antenna_model") is not None,
+            ),
+            "intended_rf_environment": rf.get("intended_environment"),
+            "physical_port_mapping_status": rf.get(
+                "physical_port_mapping_status"
             ),
             "bandwidth_mode": phy["bandwidth_mode"],
             "subcarrier_spacing_khz": phy["subcarrier_spacing_khz"],
@@ -286,13 +313,23 @@ def bounded_bw_low_profiles(repo_root: Path) -> list[dict[str, Any]]:
             "code_rate": phy["code_rate"],
             "tx_split": phy["tx_split"],
             "rx_split": phy["rx_split"],
-            "expected_rx6_bytes": phy["expected_rx_bytes"],
+            "expected_rx_bytes": phy["expected_rx_bytes"],
+            "expected_rx6_bytes": (
+                phy["expected_rx_bytes"]
+                if phy["rx_split"] == "SPLIT6" else None
+            ),
+            "expected_rx7_2x_bytes": (
+                phy["expected_rx_bytes"]
+                if phy["rx_split"] == "SPLIT7_2x" else None
+            ),
+            "host_receiver": profile.get("host_receiver"),
             "nominal_lower_edge_mhz": rf["nominal_lower_edge_mhz"],
             "nominal_upper_edge_mhz": rf["nominal_upper_edge_mhz"],
             "artifact_status": profile["validation"]["status"],
             "hardware_validation_status": profile["hardware_validation_status"],
-            "parameter_campaign_status": (
-                "ONLY_THIS_EXACT_DIAGNOSTIC_CELL_IS_ALLOWLISTED"
+            "parameter_campaign_status": profile.get(
+                "parameter_campaign_status",
+                "ONLY_THIS_EXACT_DIAGNOSTIC_CELL_IS_ALLOWLISTED",
             ),
             "unsupported_scope": [
                 "other modulation orders",
