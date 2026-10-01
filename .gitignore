@@ -85,3 +85,12 @@ __pycache__/
 
 # Small replay captures used during local monitor development.
 /tools/helix_live_monitor/tests/fixtures/replay/
+
+# Generated host-integration run trees can contain raw fixtures, MATLAB
+# preference credentials, manifests, and large intermediate artifacts. Keep
+# only the compact human-readable report at each run root.
+/results/host_integration/*/*
+!/results/host_integration/*/REPORT.md
+
+# Generated timing-report snapshots.
+/iter_8_*.txt

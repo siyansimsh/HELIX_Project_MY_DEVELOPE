@@ -28,6 +28,7 @@ import helix_p0_protocol as p0
 
 RECEIPT_SCHEMA_VERSION = 1
 RECEIPT_CONTRACT = "HELIX_P0_RX7_2X_DECODED_TB_RECEIPT_V1"
+OFFLINE_RECEIPT_CONTRACT = "HELIX_P0_RX7_2X_OFFLINE_RX_DISABLED_RECEIPT_V2"
 RX_SPLIT = "SPLIT7_2x"
 TX_SPLIT = "SPLIT7_2x"
 GRID_BYTES = 97_440
@@ -59,6 +60,7 @@ class ReceiptAttempt:
     decoded_tb: ReceiptArtifact
     raw: bytes
     block: p0.ValidatedTransportBlock
+    attempt_id: str | None = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -68,10 +70,12 @@ class ValidatedReceipt:
     provenance: dict[str, ReceiptArtifact]
     expected_file: dict[str, Any]
     attempts: tuple[ReceiptAttempt, ...]
-    priming: ReceiptAttempt
+    priming: ReceiptAttempt | None
     ordered_blocks: tuple[p0.ValidatedTransportBlock, ...]
     exact_duplicate_count: int
     assembled: bytes
+    receipt_contract: str = RECEIPT_CONTRACT
+    priming_control: dict[str, Any] | None = None
 
 
 def _load_object(path: Path, code: str) -> dict[str, Any]:
@@ -292,11 +296,12 @@ def _validate_analyzer_summary(
     attempts: Sequence[ReceiptAttempt],
     analyzer_sha256: str,
     tx_reference_sha256: str,
+    offline_v2: bool = False,
 ) -> None:
     _require_value(summary.get("schema_version"), 1, "summary.schema_version", "ANALYZER_SUMMARY")
     _require_value(
         summary.get("analyzer"),
-        "analyze_runner_split7_2x",
+        "p0_decode_rx7_2x" if offline_v2 else "analyze_runner_split7_2x",
         "summary.analyzer",
         "ANALYZER_SUMMARY",
     )
@@ -371,6 +376,15 @@ def _validate_analyzer_summary(
                 "ANALYZER_SUMMARY",
                 f"attempt {attempt.attempt_index} has no analyzer packet",
             )
+        if offline_v2:
+            descriptor = _require_object(packet.get("decoded_tb"), "summary decoded_tb", "ANALYZER_SUMMARY")
+            for key, wanted in (("path", attempt.decoded_tb.relative_path),
+                                ("size_bytes", p0.TB_SIZE), ("sha256", attempt.decoded_tb.sha256)):
+                _require_value(descriptor.get(key), wanted, "summary.decoded_tb." + key, "ANALYZER_SUMMARY")
+            _require_value(packet.get("attempt_id"), attempt.attempt_id, "summary.attempt_id", "ANALYZER_SUMMARY")
+            _require_value(packet.get("code_block_crc_errors"), [0, 0, 0], "summary.CB_CRC", "NR_CRC_FAILED")
+            if packet.get("nr_tb_crc_pass") is not True or packet.get("nr_tb_crc_remainder") != 0:
+                raise p0.P0ProtocolError("NR_CRC_FAILED", "summary lacks actual TB CRC pass")
         packet_expected = {
             "status": (packet.get("status"), "decoded"),
             "raw_sha256": (str(packet.get("raw_sha256", "")).lower(), attempt.grid.sha256),
@@ -402,7 +416,7 @@ def _all_crc_errors_zero(value: Any) -> bool:
 
 
 def _validate_attempts(
-    *, bundle_root: Path, values: Any
+    *, bundle_root: Path, values: Any, offline_v2: bool = False
 ) -> tuple[ReceiptAttempt, ...]:
     records = _require_list(values, "receipt.attempts", "ATTEMPT_SCHEMA")
     if not records:
@@ -466,6 +480,7 @@ def _validate_attempts(
             record.get("nr_tb_crc_pass") is not True
             or record.get("nr_tb_crc_remainder") != 0
             or not _all_crc_errors_zero(record.get("code_block_crc_errors"))
+            or (offline_v2 and len(record.get("code_block_crc_errors", [])) != 3)
         ):
             raise p0.P0ProtocolError(
                 "NR_CRC_FAILED", f"attempt {attempt_index} lacks a strict NR CRC pass"
@@ -509,6 +524,7 @@ def _validate_attempts(
                 decoded_tb=decoded_tb,
                 raw=raw,
                 block=block,
+                attempt_id=record.get("attempt_id"),
             )
         )
     expected_indices = list(range(len(attempts)))
@@ -523,6 +539,23 @@ def _validate_attempts(
     return tuple(sorted(attempts, key=lambda item: item.attempt_index))
 
 
+def _validate_offline_scope(value: dict[str, Any]) -> dict[str, Any]:
+    """V2 is deliberately offline-only. It cannot authorize or prove live RF."""
+    if (value.get("evidence_kind") != "SYNTHETIC_DIGITAL_PATH_STIMULUS"
+            or value.get("hardware_accessed") is not False
+            or type(value.get("tx_reservations")) is not int
+            or value["tx_reservations"] != 0):
+        raise p0.P0ProtocolError("OFFLINE_SCOPE", "V2 requires synthetic/zero-TX evidence")
+    priming = _require_object(value.get("priming"), "priming", "PRIMING_CARDINALITY")
+    expected = {"mode": "RX_DISABLED_CONTROL_EVENT", "status": "NOT_EXECUTED_OFFLINE",
+                "rx_enabled": False, "grid": None, "decoded_tb": None,
+                "assembler_eligible": False,
+                "barrier": {"address": "0xB000A000", "bit": 0,
+                            "required_live_transition": "0->1", "transition_observed": False}}
+    _require_value(priming, expected, "priming", "PRIMING_CARDINALITY")
+    return priming
+
+
 def validate_receipt_bundle(receipt_path: Path) -> ValidatedReceipt:
     """Validate one isolated RX7.2x decoded-TB receipt without writing output."""
 
@@ -533,18 +566,11 @@ def validate_receipt_bundle(receipt_path: Path) -> ValidatedReceipt:
     receipt_path = receipt_path.resolve()
     bundle_root = receipt_path.parent.resolve()
     receipt = _load_object(receipt_path, "RECEIPT_JSON")
-    _require_value(
-        receipt.get("schema_version"),
-        RECEIPT_SCHEMA_VERSION,
-        "receipt.schema_version",
-        "RECEIPT_SCHEMA",
-    )
-    _require_value(
-        receipt.get("contract"),
-        RECEIPT_CONTRACT,
-        "receipt.contract",
-        "RECEIPT_SCHEMA",
-    )
+    offline_v2 = receipt.get("contract") == OFFLINE_RECEIPT_CONTRACT
+    _require_value(receipt.get("schema_version"), 2 if offline_v2 else 1,
+                   "receipt.schema_version", "RECEIPT_SCHEMA")
+    _require_value(receipt.get("contract"), OFFLINE_RECEIPT_CONTRACT if offline_v2 else RECEIPT_CONTRACT,
+                   "receipt.contract", "RECEIPT_SCHEMA")
     source = _require_object(receipt.get("source"), "receipt.source", "RECEIPT_SCHEMA")
     profile_id = source.get("profile_id")
     if not isinstance(profile_id, str) or not profile_id:
@@ -581,13 +607,15 @@ def validate_receipt_bundle(receipt_path: Path) -> ValidatedReceipt:
         )
         for name in required_provenance
     }
-    attempts = _validate_attempts(bundle_root=bundle_root, values=receipt.get("attempts"))
+    attempts = _validate_attempts(bundle_root=bundle_root, values=receipt.get("attempts"), offline_v2=offline_v2)
     priming_attempts = [attempt for attempt in attempts if attempt.role == "priming"]
-    if len(priming_attempts) != 1 or priming_attempts[0].attempt_index != 0:
-        raise p0.P0ProtocolError(
-            "PRIMING_CARDINALITY",
-            "receipt must contain exactly one priming attempt at attempt_index 0",
-        )
+    priming_control = None
+    if offline_v2:
+        if priming_attempts:
+            raise p0.P0ProtocolError("PRIMING_CARDINALITY", "RX-disabled priming has no grid or decoded TB")
+        priming_control = _validate_offline_scope(receipt)
+    elif len(priming_attempts) != 1 or priming_attempts[0].attempt_index != 0:
+        raise p0.P0ProtocolError("PRIMING_CARDINALITY", "receipt must contain one decoded priming attempt at index 0")
     data_attempts = [attempt for attempt in attempts if attempt.role == "data"]
     if not data_attempts:
         raise p0.P0ProtocolError("NO_DATA_CHUNKS", "receipt has no data attempts")
@@ -597,6 +625,33 @@ def validate_receipt_bundle(receipt_path: Path) -> ValidatedReceipt:
     analyzer_summary = _load_object(
         provenance["analyzer_summary"].path, "ANALYZER_SUMMARY_JSON"
     )
+    if offline_v2:
+        _require_value(profile.get("phy", {}).get("subcarrier_spacing_khz"), 30, "profile.SCS", "PROFILE_CONTRACT")
+        _require_value(analyzer_summary.get("configuration", {}).get("subcarrier_spacing_khz"), 30, "summary.SCS", "ANALYZER_SUMMARY")
+        if analyzer_summary.get("hardware_accessed") is not False or analyzer_summary.get("tx_reservations") != 0:
+            raise p0.P0ProtocolError("OFFLINE_SCOPE", "summary must describe zero-TX offline decoding")
+        _validate_offline_scope(runner_manifest)
+        _require_value(runner_manifest.get("priming"), priming_control, "manifest.priming", "OFFLINE_SCOPE")
+        _require_value(analyzer_summary.get("evidence_kind"), "SYNTHETIC_DIGITAL_PATH_STIMULUS", "summary.evidence_kind", "OFFLINE_SCOPE")
+        _require_value(analyzer_summary.get("source_manifest_sha256"), provenance["runner_manifest"].sha256, "summary.manifest_sha256", "ANALYZER_SUMMARY")
+        if analyzer_summary.get("reference_payload_used_for_decoding") is not False or analyzer_summary.get("ber_reference_used") is not False:
+            raise p0.P0ProtocolError("REFERENCE_DEPENDENCY", "decoder cannot consume application references")
+        expected_inputs = _require_list(runner_manifest.get("inputs", {}).get("grids"), "manifest.inputs.grids", "ATTEMPT_INDEX")
+        if len(expected_inputs) != len(attempts):
+            raise p0.P0ProtocolError("ATTEMPT_INDEX", "source inventory and attempts differ")
+        ids = [attempt.attempt_id for attempt in attempts]
+        if any(not isinstance(x, str) or not x for x in ids) or len(set(ids)) != len(ids):
+            raise p0.P0ProtocolError("ATTEMPT_INDEX", "unique source attempt IDs required")
+        by_index = {x["attempt_index"]: x for x in expected_inputs}
+        if len(by_index) != len(expected_inputs):
+            raise p0.P0ProtocolError("ATTEMPT_INDEX", "duplicate source attempt index")
+        for attempt in attempts:
+            record = by_index.get(attempt.attempt_index, {})
+            for field, wanted in (("attempt_id", attempt.attempt_id),
+                                  ("analyzer_packet_index", attempt.analyzer_packet_index),
+                                  ("expected_chunk_index", attempt.expected_chunk_index)):
+                _require_value(record.get(field), wanted, "source." + field, "ATTEMPT_INDEX")
+            _require_value(record.get("grid", {}).get("sha256"), attempt.grid.sha256, "source.grid.sha256", "RECEIPT_HASH")
     _validate_profile(
         profile,
         profile_id=profile_id,
@@ -612,6 +667,7 @@ def validate_receipt_bundle(receipt_path: Path) -> ValidatedReceipt:
     _validate_analyzer_summary(
         analyzer_summary,
         attempts=attempts,
+        offline_v2=offline_v2,
         analyzer_sha256=provenance["analyzer"].sha256,
         tx_reference_sha256=provenance["tx_reference"].sha256,
     )
@@ -675,10 +731,12 @@ def validate_receipt_bundle(receipt_path: Path) -> ValidatedReceipt:
         provenance=provenance,
         expected_file=expected_file,
         attempts=attempts,
-        priming=priming_attempts[0],
+        priming=priming_attempts[0] if priming_attempts else None,
         ordered_blocks=tuple(ordered_blocks),
         exact_duplicate_count=exact_duplicate_count,
         assembled=assembled,
+        receipt_contract=receipt["contract"],
+        priming_control=priming_control,
     )
 
 
@@ -690,21 +748,34 @@ def adapt_and_assemble(*, receipt_path: Path, output_directory: Path) -> Path:
         receipt_bytes = receipt_path.read_bytes()
         campaign.write_bytes("input/decoded_tb_receipt.json", receipt_bytes)
         validated = validate_receipt_bundle(receipt_path)
-        campaign.write_bytes(
-            "decoded_excluded/Priming.tb", validated.priming.raw
-        )
+        if validated.priming is not None:
+            campaign.write_bytes("decoded_excluded/Priming.tb", validated.priming.raw)
+        else:
+            campaign.write_json("priming_control.json", validated.priming_control)
         for block in validated.ordered_blocks:
             campaign.write_bytes(
                 f"decoded_valid_tbs/Chunk_{block.header.chunk_index}.tb", block.raw
             )
-        recovered = campaign.write_bytes(
-            "recovered/application.bin", validated.assembled
-        )
+        if validated.priming_control is None:
+            recovered = campaign.write_bytes("recovered/application.bin", validated.assembled)
+        else:
+            profile_digest = validated.provenance["waveform_profile"].sha256
+            profile_path = campaign.write_json("assembly_profile.json", {
+                "schema_version": 1, "profile_digest_identifier": profile_digest,
+                "expected_file": validated.expected_file})
+            received_path = campaign.write_json("received_manifest.json", {
+                "schema_version": 1, "profile_digest_identifier": profile_digest,
+                "receipt_sha256": validated.receipt_sha256})
+            recovered = campaign.partial_directory / "recovered/application.bin"
+            p0.assemble_anti_copy(assembly_profile_path=profile_path,
+                received_manifest_path=received_path,
+                decoded_tbs_dir=campaign.partial_directory / "decoded_valid_tbs",
+                output_path=recovered)
         gate = {
             "schema_version": 1,
             "gate": "HELIX_P0_RX7_2X_DECODED_TB_TO_REASSEMBLY",
             "status": "PASS",
-            "contract": RECEIPT_CONTRACT,
+            "contract": validated.receipt_contract,
             "receipt_sha256": validated.receipt_sha256,
             "profile_id": validated.profile_id,
             "provenance_sha256": {
@@ -733,7 +804,9 @@ def adapt_and_assemble(*, receipt_path: Path, output_directory: Path) -> Path:
                 }
                 for attempt in validated.attempts
             ],
-            "priming_count": 1,
+            "priming_count": int(validated.priming is not None),
+            "rx_disabled_priming_control": validated.priming_control,
+            "rf_live_pass": False,
             "priming_excluded_from_assembler": True,
             "data_attempts": sum(
                 attempt.role == "data" for attempt in validated.attempts

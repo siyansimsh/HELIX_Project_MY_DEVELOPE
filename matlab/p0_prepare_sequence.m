@@ -109,7 +109,7 @@ end
 carrier = reference.simParameters.Carrier;
 pdsch = reference.simParameters.PDSCH;
 extension = reference.simParameters.PDSCHExtension;
-validate_frozen_phy(carrier, pdsch, extension, reference.trBlk);
+validate_frozen_phy(carrier, pdsch, extension, reference.trBlk, profile);
 
 [pdsch_indices, pdsch_info] = nrPDSCHIndices(carrier, pdsch);
 dmrs_indices = nrPDSCHDMRSIndices(carrier, pdsch);
@@ -342,7 +342,7 @@ fprintf('  Sequence SHA-256: %s\n', report.sequence_manifest_sha256);
 end
 
 function validate_profile_shape(profile)
-required_top = {'protocol', 'quantization', 'canonical', 'historical_rx6'};
+required_top = {'protocol', 'quantization', 'canonical'};
 for index = 1:numel(required_top)
     if ~isfield(profile, required_top{index})
         error('HELIX:P0Prepare:ProfileField', ...
@@ -366,8 +366,21 @@ if ~isfield(profile.protocol, 'transport_block_size_bytes') || ...
 end
 end
 
-function validate_frozen_phy(carrier, pdsch, extension, tr_blk)
-if carrier.NSizeGrid ~= 145 || carrier.SubcarrierSpacing ~= 240 || ...
+function validate_frozen_phy(carrier, pdsch, extension, tr_blk, profile)
+% Legacy BW_HIGH remains 240 kHz; LOW is an explicit profile, never inferred.
+expected_scs = 240;
+if isfield(profile, 'phy') && ...
+        strcmp(profile.phy.bandwidth_mode, 'BW_MODE_LOW')
+    assert(profile.phy.subcarrier_spacing_khz == 30 && ...
+        strcmp(profile.phy.rx_split, 'SPLIT7_2x') && ...
+        strcmp(profile.phy.tx_split, 'SPLIT7_2x'), ...
+        'HELIX:P0Prepare:LowProfile', 'Invalid explicit BW_LOW profile.');
+    expected_scs = 30;
+elseif ~isfield(profile, 'phy') || ...
+        ~strcmp(profile.phy.bandwidth_mode, 'BW_MODE_HIGH')
+    error('HELIX:P0Prepare:Bandwidth', 'Explicit supported bandwidth required.');
+end
+if carrier.NSizeGrid ~= 145 || carrier.SubcarrierSpacing ~= expected_scs || ...
         ~strcmpi(char(pdsch.Modulation), 'QPSK') || ...
         numel(pdsch.PRBSet) ~= 145 || pdsch.NumLayers ~= 1 || ...
         abs(double(extension.TargetCodeRate) - 490 / 1024) > eps || ...

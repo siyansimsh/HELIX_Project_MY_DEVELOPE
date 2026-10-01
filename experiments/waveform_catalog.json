@@ -297,6 +297,37 @@
       },
       "rx6_hardware_decode_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
       "matlab_semantic_validation": "PENDING_REFERENCE_CONSTRUCTION_VALIDATOR_RUN_NOT_HARDWARE_SUPPORT"
+    },
+    {
+      "modulation": "QPSK",
+      "n_re": 100,
+      "active_subcarriers": 1200,
+      "code_rate_x1024": 490,
+      "code_rate": "490/1024",
+      "profile_directory": "matlab/TX_data/QPSK/N_RE_100_RATE_490",
+      "expected_bandwidth_mode": "BW_MODE_HIGH",
+      "expected_subcarrier_spacing_khz": 240,
+      "normal_ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10186,
+        "sha256": "152b225427fff88d3e93cf0ef6a4ae02a3218d3020d8a0b58a8da2db0a6fec4c"
+      },
+      "normal_mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_NRE100.mat",
+        "file_size_bytes": 723109,
+        "sha256": "535efec9cdf8f3eeb7ed9aad4b7df0b5e248e60058e6729a8c3cb87987405cae"
+      },
+      "host_rx6_model": {
+        "source": "HELIX_getTBS_getSCHInfo_host_parity_model",
+        "transport_block_bits": 14856,
+        "ldpc_base_graph": 1,
+        "ldpc_k": 7744,
+        "ldpc_c": 2,
+        "expected_rx6_bytes": 1936,
+        "validation": "HOST_MODEL_PASS_MATLAB_CROSSCHECK_PENDING"
+      },
+      "rx6_hardware_decode_support": "UNVALIDATED_PROFILE",
+      "matlab_semantic_validation": "HOST_OPERATOR_RESOLVER_CROSSCHECK_REQUIRED"
     }
   ],
   "bounded_bw_low_profiles": [
@@ -2011,6 +2042,133 @@
       "current_selector_support": "SUPPORTED_EXACT_INTEGER_MAPPING",
       "current_decoder_support": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY",
       "hardware_pilot_readiness": "BLOCKED_CURRENT_RX6_DEMAPPER_QPSK_ONLY"
+    },
+    {
+      "artifact_class": "normal",
+      "modulation": "QPSK",
+      "n_re": 100,
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT7_2x",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+        "file_size_bytes": 216200,
+        "sha256": "856263ff3c79a3ad4f7f46489e2391d0b0c0ae545f849396945d31e8644686ff"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_NRE100.mat",
+        "file_size_bytes": 723109,
+        "sha256": "535efec9cdf8f3eeb7ed9aad4b7df0b5e248e60058e6729a8c3cb87987405cae"
+      },
+      "ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10186,
+        "sha256": "152b225427fff88d3e93cf0ef6a4ae02a3218d3020d8a0b58a8da2db0a6fec4c"
+      },
+      "tx_artifact_status": "PRESENT_REQUIRES_SEMANTIC_CHECK",
+      "hardware_pilot_readiness": "NOT_LIVE_VALIDATED"
+    },
+    {
+      "artifact_class": "normal",
+      "modulation": "QPSK",
+      "n_re": 100,
+      "code_rate_x1024": 490,
+      "tx_split": "SPLIT8",
+      "bandwidth_mode": "BW_MODE_HIGH",
+      "tx_waveform": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_8_TX1.txt",
+        "file_size_bytes": 328934,
+        "sha256": "67b3c7762f9d0f92261bb11397161519e3043711a34007fb48698c3f16d54a31"
+      },
+      "mat_reference": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_NRE100.mat",
+        "file_size_bytes": 723109,
+        "sha256": "535efec9cdf8f3eeb7ed9aad4b7df0b5e248e60058e6729a8c3cb87987405cae"
+      },
+      "ssb": {
+        "path": "matlab/TX_data/QPSK/N_RE_100_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "file_size_bytes": 10186,
+        "sha256": "152b225427fff88d3e93cf0ef6a4ae02a3218d3020d8a0b58a8da2db0a6fec4c"
+      },
+      "tx_artifact_status": "PRESENT_REQUIRES_SEMANTIC_CHECK",
+      "hardware_pilot_readiness": "NOT_LIVE_VALIDATED"
     }
-  ]
+  ],
+  "host_operations": {
+    "schema_version": 1,
+    "presets": {
+      "exact4900_bwlow": {
+        "canonical_profile": "experiments/waveform_profiles/4p9_qpsk_n145_r490_bw_low_tx7_2x_rx7_2x_b1_v1.json",
+        "rf_center_mhz": 4900,
+        "bandwidth_mode": "BW_MODE_LOW",
+        "subcarrier_spacing_khz": 30,
+        "code_rate_x1024": 490,
+        "baseline": {
+          "modulation": "QPSK",
+          "n_re": 145,
+          "tx_split": "SPLIT7_2x",
+          "rx_split": "SPLIT7_2x"
+        },
+        "experimental_derivation": "Only existing normal catalog MAT/grid artifacts; change public SCS to 30 for offline frequency-grid model; timing/SSB/priming applicability requires new live qualification",
+        "recipe_id": "per_attempt_rx_disabled_priming_1plus1_barrier",
+        "runtime_ssb_sync_baseline_only": 10392,
+        "barrier": {
+          "address": "0xB000A000",
+          "bit": 0,
+          "transition": "0->1",
+          "meaning": "TX fragmentation completion, not RF idle"
+        },
+        "hardware_identity_evidence": "results/operator_campaigns/fresh016_live_rx_monitor_phase1p5_nonintrusive_validation_001",
+        "live_scope": "Fresh016 same operator-attested boot, fixed canonical payload, exact4900 BW_LOW conducted20dB monitor OFF/ON; no multi-payload or cold-boot proof"
+      }
+    },
+    "backends": {
+      "SPLIT7_2x": {
+        "decoder": "matlab/helix_host_backend.m",
+        "algorithm_source": "matlab/analyze_runner_split7_2x.m",
+        "byte_export_source": "matlab/p0_decode_rx7_2x.m",
+        "support": "parameterized Host decode; profile-specific offline validation required"
+      },
+      "SPLIT6": {
+        "decoder": "matlab/analyze_runner_split6.m",
+        "support": "existing offline analyzer only; QPSK hardware restriction; RX6 unresolved; no app byte exporter in shared path"
+      },
+      "SPLIT8": {
+        "decoder": "scripts/analyze_rx8_visibility.py",
+        "support": "visibility only, bounded existing profiles, no TB decoder"
+      },
+      "SPLIT7_2": {
+        "support": "no standalone verified runner decoder adapter"
+      },
+      "SPLIT7_3": {
+        "support": "diagnostic scripts exist but no general runner contract adapter"
+      }
+    },
+    "offline_checks": {
+      "QPSK/n145": {
+        "encoding": "GENERATION_CONTRACT_PASS",
+        "decoder": "RX7.2x_CRC_BER_EXACT_PASS",
+        "evidence": "results/host_integration/helix_operator_app_integration_001/p0_run_001/analysis/split7_2x/summary.json",
+        "scope": "SYNTHETIC_DIGITAL_PATH_STIMULUS_NOT_RF"
+      },
+      "QPSK/n100": {
+        "encoding": "GENERATION_CONTRACT_PASS",
+        "decoder": "RX7.2x_CRC_BER_EXACT_PASS",
+        "evidence": "results/host_integration/helix_operator_app_integration_001/n100_run_001/analysis/split7_2x/summary.json",
+        "scope": "SYNTHETIC_DIGITAL_PATH_STIMULUS_NOT_RF"
+      },
+      "16QAM/n145": {
+        "encoding": "WAVEFORM_CONTRACT_CONFLICT",
+        "decoder": "BLOCKED_BY_INPUT_CONTRACT",
+        "reason": "Pinned MAT frequency grid and catalog TX7.2x text disagree under canonical P0 quantization; no silent rounding override",
+        "evidence": "results/host_integration/helix_operator_app_integration_001/qam16_plan_001/FAILED.json"
+      },
+      "64QAM/n145": {
+        "encoding": "WAVEFORM_CONTRACT_CONFLICT",
+        "decoder": "BLOCKED_BY_INPUT_CONTRACT",
+        "reason": "Pinned MAT frequency grid and catalog TX7.2x text disagree under canonical P0 quantization; no silent rounding override",
+        "evidence": "results/host_integration/helix_operator_app_integration_001/qam64_plan_001/FAILED.json"
+      }
+    }
+  }
 }
