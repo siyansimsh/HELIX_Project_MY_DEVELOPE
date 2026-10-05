@@ -249,9 +249,40 @@ existing archived successor wrapper points at an already claimed result root,
 so it is intentionally unsuitable for a new experiment.
 
 Controls: OFDM symbol 0–13, grid magnitude mean/current symbol, raw/unwrap
-CFR phase, frequency/CFR waterfall, history offset (0=latest). Waterfall rows
-show packet indices, not uniform RF time. Display scales auto-range with a
-visible magnitude color bar; compare numeric axes, not color alone.
+CFR phase, frequency/CFR waterfall, history offset (0=latest).
+
+### Light theme and readable telemetry
+
+The entire GUI uses a light Qt/plot theme, including controls, telemetry,
+axes and color bars. Status text retains its existing meaning; a green
+COMPLETE banner does not independently assert decoder PASS.
+
+The right-side **CAPTURE TELEMETRY** panel groups information into Status,
+Decode, Transport, Signal, RF & PHY, Source & timing, and Reading notes.
+Section titles are English only. Artifact identities and the Errors section
+are hidden in this panel; the original telemetry/log records are unchanged.
+Each item has a bullet, a bold readable label and its recorded value. Long
+paths and arrays wrap onto separate lines without truncation. Unknown
+fields remain available under Additional recorded fields. Text is selectable
+and copyable; scroll position is retained on refresh. Missing values stay N/A.
+Explicit CRC booleans are formatted as PASS/FAIL; CB lists show their pass
+count and individual verdicts. These are display labels, not new analysis.
+
+The waterfall retains its original row ordering, capture-index ticks and
+auto-ranging view. Rows represent capture history, not uniform RF time or
+Doppler. Its original magnitude color bar and numerical transform are unchanged.
+
+Historical GUI replay (no new RF experiment):
+
+```bash
+tools/helix_live_monitor/.venv/bin/python \
+  tools/helix_live_monitor/python/live_monitor.py \
+  --replay results/operator_campaigns/helix_rx7p2x_prearm_paired_ab_001/run_01_A \
+  --history 8
+```
+
+For a finite screenshot without a desktop, prefix the command with
+`QT_QPA_PLATFORM=offscreen` and append `--fast --exit-on-complete --screenshot`.
 
 ## Output / Logging
 
@@ -277,6 +308,10 @@ is performed automatically. `--duration-seconds` limits observation time;
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/helix_live_monitor/tests -v
+# Include actual Qt/plot tests using the existing GUI environment:
+QT_QPA_PLATFORM=offscreen PYTHONDONTWRITEBYTECODE=1 \
+  tools/helix_live_monitor/.venv/bin/python -m unittest discover \
+  -s tools/helix_live_monitor/tests -v
 ```
 
 See [VALIDATION.md](docs/VALIDATION.md) for actual validation, source hashes,

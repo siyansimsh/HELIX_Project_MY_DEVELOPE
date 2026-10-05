@@ -6,19 +6,15 @@ from pathlib import Path
 
 import numpy as np
 import pyqtgraph as pg
-from pyqtgraph.Qt import QtCore, QtWidgets
+from pyqtgraph.Qt import QtCore, QtGui, QtWidgets
 
 from .model import EVIDENCE_BOUNDARY, SnapshotRing
 from .render_data import cfr_view, constellation, grid_magnitude, waterfall
 from .sources import Producer
+from . import theme
 
 
-def display(value: object) -> str:
-    if value is None:
-        return "N/A"
-    if isinstance(value, float):
-        return f"{value:.6g}"
-    return str(value)
+from .telemetry_view import display, telemetry_html
 
 
 class MonitorWindow(QtWidgets.QMainWindow):
@@ -31,12 +27,13 @@ class MonitorWindow(QtWidgets.QMainWindow):
         self.failed = False
         self.setWindowTitle("HELIX Live RX Monitor — Host boundary")
         self.resize(1560, 980)
-        pg.setConfigOptions(antialias=False, background="#0d1420", foreground="#d9e4ee")
+        theme.apply_light_theme()
+        self.setStyleSheet(theme.WINDOW_STYLE)
         body = QtWidgets.QWidget()
         self.setCentralWidget(body)
         layout = QtWidgets.QVBoxLayout(body)
         self.banner = QtWidgets.QLabel("WAITING — waiting for file producer")
-        self.banner.setStyleSheet("font-size: 20px; font-weight: bold; color: #efb34e; padding: 6px")
+        self.banner.setStyleSheet(theme.banner_style("WAITING"))
         layout.addWidget(self.banner)
         self.source_label = QtWidgets.QLabel()
         self.source_label.setWordWrap(True)
@@ -63,40 +60,47 @@ class MonitorWindow(QtWidgets.QMainWindow):
         self.waterfall_type.currentIndexChanged.connect(self.invalidate)
         split = QtWidgets.QSplitter()
         layout.addWidget(split, 1)
-        graphics = pg.GraphicsLayoutWidget()
+        graphics = self.graphics = pg.GraphicsLayoutWidget()
+        graphics.ci.layout.setSpacing(12)
         split.addWidget(graphics)
         self.plots = {}
         self.grid_image, self.grid_bar = self.image_panel(graphics, "Frequency grid |X[k,l]|", 0, 0, "OFDM symbol index")
         self.magnitude_plot = graphics.addPlot(row=0, col=1, title="Grid magnitude |X[k]|")
         self.magnitude_plot.setLabel("bottom", "Subcarrier index")
         self.magnitude_plot.setLabel("left", "Normalized grid magnitude")
-        self.magnitude_curve = self.magnitude_plot.plot(pen="#52d8e8")
+        self.magnitude_curve = self.magnitude_plot.plot(pen=pg.mkPen(theme.BLUE, width=1.2))
         self.scatter_plot = graphics.addPlot(row=1, col=0, title="Constellation — N/A")
         self.scatter_plot.setLabel("bottom", "I")
         self.scatter_plot.setLabel("left", "Q")
         self.scatter_plot.setAspectLocked(True)
         self.scatter = self.scatter_plot.plot(pen=None, symbol="o", symbolSize=3,
-                                             symbolPen=None, symbolBrush="#59d7cf")
+                                             symbolPen=None, symbolBrush=theme.TEAL)
         self.cfr_magnitude_plot = graphics.addPlot(row=1, col=1, title="CFR magnitude — N/A")
         self.cfr_magnitude_plot.setLabel("bottom", "Subcarrier index")
-        self.cfr_magnitude_curve = self.cfr_magnitude_plot.plot(pen="#efb34e")
+        self.cfr_magnitude_curve = self.cfr_magnitude_plot.plot(pen=pg.mkPen(theme.AMBER, width=1.2))
         self.phase_plot = graphics.addPlot(row=2, col=0, title="CFR phase — N/A")
         self.phase_plot.setLabel("bottom", "Subcarrier index")
         self.phase_plot.setLabel("left", "Phase", units="rad")
-        self.phase_curve = self.phase_plot.plot(pen="#ba99ef")
-        self.waterfall_image, self.waterfall_bar = self.image_panel(graphics, "Waterfall — N/A", 2, 1, "History row / packet index")
-        for plot in [*self.plots.values(), self.magnitude_plot, self.scatter_plot,
-                     self.cfr_magnitude_plot, self.phase_plot]:
-            for axis in ("bottom", "left"):
-                plot.getAxis(axis).enableAutoSIPrefix(False)
-        self.telemetry = QtWidgets.QPlainTextEdit()
+        self.phase_curve = self.phase_plot.plot(pen=pg.mkPen(theme.PURPLE, width=1.2))
+        self.waterfall_image, self.waterfall_bar = self.image_panel(
+            graphics, "Waterfall — N/A", 2, 1, "History row / packet index")
+        for plot in self.plots.values():
+            theme.style_plot(plot)
+        for plot in (self.magnitude_plot, self.scatter_plot, self.cfr_magnitude_plot, self.phase_plot):
+            theme.style_plot(plot, grid=True)
+        self.telemetry = QtWidgets.QTextBrowser()
+        self.telemetry.setOpenLinks(False)
+        self.telemetry.setOpenExternalLinks(False)
+        self.telemetry.setWordWrapMode(QtGui.QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        self.telemetry.document().setDocumentMargin(10)
         self.telemetry.setReadOnly(True)
-        self.telemetry.setMinimumWidth(325)
+        self.telemetry.setMinimumWidth(350)
+        self.telemetry.setHtml(telemetry_html({"lifecycle_state": "WAITING"}, ()))
         split.addWidget(self.telemetry)
-        split.setSizes([1180, 380])
+        split.setSizes([1140, 420])
         boundary = QtWidgets.QLabel(EVIDENCE_BOUNDARY)
         boundary.setWordWrap(True)
-        boundary.setStyleSheet("color: #efb34e; padding: 6px")
+        boundary.setStyleSheet(f"color: {theme.MUTED}; padding: 6px")
         layout.addWidget(boundary)
         self.timer = QtCore.QTimer(self)
         self.timer.timeout.connect(self.update_view)
@@ -113,6 +117,8 @@ class MonitorWindow(QtWidgets.QMainWindow):
         color_map = pg.colormap.get("viridis")
         bar = pg.ColorBarItem(values=(0, 1), colorMap=color_map, interactive=False, label="Magnitude")
         bar.setImageItem(item, insert_in=plot)
+        theme.style_axis(bar.axis)
+        theme.style_axis(bar.getAxis("left"))
         self.plots[item] = plot
         return item, bar
 
@@ -152,6 +158,7 @@ class MonitorWindow(QtWidgets.QMainWindow):
                 self.banner.setText(
                     f"{snapshot.mode}  |  {lifecycle_label}  |  {processing_stage}  |  "
                     f"{snapshot.state}  |  Packet {display(snapshot.index)}")
+                self.banner.setStyleSheet(theme.banner_style(lifecycle_state))
                 self.source_label.setText(f"Source: {snapshot.source}\nCFR: {snapshot.cfr_kind}")
                 self.set_image(self.grid_image, self.grid_bar, np.abs(snapshot.grid).T if snapshot.grid is not None else None)
                 self.plots[self.grid_image].setTitle("RX7.2x frequency grid magnitude" if snapshot.grid is not None else "Frequency grid — N/A")
@@ -178,27 +185,13 @@ class MonitorWindow(QtWidgets.QMainWindow):
                 all_values = {"latest_packet_index": history[-1].index,
                               "displayed_packet_index": snapshot.index,
                               "monitor_observed_utc": snapshot.observed_utc, **snapshot.telemetry}
-                priority = (
-                    "lifecycle_state", "processing_stage", "decoder_artifact_state",
-                    "rf_carrier_mhz_recorded", "bw_mode", "runtime_ssb_delay", "n_re",
-                    "active_subcarriers", "raw_format", "expected_bytes", "received_bytes",
-                    "datagram_count", "expected_datagrams", "fragmentation_completion_barrier",
-                    "dmrs_raw_normalized_correlation", "dmrs_equalized_normalized_correlation",
-                    "evm_rms_percent", "cb_crc_pass", "tb_crc_pass", "ber",
-                    "payload_integrity", "cfo_hz",
-                )
-                values = {key: all_values[key] for key in priority if key in all_values}
-                values.update({key: value for key, value in all_values.items() if key not in values})
+                values = all_values
                 prior_stamps = [s.telemetry.get("last_data_monotonic_ns") for s in history[:selected + 1]]
                 prior_stamps = [stamp for stamp in prior_stamps if stamp is not None]
                 values["last_data_stamp_in_retained_history_ns"] = prior_stamps[-1] if prior_stamps else None
-                lines = ["PACKET TELEMETRY", "Values are recorded Host evidence", ""]
-                lines.extend(f"{key}: {display(value)}" for key, value in values.items())
-                lines += ["", "SNR*: unit-signal DM-RS estimate; not RF SNR",
-                          "Last data timestamp uses capture Host monotonic clock.",
-                          "Observation UTC / file mtime are not RF timestamps.",
-                          "", "ERRORS", *(snapshot.errors or ("None",))]
-                self.telemetry.setPlainText("\n".join(lines))
+                scroll = self.telemetry.verticalScrollBar().value()
+                self.telemetry.setHtml(telemetry_html(values, snapshot.errors))
+                self.telemetry.verticalScrollBar().setValue(scroll)
                 self.statusBar().showMessage(f"History {len(history)}/{self.ring.capacity}; evicted display snapshots {evictions}; observed revisions {revision}")
             if self.producer.error:
                 raise RuntimeError(self.producer.error)
@@ -209,6 +202,7 @@ class MonitorWindow(QtWidgets.QMainWindow):
             self.failed = True
             self.timer.stop()
             logging.exception("GUI rendering failed")
+            self.banner.setStyleSheet(theme.banner_style("ERROR"))
             self.banner.setText("MONITOR ERROR — see monitor.log; existing capture is independent")
             if self.exit_on_complete:
                 QtCore.QTimer.singleShot(0, self.close)

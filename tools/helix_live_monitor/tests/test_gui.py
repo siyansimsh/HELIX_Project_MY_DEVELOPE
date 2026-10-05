@@ -72,3 +72,114 @@ class GuiTests(unittest.TestCase):
         self.window.update_view()
         self.assertIn("ARTIFACT ERROR", self.window.banner.text())
         self.assertNotIn("NO RX DATA", self.window.banner.text())
+
+    def test_light_theme_covers_controls_plots_and_colorbars(self):
+        from pyqtgraph.Qt import QtGui
+        from helix_monitor import theme
+        palette = self.window.telemetry.palette()
+        self.assertEqual(palette.color(QtGui.QPalette.ColorRole.Base).name(), theme.PAPER)
+        self.assertEqual(palette.color(QtGui.QPalette.ColorRole.Text).name(), theme.INK)
+        for plot in [*self.window.plots.values(), self.window.magnitude_plot,
+                     self.window.scatter_plot, self.window.cfr_magnitude_plot, self.window.phase_plot]:
+            self.assertEqual(plot.getViewBox().background.brush().color().name(), theme.PAPER)
+            self.assertEqual(plot.getAxis("left").textPen().color().name(), theme.INK)
+        for bar in (self.window.grid_bar, self.window.waterfall_bar):
+            self.assertEqual(bar.axis.textPen().color().name(), theme.INK)
+
+    def test_waterfall_restores_original_order_axis_and_autoscale(self):
+        from helix_monitor.render_data import waterfall
+        snapshots = [synthetic_snapshot(0, 1),
+                     Snapshot("missing", 1, "OFFLINE REPLAY", "partial"),
+                     synthetic_snapshot(2, 1)]
+        for snap in snapshots:
+            self.ring.publish(snap)
+        self.window.update_view()
+        expected, indices = waterfall(snapshots)
+        np.testing.assert_array_equal(self.window.waterfall_image.image, expected)
+        plot = self.window.plots[self.window.waterfall_image]
+        self.assertFalse(plot.getViewBox().state["yInverted"])
+        self.assertTrue(plot.getViewBox().state["autoRange"][1])
+        self.assertTrue(plot.getViewBox().state["mouseEnabled"][1])
+        self.assertEqual(plot.getAxis("left").labelText, "History row / packet index")
+        self.assertEqual(plot.getAxis("left")._tickLevels[0], [(i, str(v)) for i,v in enumerate(indices)])
+        self.assertEqual(self.window.waterfall_bar.getAxis("left").labelText, "Magnitude")
+        self.assertFalse(hasattr(self.window, "waterfall_caption"))
+        self.window.history_offset.setValue(2)
+        self.window.update_view()
+        np.testing.assert_array_equal(self.window.waterfall_image.image, expected[:1])
+
+    def test_telemetry_groups_bullets_and_explicit_crc_only(self):
+        from helix_monitor.telemetry_view import telemetry_html
+        values = {"lifecycle_state": "COMPLETE", "cb_crc_pass": [True, False, True],
+                  "tb_crc_pass": None, "ber": None, "payload_integrity": None,
+                  "received_bytes": 97440, "raw_sha256": "a" * 64,
+                  "unfamiliar_field": "<img src='/tmp/must-not-load'> & text"}
+        html = telemetry_html(values, ("<error>",))
+        self.window.telemetry.setHtml(html)
+        text = self.window.telemetry.toPlainText()
+        for title in ("Status", "Decode", "Transport", "Reading notes", "Additional recorded fields"):
+            self.assertIn(title, text)
+        self.assertIn("• CB CRC: 2/3 PASS [PASS, FAIL, PASS]", text)
+        self.assertIn("• TB CRC: N/A", text)
+        self.assertIn("• BER: N/A", text)
+        self.assertIn("• Payload integrity: N/A", text)
+        self.assertIn("• Received bytes: 97440", text)
+        self.assertNotIn("a" * 64, text)
+        self.assertNotIn("<error>", text)
+        self.assertNotIn("Artifact identities", text)
+        self.assertNotIn("Errors", text)
+        self.assertNotIn("<img", html)
+        self.assertIn("&lt;img", html)
+        self.assertEqual(text.count("• unfamiliar_field:"), 1)
+        self.assertTrue(self.window.telemetry.isReadOnly())
+        self.assertFalse(self.window.telemetry.openExternalLinks())
+        self.assertFalse(self.window.telemetry.openLinks())
+
+    def test_telemetry_all_fields_once_and_no_mutation(self):
+        from copy import deepcopy
+        from helix_monitor.telemetry_view import GROUPS, HIDDEN_FIELDS, telemetry_html
+        keys = [key for _, fields in GROUPS for key, _ in fields]
+        self.assertEqual(len(keys), len(set(keys)))
+        values = {key: f"sentinel-{index:03d}!" for index,key in enumerate(keys)}
+        values['future_field'] = "unmapped-sentinel!"
+        for index, key in enumerate(sorted(HIDDEN_FIELDS)):
+            values[key] = f"hidden-{index:03d}!"
+        original = deepcopy(values)
+        self.assertEqual([title for title, _ in GROUPS],
+                         ["Status", "Decode", "Transport", "Signal", "RF & PHY", "Source & timing"])
+        self.window.telemetry.setHtml(telemetry_html(values, ()))
+        text = self.window.telemetry.toPlainText()
+        for key, value in values.items():
+            self.assertEqual(text.count(value), 0 if key in HIDDEN_FIELDS else 1)
+        self.assertEqual(values, original)
+
+    def test_telemetry_wraps_long_values_and_keeps_scroll_on_refresh(self):
+        snap = replace(synthetic_snapshot(0, 1), telemetry={"raw_sha256": "a" * 64,
+            **{f"field_{n}": "very/long/" * 16 for n in range(60)}})
+        self.ring.publish(snap)
+        self.window.show()
+        self.window.update_view()
+        self.app.processEvents()
+        bar = self.window.telemetry.verticalScrollBar()
+        self.assertGreater(bar.maximum(), 100)
+        bar.setValue(100)
+        self.window.invalidate()
+        self.window.update_view()
+        self.assertEqual(bar.value(), 100)
+        self.assertEqual(self.window.telemetry.horizontalScrollBar().maximum(), 0)
+
+    def test_waiting_partial_and_no_data_readable_without_stale_plots(self):
+        self.assertIn("WAITING", self.window.telemetry.toPlainText())
+        for state in ("PARTIAL", "NO DATA"):
+            self.window.ring = self.ring = SnapshotRing(4)
+            self.window.invalidate()
+            self.ring.publish(synthetic_snapshot(0, 1))
+            self.window.update_view()
+            self.ring.publish(Snapshot("fixture", 1, "OFFLINE REPLAY", state,
+                                       telemetry={"lifecycle_state": state, "ber": None}))
+            self.window.update_view()
+            self.assertIn(state, self.window.banner.text())
+            self.assertIn(f"• Capture state: {state}", self.window.telemetry.toPlainText())
+            self.assertIn("• BER: N/A", self.window.telemetry.toPlainText())
+            self.assertIsNone(self.window.waterfall_image.image)
+            self.assertFalse(self.window.failed)
