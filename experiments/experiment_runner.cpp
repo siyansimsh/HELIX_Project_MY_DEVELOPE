@@ -5194,12 +5194,23 @@ void verify_pl_configuration_registers(const RunnerConfig& cfg,
     record.pl_registers.clear();
 
     auto verify = [&](const std::string& name, uint32_t address,
-                      uint32_t expected) {
+                      uint32_t expected, bool single_read = false) {
         RegisterReadback readback;
         readback.name = name;
         readback.address = address;
         readback.expected = expected;
-        readback.actual = read_stable_register(radio, address, name);
+        if (single_read) {
+            try {
+                readback.actual = radio.control->read_register(address);
+            } catch (const std::exception& ex) {
+                throw std::runtime_error(
+                    name + " read failed at " + hex_value(address, 8) +
+                    ": expected " + hex_value(expected, 8) +
+                    ", actual=NOT_OBSERVED: " + ex.what());
+            }
+        } else {
+            readback.actual = read_stable_register(radio, address, name);
+        }
         record.pl_registers.push_back(readback);
         if (readback.actual != readback.expected) {
             throw std::runtime_error(
@@ -5298,6 +5309,45 @@ void verify_pl_configuration_registers(const RunnerConfig& cfg,
                    64U * 1024U -
                        cfg.expected_rx_bytes_per_packet /
                            STREAM_MANAGER_DATA_WIDTH_BYTES);
+        }
+
+        if (cfg.rx_split == SPLIT_6) {
+            const auto& params = *radio.control->get_radio_config();
+            const auto& dmrs = params.equalization;
+            const auto& ptrs = params.phase_tracking;
+            const auto& ofdm = params.ofdm;
+            // Match set_rx_phase_tracking_param(), including its integer
+            // division of SSB indices before ceil().  For BW_LOW/n145 these
+            // words are 0xB8B58C42, 0x62D49366 and 0x001F1174.
+            const uint32_t ptrs_r1 =
+                (dmrs.scs / SSR_ADC - dmrs.offset / SSR_ADC - 1U) |
+                ((dmrs.scs / SSR_ADC - 1U) << 5U) |
+                (static_cast<uint32_t>(dmrs.symbol_index) << 10U) |
+                ((ptrs.scs / SSR_ADC - 1U - ptrs.offset / SSR_ADC) << 15U) |
+                ((ptrs.scs / SSR_ADC - 1U) << 20U) |
+                (static_cast<uint32_t>(ptrs.even) << 25U) |
+                (static_cast<uint32_t>(ofdm.num_OFDM_syms) << 26U) |
+                (static_cast<uint32_t>(params.bw) << 31U);
+            const uint32_t ptrs_r2 =
+                (ofdm.num_sc / SSR_ADC) |
+                (static_cast<uint32_t>(ptrs.SSB_symbols[0]) << 12U) |
+                (static_cast<uint32_t>(ptrs.SSB_symbols[1]) << 17U) |
+                (static_cast<uint32_t>(ptrs.SSB_symbols[2]) << 22U) |
+                (static_cast<uint32_t>(ptrs.SSB_symbols[3]) << 27U);
+            const uint32_t ptrs_r3 =
+                (ptrs.SSB_index[0] / SSR_ADC) |
+                ((ptrs.SSB_index[1] / SSR_ADC - 1U) << 12U);
+
+            // One hardware read per word, RX disabled and before priming.
+            // A mismatch/read error propagates to the existing failure
+            // manifest before any TX.  No retry or corrective write.
+            verify("RX PTRS R1", RX_PTRS_BLOCK_ADDR, ptrs_r1, true);
+            verify("RX PTRS R2", RX_PTRS_BLOCK_ADDR + 0x4U, ptrs_r2, true);
+            verify("RX PTRS R3", RX_PTRS_BLOCK_ADDR + 0x8U, ptrs_r3, true);
+            write_log(log,
+                      "PTRS_REGISTER_READBACK_PASS: R1/R2/R3 match; "
+                      "one hardware read per register. Confirms the AXI "
+                      "register bank only, not downstream CDC or PTRS state.");
         }
 
         record.pl_readback_passed = true;

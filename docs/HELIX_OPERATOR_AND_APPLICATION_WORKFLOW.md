@@ -3,17 +3,19 @@
 本工具提供 `./scripts/helix`。目前完成 **Host-only 實作與離線整合驗證**，不是 RF P0／live MP4 PASS。
 既有 Monitor Phase 1.5、硬體、既有 acquisition 時序及歷史 evidence 保持原樣。
 
-## 0. 雙線總進度與目前唯一活動任務（2026-10-01）
+## 0. 雙線總進度與 10/7 起執行順序（2026-10-06 更新）
 
-本節依 operator 最新指令管理後續優先序；同一文件下方保留共用工具的支援矩陣及操作方式。
-這是工作範圍決策，**不是新增 live／部署授權**。既有歷史報告、PASS／FAIL receipts、SHA 清單均不改寫。
-平台未解缺陷不再一律成為 MP4 demo 的前置條件。`FRESH016_RX7P2X_CROSS_BOOT_REPRODUCIBILITY_3X3` 繼續暫緩，保留方案與歷史證據；沿用 operator-attested session，不新增 BOOT identity 機制。既有 broker 若有與最新授權不相容的 gate，準備時列出確切差異，不自動啟動 cold-boot campaign 或繞過程式檢查。本次只更新此文件，actual TX reservations = 0。
+本節記錄 2026/10/06 對話已收斂的工作共識。使用者決定從 **2026/10/07 起，先繼續原本 PTRS candidate 的上板收發驗證；確認目標配置修復與必要回歸後，再做各參數配置排列組合的 XSim 驗證，接續定版實板回歸，最後整合應用線**。這個優先順序取代 10/1 的「CE-only 為平台線唯一活動任務」安排；0.2 保留當時的診斷紀錄與判準。
 
-| 工作線 | 已確認進度／證據邊界 | 目前唯一活動任務 | 後續順序與停止點 |
+維持兩條工作線。平台線涵蓋缺陷修復、功能補齊與全面驗收；應用線保留選定配置的交付判準，本次排程將應用整合放在平台驗證之後。指定缺陷仍可在明確範圍內結案，無須等待所有新功能完成。既有展示沿用原操作計畫，新增 campaign 屬展示後的工作。
+
+本節是工作順序與範圍紀錄，尚未建立具體板卡時段、矩陣執行配額或新的實驗結果。實際操作沿用確實適用且有效的既有授權；新增或超出範圍的部署／RF 操作依 0.4 處理。`FRESH016_RX7P2X_CROSS_BOOT_REPRODUCIBILITY_3X3` 保留既有暫緩狀態；全面驗收的重複次數及跨開機設計另於對應任務固定。本次文件更新 actual TX reservations = 0。
+
+| 工作線 | 已確認進度／證據邊界 | 下一件排定工作 | 後續順序與停止點 |
 |---|---|---|---|
-| 應用主線 | Fresh016／exact 4.900 GHz／BW_LOW／SCS30／n145／QPSK 490/1024，TX7.2x→RX7.2x→Host decoder；共用 CLI、assembler、N=1/5/7 與 MP4 offline round-trip 已完成 | **原順序 A 的 bounded live smoke 準備**：重用既有 runner／plan／observer／decoder，先核對隔離副本與本次授權；尚未開始新的 live run | live smoke → 不同 payload 的 RF P0 → 完整 MP4 重建、SHA、媒體驗證與使用者要求後播放；不得順帶啟動 n73、RX6 修復或重寫工具 |
-| 平台修復線 | RX6／RX7.3 接收內容錯誤仍需定位；共用 capture、transport classification、intermediate split／replay 診斷，但根因分別保持 OPEN | **RX6 CE-only side-info 的可用性／判別能力確認**；目前僅唯讀核對與可獨立進行的 Host 準備，不啟動另一個 RX7.3 campaign | 若 CE 不可用或資訊不足，結束這個問題的確認，改用既有中間 split／replay；不得用重複 RX6 final-BER 測試代替定位 |
-| n73 配置擴展（排隊，非第三個活動任務） | 本共用入口尚未確認 Fresh016／BW_LOW／n73 的完整 profile／waveform／同步／解碼契約 | 尚未啟動 | 先確認 TX7.2x→RX7.2x，再延伸 RX7.3／RX6；不阻塞 n145 MP4 |
+| 平台修復／擴充／驗證線 | 舊 Fresh016 有 RX6／RX7.3 實板內容失敗紀錄；10/04 PTRS successor 有固定 profile 的局部 RTL＋Host 正向結果及 BOOT artifact，完整 RX6／該候選實板仍待驗證 | **10/7 起繼續原本 PTRS candidate 上板收發驗證**，先完成指定問題與必要回歸 | 若仍失敗，依新證據做下一個有界診斷；目標修復驗收通過後，進入配置矩陣 XSim、功能補齊與定版實板回歸，詳見 0.5 |
+| 應用開發線 | Fresh016／exact 4.900 GHz／BW_LOW／SCS30／n145／QPSK 490/1024，TX7.2x→RX7.2x→Host decoder；共用 CLI、assembler、N=1/5/7 與 MP4 offline round-trip 已完成 | 本次排程的應用整合接續平台驗證；既有工具及原順序 A 的準備成果保留 | 選定版本通過應用 profile 回歸後，再做 live smoke、不同 payload RF P0、完整 MP4 重建／SHA／媒體驗證；應用交付有自己的實板證據 |
+| n73 配置擴展（排隊，非第三條工作線） | 本共用入口尚未確認 Fresh016／BW_LOW／n73 的完整 profile／waveform／同步／解碼契約 | 待平台矩陣排定；本次未啟動 | 先確認 TX7.2x→RX7.2x，再延伸 RX7.3／RX6；歷史 TX7.3+n73 問題另列 |
 
 ### 0.1 應用主線固定原順序 A
 
@@ -30,13 +32,15 @@ SSB 10392、`0xB000A000 bit0`、20 dB conducted 與既定 PHY 保留；barrier �
 確認既有27項共用契約、8項live gate契約、21項舊V2契約及各檔案離線重組通過，actual TX=0。
 繼續沿用這套工具；frozen Monitor 不修改，另線candidate也不得直接取代應用的BOOT或library。目前共用 live adapter 只接受一筆 measured、總額 2 TX；多 chunk 合成成功及 planned 2N 不代表 multi-payload live 已完成或已獲授權。live smoke 之後才是不同 payload P0，再到完整 MP4 重建與播放；後兩項尚未啟動。
 
-### 0.2 CE-only 當前查核與完成判準
+### 0.2 CE-only 歷史查核與可重用判準（2026-10-01）
+
+以下保留 10/1 的查核結果；10/7 起優先順序以第 0 節為準。後續若需 CE-only 作診斷，可重用這些判準。
 
 已找到既有 `experiments/experiment_runner.cpp` 的 CE metadata 路徑與
 [`matlab/analyze_runner_rx6_sideinfo.m`](../matlab/analyze_runner_rx6_sideinfo.m)，優先唯讀重用或在修復線副本做最小adapter。
 現有analyzer依manifest檢查CE長度、LE int16／Re0 Re1 Im0 Im1 packing與非退化內容；它不是完整時間／符號grid或根因證明。
 
-本次唯讀查核：
+當時唯讀查核：
 
 - [Fresh016 RX6 exploratory manifest](../results/operator_campaigns/fresh016_rx6_atomic_live_exploratory_1p1_001/run_01/engine/manifest.json)
   及 [bracketed RX6 manifest](../results/operator_campaigns/fresh016_rx6_baseline_qualification_bracketed_1p1_001/run_02_rx6/engine/manifest.json)
@@ -77,6 +81,51 @@ RX6與RX7.3可以共用證據索引與diagnostic方法，但沒有同一transact
 - [RX7.3 既有錯誤分布](../research/exact4900_candidate_fix/build_abr_cc_successor/reports/fresh_016_rx73_symbol_valid_offline_review_001/REPORT.md)：nominal symbol 5 起大量錯誤、valid mask 一致；未定位同交易 causal origin。
 - [歷史 n73／TX7.3 問題](HELIX_PROGRESS_REPORT_20260710_TO_20260803.md)：2.4 GHz 歷史對照，不能當作 Fresh016／BW_LOW 新配置已驗證。
 
+### 0.5 指定修復到平台總驗收的工作安排
+
+**第一階段：原 PTRS candidate 上板收發驗證。** 接續已準備的固定 profile 與操作流程，確認接收完整性、CRC／BER、payload 及必要的受影響路徑回歸。候選為 `FRESH016_RX6_PTRS_DICTIONARY_SUCCESSOR_001`，BOOT SHA-256 為 `94f36a5a2841d911beb41ef7e97997624141bd61d2c8c33bcf7e1c4b3b44f906`；完整來源見 [10/04 packaging 報告](../research/exact4900_candidate_fix/build_abr_cc_successor/reports/rx6_ptrs_fixed_profile_boot_compatibility_and_packaging_001/REPORT.md)。檔案身分與實板正在執行的映像身分分別記錄。
+
+[10/03 qualification](../research/exact4900_candidate_fix/build_abr_cc_successor/reports/rx6_ptrs_dictionary_fixed_profile_repair_qualification_001/REPORT.md) 的範圍是 BW_LOW／QPSK／n145／490/1024 固定 profile、343 個 PTRS 字典表項修正、66 拍 symbol gap 及同一 DUT 的兩個 reset epochs。修正後 LLR 經固定 Host decoder 得到 TB CRC PASS、payload errors `0/21504`；CE／MMSE 與解碼仍含 Host 模型，未驗證完整 FPGA RX6／AMD SD-FEC、其他 profile 或實體冷開機。舊版本實板失敗與新候選局部通過／實板待驗證分開記錄。
+
+10/7 的第一件事限定為原 PTRS successor、exact 4.900 GHz／BW_LOW／QPSK／n145／490/1024 的收發驗證及必要對照；高階 QAM、BW_HIGH 與全面 split 掃描接續第二階段。通過該任務預先固定的驗收條件後，封存可追溯的 **reference version**，綁定 BOOT SHA、source commit／overlay 與實際 build inputs、profile／waveform、XSim receipts、實板 run／session 及結果。後續改版記錄其明確 successor 關係。Reference 的資格限於已測條件，不由一次成功自動延伸為跨開機或全配置可重現；此 reference 封存目前仍待實板驗收。
+
+**第二階段：各配置的 XSim 矩陣與功能補齊。** 目標涵蓋 QPSK／16QAM／64QAM／256QAM、code rate、BW_LOW／BW_HIGH、TX split 與 RX split 的組合；具體 rate 清單、split 配對及其他 profile 維度在執行前固定。目標內尚未實作的組合保留為待開發／待整合，不能算通過或直接刪除。M-QAM 先稽核既有 IP 的完整性、modulation 設定、LLR 排列／尺度／數量、握手、封包邊界與 LDPC 接口，再決定重用與整合範圍。
+
+大規模執行前先固定 target capability matrix 與各 cell 的設計 contract。能力狀態（例如已實作、`CAPABILITY_PENDING`、contract 待確認）與驗證狀態（可模擬、未測、局部／整合模擬結果、待實板／實板結果）分欄記錄。尚未整合 M-QAM 的 cell 不用 QPSK-only 路徑反覆累積功能 FAIL；若判定組合不合法或不列入目標，需記錄設計依據與目標範圍決策，不能把未實作當作不合法而省略。完整覆蓋指已定義的目標矩陣與測試情境。
+
+每個 profile 核對 waveform、reference、pilot／PTRS 字典及選擇邏輯，再按 DUT 範圍驗證數值、順序、數量與邊界；加入必要的 sparse-valid、backpressure、連續封包、reset/rearm 與配置切換情境。共用 RX 前端驗證使用相應時域輸入；局部後段 replay 明列輸入邊界、Host 替代模型與未覆蓋區段。各段局部 PASS 不自動合併成完整接收鏈 PASS。
+
+XSim 先分層檢查 profile／dictionary／pilot、BW 資料節奏、split routing／byte contract、demapper／LLR、LDPC interface，再涵蓋 READY／backpressure、reset／rearm、multi-packet continuity 與 configuration switching，最後完成 full-chain integration。每批有有限 case 清單、完成／停止點與可接續進度；失敗定位到 stage 後再展開相關 transaction／waveform。
+
+固定 fixture、獨立預期結果、判定器、DUT／source hashes、有限 case 清單及結果摘要，交由腳本批次執行並保留進度。分析集中在失敗與首次分歧；改版依影響範圍重跑，避免每個 case 重新人工判讀全部 log。可重用測試資產，不能將舊 BOOT 的 PASS 標籤直接移植到新版本。時間與 token 成本依實際案例及失敗情況記錄，目前不承諾總工期或加速比例。
+
+每個 case／stage 的小型結構化 receipt 規劃保存：`case_id`／attempt、BOOT／source／build identity、profile（TX/RX split、modulation、rate、BW）、fixture／golden hash、DUT 與模型邊界、simulation stage／結果／分類原因、expected／observed tokens、CRC／BER 及分母、first divergence cycle／signal、artifact paths／log hashes。未測或不適用的 CRC／BER 等欄位標示 null／N/A 與原因，不能填 0 冒充通過；工具失敗與 DUT 功能失敗分開分類。總表按版本與驗證 stage 列出 PASS／FAIL／BLOCKED／NOT_RUN、目標總數與覆蓋分母，保留 blocked／未測項。日常先讀 summary 與失敗 receipts，需要定位才讀完整 logs；本節僅定義後續輸出需求，尚未建立 runner、receipt schema 或矩陣執行結果。
+
+**第三階段：定版實板回歸與完整通訊驗收。** 新的 live-RF carrier 固定 exact **4.900 GHz**，BW、modulation、rate 與 split 依目標矩陣驗證。最終結果對應同一明確交付版本及各 case 的指定操作條件，分別記錄接收完整性、CRC／BER、payload 正確性與重複性。數位功能正確與 RF 可工作範圍分開量測；模擬通過不能抵換對應實板證據，重複次數與門檻於任務執行前決定。
+
+通過相應 XSim 驗證後，先選能檢查共用路徑與配置邊界的代表 cases 上板，再完成最終目標矩陣的實板 campaign。代表案例的成功只支持其覆蓋範圍，其他目標案例持續保留待驗證。
+
+**第四階段：應用線整合。** 候選版本通過應用所需 profile 的回歸後，再評估切換 BOOT／library，接續不同 payload RF P0 與 MP4。完成條件須包含從實際接收資料解碼、CRC／chunk identity、重組、SHA-256、媒體檢查及播放所需證據；固定 payload 成功與離線 round-trip 不抵換 RF MP4 驗收。
+
+### 0.6 任務邊界與三個成果里程碑
+
+| 成果 | 完成意義 |
+|---|---|
+| 指定缺陷修復 | 在指定版本、profile 與操作條件下，原失敗已修復且必要回歸通過；其他功能仍可保留待辦 |
+| 應用交付 | 選定配置下，不同 payload／MP4 經 RF 接收並正確重建、驗證 |
+| 平台全面驗收 | 最終版本完成目標 modulation × rate × BW × TX/RX split 矩陣與定義條件 |
+
+每次任務只固定四項：**唯一問題、版本與證據、完成／停止條件、影響範圍與回歸**。診斷型任務取得能區分假說的證據即可結束，CRC 仍 FAIL 時不得稱通訊已修復；修復型任務驗證目標缺陷及受影響路徑；交付型任務對完整矩陣負責。共用同步、reset、filter 或資料路由的改動須按影響擴大回歸，不能用改動行數代替影響分析。
+
+新增目標不撤回已成立的局部成果；未測案例仍保留未測。新增實驗若反駁原結案範圍，再重開相關缺陷。兩線各自保留版本、build 與輸出；板卡輪流使用，可離線的工作交錯進行。有界任務完成或達停止點後釋放板卡，應用整合階段保留自己的操作時段；具體時間表尚待安排。
+
+### 0.7 本次討論確認的歷史與架構解讀
+
+- 7/22 P01 是接收 **60/60**、CRC **59/60**，第三輪有 `3531/430080` wrong bits；不是少收到一包。歷史 reproducible／baseline claim 已撤回，見 [歷史證據索引](HISTORICAL_EVIDENCE_INDEX.md)。
+- 7 月 TX-side warm-up 與目前原順序 A 的 RX-disabled priming 都在 `enableRX` 前發送；完整流程仍須逐 run 比較初始化、barrier、settle、rearm 與 trigger 順序。completion barrier 不等於 RF idle，也未證明沒有 priming residual；文字更正不改操作順序，見 [7 月週報](WEEKLY_EXPERIMENT_REPORT_20260720_20260724.md) 與 0.1。
+- HELIX LOW／HIGH 使用固定 2048 點 FFT／IFFT 與可旁路的 ×8 filter；LOW 的有效 OFDM 取樣率由 491.52 降至 61.44 MS/s，以有效資料節奏承接，不能將其解讀成 FPGA clock 必定除以 8。這是本架構選擇，並非所有 30 kHz SCS 設計都必須降採樣，見 [BW 路徑稽核](BW_MODE_LOW_SSB_CP_SLOT_FILTER_AUDIT_20260729.md)。
+- 現行 instantiate 的 FPGA demapper 是 QPSK-only；[M-QAM wrapper](../fpga/IP_REPO/IP_demapper_M_QAM_5G_IP/src/demapper_M_QAM_wrp.vhd)、HLS RTL 與 MODORDER 暫存器構成可稽核的候選，尚未證明整合可用。第 51 頁高階 QAM 的 RX7.2x／Host 解碼結果不能證明 RX6 高階 QAM 已支援；該 Host 路徑的失敗也不能全部歸因於 FPGA QPSK-only，見 [歷史能力稽核](OTA_AND_SENSING_NEXT_PLAN_20260718.md)。
+
 ## 1. 共用架構與重用範圍
 
 ```text
@@ -115,11 +164,15 @@ cd /home/lab609/HELIX_Project_My_Develope
 TX/RX split 分開解析，接受 `7.2x`、`6`、`8` 等名稱及既有 `SPLIT...` 名稱。
 接受名稱不表示任意組合都有完整 contract。
 
-| 組合／能力 | implemented / offline validation | live scope／限制 |
+後續矩陣的每個 case 以 BOOT／source 身分、profile、TX/RX split 為識別，分開記錄能力狀態與驗證狀態；各 PASS 附 DUT、fixture／模型、實板條件及分母。下表保留共用工具既有能力與各版本的證據邊界。
+
+| 組合／版本／能力 | 能力狀態與既有離線證據 | 驗證狀態與 live scope／限制 |
 |---|---|---|
 | QPSK n145、TX7.2x→RX7.2x（應用主線） | generation、1740×14、97,440 B、TBS2688 B、3 CB、synthetic decode及檔案重組 PASS；歷史 RF replay CRC PASS | 封存 Fresh016 runner 有同 session A/B 及 RX6 bracket 前後 PASS；共用 adapter 尚未 live smoke，不能外推不同 payload、跨 boot 或 MP4 RF PASS |
 | 共用 CLI／P0／MP4 | prepare→synthetic run→decode→assemble→verify 已通；不同 5-chunk P0 及 2-chunk MP4 SHA exact | actual TX=0；MP4 自動 video decode 已通，ffprobe/ffmpeg SKIP、audio NOT_TESTED、人工播放 NOT_RUN；下一步為 live smoke 準備，工具不重寫 |
-| TX7.2x→RX6、QPSK n145（平台修復） | 已有固定 2,904 B／1 datagram parser、CRC／有效位元 BER、padding 分離與 payload SHA | Fresh016 bracket 中 RX6 CLEAN_CONTENT_FAIL，CB [PASS, FAIL, FAIL]、BER 0.224609375；CE-only 是當前唯一診斷任務，入口／授權待對上 |
+| TX7.2x→RX6、QPSK n145（舊 Fresh016） | 已有固定 2,904 B／1 datagram parser、CRC／有效位元 BER、padding 分離與 payload SHA | Fresh016 bracket 中 RX6 CLEAN_CONTENT_FAIL，CB [PASS, FAIL, FAIL]、BER 0.224609375；這是舊版本結果，不能寫成新 PTRS candidate 已實板失敗 |
+| RX6 PTRS successor、固定 BW_LOW／QPSK／n145／490（BOOT 身分見 0.5） | 已有接收路徑及 343 表項局部修正；candidate BOOT 已產生 | 局部 RTL＋Host bridge 通過，完整 FPGA RX6／SD-FEC 與該候選實板仍待驗證；10/7 起優先接續原上板任務 |
+| 高階 QAM RX6／RX7.3 目標路徑 | 目標內；已有 M-QAM artifact，待相容性稽核與功能整合 | 尚無該整合路徑通過證據；本次未新增 M-QAM 模擬或整合，現行 FPGA QPSK-only 路徑不視為已支援 |
 | RX6 CE-only side-info | 需沿用既定入口確認資料 contract、來源關聯與對 data/control 的影響；歷史 side-info 不自動等於 Fresh016 可用 | 目前沒有本次可用性／判別能力 PASS；不由 CE 正常推論後續數值正確，不以 final BER 重複測試替代觀測 |
 | QPSK n73（下一配置擴展） | 先核對 Fresh016／BW_LOW／TX7.2x→RX7.2x 的 waveform、尺寸、TBS／CB 與 decoder contract | 尚未在此路徑資格化；先 RX7.2x，再 RX7.3／RX6。歷史 TX7.3+n73 問題另列，無修復 claim |
 | QPSK n100、TX7.2x→RX7.2x | 1200×14、67,200 B、TBS1857 B、2 CB；實際生成／synthetic decode CRC PASS、BER0 | LOW 公開 PHY 由 catalog MAT 推導；SSB timing、10392、priming、硬體契約未資格化；HLXAPPV1 application 不支援此 TBS |

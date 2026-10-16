@@ -8,6 +8,7 @@ from threading import Lock
 from typing import Any, Protocol
 
 import numpy as np
+from .phase2_interface import TimeDomainWindow
 
 EVIDENCE_BOUNDARY = (
     "Host exported RX data only. NO RX DATA does not locate an ADC, PSS, "
@@ -73,9 +74,11 @@ class Snapshot:
     constellation_stage: str = "Raw / Pre-equalization constellation (all grid REs)"
     telemetry: dict[str, Any] = field(default_factory=dict)
     errors: tuple[str, ...] = ()
+    rx8: TimeDomainWindow | None = None
+    rx8_spectrum: np.ndarray | None = None  # peak-normalized relative dB, full-rate FFT
 
     def record(self) -> dict[str, Any]:
-        return {
+        result = {
             "source": self.source, "packet_index": self.index, "mode": self.mode,
             "state": self.state, "observed_utc": self.observed_utc,
             "grid_shape": list(self.grid.shape) if self.grid is not None else None,
@@ -83,6 +86,9 @@ class Snapshot:
             "telemetry": self.telemetry, "errors": list(self.errors),
             "evidence_boundary": EVIDENCE_BOUNDARY,
         }
+        if self.telemetry.get("rx_split") == "SPLIT8":
+            result["rx8_samples"] = int(self.rx8.iq.size) if self.rx8 is not None else None
+        return result
 
 
 class SnapshotSource(Protocol):
@@ -105,7 +111,8 @@ class SnapshotRing:
 
     def publish(self, snapshot: Snapshot) -> None:
         # Freeze arrays before sharing them with the GUI.
-        for array in (snapshot.grid, snapshot.cfr, snapshot.equalized):
+        for array in (snapshot.grid, snapshot.cfr, snapshot.equalized, snapshot.rx8_spectrum,
+                      snapshot.rx8.iq if snapshot.rx8 is not None else None):
             if array is not None:
                 array.flags.writeable = False
         with self._lock:
@@ -113,6 +120,8 @@ class SnapshotRing:
             if snapshot.index is not None:
                 self._items.pop((snapshot.source, None), None)
             self._items[key] = snapshot
+            if snapshot.telemetry.get("rx_split") == "SPLIT8":
+                self._items.move_to_end(key)  # explicit RX8 context selection/recovery is current
             while len(self._items) > self.capacity:
                 self._items.popitem(last=False)
                 self.evictions += 1

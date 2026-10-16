@@ -1,8 +1,13 @@
-# Phase 2: RX8 time-domain I/Q and spectrum — DESIGN ONLY
+# RX8 time-domain I/Q: finite capture view and future streaming design
 
-No RX8 acquisition, parser, FFT, RF configuration, RTL, AXI tap, ILA or firmware
-change is implemented in Phase 1. The type-only `RX8WindowSource` protocol in
-`python/helix_monitor/phase2_interface.py` is the future seam.
+As of HELIX_RX_MONITOR_RX8_REPLAY_AND_WATCH_INTEGRATION_001, finite A02 saved
+capture replay/watch uses the existing `TimeDomainWindow`, FileSource worker,
+history and Qt timer. `rx8.py` reuses SHA-pinned qualified parser/metrics and
+validates completed run-context evidence; `rx8_view.py` renders I/Q and relative
+spectrum. See the RX8 commands and limits in [README](../README.md).
+RX7.2x numeric semantics and acquisition are unchanged. No new RF test or
+live-load noninterference validation is implied. The broader continuous
+streaming/decimation design below remains unimplemented.
 
 ```text
 Authorized existing RX8 Host acquisition / saved captures

@@ -12,6 +12,7 @@ from .model import EVIDENCE_BOUNDARY, SnapshotRing
 from .render_data import cfr_view, constellation, grid_magnitude, waterfall
 from .sources import Producer
 from . import theme
+from .rx8_view import RX8View, telemetry_html as rx8_telemetry_html
 
 
 from .telemetry_view import display, telemetry_html
@@ -62,7 +63,11 @@ class MonitorWindow(QtWidgets.QMainWindow):
         layout.addWidget(split, 1)
         graphics = self.graphics = pg.GraphicsLayoutWidget()
         graphics.ci.layout.setSpacing(12)
-        split.addWidget(graphics)
+        self.view_stack = QtWidgets.QStackedWidget()
+        self.view_stack.addWidget(graphics)
+        self.rx8_view = RX8View()
+        self.view_stack.addWidget(self.rx8_view)
+        split.addWidget(self.view_stack)
         self.plots = {}
         self.grid_image, self.grid_bar = self.image_panel(graphics, "Frequency grid |X[k,l]|", 0, 0, "OFDM symbol index")
         self.magnitude_plot = graphics.addPlot(row=0, col=1, title="Grid magnitude |X[k]|")
@@ -156,42 +161,53 @@ class MonitorWindow(QtWidgets.QMainWindow):
                                         "ARTIFACT ERROR" if snapshot.errors else "TRANSPORT")
                 lifecycle_label = "NO DATA / NO RX DATA" if lifecycle_state == "NO DATA" else lifecycle_state
                 self.banner.setText(
-                    f"{snapshot.mode}  |  {lifecycle_label}  |  {processing_stage}  |  "
+                    ("HISTORY / STALE  |  " if offset else "") + f"{snapshot.mode}  |  {lifecycle_label}  |  {processing_stage}  |  "
                     f"{snapshot.state}  |  Packet {display(snapshot.index)}")
                 self.banner.setStyleSheet(theme.banner_style(lifecycle_state))
-                self.source_label.setText(f"Source: {snapshot.source}\nCFR: {snapshot.cfr_kind}")
-                self.set_image(self.grid_image, self.grid_bar, np.abs(snapshot.grid).T if snapshot.grid is not None else None)
-                self.plots[self.grid_image].setTitle("RX7.2x frequency grid magnitude" if snapshot.grid is not None else "Frequency grid — N/A")
-                mag = grid_magnitude(snapshot, None if self.average.isChecked() else self.symbol.value())
-                self.magnitude_curve.setData([] if mag is None else mag)
-                self.magnitude_plot.setTitle("Grid magnitude — mean |X| across symbols" if self.average.isChecked() else f"Grid magnitude — symbol {self.symbol.value()}")
-                points = constellation(snapshot)
-                self.scatter.setData(points.real, points.imag)
-                self.scatter_plot.setTitle(snapshot.constellation_stage if points.size else "Constellation — N/A")
-                channel = cfr_view(snapshot, self.symbol.value())
-                self.cfr_magnitude_curve.setData([] if channel is None else np.abs(channel))
-                self.cfr_magnitude_plot.setTitle(f"CFR magnitude — symbol {self.symbol.value()}" if channel is not None else "CFR magnitude — N/A")
-                self.cfr_magnitude_plot.setLabel("left", "Producer counts" if snapshot.cfr_kind.startswith("Exported") else "Normalized |H|")
-                phase = np.angle(channel) if channel is not None else np.array([])
-                if self.unwrap.isChecked():
-                    phase = np.unwrap(phase)
-                self.phase_curve.setData(phase)
-                self.phase_plot.setTitle("CFR phase — " + ("unwrap" if self.unwrap.isChecked() else "raw angle") if channel is not None else "CFR phase — N/A")
-                rows, indices = waterfall(history[:selected + 1], self.waterfall_type.currentIndex() == 1)
-                self.set_image(self.waterfall_image, self.waterfall_bar, rows)
-                self.plots[self.waterfall_image].setTitle(self.waterfall_type.currentText() + (" — mean magnitude" if rows is not None else " — N/A"))
-                step = max(1, len(indices) // 8)
-                self.plots[self.waterfall_image].getAxis("left").setTicks([[(i, display(indices[i])) for i in range(0, len(indices), step)]])
-                all_values = {"latest_packet_index": history[-1].index,
-                              "displayed_packet_index": snapshot.index,
-                              "monitor_observed_utc": snapshot.observed_utc, **snapshot.telemetry}
-                values = all_values
-                prior_stamps = [s.telemetry.get("last_data_monotonic_ns") for s in history[:selected + 1]]
-                prior_stamps = [stamp for stamp in prior_stamps if stamp is not None]
-                values["last_data_stamp_in_retained_history_ns"] = prior_stamps[-1] if prior_stamps else None
-                scroll = self.telemetry.verticalScrollBar().value()
-                self.telemetry.setHtml(telemetry_html(values, snapshot.errors))
-                self.telemetry.verticalScrollBar().setValue(scroll)
+                is_rx8 = snapshot.telemetry.get("rx_split") == "SPLIT8"
+                self.view_stack.setCurrentIndex(1 if is_rx8 else 0)
+                for control in (self.symbol, self.average, self.unwrap, self.waterfall_type):
+                    control.setVisible(not is_rx8)
+                if is_rx8:
+                    self.source_label.setText(f"Run: {snapshot.telemetry.get('run_id', 'N/A')} | Saved RX8 replay | Independent captured window")
+                    self.rx8_view.render(snapshot)
+                    scroll = self.telemetry.verticalScrollBar().value()
+                    self.telemetry.setHtml(rx8_telemetry_html(snapshot))
+                    self.telemetry.verticalScrollBar().setValue(scroll)
+                else:
+                    self.source_label.setText(f"Source: {snapshot.source}\nCFR: {snapshot.cfr_kind}")
+                    self.set_image(self.grid_image, self.grid_bar, np.abs(snapshot.grid).T if snapshot.grid is not None else None)
+                    self.plots[self.grid_image].setTitle("RX7.2x frequency grid magnitude" if snapshot.grid is not None else "Frequency grid — N/A")
+                    mag = grid_magnitude(snapshot, None if self.average.isChecked() else self.symbol.value())
+                    self.magnitude_curve.setData([] if mag is None else mag)
+                    self.magnitude_plot.setTitle("Grid magnitude — mean |X| across symbols" if self.average.isChecked() else f"Grid magnitude — symbol {self.symbol.value()}")
+                    points = constellation(snapshot)
+                    self.scatter.setData(points.real, points.imag)
+                    self.scatter_plot.setTitle(snapshot.constellation_stage if points.size else "Constellation — N/A")
+                    channel = cfr_view(snapshot, self.symbol.value())
+                    self.cfr_magnitude_curve.setData([] if channel is None else np.abs(channel))
+                    self.cfr_magnitude_plot.setTitle(f"CFR magnitude — symbol {self.symbol.value()}" if channel is not None else "CFR magnitude — N/A")
+                    self.cfr_magnitude_plot.setLabel("left", "Producer counts" if snapshot.cfr_kind.startswith("Exported") else "Normalized |H|")
+                    phase = np.angle(channel) if channel is not None else np.array([])
+                    if self.unwrap.isChecked():
+                        phase = np.unwrap(phase)
+                    self.phase_curve.setData(phase)
+                    self.phase_plot.setTitle("CFR phase — " + ("unwrap" if self.unwrap.isChecked() else "raw angle") if channel is not None else "CFR phase — N/A")
+                    rows, indices = waterfall(history[:selected + 1], self.waterfall_type.currentIndex() == 1)
+                    self.set_image(self.waterfall_image, self.waterfall_bar, rows)
+                    self.plots[self.waterfall_image].setTitle(self.waterfall_type.currentText() + (" — mean magnitude" if rows is not None else " — N/A"))
+                    step = max(1, len(indices) // 8)
+                    self.plots[self.waterfall_image].getAxis("left").setTicks([[(i, display(indices[i])) for i in range(0, len(indices), step)]])
+                    all_values = {"latest_packet_index": history[-1].index,
+                                  "displayed_packet_index": snapshot.index,
+                                  "monitor_observed_utc": snapshot.observed_utc, **snapshot.telemetry}
+                    values = all_values
+                    prior_stamps = [s.telemetry.get("last_data_monotonic_ns") for s in history[:selected + 1]]
+                    prior_stamps = [stamp for stamp in prior_stamps if stamp is not None]
+                    values["last_data_stamp_in_retained_history_ns"] = prior_stamps[-1] if prior_stamps else None
+                    scroll = self.telemetry.verticalScrollBar().value()
+                    self.telemetry.setHtml(telemetry_html(values, snapshot.errors))
+                    self.telemetry.verticalScrollBar().setValue(scroll)
                 self.statusBar().showMessage(f"History {len(history)}/{self.ring.capacity}; evicted display snapshots {evictions}; observed revisions {revision}")
             if self.producer.error:
                 raise RuntimeError(self.producer.error)

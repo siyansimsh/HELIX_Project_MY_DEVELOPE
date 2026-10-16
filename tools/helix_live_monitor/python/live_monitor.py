@@ -26,6 +26,8 @@ def arguments() -> argparse.Namespace:
                       help="Read-only folder watch; target may appear after monitor startup")
     mode.add_argument("--follow-latest", type=Path, metavar="CANONICAL_RESULT_ROOT",
                       help="Follow the highest numeric direct run_N directory")
+    mode.add_argument("--watch-contexts", type=Path, metavar="RX8_CONTEXT_LIST_JSON",
+                      help="Read-only RX8 watch of the last explicitly listed RUN_BINDING.json")
     mode.add_argument("--synthetic", action="store_true", help="Clearly labeled parser-independent QPSK/CFR demo")
     parser.add_argument("--fps", type=float, default=20, help="GUI rate and default replay rate (default: 20)")
     parser.add_argument("--interval-ms", type=float, help="Producer replay/watch interval; independent of GUI FPS")
@@ -33,6 +35,8 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--history", type=int, default=64, help="Bounded slot history, 1..256 (default: 64)")
     parser.add_argument("--log-level", choices=["DEBUG", "INFO", "WARNING", "ERROR"], default="INFO")
     parser.add_argument("--contract", type=Path, help="Explicit monitor-only JSON profile before manifest exists")
+    parser.add_argument("--split", choices=["auto", "RX7.2x", "RX8"], default="auto",
+                        help="RX8 uses sealed run context; use explicit RX8 before watch target exists")
     parser.add_argument("--headless", action="store_true", help="Parse and log without Qt")
     parser.add_argument("--frames", type=int, default=0, help="Stop after N published snapshots (0: unlimited / end of replay)")
     parser.add_argument("--duration-seconds", type=float, help="Stop observer after this duration; no experiment control")
@@ -47,7 +51,7 @@ def arguments() -> argparse.Namespace:
         value = getattr(args, name)
         if value is not None and (not math.isfinite(value) or value <= 0):
             parser.error(f"--{name.replace('_', '-')} must be finite and positive")
-    if (args.watch or args.follow_latest) and args.fast:
+    if (args.watch or args.follow_latest or args.watch_contexts) and args.fast:
         parser.error("--fast is only for replay/synthetic; watch must be paced")
     if args.screenshot and (args.headless or not args.exit_on_complete):
         parser.error("--screenshot requires GUI and --exit-on-complete")
@@ -66,8 +70,8 @@ def main() -> int:
                         handlers=[logging.FileHandler(output / "monitor.log"), logging.StreamHandler()])
     config = {key: str(value.resolve()) if isinstance(value, Path) else value for key, value in vars(args).items()}
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
-    source = args.watch or args.follow_latest or args.replay
-    selected_mode = ("synthetic" if args.synthetic else "follow_latest" if args.follow_latest
+    source = args.watch or args.watch_contexts or args.follow_latest or args.replay
+    selected_mode = ("synthetic" if args.synthetic else "watch_contexts" if args.watch_contexts else "follow_latest" if args.follow_latest
                      else "watch" if args.watch else "replay")
     (output / "source.json").write_text(json.dumps({"source_experiment_path": str(source.resolve()) if source else None,
                                                    "mode": selected_mode}, indent=2) + "\n")
@@ -83,9 +87,29 @@ def main() -> int:
         if args.replay and not source.is_dir():
             raise ValueError(f"Replay directory does not exist: {source}")
         supplied = read_json(args.contract) if args.contract else None
-        if supplied:
+        use_rx8 = args.split == "RX8" or bool(args.watch_contexts)
+        if args.split == "auto" and source and source.is_dir():
+            if (source / "RUN_BINDING.json").exists():
+                use_rx8 = True  # RX8 adapter validates the explicit split/case; fail closed.
+            else:
+                for manifest in (source / "manifest.json", source / "engine/manifest.json"):
+                    try:
+                        if manifest.is_file() and read_json(manifest).get("phy", {}).get("rx_split") == "SPLIT8":
+                            use_rx8 = True
+                    except (OSError, ValueError):
+                        pass  # watcher/parser owns partial-file errors; preserve RX7.2x startup behavior
+        if use_rx8 and (supplied or args.follow_latest or args.synthetic or args.split == "RX7.2x"):
+            raise ValueError("RX8 requires replay/watch run context or --watch-contexts; no grid --contract/synthetic/follow-latest")
+        if supplied and not use_rx8:
             GridContract.from_manifest(supplied)
-        if args.synthetic:
+        if use_rx8:
+            from helix_monitor.rx8 import RX8Readers, RX8Parser, RX8ContextSource
+            readers = RX8Readers()
+            (output / "parser_provenance.json").write_text(json.dumps(readers.provenance, indent=2) + "\n")
+            producer_source = (RX8ContextSource(source, readers, args.history) if args.watch_contexts else
+                               FileSource(RX8Parser(source, readers, "REPLAY WATCH (saved files)" if args.watch else "OFFLINE REPLAY"),
+                                          bool(args.watch), args.history))
+        elif args.synthetic:
             producer_source = SyntheticSource()
         else:
             readers = CanonicalReaders()

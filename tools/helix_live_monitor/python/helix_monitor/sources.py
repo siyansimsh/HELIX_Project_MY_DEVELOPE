@@ -64,7 +64,7 @@ class FileSource:
         self._published = {k: v for k, v in self._published.items() if k in selected}
         snapshots = []
         for index in indices:
-            paths = self.parser.paths(index) if index is not None else [self.parser.root / "manifest.json"]
+            paths = self.parser.paths(index) if index is not None or getattr(self.parser, "context_based", False) else [self.parser.root / "manifest.json"]
             current = tuple(signature(path) for path in paths)
             if self._candidate.get(index) != current:
                 self._candidate[index] = current
@@ -204,18 +204,19 @@ class Producer(Thread):
         self.error: str | None = None
         self.emitted = 0
         self.timeout_count = self.malformed_count = 0
-        self._counted: OrderedDict[int | None, tuple[bool, bool]] = OrderedDict()
+        self._counted: OrderedDict[tuple[str, int | None], tuple[bool, bool]] = OrderedDict()
 
     def run(self) -> None:
         try:
             while not self.stop_event.is_set():
                 for snapshot in self.source.poll():
-                    was_timeout, was_bad = self._counted.get(snapshot.index, (False, False))
+                    key = (snapshot.source, snapshot.index)
+                    was_timeout, was_bad = self._counted.get(key, (False, False))
                     is_timeout = str(snapshot.telemetry.get("transport_status", snapshot.state)).startswith("timeout")
                     is_bad = bool(snapshot.errors) and snapshot.state != "files_changing"
                     self.timeout_count += int(is_timeout and not was_timeout)
                     self.malformed_count += int(is_bad and not was_bad)
-                    self._counted[snapshot.index] = (was_timeout or is_timeout, was_bad or is_bad)
+                    self._counted[key] = (was_timeout or is_timeout, was_bad or is_bad)
                     while len(self._counted) > 256:
                         self._counted.popitem(last=False)
                     snapshot = replace(snapshot, telemetry={**snapshot.telemetry,

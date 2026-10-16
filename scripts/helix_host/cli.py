@@ -32,6 +32,9 @@ def main(argv=None):
     pp=sub.add_parser('decode');pp.add_argument('--run',required=True)
     app=sub.add_parser('app').add_subparsers(dest='action',required=True)
     pp=app.add_parser('prepare');common_profile(pp);pp.add_argument('--input',required=True);pp.add_argument('--kind',choices=('bytes','mp4'),required=True);pp.add_argument('--max-chunks',type=int,default=256)
+    pp=app.add_parser('rf-bridge',help='sealed two-chunk successor MP4 bridge; no implicit live authority')
+    pp.add_argument('bridge_mode',choices=('describe','authorization-template','preflight-live','execute-live'))
+    pp.add_argument('--batch-id');pp.add_argument('--authorization');pp.add_argument('--output')
     for name in ('assemble','verify','play'):
         pp=app.add_parser(name);pp.add_argument('--run',required=True)
         if name=='assemble':pp.add_argument('--analysis')
@@ -49,6 +52,9 @@ def main(argv=None):
             path=analysis.decode(a.run)
             summary=load(path/('normalized_summary.json' if (path/'normalized_summary.json').exists() else 'summary.json'))
             print(analysis.terminal_summary(summary))
+        elif a.action=='rf-bridge':
+            from . import mp4_bridge
+            path=mp4_bridge.main(a)
         elif a.action=='prepare':path=application.prepare(a.input,a.kind,request(a),a.output,a.max_chunks)
         elif a.action=='assemble':path=application.assemble(a.run,a.analysis)
         elif a.action=='verify':
@@ -56,5 +62,5 @@ def main(argv=None):
         else:print(json.dumps(application.play(a.run,a.dry_run),indent=2));return 0
         print(path);return 0
     except (ContractError,ValueError,OSError,KeyError) as error:
-        live_attempt=getattr(a,'execute_live',False) and not str(getattr(error,'code','')).startswith('LIVE_')
+        live_attempt=(getattr(a,'execute_live',False) or getattr(a,'bridge_mode',None)=='execute-live') and not str(getattr(error,'code','')).startswith('LIVE_')
         print(json.dumps(dict(status='FAIL',error=str(error),actual_tx_reservations='SEE_ARCHIVE_LEDGER' if live_attempt else 0,hardware_accessed='SEE_ARCHIVE_LEDGER' if live_attempt else False)),file=sys.stderr);return 2

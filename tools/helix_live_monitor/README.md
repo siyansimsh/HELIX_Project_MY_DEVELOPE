@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Observe RX7.2x data already exported at the HELIX Host boundary, while an
+Observe RX7.2x and qualified finite RX8 data already exported at the HELIX Host boundary, while an
 independent receiver owns acquisition. Replay and synthetic development need
 no ZCU208 and perform no RF transmission. This tool does not fix the exact
 4.900 GHz timeout or diagnose unexported FPGA stages.
@@ -22,8 +22,54 @@ CFR, fixed-decoder metrics and frequency/CFR waterfall. Canonical
 `run_N/engine` + `run_N/decode` publication is supported without changing the
 capture process.
 
-**Phase 2:** RX8 I/Q + Spectrum — interface and design only. See
+**RX8 finite capture view:** saved A02 replay and read-only context watch,
+I/Q time traces/zoom/scatter, relative spectrum and qualified digital metrics.
+This is offline display/update validation; live observer load is not validated.
+Continuous RX8 streaming remains design only. See
 [PHASE2_RX8_PLAN.md](docs/PHASE2_RX8_PLAN.md).
+
+### RX8 saved capture replay and watch
+
+From the repository root, replay the sealed first capture:
+
+```bash
+tools/helix_live_monitor/.venv/bin/python -B tools/helix_live_monitor/python/live_monitor.py \
+  --split RX8 --replay results/operator_campaigns/HELIX_BATCH_A_A02_RX8_HOST_INTEGRATION_001/A02_RX8_FIRST_LIVE_001
+```
+
+Replace `--replay` with `--watch` for the same explicit run directory. For
+different run IDs, use `--watch-contexts /absolute/path/contexts.json`, where
+the JSON is `{"run_contexts": ["/absolute/run/RUN_BINDING.json", ...]}`. The last
+entry selects the current attempt; publish list updates atomically. This is an
+explicit current-run selector, not an acquisition scheduler or archive crawler.
+Use `--split RX8` when a single watched run has not appeared yet. Close the
+window to stop the observer; no acquisition authority is created.
+
+RX8 waits for final `RUN_RESULT`, completed/hash-matched `PCAP_OBSERVER`,
+manifest, transport/exit receipts and associated visibility evidence. Full
+PCAP RX payloads must match raw; a raw file of the right size is insufficient.
+No-data/errors clear current plots and metrics. Selecting older captures is
+labeled `HISTORY / STALE`. The saved capture time and monitor parse time remain
+separate, and each capture has its own local time axis.
+
+The 123,776-byte, 30,944-sample `I0,I1,Q0,Q1` Q15 parser is SHA-pinned in
+`config/rx8_sources.json`; numeric I retains marker bit0. A02's 61.44 MS/s rate
+is bound to its plan SHA and parent contract. Unknown rates remain N/A and
+disable physical-unit axes. Time/frequency selectors switch samples/µs and
+cycles/sample/MHz. Spectrum uses the first 16,384 full-rate samples, Hann,
+`20*log10(max(abs(FFT)/peak, 1e-6))`: relative dB, not dBFS/dBm/PSD.
+Scatter drawing may select points; statistics and FFT never use drawing data.
+
+Offline worker/GUI update validation with saved-data copies (new output only):
+
+```bash
+QT_QPA_PLATFORM=offscreen tools/helix_live_monitor/.venv/bin/python -B \
+  tools/helix_live_monitor/scripts/validate_rx8_watch.py \
+  --output tools/helix_live_monitor/output/rx8_watch_offline_new
+```
+
+These are REPLAY operations, not new RF tests. RX-disabled priming produces
+no RX8 view; RX7.3 LLR and RX6 bits are not accepted as time-domain I/Q.
 
 ## Architecture
 
