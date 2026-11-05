@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen HELIX P0 application-byte framing helpers.
+"""HELIX P0 framing with frozen wire semantics and explicit TB sizes.
 
 This module intentionally implements only the P0 protocol/fixture boundary.
 It does not access the RFSoC, invoke MATLAB, transmit a waveform, or provide a
@@ -56,6 +56,17 @@ class P0ProtocolError(ValueError):
         super().__init__(f"{code}: {message}")
         self.code = code
         self.message = message
+
+
+def payload_capacity_for(tb_size: int = TB_SIZE) -> int:
+    """Derive capacity from an explicit caller contract, never received bytes.
+
+    The default remains the frozen QPSK fixture. The payload_length wire field
+    is uint16 and the 64-byte header layout is identical for every size.
+    """
+    if type(tb_size) is not int or not HEADER_SIZE < tb_size <= HEADER_SIZE + 0xFFFF:
+        raise P0ProtocolError("INVALID_TB_CONTRACT", "TB size must leave a uint16 payload after the 64-byte header")
+    return tb_size - HEADER_SIZE
 
 
 @dataclasses.dataclass(frozen=True)
@@ -200,7 +211,7 @@ def _verify_payload_crc(header: Header, payload: bytes) -> None:
         )
 
 
-def _validate_priming_fields(header: Header) -> None:
+def _validate_priming_fields(header: Header, capacity: int) -> None:
     magic_marks_priming = header.magic == PRIMING_MAGIC
     flag_marks_priming = bool(header.flags & FLAG_PRIMING)
     if magic_marks_priming != flag_marks_priming:
@@ -214,7 +225,7 @@ def _validate_priming_fields(header: Header) -> None:
         "file_id": b"\x00" * 16,
         "chunk_index": PRIMING_CHUNK_INDEX,
         "total_chunks": 0,
-        "payload_length": PAYLOAD_CAPACITY,
+        "payload_length": capacity,
         "reserved0": 0,
         "original_file_size": 0,
         "reserved1": 0,
@@ -227,7 +238,7 @@ def _validate_priming_fields(header: Header) -> None:
             )
 
 
-def _validate_data_fields(header: Header, tail: bytes) -> None:
+def _validate_data_fields(header: Header, tail: bytes, capacity: int) -> None:
     if header.magic != DATA_MAGIC:
         raise P0ProtocolError("INVALID_MAGIC", f"unexpected magic {header.magic!r}")
     if header.flags & FLAG_PRIMING:
@@ -246,12 +257,12 @@ def _validate_data_fields(header: Header, tail: bytes) -> None:
         )
     if header.original_file_size == 0:
         raise P0ProtocolError("INVALID_ORIGINAL_SIZE", "original size must be nonzero")
-    if not 1 <= header.payload_length <= PAYLOAD_CAPACITY:
+    if not 1 <= header.payload_length <= capacity:
         raise P0ProtocolError(
             "INVALID_PAYLOAD_LENGTH", f"invalid payload length {header.payload_length}"
         )
 
-    expected_chunks = math.ceil(header.original_file_size / PAYLOAD_CAPACITY)
+    expected_chunks = math.ceil(header.original_file_size / capacity)
     if header.total_chunks != expected_chunks:
         raise P0ProtocolError(
             "TOTAL_CHUNKS_INVARIANT",
@@ -265,9 +276,9 @@ def _validate_data_fields(header: Header, tail: bytes) -> None:
         )
     expected_payload = (
         header.original_file_size
-        - PAYLOAD_CAPACITY * (header.total_chunks - 1)
+        - capacity * (header.total_chunks - 1)
         if is_last
-        else PAYLOAD_CAPACITY
+        else capacity
     )
     if header.payload_length != expected_payload:
         raise P0ProtocolError(
@@ -280,7 +291,7 @@ def _validate_data_fields(header: Header, tail: bytes) -> None:
         )
 
 
-def validate_transport_block(raw: bytes) -> ValidatedTransportBlock:
+def validate_transport_block(raw: bytes, *, tb_size: int = TB_SIZE) -> ValidatedTransportBlock:
     """Validate one TB using the frozen priming-before-data order.
 
     Ordering is: fixed TB length, parse magic/flags, header CRC, priming
@@ -288,9 +299,10 @@ def validate_transport_block(raw: bytes) -> ValidatedTransportBlock:
     invariants, then payload CRC.
     """
 
-    if len(raw) != TB_SIZE:
+    capacity = payload_capacity_for(tb_size)
+    if len(raw) != tb_size:
         raise P0ProtocolError(
-            "INVALID_TB_LENGTH", f"expected {TB_SIZE} bytes, received {len(raw)}"
+            "INVALID_TB_LENGTH", f"expected {tb_size} bytes, received {len(raw)}"
         )
     header_bytes = raw[:HEADER_SIZE]
     header = unpack_header(header_bytes)
@@ -302,7 +314,7 @@ def validate_transport_block(raw: bytes) -> ValidatedTransportBlock:
 
     # Priming classification is deliberately before every data invariant.
     if magic_marks_priming or flag_marks_priming:
-        _validate_priming_fields(header)
+        _validate_priming_fields(header, capacity)
         _verify_common_header(header)
         payload = payload_area[: header.payload_length]
         _verify_payload_crc(header, payload)
@@ -311,23 +323,24 @@ def validate_transport_block(raw: bytes) -> ValidatedTransportBlock:
     _verify_common_header(header)
     payload = payload_area[: header.payload_length]
     tail = payload_area[header.payload_length :]
-    _validate_data_fields(header, tail)
+    _validate_data_fields(header, tail, capacity)
     _verify_payload_crc(header, payload)
     return ValidatedTransportBlock("data", header, payload, raw)
 
 
-def _build_tb(header: Header, payload: bytes) -> bytes:
+def _build_tb(header: Header, payload: bytes, *, tb_size: int = TB_SIZE) -> bytes:
+    capacity = payload_capacity_for(tb_size)
     if len(payload) != header.payload_length:
         raise P0ProtocolError(
             "PAYLOAD_LENGTH_MISMATCH",
             f"header says {header.payload_length}, received {len(payload)}",
         )
-    if len(payload) > PAYLOAD_CAPACITY:
+    if len(payload) > capacity:
         raise P0ProtocolError("PAYLOAD_TOO_LARGE", "payload exceeds P0 capacity")
     header = dataclasses.replace(header, payload_crc32=crc32_iso_hdlc(payload))
-    raw = pack_header(header) + payload + b"\x00" * (PAYLOAD_CAPACITY - len(payload))
+    raw = pack_header(header) + payload + b"\x00" * (capacity - len(payload))
     # Validate our own output so no invalid TB can leave this helper.
-    validate_transport_block(raw)
+    validate_transport_block(raw, tb_size=tb_size)
     return raw
 
 
@@ -338,6 +351,7 @@ def pack_data_tb(
     chunk_index: int,
     total_chunks: int,
     original_file_size: int,
+    tb_size: int = TB_SIZE,
 ) -> bytes:
     flags = FLAG_LAST if chunk_index == total_chunks - 1 else 0
     return _build_tb(
@@ -357,14 +371,16 @@ def pack_data_tb(
             payload_crc32=0,
         ),
         payload,
+        tb_size=tb_size,
     )
 
 
-def pack_priming_tb(payload: bytes) -> bytes:
-    if len(payload) != PAYLOAD_CAPACITY:
+def pack_priming_tb(payload: bytes, *, tb_size: int = TB_SIZE) -> bytes:
+    capacity = payload_capacity_for(tb_size)
+    if len(payload) != capacity:
         raise P0ProtocolError(
             "INVALID_PRIMING_PAYLOAD_LENGTH",
-            f"priming payload must be {PAYLOAD_CAPACITY} bytes",
+            f"priming payload must be {capacity} bytes",
         )
     return _build_tb(
         Header(
@@ -375,7 +391,7 @@ def pack_priming_tb(payload: bytes) -> bytes:
             file_id=b"\x00" * 16,
             chunk_index=PRIMING_CHUNK_INDEX,
             total_chunks=0,
-            payload_length=PAYLOAD_CAPACITY,
+            payload_length=capacity,
             reserved0=0,
             original_file_size=0,
             reserved1=0,
@@ -383,6 +399,7 @@ def pack_priming_tb(payload: bytes) -> bytes:
             payload_crc32=0,
         ),
         payload,
+        tb_size=tb_size,
     )
 
 
@@ -492,12 +509,13 @@ def _cross_chunk_key(block: ValidatedTransportBlock) -> tuple[Any, ...]:
 
 def collect_data_chunks(
     raw_transport_blocks: Iterable[bytes],
+    *, tb_size: int = TB_SIZE,
 ) -> tuple[list[ValidatedTransportBlock], int]:
     by_index: dict[int, ValidatedTransportBlock] = {}
     duplicate_count = 0
     expected_key: tuple[Any, ...] | None = None
     for raw in raw_transport_blocks:
-        block = validate_transport_block(raw)
+        block = validate_transport_block(raw, tb_size=tb_size)
         if block.classification == "priming":
             raise P0ProtocolError("PRIMING_IN_ASSEMBLER", "priming never enters assembler")
         key = _cross_chunk_key(block)
@@ -712,6 +730,7 @@ def assemble_anti_copy(
     received_manifest_path: Path,
     decoded_tbs_dir: Path,
     output_path: Path,
+    tb_size: int = TB_SIZE,
 ) -> AssemblyResult:
     """Assemble only validated decoded TBs using a sanitized profile.
 
@@ -720,6 +739,7 @@ def assemble_anti_copy(
     used for identity.
     """
 
+    capacity = payload_capacity_for(tb_size)
     isolation_root = assembly_profile_path.parent.resolve()
     if assembly_profile_path.is_symlink() or received_manifest_path.is_symlink():
         raise P0ProtocolError("ANTI_COPY_PATH", "manifest symlinks are forbidden")
@@ -736,6 +756,12 @@ def assemble_anti_copy(
     manifest = _load_json(received_manifest_path)
     if profile.get("schema_version") != 1:
         raise P0ProtocolError("INVALID_ASSEMBLY_PROFILE", "unsupported schema")
+    protocol = profile.get("protocol")
+    if protocol is not None or tb_size != TB_SIZE:
+        expected_protocol = dict(header_size=HEADER_SIZE,
+                                 transport_block_size=tb_size, payload_capacity=capacity)
+        if not isinstance(protocol, dict) or any(protocol.get(k) != v for k, v in expected_protocol.items()):
+            raise P0ProtocolError("ASSEMBLY_FRAMING_CONFLICT", "assembly profile differs from explicit TB/header/capacity contract")
     digest = str(profile.get("profile_digest_identifier", ""))
     manifest_digest = str(manifest.get("profile_digest_identifier", ""))
     if manifest_digest != digest:
@@ -752,7 +778,7 @@ def assemble_anti_copy(
         raise P0ProtocolError("NO_DATA_CHUNKS", "decoded_valid_TBs is empty")
     if any(path.is_symlink() for path in paths):
         raise P0ProtocolError("ANTI_COPY_PATH", "decoded TB symlinks are forbidden")
-    blocks, duplicate_count = collect_data_chunks(path.read_bytes() for path in paths)
+    blocks, duplicate_count = collect_data_chunks((path.read_bytes() for path in paths), tb_size=tb_size)
 
     first = blocks[0].header
     checks = {

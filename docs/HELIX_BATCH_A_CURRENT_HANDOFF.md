@@ -1,6 +1,10 @@
 # HELIX Batch A — Current Handoff
 
-2026-10-16最新Host結果見第21節及 [三塊有聲整合 REPORT](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/REPORT.md)：**MP4_THREE_CHUNK_AV_HOST_READY／LIVE_NOT_EXECUTED**。7,708-byte有聲片三塊fresh decode、CRC／identity、SHA exact與原生影音解碼完成；尚待人工聽看。**最終 MP4 Demo：30 秒／480p／有聲／TX7.2x→RX7.2x／逐步支援 16QAM、64QAM／最終即時串流。** 四項目標及下一步見 [現行roadmap](HELIX_CURRENT_ROADMAP.md)。本輪無新RF，以下各節的歷史實板結果與額度不變，較早「目前」狀態以各節日期為準。
+2026-10-20 00:44最新實板結果：candidate_007以新動態Batch ID `HELIX16QAM_10DB_CHUNK1_RECHECK_005`完成唯一1＋1 acquisition嘗試，**`CONTROL_FAIL`／triggerRX回覆逾時或短回覆**。PCAP RX端點13筆／97,444 bytes，形狀不符；沒有保存合法raw，worker初始化1次但decode0筆，CRC／identity／前八個symbols異常是否重現均N/A。實際1 acquisition／2 TX reservations／2 triggerTX／1 triggerRX／0 retry，249 board commands；claim已消耗。原cleanup最後送出enableRX0，但cleanup_ok=false、無獨立RX-disabled確認；PCAP／worker已結束、Host lock已釋放。詳見 [live補充報告](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/LIVE_RESULT_SUPPLEMENT.md)；本批已停止，不追加RF或重組。
+
+2026-10-20 Host入口修補已結案：candidate_007動態Batch ID及9項局部檢查保留，**同一binary可重用於不同合法的原Chunk1／10 dB單筆批次**；上述新RF批次直接沿用封存binary，沒有再次編譯或重跑Host smoke。candidate_006、舊pins及原始evidence未改。身分與操作入口見 [candidate_007 REPORT](../research/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/acquisition_candidate_007/REPORT.md)；其中LIVE_NOT_EXECUTED是該Host修補階段的歷史狀態。
+
+2026-10-19 23:33前筆MP4實板狀態見第31節及 [live result supplement](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/LIVE_RESULT_SUPPLEMENT.md)：`HELIX16QAM_10DB_CHUNK1_004` 完整收到97,440 bytes／12包、PCAP/raw一致，但fresh **CB CRC 0/6、TB CRC FAIL**；沒有DATA_READY／ACCEPT，worker STOP_FAILED退出，0 retry。先前10 dB原Chunk0 PASS_ONCE保留，未重跑。兩塊影片尚未完成，正式assembler目前也不支援跨batch來源重組。**最終 MP4 Demo：30秒／480p／有聲／TX7.2x→RX7.2x／逐步支援16QAM、64QAM／最終即時串流。** 歷史結果與已消耗額度不變。
 
 更新：2026-10-15 16:09（Asia/Taipei）。**A01／A02 保留既有 PASS_ONCE；MP4 Chunk 0 timeout 後，另獲授權的一筆純 canonical TX7.2x→RX7.2x 也為 timeout_no_data，詳第 12、13 節。**兩筆各自實際用量 1 process／2 TX reservations／2 triggerTX／1 triggerRX，均已停止、無 retry。MP4 Chunk 1 未啟動。沿用 operator 約 15:37 重新上電後的新 successor session；未恢復舊額度。原始 evidence／歷史結果均未改寫。
 
@@ -227,3 +231,116 @@ PCAP 最後 control=`enableRX 0`；沒有獨立 disabled-state readback。15:53:
 保存live raw的Host效能比較：兩塊各啟MATLAB共18.3014s，同process連續兩塊9.0928s，4/4 CRC與bytes相符；warm第二塊packet-only0.1996s，樣本數有限，尚非持續goodput。16QAM隔離gain候選已完成5,379-byte numerical round-trip、CB6/6、TB及SHA PASS，但正式resolver仍BLOCKED_UNCHANGED，HLXAPPV1容量／LOW同步／10392／live資格未完成。Native FPGA QPSK-only不等同RX7.2x Host demapping限制。
 
 **最終 MP4 Demo：30 秒／480p／有聲／TX7.2x→RX7.2x／逐步支援 16QAM、64QAM／最終即時串流。** 本次短片不算最終串流。完整source diff、receipts、原生播放命令、latency及30秒碼率／容量／chunk預算見 [REPORT](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/REPORT.md)。下一筆優先為固定decoder的有限persistent MATLAB Host實驗；本輪完成後已停止，board commands／RF TX／live acquisition／live authorization皆0，未動RTL／BOOT／ARM或其他三條主線。
+
+## 22. 有限persistent MATLAB Host資格（2026-10-16）
+
+`HELIX_MP4_PERSISTENT_MATLAB_HOST_QUALIFICATION_001`：**MP4_PERSISTENT_DECODE_HOST_OFFLINE_PASS／LIVE_NOT_EXECUTED**。重用原production DSP與正式Python分析／preview／receipt；一個MATLAB process初始化一次，依sealed workload逐筆接收12個明確jobs。來源為第21節三份synthetic raw及既有兩份live成功raw，重播逐筆標記；36/36 CB、12/12 TB CRC、decoded TB逐byte／SHA及chunk identity全部PASS。每TB仍新建原nrDLSCHDecoder，兩條LDPC／CRC與maximum10 iterations保留，reference只在解碼後核對。兩組public MAT／PTRS檔案SHA各自保留，載入值等價驗證後才共用固定配置。
+
+正式服務量27,831 application bytes含重播，唯一來源容量11,901 bytes，不是新增RF或媒體傳輸。整批15.6174s／14.256kbps；後續11筆MATLAB job median124.846ms，正式Host服務median465.240ms，warm序列25,207 bytes／5.135947s＝39.264kbps。Python preview median299.821ms是目前正式路徑最大warm成本；MATLAB內CE／EQ／PTRS median86.957ms。Startup觀測約4.662–4.667s、初始化0.386s；最後ACK至exit4.027s為收尾合計，純shutdown N/A。
+
+23項明標mock worker介面負測通過，另用一筆真實MATLAB截短raw例外確認：CE／LDPC前停止、完整getReport／traceback保存、下一筆未提交或解碼。後筆失敗保留前筆receipts由介面負測核對，無restart／retry；本輪正向仍恰12筆，沒有重跑cold baseline、三塊影音資格或RF。
+
+三塊有聲素材已完成Host-only數值與排程接入，不能再將「尚無waveform／PHY decode」作現行缺口。Compiled candidate保持HOST_ONLY／live硬關閉，source-run postprocess保持synthetic-only；新worker未接入session／authority-bound live acquisition、capture／classifier及live postprocess handoff。16QAM既有isolated numerical PASS未擴張。完整命令、source diff、逐筆驗證與時間表見 [本次REPORT](../research/HELIX_MP4_PERSISTENT_MATLAB_HOST_QUALIFICATION_001/REPORT.md)。當時建議的preview延後工作已由第23節完成；本節歷史RF／board commands／live authorization皆0。
+
+## 23. Deferred preview Host資格（2026-10-17至18）
+
+`HELIX_MP4_DEFERRED_PREVIEW_HOST_QUALIFICATION_001`：**MP4_DEFERRED_PREVIEW_HOST_OFFLINE_PASS／LIVE_NOT_EXECUTED**。`persistent_decode.py --preview-mode deferred`沿用相同五份來源、原12-job順序及固定MATLAB adapter，完成一輪12/12實際decode、36/36 CB、12/12 TB CRC／decoded bytes／SHA／chunk identity PASS；初始化一次、12次ACCEPT，未重跑舊baseline或媒體資格。
+
+每筆原數值／CRC／identity gate、正式summary／seal／JOB_RECEIPT保存後，另存preview PENDING與DATA_READY，才送ACCEPT。整批DATA_READY在最後ACK後發布；MATLAB退出後從各job保存且hash-bound的raw／channel／summary產生12張圖，全部COMPLETE。Preview狀態獨立，失敗保留已驗證資料，不重decode／retry；immediate仍為預設相容模式。只改Python排程與錯誤處理，production analysis／MATLAB adapter／decoder math未改。
+
+Warm資料可交付時間median142.234ms，25,207有效bytes／warm序列至整批DATA_READY＝115.350kbps；前輪含preview的formal receipt median465.240ms／39.264kbps。整批27,831有效bytes在7.870s時已可用，全部診斷完成wall15.640s（舊15.617s）。總工作量沒有因延後繪圖消失；這些是Host保存資料重播服務率，非RF goodput、媒體交付或串流PASS。實測版source與最後兩項錯誤分支補強分開封存，最終錯誤處理另以focused mocks核對；詳見 [REPORT](../research/HELIX_MP4_DEFERRED_PREVIEW_HOST_QUALIFICATION_001/REPORT.md)。
+
+近期順序：**deferred preview（完成）→16QAM版本化profile／TBS／framing／application契約→多塊live與常駐解碼整合→原生增量播放**。16QAM的5,315 application bytes與CB6仍為既有隔離候選，不宣稱正式接入或速度乘二；剩餘CE／EQ／PTRS成本只記錄，本輪不繼續微調。Compiled candidate的HOST_ONLY／live硬關與source-run postprocess的synthetic限制保留。RF／board commands／live authorization皆0；未修改RTL、BOOT、ARM、waveform或decoder設定，未安裝套件、啟動XSim、加入ARQ或播放器串流。完成後停止。
+
+以上為第23節結案時狀態；其後16QAM application Host接入已由第24節完成，LOW同步／live限制維持。
+
+## 24. 16QAM application contract Host整合（2026-10-18）
+
+`HELIX_MP4_16QAM_APPLICATION_CONTRACT_HOST_INTEGRATION_001`：**MP4_16QAM_APPLICATION_CONTRACT_HOST_PASS／LIVE_NOT_EXECUTED／BW_LOW_TIMING_LIVE_UNVERIFIED**。明確版本化 `HELIX_RX72X_16QAM_GRID_GAIN_V1` 沿用pinned candidate generator；整grid gain=sqrt(5)/3保留原作用範圍及rounding順序，48,720 components通過原golden text gate。DMRS／PTRS及固定RE一併受gain影響，獨立SSB text不改，未另調pilot或LLR。原catalog／canonical decoder／adapter不改。
+
+Fresh TBS／LDPC推導為43032 bits＝5379 bytes、G87468、BG1、C6、K7744、Zc352；原64-byte HLXAPPV1 header與CRC語義保留，capacity5315由TBS推導。兩塊新TB各5379 bytes：index0 offset0／valid5315／padding0；index1 offset5315／valid2393／padding2922。QPSK預設仍2688／2624，沒有在wire header新增offset欄位。
+
+兩份distinct synthetic RX7.2x raw由同一persistent MATLAB process真正解碼，固定初始化一次，CB12/12、TB2/2、bytes／SHA及chunk identity皆PASS；每TB獨立decoder狀態，reference僅後驗證。每筆DATA_READY先於ACCEPT，兩張preview批次後COMPLETE。Recorder、worker、handoff與assembler共同綁定同一RUN_CONTEXT、plan／profile、raw／TB／receipt；預覽失敗可保留資料成果，CRC／身分失敗仍拒絕後續發布。
+
+正式postprocess依wire index重組7708 bytes，SHA **e92bb50c9ec11c912a33efde8b61b5332a52817f46b1fd6595c8f1c19348f7df**。新GStreamer原生檢查：12個distinct video frames、19456 audio samples、影像及音軌皆EOS；未自動播放，人工A/V同步未驗收。首筆／第二筆MATLAB755.883／216.055ms，analysis→DATA_READY798.847／254.019ms；兩筆有限服務率58.549kbps，非steady-state或live goodput。未重跑QPSK三塊或12-job benchmark。
+
+局部驗證：19項framing／mock application、10項真實sealed profile拒絕、11項persistent handoff及1項舊QPSK source pin guard通過，範圍分列於REPORT。舊QPSK default codec bytes仍exact；舊sealed plan綁舊p0 source SHA，current validator按原gate拒絕BACKEND_CHANGED，沒有覆寫舊證據或擅自重新資格。使用前輪最後修補worker b237d00b…為起點，本輪新source identity已由這兩筆16QAM fresh decode驗證，未沿用舊量測版時間。
+
+下一步為多塊live／常駐解碼的Host交接準備；16QAM RF前須另案驗證LOW時間域、10392、priming與幅度契約。Compiled candidate保持HOST_ONLY／live硬關閉，source-run postprocess仍synthetic-only。未連板、RF／authorization皆0，未修改RTL／BOOT／ARM、整合native demapper、安裝套件或執行XSim／64QAM／ARQ／串流播放器。完整source diff、命令、計時與receipts見 [REPORT](../research/HELIX_MP4_16QAM_APPLICATION_CONTRACT_HOST_INTEGRATION_001/REPORT.md)。完成後停止。
+
+
+## 25. 16QAM BW_LOW live adapter準備（2026-10-19）
+
+`HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001`：**MP4_16QAM_BWLOW_LIVE_ADAPTER_READY／LIVE_NOT_EXECUTED／BW_LOW_TIMING_LIVE_UNVERIFIED**。直接重用第24節sealed16QAM profile、兩份waveform／TB（5315＋2393有效bytes）及7708-byte原片SHA；沒有重新生成waveform、重跑兩塊synthetic numerical或12-job benchmark。
+
+沿既有successor核對BW_LOW／SCS30、FFT2048、CP400／144、slot30944、ssb_sync10392、1740×14 grid、97440bytes／12 data datagrams。未發現必須停止的source設定衝突。TX7.2x／RX7.2x活動路徑旁路native mapper／LDPC；保留既有native QPSK／3CB初始化與readback，Host application另外綁16QAM／TBS5379／CB6。Whole-grid gain也影響embedded SSB／pilots；相同standalone SSB來源不等於實際幅度相同，LOW lock／品質尚待實板驗證。
+
+正式隔離candidate003重用原acquisition／barrier／cleanup與全UDP PCAP／classifier；保留canonical QPSK RX-disabled priming、order A、每塊1＋1、固定timeout與0 retry。新batch／child／C++檢查current session、parent authority／claim／proposal、strict UTC expiry及有限預算；每塊開始前再檢查期限。先通過當筆raw／PCAP／manifest gate，才向已初始化16QAM worker提交COMMIT／JOB；CB6／TB／identity／receipt／DATA_READY全部通過才進下一塊，preview批次後處理。新後處理只接受本批live schema與fresh decoded receipts，沿原assembler依wire index重建與native AV檢查；舊production synthetic guards保留。
+
+局部檢查：acquisition26／batch16／worker12／postprocess12通過；跨模組mock使用真實worker Python路徑與assembler通過。另1個MATLAB process成功初始化16QAM後在錯job hash拒絕，attempt_count=0，沒有新TB decode。Mock重建7708bytes不算新RF／數值／影音成功。完整stdout／stderr、source diff／SHA、三版candidate與修補依據保存；原11份parent source identity不變。舊QPSK runtime pins原封不動，137/140現行符合，3個差異為第24節前後已存在的共享source變動，舊wrapper仍fail-closed，不能宣稱本輪恢復資格。
+
+單一待授權batch `HELIX16QAM_TWO_CHUNK_001`，原wire順序[0,1]；提案上限 **2 acquisition processes、1 persistent MATLAB、4 TX reservations／4 triggerTX／2 triggerRX、0 retry**。兩塊都通過才重組7708bytes／原SHA並native AV解碼，人工播放另列。Inactive模板保持false，沒有有效授權／consumed claim／live namespace。READY不代表BW_LOW或16QAM RF PASS。見 [REPORT](../research/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/REPORT.md)、[proposal](../research/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/proposal_001/PROPOSAL.json)及[待授權命令](../research/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/PENDING_LIVE_COMMANDS.md)。未連板／RF、改RTL／BOOT／ARM／DSP、安裝套件或啟動其他主線；已停止，等待新的兩塊live授權。
+
+## 26. 16QAM 初始live工作停止於首次Host smoke gate（2026-10-19；後續由recovery_001修復交接）
+
+`HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001`沿candidate_003做單筆synthetic正向job smoke。MATLAB真正收到動態job並fresh解碼：CB6/6、TB CRC與Chunk 0 identity PASS；新JOB_RECEIPT保存。發布DATA_READY時，隔離job目錄中已有前輪複製過來的DATA_READY，no-overwrite gate停止，未送ACCEPT；MATLAB worker `accepted_count=0`後STOP_FAILED。本次沒有執行Chunk 0/1 acquisition、RF TX、trigger、板端命令；沒有live授權、claim、PCAP、live raw、postprocess或新媒體驗證。Operator回覆現場條件都沒改變，但positive-job完整交接未過，依stop gate不進RF。五次MATLAB啟動呼叫及個別路徑失敗、fresh結果與SHA見[本輪REPORT](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/REPORT.md)／[RESULT](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/RESULT.json)。
+
+在本節所記錄的 smoke checkpoint 時，16QAM RF尚未實測；其後 live 結果見第27節。最終目標維持30秒／480p／有聲、TX7.2x→RX7.2x、逐步支援16QAM／64QAM並達成即時串流。
+
+其後 `recovery_001` 使用白名單新 job root，完成一筆 saved synthetic Chunk 0 的 MATLAB fresh decode、CB6/6、TB CRC、identity、decoded TB SHA、receipt、DATA_READY、ACCEPT及worker COMPLETE／exit 0，結果為 **`MP4_16QAM_VALID_JOB_HANDOFF_PASS`／`LIVE_NOT_EXECUTED`**。這只修復前述 fixture 的 Host handoff 阻塞，不是新RF或live decode。證據見[補充報告](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/recovery_001/REPORT_SUPPLEMENT.md)及[機器收據](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/recovery_001/run_001/RECOVERY_RESULT.json)。
+
+## 27. 16QAM candidate_003 首次兩塊 live batch 停於 MTU gate（2026-10-19）
+
+承接第26節已完成的 positive-job recovery 與操作者對同一 successor session／現場／批次額度的明確核准，使用原 proposal `HELIX16QAM_TWO_CHUNK_001`、candidate_003 compiled runner SHA `707f1673c4b81b7a4b9936676e13b21ac3af200753a7a55abc3457184ebada1f`、profile `HELIX_RX72X_16QAM_GRID_GAIN_V1`、worker adapter identity SHA `ff3833ef7b6399d6768b90a8613452c54fe8430edf0130edb09743703833e4a3`。Session `HELIX_SUCCESSOR_OPERATOR_ATTESTED_20261015_APPROX1537_MP4_FIRST_LIVE_001`、operator `lab609`；BOOT SHA `94f36a5a2841d911beb41ef7e97997624141bd61d2c8c33bcf7e1c4b3b44f906` 是 operator-attested，非 active SD／PL readback。一次性授權期限至 `2026-10-19T14:52:45Z`，批次 claim 已消耗。
+
+Chunk 0 acquisition process 啟動後，runner 在建立 radio/control 之前檢查 `enp2s0` MTU，要求至少 8220，隨即以既有 `CONTROL_FAIL` 分類停止：`RX route MTU cannot carry configured UDP traffic`。本次事後唯讀值為 MTU 1500，沒有變更網路設定。全 UDP PCAP 完成但收到0 packets、0 drops；沒有raw／RX datagram／fresh decode，LLR、CRC、BER均N/A。persistent MATLAB worker（R2025b Update 4）初始化16QAM profile一次、0 jobs、0 ACCEPT，後因上游 stop gate abort 結束。Chunk 1 `NOT_STARTED`，沒有postprocess或影音驗證。
+
+實際用量：1 acquisition process、0 board commands、0 RF TX、0 TX reservations、0 triggerTX、0 triggerRX、0 retry；1 MATLAB worker 啟動／初始化、0 decode jobs。PCAP與worker程序已退出；沒有執行板端cleanup命令或獨立RX-disabled readback。結果為 **`CONTROL_FAIL`／`STOP_FAILED_NO_RETRY`**，是Host network precondition fail，不是RF／transport／內容解碼失敗，也不構成16QAM RF PASS。Chunk 0 output root、batch claim、consumed authority與所有receipts保留；禁止重跑本batch或補跑Chunk 1。
+
+既有計時：MATLAB spawn→driver ready 4.772 s、spawn→initialized ready 5.100 s、spawn→exit 9.889 s；MATLAB process-local初始化段325.498 ms；worker batch monotonic wall 9.891 s。PCAP約13:58:16.699Z啟動；獨立acquisition duration、decode／DATA_READY及postprocess時間N/A。
+
+本次整理後的執行摘要見 [live result supplement](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/LIVE_RESULT_SUPPLEMENT.md)；原始封存 [REPORT](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/REPORT.md) 保持來源索引指定的bytes。`RUN_RESULT`、`BATCH_RESULT`、usage ledger、PCAP、MATLAB worker receipts與traceback見 [live batch receipts](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_TWO_CHUNK_001/)。下一個最小工作是離線確認／處理 `enp2s0` MTU，使其符合runner至少8220的既有gate；之後需使用新的output／claim及新的明確批次授權。不可重用本次已消耗授權或output root。16QAM RF、BW_LOW動態同步、兩塊重組及原生影音仍未驗證。
+
+
+## 28. 16QAM candidate_004 continuation prepared; initial Codex sudo cache checkpoint (2026-10-19)
+
+以下是operator在Ubuntu terminal執行本批之前的狀態快照；其後實際執行結果記於第29節。
+
+MTU已修正，`enp2s0` Host readback為9000。上一筆 `HELIX16QAM_TWO_CHUNK_001` 的authorization／claim已消耗，故未重用其輸出或權限。依操作者核准，隔離建立 `HELIX16QAM_TWO_CHUNK_002`／candidate_004；candidate_003維持原hash。candidate_004只將batch ID換為002並將readiness改綁proposal-local檔案；未改PHY、decoder、MATLAB worker、RTL、BOOT或ARM。新runner SHA `30aa543bc456b149abc4c51de68feaeaedee97b633b3382fc1d481dd29204768`，兩塊offline layout及proposal check PASS。
+
+新batch授權期限為 `2026-10-19T14:52:45Z`，上限仍是2 acquisitions／1 persistent MATLAB worker／4 TX reservations／4 triggerTX／2 triggerRX／0 retry。Codex native-host preflight完成前段檢查後，在 `sudo -n true` 停止；未建立claim/output、未消耗新authorization、未執行acquisition或RF。使用者需在[Ubuntu operator terminal命令](../research/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/proposal_002/PENDING_LIVE_COMMANDS.md)所示同一shell先 `sudo -v`，再以一般 `lab609` 身分執行 preflight && execute；不必重跑Host smoke或重複確認已沿用的現場條件。完整差異與receipt見[補充報告第candidate_004段](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/LIVE_RESULT_SUPPLEMENT.md)。目前RF／decoded chunks／MP4仍未產生；授權過期後不可重用或延長。
+
+## 29. candidate_004 / `HELIX16QAM_TWO_CHUNK_002` live result (2026-10-19)
+
+操作者在既有 Ubuntu terminal 先執行 `sudo -v`；`preflight-live` 回報 `LIVE_PREFLIGHT_PASS_NO_BOARD_COMMANDS`、`actual_rf_tx=0`，其後同一命令鏈進入 `execute-live`。這表示 preflight 無板端命令，不表示後續 execute 未發送。執行用 candidate_004 runner SHA `30aa543bc456b149abc4c51de68feaeaedee97b633b3382fc1d481dd29204768`、sealed 16QAM application profile `HELIX_RX72X_16QAM_GRID_GAIN_V1`；BOOT SHA `94f36a5a2841d911beb41ef7e97997624141bd61d2c8c33bcf7e1c4b3b44f906` 與 session `HELIX_SUCCESSOR_OPERATOR_ATTESTED_20261015_APPROX1537_MP4_FIRST_LIVE_001` 按原授權為 operator-attested。新 batch 授權已消耗，原期限 `2026-10-19T14:52:45Z`，不延長、不重用。
+
+Chunk 0 acquisition 在 2026-10-19 14:20:54 UTC（22:20:54 Asia/Taipei）啟動。child `RUN_RESULT.json` 的分類是 **`TRANSPORT_FAIL`／`timeout_no_data`**：measured RX 收到 **0／12 datagrams、0／97,440 bytes**，第一個 datagram 到達前 timeout；LLR、CRC、BER、chunk identity 均 N/A，未建立 raw，沒有 MATLAB decode job。全 UDP PCAP 共 461 packets，其中 Host→RFSoC 有 24 data datagrams／194,880 bytes（兩份 97,440-byte TX waveform payload）；RFSoC→Host data 為 0 packets／0 bytes，PCAP observer 記錄完整 capture，NIC/socket已觀察 drop 為0。這些證據界定為本次 RX transport no-data，不據此推斷 RF 輸出品質或共享 root cause。parent traceback 中 `ACQUISITION_STOP: 0` 是 wire index 0 的 stop 傳遞；實際 child exit code 為2，child stdout及 `RUN_RESULT` 才是 transport分類依據。
+
+實際用量為 **1／2 acquisition processes、250 board commands、2／4 TX reservations、2／4 triggerTX、1／2 triggerRX、0 retry**。順序 A 的兩次 TX trigger已送出，measured receive無資料；Chunk 1 為 **NOT_STARTED**。有限 MATLAB worker 已啟動、16QAM固定配置初始化一次（R2025b Update 4），之後依 stop gate 收到 abort並退出；`attempt_count=0`、`accepted_count=0`，沒有 decoder結果、DATA_READY、postprocess或MP4。worker的獨立 accounting 標示 `board_commands=0/rf_tx=0`，其範圍只計 Host worker；acquisition用量以 Chunk 0 `RUN_RESULT.json`／`USAGE_RECEIPT.json` 為準。
+
+計時方面，worker spawn→driver ready約4.793秒、spawn→initialized ready約5.122秒、spawn→exit約10.832秒；其初始化內段約322.6 ms。measured receive首次datagram等待約205.2 ms後timeout。完整acquisition外圍時間沒有較細粒度 monotonic receipt，記 N/A；解碼、DATA_READY、postprocess與preview皆 N/A。`RUN_RESULT` 記錄 cleanup command path已執行／`cleanup_ok=true`，但 `independent_RX_disabled_readback=false`，且最後 `enableRX 0` transaction ACK為false；因此不宣稱有獨立硬體 RX-disabled readback。
+
+既有 `UART_LIVE_001.log` 被run context引用；attempt內的UART receipt保存前4096 bytes（SHA `c375ebb98fc9c2646839762e13092b375caaec926e9aa135c26bae849386caae`），當前來源檔為6610 bytes（SHA `667f15b7d4c7b85a3bb77576b1a653815bfcc6c23e231f3546455882f99334a6`）。自動 `UART_EVIDENCE.json` 仍標 `PENDING_OPERATOR_OBSERVATION`，故UART不作為此次 transport分類依據。主要 evidence為 [BATCH_RESULT](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_TWO_CHUNK_002/BATCH_RESULT.json)、[C0 RUN_RESULT](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_TWO_CHUNK_002_C0/RUN_RESULT.json)、[PCAP summary](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_TWO_CHUNK_002_C0/observability/helix_udp.summary.txt)、[worker result](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_TWO_CHUNK_002/worker/BATCH_RESULT.json)、[完整 traceback](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_TWO_CHUNK_002/python_traceback.txt)。candidate_003、sealed 原始任務 REPORT及舊 run均未覆寫。
+
+結論：本次是已進入實際 acquisition 的 **Chunk 0 transport no-data failure**，不是 preflight拒絕，也不是 RF payload CRC／decoder失敗。16QAM RF reception、兩塊 fresh decode、7708-byte SHA重組、媒體解碼與人工播放皆未通過／未執行。依0 retry stop gate，本 batch到此結束；任何後續實板嘗試都必須使用新輸出／claim與新的明確批次授權，先針對接收端 no-data 取得最小可判讀依據，不得從本次結果宣稱根因已修復。
+
+## 30. 10 dB／原16QAM Chunk 0單次RF與fresh decode PASS（2026-10-19 23:17）
+
+`HELIX16QAM_10DB_CHUNK0_003` 使用隔離candidate_005，只排程原wire index0；原兩塊plan、waveform、whole-grid gain、ssb_sync10392、RFDC設定、acquisition順序／barrier／timeout及decoder保持。操作者確認停止RF後將20 dB換成10 dB、未reboot，核准本筆至23:45。修正當前session attestation為 `HELIX_SUCCESSOR_OPERATOR_ATTESTED_20261019_CONTINUITY_10DB_003`；不沿用已知錯誤的舊session ID，也不宣稱發生新開機或已直接讀回BOOT。最後實際開機時間UNKNOWN。
+
+結果 **`RX72_CAPTURE_CONTRACT_PASS`／`LIVE_DATA_VALIDATED_HOST_WORKER_PASS`**：完整97,440 bytes／12 datagrams，PCAP與raw逐byte相符，已觀察drop／truncation／額外RX端點包均0。一次fresh decode完成CB6/6、TB CRC、原Chunk0 identity；5379-byte decoded TB與對應reference逐byte／SHA相符，有效application交付5315 bytes。正式receipt、DATA_READY、ACCEPT與worker COMPLETE／exit0皆成立；deferred preview COMPLETE。原20 dB no-data evidence不改。
+
+實際用量 **1 acquisition、1 MATLAB worker／1 decode、249 board commands、2 TX reservations／2 triggerTX／1 triggerRX、0 retry**。Chunk1 `NOT_STARTED`，MP4重組／影音解碼／播放均未執行。原cleanup命令路徑完成，但沒有獨立RX-disabled readback；PCAP與worker已退出、共享lock已釋放。授權／claim已消耗，本批停止，不得重用。
+
+Decision-directed equalized PDSCH EVM約14.36%；已取得的RFDC狀態沒有fabric FIFO asserted，RX7.2x int16 grid未碰數值rail，但ADC過載／削波與類比功率仍UNKNOWN。本筆支持降低衰減後通訊成功，不證明PSS唯一根因、穩定性或兩塊MP4完成。完整來源、時間、SHA與收據見 [live補充報告](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/LIVE_RESULT_SUPPLEMENT.md)及 [BATCH_RESULT](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_10DB_CHUNK0_003/BATCH_RESULT.json)。後續最小應用工作是另獲授權的兩塊同批live傳輸／重組，不能以本筆Chunk0補進另一批。
+
+
+## 31. 原16QAM Chunk 1單筆：transport PASS／fresh CRC FAIL（2026-10-19 23:33）
+
+`HELIX16QAM_10DB_CHUNK1_004`：沿用第30節operator確認未reboot的session、10 dB接線與獨占條件，另核准至23:45。candidate_006只從成功candidate_005衍生新批次／原wire1選擇／2393有效bytes記帳；收發核心、waveform、PHY、worker與decoder不變，沒有重跑Chunk0或Host smoke。
+
+23:33:26收到 **97,440 bytes／12 datagrams**，PCAP/raw相符、完整形狀及checksum PASS、額外RX端點包與PCAP drop皆0。Fresh MATLAB attempt1次，CB CRC **0/6**、TB CRC FAIL，六個CB均10 iterations，5379-byte decoded TB SHA不符reference；chunk identity驗收未到達，已驗證application交付0 bytes。未發布JOB_RECEIPT／DATA_READY，ACK為REJECT，worker STOP_FAILED／exit1、accepted_count0。EVM約104.82%為decision-directed equalized值，不據此判斷PSS、衰減或硬體根因。
+
+實際 **1 acquisition／1 worker、250 board commands、2 TX reservations／2 triggerTX／1 triggerRX、0 retry**。原cleanup命令路徑完成，沒有獨立RX-disabled readback；worker與PCAP結束，lock已釋放。既有RFDC設定readback與前筆相同，DAC0／ADC2 PLL lock=1、已列fabric FIFO asserted=0；類比功率／過載／削波裕量仍UNKNOWN。所有失敗raw／channel／decoded TB／traceback保留，未追加診斷或RF。
+
+正式live assembler要求同一batch／context／claim／worker內的完整兩塊，目前不支援直接組合前筆Chunk0和本筆Chunk1；本筆又未通過CRC，因此不重組、不播放。授權／claim已消耗，本輪停止。詳見 [live補充報告](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/LIVE_RESULT_SUPPLEMENT.md)及 [backend summary](../results/operator_campaigns/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/HELIX16QAM_10DB_CHUNK1_004/worker/jobs/JOB_000/analysis/split7_2x/backend_summary.json)。

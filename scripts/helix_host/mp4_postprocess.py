@@ -6,6 +6,7 @@ every invocation requires a new output and receipt directory.
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 from . import analysis, application, mp4_bridge as bridge
-from .common import checked, descriptor, load, put, require, sha
+from .common import checked, descriptor, load, put, require, seal, sealed, sha
 
 
 def _receipt_ok(index, receipt, packet, expected_tb_sha, run_id, raw_sha, summary_sha):
@@ -202,9 +203,260 @@ def _separate_paths(source_run, source_plan, output, receipt_dir):
             'SOURCE_SYMLINK', 'source archive must not contain symlinks')
 
 
+def _absolute_descriptor(item):
+    path = Path(item['path'])
+    require(path.is_absolute() and not path.is_symlink() and path.is_file() and
+            descriptor(path) == item, 'PERSISTENT_ARTIFACT_IDENTITY', path)
+    return path
+
+
+def _persistent_evidence(master, worker_root):
+    """Validate one finite completed process and every job against the same master."""
+    from . import archive, persistent_decode
+    from .common import REPO
+
+    master, worker_root = Path(master).resolve(), Path(worker_root).resolve()
+    manifest = archive.validate_run(master, check_references=False)
+    require(manifest['provenance_kind'] == 'SYNTHETIC_DIGITAL_PATH_STIMULUS' and
+            manifest['hardware_accessed'] is False and manifest['actual_tx_reservations'] == 0,
+            'OFFLINE_PROVENANCE', master)
+    context = load(worker_root / 'BATCH_CONTEXT.json')
+    sources_path = _absolute_descriptor(context['sources'])
+    workload_path = _absolute_descriptor(context['workload'])
+    sources, workload, by_id = persistent_decode.validate_inputs(sources_path, workload_path)
+    run_context_descriptor = context.get('run_context')
+    require(isinstance(run_context_descriptor, dict) and
+            sources.get('run_context') == workload.get('run_context') == run_context_descriptor,
+            'PERSISTENT_RUN_CONTEXT', 'one explicit application context required')
+    run_context = load(_absolute_descriptor(run_context_descriptor))
+    plan_path = _absolute_descriptor(run_context['application_plan'])
+    require(run_context.get('contract') == 'HELIX_MP4_APPLICATION_RUN_CONTEXT_V1' and
+            run_context.get('source_manifest') == descriptor(master / 'manifest.json') and
+            run_context.get('profile_id') == manifest['requested']['profile'] and
+            run_context.get('live') is False and run_context.get('actual_rf_tx') == 0 and
+            run_context['application_plan']['sha256'] == manifest['plan']['sha256'],
+            'PERSISTENT_RUN_CONTEXT', master)
+    if manifest['resolved'].get('profile_contract') is not None:
+        require(run_context.get('profile_contract') == manifest['resolved']['profile_contract'],
+                'PERSISTENT_PROFILE_CONTEXT', master)
+    count = manifest['application']['total_chunks']
+    require(1 <= count <= 12 and run_context.get('wire_indices') == list(range(count)) and
+            len(manifest['inputs']) == count and
+            sorted(x['index'] for x in manifest['inputs']) == list(range(count)) and
+            len(workload['jobs']) == len(context['prepared_jobs']) == count and
+            len(by_id) == count, 'MISSING_OR_DUPLICATE_CHUNK', 'one job per wire index required')
+    q = manifest['phy']
+    framing = application.framing_for(manifest['resolved'], manifest['application'])
+    result = load(worker_root / 'BATCH_RESULT.json')
+    config = load(worker_root / 'WORKER_CONFIG.json')
+    exited = load(worker_root / 'WORKER_EXIT.json')
+    process = load(worker_root / 'PROCESS_EXIT.json')
+    batch_ready = load(worker_root / 'DATA_READY.json')
+    require(result.get('data_status') == 'VALIDATED_DATA_READY' and
+            result.get('status') in ('MP4_DEFERRED_PREVIEW_HOST_OFFLINE_PASS',
+                                    'DECODE_PASS_PREVIEW_FAILED',
+                                    'MP4_PERSISTENT_DECODE_HOST_OFFLINE_PASS') and
+            result.get('completed_jobs') == result.get('planned_jobs') == count and
+            len(result.get('completed', [])) == count and
+            result.get('sources') == context['sources'] and result.get('workload') == context['workload'] and
+            all(result.get(k) == 0 for k in ('board_commands', 'rf_tx', 'live_authorizations', 'retries')),
+            'PERSISTENT_BATCH_NOT_PASS', worker_root)
+    require(batch_ready.get('contract') == 'HELIX_VALIDATED_BATCH_DATA_READY_V1' and
+            batch_ready.get('data_status') == 'VALIDATED_DATA_READY' and
+            batch_ready.get('completed_jobs') == batch_ready.get('planned_jobs') == count and
+            batch_ready.get('completed') == result['completed'] and
+            batch_ready.get('application_bytes_serviced') == result.get('application_bytes_serviced'),
+            'PERSISTENT_DATA_READY_IDENTITY', worker_root)
+    require(exited.get('status') == 'COMPLETE' and exited.get('exit_code') == 0 and
+            exited.get('accepted_count') == exited.get('attempt_count') == count and
+            exited.get('decoder_initializations') == 1 and exited.get('hardware_accessed') is False and
+            process.get('exit_code') == 0 and process.get('completed_acknowledgements') == list(range(count)) and
+            config.get('root') == str(worker_root) and len(config.get('expected_jobs', [])) == count,
+            'PERSISTENT_PROCESS_NOT_PASS', worker_root)
+    require(context.get('canonical_decoder') == descriptor(REPO / 'matlab/helix_host_backend.m') and
+            context.get('production_analysis') == descriptor(REPO / 'scripts/helix_host/analysis.py') and
+            context.get('python_worker') == descriptor(persistent_decode.__file__) and
+            context.get('matlab_worker') == descriptor(Path(config['candidate_matlab']) / 'helix_persistent_decode_worker.m') and
+            context.get('adapter_source_identity') == descriptor(Path(config['candidate_matlab']).parent / 'SOURCE_IDENTITY.json') and
+            context.get('hardware_accessed') is False and context.get('live_authorization') is False,
+            'PERSISTENT_BACKEND_IDENTITY', worker_root)
+    persistent_decode.validate_adapter(Path(config['candidate_matlab']))
+    decoded, jobs, indices = [], [], []
+    for ordinal, entry in enumerate(context['prepared_jobs']):
+        job_id = f'JOB_{ordinal:03d}'
+        child = worker_root / 'jobs' / job_id
+        require(entry.get('job_id') == job_id and entry.get('position') == ordinal and
+                entry.get('archive_root') == str(child) and
+                all(entry.get(k) == v for k, v in workload['jobs'][ordinal].items()),
+                'PERSISTENT_JOB_IDENTITY', ordinal)
+        source = by_id[entry['source_id']]
+        index = source['original_packet_index']
+        require(source['canonical_run_root'] == str(master) and
+                source['source_manifest'] == descriptor(master / 'manifest.json') and
+                source['source_context'].get('source_manifest') == descriptor(master / 'manifest.json') and
+                source['source_context']['original_application_plan'] == descriptor(plan_path),
+                'PERSISTENT_SOURCE_IDENTITY', index)
+        m, summary, out = analysis.validated_analysis(child, child / 'analysis/split7_2x')
+        require(len(summary['packets']) == 1 and m['phy'] == q and
+                m['resolved'] == manifest['resolved'] and m['application'] == manifest['application'] and
+                m['plan'] == manifest['plan'] and
+                m['execution']['chunk_view']['parent_manifest'] == descriptor(master / 'manifest.json') and
+                m['execution']['persistent_worker_replay']['source_manifest'] == descriptor(master / 'manifest.json') and
+                m['execution']['persistent_worker_replay']['job_id'] == job_id and
+                summary.get('backend') == context['canonical_decoder'] and
+                summary.get('reference_used_for_decoding') is False and
+                all(summary['configuration'].get(k) == v for k, v in q.items()),
+                'PERSISTENT_DECODE_IDENTITY', job_id)
+        packet = summary['packets'][0]
+        receipt_path = child / 'JOB_RECEIPT.json'
+        receipt = load(receipt_path)
+        done_path, ack_path = (worker_root / 'ipc' / f'{kind}_{ordinal:03d}.json' for kind in ('DONE', 'ACK'))
+        done, ack = load(done_path), load(ack_path)
+        submitted_path = worker_root / 'ipc' / f'JOB_{ordinal:03d}.json'
+        submitted = load(submitted_path)
+        expected = config['expected_jobs'][ordinal]
+        require(expected.get('ordinal') == ordinal and expected.get('job_id') == job_id and
+                expected.get('job_path') == str(submitted_path) and
+                expected.get('job_sha256') == sha(submitted_path) and expected.get('output') == str(out) and
+                submitted.get('ordinal') == ordinal and submitted.get('job_id') == job_id and
+                submitted.get('phy') == q and submitted.get('output') == str(out) and
+                len(submitted.get('inputs', [])) == 1 and
+                submitted['inputs'][0]['index'] == index and
+                submitted['inputs'][0]['sha256'] == source['raw']['sha256'],
+                'PERSISTENT_SUBMISSION_IDENTITY', job_id)
+        require(done.get('status') == 'JOB_DECODE_PASS' and done.get('ordinal') == ordinal and
+                done.get('job_id') == job_id and done.get('attempt_count') == ordinal + 1 and
+                done.get('profile_id') == submitted.get('profile_id') and
+                done.get('backend_summary') == descriptor(out / 'backend_summary.json') and
+                done.get('no_reference_used_for_decoding') is True and done.get('hardware_accessed') is False and
+                ack == dict(ordinal=ordinal, job_id=job_id, decision='ACCEPT', done_sha256=sha(done_path)),
+                'PERSISTENT_ACK_IDENTITY', job_id)
+        _absolute_descriptor(done['events'])
+        tb = checked(out, packet['decoded_tb'], framing['tb_bytes'])
+        require(packet['packet_index'] == index and receipt.get('status') == 'DECODED_JOB_PASS' and
+                receipt.get('job_id') == job_id and receipt.get('ordinal') == ordinal and
+                receipt.get('run_context') == run_context_descriptor and
+                receipt.get('raw') == source['raw'] and receipt.get('decoded_tb') == descriptor(tb) and
+                receipt.get('summary') == descriptor(out / 'summary.json') and
+                receipt.get('analysis_receipt') == descriptor(out / 'ANALYSIS_RECEIPT.json') and
+                receipt.get('cb_crc_errors') == [0] * q['code_blocks'] and receipt.get('tb_crc_pass') is True and
+                receipt.get('application_identity') == source['application_identity'] and
+                receipt.get('application_bytes') == source['application_identity']['valid_length_bytes'] and
+                sha(tb) == source['source_context']['planned_tb']['sha256'] and
+                result['completed'][ordinal].get('receipt') == descriptor(receipt_path) and
+                result['completed'][ordinal].get('job_id') == job_id and
+                result['completed'][ordinal].get('ordinal') == ordinal and
+                result['completed'][ordinal].get('status') == 'DECODED_JOB_PASS',
+                'PERSISTENT_RECEIPT_IDENTITY', job_id)
+        ready_path, pending_path = child / 'DATA_READY.json', child / 'preview/PENDING.json'
+        ready, pending = load(ready_path), load(pending_path)
+        require(ready.get('contract') == 'HELIX_VALIDATED_JOB_DATA_READY_V1' and
+                ready.get('job_id') == job_id and ready.get('ordinal') == ordinal and
+                ready.get('data_status') == 'VALIDATED_DATA_READY' and
+                ready.get('receipt') == descriptor(receipt_path) and
+                ready.get('pending') == descriptor(pending_path) and
+                result['completed'][ordinal].get('data_ready') == descriptor(ready_path) and
+                result['completed'][ordinal].get('preview_pending') == descriptor(pending_path) and
+                pending.get('contract') == 'HELIX_DEFERRED_PREVIEW_PENDING_V1' and
+                pending.get('status') == 'PENDING' and pending.get('job_receipt') == descriptor(receipt_path) and
+                pending.get('binding') == persistent_decode.preview_binding(child, out, job_id, ordinal),
+                'PERSISTENT_DATA_READY_IDENTITY', job_id)
+        analysis_receipt = load(out / 'ANALYSIS_RECEIPT.json')
+        require(analysis_receipt.get('decode_status') == 'PASS' and
+                analysis_receipt.get('run_manifest_sha256') == sha(child / 'manifest.json') and
+                checked(child, analysis_receipt['summary']) == out / 'summary.json',
+                'FRESH_DECODE_EVIDENCE', job_id)
+        indices.append(index)
+        decoded.append((child, summary, out))
+        jobs.append(dict(job_id=job_id, ordinal=ordinal, wire_index=index,
+            manifest=descriptor(child / 'manifest.json'), summary=descriptor(out / 'summary.json'),
+            receipt=descriptor(receipt_path), submitted=descriptor(submitted_path),
+            done=descriptor(done_path), ack=descriptor(ack_path),
+            data_ready=descriptor(ready_path), preview_pending=descriptor(pending_path)))
+    require(sorted(indices) == list(range(count)), 'MISSING_OR_DUPLICATE_CHUNK', indices)
+    return dict(contract='HELIX_PERSISTENT_MP4_SOURCE_HANDOFF_V1',
+        source_manifest=descriptor(master / 'manifest.json'), worker_root=str(worker_root),
+        run_context=run_context_descriptor, application_plan=descriptor(plan_path),
+        shared_process={name: descriptor(worker_root / f'{name}.json') for name in
+            ('BATCH_CONTEXT', 'BATCH_RESULT', 'WORKER_CONFIG', 'WORKER_EXIT', 'PROCESS_EXIT', 'DATA_READY')},
+        sources=descriptor(sources_path), workload=descriptor(workload_path), jobs=jobs,
+        new_rf_tx=0, matlab_decode=0, assembly='NOT_RUN',
+        preview_required_for_data_acceptance=False), decoded
+
+
+def publish_persistent_source_run(master, worker_root, output):
+    """Publish an aggregate archive from this process's saved, verified TBs only."""
+    master, worker_root, output = (Path(p).resolve() for p in (master, worker_root, output))
+    require(not output.exists(), 'REFUSE_OVERWRITE', output)
+    for source in (master, worker_root):
+        require(not output.is_relative_to(source) and not source.is_relative_to(output) and
+                not any(p.is_symlink() for p in source.rglob('*')),
+                'SOURCE_PATH_OVERLAP', source)
+    handoff, decoded = _persistent_evidence(master, worker_root)
+    require(not (master / 'analysis').exists() and not (master / 'PERSISTENT_HANDOFF.json').exists(),
+            'PERSISTENT_MASTER_ALREADY_DECODED', master)
+    shutil.copytree(master, output, ignore=lambda directory, names:
+        ['application'] if Path(directory) == master and 'application' in names else [])
+    target = output / 'analysis/split7_2x'
+    (target / 'decoded_tbs').mkdir(parents=True)
+    (target / 'channel').mkdir()
+    packets = []
+    for _, child_summary, out in decoded:
+        packet = copy.deepcopy(child_summary['packets'][0])
+        for key, directory in (('decoded_tb', 'decoded_tbs'), ('channel_identity', 'channel')):
+            source = checked(out, packet[key])
+            dest = target / directory / source.name
+            require(not dest.exists(), 'DUPLICATE_DECODE_PRODUCT', dest)
+            shutil.copyfile(source, dest)
+            packet[key] = descriptor(dest, target)
+        packet['channel_product'] = packet['channel_identity']['path']
+        packets.append(packet)
+    put(output / 'PERSISTENT_HANDOFF.json', handoff)
+    seal(output / 'PERSISTENT_HANDOFF.json')
+    summary = copy.deepcopy(decoded[0][1])
+    summary.update(run_manifest_sha256=sha(output / 'manifest.json'), packets=packets,
+        source_analyses=[descriptor(out / 'summary.json') for _, _, out in decoded],
+        persistent_handoff=descriptor(output / 'PERSISTENT_HANDOFF.json', output), preview=None,
+        aggregation='Same-context persistent jobs; assembler uses original wire indices')
+    put(target / 'summary.json', summary)
+    seal(target / 'summary.json')
+    put(target / 'ANALYSIS_RECEIPT.json', dict(contract='HELIX_ANALYSIS_RECEIPT_V1',
+        summary=descriptor(target / 'summary.json', output),
+        run_manifest_sha256=sha(output / 'manifest.json'), decode_status='PASS'))
+    _offline_chunks(output, Path(handoff['application_plan']['path']))
+    return output
+
+
 def _fresh_decode_evidence(source_run, manifest, summary, revision):
     """Accept one fresh decoder or explicitly bound fresh per-chunk decoders."""
     from .common import REPO
+
+    if 'persistent_handoff' in summary:
+        handoff_path = checked(source_run, summary['persistent_handoff'])
+        require(handoff_path == source_run / 'PERSISTENT_HANDOFF.json',
+                'PERSISTENT_HANDOFF_PATH', handoff_path)
+        handoff = sealed(handoff_path)
+        master = Path(handoff['source_manifest']['path']).parent
+        require(sha(source_run / 'manifest.json') == handoff['source_manifest']['sha256'],
+                'PERSISTENT_MASTER_IDENTITY', source_run)
+        expected, decoded = _persistent_evidence(master, Path(handoff['worker_root']))
+        require(handoff == expected and summary.get('source_analyses') ==
+                [descriptor(out / 'summary.json') for _, _, out in decoded],
+                'PERSISTENT_HANDOFF_IDENTITY', source_run)
+        aggregate = {packet['packet_index']: packet for packet in summary['packets']}
+        require(len(aggregate) == len(decoded), 'MISSING_OR_DUPLICATE_CHUNK', source_run)
+        for _, child_summary, _ in decoded:
+            original = child_summary['packets'][0]
+            item = copy.deepcopy(aggregate.get(original['packet_index']))
+            require(item is not None, 'MISSING_OR_DUPLICATE_CHUNK', original['packet_index'])
+            for key in ('decoded_tb', 'channel_identity'):
+                require(all(item[key][k] == original[key][k] for k in ('sha256', 'size_bytes')),
+                        'AGGREGATED_DECODE_IDENTITY', key)
+                item[key] = original[key]
+            item['channel_product'] = original['channel_product']
+            require(item == original, 'AGGREGATED_DECODE_IDENTITY', original['packet_index'])
+        return [dict(persistent_handoff=descriptor(handoff_path),
+                     shared_process=handoff['shared_process'], jobs=handoff['jobs'])]
 
     def completed(run, m, s, out):
         receipt = load(out / 'ANALYSIS_RECEIPT.json')
@@ -263,15 +515,24 @@ def _offline_chunks(source_run, source_plan):
     plan = validate_plan(source_plan)
     manifest, summary, revision = analysis.validated_analysis(source_run, source_run / 'analysis/split7_2x')
     q = plan['resolved']['phy']
+    app = plan.get('application') or {}
+    framing = application.framing_for(plan['resolved'], app)
+    tb_bytes, cap = framing['tb_bytes'], framing['capacity']
     expected_phy = dict(modulation='QPSK', n_re=145, tx_split='SPLIT7_2x',
         rx_split='SPLIT7_2x', bandwidth_mode='BW_MODE_LOW', subcarrier_spacing_khz=30,
         code_rate_x1024=490, tbs_bytes=2688, tbs_bits=21504, code_blocks=3,
         expected_rx_bytes=97440, canonical_generation_gate='PASS')
-    require(plan['resolved'].get('baseline') is True and
-            plan['requested'].get('profile') == 'exact4900_bwlow' and
-            plan['resolved']['rf'].get('center_frequency_mhz') == 4900 and
-            all(q.get(k) == v for k, v in expected_phy.items()),
-            'MULTICHUNK_PHY_CONTRACT', 'canonical exact4900 QPSK RX7.2x / 2688-byte TB required')
+    if plan['requested'].get('profile') != 'exact4900_bwlow':
+        from .qam16_profile import PROFILE_ID, validate_resolved
+        require(plan['requested']['profile'] == PROFILE_ID,
+                'MULTICHUNK_PHY_CONTRACT', 'explicit supported application profile required')
+        validate_resolved(plan['resolved'], root=source_plan.parent)
+        expected_phy = q
+    else:
+        require(plan['resolved'].get('baseline') is True and
+                plan['resolved']['rf'].get('center_frequency_mhz') == 4900 and
+                all(q.get(k) == v for k, v in expected_phy.items()),
+                'MULTICHUNK_PHY_CONTRACT', 'canonical exact4900 QPSK RX7.2x / 2688-byte TB required')
     require(manifest['plan']['sha256'] == sha(source_plan) and
             load(checked(source_run, manifest['plan'])) == plan and
             manifest['resolved'] == plan['resolved'] and
@@ -286,13 +547,11 @@ def _offline_chunks(source_run, source_plan):
             summary.get('reference_used_for_decoding') is False and
             plan.get('execution_authorized') is False,
             'OFFLINE_PROVENANCE', 'only saved fresh synthetic offline decode is eligible')
-    app = plan.get('application') or {}
     count = app.get('total_chunks')
     size = app.get('size_bytes')
-    cap = application.p0.PAYLOAD_CAPACITY
     require(app.get('contract') == 'HLXAPPV1_SHARED_RECEIPT_V3' and app.get('kind') == 'mp4' and
             type(count) is int and 1 <= count <= 4096 and type(size) is int and size > 0 and
-            count == (size + cap - 1) // cap and app.get('transport_block_bytes') == 2688 and
+            count == (size + cap - 1) // cap and app.get('transport_block_bytes') == tb_bytes and
             app.get('payload_capacity') == cap and manifest.get('application') == app,
             'APPLICATION_CONTRACT', 'complete canonical MP4 application plan required')
     lengths = [min(cap, size - i * cap) for i in range(count)]
@@ -326,10 +585,10 @@ def _offline_chunks(source_run, source_plan):
     for packet in sorted(summary['packets'], key=lambda item: item['packet_index']):
         index = packet['packet_index']
         source = source_by_index[index]
-        prepared_tb = checked(source_plan.parent, app['tbs'][index], 2688)
+        prepared_tb = checked(source_plan.parent, app['tbs'][index], tb_bytes)
         wave = checked(source_plan.parent, app['waveforms'][index], q['grid_bytes'])
-        tb = checked(revision, packet['decoded_tb'], 2688)
-        block = application.p0.validate_transport_block(tb.read_bytes())
+        tb = checked(revision, packet['decoded_tb'], tb_bytes)
+        block = application.p0.validate_transport_block(tb.read_bytes(), tb_size=tb_bytes)
         require(source.get('expected_chunk_index') == index and
                 source.get('source_waveform_sha256') == sha(wave) and
                 packet.get('status') == 'decoded' and

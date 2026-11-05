@@ -109,6 +109,9 @@ def validate_plan(path):
     path=Path(path).resolve();p=sealed(path)
     require(p['contract']=='HELIX_EXECUTION_PLAN_V1','PLAN_CONTRACT',path)
     r=p['resolved'];q=r['phy'];requested=p['requested']
+    from . import qam16_profile
+    if requested['profile']==qam16_profile.PROFILE_ID or r.get('profile_id')==qam16_profile.PROFILE_ID:
+        qam16_profile.validate_plan_profile(p,path)
     require(q['modulation']==requested['modulation'].upper() and q['n_re']==requested['n_re'] and q['tx_split']==split(requested['tx_split']) and q['rx_split']==split(requested['rx_split']),'PROFILE_CONFLICT','requested/resolved mismatch')
     for a in r['artifacts'].values():checked(path.parent,a)
     checked(path.parent,r['catalog'])

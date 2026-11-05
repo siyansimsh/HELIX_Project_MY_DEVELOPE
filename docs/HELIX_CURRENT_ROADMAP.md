@@ -1,12 +1,16 @@
 # HELIX 現行目標與下一步
 
-更新：2026-10-16（Asia/Taipei）。近期先推進 TX7.2x→RX7.2x→Host 的 MP4 應用，正式展示長度由約60秒更新為約30秒。階段性成功保留其實際範圍，完成比例與日期暫不推定。歷次實板狀態見 [目前交接](HELIX_BATCH_A_CURRENT_HANDOFF.md)，最新Host成果見 [三塊有聲整合 REPORT](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/REPORT.md)。
+2026-11-05 展示目標更新：依操作者最新決定，畢業 MP4 展示固定 **QPSK、約 30 秒／480p／有聲、完整檔案收到並通過 CRC／SHA 後自動播放**；以原生終端機自行操作，不依賴 Codex。高階 QAM 與邊收邊播不列本階段畢業展示的必要條件。新湖景為 63 塊，已完成 Host 離線解碼／重組與入口設定驗證，長片 OTA 尚未執行；[操作指令與現況](../tools/helix_mp4_file_demo/README.md)。以下保留 10 月規劃與歷史階段成果，當中的高階 QAM／即時串流終點由本段最新決定取代。
+
+同日補充等待時間目標：從操作開始到播放希望 **1～2 分鐘**。新增 47 塊壓縮湖景及省去逐塊 ILA 的展示候選，保留 QPSK 原生收發與完整 CRC／SHA；47 塊 Host fresh decode／重組通過，長片 OTA、無 ILA 的穩定性與 ≤120 秒均尚未實測。[精簡入口與操作指令](../tools/helix_mp4_file_demo/FAST_DEMO.md)。
+
+更新：2026-10-19（Asia/Taipei）。近期先推進 TX7.2x→RX7.2x→Host 的 MP4 應用，正式展示長度由約60秒更新為約30秒。階段性成功保留其實際範圍，完成比例與日期暫不推定。歷次實板狀態見 [目前交接](HELIX_BATCH_A_CURRENT_HANDOFF.md)，最新16QAM live結果見 [RF補充報告](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/LIVE_RESULT_SUPPLEMENT.md)，Host準備見 [16QAM BW_LOW live adapter REPORT](../research/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/REPORT.md)，前輪數值成果見 [16QAM application整合 REPORT](../research/HELIX_MP4_16QAM_APPLICATION_CONTRACT_HOST_INTEGRATION_001/REPORT.md)，承接 [deferred preview](../research/HELIX_MP4_DEFERRED_PREVIEW_HOST_QUALIFICATION_001/REPORT.md)、[有限persistent MATLAB資格](../research/HELIX_MP4_PERSISTENT_MATLAB_HOST_QUALIFICATION_001/REPORT.md) 與 [三塊有聲整合](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/REPORT.md)。
 
 ## 四項交付目標
 
 | 方向 | 已有起點與目前缺口 | 下一步與最終驗收 |
 |---|---|---|
-| MP4 demo 與即時串流 | 原兩塊RF及4,193-byte重建與人工影像確認保留。本輪7,708-byte有聲片三塊fresh Host decode／CRC／identity／SHA exact／原生影音解碼PASS，人工聽看待回報；三塊live未執行 | 約30秒／480p／有聲，固定TX7.2x→RX7.2x，QPSK→16QAM→64QAM；完整檔案尚未收完即播放，持續接收，以goodput、startup、buffer／underflow、stall、A/V sync與continuous duration驗收 |
+| MP4 demo 與即時串流 | 原QPSK RF與三塊有聲Host成果保留；persistent／deferred preview已接入。新版16QAM profile完成同一7,708-byte有聲片兩塊Host-only fresh decode、SHA exact重建及原生AV解碼。10/19 23:17於10 dB完成原Chunk0單次實際RF接收＋persistent fresh CB6/6／TB CRC／identity／SHA PASS；20 dB no-data保留。23:33原Chunk1單筆完整收包但fresh CB0/6／TB CRC FAIL，已停止、0 retry；兩塊live重組／原生影音、人工聽看與穩定持續接收仍待完成 | 約30秒／480p／有聲，固定TX7.2x→RX7.2x，QPSK→16QAM→64QAM；完整檔案尚未收完即播放，持續接收，以goodput、startup、buffer／underflow、stall、A/V sync與continuous duration驗收 |
 | Conducted 總 campaign | RX7.3 A01／RX8 A02 各有指定邊界 PASS_ONCE；RX8 A02 實際為 30 dB。完整矩陣與所有目標的最終版本回歸尚未完成 | 保留 RX6／RX7.2x／RX7.3／RX8 主要範圍，RX7.2 optional、RX7.1 不自行納入。固定有限目標矩陣與每個 split 的輸出驗收；能力、缺 fixture／parser、實測結果分欄。目標內未實作項保持待開發／整合，最終全部在定義條件下通過 |
 | 穩定 OTA 通訊 | 歷史 2.4 GHz RX7.2x 有小樣本成功；不能移作目前 exact4.900GHz 版本的穩定性證據 | 從同一 RX7.2x PHY 建立天線、距離、方向與場景明確的有界基準，再做應用資料、影片及串流；使用 OTA 自己的接收分母、CRC、有效吞吐及中斷量測 |
 | 基本 HELIX sensing | RX7.2x grid／Host CFR 有可重用資料路徑；多筆時間／相位對齊及場景感測未驗收 | CFR→CIR、必要的 LOS／CFO 對齊與多筆時序資格，接續靜態／動態場景對照。Doppler 須有 cadence、相位與掉包處理依據；UAV micro-Doppler 不自動列首版必要條件 |
@@ -25,17 +29,37 @@ OTA 是獨立交付成果。總 campaign 不作 MP4、單一合格配置 OTA 與
 | Codec／fps／bitrate／封裝／buffer | 由實際持續吞吐與480p品質測試選擇，目前UNSELECTED；不可假定480p固定碼率 |
 | 播放／驗收 | Ubuntu原生框架優先；邊收邊播，量測有效goodput、Host decode throughput、startup latency、buffer occupancy／underflow、stall、A/V同步、連續播放長度 |
 
-## 本次完成與下一筆Host工作
+## 本次完成與下一筆有界工作
 
-`HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001`：**MP4_THREE_CHUNK_AV_HOST_READY／LIVE_NOT_EXECUTED**。可重用有限N排程從合法application plan取身分，本次[2,0,1]三塊各fresh decode通過，再以正式獨立postprocess按wire index重組7,708 bytes；缺塊／CRC／identity錯配均拒絕發布。原生影像與音訊到EOS，人工播放及A/V同步尚未驗收。舊兩塊 [正常操作說明](../research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_MP4_POSTPROCESSING_AND_DEMO_CLOSEOUT_001/DEMO_OPERATION.md) 的適用範圍保留，不能直接拿舊授權或兩塊runner執行新三塊plan。
+既有 `HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001`：**MP4_THREE_CHUNK_AV_HOST_READY／LIVE_NOT_EXECUTED**。可重用有限N排程從合法application plan取身分，[2,0,1]三塊各fresh decode通過，再以正式獨立postprocess按wire index重組7,708 bytes；缺塊／CRC／identity錯配均拒絕發布。原生影像與音訊到EOS，人工播放及A/V同步尚未驗收。本輪直接沿用，未重做影音資格化。舊兩塊 [正常操作說明](../research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_MP4_POSTPROCESSING_AND_DEMO_CLOSEOUT_001/DEMO_OPERATION.md) 的適用範圍保留，不能直接拿舊授權或兩塊runner執行新三塊plan。
 
 隔離Bridge successor已將child plan／compiled Host runner的chunk數與身分綁到新schedule，實際offline-layout接受三塊（含chunk2），11/11介面與拒絕測試通過；原acquisition／cleanup不變。此候選明確硬關live，僅完成Host接入，尚須下一輪live交接資格與新授權。
 
-用保存live raw量測同兩塊：逐塊新啟MATLAB **18.3014s**，一個process連續處理 **9.0928s**；第二塊packet-only **0.1996s**。4/4 CRC及bytes不變，尚非持續steady-state或RF throughput。新 [throughput budget](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/THROUGHPUT_BUDGET.json) 提供30秒影音總碼率64／128／256／512kbps情境，各需92／183／366／732個QPSK chunks；情境不保證480p品質，最終碼率仍待選。
+上一輪P1用保存live raw量測同兩塊：逐塊新啟MATLAB **18.3014s**，一個process連續處理 **9.0928s**；第二塊packet-only **0.1996s**。4/4 CRC及bytes不變，尚非持續steady-state或RF throughput。既有 [throughput budget](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/THROUGHPUT_BUDGET.json) 提供30秒影音總碼率64／128／256／512kbps情境，各需92／183／366／732個QPSK chunks；情境不保證480p品質，最終碼率仍待選。
 
-16QAM找到整grid gain=sqrt(5)/3的量化模型，48,720/48,720 components與pinned text exact；隔離候選fresh numerical round-trip **CB6/6、TB PASS、5,379-byte SHA exact**。正式resolver仍BLOCKED_UNCHANGED，5,315-byte候選application容量、LOW／10392同步及MP4接入未資格，見 [16QAM契約](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/qam16/REPORT.md)。Native FPGA的QPSK-only限制不能直接套用Host demapping，亦不能據此宣稱高QAM已完整支援。
+前輪 `HELIX_MP4_PERSISTENT_MATLAB_HOST_QUALIFICATION_001`：**MP4_PERSISTENT_DECODE_HOST_OFFLINE_PASS／LIVE_NOT_EXECUTED**。三份synthetic＋兩份live保存raw組成明列12-job清單，固定配置初始化一次、12次真實decode，36/36 CB、12/12 TB CRC／bytes／identity PASS，reference只作後驗證。原DSP、兩條LDPC／CRC路徑、maximum10 iterations及每TB新建decoder物件保留；正式Python分析／preview／receipt也納入計時。23項worker介面負測及一筆真實截短raw例外停止測試通過，沒有自動restart／retry。
 
-**下一筆優先Host任務：有限persistent MATLAB decoder候選**，重用保存raw及固定decoder，保留逐塊CRC／identity／receipts，量測長一點的warm序列與Python外圍成本。之後依序處理多塊連續acquisition、bounded queues、validated media segments、PTS／DTS與GStreamer buffer／播放。重傳設計另案授權；本輪完成後停止，不直接啟動下一實驗。
+12筆含重播共27,831有效bytes：整批15.6174s，服務速率14.256kbps；後續11筆MATLAB job median124.846ms、正式Host服務median465.240ms，後續序列39.264kbps。這是有限保存資料重播，非新RF／媒體傳輸或live goodput。正式路徑最大warm成本為每筆preview約299.821ms，MATLAB內CE／EQ／PTRS median86.957ms。詳細分母及分布見 [時間表](../research/HELIX_MP4_PERSISTENT_MATLAB_HOST_QUALIFICATION_001/metrics/SUMMARY.md)；舊cold baseline直接引用，沒有重跑大批baseline。
+
+16QAM先前找到整grid gain=sqrt(5)/3的量化模型，48,720/48,720 components與pinned text exact，見 [隔離16QAM契約](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/qam16/REPORT.md)。本輪已透過明確版本化profile完成application接入；原legacy resolver／catalog保持BLOCKED_UNCHANGED，沒有靜默替換QPSK或通用QAM gain。LOW／10392同步及live仍未資格。Native FPGA的QPSK-only限制不能直接套用Host demapping，亦不能據此宣稱高QAM已完整支援。
+
+前輪 `HELIX_MP4_DEFERRED_PREVIEW_HOST_QUALIFICATION_001`：**MP4_DEFERRED_PREVIEW_HOST_OFFLINE_PASS／LIVE_NOT_EXECUTED**。沿用相同12-job順序，每筆fresh decode、CRC／TB bytes／chunk identity皆PASS。新增局部 `--preview-mode deferred`，必要結果與receipt保存後發布各筆DATA_READY並ACCEPT；整批DATA_READY在最後ACK後、MATLAB退出及有限批次繪圖前發布。12張圖皆COMPLETE，PENDING／COMPLETE／FAILED與數值結果分層；immediate預設相容模式保留，未改原analysis、MATLAB adapter或DSP。
+
+後續11筆已驗證資料可交付時間median **142.234ms**，warm序列服務率 **115.350kbps**（25,207有效bytes，至整批DATA_READY）；前輪含inline preview的receipt端點median465.240ms／39.264kbps。整批資料於 **7.870s** 可用；含退出、全部preview的wall **15.640s**，前輪15.617s，總工作量並未因延後繪圖而消失。不同日期負載與舊環境紀錄有限，數據是實測端點比較，不是中位數相減或RF goodput；完整邊界見 [新時間表](../research/HELIX_MP4_DEFERRED_PREVIEW_HOST_QUALIFICATION_001/metrics/SUMMARY.md)。
+
+前輪 `HELIX_MP4_16QAM_APPLICATION_CONTRACT_HOST_INTEGRATION_001`：**MP4_16QAM_APPLICATION_CONTRACT_HOST_PASS／LIVE_NOT_EXECUTED／BW_LOW_TIMING_LIVE_UNVERIFIED**。新 `HELIX_RX72X_16QAM_GRID_GAIN_V1` 明確封存整grid量化gain與來源、先乘16384及sqrt(5)/3再原rounding／saturation／packing；fresh nrTBS／nrDLSCHInfo確認43032 bits／5379 bytes、BG1／C6／K7744／Zc352、G87468。HLXAPPV1 header仍64 bytes，capacity由實際TBS推得5315；7,708-byte片生成兩塊5315／2393 bytes，offset0／5315、padding0／2922。
+
+兩份新16QAM raw經一次固定初始化、兩次persistent fresh decode：12/12 CB、2/2 TB CRC／TB bytes／SHA／chunk identity PASS，DATA_READY在ACCEPT前發布，preview另行完成。正式postprocess依wire index重組7,708 bytes、SHA e92bb50c…48f7df，新的原生影像／音軌皆EOS；不自動播放、不宣稱人工同步。首筆／第二筆MATLAB job為755.883／216.055ms，analysis→DATA_READY為798.847／254.019ms，有限兩筆服務率58.549kbps；不是steady-state、RF goodput，也未將QPSK的115.350kbps乘二。詳細 [本輪時間表](../research/HELIX_MP4_16QAM_APPLICATION_CONTRACT_HOST_INTEGRATION_001/metrics/SUMMARY.md)。
+
+QPSK codec預設仍TB2688／payload2624，既有三個TB逐byte回歸通過。因framing source正式擴充，舊sealed QPSK plan仍綁舊source SHA，current source驗證會按原gate拒絕BACKEND_CHANGED；沒有改寫舊pins或重新資格。新版16QAM明確profile不取得LOW時間域、10392、priming或live資格。
+
+本輪 `HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001`：**MP4_16QAM_BWLOW_LIVE_ADAPTER_READY／LIVE_NOT_EXECUTED／BW_LOW_TIMING_LIVE_UNVERIFIED**。重用兩份16QAM waveform／TB，靜態BW_LOW／CP／10392／canonical priming契約無具體衝突；active TX7.2x／RX7.2x旁路native mapper／LDPC，保留QPSK native初始化與6CB Host設定各自身分。整grid gain影響SSB／pilots，實際同步與接收品質仍待RF。
+
+隔離compiled候選003、有限capture-fed MATLAB封套與saved-live postprocess已接通；每筆完整raw／PCAP／manifest gate後fresh decode，CB6／TB／identity／receipt／DATA_READY通過才啟下一塊。每塊原1 priming＋1 measured、order A／barrier／timeout／cleanup及no retry保留；必要驗證不等preview。Acquisition26項、batch16項、worker12項、postprocess12項局部檢查通過；跨模組mock與1次MATLAB初始化後錯job拒絕通過（0個新TB decode），無RF。
+
+`HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001` 已開始，但停止在RF之前：新MATLAB動態封套對一筆封存synthetic raw完成fresh decode、CB6/6、TB CRC與Chunk identity；隔離job root帶入前輪同名DATA_READY，no-overwrite gate拒絕發布新DATA_READY，故沒有ACCEPT。依任務stop gate未執行任何acquisition／RF，亦無新live授權、claim或兩塊影音結果。細節見 [本次結果](../research/HELIX_MP4_16QAM_RF_TWO_CHUNK_FIRST_LIVE_001/REPORT.md)。
+
+下一次16QAM live之前需先在新的Host工作中修正synthetic正向smoke的fixture staging，完整通過receipt→DATA_READY→ACCEPT，再另行啟動有界RF工作。先前已提案上限仍為2 acquisition processes＋1 persistent MATLAB、4 TX reservations／4 triggerTX／2 triggerRX、0 retry；未曾由此建議建立新的有效授權。READY只表示有界試驗Host條件備妥，實際LOW動態同步／16QAM RF仍未驗證。舊HOST_ONLY與synthetic-only入口不改，新live candidate獨立；完整 [待授權命令](../research/HELIX_MP4_16QAM_BWLOW_LIVE_ADAPTER_PREP_001/PENDING_LIVE_COMMANDS.md)。舊QPSK sealed artifact／binary保留，原wrapper有前輪已存在的3個共享source pin drift（137/140），仍fail-closed，本輪不改舊expected hashes冒充可用。未開64QAM、ARQ或播放器串流；完成後停止。
 
 ## 工作邊界
 
