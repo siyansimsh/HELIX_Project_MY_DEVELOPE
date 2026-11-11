@@ -1,0 +1,124 @@
+--- /home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/acquisition.py
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_LIVE_ENTRY_20261111_001/p3/acquisition.py
+@@ -1,120 +1 @@
+-#!/usr/bin/env python3
+-"""Bind a finite QPSK MP4 to the existing LOW acquisition and observer.
+-
+-E1 isolated candidate, derived from the bound short-film entry.
+-Status observation and physical attenuation gates are isolated here;
+-waveforms, SSB, acquire core and numeric radio settings remain pinned.
+-
+-Host build/layout only. No authorization, claim, socket, RF or board command is
+-created here. Future execution still traverses the original parent/session/
+-single-use/budget guards, now pinned to this separately built acquisition.
+-"""
+-from pathlib import Path
+-import argparse
+-import copy
+-import difflib
+-import importlib.util
+-import json
+-import struct
+-import re
+-import shutil
+-import subprocess
+-import sys
+-import time
+-
+-sys.dont_write_bytecode=True
+-HERE=Path(__file__).resolve().parent
+-REPO=HERE.parents[1]
+-sys.path.insert(0,str(REPO/'scripts'))
+-from helix_host.common import descriptor,load,put,require,seal,sealed,sha,new_root
+-from helix_host.profiles import validate_plan
+-
+-TASK='HELIX_MP4_QPSK_THREE_CHUNK_PSS_LIVE_001'
+-OUTPUT_PARENT=REPO/'results/operator_campaigns'/TASK
+-ORIGINAL=REPO/'research'/TASK
+-OLD=ORIGINAL/'acquisition_001'
+-OBSERVER=Path('/home/lab609/HELIX_Project_My_Develope/research/HELIX_BW_COMPARISON_CRC_ROOTCAUSE_MP4_001/tx_source_level_review_001/low_time_observer_001')
+-DEFAULT=HERE/'acquisition_001'
+-CONTRACT='HELIX_QPSK_ACQUISITION_BINDING_V1'
+-BATCH_ID_POLICY='DYNAMIC_PROPOSAL_AUTHORIZATION_RUN_CONTEXT_V1'
+-OBSERVER_CONTRACT='HELIX_LOW_TIME_OBSERVER_BOUND_V1'
+-
+-
+-def one(text,old,new):
+-    require(text.count(old)==1,'SOURCE_SHAPE',old)
+-    return text.replace(old,new,1)
+-
+-
+-def frozen():
+-    path=ORIGINAL/'source_builder.py'
+-    require(sha(path)=='c2ca10e16ebaf7ce231b33e40b6065a0ee660e7d10535ffdcc7ab176145c6edd','ORIGINAL_BUILDER_SHA',path)
+-    spec=importlib.util.spec_from_file_location('low_observer_frozen_builder',path)
+-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+-    return module
+-
+-
+-def expected_boot():
+-    return frozen().expected_boot()
+-
+-
+-def compile_stage(root,name,args):
+-    before=time.monotonic_ns()
+-    with (root/(name+'.stdout')).open('x') as out,(root/(name+'.stderr')).open('x') as err:
+-        result=subprocess.run(args,cwd=REPO,stdout=out,stderr=err)
+-    receipt=dict(stage=name,returncode=result.returncode,elapsed_ns=time.monotonic_ns()-before)
+-    put(root/(name+'.exit.json'),receipt)
+-    require(result.returncode==0,'HOST_BUILD_FAILED',root/(name+'.stderr'))
+-    return receipt
+-
+-
+-def prepare(plan_path, output):
+-    from build_candidate import build_binding
+-    return build_binding(plan_path, output)
+-
+-
+-def validate_binding(path):
+-    path=Path(path).resolve();b=sealed(path)
+-    require(b['contract']==CONTRACT and b['task_id']==TASK and b['builder']==descriptor(Path(__file__).resolve()) and b['execution_authorized'] is False and b['batch_id_policy']==BATCH_ID_POLICY,'BINDING_IDENTITY',path)
+-    for key in ('application_plan','boot_image','profile_contract','spec','runtime_pins','binary','build_receipt','child_entry','capture_launcher','run_command'):
+-        require(b[key]==descriptor(b[key]['path']),'BINDING_DESCRIPTOR',key)
+-    require(b['boot_image']==expected_boot() and b['output_parent']==str(OUTPUT_PARENT),'BOOT_OR_OUTPUT_BINDING',path)
+-    validate_plan(b['application_plan']['path'])
+-    for file,value in load(b['runtime_pins']['path']).items():require(sha(file)==value,'RUNTIME_PIN',file)
+-    total=load(b['application_plan']['path'])['application']['total_chunks']
+-    require(1<=total<=256 and b['total_chunks']==total and b['order']==list(range(total)) and [c['wire_index'] for c in b['children']]==list(range(total)) and b['planned_budget']==dict(processes=total,tx_reservations=2*total,triggerTX=2*total,triggerRX=total,retries=0),'BINDING_BUDGET',path)
+-    spec=load(b['spec']['path'])
+-    require(b['observer']==spec['observer'] and b['observer']['header']==descriptor(b['observer']['header']['path']),'OBSERVER_BINDING',path)
+-    require(b['time_observer']['contract']=='HELIX_LOW_TIME_OBSERVER_SUCCESSOR_V1','TIME_OBSERVER_CONTRACT',path)
+-    for key in ('prior_inactive_binding','observer_header','differential_receipt','observation_entry'):
+-        require(b['time_observer'][key]==descriptor(b['time_observer'][key]['path']),'TIME_OBSERVER_DESCRIPTOR',key)
+-    for c in b['children']:
+-        for key in ('plan','identity','expected_tb','waveform'):require(c[key]==descriptor(c[key]['path']),'CHILD_DESCRIPTOR',key)
+-        p=load(c['plan']['path']);ident=load(c['identity']['path'])
+-        require(p['observer']==b['observer'] and spec['chunk_plan_sha256'][str(c['wire_index'])]==c['plan']['sha256'] and p['boot_image']==b['boot_image'] and ident['new_runner_sha256']==b['binary']['sha256'] and ident['successor_boot_sha256']==b['boot_image']['sha256'],'CHILD_IDENTITY',c['wire_index'])
+-    return b
+-
+-
+-def load_capture_modules(binding_path):
+-    b=validate_binding(binding_path);child=Path(b['child_entry']['path']).parent;modules=[]
+-    for name in ('mp4_context','classify_mp4'):
+-        p=child/(name+'.py');s=importlib.util.spec_from_file_location('low_observer_'+name+'_'+sha(p)[:12],p)
+-        m=importlib.util.module_from_spec(s);s.loader.exec_module(m);modules.append(m)
+-    return tuple(modules)
+-
+-
+-def offline_layout(binding_path,wire_index,output,run_id):
+-    b=validate_binding(binding_path);root=Path(binding_path).resolve().parent;out=Path(output).resolve()
+-    require(not out.is_relative_to(root) and not out.is_relative_to(OUTPUT_PARENT),'OFFLINE_OUTPUT_SCOPE',out)
+-    require(type(wire_index) is int and wire_index in range(b['total_chunks']) and re.fullmatch(r'[A-Za-z0-9_-]{1,64}',run_id or '') and out.name==run_id,'LAYOUT_INPUT',out)
+-    c=b['children'][wire_index];p=load(c['plan']['path']);out=new_root(out,'layout');(out/'observability').mkdir()
+-    context,_=load_capture_modules(binding_path)
+-    rb=dict(task_id=TASK,case_id=p['case_id'],run_id=run_id,output_root=str(out),raw_split_label='SPLIT7_2x',plan_path=c['plan']['path'],plan_sha256=c['plan']['sha256'],runner_sha256=b['binary']['sha256'],offline=True,actual_board_commands=0,actual_TX=0,fixture_kind='CONFIGURATION_ONLY',source=None,eligible_for_live_result=False)
+-    context.bind_context(out,rb,c['identity']['path']);put(out/'RUN_BINDING.json',rb)
+-    args=[b['binary']['path'],'--offline-layout',c['plan']['path'],str(out),str(out/'RUN_BINDING.json'),run_id]
+-    result=subprocess.run(args,cwd=REPO,capture_output=True,text=True,timeout=30)
+-    put(out/'EXIT.json',dict(argv=args,returncode=result.returncode,stdout=result.stdout,stderr=result.stderr,actual_TX=0,board_commands=0))
+-    require(result.returncode==0,'OFFLINE_LAYOUT_REJECTED',result.stderr)
+-    audit=load(out/'ACQUISITION_CONFIG.json');manifest=load(out/'engine/manifest.json')
+-    require(int(audit['chunk_index'])==wire_index and manifest['low_time_observer']['status']=='NOT_RUN_OFFLINE','LAYOUT_AUDIT',out)
+-    return out
+-
++from entry_binding import validate_binding

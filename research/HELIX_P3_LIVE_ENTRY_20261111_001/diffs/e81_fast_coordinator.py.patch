@@ -1,0 +1,19 @@
+--- /home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/fast_coordinator.py
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_LIVE_ENTRY_20261111_001/e81/fast_coordinator.py
+@@ -20,7 +20,7 @@
+ 
+ sys.dont_write_bytecode = True
+ HERE = Path(__file__).resolve().parent
+-REPO = HERE.parents[1]
++REPO = Path('/home/lab609/HELIX_Project_My_Develope')
+ BASE = HERE
+ SUPPORT = REPO / 'research/HELIX_BW_COMPARISON_CRC_ROOTCAUSE_MP4_001/fingerprint_capture_prep_001/three_chunk_001'
+ sys.path[:0] = [str(REPO/'scripts'), str(BASE)]
+@@ -205,6 +205,7 @@
+                     process=subprocess.run(cmd,cwd=REPO,env=env,pass_fds=(lock.fileno(),),stdout=stdout,stderr=stderr)
+                 put(str(prefix)+'.exit.json',dict(exit_code=process.returncode))
+                 capture=Path(c['capture_root'])
++                e1.assert_no_stop(Path(authority['e1_campaign']['path']).parent)
+                 result=load(capture/'RUN_RESULT.json');usage=load(capture/'USAGE_RECEIPT.json')
+                 context_module,_=q.capture_modules(proposal['acquisition_binding']['path'])
+                 context_module.validate_context(capture)

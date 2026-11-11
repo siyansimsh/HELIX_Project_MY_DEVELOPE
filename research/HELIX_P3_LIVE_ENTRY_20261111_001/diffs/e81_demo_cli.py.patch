@@ -1,0 +1,11 @@
+--- /home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/demo_cli.py
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_LIVE_ENTRY_20261111_001/e81/demo_cli.py
+@@ -12,7 +12,7 @@
+ from unittest.mock import patch
+ 
+ HERE = Path(__file__).resolve().parent
+-REPO = HERE.parents[1]
++REPO = Path('/home/lab609/HELIX_Project_My_Develope')
+ sys.dont_write_bytecode = True
+ sys.path[:0] = [str(REPO/'scripts'), str(HERE)]
+ from helix_host import application, archive, analysis, native_media

@@ -1,0 +1,103 @@
+--- original/rtl/TxUpsampleIFS_top.vhd
++++ candidate/rtl/TxUpsampleIFS_top.vhd
+@@ -84,7 +84,10 @@
+ signal b0_empty, b0_prog_full, b0_full, b0_prog_empty, b0_wr_en : std_logic;
+ 
+ signal b1_rd_en : std_logic;
+-type b1_st_type is (st1_IDLE, st2_SEND_PAYLOAD_HIGH_BW, st2_SEND_PAYLOAD_LOW_BW, st3_TIMER, st4_WAIT);
++-- P3: fail closed on unexpected starvation; normal continuity is provided upstream.
++signal b0_rd_safe : std_logic;
++signal b1_fault : std_logic;
++type b1_st_type is (st1_IDLE, st2_SEND_PAYLOAD_HIGH_BW, st2_SEND_PAYLOAD_LOW_BW, st3_TIMER, st4_WAIT, st5_FAULT);
+ signal b1_state : b1_st_type;
+ signal b1_validL, b1_validH, b1_ready, b1_ready1, b1_ready2, b1_last : std_logic;
+ signal b1_triggerOut : std_logic;
+@@ -106,7 +109,8 @@
+ 
+ --b0_dataIn <= triggerIn & dataIn_im & dataIn_re;
+ b0_dataIn <= lastIn & dataIn_im & dataIn_re;
+-b0_wr_en <= validIn and not b0_prog_full;
++b0_wr_en <= validIn and not b0_prog_full and not b1_fault;
++b0_rd_safe <= b1_rd_en and not b0_empty and not b1_fault;
+ --b0: input FIFO
+ b0: TxFIFOin
+ PORT MAP(
+@@ -114,7 +118,7 @@
+     srst => rst,
+     din => b0_dataIn,
+     wr_en => b0_wr_en, --validIn,
+-    rd_en => b1_rd_en,
++    rd_en => b0_rd_safe,
+     dout => b0_dataOut,
+     full => b0_full,
+     empty => b0_empty,
+@@ -124,7 +128,7 @@
+     rd_rst_busy => open
+ );
+ 
+-readyIn <= not b0_prog_full;
++readyIn <= not b0_prog_full and not b1_fault;
+ 
+ --b1 state Machine
+ process(clk)
+@@ -135,6 +139,7 @@
+         b1_last <= '0'; 
+         if (rstn = '0') then
+             b1_state <= st1_IDLE;
++            b1_fault <= '0';
+             b1_validL <= '0';
+             b1_validH <= '0';
+             b1_rd_en <= '0';
+@@ -181,6 +186,10 @@
+                     b1_Tick_LBW <= '0';
+                     
+                 when st2_SEND_PAYLOAD_LOW_BW =>
++                    if b0_empty = '1' or b1_fault = '1' then
++                        b1_fault <= '1';
++                        b1_state <= st5_FAULT;
++                    else
+                     b1_validL <= '1';
+                     if b1_ready='1' then
+                         b1_state <= st4_WAIT;
+@@ -209,7 +218,13 @@
+                         b1_rd_en <= '1';
+                     end if;
+                     
++                    end if;
++
+                 when st2_SEND_PAYLOAD_HIGH_BW =>
++                    if b0_empty = '1' or b1_fault = '1' then
++                        b1_fault <= '1';
++                        b1_state <= st5_FAULT;
++                    else
+                     b1_dataH_re <= b0_dataOut(31 downto 0);
+                     b1_dataH_im <= b0_dataOut(63 downto 32);
+                     b1_validH <= '1';
+@@ -229,6 +244,8 @@
+                     else
+                         b1_rd_en <= '1';
+                     end if;
++                    end if;
++
+                 when st3_TIMER =>
+                     if b1_countWait < 3 then
+                         b1_countWait <= b1_countWait + 1;
+@@ -253,7 +270,18 @@
+                         b1_countWait <= 0;
+                         b1_state <= st2_SEND_PAYLOAD_LOW_BW;
+                     end if;
++                when st5_FAULT =>
++                    -- Sticky until reset. This is protection, not a repaired frame.
++                    b1_fault <= '1';
+                 end case;
++                if b1_rd_en = '1' and b0_empty = '1' then
++                    b1_fault <= '1';
++                    b1_state <= st5_FAULT;
++                    b1_validL <= '0';
++                    b1_validH <= '0';
++                    b1_rd_en <= '0';
++                    b1_last <= '0';
++                end if;
+             end if;
+     end if;
+ end process;

@@ -1,0 +1,23 @@
+--- /home/lab609/HELIX_Project_My_Develope/include/radio_control.h
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/host/radio_control_p3.h
+@@ -5,6 +5,7 @@
+ #include "streamer.h"
+ #include "ldpc_configuration.h"
+ #include <cstdint>
++#include <stdexcept>
+ #include <vector>
+ 
+ namespace helix {
+@@ -205,6 +206,12 @@
+          *        readReg control command. Throws if the UDP reply times out.
+          */
+         uint32_t read_register(uint32_t address);
++        // Isolated P3 only; no generic write endpoint or DSA/reset access.
++        void p3_write_arm(uint32_t value) {
++            if(value!=0 && value!=0x50330001u) throw std::runtime_error("P3_INVALID_ARM_KEY");
++            cmdManager->writeReg(0xB000C008u,value);
++        }
++
+         /**
+          * @brief Sets the transmit functional split configuration.
+          *

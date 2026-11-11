@@ -1,0 +1,100 @@
+--- /home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/source_overlay_v14_rx6_atomic/fpga/IP_REPO/5G_TESTBED/TxUpsampleIFS_5G_IP/src/TxUpsampleIFS_top_wrp.vhd
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/src/TxUpsampleIFS_top_wrp.vhd
+@@ -35,7 +35,10 @@
+     -- Parameters of Axi Master Bus Interface M00_AXIS
+     C_M00_AXIS_TDATA_WIDTH	: integer	:= 64
+ );
+-Port ( 
++Port (
++    p3_collecting, p3_commit, p3_release, p3_frame_fault : in std_logic;
++    p3_fault_code : in std_logic_vector(2 downto 0);
++    p3_permit : out std_logic;
+     s00_axi_aclk	: in std_logic;
+     s00_axi_aresetn	: in std_logic;
+     s00_axi_awaddr	: in std_logic_vector(C_S00_AXI_ADDR_WIDTH-1 downto 0);
+@@ -90,6 +93,7 @@
+     C_S_AXI_ADDR_WIDTH	: integer	:= 4
+     );
+     port (
++    P3_STATUS : in std_logic_vector(31 downto 0);
+     R1	: out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+     R2	: out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+     R3  : out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+@@ -131,6 +135,7 @@
+ 
+ component TxUpsampleIFS_top is
+ Port (  clk : in std_logic;
++        p3_starvation : out std_logic;
+         rstn : in std_logic;
+         dataIn_re : in std_logic_vector(31 downto 0);
+         dataIn_im : in std_logic_vector(31 downto 0);
+@@ -150,6 +155,17 @@
+ );
+ end component;
+ 
++component p3_event_bridge is
++port (rf_clk, rf_resetn, axi_clk : in std_logic;
++      cfg_timer, cfg_bw, cfg_key : in std_logic_vector(31 downto 0);
++      collecting, grid_commit, grid_release, frame_fault : in std_logic;
++      frame_fault_code : in std_logic_vector(2 downto 0);
++      starvation, cp_valid, cp_ready, cp_last, out_valid, out_ready : in std_logic;
++      permit, busy : out std_logic;
++      status_axi : out std_logic_vector(31 downto 0));
++end component;
++signal p3_status_axi : std_logic_vector(31 downto 0);
++signal p3_starvation_s : std_logic;
+ signal R1, R2, R3 : std_logic_vector(31 downto 0);
+ signal R1_s, R2_s, R3_s : std_logic_vector(31 downto 0);
+ 
+@@ -170,6 +186,7 @@
+     C_S_AXI_ADDR_WIDTH	=> C_S00_AXI_ADDR_WIDTH
+ )
+ port map (
++    P3_STATUS => p3_status_axi,
+     R1	=> R1,
+     R2 => R2,
+     R3 => R3,
+@@ -243,6 +260,7 @@
+ 
+ B2: TxUpsampleIFS_top
+ Port map(   clk => aclk,
++            p3_starvation => p3_starvation_s,
+             rstn => aresetn,
+             dataIn_re => b2_dataIn_re,
+             dataIn_im => b2_dataIn_im,
+@@ -269,26 +287,14 @@
+ b2_readyOut <= m00_axis_tready;
+ triggerOut <= b2_triggerOut;
+ 
+--- busyOut logic
+-process(aclk)
+-begin
+-    if rising_edge(aclk) then
+-        if aresetn = '0' then
+-            busyOut <= '0';
+-            triggerCount <= 0;
+-        else
+-            if triggerIn = '1' and b2_validIn = '1' then
+-                triggerCount <= triggerCount + 1;
+-            elsif b2_lastOut = '1' and b2_validOut = '1' then
+-                triggerCount <= triggerCount - 1;
+-            end if;         
+-            if triggerCount > 0 then
+-                 busyOut <= '1';
+-            else
+-                busyOut <= '0';
+-            end if;
+-        end if;
+-    end if;
+-end process;
++p3_events: p3_event_bridge
++port map (rf_clk => aclk, rf_resetn => aresetn, axi_clk => s00_axi_aclk,
++ cfg_timer => R1, cfg_bw => R2, cfg_key => R3,
++ collecting => p3_collecting, grid_commit => p3_commit, grid_release => p3_release,
++ frame_fault => p3_frame_fault, frame_fault_code => p3_fault_code,
++ starvation => p3_starvation_s,
++ cp_valid => b2_validIn, cp_ready => b2_readyIn, cp_last => b2_lastIn,
++ out_valid => b2_validOut, out_ready => m00_axis_tready,
++ permit => p3_permit, busy => busyOut, status_axi => p3_status_axi);
+ 
+ end Behavioral;

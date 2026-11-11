@@ -1,0 +1,28 @@
+--- /home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/source_overlay_v14_rx6_atomic/fpga/IP_REPO/5G_TESTBED/TxUpsampleIFS_5G_IP/src/TxUpsampleIFS_AXI_LITE.vhd
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/src/TxUpsampleIFS_AXI_LITE.vhd
+@@ -38,6 +38,7 @@
+ );
+ port (
+     -- Users to add ports here
++    P3_STATUS : in std_logic_vector(31 downto 0);
+     R1	: out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+     R2	: out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+     R3 : out std_logic_vector(C_S_AXI_DATA_WIDTH-1 downto 0);
+@@ -370,7 +371,7 @@
+ 	-- and the slave is ready to accept the read address.
+ 	slv_reg_rden <= axi_arready and S_AXI_ARVALID and (not axi_rvalid) ;
+ 
+-	process (slv_reg0, slv_reg1, slv_reg2, slv_reg3, axi_araddr, S_AXI_ARESETN, slv_reg_rden)
++	process (slv_reg0, slv_reg1, slv_reg2, slv_reg3, axi_araddr, S_AXI_ARESETN, slv_reg_rden, P3_STATUS)
+ 	variable loc_addr :std_logic_vector(OPT_MEM_ADDR_BITS downto 0);
+ 	begin
+ 	    -- Address decoding for reading registers
+@@ -383,7 +384,7 @@
+ 	      when b"10" =>
+ 	        reg_data_out <= slv_reg2;
+ 	      when b"11" =>
+-	        reg_data_out <= slv_reg3;
++	        reg_data_out <= P3_STATUS;
+ 	      when others =>
+ 	        reg_data_out  <= (others => '0');
+ 	    end case;

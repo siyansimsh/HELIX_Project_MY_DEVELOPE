@@ -1,5 +1,19 @@
 # HELIX 現行目標與下一步
 
+2026-11-11 目前入口：**[P3 雙版本 live entry `P3_LIVE_ENTRY_READY_NOT_RUN`](HELIX_P3_CURRENT_HANDOFF_20261111.md) 已完成離線準備；沒有 BOOT 重建、部署、板卡存取、RF、ILA 或 decoder 執行。** 11/10 整板候選為 `P3_INTEGRATED_BUILD_READY_NOT_DEPLOYED`，仍未部署；兩筆 E1 CRC FAIL 根因尚未由此候選確認。
+
+2026-11-10 P3 離線固定回歸完成：原版 S3 重現已知缺陷，修正版 S0～S3 共 24/24、有限控制測試 9/9，狀態 `P3_OFFLINE_FIX_VALIDATED_NOT_DEPLOYED`。之後整板建置與 11/11 live-entry 準備狀態見[目前交接](HELIX_P3_CURRENT_HANDOFF_20261111.md)。
+
+2026-11-10 先前中斷紀錄：P3 第一批主機模擬停止時沒有完成收據或可接續的 checkpoint，中止原因未確認。部分 trace 與機器收據仍留在本機研究目錄，未納入 Git 發布。使用者同意後，五組以相同刺激在新目錄重跑並完成；**目前狀態以上方最終紀錄為準**。
+
+2026-11-09 目前工作入口：**E1 正式結案；P1 兩筆 CRC 故障離線分析完成，狀態 `E1_CLOSED／P1_OFFLINE_COMPLETE`。** E1 固定 18 acquisition／36 TX／18 RX 已完成，10→20→10 dB 完整接收為 6/6→0/6→6/6；10 dB 下 10 PASS、2 CRC FAIL。原始證據與候選身分以 SHA 清單封存，不再重跑 E1；摘要見[目前交接](HELIX_P3_CURRENT_HANDOFF_20261111.md)。
+
+P1 已比對兩個 FAIL 與同 payload PASS，涵蓋全部 12 筆 10 dB capture：共同特徵為局部非中心功率下降，A′10 C1 後段功率恢復仍有內容錯誤；兩筆 FAIL 的 measured Host-PCAP 最大 gap 為 287／300 µs，十筆 PASS 為 5～208 µs。這是 Host 時序關聯，未宣告實板 TX FIFO 根因。下一個具體修補分支為 P3 隔離 TX 供料修補；B20 無資料另由 P2 唯讀邊界設計承接。**11/09 P1 輪只有保存資料分析，當時 P2／P3／E3／E4 尚未執行，沒有新增 RF 或板卡命令；後續 P3 狀態以上方 11/10 紀錄為準。**
+
+2026-11-08 歷史候選交付紀錄：E1 隔離可執行候選當日完成，狀態 `E1_ENTRY_READY_LIVE_NOT_RUN`。同一 binary 支援 A10→B20→A′10、固定 18 acquisition／36 TX／18 RX／0 retry；前後 RFDC 首讀保存與停止機制及離線測試已交付。當日沒有 RF／板卡命令／BOOT 或 production RTL 修改；摘要與後續結案狀態見[目前交接](HELIX_P3_CURRENT_HANDOFF_20261111.md)。
+
+**E2 已完成，不再列為待執行事項。**原四組結果保留：S0／S1／S2 通過，S3 的 400 µs 注入重現 upsample FIFO 空讀後重播樣本；未認領歷史實板 C2 根因。本輪不重跑 E2、不追加 gap 掃描，也不自動展開 E3／E4。摘要見[目前交接](HELIX_P3_CURRENT_HANDOFF_20261111.md)；以下較早規劃保留其原日期與歷史範圍。
+
 2026-11-05 展示目標更新：依操作者最新決定，畢業 MP4 展示固定 **QPSK、約 30 秒／480p／有聲、完整檔案收到並通過 CRC／SHA 後自動播放**；以原生終端機自行操作，不依賴 Codex。高階 QAM 與邊收邊播不列本階段畢業展示的必要條件。新湖景為 63 塊，已完成 Host 離線解碼／重組與入口設定驗證，長片 OTA 尚未執行；[操作指令與現況](../tools/helix_mp4_file_demo/README.md)。以下保留 10 月規劃與歷史階段成果，當中的高階 QAM／即時串流終點由本段最新決定取代。
 
 同日補充等待時間目標：從操作開始到播放希望 **1～2 分鐘**。新增 47 塊壓縮湖景及省去逐塊 ILA 的展示候選，保留 QPSK 原生收發與完整 CRC／SHA；47 塊 Host fresh decode／重組通過，長片 OTA、無 ILA 的穩定性與 ≤120 秒均尚未實測。[精簡入口與操作指令](../tools/helix_mp4_file_demo/FAST_DEMO.md)。
@@ -35,7 +49,7 @@ OTA 是獨立交付成果。總 campaign 不作 MP4、單一合格配置 OTA 與
 
 隔離Bridge successor已將child plan／compiled Host runner的chunk數與身分綁到新schedule，實際offline-layout接受三塊（含chunk2），11/11介面與拒絕測試通過；原acquisition／cleanup不變。此候選明確硬關live，僅完成Host接入，尚須下一輪live交接資格與新授權。
 
-上一輪P1用保存live raw量測同兩塊：逐塊新啟MATLAB **18.3014s**，一個process連續處理 **9.0928s**；第二塊packet-only **0.1996s**。4/4 CRC及bytes不變，尚非持續steady-state或RF throughput。既有 [throughput budget](../research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/THROUGHPUT_BUDGET.json) 提供30秒影音總碼率64／128／256／512kbps情境，各需92／183／366／732個QPSK chunks；情境不保證480p品質，最終碼率仍待選。
+上一輪P1用保存live raw量測同兩塊：逐塊新啟MATLAB **18.3014s**，一個process連續處理 **9.0928s**；第二塊packet-only **0.1996s**。4/4 CRC及bytes不變，尚非持續steady-state或RF throughput。既有本機 throughput budget 提供30秒影音總碼率64／128／256／512kbps情境，各需92／183／366／732個QPSK chunks；情境不保證480p品質，最終碼率仍待選。
 
 前輪 `HELIX_MP4_PERSISTENT_MATLAB_HOST_QUALIFICATION_001`：**MP4_PERSISTENT_DECODE_HOST_OFFLINE_PASS／LIVE_NOT_EXECUTED**。三份synthetic＋兩份live保存raw組成明列12-job清單，固定配置初始化一次、12次真實decode，36/36 CB、12/12 TB CRC／bytes／identity PASS，reference只作後驗證。原DSP、兩條LDPC／CRC路徑、maximum10 iterations及每TB新建decoder物件保留；正式Python分析／preview／receipt也納入計時。23項worker介面負測及一筆真實截短raw例外停止測試通過，沒有自動restart／retry。
 

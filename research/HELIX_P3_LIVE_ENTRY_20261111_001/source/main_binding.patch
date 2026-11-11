@@ -1,0 +1,85 @@
+--- sealed E1 main
++++ P3 live main
+@@ -3,35 +3,27 @@
+     try {
+         require(argc>=2,"use --offline-layout PLAN OUT BINDING RUN_ID | --execute-reviewed PLAN OUT BINDING SESSION BINARY_SHA RUN_ID");
+         const std::string mode=argv[1];
+-        if(mode=="--mock") {
+-            require(argc==4,"mock arguments"); const fs::path out=fs::absolute(argv[2]);campaign_a::new_directory(out);
+-            campaign_a::Ledger ledger(out/"mock_budget.jsonl","OFFLINE_MOCK",campaign_a::kSpecSha256,"NO_AUTHORITY");
+-            campaign_a::Mock io;io.scenario=argv[3];std::string error;
+-            try { campaign_a::acquire(io,ledger); } catch(const std::exception& e) { error=e.what(); }
+-            Json receipt;receipt.put("actual_TX",0);receipt.put("hardware_accessed",false);receipt.put("error",error);
+-            receipt.put("simulated_reservations",ledger.attempts());Json calls;
+-            for(const auto& x:io.calls){Json v;v.put("",x);calls.push_back({"",v});}receipt.add_child("calls",calls);
+-            campaign_a::exclusive_text(out/"MOCK_RESULT.json",campaign_a::json_text(receipt));return error.empty()?0:2;
+-        }
++        if(mode=="--entry-identity") { std::cout<<"HELIX_P3_GRID_PRELOAD_E81_001 sealed-object acquire<p3_application::Hardware>\n";return 0; }
++
+         if(mode=="--offline-boot-check") {
+             require(argc==4,"use --offline-boot-check PLAN SESSION; NO_BOARD");
+-            campaign_a::verify_local();const auto p=plan(argv[2]);
+-            const auto spec=campaign_a::read_json(campaign_a::kSpecPath);
++            campaign_a::verify_local();const auto p=entry_plan(argv[2]);
++            const auto spec=campaign_a::read_json(entry_spec_path);
+             campaign_a::check_hash(argv[2],spec.get<std::string>("chunk_plan_sha256."+std::to_string(p.get<int>("chunk_index"))));
+             const auto s=campaign_a::read_json(argv[3]);
+-            require(s.get<std::string>("boot_sha256")==validated_boot(p),"SESSION_BOOT_MISMATCH");
++            require(s.get<std::string>("boot_sha256")==entry_boot(p),"SESSION_BOOT_MISMATCH");
+             std::cout << "COMPILED_BOOT_BINDING_PASS_NO_BOARD_NO_AUTHORITY\\n";return 0;
+         }
+         const bool offline=mode=="--offline-layout";
+         require((offline && argc==6) || (mode=="--execute-reviewed" && argc==8),"invalid MP4 arguments; no hardware accessed");
+         // argv: mode, plan, run directory, binding receipt, [session, binary SHA,] run ID.
+-        const auto p=plan(argv[2]);
++        const auto p=entry_plan(argv[2]);
+         const std::string run_id=offline?argv[5]:argv[7];
+         require(valid_run_id(run_id),"invalid run ID; no hardware accessed");
+         auto host=campaign_a::verify_local();
+         for(const std::string key:{"application_plan","measured_waveform","measured_text","expected_tb","priming_waveform"})
+             campaign_a::check_hash(p.get<std::string>(key+".path"),p.get<std::string>(key+".sha256"));
+-        const auto spec=campaign_a::read_json(campaign_a::kSpecPath);
++        const auto spec=campaign_a::read_json(entry_spec_path);
+         const int chunk=p.get<int>("chunk_index");
+         const int count=spec.get<int>("total_chunks");
+         require(count>=1 && count<=256 && chunk>=0 && chunk<count && p.get<int>("total_chunks")==count,"chunk index/count outside pinned finite plan");
+@@ -40,6 +32,7 @@
+         host.put("provenance.tx.path",p.get<std::string>("measured_text.path"));
+         host.put("provenance.tx.sha256",p.get<std::string>("measured_text.sha256"));
+         auto cfg=config(host,run_id,argc,argv);
++        cfg.boot_image_sha256=entry_boot(p);
+         const fs::path out=fs::absolute(argv[3]);
+         const auto binding=campaign_a::read_json(argv[4]);
+         require(binding.get<std::string>("case_id")==p.get<std::string>("case_id") &&
+@@ -65,7 +58,7 @@
+                 context.get<std::string>("batch_id")==session.get<std::string>("batch_id") &&
+                 context.get<std::string>("application_plan.sha256")==p.get<std::string>("application_plan.sha256") &&
+                 context.get<std::string>("acquisition_binding.sha256")==session.get<std::string>("acquisition_binding.sha256") &&
+-                acquisition.get<std::string>("spec.sha256")==campaign_a::kSpecSha256 &&
++                acquisition.get<std::string>("spec.sha256")==entry_spec_sha &&
+                 acquisition.get<std::string>("binary.sha256")==cfg.runner_sha256,
+                 "new acquisition/run context identity mismatch");
+             check_parent_authority(session,context,p);
+@@ -162,12 +155,19 @@
+             campaign_a::exclusive_text(out/"ACQUISITION_CONFIG.json",campaign_a::json_text(audit));
+             return 0;
+         }
+-        campaign_a::Ledger ledger(out/"engine/budget.jsonl",run_id,campaign_a::kSpecSha256,authority_sha);
++        campaign_a::Ledger ledger(out/"engine/budget.jsonl",run_id,entry_spec_sha,authority_sha);
+         std::ofstream log(record.log_path); require(log.is_open(),"run log unavailable");
+         std::string error; record.capture_status="running";
+         low_time::start(p.get<std::string>("priming_waveform.sha256").c_str(),p.get<std::string>("measured_waveform.sha256").c_str());
+-        ApplicationHardware io(cfg,record,log,p);
+-        try { campaign_a::acquire(io,ledger); record.capture_status="complete"; }
++        require(!fs::exists(out/"P3_STOP.json"),"P3_STOP_ALREADY_PRESENT");
++        const auto session_for_stop=campaign_a::read_json(argv[5]);
++        const fs::path campaign_root=fs::path(session_for_stop.get<std::string>("e1_campaign.path")).parent_path();
++        require(!fs::exists(campaign_root/"STOP.json"),"P3_CAMPAIGN_STOPPED");
++        Json dispatch;dispatch.put("adapter","p3_application::Hardware");dispatch.put("sealed_object_sha256",sealed_adapter_sha);
++        dispatch.put("entry","sealed acquire specialization");dispatch.put("runner_sha256",cfg.runner_sha256);
++        campaign_a::exclusive_text(out/"P3_ADAPTER_DISPATCH.json",campaign_a::json_text(dispatch));
++        p3_application::Hardware io(cfg,record,log,p);
++        try { p3_acquire_entry(io,ledger); record.capture_status="complete"; }
+         catch(const std::exception& e) {
+             error=e.what();
+             try { io.observe_after_if_missing(); } catch(const std::exception& x) { error+="; post-experiment observation failed: ";error+=x.what(); }

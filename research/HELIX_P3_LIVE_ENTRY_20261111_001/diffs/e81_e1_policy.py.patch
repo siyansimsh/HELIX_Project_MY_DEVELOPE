@@ -1,0 +1,135 @@
+--- /home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/e1_policy.py
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_LIVE_ENTRY_20261111_001/e81/e1_policy.py
+@@ -7,11 +7,11 @@
+ from contextlib import contextmanager
+ from pathlib import Path
+ 
+-PHASES = ('A10', 'B20', 'APRIME10')
++PHASES = ('A10',)
+ SETUP_CONTRACT = 'HELIX_E1_PHYSICAL_SETUP_V1'
+-CAMPAIGN_CONTRACT = 'HELIX_E1_FIXED_18_ACQUISITIONS_V1'
+-TOTAL_BUDGET = dict(acquisition_processes=18, tx_reservations=36, triggerTX=36,
+-                    triggerRX=18, retries=0, ila_arms=0, ila_collects=0)
++CAMPAIGN_CONTRACT = 'HELIX_P3_COMPARISON_FIXED_SIX_V1'
++TOTAL_BUDGET = dict(acquisition_processes=6, tx_reservations=12, triggerTX=12,
++                    triggerRX=6, retries=0, ila_arms=0, ila_collects=0)
+ STATUS_PHASES = ('baseline_post_config_pre_priming', 'post_receive_pre_disable')
+ REGISTERS = (
+     ('adc_dsa_slot0', 0xB00DC244, 0), ('adc_dsa_slot1', 0xB00DC248, 0),
+@@ -114,6 +114,10 @@
+          and value.get('slots') == schedule(value['campaign_id'])
+          and value.get('execution_authorized') is False, 'CAMPAIGN_CONTRACT')
+     checked(value['package'])
++    import entry_binding
++    need(value.get('version') == entry_binding.VERSION, 'CAMPAIGN_VERSION')
++    need(value.get('boot_sha256') == entry_binding.identity()['boot_image']['sha256'], 'CAMPAIGN_BOOT')
++    need(value.get('binary') == entry_binding.identity()['binary'], 'CAMPAIGN_BINARY')
+     return value
+ 
+ 
+@@ -196,7 +200,7 @@
+                  and outcome.get('dsa_effective_override') == 'NOT_PROVIDED', 'RFDC_DSA_DECODE')
+ 
+ 
+-def status_gate(capture, expected_run_id=None, expected_session_id=None):
++def rfdc_status_gate(capture, expected_run_id=None, expected_session_id=None):
+     """RFDC evidence is mandatory, before ordinary CRC/timeout continuation."""
+     capture = Path(capture)
+     if (capture / 'E1_STOP.json').exists():
+@@ -288,8 +292,8 @@
+ def ensure_previous(root, slot):
+     root = Path(root)
+     c = campaign(root / 'CAMPAIGN.json')
+-    need(type(slot) is int and 0 <= slot < 6, 'SLOT')
+-    need(not (root / 'STOP.json').exists(), 'CAMPAIGN_STOPPED')
++    need(type(slot) is int and 0 <= slot < 2, 'SLOT')
++    assert_no_stop(root, c)
+     for n in range(slot):
+         need(claim_path(root, n).is_file() and finish_path(root, n).is_file(),
+              'PREVIOUS_SLOT_INCOMPLETE_NO_RETRY')
+@@ -300,7 +304,7 @@
+         ok, reason = batch_can_continue(result, c['slots'][n]['batch_id'])
+         need(ok, 'PREVIOUS_' + reason)
+     # A future consumed slot is evidence of invalid schedule or an interrupted run.
+-    need(not any(claim_path(root, n).exists() for n in range(slot, 6)),
++    need(not any(claim_path(root, n).exists() for n in range(slot, 2)),
+          'SLOT_ALREADY_CONSUMED_NO_RETRY')
+     return c['slots'][slot]
+ 
+@@ -313,7 +317,7 @@
+     c = campaign(cp)
+     claim = load(checked(a.get('e1_slot_claim')))
+     n = claim.get('slot')
+-    need(type(n) is int and 0 <= n < 6, 'SLOT')
++    need(type(n) is int and 0 <= n < 2, 'SLOT')
+     slot = c['slots'][n]
+     need(a.get('e1_slot') == n and a.get('batch_id') == slot['batch_id']
+          and a['e1_setup']['phase'] == slot['phase'] and a.get('package') == c['package']
+@@ -326,8 +330,8 @@
+     session_record = load(cp.parent / 'SESSION.json')
+     need(session_record.get('session_id') == a.get('session_id') and session_record.get('boot') == 'e81',
+          'BOOT_SESSION_CHANGED')
+-    need(not (cp.parent / 'STOP.json').exists(), 'CAMPAIGN_STOPPED')
+-    need(not any(claim_path(cp.parent, i).exists() for i in range(n + 1, 6)), 'FUTURE_SLOT_ALREADY_CLAIMED')
++    assert_no_stop(cp.parent, c)
++    need(not any(claim_path(cp.parent, i).exists() for i in range(n + 1, 2)), 'FUTURE_SLOT_ALREADY_CLAIMED')
+     for prior in range(n):
+         receipt = load(finish_path(cp.parent, prior))
+         need(claim_path(cp.parent, prior).is_file() and receipt.get('slot') == prior
+@@ -339,3 +343,56 @@
+             need(session.get(key) == a.get(key), 'SESSION_' + key.upper())
+         need(session.get('e1_physical_setup_confirmed') is True, 'SESSION_SETUP_FLAG')
+     return slot
++
++
++def find_stop(root, c=None):
++    root=Path(root); c=c or load(root/'CAMPAIGN.json')
++    paths=[root/'STOP.json',root/'P3_STOP.json']
++    live=Path('/home/lab609/HELIX_Project_My_Develope/results/operator_campaigns/HELIX_MP4_QPSK_THREE_CHUNK_PSS_LIVE_001')
++    for slot in c['slots']:
++        for i in (0,1,2):
++            capture=live/(slot['batch_id']+'_C'+str(i))
++            paths.extend([capture/'P3_STOP.json',capture/'E1_STOP.json'])
++    return next((p for p in paths if p.exists() or p.is_symlink()),None)
++
++
++def assert_no_stop(root,c=None):
++    found=find_stop(root,c)
++    need(found is None,'CAMPAIGN_STOP_LATCHED: '+str(found))
++
++
++def p3_status_gate(capture):
++    p=Path(capture)
++    if (p/'P3_STOP.json').exists():
++        return False,'P3_STOP: '+str(load(p/'P3_STOP.json').get('reason','UNKNOWN'))
++    try:
++        dispatch=load(p/'P3_ADAPTER_DISPATCH.json')
++        import entry_binding
++        ident=entry_binding.identity()
++        need(dispatch['adapter']=='p3_application::Hardware' and
++             dispatch['runner_sha256']==ident['binary']['sha256'] and
++             dispatch['sealed_object_sha256']==ident['adapter_object']['sha256'],'ADAPTER_DISPATCH')
++        files=sorted(p.glob('p3_status_*.json'),key=lambda x:int(x.stem.rsplit('_',1)[1]))
++        rows=[load(x) for x in files]
++        need([int(x['ordinal']) for x in rows]==list(range(len(rows))) and rows,'P3_STATUS_ORDER')
++        last_time=-1;seen=[]
++        for row in rows:
++            raw=int(row['raw']);time=int(row['monotonic_ns'])
++            need(raw>>24==0xD3 and not raw&0x00fc0000 and time>=last_time,'P3_FAULT_OR_READBACK')
++            last_time=time
++            key=(row['phase'],raw)
++            if key==('DISARMED_ZERO_BASELINE',0xD3000000) and not seen:seen.append('disarmed')
++            elif key==('ARMED_ZERO_BASELINE',0xD3010000) and seen==['disarmed']:seen.append('armed')
++            elif key==('PRIMING_OUTPUT_COMPLETE_BEFORE_RX_ENABLE',0xD3011111) and seen==['disarmed','armed']:seen.append('priming')
++            elif row['phase'] in ('POST_RECEIVE_OUTPUT_COMPLETE','POST_RECEIVE_EXCEPTION_OUTPUT_COMPLETE') and raw==0xD3012222 and seen==['disarmed','armed','priming']:seen.append('measured')
++        need(seen==['disarmed','armed','priming','measured'],'P3_COMPLETE_RECEIPTS_REQUIRED')
++        return True,'P3_DISARM_ARM_PRIMING_MEASURED_COMPLETE'
++    except (OSError,ValueError,KeyError,TypeError) as exc:return False,'P3_EVIDENCE_STOP: '+str(exc)
++
++
++def status_gate(capture, expected_run_id=None, expected_session_id=None):
++    import entry_binding
++    if entry_binding.VERSION=='p3':
++        ok,reason=p3_status_gate(capture)
++        if not ok:return ok,reason
++    return rfdc_status_gate(capture,expected_run_id,expected_session_id)

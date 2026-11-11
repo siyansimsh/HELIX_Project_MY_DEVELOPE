@@ -1,0 +1,1 @@
+from entry_binding import validate_binding

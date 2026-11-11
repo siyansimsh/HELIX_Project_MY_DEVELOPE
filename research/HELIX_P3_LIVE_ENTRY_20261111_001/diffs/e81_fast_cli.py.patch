@@ -1,0 +1,52 @@
+--- /home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/fast_cli.py
++++ /home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_LIVE_ENTRY_20261111_001/e81/fast_cli.py
+@@ -19,23 +19,19 @@
+ 
+ 
+ def check_runtime(root):
+-    p=sealed(Path(root)/'FAST_PACKAGE.json')
+-    require(p.get('contract')=='HELIX_NO_ILA_OPERATOR_PACKAGE_V1' and
+-            p.get('observation_mode')=='NO_ILA' and p.get('retry')==0,
+-            'FAST_PACKAGE_CONTRACT',root)
+-    require([d['path'] for d in p['source_pins']]==[str(HERE/n) for n in RUNTIME],
+-            'FAST_PACKAGE_RUNTIME_SET',root)
+-    for d in p['source_pins']+[p['base_package']]:
+-        base.check_desc(d)
+-    return p
+-
++    import entry_binding
++    f=sealed(Path(root)/'FAST_PACKAGE.json')
++    require(f==load(HERE/'fast_3/FAST_PACKAGE.json'),'VERSION_PACKAGE',root)
++    entry_binding.check_all()
++    return f
+ 
+ def check_package(root):
++    import entry_binding
+     f=check_runtime(root)
+-    p,b=base.check_package(Path(f['base_package']['path']).parent)
+-    require(f['binary']==b['binary'] and f['chunks']==b['total_chunks'],
+-            'FAST_PACKAGE_BASE_IDENTITY',root)
+-    return f,p,b
++    package=load(HERE/'package_3/PACKAGE.json')
++    binding=entry_binding.validate_binding(HERE/'acquisition_001/BINDING.json')
++    require(package['acquisition_binding']==descriptor(HERE/'acquisition_001/BINDING.json'),'PACKAGE_BINDING',root)
++    return f,package,binding
+ 
+ 
+ def prepare(args):
+@@ -57,6 +53,7 @@
+ 
+ def stage_run(args):
+     import e1_policy as e1
++    import entry_binding
+     command_start=dict(utc=dt.datetime.now(dt.timezone.utc).isoformat(),monotonic_ns=time.monotonic_ns())
+     require(sys.stdin.isatty(),'NATIVE_TERMINAL_REQUIRED','Use the Ubuntu terminal')
+     require(args.boot=='e81' and args.conducted and len(args.session)>=6 and 'PENDING' not in args.session,
+@@ -106,6 +103,7 @@
+         e1_setup=args.e1_setup,e1_campaign=args.e1_campaign,e1_slot_claim=args.e1_slot_claim,e1_slot=args.e1_slot,
+         package=descriptor(args.package.resolve()/'FAST_PACKAGE.json'),
+         ila_arms=0,ila_collects=0,ila_chunk_indices=[],playback_authorized=False,measured_adc_safety_margin=None)
++    a['candidate']=entry_binding.identity()['candidate']
+     e1.validate_authority(a)
+     put(root/'AUTHORIZATION_APPROVED.json',a)
+     put(root/'OPERATOR_RUN.json',dict(batch_id=batch,output_root=p['output_root'],package=a['package'],budget=p['budget']))
