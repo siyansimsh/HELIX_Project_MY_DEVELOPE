@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Bind one explicit successful native loopback run for fresh Host decoding."""
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.capture.native import import_native
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--tests',type=Path,required=True)
+p.add_argument('--run',type=Path,required=True)
+p.add_argument('--output',type=Path,required=True)
+args=p.parse_args()
+manifest=import_native(args.tests,args.run,args.output)
+print(args.output)

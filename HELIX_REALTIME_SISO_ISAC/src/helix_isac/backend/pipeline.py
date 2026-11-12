@@ -3,13 +3,16 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 import hashlib
+import math
 from pathlib import Path
 import queue
 import threading
 import time
 import numpy as np
 from ..capture.replay import SavedObservation
+from ..capture.contracts import HOST_MODES, SAVED_RF, SYNTHETIC_UDP
 from ..communication.camera import CameraIngress
+from ..communication.frames import binding_digest
 from ..storage import atomic_json
 from ..transport.queues import LatestQueue
 
@@ -21,7 +24,10 @@ class Event:
 
 
 class Pipeline:
-    def __init__(self, root: Path, session_id: str, *, stale_s=3.0):
+    def __init__(self, root: Path, session_id: str, *, stale_s=3.0, mode=SAVED_RF):
+        if mode not in HOST_MODES:
+            raise ValueError('pipeline requires an explicit supported Host source kind')
+        self.mode = mode
         self.root, self.session_id, self.stale_ns = root, session_id, int(stale_s * 1e9)
         self.lock = threading.RLock()
         self.stop_event = threading.Event()
@@ -54,11 +60,15 @@ class Pipeline:
     def ingest(self, observation: SavedObservation):
         if self.stop_event.is_set():
             raise RuntimeError('pipeline stopped')
+        if observation.source_kind != self.mode:
+            raise ValueError('pipeline source kind mismatch')
         now = time.monotonic_ns()
         with self.lock:
             self.input_count += 1
             self.last_input_ns = now
-            self.unique_inputs.add((observation.acquisition_id, observation.raw_sha256))
+            upstream = observation.provenance.get('canonical_capture_id',observation.provenance.get('source_capture_id',
+                observation.provenance.get('historical_acquisition_id', observation.acquisition_id)))
+            self.unique_inputs.add((upstream, observation.raw_sha256))
         event = Event(observation, now)
         for destination in self.queues.values():
             destination.put(event)
@@ -79,8 +89,11 @@ class Pipeline:
 
     def _communication(self, event):
         obs = event.observation
-        if not obs.crc_pass or obs.jpeg is None:
+        if not obs.crc_pass:
             self.record('CRC_GAP', acquisition_id=obs.acquisition_id, raw_sha256=obs.raw_sha256)
+            return
+        if obs.jpeg is None:
+            self.record(obs.frame_state, acquisition_id=obs.acquisition_id, raw_sha256=obs.raw_sha256)
             return
         if hashlib.sha256(obs.jpeg).hexdigest() != obs.frame_sha256:
             raise ValueError('received JPEG changed after validation')
@@ -88,10 +101,15 @@ class Pipeline:
             if self.frame and self.frame['raw_sha256'] == obs.raw_sha256 and self.frame['frame_id'] == obs.frame_id:
                 return  # replay loop never fabricates a new received video frame
             self.frame_bytes = obs.jpeg
+            sources = list(obs.frame_sources) or [dict(acquisition_id=obs.acquisition_id,
+                raw_sha256=obs.raw_sha256, decoded_tb_sha256=obs.tb_sha256)]
+            binding = binding_digest(sources)
             self.frame = dict(frame_id=obs.frame_id, jpeg_sha256=obs.frame_sha256,
                               acquisition_id=obs.acquisition_id, raw_sha256=obs.raw_sha256,
                               decoded_tb_sha256=obs.tb_sha256, crc_pass=True, source_kind=obs.source_kind,
-                              available_host_ns=time.monotonic_ns())
+                              available_host_ns=time.monotonic_ns(), frame_sources=sources,
+                              frame_binding_sha256=binding,
+                              camera_capture_unix_ns=str(obs.capture_time_ns) if obs.capture_time_ns else None)
         self.record('RX_FRAME_AVAILABLE', frame_id=obs.frame_id, raw_sha256=obs.raw_sha256)
 
     def _visualization(self, event):
@@ -113,7 +131,7 @@ class Pipeline:
                 cfr_phase_rad=np.angle(obs.cfr).round(5).tolist(),
                 grid_power_db_relative=float(10*np.log10(max(float(power.mean()), 1e-24))),
                 crc_pass=obs.crc_pass, host_render_ready_ns=time.monotonic_ns(),
-                rf_grid_sequence=None, packet_loss=None, packet_loss_status='not encoded in raw; consult pinned historical transport receipt')
+                rf_grid_sequence=None, packet_loss=None, packet_loss_status='not encoded in raw; consult pinned capture transport receipt')
 
     def _sensing(self, event):
         obs = event.observation
@@ -130,9 +148,15 @@ class Pipeline:
             if not self.frame or any(value.get(k) != self.frame[k] for k in
                                      ('frame_id', 'jpeg_sha256', 'raw_sha256', 'acquisition_id')):
                 raise ValueError('browser event does not identify current received frame')
+            if value.get('frame_binding_sha256') != self.frame['frame_binding_sha256']:
+                raise ValueError('browser event does not bind all received frame fragments')
             client = value.get('client_id')
             if not isinstance(client, str) or not 8 <= len(client) <= 64:
                 raise ValueError('invalid browser client identity')
+            browser_time=value.get('browser_performance_ms')
+            if browser_time is not None and (type(browser_time) not in (int,float) or
+                    not math.isfinite(browser_time) or browser_time<0):
+                raise ValueError('invalid browser monotonic timestamp')
             key = (client, self.frame['raw_sha256'], self.frame['frame_id'])
             if key in self.displayed_clients:
                 return
@@ -142,6 +166,8 @@ class Pipeline:
             self.display_count += 1
         self.record('BROWSER_IMG_ONLOAD_REPORTED', frame_id=value['frame_id'],
                     raw_sha256=value['raw_sha256'], client_id=client,
+                    jpeg_sha256=value['jpeg_sha256'], frame_binding_sha256=value['frame_binding_sha256'],
+                    source_kind=self.mode,
                     browser_performance_ms=value.get('browser_performance_ms'),
                     clock='receipt time is Host monotonic; browser clock remains separate')
 
@@ -149,15 +175,18 @@ class Pipeline:
         now = time.monotonic_ns()
         with self.lock:
             state = 'WAITING' if self.frame is None else (
-                'STALE' if now - self.frame['available_host_ns'] > self.stale_ns else 'SAVED_RF_REPLAY')
+                'STALE' if now - self.frame['available_host_ns'] > self.stale_ns else self.mode)
             seconds = max((now - self.started_ns) / 1e9, 1e-9)
             return dict(schema='HELIX_REALTIME_STATUS_V1', session_id=self.session_id,
                 status='FAULT' if self.errors else ('STOPPING' if self.stop_event.is_set() else 'RUNNING'),
-                mode='SAVED_RF_REPLAY', hardware_accessed=False, rf_operations=0,
+                mode=self.mode, hardware_accessed=False, rf_operations=0,
                 video_status=state, frame=self.frame, visualization=self.rf_view, sensing=self.sensing,
                 camera=self.camera.status(), errors=list(self.errors), events=list(self.events),
-                metrics=dict(replay_events=self.input_count, unique_saved_acquisitions=len(self.unique_inputs),
-                             replay_events_per_host_s=self.input_count / seconds,
+                metrics=dict(replay_events=self.input_count if self.mode == SAVED_RF else 0,
+                             unique_saved_acquisitions=len(self.unique_inputs) if self.mode == SAVED_RF else 0,
+                             source_events=self.input_count, unique_source_captures=len(self.unique_inputs),
+                             source_events_per_host_s=self.input_count / seconds,
+                             replay_events_per_host_s=self.input_count / seconds if self.mode == SAVED_RF else 0,
                              browser_onload_reports=self.display_count,
                              queue_drops={k: v.dropped for k, v in self.queues.items()},
                              live_fps=None, live_goodput_bps=None, live_rx_grid_rate=None,

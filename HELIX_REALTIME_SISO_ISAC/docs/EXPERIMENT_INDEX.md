@@ -199,3 +199,24 @@ PASS：CLI stop 透過 admission lock／STOP_REQUEST 結束 native batch，只�
 - 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_operator_stop_driver_001/OPERATOR_STOP_RECEIPT.json`
 - SHA-256：`28a0ae4ae312b814712216e5617fbb68e9b87fcde07be6248bdf654050659539`
 - 大小：693 bytes
+
+## 2026-11-13 finite capture → decode → display 單元
+
+範圍：已保存的真實 localhost UDP／synthetic peer capture；新鮮 MATLAB Host 解碼與受控 Chrome 顯示。沒有實板 RF、runtime acquisition 或實體手機驗收。
+
+| 證據 | 路徑（results/） | 結果 | SHA-256 | bytes |
+|---|---|---|---|---|
+| Native capture input config-bound | `native_capture_input_002.json` | PINNED_INPUT; 2 synthetic captures | `37a961459def45d30fa04fc3a8025c73a773fb590782116e97a176557a7286cf` | 7434 |
+| Fresh native decode | `native_decode_002/DECODE_RECEIPT.json` | PASS; 2 CRC/TB jobs, 2 frames, one MATLAB process | `94324e4fbd6eaac550c96cc77a1093901aebbd6356f36e7427ddce83e4edb9e7` | 2191 |
+| Exact-batch desktop display | `NATIVE_DISPLAY_TRACE_002.json` | PASS; 2/2 completed frames | `14cb6f9eaac2ccd22ec421808f9eb275b38772f0f7be8f1080a51c792c13ef30` | 2767 |
+| Exact-batch 390px display | `NATIVE_MOBILE_DISPLAY_TRACE_001.json` | PASS; 2/2, viewport only | `8e04df64981b75750b487099a557cf2a93c09e1f853cc8c8fc6b56ff5a58e591` | 2774 |
+| Shared-engine saved RF regression | `persistent_decode_003/DECODE_RECEIPT.json` | PASS; 2 CRC jobs, 1 historical acquisition, 1 complete frame | `b499ac54c9aed8993578a9501612960e2c34451002aaac778fa009600015ac8f` | 2200 |
+| Saved RF exact-batch display | `SAVED_DISPLAY_TRACE_001.json` | PASS; 1/1 frame | `0e9a7a9c6b842262ea35d4917ca9d2bcc8a439fdfba9b0754f65ff6090cec4d5` | 2059 |
+| Synthetic CLI lifecycle | `native_cli_lifecycle_001/LIFECYCLE_RECEIPT.json` | PASS; start/status/stop/resume-check | `32a541580c7d7e6a3df986f0e97fc2f267287242c6849c8d872b405117c702eb` | 1031 |
+| Final Host/network regression | `HOST_NETWORK_TESTS_017.json` | PASS; 70/70 | `a62bd25d70cb39318529178006b5247789e6583f77e82b7c71bb58d1b5dafdfc` | 251 |
+| Historical/source-process audit | `CAPTURE_STREAM_FINAL_AUDIT_001.json` | PASS; 6 historical descriptors unchanged, 44 registry records terminal | `485d3bce1f31f8982d3bdf8a92f8920581a28fb3d318c5a3fffe076299ca7697` | 9679 |
+| Mixed-root aggregate correction | `NATIVE_CAPTURE_DECODE_BROWSER_CORRECTION_001.json` | SUPERSEDED_MIXED_DECODE_ROOTS; original preserved | `e6ae123715dd69393e4e5b5127d4acfd78f3018304747e0ffabb9e52b59ffdc3` | 724 |
+
+`NATIVE_CAPTURE_DECODE_BROWSER_001.json` 原 PASS 總索引混用了不同 decode roots，已被上列 correction 明確撤換，不能再作為同批次證據。個別 decode／browser 原始收據均保留。其正確配對由 `NATIVE_DISPLAY_TRACE_001.json` 重驗，最新桌面／窄螢幕配對是上列 `_002`／`MOBILE_001`。
+
+固定歷史 claims 未重跑；同 raw 的不同 decode jobs 不增加 acquisition。所有 decoder source、worker／public PHY identity 與 terminal witness 以各 decode root 實際保存收據為準；後續來源 gate 強化由 70 項回歸覆蓋。詳見 [CAPTURE_STREAM_CONTRACT.md](CAPTURE_STREAM_CONTRACT.md)。

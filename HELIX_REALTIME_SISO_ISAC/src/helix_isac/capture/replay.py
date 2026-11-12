@@ -2,11 +2,13 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
+import time
 import numpy as np
-from tools.helix_isac_demo.framing import FrameAssembler
 from tools.helix_isac_demo.tb_delivery import deliver_packet
 from tools.helix_live_monitor.python.helix_monitor.canonical import CanonicalReaders
 from ..storage import atomic_json, checked, descriptor, load
+from .contracts import SAVED_RF, SYNTHETIC_UDP, source_mode, validate_phy
+from ..communication.frames import FrameDelivery
 
 
 @dataclass(frozen=True)
@@ -23,6 +25,9 @@ class SavedObservation:
     tb_sha256: str | None
     crc_pass: bool
     provenance: dict
+    frame_sources: tuple = ()
+    capture_time_ns: int | None = None
+    frame_state: str = 'COMPLETE'
 
 
 def import_single(result_path: Path, output: Path) -> dict:
@@ -64,17 +69,28 @@ def import_single(result_path: Path, output: Path) -> dict:
     return manifest
 
 
-def read_entry(entry: dict) -> SavedObservation:
+def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedObservation:
     archive_manifest = checked(entry['archive_manifest'])
     summary = checked(entry['analysis_summary'])
     manifest, analysis = load(archive_manifest), load(summary)
     phy = manifest['phy']
-    required = dict(active_subcarriers=1740, symbols_per_slot=14, rx_scale=1024,
-                    subcarrier_spacing_khz=30, modulation='QPSK', code_rate_x1024=490,
-                    tx_split='SPLIT7_2x', rx_split='SPLIT7_2x', bandwidth_mode='BW_MODE_LOW')
-    if manifest.get('provenance_kind') not in ('P3_CONDUCTED_RX72X', 'SAVED_RF_REPLAY') or \
-       any(phy.get(k) != v for k, v in required.items()):
-        raise ValueError('not the fixed-profile saved RF archive')
+    validate_phy(phy)
+    mode = source_mode(manifest.get('provenance_kind'))
+    if manifest.get('contract') != 'HELIX_RUN_ARCHIVE_V1' or analysis.get('contract') != 'HELIX_ANALYSIS_V1':
+        raise ValueError('archive/analysis schema mismatch')
+    if mode == SYNTHETIC_UDP and (manifest.get('hardware_accessed') is not False or manifest.get('actual_tx_reservations') != 0):
+        raise ValueError('synthetic archive cannot claim hardware/RF execution')
+    if entry.get('source_kind', mode) != mode:
+        raise ValueError('declared source kind differs from archive provenance')
+    provenance = dict(entry)
+    if mode == SYNTHETIC_UDP:
+        from .native import canonical_capture_id
+        capture = load(checked(manifest['source_documents']['capture_input']))
+        matches = [(i,x) for i,x in enumerate(capture['inputs']) if x['capture_id'] == entry.get('source_capture_id')
+                   and x['raw']['sha256'] == entry['raw']['sha256']]
+        if len(matches) != 1 or manifest.get('source_capture_id') != entry.get('source_capture_id'):
+            raise ValueError('packet is not bound to one native input capture')
+        provenance['canonical_capture_id'] = canonical_capture_id(capture['source_documents']['native_config'],matches[0][0])
     raw = checked(entry['raw'], size=97440)
     index = entry['packet_index']
     source = next(x for x in manifest['inputs'] if x['index'] == index)
@@ -111,26 +127,61 @@ def read_entry(entry: dict) -> SavedObservation:
         raise ValueError('non-finite CFR')
     crc = packet.get('crc_pass') is True and packet.get('nr_tb_crc_pass') is True and \
           packet.get('nr_tb_crc_remainder') == 0 and packet.get('code_block_crc_errors') == [0, 0, 0]
-    jpeg = frame_id = frame_sha = tb_sha = None
+    jpeg = frame_id = frame_sha = tb_sha = capture_time = None
+    frame_sources = ()
+    frame_state = 'CRC_GAP'
     if crc:
         delivered = deliver_packet(archive_manifest.parent, summary.parent, index)
-        assembled = FrameAssembler().ingest(delivered.payload, 1)
-        if assembled is None:
-            raise ValueError('single JPEG receipt did not reconstruct a frame')
-        jpeg, frame_id, frame_sha, tb_sha = assembled.jpeg, assembled.frame_id, assembled.sha256, delivered.decoded_tb_sha256
-        if jpeg != checked(entry['jpeg']).read_bytes():
-            raise ValueError('saved RX JPEG differs from delivered received TB bytes')
+        tb_sha = delivered.decoded_tb_sha256
+        if delivery is None:
+            delivery = FrameDelivery()
+        assembled, frame_sources = delivery.accept(delivered.payload,
+            dict(acquisition_id=delivered.acquisition_id, raw_sha256=delivered.raw_sha256,
+                 decoded_tb_sha256=tb_sha, p0_file_id=delivered.p0_file_id,
+                 p0_chunk_index=delivered.p0_chunk_index, p0_total_chunks=delivered.p0_total_chunks,
+                 source_capture_id=entry.get('source_capture_id', delivered.acquisition_id)),
+            time.monotonic_ns())
+        frame_state = delivery.last_state
+        if assembled is not None:
+            jpeg, frame_id, frame_sha = assembled.jpeg, assembled.frame_id, assembled.sha256
+            capture_time = assembled.capture_time_ns
+            if 'jpeg' in entry and jpeg != checked(entry['jpeg']).read_bytes():
+                raise ValueError('saved RX JPEG differs from delivered received TB bytes')
+            if 'frame_sources' in entry and list(frame_sources) != entry['frame_sources']:
+                raise ValueError('saved frame fragment sources differ from received TB attribution')
+    elif 'decoded_tb' in packet:
+        raise ValueError('CRC-failed packet still exposes decoded TB bytes')
     grid.setflags(write=False)
     cfr.setflags(write=False)
-    return SavedObservation(*identity, 'SAVED_RF_REPLAY', grid, cfr, subcarriers, jpeg,
-                            frame_id, frame_sha, tb_sha, crc, entry)
+    return SavedObservation(*identity, mode, grid, cfr, subcarriers, jpeg,
+                            frame_id, frame_sha, tb_sha, crc, provenance, frame_sources, capture_time, frame_state)
 
 
 def read_manifest(path: Path) -> list[SavedObservation]:
     manifest = load(path)
-    if manifest.get('schema') != 'HELIX_REALTIME_REPLAY_V1' or manifest.get('mode') != 'SAVED_RF_REPLAY':
+    mode = manifest.get('mode')
+    if manifest.get('schema') == 'HELIX_REALTIME_REPLAY_V1' and mode == SAVED_RF:
+        historical = load(checked(manifest['historical_result']))
+        for entry in manifest['entries']:
+            if entry['raw']['sha256'] != historical['raw']['sha256']:
+                raise ValueError('saved RF entry is not bound to the declared historical acquisition')
+    elif manifest.get('schema') == 'HELIX_DECODED_STREAM_V1' and mode == SYNTHETIC_UDP:
+        from .native import validate_input
+        capture = validate_input(checked(manifest['capture_input']))
+        by_id = {x['capture_id']: x for x in capture['inputs']}
+        for entry in manifest['entries']:
+            archive = load(checked(entry['archive_manifest']))
+            if archive.get('source_documents',{}).get('capture_input') != manifest['capture_input']:
+                raise ValueError('decoded archive references a different capture input batch')
+            upstream = by_id.get(entry.get('source_capture_id'))
+            if upstream is None or entry['raw']['sha256'] != upstream['raw']['sha256']:
+                raise ValueError('decoded entry is not bound to a native capture input')
+    else:
         raise ValueError('unsupported replay manifest')
-    checked(manifest['historical_result'])
     if not 1 <= len(manifest['entries']) <= 1024:
         raise ValueError('replay manifest must have 1..1024 explicit entries')
-    return [read_entry(x) for x in manifest['entries']]
+    delivery = FrameDelivery()
+    observations = [read_entry(x, delivery=delivery) for x in manifest['entries']]
+    if any(x.source_kind != mode for x in observations):
+        raise ValueError('mixed or relabeled source kinds in stream')
+    return observations

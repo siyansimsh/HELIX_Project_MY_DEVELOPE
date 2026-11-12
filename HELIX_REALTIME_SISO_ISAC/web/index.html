@@ -6,7 +6,7 @@
 <main><section class="pairing"><label>Viewer token <input id="viewerToken" type="password" autocomplete="off"></label>
 <label>Camera token <input id="cameraToken" type="password" autocomplete="off"></label><button id="pair">連接 Dashboard</button>
 <span id="connection" role="status">請輸入此 session 的配對 token</span></section>
-<div class="banner">本入口是 Saved RF Replay + Camera Host ingress。Camera 影格尚未接上 RF TX；實測 RD 需要 RF 時間與相位資格。</div>
+<div id="sourceBanner" class="banner">等待已核對的接收來源。Camera 影格目前只進入 Host queue；實測 RD 需要 RF 時間與相位資格。</div>
 <section class="videos"><article><div class="section-title"><h2>Camera Preview</h2><span>裝置本地畫面</span></div>
 <div class="viewport"><video id="preview" autoplay muted playsinline></video><span id="previewEmpty">啟動手機或平板鏡頭</span></div>
 <div class="controls"><label>鏡頭<select id="facing"><option value="environment">後鏡頭</option><option value="user">前鏡頭</option></select></label>
@@ -16,9 +16,9 @@
 <div class="actions"><button id="startCamera">啟動／切換鏡頭</button><button id="stopCamera" class="secondary">停止鏡頭</button>
 <label class="inline"><input type="checkbox" id="upload">傳送至 Host TX queue</label></div>
 <p id="cameraStatus" class="small" role="status">相機停止；不會更新 RF-Received Video</p></article>
-<article><div class="section-title"><h2>HELIX RF-Received Video</h2><span id="videoState" class="badge">WAITING</span></div>
-<div class="viewport received"><img id="rxImage" alt="等待經 RF 接收並通過 CRC 的 JPEG"><span id="rxEmpty">等待有效 RX 影格</span></div>
-<p id="frameIdentity" class="mono small">沒有 RX frame</p><p class="small">只顯示已驗證 RX TB 重組的 JPEG。重播舊 RF 資料會明示來源，並在沒有新影格時標為 STALE。</p></article></section>
+<article><div class="section-title"><h2 id="videoTitle">HELIX Decoded Video</h2><span id="videoState" class="badge">WAITING</span></div>
+<div class="viewport received"><img id="rxImage" alt="等待已核對來源且通過 CRC 的接收 JPEG"><span id="rxEmpty">等待有效 RX 影格</span></div>
+<p id="frameIdentity" class="mono small">沒有 RX frame</p><p class="small">只顯示已驗證 RX TB 重組的 JPEG。來源與模式依上方標示，沒有新影格時顯示 STALE。</p></article></section>
 <section class="metric-strip" id="metrics"><div><small>LIVE FPS</small><strong>N/A</strong></div><div><small>LIVE GOODPUT</small><strong>N/A</strong></div>
 <div><small>RX GRID RATE</small><strong>N/A</strong></div><div><small>RD UPDATE</small><strong>0 Hz</strong></div></section>
 <section class="plots"><article><div class="section-title"><h2>RX Grid Magnitude</h2><span id="power">—</span></div><canvas id="spectrum" aria-label="RX 頻域 resource grid 的相對功率"></canvas>

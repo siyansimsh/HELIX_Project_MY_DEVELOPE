@@ -60,7 +60,9 @@ async function showReceived(frame) {
     if(currentImageUrl)URL.revokeObjectURL(currentImageUrl);
     currentImageUrl=url;lastFrame=frameKey;$('rxEmpty').hidden=true;
     try{await api('/api/display','viewer',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({...frame,client_id:clientId,browser_performance_ms:performance.now()})});}
+      body:JSON.stringify({frame_id:frame.frame_id,jpeg_sha256:frame.jpeg_sha256,
+        raw_sha256:frame.raw_sha256,acquisition_id:frame.acquisition_id,
+        frame_binding_sha256:frame.frame_binding_sha256,client_id:clientId,browser_performance_ms:performance.now()})});}
     catch(error){$('connection').textContent=error.message;}
   };
   image.onerror=()=>{URL.revokeObjectURL(url);$('connection').textContent='RX JPEG 瀏覽器載入失敗';};
@@ -71,13 +73,18 @@ async function poll() {
     if(paired) {
       const state=await (await api('/api/status')).json();
       $('connection').textContent=state.status;$('mode').textContent=state.mode+' · 本次 RF 0';
-      $('videoState').textContent=state.video_status;
+      const synthetic=state.mode==='SYNTHETIC_UDP_LOOPBACK';
+      $('videoTitle').textContent=synthetic?'HELIX Decoded Video · Synthetic UDP':'HELIX RF-Received Video · Saved Replay';
+      $('sourceBanner').textContent=synthetic?
+        'SYNTHETIC UDP LOOPBACK：真實 Host UDP sockets，合成 peer/grid；影像來自 raw 的新鮮 CRC 解碼。這不是 RF 接收或實測 RD。':
+        'SAVED RF REPLAY：重播已保存 RF 接收資料；本次沒有新 RF。Camera 影格尚未接上 RF TX，實測 RD 仍需 RF 時間與相位資格。';
+      $('videoState').textContent=state.video_status==='SYNTHETIC_UDP_LOOPBACK'?'SYNTHETIC':state.video_status;
       $('sourceIdentity').textContent='Session '+state.session_id+' · '+(state.visualization?state.visualization.acquisition_id:'等待 RX')+
         ' · raw SHA '+(state.visualization?state.visualization.raw_sha256:'N/A');
       $('rdReason').textContent=state.sensing.reasons.join(' / ');
       $('frameIdentity').textContent=state.frame?'Frame '+state.frame.frame_id+' · CRC PASS · JPEG SHA '+state.frame.jpeg_sha256:'沒有 RX frame';
-      $('transport').textContent='Packet loss：UNKNOWN · RF sequence：UNKNOWN · Replay events '+state.metrics.replay_events+
-        ' / Unique saved acquisitions '+state.metrics.unique_saved_acquisitions+' · Queue drops '+JSON.stringify(state.metrics.queue_drops);
+      $('transport').textContent='Packet loss：UNKNOWN · RF sequence：UNKNOWN · Source events '+state.metrics.source_events+
+        ' / Unique source captures '+state.metrics.unique_source_captures+' · Queue drops '+JSON.stringify(state.metrics.queue_drops);
       if(state.visualization) {
         const view=state.visualization;
         chart('spectrum',view.frequency_mhz,view.spectrum_db_relative,'#63dfd0');

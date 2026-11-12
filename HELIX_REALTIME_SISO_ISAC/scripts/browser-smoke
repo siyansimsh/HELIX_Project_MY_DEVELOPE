@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real Chrome + synthetic browser camera + saved RF replay; no radio I/O."""
+"""Controlled Chrome display proof for explicit Host streams; no radio I/O."""
 import argparse
 import json
 from pathlib import Path
@@ -20,11 +20,17 @@ from helix_isac.storage import atomic_json, descriptor
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root', type=Path, required=True)
 p.add_argument('--manifest', type=Path, required=True)
+p.add_argument('--width',type=int,default=1500)
+p.add_argument('--height',type=int,default=1900)
 args = p.parse_args()
 args.root.mkdir(parents=True, exist_ok=False)
-pipeline = Pipeline(args.root, 'BROWSER_SAVED_RF_REPLAY', stale_s=.05)
-credentials = make_credentials(args.root)
 observations = read_manifest(args.manifest)
+completed = [obs for obs in observations if obs.jpeg is not None]
+if not completed:
+    raise ValueError('positive browser proof requires at least one complete CRC-valid frame')
+mode = observations[0].source_kind
+pipeline = Pipeline(args.root, 'BROWSER_HOST_STREAM', stale_s=.05, mode=mode)
+credentials = make_credentials(args.root)
 server = create_server(pipeline, '127.0.0.1', 0, credentials)
 origin = f'http://127.0.0.1:{server.server_address[1]}'
 driver = """'use strict';
@@ -39,24 +45,50 @@ window.addEventListener('load',()=>{
   document.getElementById('cameraStatus').textContent='SYNTHETIC browser canvas; not a physical camera';
   async function update(){
     ctx.fillStyle=frame%2?'#218a7b':'#5a7bc9';ctx.fillRect(0,0,160,90);
-    ctx.fillStyle='white';ctx.font='16px sans-serif';ctx.fillText('SYNTH '+frame,8,45);
+    ctx.fillStyle='white';ctx.font='16px sans-serif';ctx.fillText('PREVIEW '+frame,8,45);
     const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.5));
     await fetch('/api/camera',{method:'POST',body:blob,headers:{'Authorization':'Bearer '+CREDS.camera,
       'Content-Type':'image/jpeg','X-Camera-Source':'BROWSER_SYNTH_CANVAS','X-Frame-Id':String(frame++),
       'X-Camera-Unix-Ns':String(BigInt(Date.now())*1000000n),'X-Camera-Performance-Ms':String(performance.now())}});
     setTimeout(update,700);
   }update();
+  setInterval(()=>{
+    document.body.dataset.viewportOverflow=String(document.documentElement.scrollWidth>innerWidth);
+    document.body.dataset.viewportWidth=String(innerWidth);
+  },500);
 });
 """.replace('CREDS', json.dumps({k: credentials[k] for k in ('viewer', 'camera')}))
 Base = server.RequestHandlerClass
+feed_lock=threading.Lock()
+feed_index=0
+acks_seen=0
+def feed_next_frame():
+    global feed_index
+    while feed_index<len(observations):
+        observation=observations[feed_index];feed_index+=1;pipeline.ingest(observation)
+        if observation.jpeg is not None:return
+
 class ProbeHandler(Base):
     def do_GET(self):
         if self.path == '/qa-driver.js' and self.valid_host():
             self.send(driver.encode(), 'text/javascript')
         else:
+            if self.path=='/api/status':
+                # Test-only real-time pacing: browser virtual time is not the
+                # Host freshness clock. No acquisition uses this delay.
+                time.sleep(.08)
             super().do_GET()
 
+    def do_POST(self):
+        global acks_seen
+        super().do_POST()
+        if self.path=='/api/display' and getattr(self,'response_code',None)==200:
+            with feed_lock:
+                if pipeline.display_count>acks_seen:
+                    acks_seen=pipeline.display_count;feed_next_frame()
+
     def send(self, body, kind='application/json', code=200):
+        self.response_code=code
         if kind.startswith('text/html'):
             body = body.replace(b'</body>', b'<script src="/qa-driver.js" defer></script></body>')
         super().send(body, kind, code)
@@ -66,7 +98,7 @@ pipeline.start()
 thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()
 try:
-    pipeline.ingest(observations[0])
+    feed_next_frame()
     deadline = time.monotonic()+5
     while pipeline.frame is None:
         if time.monotonic()>deadline:
@@ -76,27 +108,38 @@ try:
         command = [shutil.which('google-chrome') or '/opt/google/chrome/chrome', '--headless=new',
             '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--disable-background-networking',
             '--disable-component-update', '--no-first-run', '--user-data-dir='+profile,
-            '--virtual-time-budget=6000', '--window-size=1500,1900',
+            '--virtual-time-budget='+str(4000+2000*len(completed)),
+            '--window-size='+str(args.width)+','+str(args.height),
             '--screenshot='+str((args.root/'browser.png').resolve()), '--dump-dom', origin+'/']
         browser = subprocess.run(command, capture_output=True, timeout=30)
         (args.root/'browser.stderr').write_bytes(browser.stderr)
         (args.root/'browser.html').write_bytes(browser.stdout)
     snapshot = pipeline.snapshot()
-    if browser.returncode or not snapshot['metrics']['browser_onload_reports']:
-        raise RuntimeError('Chrome did not report received JPEG onload')
+    if browser.returncode or snapshot['metrics']['browser_onload_reports']!=len(completed):
+        raise RuntimeError('Chrome did not report every completed received JPEG onload')
     if not snapshot['camera']['accepted'] or snapshot['video_status'] != 'STALE':
         raise RuntimeError('browser camera/RF bypass negative test failed')
-    if snapshot['frame']['jpeg_sha256'] != observations[0].frame_sha256:
-        raise RuntimeError('camera upload changed received RF JPEG')
+    if snapshot['frame']['jpeg_sha256'] != completed[-1].frame_sha256:
+        raise RuntimeError('camera upload changed decoded received JPEG')
+    html=(args.root/'browser.html').read_text()
+    label='SYNTHETIC UDP LOOPBACK' if mode=='SYNTHETIC_UDP_LOOPBACK' else 'SAVED RF REPLAY'
+    if label not in html or 'data-viewport-overflow="false"' not in html:
+        raise RuntimeError('source labeling or responsive viewport check failed')
     atomic_json(args.root/'BROWSER_RECEIPT.json', dict(schema='HELIX_BROWSER_PROOF_V1', status='PASS',
-        scope='actual Chrome rendering + synthetic browser canvas + saved RF replay; no physical camera or new RF',
+        scope='controlled per-frame display proof + synthetic browser canvas; not acquisition throughput or physical camera/RF',
+        source_kind=mode, completed_frames=len(completed),
+        displayed_frames=[e for e in snapshot['events'] if e['event']=='BROWSER_IMG_ONLOAD_REPORTED'],
         screenshot=descriptor(args.root/'browser.png'), manifest=descriptor(args.manifest),
         browser_onload_reports=snapshot['metrics']['browser_onload_reports'],
         camera_ingress_accepted=snapshot['camera']['accepted'], video_state=snapshot['video_status'],
         rx_jpeg_sha256=snapshot['frame']['jpeg_sha256'], raw_sha256=snapshot['frame']['raw_sha256'],
-        bypass_negative='camera preview/ingress updates while received RF JPEG remains identical and STALE',
+        bypass_negative='camera preview/ingress updates while decoded received JPEG remains identical and STALE',
         hardware_accessed=False, rf_operations=0))
     print(args.root/'BROWSER_RECEIPT.json')
+except Exception as error:
+    atomic_json(args.root/'BROWSER_RECEIPT.json',dict(status='FAIL',source_kind=mode,
+        error=f'{type(error).__name__}: {error}',hardware_accessed=False,rf_operations=0))
+    raise
 finally:
     server.shutdown();server.server_close();thread.join(timeout=5)
     pipeline.stop()

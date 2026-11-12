@@ -8,19 +8,10 @@ import socket
 import struct
 import threading
 import time
-import numpy as np
 from helix_isac.storage import atomic_json
 
 
-def identity_rx(tx: bytes) -> bytes:
-    """Canonical identity-grid scaling model, TX /16384 -> RX /1024.
-
-    This models neither OFDM synchronization nor the physical RF path.
-    Rounding is half away from zero, matching helix_host.archive synthetic.
-    """
-    values = np.frombuffer(tx, dtype='<i2').astype(float)
-    packed = (np.sign(values)*np.floor(np.abs(values)/16+.5)).astype('<i2')
-    return packed.tobytes()
+from helix_isac.capture.models import identity_rx
 
 
 class ProtocolPeer:

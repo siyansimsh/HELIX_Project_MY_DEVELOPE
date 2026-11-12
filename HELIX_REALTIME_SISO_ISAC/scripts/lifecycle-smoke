@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual CLI start/status/graceful stop/resume-check, saved RF only."""
+"""Actual CLI start/status/graceful stop/resume-check for an explicit Host stream."""
 import argparse
 import json
 from pathlib import Path
@@ -9,11 +9,13 @@ import time
 project=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(project/'src'),str(project.parent)]
 from helix_isac.storage import atomic_json,descriptor
+from helix_isac.capture.replay import read_manifest
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,required=True)
 p.add_argument('--manifest',type=Path,required=True)
 args=p.parse_args()
 root=args.root.resolve()
+mode=read_manifest(args.manifest)[0].source_kind
 cli=project/'scripts/helix-isac'
 def run(*argv):
     result=subprocess.run([str(cli),*argv],capture_output=True,text=True,timeout=35)
@@ -25,7 +27,7 @@ try:
     run('start','--manifest',str(args.manifest),'--root',str(root),'--port','0','--stale','0.1')
     started=True
     status=run('status')
-    if status.get('mode')!='SAVED_RF_REPLAY' or not status['owned_processes']:
+    if status.get('mode')!=mode or not status['owned_processes']:
         raise RuntimeError('status did not identify live owned Host process')
 finally:
     if started:
@@ -37,6 +39,7 @@ final=run('status')
 if resumed['status']!='CONSISTENT' or final['owned_processes'] or final['status']!='STOPPED':
     raise RuntimeError('resume source identity or process cleanup failed')
 atomic_json(root/'LIFECYCLE_RECEIPT.json',dict(status='PASS',scope=__doc__,
+    source_kind=mode,manifest=descriptor(args.manifest),
     session=descriptor(root/'SESSION.json'),pipeline=descriptor(root/'RECEIPT.json'),
     resume_status=resumed['status'],owned_processes_after=[],hardware_accessed=False,rf_operations=0))
 print(root/'LIFECYCLE_RECEIPT.json')

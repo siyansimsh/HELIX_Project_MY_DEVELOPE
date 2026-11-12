@@ -87,3 +87,26 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-native-session \
 這會在新 root 建置 native binary，再跑十個 loopback 情境。只有 `127.0.0.1` synthetic peer，沒有 physical endpoint 模式。重用 binary 時需明確傳 `--binary`，測試收據保留其 SHA 與 BUILD_RECEIPT。
 
 恢復檢查會核對 PID namespace。看不到 foreign Host PID 時，沒有 pinned terminal witness 就必須先做 Host context 的唯讀檢查，不能自行當作已停止；native／MATLAB／web wrapper 正常退出後均會保存 `PROCESS_TERMINAL.json`。`stop`／`pause` 會對 owned native 發 STOP_REQUEST、對 MATLAB 發 ABORT，並阻止同一個 native 測試 batch 自行開始下一情境。
+
+## 已保存 native capture 的新鮮解碼與顯示
+
+以下每個 output/root 需尚未存在。`my_native_001` 是上節成功完成的 Host loopback batch；不能傳實板 campaign 或診斷失敗情境。
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/import-native \
+  --tests HELIX_REALTIME_SISO_ISAC/results/my_native_001/NATIVE_SESSION_TESTS.json \
+  --run HELIX_REALTIME_SISO_ISAC/results/my_native_001/success \
+  --output HELIX_REALTIME_SISO_ISAC/results/my_native_input_001.json
+HELIX_REALTIME_SISO_ISAC/scripts/decode-capture \
+  --input HELIX_REALTIME_SISO_ISAC/results/my_native_input_001.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_native_decode_001
+HELIX_REALTIME_SISO_ISAC/scripts/browser-smoke \
+  --manifest HELIX_REALTIME_SISO_ISAC/results/my_native_decode_001/REPLAY_MANIFEST.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_native_browser_001
+HELIX_REALTIME_SISO_ISAC/scripts/verify-display-trace \
+  --decode HELIX_REALTIME_SISO_ISAC/results/my_native_decode_001/DECODE_RECEIPT.json \
+  --browser HELIX_REALTIME_SISO_ISAC/results/my_native_browser_001/BROWSER_RECEIPT.json \
+  --output HELIX_REALTIME_SISO_ISAC/results/my_native_display_trace_001.json
+```
+
+Dashboard 也接受這個 decoded manifest：把 `helix-isac start --manifest` 指到它，畫面應顯示 SYNTHETIC UDP LOOPBACK。`lifecycle-smoke` 同樣接受明確 Host mode。Browser proof 是受控逐影格顯示；加 `--width 390 --height 1200` 可測窄螢幕版面，不能當成實體手機／live fps。完整 source gates、legacy ID 與已保存的更正見 [CAPTURE_STREAM_CONTRACT.md](../docs/CAPTURE_STREAM_CONTRACT.md)。

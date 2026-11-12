@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Fresh finite MATLAB decoding of a validated native capture input."""
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.communication.decoder import decode_capture
+from helix_isac.cli import save_current
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--input',type=Path,required=True)
+p.add_argument('--root',type=Path,required=True)
+args=p.parse_args()
+try:
+    print(decode_capture(args.input,args.root))
+finally:
+    save_current()

@@ -20,3 +20,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 環境：Python 3.10、NumPy、Pillow；新鮮 encode／decode 另需既有 MATLAB＋5G Toolbox，browser proof 需已安裝的 Chrome，native candidate test 需 g++；native session build 另用既有 Boost Property Tree 與 OpenSSL headers/library。沒有安裝全域套件、修改系統 trust 或 firewall。
 
 已新增只接受 loopback 的 native Session owner，10 個真實 Host UDP／synthetic peer 情境通過；來源與限制見 [NATIVE_SOURCE_AUDIT.md](docs/NATIVE_SOURCE_AUDIT.md)。這仍不是實板 RF 入口。
+
+有限 native capture → 新鮮常駐 MATLAB decode → CRC/TB/JPEG → Dashboard 已接通，並有同批次桌面／390px Chrome 顯示證據。來源與多 TB attribution／更正規則見 [CAPTURE_STREAM_CONTRACT.md](docs/CAPTURE_STREAM_CONTRACT.md)。尚未接上 runtime acquisition 或真實相機 RF。

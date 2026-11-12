@@ -42,8 +42,11 @@ def serve(config_path: Path):
     from .storage import checked
     checked(config['manifest_identity'])
     observations = read_manifest(Path(config['manifest']))
+    mode = observations[0].source_kind
+    if config['mode'] != mode:
+        raise ValueError('session mode does not match validated manifest')
     credentials = make_credentials(root)
-    pipeline = Pipeline(root, config['session_id'], stale_s=config['stale_s'])
+    pipeline = Pipeline(root, config['session_id'], stale_s=config['stale_s'], mode=mode)
     server = create_server(pipeline, config['bind'], config['port'], credentials,
                            cert=config.get('cert'), key=config.get('key'), allowed_hosts=config['allowed_hosts'])
     identity = process_identity(os.getpid())
@@ -94,14 +97,14 @@ def start(args):
         raise ValueError('new session root must be inside this subproject results')
     if not 0.05 <= args.interval <= 60 or not 0.1 <= args.stale <= 3600:
         raise ValueError('interval/stale outside bounded limits')
-    read_manifest(args.manifest)
+    mode = read_manifest(args.manifest)[0].source_kind
     root.mkdir(parents=True, exist_ok=False)
     config = dict(schema='HELIX_REALTIME_SESSION_V1', root=str(root), session_id='ISAC_' + uuid.uuid4().hex[:16],
                   manifest=str(args.manifest.resolve()), manifest_identity=descriptor(args.manifest),
                   bind=args.bind, port=args.port, interval_s=args.interval, stale_s=args.stale,
                   repeat=args.repeat, cert=str(args.cert.resolve()) if args.cert else None,
                   key=str(args.key.resolve()) if args.key else None, allowed_hosts=args.allowed_host or [],
-                  source_sha256=checkpoint.source_identity(), mode='SAVED_RF_REPLAY')
+                  source_sha256=checkpoint.source_identity(), mode=mode)
     atomic_json(root / 'CONFIG.json', config)
     with (root / 'server.log').open('xb') as log:
         child = subprocess.Popen([sys.executable, str(PROJECT / 'scripts/helix-isac'), '_serve',
@@ -122,7 +125,7 @@ def start(args):
                 save_current('ACTIVE')
                 return dict(status='READY', url=f'{"https" if args.cert else "http"}://{args.bind}:{session["actual_port"]}/',
                             root=str(root), credentials_file=str(root / 'CREDENTIALS.json'),
-                            mode='SAVED_RF_REPLAY', rf_operations=0)
+                            mode=mode, rf_operations=0)
         time.sleep(0.1)
     atomic_json(root / 'STOP_REQUEST.json', dict(reason='startup timeout'))
     raise RuntimeError('startup deadline reached; graceful stop requested; inspect session before retry')
