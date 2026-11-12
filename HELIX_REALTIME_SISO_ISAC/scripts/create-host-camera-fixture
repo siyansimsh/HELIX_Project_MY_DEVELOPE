@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create two explicit synthetic JPEG Camera frames, each spanning three TBs."""
+"""Create two or four explicit synthetic JPEG Camera frames, each spanning three TBs."""
 import argparse
 import io
 from pathlib import Path
@@ -14,13 +14,15 @@ from helix_isac.storage import atomic_json,descriptor,load
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,required=True)
+p.add_argument('--frames',type=int,choices=[2,4],default=2)
 args=p.parse_args()
 root=args.root.resolve()
 if not root.is_relative_to((project/'results').resolve()):
     raise ValueError('fixture root must be inside subproject results')
 root.mkdir(parents=True,exist_ok=False)
 camera=CameraIngress(root/'camera');frames=[]
-for ordinal,seed in enumerate((4900,4901)):
+seeds=list(range(4900,4900+args.frames))
+for ordinal,seed in enumerate(seeds):
     image=Image.fromarray(np.random.default_rng(seed).integers(0,256,(90,160,3),dtype=np.uint8))
     draw=ImageDraw.Draw(image);draw.rectangle((0,0,159,30),fill='#173c39')
     draw.text((5,3),'HOST SYNTHETIC',fill='white')
@@ -34,9 +36,9 @@ for ordinal,seed in enumerate((4900,4901)):
         raise ValueError('fixture no longer spans exactly three TBs; inspect JPEG encoder version')
     frames.append(dict(receipt=descriptor(path),frame_id=frame['frame_id'],
                        jpeg_sha256=frame['jpeg_sha256'],tb_count=len(frame['transport_blocks'])))
-    if ordinal==0:time.sleep(.06)  # Exercise the real ingress rate gate.
+    if ordinal<args.frames-1:time.sleep(.06)  # Exercise the real ingress rate gate.
 atomic_json(root/'FIXTURE_RECEIPT.json',dict(status='PASS',schema='HELIX_SYNTHETIC_CAMERA_FIXTURE_V1',
     scope='programmatically generated Host JPEGs; no physical camera, browser capture or RF',
-    seeds=[4900,4901],frames=frames,source=descriptor(Path(__file__)),
+    seeds=seeds,frames=frames,source=descriptor(Path(__file__)),
     camera_ingress=camera.status(),hardware_accessed=False,rf_operations=0))
 print(root/'FIXTURE_RECEIPT.json')

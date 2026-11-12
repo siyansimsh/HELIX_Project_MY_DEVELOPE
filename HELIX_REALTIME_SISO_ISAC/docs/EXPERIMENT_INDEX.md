@@ -290,3 +290,34 @@ Stopped run的MATLAB attempt_count=3、accepted_count=3；native捕獲4raw但con
 新native source已封存於build root的session_main.cpp；binary SHA e6ebb3189459b14a7257a99c37bc6e123f45150bb4be78d847d5ee755ed8c2a8。Python執行driver與binding adapter版本依各root archives及SOURCE_IDENTITY核對；後加mode gate前的binding adapter以hash吻合重建保存。
 
 完整契約見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。下一步接capture期間的Dashboard，renderer不可回壓acquisition；目前Chrome proof仍於整批完成後執行。所有新RF／部署／實板命令各0。
+
+## 2026-11-13 capture期間的非阻塞Dashboard／實際時間Chrome單元
+
+範圍：預編碼的4張合成TX、12個新localhost UDP／synthetic peer grids，真實MATLAB與實際時間Chrome。不是實體Camera、dynamic TX、continuous RF或實測RD。
+
+| 證據 | 路徑（results/） | 結果 | SHA-256 | bytes |
+|---|---|---|---|---|
+| Four synthetic JPEG fixture | `dashboard_camera_001/FIXTURE_RECEIPT.json` | PASS; 4 frames, 3 TB each | `6385c606eecfd6581b233b4216f605091c49e4093425b3cb4c5a43601ca46e9c` | 3186 |
+| Canonical encoder | `dashboard_encode_001/ENCODE_RECEIPT.json` | PASS; 4 frame jobs / 12 TB, one process | `128acaabdd0ddd44250b4f8e7c691012ef64993a11ffe2b261d01ebeffab9158` | 6545 |
+| New acquisition / decode / dashboard | `live_dashboard_001/OVERLAP_RECEIPT.json` | PASS; 12 CRC / 4 JPEG, 13 TX / 12 RX / 10 credits | `b9704be82ec5433a7ef3c4282b9227938fb3b5b325eca0ba0d295e36c2ee5450` | 2823 |
+| Actual first onload witness | `live_dashboard_001/FIRST_BROWSER_ONLOAD_BEFORE_FINAL_CAPTURE.json` | frame1; native running, Grid4..11 absent | `4e81d7e3266ac45590bf501a38bd8eb01a7dd516547e7395a8b23f96e9a34985` | 1030 |
+| Exact-batch real-time display trace | `LIVE_DASHBOARD_DISPLAY_TRACE_001.json` | PASS; 12 CRC / 4 onloads; 6 later Camera events | `1eede017b8b14693730688944925aaa0ce5fe21fa71b2ec1dfe7adde5ce610ed` | 8867 |
+| Actual Chrome receipt | `live_dashboard_001/chrome/BROWSER_RECEIPT.json` | PASS; 4 onloads, 28 independent Camera uploads, STALE | `0932fb2894106a89a5b467495d251c104e7f917e0939e55f937e02bb618e0ff3` | 3985 |
+| Executed runtime source archive | `live_dashboard_001/SOURCE_ARCHIVE.json` | PINNED; 8 runtime sources; pre-fix originals preserved | `96ce763bbecb4751ae384ef76fb314de6c6697d49c083742f9632001a1529cb3` | 4510 |
+| Executed HTTP source archive | `live_dashboard_001/HTTP_SOURCE_ARCHIVE.json` | PINNED; original server before disconnect fix | `081f5970c9ed3b1c4bbcc41ec92048877c2d162497df95693001887d3ce5c467` | 521 |
+| Stalled renderer | `stalled_dashboard_001/STALLED_RENDERER_PROOF.json` | PASS; 12 jobs complete while held, communication drops=9 | `40a5260a9472019be46cbb3053e04c97b6ca88c2370787aadb9ae89b76838b6a` | 248 |
+| Three-actor CLI stop | `live_dashboard_stop_001/OVERLAP_RECEIPT.json` | STOPPED_BY_REQUEST; native / MATLAB / Chrome terminal | `0429ee576fc7fcc2c3a83f23206ec7859dc7828d56cdca0a954b4b6c959ed22a` | 2850 |
+| Standby CLI stop / disconnect regression | `chrome_realtime_probe_003/PROBE_RECEIPT.json` | PASS; BrowserStopped after cooperative exit | `d0c9354f1797b6e8c4b84a2d00ab67d9f865271e550a81140ae440705e80cc68` | 280 |
+| Final Chrome command wrapper probe | `chrome_realtime_probe_004/PROBE_RECEIPT.json` | PASS; pair / evaluate / screenshot / clean exit | `04869bc2a899a8da05b95b71dc72c54ec5566e1c81f1a17c86628d900fa1f0d6` | 335 |
+| Final Host/network regression | `HOST_NETWORK_TESTS_025.json` | PASS; 116/116 | `47fc763f8c332801e747c1d2f535755641ea2cd7b2bbe95c4ae4d745a52df69f` | 252 |
+| Final history / process audit | `LIVE_DASHBOARD_FINAL_AUDIT_001.json` | PASS; 92 terminal records, 6 historical descriptors unchanged | `234c38e8c8f3d4153f814afaf96c5411ae8ae468d08f2f17660194d2308aa6c4` | 2419 |
+
+第一張onload時native仍running且Grid4..11未存在；只宣稱第一張早於最後capture。四張全數顯示另經相同decode root、CRC/TB/raw、每張3片來源、MATLAB accepted_count=12及terminal identity核對。原頁面polling沒有改，virtual time／controlled frame feeder／browser credit control均false；onload observer不控制acquisition。
+
+獨立canvas Camera ingress共28次，最後RX frame之後仍有6次，接收影格轉STALE；這些upload沒有進TX，不以preview持續更新宣稱RX video持續。held-renderer負向在renderer仍未釋放時已完成12筆native／decode，communication queue capacity=2、drop=9；不是raw loss。
+
+三actor停止run有4 raw captured、3 jobs submitted／validated／accepted、9 decoder jobs未提交；Grid4..11與第二張JPEG不存在。原始worker ABORT分類與controller STOPPED_BY_REQUEST分開；未提交不是CRC failure。所有actors有matching terminal witness且HTTP thread結束。
+
+原截圖的waterfall caption「Host replay 更新順序」已在現行HTML改成「Host 資料事件順序」，原截圖／收據／source archive保留，probe004核對現行文字。probe002曾觀察HTTP client退出導致二次BrokenPipe；server修正為斷線後不重送response，mock與後續standby／normal Chrome probes通過。
+
+本輪沿用binary `e6ebb3189459b14a7257a99c37bc6e123f45150bb4be78d847d5ee755ed8c2a8`，沒有native rebuild／shared MATLAB／RTL／BOOT修改。新RF／部署／板卡命令各0。完整契約與下一個runtime Camera audit見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。以上結果不追溯升級前一節整批完成後的browser proof。

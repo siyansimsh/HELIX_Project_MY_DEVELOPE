@@ -31,7 +31,7 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 HELIX_REALTIME_SISO_ISAC/scripts/helix-isac pause
 ```
 
-`stop` 只停止已追蹤的 Host 服務／MATLAB worker並保存，專案目標不會自動標完成。`pause` 另外保存 PAUSED；如果合作式停止尚未確認則 INTERRUPTED_OR_UNKNOWN。新對話「繼續」先執行 resume-check，確認 source／HEAD／docs／程序，再建立 ACTIVE checkpoint。
+`stop` 只停止已追蹤的 Host 服務／MATLAB／native／Chrome QA actors並保存，專案目標不會自動標完成。`pause` 另外保存 PAUSED；如果合作式停止尚未確認則 INTERRUPTED_OR_UNKNOWN。新對話「繼續」先執行 resume-check，確認 source／HEAD／docs／程序，再建立 ACTIVE checkpoint。
 
 若 checkpoint 寫入中斷造成 docs 與 CHECKPOINT.json generation 不同：先檢查 `state/generations/` 的 pinned descriptors，再執行 `scripts/helix-isac recover-docs`。這只恢復兩份 docs，不動程式、不重跑 acquisition，也不自動消除 source/HEAD mismatch。
 
@@ -152,4 +152,45 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-stream-overlap \
 
 未指定binary時在新root建置具CREDIT_WINDOW_V1的隔離候選；也可明確傳入已驗證的新binary，舊無credit契約binary會在preflight被拒絕。需至少一張完整frame之後還有超過2個TB，才能證明最後capture尚未完成；目前六TB fixture符合。輸出 `FIRST_FRAME_BEFORE_FINAL_CAPTURE.json`、final capture、decoder與OVERLAP_RECEIPT。此入口確實進行新的localhost synthetic acquisition，不是重播舊raw，也不是實板RF。
 
-新root加`--operator-stop-after-first-frame`可在第一張後用CLI stop停止兩個actor；入口要求沒有其他owned session。成功資料整批收尾後可用既有browser-smoke／verify-display-trace讀取`decoder/REPLAY_MANIFEST.json`。目前沒有capture期間的browser顯示證據；界線與測試見 [STREAM_OVERLAP.md](../docs/STREAM_OVERLAP.md)。
+新root加`--operator-stop-after-first-frame`可在第一張後用CLI stop停止兩個actor；入口要求沒有其他owned session。成功資料整批收尾後可用既有browser-smoke／verify-display-trace讀取`decoder/REPLAY_MANIFEST.json`。capture期間的browser入口見下一節，stream契約見 [STREAM_OVERLAP.md](../docs/STREAM_OVERLAP.md)。
+
+## Capture 期間的實際時間 Chrome（僅 Host synthetic）
+
+使用已保存且已驗證的四張／12 TB encoder receipt 與 credit-capable native binary，新建 output root：
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/test-stream-overlap \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_live_dashboard \
+  --profile-plan HELIX_REALTIME_SISO_ISAC/results/camera_encode_001/plan/plan.json \
+  --encoder-receipt HELIX_REALTIME_SISO_ISAC/results/dashboard_encode_001/ENCODE_RECEIPT.json \
+  --binary HELIX_REALTIME_SISO_ISAC/results/stream_native_build_001/isac_native_loopback \
+  --dashboard
+
+HELIX_REALTIME_SISO_ISAC/scripts/verify-live-display \
+  --overlap HELIX_REALTIME_SISO_ISAC/results/my_live_dashboard/OVERLAP_RECEIPT.json \
+  --browser HELIX_REALTIME_SISO_ISAC/results/my_live_dashboard/chrome/BROWSER_RECEIPT.json \
+  --output HELIX_REALTIME_SISO_ISAC/results/my_live_dashboard_trace.json
+```
+
+這會啟動新的 localhost acquisition／真實 MATLAB／Chrome；沒有 physical entry。HTTP／Chrome 先就緒，之後 decoder 將每筆 validated observation 非阻塞交付 Dashboard。原頁面仍以1秒 polling，不開 virtual time、不逐張餵資料、不以 onload 控制 native credit。有限 run 太短或 Host 太慢，可能無法得到第一張 onload 早於最後 capture 的 witness；驗證器會拒絕，不能自動重跑或放寬判準。原本保存的 `live_dashboard_001` 已取得該 witness 與4張同批次顯示。
+
+負向測試每次另選新 root：把 `--dashboard` 換成 `--stalled-renderer`，會持續阻擋 communication worker，確認12筆 native／decode 完成時 renderer 仍未釋放且 queue drop>0。另用 `--dashboard --operator-stop-after-first-frame` 測實際 CLI stop，包含 native／MATLAB／Chrome 三 actors；stop 測試要求沒有其他 owned sessions，不將未提交 jobs 算 CRC fail。
+
+如需全新 fixture 與 encoder receipt，以下各 output root 也必須尚未存在：
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/create-host-camera-fixture \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_four_frames --frames 4
+
+HELIX_REALTIME_SISO_ISAC/scripts/encode-camera-batch \
+  --frame HELIX_REALTIME_SISO_ISAC/results/my_four_frames/camera/HOST_SYNTH_MULTI_TB/0000000000000001/FRAME.json \
+  --frame HELIX_REALTIME_SISO_ISAC/results/my_four_frames/camera/HOST_SYNTH_MULTI_TB/0000000000000002/FRAME.json \
+  --frame HELIX_REALTIME_SISO_ISAC/results/my_four_frames/camera/HOST_SYNTH_MULTI_TB/0000000000000003/FRAME.json \
+  --frame HELIX_REALTIME_SISO_ISAC/results/my_four_frames/camera/HOST_SYNTH_MULTI_TB/0000000000000004/FRAME.json \
+  --profile-plan HELIX_REALTIME_SISO_ISAC/results/camera_encode_001/plan/plan.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_four_encode
+```
+
+預期每張3 TB，若 JPEG library 版本改變則 fixture 會拒絕，應先查 receipt，不能猜格式。
+
+本輪 Camera PREVIEW／upload 是另一路合成 canvas，沒有被當作 TX；TX 四張仍預編碼固定。所有證據、來源封存、HTTP 斷線修正與限制見 [REALTIME_DASHBOARD.md](../docs/REALTIME_DASHBOARD.md)。

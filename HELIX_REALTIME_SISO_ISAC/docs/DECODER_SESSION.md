@@ -30,4 +30,4 @@
 
 第一版只接受完整capture input；現已加入僅限synthetic UDP的static stream plan，允許未來raw尚不存在時先READY，再逐grid驗證／提交。`stream_overlap_001`已證明第一張完整JPEG先於最後native capture，並完成6job／2frame與final capture核對；詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。
 
-來源list與TX波形仍預綁，未完成dynamic camera input；Dashboard尚未在capture進行中顯示新observation。不得以預知RX model冒充實際RF完整性，或用Host時間推導RF相干slow-time。worker仍max12，canonical `nrDLSCHDecoder`物件仍逐TB建立；後續dynamic jobs／長期資源／DSP物件重用與真正RF資格都尚待完成。整合driver可傳入整個操作的admission epoch，避免準備期間收到stop後又啟動新child。
+來源list與TX波形仍預綁，未完成dynamic camera input。Dashboard已在capture期間接validated observations，12筆CRC／4張同批次onload、第一張先於最後capture與三actor stop通過，見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。不得以預知RX model冒充實際RF完整性，或用Host時間推導RF相干slow-time。worker仍max12，canonical `nrDLSCHDecoder`物件仍逐TB建立；後續dynamic jobs／長期資源／DSP物件重用與真正RF資格都尚待完成。整合driver可傳入整個操作的admission epoch，避免準備期間收到stop後又啟動新child。

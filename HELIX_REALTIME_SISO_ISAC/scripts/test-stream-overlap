@@ -19,6 +19,8 @@ from helix_isac.processes import process_identity,publish_terminal,tracked_proce
 from helix_isac.storage import atomic_bytes,atomic_json,checked,descriptor,load
 from helix_isac.cli import save_current
 from native_udp_emulator import ProtocolPeer
+from helix_isac.backend.live_dashboard import DashboardService
+from helix_isac.backend.chrome_probe import BrowserStopped
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,required=True)
@@ -27,6 +29,8 @@ p.add_argument('--encoder-receipt',type=Path,required=True)
 p.add_argument('--binary',type=Path)
 p.add_argument('--stop-after-first-frame',action='store_true')
 p.add_argument('--operator-stop-after-first-frame',action='store_true')
+p.add_argument('--dashboard',action='store_true',help='real-time Chrome, no virtual-time or acquisition pacing')
+p.add_argument('--stalled-renderer',action='store_true',help='negative test: hold display worker while acquisition completes')
 args=p.parse_args();started_ns=time.monotonic_ns()
 root=args.root.resolve()
 if not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject root required')
@@ -35,6 +39,17 @@ root.mkdir(parents=True,exist_ok=False);run=root/'success';run.mkdir()
 atomic_bytes(root/'EXECUTED_DRIVER.py',Path(__file__).read_bytes())
 child=session=registry=registry_path=None
 failure=None;stopped=False;events=[];first_frame=None;peer=None
+dashboard=browser=None;first_onload=None
+
+def observe_display(event):
+    global first_onload
+    if child is not None and child.poll() is None:
+        missing=[i for i in range(len(sources)) if not (run/f'native_run/Grid_{i}.json').exists()]
+        if missing and len(sources)-1 in missing and first_onload is None:
+            first_onload=dict(event=event,native_identity=registry['process_identity'],
+                native_observed_running=True,unpublished_grid_ordinals=missing,
+                acquisition_not_waiting_for_browser=True)
+            atomic_json(root/'FIRST_BROWSER_ONLOAD_BEFORE_FINAL_CAPTURE.json',first_onload)
 
 def note(event,**fields):
     events.append(dict(event=event,host_monotonic_ns=time.monotonic_ns(),**fields))
@@ -75,6 +90,14 @@ try:
         assert all(not Path(x.raw['path']).exists() for x in sources)
         assert not (run/'native_run').exists()
         note('DECODER_READY_BEFORE_NATIVE',future_raw_count=len(sources))
+        if args.dashboard or args.stalled_renderer:
+            dashboard=DashboardService(root/'dashboard',mode=plan['source_kind'],on_display=observe_display,
+                                       hold_renderer=args.stalled_renderer).start()
+            if args.dashboard:
+                if args.stalled_renderer:raise ValueError('positive browser and stalled-renderer scenarios are separate')
+                from live_browser import start_viewer,finish_viewer
+                browser=start_viewer(dashboard,root/'chrome',started_ns)
+                note('DASHBOARD_PAIRED_BEFORE_NATIVE',real_time=True)
         with (run/'native.stdout').open('xb') as out,(run/'native.stderr').open('xb') as err:
             with (project/'state/runtime/.operation.lock').open('a') as operation:
                 fcntl.flock(operation,fcntl.LOCK_EX);check_operator();session.check_stop()
@@ -93,6 +116,7 @@ try:
                         if terminal.get('status')=='STOPPED_BY_REQUEST':raise DecoderStopped('native budget or stop request ended acquisition')
                         if terminal.get('status')!='COMPLETE':raise RuntimeError('native terminal state is not complete')
                     check_operator();session.check_stop()
+                    if dashboard and dashboard.pipeline.stop_event.is_set():raise DecoderStopped('Dashboard stop requested')
                     if time.monotonic()>=deadline:raise TimeoutError('Host overlap observation deadline')
                     progress=False
                     ordinal=session.submitted
@@ -102,6 +126,7 @@ try:
                     if observation is not None:
                         ordinal=len(session.rows)-1;progress=True
                         note('GRID_CONSUMED',ordinal=ordinal,frame_state=observation.frame_state)
+                        if dashboard:dashboard.submit(observation)
                         if observation.jpeg is not None and first_frame is None:
                             missing=[i for i in range(len(sources)) if not (run/f'native_run/Grid_{i}.json').exists()]
                             assert child.poll() is None and missing and len(sources)-1 in missing
@@ -159,9 +184,19 @@ try:
         session.finish(capture_input=capture_path)
         result=load(root/'decoder/DECODE_RECEIPT.json')
         assert result['status']=='PASS' and len(result['completed_jobs'])==len(sources)
+        if args.stalled_renderer:
+            snapshot=dashboard.pipeline.snapshot()
+            assert snapshot['frame'] is None and snapshot['metrics']['queue_drops']['communication']>0
+            atomic_json(root/'STALLED_RENDERER_PROOF.json',dict(status='PASS',validated_jobs=len(session.rows),
+                native_complete=True,renderer_still_held=not dashboard.renderer_release.is_set(),
+                queue_drops=snapshot['metrics']['queue_drops'],window_capacity=2,hardware_accessed=False))
+        if args.dashboard:
+            finish_viewer(dashboard,browser,root/'chrome',root/'decoder/REPLAY_MANIFEST.json',stop_check=check_operator)
+            if first_onload is None:raise RuntimeError('no browser onload was observed before final native capture')
+            if dashboard.observer_errors:raise RuntimeError(str(dashboard.observer_errors))
         status='PASS'
 except BaseException as error:
-    if isinstance(error,DecoderStopped):stopped=True
+    if isinstance(error,(DecoderStopped,BrowserStopped)):stopped=True
     else:
         failure=f'{type(error).__name__}: {error}'
         if session is not None:session.failure_reason=failure
@@ -169,10 +204,22 @@ except BaseException as error:
 finally:
     finish_native()
     if session is not None:session.close()
-    unknown=bool(child and child.poll() is None) or bool(session and session.process and session.process.poll() is None)
+    if session is not None and session.failure_reason and failure is None:failure=session.failure_reason
+    cleanup_errors=[]
+    if browser is not None:
+        try:browser.close()
+        except Exception as error:cleanup_errors.append('browser: '+str(error))
+    if dashboard is not None:
+        try:dashboard.close()
+        except Exception as error:cleanup_errors.append('Dashboard: '+str(error))
+    unknown=bool(child and child.poll() is None) or bool(session and session.process and session.process.poll() is None) or \
+        bool(browser and browser.process and browser.process.poll() is None)
+    if cleanup_errors and failure is None:failure='; '.join(cleanup_errors)
     atomic_json(root/'OVERLAP_RECEIPT.json',dict(status='INTERRUPTED_OR_UNKNOWN' if unknown else ('FAILED' if failure else ('STOPPED_BY_REQUEST' if stopped else 'PASS')),
         scope=__doc__,failure=failure,first_frame_before_final_capture=first_frame,
         submitted=session.submitted if session else 0,validated=len(session.rows) if session else 0,
+        first_browser_onload_before_final_capture=first_onload,
+        dashboard=bool(dashboard),stalled_renderer=args.stalled_renderer,
         controller_receipt=descriptor(root/'decoder/DECODE_RECEIPT.json') if session else None,
         events=descriptor(root/'OVERLAP_EVENTS.json') if events else None,source=descriptor(root/'EXECUTED_DRIVER.py'),
         hardware_accessed=False,rf_operations=0,continuous_rf_qualified=False))

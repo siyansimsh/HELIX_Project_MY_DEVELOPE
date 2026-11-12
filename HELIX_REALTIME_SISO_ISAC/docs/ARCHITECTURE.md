@@ -25,7 +25,9 @@
 
 多 TB Camera job 已接通：每個 waveform／TB 分別對應 native grid 與 decoder job，保留原 P0 index；兩張 3-TB JPEG 的 6 次新鮮 CRC 解碼／重組／桌面及窄螢幕 onload 通過。flattened TB 上限為12；長期 runtime／跨 TB `nrDLSCHDecoder` 物件重用仍待完成。fanout 的 LatestQueue 在完成 upstream frame validation 之後，不能把可視化或 pending event 的 queue drop 當成 native raw loss。
 
-Controller現已抽為`FiniteDecoderSession`：worker READY後才逐筆stage raw／publish job，最多2筆未消費；collect驗證後才ACK，stop保留未提交／未消費分母。新增僅synthetic UDP的static stream plan，允許先READY再接新native grid；credits在P3-complete後回壓owner，第一張JPEG先於最後capture的因果證據與雙actor stop已通過。final manifest仍需native／peer正常收尾與完整capture reconciliation。Dashboard目前於整批完成後重播。詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。
+Controller現已抽為`FiniteDecoderSession`：worker READY後才逐筆stage raw／publish job，最多2筆未消費；collect驗證後才ACK，stop保留未提交／未消費分母。新增僅synthetic UDP的static stream plan，允許先READY再接新native grid；credits在P3-complete後回壓owner，第一張JPEG先於最後capture的因果證據與雙actor stop已通過。final manifest仍需native／peer正常收尾與完整capture reconciliation。詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。
+
+`DashboardService` 現在可先啟動 HTTP／Chrome，再將 capture 期間已驗證的 observations 非阻塞送入上述三 queue。新四張／12 TB synthetic run 的第一張 browser onload 早於最後 capture，4張皆有同批次 fragment binding；renderer 被持續阻擋時仍完成12筆 acquisition／decode。實際時間 Chrome 使用原網頁 polling，不逐張餵資料或控制 native credit。QA Camera preview／upload 是另一路合成 canvas，尚未進 TX。三個 owned actors 的 CLI stop 與116項回歸通過，見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。
 
 `encode-camera-batch` 使用隔離 MATLAB wrapper，在同一 process 呼叫既有 `helix_host_backend::prepare`，不複製 encoder。兩張本輪 browser 合成 camera frame 已通過，首張與原 canonical 入口 waveform 逐 byte 相同、第二張不同。canonical encode 耗時約 4.930 s／39.6 ms（首張含 toolbox/JIT 暖機，未含 MATLAB process startup）；Host job→verified 約 4.979 s／55.6 ms。這不是 live fps，profile load／nrDLSCH 建立仍在每個 canonical job/TB 中。
 
@@ -39,7 +41,7 @@ Camera 的原始 `camera_frame_id` 與 `source_id` 分開保存；Host 每 sessi
 - magnitude：14 symbols 的 `mean(|Y|²)`，每 6 個 subcarriers 平均成 290 點，再用 `10 log10`。是相對 resource-grid 數值，非 ADC IQ、dBFS 或校準 dBm。
 - frequency：以 active grid 中心為參考的相對 MHz；絕對 DC／carrier bin mapping 尚未另外合格。
 - CFR：同一 raw 的 symbol 2、580 個 `Y/X_DMRS`；Python 用 MAT 中實際 reference 重新數值核對。實際 indices `[0,1,6,7,...,1734,1735]`，差分為 1、5。不能把它當 580 點等間距頻率或時間樣本。
-- waterfall 縱軸是 Host replay event 順序，不是 RF slow-time。`--repeat` 不增加 unique historical acquisition，重複同一影格不刷新 RX freshness。
+- waterfall 縱軸是 Host 資料 event 順序，不是 RF slow-time。`--repeat` 不增加 unique historical acquisition，重複同一影格不刷新 RX freshness。
 
 ## RD 演算法與資格
 

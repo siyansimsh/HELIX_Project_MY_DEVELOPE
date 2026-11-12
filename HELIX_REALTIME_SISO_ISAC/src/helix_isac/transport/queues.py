@@ -13,10 +13,15 @@ class LatestQueue:
 
     def put(self, item):
         with self.lock:
-            if self.queue.full():
-                self.queue.get_nowait()
-                self.dropped += 1
-            self.queue.put_nowait(item)
+            try:
+                self.queue.put_nowait(item)
+            except queue.Full:
+                try:
+                    self.queue.get_nowait()
+                    self.dropped += 1
+                except queue.Empty:
+                    pass  # Consumer drained it after the failed put.
+                self.queue.put_nowait(item)
 
     def get(self, timeout=0.1):
         return self.queue.get(timeout=timeout)

@@ -4,6 +4,7 @@ import ssl
 import tempfile
 import threading
 import unittest
+from unittest.mock import Mock
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from helix_isac.backend.pipeline import Pipeline
@@ -13,6 +14,15 @@ from test_pipeline import jpeg_bytes
 
 
 class NetworkTests(unittest.TestCase):
+    def test_client_disconnect_finishes_response_without_retry(self):
+        handler=self.server.RequestHandlerClass.__new__(self.server.RequestHandlerClass)
+        handler.send_response=Mock();handler.send_header=Mock();handler.end_headers=Mock()
+        handler.wfile=Mock();handler.wfile.write.side_effect=BrokenPipeError('client closed')
+        self.assertFalse(handler.send(b'body'))
+        self.assertTrue(handler.close_connection)
+        self.assertFalse(handler.response_sent)
+        handler.send_response.assert_called_once_with(200)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)

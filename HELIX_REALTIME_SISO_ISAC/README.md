@@ -21,8 +21,8 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 
 已新增只接受 loopback 的 native Session owner，10 個真實 Host UDP／synthetic peer 情境通過；來源與限制見 [NATIVE_SOURCE_AUDIT.md](docs/NATIVE_SOURCE_AUDIT.md)。這仍不是實板 RF 入口。
 
-有限 native capture → 新鮮常駐 MATLAB decode → CRC/TB/JPEG → Dashboard 已接通，並有同批次桌面／390px Chrome 顯示證據。來源與多 TB attribution／更正規則見 [CAPTURE_STREAM_CONTRACT.md](docs/CAPTURE_STREAM_CONTRACT.md)。尚未接上 runtime acquisition 或真實相機 RF。
+有限 native capture → 新鮮常駐 MATLAB decode → CRC/TB/JPEG → Dashboard 已接通，並有同批次桌面／390px Chrome 顯示證據。來源與多 TB attribution／更正規則見 [CAPTURE_STREAM_CONTRACT.md](docs/CAPTURE_STREAM_CONTRACT.md)。新 loopback acquisition 已能與 decoder／Dashboard 交錯；真實相機 RF 尚未接通。
 
-多 TB 也已完成 Host 整合：兩張各3 TB的合成 JPEG，6/6 fresh CRC／2完整frame／桌面及390px同批次顯示通過，80項Host/network回歸通過。接續 runtime submit／acquisition-decode overlap；仍不是 continuous RF 資格。
+多 TB 已完成 Host 整合：每張各3 TB的合成 JPEG，原兩張／6 TB 桌面及390px同批次顯示通過；新四張／12 TB 用於 capture 期間的實際 Chrome 驗證。仍不是 continuous RF 資格。
 
-常駐decoder已提供READY後逐筆publish/collect與最多2筆in-flight回壓，真實MATLAB及合作式／CLI停止通過。新synthetic stream plan已接通有限native acquisition/decode交錯：第一張JPEG完成時後續grid尚未產生，6/6CRC與雙actor stop通過。103項Host/network回歸通過；仍非dynamic camera／continuous RF。見 [STREAM_OVERLAP.md](docs/STREAM_OVERLAP.md) 與 [DECODER_SESSION.md](docs/DECODER_SESSION.md)。
+常駐 decoder 提供 READY 後逐筆 publish／collect 與最多2筆 in-flight 回壓；synthetic stream plan 已接通有限 native acquisition／decode 交錯。新增非阻塞 Dashboard：12/12 CRC、4/4 同批次 Chrome onload，第一張顯示時 Grid4..11 尚未產生；renderer 停滯不阻塞 acquisition、三 actor CLI stop 均通過。最新116項 Host／network 回歸通過。TX 仍預編碼固定，Camera ingress 尚未進 runtime TX。見 [REALTIME_DASHBOARD.md](docs/REALTIME_DASHBOARD.md)、[STREAM_OVERLAP.md](docs/STREAM_OVERLAP.md) 與 [DECODER_SESSION.md](docs/DECODER_SESSION.md)。

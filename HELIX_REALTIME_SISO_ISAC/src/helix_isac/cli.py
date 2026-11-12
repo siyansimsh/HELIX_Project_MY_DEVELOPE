@@ -133,9 +133,9 @@ def start(args):
 
 def stop():
     atomic_json(PROJECT/'state/runtime/STOP_ALL.json',dict(requested_host_monotonic_ns=time.monotonic_ns()))
-    matlab_workers = [p for p in tracked_processes() if p.get('kind') in ('MATLAB_SAVED_REPLAY','NATIVE_LOOPBACK')]
+    matlab_workers = [p for p in tracked_processes() if p.get('kind') in ('MATLAB_SAVED_REPLAY','NATIVE_LOOPBACK','BROWSER_TEST')]
     for record in matlab_workers:
-        name='STOP_REQUEST.json' if record.get('kind')=='NATIVE_LOOPBACK' else 'ABORT.json'
+        name='ABORT.json' if record.get('kind')=='MATLAB_SAVED_REPLAY' else 'STOP_REQUEST.json'
         atomic_json(Path(record['root']) / name, dict(reason='operator_cooperative_stop'))
     if matlab_workers:
         deadline = time.monotonic() + 20

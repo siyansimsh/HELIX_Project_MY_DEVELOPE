@@ -165,6 +165,7 @@ class Pipeline:
             self.displayed_clients.add(key)
             self.display_count += 1
         self.record('BROWSER_IMG_ONLOAD_REPORTED', frame_id=value['frame_id'],
+                    acquisition_id=value['acquisition_id'],
                     raw_sha256=value['raw_sha256'], client_id=client,
                     jpeg_sha256=value['jpeg_sha256'], frame_binding_sha256=value['frame_binding_sha256'],
                     source_kind=self.mode,
@@ -173,6 +174,9 @@ class Pipeline:
 
     def snapshot(self):
         now = time.monotonic_ns()
+        # Camera spool I/O holds its own lock. Never wait for it while holding
+        # the receiver/fanout lock used by acquisition and display workers.
+        camera_state = self.camera.status()
         with self.lock:
             state = 'WAITING' if self.frame is None else (
                 'STALE' if now - self.frame['available_host_ns'] > self.stale_ns else self.mode)
@@ -181,7 +185,7 @@ class Pipeline:
                 status='FAULT' if self.errors else ('STOPPING' if self.stop_event.is_set() else 'RUNNING'),
                 mode=self.mode, hardware_accessed=False, rf_operations=0,
                 video_status=state, frame=self.frame, visualization=self.rf_view, sensing=self.sensing,
-                camera=self.camera.status(), errors=list(self.errors), events=list(self.events),
+                camera=camera_state, errors=list(self.errors), events=list(self.events),
                 metrics=dict(replay_events=self.input_count if self.mode == SAVED_RF else 0,
                              unique_saved_acquisitions=len(self.unique_inputs) if self.mode == SAVED_RF else 0,
                              source_events=self.input_count, unique_source_captures=len(self.unique_inputs),

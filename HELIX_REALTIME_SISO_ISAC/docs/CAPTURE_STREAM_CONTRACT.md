@@ -1,6 +1,6 @@
 # Capture → Decode → Browser 身分契約
 
-本文件描述可執行的有限 Host 管線。支援來源只有 `SAVED_RF_REPLAY` 與 `SYNTHETIC_UDP_LOOPBACK`；沒有 LIVE／physical adapter。Camera queue 尚未自動接入 acquisition，瀏覽器測試以受控步進送出已保存的 observations，不能用測試時間計算 live fps。
+本文件描述可執行的有限 Host 管線。支援來源只有 `SAVED_RF_REPLAY` 與 `SYNTHETIC_UDP_LOOPBACK`；沒有 LIVE／physical adapter。Camera queue 尚未自動接入 acquisition。早期 browser-smoke 以受控步進讀已保存的 observations；新 DashboardService 已非阻塞接收 capture 期間的新 observations，使用實際時間 Chrome 驗證。兩者均不能用測試時間宣稱 camera／RF live fps。
 
 ## Native capture input
 
@@ -40,4 +40,4 @@ Native importer 現在經 `communication/encoded.py::encoded_transactions` 將 C
 
 80 項 Host/network 回歸另包含實際 decoded TB 的 out-of-order 重組，以及故意不送第一張中間片段：第一張不交付參考 JPEG，第二張正常完成，記錄 `superseded_by_complete_frame`（2/3 fragments）。這是離線 delivery 負向測試，沒有另外注入 RF failure。Dashboard queue 的丟棄計數保留；frame assembly 在上游 decoder 驗證後完成，不能把畫面 fanout 的丟棄誤稱 raw loss。
 
-以上早期批次先保存完整native capture，再啟動decoder／browser。新stream plan與native credits已在 `stream_overlap_001` 接通逐grid交錯處理，第一張JPEG完成時Grid4/5尚未產生，最終仍須reconcile完整native／peer證據。詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。Dashboard仍在整批結束後重播；TX仍預編碼且list固定。MATLAB process／profile初始化重用不代表`nrDLSCH`／`nrDLSCHDecoder`物件跨TB重用。
+以上早期批次先保存完整native capture，再啟動decoder／browser。新stream plan與native credits已在 `stream_overlap_001` 接通逐grid交錯處理，第一張JPEG完成時Grid4/5尚未產生，最終仍須reconcile完整native／peer證據。詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。後續 `live_dashboard_001` 已接capture期間Dashboard：12 CRC／4個同批次onload，第一張先於最後capture，renderer不可回壓及三actor stop均通過。`verify-live-display` 額外核對live flags／witness／native與Chrome identity／HTTP收尾，見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。TX仍預編碼且list固定。MATLAB process／profile初始化重用不代表`nrDLSCH`／`nrDLSCHDecoder`物件跨TB重用。

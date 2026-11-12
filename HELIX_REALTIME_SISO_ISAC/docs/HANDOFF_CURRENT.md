@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T02:41:19.849378+08:00；狀態：**ACTIVE**；generation：`20261113T024119_9bce7e70`。
+更新：2026-11-13T03:26:03.012730+08:00；狀態：**ACTIVE**；generation：`20261113T032603_84d27b34`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：有限native/decode交錯已驗證，接續capture期間Dashboard與dynamic Camera TX
+目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：capture期間Host Dashboard已驗證，接續runtime Camera encode／TX與有界dynamic jobs
 
 已完成：
 
@@ -39,6 +39,14 @@
 - 新的native acquisition與MATLAB已交錯：第一張JPEG完成時owner仍running且Grid4/5未產生；6/6 CRC/TB、2frames、final native/peer/capture reconciliation通過
 - 第一張後實際CLI stop停止native與MATLAB：4raw captured／3jobs validated／3jobs unsubmitted，沒有Grid4/5或第二張補圖；同批次整批後Chrome顯示通過
 - 最終103/103 Host/network通過；79 registry records終止，6個歷史descriptors不變；新RF／部署／板卡命令仍各0
+- 有限stream overlap本機恢復commit fda5146031f8cdaab958390bbf49216386059502 已保存，無push
+- 新增DashboardService：capture期間validated observations非阻塞fanout，先啟動HTTP／Chrome；browser不控制native credits、原頁面polling不改
+- 四張預編碼合成JPEG／12個新synthetic UDP grids：native一次init／13TX／12RX／10credits，MATLAB12/12 CRC與accepted_count=12，完成4JPEG
+- 實際時間Chrome有4個同批次onload；第一張顯示時native仍running且Grid4..11不存在，沒有virtual time／受控逐張feeder／browser pacing
+- 另一路canvas Camera ingress共28次、最後RX後仍6次且接收狀態STALE；preview／upload未進TX，不把此證據當dynamic Camera TX
+- held-renderer負向：renderer仍阻擋時12筆acquisition／decode完成，communication容量2／drop9；三actor實際CLI stop及standby Chrome stop正常收尾
+- 修正Camera snapshot持receiver lock等待spool、LatestQueue full/get競態與HTTP斷線二次BrokenPipe；Chrome獨立watcher合作式Browser.close並核對terminal identity
+- 最新116/116 Host/network通過；92 registry records皆terminal、6個歷史descriptors不變；新RF／部署／板卡命令各0；執行source與舊caption截圖保留
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -75,20 +83,30 @@
 - New native / MATLAB overlap：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_001/OVERLAP_RECEIPT.json`
 - Dual-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_stop_001/OVERLAP_RECEIPT.json`
 - Same-batch Chrome display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_DISPLAY_TRACE_001.json`
-- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_022.json`
 - Source / process / history audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_FINAL_AUDIT_001.json`
+- Four-frame synthetic fixture：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/dashboard_camera_001/FIXTURE_RECEIPT.json`
+- Four-frame canonical encoder：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/dashboard_encode_001/ENCODE_RECEIPT.json`
+- New acquisition/decode/Dashboard：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/live_dashboard_001/OVERLAP_RECEIPT.json`
+- First actual onload before final capture：WITNESSED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/live_dashboard_001/FIRST_BROWSER_ONLOAD_BEFORE_FINAL_CAPTURE.json`
+- Exact-batch real-time display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/LIVE_DASHBOARD_DISPLAY_TRACE_001.json`
+- Stalled renderer independence：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stalled_dashboard_001/STALLED_RENDERER_PROOF.json`
+- Three-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/live_dashboard_stop_001/OVERLAP_RECEIPT.json`
+- Standby Chrome stop / HTTP disconnect：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/chrome_realtime_probe_003/PROBE_RECEIPT.json`
+- Final Chrome command wrapper：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/chrome_realtime_probe_004/PROBE_RECEIPT.json`
+- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_025.json`
+- Final history / process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/LIVE_DASHBOARD_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
-- Dashboard目前整批完成後重播；尚未在capture進行中接validated observations並取得早於最後capture的實際browser onload證據
-- TX list仍預編碼固定，Camera ingress→runtime encoder→native TX未接通；真實手機／平板LAN、CA trust與getUserMedia尚未現場驗證
+- TX list仍預編碼固定，Camera ingress→runtime canonical encoder→native TX ledger／jobs未接通；本輪實際時間browser proof只限Host synthetic
+- 真實手機／平板LAN、CA trust與getUserMedia尚未現場驗證；四張preencoded TX與獨立canvas preview／upload不得混為同源
 - Native max14 measured、decoder max12 TB／window2；尚非任意長度dynamic jobs，長期spool／身分集合／資源需有界管理
 - MATLAB process／profile初始化重用，不代表canonical nrDLSCH／nrDLSCHDecoder物件已跨TB重用；需保留DSP等價回歸
 - Native owner只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格；RX wire缺RF sample ticks／sequence／sync-CFO-CPE-NCO epoch
 - Data-aided mapping、phase coherence、leakage/range校準、OTA camera video／fan RD與實測fps/goodput/latency未驗收
 
-下一個安全動作：將stream中validated observation非阻塞送入Dashboard，先啟動HTTP/Chrome再啟動native，證明第一張實際onload先於最後capture；不得以等待browser回覆阻塞native/decoder或偽造cadence。其後接dynamic Camera encode/TX與長期有界資源；仍限Host/loopback，無RF/部署。
+下一個安全動作：先audit CameraIngress→canonical runtime encoder→native TX ledger／jobs的現有邊界與身分，設計有限dynamic admission並接同批次RX／browser trace；再擴長期有界資源。沿用非阻塞Dashboard與credits，不重跑已完成claims；仍限Host／loopback，沒有RF／部署／板卡命令授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
