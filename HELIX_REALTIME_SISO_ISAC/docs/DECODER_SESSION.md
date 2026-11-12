@@ -4,11 +4,11 @@
 
 | API | 契約 |
 |---|---|
-| constructor | 預先驗證1..12筆有限source、profile、expected TB/JPEG與上游capture binding；建立fresh root及固定job slots，尚不複製raw／發佈job |
+| constructor | 預先驗證1..12筆有限source、profile、expected TB/JPEG與capture／synthetic stream plan binding；建立fresh root及固定job slots，尚不複製raw／發佈job |
 | start / context enter | 共享operation lock，核對較新的STOP_ALL後才啟動及登記child；等待真正READY，一個MATLAB process／profile初始化 |
 | publish(source) | 僅READY後接受，必須是下一筆預先綁定source；重新核對raw SHA並複製到fresh archive／receiver，再原子發佈JOB |
 | collect(wait=True/False) | 按提交順序消費DONE；核對CRC、raw/TB/DMRS、P0及frame，才發ACK ACCEPT／RECORD_CRC_GAP。非阻塞模式尚無DONE回傳None，不能計CRC失敗 |
-| finish | 全部提交且消費後才可完成；核對WORKER_EXIT accepted_count、正常exit、frame gaps，輸出既有manifest schema與DECODE_RECEIPT |
+| finish | 全部提交且消費後才可完成；核對WORKER_EXIT accepted_count、正常exit、frame gaps；stream另需final capture reconciliation，才輸出manifest與DECODE_RECEIPT |
 | request_stop / close | ABORT、合作式wait，不force-kill；分開submitted／unsubmitted／unconsumed，不把未提交工作算CRC fail；保留既有worker error優先於後來stop |
 
 物件由單一controller owner使用。最多2筆已發佈但未完成controller消費／ACK的job，可設定為1；滿額丟出`DecoderBackpressure`，新job不落盤、counter不前進、既有兩筆不丟棄。它不是RF TX重試機制。raw、archive、events、rows與pending數均受目前12-job session上限約束。
@@ -26,8 +26,8 @@
 
 合作式ABORT時，未修改的MATLAB worker會以`STOP_FAILED`、`HELIX:Persistent:AbortRequested`、非零process exit回報。controller的`STOPPED_BY_REQUEST`說明已確認的請求停止，不把worker改稱正常COMPLETE。worker若已有其他terminal error，controller仍為FAILED，不因後來stop而隱藏。IPC publication異常另外保存可見JOB檔與不確定旗標。
 
-## 尚未完成的runtime連接
+## Runtime連接更新
 
-來源清單仍預先綁定，現行`validate_sources`要求完整capture input及既有raw都能驗證；目前不能在未知raw尚未抵達時就建立session。因此這次只完成READY後staging／submission介面與bounded admission，**尚未驗證native acquisition與decoder overlap**。
+第一版只接受完整capture input；現已加入僅限synthetic UDP的static stream plan，允許未來raw尚不存在時先READY，再逐grid驗證／提交。`stream_overlap_001`已證明第一張完整JPEG先於最後native capture，並完成6job／2frame與final capture核對；詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。
 
-下一步需引入只針對loopback的靜態stream plan與逐grid完整性／transaction驗證，分開「當下可交付的raw/frame」和「session最終native／peer收尾證據」，讓native逐grid publication接入本controller，再以有界credits/backpressure及stop驗證overlap。不得以預知RX model冒充實際RF完整性，或用Host時間推導RF相干slow-time。worker仍max12，canonical `nrDLSCHDecoder`物件仍逐TB建立；後續dynamic jobs／長期資源／DSP物件重用與真正RF資格都尚待完成。
+來源list與TX波形仍預綁，未完成dynamic camera input；Dashboard尚未在capture進行中顯示新observation。不得以預知RX model冒充實際RF完整性，或用Host時間推導RF相干slow-time。worker仍max12，canonical `nrDLSCHDecoder`物件仍逐TB建立；後續dynamic jobs／長期資源／DSP物件重用與真正RF資格都尚待完成。整合driver可傳入整個操作的admission epoch，避免準備期間收到stop後又啟動新child。

@@ -14,6 +14,27 @@ def canonical_capture_id(config_descriptor: dict, ordinal: int) -> str:
     return f'NATIVE_LOOPBACK_{digest[:16]}_G{ordinal}'
 
 
+def capture_grid(config_descriptor,run_root,index,transaction,*,capture_id=None):
+    """Validate one newly published synthetic grid, independent of final exit."""
+    grid_path=run_root/f'native_run/Grid_{index}.json';grid=load(grid_path)
+    if grid.get('schema')!='HELIX_NATIVE_GRID_V1' or grid.get('source_kind')!=SYNTHETIC_UDP or \
+       grid.get('ordinal')!=index or grid.get('transport_status')!='complete' or \
+       grid.get('received_bytes')!=97440 or grid.get('datagrams')!=12 or \
+       grid.get('datagram_lengths')!=[8192]*11+[7328] or \
+       grid.get('p3_output_complete') is not True or grid.get('crc_evaluated') is not False or \
+       grid.get('rf_time') is not None or grid.get('phase_epoch') is not None:
+        raise ValueError('native grid transport/completion/clock contract failed')
+    raw=checked(grid['raw'],root=run_root/'native_run',size=97440)
+    if raw.read_bytes()!=identity_rx(checked(transaction['tx_waveform'],size=97440).read_bytes()):
+        raise ValueError('native RX bytes do not match this transaction digital model')
+    frame=transaction['frame']
+    return dict(capture_id=capture_id or canonical_capture_id(config_descriptor,index),source_kind=SYNTHETIC_UDP,
+        raw=grid['raw'],grid_receipt=descriptor(grid_path),tx_waveform=transaction['tx_waveform'],
+        expected_tb_post_decode=transaction['expected_tb'],expected_p0_chunk_index=transaction['chunk_index'],
+        expected_jpeg_post_decode=frame['jpeg'],expected_frame_id=frame['frame_id'],
+        camera_frame=transaction['frame_receipt'],rf_ticks=None,phase_epoch=None)
+
+
 def native_inputs(tests_path: Path, run_root: Path, *, identity_scheme='CONFIG_DESCRIPTOR_V1') -> dict:
     tests_path, run_root = tests_path.resolve(strict=True), run_root.resolve(strict=True)
     tests = load(tests_path)
@@ -40,13 +61,17 @@ def native_inputs(tests_path: Path, run_root: Path, *, identity_scheme='CONFIG_D
     count = len(transactions)
     expected = dict(status='COMPLETE', scope='SYNTHETIC_UDP_LOOPBACK_ONLY', initializations=1,
                     tx_reservations=count+1, trigger_tx_calls=count+1, trigger_rx_calls=count,
-                    completed_grids=count, sockets_closed=True, hardware_accessed=False, rf_operations=0)
+                    completed_grids=count, sockets_closed=True, first_error='',cleanup_error='',
+                    hardware_accessed=False, rf_operations=0)
     if any(native.get(k) != v for k, v in expected.items()):
         raise ValueError('native completion/budget/source contract failed')
-    if peer.get('scope') != 'SYNTHETIC_UDP_PROTOCOL_ONLY' or peer.get('scenario') != 'success' or peer.get('error') is not None:
+    if peer.get('scope') != 'SYNTHETIC_UDP_PROTOCOL_ONLY' or peer.get('scenario') != 'success' or \
+       peer.get('error') is not None or peer.get('rx_enabled_after') is not False:
         raise ValueError('native peer provenance/error contract failed')
     if peer['commands'].get('initPlatform') != 1 or peer['commands'].get('triggerTX') != count+1 or \
-       peer['commands'].get('triggerRX') != count or len(peer['tx']) != count+1:
+       peer['commands'].get('triggerRX') != count or len(peer['tx']) != count+1 or \
+       peer['commands'].get('setNCOfreq')!=2 or peer['commands'].get('loadSSB')!=1 or \
+       len(peer['client_ports']['control'])!=1 or len(peer['client_ports']['data'])!=1:
         raise ValueError('peer transaction budget differs from native receipt')
     config_path = run_root/'CONFIG.json'
     config = load(config_path)
@@ -65,30 +90,13 @@ def native_inputs(tests_path: Path, run_root: Path, *, identity_scheme='CONFIG_D
         if config['measured'][index] != tx or peer['tx'][index+1]['sha256'] != tx['sha256'] or \
            peer['tx'][index+1]['rx_enabled'] is not True:
             raise ValueError('measured TX reservation identity mismatch')
-        tx_bytes = checked(tx, size=97440).read_bytes()
-        frame = transaction['frame']
-        grid_path = run_root/f'native_run/Grid_{index}.json'
-        grid = load(grid_path)
-        if grid.get('schema') != 'HELIX_NATIVE_GRID_V1' or grid.get('source_kind') != SYNTHETIC_UDP or \
-           grid.get('ordinal') != index or grid.get('transport_status') != 'complete' or \
-           grid.get('received_bytes') != 97440 or grid.get('datagrams') != 12 or \
-           grid.get('datagram_lengths') != [8192]*11+[7328] or \
-           grid.get('p3_output_complete') is not True or grid.get('crc_evaluated') is not False or \
-           grid.get('rf_time') is not None or grid.get('phase_epoch') is not None:
-            raise ValueError('native grid transport/completion/clock contract failed')
-        raw = checked(grid['raw'], root=run_root/'native_run', size=97440)
-        if raw.read_bytes() != identity_rx(tx_bytes):
-            raise ValueError('native RX bytes do not match this transaction digital model')
-        sent = [x for x in peer['events'] if x['event'] == 'RX_SYNTHETIC_GRID_SENT' and x['tx_frame_number'] == index+2]
-        if len(sent) != 1 or sent[0]['raw_sha256'] != grid['raw']['sha256']:
-            raise ValueError('peer RX event does not identify this TX/raw transaction')
         capture_id = canonical_capture_id(descriptor(config_path),index) if identity_scheme == 'CONFIG_DESCRIPTOR_V1' else \
             f'NATIVE_LOOPBACK_{row["native_receipt"]["sha256"][:16]}_G{index}'
-        inputs.append(dict(capture_id=capture_id, source_kind=SYNTHETIC_UDP,
-            raw=grid['raw'], grid_receipt=descriptor(grid_path), tx_waveform=tx,
-            expected_tb_post_decode=transaction['expected_tb'], expected_p0_chunk_index=transaction['chunk_index'],
-            expected_jpeg_post_decode=frame['jpeg'], expected_frame_id=frame['frame_id'],
-            camera_frame=transaction['frame_receipt'], rf_ticks=None, phase_epoch=None))
+        item=capture_grid(descriptor(config_path),run_root,index,transaction,capture_id=capture_id)
+        sent = [x for x in peer['events'] if x['event'] == 'RX_SYNTHETIC_GRID_SENT' and x['tx_frame_number'] == index+2]
+        if len(sent) != 1 or sent[0]['raw_sha256'] != item['raw']['sha256']:
+            raise ValueError('peer RX event does not identify this TX/raw transaction')
+        inputs.append(item)
     public = profile_path.parent/'profile'
     profile = dict(id='QPSK_490_RX72X', phy=phy, public_dir=str(public),
                    public_phy_sha256=sha256(public/'public_phy.mat'), ptrs_sha256=sha256(public/'ptrs.mat'))

@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Native credit timeout/identity/stop negative tests, synthetic loopback only."""
+import argparse
+import fcntl
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent),str(project/'tests')]
+from helix_isac.communication.encoded import encoded_transactions
+from helix_isac.capture.models import identity_rx
+from helix_isac.processes import process_identity,publish_terminal
+from helix_isac.storage import atomic_bytes,atomic_json,checked,descriptor,load
+from native_udp_emulator import ProtocolPeer
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True);p.add_argument('--binary',type=Path,required=True)
+p.add_argument('--profile-plan',type=Path,required=True);p.add_argument('--encoder-receipt',type=Path,required=True)
+args=p.parse_args();began=time.monotonic_ns();root=args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject results root required')
+root.mkdir(parents=True,exist_ok=False)
+atomic_bytes(root/'EXECUTED_DRIVER.py',Path(__file__).read_bytes())
+transactions=encoded_transactions(args.encoder_receipt);waves=[x['tx_waveform'] for x in transactions]
+if len(waves)<3:raise ValueError('credit boundary test requires at least three grids')
+profile=load(args.profile_plan);rows=[]
+try:
+    for scenario in ['credit_timeout','wrong_config_credit','wrong_raw_credit','stop_waiting_credit']:
+        run=root/scenario;run.mkdir();process=record=registry_path=None
+        with ProtocolPeer(run,scenario='success') as peer:
+            config=dict(mode='SYNTHETIC_UDP_LOOPBACK_ONLY',peer_ip='127.0.0.1',max_seconds=30,
+                data_port=peer.ports['data'],control_port=peer.ports['control'],metadata_port=peer.ports['metadata'],
+                priming=descriptor(checked(profile['resolved']['artifacts']['canonical_waveform.bin'],args.profile_plan.parent)),
+                ssb=descriptor(checked(profile['resolved']['artifacts']['ssb.txt'],args.profile_plan.parent)),
+                measured=waves,credits=dict(window=2,timeout_ms=1000 if scenario=='stop_waiting_credit' else 100))
+            atomic_json(run/'CONFIG.json',config)
+            if scenario.startswith('wrong_'):
+                credit=dict(schema='HELIX_NATIVE_CREDIT_V1',ordinal=0,decision='CONSUMED',
+                    config_sha256=descriptor(run/'CONFIG.json')['sha256'],
+                    raw_sha256=hashlib.sha256(identity_rx(checked(waves[0]).read_bytes())).hexdigest())
+                credit['config_sha256' if scenario=='wrong_config_credit' else 'raw_sha256']='0'*64
+                atomic_json(run/'CREDIT_0.json',credit)
+            with (run/'native.stdout').open('xb') as out,(run/'native.stderr').open('xb') as err:
+                with (project/'state/runtime/.operation.lock').open('a') as operation:
+                    fcntl.flock(operation,fcntl.LOCK_EX)
+                    marker=project/'state/runtime/STOP_ALL.json'
+                    if marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=began:
+                        raise RuntimeError('operator stop prevents next credit test scenario')
+                    process=subprocess.Popen([str(args.binary.resolve()),'--loopback-session',str(run/'CONFIG.json')],stdout=out,stderr=err)
+                    record=dict(pid=process.pid,process_identity=process_identity(process.pid),kind='NATIVE_LOOPBACK',root=str(run),hardware_accessed=False)
+                    registry_path=project/f'state/runtime/PROCESS_NATIVE_{process.pid}.json'
+                    atomic_json(registry_path,record);atomic_json(run/'PROCESS.json',record)
+                try:
+                    if scenario=='stop_waiting_credit':
+                        deadline=time.monotonic()+5
+                        while True:
+                            seen=any(load(path).get('event')=='BACKPRESSURE_WAIT' for path in (run/'native_run').glob('EVENT_*.json'))
+                            if seen:break
+                            if process.poll() is not None:raise RuntimeError('native exited before credit wait')
+                            if time.monotonic()>=deadline:raise TimeoutError('credit wait observation deadline')
+                            time.sleep(.005)
+                        atomic_json(run/'STOP_REQUEST.json',dict(reason='test stop while credit waiting'))
+                    process.wait(timeout=10)
+                finally:
+                    if process.poll() is None:
+                        atomic_json(run/'STOP_REQUEST.json',dict(reason='credit test cleanup'))
+                        process.wait(timeout=10)
+                    publish_terminal(record,registry_path,returncode=process.returncode)
+        if peer.error:raise RuntimeError(peer.error)
+        result=load(run/'native_run/NATIVE_RECEIPT.json')
+        assert result['completed_grids']==2 and result['tx_reservations']==3 and result['trigger_rx_calls']==2
+        assert result['sockets_closed'] and not peer.rx_enabled and len(peer.tx_rows)==3
+        assert not (run/'native_run/Grid_2.json').exists()
+        if scenario=='stop_waiting_credit':
+            assert process.returncode==0 and result['status']=='STOPPED_BY_REQUEST' and not result['first_error']
+        else:
+            assert process.returncode==2 and result['status']=='FAULT_STOPPED'
+            expected='CREDIT_TIMEOUT_NO_RETRY' if scenario=='credit_timeout' else 'CREDIT_IDENTITY_REJECTED'
+            assert result['first_error']==expected,result
+        rows.append(dict(scenario=scenario,status='PASS',native=descriptor(run/'native_run/NATIVE_RECEIPT.json'),
+                         peer=descriptor(run/'EMULATOR_RECEIPT.json'),terminal=descriptor(run/'PROCESS_TERMINAL.json')))
+    atomic_json(root/'CREDIT_TESTS.json',dict(status='PASS',scope=__doc__,scenarios=rows,
+        binary=descriptor(args.binary),source=descriptor(root/'EXECUTED_DRIVER.py'),hardware_accessed=False,rf_operations=0))
+except BaseException as error:
+    atomic_json(root/'CREDIT_TESTS.json',dict(status='FAILED',error=f'{type(error).__name__}: {error}',
+        completed_scenarios=rows,hardware_accessed=False,rf_operations=0))
+    raise
+print(root/'CREDIT_TESTS.json')

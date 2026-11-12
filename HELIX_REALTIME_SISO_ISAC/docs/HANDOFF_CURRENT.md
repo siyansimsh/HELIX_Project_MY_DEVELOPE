@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T02:12:02.960216+08:00；狀態：**ACTIVE**；generation：`20261113T021202_4f122c18`。
+更新：2026-11-13T02:41:19.849378+08:00；狀態：**ACTIVE**；generation：`20261113T024119_9bce7e70`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：常駐decoder逐筆提交與回壓已驗證，接續逐grid source binding／native overlap
+目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：有限native/decode交錯已驗證，接續capture期間Dashboard與dynamic Camera TX
 
 已完成：
 
@@ -33,6 +33,12 @@
 - 真實MATLAB6/6 CRC／2完整frame／同批次Chrome onload、READY前0job與窗口2回壓通過；仍使用預綁saved captures，沒有新acquisition
 - READY停止0submitted／6unsubmitted；pending停止1validated／1unconsumed／4unsubmitted；實際CLI stop、matching terminal與worker error優先保留通過
 - Saved RF serial wrapper經新class：2CRC jobs／1historical acquisition／1JPEG；90/90 Host/network通過，61 registry records終止，6歷史identities未變
+- Decoder submission本機恢復commit c0637c860b3ccf1b4ae393d2150461ec67a3e261 已保存，無push
+- 僅synthetic UDP的static stream plan預綁未來交易，raw尚不存在即可啟動decoder；實際grid仍需完整/P3/model核對，不能由預知model補檔或冒用Saved RF
+- Native新增window2 credits（原25ms P3 gate不變）、封存compiled main及新binary；原10/10及4/4 credit timeout/錯身分/stop邊界通過
+- 新的native acquisition與MATLAB已交錯：第一張JPEG完成時owner仍running且Grid4/5未產生；6/6 CRC/TB、2frames、final native/peer/capture reconciliation通過
+- 第一張後實際CLI stop停止native與MATLAB：4raw captured／3jobs validated／3jobs unsubmitted，沒有Grid4/5或第二張補圖；同批次整批後Chrome顯示通過
+- 最終103/103 Host/network通過；79 registry records終止，6個歷史descriptors不變；新RF／部署／板卡命令仍各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -62,20 +68,27 @@
 - Stop with pending job：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/decoder_session_stop_pending_001/SESSION_TEST_RECEIPT.json`
 - Actual CLI operator stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/decoder_session_operator_stop_001/SESSION_TEST_RECEIPT.json`
 - Saved RF serial-wrapper regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/persistent_decode_004/DECODE_RECEIPT.json`
-- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_020.json`
 - Source/process/history audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DECODER_SESSION_FINAL_AUDIT_001.json`
+- Credit-capable native build：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_native_build_001/BUILD_RECEIPT.json`
+- Native baseline regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_native_regression_001/NATIVE_SESSION_TESTS.json`
+- Credit negative boundaries：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_credit_tests_001/CREDIT_TESTS.json`
+- New native / MATLAB overlap：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_001/OVERLAP_RECEIPT.json`
+- Dual-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_stop_001/OVERLAP_RECEIPT.json`
+- Same-batch Chrome display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_DISPLAY_TRACE_001.json`
+- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_022.json`
+- Source / process / history audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
-- 真正手機／平板 LAN、CA trust 與 getUserMedia 尚未現場驗證；Camera queue 尚未接到 acquisition/RF
-- FiniteDecoderSession已可READY後逐筆publish/collect，但source preflight仍需完整capture input及既有raw；尚未接native逐grid來源、acquisition/decode overlap與credits
-- Native max14 measured、整合decoder max12 TB；dynamic jobs／長期spool、身分集合與資源管理仍需有界設計
+- Dashboard目前整批完成後重播；尚未在capture進行中接validated observations並取得早於最後capture的實際browser onload證據
+- TX list仍預編碼固定，Camera ingress→runtime encoder→native TX未接通；真實手機／平板LAN、CA trust與getUserMedia尚未現場驗證
+- Native max14 measured、decoder max12 TB／window2；尚非任意長度dynamic jobs，長期spool／身分集合／資源需有界管理
 - MATLAB process／profile初始化重用，不代表canonical nrDLSCH／nrDLSCHDecoder物件已跨TB重用；需保留DSP等價回歸
-- Native owner只有loopback entry；physical Board Lease／本次授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
+- Native owner只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格；RX wire缺RF sample ticks／sequence／sync-CFO-CPE-NCO epoch
 - Data-aided mapping、phase coherence、leakage/range校準、OTA camera video／fan RD與實測fps/goodput/latency未驗收
 
-下一個安全動作：建立僅loopback的靜態stream plan與逐grid transaction/raw驗證，解除decoder啟動需等待整個native capture完成的限制；再接native逐grid publication／有界credits，驗證實際overlap及stop。保留final session reconciliation，不做RF/部署。
+下一個安全動作：將stream中validated observation非阻塞送入Dashboard，先啟動HTTP/Chrome再啟動native，證明第一張實際onload先於最後capture；不得以等待browser回覆阻塞native/decoder或偽造cadence。其後接dynamic Camera encode/TX與長期有界資源；仍限Host/loopback，無RF/部署。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

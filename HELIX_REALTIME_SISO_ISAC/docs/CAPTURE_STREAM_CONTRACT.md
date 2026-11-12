@@ -40,4 +40,4 @@ Native importer 現在經 `communication/encoded.py::encoded_transactions` 將 C
 
 80 項 Host/network 回歸另包含實際 decoded TB 的 out-of-order 重組，以及故意不送第一張中間片段：第一張不交付參考 JPEG，第二張正常完成，記錄 `superseded_by_complete_frame`（2/3 fragments）。這是離線 delivery 負向測試，沒有另外注入 RF failure。Dashboard queue 的丟棄計數保留；frame assembly 在上游 decoder 驗證後完成，不能把畫面 fanout 的丟棄誤稱 raw loss。
 
-這一批仍先保存完整 native capture，再啟動 decoder／browser。接續工作是 runtime submit、acquisition/decode overlap 與有界資源管理；目前 MATLAB process／profile 初始化重用，不代表 canonical backend 的 `nrDLSCH`／`nrDLSCHDecoder` 物件已跨 TB 重用。
+以上早期批次先保存完整native capture，再啟動decoder／browser。新stream plan與native credits已在 `stream_overlap_001` 接通逐grid交錯處理，第一張JPEG完成時Grid4/5尚未產生，最終仍須reconcile完整native／peer證據。詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。Dashboard仍在整批結束後重播；TX仍預編碼且list固定。MATLAB process／profile初始化重用不代表`nrDLSCH`／`nrDLSCHDecoder`物件跨TB重用。

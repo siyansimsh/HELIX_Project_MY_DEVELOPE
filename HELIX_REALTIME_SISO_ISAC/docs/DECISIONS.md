@@ -14,3 +14,4 @@
 - Native capture ID 改綁 config descriptor；舊摘要 SHA ID 保留為 legacy，計數依 pinned config 正規化。同 raw 的不同 decode root 不能合併為同批次顯示證據；錯誤總索引另存更正，原檔保留。
 - 2026-11-13：Camera frame job 與 native measured grid 分開計數；每個 canonical TB／waveform 都進交易清單，原 P0 chunk index 保留。以12個 flattened TB 為目前整合上限，超額在 network 前拒絕，不丟棄其餘 waveform。兩張3-TB合成 JPEG 的新鮮 decode／browser proof 完成；原單 TB receipts 保持相容。
 - 2026-11-13：把Python decoder生命週期抽為FiniteDecoderSession，MATLAB/DSP不改；READY後逐筆stage/publish、窗口2且滿額不丟job。仍預先驗證完整capture sources；不能把此介面當成已完成online acquisition。既有worker的ABORT錯誤保留，controller另記STOPPED_BY_REQUEST，其他worker failure優先。
+- 2026-11-13：以僅synthetic UDP的immutable stream plan預綁未來交易，實際raw仍需逐grid驗證且不可由model補入；native credits只在前框P3-complete後等待。用第一張JPEG先於未產生Grid4/5及credit因果順序證明有限pipeline交錯，不以跨clock timestamps作物理或DSP相干推論。最終PASS仍需native/peer/capture reconciliation；TX list固定與max12/14未解除。

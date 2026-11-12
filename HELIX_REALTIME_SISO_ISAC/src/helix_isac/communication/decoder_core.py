@@ -55,8 +55,15 @@ def validate_sources(sources, profile, documents, historical_result=None):
     mode = sources[0].source_kind
     if mode not in HOST_MODES:
         raise ValueError('no physical/live decoder entry is enabled')
+    if 'stream_plan' in documents and mode!=SYNTHETIC_UDP:
+        raise ValueError('stream plan requires synthetic UDP source kind')
     if mode == SYNTHETIC_UDP:
-        capture = validate_input(checked(documents['capture_input']))
+        if 'stream_plan' in documents:
+            from ..capture.stream_plan import validate_plan
+            if 'capture_input' in documents:raise ValueError('ambiguous decoder source context')
+            capture=validate_plan(checked(documents['stream_plan']))
+        else:
+            capture = validate_input(checked(documents['capture_input']))
         if profile != capture['profile'] or len(sources) != len(capture['inputs']):
             raise ValueError('decoder profile/count differs from capture binding')
         for source, upstream in zip(sources,capture['inputs']):
@@ -74,8 +81,8 @@ def validate_sources(sources, profile, documents, historical_result=None):
     for filename, key in [('public_phy.mat', 'public_phy_sha256'), ('ptrs.mat', 'ptrs_sha256')]:
         if sha256(public/filename) != profile[key]:
             raise ValueError('public PHY identity changed')
-    for source in sources:
-        checked(source.raw, size=97440)
+    if 'stream_plan' not in documents:
+        for source in sources:checked(source.raw, size=97440)
     return mode
 
 

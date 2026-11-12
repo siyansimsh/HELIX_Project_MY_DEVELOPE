@@ -1,29 +1,37 @@
 {
   "schema": "HELIX_REALTIME_CHECKPOINT_V1",
-  "updated_at_asia_taipei": "2026-11-13T02:12:02.960216+08:00",
+  "updated_at_asia_taipei": "2026-11-13T02:41:19.849378+08:00",
   "status": "ACTIVE",
-  "current_objective": "Exact 4.900 GHz / 30 kHz SISO ISAC：常駐decoder逐筆提交與回壓已驗證，接續逐grid source binding／native overlap",
+  "current_objective": "Exact 4.900 GHz / 30 kHz SISO ISAC：有限native/decode交錯已驗證，接續capture期間Dashboard與dynamic Camera TX",
   "git": {
     "branch": "feature/20261113-realtime-siso-isac",
-    "head": "91c6e4c2eae6f8c98f2cdc1567d90c519101d2c5",
+    "head": "c0637c860b3ccf1b4ae393d2150461ec67a3e261",
     "dirty_files": [
       " M HELIX_REALTIME_SISO_ISAC/README.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/ARCHITECTURE.md",
+      " M HELIX_REALTIME_SISO_ISAC/docs/CAPTURE_STREAM_CONTRACT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/DECISIONS.md",
+      " M HELIX_REALTIME_SISO_ISAC/docs/DECODER_SESSION.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
       " M HELIX_REALTIME_SISO_ISAC/runbooks/HOST_DEMO.md",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native.py",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native/session_main.cpp",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native_build.py",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py",
       " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_core.py",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py",
       " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
       " M docs/HELIX_CURRENT_ROADMAP.md",
       " M docs/HELIX_P3_CURRENT_HANDOFF_20261111.md",
       " M tools/helix_mp4_file_demo/acquisition.py",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/DECODER_SESSION.md",
-      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-decoder-session",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/test_decoder_session.py",
+      "?? HELIX_REALTIME_SISO_ISAC/docs/STREAM_OVERLAP.md",
+      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-native-credits",
+      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-stream-overlap",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/stream_plan.py",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/test_stream_plan.py",
       "?? docs/HELIX_CODE_AND_DATA_GUIDE.md",
       "?? docs/HELIX_RUNTIME_SOURCE_MAP.tsv",
       "?? docs/HELIX_TRACE_WALKTHROUGH.md",
@@ -179,6 +187,7 @@
       "?? research/HELIX_P3_OTA_425_SCREEN_20261113_001/",
       "?? research/HELIX_P3_OTA_425_SCREEN_ENTRY_20261113_001/",
       "?? research/HELIX_P3_OTA_425_SCREEN_FINAL_WORK_20261113_001/",
+      "?? research/HELIX_P3_OTA_VOP425_SINGLE_20261113_001/",
       "?? research/HELIX_P3_REPLAY_ENTRY_CHECK_20261110_001/",
       "?? research/HELIX_P3_TX_BASELINE_READONLY_20261112_001/",
       "?? research/HELIX_P3_TX_FRAME_RESERVATION_20261109_001/",
@@ -548,7 +557,13 @@
     "Python controller抽為FiniteDecoderSession；MATLAB/DSP不改，READY後逐筆stage/publish/collect，最多2筆未消費且滿額不丟job",
     "真實MATLAB6/6 CRC／2完整frame／同批次Chrome onload、READY前0job與窗口2回壓通過；仍使用預綁saved captures，沒有新acquisition",
     "READY停止0submitted／6unsubmitted；pending停止1validated／1unconsumed／4unsubmitted；實際CLI stop、matching terminal與worker error優先保留通過",
-    "Saved RF serial wrapper經新class：2CRC jobs／1historical acquisition／1JPEG；90/90 Host/network通過，61 registry records終止，6歷史identities未變"
+    "Saved RF serial wrapper經新class：2CRC jobs／1historical acquisition／1JPEG；90/90 Host/network通過，61 registry records終止，6歷史identities未變",
+    "Decoder submission本機恢復commit c0637c860b3ccf1b4ae393d2150461ec67a3e261 已保存，無push",
+    "僅synthetic UDP的static stream plan預綁未來交易，raw尚不存在即可啟動decoder；實際grid仍需完整/P3/model核對，不能由預知model補檔或冒用Saved RF",
+    "Native新增window2 credits（原25ms P3 gate不變）、封存compiled main及新binary；原10/10及4/4 credit timeout/錯身分/stop邊界通過",
+    "新的native acquisition與MATLAB已交錯：第一張JPEG完成時owner仍running且Grid4/5未產生；6/6 CRC/TB、2frames、final native/peer/capture reconciliation通過",
+    "第一張後實際CLI stop停止native與MATLAB：4raw captured／3jobs validated／3jobs unsubmitted，沒有Grid4/5或第二張補圖；同批次整批後Chrome顯示通過",
+    "最終103/103 Host/network通過；79 registry records終止，6個歷史descriptors不變；新RF／部署／板卡命令仍各0"
   ],
   "tests": [
     {
@@ -734,35 +749,92 @@
       "sha256": "fa5741b97cebabce8b609e1bf2575d13b5df7e06f35318e4000e469acd06f652"
     },
     {
-      "name": "Final Host/network regression",
-      "status": "PASS",
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_020.json",
-      "size_bytes": 251,
-      "sha256": "fdd9a44902d2f775ecb4406c68edc123a5af62c6bcc0a850642eacf347646cf5"
-    },
-    {
       "name": "Source/process/history audit",
       "status": "PASS",
       "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DECODER_SESSION_FINAL_AUDIT_001.json",
       "size_bytes": 5894,
       "sha256": "a9e47008e7e8e15c283511f3a81402f9a65e024f15f726f35651c9d7f256ccce"
+    },
+    {
+      "name": "Credit-capable native build",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_native_build_001/BUILD_RECEIPT.json",
+      "size_bytes": 5287,
+      "sha256": "7788c8732482399a5261d3974dd9504ef2e6bcfa2d46ae57bbacc3019b23ab92"
+    },
+    {
+      "name": "Native baseline regression",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_native_regression_001/NATIVE_SESSION_TESTS.json",
+      "size_bytes": 7082,
+      "sha256": "b7745f19686978b72734fcf30a63ae21644b2aae051de44b75a1c015a23284fa"
+    },
+    {
+      "name": "Credit negative boundaries",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_credit_tests_001/CREDIT_TESTS.json",
+      "size_bytes": 4571,
+      "sha256": "a8c268802d792996735f43e4ac6f4092b45ab25735a07fd0d77ecbc518bc999e"
+    },
+    {
+      "name": "New native / MATLAB overlap",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_001/OVERLAP_RECEIPT.json",
+      "size_bytes": 1573,
+      "sha256": "58f771de6572505f96613240fba3d03e0c25c4cdcc40b8d9fb7d66d93d4e1218"
+    },
+    {
+      "name": "Dual-actor CLI stop",
+      "status": "STOPPED_BY_REQUEST",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_stop_001/OVERLAP_RECEIPT.json",
+      "size_bytes": 1602,
+      "sha256": "1f08bb95529de52fb0fb36616e0c054035b7f046070d7268e5834f2724a3f47f"
+    },
+    {
+      "name": "Same-batch Chrome display",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_DISPLAY_TRACE_001.json",
+      "size_bytes": 4663,
+      "sha256": "e0ae80a8445d9e67c462a8fb1c5f6686dbb112ad312b7ece298e768b0aa18488"
+    },
+    {
+      "name": "Final Host/network regression",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_022.json",
+      "size_bytes": 252,
+      "sha256": "27f4cd1c0ba58bde0b7de99bc9e9fb5a2eb53d9342c2fc4ee89c519155f887de"
+    },
+    {
+      "name": "Source / process / history audit",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_FINAL_AUDIT_001.json",
+      "size_bytes": 3562,
+      "sha256": "24ac771c796df3f6166bda545408b5edfacff3f4721f005405c92eeb30788196"
     }
   ],
   "modified_code": [
     " M HELIX_REALTIME_SISO_ISAC/README.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/ARCHITECTURE.md",
+    " M HELIX_REALTIME_SISO_ISAC/docs/CAPTURE_STREAM_CONTRACT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/DECISIONS.md",
+    " M HELIX_REALTIME_SISO_ISAC/docs/DECODER_SESSION.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
     " M HELIX_REALTIME_SISO_ISAC/runbooks/HOST_DEMO.md",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native.py",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native/session_main.cpp",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native_build.py",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py",
     " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_core.py",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py",
     " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/DECODER_SESSION.md",
-    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-decoder-session",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/test_decoder_session.py"
+    "?? HELIX_REALTIME_SISO_ISAC/docs/STREAM_OVERLAP.md",
+    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-native-credits",
+    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-stream-overlap",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/stream_plan.py",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/test_stream_plan.py"
   ],
   "running_processes": [],
   "board": {
@@ -793,16 +865,16 @@
     "2026-11-12 已完成或 STOP 的 single JPEG campaigns"
   ],
   "unresolved": [
-    "真正手機／平板 LAN、CA trust 與 getUserMedia 尚未現場驗證；Camera queue 尚未接到 acquisition/RF",
-    "FiniteDecoderSession已可READY後逐筆publish/collect，但source preflight仍需完整capture input及既有raw；尚未接native逐grid來源、acquisition/decode overlap與credits",
-    "Native max14 measured、整合decoder max12 TB；dynamic jobs／長期spool、身分集合與資源管理仍需有界設計",
+    "Dashboard目前整批完成後重播；尚未在capture進行中接validated observations並取得早於最後capture的實際browser onload證據",
+    "TX list仍預編碼固定，Camera ingress→runtime encoder→native TX未接通；真實手機／平板LAN、CA trust與getUserMedia尚未現場驗證",
+    "Native max14 measured、decoder max12 TB／window2；尚非任意長度dynamic jobs，長期spool／身分集合／資源需有界管理",
     "MATLAB process／profile初始化重用，不代表canonical nrDLSCH／nrDLSCHDecoder物件已跨TB重用；需保留DSP等價回歸",
-    "Native owner只有loopback entry；physical Board Lease／本次授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證",
+    "Native owner只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證",
     "多框RTL／FIFO／RFDC／CDC／routed timing未合格；RX wire缺RF sample ticks／sequence／sync-CFO-CPE-NCO epoch",
     "Data-aided mapping、phase coherence、leakage/range校準、OTA camera video／fan RD與實測fps/goodput/latency未驗收"
   ],
-  "next_safe_action": "建立僅loopback的靜態stream plan與逐grid transaction/raw驗證，解除decoder啟動需等待整個native capture完成的限制；再接native逐grid publication／有界credits，驗證實際overlap及stop。保留final session reconciliation，不做RF/部署。",
-  "generation": "20261113T021202_4f122c18",
+  "next_safe_action": "將stream中validated observation非阻塞送入Dashboard，先啟動HTTP/Chrome再啟動native，證明第一張實際onload先於最後capture；不得以等待browser回覆阻塞native/decoder或偽造cadence。其後接dynamic Camera encode/TX與長期有界資源；仍限Host/loopback，無RF/部署。",
+  "generation": "20261113T024119_9bce7e70",
   "source_sha256": {
     "HELIX_REALTIME_SISO_ISAC/scripts/browser-smoke": "7fa243fca455fa01a8dd01a1516fb2fca062c617577fa2e36d4ef031557636b2",
     "HELIX_REALTIME_SISO_ISAC/scripts/create-host-camera-fixture": "977a04c6e08e37aaa67cf0088e4542f26c1083e94dba4be5d17250826b15e537",
@@ -816,8 +888,10 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/prepare-camera-frame": "81fb49a1e4faf75ae06f1c79d43804b630a338569f9af54c6352c65b36003718",
     "HELIX_REALTIME_SISO_ISAC/scripts/test": "c4d0a27e63ca7bc50dd4921fef81cabee41caab2cacc5fdfc5b4af2d8683c7f9",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-decoder-session": "30d464757457a56b53e29d61625e962263c027cc4bf417ba9a123d70de09af8b",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-native-credits": "51a8b5985c417d042a31c98f0201dcf9c02135f5c657e59bca62f84853856ecc",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-native-session": "87fbfd755c5830d8add9993bf508f73434918f81be4508c3c56f088c34085c9a",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-persistent-guard": "6bf1a64a1c778990e30a43846c5598681e18d2a1ca6757eaac11401fb5c9a033",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-stream-overlap": "5a48fba88837ee5689e5f859056921e5caf624d73dbdb49ad996caa0f4a0958b",
     "HELIX_REALTIME_SISO_ISAC/scripts/verify-display-trace": "8ebab1d22050db4e74fc766434e63c247e1a54a25c9633b5509584a1c5a4354a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/__init__.py": "5beb26ff1abba05badc6ed3828e15b611023f3f392b85c85a077aedb5bd9041d",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
@@ -826,17 +900,18 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/contracts.py": "5ba09b76cfa5921ea501bb8f879f2a9c9ad56634eb34f6060c0043d09e383fe1",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/models.py": "b5ba796f7a0fac0f0e84cb224e13c663e3e6f0d299d3fe3b6de5b370d1dce83f",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native/session_main.cpp": "e652440ee92c485b4e4413b34f22f76ff9524eb8a2e5cd63bebe0fea376caab1",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native.py": "1bc36ed359d7b524b32854ab216f9c18b8613c35378fb9c83f6bd7eaedbcd6c0",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native_build.py": "29a53c9c66cb2aeb2e36aab5c29576e0adbf53bf15858c30a5c90eb828a57832",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py": "04647fe328551dd4913d31c97af73084e28ee25aa8866c5acea601e2c6e83e32",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native/session_main.cpp": "d6b3bbab25f982f40af20e28b3fea41f2497fb05e8183b95e258b6036ef7686b",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native.py": "98798c31efd3e43f2e1b2792abc37b7e271749474db1f287480f73ddf7d19b53",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native_build.py": "5f2b7f8e8caeee3f33ef9813747208dfd14a90551e2033aea4544bb649a1c758",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py": "322e36547b75c64b9571305dd6a412e686cda337bcdc800f1e9ce23b81379ab3",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/stream_plan.py": "25684307f7b322444a6eca30cdfa3a3f3a7bfbc880863c3a4efe556be7eda2c5",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py": "4f8d6c0a8e97ba73dc374dbe3e18d908fdc1be8d3831cf190f55b399ff8ece6a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/cli.py": "42ce81ce5e3785fe6697e99c05eb39a399251005025a9de246d40c177b13b706",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/camera.py": "ebe15fe7ccd25c4b77eeb372efca27ef6d1ee0defac89888e82733a48a37602e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder.py": "695a8d52175449e592792042458716f1c7d1fa9426798b7ae7ac345f6917369a",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_core.py": "932ae6d76e1d02a797908290f88fee78e848766a3a2816b95f6f369acfe00a98",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py": "41d0fa3818964a0ad430323249fac427204a5b22687453c0d42418d2b638dd6c",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_core.py": "a8fbbca23ecc696d8ef65c2f24383d05eb728b31910023c94422909a75807cbc",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py": "71b6240800335b1cf039afe3898e0f262c5293c970778c2a32fdba4681e91715",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/encoded.py": "17d447169c10901fa691fe33b99caef67aa39bc63d2937a4f339dc4ab2a71d38",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/frames.py": "f8b9f94f3dfbbc10fe69a5b6ff638944f9881c73ef5bfe7586da7041bae97120",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/matlab/helix_realtime_encode_worker.m": "a8a560eff8d041b3d2b726448463324e3120f0016bba353da6e43adebba5a12c",
@@ -861,6 +936,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/test_processes.py": "634e3a95bf6a672d504fdf045d62fab1a0262613b8693381dba3f9aa400e0ed1",
     "HELIX_REALTIME_SISO_ISAC/tests/test_sensing.py": "b6a7a4f4c00801a1a583d34c301e4b9b0b8fb012d005651a720f992f51e54e1f",
     "HELIX_REALTIME_SISO_ISAC/tests/test_stream_modes.py": "a4ee35ac77bf2b7ce3b3751497ad22475d28a0200f0579920ec3fb980b6e3926",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_stream_plan.py": "520ee6789dbd2971316537843f91404a8dc9a05c48f4f47b29817f2472becbfa",
     "HELIX_REALTIME_SISO_ISAC/web/app.js": "93953eae8e5ea27975f31856f42c4ecf95c42c25de7cd51015414aa51e419091",
     "HELIX_REALTIME_SISO_ISAC/web/index.html": "3f6f2190ddeb2ed1db21a4365445bb10cf48272414d60920195e2e0404d42756",
     "HELIX_REALTIME_SISO_ISAC/web/style.css": "9ef4359beff76864daa1b77f5e575b940de17cfe9d2bfe4d6b84c1a5dd3d840a",
@@ -947,14 +1023,14 @@
   },
   "documents": {
     "handoff": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T021202_4f122c18/HANDOFF_CURRENT.md",
-      "size_bytes": 10316,
-      "sha256": "af546608c41a2c25dbeabe1cd062079e79cec6484edf7230cd137d4a83987d81"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T024119_9bce7e70/HANDOFF_CURRENT.md",
+      "size_bytes": 12381,
+      "sha256": "e6957c6963db7a20f277d6b2e13f5ea06061a6e0b2ba53e32de6a7e562f9d495"
     },
     "progress": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T021202_4f122c18/PROGRESS.md",
-      "size_bytes": 35639,
-      "sha256": "b0e53b671b506b5068b6d0f0db893599d365ba1ea7b797b80b573411ffbe346a"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T024119_9bce7e70/PROGRESS.md",
+      "size_bytes": 42773,
+      "sha256": "cba5340017eaff2f295e701bc2e2f6240c07fa2671fff7353ee9dfbb54313ce2"
     }
   },
   "historical_evidence_index": {

@@ -267,3 +267,26 @@ Native binary 仍是 `native_build_005/isac_native_loopback`，BUILD_RECEIPT SHA
 合作式停止的原MATLAB WORKER_EXIT維持STOP_FAILED／AbortRequested；controller另分類STOPPED_BY_REQUEST。Pending停止時worker實際attempt_count=2、accepted_count=1，沒有把第二筆未消費或四筆未提交算成CRC fail。新的worker failure優先保留邏輯另有故障注入測試；舊執行版本以EXECUTED_CONTROLLER.py保存。
 
 詳細API、限制與下一步見 [DECODER_SESSION.md](DECODER_SESSION.md)。接續loopback stream plan／逐grid binding與有界credits，尚未啟動新的native／RF實驗。
+
+## 2026-11-13 static stream plan／native credits／有限overlap單元
+
+範圍：新的localhost UDP／synthetic peer acquisition與真實MATLAB交錯處理。TX list預編碼固定，沒有continuous RF或實體Camera資格。
+
+| 證據 | 路徑（results/） | 結果 | SHA-256 | bytes |
+|---|---|---|---|---|
+| Credit-capable native build | `stream_native_build_001/BUILD_RECEIPT.json` | PASS; archived compiled main, loopback only | `7788c8732482399a5261d3974dd9504ef2e6bcfa2d46ae57bbacc3019b23ab92` | 5287 |
+| Native baseline regression | `stream_native_regression_001/NATIVE_SESSION_TESTS.json` | PASS; 10/10 | `b7745f19686978b72734fcf30a63ae21644b2aae051de44b75a1c015a23284fa` | 7082 |
+| Credit negative boundaries | `native_credit_tests_001/CREDIT_TESTS.json` | PASS; 4/4; no third measured TX | `a8c268802d792996735f43e4ac6f4092b45ab25735a07fd0d77ecbc518bc999e` | 4571 |
+| New native / MATLAB overlap | `stream_overlap_001/OVERLAP_RECEIPT.json` | PASS; first JPEG before Grid4/5; 6 CRC/TB, 2 frames | `58f771de6572505f96613240fba3d03e0c25c4cdcc40b8d9fb7d66d93d4e1218` | 1573 |
+| Dual-actor CLI stop | `stream_overlap_stop_001/OVERLAP_RECEIPT.json` | STOPPED_BY_REQUEST; 4 raw, 3 validated jobs, no Grid4/5 | `1f08bb95529de52fb0fb36616e0c054035b7f046070d7268e5834f2724a3f47f` | 1602 |
+| Same-batch Chrome display | `STREAM_OVERLAP_DISPLAY_TRACE_001.json` | PASS; after stream completion, 2 frames / 3 fragments each | `e0ae80a8445d9e67c462a8fb1c5f6686dbb112ad312b7ece298e768b0aa18488` | 4663 |
+| Final Host/network regression | `HOST_NETWORK_TESTS_022.json` | PASS; 103/103 | `27f4cd1c0ba58bde0b7de99bc9e9fb5a2eb53d9342c2fc4ee89c519155f887de` | 252 |
+| Source / process / history audit | `STREAM_OVERLAP_FINAL_AUDIT_001.json` | PASS; 79 registry records terminal, 6 historical identities unchanged | `24ac771c796df3f6166bda545408b5edfacff3f4721f005405c92eeb30788196` | 3562 |
+
+正常run在MATLAB READY時六個native raw均不存在，第一張JPEG完成時native identity仍running、Grid4/5尚未產生；之後的CREDIT2與MEASURED4為因果順序證據，未用跨clock timestamp相減。最終native一次init、1priming＋6measured、7TX／6RX／4credits，MATLAB accepted_count=6。
+
+Stopped run的MATLAB attempt_count=3、accepted_count=3；native捕獲4raw但controller只提交3jobs，另3decoder jobs未提交。不能把未提交jobs全當未開始native RX或CRC failures。原始MATLAB STOP_FAILED／AbortRequested保留；兩個owned process都有terminal witness。
+
+新native source已封存於build root的session_main.cpp；binary SHA e6ebb3189459b14a7257a99c37bc6e123f45150bb4be78d847d5ee755ed8c2a8。Python執行driver與binding adapter版本依各root archives及SOURCE_IDENTITY核對；後加mode gate前的binding adapter以hash吻合重建保存。
+
+完整契約見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。下一步接capture期間的Dashboard，renderer不可回壓acquisition；目前Chrome proof仍於整批完成後執行。所有新RF／部署／實板命令各0。

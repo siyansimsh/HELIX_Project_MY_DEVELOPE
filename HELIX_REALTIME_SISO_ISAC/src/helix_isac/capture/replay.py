@@ -85,11 +85,21 @@ def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedOb
     provenance = dict(entry)
     if mode == SYNTHETIC_UDP:
         from .native import canonical_capture_id
-        capture = load(checked(manifest['source_documents']['capture_input']))
+        stream = manifest['source_documents'].get('stream_plan')
+        if stream:
+            from .stream_plan import validate_plan,validate_grid
+            capture=validate_plan(checked(stream))
+        else:
+            capture = load(checked(manifest['source_documents']['capture_input']))
         matches = [(i,x) for i,x in enumerate(capture['inputs']) if x['capture_id'] == entry.get('source_capture_id')
                    and x['raw']['sha256'] == entry['raw']['sha256']]
         if len(matches) != 1 or manifest.get('source_capture_id') != entry.get('source_capture_id'):
             raise ValueError('packet is not bound to one native input capture')
+        if stream:
+            grid=validate_grid(checked(stream),matches[0][0])
+            if grid['grid_receipt']!=manifest.get('upstream_grid_receipt'):
+                raise ValueError('stream archive does not bind its published native grid')
+            checked(manifest['upstream_grid_receipt'])
         provenance['canonical_capture_id'] = canonical_capture_id(capture['source_documents']['native_config'],matches[0][0])
     raw = checked(entry['raw'], size=97440)
     index = entry['packet_index']
@@ -168,10 +178,15 @@ def read_manifest(path: Path) -> list[SavedObservation]:
     elif manifest.get('schema') == 'HELIX_DECODED_STREAM_V1' and mode == SYNTHETIC_UDP:
         from .native import validate_input
         capture = validate_input(checked(manifest['capture_input']))
+        stream=manifest.get('stream_plan')
+        if stream:
+            from .stream_plan import reconcile
+            reconcile(checked(stream),checked(manifest['capture_input']))
         by_id = {x['capture_id']: x for x in capture['inputs']}
         for entry in manifest['entries']:
             archive = load(checked(entry['archive_manifest']))
-            if archive.get('source_documents',{}).get('capture_input') != manifest['capture_input']:
+            key='stream_plan' if stream else 'capture_input'
+            if archive.get('source_documents',{}).get(key) != manifest[key]:
                 raise ValueError('decoded archive references a different capture input batch')
             upstream = by_id.get(entry.get('source_capture_id'))
             if upstream is None or entry['raw']['sha256'] != upstream['raw']['sha256']:

@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""New finite native acquisition interleaved with real MATLAB, synthetic UDP only."""
+import argparse
+import fcntl
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent),str(project/'tests')]
+from helix_isac.capture.native_build import build_session
+from helix_isac.capture.native import import_native
+from helix_isac.capture.stream_plan import create_plan
+from helix_isac.communication.decoder_core import DecodeSource
+from helix_isac.communication.decoder_session import FiniteDecoderSession,DecoderStopped
+from helix_isac.communication.encoded import encoded_transactions
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.storage import atomic_bytes,atomic_json,checked,descriptor,load
+from helix_isac.cli import save_current
+from native_udp_emulator import ProtocolPeer
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--profile-plan',type=Path,required=True)
+p.add_argument('--encoder-receipt',type=Path,required=True)
+p.add_argument('--binary',type=Path)
+p.add_argument('--stop-after-first-frame',action='store_true')
+p.add_argument('--operator-stop-after-first-frame',action='store_true')
+args=p.parse_args();started_ns=time.monotonic_ns()
+root=args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject root required')
+if tracked_processes():raise RuntimeError('another owned session requires review before this integration test')
+root.mkdir(parents=True,exist_ok=False);run=root/'success';run.mkdir()
+atomic_bytes(root/'EXECUTED_DRIVER.py',Path(__file__).read_bytes())
+child=session=registry=registry_path=None
+failure=None;stopped=False;events=[];first_frame=None;peer=None
+
+def note(event,**fields):
+    events.append(dict(event=event,host_monotonic_ns=time.monotonic_ns(),**fields))
+    atomic_json(root/'OVERLAP_EVENTS.json',dict(clock='Host observer monotonic; no RF timing',events=events))
+
+def check_operator():
+    marker=project/'state/runtime/STOP_ALL.json'
+    if marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=started_ns:
+        raise DecoderStopped('operator stop for this integration test')
+
+def finish_native():
+    if child is None:return
+    if child.poll() is None:
+        if not (run/'STOP_REQUEST.json').exists():atomic_json(run/'STOP_REQUEST.json',dict(reason='controller cleanup'))
+        try:child.wait(timeout=10)
+        except subprocess.TimeoutExpired:return
+    publish_terminal(registry,registry_path,returncode=child.returncode)
+
+try:
+    binary=args.binary.resolve() if args.binary else build_session(root/'build')
+    profile=load(args.profile_plan);transactions=encoded_transactions(args.encoder_receipt)
+    first_tbs=transactions[0]['total_chunks']
+    if len(transactions)<=first_tbs+2:raise ValueError('overlap proof requires a complete first frame plus more than two later TBs')
+    with ProtocolPeer(run,scenario='success') as peer:
+        config=dict(mode='SYNTHETIC_UDP_LOOPBACK_ONLY',peer_ip='127.0.0.1',max_seconds=60,
+            data_port=peer.ports['data'],control_port=peer.ports['control'],metadata_port=peer.ports['metadata'],
+            priming=descriptor(checked(profile['resolved']['artifacts']['canonical_waveform.bin'],args.profile_plan.parent,size=97440)),
+            ssb=descriptor(checked(profile['resolved']['artifacts']['ssb.txt'],args.profile_plan.parent)),
+            measured=[x['tx_waveform'] for x in transactions],credits=dict(window=2,timeout_ms=15000))
+        atomic_json(run/'CONFIG.json',config)
+        plan_path=root/'STREAM_PLAN.json'
+        plan=create_plan(run/'CONFIG.json',args.profile_plan,args.encoder_receipt,binary,plan_path)
+        sources=[DecodeSource(x['capture_id'],plan['source_kind'],x['raw'],x['expected_tb_post_decode']['sha256'],
+                    x['expected_jpeg_post_decode'],x['expected_frame_id'],x['expected_p0_chunk_index']) for x in plan['inputs']]
+        session=FiniteDecoderSession(sources,plan['profile'],root/'decoder',
+            documents=dict(stream_plan=descriptor(plan_path)),admission_started_ns=started_ns)
+        session.start()
+        assert all(not Path(x.raw['path']).exists() for x in sources)
+        assert not (run/'native_run').exists()
+        note('DECODER_READY_BEFORE_NATIVE',future_raw_count=len(sources))
+        with (run/'native.stdout').open('xb') as out,(run/'native.stderr').open('xb') as err:
+            with (project/'state/runtime/.operation.lock').open('a') as operation:
+                fcntl.flock(operation,fcntl.LOCK_EX);check_operator();session.check_stop()
+                child=subprocess.Popen([str(binary),'--loopback-session',str(run/'CONFIG.json')],stdout=out,stderr=err)
+                registry=dict(pid=child.pid,process_identity=process_identity(child.pid),kind='NATIVE_LOOPBACK',root=str(run),hardware_accessed=False)
+                registry_path=project/f'state/runtime/PROCESS_NATIVE_{child.pid}.json'
+                atomic_json(registry_path,registry);atomic_json(run/'PROCESS.json',registry)
+            deadline=time.monotonic()+90
+            try:
+                while len(session.rows)<len(sources):
+                    code=child.poll()
+                    if code is not None:
+                        terminal=load(run/'native_run/NATIVE_RECEIPT.json')
+                        if code or terminal.get('first_error') or terminal.get('cleanup_error'):
+                            raise RuntimeError('native fault: '+str(terminal.get('first_error') or terminal.get('cleanup_error') or code))
+                        if terminal.get('status')=='STOPPED_BY_REQUEST':raise DecoderStopped('native budget or stop request ended acquisition')
+                        if terminal.get('status')!='COMPLETE':raise RuntimeError('native terminal state is not complete')
+                    check_operator();session.check_stop()
+                    if time.monotonic()>=deadline:raise TimeoutError('Host overlap observation deadline')
+                    progress=False
+                    ordinal=session.submitted
+                    if ordinal<len(sources) and session.in_flight<2 and (run/f'native_run/Grid_{ordinal}.json').exists():
+                        session.publish(sources[ordinal]);note('GRID_ADMITTED',ordinal=ordinal,in_flight=session.in_flight);progress=True
+                    observation=session.collect(wait=False)
+                    if observation is not None:
+                        ordinal=len(session.rows)-1;progress=True
+                        note('GRID_CONSUMED',ordinal=ordinal,frame_state=observation.frame_state)
+                        if observation.jpeg is not None and first_frame is None:
+                            missing=[i for i in range(len(sources)) if not (run/f'native_run/Grid_{i}.json').exists()]
+                            assert child.poll() is None and missing and len(sources)-1 in missing
+                            first_frame=dict(frame_id=observation.frame_id,jpeg_sha256=observation.frame_sha256,
+                                native_identity=registry['process_identity'],native_observed_running=True,
+                                unpublished_grid_ordinals=missing,decoder_rows_validated=len(session.rows),
+                                clock='causal proof before credit release; no cross-clock subtraction')
+                            atomic_json(root/'FIRST_FRAME_BEFORE_FINAL_CAPTURE.json',first_frame)
+                            note('FIRST_FRAME_BEFORE_FINAL_CAPTURE',**first_frame)
+                            if args.stop_after_first_frame or args.operator_stop_after_first_frame:
+                                stopped=True
+                                if args.operator_stop_after_first_frame:
+                                    result=subprocess.run([str(project/'scripts/helix-isac'),'stop'],capture_output=True,text=True,timeout=30)
+                                    if result.returncode:raise RuntimeError('operator stop command failed')
+                                    value=json.loads(result.stdout)
+                                    if value['status']!='STOPPED':raise RuntimeError('operator stop unconfirmed: '+value['status'])
+                                    atomic_json(root/'OPERATOR_STOP.json',value)
+                                else:
+                                    session.request_stop('test stop after first complete received frame')
+                                    atomic_json(run/'STOP_REQUEST.json',dict(reason='test stop after first complete frame'))
+                                break
+                        atomic_json(run/f'CREDIT_{ordinal}.json',dict(schema='HELIX_NATIVE_CREDIT_V1',ordinal=ordinal,
+                            decision='CONSUMED',config_sha256=plan['source_documents']['native_config']['sha256'],
+                            raw_sha256=observation.raw_sha256,decode_job_id=observation.acquisition_id,
+                            decoder_ack=descriptor(root/f'decoder/ipc/ACK_{ordinal:03d}.json')))
+                    if not progress:time.sleep(.005)
+                if stopped:finish_native()
+                else:
+                    child.wait(timeout=10);finish_native()
+            finally:
+                if child.poll() is None:finish_native()
+        cleanup_end=time.monotonic()+1
+        while peer.rx_enabled and time.monotonic()<cleanup_end:time.sleep(.005)
+        if peer.rx_enabled:raise RuntimeError('peer did not observe native RX cleanup')
+        if peer.error:raise RuntimeError(peer.error)
+    if child.poll() is None:raise RuntimeError('native termination remains unknown')
+    native_path=run/'native_run/NATIVE_RECEIPT.json';native=load(native_path)
+    if native.get('first_error'):raise RuntimeError('native first error: '+native['first_error'])
+    if stopped:
+        session.close()
+        assert native['status']=='STOPPED_BY_REQUEST'
+        assert load(root/'decoder/DECODE_RECEIPT.json')['status']=='STOPPED_BY_REQUEST'
+        status='STOPPED_BY_REQUEST'
+    else:
+        assert first_frame and native['status']=='COMPLETE' and child.returncode==0
+        tests=dict(status='PASS',scope='one new Host overlap session; not the full native fault suite',
+            scenarios=[dict(scenario='success',status='PASS',native_receipt=descriptor(native_path),
+                            emulator_receipt=descriptor(run/'EMULATOR_RECEIPT.json'))],
+            binary=descriptor(binary),source_identity=descriptor(binary.parent/'BUILD_RECEIPT.json'),
+            profile_plan=descriptor(args.profile_plan),encoder_receipt=descriptor(args.encoder_receipt),
+            hardware_accessed=False,rf_operations=0)
+        atomic_json(root/'NATIVE_SESSION_TESTS.json',tests)
+        capture_path=root/'CAPTURE_INPUT.json'
+        import_native(root/'NATIVE_SESSION_TESTS.json',run,capture_path)
+        session.finish(capture_input=capture_path)
+        result=load(root/'decoder/DECODE_RECEIPT.json')
+        assert result['status']=='PASS' and len(result['completed_jobs'])==len(sources)
+        status='PASS'
+except BaseException as error:
+    if isinstance(error,DecoderStopped):stopped=True
+    else:
+        failure=f'{type(error).__name__}: {error}'
+        if session is not None:session.failure_reason=failure
+    raise
+finally:
+    finish_native()
+    if session is not None:session.close()
+    unknown=bool(child and child.poll() is None) or bool(session and session.process and session.process.poll() is None)
+    atomic_json(root/'OVERLAP_RECEIPT.json',dict(status='INTERRUPTED_OR_UNKNOWN' if unknown else ('FAILED' if failure else ('STOPPED_BY_REQUEST' if stopped else 'PASS')),
+        scope=__doc__,failure=failure,first_frame_before_final_capture=first_frame,
+        submitted=session.submitted if session else 0,validated=len(session.rows) if session else 0,
+        controller_receipt=descriptor(root/'decoder/DECODE_RECEIPT.json') if session else None,
+        events=descriptor(root/'OVERLAP_EVENTS.json') if events else None,source=descriptor(root/'EXECUTED_DRIVER.py'),
+        hardware_accessed=False,rf_operations=0,continuous_rf_qualified=False))
+    save_current()
+print(root/'OVERLAP_RECEIPT.json')

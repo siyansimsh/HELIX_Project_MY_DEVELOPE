@@ -25,7 +25,7 @@
 
 多 TB Camera job 已接通：每個 waveform／TB 分別對應 native grid 與 decoder job，保留原 P0 index；兩張 3-TB JPEG 的 6 次新鮮 CRC 解碼／重組／桌面及窄螢幕 onload 通過。flattened TB 上限為12；長期 runtime／跨 TB `nrDLSCHDecoder` 物件重用仍待完成。fanout 的 LatestQueue 在完成 upstream frame validation 之後，不能把可視化或 pending event 的 queue drop 當成 native raw loss。
 
-Controller現已抽為`FiniteDecoderSession`：worker READY後才逐筆stage raw／publish job，最多2筆未消費；collect驗證後才ACK，stop保留未提交／未消費分母。真實MATLAB成功／兩種停止及實際CLI stop已驗證。來源仍要求完整saved capture input，尚未與native acquisition overlap。詳見 [DECODER_SESSION.md](DECODER_SESSION.md)。
+Controller現已抽為`FiniteDecoderSession`：worker READY後才逐筆stage raw／publish job，最多2筆未消費；collect驗證後才ACK，stop保留未提交／未消費分母。新增僅synthetic UDP的static stream plan，允許先READY再接新native grid；credits在P3-complete後回壓owner，第一張JPEG先於最後capture的因果證據與雙actor stop已通過。final manifest仍需native／peer正常收尾與完整capture reconciliation。Dashboard目前於整批完成後重播。詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。
 
 `encode-camera-batch` 使用隔離 MATLAB wrapper，在同一 process 呼叫既有 `helix_host_backend::prepare`，不複製 encoder。兩張本輪 browser 合成 camera frame 已通過，首張與原 canonical 入口 waveform 逐 byte 相同、第二張不同。canonical encode 耗時約 4.930 s／39.6 ms（首張含 toolbox/JIT 暖機，未含 MATLAB process startup）；Host job→verified 約 4.979 s／55.6 ms。這不是 live fps，profile load／nrDLSCH 建立仍在每個 canonical job/TB 中。
 

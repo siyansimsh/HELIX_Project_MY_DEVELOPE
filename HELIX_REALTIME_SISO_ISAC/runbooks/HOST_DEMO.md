@@ -140,3 +140,16 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-decoder-session \
 ```
 
 輸入需是已保存的至少3筆synthetic captures；沒有啟動新acquisition。成功測試在真正READY後才建立JOB/raw，先填滿2筆窗口、確認第三筆回壓，再消費全部並驗證正常退出。可在新root加`--stop-stage ready`或`--stop-stage first-ack`驗證停止；`--stop-stage operator-ready`會實際執行CLI全域stop，因此要求沒有其他owned session。詳細分母、MATLAB ABORT的原始分類與未完成項見 [DECODER_SESSION.md](../docs/DECODER_SESSION.md)。
+
+## 新native acquisition與MATLAB交錯（僅loopback）
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/test-stream-overlap \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_stream_overlap \
+  --profile-plan HELIX_REALTIME_SISO_ISAC/results/camera_encode_001/plan/plan.json \
+  --encoder-receipt HELIX_REALTIME_SISO_ISAC/results/multitb_encode_001/ENCODE_RECEIPT.json
+```
+
+未指定binary時在新root建置具CREDIT_WINDOW_V1的隔離候選；也可明確傳入已驗證的新binary，舊無credit契約binary會在preflight被拒絕。需至少一張完整frame之後還有超過2個TB，才能證明最後capture尚未完成；目前六TB fixture符合。輸出 `FIRST_FRAME_BEFORE_FINAL_CAPTURE.json`、final capture、decoder與OVERLAP_RECEIPT。此入口確實進行新的localhost synthetic acquisition，不是重播舊raw，也不是實板RF。
+
+新root加`--operator-stop-after-first-frame`可在第一張後用CLI stop停止兩個actor；入口要求沒有其他owned session。成功資料整批收尾後可用既有browser-smoke／verify-display-trace讀取`decoder/REPLAY_MANIFEST.json`。目前沒有capture期間的browser顯示證據；界線與測試見 [STREAM_OVERLAP.md](../docs/STREAM_OVERLAP.md)。

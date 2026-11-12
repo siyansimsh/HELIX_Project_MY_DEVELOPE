@@ -71,16 +71,19 @@ def build_session(root: Path) -> Path:
         original.splitlines(True), header.read_text().splitlines(True),
         fromfile=str(REPO/'include/udp_transport.h'), tofile=str(header))))
     main = PROJECT/'src/helix_isac/capture/native/session_main.cpp'
+    compiled_main=root/'session_main.cpp'
+    shutil.copyfile(main,compiled_main)
     binary = root/'isac_native_loopback'
     command = ['g++', '-std=c++17', '-O2', '-Wall', '-Wextra', '-Wno-parentheses',
                '-DBOOST_BIND_GLOBAL_PLACEHOLDERS', '-I', str(root/'include'), '-I', str(root),
-               str(main), *[str(root/'lib'/name) for name in sources], '-lcrypto', '-pthread', '-o', str(binary)]
+               str(compiled_main), *[str(root/'lib'/name) for name in sources], '-lcrypto', '-pthread', '-o', str(binary)]
     result = subprocess.run(command, capture_output=True, text=True)
     (root/'build.stdout').write_text(result.stdout)
     (root/'build.stderr').write_text(result.stderr)
     receipt = dict(status='PASS' if result.returncode == 0 else 'FAIL',
         scope='ISOLATED_LOOPBACK_ONLY_NATIVE_BUILD_NOT_RF_QUALIFIED', command=command,
-        original_library_inputs=pins, main=descriptor(main),
+        original_library_inputs=pins, main=descriptor(main),compiled_main=descriptor(compiled_main),
+        native_features=['CREDIT_WINDOW_V1'],
         guard_source=descriptor(GUARD_SOURCE), guard_candidate=descriptor(root/'p3_finite_candidate.hpp'),
         endpoint_overlay=descriptor(header), hardware_accessed=False, rf_operations=0,
         binary=descriptor(binary) if binary.exists() else None)

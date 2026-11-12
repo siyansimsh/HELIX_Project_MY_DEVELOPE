@@ -15,6 +15,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <sstream>
 #include <thread>
@@ -83,6 +84,8 @@ struct Session {
  int lease=-1;bool initialized=false,rx_enabled=false;unsigned tx=0,tx_calls=0,rx=0,event_id=0,published=0;
  int64_t started=mono(),deadline=0;std::string first_error,cleanup_error;bool requested_stop=false;
  std::vector<std::string> staged_status;unsigned status_batch=0;
+ unsigned credit_window=0,credit_timeout_ms=0,credits_accepted=0;std::string config_sha;
+ std::vector<std::string> published_raw_sha;
  Session(const fs::path& config_path){
   boost::property_tree::read_json(config_path.string(),config);
   require(config.get<std::string>("mode")=="SYNTHETIC_UDP_LOOPBACK_ONLY"&&
@@ -91,6 +94,13 @@ struct Session {
   require(fs::create_directory(root),"FRESH_NATIVE_ROOT_REQUIRED");
   for(const auto& item:config.get_child("measured"))measured.push_back(read_descriptor(item.second,97440));
   require(!measured.empty()&&measured.size()<=14,"MEASURED_BUDGET_1_TO_14_REQUIRED");
+  if(config.get_child_optional("credits")){
+   credit_window=config.get<unsigned>("credits.window");credit_timeout_ms=config.get<unsigned>("credits.timeout_ms");
+   require(credit_window>=1&&credit_window<=2&&credit_timeout_ms>=100&&credit_timeout_ms<=30000,"CREDIT_BOUNDS_REJECTED");
+   std::ifstream input(config_path,std::ios::binary);
+   std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
+   require(!bytes.empty()&&bytes.size()<=1024*1024,"CONFIG_SIZE_REJECTED");config_sha=digest(bytes);
+  }
   priming=read_descriptor(config.get_child("priming"),97440);
   const auto ssb_row=config.get_child("ssb");
   require(ssb_row.get<size_t>("size_bytes")<=1024*1024,"SSB_SIZE_LIMIT");
@@ -195,6 +205,7 @@ struct Session {
   setup();prime();
   for(size_t index=0;index<measured.size();++index){
    if(stop_requested())break;
+   if(credit_window&&index>=credit_window)wait_credit(index-credit_window);
    require(io->transport.data_socket.drain_pending_datagrams().datagrams==0,"STALE_DATA_BETWEEN_GRIDS");
    transmit(measured[index],"MEASURED_"+std::to_string(index));
    helix::slot_str slot(97440,0);bool complete=false;
@@ -205,8 +216,25 @@ struct Session {
    save_capture(index,slot,true);
    require(complete&&slot.transport.status==helix::udp_receive_status::complete&&slot.data.size()==97440,
     std::string("RX_TRANSPORT_STOP_NO_RETRY:")+helix::udp_receive_status_name(slot.transport.status));
+   published_raw_sha.push_back(digest(slot.data));
    ++published;event("GRID_COMPLETED",",\"ordinal\":"+std::to_string(index));
   }
+ }
+ void wait_credit(size_t ordinal){
+  event("BACKPRESSURE_WAIT",",\"ordinal\":"+std::to_string(ordinal));
+  const auto path=root.parent_path()/("CREDIT_"+std::to_string(ordinal)+".json");
+  const auto end=mono()+int64_t(credit_timeout_ms)*1000000;
+  while(!fs::exists(path)){
+   check_running();require(mono()<end,"CREDIT_TIMEOUT_NO_RETRY");
+   std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+  check_running();require(!fs::is_symlink(path)&&fs::is_regular_file(path)&&fs::file_size(path)<=4096,"CREDIT_PATH_REJECTED");
+  Json credit;boost::property_tree::read_json(path.string(),credit);
+  require(credit.get<std::string>("schema")=="HELIX_NATIVE_CREDIT_V1"&&
+   credit.get<unsigned>("ordinal")==ordinal&&credit.get<std::string>("decision")=="CONSUMED"&&
+   credit.get<std::string>("config_sha256")==config_sha&&
+   credit.get<std::string>("raw_sha256")==published_raw_sha.at(ordinal),"CREDIT_IDENTITY_REJECTED");
+  ++credits_accepted;event("CREDIT_ACCEPTED",",\"ordinal\":"+std::to_string(ordinal));
  }
  int finish(){
   try {flush_status();}catch(const std::exception& e){cleanup_error=std::string("STATUS_SAVE:")+e.what();}
@@ -219,7 +247,8 @@ struct Session {
   std::ostringstream out;out<<"{\"status\":"<<quote(status)<<",\"scope\":\"SYNTHETIC_UDP_LOOPBACK_ONLY\","
    <<"\"first_error\":"<<quote(first_error)<<",\"cleanup_error\":"<<quote(cleanup_error)
    <<",\"tx_reservations\":"<<tx<<",\"trigger_tx_calls\":"<<tx_calls<<",\"trigger_rx_calls\":"<<rx<<",\"completed_grids\":"<<published
-   <<",\"initializations\":"<<(initialized?1:0)<<",\"sockets_closed\":true,\"hardware_accessed\":false,\"rf_operations\":0}\n";
+   <<",\"initializations\":"<<(initialized?1:0)<<",\"sockets_closed\":true,\"credits_accepted\":"<<credits_accepted
+   <<",\"credit_window\":"<<credit_window<<",\"hardware_accessed\":false,\"rf_operations\":0}\n";
   durable(root/"NATIVE_RECEIPT.json",out.str());
   return first_error.empty()&&cleanup_error.empty()?0:2;
  }

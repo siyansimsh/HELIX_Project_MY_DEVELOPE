@@ -30,7 +30,7 @@ class DecoderBackpressure(RuntimeError):
 
 
 class FiniteDecoderSession:
-    def __init__(self,sources,profile,root,*,documents,historical_result=None,max_in_flight=2):
+    def __init__(self,sources,profile,root,*,documents,historical_result=None,max_in_flight=2,admission_started_ns=None):
         if type(max_in_flight) is not int or not 1<=max_in_flight<=2:
             raise ValueError('decoder in-flight window must be 1..2')
         self.sources,self.profile=deepcopy(sources),deepcopy(profile)
@@ -42,7 +42,10 @@ class FiniteDecoderSession:
         self.root.mkdir(parents=True,exist_ok=False)
         (self.root/'ipc').mkdir();(self.root/'matlab_preferences').mkdir()
         self.session_id='HOST_DECODE_'+uuid.uuid4().hex[:12]
-        self.created_ns=time.monotonic_ns()
+        now=time.monotonic_ns()
+        if admission_started_ns is not None and (type(admission_started_ns) is not int or not 0<admission_started_ns<=now):
+            raise ValueError('invalid controller admission epoch')
+        self.created_ns=now if admission_started_ns is None else admission_started_ns
         self.max_in_flight,self.peak_in_flight=max_in_flight,0
         self.process=self.registry=self.registry_path=None
         self.submitted=0;self.pending=deque();self.rows=[];self.entries=[];self.events=[]
@@ -128,6 +131,12 @@ class FiniteDecoderSession:
         if self.submitted>=len(self.sources):raise ValueError('finite source budget exhausted')
         ordinal=self.submitted
         if source!=self.sources[ordinal]:raise ValueError('submission differs from bound source or order')
+        upstream={}
+        if 'stream_plan' in self.documents:
+            from ..capture.stream_plan import validate_grid
+            grid=validate_grid(checked(self.documents['stream_plan']),ordinal)
+            if grid['raw']!=source.raw:raise ValueError('stream raw differs from admitted source')
+            upstream['upstream_grid_receipt']=grid['grid_receipt']
         content=checked(source.raw,size=97440).read_bytes()
         spec=self.specs[ordinal];output=Path(spec['output'])
         archive=self.root/f'jobs/JOB_{ordinal:03d}/source_archive'
@@ -139,7 +148,7 @@ class FiniteDecoderSession:
             provenance_kind=self.mode,hardware_accessed=False,actual_tx_reservations=0,phy=self.profile['phy'],
             source_capture_id=source.capture_id,source_documents=self.documents,
             inputs=[dict(index=0,attempt_id=spec['acquisition_id'],expected_chunk_index=source.expected_chunk_index,
-                raw=dict(path='raw/Packet_0.bin',size_bytes=97440,sha256=source.raw['sha256']))]))
+                raw=dict(path='raw/Packet_0.bin',size_bytes=97440,sha256=source.raw['sha256']))],**upstream))
         job=dict(contract='HELIX_HOST_JOB_V1',operation='decode',ordinal=ordinal,job_id=spec['job_id'],
             profile_id=self.profile['id'],public_dir=self.profile['public_dir'],phy=self.profile['phy'],
             inputs=[dict(index=0,attempt_id=spec['acquisition_id'],path=str(raw_path),sha256=source.raw['sha256'])],
@@ -201,16 +210,33 @@ class FiniteDecoderSession:
             source_kind=self.mode,rf_operations=0))
         return observation
 
-    def finish(self):
+    def finish(self,*,capture_input=None):
         if not self.ready or self.closed or self.complete:raise RuntimeError('decoder cannot finish in this state')
         self.check_stop()
         if self.submitted!=len(self.sources) or self.pending:raise ValueError('finite jobs remain unsubmitted or unconsumed')
+        final_capture=None
+        if 'stream_plan' in self.documents:
+            from ..capture.stream_plan import reconcile
+            if capture_input is None:raise ValueError('stream finish requires reconciled final native capture')
+            reconcile(checked(self.documents['stream_plan']),Path(capture_input))
+            from ..capture.stream_plan import validate_plan
+            plan=validate_plan(checked(self.documents['stream_plan']))
+            run=Path(plan['source_documents']['native_config']['path']).parent
+            for ordinal,row in enumerate(self.rows):
+                credit=load(run/f'CREDIT_{ordinal}.json')
+                if credit.get('decode_job_id')!=row['decode_job_id'] or \
+                   credit.get('raw_sha256')!=row['raw_sha256'] or \
+                   checked(credit['decoder_ack'])!=self.root/f'ipc/ACK_{ordinal:03d}.json':
+                    raise ValueError('stream credit does not bind this controller consumption')
+            final_capture=descriptor(Path(capture_input))
         exited=self.wait_json(self.root/'WORKER_EXIT.json',30);self.process.wait(timeout=30)
         if self.process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=len(self.sources):
             raise ValueError('worker consumption/exit proof incomplete')
         manifest=dict(schema='HELIX_REALTIME_REPLAY_V1' if self.mode==SAVED_RF else 'HELIX_DECODED_STREAM_V1',
             mode=self.mode,hardware_accessed=False,rf_operations=0,entries=self.entries)
         if self.mode==SAVED_RF:manifest['historical_result']=self.historical
+        elif final_capture:
+            manifest.update(capture_input=final_capture,stream_plan=self.documents['stream_plan'])
         else:manifest['capture_input']=self.documents['capture_input']
         atomic_json(self.root/'REPLAY_MANIFEST.json',manifest)
         expected={s.expected_frame_id for s in self.sources if s.expected_frame_id is not None}
