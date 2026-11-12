@@ -652,3 +652,30 @@ Pending stop的兩個MATLAB owner原始return code 1／STOP_FAILED／AbortReques
 001 startup-stop只證明PID live；002／003 stop有首個完整frame bank及PID still-live witness。003另綁工具launcher／binary、compile inputs及三個生成kernel的執行前後SHA；未封存所有dynamic libraries。舊範圍不追溯升級。
 
 219/219回歸通過；264 registry rows均terminal、42 matching witnesses、6 source archives、80 shared hashes、6歷史descriptors及原native binary核對。完整wire layout、event predicates、clock/reset假設及未完成項見[SEQUENCE_ABI.md](SEQUENCE_ABI.md)。
+
+## 2026-11-13 ISQ1 C++ reader／guard候選
+
+重用保存的31個XSim banks，沒有重跑XSim／RF，無實際register transport或新native live binary；原12TB／25ms gates保持。
+
+| 證據 | results相對路徑 | SHA-256 | bytes |
+|---|---|---|---|
+| 初版63 compiled cases | `isq1_cpp_001/NATIVE_SEQUENCE_RECEIPT.json` | `ec3cfd89c138ea8a85074fcd988d7688c5aa8a6e429ccf8d6af552bd706a1136` | 5080 |
+| 重入／receive強化68 cases | `isq1_cpp_002/NATIVE_SEQUENCE_RECEIPT.json` | `9473b3637ae721d6e95834a8cdea01659062cef89e9256108fb1a6bd92ac4258` | 5080 |
+| Bounded status／deadline版71 cases | `isq1_cpp_003/NATIVE_SEQUENCE_RECEIPT.json` | `588ee4ec5ca02e7335da2cd2e38da15f6958663fb10bdf123987d3ec54530bca` | 5080 |
+| 現版74 cases／cookie起點／UBSan | `isq1_cpp_004/NATIVE_SEQUENCE_RECEIPT.json` | `616ac83f0664bca704ffc03bca898661bdb481530d9ad61aaeec5d556306318b` | 5080 |
+| 現版31-bank C++／Python核對與23份candidate pins | `isq1_cpp_004/CROSS_LANGUAGE.json` | `1b6618ad19399d83966afd065e315a9be8c1946be5d5ccba5607f4857fae68ed` | 6170 |
+| 63／68版live C++ standby stop | `isq1_cpp_stop_001/STOP_QA_RECEIPT.json` | `9bcb337db7ffab56aa81317a004f4429ed528cbe172974d6f59a0c4654a6797b` | 1246 |
+| 71版live C++ standby stop | `isq1_cpp_stop_002/STOP_QA_RECEIPT.json` | `1de0d4e325fae8c39a87b2cec4ebdb4f37cb96255be4ddfdbdb562cf8291c01d` | 1246 |
+| 現版live C++ standby stop | `isq1_cpp_stop_003/STOP_QA_RECEIPT.json` | `e8aed2656f9b298d567e3674109d6a207d2ad82d1e6af4a9ebaa68f125a7db22` | 1246 |
+| 前版230 Host／network tests | `HOST_NETWORK_TESTS_037.json` | `34b39bfd382a16269ccae486c51ce57f43fccc348835d52cf4bdc97246d56fcf` | 252 |
+| 前版C++ identity稽核 | `ISQ1_CPP_FINAL_AUDIT_001.json` | `7109b8f82b7aa082b298ddbd86aaba045803df271c351357ec57c19319a5dd8d` | 46350 |
+| 現版231 Host／network tests | `HOST_NETWORK_TESTS_038.json` | `3b119db8dbab82a807348c64577f04dafe682a52621c4cc72947020ad5a107ae` | 252 |
+| 現版C++ identity稽核 | `ISQ1_CPP_FINAL_AUDIT_002.json` | `a1f7ed0b4540c0b8690da616f1a7fabfd6de7cfc9e52a5f9931fe1bec0f21617` | 50832 |
+
+現版74個compiled callback-model cases，包含32個word逐一read失敗、fallible command／release、共享deadline、clock／resource bounds、fault／persist priority、reentry與明確cookie起點。23 requests／22 releases／23個實際file及directory fsync candidates／20 committed保存monitor snapshots；最後valid-hole fault未release或增加完成。
+
+RTL cookie不隨TX soft reset歸零，reader可由受治理的last_request_cookie起點開始；不能靠Host時間猜起點，不恢復舊TX prefix或自動reset／rearm。實際frontend提供該證據的路徑仍未合格。
+
+CLI stop實測為live C++ standby；mid-word stop是deterministic callback case。Synthetic persist hook旗標與23份真實fsync檔案分開。001／002／003結果不追溯升級為74 cases。
+
+現版231/231 Host/network PASS；278 registry rows均terminal、14 matching child witnesses、7 source archives、191 source hashes、80 shared hashes與6歷史descriptors核對。register frontend／RX metadata／CDC／timing及power-loss資格仍未完成，詳見[SEQUENCE_NATIVE.md](SEQUENCE_NATIVE.md)。

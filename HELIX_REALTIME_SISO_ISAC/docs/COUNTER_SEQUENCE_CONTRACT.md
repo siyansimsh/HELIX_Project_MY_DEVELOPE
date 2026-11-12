@@ -36,4 +36,4 @@
 
 [ISQ1 sequence ABI](SEQUENCE_ABI.md)已新增32-word frozen TX snapshot、64-bit sequences與獨立soft-reset epoch。以SHA-pinned reference生成只增event taps的隔離wrapper，未改原sequential邏輯／working tree；XSim實際跑完20個P3 monitor握手frames，包含第16筆原nibbles回0但wide sequence仍為16。另有reset在途舊bank、新epoch、fault優先、wrong-cookie／busy／停鐘與constructed carry／飽和情境。
 
-這些是Host／component RTL evidence。沒有I/Q datapath、RX序號、RF sample ticks、phase epoch、integration CDC、routed timing或實板資格；目前C++ native仍讀原D3 word與原finite gate。下一步先建立C++ snapshot reader／guard及有限deadline／read-failure契約，再接RX wire metadata，不能以這個候選的PASS直接放寬現有binary。
+這些是Host／component RTL evidence。沒有I/Q datapath、RX序號、RF sample ticks、phase epoch、integration CDC、routed timing或實板資格；目前原native執行檔仍讀D3 word與原finite gate。隔離[C++ snapshot reader／guard](SEQUENCE_NATIVE.md)已驗證shared25ms deadline／read failure／release／persist與first-error行為，尚無實際register transport。下一步建立匹配的register frontend／adapter、RX wire metadata與整合資格，不能以此候選PASS直接放寬現有binary。

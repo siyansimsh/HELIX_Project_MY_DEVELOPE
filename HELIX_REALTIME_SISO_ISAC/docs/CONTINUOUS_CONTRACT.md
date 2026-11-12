@@ -26,7 +26,7 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 
 後續decoder元件已建立動態REQUEST／COMMIT／ACK／CONSUMED與可重用slots，單MATLAB process完成72個Saved RF jobs、退休70個generation並維持64筆摘要；亦已接新Runtime Camera／synthetic UDP並保留有限compact proof，見 [ROLLING_DECODER.md](ROLLING_DECODER.md)。不把歷史raw重解碼當成新acquisition。4-bit reference counter的wrap／reset word可能相同，不能只改Host modulo，詳見 [COUNTER_SEQUENCE_CONTRACT.md](COUNTER_SEQUENCE_CONTRACT.md)；原native limits維持。
 
-隔離ISQ1候選已提供TX64-bit sequences、reset epoch、request-cookie凍結bank與last fault epoch，XSim使用原P3 sequential邏輯及真實vendor XPM model；20個monitor handshake frames跨四位元wrap通過，無I/Q datapath或RF。這個ABI尚未接C++ native／實際register adapter，沒有解除12 TB／25ms gate；RX grid／packet／phase metadata與整合CDC／timing仍待完成。詳見 [SEQUENCE_ABI.md](SEQUENCE_ABI.md)。
+隔離ISQ1候選已提供TX64-bit sequences、reset epoch、request-cookie凍結bank與last fault epoch，XSim使用原P3 sequential邏輯及真實vendor XPM model；20個monitor handshake frames跨四位元wrap通過，無I/Q datapath或RF。C++ reader／guard候選有74個callback-model cases、31-bank核對、cookie起點與真實candidate barriers；尚未接原native執行檔／實際register transport，沒有解除12 TB／25ms gate。RX grid／packet／phase metadata與整合CDC／timing仍待完成。詳見 [SEQUENCE_ABI.md](SEQUENCE_ABI.md) 與 [SEQUENCE_NATIVE.md](SEQUENCE_NATIVE.md)。
 
 ## 最終 sensing 所需的新證據
 

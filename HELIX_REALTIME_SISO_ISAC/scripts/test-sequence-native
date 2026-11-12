@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Compile/run the isolated C++ ISQ1 reader with saved XSim banks; no board IO."""
+import argparse
+import fcntl
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import REPO,atomic_bytes,atomic_json,checked,descriptor,load
+from helix_isac.sequence.abi import Snapshot
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--rtl-receipt',type=Path,default=project/'results/sequence_abi_xsim_003/SEQUENCE_ABI_RECEIPT.json')
+p.add_argument('--standby-stop',action='store_true')
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve();rtl=a.rtl_receipt.resolve(strict=True)
+if root.exists() or not root.is_relative_to((project/'results').resolve()) or tracked_processes():raise ValueError('fresh subproject root and no owned actors required')
+rtl_pin=descriptor(rtl);r=load(checked(rtl_pin))
+if r.get('schema')!='HELIX_SEQUENCE_ABI_TEST_V1' or r.get('status')!='PASS' or r.get('hardware_accessed') is not False:raise ValueError('completed explicit XSim receipt required')
+compiler=descriptor(Path(shutil.which('g++')).resolve(strict=True))
+root.mkdir(parents=True);inputs=[];archives=[];commands=[];records=[];failure=None;stopped=False;oracle=None
+for name,digest in source_identity().items():
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project);atomic_bytes(target,origin.read_bytes());archives.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(files=archives))
+(root/'vectors').mkdir();(root/'candidates').mkdir()
+for pin in r['exports']:
+ source=checked(pin)
+ if source.parent!=rtl.parent/'work' or source.suffix!='.hex':raise ValueError('unexpected RTL export path')
+ target=root/'vectors'/source.name;atomic_bytes(target,source.read_bytes());inputs.append(dict(original=pin,staged=descriptor(target)))
+if len(inputs)!=31:raise ValueError('complete 31-bank RTL export set required')
+atomic_json(root/'RTL_INPUTS.json',dict(receipt=rtl_pin,files=inputs,mode='SAVED_RTL_XSIM_BANKS_CALLBACK_MODEL'))
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(record['root'])/'STOP_REQUEST.json').exists() for record in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,binary=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('stop before child admission')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(root)))
+ checked(compiler)
+ if binary:checked(binary)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop under child admission lock')
+   child=subprocess.Popen(argv,cwd=root,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_ISQ1_CPP_TEST',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_ISQ1CPP_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  while child.poll() is None:
+   if stopping() and not (stage/'STOP_REQUEST.json').exists():atomic_json(stage/'STOP_REQUEST.json',dict(reason='operator cooperative stop'))
+   try:child.wait(timeout=.1)
+   except subprocess.TimeoutExpired:pass
+  publish_terminal(record,registry,returncode=child.returncode)
+ commands.append(dict(command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=child.returncode,
+  process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),binary=binary or compiler))
+ checked(compiler)
+ if binary:checked(binary)
+ if stopping():stopped=True;raise InterruptedError('cooperative child stop confirmed')
+ if child.returncode:raise RuntimeError(name+' failed; see '+str(stage/'stdout'))
+binary_pin=None
+try:
+ include=root/'source_archive/src/helix_isac/sequence/native';test=root/'source_archive/tests/native/isq1_test.cpp';binary=root/'isq1_test'
+ compile_inputs=[descriptor(include/'isq1.hpp'),descriptor(test)]
+ execute('compile',[compiler['path'],'-std=c++17','-O2','-Wall','-Wextra','-Werror','-pedantic','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(include),str(test),'-o',str(binary)])
+ for pin in compile_inputs:checked(pin)
+ binary_pin=descriptor(binary)
+ argv=[str(binary),str(root/'vectors'),str(root/'TEST_RESULT.json'),str(root/'candidates')]
+ if a.standby_stop:argv.append(str(root/'run/STOP_REQUEST.json'))
+ execute('run',argv,binary_pin)
+ result=load(root/'TEST_RESULT.json')
+ if result['status']!='PASS' or any(case['status']!='PASS' for case in result['cases']):raise ValueError('C++ cases not all PASS')
+ rows={row['file']:row for row in result['decoded_vectors']}
+ if len(rows)!=31:raise ValueError('C++ vector denominator mismatch')
+ for item in inputs:
+  path=checked(item['staged']);words=[int(x,16) for x in path.read_text().splitlines()]
+  s=Snapshot.decode(b''.join(x.to_bytes(4,'little') for x in words));row=rows[path.name]
+  for name in ['instance_nonce','epoch','cookie','fabric_cycles','last_fault_epoch']:
+   if int(row[name],16)!=getattr(s,name):raise ValueError('C++/Python u64 mismatch: '+name)
+  for name in ['flags','faults','p3_status','last_fault_mask','lifetime_faults']:
+   if row[name]!=getattr(s,name):raise ValueError('C++/Python flags mismatch: '+name)
+  if tuple(int(x,16) for x in row['counters'])!=s.counters:raise ValueError('C++/Python counters mismatch')
+ expected=['baseline.hex','armed.hex',*[f'frame_{i:02d}.hex' for i in range(1,21)],'valid_hole_fault.hex']
+ candidates=[]
+ for i,name in enumerate(expected):
+  path=root/f'candidates/CANDIDATE_{i:03d}.json';c=load(path);raw=[int(x,16) for x in (root/'vectors'/name).read_text().splitlines()]
+  if len(c['attempts'])!=1 or c['attempts'][0]['words']!=raw or c['attempts'][0]['word_mask']!=0xFFFFFFFF or c['accepted'] is not False:raise ValueError('durably staged candidate differs from original RTL bytes')
+  candidates.append(descriptor(path))
+ if len(list((root/'candidates').iterdir()))!=23:raise ValueError('unexpected candidate artifacts')
+ oracle=dict(status='PASS',source_kind='SAVED_RTL_XSIM_BANKS_CALLBACK_MODEL',decoded_banks=31,
+  saved_bank_validation=result['saved_bank_validation'],durable_candidates=candidates,codec='current Python Snapshot independently compared to C++ decoded fields')
+ atomic_json(root/'CROSS_LANGUAGE.json',oracle)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'NATIVE_SEQUENCE_RECEIPT.json',dict(schema='HELIX_ISQ1_CPP_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),
+  scope='isolated compiled C++ callback-port model and saved XSim banks; not physical register/RF qualification',failure=failure,
+  source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),rtl_inputs=descriptor(root/'RTL_INPUTS.json'),compiler=compiler,binary=binary_pin,commands=commands,
+  result=descriptor(root/'TEST_RESULT.json') if (root/'TEST_RESULT.json').exists() else None,
+  oracle=descriptor(root/'CROSS_LANGUAGE.json') if oracle else None,standby_stop_test=a.standby_stop,
+  owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,native_live_binary_changed=False,register_adapter_qualified=False,
+  toolchain_scope='selected g++ driver and generated binary pinned; dependent compiler programs/dynamic libraries not fully sealed'))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'NATIVE_SEQUENCE_RECEIPT.json')
