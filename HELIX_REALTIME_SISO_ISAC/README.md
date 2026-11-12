@@ -24,3 +24,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 有限 native capture → 新鮮常駐 MATLAB decode → CRC/TB/JPEG → Dashboard 已接通，並有同批次桌面／390px Chrome 顯示證據。來源與多 TB attribution／更正規則見 [CAPTURE_STREAM_CONTRACT.md](docs/CAPTURE_STREAM_CONTRACT.md)。尚未接上 runtime acquisition 或真實相機 RF。
 
 多 TB 也已完成 Host 整合：兩張各3 TB的合成 JPEG，6/6 fresh CRC／2完整frame／桌面及390px同批次顯示通過，80項Host/network回歸通過。接續 runtime submit／acquisition-decode overlap；仍不是 continuous RF 資格。
+
+常駐decoder已提供READY後逐筆publish/collect與最多2筆in-flight回壓，真實MATLAB及合作式／CLI停止通過。來源仍預綁完整saved capture，尚未與native acquisition同時運行；細節與證據見 [DECODER_SESSION.md](docs/DECODER_SESSION.md)。

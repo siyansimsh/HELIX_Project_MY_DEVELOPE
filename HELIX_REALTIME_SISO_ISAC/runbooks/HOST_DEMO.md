@@ -130,3 +130,13 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-native-session \
 ```
 
 後續使用上一節 import／decode／browser／verify 指令，把 `my_native_001` 換成 `my_multitb_native`，並為 input／decode／browser／trace 選新名稱。預期6個raw、6個CRC PASS、2完整JPEG；前兩個TB狀態PENDING，第三個COMPLETE。完整 suite 要求2..12個measured TB；Camera jobs 的所有 waveform 都會使用，超額直接拒絕。canonical encoder 仍可為較大的 frame 產生更多 TB，但目前這條 finite decoder 整合上限是12 TB。
+
+## READY後逐筆提交／回壓與停止
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/test-decoder-session \
+  --input HELIX_REALTIME_SISO_ISAC/results/multitb_capture_input_001.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_decoder_session
+```
+
+輸入需是已保存的至少3筆synthetic captures；沒有啟動新acquisition。成功測試在真正READY後才建立JOB/raw，先填滿2筆窗口、確認第三筆回壓，再消費全部並驗證正常退出。可在新root加`--stop-stage ready`或`--stop-stage first-ack`驗證停止；`--stop-stage operator-ready`會實際執行CLI全域stop，因此要求沒有其他owned session。詳細分母、MATLAB ABORT的原始分類與未完成項見 [DECODER_SESSION.md](../docs/DECODER_SESSION.md)。

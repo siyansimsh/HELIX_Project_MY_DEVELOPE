@@ -1,0 +1,275 @@
+"""Incremental, bounded submission to the unchanged finite MATLAB worker.
+
+One controller owns this object. Source identities and the finite schedule are
+prebound; raw staging/job publication happen only after READY, on publish().
+This is not an enabled live RF input or an unlimited runtime worker.
+"""
+from collections import deque
+from copy import deepcopy
+import fcntl
+import os
+from pathlib import Path
+import subprocess
+import time
+import uuid
+from .decoder_core import validate_sources
+from .frames import FrameDelivery
+from ..capture.contracts import SAVED_RF
+from ..capture.replay import read_entry
+from ..processes import process_identity,publish_terminal
+from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256
+from scripts.helix_host.common import MATLAB
+
+
+class DecoderStopped(RuntimeError):
+    pass
+
+
+class DecoderBackpressure(RuntimeError):
+    pass
+
+
+class FiniteDecoderSession:
+    def __init__(self,sources,profile,root,*,documents,historical_result=None,max_in_flight=2):
+        if type(max_in_flight) is not int or not 1<=max_in_flight<=2:
+            raise ValueError('decoder in-flight window must be 1..2')
+        self.sources,self.profile=deepcopy(sources),deepcopy(profile)
+        self.documents,self.historical=deepcopy(documents),deepcopy(historical_result)
+        self.mode=validate_sources(self.sources,self.profile,self.documents,self.historical)
+        self.root=Path(root).resolve()
+        if not self.root.is_relative_to((PROJECT/'results').resolve()):
+            raise ValueError('decoder root must be in subproject results')
+        self.root.mkdir(parents=True,exist_ok=False)
+        (self.root/'ipc').mkdir();(self.root/'matlab_preferences').mkdir()
+        self.session_id='HOST_DECODE_'+uuid.uuid4().hex[:12]
+        self.created_ns=time.monotonic_ns()
+        self.max_in_flight,self.peak_in_flight=max_in_flight,0
+        self.process=self.registry=self.registry_path=None
+        self.submitted=0;self.pending=deque();self.rows=[];self.entries=[];self.events=[]
+        self.delivery=FrameDelivery()
+        self.ready=self.complete=self.closed=self.requested_stop=False
+        self.failure_reason=None
+        self.stdout=self.stderr=None
+        self.specs=[]
+        for ordinal in range(len(self.sources)):
+            output=self.root/f'jobs/JOB_{ordinal:03d}/analysis/split7_2x'
+            self.specs.append(dict(ordinal=ordinal,job_id=f'JOB_{ordinal:03d}',
+                job_path=str(self.root/f'ipc/JOB_{ordinal:03d}.json'),output=str(output),
+                acquisition_id=f'{self.session_id}_J{ordinal:03d}'))
+        config=dict(contract='HELIX_ISAC_STREAM_WORKER_V1',root=str(self.root),
+            production_matlab=str(REPO/'matlab'),max_jobs=len(self.sources),expected_jobs=self.specs,
+            profiles=[self.profile],job_timeout_seconds=90,ack_timeout_seconds=60,worker_timeout_seconds=600)
+        atomic_json(self.root/'WORKER_CONFIG.json',config)
+        public=Path(self.profile['public_dir'])
+        atomic_json(self.root/'SOURCE_IDENTITY.json',dict(worker=descriptor(REPO/'matlab/helix_isac_stream_worker.m'),
+            dmrs_extractor=descriptor(REPO/'matlab/helix_isac_extract_dmrs.m'),
+            backend=descriptor(REPO/'matlab/helix_host_backend.m'),public_phy=descriptor(public/'public_phy.mat'),
+            ptrs=descriptor(public/'ptrs.mat'),source_documents=self.documents,
+            adapter=descriptor(Path(__file__)),binding_adapter=descriptor(Path(__file__).with_name('decoder_core.py'))))
+
+    @property
+    def in_flight(self):
+        return len(self.pending)
+
+    def record(self,event,**fields):
+        self.events.append(dict(event=event,host_monotonic_ns=time.monotonic_ns(),**fields))
+        atomic_json(self.root/'CONTROLLER_EVENTS.json',dict(clock='Host monotonic; not RF time',events=self.events))
+
+    def check_stop(self):
+        if (self.root/'ABORT.json').exists():
+            self.requested_stop=True
+            raise DecoderStopped('cooperative abort requested')
+
+    def wait_json(self,path,timeout):
+        deadline=time.monotonic()+timeout
+        while True:
+            self.check_stop()
+            if path.exists():return load(path)
+            if self.process.poll() is not None:
+                raise RuntimeError(f'MATLAB exited {self.process.returncode} before {path.name}')
+            if time.monotonic()>=deadline:raise TimeoutError(f'waiting for {path.name}')
+            time.sleep(.02)
+
+    def start(self):
+        if self.closed or self.process is not None:raise RuntimeError('decoder session already started or closed')
+        quote=lambda path:str(path).replace("'","''")
+        command=[str(MATLAB),'-batch',f"addpath('{quote(REPO/'matlab')}');helix_isac_stream_worker('{quote(self.root/'WORKER_CONFIG.json')}');"]
+        atomic_json(self.root/'COMMAND.json',dict(argv=command,hardware_accessed=False,rf_operations=0))
+        try:
+            self.stdout=(self.root/'matlab.stdout').open('xb');self.stderr=(self.root/'matlab.stderr').open('xb')
+            # Shared admission lock: stop cannot miss a newly launched child.
+            with (PROJECT/'state/runtime/.operation.lock').open('a') as operation:
+                fcntl.flock(operation,fcntl.LOCK_EX)
+                stop=PROJECT/'state/runtime/STOP_ALL.json'
+                if stop.exists() and load(stop).get('requested_host_monotonic_ns',0)>=self.created_ns:
+                    self.requested_stop=True
+                    raise DecoderStopped('operator stop before decoder admission')
+                self.check_stop()
+                self.process=subprocess.Popen(command,stdout=self.stdout,stderr=self.stderr,cwd=REPO,
+                    env=dict(os.environ,MATLAB_PREFDIR=str(self.root/'matlab_preferences')))
+                self.registry=dict(pid=self.process.pid,process_identity=process_identity(self.process.pid),
+                    root=str(self.root),kind='MATLAB_SAVED_REPLAY',operation=self.mode,hardware_accessed=False)
+                self.registry_path=PROJECT/f'state/runtime/PROCESS_{self.session_id}.json'
+                atomic_json(self.registry_path,self.registry);atomic_json(self.root/'PROCESS.json',self.registry)
+            if self.wait_json(self.root/'READY.json',120).get('decoder_initializations')!=1:
+                raise ValueError('worker did not initialize once')
+            self.ready=True
+            self.record('READY_OBSERVED',submitted=0,staged_jobs=0)
+            return self
+        except BaseException as error:
+            if not isinstance(error,DecoderStopped):self.failure_reason=f'{type(error).__name__}: {error}'
+            self.close()
+            raise
+
+    def publish(self,source):
+        if not self.ready or self.complete or self.closed:raise RuntimeError('decoder is not accepting jobs')
+        self.check_stop()
+        if self.in_flight>=self.max_in_flight:raise DecoderBackpressure('decoder in-flight window full')
+        if self.submitted>=len(self.sources):raise ValueError('finite source budget exhausted')
+        ordinal=self.submitted
+        if source!=self.sources[ordinal]:raise ValueError('submission differs from bound source or order')
+        content=checked(source.raw,size=97440).read_bytes()
+        spec=self.specs[ordinal];output=Path(spec['output'])
+        archive=self.root/f'jobs/JOB_{ordinal:03d}/source_archive'
+        raw_path=output/'receiver/Grid_0.bin'
+        atomic_bytes(raw_path,content);atomic_bytes(archive/'raw/Packet_0.bin',content)
+        if sha256(raw_path)!=source.raw['sha256'] or sha256(archive/'raw/Packet_0.bin')!=source.raw['sha256']:
+            raise ValueError('raw identity changed while staging')
+        atomic_json(archive/'manifest.json',dict(contract='HELIX_RUN_ARCHIVE_V1',schema_version=6,
+            provenance_kind=self.mode,hardware_accessed=False,actual_tx_reservations=0,phy=self.profile['phy'],
+            source_capture_id=source.capture_id,source_documents=self.documents,
+            inputs=[dict(index=0,attempt_id=spec['acquisition_id'],expected_chunk_index=source.expected_chunk_index,
+                raw=dict(path='raw/Packet_0.bin',size_bytes=97440,sha256=source.raw['sha256']))]))
+        job=dict(contract='HELIX_HOST_JOB_V1',operation='decode',ordinal=ordinal,job_id=spec['job_id'],
+            profile_id=self.profile['id'],public_dir=self.profile['public_dir'],phy=self.profile['phy'],
+            inputs=[dict(index=0,attempt_id=spec['acquisition_id'],path=str(raw_path),sha256=source.raw['sha256'])],
+            output=str(output))
+        submitted_ns=time.monotonic_ns()
+        atomic_json(Path(spec['job_path']),job)
+        self.pending.append(dict(ordinal=ordinal,source=source,archive=archive,submitted_ns=submitted_ns))
+        self.submitted+=1;self.peak_in_flight=max(self.peak_in_flight,self.in_flight)
+        self.record('JOB_PUBLISHED',ordinal=ordinal,in_flight=self.in_flight,raw_sha256=source.raw['sha256'])
+        return ordinal
+
+    def collect(self,*,wait=True):
+        if not self.ready or self.closed:raise RuntimeError('decoder session is not ready')
+        self.check_stop()
+        if not self.pending:return None
+        item=self.pending[0];ordinal=item['ordinal'];source=item['source'];spec=self.specs[ordinal]
+        path=self.root/f'ipc/DONE_{ordinal:03d}.json'
+        if not wait and not path.exists():
+            if self.process.poll() is not None:raise RuntimeError('MATLAB exited with unconsumed jobs')
+            return None
+        done=self.wait_json(path,120)
+        if done.get('status') not in ('JOB_DECODE_PASS','JOB_CRC_FAIL') or \
+           done.get('ordinal')!=ordinal or done.get('job_id')!=spec['job_id']:
+            raise ValueError('worker job identity/terminal state failed')
+        output=Path(spec['output']);backend=load(checked(done['backend_summary']))
+        if backend.get('reference_payload_used_for_decoding') is not False:
+            raise ValueError('reference payload was used for decoding')
+        atomic_json(output/'summary.json',dict(contract='HELIX_ANALYSIS_V1',
+            run_manifest_sha256=sha256(item['archive']/'manifest.json'),packets=backend['packets']))
+        dmrs=load(checked(done['dmrs_export']))['rows'][0]
+        entry=dict(acquisition_id=spec['acquisition_id'],packet_index=0,
+            source_capture_id=source.capture_id,source_kind=self.mode,
+            raw=descriptor(item['archive']/'raw/Packet_0.bin'),archive_manifest=descriptor(item['archive']/'manifest.json'),
+            analysis_summary=descriptor(output/'summary.json'),dmrs_export=done['dmrs_export'],
+            dmrs=descriptor(Path(dmrs['product'])),rf_ticks=None,phase_epoch=None)
+        observation=read_entry(entry,delivery=self.delivery)
+        if observation.crc_pass!=(done['status']=='JOB_DECODE_PASS'):raise ValueError('worker state differs from CRC products')
+        if observation.crc_pass and source.expected_tb_sha256 is not None and observation.tb_sha256!=source.expected_tb_sha256:
+            raise ValueError('fresh decoded TB differs from post-decode expected identity')
+        if observation.jpeg is not None:
+            if source.expected_frame_id is not None and observation.frame_id!=source.expected_frame_id:
+                raise ValueError('decoded frame ID differs from source binding')
+            if source.expected_jpeg is not None and observation.jpeg!=checked(source.expected_jpeg).read_bytes():
+                raise ValueError('received JPEG differs from post-decode expected bytes')
+            target=self.root/f'frames/frame_{observation.frame_id}.jpg';atomic_bytes(target,observation.jpeg)
+            entry.update(jpeg=descriptor(target),frame_sources=list(observation.frame_sources))
+        self.rows.append(dict(ordinal=ordinal,decode_job_id=observation.acquisition_id,source_capture_id=source.capture_id,
+            raw_sha256=observation.raw_sha256,jpeg_sha256=observation.frame_sha256,tb_sha256=observation.tb_sha256,
+            frame_state=observation.frame_state,frame_id=observation.frame_id,
+            host_job_to_validated_ms=(time.monotonic_ns()-item['submitted_ns'])/1e6,crc_pass=observation.crc_pass))
+        self.entries.append(entry)
+        atomic_json(self.root/f'ipc/ACK_{ordinal:03d}.json',dict(ordinal=ordinal,job_id=spec['job_id'],
+            done_sha256=sha256(path),decision='ACCEPT' if observation.crc_pass else 'RECORD_CRC_GAP'))
+        self.pending.popleft()
+        self.record('JOB_VALIDATED_AND_ACKED',ordinal=ordinal,in_flight=self.in_flight,
+                    crc_pass=observation.crc_pass,frame_state=observation.frame_state)
+        atomic_json(self.root/'PARTIAL_RECEIPT.json',dict(status='IN_PROGRESS',completed_jobs=self.rows,
+            submitted_jobs=self.submitted,in_flight=self.in_flight,frame_assembly=self.delivery.assembler.stats(),
+            source_kind=self.mode,rf_operations=0))
+        return observation
+
+    def finish(self):
+        if not self.ready or self.closed or self.complete:raise RuntimeError('decoder cannot finish in this state')
+        self.check_stop()
+        if self.submitted!=len(self.sources) or self.pending:raise ValueError('finite jobs remain unsubmitted or unconsumed')
+        exited=self.wait_json(self.root/'WORKER_EXIT.json',30);self.process.wait(timeout=30)
+        if self.process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=len(self.sources):
+            raise ValueError('worker consumption/exit proof incomplete')
+        manifest=dict(schema='HELIX_REALTIME_REPLAY_V1' if self.mode==SAVED_RF else 'HELIX_DECODED_STREAM_V1',
+            mode=self.mode,hardware_accessed=False,rf_operations=0,entries=self.entries)
+        if self.mode==SAVED_RF:manifest['historical_result']=self.historical
+        else:manifest['capture_input']=self.documents['capture_input']
+        atomic_json(self.root/'REPLAY_MANIFEST.json',manifest)
+        expected={s.expected_frame_id for s in self.sources if s.expected_frame_id is not None}
+        completed={x['frame_id'] for x in self.rows if x['frame_state']=='COMPLETE'}
+        missing=sorted(expected-completed)
+        status='COMPLETE_WITH_CRC_GAPS' if not all(x['crc_pass'] for x in self.rows) else \
+            ('COMPLETE_WITH_FRAME_GAPS' if missing else 'PASS')
+        self.record('WORKER_COMPLETE',accepted_count=exited['accepted_count'])
+        atomic_json(self.root/'DECODE_RECEIPT.json',dict(status=status,scope='fresh persistent MATLAB Host decode',
+            source_kind=self.mode,decoder_initializations=1,jobs=len(self.sources),completed_jobs=self.rows,
+            distinct_source_captures=len({s.capture_id for s in self.sources}),
+            distinct_historical_acquisitions=len({s.capture_id for s in self.sources}) if self.mode==SAVED_RF else 0,
+            frame_assembly=self.delivery.assembler.stats(),frame_gaps=list(self.delivery.gaps),
+            expected_frame_ids=sorted(expected),missing_frame_ids=missing,
+            admission=dict(max_in_flight=self.max_in_flight,peak_in_flight=self.peak_in_flight,
+                           raw_staged_after_ready=True,prebound_source_count=len(self.sources)),
+            controller_events=descriptor(self.root/'CONTROLLER_EVENTS.json'),
+            worker_exit=descriptor(self.root/'WORKER_EXIT.json'),source_identity=descriptor(self.root/'SOURCE_IDENTITY.json'),
+            reference_payload_used_for_decoding=False,hardware_accessed=False,rf_operations=0))
+        self.complete=True
+        self.close()
+        return self.root/'DECODE_RECEIPT.json'
+
+    def request_stop(self,reason='controller cooperative stop'):
+        if self.closed:raise RuntimeError('decoder session closed')
+        self.requested_stop=True
+        if not (self.root/'ABORT.json').exists():atomic_json(self.root/'ABORT.json',dict(reason=reason))
+
+    def close(self):
+        if self.closed:return
+        if not self.complete:
+            if (self.root/'ABORT.json').exists():self.requested_stop=True
+            else:
+                atomic_json(self.root/'ABORT.json',dict(reason='controller closed before complete; no further jobs'))
+            if self.process and self.process.poll() is None:
+                try:self.process.wait(timeout=30)
+                except subprocess.TimeoutExpired:pass
+            running=bool(self.process and self.process.poll() is None)
+            published=sorted(path.name for path in (self.root/'ipc').glob('JOB_*.json'))
+            worker_path=self.root/'WORKER_EXIT.json'
+            if worker_path.exists():
+                worker=load(worker_path)
+                if worker.get('status')!='COMPLETE' and worker.get('error_identifier')!='HELIX:Persistent:AbortRequested':
+                    self.failure_reason=self.failure_reason or 'MATLAB terminal error: '+str(worker.get('error_identifier','UNKNOWN'))
+            atomic_json(self.root/'DECODE_RECEIPT.json',dict(
+                status='INTERRUPTED_OR_UNKNOWN' if running else ('STOPPED_BY_REQUEST' if self.requested_stop and not self.failure_reason else 'FAILED'),
+                source_kind=self.mode,completed_jobs=self.rows,submitted_jobs=self.submitted,
+                unsubmitted_jobs=len(self.sources)-self.submitted,unconsumed_jobs=self.in_flight,
+                observed_job_files=published,job_publication_uncertain=len(published)!=self.submitted,
+                worker_exit=descriptor(worker_path) if worker_path.exists() else None,
+                process_still_running=running,failure_reason=self.failure_reason,hardware_accessed=False,rf_operations=0))
+        if self.process is not None and self.registry is not None and self.process.poll() is not None:
+            publish_terminal(self.registry,self.registry_path,returncode=self.process.returncode)
+        for stream in (self.stdout,self.stderr):
+            if stream is not None:stream.close()
+        self.closed=True
+
+    def __enter__(self):return self.start()
+
+    def __exit__(self,kind,error,traceback):
+        if error is not None and not isinstance(error,DecoderStopped):self.failure_reason=f'{kind.__name__}: {error}'
+        self.close()

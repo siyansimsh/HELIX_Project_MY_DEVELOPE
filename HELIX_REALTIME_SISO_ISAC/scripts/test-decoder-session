@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Real finite MATLAB READY/publish/collect/backpressure/stop proof, Host only."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.communication.decoder_core import DecodeSource
+from helix_isac.communication.decoder_session import FiniteDecoderSession,DecoderBackpressure,DecoderStopped
+from helix_isac.capture.native import validate_input
+from helix_isac.cli import save_current
+from helix_isac.storage import atomic_bytes,atomic_json,descriptor,load
+from helix_isac.processes import tracked_processes
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--input',type=Path,required=True)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--stop-stage',choices=['ready','first-ack','operator-ready'])
+args=p.parse_args()
+root=args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject results root required')
+capture=validate_input(args.input)
+sources=[DecodeSource(x['capture_id'],capture['source_kind'],x['raw'],x['expected_tb_post_decode']['sha256'],
+          x['expected_jpeg_post_decode'],x['expected_frame_id'],x['expected_p0_chunk_index']) for x in capture['inputs']]
+if len(sources)<3:raise ValueError('test requires at least three prebound synthetic captures')
+if args.stop_stage=='operator-ready' and tracked_processes():raise RuntimeError('operator stop test requires no other owned session')
+root.mkdir(parents=True,exist_ok=False)
+atomic_bytes(root/'EXECUTED_DRIVER.py',Path(__file__).read_bytes())
+observations=[];backpressure=False
+try:
+    with FiniteDecoderSession(sources,capture['profile'],root/'decoder',
+                             documents=dict(capture_input=descriptor(args.input))) as session:
+        assert session.ready and session.process.poll() is None
+        assert not list((root/'decoder/ipc').glob('JOB_*.json')) and not (root/'decoder/jobs').exists()
+        if args.stop_stage=='operator-ready':
+            stop=subprocess.run([str(project/'scripts/helix-isac'),'stop'],capture_output=True,text=True,timeout=30)
+            assert not stop.returncode
+            value=json.loads(stop.stdout);assert value['status']=='STOPPED',value
+            atomic_json(root/'OPERATOR_STOP.json',value)
+        elif args.stop_stage=='ready':session.request_stop('test stop after READY before any jobs')
+        else:
+            session.publish(sources[0]);session.publish(sources[1])
+            try:session.publish(sources[2])
+            except DecoderBackpressure:backpressure=True
+            assert backpressure and session.submitted==2 and session.in_flight==2
+            assert not (root/'decoder/ipc/JOB_002.json').exists()
+            observations.append(session.collect())
+            if args.stop_stage=='first-ack':session.request_stop('test stop after first ACK with one pending job')
+            else:
+                while session.submitted<len(sources):
+                    session.publish(sources[session.submitted]);observations.append(session.collect())
+                while session.in_flight:observations.append(session.collect())
+                session.finish()
+        if args.stop_stage:
+            try:session.publish(sources[session.submitted])
+            except DecoderStopped:pass
+            else:raise AssertionError('stop did not block next job')
+    receipt=load(root/'decoder/DECODE_RECEIPT.json')
+    if args.stop_stage:
+        assert receipt['status']=='STOPPED_BY_REQUEST' and not receipt['process_still_running']
+        assert receipt['submitted_jobs']==(2 if args.stop_stage=='first-ack' else 0)
+        assert len(receipt['completed_jobs'])==(1 if args.stop_stage=='first-ack' else 0)
+        assert not list((root/'decoder').glob('frames/*.jpg'))
+    else:
+        assert receipt['status']=='PASS' and receipt['jobs']==len(sources)
+        assert receipt['admission']['peak_in_flight']==2
+        assert len(observations)==len(sources) and all(x.crc_pass for x in observations)
+    terminal=load(root/'decoder/PROCESS_TERMINAL.json')
+    assert terminal['observed_terminal'] is True and session.process.poll() is not None
+    atomic_json(root/'SESSION_TEST_RECEIPT.json',dict(status='PASS',scope=__doc__,
+        input=descriptor(args.input),decode_receipt=descriptor(root/'decoder/DECODE_RECEIPT.json'),
+        source=descriptor(root/'EXECUTED_DRIVER.py'),source_worktree=descriptor(Path(__file__)),
+        stop_stage=args.stop_stage,ready_before_any_job_staged=True,
+        backpressure_exercised=backpressure,submitted=session.submitted,validated=len(session.rows),
+        peak_in_flight=session.peak_in_flight,terminal=descriptor(root/'decoder/PROCESS_TERMINAL.json'),
+        new_acquisition=False,hardware_accessed=False,rf_operations=0))
+    print(root/'SESSION_TEST_RECEIPT.json')
+except BaseException as error:
+    atomic_json(root/'SESSION_TEST_RECEIPT.json',dict(status='FAIL',error=f'{type(error).__name__}: {error}',
+        scope=__doc__,new_acquisition=False,hardware_accessed=False,rf_operations=0))
+    raise
+finally:save_current()

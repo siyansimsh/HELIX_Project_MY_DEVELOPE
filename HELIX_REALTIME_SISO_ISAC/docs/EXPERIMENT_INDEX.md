@@ -246,3 +246,24 @@ Native binary 仍是 `native_build_005/isac_native_loopback`，BUILD_RECEIPT SHA
 離線負向以實際 decoded TBs 不送 frame1 的中間片段：frame1不交付、frame2完成，frame gap為2/3 fragments superseded；不是RF CRC failure。Out-of-order delivery亦保持原始chunk attribution。
 
 仍是 capture 全部保存後才啟動 decode／browser。不能據此宣告 runtime streaming、live fps、RF coherence 或實測RD。下一單元接 runtime submit／acquisition-decode overlap與bounded backpressure。
+
+## 2026-11-13 decoder READY／publish／collect／backpressure 單元
+
+範圍：預先綁定已保存raw的新鮮MATLAB解碼，無新acquisition、native overlap、RF或部署。共用MATLAB／DSP沒有修改。
+
+| 證據 | 路徑（results/） | 結果 | SHA-256 | bytes |
+|---|---|---|---|---|
+| Incremental MATLAB submission | `decoder_session_001/SESSION_TEST_RECEIPT.json` | PASS; 6 submitted/validated, window 2 | `a2912c3f39b360c2c682333d21ad4fcb5f567deb544295a3a5d8016fecb7f69c` | 1351 |
+| Same-batch Chrome display | `DECODER_SESSION_DISPLAY_TRACE_001.json` | PASS; 2 JPEGs, 3 fragments each | `cce5ce01c62f3add5d65c3f3bd05707df16fb9cf60ed1ccdefd3ae418365acfa` | 4667 |
+| Stop after READY | `decoder_session_stop_ready_001/SESSION_TEST_RECEIPT.json` | PASS; 0 submitted, 6 unsubmitted | `bca4336fa1da2e8d0b13bc1cfb65c914caee3b4011fdf3583e0ce43f7d9d53b8` | 1376 |
+| Stop with pending job | `decoder_session_stop_pending_001/SESSION_TEST_RECEIPT.json` | PASS; 2 submitted, 1 validated, 1 unconsumed, 4 unsubmitted | `a9abc2e308ded08caf05cdd57c39f183295e4b5f1315aa42230f5d7c9dabb141` | 1656 |
+| Actual CLI operator stop | `decoder_session_operator_stop_001/SESSION_TEST_RECEIPT.json` | PASS; owned MATLAB stopped and terminal witnessed | `849695a205337b637bf96d58cf9bd9c38c2cfc85a70cb0f8ae9c2fdf97d85de5` | 1664 |
+| Saved RF serial-wrapper regression | `persistent_decode_004/DECODE_RECEIPT.json` | PASS; 2 CRC jobs, 1 historical acquisition, 1 JPEG | `fa5741b97cebabce8b609e1bf2575d13b5df7e06f35318e4000e469acd06f652` | 2603 |
+| Final Host/network regression | `HOST_NETWORK_TESTS_020.json` | PASS; 90/90 | `fdd9a44902d2f775ecb4406c68edc123a5af62c6bcc0a850642eacf347646cf5` | 251 |
+| Source/process/history audit | `DECODER_SESSION_FINAL_AUDIT_001.json` | PASS; 61 terminal registry records, 6 unchanged historical identities | `a9e47008e7e8e15c283511f3a81402f9a65e024f15f726f35651c9d7f256ccce` | 5894 |
+
+成功時真正READY前沒有job raw／JOB發佈；來源raw本來已保存並預先驗證，不能改稱acquisition已同時運行。controller events以Host monotonic保存發布／消費，full source／terminal identity由各root收據及執行source archive保留。
+
+合作式停止的原MATLAB WORKER_EXIT維持STOP_FAILED／AbortRequested；controller另分類STOPPED_BY_REQUEST。Pending停止時worker實際attempt_count=2、accepted_count=1，沒有把第二筆未消費或四筆未提交算成CRC fail。新的worker failure優先保留邏輯另有故障注入測試；舊執行版本以EXECUTED_CONTROLLER.py保存。
+
+詳細API、限制與下一步見 [DECODER_SESSION.md](DECODER_SESSION.md)。接續loopback stream plan／逐grid binding與有界credits，尚未啟動新的native／RF實驗。
