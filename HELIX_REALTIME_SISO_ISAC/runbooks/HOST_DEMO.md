@@ -74,3 +74,16 @@ HELIX_REALTIME_SISO_ISAC/scripts/decode-saved \
 network 測試需要本機允許 loopback sockets；localhost TLS 測試需先有 `state/tls/localhost_001`，否則該項會 SKIP。Chrome 測試 Camera Source 是明確合成 canvas，沒有測試真實鏡頭。decode-saved 是新鮮 Host 解碼而非新 RF，重播次數不能當 acquisition 數。輸出根不得覆寫。
 
 `prepare-camera-frame --frame NEW_CAMERA_FRAME_JSON --root NEW_PREPARE_ROOT` 以已保存 camera receipt 產生 Host-only canonical QPSK TX plan。尚無網頁 RF 發射按鈕，不能用這個 plan 自行上板。
+
+## Native owner 的 loopback 驗證
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/test-native-session \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_native_001 \
+  --profile-plan HELIX_REALTIME_SISO_ISAC/results/camera_encode_001/plan/plan.json \
+  --encoder-receipt HELIX_REALTIME_SISO_ISAC/results/persistent_encode_002/ENCODE_RECEIPT.json
+```
+
+這會在新 root 建置 native binary，再跑十個 loopback 情境。只有 `127.0.0.1` synthetic peer，沒有 physical endpoint 模式。重用 binary 時需明確傳 `--binary`，測試收據保留其 SHA 與 BUILD_RECEIPT。
+
+恢復檢查會核對 PID namespace。看不到 foreign Host PID 時，沒有 pinned terminal witness 就必須先做 Host context 的唯讀檢查，不能自行當作已停止；native／MATLAB／web wrapper 正常退出後均會保存 `PROCESS_TERMINAL.json`。`stop`／`pause` 會對 owned native 發 STOP_REQUEST、對 MATLAB 發 ABORT，並阻止同一個 native 測試 batch 自行開始下一情境。

@@ -14,12 +14,15 @@ def git(*args: str) -> str:
 
 
 def source_identity() -> dict:
-    paths = [*PROJECT.glob('src/**/*.py'), *PROJECT.glob('src/**/*.m'), *PROJECT.glob('web/*'), *PROJECT.glob('scripts/*'),
+    paths = [*PROJECT.glob('src/**/*.py'), *PROJECT.glob('src/**/*.m'), *PROJECT.glob('src/**/*.cpp'),
+             *PROJECT.glob('src/**/*.hpp'), *PROJECT.glob('web/*'), *PROJECT.glob('scripts/*'),
              *PROJECT.glob('tests/*.py'), *PROJECT.glob('tests/**/*.cpp')]
     # Imported shared modules are pinned too, including currently untracked work.
     for directory in ['tools/helix_isac_demo', 'scripts', 'tools/helix_mp4_file_demo']:
         paths.extend((REPO / directory).glob('*.py'))
     paths.extend((REPO / 'scripts/helix_host').glob('*.py'))
+    paths.extend((REPO/'lib').glob('*.cpp'))
+    paths.extend((REPO/'include').glob('*.h'))
     paths.extend(REPO / name for name in (
         'matlab/helix_isac_stream_worker.m', 'matlab/helix_isac_extract_dmrs.m',
         'matlab/helix_host_backend.m', 'matlab/p0_sha256_file.m',

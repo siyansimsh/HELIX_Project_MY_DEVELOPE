@@ -11,28 +11,12 @@ from helix_isac.storage import REPO,atomic_json,descriptor,sha256
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,required=True)
 args=p.parse_args()
-source=REPO/'research/HELIX_P3_LIVE_ENTRY_TIMING_20261111_001/host/p3_contract.hpp'
-source_pin='e01eee47c6e146cde7807ad4342e16a2225949a5d28e484984c3ae8374125062'
-if sha256(source)!=source_pin:
-    raise SystemExit('P3 guard source changed; review candidate generator before updating pin')
-original=source.read_text()
-replacements=[
-    ('namespace p3 {','namespace helix_isac_candidate_p3 {'),
-    ('bool stopped_=false,armed=false,pending=false;unsigned done=0;',
-     'bool stopped_=false,armed=false,pending=false;unsigned done=0; const unsigned max_tx_;'),
-    ('Trace t={},Flush f={}):read(r),write(w),now(n),pause(p),record(log),trace(t),flush(f){}',
-     'Trace t={},Flush f={},unsigned max_tx=2):read(r),write(w),now(n),pause(p),record(log),trace(t),flush(f),max_tx_(max_tx){if(max_tx_<2||max_tx_>15)fail("ISAC_FINITE_TX_BUDGET_2_TO_15_REQUIRED");}'),
-    ('pending||done>=2','pending||done>=max_tx_')]
-candidate=original
-for old,new in replacements:
-    if candidate.count(old)!=1:raise SystemExit('candidate transformation does not match exactly once')
-    candidate=candidate.replace(old,new)
+from helix_isac.capture.native_build import generate_guard,GUARD_SOURCE,GUARD_SHA
+source,source_pin=GUARD_SOURCE,GUARD_SHA
 root=args.root.resolve()
 if not root.is_relative_to((project/'results').resolve()):raise SystemExit('output must be inside subproject results')
 root.mkdir(parents=True,exist_ok=False)
-header=root/'p3_finite_candidate.hpp';header.write_text(candidate)
-(root/'CANDIDATE.patch').write_text(''.join(difflib.unified_diff(original.splitlines(True),candidate.splitlines(True),
-    fromfile=str(source),tofile=str(header))))
+header=generate_guard(root)
 test=project/'tests/native/p3_finite_test.cpp'
 binary=root/'p3_finite_test'
 command=['g++','-std=c++17','-O2','-Wall','-Wextra','-Werror','-I',str(root),str(test),'-o',str(binary)]

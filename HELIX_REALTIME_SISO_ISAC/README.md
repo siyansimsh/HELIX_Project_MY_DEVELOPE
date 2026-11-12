@@ -17,4 +17,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 
 啟動／HTTPS Camera／驗證見 [Host Demo Runbook](runbooks/HOST_DEMO.md)，證據見 [EXPERIMENT_INDEX](docs/EXPERIMENT_INDEX.md)。目前有 Saved RF Dashboard、HTTPS/token Camera ingress、canonical QPSK prepare、有限常駐 encoder／decoder、Synthetic RD 與 P3 guard 候選。真實手機、persistent RF／OTA／風扇 RD 尚未完成；不得將 Host PASS 當成這些項目的驗收。
 
-環境：Python 3.10、NumPy、Pillow；新鮮 encode／decode 另需既有 MATLAB＋5G Toolbox，browser proof 需已安裝的 Chrome，native candidate test 需 g++。沒有安裝全域套件、修改系統 trust 或 firewall。
+環境：Python 3.10、NumPy、Pillow；新鮮 encode／decode 另需既有 MATLAB＋5G Toolbox，browser proof 需已安裝的 Chrome，native candidate test 需 g++；native session build 另用既有 Boost Property Tree 與 OpenSSL headers/library。沒有安裝全域套件、修改系統 trust 或 firewall。
+
+已新增只接受 loopback 的 native Session owner，10 個真實 Host UDP／synthetic peer 情境通過；來源與限制見 [NATIVE_SOURCE_AUDIT.md](docs/NATIVE_SOURCE_AUDIT.md)。這仍不是實板 RF 入口。

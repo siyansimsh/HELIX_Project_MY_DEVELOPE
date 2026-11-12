@@ -12,7 +12,11 @@
 
 ## 下一個 native implementation 單元
 
+2026-11-13 更新：loopback-only native Session owner 與 10 個真實 Host UDP／synthetic peer 情境已實作並通過，見 [NATIVE_SOURCE_AUDIT.md](NATIVE_SOURCE_AUDIT.md)。以下硬體入口的 gate 尚未實作／合格，不能把 loopback owner 用作實板入口。
+
 建立隔離 native Session owner，持有唯一 `helix`／control/data socket 與 board lease；只在 session entry 做 initPlatform／profile／SSB／NCO／reset。首先逐一 audit 封存 runner 的實際 preflight／cleanup 副作用，不能直接跳過它們。原 `lib/helix.cpp` constructor 會發送 initPlatform 並 reset TX/RX，所以僅把 Python process 常駐並不能消除重置。
+
+Loopback 候選以 value-owned transport/command/stream/control Bundle 取代原 owning raw-pointer `helix` wrapper；不修改共享 library。正式硬體 owner 必須補足 Board Lease、NIC/MTU、BOOT/session/recovery、RF authorization 與封存 readback／E1 gates。
 
 有限 session 順序候選：validate immutable plan/binary/BOOT/session/authorization → acquire lease → initialize once → disarmed/armed zero baseline → RX-disabled priming → fragmenter 0→1 → true P3 output-complete → enableRX → measured finite jobs → each output-complete + raw completeness + E1/fault classification → bounded stop and owned cleanup。須分別處理 requested stop、DATA timeout、partial transfer、CRC FAIL、control/P3 fatal 和保存錯誤。
 

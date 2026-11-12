@@ -12,6 +12,7 @@ project=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(project/'src'),str(project.parent)]
 from helix_isac.storage import REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256
 from helix_isac.cli import process_identity,save_current
+from helix_isac.processes import publish_terminal
 from scripts.helix_host.common import MATLAB
 from scripts.helix_host.profiles import validate_plan
 from tools.helix_isac_demo.framing import pack_frame_tbs
@@ -73,7 +74,7 @@ atomic_json(root/'SOURCE_IDENTITY.json',dict(wrapper=descriptor(wrapper),canonic
 quote=lambda path:str(path).replace("'","''")
 command=[str(MATLAB),'-batch',f"addpath('{quote(REPO/'matlab')}');addpath('{quote(wrapper.parent)}');helix_realtime_encode_worker('{quote(root/'WORKER_CONFIG.json')}');"]
 atomic_json(root/'COMMAND.json',dict(argv=command,hardware_accessed=False,rf_operations=0))
-process=None;rows=[];complete=False
+process=None;registry=None;registry_path=None;rows=[];complete=False
 def wait(path,timeout=120):
     deadline=time.monotonic()+timeout
     while not path.exists():
@@ -88,7 +89,8 @@ try:
             env=dict(os.environ,MATLAB_PREFDIR=str(root/'matlab_preferences')))
         registry=dict(pid=process.pid,process_identity=process_identity(process.pid),root=str(root),
                       kind='MATLAB_SAVED_REPLAY',operation='CAMERA_HOST_ENCODING',hardware_accessed=False)
-        atomic_json(project/f'state/runtime/PROCESS_ENCODER_{uuid.uuid4().hex[:12]}.json',registry)
+        registry_path=project/f'state/runtime/PROCESS_ENCODER_{uuid.uuid4().hex[:12]}.json'
+        atomic_json(registry_path,registry)
         atomic_json(root/'PROCESS.json',registry)
         wait(root/'READY.json')
         for ordinal,(spec,job_bytes) in enumerate(zip(specs,jobs)):
@@ -119,4 +121,6 @@ finally:
             except subprocess.TimeoutExpired:pass
         atomic_json(root/'ENCODE_RECEIPT.json',dict(status='FAILED' if not process or process.poll() is not None else 'INTERRUPTED_OR_UNKNOWN',
             jobs=rows,hardware_accessed=False,rf_operations=0))
+    if process is not None and registry is not None and process.poll() is not None:
+        publish_terminal(registry,registry_path,returncode=process.returncode)
     save_current()

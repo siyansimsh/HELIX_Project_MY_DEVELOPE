@@ -99,3 +99,103 @@ PASS；兩個 frame，首張與 canonical waveform 相同
 - 大小：251 bytes
 
 最後修正：stop 後的持久 status 現為 STOPPED；最終 31 項 core 回歸與 CLI lifecycle `_004` 通過，無殘留 owned process。
+
+
+## 2026-11-13 native session / recovery 單元
+
+### Native source/side-effect audit
+
+SOURCE_AUDITED_NOT_RUNTIME_ATTESTATION
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/NATIVE_SIDE_EFFECT_AUDIT_001.json`
+- SHA-256：`f10c6fb0094bfc44f7ad240ccb8e8472d21cc125bbe7bc4c26d822bcbe05db92`
+- 大小：3521 bytes
+
+### Native loopback session
+
+10/10 PASS; real Host UDP, synthetic peer/grid, no RF
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_session_tests_006/NATIVE_SESSION_TESTS.json`
+- SHA-256：`3070f1a7cd385f2f685c50527b9c07161476497c5d7b2dc972c3ecc14ec501eb`
+- 大小：7011 bytes
+
+### Final native build
+
+PASS; literal loopback only
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_build_005/BUILD_RECEIPT.json`
+- SHA-256：`5e45f6130f13ca127fc1636c0962cd19fd485ca4baa9ebdf1601d04d2589e8e3`
+- 大小：4897 bytes
+
+### Guard generator regression
+
+16/16 SYNTHETIC_CONTROL_PASS
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/finite_guard_002/GUARD_RECEIPT.json`
+- SHA-256：`51d4568c75492012544528e230ff0a0e42cef7e17dfb467c21ef3b52421d773e`
+- 大小：1912 bytes
+
+### Namespace-aware Host/network regression
+
+47/47 PASS
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_011.json`
+- SHA-256：`f127a2649b9e343d26879047c3be5b2115fcd7b7936cceda65ccddd6943b5d47`
+- 大小：251 bytes
+
+### New process identity CLI lifecycle
+
+PASS
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cli_lifecycle_005/LIFECYCLE_RECEIPT.json`
+- SHA-256：`ce6dee14da9d3aeae5b639d8a2ed4dc624e450bcb801fbf93e394a8f0e607cb8`
+- 大小：709 bytes
+
+### MATLAB decoder terminal witness
+
+PASS; one new Host replay job, no new RF
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/persistent_decode_002/DECODE_RECEIPT.json`
+- SHA-256：`adf1ede5f4e9d35c6a9eca1979c0401933bafcf80162bf83f3b093a34104d740`
+- 大小：1306 bytes
+
+### MATLAB encoder terminal witness
+
+PASS; one Host-only synthetic Camera job
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/persistent_encode_003/ENCODE_RECEIPT.json`
+- SHA-256：`5ed82ececd5af3748a12a03f298014811df485e5945bf6213d939cd5ab82de8e`
+- 大小：1517 bytes
+
+### Cross-namespace process termination audit
+
+PASS; 40 owned registry records terminal
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CROSS_NAMESPACE_TERMINAL_CHECK_001.json`
+- SHA-256：`d718b6a14830e1b92cb01962c77229bafc3810d9760eed4d8bbc5110085cba8d`
+- 大小：993 bytes
+
+### Startup rejection before LAN bind
+
+PASS; missing HTTPS rejected before sockets; child exit pinned
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/startup_rejection_001/STARTUP_REJECTION_RECEIPT.json`
+- SHA-256：`5703b0203801571633a99575063ac9aea77c93dd6a36b7cf9c8ac87e73e3f00e`
+- 大小：654 bytes
+
+### Native 整合的失敗收據亦保留
+
+- `native_session_tests_001`：0 TX，per-status fsync 使原 25 ms gate 判 LATE，未放寬 gate；改為判定後、下一個動作前 durable flush。
+- `native_session_tests_002`：emulator 使用前一個完整 TX 作 RX，逐 byte 驗證拒絕；已修正 control/data socket 跨 plane 的 TX reservation 綁定。
+- `native_session_tests_003`：前五情境通過，停止請求的 fsync 阻塞 emulator control thread；改為非收據的停止 marker，證據保存仍保留 durability。
+- `_004` 8/8 通過；`_005` 加入 session 前／priming 後停止的 10/10 通過；`_006` 再驗證 namespace-aware terminal receipts 的 10/10 通過。
+
+以上均是新的 Host test roots，不是 completed RF campaign 重跑。新 RF／實板命令／部署仍各 0。
+
+### Actual native operator stop
+
+PASS：CLI stop 透過 admission lock／STOP_REQUEST 結束 native batch，只啟動 success 情境，沒有下一情境或殘留 owned process。
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_operator_stop_driver_001/OPERATOR_STOP_RECEIPT.json`
+- SHA-256：`28a0ae4ae312b814712216e5617fbb68e9b87fcde07be6248bdf654050659539`
+- 大小：693 bytes

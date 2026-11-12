@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Native HELIX sockets against a local synthetic protocol peer; never RF."""
+import argparse
+import fcntl
+from pathlib import Path
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent),str(project/'tests')]
+from helix_isac.capture.native_build import build_session
+from helix_isac.storage import atomic_json,descriptor,checked,load,sha256
+from helix_isac.cli import process_identity
+from helix_isac.processes import publish_terminal
+from native_udp_emulator import ProtocolPeer,identity_rx
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--profile-plan',type=Path,required=True)
+p.add_argument('--encoder-receipt',type=Path,required=True)
+p.add_argument('--binary',type=Path,help='reuse an explicitly identified previous isolated build')
+args=p.parse_args()
+root=args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):raise SystemExit('root must be inside subproject results')
+root.mkdir(parents=True,exist_ok=False)
+results=[]
+batch_started_ns=time.monotonic_ns()
+def operator_stop():
+    marker=project/'state/runtime/STOP_ALL.json'
+    return marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=batch_started_ns
+def stop_if_requested():
+    if operator_stop():
+        atomic_json(root/'NATIVE_SESSION_TESTS.json',dict(status='STOPPED_BY_OPERATOR',
+            completed_scenarios=results,hardware_accessed=False,rf_operations=0))
+        raise SystemExit(0)
+def preserve_failure(kind,value,traceback):
+    atomic_json(root/'NATIVE_SESSION_TESTS.json',dict(status='FAIL',scope=__doc__,
+        error=f'{kind.__name__}: {value}',completed_scenarios=results,hardware_accessed=False,rf_operations=0))
+    sys.__excepthook__(kind,value,traceback)
+sys.excepthook=preserve_failure
+binary=args.binary.resolve() if args.binary else build_session(root/'build')
+plan=load(args.profile_plan);encoded=load(args.encoder_receipt)
+if encoded['status']!='PASS' or len(encoded['jobs'])!=2:raise ValueError('two verified Camera encoder jobs required')
+waves=[row['waveforms'][0] for row in encoded['jobs']]
+for item in waves:checked(item,size=97440)
+priming=descriptor(checked(plan['resolved']['artifacts']['canonical_waveform.bin'],args.profile_plan.parent,size=97440))
+ssb=descriptor(checked(plan['resolved']['artifacts']['ssb.txt'],args.profile_plan.parent))
+scenarios=['success','timeout_no_data','timeout_partial','p3_starvation','lost_status_reply','stop_after_first',
+           'stop_before_session','stop_after_priming','reject_physical_endpoint','reject_wrong_source_sha']
+for scenario in scenarios:
+    stop_if_requested()
+    run=root/scenario;run.mkdir()
+    with ProtocolPeer(run,scenario=scenario) as peer:
+        config=dict(mode='SYNTHETIC_UDP_LOOPBACK_ONLY',peer_ip='127.0.0.1',max_seconds=30,
+            data_port=peer.ports['data'],control_port=peer.ports['control'],metadata_port=peer.ports['metadata'],
+            priming=priming,ssb=ssb,measured=waves)
+        if scenario=='reject_physical_endpoint':config['peer_ip']='192.0.2.1'
+        if scenario=='reject_wrong_source_sha':config['measured']=[dict(waves[0],sha256='0'*64),waves[1]]
+        atomic_json(run/'CONFIG.json',config)
+        if scenario=='stop_before_session':(run/'STOP_REQUEST.json').touch(exist_ok=False)
+        with (run/'native.stdout').open('xb') as out,(run/'native.stderr').open('xb') as err:
+            # Share the admission lock with CLI stop/pause. A stop cannot pass
+            # the last check and then miss a newly launched native child.
+            with (project/'state/runtime/.operation.lock').open('a') as operation:
+                fcntl.flock(operation,fcntl.LOCK_EX)
+                stop_if_requested()
+                child=subprocess.Popen([str(binary),'--loopback-session',str(run/'CONFIG.json')],stdout=out,stderr=err)
+                registry_path=project/f'state/runtime/PROCESS_NATIVE_{child.pid}.json'
+                registry=dict(pid=child.pid,process_identity=process_identity(child.pid),
+                              kind='NATIVE_LOOPBACK',root=str(run),hardware_accessed=False)
+                atomic_json(registry_path,registry)
+            try:
+                child.wait(timeout=35)
+            except subprocess.TimeoutExpired:
+                atomic_json(run/'STOP_REQUEST.json',dict(reason='native test timeout; cooperative stop'))
+                child.wait(timeout=10)  # timeout remains UNKNOWN; no forced kill
+            publish_terminal(registry,registry_path,returncode=child.returncode)
+        process=child
+        cleanup_deadline=time.monotonic()+1
+        while peer.rx_enabled and time.monotonic()<cleanup_deadline:time.sleep(.005)
+    if peer.error:raise RuntimeError(peer.error)
+    stop_if_requested()
+    receipt_path=run/'native_run/NATIVE_RECEIPT.json'
+    if scenario.startswith('reject_'):
+        if process.returncode!=2 or peer.commands:raise AssertionError('invalid input reached network')
+        reason={'reject_physical_endpoint':'LOOPBACK_ONLY_NO_PHYSICAL_ENDPOINT',
+                'reject_wrong_source_sha':'SOURCE_SHA_REJECTED'}[scenario]
+        if reason not in (run/'native.stderr').read_text():raise AssertionError('wrong rejection reason')
+        results.append(dict(scenario=scenario,status='PASS',network_commands=0));continue
+    result=load(receipt_path)
+    if scenario=='stop_before_session':
+        assert result['status']=='STOPPED_BY_REQUEST' and result['initializations']==0 and not peer.commands
+        results.append(dict(scenario=scenario,status='PASS',native_receipt=descriptor(receipt_path),network_commands=0))
+        continue
+    if scenario=='success' and result['status']!='COMPLETE':
+        raise AssertionError('native success failed: '+result['first_error'])
+    if result['initializations']!=1 or not result['sockets_closed']:raise AssertionError('initialization/socket ownership')
+    if peer.commands['initPlatform']!=1 or peer.commands['setNCOfreq']!=2 or peer.commands['loadSSB']!=1:
+        raise AssertionError('setup was repeated per grid')
+    if len(peer.client_ports['control'])!=1 or len(peer.client_ports['data'])!=1:
+        raise AssertionError('control/data socket was replaced per grid')
+    if peer.rx_enabled:raise AssertionError('RX cleanup not observed by emulator')
+    if scenario=='success':
+        assert process.returncode==0 and result['status']=='COMPLETE' and result['completed_grids']==2
+        assert result['tx_reservations']==3 and result['trigger_rx_calls']==2
+        for i,item in enumerate(waves):
+            row=load(run/f'native_run/Grid_{i}.json')
+            assert row['p3_output_complete'] and row['transport_status']=='complete' and row['datagrams']==12
+            assert checked(row['raw']).read_bytes()==identity_rx(checked(item).read_bytes())
+            assert peer.tx_rows[i+1]['sha256']==item['sha256']
+    elif scenario=='stop_after_priming':
+        assert process.returncode==0 and result['status']=='STOPPED_BY_REQUEST' and result['completed_grids']==0
+        assert result['tx_reservations']==1 and result['trigger_tx_calls']==1 and result['trigger_rx_calls']==0
+    elif scenario=='stop_after_first':
+        assert process.returncode==0 and result['status']=='STOPPED_BY_REQUEST' and result['completed_grids']==1
+        assert result['tx_reservations']==2 and result['trigger_rx_calls']==1
+    else:
+        assert process.returncode==2 and result['status']=='FAULT_STOPPED' and result['completed_grids']==0
+        assert result['tx_reservations']==2 and result['trigger_rx_calls']==1
+        row=load(run/'native_run/Grid_0.json')
+        if scenario=='timeout_no_data':assert row['transport_status']=='timeout_no_data' and row['received_bytes']==0
+        elif scenario=='timeout_partial':assert row['transport_status']=='timeout_partial' and row['received_bytes']>0
+        else:assert not row['p3_output_complete'] and row['transport_status']=='complete'
+        assert row['crc_evaluated'] is False
+    results.append(dict(scenario=scenario,status='PASS',native_receipt=descriptor(receipt_path),
+                        emulator_receipt=descriptor(run/'EMULATOR_RECEIPT.json')))
+atomic_json(root/'NATIVE_SESSION_TESTS.json',dict(status='PASS',scope=__doc__,scenarios=results,
+    binary=descriptor(binary),source_identity=descriptor(binary.parent/'BUILD_RECEIPT.json'),
+    profile_plan=descriptor(args.profile_plan),encoder_receipt=descriptor(args.encoder_receipt),
+    emulator_source=descriptor(project/'tests/native_udp_emulator.py'),hardware_accessed=False,rf_operations=0,
+    limitation='real Host UDP; synthetic peer/counters/grid conversion; no RTL, RFDC readback, RF or phase qualification'))
+print(root/'NATIVE_SESSION_TESTS.json')

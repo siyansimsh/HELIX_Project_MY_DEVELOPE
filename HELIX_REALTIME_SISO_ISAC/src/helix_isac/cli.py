@@ -16,32 +16,13 @@ from .backend.pipeline import Pipeline
 from .backend.server import create_server, make_credentials
 from .capture.replay import import_single, read_manifest
 from .storage import PROJECT, REPO, atomic_json, descriptor, load
+from .processes import process_identity, observed_state, tracked_processes, publish_terminal, registry_records
 
 CURRENT = PROJECT / 'state/runtime/CURRENT.json'
 
 
-def process_identity(pid: int) -> dict | None:
-    try:
-        stat = Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()
-        if stat[0] == 'Z':
-            return None
-        return dict(pid=pid, start_ticks=int(stat[19]), boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
-    except (FileNotFoundError, ProcessLookupError, PermissionError):
-        return None
-
-
 def active(record: dict) -> bool:
-    return process_identity(record['pid']) == record.get('process_identity')
-
-
-def tracked_processes():
-    records = []
-    for path in [CURRENT, *CURRENT.parent.glob('PROCESS_*.json')]:
-        if path.exists():
-            record = load(path)
-            if active(record):
-                records.append(record)
-    return records
+    return observed_state(record) == 'RUNNING'
 
 
 def save_current(status=None, *, completed=None, tests=None, next_action=None):
@@ -131,6 +112,7 @@ def start(args):
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
         if child.poll() is not None:
+            publish_terminal(record,CURRENT,returncode=child.returncode)
             raise RuntimeError(f'server exited {child.returncode}; inspect {root / "server.log"}')
         if (root / 'SESSION.json').exists():
             session = load(root / 'SESSION.json')
@@ -147,21 +129,27 @@ def start(args):
 
 
 def stop():
-    matlab_workers = [p for p in tracked_processes() if p.get('kind') == 'MATLAB_SAVED_REPLAY']
+    atomic_json(PROJECT/'state/runtime/STOP_ALL.json',dict(requested_host_monotonic_ns=time.monotonic_ns()))
+    matlab_workers = [p for p in tracked_processes() if p.get('kind') in ('MATLAB_SAVED_REPLAY','NATIVE_LOOPBACK')]
     for record in matlab_workers:
-        atomic_json(Path(record['root']) / 'ABORT.json', dict(reason='operator_cooperative_stop'))
+        name='STOP_REQUEST.json' if record.get('kind')=='NATIVE_LOOPBACK' else 'ABORT.json'
+        atomic_json(Path(record['root']) / name, dict(reason='operator_cooperative_stop'))
     if matlab_workers:
         deadline = time.monotonic() + 20
-        while any(active(p) for p in matlab_workers) and time.monotonic() < deadline:
+        while any(not observed_state(p).startswith('STOPPED') for p in matlab_workers) and time.monotonic() < deadline:
             time.sleep(.1)
-    workers_pending = any(active(p) for p in matlab_workers)
+    workers_pending = any(not observed_state(p).startswith('STOPPED') for p in matlab_workers)
     if not CURRENT.exists():
         return dict(status='INTERRUPTED_OR_UNKNOWN' if workers_pending else
                     ('STOPPED' if matlab_workers else 'NO_OWNED_SESSION'))
-    record = load(CURRENT)
+    record = dict(load(CURRENT),registry_path=str(CURRENT))
     root = Path(record['root'])
     session_path = root / 'SESSION.json'
-    if not active(record):
+    process_state = observed_state(record)
+    if process_state.startswith('UNKNOWN'):
+        atomic_json(root/'STOP_REQUEST.json',dict(reason='operator_stop; process visibility unknown'))
+        return dict(status='INTERRUPTED_OR_UNKNOWN',root=str(root),reason=process_state)
+    if process_state.startswith('STOPPED'):
         state = load(session_path).get('status') if session_path.exists() else 'UNKNOWN'
         return dict(status='STOPPED' if not workers_pending and state in ('STOPPED', 'STARTUP_FAILED_NO_RF')
                     else 'INTERRUPTED_OR_UNKNOWN', root=str(root))
@@ -169,6 +157,7 @@ def stop():
     deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
         if session_path.exists() and load(session_path).get('status') == 'STOPPED' and not active(record):
+            publish_terminal(record,CURRENT,observation='ORIGIN_PID_MISSING_OR_REUSED')
             return dict(status='INTERRUPTED_OR_UNKNOWN' if workers_pending else 'STOPPED',
                         root=str(root), receipt=str(root / 'RECEIPT.json'))
         time.sleep(0.1)
@@ -239,6 +228,10 @@ def main():
         elif args.command in ('resume-check', 'recover-docs'):
             result = checkpoint.restore_documents() if args.command == 'recover-docs' else checkpoint.resume_check()
             result['currently_owned_processes'] = tracked_processes()
+            unknown = [row for row in result['currently_owned_processes'] if row['process_observation'].startswith('UNKNOWN')]
+            if unknown:
+                result['status']='REVIEW_REQUIRED'
+                result['mismatches'].extend('process_visibility:'+row['process_observation'] for row in unknown)
             if CURRENT.exists():
                 record = load(CURRENT)
                 session = Path(record['root']) / 'SESSION.json'

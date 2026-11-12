@@ -12,6 +12,7 @@ import uuid
 from ..storage import PROJECT, REPO, atomic_bytes, atomic_json, checked, descriptor, load, sha256
 from ..capture.replay import read_manifest, read_entry
 from ..cli import process_identity
+from ..processes import publish_terminal
 from scripts.helix_host.common import MATLAB
 
 
@@ -75,6 +76,7 @@ def redecode(manifest_path: Path, root: Path, *, copies=2):
     command = [str(MATLAB), '-batch', f"addpath('{quote(REPO/'matlab')}');helix_isac_stream_worker('{quote(root/'WORKER_CONFIG.json')}');"]
     atomic_json(root/'COMMAND.json', dict(argv=command, hardware_accessed=False, rf_operations=0))
     process = None
+    registry = registry_path = None
     rows = []
     complete = False
     def wait_json(path, timeout):
@@ -94,7 +96,8 @@ def redecode(manifest_path: Path, root: Path, *, copies=2):
                                        env=dict(os.environ, MATLAB_PREFDIR=str(root/'matlab_preferences')))
             registry = dict(pid=process.pid, process_identity=process_identity(process.pid),
                             root=str(root), kind='MATLAB_SAVED_REPLAY', hardware_accessed=False)
-            atomic_json(PROJECT/f'state/runtime/PROCESS_{session_id}.json', registry)
+            registry_path=PROJECT/f'state/runtime/PROCESS_{session_id}.json'
+            atomic_json(registry_path, registry)
             atomic_json(root/'PROCESS.json', registry)
             ready = wait_json(root/'READY.json', 120)
             if ready.get('decoder_initializations') != 1:
@@ -153,3 +156,5 @@ def redecode(manifest_path: Path, root: Path, *, copies=2):
             atomic_json(root/'DECODE_RECEIPT.json', dict(status='FAILED' if not process or process.poll() is not None else 'INTERRUPTED_OR_UNKNOWN',
                         completed_jobs=rows, hardware_accessed=False, rf_operations=0,
                         process_still_running=bool(process and process.poll() is None)))
+        if process is not None and registry is not None and process.poll() is not None:
+            publish_terminal(registry,registry_path,returncode=process.returncode)

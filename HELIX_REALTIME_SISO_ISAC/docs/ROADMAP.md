@@ -8,12 +8,12 @@
 | H3 Canonical Camera TX encoding | Host prepare＋常駐 process 兩 job 通過 | 尚未接上 live TX；canonical backend 仍逐 TB 建 nrDLSCH，max 12 finite jobs |
 | H4 Persistent Host decoder | 有限 2-job replay 通過 | 既有 worker max 12；無限 job／排程與新 raw acquisition 尚待擴展 |
 | H5 Sensing processing | Synthetic 座標／拒絕 gates 通過 | 實測 RF tick、sequence、epoch、相位與 leakage qualification 尚缺 |
-| P1 Persistent native TX/RX | guard 候選 16/16 synthetic 通過；native owner 待實作 | 保留 lease、completion、fault、first error、單 socket ownership |
+| P1 Persistent native TX/RX | guard 16/16；loopback owner 10/10 真實 Host UDP／synthetic peer 通過 | 尚無 physical entry；補 Board Lease、BOOT/session、readback/E1 與新授權 |
 | P2 多框 RTL／packet metadata | 待設計 | 隔離候選、固定回歸、CDC、routed timing；不得覆寫 P3 BOOT |
 | R1 Conducted bounded session | 未授權／未執行 | 新 session/BOOT/recovery、明確時長與 TX/RX 上限、停止契約 |
 | R2 OTA Camera＋fan sensing | 未授權／未執行 | 真實 live video／RF bypass、phase qualification、fan 四階段與實測 metrics |
 
-下一個可自主工作：audit native runner initialization／cleanup 的所有副作用，實作可重用 session owner 與 finite multi-grid 的隔離 Host contract；沿用已完成的有限常駐 encoder。詳見 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。不能直接把第三框塞進現有 P3 adapter。
+下一個可自主工作：將 loopback native capture 綁定到新鮮常駐 decoder／Dashboard，保持 Synthetic 與 Saved RF 來源分開；再擴展 runtime jobs／多 TB frame assembly、RX metadata 與硬體 entry gates。詳見 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。不能直接把第三框塞進現有 P3 adapter。
 
 下一次 RF 以前，至少先提供可審查的固定 candidate source／binary identity、測試報告與單一有界操作提案。RF 許可不會由 Host 測試或 goal mode 自動取得。教授 demo 的最終 RF 指令尚未存在，當前 runbook 明確限 Host。
 
