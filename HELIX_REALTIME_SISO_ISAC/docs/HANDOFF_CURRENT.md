@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T01:46:23.599347+08:00；狀態：**ACTIVE**；generation：`20261113T014623_131632c2`。
+更新：2026-11-13T01:57:21.589811+08:00；狀態：**ACTIVE**；generation：`20261113T015721_14944858`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：有限 loopback capture→新鮮 decoder→同批次 Dashboard 已接通，接續多 TB 與 runtime stream
+目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：多 TB native→新鮮decode→同批次顯示已驗證，接續 runtime acquisition/decode overlap
 
 已完成：
 
@@ -22,7 +22,12 @@
 - Native 2 raw→2 CRC/TB/JPEG→同批次 desktop 與390px Chrome逐張 onload／camera bypass；CLI synthetic start/status/stop/resume 通過
 - Saved RF 共用引擎回歸：2 jobs CRC PASS、1 historical acquisition、1 completed frame；同批次 Chrome 顯示通過
 - 混用 decode roots 的舊總索引已另存更正並撤換，原檔保留；驗證器會拒絕 raw/JPEG 相同但批次不同
-- 最終 70/70 Host/network 通過；44 owned registry records 皆終止、6 歷史 descriptors 未變；新 RF／部署／板卡命令各0
+- 前一輪 70/70 Host/network 通過；44 owned registry records 皆終止、6 歷史 descriptors 未變；新 RF／部署／板卡命令各0
+- 本機 finite capture/decode/display 恢復 commit 08d4d481f8391894e4017f0b4336e8f5c0c7afdb 已保存；無 push，commit 後 checkpoint 已刷新
+- Camera job 逐 TB 平坦化已接 native，原P0 index與所有waveform保留、最多12 TB且超額在network前拒絕；舊單TB manifests相容
+- 兩張各3TB合成JPEG：一次encoder process／2frame jobs、native一次初始化／7TX／6RX／6raw，10/10 loopback情境通過
+- 新鮮MATLAB 6/6 CRC/TB SHA、2完整JPEG；每張PENDING/PENDING/COMPLETE，桌面與390px同批次onload綁3個fragment
+- 實際decoded TB out-of-order／缺片不補圖後框恢復與80/80 Host/network通過；56 registry records終止、6歷史descriptors不變；新RF/部署/板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -36,20 +41,29 @@
 - DECODE_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/persistent_decode_003/DECODE_RECEIPT.json`
 - SAVED_DISPLAY_TRACE_001：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SAVED_DISPLAY_TRACE_001.json`
 - LIFECYCLE_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_cli_lifecycle_001/LIFECYCLE_RECEIPT.json`
-- HOST_NETWORK_TESTS_017：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_017.json`
 - CAPTURE_STREAM_FINAL_AUDIT_001：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CAPTURE_STREAM_FINAL_AUDIT_001.json`
 - NATIVE_CAPTURE_DECODE_BROWSER_CORRECTION_001：SUPERSEDED_MIXED_DECODE_ROOTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/NATIVE_CAPTURE_DECODE_BROWSER_CORRECTION_001.json`
+- Synthetic JPEG fixture：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_camera_001/FIXTURE_RECEIPT.json`
+- Persistent canonical encoder：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_encode_001/ENCODE_RECEIPT.json`
+- Native loopback suite：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_native_001/NATIVE_SESSION_TESTS.json`
+- Explicit six-grid input：PINNED_INPUT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_capture_input_001.json`
+- Fresh persistent decoder：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_decode_001/DECODE_RECEIPT.json`
+- Exact-batch desktop display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MULTITB_DISPLAY_TRACE_001.json`
+- Exact-batch 390px display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MULTITB_MOBILE_DISPLAY_TRACE_001.json`
+- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_018.json`
+- Historical/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MULTITB_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
-- 真實手機／平板 LAN、CA trust 與 getUserMedia 尚未現場驗證；Camera queue 尚未接到 acquisition/RF
-- Native importer 目前要求一 TB per Camera job；跨 TB assembler 已有 Host 測試，實際 native 多 TB capture→新鮮解碼尚待整合
-- Native max14 measured、encoder/decoder max12 finite jobs；尚非 acquisition 與 decode 同時運行，runtime dynamic jobs／長期 spool與身分集合需另做有界管理
-- Native owner 只有 loopback entry；physical Board Lease／本次授權／BOOT-session-recovery／NIC-MTU／E1-readback gates 待實作驗證
-- 多框 RTL／FIFO／RFDC／CDC／routed timing 未合格；RX wire 缺 RF sample ticks／sequence／sync-CFO-CPE-NCO epoch
-- Data-aided mapping、phase coherence、leakage/range 校準、OTA camera video／fan RD 與實測 fps/goodput/latency 未驗收
+- 真正手機／平板 LAN、CA trust 與 getUserMedia 尚未現場驗證；Camera queue 尚未接到 acquisition/RF
+- 目前先保存所有 native capture 再解碼；尚未實作 READY 後 runtime raw submit、acquisition/decode overlap與有界backpressure
+- Native max14 measured、整合decoder max12 TB；dynamic jobs／長期spool、身分集合與資源管理仍需有界設計
+- MATLAB process／profile初始化重用，不代表canonical nrDLSCH／nrDLSCHDecoder物件已跨TB重用；需保留DSP等價回歸
+- Native owner只有loopback entry；physical Board Lease／本次授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
+- 多框RTL／FIFO／RFDC／CDC／routed timing未合格；RX wire缺RF sample ticks／sequence／sync-CFO-CPE-NCO epoch
+- Data-aided mapping、phase coherence、leakage/range校準、OTA camera video／fan RD與實測fps/goodput/latency未驗收
 
-下一個安全動作：先完成 native 多 TB Camera job 的平坦化與每 TB transaction/fragment attribution，再用新鮮 MATLAB 與同批次 browser 驗證；其後設計 runtime bounded jobs。不做 RF／部署。
+下一個安全動作：先audit並抽出可在READY後submit新raw的常駐decoder controller，沿用既有DSP與source gates；再接native逐grid發佈與有界backpressure，驗證capture/decode overlap與stop。仍限Host/loopback，不做RF/部署。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

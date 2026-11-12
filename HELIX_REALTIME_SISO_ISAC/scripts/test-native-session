@@ -12,6 +12,7 @@ from helix_isac.capture.native_build import build_session
 from helix_isac.storage import atomic_json,descriptor,checked,load,sha256
 from helix_isac.cli import process_identity
 from helix_isac.processes import publish_terminal
+from helix_isac.communication.encoded import encoded_transactions
 from native_udp_emulator import ProtocolPeer,identity_rx
 
 p=argparse.ArgumentParser(description=__doc__)
@@ -38,13 +39,13 @@ def preserve_failure(kind,value,traceback):
         error=f'{kind.__name__}: {value}',completed_scenarios=results,hardware_accessed=False,rf_operations=0))
     sys.__excepthook__(kind,value,traceback)
 sys.excepthook=preserve_failure
-binary=args.binary.resolve() if args.binary else build_session(root/'build')
-plan=load(args.profile_plan);encoded=load(args.encoder_receipt)
-if encoded['status']!='PASS' or len(encoded['jobs'])!=2:raise ValueError('two verified Camera encoder jobs required')
-waves=[row['waveforms'][0] for row in encoded['jobs']]
-for item in waves:checked(item,size=97440)
+plan=load(args.profile_plan)
+transactions=encoded_transactions(args.encoder_receipt)
+waves=[row['tx_waveform'] for row in transactions]
+if len(waves)<2:raise ValueError('full stop-boundary suite requires 2..12 measured TBs')
 priming=descriptor(checked(plan['resolved']['artifacts']['canonical_waveform.bin'],args.profile_plan.parent,size=97440))
 ssb=descriptor(checked(plan['resolved']['artifacts']['ssb.txt'],args.profile_plan.parent))
+binary=args.binary.resolve() if args.binary else build_session(root/'build')
 scenarios=['success','timeout_no_data','timeout_partial','p3_starvation','lost_status_reply','stop_after_first',
            'stop_before_session','stop_after_priming','reject_physical_endpoint','reject_wrong_source_sha']
 for scenario in scenarios:
@@ -55,7 +56,7 @@ for scenario in scenarios:
             data_port=peer.ports['data'],control_port=peer.ports['control'],metadata_port=peer.ports['metadata'],
             priming=priming,ssb=ssb,measured=waves)
         if scenario=='reject_physical_endpoint':config['peer_ip']='192.0.2.1'
-        if scenario=='reject_wrong_source_sha':config['measured']=[dict(waves[0],sha256='0'*64),waves[1]]
+        if scenario=='reject_wrong_source_sha':config['measured']=[dict(waves[0],sha256='0'*64),*waves[1:]]
         atomic_json(run/'CONFIG.json',config)
         if scenario=='stop_before_session':(run/'STOP_REQUEST.json').touch(exist_ok=False)
         with (run/'native.stdout').open('xb') as out,(run/'native.stderr').open('xb') as err:
@@ -101,8 +102,8 @@ for scenario in scenarios:
         raise AssertionError('control/data socket was replaced per grid')
     if peer.rx_enabled:raise AssertionError('RX cleanup not observed by emulator')
     if scenario=='success':
-        assert process.returncode==0 and result['status']=='COMPLETE' and result['completed_grids']==2
-        assert result['tx_reservations']==3 and result['trigger_rx_calls']==2
+        assert process.returncode==0 and result['status']=='COMPLETE' and result['completed_grids']==len(waves)
+        assert result['tx_reservations']==len(waves)+1 and result['trigger_rx_calls']==len(waves)
         for i,item in enumerate(waves):
             row=load(run/f'native_run/Grid_{i}.json')
             assert row['p3_output_complete'] and row['transport_status']=='complete' and row['datagrams']==12

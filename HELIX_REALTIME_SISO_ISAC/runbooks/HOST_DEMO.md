@@ -110,3 +110,23 @@ HELIX_REALTIME_SISO_ISAC/scripts/verify-display-trace \
 ```
 
 Dashboard 也接受這個 decoded manifest：把 `helix-isac start --manifest` 指到它，畫面應顯示 SYNTHETIC UDP LOOPBACK。`lifecycle-smoke` 同樣接受明確 Host mode。Browser proof 是受控逐影格顯示；加 `--width 390 --height 1200` 可測窄螢幕版面，不能當成實體手機／live fps。完整 source gates、legacy ID 與已保存的更正見 [CAPTURE_STREAM_CONTRACT.md](../docs/CAPTURE_STREAM_CONTRACT.md)。
+
+## 多 TB Host fixture
+
+以下建立新的合成 JPEG；每張跨3 TB，不呼叫實體鏡頭。時間由 Host 模擬 camera headers。所有 root 仍須不存在。
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/create-host-camera-fixture \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_multitb_fixture
+HELIX_REALTIME_SISO_ISAC/scripts/encode-camera-batch \
+  --frame HELIX_REALTIME_SISO_ISAC/results/my_multitb_fixture/camera/HOST_SYNTH_MULTI_TB/0000000000000001/FRAME.json \
+  --frame HELIX_REALTIME_SISO_ISAC/results/my_multitb_fixture/camera/HOST_SYNTH_MULTI_TB/0000000000000002/FRAME.json \
+  --profile-plan HELIX_REALTIME_SISO_ISAC/results/camera_encode_001/plan/plan.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_multitb_encode
+HELIX_REALTIME_SISO_ISAC/scripts/test-native-session \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_multitb_native \
+  --profile-plan HELIX_REALTIME_SISO_ISAC/results/camera_encode_001/plan/plan.json \
+  --encoder-receipt HELIX_REALTIME_SISO_ISAC/results/my_multitb_encode/ENCODE_RECEIPT.json
+```
+
+後續使用上一節 import／decode／browser／verify 指令，把 `my_native_001` 換成 `my_multitb_native`，並為 input／decode／browser／trace 選新名稱。預期6個raw、6個CRC PASS、2完整JPEG；前兩個TB狀態PENDING，第三個COMPLETE。完整 suite 要求2..12個measured TB；Camera jobs 的所有 waveform 都會使用，超額直接拒絕。canonical encoder 仍可為較大的 frame 產生更多 TB，但目前這條 finite decoder 整合上限是12 TB。

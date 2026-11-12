@@ -10,7 +10,7 @@
 
 新 capture ID 使用 `CONFIG_DESCRIPTOR_V1`，由 native config 完整 descriptor 的 canonical JSON SHA 加 grid ordinal 產生。早期 `native_capture_input_001.json` 使用 native result 摘要 SHA；兩個獨立 session 的摘要內容可能完全相同，因此舊 ID 不足以跨 session 唯一辨識。原檔保留，可讀為 `RESULT_DIGEST_LEGACY`；pipeline 依其 pinned config 正規化計數，不能把同 capture 的新舊匯入各算一次。新輸出不再產生舊 ID。
 
-目前 native importer 要求每個 Camera job 只有一個 TB，最多 12 jobs；native owner 最多 14 measured grids。這個有限限制尚未擴為 continuous streaming。
+Native importer 現在經 `communication/encoded.py::encoded_transactions` 將 Camera jobs 依 job／TB 順序平坦化。每個 TB 對應一個 measured native transaction，保留該 frame 的 P0 chunk index、預期 TB、JPEG 與 Camera receipt；waveform 數必須等於 canonical TB 數，不能只取第一個 waveform。最多 12 個平坦化 TB，以符合現有 decoder；超額在 network 以前拒絕，不截斷。native owner 自身上限仍是 14 measured grids，尚未擴為 continuous streaming。早期單 TB manifests 逐欄保持相容，沒有追溯改寫。
 
 ## 共用 decoder 與影格重組
 
@@ -29,3 +29,15 @@
 `results/NATIVE_CAPTURE_DECODE_BROWSER_001.json` 曾錯把 `native_decode_002` 與實際使用 `native_decode_001` 的 browser receipt 合併。原檔沒有覆寫；`NATIVE_CAPTURE_DECODE_BROWSER_CORRECTION_001.json` 標記 `SUPERSEDED_MIXED_DECODE_ROOTS`，替代為 `NATIVE_DISPLAY_TRACE_001.json`。後續正確同批次證據為 `NATIVE_DISPLAY_TRACE_002.json`（桌面）、`NATIVE_MOBILE_DISPLAY_TRACE_001.json`（390px viewport），兩者均使用 `native_decode_002`。390px viewport 不是實體手機／CA／getUserMedia 驗證。
 
 最新 Saved RF 回歸 `persistent_decode_003` 對同一歷史 raw 解碼兩次：2 CRC PASS／1 unique historical acquisition／1 completed frame；第二筆為 duplicate。`SAVED_DISPLAY_TRACE_001.json` 核對這一批的實際 Chrome 顯示。所有本輪 RF operations、deployment、board commands 仍各 0。
+
+## 多 TB 的實際 Host 整合證據
+
+`multitb_camera_001` 是程式生成的兩張 JPEG（6,663／6,704 bytes），每張 3 TB；`FIXTURE_RECEIPT.json` 明確標示 synthetic，時間欄位由 Host 模擬 camera header，不能當成 browser 採樣／RF 延遲。不是實體 Camera 或收到的 RF 影像。
+
+`multitb_encode_001` 在單一 MATLAB process 完成 2 frame jobs／6 TB，worker accepted_count=2。`multitb_native_001` 重用 pinned loopback binary，10/10 情境通過；success 是一次初始化、1 priming＋6 measured、7 TX／6 RX、6 raw grids，各 raw 與自己的 TX 數位模型逐 byte 相等。
+
+`multitb_decode_001` 的新鮮 MATLAB worker accepted_count=6，6/6 CRC/TB SHA PASS；frame 狀態為 `[PENDING,PENDING,COMPLETE] × 2`，只在每張第三個 TB 後交付 JPEG。完成影格含 3 個不同 acquisition/raw/TB 身分與 P0 indexes `[0,1,2]`。桌面與390px viewport 的兩張 onload 都由 `MULTITB_DISPLAY_TRACE_001.json`／`MULTITB_MOBILE_DISPLAY_TRACE_001.json` 核對同一解碼批次。
+
+80 項 Host/network 回歸另包含實際 decoded TB 的 out-of-order 重組，以及故意不送第一張中間片段：第一張不交付參考 JPEG，第二張正常完成，記錄 `superseded_by_complete_frame`（2/3 fragments）。這是離線 delivery 負向測試，沒有另外注入 RF failure。Dashboard queue 的丟棄計數保留；frame assembly 在上游 decoder 驗證後完成，不能把畫面 fanout 的丟棄誤稱 raw loss。
+
+這一批仍先保存完整 native capture，再啟動 decoder／browser。接續工作是 runtime submit、acquisition/decode overlap 與有界資源管理；目前 MATLAB process／profile 初始化重用，不代表 canonical backend 的 `nrDLSCH`／`nrDLSCHDecoder` 物件已跨 TB 重用。

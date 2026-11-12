@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Create two explicit synthetic JPEG Camera frames, each spanning three TBs."""
+import argparse
+import io
+from pathlib import Path
+import sys
+import time
+import numpy as np
+from PIL import Image,ImageDraw
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.communication.camera import CameraIngress
+from helix_isac.storage import atomic_json,descriptor,load
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+args=p.parse_args()
+root=args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):
+    raise ValueError('fixture root must be inside subproject results')
+root.mkdir(parents=True,exist_ok=False)
+camera=CameraIngress(root/'camera');frames=[]
+for ordinal,seed in enumerate((4900,4901)):
+    image=Image.fromarray(np.random.default_rng(seed).integers(0,256,(90,160,3),dtype=np.uint8))
+    draw=ImageDraw.Draw(image);draw.rectangle((0,0,159,30),fill='#173c39')
+    draw.text((5,3),'HOST SYNTHETIC',fill='white')
+    draw.text((5,16),'MULTI TB '+str(seed),fill='white')
+    out=io.BytesIO();image.save(out,format='JPEG',quality=60)
+    camera.submit(out.getvalue(),source_id='HOST_SYNTH_MULTI_TB',frame_id=ordinal+1,
+                  camera_unix_ns=time.time_ns(),camera_performance_ms=time.monotonic()*1000)
+    path=root/'camera/HOST_SYNTH_MULTI_TB'/f'{ordinal+1:016d}'/'FRAME.json'
+    frame=load(path)
+    if len(frame['transport_blocks'])!=3:
+        raise ValueError('fixture no longer spans exactly three TBs; inspect JPEG encoder version')
+    frames.append(dict(receipt=descriptor(path),frame_id=frame['frame_id'],
+                       jpeg_sha256=frame['jpeg_sha256'],tb_count=len(frame['transport_blocks'])))
+    if ordinal==0:time.sleep(.06)  # Exercise the real ingress rate gate.
+atomic_json(root/'FIXTURE_RECEIPT.json',dict(status='PASS',schema='HELIX_SYNTHETIC_CAMERA_FIXTURE_V1',
+    scope='programmatically generated Host JPEGs; no physical camera, browser capture or RF',
+    seeds=[4900,4901],frames=frames,source=descriptor(Path(__file__)),
+    camera_ingress=camera.status(),hardware_accessed=False,rf_operations=0))
+print(root/'FIXTURE_RECEIPT.json')

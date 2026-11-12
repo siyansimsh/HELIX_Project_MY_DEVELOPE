@@ -6,7 +6,7 @@ import json
 from .contracts import SYNTHETIC_UDP, validate_phy
 from .models import IDENTITY_MODEL, identity_rx
 from ..storage import atomic_json, checked, descriptor, load, sha256
-from tools.helix_isac_demo.framing import pack_frame_tbs
+from ..communication.encoded import encoded_transactions
 
 
 def canonical_capture_id(config_descriptor: dict, ordinal: int) -> str:
@@ -36,10 +36,8 @@ def native_inputs(tests_path: Path, run_root: Path, *, identity_scheme='CONFIG_D
     validate_phy(phy)
     if profile_plan['resolved']['rf']['center_frequency_mhz'] != 4900:
         raise ValueError('native profile is not exact 4.900 GHz')
-    encoded = load(checked(tests['encoder_receipt']))
-    if encoded.get('status') != 'PASS' or not 1 <= len(encoded['jobs']) <= 12:
-        raise ValueError('finite canonical Camera encoder proof required')
-    count = len(encoded['jobs'])
+    transactions = encoded_transactions(checked(tests['encoder_receipt']))
+    count = len(transactions)
     expected = dict(status='COMPLETE', scope='SYNTHETIC_UDP_LOOPBACK_ONLY', initializations=1,
                     tx_reservations=count+1, trigger_tx_calls=count+1, trigger_rx_calls=count,
                     completed_grids=count, sockets_closed=True, hardware_accessed=False, rf_operations=0)
@@ -62,28 +60,13 @@ def native_inputs(tests_path: Path, run_root: Path, *, identity_scheme='CONFIG_D
     if identity_scheme not in ('CONFIG_DESCRIPTOR_V1','RESULT_DIGEST_LEGACY'):
         raise ValueError('unsupported native capture identity scheme')
     inputs = []
-    last_frame_id = -1
-    for index, job in enumerate(encoded['jobs']):
-        if job.get('ordinal') != index or len(job['waveforms']) != 1:
-            raise ValueError('this native capture contract requires ordered one-TB frame jobs')
-        tx = job['waveforms'][0]
+    for index, transaction in enumerate(transactions):
+        tx = transaction['tx_waveform']
         if config['measured'][index] != tx or peer['tx'][index+1]['sha256'] != tx['sha256'] or \
            peer['tx'][index+1]['rx_enabled'] is not True:
             raise ValueError('measured TX reservation identity mismatch')
         tx_bytes = checked(tx, size=97440).read_bytes()
-        frame_path = checked(job['frame']['receipt'])
-        frame = load(frame_path)
-        if frame.get('schema') != 'HELIX_CAMERA_FRAME_V1' or frame.get('rf_transmitted') is not False or \
-           (frame['frame_id'], frame['source_id'], frame['jpeg_sha256']) != \
-           (job['frame']['frame_id'], job['frame']['source_id'], job['frame']['jpeg_sha256']):
-            raise ValueError('camera/encoder identity mismatch')
-        if frame['frame_id'] <= last_frame_id:
-            raise ValueError('native Camera wire frame IDs must be increasing within this session')
-        last_frame_id = frame['frame_id']
-        expected_tbs = pack_frame_tbs(frame['frame_id'], frame['camera_unix_ns'], checked(frame['jpeg']).read_bytes())
-        if len(expected_tbs) != 1 or len(frame['transport_blocks']) != 1 or \
-           checked(frame['transport_blocks'][0], size=2688).read_bytes() != expected_tbs[0]:
-            raise ValueError('camera payload does not bind the canonical TB')
+        frame = transaction['frame']
         grid_path = run_root/f'native_run/Grid_{index}.json'
         grid = load(grid_path)
         if grid.get('schema') != 'HELIX_NATIVE_GRID_V1' or grid.get('source_kind') != SYNTHETIC_UDP or \
@@ -103,9 +86,9 @@ def native_inputs(tests_path: Path, run_root: Path, *, identity_scheme='CONFIG_D
             f'NATIVE_LOOPBACK_{row["native_receipt"]["sha256"][:16]}_G{index}'
         inputs.append(dict(capture_id=capture_id, source_kind=SYNTHETIC_UDP,
             raw=grid['raw'], grid_receipt=descriptor(grid_path), tx_waveform=tx,
-            expected_tb_post_decode=frame['transport_blocks'][0], expected_p0_chunk_index=0,
+            expected_tb_post_decode=transaction['expected_tb'], expected_p0_chunk_index=transaction['chunk_index'],
             expected_jpeg_post_decode=frame['jpeg'], expected_frame_id=frame['frame_id'],
-            camera_frame=job['frame']['receipt'], rf_ticks=None, phase_epoch=None))
+            camera_frame=transaction['frame_receipt'], rf_ticks=None, phase_epoch=None))
     public = profile_path.parent/'profile'
     profile = dict(id='QPSK_490_RX72X', phy=phy, public_dir=str(public),
                    public_phy_sha256=sha256(public/'public_phy.mat'), ptrs_sha256=sha256(public/'ptrs.mat'))

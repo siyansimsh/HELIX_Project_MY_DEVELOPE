@@ -22,3 +22,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 已新增只接受 loopback 的 native Session owner，10 個真實 Host UDP／synthetic peer 情境通過；來源與限制見 [NATIVE_SOURCE_AUDIT.md](docs/NATIVE_SOURCE_AUDIT.md)。這仍不是實板 RF 入口。
 
 有限 native capture → 新鮮常駐 MATLAB decode → CRC/TB/JPEG → Dashboard 已接通，並有同批次桌面／390px Chrome 顯示證據。來源與多 TB attribution／更正規則見 [CAPTURE_STREAM_CONTRACT.md](docs/CAPTURE_STREAM_CONTRACT.md)。尚未接上 runtime acquisition 或真實相機 RF。
+
+多 TB 也已完成 Host 整合：兩張各3 TB的合成 JPEG，6/6 fresh CRC／2完整frame／桌面及390px同批次顯示通過，80項Host/network回歸通過。接續 runtime submit／acquisition-decode overlap；仍不是 continuous RF 資格。

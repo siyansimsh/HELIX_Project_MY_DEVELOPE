@@ -12,3 +12,4 @@
 - 曾觀察 localhost socket 在 restricted executor 被拒絕；改在已允許的 native Host 執行 loopback 測試。未改防火牆、系統 trust store 或板卡網路設定。
 - 2026-11-13：Saved RF／synthetic capture 共用 decoder controller 與 canonical frame assembler；來源 mode 從驗證過的 manifest 衍生，逐片段綁定 frame，不將 pending／duplicate 算成 CRC failure。
 - Native capture ID 改綁 config descriptor；舊摘要 SHA ID 保留為 legacy，計數依 pinned config 正規化。同 raw 的不同 decode root 不能合併為同批次顯示證據；錯誤總索引另存更正，原檔保留。
+- 2026-11-13：Camera frame job 與 native measured grid 分開計數；每個 canonical TB／waveform 都進交易清單，原 P0 chunk index 保留。以12個 flattened TB 為目前整合上限，超額在 network 前拒絕，不丟棄其餘 waveform。兩張3-TB合成 JPEG 的新鮮 decode／browser proof 完成；原單 TB receipts 保持相容。

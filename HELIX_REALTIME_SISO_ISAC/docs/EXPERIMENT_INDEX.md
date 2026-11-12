@@ -220,3 +220,29 @@ PASS：CLI stop 透過 admission lock／STOP_REQUEST 結束 native batch，只�
 `NATIVE_CAPTURE_DECODE_BROWSER_001.json` 原 PASS 總索引混用了不同 decode roots，已被上列 correction 明確撤換，不能再作為同批次證據。個別 decode／browser 原始收據均保留。其正確配對由 `NATIVE_DISPLAY_TRACE_001.json` 重驗，最新桌面／窄螢幕配對是上列 `_002`／`MOBILE_001`。
 
 固定歷史 claims 未重跑；同 raw 的不同 decode jobs 不增加 acquisition。所有 decoder source、worker／public PHY identity 與 terminal witness 以各 decode root 實際保存收據為準；後續來源 gate 強化由 70 項回歸覆蓋。詳見 [CAPTURE_STREAM_CONTRACT.md](CAPTURE_STREAM_CONTRACT.md)。
+
+## 2026-11-13 多 TB native capture／fresh decode／display 單元
+
+範圍：程式生成的 synthetic JPEG，真實 localhost UDP sockets／synthetic peer；沒有實板／RF／實體手機，沒有改 shared production source 或舊收據。
+
+| 證據 | 路徑（results/） | 結果 | SHA-256 | bytes |
+|---|---|---|---|---|
+| Synthetic JPEG fixture | `multitb_camera_001/FIXTURE_RECEIPT.json` | PASS; 2 generated JPEGs, 3 TB each | `f9335747968a4c3b2b7de90df26d8cf81bc0f00d8809bc17fee796298be321e8` | 2260 |
+| Persistent canonical encoder | `multitb_encode_001/ENCODE_RECEIPT.json` | PASS; 2 frame jobs / 6 TBs, accepted_count=2 | `e5b620cd199291cd1f0c82e157037767dabf5d56eae93d4790f71e52fe4f7c34` | 3550 |
+| Native loopback suite | `multitb_native_001/NATIVE_SESSION_TESTS.json` | PASS; 10/10 scenarios, success 7 TX / 6 RX | `a2da1362e1971db326cdcab53fa3d7e352a3257de973be9e55efede84814ed41` | 6918 |
+| Explicit six-grid input | `multitb_capture_input_001.json` | PINNED_INPUT; indexes 0,1,2 / 0,1,2 | `ff0cc5719d740fc588f24ae2324c711e8f71dbc67598c00ae0580c89998bc82b` | 15537 |
+| Fresh persistent decoder | `multitb_decode_001/DECODE_RECEIPT.json` | PASS; 6/6 CRC/TB, 2 JPEGs, accepted_count=6 | `dc5dd47d0ca67e84e035cf36b325a3744af0dce89e2165daff31e6683cac1826` | 4192 |
+| Exact-batch desktop display | `MULTITB_DISPLAY_TRACE_001.json` | PASS; 2 frames, 3 source fragments each | `aba42475cd54831d739e060ea0dfafcd6d42fa661f732d393ac177fc08736263` | 4632 |
+| Exact-batch 390px display | `MULTITB_MOBILE_DISPLAY_TRACE_001.json` | PASS; 2 frames, viewport only | `164df801563af67d5bcbe1fd27714c6a1809ba58893e6232c426485ecb885814` | 4639 |
+| Final Host/network regression | `HOST_NETWORK_TESTS_018.json` | PASS; 80/80 | `bea6e00f4f7186eed24fb6fb7ef5e9e25fc9f23c296cd8d5752281561297f18f` | 251 |
+| Historical/process audit | `MULTITB_FINAL_AUDIT_001.json` | PASS; 6 historical descriptors unchanged, 56 terminal registry records | `5796ac400112afc49707ee1895bd1f1227c4be7068be6e4d7aacc0346b7b1d3f` | 11921 |
+
+Native binary 仍是 `native_build_005/isac_native_loopback`，BUILD_RECEIPT SHA `5e45f6130f13ca127fc1636c0962cd19fd485ca4baa9ebdf1601d04d2589e8e3`；沒有 rebuild/reflash 或放寬25ms P3 gate。Native suite 使用完整的6個waveforms，成功時一次初始化／1 priming＋6 measured，停止／fault情境不重試。
+
+新 source 為 `communication/encoded.py`，沿用 canonical frame/TB parser，沒有複製 encoder 或 DSP。舊單 TB capture manifests 逐欄仍可讀。
+
+桌面／窄螢幕的兩張 JPEG SHA：`e01b0cb8c2004df8be410aac268403874ef13291544a2863fd9b56d1a44516a8`、`3f2c9d343311e531ca9937188e56f9c53339308521a9f745817d0eb138a0081c`。每張各3個raw/TB來源；6個CRC均在各自新fresh job通過。
+
+離線負向以實際 decoded TBs 不送 frame1 的中間片段：frame1不交付、frame2完成，frame gap為2/3 fragments superseded；不是RF CRC failure。Out-of-order delivery亦保持原始chunk attribution。
+
+仍是 capture 全部保存後才啟動 decode／browser。不能據此宣告 runtime streaming、live fps、RF coherence 或實測RD。下一單元接 runtime submit／acquisition-decode overlap與bounded backpressure。
