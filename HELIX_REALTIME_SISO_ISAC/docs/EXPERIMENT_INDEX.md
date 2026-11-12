@@ -356,3 +356,37 @@ native runtime9個邊界情境使用已保存encoder jobs，CRC未評估；只�
 新binary SHA `84176d9ff8fb3c009ab8afe83f021376d706af01cfa1b7b040572ab8169dd663`。共用MATLAB／lib／include／RTL未改，generated decoder overlay的原DSP本文逐byte相同；執行source archives保留當時版本，不以最後checkout替代。六個歷史descriptors與原已消耗claims未重跑，新RF／部署／板卡命令各0。
 
 完整契約、Host metrics分母、限制與production coordinator下一步見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)。
+
+## 2026-11-13 共用RuntimeCoordinator／CLI／HTTPS service單元
+
+範圍：有限Host service、正式HTTPS getUserMedia／capture／upload UI的Chrome假裝置、實際localhost native／MATLAB與同批次來源；不是實體手機、RF或無限串流。listener綁0.0.0.0，測試client只連本機127.0.0.1及Host自身192.168.50.227，沒有系統／裝置trust安裝。
+
+| 證據 | 路徑（results/） | 結果 | SHA-256 | bytes |
+|---|---|---|---|---|
+| Empty service normal END | `coordinator_empty_001/RUNTIME_RECEIPT.json` | COMPLETE_NO_INPUTS; priming1 / measured0 | `8f3ed91a3d2af0d24337181e9b82d0cf5ce57abb7a654db6eeced23b0faef01f` | 1130 |
+| Empty decoder proof | `coordinator_empty_001/decoder/DECODE_RECEIPT.json` | COMPLETE_NO_INPUTS; 0 accepted / 0 CRC evaluation | `2bd314fa79b42aea9f6e9128aa32f068dd63d5fc9b1b57216b527db74aa67fbc` | 1415 |
+| Actual HTTPS/getUserMedia UI QA | `coordinator_https_001/SERVICE_QA_RECEIPT.json` | PASS; 6 CRC / 6 JPEG / 6 onloads | `ed50599266d34b4d44f3a7acecc9f9ab1d1fd51b0f2886a8efe31f8f533ef720` | 404 |
+| HTTPS role / CA / SAN / TLS bounds | `coordinator_https_001/HTTPS_ACCESS_TESTS.json` | PASS; 11/11; own Host LAN address, no physical client | `d96bea9b2ae81783d60e7afd757c6a485bbaf4abc511b390e16fe1fd396c01de` | 1790 |
+| Synthetic getUserMedia device | `coordinator_https_001/GETUSERMEDIA_DEVICE.json` | fake_device_0; 160x90 / 2fps / secure context | `af858309fa4123f4ff0ddb3eaa32a4cc5af44bc27c739149830a1e0781b0be7e` | 570 |
+| Exact service source/display trace | `coordinator_https_001/SERVICE_DISPLAY_TRACE.json` | PASS; 6/6, first onload before last capture | `64dd8b2fc5bed2d4df3d204160cc61d8bf68f2f997f43ba3f94604f2fe213f22` | 12050 |
+| Actual HTTPS Chrome receipt | `coordinator_https_001/chrome/BROWSER_RECEIPT.json` | PASS; SPKI-scoped QA trust / no virtual time / no RX feeder | `62d4fd16d2ce470ea7cc43e5e53c07026f944a37e0ca80945d659d8498e74a78` | 5488 |
+| Executed service source archive | `coordinator_https_001/SOURCE_ARCHIVE.json` | PINNED; actual run sources before later fixes | `439731c454a775401b6835e72c542ea3cae3f2d7b9c78f3a23b7fcfd0433a154` | 46073 |
+| Monitoring operational snapshot | `coordinator_https_001/STATUS_MONITORING.json` | MONITORING; finite inputs sealed, preview remains independent | `e5effbba841596323911c9087566fd724c099e44389c68f1d641377e772a0592` | 2329 |
+| HTTP control accepted | `coordinator_https_001/HTTP_STOP_ACCEPTED.json` | STOP_REQUESTED; local control role only | `f3cac53b743c1af8051ce3229807a0d90a546a5f38d6dac6bcc415d8d66b7bdd` | 33 |
+| Confirmed service stop | `coordinator_https_001/OPERATOR_STOP.json` | STOPPED; origin supervisor witness published | `ec0fdebc203b439fdac05c79ae8abd5961e1b642919bd4ec1870d2025c73bc94` | 264 |
+| Startup pause / fresh resume lifecycle | `coordinator_lifecycle_001/LIFECYCLE_RECEIPT.json` | PASS; no Camera / encode / RX jobs | `e7e5e4fb80575c59b862839fd1015ad32bac157947adbab78aceba0c0386e221` | 245 |
+| Paused checkpoint recovery | `coordinator_lifecycle_001/RESUME_CHECK_PAUSED.json` | CONSISTENT / PAUSED / owned0 | `adf25fb2bee876bad36c455d8d9b4f4688e9dd2b47e7b68d40f1c1ca5a68785a` | 500 |
+| Refactored multi-TB QA trace | `COORDINATOR_MULTITB_DISPLAY_TRACE_001.json` | PASS; one shared coordinator, 9 CRC / 3 JPEG / 3 onloads | `52661e67a8b3fd90249aec9dd0fca4d40f84848159bd71912b9a8b9985ca1971` | 10925 |
+| Controlled shared-controller fault | `coordinator_fault_001/RUNTIME_RECEIPT.json` | EXPECTED FAILED; original fault retained, all children terminal | `7108aa2d75aaf0f7c8e0f469c250f58085051751fab5b29a1eb9cbc4f686c9b1` | 1172 |
+| Fault native cleanup | `coordinator_fault_001/success/native_run/NATIVE_RECEIPT.json` | STOPPED_BY_REQUEST; first_error / cleanup_error empty | `a01aa78b677ff617b1f2ec50099b25ef12f07cdc66567b41d4a994553b2aa975` | 411 |
+| Finite HTTPS Host metrics | `COORDINATOR_HTTPS_HOST_METRICS_001.json` | 7251 JPEG bytes / 6 frames / 35.729517353s; no RF rate claim | `62efda4bfe1b4fbcbc4ce030106c197cbef0404204fbda90cd58a8646e28e85d` | 3725 |
+| Full Host/network regression | `HOST_NETWORK_TESTS_029.json` | PASS; 148/148 | `7734a3158d6959159f4259ac7481aa5d5349f0f7eb10f9cdbfc815c4fd16aa51` | 252 |
+| Final source/history/process audit | `COORDINATOR_FINAL_AUDIT_001.json` | PASS; registry152 terminal, supervisor4 / child18 witnesses, shared80 / history6 unchanged | `96f1773d0639c438ecb4bc83d97f7e77e4e41fd3642d8288dfaca727d70ac5b3` | 30951 |
+
+HTTPS run的wire IDs為1,10,18,23,33,39，6張均由當次Camera payload編碼後經raw／CRC／P0重組，最後RX後另16次保存的Camera ingress。accepted76 = consumed6 + replaced-before-TX68 + pending2；輸入sealed後沒有增加native TX。Browser leaf SPKI allowlist限新QA profile，Python SSL另驗CA／SAN／served leaf及未信任CA拒絕，不能把這些結果當作手機trust已驗收。
+
+148項回歸含stop發生於preflight期間時拒絕supervisor Popen、1024筆有界onload ledger不被256筆一般event ring擠出、兩個HTTP response強制交錯仍綁自身client event，以及合法大JPEG整張budget拒絕／0 staging。正常空END不產生REPLAY_MANIFEST，0 CRC evaluation不等於CRC failure。Controlled fault的FAILED是指定controller故障；native正常停止、peer RX disabled與worker ABORT狀態分別保留。
+
+Detached supervisor由origin PID missing/reused witness確認，OS returncode可能N/A，不捏造0；child wait/poll exit code另有實際witness。registry152是當前registry rows，另外逐一核對四個獨立service roots的supervisor及本輪18個child witnesses，不把它當成152個本輪新程序。六組source archives保留當時版本；共用MATLAB／lib／include未改，synthetic peer原文逐byte相同，沒有native rebuild或RF／部署／板卡命令。
+
+原runtime_camera_001的6 decoded／5 onload與frame16 UNKNOWN保持原判讀；新service 6／6不追溯證明舊根因已修復。完整生命週期、metrics分母與操作見 [RUNTIME_SERVICE.md](RUNTIME_SERVICE.md)／[runbook](../runbooks/RUNTIME_HOST_SERVICE.md)。

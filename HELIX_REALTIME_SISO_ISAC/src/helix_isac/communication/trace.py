@@ -99,7 +99,8 @@ def verify_live_display(overlap_path: Path, browser_path: Path, output: Path | N
     if service.get('status')!='STOPPED' or service.get('http_thread_alive') or service.get('observer_errors'):
         raise ValueError('Dashboard shutdown/observer failed')
     pipeline=load(checked(service['pipeline_receipt']))
-    last_frame=max(e['host_monotonic_ns'] for e in pipeline['events'] if e['event']=='RX_FRAME_AVAILABLE')
+    last_frame=pipeline['frame']['available_host_ns'] if pipeline.get('frame') else max(
+        e['host_monotonic_ns'] for e in pipeline['events'] if e['event']=='RX_FRAME_AVAILABLE')
     later_camera=[e for e in pipeline['events'] if e['event']=='CAMERA_INGRESS_HOST_ONLY' and e['host_monotonic_ns']>last_frame]
     if not later_camera or browser.get('video_state')!='STALE':raise ValueError('preview bypass after last receive was not observed')
     result=dict(trace,scope='actual real-time Chrome onload before final finite native capture; synthetic peer, no RF qualification',
@@ -119,8 +120,10 @@ def verify_runtime_display(runtime_path: Path,browser_path: Path,output: Path | 
         raise ValueError('runtime Camera TX admission proof required')
     trace=verify_live_display(runtime_path,browser_path,runtime_display_subset=True)
     events=load(root/'RUNTIME_EVENTS.json')['events']
-    ready=[e for e in events if e['event']=='ALL_OWNERS_READY_NO_CAMERA_OR_MEASURED_TX']
-    if len(ready)!=1 or not all(ready[0].get(k) is True for k in ['encoder_ready','decoder_ready','browser_paired']):
+    ready=[e for e in events if e['event'] in ('ALL_OWNERS_READY_NO_CAMERA_OR_MEASURED_TX','SERVICE_READY_NO_CAMERA_OR_MEASURED_TX')]
+    required=['encoder_ready','decoder_ready']
+    if len(ready)==1:required+=['native_ready'] if ready[0]['event'].startswith('SERVICE_') else ['browser_paired']
+    if len(ready)!=1 or not all(ready[0].get(k) is True for k in required):
         raise ValueError('owner readiness without prebound Camera/TX not witnessed')
     from ..capture.runtime import validate_session
     session=validate_session(root/'RUNTIME_SESSION.json')

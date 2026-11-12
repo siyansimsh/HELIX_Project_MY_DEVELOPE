@@ -27,4 +27,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 
 常駐 decoder 提供 READY 後逐筆 publish／collect 與最多2筆 in-flight 回壓；synthetic stream plan 已接通有限 native acquisition／decode 交錯。預編碼的 `live_dashboard_001` 有12/12 CRC／4/4同批次onload，renderer停滯不阻塞acquisition。見 [REALTIME_DASHBOARD.md](docs/REALTIME_DASHBOARD.md) 與 [STREAM_OVERLAP.md](docs/STREAM_OVERLAP.md)。
 
-最新已接上 runtime Camera HTTP upload → canonical encoder → immutable TX ledger → native UDP → 新鮮 decoder／Dashboard：多TB run為9/9 CRC／3張完整JPEG／3個onload，第一張先於最後capture，四actor CLI stop與134項Host/network回歸通過。另一單TB run有6張解碼／5個onload，未顯示分母另列。這仍是有限localhost／synthetic QA，尚未production coordinator／實體手機／RF；max12 TB與長期資源限制保留。見 [RUNTIME_CAMERA_TX.md](docs/RUNTIME_CAMERA_TX.md) 與 [DECODER_SESSION.md](docs/DECODER_SESSION.md)。
+runtime Camera HTTP upload → canonical encoder → immutable TX ledger → native UDP → 新鮮 decoder／Dashboard已接通：原多TB9 CRC／3 onload及另一單TB6 decoded／5 onload分母見 [RUNTIME_CAMERA_TX.md](docs/RUNTIME_CAMERA_TX.md)。
+
+最新已抽成共用`RuntimeCoordinator`，提供`start-runtime/status/stop/pause`，接既有HTTPS與實際getUserMedia／upload頁面。明示Chrome假攝影機run有6/6 CRC／6/6完整影格onload，本機CA／SAN／Host／Origin／角色及startup pause／fresh resume通過，完整148項Host/network回歸通過。仍限finite synthetic loopback，實體手機、RF／RD、max12 TB擴展與長期效能未完成。見 [Runtime service](docs/RUNTIME_SERVICE.md) 與 [操作runbook](runbooks/RUNTIME_HOST_SERVICE.md)。

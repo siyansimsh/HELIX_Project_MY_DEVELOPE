@@ -15,7 +15,7 @@ from . import checkpoint
 from .backend.pipeline import Pipeline
 from .backend.server import create_server, make_credentials
 from .capture.replay import import_single, read_manifest
-from .storage import PROJECT, REPO, atomic_json, descriptor, load
+from .storage import PROJECT, REPO, atomic_json, descriptor, load,checked
 from .processes import process_identity, observed_state, tracked_processes, publish_terminal, registry_records
 
 CURRENT = PROJECT / 'state/runtime/CURRENT.json'
@@ -131,40 +131,103 @@ def start(args):
     raise RuntimeError('startup deadline reached; graceful stop requested; inspect session before retry')
 
 
+def reconcile_current_terminal():
+    if not CURRENT.exists():return
+    record=dict(load(CURRENT),registry_path=str(CURRENT));root=Path(record['root'])
+    session=root/'SESSION.json'
+    if observed_state(record)=='STOPPED_ORIGIN_PID_MISSING_OR_REUSED' and session.exists() and \
+       load(session).get('status') in ('STOPPED','STARTUP_FAILED_NO_RF'):
+        publish_terminal(record,CURRENT,observation='ORIGIN_PID_MISSING_OR_REUSED')
+
+
+def start_runtime(args):
+    admission_started_ns=time.monotonic_ns()
+    from .backend.runtime_coordinator import service_config
+    config=service_config(args.root,args.profile_plan,args.native_binary,max_frames=args.max_frames,max_tbs=args.max_tbs,
+        duration=args.duration,idle=args.idle,bind=args.bind,port=args.port,cert=args.cert,key=args.key,allowed_hosts=args.allowed_host,
+        admission_started_ns=admission_started_ns)
+    if not 0<=args.wait_ready<=180:raise ValueError('wait-ready must be 0..180 seconds')
+    CURRENT.parent.mkdir(parents=True,exist_ok=True)
+    with (CURRENT.parent/'.operation.lock').open('a') as operation:
+        fcntl.flock(operation,fcntl.LOCK_EX|fcntl.LOCK_NB);reconcile_current_terminal()
+        marker=PROJECT/'state/runtime/STOP_ALL.json'
+        if marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=config['admission_started_ns']:
+            raise RuntimeError('operator stop prevents runtime supervisor admission')
+        if tracked_processes():raise RuntimeError('an owned session is running or unknown; use status/stop first')
+        if CURRENT.exists():
+            old=Path(load(CURRENT)['root'])/'SESSION.json'
+            if not old.exists() or load(old).get('status') not in ('STOPPED','STARTUP_FAILED_NO_RF'):
+                raise RuntimeError('previous session termination is unknown')
+        root=Path(config['root']);root.mkdir(parents=True,exist_ok=False)
+        atomic_json(root/'CONFIG.json',config)
+        with (root/'server.log').open('xb') as log:
+            child=subprocess.Popen([sys.executable,str(PROJECT/'scripts/helix-isac'),'_serve-runtime','--config',str(root/'CONFIG.json')],
+                stdout=log,stderr=log,cwd=REPO,start_new_session=True)
+        record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(root),kind='RUNTIME_COORDINATOR',
+            session_id=config['session_id'],hardware_accessed=False)
+        atomic_json(CURRENT,record);atomic_json(root/'PROCESS.json',record)
+        save_current('ACTIVE')
+        atomic_json(root/'LAUNCH_ADMITTED.json',dict(process_identity=record['process_identity'],config=descriptor(root/'CONFIG.json')))
+    # Worker admissions also use .operation.lock; never hold it while waiting.
+    end=time.monotonic()+args.wait_ready
+    while time.monotonic()<end:
+        if child.poll() is not None:
+            publish_terminal(record,CURRENT,returncode=child.returncode)
+            raise RuntimeError('runtime service exited during startup; inspect '+str(root/'server.log'))
+        if (root/'SESSION.json').exists():
+            session=load(root/'SESSION.json')
+            if session['status'] in ('READY','RUNNING','DRAINING','MONITORING'):
+                return dict(status='READY',url=session['url'],root=str(root),credentials_file=session['credentials_file'],
+                    mode=config['mode'],rf_operations=0)
+        time.sleep(.05)
+    return dict(status='STARTING',root=str(root),session_id=config['session_id'],mode=config['mode'],rf_operations=0,
+                next_command='helix-isac status')
+
+
+def serve_runtime(config_path):
+    from .backend.runtime_coordinator import RuntimeCoordinator
+    config=load(config_path);root=Path(config['root']);end=time.monotonic()+10
+    while not (root/'LAUNCH_ADMITTED.json').exists():
+        if time.monotonic()>=end:raise RuntimeError('runtime launcher did not publish enrollment')
+        time.sleep(.01)
+    admission=load(root/'LAUNCH_ADMITTED.json')
+    if admission.get('process_identity')!=process_identity(os.getpid()) or checked(admission['config'])!=config_path.resolve():
+        raise ValueError('runtime supervisor admission identity differs from launcher')
+    coordinator=RuntimeCoordinator(config,checkpoint_callback=save_current)
+    signal.signal(signal.SIGTERM,lambda *_:coordinator.request_stop('SIGTERM cooperative service stop'))
+    signal.signal(signal.SIGINT,lambda *_:coordinator.request_stop('SIGINT cooperative service stop'))
+    result=coordinator.run()
+    if result['status'] in ('FAILED','INTERRUPTED_OR_UNKNOWN'):raise SystemExit(2)
+
+
 def stop():
-    atomic_json(PROJECT/'state/runtime/STOP_ALL.json',dict(requested_host_monotonic_ns=time.monotonic_ns()))
-    matlab_workers = [p for p in tracked_processes() if p.get('kind') in ('MATLAB_SAVED_REPLAY','NATIVE_LOOPBACK','BROWSER_TEST')]
-    for record in matlab_workers:
-        name='ABORT.json' if record.get('kind')=='MATLAB_SAVED_REPLAY' else 'STOP_REQUEST.json'
-        atomic_json(Path(record['root']) / name, dict(reason='operator_cooperative_stop'))
-    if matlab_workers:
-        deadline = time.monotonic() + 20
-        while any(not observed_state(p).startswith('STOPPED') for p in matlab_workers) and time.monotonic() < deadline:
-            time.sleep(.1)
-    workers_pending = any(not observed_state(p).startswith('STOPPED') for p in matlab_workers)
-    if not CURRENT.exists():
-        return dict(status='INTERRUPTED_OR_UNKNOWN' if workers_pending else
-                    ('STOPPED' if matlab_workers else 'NO_OWNED_SESSION'))
-    record = dict(load(CURRENT),registry_path=str(CURRENT))
-    root = Path(record['root'])
-    session_path = root / 'SESSION.json'
-    process_state = observed_state(record)
-    if process_state.startswith('UNKNOWN'):
-        atomic_json(root/'STOP_REQUEST.json',dict(reason='operator_stop; process visibility unknown'))
-        return dict(status='INTERRUPTED_OR_UNKNOWN',root=str(root),reason=process_state)
-    if process_state.startswith('STOPPED'):
-        state = load(session_path).get('status') if session_path.exists() else 'UNKNOWN'
-        return dict(status='STOPPED' if not workers_pending and state in ('STOPPED', 'STARTUP_FAILED_NO_RF')
-                    else 'INTERRUPTED_OR_UNKNOWN', root=str(root))
-    atomic_json(root / 'STOP_REQUEST.json', dict(reason='operator_stop', host_monotonic_ns=time.monotonic_ns()))
-    deadline = time.monotonic() + 20
-    while time.monotonic() < deadline:
-        if session_path.exists() and load(session_path).get('status') == 'STOPPED' and not active(record):
-            publish_terminal(record,CURRENT,observation='ORIGIN_PID_MISSING_OR_REUSED')
-            return dict(status='INTERRUPTED_OR_UNKNOWN' if workers_pending else 'STOPPED',
-                        root=str(root), receipt=str(root / 'RECEIPT.json'))
-        time.sleep(0.1)
-    return dict(status='INTERRUPTED_OR_UNKNOWN', root=str(root), reason='graceful stop not confirmed; no forced kill')
+    CURRENT.parent.mkdir(parents=True,exist_ok=True)
+    with (CURRENT.parent/'.operation.lock').open('a') as operation:
+        fcntl.flock(operation,fcntl.LOCK_EX)
+        atomic_json(PROJECT/'state/runtime/STOP_ALL.json',dict(requested_host_monotonic_ns=time.monotonic_ns()))
+        owned=tracked_processes()
+        for record in owned:
+            name='ABORT.json' if record.get('kind')=='MATLAB_SAVED_REPLAY' else 'STOP_REQUEST.json'
+            atomic_json(Path(record['root'])/name,dict(reason='operator_cooperative_stop'))
+    # Stop requests are fully published before waiting; owners can finish a
+    # pending admission, observe STOP_ALL and clean up without a lock cycle.
+    deadline=time.monotonic()+45
+    while True:
+        reconcile_current_terminal()
+        pending=[p for p in owned if not observed_state(p).startswith('STOPPED')]
+        if not pending or time.monotonic()>=deadline:break
+        if all(observed_state(p).startswith('UNKNOWN') for p in pending):break
+        time.sleep(.1)
+    root=Path(load(CURRENT)['root']) if CURRENT.exists() else None
+    if pending:return dict(status='INTERRUPTED_OR_UNKNOWN',root=str(root) if root else None,
+        reason='cooperative exit not confirmed; no forced kill',pending_processes=pending)
+    if root:
+        session=root/'SESSION.json'
+        if not session.exists() or load(session).get('status') not in ('STOPPED','STARTUP_FAILED_NO_RF'):
+            return dict(status='INTERRUPTED_OR_UNKNOWN',root=str(root),reason='supervisor resource cleanup not confirmed')
+        receipt=next((root/n for n in ['RUNTIME_RECEIPT.json','RECEIPT.json','SESSION.json'] if (root/n).exists()))
+        return dict(status='STOPPED',root=str(root),receipt=str(receipt))
+    return dict(status='STOPPED' if owned else 'NO_OWNED_SESSION')
 
 
 def main():
@@ -184,6 +247,15 @@ def main():
     p.add_argument('--cert', type=Path)
     p.add_argument('--key', type=Path)
     p.add_argument('--allowed-host', action='append')
+    p = sub.add_parser('start-runtime',help='finite Camera service with synthetic loopback native only')
+    p.add_argument('--profile-plan',type=Path,required=True)
+    p.add_argument('--native-binary',type=Path,required=True)
+    p.add_argument('--root',type=Path,required=True)
+    p.add_argument('--bind',default='127.0.0.1');p.add_argument('--port',type=int,default=0)
+    p.add_argument('--cert',type=Path);p.add_argument('--key',type=Path);p.add_argument('--allowed-host',action='append')
+    p.add_argument('--max-frames',type=int,default=12);p.add_argument('--max-tbs',type=int,default=12)
+    p.add_argument('--duration',type=float,default=150);p.add_argument('--idle',type=float,default=45)
+    p.add_argument('--wait-ready',type=float,default=0,help='0 returns STARTING; poll status, or wait up to 180s')
     sub.add_parser('status')
     sub.add_parser('stop')
     sub.add_parser('pause')
@@ -195,10 +267,15 @@ def main():
     p.add_argument('--next')
     p = sub.add_parser('_serve')
     p.add_argument('--config', type=Path, required=True)
+    p = sub.add_parser('_serve-runtime')
+    p.add_argument('--config',type=Path,required=True)
     args = parser.parse_args()
     try:
         if args.command == '_serve':
             serve(args.config)
+            return
+        if args.command == '_serve-runtime':
+            serve_runtime(args.config)
             return
         if args.command == 'import-saved':
             manifest = import_single(args.result, args.output)
@@ -209,7 +286,10 @@ def main():
             with (CURRENT.parent / '.operation.lock').open('a') as operation:
                 fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 result = start(args)
+        elif args.command == 'start-runtime':
+            result=start_runtime(args)
         elif args.command == 'status':
+            reconcile_current_terminal()
             result = dict(owned_processes=tracked_processes(), checkpoint=load(PROJECT / 'state/CHECKPOINT.json')['status'])
             if CURRENT.exists():
                 root = Path(load(CURRENT)['root'])
@@ -217,18 +297,21 @@ def main():
                 if (root / 'SESSION.json').exists():
                     session = load(root / 'SESSION.json')
                     result.update(mode=session.get('mode'), status=session['status'])
+                    if session.get('schema')=='HELIX_RUNTIME_SERVICE_SESSION_V1':
+                        result.update(runtime=session['runtime'],url=session['url'],processing_result=session.get('result'))
+                        receipt_path=root/'dashboard/RECEIPT.json'
+                        if receipt_path.exists():
+                            receipt=load(receipt_path);result.update(video_status=receipt['video_status'],metrics=receipt['metrics'])
                 if (root / 'RECEIPT.json').exists():
                     receipt = load(root / 'RECEIPT.json')
                     result.update({k: receipt[k] for k in ('mode', 'status', 'video_status', 'metrics')})
                     result['terminal'] = receipt.get('terminal')
         elif args.command in ('stop', 'pause'):
-            CURRENT.parent.mkdir(parents=True, exist_ok=True)
-            with (CURRENT.parent / '.operation.lock').open('a') as operation:
-                fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                result = stop()
+            result = stop()
             paused = 'PAUSED' if result['status'] in ('STOPPED', 'NO_OWNED_SESSION') else 'INTERRUPTED_OR_UNKNOWN'
             save_current(paused if args.command == 'pause' else ('ACTIVE' if paused == 'PAUSED' else paused))
         elif args.command in ('resume-check', 'recover-docs'):
+            reconcile_current_terminal()
             result = checkpoint.restore_documents() if args.command == 'recover-docs' else checkpoint.resume_check()
             result['currently_owned_processes'] = tracked_processes()
             unknown = [row for row in result['currently_owned_processes'] if row['process_observation'].startswith('UNKNOWN')]
@@ -254,7 +337,7 @@ def main():
         if result.get('status') in ('REVIEW_REQUIRED', 'INTERRUPTED_OR_UNKNOWN'):
             raise SystemExit(2)
     except (ValueError, OSError, KeyError, RuntimeError) as exc:
-        if args.command == '_serve':
+        if args.command in ('_serve','_serve-runtime'):
             # This entry point has no hardware routes. Preserve startup failures
             # so a dead listener cannot become an unclassified resume state.
             config = load(args.config)

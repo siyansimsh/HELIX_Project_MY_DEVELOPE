@@ -130,6 +130,10 @@ class RuntimeEncoderSession:
         if not self.ready or self.closed or self.complete:raise RuntimeError('encoder is not accepting Camera jobs')
         self.check_stop()
         if self.pending is not None:raise EncoderBackpressure('encoder one-frame in-flight window full')
+        hint=load(Path(frame_path))
+        if hint.get('schema')=='HELIX_CAMERA_FRAME_V1' and hint.get('rf_transmitted') is False and \
+           isinstance(hint.get('transport_blocks'),list) and len(hint['transport_blocks'])>self.max_tbs-self.submitted_tbs:
+            raise EncoderBudget('whole Camera frame exceeds remaining finite encoder budget; no partial admission')
         frame=camera_frame(Path(frame_path));count=len(frame['transport_blocks'])
         if self.submitted>=self.max_frames or self.submitted_tbs+count>self.max_tbs:
             raise EncoderBudget('whole Camera frame exceeds remaining finite encoder budget; no partial admission')

@@ -18,7 +18,7 @@ events=load(root/'RUNTIME_EVENTS.json')['events'];pipeline=load(root/'dashboard/
 frames=[load(checked(x['frame_receipt'])) for x in trace['camera_ingress']]
 start=min(x['host_received_monotonic_ns'] for x in frames)
 validated=[e for e in events if e['event']=='RX_GRID_VALIDATED'];end=max(e['host_monotonic_ns'] for e in validated)
-onloads=[e for e in pipeline['events'] if e['event']=='BROWSER_IMG_ONLOAD_REPORTED']
+onloads=pipeline.get('display_events',[e for e in pipeline['events'] if e['event']=='BROWSER_IMG_ONLOAD_REPORTED'])
 display_end=max(e['host_monotonic_ns'] for e in onloads)
 assert end>start and display_end>start
 window=(end-start)/1e9;display_window=(display_end-start)/1e9

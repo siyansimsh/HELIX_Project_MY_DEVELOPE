@@ -57,4 +57,4 @@ Chrome 登記為 `BROWSER_TEST`，保存 PID／start ticks／boot ID／namespace
 
 ## 後續進度與限制
 
-本文件的 `live_dashboard_001` TX 固定且預編碼；後續 runtime Camera admission 已另完成，詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)，不追溯升級本run。runtime多TB9 CRC／3 onload、四actor stop與134項回歸通過；max12 TB／static native max14／window2及逐TB DSP物件限制仍在。接續production coordinator／HTTPS與長期有界資源。真實手機、physical entry／lease／BOOT session、RTL metadata／相位與 RF sensing 均尚未合格；所有新RF、部署與接線仍需當次明確授權。
+本文件的 `live_dashboard_001` TX 固定且預編碼；後續runtime Camera admission及共用coordinator／CLI／HTTPS已另完成，見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md) 與 [RUNTIME_SERVICE.md](RUNTIME_SERVICE.md)，不追溯升級本run。新getUserMedia假裝置6 CRC／6 onload與148項回歸通過；max12 TB／static native max14／window2及逐TB DSP物件限制仍在。接續Host分階段效能與長期有界資源。真實手機、physical entry／lease／BOOT session、RTL metadata／相位與 RF sensing 均尚未合格；所有新RF、部署與接線仍需當次明確授權。

@@ -4,16 +4,49 @@ import ssl
 import tempfile
 import threading
 import unittest
+import concurrent.futures
 from unittest.mock import Mock
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 from helix_isac.backend.pipeline import Pipeline
 from helix_isac.backend.server import create_server, make_credentials
 from helix_isac.storage import PROJECT
+from helix_isac.backend.live_dashboard import DashboardService
+from helix_isac.backend.pipeline import Event
+from helix_isac.capture.replay import read_manifest
+from unittest.mock import patch
 from test_pipeline import jpeg_bytes
 
 
 class NetworkTests(unittest.TestCase):
+    def test_concurrent_display_callbacks_keep_their_own_request_identity(self):
+        received=[];done=threading.Event();barrier=threading.Barrier(2)
+        def observe(event):
+            received.append(event)
+            if len(received)==2:done.set()
+        with patch('helix_isac.backend.live_dashboard.PROJECT',self.root):
+            service=DashboardService(self.root/'results/concurrent',mode='SAVED_RF_REPLAY',on_display=observe)
+        observation=read_manifest(PROJECT/'results/saved_004_manifest.json')[0]
+        service.pipeline._communication(Event(observation,1));frame=service.pipeline.snapshot()['frame']
+        handler=service.server.RequestHandlerClass;send=handler.send
+        def held(handler_self,*args,**kwargs):
+            result=send(handler_self,*args,**kwargs);barrier.wait(timeout=3);return result
+        try:
+            service.start()
+            def report(client):
+                value={k:frame[k] for k in ['frame_id','jpeg_sha256','raw_sha256','acquisition_id','frame_binding_sha256']}
+                value.update(client_id=client,browser_performance_ms=1)
+                request=Request(service.origin+'/api/display',data=__import__('json').dumps(value).encode(),headers={
+                    'Authorization':'Bearer '+service.credentials['viewer'],'Origin':service.origin,'Content-Type':'application/json'})
+                with urlopen(request,timeout=5) as response:response.read()
+            with patch.object(handler,'send',held),concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                futures=[pool.submit(report,client) for client in ['CLIENT_A','CLIENT_B']]
+                for future in futures:future.result(timeout=5)
+                self.assertTrue(done.wait(3))
+            self.assertEqual({e['client_id'] for e in received},{'CLIENT_A','CLIENT_B'})
+            self.assertEqual(service.pipeline.display_count,2)
+        finally:service.close()
+
     def test_client_disconnect_finishes_response_without_retry(self):
         handler=self.server.RequestHandlerClass.__new__(self.server.RequestHandlerClass)
         handler.send_response=Mock();handler.send_header=Mock();handler.end_headers=Mock()

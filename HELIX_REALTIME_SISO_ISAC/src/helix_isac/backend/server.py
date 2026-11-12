@@ -33,12 +33,17 @@ class BoundedHTTPServer(ThreadingHTTPServer):
     def process_request_thread(self, request, client_address):
         try:
             request.settimeout(5)
+            if isinstance(request,ssl.SSLSocket):
+                try:request.do_handshake()
+                except (ssl.SSLError,TimeoutError,ConnectionError):
+                    self.shutdown_request(request);return
             super().process_request_thread(request, client_address)
         finally:
             self.slots.release()
 
 
 def create_server(pipeline, bind, port, credentials, *, cert=None, key=None, allowed_hosts=None):
+    if bool(cert)!=bool(key):raise ValueError('HTTPS certificate and key must be provided together')
     if bind not in ('127.0.0.1', 'localhost') and not (cert and key):
         raise ValueError('LAN binding requires HTTPS certificate and key')
     hosts = set(allowed_hosts or []) | {'127.0.0.1', 'localhost', socket.gethostname()}
@@ -155,7 +160,7 @@ def create_server(pipeline, bind, port, credentials, *, cert=None, key=None, all
                     pipeline.record('CAMERA_INGRESS_HOST_ONLY', source_id=result['source_id'],
                                     frame_id=result['frame_id'], jpeg_sha256=result['jpeg_sha256'])
                 elif route == '/api/display':
-                    pipeline.browser_display(json.loads(body))
+                    self.display_event=pipeline.browser_display(json.loads(body))
                     result = dict(accepted=True)
                 else:
                     pipeline.stop_event.set()
@@ -171,7 +176,7 @@ def create_server(pipeline, bind, port, credentials, *, cert=None, key=None, all
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(cert, key)
-        server.socket = context.wrap_socket(server.socket, server_side=True)
+        server.socket = context.wrap_socket(server.socket, server_side=True,do_handshake_on_connect=False)
     return server
 
 

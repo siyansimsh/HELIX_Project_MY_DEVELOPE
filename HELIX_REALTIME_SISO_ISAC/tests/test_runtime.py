@@ -42,6 +42,20 @@ class RuntimeAdmissionTests(unittest.TestCase):
             self.assertEqual((s.submitted,s.submitted_tbs),(1,3));self.assertEqual(descriptor(s.root/'ipc/ADMIT_000.json'),pin)
             s.close()
 
+    def test_large_valid_ingress_frame_is_a_whole_budget_rejection_not_worker_failure(self):
+        import io
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d,patch.object(encoder,'PROJECT',Path(d)):
+            root=Path(d);camera=CameraIngress(root/'camera')
+            image=Image.fromarray(np.random.default_rng(4900).integers(0,256,(360,640,3),dtype=np.uint8))
+            out=io.BytesIO();image.save(out,format='JPEG',quality=95)
+            camera.submit(out.getvalue(),source_id='LARGE_CAMERA_FRAME',frame_id=1,camera_unix_ns=1,camera_performance_ms=1)
+            path=camera.take_pending();self.assertGreater(len(load(path)['transport_blocks']),64)
+            s=self.make(root);s.ready=True  # Admission only; no MATLAB process.
+            with self.assertRaises(encoder.EncoderBudget):s.publish(path)
+            self.assertEqual((s.submitted,s.submitted_tbs),(0,0));self.assertFalse((s.root/'inputs').exists());s.close()
+
     def test_global_stop_before_encoder_admission_never_spawns_matlab(self):
         with tempfile.TemporaryDirectory() as d,patch.object(encoder,'PROJECT',Path(d)),patch.object(encoder.subprocess,'Popen') as popen:
             base=Path(d);(base/'state/runtime').mkdir(parents=True);s=self.make(base)

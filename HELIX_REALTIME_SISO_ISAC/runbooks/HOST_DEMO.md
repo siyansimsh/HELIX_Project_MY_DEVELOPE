@@ -210,3 +210,7 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-camera \
 新root必須尚未存在；實際啟動兩個MATLAB process、native與Chrome四actors。每個session總計最多12 TB，超額整張拒絕；這不是production HTTPS／手機入口。`--operator-stop-after-first-frame`與`--operator-stop-before-camera`會實際執行CLI stop，故入口要求沒有其他owned sessions。`--fault-before-camera`為明確故障注入，預期FAILED／非零退出及各actor正常cleanup證據。
 
 用 `scripts/verify-runtime-display --runtime <ROOT>/RUNTIME_RECEIPT.json --browser <ROOT>/chrome/BROWSER_RECEIPT.json --output <NEW_TRACE>`核對來源與實際onloads。它會明列無onload IDs；若需每張全數顯示，另用原`verify-live-display --overlap <ROOT>/RUNTIME_RECEIPT.json`入口，不可只看pipeline PASS。既有單TB run有6 decoded／5 onloads，多TB run則9 CRC／3 decoded／3 onloads。
+
+## 現在可用的獨立runtime服務
+
+`start-runtime`已把同一coordinator接上既有HTTPS／Camera頁面，瀏覽器可獨立操作；上節`test-runtime-camera`現在只加QA callbacks。完整localhost／LAN HTTPS指令、token角色、STARTING觀察／stop／pause／fresh resume與證據路徑見 [RUNTIME_HOST_SERVICE.md](RUNTIME_HOST_SERVICE.md)。新Chrome假裝置經真正getUserMedia／upload頁面有6 CRC／6 onload，仍沒有實體手機或RF驗收。

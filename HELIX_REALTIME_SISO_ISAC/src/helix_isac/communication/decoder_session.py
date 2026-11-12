@@ -292,6 +292,31 @@ class FiniteDecoderSession:
         self.close()
         return self.root/'DECODE_RECEIPT.json'
 
+    def finish_empty(self,*,native_receipt,peer_receipt,encoder_receipt):
+        """Normal runtime idle END, with zero RX jobs and no replay/CRC claim."""
+        if not self.runtime or not self.ready or self.closed or self.complete or self.sources or self.submitted or self.pending:
+            raise ValueError('empty runtime finish requires zero admitted/submitted jobs')
+        self.check_stop()
+        session=load(checked(self.documents['runtime_session']));config=session['source_documents']['native_config']
+        run=Path(config['path']).parent;n=load(native_receipt);p=load(peer_receipt);e=load(encoder_receipt);end=load(run/'TX_END.json')
+        if Path(native_receipt)!=run/'native_run/NATIVE_RECEIPT.json' or Path(peer_receipt)!=run/'EMULATOR_RECEIPT.json' or \
+           end!=dict(schema='HELIX_NATIVE_TX_END_V1',count=0,config_sha256=config['sha256'],last_transaction_sha256='') or \
+           any(n.get(k)!=v for k,v in dict(status='COMPLETE',completed_grids=0,trigger_rx_calls=0,trigger_tx_calls=1,
+               runtime_admitted=0,runtime_input_ended=True,sockets_closed=True,first_error='',cleanup_error='').items()) or \
+           p.get('error') is not None or p.get('rx_enabled_after') is not False or p['commands'].get('triggerRX',0)!=0 or \
+           e.get('status')!='COMPLETE_NO_INPUTS' or e.get('jobs')!=[]:
+            raise ValueError('empty runtime native/peer/encoder proof differs from zero-input END')
+        if list((self.root/'ipc').glob('JOB_*.json')) or (self.root/'jobs').exists():raise ValueError('empty runtime decoder has staged jobs')
+        atomic_json(self.root/'END_INPUT.json',dict(schema='HELIX_DECODER_END_V1',jobs=0,config_sha256=sha256(self.root/'WORKER_CONFIG.json')))
+        exited=self.wait_json(self.root/'WORKER_EXIT.json',30);self.process.wait(timeout=30)
+        if self.process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=0 or exited.get('attempt_count')!=0:
+            raise ValueError('empty runtime worker did not exit with zero evaluations')
+        atomic_json(self.root/'DECODE_RECEIPT.json',dict(status='COMPLETE_NO_INPUTS',source_kind=self.mode,jobs=0,completed_jobs=[],
+            crc_evaluated=0,admission=dict(prebound_source_count=0,runtime_admitted_source_count=0,job_capacity=self.job_budget),
+            empty_end=dict(native=descriptor(Path(native_receipt)),peer=descriptor(Path(peer_receipt)),encoder=descriptor(Path(encoder_receipt))),
+            worker_exit=descriptor(self.root/'WORKER_EXIT.json'),hardware_accessed=False,rf_operations=0))
+        self.complete=True;self.close();return self.root/'DECODE_RECEIPT.json'
+
     def request_stop(self,reason='controller cooperative stop'):
         if self.closed:raise RuntimeError('decoder session closed')
         self.requested_stop=True

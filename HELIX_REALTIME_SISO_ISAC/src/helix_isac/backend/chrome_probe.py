@@ -102,7 +102,7 @@ class LocalCDP:
 
 
 class ChromeProbe:
-    def __init__(self,root,*,admission_started_ns=None,width=1500,height=1900):
+    def __init__(self,root,*,admission_started_ns=None,width=1500,height=1900,certificate=None,fake_camera=False):
         self.root=Path(root).resolve()
         if not self.root.is_relative_to((PROJECT/'results').resolve()):raise ValueError('subproject browser root required')
         self.root.mkdir(parents=True,exist_ok=False)
@@ -111,13 +111,22 @@ class ChromeProbe:
         self.process=self.cdp=self.record=self.registry=None
         self.lock=threading.RLock();self.done=threading.Event();self.watch=None
         self.session=None;self.error=None;self.out=self.err=None
+        self.certificate=Path(certificate).resolve(strict=True) if certificate else None
+        self.fake_camera=fake_camera
 
     def start(self):
         command=[shutil.which('google-chrome') or '/opt/google/chrome/chrome','--headless=new','--no-sandbox',
             '--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--disable-component-update',
             '--no-first-run','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',
             '--user-data-dir='+str(self.root/'profile'),f'--window-size={self.width},{self.height}','about:blank']
-        atomic_json(self.root/'COMMAND.json',dict(argv=command,virtual_time=False))
+        if self.certificate:
+            public=subprocess.run(['openssl','x509','-in',str(self.certificate),'-pubkey','-noout'],check=True,capture_output=True).stdout
+            der=subprocess.run(['openssl','pkey','-pubin','-outform','DER'],input=public,check=True,capture_output=True).stdout
+            command.insert(-1,'--ignore-certificate-errors-spki-list='+base64.b64encode(hashlib.sha256(der).digest()).decode())
+        if self.fake_camera:command[-1:-1]=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']
+        atomic_json(self.root/'COMMAND.json',dict(argv=command,virtual_time=False,fake_camera=self.fake_camera,
+            qa_certificate_leaf=descriptor(self.certificate) if self.certificate else None,
+            trust_scope='fresh QA profile / allowlisted leaf SPKI only; no system or device trust installation' if self.certificate else None))
         self.out=(self.root/'chrome.stdout').open('xb');self.err=(self.root/'chrome.stderr').open('xb')
         with (PROJECT/'state/runtime/.operation.lock').open('a') as operation:
             fcntl.flock(operation,fcntl.LOCK_EX)
@@ -157,7 +166,7 @@ class ChromeProbe:
 
     def open(self,url):
         parsed=urlsplit(url)
-        if parsed.scheme!='http' or parsed.hostname!='127.0.0.1' or parsed.username is not None or \
+        if parsed.scheme not in ('http','https') or (parsed.scheme=='https' and getattr(self,'certificate',None) is None) or parsed.hostname!='127.0.0.1' or parsed.username is not None or \
            parsed.password is not None or parsed.port is None or not 1024<parsed.port<=65535:
             raise ValueError('probe only opens owned loopback site')
         with self.lock:

@@ -72,7 +72,7 @@ async function poll() {
   try {
     if(paired) {
       const state=await (await api('/api/status')).json();
-      $('connection').textContent=state.status;$('mode').textContent=state.mode+' · 本次 RF 0';
+      $('connection').textContent=state.runtime?state.runtime.phase:state.status;$('mode').textContent=state.mode+' · 本次 RF 0';
       const synthetic=state.mode==='SYNTHETIC_UDP_LOOPBACK';
       $('videoTitle').textContent=synthetic?'HELIX Decoded Video · Synthetic UDP':'HELIX RF-Received Video · Saved Replay';
       $('sourceBanner').textContent=synthetic?
@@ -128,7 +128,8 @@ async function capture(){
         'X-Camera-Source':sourceId,'X-Frame-Id':String(frameId++),'X-Camera-Unix-Ns':cameraNs,
         'X-Camera-Performance-Ms':String(cameraPerformanceMs)}});
       const result=await response.json();
-      $('cameraStatus').textContent='Frame '+result.frame_id+' · '+result.size_bytes+' B · HOST QUEUED / RF NOT SENT';
+      $('cameraStatus').textContent='Frame '+result.frame_id+' · '+result.size_bytes+' B · '+
+        (result.state==='PREVIEW_ONLY_HOST_TX_INPUT_SEALED'?'PREVIEW UPLOAD / TX INPUT CLOSED':'HOST QUEUED / RF NOT SENT');
     }catch(error){$('cameraStatus').textContent=error.message;$('upload').checked=false;}
     finally{busyCapture=false;}
   }

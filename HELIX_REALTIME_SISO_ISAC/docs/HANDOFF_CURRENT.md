@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T03:57:29.753624+08:00；狀態：**ACTIVE**；generation：`20261113T035729_a10b611e`。
+更新：2026-11-13T04:46:09.802213+08:00；狀態：**ACTIVE**；generation：`20261113T044609_ef93c844`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：runtime Camera→canonical encode→dynamic native→RX／browser已驗證，接續production coordinator／HTTPS／長期有界資源
+目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：有限Host runtime service／HTTPS／pause-resume已驗證，接續分階段效能與長期有界資料路徑
 
 已完成：
 
@@ -56,6 +56,18 @@
 - Controller故障注入保留預期FAILED原因；managed_peer先等native cleanup再關peer，native first_error／cleanup_error空、RX disabled，四actors terminal／HTTP停止
 - Finite Host metrics已保存同Host時鐘分母：單TB 8275B／6decoded／5onload／25.282716197s，多TB19980B／3frame／9CRC／30.479402461s；非RF throughput或實體camera fps
 - 最新134/134 Host/network通過；134 registry records均terminal、5組執行source archives已核對、80個shared source hashes及6歷史descriptors未變；RF／部署／板卡命令各0
+- Runtime Camera完整來源整合本機恢復commit 23c2a0ac92949d7f613c8cfdda49f128229810ce 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- RuntimeCoordinator服務已有新CLI start-runtime／status／stop／pause；短鎖發布停止後在鎖外等待，啟動pause與fresh namespace resume通過
+- 新HTTPS service以實際getUserMedia／capture／upload UI取得Chrome假裝置：6 CRC／6JPEG／6onloads，同Host LAN IP／CA／SAN／角色／Origin／Host與有界TLS檢查通過；沒有系統或裝置trust安裝
+- 空輸入正常END：0 encoder／decoder jobs與0 CRC evaluation，只有1 priming；service supervisor退出由origin PID missing witness確認
+- 共用RuntimeCoordinator與CLI start-runtime／status／stop／pause已完成；HTTP(S)在owners READY後才接來源，有限資料完成後MONITORING與preview-only upload不增加TX
+- Stop短鎖發布請求／鎖外等退出，操作epoch跨preflight與QA建置沿用；stop during preflight拒絕supervisor Popen。Detached supervisor由origin terminal witness核對，不捏造OS exit code
+- 原QA driver已改為共用coordinator callbacks，synthetic peer原文移入唯一套件實作且逐byte相同；新QA多TB9 CRC／3 frame／3onload通過，無native rebuild／共用DSP修改
+- HTTPS正式getUserMedia／capture／upload UI以Chrome fake_device_0完成6 CRC／6 frame／6onloads；CA／SAN／served leaf／Host LAN address／角色／Origin／Host／TLS共11 checks通過，無trust安裝／實體手機驗收
+- 空END 0 encoder／decoder jobs與0 CRC evaluation，無REPLAY_MANIFEST；startup pause→PAUSED resume-check→fresh root/session resume→READY stop通過
+- 共用coordinator指定故障保留EXPECTED FAILED；0 data jobs、native first_error／cleanup_error空、RX disabled與所有child matching terminal；不是CRC失敗
+- onload獨立1024筆ledger避免一般256-event ring擠出，每個HTTP request綁自身accepted event；retention與強制並發交錯回歸通過。合法大JPEG在JOB staging前整張budget拒絕
+- 最新148/148 Host/network通過；registry152 rows均terminal，另核對4個supervisor／18個child witnesses與6組執行source archives；80個shared hashes與6歷史descriptors不變，新RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -115,20 +127,29 @@
 - Controlled controller-fault cleanup：EXPECTED_FAILED_ALL_OWNERS_TERMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_camera_fault_001/RUNTIME_RECEIPT.json`
 - Single-TB finite Host metrics：PASS_WITH_DISPLAY_SKIPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_HOST_METRICS_001.json`
 - Multi-TB finite Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_MULTITB_HOST_METRICS_001.json`
-- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_026.json`
 - Runtime source/history/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_FINAL_AUDIT_001.json`
+- CLI empty runtime normal END：COMPLETE_NO_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_empty_001/RUNTIME_RECEIPT.json`
+- HTTPS UI getUserMedia fake-camera integration：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_https_001/SERVICE_QA_RECEIPT.json`
+- HTTPS roles/CA/SAN/Host/Origin/TLS bounds：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_https_001/HTTPS_ACCESS_TESTS.json`
+- Same-service runtime display trace：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_https_001/SERVICE_DISPLAY_TRACE.json`
+- Startup pause/fresh resume lifecycle：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_lifecycle_001/LIFECYCLE_RECEIPT.json`
+- Common coordinator multi-TB QA：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_MULTITB_DISPLAY_TRACE_001.json`
+- Controlled common-coordinator fault：EXPECTED_FAILED_ALL_CHILDREN_TERMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_fault_001/RUNTIME_RECEIPT.json`
+- Finite HTTPS Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_HTTPS_HOST_METRICS_001.json`
+- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_029.json`
+- Coordinator source/history/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
-- Runtime Camera鏈已在localhost synthetic QA通過；尚未抽成production coordinator／CLI runtime start，既有HTTPS／LAN Camera服務尚未接此coordinator，真實手機／平板CA／getUserMedia未現場驗證
-- 單TB runtime6張已解碼但只有5個onload，frame16無顯示回報的確切原因UNKNOWN；原嚴格verifier仍拒絕6／5。多TB另有9CRC／3frame／3onload通過，不可混用兩個run
-- 每session最多12 TB／12 frame slots，static native最多14 measured、window2；仍需長期有界spool／身分集合、session rollover及超過counter限制的RTL／timing契約
-- MATLAB process／profile重用，不代表canonical nrDLSCH／nrDLSCHDecoder跨TB物件重用；需DSP等價回歸與Host效能分析，現有metrics含暖機且非RF goodput
+- 有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝
+- Host效能尚不足以宣稱穩態live video：新HTTPS run7251 JPEG bytes／6frames在35.729517353s驗證完成，含暖機、不含process startup；需分開source重驗、encoder／decoder／DMRS／保存與blocking cleanup耗時
+- 每session最多12 TB／12 frame slots，static native最多14 measured／window2；尚無無限stream／session rollover與超counter限制的RTL／timing契約。Camera spool256張／64MiB與onload ledger1024筆仍為有界session預算
+- 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
+- MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- 多框RTL／FIFO／RFDC／CDC／routed timing未合格；RX wire缺RF sample ticks／sequence／sync-CFO-CPE-NCO epoch
-- Data-aided mapping、phase coherence、leakage/range校準、OTA camera video／fan RD與實測fps/goodput/latency未驗收
+- 多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收
 
-下一個安全動作：先audit test-runtime-camera與既有HTTPS／CLI生命週期，把已驗證的runtime協調邏輯抽成production RuntimeCoordinator，接CameraIngress／start/status/stop及合作式pause；保持逐筆來源／END／credits與獨立Dashboard。再補有界長期spool／身分集合與DSP效能；仍限Host／loopback，不重跑claims，沒有RF／部署／板卡命令授權。
+下一個安全動作：先讀coordinator_https_001的RUNTIME_EVENTS／encoder ENCODE_RECEIPT／decoder PERSISTENT_EVENTS實際欄位，建立各自clock內的分階段耗時與分母，分開source validation、MATLAB DSP／DMRS／save及parent blocking cleanup；依證據改善有界管線／評估DSP重用。不得跨clock相減推RF延遲，不重跑claims；仍限Host／loopback，無RF／部署／板卡命令授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

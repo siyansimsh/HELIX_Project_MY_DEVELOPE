@@ -21,3 +21,8 @@
 - 2026-11-13：共用MATLAB worker原檔不改；以SHA pin及精確transformation生成僅IPC／END overlay，canonical DSP本文逐byte不變，保留patch與來源。encoder wrapper維持V1且新增V2，真實MATLAB early-END／空END／V1 waveform identity回歸通過。
 - 2026-11-13：runtime latest view的已解碼與onload分母分開。單TB run6 decoded／5 onload的frame16不宣稱已顯示，確切原因UNKNOWN；原all-frame verifier仍拒絕它。新增runtime verifier明列無onload IDs並核對所有received payload；另多TB run9 CRC／3 frame／3 onload也通過原嚴格驗證。browser不回壓acquisition。
 - 2026-11-13：controller fault也先在synthetic peer仍存活時等待native cleanup，再關peer。四actor CLI stop與注入故障均有terminal／RX disabled證據；FAILED controller與正常stopped native分別保留，不改成CRC失敗。
+- 2026-11-13：從QA driver抽出唯一RuntimeCoordinator，CLI獨立supervisor與HTTPS服務使用同一資料迴圈；synthetic peer原文移入套件、test module只re-export。未增加physical adapter，沒有native rebuild或共用DSP修改。
+- 2026-11-13：stop只在短鎖內發佈請求，鎖外等待；supervisor／workers沿用操作起始epoch並在同鎖內核對，preflight／建置期間的stop不得變成晚啟動。startup pause與新root／新session恢復均有實際證據。
+- 2026-11-13：服務可在有限資料完成後留MONITORING，preview upload明示TX INPUT CLOSED；正常空END是0 CRC evaluation且無REPLAY_MANIFEST，不冒充資料PASS。root resource status與processing result分開，cleanup不足保持UNKNOWN。
+- 2026-11-13：HTTPS QA走正式getUserMedia／capture／upload UI，使用Chrome假裝置與單一leaf SPKI allowlist；另以Python SSL驗CA／SAN及未信任CA拒絕。沒有系統／手機trust安裝，Host連自身LAN IP不等於實體手機驗收。
+- 2026-11-13：display receipts獨立有界ledger保留1024筆，每個HTTP request使用自己的accepted event，避免後續preview擠掉紀錄或並發callback錯綁。原frame16的未知未顯示原因不因此宣告修復。

@@ -45,7 +45,9 @@ class Pipeline:
         self.unique_inputs = set()
         self.waterfall = deque(maxlen=48)
         self.displayed_clients = set()
+        self.display_events = []  # Same explicit 1024-receipt budget as displayed_clients.
         self.last_input_ns = None
+        self.runtime_status = None
 
     def start(self):
         for name in self.queues:
@@ -164,13 +166,15 @@ class Pipeline:
                 raise OverflowError('browser receipt budget exhausted')
             self.displayed_clients.add(key)
             self.display_count += 1
-        self.record('BROWSER_IMG_ONLOAD_REPORTED', frame_id=value['frame_id'],
+            event=dict(event='BROWSER_IMG_ONLOAD_REPORTED',host_monotonic_ns=time.monotonic_ns(),frame_id=value['frame_id'],
                     acquisition_id=value['acquisition_id'],
                     raw_sha256=value['raw_sha256'], client_id=client,
                     jpeg_sha256=value['jpeg_sha256'], frame_binding_sha256=value['frame_binding_sha256'],
                     source_kind=self.mode,
                     browser_performance_ms=value.get('browser_performance_ms'),
                     clock='receipt time is Host monotonic; browser clock remains separate')
+            self.events.append(event);self.display_events.append(event)
+            return dict(event)
 
     def snapshot(self):
         now = time.monotonic_ns()
@@ -186,6 +190,8 @@ class Pipeline:
                 mode=self.mode, hardware_accessed=False, rf_operations=0,
                 video_status=state, frame=self.frame, visualization=self.rf_view, sensing=self.sensing,
                 camera=camera_state, errors=list(self.errors), events=list(self.events),
+                runtime=dict(self.runtime_status) if self.runtime_status else None,
+                display_events=list(self.display_events),
                 metrics=dict(replay_events=self.input_count if self.mode == SAVED_RF else 0,
                              unique_saved_acquisitions=len(self.unique_inputs) if self.mode == SAVED_RF else 0,
                              source_events=self.input_count, unique_source_captures=len(self.unique_inputs),

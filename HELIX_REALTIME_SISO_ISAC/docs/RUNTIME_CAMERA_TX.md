@@ -2,7 +2,7 @@
 
 已接通執行期間的 Camera HTTP upload，而非啟動前固定 TX 清單。所有 owner READY 時 Camera、measured TX 與 RX raw 都是0；之後 Chrome 才產生合成 canvas JPEG，經現有 CameraIngress、canonical framing／encoder、新 native UDP acquisition、CRC／frame 組裝，再交給獨立 Dashboard。
 
-這是 Host localhost／synthetic peer 整合。沒有實體相機、LAN 手機現場驗證、physical adapter、RF 或實測 RD 資格。`test-runtime-camera` 是有限 QA driver，仍需抽成 production coordinator／CLI，不能把它當成教授最終 RF 操作入口。
+本文件記錄第一輪Host localhost／synthetic peer整合，沒有實體相機、LAN手機現場、RF或實測RD資格。後續`test-runtime-camera`已改為共用RuntimeCoordinator的薄QA callbacks，並接CLI／HTTPS服務，見 [RUNTIME_SERVICE.md](RUNTIME_SERVICE.md)。不能把這些Host入口當成教授最終RF操作入口。
 
 ## 邊界稽核與協定
 
@@ -106,4 +106,4 @@ HELIX_REALTIME_SISO_ISAC/scripts/runtime-host-metrics \
 
 不指定binary會在新的QA root建隔離候選；舊無`DYNAMIC_TX_JOBS_V1`的binary會被拒絕。合成canvas固定160×90、每秒2次HTTP upload，textured選項只改內容複雜度，不依onload調節來源節奏。`--operator-stop-after-first-frame`、`--operator-stop-before-camera` 與 `--fault-before-camera` 每次另選新root；最後一項預期非零退出與FAILED收據，需核對原始故障及cleanup，不能當成CRC失敗。
 
-接續工作是把QA driver的協調邏輯抽成可供既有HTTPS Camera／CLI start/status/stop使用的production coordinator，補長期有界資源／spool／身份集合與效能分析，再研究跨TB DSP物件重用及突破12／14筆限制所需的counter／RTL／timing契約。真實手機、Board Lease／BOOT session／readback／新RF授權、RF sample ticks／phase epoch／sensing qualification仍未完成。新RF／部署／板卡命令各0。
+後續coordinator／HTTPS／CLI start/status/stop/pause已另通過，包括Chrome假裝置的實際getUserMedia UI與6 CRC／6 onload；原本節run不追溯升級。接續剖析Host各階段、補長期有界資源／spool／身份集合與效能，再研究跨TB DSP重用及突破12／14筆限制的counter／RTL／timing契約。真實手機、Board Lease／BOOT session／readback／新RF授權、RF sample ticks／phase epoch／sensing qualification仍未完成。新RF／部署／板卡命令各0。

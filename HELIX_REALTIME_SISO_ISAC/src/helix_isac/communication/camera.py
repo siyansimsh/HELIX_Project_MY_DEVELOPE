@@ -23,6 +23,7 @@ class CameraIngress:
         self.last_accept_ns = 0
         self.consumed = 0
         self.consumer = 'NOT_CONNECTED_REQUIRES_BOUNDED_RF_AUTHORIZATION'
+        self.host_input_sealed = False
 
     def submit(self, jpeg: bytes, *, source_id: str, frame_id: int, camera_unix_ns: int,
                camera_performance_ms: float) -> dict:
@@ -67,7 +68,8 @@ class CameraIngress:
                           host_received_monotonic_ns=time.monotonic_ns(),
                           jpeg_sha256=hashlib.sha256(jpeg).hexdigest(), size_bytes=len(jpeg),
                           jpeg=descriptor(root / 'camera.jpg'), transport_blocks=tb_rows,
-                          state='QUEUED_HOST_ONLY_RF_NOT_SENT', rf_transmitted=False)
+                          state='PREVIEW_ONLY_HOST_TX_INPUT_SEALED' if self.host_input_sealed else 'QUEUED_HOST_ONLY_RF_NOT_SENT',
+                          rf_transmitted=False)
             atomic_json(root / 'FRAME.json', record)
             if len(self.pending) == self.pending.maxlen:
                 self.dropped += 1
@@ -89,9 +91,14 @@ class CameraIngress:
     def connect_host_loopback(self):
         with self.lock:self.consumer='HOST_RUNTIME_ENCODER_SYNTHETIC_LOOPBACK_ONLY'
 
+    def seal_host_input(self):
+        with self.lock:
+            self.host_input_sealed=True
+            self.consumer='HOST_RUNTIME_INPUT_SEALED_PREVIEW_UPLOAD_ONLY'
+
     def status(self) -> dict:
         with self.lock:
             return dict(accepted=self.accepted, dropped_before_tx=self.dropped, pending=len(self.pending),
                         jpeg_bytes=self.total_bytes, latest=self.latest, rf_transmitted=0,
                         limit_frames=self.max_frames, limit_jpeg_bytes=self.max_bytes,
-                        consumed_by_host_encoder=self.consumed,tx_adapter=self.consumer)
+                        consumed_by_host_encoder=self.consumed,tx_adapter=self.consumer,host_input_sealed=self.host_input_sealed)

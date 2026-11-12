@@ -41,3 +41,5 @@ Native importer 現在經 `communication/encoded.py::encoded_transactions` 將 C
 80 項 Host/network 回歸另包含實際 decoded TB 的 out-of-order 重組，以及故意不送第一張中間片段：第一張不交付參考 JPEG，第二張正常完成，記錄 `superseded_by_complete_frame`（2/3 fragments）。這是離線 delivery 負向測試，沒有另外注入 RF failure。Dashboard queue 的丟棄計數保留；frame assembly 在上游 decoder 驗證後完成，不能把畫面 fanout 的丟棄誤稱 raw loss。
 
 以上早期批次先保存完整native capture，再啟動decoder／browser。`stream_overlap_001`接通逐grid交錯，`live_dashboard_001`接capture期間Dashboard；兩者TX仍預編碼固定，見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md) 與 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。後續runtime入口已以immutable session／逐筆transaction chain接執行中的Camera upload，不預綁Camera／TX內容，final capture仍需完整reconciliation。多TB9 CRC／3 onload通過；另一run6 decoded／5 onload由獨立runtime verifier明列，嚴格all-frame verifier預設不變。詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)。MATLAB process／profile初始化重用不代表`nrDLSCH`／`nrDLSCHDecoder`物件跨TB重用。
+
+共用coordinator及CLI／HTTPS服務已另完成，正式getUserMedia／capture／upload UI的Chrome假裝置有6 CRC／6 onload；pause／fresh resume與0-input END均有實際證據。onload ledger獨立於一般event ring且每個HTTP request綁自身event，見 [RUNTIME_SERVICE.md](RUNTIME_SERVICE.md)。這不追溯解釋或升級舊run的未顯示影格，也不增加RF資格。

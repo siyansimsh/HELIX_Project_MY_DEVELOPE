@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""CLI pause during startup, resume to a fresh namespace, then stop READY owners. Host only."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import atomic_json,descriptor,load
+from helix_isac.processes import tracked_processes
+from helix_isac.cli import save_current
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True);p.add_argument('--profile-plan',type=Path,required=True);p.add_argument('--native-binary',type=Path,required=True)
+a=p.parse_args();root=a.root.resolve();failure=None;safe=True
+if root.exists() or not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject results root required')
+if tracked_processes():raise RuntimeError('another owned session requires review')
+root.mkdir(parents=True,exist_ok=False)
+def cli(*args):
+    r=subprocess.run([str(project/'scripts/helix-isac'),*map(str,args)],capture_output=True,text=True)
+    if r.returncode:raise RuntimeError('CLI failed: '+r.stderr+r.stdout)
+    return json.loads(r.stdout)
+def start(name,wait):return cli('start-runtime','--root',root/name,'--profile-plan',a.profile_plan,'--native-binary',a.native_binary,
+    '--max-frames','2','--idle','5','--duration','15','--wait-ready',wait)
+try:
+    first=start('pause_during_startup','0');atomic_json(root/'START_FIRST.json',first)
+    paused=cli('pause');atomic_json(root/'PAUSE_RESULT.json',paused)
+    if paused['status']!='STOPPED' or load(project/'state/CHECKPOINT.json')['status']!='PAUSED':raise AssertionError('pause did not reach confirmed PAUSED')
+    check=cli('resume-check');atomic_json(root/'RESUME_CHECK_PAUSED.json',check)
+    if check['status']!='CONSISTENT' or check['currently_owned_processes']:raise AssertionError('paused recovery inconsistent')
+    first_root=root/'pause_during_startup'
+    if list((first_root/'success/native_run').glob('Grid_*.bin')) or (first_root/'encoder/inputs').exists():raise AssertionError('startup pause admitted Camera/RX jobs')
+    second=start('fresh_resume','90');atomic_json(root/'START_SECOND.json',second)
+    if second['status']!='READY':raise AssertionError('explicit fresh resume did not reach READY')
+    status=cli('status');atomic_json(root/'READY_STATUS.json',status)
+    if load(project/'state/CHECKPOINT.json')['status']!='ACTIVE':raise AssertionError('fresh start did not restore ACTIVE')
+    stop=cli('stop');atomic_json(root/'STOP_RESULT.json',stop)
+    if stop['status']!='STOPPED' or tracked_processes():raise AssertionError('READY stop incomplete')
+    one=load(first_root/'CONFIG.json');two=load(root/'fresh_resume/CONFIG.json')
+    if one['session_id']==two['session_id'] or one['root']==two['root']:raise AssertionError('resume reused old run namespace')
+    for run in [first_root,root/'fresh_resume']:
+        terminal=load(run/'PROCESS_TERMINAL.json');process=load(run/'PROCESS.json')
+        if not terminal['observed_terminal'] or terminal['process_identity']!=process['process_identity']:raise AssertionError('supervisor terminal identity differs')
+        receipt=load(run/'RUNTIME_RECEIPT.json')
+        if receipt['submitted'] or receipt['validated'] or receipt['encoder_submitted']:raise AssertionError('idle lifecycle test had data jobs')
+    result=cli('resume-check');atomic_json(root/'RESUME_CHECK_FINAL.json',result)
+    if result['status']!='CONSISTENT':raise AssertionError('post-stop checkpoint inconsistent')
+except BaseException as error:
+    failure=f'{type(error).__name__}: {error}';raise
+finally:
+    if tracked_processes():
+        try:
+            stopped=cli('stop');atomic_json(root/'CLEANUP_STOP.json',stopped);safe=stopped['status']=='STOPPED'
+        except Exception:safe=False
+    atomic_json(root/'LIFECYCLE_RECEIPT.json',dict(status='FAILED' if failure else 'PASS',scope=__doc__,failure=failure,
+        safe=safe,owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0))
+    save_current('ACTIVE' if safe else 'INTERRUPTED_OR_UNKNOWN')
+print(root/'LIFECYCLE_RECEIPT.json')

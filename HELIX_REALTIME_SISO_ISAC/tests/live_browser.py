@@ -57,7 +57,7 @@ def finish_viewer(service,browser,root,manifest,stop_check=None):
         if service.pipeline.stop_event.is_set():raise BrowserStopped('Dashboard stopped')
         snapshot=service.pipeline.snapshot()
         frame=snapshot['frame']
-        events=[e for e in snapshot['events'] if e['event']=='BROWSER_IMG_ONLOAD_REPORTED']
+        events=snapshot.get('display_events',[e for e in snapshot['events'] if e['event']=='BROWSER_IMG_ONLOAD_REPORTED'])
         latest_seen=frame is not None and any(e['frame_binding_sha256']==frame['frame_binding_sha256'] for e in events)
         if latest_seen and snapshot['video_status']=='STALE':break
         if time.monotonic()>=deadline:raise TimeoutError('latest decoded frame was not displayed and stale after acquisition')

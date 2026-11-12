@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Exercise CLI HTTPS service with the actual getUserMedia/upload UI and Chrome fake camera."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import socket
+import ssl
+import subprocess
+import sys
+import time
+from urllib.error import HTTPError,URLError
+from urllib.parse import urlsplit
+from urllib.request import Request,build_opener,ProxyHandler,HTTPSHandler
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.backend.chrome_probe import ChromeProbe
+from helix_isac.communication.trace import verify_runtime_display
+from helix_isac.storage import atomic_bytes,atomic_json,descriptor,load
+from helix_isac.cli import save_current
+from helix_isac.processes import tracked_processes
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True);p.add_argument('--profile-plan',type=Path,required=True)
+p.add_argument('--native-binary',type=Path,required=True);p.add_argument('--tls',type=Path,required=True)
+p.add_argument('--lan-address',required=True)
+a=p.parse_args();root=a.root.resolve();browser=None;stopped=False;failure=None;result=None
+if root.exists() or not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject root required')
+if tracked_processes():raise RuntimeError('another owned session requires review')
+def cli(*args):
+    r=subprocess.run([str(project/'scripts/helix-isac'),*map(str,args)],capture_output=True,text=True)
+    if r.returncode:raise RuntimeError('CLI '+str(args[0])+' failed: '+r.stderr)
+    return json.loads(r.stdout)
+def request(base,path,role=None,*,body=None,headers=None,context=None):
+    h=dict(headers or {})
+    if role:h['Authorization']='Bearer '+credentials[role]
+    if body is not None:h.setdefault('Origin',base)
+    return build_opener(ProxyHandler({}),HTTPSHandler(context=context or trusted)).open(Request(base+path,data=body,headers=h),timeout=5)
+def status():
+    with request(base,'/api/status','viewer') as response:return json.load(response)
+try:
+    start=cli('start-runtime','--root',root,'--profile-plan',a.profile_plan,'--native-binary',a.native_binary,
+        '--bind','0.0.0.0','--cert',a.tls/'server.crt','--key',a.tls/'server.key','--allowed-host',a.lan_address,
+        '--max-frames','6','--max-tbs','12','--duration','150','--idle','45','--wait-ready','120')
+    atomic_json(root/'START_RESULT.json',start)
+    if start['status']!='READY':raise RuntimeError('service not ready within observed startup window')
+    base=start['url'].rstrip('/');credentials=load(Path(start['credentials_file']))
+    trusted=ssl.create_default_context(cafile=str(a.tls/'ca.crt'))
+    checks=[]
+    with request(base,'/') as response:
+        leaf=response.fp.raw._sock.getpeercert(binary_form=True)
+        expected=ssl.PEM_cert_to_DER_cert((a.tls/'server.crt').read_text())
+        if leaf!=expected:raise ValueError('served HTTPS leaf differs from reviewed certificate')
+        response.read();checks.append(dict(check='CA/SAN validated HTTPS / leaf bytes',status='PASS'))
+    try:request(base,'/',context=ssl.create_default_context())
+    except URLError as error:
+        if not isinstance(error.reason,ssl.SSLCertVerificationError):raise
+        checks.append(dict(check='untrusted CA rejected',status='PASS'))
+    else:raise AssertionError('local CA unexpectedly trusted globally')
+    for name,path,role,body,headers,expected_code in [
+        ('anonymous status','/api/status',None,None,None,401),
+        ('camera cannot view','/api/status','camera',None,None,401),
+        ('viewer cannot stop','/api/stop','viewer',b'{}',None,401),
+        ('wrong origin rejected','/api/camera','camera',b'x',{'Origin':'https://other.invalid'},403),
+        ('wrong Host rejected','/api/status','viewer',None,{'Host':'other.invalid:'+str(urlsplit(base).port)},403),
+        ('no RF route','/api/rf/start','camera',b'{}',None,404)]:
+        try:request(base,path,role,body=body,headers=headers)
+        except HTTPError as error:
+            if error.code!=expected_code:raise
+            checks.append(dict(check=name,status='PASS',http_status=error.code))
+        else:raise AssertionError(name+' unexpectedly accepted')
+    lan='https://'+a.lan_address+':'+str(urlsplit(base).port)
+    with request(lan,'/api/status','viewer') as response:
+        state=json.load(response)
+        if state['session_id']!=load(root/'CONFIG.json')['session_id']:raise ValueError('LAN request reached another service')
+    checks.append(dict(check='own Host LAN address / CA / SAN / allowed Host',status='PASS'))
+    try:request(lan,'/api/stop','control',body=b'{}')
+    except HTTPError as error:
+        if error.code!=403:raise
+        checks.append(dict(check='LAN control rejected even with control role',status='PASS',http_status=403))
+    else:raise AssertionError('LAN stop allowed')
+    with socket.create_connection(('127.0.0.1',urlsplit(base).port),timeout=3) as stalled:
+        started=time.monotonic()
+        with request(base,'/') as response:response.read()
+        delay=time.monotonic()-started
+        if delay>2:raise AssertionError('unfinished TLS handshake blocked another client')
+    checks.append(dict(check='unfinished TLS client does not block other HTTPS clients',status='PASS',other_request_seconds=delay))
+    atomic_json(root/'HTTPS_ACCESS_TESTS.json',dict(status='PASS',checks=checks,certificate=descriptor(a.tls/'server.crt'),
+        ca=descriptor(a.tls/'ca.crt'),trust_installed=False,physical_client_tested=False,hardware_accessed=False,rf_operations=0))
+    browser=ChromeProbe(root/'chrome',certificate=a.tls/'server.crt',fake_camera=True)
+    browser.start();browser.open(base+'/')
+    browser.evaluate("""(()=>{const c=CREDS;
+      document.getElementById('viewerToken').value=c.viewer;document.getElementById('cameraToken').value=c.camera;
+      document.getElementById('pair').click();document.getElementById('resolution').value='160';
+      document.getElementById('quality').value='0.15';document.getElementById('fps').value='2';
+      document.getElementById('startCamera').click();return true;})()""".replace('CREDS',json.dumps({k:credentials[k] for k in ['viewer','camera']})))
+    end=time.monotonic()+10
+    while not browser.evaluate("isSecureContext && !!document.getElementById('preview').srcObject && document.getElementById('preview').readyState>=2"):
+        if time.monotonic()>=end:raise TimeoutError('getUserMedia fake camera did not start in secure context')
+        time.sleep(.05)
+    device=browser.evaluate("(()=>{const t=document.getElementById('preview').srcObject.getVideoTracks()[0];return {label:t.label,settings:t.getSettings(),secure:isSecureContext};})()")
+    if 'fake' not in device['label'].lower():raise ValueError('QA did not select the explicit synthetic camera')
+    atomic_json(root/'GETUSERMEDIA_DEVICE.json',dict(device=device,synthetic=True,physical_camera=False))
+    browser.evaluate("document.getElementById('upload').checked=true;true")
+    atomic_json(root/'STATUS_RUNNING.json',cli('status'))
+    end=time.monotonic()+100
+    while True:
+        snapshot=status()
+        if snapshot['errors']:raise RuntimeError(str(snapshot['errors']))
+        if snapshot['runtime']['phase']=='MONITORING' and snapshot['frame']:
+            events=snapshot.get('display_events',[])
+            if snapshot['video_status']=='STALE' and any(e['frame_binding_sha256']==snapshot['frame']['frame_binding_sha256'] for e in events):break
+        if time.monotonic()>=end:raise TimeoutError('service did not complete and display latest frame')
+        time.sleep(.05)
+    atomic_json(root/'STATUS_MONITORING.json',cli('status'))
+    if not snapshot['camera']['host_input_sealed']:raise AssertionError('Camera ingress did not declare TX input sealed')
+    if not browser.evaluate('document.documentElement.scrollWidth<=innerWidth'):raise AssertionError('Dashboard overflows')
+    html=browser.evaluate('document.documentElement.outerHTML')
+    if 'SYNTHETIC UDP LOOPBACK' not in html:raise AssertionError('source banner missing')
+    atomic_bytes(root/'chrome/browser.html',html.encode());browser.screenshot(root/'chrome/browser.png')
+    atomic_json(root/'chrome/BROWSER_RECEIPT.json',dict(status='PASS',schema='HELIX_LIVE_HOST_BROWSER_V1',
+        scope='actual production HTTPS/getUserMedia/upload UI with Chrome fake device; no physical camera/RF',
+        source_kind=snapshot['mode'],manifest=descriptor(root/'decoder/REPLAY_MANIFEST.json'),displayed_frames=events,
+        browser_onload_reports=snapshot['metrics']['browser_onload_reports'],screenshot=descriptor(root/'chrome/browser.png'),
+        camera_ingress_accepted=snapshot['camera']['accepted'],rx_jpeg_sha256=snapshot['frame']['jpeg_sha256'],video_state=snapshot['video_status'],
+        virtual_time=False,controlled_frame_feeder=False,browser_controls_credits=False,fake_getUserMedia=True,
+        secure_context=device['secure'],qa_leaf_spki_only=True,system_or_device_trust_installed=False,
+        queue_drops=snapshot['metrics']['queue_drops'],hardware_accessed=False,rf_operations=0))
+    browser.close()
+    with request(base,'/api/stop','control',body=b'{}') as response:
+        atomic_json(root/'HTTP_STOP_ACCEPTED.json',json.load(response))
+    stop=cli('stop');atomic_json(root/'OPERATOR_STOP.json',stop);stopped=True
+    if stop['status']!='STOPPED':raise RuntimeError('service exit not confirmed')
+    trace=verify_runtime_display(root/'RUNTIME_RECEIPT.json',root/'chrome/BROWSER_RECEIPT.json',root/'SERVICE_DISPLAY_TRACE.json')
+    result=dict(status=trace['status'],crc_grids=trace['crc_pass'],decoded_frames=trace['decoded_frames'],
+        displayed_frames=trace['displayed_frame_count'],no_onload_report_frame_ids=trace['no_onload_report_frame_ids'])
+except BaseException as error:
+    failure=f'{type(error).__name__}: {error}';raise
+finally:
+    if browser:browser.close()
+    if root.exists() and not stopped:
+        try:atomic_json(root/'CLEANUP_STOP.json',cli('stop'))
+        except Exception as error:failure=failure or 'cleanup: '+str(error)
+    if root.exists():atomic_json(root/'SERVICE_QA_RECEIPT.json',dict(status='FAILED' if failure else result['status'],
+        failure=failure,result=result,scope=__doc__,physical_camera=False,trust_installed=False,hardware_accessed=False,rf_operations=0))
+    save_current()
+print(root/'SERVICE_QA_RECEIPT.json')
