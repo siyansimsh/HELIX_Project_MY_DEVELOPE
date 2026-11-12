@@ -50,6 +50,12 @@ def decode_capture(input_path: Path, root: Path):
 
 
 def validate_sources(sources, profile, documents, historical_result=None):
+    if 'runtime_session' in documents:
+        from ..capture.runtime import validate_session
+        session=validate_session(checked(documents['runtime_session']))
+        if sources or historical_result is not None or set(documents)!={'runtime_session'} or profile!=session['profile']:
+            raise ValueError('runtime decoder starts with no prebound Camera/RX sources')
+        return SYNTHETIC_UDP
     if not 1 <= len(sources) <= 12 or len({s.source_kind for s in sources}) != 1:
         raise ValueError('one source kind and 1..12 finite jobs required')
     mode = sources[0].source_kind

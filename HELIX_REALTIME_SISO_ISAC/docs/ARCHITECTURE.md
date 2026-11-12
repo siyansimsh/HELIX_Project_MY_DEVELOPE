@@ -27,7 +27,9 @@
 
 Controller現已抽為`FiniteDecoderSession`：worker READY後才逐筆stage raw／publish job，最多2筆未消費；collect驗證後才ACK，stop保留未提交／未消費分母。新增僅synthetic UDP的static stream plan，允許先READY再接新native grid；credits在P3-complete後回壓owner，第一張JPEG先於最後capture的因果證據與雙actor stop已通過。final manifest仍需native／peer正常收尾與完整capture reconciliation。詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。
 
-`DashboardService` 現在可先啟動 HTTP／Chrome，再將 capture 期間已驗證的 observations 非阻塞送入上述三 queue。新四張／12 TB synthetic run 的第一張 browser onload 早於最後 capture，4張皆有同批次 fragment binding；renderer 被持續阻擋時仍完成12筆 acquisition／decode。實際時間 Chrome 使用原網頁 polling，不逐張餵資料或控制 native credit。QA Camera preview／upload 是另一路合成 canvas，尚未進 TX。三個 owned actors 的 CLI stop 與116項回歸通過，見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。
+`DashboardService` 可先啟動 HTTP／Chrome，再將 capture 期間已驗證的 observations 非阻塞送入上述三 queue。`live_dashboard_001` 四張／12 TB synthetic run 的第一張 browser onload 早於最後 capture，4張皆有同批次 fragment binding；renderer 被持續阻擋時仍完成12筆 acquisition／decode。該run的Camera preview／upload是另一路canvas，未進TX；三actor stop與116項回歸見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。
+
+後續runtime路徑已接實際Camera HTTP ingress：`CameraIngress.take_pending()` → `RuntimeEncoderSession` → `RuntimeLedger`／`TX_i.json` → native dynamic owner → `FiniteDecoderSession` runtime admission → Dashboard。所有owner READY時沒有Camera payload或measured TX；之後才開始Chrome合成來源。新多TB run有9 CRC／3 frame／3 onload及四actor stop；單TB run的6 decoded／5 onload分開計數，不讓browser回壓acquisition。最新134項回歸與生成的DSP不變IPC overlay見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)。這是有限localhost QA，尚未接成一般HTTPS／production coordinator。
 
 `encode-camera-batch` 使用隔離 MATLAB wrapper，在同一 process 呼叫既有 `helix_host_backend::prepare`，不複製 encoder。兩張本輪 browser 合成 camera frame 已通過，首張與原 canonical 入口 waveform 逐 byte 相同、第二張不同。canonical encode 耗時約 4.930 s／39.6 ms（首張含 toolbox/JIT 暖機，未含 MATLAB process startup）；Host job→verified 約 4.979 s／55.6 ms。這不是 live fps，profile load／nrDLSCH 建立仍在每個 canonical job/TB 中。
 

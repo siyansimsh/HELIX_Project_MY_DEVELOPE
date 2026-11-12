@@ -21,6 +21,8 @@ class CameraIngress:
         self.latest = None
         self.last_ids = {}
         self.last_accept_ns = 0
+        self.consumed = 0
+        self.consumer = 'NOT_CONNECTED_REQUIRES_BOUNDED_RF_AUTHORIZATION'
 
     def submit(self, jpeg: bytes, *, source_id: str, frame_id: int, camera_unix_ns: int,
                camera_performance_ms: float) -> dict:
@@ -77,9 +79,19 @@ class CameraIngress:
             self.latest = {k: v for k, v in record.items() if k not in ('jpeg', 'transport_blocks')}
             return self.latest
 
+    def take_pending(self) -> Path | None:
+        """Transfer the oldest pending receipt to one Host encoder owner."""
+        with self.lock:
+            if not self.pending:return None
+            frame=self.pending.popleft();self.consumed+=1
+            return self.root/frame['source_id']/f'{frame["camera_frame_id"]:016d}'/'FRAME.json'
+
+    def connect_host_loopback(self):
+        with self.lock:self.consumer='HOST_RUNTIME_ENCODER_SYNTHETIC_LOOPBACK_ONLY'
+
     def status(self) -> dict:
         with self.lock:
             return dict(accepted=self.accepted, dropped_before_tx=self.dropped, pending=len(self.pending),
                         jpeg_bytes=self.total_bytes, latest=self.latest, rf_transmitted=0,
                         limit_frames=self.max_frames, limit_jpeg_bytes=self.max_bytes,
-                        tx_adapter='NOT_CONNECTED_REQUIRES_BOUNDED_RF_AUTHORIZATION')
+                        consumed_by_host_encoder=self.consumed,tx_adapter=self.consumer)

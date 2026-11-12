@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T03:26:03.012730+08:00；狀態：**ACTIVE**；generation：`20261113T032603_84d27b34`。
+更新：2026-11-13T03:57:29.753624+08:00；狀態：**ACTIVE**；generation：`20261113T035729_a10b611e`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：capture期間Host Dashboard已驗證，接續runtime Camera encode／TX與有界dynamic jobs
+目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：runtime Camera→canonical encode→dynamic native→RX／browser已驗證，接續production coordinator／HTTPS／長期有界資源
 
 已完成：
 
@@ -47,6 +47,15 @@
 - held-renderer負向：renderer仍阻擋時12筆acquisition／decode完成，communication容量2／drop9；三actor實際CLI stop及standby Chrome stop正常收尾
 - 修正Camera snapshot持receiver lock等待spool、LatestQueue full/get競態與HTTP斷線二次BrokenPipe；Chrome獨立watcher合作式Browser.close並核對terminal identity
 - 最新116/116 Host/network通過；92 registry records皆terminal、6個歷史descriptors不變；新RF／部署／板卡命令各0；執行source與舊caption截圖保留
+- Capture期間Dashboard本機恢復commit 3bdc3bfe2a0e96c67cd31fd96a3fdfaea83aacb4 已保存，無push；commit後checkpoint與source／HEAD已刷新
+- Runtime Camera→encoder→native→decoder／Dashboard新Host整合：所有owners READY時來源0，之後實際Chrome HTTP upload逐筆編碼與transaction chain；原生10/10及runtime admission 9/9邊界通過
+- 單TB runtime6/6 CRC／6JPEG／5onloads（frame16無onload保留明確分母）；另多TB runtime9/9 CRC／3JPEG／3onloads與第一張先於最後capture通過。DSP原檔未改，decoder僅生成IPC overlay
+- Runtime稽核與整合完成：encoder／native／decoder只預綁有限slot與profile，owner READY時0Camera／0measured TX／0raw；之後的實際Chrome HTTP upload經canonical encoder、immutable transaction chain與新native／decoder
+- Runtime normal END可在容量未滿時收尾；真實MATLAB one-frame early-END／empty-END／V1 legacy共3/3通過，6個legacy waveforms SHA完全相同；共用DSP不改、僅生成SHA-pinned IPC overlay
+- 四actor實際CLI stop通過：第一張後2raw／2submitted／1validated／1unconsumed／10未admission容量；待命stop為0Camera／encode／decode／measured TX，只有priming1
+- Controller故障注入保留預期FAILED原因；managed_peer先等native cleanup再關peer，native first_error／cleanup_error空、RX disabled，四actors terminal／HTTP停止
+- Finite Host metrics已保存同Host時鐘分母：單TB 8275B／6decoded／5onload／25.282716197s，多TB19980B／3frame／9CRC／30.479402461s；非RF throughput或實體camera fps
+- 最新134/134 Host/network通過；134 registry records均terminal、5組執行source archives已核對、80個shared source hashes及6歷史descriptors未變；RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -93,20 +102,33 @@
 - Three-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/live_dashboard_stop_001/OVERLAP_RECEIPT.json`
 - Standby Chrome stop / HTTP disconnect：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/chrome_realtime_probe_003/PROBE_RECEIPT.json`
 - Final Chrome command wrapper：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/chrome_realtime_probe_004/PROBE_RECEIPT.json`
-- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_025.json`
 - Final history / process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/LIVE_DASHBOARD_FINAL_AUDIT_001.json`
+- Runtime Camera source/display trace：PASS_WITH_DISPLAY_SKIPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_DISPLAY_TRACE_001.json`
+- Runtime multi-TB Camera trace：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_MULTITB_DISPLAY_TRACE_001.json`
+- Runtime multi-TB strict all-display trace：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_MULTITB_ALL_DISPLAY_TRACE_001.json`
+- Runtime native regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_native_regression_001/NATIVE_SESSION_TESTS.json`
+- Runtime native admission boundaries：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_native_boundaries_001/RUNTIME_NATIVE_TESTS.json`
+- Runtime-capable native build：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_native_build_001/BUILD_RECEIPT.json`
+- Normal/empty END and V1 encoder regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_encoder_protocol_001/RUNTIME_ENCODER_TESTS.json`
+- Four-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_camera_stop_001/RUNTIME_RECEIPT.json`
+- Idle four-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_camera_idle_stop_001/RUNTIME_RECEIPT.json`
+- Controlled controller-fault cleanup：EXPECTED_FAILED_ALL_OWNERS_TERMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_camera_fault_001/RUNTIME_RECEIPT.json`
+- Single-TB finite Host metrics：PASS_WITH_DISPLAY_SKIPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_HOST_METRICS_001.json`
+- Multi-TB finite Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_MULTITB_HOST_METRICS_001.json`
+- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_026.json`
+- Runtime source/history/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
-- TX list仍預編碼固定，Camera ingress→runtime canonical encoder→native TX ledger／jobs未接通；本輪實際時間browser proof只限Host synthetic
-- 真實手機／平板LAN、CA trust與getUserMedia尚未現場驗證；四張preencoded TX與獨立canvas preview／upload不得混為同源
-- Native max14 measured、decoder max12 TB／window2；尚非任意長度dynamic jobs，長期spool／身分集合／資源需有界管理
-- MATLAB process／profile初始化重用，不代表canonical nrDLSCH／nrDLSCHDecoder物件已跨TB重用；需保留DSP等價回歸
-- Native owner只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
+- Runtime Camera鏈已在localhost synthetic QA通過；尚未抽成production coordinator／CLI runtime start，既有HTTPS／LAN Camera服務尚未接此coordinator，真實手機／平板CA／getUserMedia未現場驗證
+- 單TB runtime6張已解碼但只有5個onload，frame16無顯示回報的確切原因UNKNOWN；原嚴格verifier仍拒絕6／5。多TB另有9CRC／3frame／3onload通過，不可混用兩個run
+- 每session最多12 TB／12 frame slots，static native最多14 measured、window2；仍需長期有界spool／身分集合、session rollover及超過counter限制的RTL／timing契約
+- MATLAB process／profile重用，不代表canonical nrDLSCH／nrDLSCHDecoder跨TB物件重用；需DSP等價回歸與Host效能分析，現有metrics含暖機且非RF goodput
+- Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格；RX wire缺RF sample ticks／sequence／sync-CFO-CPE-NCO epoch
 - Data-aided mapping、phase coherence、leakage/range校準、OTA camera video／fan RD與實測fps/goodput/latency未驗收
 
-下一個安全動作：先audit CameraIngress→canonical runtime encoder→native TX ledger／jobs的現有邊界與身分，設計有限dynamic admission並接同批次RX／browser trace；再擴長期有界資源。沿用非阻塞Dashboard與credits，不重跑已完成claims；仍限Host／loopback，沒有RF／部署／板卡命令授權。
+下一個安全動作：先audit test-runtime-camera與既有HTTPS／CLI生命週期，把已驗證的runtime協調邏輯抽成production RuntimeCoordinator，接CameraIngress／start/status/stop及合作式pause；保持逐筆來源／END／credits與獨立Dashboard。再補有界長期spool／身分集合與DSP效能；仍限Host／loopback，不重跑claims，沒有RF／部署／板卡命令授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

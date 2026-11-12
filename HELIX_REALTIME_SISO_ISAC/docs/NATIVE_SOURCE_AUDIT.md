@@ -22,7 +22,7 @@
 
 `native_build.py` 把本輪已 pin 的共同 sources 複製到本機 build root，除測試 endpoint overload 外逐 byte 不變；編譯／link 的完整輸入、candidate guard、main、命令與 binary SHA 在 BUILD_RECEIPT。共同 `include/`、`lib/` 沒有 source 修改，沒有把 build copies 提交 Git。
 
-可執行模式只有 `--loopback-session CONFIG`，config 必須是 `SYNTHETIC_UDP_LOOPBACK_ONLY` 及字面值 `127.0.0.1`，且 Bundle 仍硬編碼使用 loopback。任意 physical endpoint、錯誤 source SHA 在 sockets／commands 前拒絕。**沒有實板 CLI**，本地 session lease 也不替代正式 Board Lease。
+可執行模式只有 `--loopback-session CONFIG`，config 必須是 `SYNTHETIC_UDP_LOOPBACK_ONLY` 及字面值 `127.0.0.1`，且 Bundle 仍硬編碼使用 loopback。任意 physical endpoint、static measured清單的錯誤source SHA在sockets／commands前拒絕。runtime波形要到啟動後才有，另在逐筆admission驗證，錯誤時不送measured TX；此前可能已有priming。**沒有實板 CLI**，本地 session lease 也不替代正式 Board Lease。
 
 ## Completion／保存／停止
 
@@ -45,3 +45,5 @@ control 與 data socket 間沒有封包順序保證。測試 peer 必須把 trig
 已實測 restricted executor 與 native Host 使用不同 PID namespace。看不到 Host PID 不等於程序已退出。新的 process identity 加入 namespace；foreign／legacy namespace 沒有終止見證時，`resume-check` 必須 REVIEW_REQUIRED。
 
 native／MATLAB wrapper 在 wait/poll 已返回後，保存並 pin `PROCESS_TERMINAL.json`；web stop 則需在 origin namespace 確認原 PID 消失或已被重用。其他 namespace 可以讀取相符的 terminal witness，不能自行以本地 `/proc` 缺少 PID 宣稱停止。本輪 28 筆舊 owned registry 已在 Host context 逐筆唯讀 audit，沒有仍活著或未知的程序；見 `PROCESS_NAMESPACE_AUDIT_001.json`。
+
+後續 `runtime_native_build_001` 新增 `DYNAMIC_TX_JOBS_V1`，一次init／priming後等待執行期間的TX job，config／ordinal／transaction chain／waveform SHA均需通過才送measured TX；明確END允許容量未滿收尾。原10/10與新9/9邊界通過，多TB runtime9 CRC／3 onload另有端到端證據，見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)。這組新binary不追溯升級舊測試；physical、BOOT、RFDC／FIFO／phase資格仍UNKNOWN。

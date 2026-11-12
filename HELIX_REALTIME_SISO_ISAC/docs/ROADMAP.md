@@ -5,15 +5,15 @@
 | H0 repository audit／隔離／Checkpoint | 已實作 | 原子 generation、resume-check、recover-docs、pause；故障注入測試 |
 | H1 Saved RF → Dashboard | Host replay 通過 | 同源 raw／TB／JPEG／CFR、Browser onload、Camera/RF bypass 負向 |
 | H2 HTTPS Camera ingress | localhost HTTPS／Browser 合成來源通過 | 真實手機信任 CA、LAN 可達性與 getUserMedia 仍需現場驗證 |
-| H3 Canonical Camera TX encoding | Host prepare＋常駐 process 兩 job 通過 | 尚未接上 live TX；canonical backend 仍逐 TB 建 nrDLSCH，max 12 finite jobs |
-| H4 Persistent Host decoder／Dashboard | native／decoder／browser交錯，12 CRC／4 frame同批次onload、renderer停滯與三actor stop通過 | TX仍預編碼；dynamic camera jobs、max12擴展及跨TB DSP物件重用尚待完成 |
+| H3 Canonical Camera TX encoding | runtime HTTP Camera→單encoder process→dynamic native TX通過；early-END／空END／V1回歸通過 | 限synthetic loopback QA；production HTTPS coordinator、跨TB nrDLSCH重用及長期資源未完成 |
+| H4 Persistent Host decoder／Dashboard | runtime9 CRC／3 frame／3 onload、首張先於最後capture、四actor stop；另一run6 decoded／5 onload明列 | max12 TB／有界session，未達無限dynamic stream；DSP物件重用與顯示效能仍待完成 |
 | H5 Sensing processing | Synthetic 座標／拒絕 gates 通過 | 實測 RF tick、sequence、epoch、相位與 leakage qualification 尚缺 |
-| P1 Persistent native TX/RX | guard 16/16；loopback owner 10/10 真實 Host UDP／synthetic peer 通過 | 尚無 physical entry；補 Board Lease、BOOT/session、readback/E1 與新授權 |
+| P1 Persistent native TX/RX | guard 16/16、原10/10與runtime admission 9/9真實Host UDP／synthetic peer通過 | 尚無 physical entry；補 Board Lease、BOOT/session、readback/E1 與新授權 |
 | P2 多框 RTL／packet metadata | 待設計 | 隔離候選、固定回歸、CDC、routed timing；不得覆寫 P3 BOOT |
 | R1 Conducted bounded session | 未授權／未執行 | 新 session/BOOT/recovery、明確時長與 TX/RX 上限、停止契約 |
 | R2 OTA Camera＋fan sensing | 未授權／未執行 | 真實 live video／RF bypass、phase qualification、fan 四階段與實測 metrics |
 
-下一個可自主工作：audit Camera ingress→runtime canonical encoder→native TX ledger／jobs，再設計有限dynamic admission與長期有界資源。非阻塞Dashboard及第一張browser onload先於最後capture已通過；靜態TX list與max12／14限制仍在，尚非continuous RF。詳見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)、[STREAM_OVERLAP.md](STREAM_OVERLAP.md)、[DECODER_SESSION.md](DECODER_SESSION.md) 與 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。不能直接把第三框塞進現有P3 adapter。
+下一個可自主工作：從runtime QA driver抽出production coordinator，接既有HTTPS Camera與CLI start/status/stop，補長期有界spool／身分集合與效能分析。runtime Camera→encoder→dynamic native ledger／decoder已通過，max12／14與RF metadata限制仍在，尚非continuous RF。詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)、[DECODER_SESSION.md](DECODER_SESSION.md) 與 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。不能直接把第三框塞進現有physical P3 adapter。
 
 下一次 RF 以前，至少先提供可審查的固定 candidate source／binary identity、測試報告與單一有界操作提案。RF 許可不會由 Host 測試或 goal mode 自動取得。教授 demo 的最終 RF 指令尚未存在，當前 runbook 明確限 Host。
 

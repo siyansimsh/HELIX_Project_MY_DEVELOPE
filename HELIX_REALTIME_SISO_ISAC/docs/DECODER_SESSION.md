@@ -6,7 +6,7 @@
 |---|---|
 | constructor | 預先驗證1..12筆有限source、profile、expected TB/JPEG與capture／synthetic stream plan binding；建立fresh root及固定job slots，尚不複製raw／發佈job |
 | start / context enter | 共享operation lock，核對較新的STOP_ALL後才啟動及登記child；等待真正READY，一個MATLAB process／profile初始化 |
-| publish(source) | 僅READY後接受，必須是下一筆預先綁定source；重新核對raw SHA並複製到fresh archive／receiver，再原子發佈JOB |
+| publish(source) | 僅READY後接受；static為下一筆預綁source，runtime為下一筆已native admission／Grid核對的source；重新核對raw SHA再stage／原子發佈JOB |
 | collect(wait=True/False) | 按提交順序消費DONE；核對CRC、raw/TB/DMRS、P0及frame，才發ACK ACCEPT／RECORD_CRC_GAP。非阻塞模式尚無DONE回傳None，不能計CRC失敗 |
 | finish | 全部提交且消費後才可完成；核對WORKER_EXIT accepted_count、正常exit、frame gaps；stream另需final capture reconciliation，才輸出manifest與DECODE_RECEIPT |
 | request_stop / close | ABORT、合作式wait，不force-kill；分開submitted／unsubmitted／unconsumed，不把未提交工作算CRC fail；保留既有worker error優先於後來stop |
@@ -30,4 +30,4 @@
 
 第一版只接受完整capture input；現已加入僅限synthetic UDP的static stream plan，允許未來raw尚不存在時先READY，再逐grid驗證／提交。`stream_overlap_001`已證明第一張完整JPEG先於最後native capture，並完成6job／2frame與final capture核對；詳見 [STREAM_OVERLAP.md](STREAM_OVERLAP.md)。
 
-來源list與TX波形仍預綁，未完成dynamic camera input。Dashboard已在capture期間接validated observations，12筆CRC／4張同批次onload、第一張先於最後capture與三actor stop通過，見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。不得以預知RX model冒充實際RF完整性，或用Host時間推導RF相干slow-time。worker仍max12，canonical `nrDLSCHDecoder`物件仍逐TB建立；後續dynamic jobs／長期資源／DSP物件重用與真正RF資格都尚待完成。整合driver可傳入整個操作的admission epoch，避免準備期間收到stop後又啟動新child。
+上述static入口仍預綁來源。後續runtime入口以sources=[]啟動、只保留最多12個slot；actual Camera→encoder→native transaction／Grid抵達後才publish，正常END可在容量未滿時收尾，unadmitted capacity與未消費job分開。共用MATLAB原檔不改，生成僅IPC／END的overlay，canonical DSP本文逐byte不變；9 CRC／3 frame／3 onload及四actor stop已通過，見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)。不得以預知RX model冒充實際RF完整性，或用Host時間推導RF相干slow-time。worker仍max12，canonical `nrDLSCHDecoder`物件仍逐TB建立；production coordinator／長期資源／DSP物件重用與真正RF資格都尚待完成。整合driver可傳入整個操作的admission epoch，避免準備期間收到stop後又啟動新child。

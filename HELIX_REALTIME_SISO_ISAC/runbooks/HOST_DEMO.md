@@ -194,3 +194,19 @@ HELIX_REALTIME_SISO_ISAC/scripts/encode-camera-batch \
 預期每張3 TB，若 JPEG library 版本改變則 fixture 會拒絕，應先查 receipt，不能猜格式。
 
 本輪 Camera PREVIEW／upload 是另一路合成 canvas，沒有被當作 TX；TX 四張仍預編碼固定。所有證據、來源封存、HTTP 斷線修正與限制見 [REALTIME_DASHBOARD.md](../docs/REALTIME_DASHBOARD.md)。
+
+## 執行期間的Camera upload→encoder→native（僅localhost synthetic QA）
+
+前節是預編碼固定TX；新的runtime入口由所有owners READY後的Camera HTTP upload產生內容。操作、trace與Host metrics指令見 [RUNTIME_CAMERA_TX.md](../docs/RUNTIME_CAMERA_TX.md)。目前驗證的多TB入口為：
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-camera \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_runtime_camera \
+  --profile-plan HELIX_REALTIME_SISO_ISAC/results/camera_encode_001/plan/plan.json \
+  --binary HELIX_REALTIME_SISO_ISAC/results/runtime_native_build_001/isac_native_loopback \
+  --frames 3 --textured-camera
+```
+
+新root必須尚未存在；實際啟動兩個MATLAB process、native與Chrome四actors。每個session總計最多12 TB，超額整張拒絕；這不是production HTTPS／手機入口。`--operator-stop-after-first-frame`與`--operator-stop-before-camera`會實際執行CLI stop，故入口要求沒有其他owned sessions。`--fault-before-camera`為明確故障注入，預期FAILED／非零退出及各actor正常cleanup證據。
+
+用 `scripts/verify-runtime-display --runtime <ROOT>/RUNTIME_RECEIPT.json --browser <ROOT>/chrome/BROWSER_RECEIPT.json --output <NEW_TRACE>`核對來源與實際onloads。它會明列無onload IDs；若需每張全數顯示，另用原`verify-live-display --overlap <ROOT>/RUNTIME_RECEIPT.json`入口，不可只看pipeline PASS。既有單TB run有6 decoded／5 onloads，多TB run則9 CRC／3 decoded／3 onloads。

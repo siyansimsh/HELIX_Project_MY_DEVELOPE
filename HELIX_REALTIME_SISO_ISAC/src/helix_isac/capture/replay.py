@@ -86,13 +86,23 @@ def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedOb
     if mode == SYNTHETIC_UDP:
         from .native import canonical_capture_id
         stream = manifest['source_documents'].get('stream_plan')
-        if stream:
+        runtime = manifest['source_documents'].get('runtime_session')
+        if runtime:
+            from .runtime import validate_session,validate_grid as runtime_grid
+            session=validate_session(checked(runtime));binding=load(checked(manifest['runtime_transaction']))
+            ordinal=binding['ordinal'];item=runtime_grid(checked(runtime),ordinal)
+            if item['runtime_transaction']!=manifest['runtime_transaction'] or item['grid_receipt']!=manifest.get('upstream_grid_receipt'):
+                raise ValueError('runtime archive does not bind its exact TX admission/grid')
+            capture=dict(source_documents=session['source_documents'])
+            matches=[(ordinal,item)] if item['capture_id']==entry.get('source_capture_id') and item['raw']['sha256']==entry['raw']['sha256'] else []
+        elif stream:
             from .stream_plan import validate_plan,validate_grid
             capture=validate_plan(checked(stream))
         else:
             capture = load(checked(manifest['source_documents']['capture_input']))
-        matches = [(i,x) for i,x in enumerate(capture['inputs']) if x['capture_id'] == entry.get('source_capture_id')
-                   and x['raw']['sha256'] == entry['raw']['sha256']]
+        if not runtime:
+            matches = [(i,x) for i,x in enumerate(capture['inputs']) if x['capture_id'] == entry.get('source_capture_id')
+                       and x['raw']['sha256'] == entry['raw']['sha256']]
         if len(matches) != 1 or manifest.get('source_capture_id') != entry.get('source_capture_id'):
             raise ValueError('packet is not bound to one native input capture')
         if stream:
@@ -185,7 +195,7 @@ def read_manifest(path: Path) -> list[SavedObservation]:
         by_id = {x['capture_id']: x for x in capture['inputs']}
         for entry in manifest['entries']:
             archive = load(checked(entry['archive_manifest']))
-            key='stream_plan' if stream else 'capture_input'
+            key='runtime_session' if manifest.get('runtime_session') else ('stream_plan' if stream else 'capture_input')
             if archive.get('source_documents',{}).get(key) != manifest[key]:
                 raise ValueError('decoded archive references a different capture input batch')
             upstream = by_id.get(entry.get('source_capture_id'))

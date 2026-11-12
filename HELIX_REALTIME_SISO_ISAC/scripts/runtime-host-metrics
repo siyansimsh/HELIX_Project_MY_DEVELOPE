@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Finite Host synthetic pipeline metrics with explicit same-clock denominators."""
+import argparse
+from pathlib import Path
+import statistics
+import sys
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.communication.trace import verify_runtime_display
+from helix_isac.storage import atomic_json,checked,descriptor,load
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--runtime',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+a=p.parse_args();root=a.runtime.resolve().parent
+if a.output.exists():raise FileExistsError(a.output)
+trace=verify_runtime_display(a.runtime,root/'chrome/BROWSER_RECEIPT.json')
+encoder=load(root/'encoder/ENCODE_RECEIPT.json');decoder=load(root/'decoder/DECODE_RECEIPT.json')
+events=load(root/'RUNTIME_EVENTS.json')['events'];pipeline=load(root/'dashboard/RECEIPT.json')
+frames=[load(checked(x['frame_receipt'])) for x in trace['camera_ingress']]
+start=min(x['host_received_monotonic_ns'] for x in frames)
+validated=[e for e in events if e['event']=='RX_GRID_VALIDATED'];end=max(e['host_monotonic_ns'] for e in validated)
+onloads=[e for e in pipeline['events'] if e['event']=='BROWSER_IMG_ONLOAD_REPORTED']
+display_end=max(e['host_monotonic_ns'] for e in onloads)
+assert end>start and display_end>start
+window=(end-start)/1e9;display_window=(display_end-start)/1e9
+jpeg_bytes=sum(x['size_bytes'] for x in frames)
+def summary(values):return dict(min=min(values),median=statistics.median(values),max=max(values))
+result=dict(status=trace['status'],scope='finite Host synthetic workload; includes canonical warmup after first admitted ingress, excludes process startup; not RF/live-camera throughput',
+    clock='Python time.monotonic_ns on the same Host; camera/browser/MATLAB clocks are not subtracted',
+    denominator=dict(first_admitted_camera_host_received_ns=start,last_grid_validated_host_ns=end,processing_window_seconds=window,
+        last_browser_onload_report_host_ns=display_end,display_window_seconds=display_window),
+    numerators=dict(received_jpeg_bytes=jpeg_bytes,decoded_frames=trace['decoded_frames'],crc_validated_grids=trace['crc_pass'],
+        completed_raw_bytes=trace['jobs']*97440,displayed_frames=trace['displayed_frame_count']),
+    finite_window_rates=dict(decoded_frames_per_second=trace['decoded_frames']/window,
+        received_jpeg_goodput_bits_per_second=jpeg_bytes*8/window,crc_validated_grids_per_second=trace['crc_pass']/window,
+        browser_onload_reports_per_second=trace['displayed_frame_count']/display_window),
+    host_ingress_to_first_onload_report_ms=(min(e['host_monotonic_ns'] for e in onloads)-start)/1e6,
+    canonical_encode_ms=summary([x['canonical_encode_ms'] for x in encoder['jobs']]),
+    host_encode_job_to_verified_ms=summary([x['host_job_to_verified_ms'] for x in encoder['jobs']]),
+    host_decode_job_to_validated_ms=summary([x['host_job_to_validated_ms'] for x in decoder['completed_jobs']]),
+    camera_queue=trace['camera_queue'],no_onload_report_frame_ids=trace['no_onload_report_frame_ids'],
+    downstream_queue_drops=pipeline['metrics']['queue_drops'],rf_packet_loss='UNKNOWN_NO_RF_OR_WIRE_SEQUENCE',
+    rf_latency_ms=None,physical_camera_fps=None,rd_update_hz=0,phase_coherence='UNQUALIFIED',
+    source=descriptor(Path(__file__)),runtime=descriptor(a.runtime),encoder=descriptor(root/'encoder/ENCODE_RECEIPT.json'),
+    decoder=descriptor(root/'decoder/DECODE_RECEIPT.json'),hardware_accessed=False,rf_operations=0)
+atomic_json(a.output,result);print(a.output)

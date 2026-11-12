@@ -1,8 +1,9 @@
-"""Incremental, bounded submission to the unchanged finite MATLAB worker.
+"""Bounded static or runtime Camera admission with canonical MATLAB DSP.
 
-One controller owns this object. Source identities and the finite schedule are
-prebound; raw staging/job publication happen only after READY, on publish().
-This is not an enabled live RF input or an unlimited runtime worker.
+One controller owns this object. Static sources are prebound; runtime starts
+empty and binds each actual native grid to its immutable TX admission. Slots
+are finite; runtime generates an IPC-only overlay of the unchanged DSP source.
+Neither entry enables physical RF or an unlimited worker.
 """
 from collections import deque
 from copy import deepcopy
@@ -36,6 +37,8 @@ class FiniteDecoderSession:
         self.sources,self.profile=deepcopy(sources),deepcopy(profile)
         self.documents,self.historical=deepcopy(documents),deepcopy(historical_result)
         self.mode=validate_sources(self.sources,self.profile,self.documents,self.historical)
+        self.runtime='runtime_session' in self.documents
+        self.job_budget=load(checked(self.documents['runtime_session']))['max_grids'] if self.runtime else len(self.sources)
         self.root=Path(root).resolve()
         if not self.root.is_relative_to((PROJECT/'results').resolve()):
             raise ValueError('decoder root must be in subproject results')
@@ -54,17 +57,21 @@ class FiniteDecoderSession:
         self.failure_reason=None
         self.stdout=self.stderr=None
         self.specs=[]
-        for ordinal in range(len(self.sources)):
+        for ordinal in range(self.job_budget):
             output=self.root/f'jobs/JOB_{ordinal:03d}/analysis/split7_2x'
             self.specs.append(dict(ordinal=ordinal,job_id=f'JOB_{ordinal:03d}',
                 job_path=str(self.root/f'ipc/JOB_{ordinal:03d}.json'),output=str(output),
                 acquisition_id=f'{self.session_id}_J{ordinal:03d}'))
-        config=dict(contract='HELIX_ISAC_STREAM_WORKER_V1',root=str(self.root),
-            production_matlab=str(REPO/'matlab'),max_jobs=len(self.sources),expected_jobs=self.specs,
+        config=dict(contract='HELIX_ISAC_RUNTIME_WORKER_V1' if self.runtime else 'HELIX_ISAC_STREAM_WORKER_V1',root=str(self.root),
+            production_matlab=str(REPO/'matlab'),max_jobs=self.job_budget,expected_jobs=self.specs,
             profiles=[self.profile],job_timeout_seconds=90,ack_timeout_seconds=60,worker_timeout_seconds=600)
         atomic_json(self.root/'WORKER_CONFIG.json',config)
+        self.worker=REPO/'matlab/helix_isac_stream_worker.m'
+        if self.runtime:
+            from .worker_overlay import dynamic_decoder_worker
+            self.worker=dynamic_decoder_worker(self.root/'worker_overlay')
         public=Path(self.profile['public_dir'])
-        atomic_json(self.root/'SOURCE_IDENTITY.json',dict(worker=descriptor(REPO/'matlab/helix_isac_stream_worker.m'),
+        atomic_json(self.root/'SOURCE_IDENTITY.json',dict(worker=descriptor(self.worker),
             dmrs_extractor=descriptor(REPO/'matlab/helix_isac_extract_dmrs.m'),
             backend=descriptor(REPO/'matlab/helix_host_backend.m'),public_phy=descriptor(public/'public_phy.mat'),
             ptrs=descriptor(public/'ptrs.mat'),source_documents=self.documents,
@@ -96,7 +103,7 @@ class FiniteDecoderSession:
     def start(self):
         if self.closed or self.process is not None:raise RuntimeError('decoder session already started or closed')
         quote=lambda path:str(path).replace("'","''")
-        command=[str(MATLAB),'-batch',f"addpath('{quote(REPO/'matlab')}');helix_isac_stream_worker('{quote(self.root/'WORKER_CONFIG.json')}');"]
+        command=[str(MATLAB),'-batch',f"addpath('{quote(REPO/'matlab')}');addpath('{quote(self.worker.parent)}');{self.worker.stem}('{quote(self.root/'WORKER_CONFIG.json')}');"]
         atomic_json(self.root/'COMMAND.json',dict(argv=command,hardware_accessed=False,rf_operations=0))
         try:
             self.stdout=(self.root/'matlab.stdout').open('xb');self.stderr=(self.root/'matlab.stderr').open('xb')
@@ -128,16 +135,25 @@ class FiniteDecoderSession:
         if not self.ready or self.complete or self.closed:raise RuntimeError('decoder is not accepting jobs')
         self.check_stop()
         if self.in_flight>=self.max_in_flight:raise DecoderBackpressure('decoder in-flight window full')
-        if self.submitted>=len(self.sources):raise ValueError('finite source budget exhausted')
+        if self.submitted>=self.job_budget:raise ValueError('finite source budget exhausted')
         ordinal=self.submitted
-        if source!=self.sources[ordinal]:raise ValueError('submission differs from bound source or order')
         upstream={}
+        if self.runtime:
+            from ..capture.runtime import validate_grid
+            from .decoder_core import DecodeSource
+            grid=validate_grid(checked(self.documents['runtime_session']),ordinal)
+            bound=DecodeSource(grid['capture_id'],grid['source_kind'],grid['raw'],grid['expected_tb_post_decode']['sha256'],
+                grid['expected_jpeg_post_decode'],grid['expected_frame_id'],grid['expected_p0_chunk_index'])
+            if source!=bound:raise ValueError('runtime source differs from admitted transaction/grid')
+            upstream.update(upstream_grid_receipt=grid['grid_receipt'],runtime_transaction=grid['runtime_transaction'])
+        elif source!=self.sources[ordinal]:raise ValueError('submission differs from bound source or order')
         if 'stream_plan' in self.documents:
             from ..capture.stream_plan import validate_grid
             grid=validate_grid(checked(self.documents['stream_plan']),ordinal)
             if grid['raw']!=source.raw:raise ValueError('stream raw differs from admitted source')
             upstream['upstream_grid_receipt']=grid['grid_receipt']
         content=checked(source.raw,size=97440).read_bytes()
+        if self.runtime:self.sources.append(deepcopy(source))
         spec=self.specs[ordinal];output=Path(spec['output'])
         archive=self.root/f'jobs/JOB_{ordinal:03d}/source_archive'
         raw_path=output/'receiver/Grid_0.bin'
@@ -215,6 +231,21 @@ class FiniteDecoderSession:
         self.check_stop()
         if self.submitted!=len(self.sources) or self.pending:raise ValueError('finite jobs remain unsubmitted or unconsumed')
         final_capture=None
+        if self.runtime:
+            from ..capture.native import validate_input
+            if capture_input is None:raise ValueError('runtime finish requires final native capture reconciliation')
+            capture=validate_input(Path(capture_input))
+            if capture['source_documents'].get('runtime_session')!=self.documents['runtime_session'] or \
+               len(capture['inputs'])!=len(self.rows):raise ValueError('runtime final capture belongs to a different session/count')
+            run=Path(capture['source_documents']['native_config']['path']).parent
+            for ordinal,row in enumerate(self.rows):
+                credit=load(run/f'CREDIT_{ordinal}.json')
+                if credit.get('decode_job_id')!=row['decode_job_id'] or credit.get('raw_sha256')!=row['raw_sha256'] or \
+                   checked(credit['decoder_ack'])!=self.root/f'ipc/ACK_{ordinal:03d}.json':
+                    raise ValueError('runtime credit differs from actual decoder ACK')
+            final_capture=descriptor(Path(capture_input))
+            atomic_json(self.root/'END_INPUT.json',dict(schema='HELIX_DECODER_END_V1',jobs=self.submitted,
+                config_sha256=sha256(self.root/'WORKER_CONFIG.json')))
         if 'stream_plan' in self.documents:
             from ..capture.stream_plan import reconcile
             if capture_input is None:raise ValueError('stream finish requires reconciled final native capture')
@@ -236,7 +267,7 @@ class FiniteDecoderSession:
             mode=self.mode,hardware_accessed=False,rf_operations=0,entries=self.entries)
         if self.mode==SAVED_RF:manifest['historical_result']=self.historical
         elif final_capture:
-            manifest.update(capture_input=final_capture,stream_plan=self.documents['stream_plan'])
+            manifest.update(capture_input=final_capture,**self.documents)
         else:manifest['capture_input']=self.documents['capture_input']
         atomic_json(self.root/'REPLAY_MANIFEST.json',manifest)
         expected={s.expected_frame_id for s in self.sources if s.expected_frame_id is not None}
@@ -252,7 +283,8 @@ class FiniteDecoderSession:
             frame_assembly=self.delivery.assembler.stats(),frame_gaps=list(self.delivery.gaps),
             expected_frame_ids=sorted(expected),missing_frame_ids=missing,
             admission=dict(max_in_flight=self.max_in_flight,peak_in_flight=self.peak_in_flight,
-                           raw_staged_after_ready=True,prebound_source_count=len(self.sources)),
+                           raw_staged_after_ready=True,prebound_source_count=0 if self.runtime else len(self.sources),
+                           runtime_admitted_source_count=len(self.sources) if self.runtime else 0,job_capacity=self.job_budget),
             controller_events=descriptor(self.root/'CONTROLLER_EVENTS.json'),
             worker_exit=descriptor(self.root/'WORKER_EXIT.json'),source_identity=descriptor(self.root/'SOURCE_IDENTITY.json'),
             reference_payload_used_for_decoding=False,hardware_accessed=False,rf_operations=0))
@@ -285,6 +317,7 @@ class FiniteDecoderSession:
                 status='INTERRUPTED_OR_UNKNOWN' if running else ('STOPPED_BY_REQUEST' if self.requested_stop and not self.failure_reason else 'FAILED'),
                 source_kind=self.mode,completed_jobs=self.rows,submitted_jobs=self.submitted,
                 unsubmitted_jobs=len(self.sources)-self.submitted,unconsumed_jobs=self.in_flight,
+                unadmitted_job_capacity=self.job_budget-len(self.sources) if self.runtime else 0,
                 observed_job_files=published,job_publication_uncertain=len(published)!=self.submitted,
                 worker_exit=descriptor(worker_path) if worker_path.exists() else None,
                 process_still_running=running,failure_reason=self.failure_reason,hardware_accessed=False,rf_operations=0))

@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Normal early-END / empty-END / legacy V1 using actual canonical MATLAB; saved Host fixtures."""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.communication.encoder_session import RuntimeEncoderSession
+from helix_isac.communication.encoded import encoded_transactions
+from helix_isac.storage import atomic_json,descriptor,load
+from helix_isac.processes import tracked_processes
+from helix_isac.cli import save_current
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True);p.add_argument('--profile-plan',type=Path,required=True)
+p.add_argument('--reference-encoder',type=Path,required=True)
+a=p.parse_args();root=a.root.resolve();epoch=time.monotonic_ns()
+if not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject results required')
+if tracked_processes():raise RuntimeError('another owned session requires review')
+root.mkdir(parents=True,exist_ok=False)
+reference=load(a.reference_encoder);expected=encoded_transactions(a.reference_encoder)
+frames=[Path(x['frame']['receipt']['path']) for x in reference['jobs']]
+results=[]
+try:
+    for scenario in ['one_frame_early_end','empty_end']:
+        session=RuntimeEncoderSession(a.profile_plan,root/scenario,max_frames=3,max_tbs=12,admission_started_ns=epoch)
+        try:
+            session.start();assert not (session.root/'inputs').exists()
+            if scenario=='one_frame_early_end':
+                session.publish(frames[0]);session.collect()
+                assert [x['sha256'] for x in session.rows[0]['waveforms']]==[x['tx_waveform']['sha256'] for x in expected if x['encoder_job_ordinal']==0]
+            session.finish()
+            count=1 if scenario=='one_frame_early_end' else 0
+            assert load(session.root/'WORKER_EXIT.json')['accepted_count']==count
+            assert load(session.root/'ENCODE_RECEIPT.json')['status']==('PASS' if count else 'COMPLETE_NO_INPUTS')
+            results.append(dict(scenario=scenario,status='PASS',accepted_count=count,job_capacity=3,
+                receipt=descriptor(session.root/'ENCODE_RECEIPT.json'),terminal=descriptor(session.root/'PROCESS_TERMINAL.json')))
+        finally:session.close()
+    command=[str(project/'scripts/encode-camera-batch'),'--root',str(root/'legacy_v1'),
+        '--profile-plan',str(a.profile_plan)]
+    for frame in frames:command+=['--frame',str(frame)]
+    subprocess.run(command,check=True)
+    actual=encoded_transactions(root/'legacy_v1/ENCODE_RECEIPT.json')
+    assert [x['tx_waveform']['sha256'] for x in actual]==[x['tx_waveform']['sha256'] for x in expected]
+    results.append(dict(scenario='legacy_v1',status='PASS',waveforms_byte_identity=len(actual),
+        receipt=descriptor(root/'legacy_v1/ENCODE_RECEIPT.json'),terminal=descriptor(root/'legacy_v1/PROCESS_TERMINAL.json')))
+    status='PASS'
+finally:
+    atomic_json(root/'RUNTIME_ENCODER_TESTS.json',dict(status='PASS' if len(results)==3 else 'INCOMPLETE',scope=__doc__,
+        scenarios=results,reference_encoder=descriptor(a.reference_encoder),source=descriptor(Path(__file__)),hardware_accessed=False,rf_operations=0))
+    save_current()
+print(root/'RUNTIME_ENCODER_TESTS.json')

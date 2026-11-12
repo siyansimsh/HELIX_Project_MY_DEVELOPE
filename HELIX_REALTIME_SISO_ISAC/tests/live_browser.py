@@ -6,7 +6,7 @@ from helix_isac.backend.chrome_probe import ChromeProbe,BrowserStopped
 from helix_isac.storage import atomic_bytes,atomic_json,descriptor
 
 
-def start_viewer(service,root,epoch):
+def start_viewer(service,root,epoch,*,start_camera=True,textured_camera=False):
     browser=ChromeProbe(root,admission_started_ns=epoch)
     try:
         browser.start();browser.open(service.origin+'/')
@@ -24,14 +24,22 @@ def start_viewer(service,root,epoch):
           let index=1;
           async function update(){
             ctx.fillStyle=index%2?'#218a7b':'#5a7bc9';ctx.fillRect(0,0,160,90);
+            if(TEXTURED_CAMERA){
+              const pixels=ctx.createImageData(160,90);let seed=index;
+              for(let i=0;i<pixels.data.length;i+=4){
+                for(let c=0;c<3;c++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;pixels.data[i+c]=seed>>>24;}
+                pixels.data[i+3]=255;
+              }ctx.putImageData(pixels,0,0);
+            }
             ctx.fillStyle='white';ctx.font='16px sans-serif';ctx.fillText('PREVIEW '+index,8,45);
             const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.5));
             await fetch('/api/camera',{method:'POST',body:blob,headers:{'Authorization':'Bearer '+credentials.camera,
               'Content-Type':'image/jpeg','X-Camera-Source':'LIVE_HOST_PREVIEW','X-Frame-Id':String(index++),
               'X-Camera-Unix-Ns':String(BigInt(Date.now())*1000000n),'X-Camera-Performance-Ms':String(performance.now())}});
             setTimeout(update,500);
-          }update();return true;
-        })()""".replace('CREDS',creds))
+          }globalThis.__isacStartPreview=update;if(START_CAMERA)update();return true;
+        })()""".replace('CREDS',creds).replace('START_CAMERA','true' if start_camera else 'false')
+            .replace('TEXTURED_CAMERA','true' if textured_camera else 'false'))
         if not service.paired.wait(5):
             browser.close();raise TimeoutError('real Dashboard authenticated polling did not begin')
         return browser

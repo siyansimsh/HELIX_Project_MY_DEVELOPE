@@ -25,4 +25,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 
 多 TB 已完成 Host 整合：每張各3 TB的合成 JPEG，原兩張／6 TB 桌面及390px同批次顯示通過；新四張／12 TB 用於 capture 期間的實際 Chrome 驗證。仍不是 continuous RF 資格。
 
-常駐 decoder 提供 READY 後逐筆 publish／collect 與最多2筆 in-flight 回壓；synthetic stream plan 已接通有限 native acquisition／decode 交錯。新增非阻塞 Dashboard：12/12 CRC、4/4 同批次 Chrome onload，第一張顯示時 Grid4..11 尚未產生；renderer 停滯不阻塞 acquisition、三 actor CLI stop 均通過。最新116項 Host／network 回歸通過。TX 仍預編碼固定，Camera ingress 尚未進 runtime TX。見 [REALTIME_DASHBOARD.md](docs/REALTIME_DASHBOARD.md)、[STREAM_OVERLAP.md](docs/STREAM_OVERLAP.md) 與 [DECODER_SESSION.md](docs/DECODER_SESSION.md)。
+常駐 decoder 提供 READY 後逐筆 publish／collect 與最多2筆 in-flight 回壓；synthetic stream plan 已接通有限 native acquisition／decode 交錯。預編碼的 `live_dashboard_001` 有12/12 CRC／4/4同批次onload，renderer停滯不阻塞acquisition。見 [REALTIME_DASHBOARD.md](docs/REALTIME_DASHBOARD.md) 與 [STREAM_OVERLAP.md](docs/STREAM_OVERLAP.md)。
+
+最新已接上 runtime Camera HTTP upload → canonical encoder → immutable TX ledger → native UDP → 新鮮 decoder／Dashboard：多TB run為9/9 CRC／3張完整JPEG／3個onload，第一張先於最後capture，四actor CLI stop與134項Host/network回歸通過。另一單TB run有6張解碼／5個onload，未顯示分母另列。這仍是有限localhost／synthetic QA，尚未production coordinator／實體手機／RF；max12 TB與長期資源限制保留。見 [RUNTIME_CAMERA_TX.md](docs/RUNTIME_CAMERA_TX.md) 與 [DECODER_SESSION.md](docs/DECODER_SESSION.md)。

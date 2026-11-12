@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Verify runtime Camera source chain and account displayed / no-onload frames."""
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.communication.trace import verify_runtime_display
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--runtime',type=Path,required=True);p.add_argument('--browser',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+a=p.parse_args();verify_runtime_display(a.runtime,a.browser,a.output);print(a.output)

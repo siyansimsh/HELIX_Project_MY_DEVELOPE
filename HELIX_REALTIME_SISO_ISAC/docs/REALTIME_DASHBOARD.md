@@ -55,6 +55,6 @@ Chrome 登記為 `BROWSER_TEST`，保存 PID／start ticks／boot ID／namespace
 
 原 `live_dashboard_001/chrome/browser.png` 的 waterfall caption 仍寫「Host replay 更新順序」。數值是當次新 synthetic grids；現行 HTML 已改為「Host 資料事件順序」，並由 probe004 核對。保留原截圖／收據與執行來源，不回寫歷史。`SOURCE_ARCHIVE.json` 封存8個 runtime source，`HTTP_SOURCE_ARCHIVE.json` 另封存修正前 server；後續 fixes 由 Git 與 checkpoint source SHA 識別。
 
-## 下一單元
+## 後續進度與限制
 
-TX 清單仍固定且預編碼，decoder max12 TB／native max14 measured／window2 仍在；MATLAB process 與 profile 重用不代表 `nrDLSCHDecoder` 物件跨 TB 重用。下一步先 audit Camera ingress → runtime canonical encoder → native TX ledger／jobs 的身分與界線，再設計有限 dynamic admission 及長期有界資源。真實手機／CA／getUserMedia、physical entry／lease／BOOT session、RTL metadata／相位與 RF sensing 均尚未合格。所有新 RF、部署與接線仍需當次明確授權。
+本文件的 `live_dashboard_001` TX 固定且預編碼；後續 runtime Camera admission 已另完成，詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)，不追溯升級本run。runtime多TB9 CRC／3 onload、四actor stop與134項回歸通過；max12 TB／static native max14／window2及逐TB DSP物件限制仍在。接續production coordinator／HTTPS與長期有界資源。真實手機、physical entry／lease／BOOT session、RTL metadata／相位與 RF sensing 均尚未合格；所有新RF、部署與接線仍需當次明確授權。

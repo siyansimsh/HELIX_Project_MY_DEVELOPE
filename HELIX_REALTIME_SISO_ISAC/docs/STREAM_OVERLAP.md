@@ -48,4 +48,4 @@ Stopped run的第4個raw已接收但沒有提交decoder；不能把「3個未提
 
 上述 `stream_overlap_001` 的browser proof是在整批完成後；後續 `live_dashboard_001` 已以原 polling 的實際時間 Chrome 在capture期間顯示：12/12 CRC、4/4同批次onload，第一張顯示時Grid4..11尚未產生。renderer持續被阻擋時12筆acquisition／decode仍完成；三actor CLI stop通過。這組新證據及116項回歸見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)，不追溯升級舊run。
 
-TX波形仍預先編碼、list仍預先固定，並非任意長度dynamic camera stream；MATLAB仍max12、canonical nrDLSCHDecoder仍逐TB建立。下一步audit Camera ingress→runtime encoder→native TX ledger／jobs及長期有界資源。真實手機／CA／getUserMedia、RTL／RF metadata、BOOT/session/Board Lease與新RF授權仍待完成。所有RF／部署／板卡命令各0。
+本文件的static入口仍預編碼固定，並非任意長度dynamic camera stream。後續runtime入口已接執行中的Camera upload→canonical encoder→TX transaction chain→新native grid／decoder／browser，9 CRC／3 onload與四actor stop通過，見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)。MATLAB仍max12、canonical nrDLSCHDecoder仍逐TB建立；production coordinator、長期資源、真實手機／CA／getUserMedia、RTL／RF metadata、BOOT/session/Board Lease與新RF授權仍待完成。所有RF／部署／板卡命令各0。

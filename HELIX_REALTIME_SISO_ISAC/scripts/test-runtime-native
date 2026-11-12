@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Runtime native IPC fault boundaries using saved encoder jobs; synthetic UDP, CRC unevaluated."""
+import argparse
+import fcntl
+from pathlib import Path
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent),str(project/'tests')]
+from helix_isac.capture.runtime import create_session,RuntimeLedger
+from helix_isac.storage import atomic_json,checked,descriptor,load
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from native_udp_emulator import ProtocolPeer
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True);p.add_argument('--binary',type=Path,required=True)
+p.add_argument('--profile-plan',type=Path,required=True);p.add_argument('--encoder-root',type=Path,required=True)
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject root required')
+if tracked_processes():raise RuntimeError('another owned session requires review')
+root.mkdir(parents=True,exist_ok=False);profile=load(a.profile_plan);results=[]
+scenarios=['two_jobs_then_early_end','empty_end','wrong_config','broken_chain','wrong_waveform_sha','end_conflict','bad_end_identity','timeout','stop_while_empty']
+for scenario in scenarios:
+    marker=project/'state/runtime/STOP_ALL.json'
+    if marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch:raise RuntimeError('operator stop prevents later scenarios')
+    run=root/scenario;run.mkdir()
+    with ProtocolPeer(run,scenario='success') as peer:
+        config=dict(mode='SYNTHETIC_UDP_LOOPBACK_ONLY',peer_ip='127.0.0.1',max_seconds=30,
+            data_port=peer.ports['data'],control_port=peer.ports['control'],metadata_port=peer.ports['metadata'],
+            priming=descriptor(checked(profile['resolved']['artifacts']['canonical_waveform.bin'],a.profile_plan.parent,size=97440)),
+            ssb=descriptor(checked(profile['resolved']['artifacts']['ssb.txt'],a.profile_plan.parent)),
+            runtime_jobs=dict(max_grids=12,timeout_ms=100 if scenario=='timeout' else 5000),credits=dict(window=2,timeout_ms=1000))
+        atomic_json(run/'CONFIG.json',config)
+        create_session(run/'CONFIG.json',a.profile_plan,a.binary,a.encoder_root/'WORKER_CONFIG.json',run/'RUNTIME_SESSION.json')
+        ledger=RuntimeLedger(run/'RUNTIME_SESSION.json')
+        if scenario not in ['empty_end','timeout','stop_while_empty','bad_end_identity']:
+            ledger.publish_frame(a.encoder_root/'ENCODE_JOB_000.json')
+            if scenario=='two_jobs_then_early_end':
+                ledger.publish_frame(a.encoder_root/'ENCODE_JOB_001.json');ledger.seal()
+            elif scenario=='wrong_config':
+                job=load(run/'TX_0.json');job['config_sha256']='0'*64;atomic_json(run/'TX_0.json',job)
+            elif scenario in ['broken_chain','wrong_waveform_sha']:
+                path=run/'transactions/TRANSACTION_0.json';row=load(path)
+                atomic_json(run/'ORIGINAL_TRANSACTION_0.json',row)
+                if scenario=='broken_chain':row['previous_transaction_sha256']='0'*64
+                else:row['transaction']['tx_waveform']['sha256']='0'*64
+                atomic_json(path,row);job=load(run/'TX_0.json');job['transaction']=descriptor(path);atomic_json(run/'TX_0.json',job)
+            elif scenario=='end_conflict':
+                atomic_json(run/'TX_END.json',dict(schema='HELIX_NATIVE_TX_END_V1',count=0,
+                    config_sha256=descriptor(run/'CONFIG.json')['sha256'],last_transaction_sha256=''))
+        elif scenario=='empty_end':ledger.seal()
+        elif scenario=='bad_end_identity':
+            atomic_json(run/'TX_END.json',dict(schema='HELIX_NATIVE_TX_END_V1',count=0,config_sha256='0'*64,last_transaction_sha256=''))
+        with (run/'native.stdout').open('xb') as out,(run/'native.stderr').open('xb') as err:
+            with (project/'state/runtime/.operation.lock').open('a') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX)
+                marker=project/'state/runtime/STOP_ALL.json'
+                if marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch:raise RuntimeError('operator stop before child')
+                child=subprocess.Popen([str(a.binary.resolve()),'--loopback-session',str(run/'CONFIG.json')],stdout=out,stderr=err)
+                record=dict(pid=child.pid,process_identity=process_identity(child.pid),kind='NATIVE_LOOPBACK',root=str(run),hardware_accessed=False)
+                registry=project/f'state/runtime/PROCESS_NATIVE_{child.pid}.json'
+                atomic_json(registry,record);atomic_json(run/'PROCESS.json',record)
+            try:
+                if scenario=='stop_while_empty':
+                    end=time.monotonic()+5
+                    while not any(load(x).get('event')=='RUNTIME_JOB_WAIT' for x in (run/'native_run').glob('EVENT_*.json')):
+                        if child.poll() is not None or time.monotonic()>=end:raise RuntimeError('native runtime wait not reached')
+                        time.sleep(.005)
+                    atomic_json(run/'STOP_REQUEST.json',dict(reason='controlled native runtime empty-input stop'))
+                child.wait(timeout=12)
+            finally:
+                if child.poll() is None:
+                    atomic_json(run/'STOP_REQUEST.json',dict(reason='native runtime boundary cleanup'))
+                    try:child.wait(timeout=10)
+                    except subprocess.TimeoutExpired:pass
+                if child.poll() is not None:publish_terminal(record,registry,returncode=child.returncode)
+            end=time.monotonic()+1
+            while peer.rx_enabled and time.monotonic()<end:time.sleep(.005)
+    receipt=load(run/'native_run/NATIVE_RECEIPT.json')
+    if peer.error or peer.rx_enabled:raise AssertionError('peer cleanup/error')
+    assert receipt['sockets_closed'] and receipt['initializations']==1
+    if scenario=='two_jobs_then_early_end':
+        assert receipt['status']=='COMPLETE' and receipt['completed_grids']==2 and receipt['runtime_input_ended']
+        assert receipt['trigger_tx_calls']==3 and receipt['trigger_rx_calls']==2
+    elif scenario=='empty_end':
+        assert receipt['status']=='COMPLETE' and receipt['completed_grids']==0 and receipt['runtime_input_ended']
+    elif scenario=='stop_while_empty':assert receipt['status']=='STOPPED_BY_REQUEST' and receipt['completed_grids']==0
+    else:
+        reason=dict(wrong_config='RUNTIME_JOB_IDENTITY_REJECTED',broken_chain='RUNTIME_TRANSACTION_CHAIN_REJECTED',
+            wrong_waveform_sha='SOURCE_SHA_REJECTED',end_conflict='RUNTIME_END_CONFLICT',
+            bad_end_identity='RUNTIME_END_IDENTITY_REJECTED',timeout='RUNTIME_JOB_TIMEOUT_NO_RETRY')[scenario]
+        assert receipt['status']=='FAULT_STOPPED' and reason in receipt['first_error'],receipt
+    if scenario!='two_jobs_then_early_end':assert receipt['trigger_tx_calls']==1 and receipt['trigger_rx_calls']==0
+    results.append(dict(scenario=scenario,status='PASS',native_receipt=descriptor(run/'native_run/NATIVE_RECEIPT.json'),
+        peer_receipt=descriptor(run/'EMULATOR_RECEIPT.json'),terminal=descriptor(run/'PROCESS_TERMINAL.json')))
+    atomic_json(root/'PARTIAL_RECEIPT.json',dict(scenarios=results,scope=__doc__,hardware_accessed=False,rf_operations=0))
+atomic_json(root/'RUNTIME_NATIVE_TESTS.json',dict(status='PASS',scope=__doc__,scenarios=results,
+    binary=descriptor(a.binary),build=descriptor(a.binary.parent/'BUILD_RECEIPT.json'),source=descriptor(Path(__file__)),
+    hardware_accessed=False,rf_operations=0))
+print(root/'RUNTIME_NATIVE_TESTS.json')

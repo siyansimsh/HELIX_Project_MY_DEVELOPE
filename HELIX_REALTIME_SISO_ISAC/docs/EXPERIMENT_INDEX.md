@@ -321,3 +321,38 @@ Stopped run的MATLAB attempt_count=3、accepted_count=3；native捕獲4raw但con
 原截圖的waterfall caption「Host replay 更新順序」已在現行HTML改成「Host 資料事件順序」，原截圖／收據／source archive保留，probe004核對現行文字。probe002曾觀察HTTP client退出導致二次BrokenPipe；server修正為斷線後不重送response，mock與後續standby／normal Chrome probes通過。
 
 本輪沿用binary `e6ebb3189459b14a7257a99c37bc6e123f45150bb4be78d847d5ee755ed8c2a8`，沒有native rebuild／shared MATLAB／RTL／BOOT修改。新RF／部署／板卡命令各0。完整契約與下一個runtime Camera audit見 [REALTIME_DASHBOARD.md](REALTIME_DASHBOARD.md)。以上結果不追溯升級前一節整批完成後的browser proof。
+
+## 2026-11-13 runtime Camera admission／dynamic native／完整來源單元
+
+範圍：所有owners READY後才開始的實際Chrome合成canvas HTTP upload，經canonical encoder、逐TB immutable TX ledger、新localhost UDP acquisition、新鮮MATLAB CRC／P0／JPEG與browser。不是實體Camera、production HTTPS coordinator、無限串流或RF。
+
+| 證據 | 路徑（results/） | 結果 | SHA-256 | bytes |
+|---|---|---|---|---|
+| Runtime-capable native build | `runtime_native_build_001/BUILD_RECEIPT.json` | PASS; CREDIT_WINDOW_V1 / DYNAMIC_TX_JOBS_V1 | `15c1e470689be8b5e1e7d8fc73ce717f77edd02c368593240bed9ef9ee2e431f` | 5326 |
+| Original native regression | `runtime_native_regression_001/NATIVE_SESSION_TESTS.json` | PASS; 10/10 | `910b93e5f3b08e5154af3462fff018894e6d3beb84a35bdab4e301d1644469d6` | 7099 |
+| Runtime native admission boundaries | `runtime_native_boundaries_001/RUNTIME_NATIVE_TESTS.json` | PASS; 9/9, fault cases priming only / 0 measured | `1d0f496c093fc275e472a7bae60599bc106c8f230ad53fe4a9d39e8b7845f421` | 9854 |
+| Actual encoder protocol / V1 regression | `runtime_encoder_protocol_001/RUNTIME_ENCODER_TESTS.json` | PASS; 3/3; early-END / empty-END / legacy6 waveform SHAs | `3c1db16f638270918f743ba53473fe41cf554d5bb80e47a4914f619f6a72e161` | 2818 |
+| Single-TB runtime pipeline | `runtime_camera_001/RUNTIME_RECEIPT.json` | pipeline PASS; 6 CRC / 6 JPEG / 5 onloads; see display accounting below | `620696bc72dbd50dc945e51bf154231a232af3d988ac11739b45caca363125e1` | 2130 |
+| Single-TB runtime source/display trace | `RUNTIME_CAMERA_DISPLAY_TRACE_001.json` | PASS_WITH_DISPLAY_SKIPS; frame16 has no onload report | `3bb67c02439464f956b7746239997e357ecb9da67172fa6c6c25cca08bfe675a` | 11035 |
+| Runtime multi-TB pipeline | `runtime_camera_multitb_001/RUNTIME_RECEIPT.json` | PASS; 3 runtime frames / 9 grids / 9 CRC / 3 onloads | `81c7d973080ba354681e9d2e6bc14faf7f1bbad8be6758c228c2032a04488a94` | 2349 |
+| Multi-TB final native capture | `runtime_camera_multitb_001/CAPTURE_INPUT.json` | PINNED; actual admission / encoder / native / peer reconciliation | `49d9ba5d1599ec203a3de5e1f608a72e4de1a5d11acf136bd12a673c5f5f3995` | 24919 |
+| Multi-TB runtime source/display trace | `RUNTIME_CAMERA_MULTITB_DISPLAY_TRACE_001.json` | PASS; every ingress payload / 3 fragments per displayed frame | `9c34e29b4e0fe97947402d7451c9ebe04beba119eec29ac173932706ca0c3fe2` | 10884 |
+| Multi-TB strict all-display trace | `RUNTIME_CAMERA_MULTITB_ALL_DISPLAY_TRACE_001.json` | PASS; original strict verifier also accepts all3 | `5e0bd879ce0baed214963c1a9a4cd1d10d5dc1a6f049928ccecbe771b8c202f9` | 7282 |
+| Executed multi-TB source archive | `runtime_camera_multitb_001/SOURCE_ARCHIVE.json` | PINNED; executed subproject sources, not current checkout inference | `252866a4523f5a623f46e6c103281ac89ec62097a9560c8be303ea6507f44426` | 42464 |
+| Generated canonical-DSP IPC overlay | `runtime_camera_multitb_001/decoder/worker_overlay/OVERLAY_RECEIPT.json` | PASS; canonical DSP body byte-identical | `77bfca04508c536139c7cbd770c4245116c3f16e68d76f29b1346a637560c3a3` | 1206 |
+| Four-actor actual CLI stop | `runtime_camera_stop_001/RUNTIME_RECEIPT.json` | STOPPED_BY_REQUEST; 2 raw / 2 submitted / 1 validated / 1 unconsumed | `e2b0059120bdbe92a6f7e4de7adf093b57eade627ddef8ecef3cac17d4419ccc` | 2346 |
+| Idle four-actor actual CLI stop | `runtime_camera_idle_stop_001/RUNTIME_RECEIPT.json` | STOPPED_BY_REQUEST; 0 Camera / encode / decode / measured TX | `744ef63b890996df6316465d6aab38be28a88d02cc32826d6fcb72f5496468bf` | 1229 |
+| Controlled controller failure | `runtime_camera_fault_001/RUNTIME_RECEIPT.json` | EXPECTED FAILED; original controller diagnostic retained; all actors terminal | `d2128359f2c7cee7a699fac7c24b19c7633a5f928f4cf63010cd8106569d2db4` | 1262 |
+| Controller-fault native cleanup | `runtime_camera_fault_001/success/native_run/NATIVE_RECEIPT.json` | STOPPED_BY_REQUEST; first_error and cleanup_error empty | `a01aa78b677ff617b1f2ec50099b25ef12f07cdc66567b41d4a994553b2aa975` | 411 |
+| Single-TB Host metrics | `RUNTIME_CAMERA_HOST_METRICS_001.json` | 6 frames / 8275 JPEG bytes / 25.282716197s; not RF metrics | `908d274b402c08267fba698624685358acf0bf4c40322c0eac8c7f5904a7bcf0` | 3693 |
+| Multi-TB Host metrics | `RUNTIME_CAMERA_MULTITB_HOST_METRICS_001.json` | 3 frames / 19980 JPEG bytes / 30.479402461s; not RF metrics | `f7708fe55ea990633915ac91a86900e59110a5d451ceae6fea88a6a5cbe92f86` | 3668 |
+| Full Host/network regression | `HOST_NETWORK_TESTS_026.json` | PASS; 134/134 | `59706f16abc6b139256efceb03c2f3d09cea8de85f00d8dd85ced6ba25443fa5` | 252 |
+| Final source / history / process audit | `RUNTIME_CAMERA_FINAL_AUDIT_001.json` | PASS; 134 terminal records, 80 unchanged shared source hashes, history6 unchanged | `f9f04eee586e914665a7f66135b375cd6c28be012889821f018ce73fa47df4e9` | 22808 |
+
+單TB run的6／5顯示分母由原嚴格verifier拒絕，原pipeline／browser收據均保留。runtime verifier另列frame16無onload，未將其當CRC failure或raw loss，確切原因未直接觀測。多TB run的3／3則同時通過runtime來源驗證與原strict all-frame verifier；不修改原網頁polling、沒有virtual time或browser credit pacing。
+
+native runtime9個邊界情境使用已保存encoder jobs，CRC未評估；只有兩筆正常early-END情境有measured TX／RX，其餘均只有priming。controller fault是刻意注入，driver FAILED與native正常cleanup分開，不能宣稱整個故障run為live PASS。四actor stop的未admission容量10與已提交未消費1分開，不將容量算CRC分母。
+
+新binary SHA `84176d9ff8fb3c009ab8afe83f021376d706af01cfa1b7b040572ab8169dd663`。共用MATLAB／lib／include／RTL未改，generated decoder overlay的原DSP本文逐byte相同；執行source archives保留當時版本，不以最後checkout替代。六個歷史descriptors與原已消耗claims未重跑，新RF／部署／板卡命令各0。
+
+完整契約、Host metrics分母、限制與production coordinator下一步見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)。

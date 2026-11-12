@@ -122,6 +122,9 @@ def import_native(tests_path: Path, run_root: Path, output: Path) -> dict:
 
 def validate_input(path: Path) -> dict:
     manifest = load(path)
+    if manifest.get('schema')=='HELIX_RUNTIME_CAPTURE_INPUT_V1':
+        from .runtime import validate_capture
+        return validate_capture(path)
     if manifest.get('schema') != 'HELIX_CAPTURE_INPUT_V1' or manifest.get('source_kind') != SYNTHETIC_UDP:
         raise ValueError('unsupported native capture input kind')
     docs = manifest['source_documents']

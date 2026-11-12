@@ -83,7 +83,7 @@ def build_session(root: Path) -> Path:
     receipt = dict(status='PASS' if result.returncode == 0 else 'FAIL',
         scope='ISOLATED_LOOPBACK_ONLY_NATIVE_BUILD_NOT_RF_QUALIFIED', command=command,
         original_library_inputs=pins, main=descriptor(main),compiled_main=descriptor(compiled_main),
-        native_features=['CREDIT_WINDOW_V1'],
+        native_features=['CREDIT_WINDOW_V1','DYNAMIC_TX_JOBS_V1'],
         guard_source=descriptor(GUARD_SOURCE), guard_candidate=descriptor(root/'p3_finite_candidate.hpp'),
         endpoint_overlay=descriptor(header), hardware_accessed=False, rf_operations=0,
         binary=descriptor(binary) if binary.exists() else None)
