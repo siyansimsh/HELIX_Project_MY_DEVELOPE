@@ -31,3 +31,9 @@
 - 隔離Host／RTL tests分開覆蓋合法延伸、reset、skip、reorder、drop、stale snapshot與故障優先，之後才進CDC／routed timing；部署與實板測量仍需新的明確授權及BOOT/session gates。
 
 `results/CONTINUOUS_COUNTER_AUDIT_001.json`保存source SHA與上述constructed words，明列runtime_status_observed=false。此結論不會阻止Saved RF rolling decoder處理72個jobs，但不能讓native／RF超出原finite gate。
+
+## 隔離候選進度
+
+[ISQ1 sequence ABI](SEQUENCE_ABI.md)已新增32-word frozen TX snapshot、64-bit sequences與獨立soft-reset epoch。以SHA-pinned reference生成只增event taps的隔離wrapper，未改原sequential邏輯／working tree；XSim實際跑完20個P3 monitor握手frames，包含第16筆原nibbles回0但wide sequence仍為16。另有reset在途舊bank、新epoch、fault優先、wrong-cookie／busy／停鐘與constructed carry／飽和情境。
+
+這些是Host／component RTL evidence。沒有I/Q datapath、RX序號、RF sample ticks、phase epoch、integration CDC、routed timing或實板資格；目前C++ native仍讀原D3 word與原finite gate。下一步先建立C++ snapshot reader／guard及有限deadline／read-failure契約，再接RX wire metadata，不能以這個候選的PASS直接放寬現有binary。

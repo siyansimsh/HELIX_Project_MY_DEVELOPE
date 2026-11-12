@@ -630,3 +630,25 @@ Saved rolling仍是單一歷史acquisition重解碼；新runtime嚴格綁每筆a
 Pending stop的兩個MATLAB owner原始return code 1／STOP_FAILED／AbortRequested保留，對應合作式停止；未消費一筆不計CRC FAIL。空END沒有REPLAY_MANIFEST。原stop_001在encoder／native已退出後發生，與stop_pending_001的running-stop證據分開。
 
 最終222 registry rows均terminal，25 matching process witnesses、6 source archives、80 shared hashes與6歷史descriptors通過。第一個多TBrun的runtime_evidence validator與最終版有差異；執行版本封存原位，最終reader重新驗證舊批次，沒有追溯更換來源。完整限制與操作見[ROLLING_DECODER](ROLLING_DECODER.md)。
+
+## 2026-11-13 ISQ1 TX sequence／reset epoch隔離候選
+
+沒有新RF、BOOT／native rebuild、實板命令或metadata address map；仍維持native12 TB／25ms閘。
+
+| 證據 | results相對路徑 | SHA-256 | bytes |
+|---|---|---|---|
+| Reference clock／reset／counter來源稽核 | `SEQUENCE_ABI_SOURCE_AUDIT_001.json` | `3791e2817e0f8890cb6d00edf181ca9b7970394b3c91cdf0b8fd5c30d9a49791` | 2023 |
+| 初版XSim17情境，保留output初始值warning | `sequence_abi_xsim_001/SEQUENCE_ABI_RECEIPT.json` | `f8da0003229de666479d76c6ce5f10d1bc053b2a06a454ba07d83b6d06dfc608` | 22221 |
+| Explicit initial／cold-state版XSim18情境 | `sequence_abi_xsim_002/SEQUENCE_ABI_RECEIPT.json` | `2d7d6687707316f9039ab432975e3370acbec300fe5c438881a9f5e570c98eb8` | 22266 |
+| 現版XSim18情境／20 monitor frames／3 sealed kernels | `sequence_abi_xsim_003/SEQUENCE_ABI_RECEIPT.json` | `2547005084ab24ea26e5a2bee0c680bb364a7490a8efd5723269e7ffddbbe46d` | 31417 |
+| Live PID startup-stop，未證明simulation time前進 | `sequence_abi_stop_001/STOP_QA_RECEIPT.json` | `85066fe2d46d8ca25caee7bf98901a7b905e971b5225cc85461acc437d4759d4` | 1261 |
+| 第一個完整monitor frame後且PID live的CLI stop | `sequence_abi_stop_002/STOP_QA_RECEIPT.json` | `158ba4eb20437d1c1bac44297e312ed686733b8a6f7e2edc8955aed15cedf847` | 1290 |
+| 當前sealed版本第一個monitor frame後CLI stop | `sequence_abi_stop_003/STOP_QA_RECEIPT.json` | `fb96183081c0c939c076c1aae73ebcaba3caa9c992f3875765ab2b8ccf9fcb16` | 1290 |
+| 219／219 Host與localhost network回歸 | `HOST_NETWORK_TESTS_036.json` | `49abd6c3ea1acb165a168a51f87f1ebad929e35119171196b7c014cdb4cb1a9c` | 252 |
+| Sequence最終source／kernel／terminal／historical稽核 | `SEQUENCE_ABI_FINAL_AUDIT_002.json` | `d01b7a81abf17db3f83db4ccf309dd4c0907fa48afd4eeac4b62c28f842031bf` | 67113 |
+
+現版20個P3 monitor握手frames跑原15,472 CP words／123,776 output beats及tail；第16筆原nibbles回0，wide sequence仍為16。這不含CP／OFDM／FIFO I/Q資料。32-bit carry／64-bit exhaustion為明示constructed seeds，不是數十億個實際TX。
+
+001 startup-stop只證明PID live；002／003 stop有首個完整frame bank及PID still-live witness。003另綁工具launcher／binary、compile inputs及三個生成kernel的執行前後SHA；未封存所有dynamic libraries。舊範圍不追溯升級。
+
+219/219回歸通過；264 registry rows均terminal、42 matching witnesses、6 source archives、80 shared hashes、6歷史descriptors及原native binary核對。完整wire layout、event predicates、clock/reset假設及未完成項見[SEQUENCE_ABI.md](SEQUENCE_ABI.md)。

@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Isolated XSim/P3 event path and TX snapshot ABI; never opens hardware."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.sequence.reference import generate,SOURCE
+from helix_isac.sequence.abi import Snapshot,SequenceGuard,SequenceError
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+vendor=toolroot/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv';glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvlog','xelab','xsim']}
+simulation_kernels=[];compile_inputs=[]
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+overlay=generate(root/'reference_overlay')
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_SEQUENCE_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+def bank(name):
+ rows=(work/name).read_text().splitlines()
+ if len(rows)!=32 or any(not re.fullmatch('[0-9a-fA-F]{8}',x) for x in rows):raise ValueError('invalid RTL bank export')
+ return b''.join(int(x,16).to_bytes(4,'little') for x in rows)
+host=[];simulations=[]
+try:
+ rtl=root/'source_archive/src/helix_isac/sequence/rtl';tbs=root/'source_archive/tests/rtl'
+ files=[str(vendor),str(glbl),str(overlay),*map(str,sorted(rtl.glob('*.sv'))),*map(str,sorted(tbs.glob('*.sv')))]
+ compile_inputs=[descriptor(Path(path)) for path in files]
+ for pin in compile_inputs:checked(pin)
+ execute('compile',[str(toolroot/'bin/xvlog'),'--sv','--work','work',*files])
+ for top in ['sequence_core_tb','sequence_port_tb','sequence_p3_tb']:
+  snap=top+'_sim'
+  execute(top+'_elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
+  kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+  stage=root/(top+'_simulate')
+  script=root/(top+'.tcl')
+  atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 300} {incr n} {\n'+
+   f' if {{[file exists {{{stage}/STOP_REQUEST.json}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{set stopped 1; break}}\n'+
+   f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{\n'+
+   f'  set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f\n'+
+   '  if {[regexp {requested_host_monotonic_ns[^0-9]*([0-9]+)} $data -> ns] && $ns >= '+str(epoch)+'} {set stopped 1; break}\n }\n'+
+   ' run 100 us\n'+f' if {{[get_value /{top}/done] == 1}} {{break}}\n'+
+   '}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
+  output=execute(top+'_simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+  if 'RESULT PASS '+top not in output:raise ValueError('simulator did not reach SV completion: '+top)
+  passed=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
+  simulations.append(dict(top=top,scenarios=passed,tcl=descriptor(script)))
+ guard=SequenceGuard(0x123456789abcdef0);guard.establish(bank('baseline.hex'),1);guard.arm(bank('armed.hex'),2)
+ for i in range(1,21):
+  if guard.reserve()!=(0x123456789abcdef0,1,i) or guard.observe(bank(f'frame_{i:02d}.hex'),i+2)!='COMPLETE':raise ValueError('actual RTL bank did not complete exact transaction')
+ host.append('20 exported canonical P3 frames parsed/consumed without four-bit alias')
+ guard.reserve()
+ try:guard.observe(bank('valid_hole_fault.hex'),23)
+ except SequenceError as error:
+  if str(error)!='TX_OBSERVATION_FAULT':raise
+ else:raise ValueError('valid hole fault accepted')
+ host.append('actual canonical valid-hole fault retained; not CRC/no-data/completion')
+ other=SequenceGuard(0x123456789abcdef0);other.establish(bank('baseline.hex'),1);other.arm(bank('armed.hex'),2);other.reserve()
+ try:other.observe(bank('reset_baseline.hex'),26)
+ except SequenceError as error:
+  if str(error)!='RESET_EPOCH_CHANGED':raise
+ else:raise ValueError('reset adopted into old guard')
+ host.append('post-reset baseline cannot resume original epoch')
+ new=SequenceGuard(0x123456789abcdef0);new.establish(bank('reset_baseline.hex'),26)
+ if new.epoch!=2:raise ValueError('new evidence owner did not see epoch 2')
+ carry=Snapshot.decode(bank('carry32_fixture.hex'))
+ if carry.counters!=(0x100000000,)*4:raise ValueError('constructed high word carry lost')
+ host.append('constructed 32-bit carry fixture preserved in Host; not billions of measured frames')
+ for name in ['counter_exhausted','epoch_exhausted','clock_exhausted','nonce_changed']:
+  if not Snapshot.decode(bank(name+'_fixture.hex')).faults:raise ValueError('RTL boundary fixture lost fault')
+ host.append('all four constructed exhaustion/identity fixtures remain faulted')
+except BaseException as error:
+ failure=f'{type(error).__name__}: {error}'
+finally:
+ result=dict(schema='HELIX_SEQUENCE_ABI_TEST_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),
+  scope='isolated XSim with installed vendor XPM and pinned P3 source; no FPGA integration/RF',failure=failure,
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=descriptor(root/'reference_overlay/SOURCE_BINDING.json'),
+  vendor_cdc=descriptor(vendor),vendor_glbl=descriptor(glbl),commands=commands,simulations=simulations,
+  tools=tool_pins,compile_inputs=compile_inputs,simulation_kernels=simulation_kernels,
+  executable_identity='selected launchers/binaries and generated simulation kernels checked before/after execution; dynamic libraries not sealed',
+  host_checks=host,exports=[descriptor(x) for x in sorted(work.glob('*.hex'))],
+  owned_processes_after=tracked_processes(),native_guard_changed=False,hardware_accessed=False,rf_operations=0,
+  full_cdc_qualified=False,routed_timing_qualified=False,rf_sample_ticks_available=False,rx_sequence_available=False)
+ atomic_json(root/'SEQUENCE_ABI_RECEIPT.json',result);save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'SEQUENCE_ABI_RECEIPT.json')

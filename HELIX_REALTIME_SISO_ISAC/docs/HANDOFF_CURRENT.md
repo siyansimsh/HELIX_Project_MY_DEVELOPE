@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T06:45:11.480625+08:00；狀態：**ACTIVE**；generation：`20261113T064511_60e660bd`。
+更新：2026-11-13T07:12:52.051735+08:00；狀態：**ACTIVE**；generation：`20261113T071252_a9198b85`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz SISO ISAC：rolling decoder已接新Runtime Camera／synthetic UDP與退休後同批次顯示，接續sequence／reset-epoch ABI
+目前目標：Exact4.900 GHz／30kHz SISO ISAC：ISQ1隔離TX sequence／epoch Host與XSim已驗證，接續C++ snapshot adapter與RX metadata
 
 已完成：
 
@@ -101,6 +101,13 @@
 - Running encoder／native時實際CLI stop為2submitted／1verified CRC／1unconsumed；MATLAB原始return1／STOP_FAILED／AbortRequested保留。正常空END 0jobs／0CRC evaluation／priming1，無replay；另一sealed-stop與running-stop證據分開
 - 明確finite mode新多TB回歸9 CRC／3 JPEG／3onload；retirement-aware stage profile與Host metrics通過，新HTTPS window7575 JPEG bytes／6frames／36.826598741s，不宣稱穩態或公平跨run增益
 - 199/199 Host／network通過；222registry rows均terminal，25matching process witnesses、6組執行source archives、80shared hashes與6歷史descriptors核對；執行版本差異明列，新RF／部署／板卡命令各0
+- Rolling新Runtime Camera／retention-aware display本機恢復commit fbefbcd45de829f3060bb91ab3ce4db4dfe8eea1 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- Reference P3的clock／reset／4-bit counter來源稽核完成；新observer只在子專案，生成overlay僅加event taps、原sequential邏輯逐byte保留；工作樹reference／guard／native binary不改
+- 新增ISQ1 32-word TX snapshot：64-bit sequences／independent soft-reset epoch／instance nonce／request cookie／fabric cycles／last fault epoch；XPM request/response full handshake、bank凍結至matching release，錯cookie／busy／fault皆停止
+- 現版XSim18情境／31個匯出banks與20個P3 monitor handshake frames跨4-bit wrap；held bank、valid hole、reset在途舊epoch／fault history、停鐘／錯release、constructed32-bit carry／64-bit飽和通過；沒有I/Q datapath或RF
+- CLI stop三個版本分開：001只證明live PID startup；002與現版003在第一個完整monitor frame匯出且PID live後stop，matching terminal／無整批PASS；未執行frames不計失敗，沒有CRC或RF claim
+- 工具launcher／unwrapped binary與3個生成simulation kernels執行前後SHA核對；每筆compile input pin、6組source archives與版本差異保存；動態libraries未完整封存，未宣稱CDC／routed timing／RX metadata資格
+- 219/219 Host／network通過；264 registry rows均terminal、42 matching witnesses、187 source hashes、80 shared hashes與6歷史descriptors核對，原native12TB／25ms及binary不變，新RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -218,19 +225,29 @@
 - 明確finite mode多TB回歸，9 CRC／3 frame／3 onload：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_finite_001/RUNTIME_RECEIPT.json`
 - 199／199 Host／network tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_033.json`
 - Rolling runtime最終來源／程序／歷史identity稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ROLLING_RUNTIME_FINAL_AUDIT_001.json`
+- Reference clock／reset／counter來源稽核：SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SEQUENCE_ABI_SOURCE_AUDIT_001.json`
+- 初版XSim17情境，保留output初始值warning：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_001/SEQUENCE_ABI_RECEIPT.json`
+- Explicit initial／cold-state版XSim18情境：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_002/SEQUENCE_ABI_RECEIPT.json`
+- 現版XSim18情境／20 monitor frames／3 sealed kernels：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_003/SEQUENCE_ABI_RECEIPT.json`
+- Live PID startup-stop，未證明simulation time前進：PASS_STARTUP_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_001/STOP_QA_RECEIPT.json`
+- 第一個完整monitor frame後且PID live的CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_002/STOP_QA_RECEIPT.json`
+- 當前sealed版本第一個monitor frame後CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_003/STOP_QA_RECEIPT.json`
+- 219／219 Host與localhost network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_036.json`
+- Sequence最終source／kernel／terminal／historical稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SEQUENCE_ABI_FINAL_AUDIT_002.json`
 
 未完成與限制：
 
 - 有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝
 - 有界payload／產品barrier／rolling compact proof已接通，但長期RAM／storage／穩態live video未驗證。新6frames／7575 JPEG bytes／36.826598741s含首張暖機，與舊不同資料不作公平效能比較；完整power-loss資格未驗證
-- RuntimeCoordinator／native仍最多12 TB（static14 measured）；rolling已接新Camera／UDP及retention-aware display，但compact export明確限原有限capture。沒有無限RF串流／counter ABI與RTL／timing資格，Camera spool256／64MiB及onload1024仍為原service預算
+- RuntimeCoordinator／native仍最多12 TB（static14 measured）／25ms；ISQ1僅隔離TX observation，尚未接C++ native／實際register address map與instance binding。沒有continuous RF資格；Camera spool256／64MiB及onload1024與有限compact export預算維持
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
+- ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 
-下一個安全動作：先讀ROLLING_DECODER、COUNTER_SEQUENCE_CONTRACT及ROLLING_RUNTIME_FINAL_AUDIT。依reference counter source建立隔離的wide sequence／reset-epoch coherent snapshot ABI候選，明訂event／clock domain／reset語義；先Host／RTL測試wrap、reset、skip、reorder、drop、stale與fault優先，再審查CDC／routed timing。原native12 TB／P3 gate保持，不以modulo／reset-rearm或多次初始化拼接continuous。RF／部署／板卡操作仍無授權。
+下一個安全動作：先讀SEQUENCE_ABI與SEQUENCE_ABI_FINAL_AUDIT_002。建立隔離C++ frozen-bank reader／SequenceGuard，跨XSim匯出banks核對；對每word read失敗、wrong/stale cookie、request／response timeout、release失敗與fault優先做有限deadline／first-error測試。再定義RX grid／datagram／phase metadata與整合CDC／timing；實際address map／instance binding／physical authority未合格前不接板卡、不放寬原native12TB／25ms gate。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

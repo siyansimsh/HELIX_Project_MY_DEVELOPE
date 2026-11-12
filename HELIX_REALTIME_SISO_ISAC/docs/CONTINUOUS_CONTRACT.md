@@ -24,7 +24,9 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 
 後續runtime Host候選已用逐筆Camera admission／transaction chain／native credits取代啟動前固定TX內容；共用coordinator預設接rolling decoder，新資料9 CRC／3 frame／3 browser onload及HTTPS假鏡頭6 CRC／6 onload通過，保留有限compact proof以驗證slot退休後的同批次顯示。仍受12 TB session與14 measured static上限限制；正常END不等於counter wrap／長期運作合格。詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md) 與 [ROLLING_DECODER.md](ROLLING_DECODER.md)，接續sequence／epoch ABI及有界長期資源；本節physical gates不因Host測試而解除。
 
-後續decoder元件已建立動態REQUEST／COMMIT／ACK／CONSUMED與可重用slots，單MATLAB process完成72個Saved RF jobs、退休70個generation並維持64筆摘要，見 [ROLLING_DECODER.md](ROLLING_DECODER.md)。它尚未接進native acquisition，不把歷史raw重解碼當成新acquisition。4-bit reference counter的wrap／reset word可能相同，不能只改Host modulo，詳見 [COUNTER_SEQUENCE_CONTRACT.md](COUNTER_SEQUENCE_CONTRACT.md)；原native limits維持。
+後續decoder元件已建立動態REQUEST／COMMIT／ACK／CONSUMED與可重用slots，單MATLAB process完成72個Saved RF jobs、退休70個generation並維持64筆摘要；亦已接新Runtime Camera／synthetic UDP並保留有限compact proof，見 [ROLLING_DECODER.md](ROLLING_DECODER.md)。不把歷史raw重解碼當成新acquisition。4-bit reference counter的wrap／reset word可能相同，不能只改Host modulo，詳見 [COUNTER_SEQUENCE_CONTRACT.md](COUNTER_SEQUENCE_CONTRACT.md)；原native limits維持。
+
+隔離ISQ1候選已提供TX64-bit sequences、reset epoch、request-cookie凍結bank與last fault epoch，XSim使用原P3 sequential邏輯及真實vendor XPM model；20個monitor handshake frames跨四位元wrap通過，無I/Q datapath或RF。這個ABI尚未接C++ native／實際register adapter，沒有解除12 TB／25ms gate；RX grid／packet／phase metadata與整合CDC／timing仍待完成。詳見 [SEQUENCE_ABI.md](SEQUENCE_ABI.md)。
 
 ## 最終 sensing 所需的新證據
 

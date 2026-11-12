@@ -1,33 +1,29 @@
 {
   "schema": "HELIX_REALTIME_CHECKPOINT_V1",
-  "updated_at_asia_taipei": "2026-11-13T06:45:11.480625+08:00",
+  "updated_at_asia_taipei": "2026-11-13T07:12:52.051735+08:00",
   "status": "ACTIVE",
-  "current_objective": "Exact4.900 GHz／30kHz SISO ISAC：rolling decoder已接新Runtime Camera／synthetic UDP與退休後同批次顯示，接續sequence／reset-epoch ABI",
+  "current_objective": "Exact4.900 GHz／30kHz SISO ISAC：ISQ1隔離TX sequence／epoch Host與XSim已驗證，接續C++ snapshot adapter與RX metadata",
   "git": {
     "branch": "feature/20261113-realtime-siso-isac",
-    "head": "5f84eaa85f0ce2483f01e3bc540581890923e4c1",
+    "head": "fbefbcd45de829f3060bb91ab3ce4db4dfe8eea1",
     "dirty_files": [
       " M HELIX_REALTIME_SISO_ISAC/README.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/CONTINUOUS_CONTRACT.md",
+      " M HELIX_REALTIME_SISO_ISAC/docs/COUNTER_SEQUENCE_CONTRACT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/ROLLING_DECODER.md",
-      " M HELIX_REALTIME_SISO_ISAC/runbooks/RUNTIME_HOST_SERVICE.md",
-      " M HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-camera",
-      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/runtime_coordinator.py",
-      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/runtime_profile.py",
-      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py",
-      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/cli.py",
-      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py",
-      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/rolling_decoder.py",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py",
       " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
       " M docs/HELIX_CURRENT_ROADMAP.md",
       " M docs/HELIX_P3_CURRENT_HANDOFF_20261111.md",
       " M tools/helix_mp4_file_demo/acquisition.py",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/runtime_evidence.py",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/test_rolling_runtime.py",
+      "?? HELIX_REALTIME_SISO_ISAC/docs/SEQUENCE_ABI.md",
+      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-sequence-abi",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/test_sequence.py",
       "?? docs/HELIX_CODE_AND_DATA_GUIDE.md",
       "?? docs/HELIX_RUNTIME_SOURCE_MAP.tsv",
       "?? docs/HELIX_TRACE_WALKTHROUGH.md",
@@ -639,7 +635,14 @@
     "新多TB同process9 CRC／9 ACK／9 CONSUMED、退休7、3 JPEG／3 actual onload；正式HTTPS getUserMedia假鏡頭另6 CRC／6 JPEG／6onload、退休4與11個本機TLS／存取checks",
     "Running encoder／native時實際CLI stop為2submitted／1verified CRC／1unconsumed；MATLAB原始return1／STOP_FAILED／AbortRequested保留。正常空END 0jobs／0CRC evaluation／priming1，無replay；另一sealed-stop與running-stop證據分開",
     "明確finite mode新多TB回歸9 CRC／3 JPEG／3onload；retirement-aware stage profile與Host metrics通過，新HTTPS window7575 JPEG bytes／6frames／36.826598741s，不宣稱穩態或公平跨run增益",
-    "199/199 Host／network通過；222registry rows均terminal，25matching process witnesses、6組執行source archives、80shared hashes與6歷史descriptors核對；執行版本差異明列，新RF／部署／板卡命令各0"
+    "199/199 Host／network通過；222registry rows均terminal，25matching process witnesses、6組執行source archives、80shared hashes與6歷史descriptors核對；執行版本差異明列，新RF／部署／板卡命令各0",
+    "Rolling新Runtime Camera／retention-aware display本機恢復commit fbefbcd45de829f3060bb91ab3ce4db4dfe8eea1 已保存，無push；commit後checkpoint／source／HEAD已刷新",
+    "Reference P3的clock／reset／4-bit counter來源稽核完成；新observer只在子專案，生成overlay僅加event taps、原sequential邏輯逐byte保留；工作樹reference／guard／native binary不改",
+    "新增ISQ1 32-word TX snapshot：64-bit sequences／independent soft-reset epoch／instance nonce／request cookie／fabric cycles／last fault epoch；XPM request/response full handshake、bank凍結至matching release，錯cookie／busy／fault皆停止",
+    "現版XSim18情境／31個匯出banks與20個P3 monitor handshake frames跨4-bit wrap；held bank、valid hole、reset在途舊epoch／fault history、停鐘／錯release、constructed32-bit carry／64-bit飽和通過；沒有I/Q datapath或RF",
+    "CLI stop三個版本分開：001只證明live PID startup；002與現版003在第一個完整monitor frame匯出且PID live後stop，matching terminal／無整批PASS；未執行frames不計失敗，沒有CRC或RF claim",
+    "工具launcher／unwrapped binary與3個生成simulation kernels執行前後SHA核對；每筆compile input pin、6組source archives與版本差異保存；動態libraries未完整封存，未宣稱CDC／routed timing／RX metadata資格",
+    "219/219 Host／network通過；264 registry rows均terminal、42 matching witnesses、187 source hashes、80 shared hashes與6歷史descriptors核對，原native12TB／25ms及binary不變，新RF／部署／板卡命令各0"
   ],
   "tests": [
     {
@@ -1279,27 +1282,75 @@
       "name": "Rolling runtime最終來源／程序／歷史identity稽核",
       "status": "PASS",
       "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ROLLING_RUNTIME_FINAL_AUDIT_001.json"
+    },
+    {
+      "name": "Reference clock／reset／counter來源稽核",
+      "status": "SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SEQUENCE_ABI_SOURCE_AUDIT_001.json"
+    },
+    {
+      "name": "初版XSim17情境，保留output初始值warning",
+      "status": "PASS_SCOPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_001/SEQUENCE_ABI_RECEIPT.json"
+    },
+    {
+      "name": "Explicit initial／cold-state版XSim18情境",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_002/SEQUENCE_ABI_RECEIPT.json"
+    },
+    {
+      "name": "現版XSim18情境／20 monitor frames／3 sealed kernels",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_003/SEQUENCE_ABI_RECEIPT.json"
+    },
+    {
+      "name": "Live PID startup-stop，未證明simulation time前進",
+      "status": "PASS_STARTUP_ONLY",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_001/STOP_QA_RECEIPT.json"
+    },
+    {
+      "name": "第一個完整monitor frame後且PID live的CLI stop",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_002/STOP_QA_RECEIPT.json"
+    },
+    {
+      "name": "當前sealed版本第一個monitor frame後CLI stop",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_003/STOP_QA_RECEIPT.json"
+    },
+    {
+      "name": "219／219 Host與localhost network回歸",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_036.json"
+    },
+    {
+      "name": "Sequence最終source／kernel／terminal／historical稽核",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SEQUENCE_ABI_FINAL_AUDIT_002.json"
     }
   ],
   "modified_code": [
     " M HELIX_REALTIME_SISO_ISAC/README.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/CONTINUOUS_CONTRACT.md",
+    " M HELIX_REALTIME_SISO_ISAC/docs/COUNTER_SEQUENCE_CONTRACT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/ROLLING_DECODER.md",
-    " M HELIX_REALTIME_SISO_ISAC/runbooks/RUNTIME_HOST_SERVICE.md",
-    " M HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-camera",
-    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/runtime_coordinator.py",
-    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/runtime_profile.py",
-    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py",
-    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/cli.py",
-    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py",
-    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/rolling_decoder.py",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py",
     " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/runtime_evidence.py",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/test_rolling_runtime.py"
+    "?? HELIX_REALTIME_SISO_ISAC/docs/SEQUENCE_ABI.md",
+    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-sequence-abi",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/__init__.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/abi.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/reference.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/rtl/isac_sequence_candidate.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/rtl/isac_sequence_core.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/rtl/isac_snapshot_port.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/sequence_core_tb.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/sequence_p3_tb.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/sequence_port_tb.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/test_sequence.py"
   ],
   "running_processes": [],
   "board": {
@@ -1332,15 +1383,16 @@
   "unresolved": [
     "有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝",
     "有界payload／產品barrier／rolling compact proof已接通，但長期RAM／storage／穩態live video未驗證。新6frames／7575 JPEG bytes／36.826598741s含首張暖機，與舊不同資料不作公平效能比較；完整power-loss資格未驗證",
-    "RuntimeCoordinator／native仍最多12 TB（static14 measured）；rolling已接新Camera／UDP及retention-aware display，但compact export明確限原有限capture。沒有無限RF串流／counter ABI與RTL／timing資格，Camera spool256／64MiB及onload1024仍為原service預算",
+    "RuntimeCoordinator／native仍最多12 TB（static14 measured）／25ms；ISQ1僅隔離TX observation，尚未接C++ native／實際register address map與instance binding。沒有continuous RF資格；Camera spool256／64MiB及onload1024與有限compact export預算維持",
     "原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復",
     "MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸",
     "Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證",
     "多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收",
-    "Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格"
+    "Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格",
+    "ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath"
   ],
-  "next_safe_action": "先讀ROLLING_DECODER、COUNTER_SEQUENCE_CONTRACT及ROLLING_RUNTIME_FINAL_AUDIT。依reference counter source建立隔離的wide sequence／reset-epoch coherent snapshot ABI候選，明訂event／clock domain／reset語義；先Host／RTL測試wrap、reset、skip、reorder、drop、stale與fault優先，再審查CDC／routed timing。原native12 TB／P3 gate保持，不以modulo／reset-rearm或多次初始化拼接continuous。RF／部署／板卡操作仍無授權。",
-  "generation": "20261113T064511_60e660bd",
+  "next_safe_action": "先讀SEQUENCE_ABI與SEQUENCE_ABI_FINAL_AUDIT_002。建立隔離C++ frozen-bank reader／SequenceGuard，跨XSim匯出banks核對；對每word read失敗、wrong/stale cookie、request／response timeout、release失敗與fault優先做有限deadline／first-error測試。再定義RX grid／datagram／phase metadata與整合CDC／timing；實際address map／instance binding／physical authority未合格前不接板卡、不放寬原native12TB／25ms gate。",
+  "generation": "20261113T071252_a9198b85",
   "source_sha256": {
     "HELIX_REALTIME_SISO_ISAC/scripts/browser-smoke": "7fa243fca455fa01a8dd01a1516fb2fca062c617577fa2e36d4ef031557636b2",
     "HELIX_REALTIME_SISO_ISAC/scripts/create-host-camera-fixture": "e1c58d928915120fad553778e40ff21f3b26b7560267999e047831e4f4b08ca9",
@@ -1366,6 +1418,7 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-lifecycle": "b62e693c2a995cefa954f712a55c17fb487f31efbce9cee0f2e25918de77de5b",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-native": "af0c8be7b260bf860236c8ed873de1e115a3db1ffb5346a62da0d0c65f9ab286",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-service": "aea6283dc60c5cbdff6c33590b2fd05e03d1097ada8a24b7d0357b4f338a2522",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-sequence-abi": "aeac4d21e0c625a32fbca4c201058bd8569378da9f82324a24b5441565f36001",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-stream-overlap": "ac29e3794065426919bd420994b84e3214246fc1cd2866870ca1b69a94a61280",
     "HELIX_REALTIME_SISO_ISAC/scripts/verify-display-trace": "8ebab1d22050db4e74fc766434e63c247e1a54a25c9633b5509584a1c5a4354a",
     "HELIX_REALTIME_SISO_ISAC/scripts/verify-live-display": "1031e5fd8b84bbd56592495e2215e135b0f3f785a145b583a61a5bd59e808d46",
@@ -1389,7 +1442,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/runtime.py": "b1a2a37362dedce9a79aa576038f42a3385a66e9f63d09f7416820c433f5167a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/stream_plan.py": "25684307f7b322444a6eca30cdfa3a3f3a7bfbc880863c3a4efe556be7eda2c5",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/synthetic_peer.py": "b8cde8c130fe18254428398cfc91a0ce34c1b03ed0cef4907b3a161d9403941e",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py": "4f8d6c0a8e97ba73dc374dbe3e18d908fdc1be8d3831cf190f55b399ff8ece6a",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py": "5e15e9ad52ce46beeedd301c273540c6a838f8f3d3e936914d1ae4e6560890ad",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/cli.py": "60a7702ef1c051bb7a7d556dbe3fd3ee76d8b93e0f71b4aaf48e31e11603ea4d",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/bounded_log.py": "623318e6cf017c0c8086852a27a31146e888929e27aa28a68c880b5463dacd6b",
@@ -1409,6 +1462,12 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/processes.py": "186019edcf20fd68fd171582b2fa079969aa0d7d045d1dcaa8dde0da1c3ec83e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/range_doppler.py": "9f40d8012ac950b17374cb75f5b2db5b369731bbd38805794ef9baa7e44589f9",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/__init__.py": "b8ff34635813aaf74e62cbe63fc45dd25c55a7f5727e082dfab8ca6350e8bbb2",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/abi.py": "affdf2bd76f0bb64ac7cfc1d199f0f807530d135dc54400f455edc99a6ac1618",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/reference.py": "6dee558793e13e7e56d74daf7146c28e1bea67c85a4fadd8414e939c929581fe",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/rtl/isac_sequence_candidate.sv": "d8f9526220a6915e60c0fe65dbdf6030e8a32800ce6588fd3cd0dd9207fabdcd",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/rtl/isac_sequence_core.sv": "8074d4a3cc8fdc53da2767a58ffc120e5069c633aab34909766ceb8ec0ec70f2",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/rtl/isac_snapshot_port.sv": "3d89a09182e6ba0d2231fcb81b144b06767b5500da865a15bd4067c127a37100",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/storage.py": "80dfd3d5e4f6d837ab38696225da27b7acaadb8681b4fc4f2dd98e5cb87dea77",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/queues.py": "e786344ee989c73d9774a4ba666bb703453d366435c58543735502faf94b24a8",
@@ -1416,6 +1475,9 @@
     "HELIX_REALTIME_SISO_ISAC/tests/native/p3_finite_test.cpp": "16a80973b6347e500d5072caf8f199e483b6d526e017983a70c55f720966440a",
     "HELIX_REALTIME_SISO_ISAC/tests/native_udp_emulator.py": "f54d28f15191928c4d13688abdadefd920cd67929c5c08079e8ad3ff89fc5157",
     "HELIX_REALTIME_SISO_ISAC/tests/network_checks.py": "29f4cd022d45dfb540ffc8143d06beb6c054d1947a80668bc1b1a3792c51d77b",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/sequence_core_tb.sv": "3eb175a3f0d68f82ccdfb03fb1e5b8b912ae1d54eba2fde19b786bbe1c6ed6aa",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/sequence_p3_tb.sv": "55699a9a64681cd9b562b0c736cf610bf379b8736c363e630ec386d29b826444",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/sequence_port_tb.sv": "18ca4e3e669809c55e704b9db2cdc347a54b0ec93330db1cea8c408e5707a0c5",
     "HELIX_REALTIME_SISO_ISAC/tests/test_checkpoint.py": "ded10580ee9a7de0c155f89e69f702ee8fb2d91a8be1d2f559cf789e8daae4b8",
     "HELIX_REALTIME_SISO_ISAC/tests/test_coordinator.py": "22aaf9f171b82fe67cd917b9921c13fcc5a60f2be63c33c8e4ffa8ec2634d308",
     "HELIX_REALTIME_SISO_ISAC/tests/test_decoder_session.py": "a0d97690e9aafb48dd0de3a008b64cb039e5ffa3c36e992cc18244a349a99e08",
@@ -1432,6 +1494,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/test_rolling_runtime.py": "204a811d6d7880506e8fea897777f681e8a3fc5fa2152283750454baa924d175",
     "HELIX_REALTIME_SISO_ISAC/tests/test_runtime.py": "020040be70eaa62512c5e675ecdec150891a5006529dfa13cca50b2f5231abdf",
     "HELIX_REALTIME_SISO_ISAC/tests/test_sensing.py": "b6a7a4f4c00801a1a583d34c301e4b9b0b8fb012d005651a720f992f51e54e1f",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_sequence.py": "fac5f663664de40b56b4cbef86a68d2bdbfc4a3a012bd75b18575fe8d87756da",
     "HELIX_REALTIME_SISO_ISAC/tests/test_stage_timing.py": "e71e421228bf3ec4a40f4280d53102f2731954f55258f2f62210b46042c57861",
     "HELIX_REALTIME_SISO_ISAC/tests/test_stream_modes.py": "a4ee35ac77bf2b7ce3b3751497ad22475d28a0200f0579920ec3fb980b6e3926",
     "HELIX_REALTIME_SISO_ISAC/tests/test_stream_plan.py": "520ee6789dbd2971316537843f91404a8dc9a05c48f4f47b29817f2472becbfa",
@@ -1521,14 +1584,14 @@
   },
   "documents": {
     "handoff": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T064511_60e660bd/HANDOFF_CURRENT.md",
-      "size_bytes": 38594,
-      "sha256": "c94bc75e5efa52f4767756fe534cbdc828014a64c7b091623f454812065e76e0"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T071252_a9198b85/HANDOFF_CURRENT.md",
+      "size_bytes": 42150,
+      "sha256": "4954ec625559c2c076d3668772c1673617d154833a84e4bbc2da2292f10ebe55"
     },
     "progress": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T064511_60e660bd/PROGRESS.md",
-      "size_bytes": 598584,
-      "sha256": "b628bd28798061e40506b968a778f37ce4dd5b17d5b0c98eec312287d54a6525"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T071252_a9198b85/PROGRESS.md",
+      "size_bytes": 662855,
+      "sha256": "fcab31e9bce239844c948c99489726e18bddc20c02178649404a997c1f48bde1"
     }
   },
   "historical_evidence_index": {

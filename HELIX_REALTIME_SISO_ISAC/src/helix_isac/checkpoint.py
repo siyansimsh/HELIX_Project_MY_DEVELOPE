@@ -17,6 +17,8 @@ def source_identity() -> dict:
     paths = [*PROJECT.glob('src/**/*.py'), *PROJECT.glob('src/**/*.m'), *PROJECT.glob('src/**/*.cpp'),
              *PROJECT.glob('src/**/*.hpp'), *PROJECT.glob('web/*'), *PROJECT.glob('scripts/*'),
              *PROJECT.glob('tests/*.py'), *PROJECT.glob('tests/**/*.cpp')]
+    for extension in ('sv','v','tcl'):
+        paths.extend(PROJECT.glob('src/**/*.'+extension));paths.extend(PROJECT.glob('tests/**/*.'+extension))
     # Imported shared modules are pinned too, including currently untracked work.
     for directory in ['tools/helix_isac_demo', 'scripts', 'tools/helix_mp4_file_demo']:
         paths.extend((REPO / directory).glob('*.py'))
