@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Canonical JPEG queue -> QPSK TX plan, Host-only. No acquisition is invoked."""
+import argparse
+from pathlib import Path
+import sys
+import time
+root = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(root / 'src'), str(root.parent)]
+from helix_isac.storage import atomic_bytes, atomic_json, checked, descriptor, load, sha256
+from tools.helix_isac_demo.framing import fragment_frame
+from scripts.helix_host import application
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--frame', type=Path, required=True, help='explicit new camera FRAME.json')
+p.add_argument('--root', type=Path, required=True, help='new output root')
+args = p.parse_args()
+frame = load(args.frame)
+if frame.get('schema') != 'HELIX_CAMERA_FRAME_V1' or frame.get('rf_transmitted') is not False:
+    raise SystemExit('requires camera Host-only FRAME receipt')
+jpeg = checked(frame['jpeg']).read_bytes()
+args.root = args.root.resolve()
+if not args.root.is_relative_to((root/'results').resolve()):
+    raise SystemExit('output must be under subproject results')
+args.root.mkdir(parents=True, exist_ok=False)
+payloads = fragment_frame(frame['frame_id'], frame['camera_unix_ns'], jpeg)
+if len(payloads) > 64:
+    raise SystemExit('bounded preparation supports at most 64 TBs per frame')
+stream = args.root/'frame_fragments.bin'
+atomic_bytes(stream, b''.join(payloads))
+start = time.monotonic_ns()
+plan_root = application.prepare(stream, 'bytes', dict(profile='exact4900_bwlow', modulation='QPSK',
+    n_re=145, tx_split='7.2x', rx_split='7.2x'), args.root/'plan', max_chunks=len(payloads))
+plan = load(plan_root/'plan.json')
+prepared = plan['application']['tbs']
+if len(prepared) != len(frame['transport_blocks']):
+    raise RuntimeError('canonical application TB count differs from camera spool')
+for got, expected in zip(prepared, frame['transport_blocks']):
+    if checked(got, plan_root).read_bytes() != checked(expected).read_bytes():
+        raise RuntimeError('canonical encoded TB differs from camera identity')
+atomic_json(args.root/'PREPARE_RECEIPT.json', dict(status='PASS', scope='Host-only canonical camera frame encoding',
+    camera_frame=descriptor(args.frame), jpeg_sha256=frame['jpeg_sha256'], plan=descriptor(plan_root/'plan.json'),
+    transport_blocks=len(prepared), host_prepare_ms=(time.monotonic_ns()-start)/1e6,
+    actual_tx=0, hardware_accessed=False, rf_operations=0, live_qualification='NOT_RUN',
+    limitation='per-frame MATLAB prepare is a measured baseline, not a persistent encoder or RF permission'))
+print(args.root/'PREPARE_RECEIPT.json')

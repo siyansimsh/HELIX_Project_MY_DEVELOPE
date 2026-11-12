@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Finite camera TB jobs in one MATLAB process, canonical encoder unchanged."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256
+from helix_isac.cli import process_identity,save_current
+from scripts.helix_host.common import MATLAB
+from scripts.helix_host.profiles import validate_plan
+from tools.helix_isac_demo.framing import pack_frame_tbs
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--frame',type=Path,action='append',required=True)
+p.add_argument('--profile-plan',type=Path,required=True)
+p.add_argument('--root',type=Path,required=True)
+args=p.parse_args()
+if not 1<=len(args.frame)<=12:
+    raise SystemExit('1..12 frame jobs required')
+plan=validate_plan(args.profile_plan)
+q=plan['resolved']['phy']
+if (q['modulation'],q['n_re'],q['code_rate_x1024'],q['tbs_bytes'])!=('QPSK',145,490,2688):
+    raise SystemExit('fixed QPSK mainline required')
+root=args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):
+    raise SystemExit('output must be inside subproject results')
+validated_frames=[]
+for path in args.frame:
+    frame=load(path)
+    if frame.get('schema')!='HELIX_CAMERA_FRAME_V1' or frame.get('rf_transmitted') is not False:
+        raise ValueError('explicit unsent Camera Host frame required')
+    expected=pack_frame_tbs(frame['frame_id'],frame['camera_unix_ns'],checked(frame['jpeg']).read_bytes())
+    if len(expected)!=len(frame['transport_blocks']) or any(
+        checked(item,size=2688).read_bytes()!=tb for item,tb in zip(frame['transport_blocks'],expected)):
+        raise ValueError('camera JPEG/frame/time does not bind queued TBs')
+    validated_frames.append(frame)
+root.mkdir(parents=True,exist_ok=False);(root/'ipc').mkdir();(root/'matlab_preferences').mkdir()
+profile=args.profile_plan.resolve().parent/'profile'
+specs=[];jobs=[];frames=[]
+for ordinal,(path,frame) in enumerate(zip(args.frame,validated_frames)):
+    if frame.get('schema')!='HELIX_CAMERA_FRAME_V1' or frame.get('rf_transmitted') is not False:
+        raise ValueError('explicit unsent Camera Host frame required')
+    checked(frame['jpeg'])
+    if not 1<=len(frame['transport_blocks'])<=64:
+        raise ValueError('1..64 TBs per frame required')
+    inputs=[];pins=[]
+    for index,item in enumerate(frame['transport_blocks']):
+        staged=root/f'inputs/F{ordinal:03d}/TB_{index:03d}.tb'
+        atomic_bytes(staged,checked(item,size=2688).read_bytes())
+        inputs.append(dict(path=str(staged)));pins.append(descriptor(staged))
+    output=root/f'jobs/JOB_{ordinal:03d}';output.mkdir(parents=True)
+    job=dict(contract='HELIX_HOST_JOB_V1',operation='prepare',profile_dir=str(profile),inputs=inputs,output=str(output))
+    content=(json.dumps(job,indent=2)+'\n').encode()
+    job_path=root/f'ipc/JOB_{ordinal:03d}.json'
+    import hashlib
+    specs.append(dict(ordinal=ordinal,job_path=str(job_path),job_sha256=hashlib.sha256(content).hexdigest(),inputs=pins))
+    jobs.append(content);frames.append(dict(receipt=descriptor(path),frame_id=frame['frame_id'],
+                                           source_id=frame['source_id'],jpeg_sha256=frame['jpeg_sha256']))
+wrapper=project/'src/helix_isac/communication/matlab/helix_realtime_encode_worker.m'
+backend=REPO/'matlab/helix_host_backend.m'
+config=dict(contract='HELIX_REALTIME_ENCODER_V1',root=str(root),production_matlab=str(REPO/'matlab'),
+    backend_sha256=sha256(backend),profile_dir=str(profile),
+    profile_artifacts=[descriptor(profile/name) for name in ('public_phy.mat','tx_model.mat','phy_contract.json')],jobs=specs)
+atomic_json(root/'WORKER_CONFIG.json',config)
+atomic_json(root/'SOURCE_IDENTITY.json',dict(wrapper=descriptor(wrapper),canonical_backend=descriptor(backend),
+    adapter=descriptor(Path(__file__)),profile_plan=descriptor(args.profile_plan),frames=frames))
+quote=lambda path:str(path).replace("'","''")
+command=[str(MATLAB),'-batch',f"addpath('{quote(REPO/'matlab')}');addpath('{quote(wrapper.parent)}');helix_realtime_encode_worker('{quote(root/'WORKER_CONFIG.json')}');"]
+atomic_json(root/'COMMAND.json',dict(argv=command,hardware_accessed=False,rf_operations=0))
+process=None;rows=[];complete=False
+def wait(path,timeout=120):
+    deadline=time.monotonic()+timeout
+    while not path.exists():
+        if (root/'ABORT.json').exists():raise RuntimeError('cooperative abort requested')
+        if process.poll() is not None:raise RuntimeError('encoder process exited before '+path.name)
+        if time.monotonic()>deadline:raise TimeoutError(path.name)
+        time.sleep(.05)
+    return load(path)
+try:
+    with (root/'matlab.stdout').open('xb') as out,(root/'matlab.stderr').open('xb') as err:
+        process=subprocess.Popen(command,stdout=out,stderr=err,cwd=REPO,
+            env=dict(os.environ,MATLAB_PREFDIR=str(root/'matlab_preferences')))
+        registry=dict(pid=process.pid,process_identity=process_identity(process.pid),root=str(root),
+                      kind='MATLAB_SAVED_REPLAY',operation='CAMERA_HOST_ENCODING',hardware_accessed=False)
+        atomic_json(project/f'state/runtime/PROCESS_ENCODER_{uuid.uuid4().hex[:12]}.json',registry)
+        atomic_json(root/'PROCESS.json',registry)
+        wait(root/'READY.json')
+        for ordinal,(spec,job_bytes) in enumerate(zip(specs,jobs)):
+            started=time.monotonic_ns();atomic_bytes(Path(spec['job_path']),job_bytes)
+            done_path=root/f'ipc/DONE_{ordinal:03d}.json';done=wait(done_path)
+            product=Path(done['product'])
+            if done.get('status')!='ENCODE_PASS' or sha256(product)!=done['product_sha256']:
+                raise RuntimeError('encoder product identity failed')
+            waves=load(product)['items']
+            if len(waves)!=len(spec['inputs']):raise RuntimeError('waveform count mismatch')
+            pins=[descriptor(checked(item,product.parent,size=97440)) for item in waves]
+            rows.append(dict(ordinal=ordinal,frame=frames[ordinal],waveforms=pins,
+                canonical_encode_ms=done['canonical_encode_ms'],host_job_to_verified_ms=(time.monotonic_ns()-started)/1e6))
+            atomic_json(root/f'ipc/ACK_{ordinal:03d}.json',dict(ordinal=ordinal,decision='ACCEPT',done_sha256=sha256(done_path)))
+            atomic_json(root/'PARTIAL_RECEIPT.json',dict(status='IN_PROGRESS',jobs=rows,rf_operations=0))
+        exited=wait(root/'WORKER_EXIT.json',30);process.wait(timeout=30)
+        if process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=len(specs):
+            raise RuntimeError('encoder consumption/exit proof incomplete')
+        atomic_json(root/'ENCODE_RECEIPT.json',dict(status='PASS',scope=__doc__,worker_initializations=1,
+            jobs=rows,worker_exit=descriptor(root/'WORKER_EXIT.json'),hardware_accessed=False,rf_operations=0,
+            limitation='persistent process; canonical backend still loads profile and builds nrDLSCH per TB; finite max12 jobs'))
+        complete=True;print(root/'ENCODE_RECEIPT.json')
+finally:
+    if not complete:
+        atomic_json(root/'ABORT.json',dict(reason='encoder adapter stopped; no new jobs'))
+        if process and process.poll() is None:
+            try:process.wait(timeout=30)
+            except subprocess.TimeoutExpired:pass
+        atomic_json(root/'ENCODE_RECEIPT.json',dict(status='FAILED' if not process or process.poll() is not None else 'INTERRUPTED_OR_UNKNOWN',
+            jobs=rows,hardware_accessed=False,rf_operations=0))
+    save_current()

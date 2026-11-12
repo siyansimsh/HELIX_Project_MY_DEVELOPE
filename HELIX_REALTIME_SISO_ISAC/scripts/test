@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import sys
+import unittest
+import argparse
+root = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(root / 'src'), str(root.parent), str(root / 'tests')]
+p = argparse.ArgumentParser()
+p.add_argument('receipt', nargs='?', type=Path)
+p.add_argument('--network', action='store_true')
+args = p.parse_args()
+suite = unittest.defaultTestLoader.discover(str(root / 'tests'), pattern='test_*.py')
+if args.network:
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromName('network_checks'))
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+if args.receipt:
+    from helix_isac.storage import atomic_json
+    import platform,numpy,PIL
+    atomic_json(args.receipt, dict(schema='HELIX_HOST_TEST_RECEIPT_V1',
+        status='PASS' if result.wasSuccessful() else 'FAIL', tests_run=result.testsRun,
+        failures=[str(t) for t,_ in result.failures], errors=[str(t) for t,_ in result.errors],
+        skipped=[str(t) for t,_ in result.skipped], hardware_accessed=False, rf_operations=0,
+        python=platform.python_version(), numpy=numpy.__version__, pillow=PIL.__version__))
+sys.exit(0 if result.wasSuccessful() else 1)

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HELIX · SISO ISAC</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div><span class="eyebrow">ZCU208 / DIRECT RF / SINGLE RX</span><h1>HELIX <span>SISO ISAC</span></h1></div>
+<div class="profile">4.900 GHz <b>·</b> 30 kHz SCS <b>·</b> QPSK / BW LOW<br><span id="mode">等待配對</span></div></header>
+<main><section class="pairing"><label>Viewer token <input id="viewerToken" type="password" autocomplete="off"></label>
+<label>Camera token <input id="cameraToken" type="password" autocomplete="off"></label><button id="pair">連接 Dashboard</button>
+<span id="connection" role="status">請輸入此 session 的配對 token</span></section>
+<div class="banner">本入口是 Saved RF Replay + Camera Host ingress。Camera 影格尚未接上 RF TX；實測 RD 需要 RF 時間與相位資格。</div>
+<section class="videos"><article><div class="section-title"><h2>Camera Preview</h2><span>裝置本地畫面</span></div>
+<div class="viewport"><video id="preview" autoplay muted playsinline></video><span id="previewEmpty">啟動手機或平板鏡頭</span></div>
+<div class="controls"><label>鏡頭<select id="facing"><option value="environment">後鏡頭</option><option value="user">前鏡頭</option></select></label>
+<label>解析度<select id="resolution"><option value="160">160 × 90</option><option value="320" selected>320 × 180</option><option value="640">640 × 360</option></select></label>
+<label>JPEG 品質<input id="quality" type="range" min="0.1" max="0.9" step="0.05" value="0.35"></label>
+<label>fps<select id="fps"><option>1</option><option>2</option><option>5</option><option>10</option></select></label></div>
+<div class="actions"><button id="startCamera">啟動／切換鏡頭</button><button id="stopCamera" class="secondary">停止鏡頭</button>
+<label class="inline"><input type="checkbox" id="upload">傳送至 Host TX queue</label></div>
+<p id="cameraStatus" class="small" role="status">相機停止；不會更新 RF-Received Video</p></article>
+<article><div class="section-title"><h2>HELIX RF-Received Video</h2><span id="videoState" class="badge">WAITING</span></div>
+<div class="viewport received"><img id="rxImage" alt="等待經 RF 接收並通過 CRC 的 JPEG"><span id="rxEmpty">等待有效 RX 影格</span></div>
+<p id="frameIdentity" class="mono small">沒有 RX frame</p><p class="small">只顯示已驗證 RX TB 重組的 JPEG。重播舊 RF 資料會明示來源，並在沒有新影格時標為 STALE。</p></article></section>
+<section class="metric-strip" id="metrics"><div><small>LIVE FPS</small><strong>N/A</strong></div><div><small>LIVE GOODPUT</small><strong>N/A</strong></div>
+<div><small>RX GRID RATE</small><strong>N/A</strong></div><div><small>RD UPDATE</small><strong>0 Hz</strong></div></section>
+<section class="plots"><article><div class="section-title"><h2>RX Grid Magnitude</h2><span id="power">—</span></div><canvas id="spectrum" aria-label="RX 頻域 resource grid 的相對功率"></canvas>
+<p class="axis">相對 grid 中心頻率 MHz；14 symbols 平均、每 6 subcarriers 聚合。非 ADC IQ。</p></article>
+<article><div class="section-title"><h2>Waterfall</h2><span>Host replay 更新順序</span></div><canvas id="waterfall" aria-label="接收 resource grid waterfall"></canvas>
+<p class="axis">橫軸：相對頻率；縱軸：Host 接收事件，最新在下；非 RF slow-time。</p></article>
+<article><div class="section-title"><h2>DMRS CFR Magnitude</h2><span>Symbol 2 · 580 pilots</span></div><canvas id="cfrMag" aria-label="DMRS CFR 幅度"></canvas><p class="axis">實際 subcarrier index / 相對幅度 dB</p></article>
+<article><div class="section-title"><h2>DMRS CFR Phase</h2><span>Wrapped radians</span></div><canvas id="cfrPhase" aria-label="DMRS CFR 相位"></canvas><p class="axis">實際 subcarrier index / rad；跨 grid phase 尚未合格</p></article></section>
+<section class="sensing"><div><span class="eyebrow">COHERENCE GATE</span><h2>Range–Doppler</h2><p id="rdReason">尚無有效相干 slow-time window</p></div><div class="rd-empty"><strong>N/A</strong><span>沒有實測 RD Map</span><small>RF sample ticks · grid sequence · sync / CFO / CPE / NCO epoch</small></div></section>
+<footer><p id="sourceIdentity" class="mono">Session／raw identity：等待</p><p id="transport">Packet loss：UNKNOWN · RF sequence：UNKNOWN</p><p class="small">Camera、Host、RF、Browser 時鐘分開保存；未同步時不計端到端延遲。</p></footer></main>
+<script src="/app.js" defer></script></body></html>

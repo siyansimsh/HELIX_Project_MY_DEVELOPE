@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Pinned narrow P3 guard candidate; synthetic control model, never RF."""
+import argparse
+import difflib
+from pathlib import Path
+import subprocess
+import sys
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import REPO,atomic_json,descriptor,sha256
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+args=p.parse_args()
+source=REPO/'research/HELIX_P3_LIVE_ENTRY_TIMING_20261111_001/host/p3_contract.hpp'
+source_pin='e01eee47c6e146cde7807ad4342e16a2225949a5d28e484984c3ae8374125062'
+if sha256(source)!=source_pin:
+    raise SystemExit('P3 guard source changed; review candidate generator before updating pin')
+original=source.read_text()
+replacements=[
+    ('namespace p3 {','namespace helix_isac_candidate_p3 {'),
+    ('bool stopped_=false,armed=false,pending=false;unsigned done=0;',
+     'bool stopped_=false,armed=false,pending=false;unsigned done=0; const unsigned max_tx_;'),
+    ('Trace t={},Flush f={}):read(r),write(w),now(n),pause(p),record(log),trace(t),flush(f){}',
+     'Trace t={},Flush f={},unsigned max_tx=2):read(r),write(w),now(n),pause(p),record(log),trace(t),flush(f),max_tx_(max_tx){if(max_tx_<2||max_tx_>15)fail("ISAC_FINITE_TX_BUDGET_2_TO_15_REQUIRED");}'),
+    ('pending||done>=2','pending||done>=max_tx_')]
+candidate=original
+for old,new in replacements:
+    if candidate.count(old)!=1:raise SystemExit('candidate transformation does not match exactly once')
+    candidate=candidate.replace(old,new)
+root=args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):raise SystemExit('output must be inside subproject results')
+root.mkdir(parents=True,exist_ok=False)
+header=root/'p3_finite_candidate.hpp';header.write_text(candidate)
+(root/'CANDIDATE.patch').write_text(''.join(difflib.unified_diff(original.splitlines(True),candidate.splitlines(True),
+    fromfile=str(source),tofile=str(header))))
+test=project/'tests/native/p3_finite_test.cpp'
+binary=root/'p3_finite_test'
+command=['g++','-std=c++17','-O2','-Wall','-Wextra','-Werror','-I',str(root),str(test),'-o',str(binary)]
+build=subprocess.run(command,capture_output=True,text=True)
+(root/'build.stdout').write_text(build.stdout);(root/'build.stderr').write_text(build.stderr)
+if build.returncode:raise RuntimeError(build.stderr)
+run=subprocess.run([str(binary)],capture_output=True,text=True,timeout=10)
+(root/'test.stdout').write_text(run.stdout);(root/'test.stderr').write_text(run.stderr)
+atomic_json(root/'GUARD_RECEIPT.json',dict(status='PASS' if run.returncode==0 else 'FAIL',
+    scope='SYNTHETIC_CONTROL_BOUNDARY_ONLY_NOT_RTL_OR_RF_VALIDATED',tests=run.stdout.strip(),
+    source=descriptor(source),source_pin=source_pin,candidate=descriptor(header),test_source=descriptor(test),
+    binary=descriptor(binary),build_command=command,hardware_accessed=False,rf_operations=0,
+    limitations=['counter control model only; no AXIS/FIFO/RFDC/timing/CDC simulation',
+                 'current deployed P3 source and BOOT untouched','no live caller; candidate is not an RF entry point']))
+if run.returncode:raise RuntimeError(run.stderr)
+print(root/'GUARD_RECEIPT.json')

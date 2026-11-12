@@ -1,0 +1,76 @@
+# Host Demo 與恢復操作
+
+以下都從 repository root 執行；**不是 RF demo，也沒有繼承歷史 RF 授權**。
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac resume-check
+HELIX_REALTIME_SISO_ISAC/scripts/test
+```
+
+已準備的 saved manifest 是 `HELIX_REALTIME_SISO_ISAC/results/saved_004_manifest.json`。全新工作樹／搬機沒有 raw 時需先取得本機原始證據，不能只用 Git metadata 重建歷史 RF。首次匯入只讀歷史結果，output 需尚未存在：
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac import-saved \
+  --result results/isac_single_conducted_ready_20261112_004/CONDUCTED_RESULT_001.json \
+  --output HELIX_REALTIME_SISO_ISAC/results/my_saved_manifest.json
+```
+
+啟動（每次選未存在的新 root；8767 若被占用會停止而不干涉原服務）：
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac start \
+  --manifest HELIX_REALTIME_SISO_ISAC/results/saved_004_manifest.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_replay_001 --port 8767
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac status
+```
+
+開啟 `http://127.0.0.1:8767/`。從新 root 的 `CREDENTIALS.json` 在本機取 viewer／camera token，貼入相應欄位；不要將整份 credentials 貼回聊天、放 URL 或交付 control token。tokens 只保留於頁面 memory。單次 replay 顯示完會變 STALE；`--repeat` 是 Host replay loop，仍只有一筆 unique historical acquisition。
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac pause
+```
+
+`stop` 只停止已追蹤的 Host 服務／MATLAB worker並保存，專案目標不會自動標完成。`pause` 另外保存 PAUSED；如果合作式停止尚未確認則 INTERRUPTED_OR_UNKNOWN。新對話「繼續」先執行 resume-check，確認 source／HEAD／docs／程序，再建立 ACTIVE checkpoint。
+
+若 checkpoint 寫入中斷造成 docs 與 CHECKPOINT.json generation 不同：先檢查 `state/generations/` 的 pinned descriptors，再執行 `scripts/helix-isac recover-docs`。這只恢復兩份 docs，不動程式、不重跑 acquisition，也不自動消除 source/HEAD mismatch。
+
+## LAN HTTPS 相機
+
+手機的 127.0.0.1 是手機自己。選擇手機真正可到的 Host LAN IP／DNS，不能使用板卡專用 NIC 的位址冒充手機可達 LAN。以下 `LAN_IP_OR_NAME` 必須換成實際名稱，憑證 root／session root 也要換新名稱：
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/create-local-tls \
+  --output HELIX_REALTIME_SISO_ISAC/state/tls/my_lan_001 --host LAN_IP_OR_NAME
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac start \
+  --manifest HELIX_REALTIME_SISO_ISAC/results/saved_004_manifest.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_lan_session_001 \
+  --bind 0.0.0.0 --port 8767 --allowed-host LAN_IP_OR_NAME \
+  --cert HELIX_REALTIME_SISO_ISAC/state/tls/my_lan_001/server.crt \
+  --key HELIX_REALTIME_SISO_ISAC/state/tls/my_lan_001/server.key
+```
+
+手機開 `https://LAN_IP_OR_NAME:8767/`。只傳輸 `ca.crt` 並在測試手機安裝／啟用信任，私鑰留在 Host。iOS/iPadOS 安裝 CA profile 後，還需在「設定 → 一般 → 關於本機 → 憑證信任設定」啟用該 CA 的完整信任。沒有執行系統 trust 安裝；實際選單、網路與裝置信任仍需現場核對。建議只用隔離測試裝置／LAN，完成後按裝置政策移除測試 CA。
+
+憑證 SAN 與 Host allowlist 必須對應網址。只有在手機瀏覽器視為可信 secure context 後，相機才有資格要求權限。支援前後鏡頭、解析度、JPEG 品質與 fps；「傳送至 Host TX queue」目前只封裝 TB，**尚未發射 RF**。camera spool 滿額會停止 upload，需新 bounded session。
+
+技術依據：[MDN getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)、[MDN Secure Contexts](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts)。
+
+## 重驗入口
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/test --network HELIX_REALTIME_SISO_ISAC/results/my_network_tests.json
+HELIX_REALTIME_SISO_ISAC/scripts/browser-smoke \
+  --manifest HELIX_REALTIME_SISO_ISAC/results/saved_004_manifest.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_browser_proof_001
+HELIX_REALTIME_SISO_ISAC/scripts/lifecycle-smoke \
+  --manifest HELIX_REALTIME_SISO_ISAC/results/saved_004_manifest.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_lifecycle_proof_001
+HELIX_REALTIME_SISO_ISAC/scripts/decode-saved \
+  --manifest HELIX_REALTIME_SISO_ISAC/results/saved_004_manifest.json \
+  --root HELIX_REALTIME_SISO_ISAC/results/my_decode_001 --copies 2
+```
+
+network 測試需要本機允許 loopback sockets；localhost TLS 測試需先有 `state/tls/localhost_001`，否則該項會 SKIP。Chrome 測試 Camera Source 是明確合成 canvas，沒有測試真實鏡頭。decode-saved 是新鮮 Host 解碼而非新 RF，重播次數不能當 acquisition 數。輸出根不得覆寫。
+
+`prepare-camera-frame --frame NEW_CAMERA_FRAME_JSON --root NEW_PREPARE_ROOT` 以已保存 camera receipt 產生 Host-only canonical QPSK TX plan。尚無網頁 RF 發射按鈕，不能用這個 plan 自行上板。

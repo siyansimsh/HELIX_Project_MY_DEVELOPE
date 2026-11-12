@@ -1,0 +1,20 @@
+# HELIX Real-Time SISO ISAC
+
+固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
+
+恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。
+
+本子專案優先重用 `tools/helix_isac_demo`。歷史 11/11 MP4、11/12 單 JPEG RF 結果保留原位；新輸出只寫本子專案 results 的新目錄。Saved RF Replay 是本次 Host 重播，不能計為本次 RF 驗證。當前新 RF、部署與接線授權均為無。
+
+可執行的目前入口：
+
+```bash
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac resume-check
+HELIX_REALTIME_SISO_ISAC/scripts/test
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac status
+HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
+```
+
+啟動／HTTPS Camera／驗證見 [Host Demo Runbook](runbooks/HOST_DEMO.md)，證據見 [EXPERIMENT_INDEX](docs/EXPERIMENT_INDEX.md)。目前有 Saved RF Dashboard、HTTPS/token Camera ingress、canonical QPSK prepare、有限常駐 encoder／decoder、Synthetic RD 與 P3 guard 候選。真實手機、persistent RF／OTA／風扇 RD 尚未完成；不得將 Host PASS 當成這些項目的驗收。
+
+環境：Python 3.10、NumPy、Pillow；新鮮 encode／decode 另需既有 MATLAB＋5G Toolbox，browser proof 需已安裝的 Chrome，native candidate test 需 g++。沒有安裝全域套件、修改系統 trust 或 firewall。

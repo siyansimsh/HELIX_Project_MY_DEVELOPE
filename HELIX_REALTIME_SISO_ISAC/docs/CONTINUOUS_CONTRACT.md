@@ -1,0 +1,25 @@
+# Persistent native session：候選契約與剩餘邊界
+
+## 已建立的隔離 Host guard 候選
+
+`scripts/test-persistent-guard` 以 SHA 固定的原 P3 guard 為唯一來源，產生新 namespace 的候選 header。僅四個精確 transformation：namespace、有限 TX budget 成員、constructor 範圍檢查、`done>=2` 改為 `done>=max_tx_`。原檔、現有 binary、BOOT 與 RTL 均不修改；生成 diff、來源／binary／測試 SHA 留在 fresh result root。
+
+預設仍為兩框。明確候選 budget 可取 2..15，對應一筆 priming＋最多 14 筆 measured，避免 4-bit counter wrap。這只放寬 Host 計數 gate，**不是已實作 persistent hardware session**。每框大小、profile、switch readback、disarm/arm baseline、25 ms deadline、first read failure、落盤失敗、fault、錯號／reset／跳號與 completion gate 全部沿用來源契約。
+
+16/16 C++ synthetic control tests 已通過，包括預設兩框、15 框上限、16th reservation 拒絕、unsupported modulation、pending double reservation、counter skip/reset、starvation、read error、late response、deadline、save failure、first error retention、receive exception 仍檢查 output-complete，以及 fatal 優先於 DATA timeout。
+
+測試只驅動假的 register boundary，不含 AXIS／FIFO／OFDM／RFDC／RTL timing／CDC，也沒有 control/data sockets；不得據此宣告 P3 多框硬體通過。
+
+## 下一個 native implementation 單元
+
+建立隔離 native Session owner，持有唯一 `helix`／control/data socket 與 board lease；只在 session entry 做 initPlatform／profile／SSB／NCO／reset。首先逐一 audit 封存 runner 的實際 preflight／cleanup 副作用，不能直接跳過它們。原 `lib/helix.cpp` constructor 會發送 initPlatform 並 reset TX/RX，所以僅把 Python process 常駐並不能消除重置。
+
+有限 session 順序候選：validate immutable plan/binary/BOOT/session/authorization → acquire lease → initialize once → disarmed/armed zero baseline → RX-disabled priming → fragmenter 0→1 → true P3 output-complete → enableRX → measured finite jobs → each output-complete + raw completeness + E1/fault classification → bounded stop and owned cleanup。須分別處理 requested stop、DATA timeout、partial transfer、CRC FAIL、control/P3 fatal 和保存錯誤。
+
+目前尚未選定「每 grid triggerRX」或「單 transfer 多 grid」：前者可能維持非相干 acquisition、不能假設 epoch 相同；後者需修正 `receive(vector)` 的 datagram/grid 邊界並補 packet/grid metadata，且尚無 P3 repeated-frame RTL 資格。任何方案都需確認 P3 preload 可重複 commit、沒有 FIFO 邊界殘留、輸出連續／間隔的精確語義，以及新 reset/NCO epoch。
+
+## 最終 sensing 所需的新證據
+
+需要 RX FFT pilot 的共同 RF sample counter、grid／slot sequence、drop/overflow、sync lock/relock 與 NCO/reset/CFO/CPE phase epoch。若 fronthaul 沒有這些欄位，不能在 Host 用 UDP arrival 或 command timestamp 補造。metadata RTL 必須是隔離候選，先 simulation、CDC、timing 與現有回歸，然後另行授權部署與有界測量。
+
+正式連續 RF 提案尚未 ready，沒有可執行 RF 入口或 claim。本輪不以「完整本機權限」擴大 RF 授權。

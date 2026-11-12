@@ -1,0 +1,179 @@
+"""Independent communication, RF-grid visualization and sensing workers."""
+from __future__ import annotations
+from collections import deque
+from dataclasses import dataclass
+import hashlib
+from pathlib import Path
+import queue
+import threading
+import time
+import numpy as np
+from ..capture.replay import SavedObservation
+from ..communication.camera import CameraIngress
+from ..storage import atomic_json
+from ..transport.queues import LatestQueue
+
+
+@dataclass
+class Event:
+    observation: SavedObservation
+    received_ns: int
+
+
+class Pipeline:
+    def __init__(self, root: Path, session_id: str, *, stale_s=3.0):
+        self.root, self.session_id, self.stale_ns = root, session_id, int(stale_s * 1e9)
+        self.lock = threading.RLock()
+        self.stop_event = threading.Event()
+        self.queues = {name: LatestQueue(2) for name in ('communication', 'visualization', 'sensing')}
+        self.threads = []
+        self.camera = CameraIngress(root / 'camera')
+        self.started_ns = time.monotonic_ns()
+        self.events = deque(maxlen=256)
+        self.errors = []
+        self.frame = self.rf_view = None
+        self.sensing = dict(status='UNQUALIFIED', doppler_hz=None,
+                            reasons=['RF slow-time sampling and phase epoch unavailable'])
+        self.frame_bytes = None
+        self.input_count = self.display_count = 0
+        self.unique_inputs = set()
+        self.waterfall = deque(maxlen=48)
+        self.displayed_clients = set()
+        self.last_input_ns = None
+
+    def start(self):
+        for name in self.queues:
+            thread = threading.Thread(target=self._worker, args=(name,), name='isac-' + name, daemon=True)
+            self.threads.append(thread)
+            thread.start()
+
+    def record(self, name, **fields):
+        with self.lock:
+            self.events.append(dict(event=name, host_monotonic_ns=time.monotonic_ns(), **fields))
+
+    def ingest(self, observation: SavedObservation):
+        if self.stop_event.is_set():
+            raise RuntimeError('pipeline stopped')
+        now = time.monotonic_ns()
+        with self.lock:
+            self.input_count += 1
+            self.last_input_ns = now
+            self.unique_inputs.add((observation.acquisition_id, observation.raw_sha256))
+        event = Event(observation, now)
+        for destination in self.queues.values():
+            destination.put(event)
+
+    def _worker(self, name):
+        while not self.stop_event.is_set():
+            try:
+                event = self.queues[name].get()
+            except queue.Empty:
+                continue
+            try:
+                getattr(self, '_' + name)(event)
+            except Exception as exc:
+                with self.lock:
+                    self.errors.append(dict(worker=name, error=f'{type(exc).__name__}: {exc}'))
+                self.stop_event.set()
+                self.record('FAULT_STOP', worker=name)
+
+    def _communication(self, event):
+        obs = event.observation
+        if not obs.crc_pass or obs.jpeg is None:
+            self.record('CRC_GAP', acquisition_id=obs.acquisition_id, raw_sha256=obs.raw_sha256)
+            return
+        if hashlib.sha256(obs.jpeg).hexdigest() != obs.frame_sha256:
+            raise ValueError('received JPEG changed after validation')
+        with self.lock:
+            if self.frame and self.frame['raw_sha256'] == obs.raw_sha256 and self.frame['frame_id'] == obs.frame_id:
+                return  # replay loop never fabricates a new received video frame
+            self.frame_bytes = obs.jpeg
+            self.frame = dict(frame_id=obs.frame_id, jpeg_sha256=obs.frame_sha256,
+                              acquisition_id=obs.acquisition_id, raw_sha256=obs.raw_sha256,
+                              decoded_tb_sha256=obs.tb_sha256, crc_pass=True, source_kind=obs.source_kind,
+                              available_host_ns=time.monotonic_ns())
+        self.record('RX_FRAME_AVAILABLE', frame_id=obs.frame_id, raw_sha256=obs.raw_sha256)
+
+    def _visualization(self, event):
+        obs = event.observation
+        # Mean squared resource-grid magnitude, never ADC dBFS or calibrated dBm.
+        power = np.mean(np.abs(obs.grid)**2, axis=1)
+        bins = power.reshape(290, 6).mean(axis=1)
+        spectrum = 10 * np.log10(np.maximum(bins, 1e-24))
+        with self.lock:
+            self.waterfall.append(spectrum.round(3).tolist())
+            self.rf_view = dict(source_kind=obs.source_kind, acquisition_id=obs.acquisition_id,
+                raw_sha256=obs.raw_sha256, domain='RX7.2x frequency resource grid, not ADC IQ',
+                grid_shape=[1740, 14], packing='LE int16 I0 I1 Q0 Q1 / 1024, column-major',
+                frequency_axis='active subcarrier relative to grid center; absolute DC mapping unqualified',
+                frequency_mhz=((np.arange(290)*6 + 2.5 - 869.5) * 0.03).round(4).tolist(),
+                spectrum_db_relative=spectrum.round(3).tolist(), waterfall=list(self.waterfall),
+                cfr_subcarrier=obs.subcarriers.tolist(), cfr_magnitude_db=(20*np.log10(
+                    np.maximum(np.abs(obs.cfr), 1e-12))).round(3).tolist(),
+                cfr_phase_rad=np.angle(obs.cfr).round(5).tolist(),
+                grid_power_db_relative=float(10*np.log10(max(float(power.mean()), 1e-24))),
+                crc_pass=obs.crc_pass, host_render_ready_ns=time.monotonic_ns(),
+                rf_grid_sequence=None, packet_loss=None, packet_loss_status='not encoded in raw; consult pinned historical transport receipt')
+
+    def _sensing(self, event):
+        obs = event.observation
+        with self.lock:
+            self.sensing = dict(status='UNQUALIFIED', source_kind=obs.source_kind,
+                                acquisition_id=obs.acquisition_id, raw_sha256=obs.raw_sha256,
+                                pilot_count=len(obs.cfr), pilot_symbol_zero_based=2,
+                                doppler_hz=None, range_doppler=None,
+                                reasons=['one OFDM pilot symbol per grid', 'RF sample ticks and grid sequence unavailable',
+                                         'sync/CFO/CPE/NCO phase epoch unqualified'])
+
+    def browser_display(self, value: dict):
+        with self.lock:
+            if not self.frame or any(value.get(k) != self.frame[k] for k in
+                                     ('frame_id', 'jpeg_sha256', 'raw_sha256', 'acquisition_id')):
+                raise ValueError('browser event does not identify current received frame')
+            client = value.get('client_id')
+            if not isinstance(client, str) or not 8 <= len(client) <= 64:
+                raise ValueError('invalid browser client identity')
+            key = (client, self.frame['raw_sha256'], self.frame['frame_id'])
+            if key in self.displayed_clients:
+                return
+            if len(self.displayed_clients) >= 1024:
+                raise OverflowError('browser receipt budget exhausted')
+            self.displayed_clients.add(key)
+            self.display_count += 1
+        self.record('BROWSER_IMG_ONLOAD_REPORTED', frame_id=value['frame_id'],
+                    raw_sha256=value['raw_sha256'], client_id=client,
+                    browser_performance_ms=value.get('browser_performance_ms'),
+                    clock='receipt time is Host monotonic; browser clock remains separate')
+
+    def snapshot(self):
+        now = time.monotonic_ns()
+        with self.lock:
+            state = 'WAITING' if self.frame is None else (
+                'STALE' if now - self.frame['available_host_ns'] > self.stale_ns else 'SAVED_RF_REPLAY')
+            seconds = max((now - self.started_ns) / 1e9, 1e-9)
+            return dict(schema='HELIX_REALTIME_STATUS_V1', session_id=self.session_id,
+                status='FAULT' if self.errors else ('STOPPING' if self.stop_event.is_set() else 'RUNNING'),
+                mode='SAVED_RF_REPLAY', hardware_accessed=False, rf_operations=0,
+                video_status=state, frame=self.frame, visualization=self.rf_view, sensing=self.sensing,
+                camera=self.camera.status(), errors=list(self.errors), events=list(self.events),
+                metrics=dict(replay_events=self.input_count, unique_saved_acquisitions=len(self.unique_inputs),
+                             replay_events_per_host_s=self.input_count / seconds,
+                             browser_onload_reports=self.display_count,
+                             queue_drops={k: v.dropped for k, v in self.queues.items()},
+                             live_fps=None, live_goodput_bps=None, live_rx_grid_rate=None,
+                             rf_to_browser_latency_ms=None, rd_update_rate_hz=0),
+                timing='Host monotonic only; replay cadence is not RF slow-time; camera/browser clocks unsynchronized')
+
+    def persist(self, terminal=None):
+        state = self.snapshot()
+        if terminal:
+            state['terminal'] = terminal
+        atomic_json(self.root / 'RECEIPT.json', state)
+
+    def stop(self):
+        self.stop_event.set()
+        for thread in self.threads:
+            thread.join(timeout=5)
+        terminal = 'INTERRUPTED_OR_UNKNOWN' if any(t.is_alive() for t in self.threads) else 'STOPPED'
+        self.persist(terminal)
+        return terminal

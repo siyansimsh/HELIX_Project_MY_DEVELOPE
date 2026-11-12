@@ -1,0 +1,12 @@
+# 決策紀錄
+
+- 2026-11-13：保留所有既有 dirty files，新開發隔離於 `HELIX_REALTIME_SISO_ISAC`；使用 `feature/20261113-realtime-siso-isac`，不 push。
+- 優先重用 CanonicalReaders、HLXJPG01／HLXAPPV1 framing、deliver_packet、既有 MATLAB stream worker 與 canonical application encoder。共用程式沒有 source 修改。
+- 新入口先提供純 Host Saved RF Replay，不暴露 RF start；Camera Preview 永不直接成為 RX JPEG。
+- stdlib Python HTTP(S)＋buildless HTML/JS，避免新增 runtime server framework。依 Sites skill 的 local-only 路徑作本機開發，沒有註冊／發佈外部網站。
+- 新結果只寫新 root；接收 JPEG 來自收到的 decoded TB，已知 TX fixture 只供事後核對，不能填補缺失。
+- 實際 DMRS 是 Type-2 成對位置／差分 1、5，改用真實座標 sparse scatter，保留 mask PSF；無 RF sample time/phase epoch 時 RD N/A。
+- 重複 replay 的同一 raw／frame 不重設 freshness，不計新實驗；browser display receipt 綁完整 frame identity。
+- Checkpoint immutable generation 先落盤、CHECKPOINT.json 最後原子 replace；flock 防同時 checkpoint。若中途兩份 docs 不一致，resume-check 會拒絕，recover-docs 僅從最後完整 generation 恢復。
+- 新 native session／多框 P3／RF metadata 是下一工程單元，不能從現行 vector API 推定合格。新 RF、部署、實體接線仍依使用者當次授權。
+- 曾觀察 localhost socket 在 restricted executor 被拒絕；改在已允許的 native Host 執行 loopback 測試。未改防火牆、系統 trust store 或板卡網路設定。
