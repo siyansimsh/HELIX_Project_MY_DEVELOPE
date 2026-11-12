@@ -29,6 +29,8 @@
 
 容量仍最多12 frame slots／12 TB，native window2、decoder in-flight2、encoder一張in-flight、三個fanout queue各2。超額整張拒絕；Camera pending2／256張／64MiB JPEG上限保留。這不是無限RF串流或counter wrap合格；尚無自動session rollover。
 
+獨立rolling decoder元件已以單process完成72 Saved RF jobs及有界slot退休，但尚未接進本RuntimeCoordinator。它不擴大此入口的12 TB容量，也不能把歷史raw重解碼當成Camera／RF連續acquisition，見 [ROLLING_DECODER.md](ROLLING_DECODER.md)。
+
 分階段計時、encoder非阻塞drain與五秒狀態snapshot節奏見 [HOST_PERFORMANCE.md](HOST_PERFORMANCE.md)。HTTP狀態取記憶體中的當前值，CLI磁碟snapshot可能落後一個保存週期及I/O時間；phase transitions／stop及來源、交易證據仍立即durable。
 
 Camera／encoder／decoder現使用有界payload保存：最多4個短期file workers，所有payload file與directory barrier完成後才發布原FRAME／ADMIT／JOB，MATLAB產品另在ACK前同步。故障／中斷只保留未admission檔案，不自動重播；契約與power-loss限制見 [DURABLE_IPC.md](DURABLE_IPC.md)。

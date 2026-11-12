@@ -29,4 +29,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 
 runtime Camera HTTP upload → canonical encoder → immutable TX ledger → native UDP → 新鮮 decoder／Dashboard已接通：原多TB9 CRC／3 onload及另一單TB6 decoded／5 onload分母見 [RUNTIME_CAMERA_TX.md](docs/RUNTIME_CAMERA_TX.md)。
 
-最新共用`RuntimeCoordinator`提供`start-runtime/status/stop/pause`及HTTPS getUserMedia／upload頁面。已接有界payload保存、產品fsync-before-ACK與非阻塞encoder drain；新Chrome假鏡頭run有6 CRC／6影格／6 onload，多TB另有9 CRC／3影格／3 onload，程序中斷、drain期間實際CLI stop、空END與Saved RF解碼回歸通過，完整170項Host/network通過。仍限finite synthetic loopback，實體手機、RF／RD、max12 TB擴展與長期效能未完成。見 [Durable IPC](docs/DURABLE_IPC.md)、[Host效能](docs/HOST_PERFORMANCE.md)、[Runtime service](docs/RUNTIME_SERVICE.md) 與 [操作runbook](runbooks/RUNTIME_HOST_SERVICE.md)。
+共用`RuntimeCoordinator`提供`start-runtime/status/stop/pause`及HTTPS getUserMedia／upload頁面，已有有界payload保存、產品fsync-before-ACK與非阻塞encoder drain。已保存的Chrome假鏡頭run有6 CRC／6影格／6 onload，多TB另有9 CRC／3影格／3 onload；這條協調器仍限12 TB的finite synthetic loopback。見 [Durable IPC](docs/DURABLE_IPC.md)、[Host效能](docs/HOST_PERFORMANCE.md)、[Runtime service](docs/RUNTIME_SERVICE.md) 與 [操作runbook](runbooks/RUNTIME_HOST_SERVICE.md)。
+
+新增[常駐Host decoder](docs/ROLLING_DECODER.md)：動態jobs／有界slots，同一MATLAB process完成72個Saved RF jobs，另四-slot window16 jobs、兩種CLI stop、空END與陌生artifact保留通過；完整184項Host/network通過。它仍處理歷史資料、尚未接入連續native acquisition。原[4-bit counter／epoch限制](docs/COUNTER_SEQUENCE_CONTRACT.md)未解除，實體手機、continuous RF／RD及長期穩態資格仍未完成。

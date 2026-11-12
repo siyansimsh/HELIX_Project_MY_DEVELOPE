@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T05:28:40.440280+08:00；狀態：**ACTIVE**；generation：`20261113T052840_bae0f6f9`。
+更新：2026-11-13T06:18:21.840868+08:00；狀態：**ACTIVE**；generation：`20261113T061821_49000324`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz SISO ISAC：有界durable IPC／產品fsync-before-ACK已驗證，接續持續job與counter／epoch契約
+目前目標：Exact4.900 GHz／30kHz SISO ISAC：單process動態rolling decoder已驗證，接續新來源binding／協調器與sequence-epoch ABI
 
 已完成：
 
@@ -85,6 +85,15 @@
 - 新Saved RF Host decoder兩jobs CRC PASS／1 JPEG／1 historical acquisition，未重跑acquisition或RF claim；獨立保存worker／persistence adapters來源綁定
 - 新有限Host window為7725 JPEG bytes／6frames／27.158116245s，含首張暖機、不含process startup；另五組saved-byte writes中位serial348.961026ms／batch317.398101ms，不宣稱穩態改善
 - 170/170 Host/network通過；registry191 rows均terminal、2 supervisor／20 child matching witnesses、4 runtime source archives及fault／Saved來源綁定核對；80 shared hashes／6歷史descriptors未變，新RF／部署／板卡命令各0
+- Bounded durable payload／IPC本機恢復commit 64e74735f0304acb05c947c203ddeb021742d1a7 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 新增RollingDecoderSession：不預列expected_jobs／max_jobs，同一MATLAB process動態接REQUEST、使用global ordinal與2..4 owned slots；生成overlay的canonical DSP本文逐byte相同，重用共用FiniteDecoderSession CRC／CFR／TB／JPEG及產品barrier
+- REQUEST／COMMIT／ACK／CONSUMED綁config與各自SHA，worker明示釋放後才重用generation；只退休本run有OWNER且inventory未變的hot slot，陌生artifact停止保留，不刪歷史來源
+- Rolling component摘要64筆／事件64筆／entries依slots／stdout tail64KiB，保留累積CRC／ACK／CONSUMED與chain heads；retired產品明示UNAVAILABLE，不按同名路徑重放；source preflight期間stop不晚啟動
+- 真實MATLAB單process72 submitted／72 CRC／72 ACK／72 CONSUMED，一次decoder初始化；兩slot退休70、摘要64／evicted8。仍同一歷史acquisition，FrameAssembler為1JPEG／71stale，不是72新acquisitions或RF連續串流
+- 另四-slot window單process16 jobs／16 CRC／退休12；READY實際CLI stop為0submitted，pending stop為2submitted／1verified／1unconsumed；正常空END 0CRC／0frame，陌生檔expected FAILED且payload保留
+- 共享驗證hooks原finite Saved RF入口新回歸2jobs CRC PASS／1historical acquisition／1JPEG；新rolling receipt獨立schema，舊finite replay reader拒絕冒用，尚未接入native／Camera coordinator
+- Reference P3 source audit保存四4-bit counters與32-bit snapshot欄位、構造wrap／reset零word alias；明列非runtime status／非BOOT身份，原guard、native12／14限制、RTL均未放寬
+- 184/184 Host/network通過；199 registry rows均terminal，8個matching child witnesses、7組完整執行source archives與8個retained products的CRC／CFR／TB再核對；80 shared hashes／6歷史descriptors未變，新RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -179,18 +188,30 @@
 - 新durable Saved RF decode：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_saved_decode_001/DECODE_RECEIPT.json`
 - 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_031.json`
 - durable來源／歷史／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_FINAL_AUDIT_001.json`
+- Rolling兩job握手：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_decoder_smoke_001/ROLLING_TEST_RECEIPT.json`
+- Rolling單process72-job：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_decoder_72_001/ROLLING_TEST_RECEIPT.json`
+- Rolling四-slot16-job：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_four_slots_001/ROLLING_TEST_RECEIPT.json`
+- Rolling READY CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_stop_ready_001/ROLLING_TEST_RECEIPT.json`
+- Rolling pending CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_stop_pending_001/ROLLING_TEST_RECEIPT.json`
+- Rolling陌生artifact保留：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_unowned_001/ROLLING_TEST_RECEIPT.json`
+- Rolling正常空END：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_empty_001/ROLLING_TEST_RECEIPT.json`
+- 原finite入口新回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_finite_regression_001/DECODE_RECEIPT.json`
+- P3 counter source audit：SOURCE_AUDITED_WRAP_AMBIGUOUS_NO_GATE_RELAXATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CONTINUOUS_COUNTER_AUDIT_001.json`
+- 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_032.json`
+- Rolling來源／retention／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ROLLING_DECODER_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
 - 有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝
 - 有界payload與fsync-before-ACK已接通，但Host效能仍未證明穩態live video：新6frames／7725 JPEG bytes／27.158116245s是單次不同資料，五組saved-byte比較不等於live增益；並行fsync總時間不可與wall相加。完整power-loss／長期storage資格未驗證
-- 每session最多12 TB／12 frame slots，static native最多14 measured／window2；尚無無限stream／session rollover與超counter限制的RTL／timing契約。Camera spool256張／64MiB與onload ledger1024筆仍為有界session預算
+- RuntimeCoordinator／native仍最多12 TB（static14 measured）；Rolling decoder僅Saved RF binding已驗證單process72 jobs／2slots與16jobs／4slots，尚未接實際新Camera／UDP來源及retention-aware display evidence。沒有無限RF串流／counter ABI與RTL／timing資格，Camera spool256／64MiB及onload1024仍為原service預算
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收
+- Rolling retired產品明示不可用，未提供完整歷史prefix archive replay或跨所有slot的power-loss resume。72-job測試原版缺完整同Host window，processing rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期RAM／storage peak資格
 
-下一個安全動作：先讀CONTINUOUS_CONTRACT、DURABLE_IPC及DURABLE_FINAL_AUDIT，稽核native guard 4-bit counter、MATLAB expected_jobs／finite slots及spool身分生命週期，建立真正常駐owners的持續job／sequence／epoch契約再實作可驗證Host候選。不得以重啟session冒充continuous或默認counter modulo wrap安全；保留來源SHA／barrier／final reconciliation。RF／部署／板卡命令仍無授權。
+下一個安全動作：先讀ROLLING_DECODER、COUNTER_SEQUENCE_CONTRACT與ROLLING_DECODER_FINAL_AUDIT，設計嚴格per-job source binding及retention-aware observation／display驗證，將rolling decoder接入原RuntimeCoordinator的新Camera／synthetic UDP資料，先維持native12 TB閘。後續隔離wide sequence／reset-epoch metadata ABI先Host／RTL tests再CDC／timing；不以多次初始化拼接continuous、不做modulo／rearm捷徑，RF／部署／板卡操作仍無授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

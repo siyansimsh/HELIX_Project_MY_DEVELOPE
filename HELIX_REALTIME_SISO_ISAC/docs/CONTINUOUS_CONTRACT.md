@@ -24,6 +24,8 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 
 後續runtime Host候選已用逐筆Camera admission／transaction chain／native credits取代啟動前固定TX內容，9 CRC／3 frame／3 browser onload及四actor stop通過。仍受12 TB session與14 measured static上限限制；正常END不等於counter wrap／長期運作合格。詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)，接續production coordinator與有界長期資源；本節physical gates不因Host測試而解除。
 
+後續decoder元件已建立動態REQUEST／COMMIT／ACK／CONSUMED與可重用slots，單MATLAB process完成72個Saved RF jobs、退休70個generation並維持64筆摘要，見 [ROLLING_DECODER.md](ROLLING_DECODER.md)。它尚未接進native acquisition，不把歷史raw重解碼當成新acquisition。4-bit reference counter的wrap／reset word可能相同，不能只改Host modulo，詳見 [COUNTER_SEQUENCE_CONTRACT.md](COUNTER_SEQUENCE_CONTRACT.md)；原native limits維持。
+
 ## 最終 sensing 所需的新證據
 
 需要 RX FFT pilot 的共同 RF sample counter、grid／slot sequence、drop/overflow、sync lock/relock 與 NCO/reset/CFO/CPE phase epoch。若 fronthaul 沒有這些欄位，不能在 Host 用 UDP arrival 或 command timestamp 補造。metadata RTL 必須是隔離候選，先 simulation、CDC、timing 與現有回歸，然後另行授權部署與有界測量。

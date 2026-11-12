@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""One MATLAB process with dynamic owned slots; saved RF, no new acquisition/RF."""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.communication.rolling_decoder import RollingDecoderSession
+from helix_isac.communication.decoder_session import DecoderBackpressure,DecoderStopped
+from helix_isac.checkpoint import source_identity
+from helix_isac.cli import save_current
+from helix_isac.processes import tracked_processes
+from helix_isac.storage import atomic_bytes,atomic_json,descriptor,load
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True);p.add_argument('--manifest',type=Path,required=True)
+p.add_argument('--jobs',type=int,default=72)
+p.add_argument('--slots',type=int,default=2,choices=[2,3,4])
+p.add_argument('--idle-seconds',type=float,default=0)
+p.add_argument('--scenario',choices=['normal','empty','stop_ready','stop_pending','unowned'],default='normal')
+a=p.parse_args()
+if not 1<=a.jobs<=4096 or not 0<=a.idle_seconds<=60 or tracked_processes():raise ValueError('bounded test jobs/idle and no owned actors required')
+session=RollingDecoderSession(a.manifest,a.root,slots=a.slots);root=session.root;observed=[];resources=[];result='INCOMPLETE';expected_error=None
+atomic_bytes(root/'EXECUTED_DRIVER.py',Path(__file__).read_bytes());sources=source_identity();archive=[]
+for name,digest in sources.items():
+    if not name.startswith('HELIX_REALTIME_SISO_ISAC/'):continue
+    origin=project.parent/name;target=root/'source_archive'/origin.relative_to(project)
+    atomic_bytes(target,origin.read_bytes());archive.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(files=archive,source_sha256=sources))
+def stop():
+    before=dict(submitted=session.submitted,verified=session.rows.total,in_flight=session.in_flight,worker_identity=session.registry['process_identity'])
+    atomic_json(root/'STOP_OBSERVATION.json',before)
+    r=subprocess.run([str(project/'scripts/helix-isac'),'stop'],capture_output=True,text=True,timeout=50)
+    if r.returncode:raise RuntimeError(r.stderr)
+    state=__import__('json').loads(r.stdout);atomic_json(root/'OPERATOR_STOP.json',state)
+    if state['status']!='STOPPED':raise RuntimeError('CLI stop not confirmed')
+    session.check_stop()
+def sample():
+    files=[x for x in (root/'jobs').rglob('*') if x.is_file()]
+    sizes=[];vanished=0
+    for path in files:
+        try:sizes.append(path.stat().st_size)
+        except FileNotFoundError:vanished+=1  # Worker may atomically publish a product while telemetry samples.
+    log=session.log.snapshot()[0]
+    resources.append(dict(host_monotonic_ns=time.monotonic_ns(),verified=session.rows.total,hot_files=len(sizes),hot_bytes=sum(sizes),vanished_during_sample=vanished,
+        pending=session.in_flight,slots=len(session.slot_state),recent_jobs=len(session.rows),events=len(session.events),
+        entries=len(session.entries),log_retained=log['retained_bytes'],log_total=log['total_bytes']))
+try:
+    session.start()
+    if any((root/'jobs').iterdir()):raise AssertionError('payload slots were staged before READY')
+    atomic_json(root/'READY_PROOF.json',dict(ready=descriptor(root/'READY.json'),slots_staged=len(session.slot_state),
+        host_monotonic_ns=time.monotonic_ns(),prebound_jobs='expected_jobs' in load(root/'WORKER_CONFIG.json'),process=session.registry['process_identity']))
+    if a.scenario=='stop_ready':stop()
+    idle_end=time.monotonic()+a.idle_seconds
+    while time.monotonic()<idle_end:
+        session.check_stop()
+        if session.process.poll() is not None:raise RuntimeError('worker exited during idle observation')
+        time.sleep(.05)
+    target=0 if a.scenario=='empty' else (2 if a.scenario=='unowned' else a.jobs)
+    while session.acknowledged<target:
+        progress=False
+        while session.submitted<target and session.in_flight<session.max_in_flight:
+            try:session.publish();progress=True
+            except DecoderBackpressure:break
+        observation=session.collect(wait=False)
+        if observation is not None:
+            observed.append(dict(session.rows[-1]));sample();progress=True
+            if a.scenario=='stop_pending':stop()
+        if session.process.poll() is not None:raise RuntimeError('worker exited before normal END')
+        if not progress:time.sleep(.01)
+    if a.scenario=='unowned':
+        end=time.monotonic()+15
+        while not session.poll_consumed(0):
+            if time.monotonic()>end:raise TimeoutError('slot0 release')
+            time.sleep(.01)
+        protected=session.slot_root(0)/'UNOWNED_KEEP.txt';atomic_bytes(protected,b'UNOWNED TEST ARTIFACT MUST SURVIVE\n')
+        try:session.publish()
+        except ValueError as error:
+            if 'unowned artifact' not in str(error):raise
+            expected_error=str(error)
+        else:raise AssertionError('unexpected artifact was retired')
+        if not protected.exists() or not (session.slot_root(0)/'COMMIT.json').exists():raise AssertionError('unowned slot data was removed')
+    else:session.finish()
+    result='PASS'
+except DecoderStopped:
+    if a.scenario not in ['stop_ready','stop_pending']:raise
+    result='PASS'
+except BaseException as error:
+    session.failure_reason=session.failure_reason or f'{type(error).__name__}: {error}';raise
+finally:
+    session.close();receipt=load(root/'STREAM_RECEIPT.json')
+    expected='FAILED' if a.scenario=='unowned' else ('STOPPED_BY_REQUEST' if a.scenario.startswith('stop_') else ('COMPLETE_NO_INPUTS' if a.scenario=='empty' else 'PASS'))
+    if receipt['status']!=expected:result='FAIL'
+    if a.scenario=='normal' and (receipt['acknowledged_jobs']!=a.jobs or receipt['confirmed_consumed']!=a.jobs):result='FAIL'
+    if any(not row['crc_pass'] or row['raw_sha256']!=session.source.raw['sha256'] or row['tb_sha256']!=session.source.expected_tb_sha256 for row in observed):result='FAIL'
+    atomic_json(root/'ROLLING_TEST_RECEIPT.json',dict(status=result,scope=__doc__,scenario=a.scenario,
+        observed_jobs=observed,resource_samples=resources,expected_error=expected_error,
+        stream_receipt=descriptor(root/'STREAM_RECEIPT.json'),ready=descriptor(root/'READY_PROOF.json') if (root/'READY_PROOF.json').exists() else None,
+        source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),hardware_accessed=False,rf_operations=0,
+        limitation='bounded Host saved-data processing; same historical acquisition, not continuous acquisition or RF counter-wrap qualification'))
+    save_current()
+if result!='PASS':raise RuntimeError('rolling decoder test did not pass; original root preserved')
+print(root/'ROLLING_TEST_RECEIPT.json')

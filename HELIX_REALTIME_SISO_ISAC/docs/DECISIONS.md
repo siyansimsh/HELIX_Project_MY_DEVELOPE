@@ -31,3 +31,7 @@
 - 2026-11-13：以有界PayloadWriter並行同步獨立payload，保留逐檔fsync、不可覆寫link及由leaf到anchor的目錄barrier；原IPC標記仍在barrier後由caller發布。不採用取消fsync或metadata取代來源SHA的捷徑。
 - 2026-11-13：稽核確認canonical MATLAB fclose／movefile沒有明確fsync；Host在產品SHA核對後、ACK之前補同步，正常WORKER_EXIT亦先同步再寫final receipt。舊產品不追溯升級power-loss資格，process-crash測試不等於拔電驗證。
 - 2026-11-13：批次不承諾多檔原子rename；marker前的部分payload保持STAGED_UNADMITTED，不回滾、不補齊或自動重播。批次失敗後writer拒絕繼續，保留原root供稽核。
+- 2026-11-13：建立獨立rolling decoder component，重用FiniteDecoderSession驗證／產品barrier而不複製DSP；設定不預列expected_jobs，global ordinal搭配2..4個owned slots。REQUEST／COMMIT／ACK／CONSUMED逐筆綁config及SHA，worker明示釋放generation後才可退休。
+- 2026-11-13：rolling只清理本run有OWNER且完整inventory未變的暫存slot；陌生檔案或witness不符停止並保留，歷史資料不動。摘要／事件64筆、entries按slots、stdout tail64KiB；retired產品明示不可重放，不以同名路徑替代。
+- 2026-11-13：72-job單process與四-slot16 jobs是Saved RF Host processing證據，仍只有一個historical acquisition。未將rolling接入native／Camera service，原12／14上限維持；未觀察RF counter wrap，不因reference RTL推導而放寬guard。
+- 2026-11-13：source audit顯示四個4-bit counter的wrap零值可與permit恢復後reset零值alias；需要完整sequence及獨立reset epoch／RF sample metadata。D3 signature不是BOOT identity，Host logical ordinal不是RF slow-time。

@@ -535,3 +535,73 @@ Detached supervisor由origin PID missing/reused witness確認，OS returncode可
 - 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_FINAL_AUDIT_001.json`
 - SHA-256：`d449bf91aa5ab965aaea74cb927a707900fdbac8a1035dc7a7cd0ae483651ae6`
 - 大小：50712 bytes
+
+
+## 2026-11-13 rolling Host decoder／counter contract單元
+單MATLAB process動態處理Saved RF jobs，不是新的acquisition或continuous RF。retired products明示不可用，72-job processing rate缺完整Host window為METHOD_NOT_COVERED。原native／RTL／BOOT／RF gates未動。
+
+### Rolling MATLAB兩job握手
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_decoder_smoke_001/ROLLING_TEST_RECEIPT.json`
+- SHA-256：`a58bec2f8776901604a83cd1e1ce413e87c7d14a900d4497c8ae0121c958525b`
+- 大小：2707 bytes
+
+### 單process72 CRC／ACK／CONSUMED；兩slot退休70／摘要64
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_decoder_72_001/ROLLING_TEST_RECEIPT.json`
+- SHA-256：`9ed22fffd2e49026699c9c9b80ce3667aef9af7c12e07c2dd29980edf776bc51`
+- 大小：53976 bytes
+
+### 四-slot window16 jobs／退休12
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_four_slots_001/ROLLING_TEST_RECEIPT.json`
+- SHA-256：`6e0b20a9e01bb67b1442bc7c91404e4ee4639dbbfdacc82fdbf031f78f9d3a7a`
+- 大小：14233 bytes
+
+### 實際CLI READY stop，0submitted
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_stop_ready_001/ROLLING_TEST_RECEIPT.json`
+- SHA-256：`bec5430a86c1c402afece11174731b5952fa296f4ee901d5e60aabada9273bc6`
+- 大小：1188 bytes
+
+### 實際CLI pending stop，2submitted／1verified／1unconsumed
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_stop_pending_001/ROLLING_TEST_RECEIPT.json`
+- SHA-256：`eb4ecd383e6aa3614941033b044f94ad4a5f5fb9dea719209187e4f8234a7dbd`
+- 大小：2060 bytes
+
+### 預期controller FAILED，陌生檔與slot payload保留
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_unowned_001/ROLLING_TEST_RECEIPT.json`
+- SHA-256：`0dc8cc8482e68b0bf92dc638c93d3239409e5b7c49c311ac87d4b8d5a378a755`
+- 大小：2895 bytes
+
+### 正常空END，0 decode／CRC／frame
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_empty_001/ROLLING_TEST_RECEIPT.json`
+- SHA-256：`8c520461315aaf2e0b4f53529be82447ccdcfc10e72925b2993e2b387d7f981f`
+- 大小：1168 bytes
+
+### 共用hooks原finite入口回歸，2jobs／1historical acquisition
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_finite_regression_001/DECODE_RECEIPT.json`
+- SHA-256：`3e05333173b10846a0133c9d94867f913ed11b084b8a105d23d535bbab11c194`
+- 大小：2690 bytes
+
+### reference source推導counter alias，非runtime觀察、不放寬guard
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CONTINUOUS_COUNTER_AUDIT_001.json`
+- SHA-256：`be966bc6692d7552ff6565bd17b5c16af52e5b6cd2145034c672c17d317afdd5`
+- 大小：3280 bytes
+
+### 184/184 Host/network PASS
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_032.json`
+- SHA-256：`02439e160c104489a3fdf6202c7735ba0be701341b80b1db945d10eafd18dfc8`
+- 大小：252 bytes
+
+### 199 registry terminal／8 child witnesses／7 source archives／8 retained products再核對
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ROLLING_DECODER_FINAL_AUDIT_001.json`
+- SHA-256：`21244aa2c0298e592570b046400fea1136292d3e0aca4e5e2fd9de535d0072be`
+- 大小：49686 bytes

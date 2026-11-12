@@ -84,6 +84,22 @@ class FiniteDecoderSession:
     def in_flight(self):
         return len(self.pending)
 
+    def archive_path(self,ordinal):return self.root/f'jobs/JOB_{ordinal:03d}/source_archive'
+    def done_path(self,ordinal):return self.root/f'ipc/DONE_{ordinal:03d}.json'
+    def ack_path(self,ordinal):return self.root/f'ipc/ACK_{ordinal:03d}.json'
+    def frame_path(self,frame_id,ordinal):return self.root/f'frames/frame_{frame_id}.jpg'
+
+    def prepare_accept(self,ordinal,entry,row,done_path):pass
+
+    def acknowledgement(self,ordinal,spec,done_path,crc):
+        return dict(ordinal=ordinal,job_id=spec['job_id'],done_sha256=sha256(done_path),
+            decision='ACCEPT' if crc else 'RECORD_CRC_GAP')
+
+    def write_partial(self):
+        atomic_json(self.root/'PARTIAL_RECEIPT.json',dict(status='IN_PROGRESS',completed_jobs=self.rows,
+            submitted_jobs=self.submitted,in_flight=self.in_flight,frame_assembly=self.delivery.assembler.stats(),
+            source_kind=self.mode,rf_operations=0))
+
     def record(self,event,**fields):
         self.events.append(dict(event=event,host_monotonic_ns=time.monotonic_ns(),**fields))
         atomic_json(self.root/'CONTROLLER_EVENTS.json',dict(clock='Host monotonic; not RF time',events=self.events))
@@ -157,7 +173,7 @@ class FiniteDecoderSession:
             upstream['upstream_grid_receipt']=grid['grid_receipt']
         content=checked(source.raw,size=97440).read_bytes()
         spec=self.specs[ordinal];output=Path(spec['output'])
-        archive=self.root/f'jobs/JOB_{ordinal:03d}/source_archive'
+        archive=self.archive_path(ordinal)
         raw_path=output/'receiver/Grid_0.bin'
         archive_manifest=dict(contract='HELIX_RUN_ARCHIVE_V1',schema_version=6,
             provenance_kind=self.mode,hardware_accessed=False,actual_tx_reservations=0,phy=self.profile['phy'],
@@ -185,7 +201,7 @@ class FiniteDecoderSession:
         self.check_stop()
         if not self.pending:return None
         item=self.pending[0];ordinal=item['ordinal'];source=item['source'];spec=self.specs[ordinal]
-        path=self.root/f'ipc/DONE_{ordinal:03d}.json'
+        path=self.done_path(ordinal)
         if not wait and not path.exists():
             if self.process.poll() is not None:raise RuntimeError('MATLAB exited with unconsumed jobs')
             return None
@@ -213,7 +229,7 @@ class FiniteDecoderSession:
                 raise ValueError('decoded frame ID differs from source binding')
             if source.expected_jpeg is not None and observation.jpeg!=checked(source.expected_jpeg).read_bytes():
                 raise ValueError('received JPEG differs from post-decode expected bytes')
-            target=self.root/f'frames/frame_{observation.frame_id}.jpg';atomic_bytes(target,observation.jpeg)
+            target=self.frame_path(observation.frame_id,ordinal);atomic_bytes(target,observation.jpeg)
             entry.update(jpeg=descriptor(target),frame_sources=list(observation.frame_sources))
         packet=backend['packets'][0]
         worker_products=[done['backend_summary'],done['events'],done['dmrs_export'],descriptor(Path(dmrs['product'])),
@@ -221,19 +237,18 @@ class FiniteDecoderSession:
         if packet.get('decoded_tb'):
             worker_products.append(dict(packet['decoded_tb'],path=str(output/packet['decoded_tb']['path'])))
         self.writer.sync_existing(worker_products,check_stop=self.check_stop)
-        self.rows.append(dict(ordinal=ordinal,decode_job_id=observation.acquisition_id,source_capture_id=source.capture_id,
+        row=dict(ordinal=ordinal,decode_job_id=observation.acquisition_id,source_capture_id=source.capture_id,
             raw_sha256=observation.raw_sha256,jpeg_sha256=observation.frame_sha256,tb_sha256=observation.tb_sha256,
             frame_state=observation.frame_state,frame_id=observation.frame_id,
-            host_job_to_validated_ms=(time.monotonic_ns()-item['submitted_ns'])/1e6,crc_pass=observation.crc_pass))
+            host_job_to_validated_ms=(time.monotonic_ns()-item['submitted_ns'])/1e6,crc_pass=observation.crc_pass)
+        self.prepare_accept(ordinal,entry,row,path)
+        self.rows.append(row)
         self.entries.append(entry)
-        atomic_json(self.root/f'ipc/ACK_{ordinal:03d}.json',dict(ordinal=ordinal,job_id=spec['job_id'],
-            done_sha256=sha256(path),decision='ACCEPT' if observation.crc_pass else 'RECORD_CRC_GAP'))
+        atomic_json(self.ack_path(ordinal),self.acknowledgement(ordinal,spec,path,observation.crc_pass))
         self.pending.popleft()
         self.record('JOB_VALIDATED_AND_ACKED',ordinal=ordinal,in_flight=self.in_flight,
                     crc_pass=observation.crc_pass,frame_state=observation.frame_state)
-        atomic_json(self.root/'PARTIAL_RECEIPT.json',dict(status='IN_PROGRESS',completed_jobs=self.rows,
-            submitted_jobs=self.submitted,in_flight=self.in_flight,frame_assembly=self.delivery.assembler.stats(),
-            source_kind=self.mode,rf_operations=0))
+        self.write_partial()
         return observation
 
     def finish(self,*,capture_input=None):
