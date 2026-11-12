@@ -33,7 +33,8 @@ finally:
         if stopped['status']!='STOPPED':
             raise RuntimeError('graceful stop not proven')
 resumed=run('resume-check')
-if resumed['status']!='CONSISTENT' or run('status')['owned_processes']:
+final=run('status')
+if resumed['status']!='CONSISTENT' or final['owned_processes'] or final['status']!='STOPPED':
     raise RuntimeError('resume source identity or process cleanup failed')
 atomic_json(root/'LIFECYCLE_RECEIPT.json',dict(status='PASS',scope=__doc__,
     session=descriptor(root/'SESSION.json'),pipeline=descriptor(root/'RECEIPT.json'),

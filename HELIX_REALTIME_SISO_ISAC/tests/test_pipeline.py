@@ -117,6 +117,7 @@ class SavedTests(unittest.TestCase):
                 self.assertEqual(pipeline.snapshot()['sensing']['status'], 'UNQUALIFIED')
             finally:
                 self.assertEqual(pipeline.stop(), 'STOPPED')
+                self.assertEqual(load(Path(directory)/'RECEIPT.json')['status'],'STOPPED')
 
     def test_no_rx_stays_waiting_with_camera(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -168,6 +168,7 @@ class Pipeline:
         state = self.snapshot()
         if terminal:
             state['terminal'] = terminal
+            state['status'] = terminal if not self.errors else 'FAULT_STOPPED'
         atomic_json(self.root / 'RECEIPT.json', state)
 
     def stop(self):

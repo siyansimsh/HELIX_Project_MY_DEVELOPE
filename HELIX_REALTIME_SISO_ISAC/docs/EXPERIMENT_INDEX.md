@@ -4,10 +4,10 @@
 
 ## Host/Synthetic/localhost HTTPS
 
-39/39 PASS
+40/40 PASS
 
-- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_005.json`
-- SHA-256：`06dd85d66a8829defe889b171bec97ddb68d205ccaa0e9a4c52819793031c29a`
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_007.json`
+- SHA-256：`9163fe3f5c6fd6d417c728d7d95a53412365ba06efaff0c7f853003ccc31ff99`
 - 大小：251 bytes
 
 ## 實際 Chrome＋合成 browser camera／saved RF
@@ -22,8 +22,8 @@ PASS；2 camera ingress，1 JPEG onload，RX STALE
 
 PASS；start/status/stop/resume，無殘留 owned process
 
-- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cli_lifecycle_003/LIFECYCLE_RECEIPT.json`
-- SHA-256：`7f89e3819d70c7dcdf1a77b4a8ee044240139995a91c1be08e7e7f2101f6b61a`
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cli_lifecycle_004/LIFECYCLE_RECEIPT.json`
+- SHA-256：`e1eec9ea2fb443b540e89f2e9b203979fd095aa31d3727e250870e28cef379bb`
 - 大小：709 bytes
 
 ## Fresh persistent decoder
@@ -94,6 +94,8 @@ PASS；兩個 frame，首張與 canonical waveform 相同
 ## 最終 sensing／checkpoint／多 Camera 回歸
 
 31/31 Host/Synthetic PASS；另有前一版 9/9 network PASS。新增 RF counter rollover 拒絕測試。
-- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_TESTS_006.json`
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_TESTS_008.json`
 - SHA-256：`7ef6510ff63620ee030b9a0e0781a575456fbcd484cdaa07aa111b45b0678aa2`
 - 大小：251 bytes
+
+最後修正：stop 後的持久 status 現為 STOPPED；最終 31 項 core 回歸與 CLI lifecycle `_004` 通過，無殘留 owned process。
