@@ -459,3 +459,79 @@ Detached supervisor由origin PID missing/reused witness確認，OS returncode可
 - 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_FINAL_AUDIT_001.json`
 - SHA-256：`2f2d12307507990a701bb265007b84ef2a7416534504d0a284a54c632b5e5a7e`
 - 大小：51155 bytes
+
+
+## 2026-11-13 bounded durable payload／IPC單元
+只計Host／synthetic／保存資料回歸；程序exit注入不是拔電驗證。新產品barrier補足MATLAB fclose／movefile缺少明確fsync的邊界；舊成果不追溯升級。新RF／部署／板卡命令、native rebuild、共用DSP修改及trust安裝均0。詳見DURABLE_IPC.md。
+
+### 四個Host process-crash boundaries與五組saved-byte寫檔比較
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_payload_tests_001/PAYLOAD_TEST_RECEIPT.json`
+- SHA-256：`935af45df11b7760ddd1f5d7b2a6ae9dcc89a3a646907e7de75386406ceecbb3`
+- 大小：13452 bytes
+
+### 新HTTPS6 CRC／6 frame／6onload，含產品barrier
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_https_001/SERVICE_QA_RECEIPT.json`
+- SHA-256：`ed50599266d34b4d44f3a7acecc9f9ab1d1fd51b0f2886a8efe31f8f533ef720`
+- 大小：404 bytes
+
+### 11項本機CA／SAN／角色／Origin／Host／TLS checks
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_https_001/HTTPS_ACCESS_TESTS.json`
+- SHA-256：`5b18e27d401a466b60e1a486a47e1703eddc4284e61df1f13b2a35cebd2f8eb7`
+- 大小：1790 bytes
+
+### serial與parallel payload timings分開
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_STAGE_PROFILE_001.json`
+- SHA-256：`e6fc9eea27c0eedb9f32e25419cbafb8ee0324fd55054ee71538be8971b43a70`
+- 大小：43127 bytes
+
+### 170 atomic＋26 payload batches／62產品同步，非穩態增益
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_STAGE_ANALYSIS_001.json`
+- SHA-256：`8ca4225714e45212198e1eabd9fa3175899f2083cd471dd2c435f39898b730d0`
+- 大小：11641 bytes
+
+### 7725 JPEG bytes／6 frame／27.158116245s Host window
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_HOST_METRICS_001.json`
+- SHA-256：`ab07c9e552588ee33186c26aaf85d9a679c2e9d5b9cf87f5a1c75c89b6779834`
+- 大小：3699 bytes
+
+### 新多TB9 CRC／3 frame／3onload
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_MULTITB_DISPLAY_001.json`
+- SHA-256：`9188698dd923e449012453de9d5c30cb78e01090e8b8de090a50629c0b9613ac`
+- 大小：10834 bytes
+
+### STOPPED_BY_REQUEST，1已驗證CRC／四child terminal
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_stop_001/RUNTIME_RECEIPT.json`
+- SHA-256：`033613714f6c78b39114ef66d2971abb2d06f1ec5b568296e10bf134a6136570`
+- 大小：1139 bytes
+
+### 正常空END，0 CRC evaluation／priming1
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_empty_001/EMPTY_END_TEST.json`
+- SHA-256：`11d1d39f2d6728fe9eb98d6316a1520403a0b98bbfb83420b0236f03448384e5`
+- 大小：1175 bytes
+
+### 新Saved RF Host decode2 CRC jobs／1 historical acquisition／1 JPEG
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_saved_decode_001/DECODE_RECEIPT.json`
+- SHA-256：`e6eb1b45e61cb1fab989a5ed149ad9713e03438db04f5e79589cfac123029aa2`
+- 大小：2677 bytes
+
+### 170/170 Host/network PASS
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_031.json`
+- SHA-256：`696ab29da2ae1ebde0b418cb9a8b3a58677aa8b38b77ae0d8586b4ca001db141`
+- 大小：252 bytes
+
+### 191 registry terminal；2 supervisor＋20 child；4 runtime archives及fault／Saved來源綁定
+
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_FINAL_AUDIT_001.json`
+- SHA-256：`d449bf91aa5ab965aaea74cb927a707900fdbac8a1035dc7a7cd0ae483651ae6`
+- 大小：50712 bytes

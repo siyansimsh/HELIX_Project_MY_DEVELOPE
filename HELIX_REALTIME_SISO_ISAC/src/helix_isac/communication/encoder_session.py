@@ -7,7 +7,8 @@ import time
 import uuid
 from .encoded import camera_frame,job_transactions
 from ..processes import process_identity,publish_terminal
-from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256
+from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256,json_bytes
+from ..durable_payloads import PayloadWriter
 from scripts.helix_host.common import MATLAB
 from scripts.helix_host.profiles import validate_plan
 
@@ -86,7 +87,9 @@ class RuntimeEncoderSession:
         atomic_json(self.root/'WORKER_CONFIG.json',config);self.config_pin=descriptor(self.root/'WORKER_CONFIG.json')
         atomic_json(self.root/'SOURCE_IDENTITY.json',dict(wrapper=descriptor(self.wrapper),
             canonical_backend=descriptor(REPO/'matlab/helix_host_backend.m'),adapter=descriptor(Path(__file__)),
-            profile_plan=descriptor(self.profile_path),source_frames_prebound=0))
+            profile_plan=descriptor(self.profile_path),source_frames_prebound=0,
+            persistence_adapters={name:descriptor(Path(__file__).parents[1]/name) for name in ['durable_payloads.py','storage.py']}))
+        self.writer=PayloadWriter(self.root,anchor=PROJECT/'results')
 
     def check_stop(self):
         marker=PROJECT/'state/runtime/STOP_ALL.json'
@@ -140,17 +143,18 @@ class RuntimeEncoderSession:
             raise EncoderBudget('whole Camera frame exceeds remaining finite encoder budget; no partial admission')
         if frame['frame_id']<=self.last_frame_id:raise ValueError('Camera wire frame ID must increase')
         ordinal=self.submitted;spec=load(self.root/'WORKER_CONFIG.json')['jobs'][ordinal]
-        inputs=[]
+        staged=[]
         for index,original in enumerate(frame['transport_blocks']):
             target=self.root/f'inputs/F{ordinal:03d}/TB_{index:03d}.tb'
-            atomic_bytes(target,checked(original,size=2688).read_bytes());inputs.append(descriptor(target))
+            staged.append((target,checked(original,size=2688).read_bytes()))
         Path(spec['output']).mkdir(parents=True,exist_ok=False)
         job=dict(contract='HELIX_HOST_JOB_V1',operation='prepare',profile_dir=str(self.profile),
-            inputs=[dict(path=x['path']) for x in inputs],output=spec['output'])
-        atomic_json(Path(spec['job_path']),job)
+            inputs=[dict(path=str(path)) for path,_ in staged],output=spec['output'])
+        self.writer.write(staged+[(Path(spec['job_path']),json_bytes(job))],check_stop=self.check_stop)
+        inputs=[descriptor(path) for path,_ in staged]
         admission=dict(schema='HELIX_ENCODER_ADMISSION_V1',ordinal=ordinal,config_sha256=self.config_pin['sha256'],
             job=descriptor(Path(spec['job_path'])),inputs=inputs)
-        atomic_json(Path(spec['admission_path']),admission)
+        self.check_stop();atomic_json(Path(spec['admission_path']),admission)
         self.pending=dict(ordinal=ordinal,spec=spec,frame=dict(receipt=descriptor(Path(frame_path)),
             frame_id=frame['frame_id'],source_id=frame['source_id'],jpeg_sha256=frame['jpeg_sha256']),
             started_ns=time.monotonic_ns())
@@ -174,6 +178,7 @@ class RuntimeEncoderSession:
         row=dict(ordinal=ordinal,frame=item['frame'],waveforms=waves,canonical_encode_ms=done['canonical_encode_ms'],
             host_job_to_verified_ms=(time.monotonic_ns()-item['started_ns'])/1e6)
         job_transactions(row)
+        self.writer.sync_existing(waves+[descriptor(product),descriptor(done_path)],check_stop=self.check_stop)
         ack_path=self.root/f'ipc/ACK_{ordinal:03d}.json'
         atomic_json(ack_path,dict(ordinal=ordinal,decision='ACCEPT',done_sha256=sha256(done_path)))
         target=self.root/f'ENCODE_JOB_{ordinal:03d}.json'
@@ -210,6 +215,7 @@ class RuntimeEncoderSession:
         if exited is None:raise RuntimeError('encoder exited before WORKER_EXIT.json')
         if self.process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=self.submitted:
             raise ValueError('runtime encoder consumption/exit incomplete')
+        self.writer.sync_existing([descriptor(path)],check_stop=self.check_stop)
         self.record('WORKER_COMPLETE',accepted_count=self.submitted,seal_to_terminal_ms=(time.monotonic_ns()-self.sealed_ns)/1e6)
         atomic_json(self.root/'ENCODE_RECEIPT.json',dict(status='PASS' if self.rows else 'COMPLETE_NO_INPUTS',
             scope='runtime Camera ingress to canonical encoder; Host only',worker_initializations=1,jobs=self.rows,

@@ -49,3 +49,9 @@ encoder `seal()` 發佈END_INPUT後立即返回，停止接受新Camera；coordi
 末次controller各stage內共觀測203次atomic writes，合計28.547818660s，其中file fsync19.095872665s、directory fsync9.327651194s，占這批atomic wall time約99.56%。巢狀寫入只歸入一個stage；此分母涵蓋被observer覆蓋的startup／處理／收尾寫入，**不是**上表34.775秒window，也不含其他thread或MATLAB／native寫入。這直接量到fsync syscall等待，沒有隔離磁碟硬體、排程器或其他I/O的原因。
 
 `coordinator_drain_https_001`的decoder ordinal5在encoder END_INPUT之後提交、驗證，且都早於encoder WORKER_COMPLETE observation；encoder仍由matching OS terminal確認正常退出。證據為同一Python Host monotonic clock的事件，沒有跨clock相減。結果見 `COORDINATOR_DRAIN_ANALYSIS_001.json`；下一個效能工作是設計可復原的durable IPC批次提交，先保持crash／stop／來源身份契約再量測，不能直接取消fsync。
+
+後續已新增有界payload barrier，並補上Host在MATLAB產品ACK之前的明確fsync，詳見 [DURABLE_IPC.md](DURABLE_IPC.md)。舊版上文的durable描述適用Python atomic writes；canonical MATLAB原本的fclose／movefile本身不是fsync證明，不能追溯升級舊產品的power-loss資格。
+
+`durable_https_001`的新正式HTTPS假鏡頭run為7,725 JPEG bytes／6 CRC／6 frame／6onload，first admitted Host ingress到last validated grid為27.158116245s、到last onload為27.717913525s，含首張暖機而不含process startup。資料不同，仍各只有一次，不宣稱穩態速度改善。stage中170筆serial atomic writes與26批payload operations分開保存；後者包含62個先前未明確fsync的MATLAB products／WORKER_EXIT，不能只報serial次數下降。
+
+六次encoder admission共12個新檔案；六次decoder admission共18個新檔案；encoder產品barrier18個檔案、decoder產品barrier42個檔案，另有兩筆WORKER_EXIT。file fsync併行總時間可能超過批次wall time，需讀`payload_batch_totals`而非沿用203筆serial writes的占比。Camera HTTP thread的批次仍不在coordinator stage observer內。原來源SHA、完整CRC／CFR／TB／JPEG核對與final reconciliation保留。

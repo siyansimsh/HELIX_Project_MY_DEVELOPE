@@ -18,7 +18,8 @@ from .frames import FrameDelivery
 from ..capture.contracts import SAVED_RF
 from ..capture.replay import read_entry
 from ..processes import process_identity,publish_terminal
-from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256
+from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256,json_bytes
+from ..durable_payloads import PayloadWriter
 from scripts.helix_host.common import MATLAB
 
 
@@ -75,7 +76,9 @@ class FiniteDecoderSession:
             dmrs_extractor=descriptor(REPO/'matlab/helix_isac_extract_dmrs.m'),
             backend=descriptor(REPO/'matlab/helix_host_backend.m'),public_phy=descriptor(public/'public_phy.mat'),
             ptrs=descriptor(public/'ptrs.mat'),source_documents=self.documents,
-            adapter=descriptor(Path(__file__)),binding_adapter=descriptor(Path(__file__).with_name('decoder_core.py'))))
+            adapter=descriptor(Path(__file__)),binding_adapter=descriptor(Path(__file__).with_name('decoder_core.py')),
+            persistence_adapters={name:descriptor(Path(__file__).parents[1]/name) for name in ['durable_payloads.py','storage.py']}))
+        self.writer=PayloadWriter(self.root,anchor=PROJECT/'results')
 
     @property
     def in_flight(self):
@@ -153,24 +156,25 @@ class FiniteDecoderSession:
             if grid['raw']!=source.raw:raise ValueError('stream raw differs from admitted source')
             upstream['upstream_grid_receipt']=grid['grid_receipt']
         content=checked(source.raw,size=97440).read_bytes()
-        if self.runtime:self.sources.append(deepcopy(source))
         spec=self.specs[ordinal];output=Path(spec['output'])
         archive=self.root/f'jobs/JOB_{ordinal:03d}/source_archive'
         raw_path=output/'receiver/Grid_0.bin'
-        atomic_bytes(raw_path,content);atomic_bytes(archive/'raw/Packet_0.bin',content)
-        if sha256(raw_path)!=source.raw['sha256'] or sha256(archive/'raw/Packet_0.bin')!=source.raw['sha256']:
-            raise ValueError('raw identity changed while staging')
-        atomic_json(archive/'manifest.json',dict(contract='HELIX_RUN_ARCHIVE_V1',schema_version=6,
+        archive_manifest=dict(contract='HELIX_RUN_ARCHIVE_V1',schema_version=6,
             provenance_kind=self.mode,hardware_accessed=False,actual_tx_reservations=0,phy=self.profile['phy'],
             source_capture_id=source.capture_id,source_documents=self.documents,
             inputs=[dict(index=0,attempt_id=spec['acquisition_id'],expected_chunk_index=source.expected_chunk_index,
-                raw=dict(path='raw/Packet_0.bin',size_bytes=97440,sha256=source.raw['sha256']))],**upstream))
+                raw=dict(path='raw/Packet_0.bin',size_bytes=97440,sha256=source.raw['sha256']))],**upstream)
+        self.writer.write([(raw_path,content),(archive/'raw/Packet_0.bin',content),
+            (archive/'manifest.json',json_bytes(archive_manifest))],check_stop=self.check_stop)
+        if sha256(raw_path)!=source.raw['sha256'] or sha256(archive/'raw/Packet_0.bin')!=source.raw['sha256']:
+            raise ValueError('raw identity changed while staging')
         job=dict(contract='HELIX_HOST_JOB_V1',operation='decode',ordinal=ordinal,job_id=spec['job_id'],
             profile_id=self.profile['id'],public_dir=self.profile['public_dir'],phy=self.profile['phy'],
             inputs=[dict(index=0,attempt_id=spec['acquisition_id'],path=str(raw_path),sha256=source.raw['sha256'])],
             output=str(output))
         submitted_ns=time.monotonic_ns()
-        atomic_json(Path(spec['job_path']),job)
+        self.check_stop();atomic_json(Path(spec['job_path']),job)
+        if self.runtime:self.sources.append(deepcopy(source))
         self.pending.append(dict(ordinal=ordinal,source=source,archive=archive,submitted_ns=submitted_ns))
         self.submitted+=1;self.peak_in_flight=max(self.peak_in_flight,self.in_flight)
         self.record('JOB_PUBLISHED',ordinal=ordinal,in_flight=self.in_flight,raw_sha256=source.raw['sha256'])
@@ -211,6 +215,12 @@ class FiniteDecoderSession:
                 raise ValueError('received JPEG differs from post-decode expected bytes')
             target=self.root/f'frames/frame_{observation.frame_id}.jpg';atomic_bytes(target,observation.jpeg)
             entry.update(jpeg=descriptor(target),frame_sources=list(observation.frame_sources))
+        packet=backend['packets'][0]
+        worker_products=[done['backend_summary'],done['events'],done['dmrs_export'],descriptor(Path(dmrs['product'])),
+            descriptor(output/packet['channel_product']),descriptor(path)]
+        if packet.get('decoded_tb'):
+            worker_products.append(dict(packet['decoded_tb'],path=str(output/packet['decoded_tb']['path'])))
+        self.writer.sync_existing(worker_products,check_stop=self.check_stop)
         self.rows.append(dict(ordinal=ordinal,decode_job_id=observation.acquisition_id,source_capture_id=source.capture_id,
             raw_sha256=observation.raw_sha256,jpeg_sha256=observation.frame_sha256,tb_sha256=observation.tb_sha256,
             frame_state=observation.frame_state,frame_id=observation.frame_id,
@@ -263,6 +273,7 @@ class FiniteDecoderSession:
         exited=self.wait_json(self.root/'WORKER_EXIT.json',30);self.process.wait(timeout=30)
         if self.process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=len(self.sources):
             raise ValueError('worker consumption/exit proof incomplete')
+        self.writer.sync_existing([descriptor(self.root/'WORKER_EXIT.json')],check_stop=self.check_stop)
         manifest=dict(schema='HELIX_REALTIME_REPLAY_V1' if self.mode==SAVED_RF else 'HELIX_DECODED_STREAM_V1',
             mode=self.mode,hardware_accessed=False,rf_operations=0,entries=self.entries)
         if self.mode==SAVED_RF:manifest['historical_result']=self.historical
@@ -311,6 +322,7 @@ class FiniteDecoderSession:
         exited=self.wait_json(self.root/'WORKER_EXIT.json',30);self.process.wait(timeout=30)
         if self.process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=0 or exited.get('attempt_count')!=0:
             raise ValueError('empty runtime worker did not exit with zero evaluations')
+        self.writer.sync_existing([descriptor(self.root/'WORKER_EXIT.json')],check_stop=self.check_stop)
         atomic_json(self.root/'DECODE_RECEIPT.json',dict(status='COMPLETE_NO_INPUTS',source_kind=self.mode,jobs=0,completed_jobs=[],
             crc_evaluated=0,admission=dict(prebound_source_count=0,runtime_admitted_source_count=0,job_capacity=self.job_budget),
             empty_end=dict(native=descriptor(Path(native_receipt)),peer=descriptor(Path(peer_receipt)),encoder=descriptor(Path(encoder_receipt))),

@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T05:05:00.252395+08:00；狀態：**ACTIVE**；generation：`20261113T050500_04a2bf8d`。
+更新：2026-11-13T05:28:40.440280+08:00；狀態：**ACTIVE**；generation：`20261113T052840_bae0f6f9`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz SISO ISAC：Host timing／非阻塞encoder drain已驗證，接續可復原的有界durable IPC與長期stream
+目前目標：Exact4.900 GHz／30kHz SISO ISAC：有界durable IPC／產品fsync-before-ACK已驗證，接續持續job與counter／epoch契約
 
 已完成：
 
@@ -76,6 +76,15 @@
 - 實際CLI stop發生於encoder sealed／still-running／not-complete，1 grid CRC成功保留且四child matching terminal；新正常空END為0 jobs／0 CRC evaluation／priming1、無REPLAY_MANIFEST
 - 觀測203次atomic writes共28.547818660s，其中file fsync19.095872665s及directory fsync9.327651194s；狀態snapshot改每5秒、phase／source／IPC／ACK／credit仍立即durable，不宣稱穩態增益
 - 最新157/157 Host/network通過；registry171 rows均terminal、另核對3 supervisor／19 child matching witnesses與5 source archives；80 shared hashes／6歷史descriptors不變，新RF／部署／板卡命令各0
+- Host timing／非阻塞encoder drain本機恢復commit 765d564df3dc7ecaff9eeb793ebafb98c47c94fb 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 有界PayloadWriter已接Camera JPEG／TB、encoder staged TB／JOB及decoder raw／archive／manifest；每檔fsync後不可覆寫link，合併同目錄sync，新建目錄由leaf到results anchor同步，原FRAME／ADMIT／JOB在barrier後發布
+- 每批最多256檔／8MiB／4 workers，目錄cache2048且核對device／inode；iterator／目錄預算、重複／symlink／越界／已存在輸出在寫入前拒絕，batch錯誤後保留root且拒絕繼續
+- 稽核發現canonical MATLAB fclose／movefile未明確fsync；Host在encoder／decoder產品SHA核對後、ACK前補sync_existing，正常WORKER_EXIT亦先同步再final receipt；未改canonical DSP／native binary
+- 四個真實Host child在file fsync／payload publish／directory fsync／test marker後exit，matching terminal與前三者STAGED_UNADMITTED_NO_REPLAY通過；非拔電或完整power-loss驗證
+- 新HTTPS正式假鏡頭6 CRC／6 JPEG／6onload、11安全／TLS checks；多TB另9 CRC／3 JPEG／3onload，實際drain期間CLI stop為1已驗證CRC且正常空END為0 CRC evaluation／priming1
+- 新Saved RF Host decoder兩jobs CRC PASS／1 JPEG／1 historical acquisition，未重跑acquisition或RF claim；獨立保存worker／persistence adapters來源綁定
+- 新有限Host window為7725 JPEG bytes／6frames／27.158116245s，含首張暖機、不含process startup；另五組saved-byte writes中位serial348.961026ms／batch317.398101ms，不宣稱穩態改善
+- 170/170 Host/network通過；registry191 rows均terminal、2 supervisor／20 child matching witnesses、4 runtime source archives及fault／Saved來源綁定核對；80 shared hashes／6歷史descriptors未變，新RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -158,18 +167,30 @@
 - 新正常空END：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_empty_001/EMPTY_END_TEST.json`
 - 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_030.json`
 - 來源／歷史／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_FINAL_AUDIT_001.json`
+- Payload process-crash及saved-byte比較：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_payload_tests_001/PAYLOAD_TEST_RECEIPT.json`
+- 新durable HTTPS假鏡頭整合：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_https_001/SERVICE_QA_RECEIPT.json`
+- 新durable HTTPS角色／TLS checks：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_https_001/HTTPS_ACCESS_TESTS.json`
+- 新durable stage profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_STAGE_PROFILE_001.json`
+- 新durable stage analysis：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_STAGE_ANALYSIS_001.json`
+- 新durable Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_HOST_METRICS_001.json`
+- 新durable多TB display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_MULTITB_DISPLAY_001.json`
+- 新durable實際CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_stop_001/RUNTIME_RECEIPT.json`
+- 新durable正常空END：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_empty_001/EMPTY_END_TEST.json`
+- 新durable Saved RF decode：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_saved_decode_001/DECODE_RECEIPT.json`
+- 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_031.json`
+- durable來源／歷史／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
 - 有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝
-- Host效能仍不足以宣稱穩態live video：新的6frames／7461 JPEG bytes在34.775026512s驗證，僅單次不同資料；203筆被觀測atomic writes的28.548s含startup／處理／收尾，fsync占99.56%，不可與processing window混用或推定磁碟硬體根因。durable IPC批次提交／有界writer尚未實作
+- 有界payload與fsync-before-ACK已接通，但Host效能仍未證明穩態live video：新6frames／7725 JPEG bytes／27.158116245s是單次不同資料，五組saved-byte比較不等於live增益；並行fsync總時間不可與wall相加。完整power-loss／長期storage資格未驗證
 - 每session最多12 TB／12 frame slots，static native最多14 measured／window2；尚無無限stream／session rollover與超counter限制的RTL／timing契約。Camera spool256張／64MiB與onload ledger1024筆仍為有界session預算
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收
 
-下一個安全動作：先讀HOST_PERFORMANCE.md、COORDINATOR_DRAIN_ANALYSIS_001與FINAL_AUDIT，稽核source／admission／ACK／credit的durability及crash recovery順序，設計可復原的有界durable IPC提交候選；先Host故障注入、同批次payload與stop回歸，再量測。保留完整SHA／final reconciliation；仍max12 TB，無RF／部署／板卡命令授權。
+下一個安全動作：先讀CONTINUOUS_CONTRACT、DURABLE_IPC及DURABLE_FINAL_AUDIT，稽核native guard 4-bit counter、MATLAB expected_jobs／finite slots及spool身分生命週期，建立真正常駐owners的持續job／sequence／epoch契約再實作可驗證Host候選。不得以重啟session冒充continuous或默認counter modulo wrap安全；保留來源SHA／barrier／final reconciliation。RF／部署／板卡命令仍無授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

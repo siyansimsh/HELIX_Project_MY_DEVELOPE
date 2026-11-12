@@ -24,6 +24,12 @@ def observe_atomic_writes(observer):
         _atomic_observer.reset(token)
 
 
+def report_payload_batch(event):
+    observer = _atomic_observer.get()
+    if observer:
+        observer(dict(kind='PAYLOAD_BATCH_V1', **event))
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open('rb') as stream:
@@ -84,8 +90,12 @@ def atomic_bytes(path: Path, data: bytes, mode: int = 0o600) -> None:
             observer(dict(bytes=len(data),wall_ns=time.monotonic_ns()-began,status='PASS' if complete else 'FAILED',**phases))
 
 
+def json_bytes(value: dict) -> bytes:
+    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
+
+
 def atomic_json(path: Path, value: dict) -> None:
-    atomic_bytes(path, (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode())
+    atomic_bytes(path, json_bytes(value))
 
 
 def load(path: Path) -> dict:

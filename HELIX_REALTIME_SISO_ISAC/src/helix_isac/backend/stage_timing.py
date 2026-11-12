@@ -7,9 +7,15 @@ from ..storage import observe_atomic_writes
 class StageTiming:
     def __init__(self,capacity=512):
         if type(capacity) is not int or not 1<=capacity<=2048:raise ValueError('timing capacity must be 1..2048')
-        self.spans=deque(maxlen=capacity);self.totals={};self.sequence=0;self.selected=0;self.atomic_totals={}
+        self.spans=deque(maxlen=capacity);self.totals={};self.sequence=0;self.selected=0;self.atomic_totals={};self.batch_totals={}
 
     def atomic(self,stage,event):
+        if event.get('kind')=='PAYLOAD_BATCH_V1':
+            row=self.batch_totals.setdefault(stage+':'+event['operation'],dict(calls=0,failed=0,files=0,bytes=0,wall_ns=0,
+                staging_wall_ns=0,file_fsync_sum_ns=0,directory_fsync_ns=0,max_workers=0))
+            row['calls']+=1;row['failed']+=int(event['status']!='PASS');row['max_workers']=max(row['max_workers'],event['workers'])
+            for key in ['files','bytes','wall_ns','staging_wall_ns','file_fsync_sum_ns','directory_fsync_ns']:row[key]+=event[key]
+            return
         row=self.atomic_totals.setdefault(stage,dict(calls=0,failed=0,bytes=0,wall_ns=0,file_fsync_ns=0,directory_fsync_ns=0,replace_ns=0))
         row['calls']+=1;row['failed']+=int(event['status']!='PASS')
         for key in ['bytes','wall_ns','file_fsync_ns','directory_fsync_ns','replace_ns']:row[key]+=event.get(key,0)
@@ -37,4 +43,6 @@ class StageTiming:
             capacity=self.spans.maxlen,call_count=self.sequence,span_count=self.selected,retained_spans=list(self.spans),
             omitted_fast_poll_spans=self.sequence-self.selected,evicted_spans=max(0,self.selected-len(self.spans)),
             totals={k:dict(v) for k,v in self.totals.items()},atomic_write_totals={k:dict(v) for k,v in self.atomic_totals.items()},
+            payload_batch_totals={k:dict(v) for k,v in self.batch_totals.items()},
+            payload_batch_scope='bounded parallel file fsync; file_fsync_sum_ns can exceed staging wall time; not additive to inclusive stages',
             atomic_write_scope='same-thread atomic_bytes only; excludes MATLAB/native/HTTP worker writes; nested stages charged to innermost stage')

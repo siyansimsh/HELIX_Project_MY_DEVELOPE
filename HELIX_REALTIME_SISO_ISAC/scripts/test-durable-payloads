@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Bounded Host process-crash barriers and saved-byte write microbenchmark; no RF."""
+import argparse
+from pathlib import Path
+import os
+import statistics
+import subprocess
+import sys
+import time
+import uuid
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.durable_payloads import PayloadWriter
+from helix_isac.storage import atomic_bytes,atomic_json,checked,descriptor,load,observe_atomic_writes
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+from helix_isac.checkpoint import source_identity
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True);p.add_argument('--child',choices=['file_fsync','publish','directory_fsync','marker'])
+a=p.parse_args();root=a.root.resolve()
+if a.child:
+    writer=PayloadWriter(root,anchor=root.parent)
+    data=[(root/f'payload_{i}.bin',bytes([i])*2688) for i in range(3)]
+    if a.child=='file_fsync':writer._publish=lambda *args:os._exit(90)
+    elif a.child=='publish':
+        real=writer._publish
+        def publish(*args):real(*args);os._exit(91)
+        writer._publish=publish
+    elif a.child=='directory_fsync':
+        real=writer._sync_directories
+        def sync(*args):real(*args);os._exit(92)
+        writer._sync_directories=sync
+    writer.write(data)
+    atomic_json(root/'ADMIT.json',dict(schema='HELIX_TEST_PAYLOAD_ADMISSION_V1',payloads=[descriptor(path) for path,_ in data]))
+    os._exit(93)
+if not root.is_relative_to((project/'results').resolve()) or root.exists() or tracked_processes():
+    raise ValueError('fresh results root and no owned actors required')
+root.mkdir(parents=True)
+atomic_bytes(root/'EXECUTED_DRIVER.py',Path(__file__).read_bytes())
+atomic_json(root/'SOURCE_IDENTITY.json',dict(files=source_identity()))
+scenarios=[]
+try:
+    for mode,code in [('file_fsync',90),('publish',91),('directory_fsync',92),('marker',93)]:
+        work=root/mode;work.mkdir()
+        argv=[sys.executable,str(Path(__file__).resolve()),'--root',str(work),'--child',mode]
+        atomic_json(work/'COMMAND.json',dict(argv=argv,expected_exit=code))
+        with (work/'child.stdout').open('xb') as stdout,(work/'child.stderr').open('xb') as stderr:
+            process=subprocess.Popen(argv,stdout=stdout,stderr=stderr)
+            record=dict(pid=process.pid,process_identity=process_identity(process.pid),kind='HOST_PAYLOAD_FAULT_TEST',root=str(work),hardware_accessed=False)
+            if not record['process_identity']:raise RuntimeError('fault child identity was not observed')
+            registry=project/f'state/runtime/PROCESS_PAYLOAD_TEST_{uuid.uuid4().hex[:12]}.json'
+            atomic_json(work/'PROCESS.json',record);atomic_json(registry,record)
+            process.wait(timeout=30);publish_terminal(record,registry,returncode=process.returncode)
+        if process.returncode!=code:raise ValueError(f'child {mode} failed unexpectedly: {process.returncode}')
+        marker=work/'ADMIT.json';payloads=list(work.glob('payload_*.bin'));temporary=list(work.glob('.*.payload-*'))
+        if mode=='marker':
+            admitted=load(marker)
+            for pin in admitted['payloads']:checked(pin,work)
+            if len(admitted['payloads'])!=3:raise ValueError('committed payload denominator mismatch')
+            state='COMMITTED_TEST_PAYLOADS'
+        else:
+            if marker.exists():raise ValueError('interrupted payloads were admitted')
+            if len(payloads)!=(0 if mode=='file_fsync' else 3):raise ValueError('unexpected crash boundary payload count')
+            state='STAGED_UNADMITTED_NO_REPLAY'
+        scenarios.append(dict(scenario=mode,status='PASS',state=state,expected_exit=code,
+            payload_files=len(payloads),temporary_files=len(temporary),terminal=descriptor(work/'PROCESS_TERMINAL.json')))
+    fixture=project/'results/multitb_camera_001/camera/HOST_SYNTH_MULTI_TB/0000000000000001/FRAME.json'
+    frame=load(fixture);pins=[frame['jpeg'],*frame['transport_blocks']]
+    content=[checked(pin).read_bytes() for pin in pins];samples=[]
+    for index in range(5):
+        for mode in (['serial','batch'] if index%2==0 else ['batch','serial']):
+            work=root/f'benchmark_{index}_{mode}';writer=PayloadWriter(work,anchor=root)
+            items=[(work/f'payload_{i}',data) for i,data in enumerate(content)];events=[];start=time.monotonic_ns()
+            with observe_atomic_writes(events.append):
+                if mode=='batch':writer.write(items)
+                else:
+                    for path,data in items:atomic_bytes(path,data)
+                atomic_json(work/'ADMIT.json',dict(schema='HELIX_TEST_PAYLOAD_ADMISSION_V1',payloads=[descriptor(path) for path,_ in items]))
+            elapsed=time.monotonic_ns()-start
+            for pin in load(work/'ADMIT.json')['payloads']:checked(pin,work)
+            samples.append(dict(mode=mode,iteration=index,wall_ms=elapsed/1e6,files=len(items),bytes=sum(map(len,content)),events=events))
+    atomic_json(root/'PAYLOAD_TEST_RECEIPT.json',dict(status='PASS',scope=__doc__,scenarios=scenarios,
+        microbenchmark=dict(scope='new five paired saved-byte filesystem writes; alternating order, includes test admission, excludes root setup; not camera/RF throughput',
+            fixture=descriptor(fixture),samples=samples,median_ms={mode:statistics.median(x['wall_ms'] for x in samples if x['mode']==mode) for mode in ['serial','batch']}),
+        source=descriptor(root/'EXECUTED_DRIVER.py'),physical_power_failure_tested=False,hardware_accessed=False,rf_operations=0))
+finally:save_current()
+print(root/'PAYLOAD_TEST_RECEIPT.json')

@@ -9,7 +9,8 @@ import threading
 import time
 from PIL import Image
 from tools.helix_isac_demo.framing import pack_frame_tbs
-from ..storage import atomic_bytes, atomic_json, descriptor
+from ..storage import PROJECT,atomic_json, descriptor
+from ..durable_payloads import camera_writer
 
 
 class CameraIngress:
@@ -24,6 +25,7 @@ class CameraIngress:
         self.consumed = 0
         self.consumer = 'NOT_CONNECTED_REQUIRES_BOUNDED_RF_AUTHORIZATION'
         self.host_input_sealed = False
+        self.writer = camera_writer(root,PROJECT/'results')
 
     def submit(self, jpeg: bytes, *, source_id: str, frame_id: int, camera_unix_ns: int,
                camera_performance_ms: float) -> dict:
@@ -50,16 +52,16 @@ class CameraIngress:
             if time.monotonic_ns() - self.last_accept_ns < 50_000_000:
                 raise OverflowError('camera ingress limited to 20 fps')
             root = self.root / source_id / f'{frame_id:016d}'
-            root.mkdir(parents=True, exist_ok=False)
-            atomic_bytes(root / 'camera.jpg', jpeg)
+            if root.exists():raise FileExistsError(root)
             # One wire frame namespace per Host session. Browser-local IDs can
             # restart or overlap between cameras and are retained separately.
             wire_frame_id = self.accepted + 1
             blocks = pack_frame_tbs(wire_frame_id, camera_unix_ns, jpeg)
+            payloads=[(root/'camera.jpg',jpeg)]+[(root/f'TB_{i:04d}.tb',block) for i,block in enumerate(blocks)]
+            self.writer.write(payloads)
             tb_rows = []
             for i, block in enumerate(blocks):
                 path = root / f'TB_{i:04d}.tb'
-                atomic_bytes(path, block)
                 tb_rows.append(descriptor(path))
             record = dict(schema='HELIX_CAMERA_FRAME_V1', source_id=source_id, frame_id=wire_frame_id,
                           camera_frame_id=frame_id,

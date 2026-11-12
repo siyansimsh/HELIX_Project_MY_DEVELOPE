@@ -31,6 +31,8 @@
 
 分階段計時、encoder非阻塞drain與五秒狀態snapshot節奏見 [HOST_PERFORMANCE.md](HOST_PERFORMANCE.md)。HTTP狀態取記憶體中的當前值，CLI磁碟snapshot可能落後一個保存週期及I/O時間；phase transitions／stop及來源、交易證據仍立即durable。
 
+Camera／encoder／decoder現使用有界payload保存：最多4個短期file workers，所有payload file與directory barrier完成後才發布原FRAME／ADMIT／JOB，MATLAB產品另在ACK前同步。故障／中斷只保留未admission檔案，不自動重播；契約與power-loss限制見 [DURABLE_IPC.md](DURABLE_IPC.md)。
+
 正常空輸入END會讓encoder與decoder都以0 accepted／0 CRC evaluation正常退出，native只有priming1／measured0；不產生REPLAY_MANIFEST或影格PASS。這與使用者停止、timeout_no_data、完整grid CRC failure分開。
 
 ## Stop／pause／恢復

@@ -28,3 +28,6 @@
 - 2026-11-13：display receipts獨立有界ledger保留1024筆，每個HTTP request使用自己的accepted event，避免後續preview擠掉紀錄或並發callback錯綁。原frame16的未知未顯示原因不因此宣告修復。
 - 2026-11-13：先量測Host stage／CPU與每個atomic write的file／directory fsync，不以未覆蓋DMRS的舊job timing推定DSP瓶頸；保留完整來源SHA核對與durability。狀態snapshot每5秒保存，phase transitions及source／IPC／交易證據仍立即保存。
 - 2026-11-13：encoder END_INPUT與實際程序退出拆開，coordinator在drain期間繼續decoder及credits；最終成功仍要求worker accepted_count與OS terminal。serial finish介面相容，stop／deadline／失敗優先保留。
+- 2026-11-13：以有界PayloadWriter並行同步獨立payload，保留逐檔fsync、不可覆寫link及由leaf到anchor的目錄barrier；原IPC標記仍在barrier後由caller發布。不採用取消fsync或metadata取代來源SHA的捷徑。
+- 2026-11-13：稽核確認canonical MATLAB fclose／movefile沒有明確fsync；Host在產品SHA核對後、ACK之前補同步，正常WORKER_EXIT亦先同步再寫final receipt。舊產品不追溯升級power-loss資格，process-crash測試不等於拔電驗證。
+- 2026-11-13：批次不承諾多檔原子rename；marker前的部分payload保持STAGED_UNADMITTED，不回滾、不補齊或自動重播。批次失敗後writer拒絕繼續，保留原root供稽核。
