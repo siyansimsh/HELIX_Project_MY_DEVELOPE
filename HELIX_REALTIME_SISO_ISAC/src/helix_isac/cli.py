@@ -145,7 +145,7 @@ def start_runtime(args):
     from .backend.runtime_coordinator import service_config
     config=service_config(args.root,args.profile_plan,args.native_binary,max_frames=args.max_frames,max_tbs=args.max_tbs,
         duration=args.duration,idle=args.idle,bind=args.bind,port=args.port,cert=args.cert,key=args.key,allowed_hosts=args.allowed_host,
-        admission_started_ns=admission_started_ns)
+        admission_started_ns=admission_started_ns,decoder_mode=getattr(args,'decoder_mode','rolling'))
     if not 0<=args.wait_ready<=180:raise ValueError('wait-ready must be 0..180 seconds')
     CURRENT.parent.mkdir(parents=True,exist_ok=True)
     with (CURRENT.parent/'.operation.lock').open('a') as operation:
@@ -254,6 +254,7 @@ def main():
     p.add_argument('--bind',default='127.0.0.1');p.add_argument('--port',type=int,default=0)
     p.add_argument('--cert',type=Path);p.add_argument('--key',type=Path);p.add_argument('--allowed-host',action='append')
     p.add_argument('--max-frames',type=int,default=12);p.add_argument('--max-tbs',type=int,default=12)
+    p.add_argument('--decoder-mode',choices=('rolling','finite'),default='rolling')
     p.add_argument('--duration',type=float,default=150);p.add_argument('--idle',type=float,default=45)
     p.add_argument('--wait-ready',type=float,default=0,help='0 returns STARTING; poll status, or wait up to 180s')
     sub.add_parser('status')

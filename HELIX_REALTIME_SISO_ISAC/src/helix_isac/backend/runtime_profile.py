@@ -46,15 +46,23 @@ def profile_runtime(runtime_path):
     path=Path(runtime_path).resolve(strict=True);root=path.parent
     trace=verify_runtime_display(path,root/'chrome/BROWSER_RECEIPT.json')
     encoder=load(root/'encoder/ENCODE_RECEIPT.json');decoder=load(root/'decoder/DECODE_RECEIPT.json')
+    rolling=load(checked(decoder['rolling_evidence'])) if decoder.get('rolling_evidence') else None
     pins=[descriptor(root/x) for x in ['RUNTIME_RECEIPT.json','CONFIG.json','RUNTIME_SESSION.json','CAPTURE_INPUT.json',
-        'encoder/ENCODE_RECEIPT.json','encoder/CONTROLLER_EVENTS.json','decoder/DECODE_RECEIPT.json','decoder/CONTROLLER_EVENTS.json']]
-    rows=[]
+        'encoder/ENCODE_RECEIPT.json','encoder/CONTROLLER_EVENTS.json','decoder/DECODE_RECEIPT.json']]
+    rows=[];dec_events=[]
     for ordinal,job in enumerate(decoder['completed_jobs']):
         if job['ordinal']!=ordinal:raise ValueError('decoder job order mismatch')
-        done=load(root/f'decoder/ipc/DONE_{ordinal:03d}.json');events=checked(done['events'])
-        pins.append(descriptor(root/f'decoder/ipc/DONE_{ordinal:03d}.json'));pins.append(descriptor(events))
+        if rolling:
+            witness=load(checked(rolling['observations'][ordinal]));done_pin=witness['originals']['done']['copy'];events=checked(witness['originals']['events']['copy'])
+            pins.append(rolling['observations'][ordinal]);dec_events.extend(witness['controller_events'])
+        else:
+            done_pin=descriptor(root/f'decoder/ipc/DONE_{ordinal:03d}.json');events=checked(load(checked(done_pin))['events'])
+        pins.extend([done_pin,descriptor(events)])
         rows.append(dict(ordinal=ordinal,source_capture_id=job['source_capture_id'],**matlab_durations(load(events)['events'])))
-    enc_events=load(root/'encoder/CONTROLLER_EVENTS.json')['events'];dec_events=load(root/'decoder/CONTROLLER_EVENTS.json')['events']
+    enc_events=load(root/'encoder/CONTROLLER_EVENTS.json')['events']
+    if not rolling:
+        dec_events=load(root/'decoder/CONTROLLER_EVENTS.json')['events'];pins.append(descriptor(root/'decoder/CONTROLLER_EVENTS.json'))
+    else:pins.append(decoder['rolling_evidence'])
     pairs=dict(encoder=event_pairs(enc_events,'CAMERA_JOB_PUBLISHED','CAMERA_JOB_VALIDATED_AND_ACKED'),
         decoder=event_pairs(dec_events,'JOB_PUBLISHED','JOB_VALIDATED_AND_ACKED'))
     if len(pairs['encoder'])!=len(encoder['jobs']) or len(pairs['decoder'])!=len(rows):raise ValueError('profile timing denominator mismatch')

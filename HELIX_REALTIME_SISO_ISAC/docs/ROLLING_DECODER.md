@@ -2,7 +2,7 @@
 
 此元件讓同一個MATLAB process／同一份已初始化decoder profile持續接收工作，不再預列1..12個expected_jobs。第一個來源binding是明確指定的Saved RF manifest；重解碼同一份raw仍只有原本的一個historical acquisition，不能當成新的acquisition、Camera TX或continuous RF。
 
-既有`start-runtime`仍使用最多12 TB的native／finite協調器。此元件尚未接入該協調器，也沒有解除原P3 counter／RF／BOOT閘。
+`start-runtime`現在預設接入此元件，來源為READY之後實際Camera upload→canonical encoder→localhost synthetic UDP的新grid。每筆都重新核對runtime session、transaction、grid、raw與預期frame／chunk；不能把Saved RF binding冒用成新資料。原native最多12 TB、P3 counter／RF／BOOT閘維持。`--decoder-mode finite`保留原finite decoder入口；沒有decoder_mode欄位的舊config仍按finite解讀。
 
 ## 動態握手
 
@@ -25,7 +25,21 @@ END_INPUT綁實際submitted count、config SHA及最後REQUEST SHA。正常完�
 
 此session只保留64筆job摘要、64筆事件、最多slot_count筆entries及64KiB stdout tail；退休時同步移出指向舊generation的entry。另外保留累積submitted／verified／ACK／CONSUMED／CRC／retired計數與hash-chain heads。沒有無界job schedule、history list或stdout檔案。stdout reader獨立drain，退出及reader終止不足時保持UNKNOWN。
 
-歷史摘要超出64筆會明列evicted count；只有當前slot的COMMIT含完整產品descriptor。新rolling receipt使用獨立schema，不能冒用舊finite replay manifest來宣稱所有產品仍可重放。
+歷史摘要超出64筆會明列evicted count；只有當前slot的COMMIT含完整產品descriptor。Saved rolling receipt使用獨立schema，不能冒用舊finite replay manifest來宣稱所有產品仍可重放。
+
+## Runtime有限證據副本
+
+新Camera／synthetic runtime在原12 TB範圍內，另保留每筆至多512KiB、整批至多6MiB的`observations/JOB_nnn`。這是有限實驗proof export，並非長期無界archive。保留raw、decoded TB、DMRS MAT、完成的JPEG、原始JOB／REQUEST／DONE／COMMIT／ACK／CONSUMED bytes及timing events；大型channel MAT仍只在hot slot保留。
+
+原始IPC的舊slot路徑不改寫，不能在退休後循該路徑讀到新generation。`WITNESS.json`將observed pin與不可覆寫副本以相同SHA／size綁定。供重播使用的raw／TB／DMRS／JPEG路徑另明示rebased，DMRS export僅改product路徑，其他數值與來源欄位不變。Native credit指向封存的實際ACK。observation副本保存失敗時不發布該筆credit；release副本保存失敗時不退休或重用該generation。
+
+正常結束須reconcile同批native capture、每筆credit、REQUEST／COMMIT chain、完整release、WORKER_EXIT與process terminal。之後才輸出`COMPACT_INDEX.json`與相容`REPLAY_MANIFEST.json`；reader會重驗證compact proof，再沿用原CRC／TB／DMRS／JPEG及same-batch browser verifier。缺失／改序／另一root／錯generation／ACK或credit不符均拒絕。正常空END仍無REPLAY_MANIFEST與CRC evaluation；停止或故障的partial proof不會成為完整display claim。
+
+新`rolling_runtime_multitb_001`在單MATLAB process完成9 CRC／9 ACK／9 CONSUMED、退休7個generation、3 JPEG及3 actual Chrome onload；原始slot0已是ordinal8，ordinal0仍由封存bytes驗證。`rolling_runtime_https_001`經正式HTTPS／getUserMedia UI的Chrome假鏡頭完成6 CRC／6 JPEG／6 onload、退休4個generation。本機CA／SAN／LAN address與11個存取測試通過；未測實體相機或遠端手機。這些結果沒有解除native12 TB上限或取得continuous RF／RD資格。
+
+`rolling_runtime_stop_pending_001`在encoder／native仍running時實際CLI stop，保留2 submitted／1 verified CRC／1 unconsumed；未消費工作不計CRC FAIL。MATLAB encoder／decoder的原始terminal為return code 1、`STOP_FAILED`及各自`AbortRequested`，明示合作式停止，不改寫成正常COMPLETE。`rolling_runtime_stop_001`則是input已sealed且encoder／native已退出後的首張停止，不能冒充仍running的停止證據。正常`rolling_runtime_empty_001`為0 jobs／0 CRC evaluation／priming1，沒有REPLAY_MANIFEST。明確`--decoder-mode finite`的新多TB回歸仍為9 CRC／3 JPEG／3 onload。
+
+最終`HOST_NETWORK_TESTS_033.json`為199/199 PASS；`ROLLING_RUNTIME_FINAL_AUDIT_001.json`核對222 registry rows均terminal、25 matching process witnesses、6組執行來源archive、80 shared hashes與6歷史descriptors。archive中的執行來源與目前來源差異另明列，不以Git HEAD追溯冒用執行身份。新HTTPS有限Host window為7575 received JPEG bytes／6 frames／36.826598741s，含首張編碼暖機、不含process startup；這不是與前次不同輸入的公平效能比較，也不是RF／穩態live fps。
 
 ## Host驗證入口
 

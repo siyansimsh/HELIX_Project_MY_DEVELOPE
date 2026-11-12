@@ -16,6 +16,7 @@ from ..capture.synthetic_peer import ProtocolPeer
 from ..communication.encoder_session import RuntimeEncoderSession,EncoderStopped,EncoderBudget
 from ..communication.decoder_core import DecodeSource
 from ..communication.decoder_session import FiniteDecoderSession,DecoderStopped
+from ..communication.rolling_decoder import RollingDecoderSession,DecoderBackpressure
 from ..processes import process_identity,publish_terminal
 from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256
 from ..checkpoint import source_identity
@@ -24,12 +25,13 @@ from scripts.helix_host.profiles import validate_plan
 STATUS_FLUSH_SECONDS=5.0
 
 def service_config(root,profile_plan,binary,*,max_frames=12,max_tbs=12,duration=150,idle=45,
-                   bind='127.0.0.1',port=0,cert=None,key=None,allowed_hosts=None,admission_started_ns=None):
+                   bind='127.0.0.1',port=0,cert=None,key=None,allowed_hosts=None,admission_started_ns=None,decoder_mode='rolling'):
     """Read-only preflight; no worker, listener or output is created here."""
     now=time.monotonic_ns()
     if admission_started_ns is not None and (type(admission_started_ns) is not int or not 0<admission_started_ns<=now):
         raise ValueError('invalid service admission epoch')
     epoch=now if admission_started_ns is None else admission_started_ns
+    if decoder_mode not in ('rolling','finite'):raise ValueError('decoder mode must be rolling or finite')
     root=Path(root).resolve();profile_plan=Path(profile_plan).resolve(strict=True);binary=Path(binary).resolve(strict=True)
     if not root.is_relative_to((PROJECT/'results').resolve()):raise ValueError('fresh subproject results root required')
     if type(max_frames) is not int or not 1<=max_frames<=12 or type(max_tbs) is not int or not 1<=max_tbs<=12:
@@ -53,7 +55,7 @@ def service_config(root,profile_plan,binary,*,max_frames=12,max_tbs=12,duration=
     return dict(schema='HELIX_RUNTIME_SERVICE_CONFIG_V1',mode=SYNTHETIC_UDP,root=str(root),
         session_id='RUNTIME_'+uuid.uuid4().hex[:16],admission_started_ns=epoch,
         profile_plan=descriptor(profile_plan),binary=descriptor(binary),build_receipt=descriptor(build_path),
-        max_frames=max_frames,max_tbs=max_tbs,duration_seconds=float(duration),idle_seconds=float(idle),
+        max_frames=max_frames,max_tbs=max_tbs,duration_seconds=float(duration),idle_seconds=float(idle),decoder_mode=decoder_mode,
         bind=bind,port=port,certificate=descriptor(cert) if cert else None,key_path=str(key) if key else None,
         allowed_hosts=list(allowed_hosts or []),source_sha256=source_identity(),hardware_accessed=False,rf_operations=0)
 
@@ -117,7 +119,7 @@ class RuntimeCoordinator:
     def status(self):
         return dict(phase=self.phase,input_sealed=self.sealed,
             encoded_frames=self.encoder.submitted if self.encoder else 0,tx_grids_admitted=self.ledger.count if self.ledger else 0,
-            submitted=self.decoder.submitted if self.decoder else 0,validated=len(self.decoder.rows) if self.decoder else 0,
+            submitted=self.decoder.submitted if self.decoder else 0,validated=self.decoder.validated_count if self.decoder else 0,
             remaining_active_seconds=max(0,self.config['duration_seconds']-(time.monotonic_ns()-self.ready_ns)/1e9) if self.ready_ns else None,
             failure=self.failure,hardware_accessed=False,rf_operations=0)
 
@@ -160,8 +162,11 @@ class RuntimeCoordinator:
         atomic_json(self.run_root/'CONFIG.json',native_config)
         session=create_session(self.run_root/'CONFIG.json',self.profile_path,self.binary,self.encoder.root/'WORKER_CONFIG.json',self.root/'RUNTIME_SESSION.json')
         self.ledger=RuntimeLedger(self.root/'RUNTIME_SESSION.json')
-        self.decoder=FiniteDecoderSession([],session['profile'],self.root/'decoder',
-            documents=dict(runtime_session=descriptor(self.root/'RUNTIME_SESSION.json')),admission_started_ns=self.epoch)
+        if self.config.get('decoder_mode','finite')=='rolling':
+            self.decoder=RollingDecoderSession.from_runtime(self.root/'RUNTIME_SESSION.json',self.root/'decoder',admission_started_ns=self.epoch)
+        else:
+            self.decoder=FiniteDecoderSession([],session['profile'],self.root/'decoder',
+                documents=dict(runtime_session=descriptor(self.root/'RUNTIME_SESSION.json')),admission_started_ns=self.epoch)
         self.watch=threading.Thread(target=self._watch_stop,name='isac-runtime-stop',daemon=True);self.watch.start()
         self.persist('ENCODER_STARTING');self.encoder.start();self.check_stop()
         self.persist('DECODER_STARTING');self.decoder.start();self.check_stop()
@@ -210,7 +215,7 @@ class RuntimeCoordinator:
                 self.timing.call('encoder.seal',self.encoder.seal);self.ledger.seal();self.sealed=True;self.dashboard.pipeline.camera.seal_host_input()
                 self.note('RUNTIME_INPUT_SEALED',frames=self.encoder.submitted,grids=self.ledger.count,reason='idle' if idle else 'finite budget')
                 self.persist('DRAINING')
-            elif self.ledger.count-len(self.decoder.rows)<2:
+            elif self.ledger.count-self.decoder.validated_count<2:
                 frame=self.dashboard.pipeline.camera.take_pending()
                 if frame is not None:
                     try:self.timing.call('encoder.publish',lambda:self.encoder.publish(frame),ordinal=self.encoder.submitted)
@@ -223,17 +228,19 @@ class RuntimeCoordinator:
         ordinal=self.decoder.submitted
         if ordinal<self.ledger.count and self.decoder.in_flight<2 and (self.run_root/f'native_run/Grid_{ordinal}.json').exists():
             item=self.timing.call('runtime.validate_grid',lambda:validate_grid(self.root/'RUNTIME_SESSION.json',ordinal),ordinal=ordinal)
-            self.timing.call('decoder.publish',lambda:self.decoder.publish(DecodeSource(item['capture_id'],item['source_kind'],item['raw'],item['expected_tb_post_decode']['sha256'],
-                item['expected_jpeg_post_decode'],item['expected_frame_id'],item['expected_p0_chunk_index'])),ordinal=ordinal);progress=True
-        observation=self.timing.call('decoder.collect',lambda:self.decoder.collect(wait=False),ordinal=len(self.decoder.rows))
+            try:
+                self.timing.call('decoder.publish',lambda:self.decoder.publish(DecodeSource(item['capture_id'],item['source_kind'],item['raw'],item['expected_tb_post_decode']['sha256'],
+                    item['expected_jpeg_post_decode'],item['expected_frame_id'],item['expected_p0_chunk_index'])),ordinal=ordinal);progress=True
+            except DecoderBackpressure:pass
+        observation=self.timing.call('decoder.collect',lambda:self.decoder.collect(wait=False),ordinal=self.decoder.validated_count)
         if observation is not None:
-            ordinal=len(self.decoder.rows)-1;self.dashboard.submit(observation);progress=True
+            ordinal=self.decoder.validated_count-1;self.dashboard.submit(observation);progress=True
             self.note('RX_GRID_VALIDATED',ordinal=ordinal,frame_id=observation.frame_id,frame_state=observation.frame_state)
             if on_observation:on_observation(observation)
             self.check_stop()
             self.timing.call('native.credit',lambda:atomic_json(self.run_root/f'CREDIT_{ordinal}.json',dict(schema='HELIX_NATIVE_CREDIT_V1',ordinal=ordinal,decision='CONSUMED',
                 config_sha256=descriptor(self.run_root/'CONFIG.json')['sha256'],raw_sha256=observation.raw_sha256,
-                decode_job_id=observation.acquisition_id,decoder_ack=descriptor(self.root/f'decoder/ipc/ACK_{ordinal:03d}.json'))),ordinal=ordinal)
+                decode_job_id=observation.acquisition_id,decoder_ack=self.decoder.credit_ack(ordinal))),ordinal=ordinal)
         return progress
 
     def stop_native(self):
@@ -267,7 +274,8 @@ class RuntimeCoordinator:
     def _unknown(self):
         return bool(self.cleanup_errors) or any(o is not None and o.process is not None and o.process.poll() is None for o in [self.encoder,self.decoder]) or \
             bool(self.child and self.child.poll() is None) or bool(self.peer and (self.peer.thread.is_alive() or self.peer.rx_enabled)) or \
-            bool(self.dashboard and (not self.dashboard.closed or self.dashboard.thread and self.dashboard.thread.is_alive()))
+            bool(self.dashboard and (not self.dashboard.closed or self.dashboard.thread and self.dashboard.thread.is_alive())) or \
+            bool(self.decoder and getattr(self.decoder,'log',None) and self.decoder.log.thread.is_alive())
 
     def _result_status(self):
         if self._unknown():return 'INTERRUPTED_OR_UNKNOWN'
@@ -316,7 +324,8 @@ class RuntimeCoordinator:
             failure=self.failure,cleanup_errors=self.cleanup_errors,dashboard=bool(self.dashboard),runtime_camera_tx=True,
             prebound_camera_frames=0,prebound_tx_waveforms=0,first_browser_onload_before_final_capture=self.first_onload,input_sealed=self.sealed,
             encoder_submitted=self.encoder.submitted if self.encoder else 0,tx_grids_admitted=self.ledger.count if self.ledger else 0,
-            submitted=self.decoder.submitted if self.decoder else 0,validated=len(self.decoder.rows) if self.decoder else 0,
+            submitted=self.decoder.submitted if self.decoder else 0,validated=self.decoder.validated_count if self.decoder else 0,
+            decoder_mode=self.config.get('decoder_mode','finite'),
             decoded_frame_ids=decoded,displayed_frame_ids=displayed,no_onload_report_frame_ids=[i for i in decoded if i not in displayed],
             events=descriptor(self.root/'RUNTIME_EVENTS.json') if self.events else None,
             source=descriptor(self.root/'EXECUTED_COORDINATOR.py'),hardware_accessed=False,rf_operations=0,continuous_rf_qualified=False))
@@ -328,7 +337,7 @@ class RuntimeCoordinator:
             self.prepare()
             if on_ready:on_ready(self)
             self.persist('RUNNING');persist_at=time.monotonic()+STATUS_FLUSH_SECONDS
-            while not self.sealed or not self.encoder.complete or len(self.decoder.rows)<self.ledger.count:
+            while not self.sealed or not self.encoder.complete or self.decoder.validated_count<self.ledger.count:
                 self.check_stop()
                 if (time.monotonic_ns()-self.ready_ns)/1e9>=self.config['duration_seconds']:
                     self.request_stop('active duration bound');self.check_stop()

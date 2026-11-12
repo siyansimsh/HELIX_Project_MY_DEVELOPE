@@ -17,6 +17,7 @@ from live_browser import start_viewer,finish_viewer
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,required=True);p.add_argument('--profile-plan',type=Path,required=True)
 p.add_argument('--binary',type=Path);p.add_argument('--frames',type=int,default=6)
+p.add_argument('--decoder-mode',choices=('rolling','finite'),default='rolling')
 p.add_argument('--textured-camera',action='store_true')
 p.add_argument('--operator-stop-after-first-frame',action='store_true');p.add_argument('--operator-stop-before-camera',action='store_true')
 p.add_argument('--fault-before-camera',action='store_true')
@@ -25,7 +26,7 @@ if tracked_processes():raise RuntimeError('another owned session requires review
 if not root.is_relative_to((project/'results').resolve()):raise ValueError('fresh subproject root required')
 root.mkdir(parents=True,exist_ok=False)
 binary=a.binary.resolve() if a.binary else build_session(root/'build')
-config=service_config(root,a.profile_plan,binary,max_frames=a.frames,max_tbs=12,admission_started_ns=epoch)
+config=service_config(root,a.profile_plan,binary,max_frames=a.frames,max_tbs=12,admission_started_ns=epoch,decoder_mode=a.decoder_mode)
 atomic_json(root/'CONFIG.json',config);atomic_bytes(root/'EXECUTED_DRIVER.py',Path(__file__).read_bytes())
 browser=None
 coordinator=RuntimeCoordinator(config)

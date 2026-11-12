@@ -2,6 +2,8 @@
 
 本入口會建立localhost synthetic protocol peer，經真正Host UDP sockets及canonical MATLAB編碼／解碼。**沒有實板／RF adapter**；頁面會標示SYNTHETIC UDP LOOPBACK。每個root只用一次，profile／binary與既有成果維持pinned identity。
 
+Decoder預設為rolling owned slots；`--decoder-mode finite`可明確選原finite入口。兩者的native容量均最多12 TB。Rolling保留每筆最多512KiB的有限compact proof，讓slot退休後仍可核對同批次raw／TB／DMRS／JPEG與原始握手；大型channel MAT只在hot slots保存。這不是無限串流或RF資格，詳見[保留契約](../docs/ROLLING_DECODER.md)。
+
 先執行：
 
 ```bash

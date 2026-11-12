@@ -179,6 +179,9 @@ def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedOb
 
 def read_manifest(path: Path) -> list[SavedObservation]:
     manifest = load(path)
+    if manifest.get('rolling_evidence'):
+        from ..communication.runtime_evidence import validate_index
+        validate_index(manifest,Path(path).resolve().parent)
     mode = manifest.get('mode')
     if manifest.get('schema') == 'HELIX_REALTIME_REPLAY_V1' and mode == SAVED_RF:
         historical = load(checked(manifest['historical_result']))

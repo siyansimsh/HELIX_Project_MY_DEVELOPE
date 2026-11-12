@@ -605,3 +605,28 @@ Detached supervisor由origin PID missing/reused witness確認，OS returncode可
 - 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ROLLING_DECODER_FINAL_AUDIT_001.json`
 - SHA-256：`21244aa2c0298e592570b046400fea1136292d3e0aca4e5e2fd9de535d0072be`
 - 大小：49686 bytes
+
+## 2026-11-13 rolling decoder接新Runtime Camera／synthetic UDP單元
+
+所有資料均為Host／localhost synthetic，沒有新RF、native rebuild、部署或板卡命令。原12 TB閘未改。
+
+| 證據 | results相對路徑 | SHA-256 | bytes |
+|---|---|---|---|
+| Rolling新Camera多TB，同批次display，9 CRC／3 frame／3 onload | `rolling_runtime_multitb_001/RUNTIME_DISPLAY_TRACE.json` | `8890e0c54edaf1521abbb1a1e324fe0222b11859833a3a25d59ebdccf63984e3` | 11027 |
+| Rolling多TB compact proof，退休7 generations | `rolling_runtime_multitb_001/decoder/COMPACT_INDEX.json` | `129a81dacd90a60c22fc9e5b49b223ad3ef4851c51a846d988bf964526652f63` | 6738 |
+| Rolling HTTPS getUserMedia假鏡頭，6 CRC／6 frame／6 onload | `rolling_runtime_https_001/SERVICE_QA_RECEIPT.json` | `ed50599266d34b4d44f3a7acecc9f9ab1d1fd51b0f2886a8efe31f8f533ef720` | 404 |
+| Rolling HTTPS compact proof，退休4 generations | `rolling_runtime_https_001/decoder/COMPACT_INDEX.json` | `71f1e5fdf5dd61e49e216425f6017f43dc744d00398c1f84e1026abf8f597188` | 5015 |
+| Retirement-aware stage profile | `rolling_runtime_https_001/HOST_PROFILE.json` | `4aa2c45499cfbf4807b2fe86e996c74ea757314ec786daec933c4fab3058c810` | 46752 |
+| 有限Host timing／7575 received JPEG bytes／6 frames／36.826598741s | `rolling_runtime_https_001/HOST_METRICS.json` | `5322f23b1af5bb05d181f754569b2dc5b3c4f3ecadb5ce4ab574b65e91700889` | 3733 |
+| 正常空END，0 CRC evaluation／priming1 | `rolling_runtime_empty_001/EMPTY_QA_RECEIPT.json` | `ccb55948444c025560f0876c31df285fd32c03a7878ea36c127c620cbf3eaa54` | 187 |
+| 首張後stop；encoder／native已退出，非running-stop證據 | `rolling_runtime_stop_001/RUNTIME_RECEIPT.json` | `91f676a902a58d7d0f967cd9b462a695e42e964036a5d7282060477dfbeac74b` | 1184 |
+| Running owners實際CLI stop，2 submitted／1 CRC／1 unconsumed | `rolling_runtime_stop_pending_001/RUNTIME_RECEIPT.json` | `db2ca1f6b7807ae247271e6e436c6d469c6ed1e10451aa54479d266143f4656f` | 1201 |
+| 明確finite mode多TB回歸，9 CRC／3 frame／3 onload | `rolling_runtime_finite_001/RUNTIME_RECEIPT.json` | `d7d1ecc0748e7ff2f716affc67a0836094ceff18d0a9669e91be3b6d40728afe` | 2302 |
+| 199／199 Host／network tests | `HOST_NETWORK_TESTS_033.json` | `e2c371d13826505c72adb41d4df20dc24b87b24d431967343638023472d8bf50` | 252 |
+| Rolling runtime最終來源／程序／歷史identity稽核 | `ROLLING_RUNTIME_FINAL_AUDIT_001.json` | `0236805f3ea78955ac4098a94cc266c219cc4c5c22f8a3e5ce3742c272aa3b74` | 57689 |
+
+Saved rolling仍是單一歷史acquisition重解碼；新runtime嚴格綁每筆admission／transaction／grid／raw。原始IPC只封存不改路徑，重播產品明示rebase，channel MAT只在hot slot保留。compact每筆≤512KiB／整批≤6MiB；不宣稱長期無界archive或power-loss recovery。
+
+Pending stop的兩個MATLAB owner原始return code 1／STOP_FAILED／AbortRequested保留，對應合作式停止；未消費一筆不計CRC FAIL。空END沒有REPLAY_MANIFEST。原stop_001在encoder／native已退出後發生，與stop_pending_001的running-stop證據分開。
+
+最終222 registry rows均terminal，25 matching process witnesses、6 source archives、80 shared hashes與6歷史descriptors通過。第一個多TBrun的runtime_evidence validator與最終版有差異；執行版本封存原位，最終reader重新驗證舊批次，沒有追溯更換來源。完整限制與操作見[ROLLING_DECODER](ROLLING_DECODER.md)。

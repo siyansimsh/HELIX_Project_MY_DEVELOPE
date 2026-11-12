@@ -22,7 +22,7 @@ Loopback 候選以 value-owned transport/command/stream/control Bundle 取代原
 
 physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」；目前loopback候選逐grid triggerRX。前者可能維持非相干 acquisition、不能假設 epoch 相同；後者需修正 `receive(vector)` 的 datagram/grid 邊界並補 packet/grid metadata，且尚無 P3 repeated-frame RTL 資格。任何方案都需確認 P3 preload 可重複 commit、沒有 FIFO 邊界殘留、輸出連續／間隔的精確語義，以及新 reset/NCO epoch。
 
-後續runtime Host候選已用逐筆Camera admission／transaction chain／native credits取代啟動前固定TX內容，9 CRC／3 frame／3 browser onload及四actor stop通過。仍受12 TB session與14 measured static上限限制；正常END不等於counter wrap／長期運作合格。詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md)，接續production coordinator與有界長期資源；本節physical gates不因Host測試而解除。
+後續runtime Host候選已用逐筆Camera admission／transaction chain／native credits取代啟動前固定TX內容；共用coordinator預設接rolling decoder，新資料9 CRC／3 frame／3 browser onload及HTTPS假鏡頭6 CRC／6 onload通過，保留有限compact proof以驗證slot退休後的同批次顯示。仍受12 TB session與14 measured static上限限制；正常END不等於counter wrap／長期運作合格。詳見 [RUNTIME_CAMERA_TX.md](RUNTIME_CAMERA_TX.md) 與 [ROLLING_DECODER.md](ROLLING_DECODER.md)，接續sequence／epoch ABI及有界長期資源；本節physical gates不因Host測試而解除。
 
 後續decoder元件已建立動態REQUEST／COMMIT／ACK／CONSUMED與可重用slots，單MATLAB process完成72個Saved RF jobs、退休70個generation並維持64筆摘要，見 [ROLLING_DECODER.md](ROLLING_DECODER.md)。它尚未接進native acquisition，不把歷史raw重解碼當成新acquisition。4-bit reference counter的wrap／reset word可能相同，不能只改Host modulo，詳見 [COUNTER_SEQUENCE_CONTRACT.md](COUNTER_SEQUENCE_CONTRACT.md)；原native limits維持。
 
