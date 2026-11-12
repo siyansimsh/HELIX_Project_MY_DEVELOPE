@@ -390,3 +390,72 @@ HTTPS run的wire IDs為1,10,18,23,33,39，6張均由當次Camera payload編碼�
 Detached supervisor由origin PID missing/reused witness確認，OS returncode可能N/A，不捏造0；child wait/poll exit code另有實際witness。registry152是當前registry rows，另外逐一核對四個獨立service roots的supervisor及本輪18個child witnesses，不把它當成152個本輪新程序。六組source archives保留當時版本；共用MATLAB／lib／include未改，synthetic peer原文逐byte相同，沒有native rebuild或RF／部署／板卡命令。
 
 原runtime_camera_001的6 decoded／5 onload與frame16 UNKNOWN保持原判讀；新service 6／6不追溯證明舊根因已修復。完整生命週期、metrics分母與操作見 [RUNTIME_SERVICE.md](RUNTIME_SERVICE.md)／[runbook](../runbooks/RUNTIME_HOST_SERVICE.md)。
+
+
+## 2026-11-13 Host timing／nonblocking encoder drain
+各run為不同動態假鏡頭資料，保留分母與中間較慢結果；不把單次差值當穩態增益。沒有新RF、部署、板卡命令、native rebuild、共用DSP修改或trust安裝。詳見HOST_PERFORMANCE.md。
+
+### 保存基線stage profile，DMRS缺測明列
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_BASELINE_001.json`
+- SHA-256：`4714392c7d7b3a3c0bcd3f2879435265d70f6eb647cdca07d9c54c7c69c3720d`
+- 大小：17550 bytes
+
+### 新計時run，6 CRC／6 frame／6 onload
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_INSTRUMENTED_001.json`
+- SHA-256：`ab16e5122db284473a18385a6849387ca5b8e8edb881287e75132ada7e817ba6`
+- 大小：41410 bytes
+
+### 完整stage與DMRS／fsync profile
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_DRAIN_001.json`
+- SHA-256：`04f3a85e6891a9afe93218c08f9c5ac5f30e9690d2b56f08c6d8fb6b06f9f2b0`
+- 大小：41849 bytes
+
+### Host comparison與同clock drain交錯
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_ANALYSIS_001.json`
+- SHA-256：`4bd2fe5ba5f459ff7507b5491f669a5f624d6926ef173bda6be7906642befa23`
+- 大小：15006 bytes
+
+### 6 frame／7461 JPEG bytes／34.775026512s
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_HOST_METRICS_001.json`
+- SHA-256：`6987d2fb400bf5275d2cdfca00c696215fa9f04d018a2a44dbaca27aea6033ac`
+- 大小：3745 bytes
+
+### 新HTTPS假鏡頭6 CRC／6 onload
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_https_001/SERVICE_QA_RECEIPT.json`
+- SHA-256：`ed50599266d34b4d44f3a7acecc9f9ab1d1fd51b0f2886a8efe31f8f533ef720`
+- 大小：404 bytes
+
+### 新HTTPS角色／CA／SAN／TLS 11 checks
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_https_001/HTTPS_ACCESS_TESTS.json`
+- SHA-256：`ca61185850d78ca364c4889803b78f00699d0c799b9dd3a456a4fe9d72cb2160`
+- 大小：1790 bytes
+
+### 新多TB9 CRC／3 frame／3 onload
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_MULTITB_DISPLAY_001.json`
+- SHA-256：`154e85c57b3e11489f9654cffb2c9eca94ef00d720c0eb47067e10df4cc8310f`
+- 大小：10964 bytes
+
+### STOPPED_BY_REQUEST，1 CRC成功，不是CRC failure
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_stop_001/RUNTIME_RECEIPT.json`
+- SHA-256：`35ab3e88387eff733b3f576b5ea02f24f6705527c64f3cf32b7aa27f846e7cdb`
+- 大小：1159 bytes
+
+### 封存後encoder仍running的停止前觀察
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_stop_001/STOP_OBSERVATION.json`
+- SHA-256：`d2636f2b82c07dbb1e2efaa72211cf7d9b89a971b4047b35b19a360916274158`
+- 大小：369 bytes
+
+### 正常空END，0 CRC evaluation／priming1
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_empty_001/EMPTY_END_TEST.json`
+- SHA-256：`f060a20a1d1e0b10be72f3bdc193efd944c815df9c30d0f0796d7176eb717468`
+- 大小：1222 bytes
+
+### 157/157 Host/network PASS
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_030.json`
+- SHA-256：`beebd6e3d6fc2915aacab6f87a2e05511fc6cddc8b5ad5e95facaa05c2a4a4bb`
+- 大小：252 bytes
+
+### 171 registry terminal／3 supervisor＋19 child witnesses／5 archives
+- 路徑：`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_FINAL_AUDIT_001.json`
+- SHA-256：`2f2d12307507990a701bb265007b84ef2a7416534504d0a284a54c632b5e5a7e`
+- 大小：51155 bytes

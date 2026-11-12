@@ -29,4 +29,4 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 
 runtime Camera HTTP upload → canonical encoder → immutable TX ledger → native UDP → 新鮮 decoder／Dashboard已接通：原多TB9 CRC／3 onload及另一單TB6 decoded／5 onload分母見 [RUNTIME_CAMERA_TX.md](docs/RUNTIME_CAMERA_TX.md)。
 
-最新已抽成共用`RuntimeCoordinator`，提供`start-runtime/status/stop/pause`，接既有HTTPS與實際getUserMedia／upload頁面。明示Chrome假攝影機run有6/6 CRC／6/6完整影格onload，本機CA／SAN／Host／Origin／角色及startup pause／fresh resume通過，完整148項Host/network回歸通過。仍限finite synthetic loopback，實體手機、RF／RD、max12 TB擴展與長期效能未完成。見 [Runtime service](docs/RUNTIME_SERVICE.md) 與 [操作runbook](runbooks/RUNTIME_HOST_SERVICE.md)。
+最新共用`RuntimeCoordinator`提供`start-runtime/status/stop/pause`及HTTPS getUserMedia／upload頁面。新增非阻塞encoder drain、分階段／DMRS／fsync計時與五秒狀態snapshot；新Chrome假鏡頭run有6 CRC／6影格／6 onload，多TB另有9 CRC／3影格／3 onload，drain期間實際CLI stop與空END通過，完整157項Host/network回歸通過。仍限finite synthetic loopback，實體手機、RF／RD、max12 TB擴展與長期效能未完成。見 [Host效能](docs/HOST_PERFORMANCE.md)、[Runtime service](docs/RUNTIME_SERVICE.md) 與 [操作runbook](runbooks/RUNTIME_HOST_SERVICE.md)。

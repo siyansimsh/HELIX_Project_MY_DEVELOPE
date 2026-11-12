@@ -17,7 +17,9 @@ def dynamic_decoder_worker(root):
         ("  await_file(spec.job_path,job_timeout,worker_deadline,'JOB',root);",
          "  if await_runtime(spec.job_path,job_timeout,worker_deadline,root,ordinal,config_path),break;end"),
         (" atomic_put(fullfile(root,'WORKER_EXIT.json'),struct('status','COMPLETE','exit_code',0, ...",
-         " assert(await_runtime(fullfile(ipc,sprintf('JOB_%03d.json',accepted_count)),job_timeout,worker_deadline,root,accepted_count,config_path));\n atomic_put(fullfile(root,'WORKER_EXIT.json'),struct('status','COMPLETE','exit_code',0, ...")]
+         " assert(await_runtime(fullfile(ipc,sprintf('JOB_%03d.json',accepted_count)),job_timeout,worker_deadline,root,accepted_count,config_path));\n atomic_put(fullfile(root,'WORKER_EXIT.json'),struct('status','COMPLETE','exit_code',0, ..."),
+        ("  helix_isac_extract_dmrs(fullfile(j.output,'dmrs_job.json'));\n  HELIX_PERSISTENT_EVENTS={};",
+         "  HELIX_PERSISTENT_EVENTS={};\n  helix_persistent_mark('dmrs.begin',entry.index);\n  helix_isac_extract_dmrs(fullfile(j.output,'dmrs_job.json'));\n  helix_persistent_mark('dmrs.end',entry.index);")]
     for before,after in replacements:
         if candidate.count(before)!=1:raise ValueError('decoder IPC transformation shape changed')
         candidate=candidate.replace(before,after)

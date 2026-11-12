@@ -10,7 +10,7 @@ project=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(project/'src'),str(project.parent),str(project/'tests')]
 from helix_isac.backend.runtime_coordinator import RuntimeCoordinator,service_config
 from helix_isac.capture.native_build import build_session
-from helix_isac.processes import tracked_processes
+from helix_isac.processes import tracked_processes,process_identity
 from helix_isac.storage import atomic_bytes,atomic_json
 from helix_isac.cli import save_current
 from live_browser import start_viewer,finish_viewer
@@ -43,7 +43,13 @@ def ready(c):
     browser.evaluate('globalThis.__isacStartPreview();true')
     c.note('CAMERA_UPLOAD_STARTED_AFTER_OWNERS_READY',source='real-time synthetic browser canvas over HTTP')
 def observation(obs):
-    if obs.jpeg is not None and a.operator_stop_after_first_frame:operator_stop()
+    if obs.jpeg is not None and a.operator_stop_after_first_frame:
+        atomic_json(root/'STOP_OBSERVATION.json',dict(host_monotonic_ns=time.monotonic_ns(),
+            encoder_input_sealed=coordinator.encoder.sealed,encoder_complete=coordinator.encoder.complete,
+            encoder_observed_running=coordinator.encoder.process.poll() is None,
+            encoder_identity=process_identity(coordinator.encoder.process.pid),
+            native_observed_running=coordinator.child.poll() is None,validated=len(coordinator.decoder.rows)))
+        operator_stop()
 def monitoring(c):
     finish_viewer(c.dashboard,browser,root/'chrome',root/'decoder/REPLAY_MANIFEST.json',stop_check=c.check_stop)
     if c.first_onload is None:raise RuntimeError('no actual onload before final native capture')

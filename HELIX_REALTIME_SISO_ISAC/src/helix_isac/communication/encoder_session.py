@@ -74,7 +74,8 @@ class RuntimeEncoderSession:
         self.max_frames,self.max_tbs=max_frames,max_tbs
         self.rows=[];self.pending=None;self.submitted_tbs=0;self.submitted=0;self.last_frame_id=-1
         self.process=self.registry=self.registry_path=self.stdout=self.stderr=None
-        self.ready=self.closed=self.complete=self.requested_stop=False;self.failure_reason=None
+        self.ready=self.closed=self.complete=self.requested_stop=self.sealed=False;self.failure_reason=None
+        self.sealed_ns=None;self.exit_observed=False
         self.events=[];self.last_admission_sha=''
         self.wrapper=Path(__file__).parent/'matlab/helix_realtime_encode_worker.m'
         config=dict(contract='HELIX_REALTIME_ENCODER_V2',root=str(self.root),production_matlab=str(REPO/'matlab'),
@@ -127,7 +128,7 @@ class RuntimeEncoderSession:
             self.close();raise
 
     def publish(self,frame_path):
-        if not self.ready or self.closed or self.complete:raise RuntimeError('encoder is not accepting Camera jobs')
+        if not self.ready or self.closed or self.complete or self.sealed:raise RuntimeError('encoder is not accepting Camera jobs')
         self.check_stop()
         if self.pending is not None:raise EncoderBackpressure('encoder one-frame in-flight window full')
         hint=load(Path(frame_path))
@@ -184,20 +185,46 @@ class RuntimeEncoderSession:
         self.record('CAMERA_JOB_VALIDATED_AND_ACKED',ordinal=ordinal,frame_id=row['frame']['frame_id'])
         return target
 
-    def finish(self):
-        if not self.ready or self.closed or self.complete or self.pending is not None:raise RuntimeError('encoder cannot finish with pending work')
+    def seal(self):
+        """End admissions immediately; draining other owners does not wait for MATLAB exit."""
+        if not self.ready or self.closed or self.complete or self.pending is not None or self.sealed:
+            raise RuntimeError('encoder cannot seal in this state')
         self.check_stop()
         atomic_json(self.root/'END_INPUT.json',dict(schema='HELIX_ENCODER_END_V1',jobs=self.submitted,
             config_sha256=self.config_pin['sha256'],last_admission_sha256=self.last_admission_sha))
-        exited=self.wait_json(self.root/'WORKER_EXIT.json',30);self.process.wait(timeout=30)
+        self.sealed=True;self.sealed_ns=time.monotonic_ns()
+        self.record('END_INPUT_PUBLISHED',jobs=self.submitted)
+
+    def collect_finish(self):
+        """Poll completion without blocking; success still requires an actual OS exit."""
+        if not self.ready or self.closed or self.complete or not self.sealed:raise RuntimeError('encoder is not draining')
+        self.check_stop()
+        path=self.root/'WORKER_EXIT.json';exited=load(path) if path.exists() else None
+        if exited is not None and not self.exit_observed:
+            self.exit_observed=True;self.record('WORKER_EXIT_OBSERVED',accepted_count=exited.get('accepted_count'))
+        if exited is not None and (exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=self.submitted):
+            raise ValueError('runtime encoder consumption/exit incomplete')
+        if self.process.poll() is None:
+            if time.monotonic_ns()-self.sealed_ns>=30_000_000_000:raise TimeoutError('encoder normal exit after END_INPUT')
+            return None
+        if exited is None:raise RuntimeError('encoder exited before WORKER_EXIT.json')
         if self.process.returncode or exited.get('status')!='COMPLETE' or exited.get('accepted_count')!=self.submitted:
             raise ValueError('runtime encoder consumption/exit incomplete')
+        self.record('WORKER_COMPLETE',accepted_count=self.submitted,seal_to_terminal_ms=(time.monotonic_ns()-self.sealed_ns)/1e6)
         atomic_json(self.root/'ENCODE_RECEIPT.json',dict(status='PASS' if self.rows else 'COMPLETE_NO_INPUTS',
             scope='runtime Camera ingress to canonical encoder; Host only',worker_initializations=1,jobs=self.rows,
             worker_exit=descriptor(self.root/'WORKER_EXIT.json'),worker_config=self.config_pin,
             admission=dict(source_frames_prebound=0,max_frames=self.max_frames,max_tbs=self.max_tbs,
                 admitted_tbs=self.submitted_tbs,max_in_flight_frames=1),hardware_accessed=False,rf_operations=0))
         self.complete=True;self.close();return self.root/'ENCODE_RECEIPT.json'
+
+    def finish(self):
+        """Serial callers retain the original blocking completion interface."""
+        if not self.sealed:self.seal()
+        while True:
+            receipt=self.collect_finish()
+            if receipt is not None:return receipt
+            time.sleep(.02)
 
     def close(self):
         if self.closed:return

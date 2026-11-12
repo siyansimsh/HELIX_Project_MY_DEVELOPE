@@ -29,6 +29,8 @@
 
 容量仍最多12 frame slots／12 TB，native window2、decoder in-flight2、encoder一張in-flight、三個fanout queue各2。超額整張拒絕；Camera pending2／256張／64MiB JPEG上限保留。這不是無限RF串流或counter wrap合格；尚無自動session rollover。
 
+分階段計時、encoder非阻塞drain與五秒狀態snapshot節奏見 [HOST_PERFORMANCE.md](HOST_PERFORMANCE.md)。HTTP狀態取記憶體中的當前值，CLI磁碟snapshot可能落後一個保存週期及I/O時間；phase transitions／stop及來源、交易證據仍立即durable。
+
 正常空輸入END會讓encoder與decoder都以0 accepted／0 CRC evaluation正常退出，native只有priming1／measured0；不產生REPLAY_MANIFEST或影格PASS。這與使用者停止、timeout_no_data、完整grid CRC failure分開。
 
 ## Stop／pause／恢復

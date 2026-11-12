@@ -9,6 +9,7 @@ import threading
 import time
 import uuid
 from .live_dashboard import DashboardService
+from .stage_timing import StageTiming
 from ..capture.contracts import SYNTHETIC_UDP
 from ..capture.runtime import create_session,RuntimeLedger,validate_grid,finalize_capture
 from ..capture.synthetic_peer import ProtocolPeer
@@ -20,6 +21,7 @@ from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,l
 from ..checkpoint import source_identity
 from scripts.helix_host.profiles import validate_plan
 
+STATUS_FLUSH_SECONDS=5.0
 
 def service_config(root,profile_plan,binary,*,max_frames=12,max_tbs=12,duration=150,idle=45,
                    bind='127.0.0.1',port=0,cert=None,key=None,allowed_hosts=None,admission_started_ns=None):
@@ -74,6 +76,7 @@ class RuntimeCoordinator:
         self.ready_ns=None;self.ready_event=threading.Event();self.complete_event=threading.Event()
         self.stop_reason=None;self.peer_closed=False;self.closed=False
         self.checkpoint_callback=checkpoint_callback
+        self.timing=StageTiming()
         archives=[]
         for name,digest in config['source_sha256'].items():
             if not name.startswith('HELIX_REALTIME_SISO_ISAC/'):continue
@@ -131,7 +134,8 @@ class RuntimeCoordinator:
             credentials_file=str(self.root/'dashboard/CREDENTIALS.json'),pid=os.getpid(),
             process_identity=process_identity(os.getpid()),hardware_accessed=False,rf_operations=0,
             result=self._result_status() if terminal else None))
-        if changed and self.checkpoint_callback:self.checkpoint_callback()
+        if changed and self.checkpoint_callback:self.timing.call('checkpoint',self.checkpoint_callback)
+        atomic_json(self.root/'HOST_STAGE_TIMING.json',self.timing.snapshot())
 
     def observe_display(self,event):
         if self.child is not None and self.child.poll() is None and self.first_onload is None:
@@ -194,38 +198,42 @@ class RuntimeCoordinator:
             terminal=load(self.run_root/'native_run/NATIVE_RECEIPT.json')
             if self.child.returncode or terminal['status']!='COMPLETE':raise RuntimeError('native terminal fault: '+str(terminal))
         progress=False
-        encoded=self.encoder.collect(wait=False) if not self.sealed else None
+        encoded=self.timing.call('encoder.collect',lambda:self.encoder.collect(wait=False),ordinal=self.encoder.submitted-1) if not self.sealed else None
         if encoded is not None:
-            self.ledger.publish_frame(encoded);self.note('RUNTIME_FRAME_ADMITTED',encoder_job=descriptor(encoded),grids_admitted=self.ledger.count);progress=True
+            self.timing.call('ledger.publish_frame',lambda:self.ledger.publish_frame(encoded),ordinal=self.encoder.submitted-1)
+            self.note('RUNTIME_FRAME_ADMITTED',encoder_job=descriptor(encoded),grids_admitted=self.ledger.count);progress=True
         if not self.sealed and self.encoder.pending is None:
             latest=self.dashboard.pipeline.camera.status()['latest']
             last=latest['host_received_monotonic_ns'] if latest else self.ready_ns
             idle=(time.monotonic_ns()-last)/1e9>=self.config['idle_seconds']
             if self.encoder.submitted>=self.config['max_frames'] or self.encoder.submitted_tbs>=self.config['max_tbs'] or self.input_rejection or idle:
-                self.encoder.finish();self.ledger.seal();self.sealed=True;self.dashboard.pipeline.camera.seal_host_input()
+                self.timing.call('encoder.seal',self.encoder.seal);self.ledger.seal();self.sealed=True;self.dashboard.pipeline.camera.seal_host_input()
                 self.note('RUNTIME_INPUT_SEALED',frames=self.encoder.submitted,grids=self.ledger.count,reason='idle' if idle else 'finite budget')
                 self.persist('DRAINING')
             elif self.ledger.count-len(self.decoder.rows)<2:
                 frame=self.dashboard.pipeline.camera.take_pending()
                 if frame is not None:
-                    try:self.encoder.publish(frame)
+                    try:self.timing.call('encoder.publish',lambda:self.encoder.publish(frame),ordinal=self.encoder.submitted)
                     except EncoderBudget as error:
                         self.input_rejection=dict(frame=descriptor(frame),reason=str(error));atomic_json(self.root/'WHOLE_FRAME_BUDGET_REJECTION.json',self.input_rejection)
                     progress=True
+        if self.sealed and not self.encoder.complete:
+            if self.timing.call('encoder.collect_finish',self.encoder.collect_finish) is not None:
+                self.note('ENCODER_PROCESS_TERMINAL');progress=True
         ordinal=self.decoder.submitted
         if ordinal<self.ledger.count and self.decoder.in_flight<2 and (self.run_root/f'native_run/Grid_{ordinal}.json').exists():
-            item=validate_grid(self.root/'RUNTIME_SESSION.json',ordinal)
-            self.decoder.publish(DecodeSource(item['capture_id'],item['source_kind'],item['raw'],item['expected_tb_post_decode']['sha256'],
-                item['expected_jpeg_post_decode'],item['expected_frame_id'],item['expected_p0_chunk_index']));progress=True
-        observation=self.decoder.collect(wait=False)
+            item=self.timing.call('runtime.validate_grid',lambda:validate_grid(self.root/'RUNTIME_SESSION.json',ordinal),ordinal=ordinal)
+            self.timing.call('decoder.publish',lambda:self.decoder.publish(DecodeSource(item['capture_id'],item['source_kind'],item['raw'],item['expected_tb_post_decode']['sha256'],
+                item['expected_jpeg_post_decode'],item['expected_frame_id'],item['expected_p0_chunk_index'])),ordinal=ordinal);progress=True
+        observation=self.timing.call('decoder.collect',lambda:self.decoder.collect(wait=False),ordinal=len(self.decoder.rows))
         if observation is not None:
             ordinal=len(self.decoder.rows)-1;self.dashboard.submit(observation);progress=True
             self.note('RX_GRID_VALIDATED',ordinal=ordinal,frame_id=observation.frame_id,frame_state=observation.frame_state)
             if on_observation:on_observation(observation)
             self.check_stop()
-            atomic_json(self.run_root/f'CREDIT_{ordinal}.json',dict(schema='HELIX_NATIVE_CREDIT_V1',ordinal=ordinal,decision='CONSUMED',
+            self.timing.call('native.credit',lambda:atomic_json(self.run_root/f'CREDIT_{ordinal}.json',dict(schema='HELIX_NATIVE_CREDIT_V1',ordinal=ordinal,decision='CONSUMED',
                 config_sha256=descriptor(self.run_root/'CONFIG.json')['sha256'],raw_sha256=observation.raw_sha256,
-                decode_job_id=observation.acquisition_id,decoder_ack=descriptor(self.root/f'decoder/ipc/ACK_{ordinal:03d}.json')))
+                decode_job_id=observation.acquisition_id,decoder_ack=descriptor(self.root/f'decoder/ipc/ACK_{ordinal:03d}.json'))),ordinal=ordinal)
         return progress
 
     def stop_native(self):
@@ -248,9 +256,9 @@ class RuntimeCoordinator:
         if self.peer.rx_enabled or self.peer.error:raise RuntimeError('synthetic peer cleanup/error: '+str(self.peer.error))
         self.peer.__exit__(None,None,None);self.peer_closed=True
         if self.ledger.count:
-            finalize_capture(self.root/'RUNTIME_SESSION.json',self.run_root/'native_run/NATIVE_RECEIPT.json',self.run_root/'EMULATOR_RECEIPT.json',
-                self.root/'encoder/ENCODE_RECEIPT.json',self.root/'CAPTURE_INPUT.json')
-            self.decoder.finish(capture_input=self.root/'CAPTURE_INPUT.json')
+            self.timing.call('runtime.finalize_capture',lambda:finalize_capture(self.root/'RUNTIME_SESSION.json',self.run_root/'native_run/NATIVE_RECEIPT.json',self.run_root/'EMULATOR_RECEIPT.json',
+                self.root/'encoder/ENCODE_RECEIPT.json',self.root/'CAPTURE_INPUT.json'))
+            self.timing.call('decoder.finish',lambda:self.decoder.finish(capture_input=self.root/'CAPTURE_INPUT.json'))
         else:
             self.decoder.finish_empty(native_receipt=self.run_root/'native_run/NATIVE_RECEIPT.json',
                 peer_receipt=self.run_root/'EMULATOR_RECEIPT.json',encoder_receipt=self.root/'encoder/ENCODE_RECEIPT.json')
@@ -319,18 +327,23 @@ class RuntimeCoordinator:
         try:
             self.prepare()
             if on_ready:on_ready(self)
-            persist_at=time.monotonic()
-            while not self.sealed or len(self.decoder.rows)<self.ledger.count:
+            self.persist('RUNNING');persist_at=time.monotonic()+STATUS_FLUSH_SECONDS
+            while not self.sealed or not self.encoder.complete or len(self.decoder.rows)<self.ledger.count:
                 self.check_stop()
                 if (time.monotonic_ns()-self.ready_ns)/1e9>=self.config['duration_seconds']:
                     self.request_stop('active duration bound');self.check_stop()
                 progress=self.step(on_observation)
-                if time.monotonic()>=persist_at:self.persist('DRAINING' if self.sealed else 'RUNNING');persist_at=time.monotonic()+1
+                if time.monotonic()>=persist_at:
+                    self.timing.call('persist',lambda:self.persist('DRAINING' if self.sealed else 'RUNNING'));persist_at=time.monotonic()+STATUS_FLUSH_SECONDS
                 if not progress:self.cancel.wait(.005)
             self.finish_capture()
             if on_monitoring:on_monitoring(self)
+            persist_at=time.monotonic()+STATUS_FLUSH_SECONDS
             while monitor and (time.monotonic_ns()-self.ready_ns)/1e9<self.config['duration_seconds']:
-                self.check_stop();self.persist('MONITORING');self.cancel.wait(.2)
+                self.check_stop()
+                if time.monotonic()>=persist_at:
+                    self.persist('MONITORING');persist_at=time.monotonic()+STATUS_FLUSH_SECONDS
+                self.cancel.wait(.2)
         except (DecoderStopped,EncoderStopped):self.stopped=True
         except BaseException as problem:
             error=problem;self.failure=f'{type(problem).__name__}: {problem}'

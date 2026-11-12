@@ -26,3 +26,5 @@
 - 2026-11-13：服務可在有限資料完成後留MONITORING，preview upload明示TX INPUT CLOSED；正常空END是0 CRC evaluation且無REPLAY_MANIFEST，不冒充資料PASS。root resource status與processing result分開，cleanup不足保持UNKNOWN。
 - 2026-11-13：HTTPS QA走正式getUserMedia／capture／upload UI，使用Chrome假裝置與單一leaf SPKI allowlist；另以Python SSL驗CA／SAN及未信任CA拒絕。沒有系統／手機trust安裝，Host連自身LAN IP不等於實體手機驗收。
 - 2026-11-13：display receipts獨立有界ledger保留1024筆，每個HTTP request使用自己的accepted event，避免後續preview擠掉紀錄或並發callback錯綁。原frame16的未知未顯示原因不因此宣告修復。
+- 2026-11-13：先量測Host stage／CPU與每個atomic write的file／directory fsync，不以未覆蓋DMRS的舊job timing推定DSP瓶頸；保留完整來源SHA核對與durability。狀態snapshot每5秒保存，phase transitions及source／IPC／交易證據仍立即保存。
+- 2026-11-13：encoder END_INPUT與實際程序退出拆開，coordinator在drain期間繼續decoder及credits；最終成功仍要求worker accepted_count與OS terminal。serial finish介面相容，stop／deadline／失敗優先保留。

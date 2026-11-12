@@ -13,7 +13,7 @@
 | R1 Conducted bounded session | 未授權／未執行 | 新 session/BOOT/recovery、明確時長與 TX/RX 上限、停止契約 |
 | R2 OTA Camera＋fan sensing | 未授權／未執行 | 真實 live video／RF bypass、phase qualification、fan 四階段與實測 metrics |
 
-下一個可自主工作：先用已存Host／MATLAB事件剖析source validation、encode／decode／DMRS／保存與blocking cleanup各階段，確認效能分母，再改善有界資料路徑／DSP重用與spool／身分管理。runtime coordinator／HTTPS／start/status/stop/pause已通過，max12／14與RF metadata限制仍在，尚非continuous RF。詳見 [RUNTIME_SERVICE.md](RUNTIME_SERVICE.md)、[DECODER_SESSION.md](DECODER_SESSION.md) 與 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。不能直接把第三框塞進現有physical P3 adapter。
+下一個可自主工作：根據已保存的stage／DMRS／fsync量測，稽核source／admission／ACK／credit的durability與crash recovery順序，設計可復原的有界durable IPC提交候選，先做Host故障注入及同批次payload／stop回歸再量測。encoder非阻塞drain、五秒snapshot與157項Host/network已通過；尚無穩態live video保證，max12／14與RF metadata限制仍在。詳見 [HOST_PERFORMANCE.md](HOST_PERFORMANCE.md)、[RUNTIME_SERVICE.md](RUNTIME_SERVICE.md)、[DECODER_SESSION.md](DECODER_SESSION.md) 與 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。不能直接把第三框塞進現有physical P3 adapter。
 
 下一次 RF 以前，至少先提供可審查的固定 candidate source／binary identity、測試報告與單一有界操作提案。RF 許可不會由 Host 測試或 goal mode 自動取得。教授 demo 的最終 RF 指令尚未存在，當前 runbook 明確限 Host。
 

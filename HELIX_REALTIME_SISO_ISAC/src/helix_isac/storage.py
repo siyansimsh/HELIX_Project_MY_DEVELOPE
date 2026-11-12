@@ -1,13 +1,27 @@
 """Atomic local artifacts and explicit source identity."""
 from __future__ import annotations
+from contextlib import contextmanager
+from contextvars import ContextVar
 import hashlib
 import json
 import os
 from pathlib import Path
 import tempfile
+import time
 
 PROJECT = Path(__file__).resolve().parents[2]
 REPO = PROJECT.parent
+_atomic_observer = ContextVar('helix_atomic_write_observer', default=None)
+
+
+@contextmanager
+def observe_atomic_writes(observer):
+    """Attribute durable write phases to the current controller thread/stage."""
+    token = _atomic_observer.set(observer)
+    try:
+        yield
+    finally:
+        _atomic_observer.reset(token)
 
 
 def sha256(path: Path) -> str:
@@ -39,6 +53,15 @@ def checked(item: dict, root: Path | None = None, size: int | None = None) -> Pa
 
 
 def atomic_bytes(path: Path, data: bytes, mode: int = 0o600) -> None:
+    observer = _atomic_observer.get()
+    began = time.monotonic_ns() if observer else None
+    phases = {}
+    complete = False
+    def operation(name, action):
+        if observer is None:return action()
+        start = time.monotonic_ns()
+        try:return action()
+        finally:phases[name] = time.monotonic_ns() - start
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
     try:
@@ -46,16 +69,19 @@ def atomic_bytes(path: Path, data: bytes, mode: int = 0o600) -> None:
         with os.fdopen(fd, 'wb') as stream:
             stream.write(data)
             stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
+            operation('file_fsync_ns', lambda: os.fsync(stream.fileno()))
+        operation('replace_ns', lambda: os.replace(temporary, path))
         directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
-            os.fsync(directory)
+            operation('directory_fsync_ns', lambda: os.fsync(directory))
         finally:
             os.close(directory)
+        complete = True
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+        if observer:
+            observer(dict(bytes=len(data),wall_ns=time.monotonic_ns()-began,status='PASS' if complete else 'FAILED',**phases))
 
 
 def atomic_json(path: Path, value: dict) -> None:

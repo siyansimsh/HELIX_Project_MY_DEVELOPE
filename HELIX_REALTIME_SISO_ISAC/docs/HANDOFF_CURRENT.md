@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T04:46:09.802213+08:00；狀態：**ACTIVE**；generation：`20261113T044609_ef93c844`。
+更新：2026-11-13T05:05:00.252395+08:00；狀態：**ACTIVE**；generation：`20261113T050500_04a2bf8d`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact 4.900 GHz / 30 kHz SISO ISAC：有限Host runtime service／HTTPS／pause-resume已驗證，接續分階段效能與長期有界資料路徑
+目前目標：Exact4.900 GHz／30kHz SISO ISAC：Host timing／非阻塞encoder drain已驗證，接續可復原的有界durable IPC與長期stream
 
 已完成：
 
@@ -68,6 +68,14 @@
 - 共用coordinator指定故障保留EXPECTED FAILED；0 data jobs、native first_error／cleanup_error空、RX disabled與所有child matching terminal；不是CRC失敗
 - onload獨立1024筆ledger避免一般256-event ring擠出，每個HTTP request綁自身accepted event；retention與強制並發交錯回歸通過。合法大JPEG在JOB staging前整張budget拒絕
 - 最新148/148 Host/network通過；registry152 rows均terminal，另核對4個supervisor／18個child witnesses與6組執行source archives；80個shared hashes與6歷史descriptors不變，新RF／部署／板卡命令各0
+- 共用RuntimeCoordinator／HTTPS／CLI／pause-resume本機恢復commit 4d981248bd115728683481ab654c33580ac8c192 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 保存基線與兩個新HTTPS run的stage profile，按ordinal／同clock配對；舊DMRS缺測標METHOD_NOT_COVERED，完整來源warm-cache離線profile不冒充原production timing
+- 新增有界stage wall／thread CPU及context-local file／directory fsync計時；原SHA核對、atomic rename及全部durable writes保留，fsync錯誤仍傳遞且舊檔不被取代
+- encoder seal／collect_finish拆開，保留serial finish；新HTTPS末筆ordinal5在END之後提交／驗證且早於encoder實際terminal，drain期間繼續decoder及credits
+- 新HTTPS6 CRC／6 frame／6onload、11角色／CA／SAN／TLS checks；多TB另9 CRC／3 frame／3onload；Chrome仍為假鏡頭，無physical camera／remote phone驗收
+- 實際CLI stop發生於encoder sealed／still-running／not-complete，1 grid CRC成功保留且四child matching terminal；新正常空END為0 jobs／0 CRC evaluation／priming1、無REPLAY_MANIFEST
+- 觀測203次atomic writes共28.547818660s，其中file fsync19.095872665s及directory fsync9.327651194s；狀態snapshot改每5秒、phase／source／IPC／ACK／credit仍立即durable，不宣稱穩態增益
+- 最新157/157 Host/network通過；registry171 rows均terminal、另核對3 supervisor／19 child matching witnesses與5 source archives；80 shared hashes／6歷史descriptors不變，新RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -138,18 +146,30 @@
 - Finite HTTPS Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_HTTPS_HOST_METRICS_001.json`
 - Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_029.json`
 - Coordinator source/history/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_FINAL_AUDIT_001.json`
+- 保存基線stage profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_BASELINE_001.json`
+- 新增計時HTTPS profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_INSTRUMENTED_001.json`
+- 完整drain／fsync profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_DRAIN_001.json`
+- Host comparison／drain交錯：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_ANALYSIS_001.json`
+- 新HTTPS假鏡頭integration：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_https_001/SERVICE_QA_RECEIPT.json`
+- 新HTTPS安全與TLS checks：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_https_001/HTTPS_ACCESS_TESTS.json`
+- 新有限Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_HOST_METRICS_001.json`
+- 新多TB同批次display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_MULTITB_DISPLAY_001.json`
+- 實際drain期間CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_stop_001/RUNTIME_RECEIPT.json`
+- 新正常空END：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_empty_001/EMPTY_END_TEST.json`
+- 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_030.json`
+- 來源／歷史／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
 - 有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝
-- Host效能尚不足以宣稱穩態live video：新HTTPS run7251 JPEG bytes／6frames在35.729517353s驗證完成，含暖機、不含process startup；需分開source重驗、encoder／decoder／DMRS／保存與blocking cleanup耗時
+- Host效能仍不足以宣稱穩態live video：新的6frames／7461 JPEG bytes在34.775026512s驗證，僅單次不同資料；203筆被觀測atomic writes的28.548s含startup／處理／收尾，fsync占99.56%，不可與processing window混用或推定磁碟硬體根因。durable IPC批次提交／有界writer尚未實作
 - 每session最多12 TB／12 frame slots，static native最多14 measured／window2；尚無無限stream／session rollover與超counter限制的RTL／timing契約。Camera spool256張／64MiB與onload ledger1024筆仍為有界session預算
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收
 
-下一個安全動作：先讀coordinator_https_001的RUNTIME_EVENTS／encoder ENCODE_RECEIPT／decoder PERSISTENT_EVENTS實際欄位，建立各自clock內的分階段耗時與分母，分開source validation、MATLAB DSP／DMRS／save及parent blocking cleanup；依證據改善有界管線／評估DSP重用。不得跨clock相減推RF延遲，不重跑claims；仍限Host／loopback，無RF／部署／板卡命令授權。
+下一個安全動作：先讀HOST_PERFORMANCE.md、COORDINATOR_DRAIN_ANALYSIS_001與FINAL_AUDIT，稽核source／admission／ACK／credit的durability及crash recovery順序，設計可復原的有界durable IPC提交候選；先Host故障注入、同批次payload與stop回歸，再量測。保留完整SHA／final reconciliation；仍max12 TB，無RF／部署／板卡命令授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
