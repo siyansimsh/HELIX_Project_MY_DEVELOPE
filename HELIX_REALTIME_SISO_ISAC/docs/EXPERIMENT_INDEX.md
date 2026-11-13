@@ -1108,7 +1108,7 @@ Fresh synthetic FCG1/full FFT/RXR1/serializer/owner/original MAC simulation. Det
 
 ## Full configured FFT and original TX/RX MAC OOC
 
-One synthesis; two same-DCP reviews; no new XSim/CRC/RF. Post-mapping query failures preserved while complete inventory/type/INIT stays identical. Details: [FULL_MAC_XGMII_SYNTHESIS.md](FULL_MAC_XGMII_SYNTHESIS.md). Reference PHY clocks differ from the one-clock model; physical identity, routing and RF remain unqualified.
+One synthesis; two same-DCP reviews; no new XSim/CRC/RF. Post-mapping query failures preserved while complete inventory/type/INIT stays identical. Details: [FULL_MAC_XGMII_SYNTHESIS.md](FULL_MAC_XGMII_SYNTHESIS.md). Reference RX uses a recovered PHY clock; subsequent source audit found `clk=phy_tx_clk`. Actual P3 clock identity, routing and RF remain unqualified.
 
 | Evidence | Scope/status | Bytes | SHA-256 |
 |---|---|---:|---|
@@ -1116,8 +1116,32 @@ One synthesis; two same-DCP reviews; no new XSim/CRC/RF. Post-mapping query fail
 | [First same-DCP diagnostic review](../results/configured_mac_cdc_review_001/FULL_MAC_DCP_REVIEW.json) | FAILED unused hierarchy clock alias check;372partial net witnesses | 5009 | `3aefc4c245fd88006754d5b6656c08a33fb6b801ddd564f3f2e6c07b0a05fae1` |
 | [Completed same-DCP scoped review](../results/configured_mac_cdc_review_002/FULL_MAC_DCP_REVIEW.json) | PASS371nets /1254C-pins /1949sources /2374destinations | 13917 | `de2973d59c9c7beadc194cc6591ffcb9341b65b669ba1e5e751d8bdecc68dd78` |
 | [Mapped resources and INIT/warnings](../results/configured_mac_synth_validation_001/FULL_MAC_MAPPING_SUMMARY_001.json) | 15799LUT /30753FF /74BRAM /36DSP;14warnings retained | 48335 | `c20f2f41f8ede35ed80386ec55a2648dc87e18dffd7af79f03eb23fc0614e90c` |
-| [Reference versus model MAC clocks](../results/configured_mac_synth_validation_001/MAC_CLOCK_BOUNDARY_CONTRACT_001.json) | Actual P3 relationship UNKNOWN; native TERM/error CDC contract needed | 2560 | `ad600ae8fda4d473d14faf62f20a6b175ad4ad2252c6d1eaf353abaf0970f816` |
+| [Reference versus model MAC clocks](../results/configured_mac_synth_validation_001/MAC_CLOCK_BOUNDARY_CONTRACT_001.json) | Historical port-name audit; subsequent source alias correction below; actual P3 UNKNOWN | 2560 | `ad600ae8fda4d473d14faf62f20a6b175ad4ad2252c6d1eaf353abaf0970f816` |
 | [User-requested .gen inspection](../results/configured_mac_synth_validation_001/P3_GEN_INSPECTION_001.json) | 9XML sd_fec@2018.04;186project gen files /noDCP,HWH; block not resolved | 13608 | `3784ed73a4fa3dee02113178e28be71e7c933c037b3a45248188e7682eb4318b` |
 | [Host regression067](../results/HOST_NETWORK_TESTS_067.json) | PASS473/473 exact pre/post431 source map | 252 | `f31a827846df7972055738d531dff3db1a89a73d2d11d644e2a1ea74942dec55` |
 | [Full MAC final source/process audit](../results/FULL_MAC_SYNTH_FINAL_AUDIT_001.json) | PASS431sources /588terminal /6matching waits | 87745 | `2211beff3ea49d9587ef351aa63a19ac21e7b528c539b6e471bb4954973002b2` |
 | [Final full MAC source seal](../results/configured_mac_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json) | Actual synthesis/review method versions separately archived | 197453 | `4d1244ae6c2b0110736207a20bd3a1ae43b66ebf712b189c4fb3a05958dcdc09` |
+
+## Actual SD-FEC checkout and one read-only P3 retry
+
+License checkout and pinned routed DCP open succeeded. Boundary query failed on raw-name object handling; FAILED receipts retained. Correction is verified only in an offline API model. Original one-retry budget consumed; extra read-only open awaits explicit authority. Reference source declares `clk=phy_tx_clk`; actual P3 clock identity remains UNKNOWN. Observer draft is uncompiled and not integrated. Details: [SDFEC_P3_DIAGNOSTIC.md](SDFEC_P3_DIAGNOSTIC.md). No synthesis/XSim/CRC/RF/board/deployment/NIC operations.
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Initial lmutil ELF-loader failure, no checkout started](../results/sdfec_license_diagnostic_001/DIAGNOSTIC_FAILURE.json) | LMUTIL_NOT_STARTED_MISSING_ELF_INTERPRETER | 862 | `235fd4bb10068829ecf6a1f72f6add2f6afbcd0772bd9024cbd322db86a180ba` |
+| [Actual SD-FEC checkout diagnosis in explicit child context](../results/sdfec_license_diagnostic_002/LICENSE_DIAGNOSTIC.json) | LMDIAG_PERMITTED_READY_FOR_SINGLE_READ_ONLY_P3_RETRY | 9866 | `0f1d0a60c9b5e61016483c5001e08737ed4be2290aa2255b2e44e81243611e4e` |
+| [Only authorized P3 retry: open succeeded, query method failed](../results/p3_boundary_query_002/P3_BOUNDARY_RECEIPT.json) | FAILED | 4189 | `7127cfa8f2085491a0cdbb277dfb6b50afa7bca6194dc7a4ef7c633cd196e510` |
+| [Typed-object inventory contract mock, not Vivado](../results/sdfec_license_diagnostic_002/query_contract_mock_002/QUERY_CONTRACT_QA.json) | PASS | 4749 | `9ef6aa4cdb57f7b3048f902faff5e68e2fbf6dc6694b307f946fa8ca0c04cf73` |
+| [Concrete corrected query awaiting extra one-open authority](../results/sdfec_license_diagnostic_002/P3_QUERY_CORRECTION_PLAN.json) | CORRECTION_MOCK_VERIFIED_AWAITING_ADDITIONAL_OPEN_AUTHORIZATION | 2233 | `cdc12f6699ea3e5f2ff5e28ebf74406f102e5fc706515142b2cb1c0a54c9209d` |
+| [SD-FEC/P3 diagnostic and reference alias summary](../results/sdfec_license_diagnostic_002/DIAGNOSTIC_SUMMARY.json) | LICENSE_VALID_AND_P3_OPEN_SUCCEEDED_BOUNDARY_QUERY_METHOD_FAILED | 3797 | `2e8e49522d46aa8ea4254b11b05f7365ecc922d6869932d0403d0d72540c6db9` |
+| [Host regression068 477/477](../results/HOST_NETWORK_TESTS_068.json) | PASS | 252 | `660d0f90526612ebc8de0fc6fb914c621397f8151eda19fd48a4b955270c9383` |
+| [SD-FEC/P3 diagnostic final source/process audit](../results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_001.json) | PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE | 83881 | `d6cc8dd3ec6ebf9a93710208a4caab3d79e7987b1a04c4d4c4ac35c3a8d6417d` |
+| [Current source seal including uncompiled observer WIP](../results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 196517 | `48c67c5a6b820f87d907e0bd7c07d790246850418d2c03890d8f2355e746d580` |
+
+Final source seal after test-file whitespace cleanup; prior Host068/audit001 remain historical. No extra P3 open.
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Final Host069 477/477 after test-file whitespace cleanup](../results/HOST_NETWORK_TESTS_069.json) | PASS | 252 | `660d0f90526612ebc8de0fc6fb914c621397f8151eda19fd48a4b955270c9383` |
+| [Final diagnostic source/process audit002](../results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_002.json) | PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE | 83889 | `284125564722df775be607cf7f3ff842634f2857a16838d08c6c02cb7fcce05b` |
+| [Final current source seal002, observer remains uncompiled WIP](../results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json) | PINNED | 197465 | `52f5c670eba6520e8f075376612db2379efb8ae8cf18db2821c33c10c1fa0bee` |

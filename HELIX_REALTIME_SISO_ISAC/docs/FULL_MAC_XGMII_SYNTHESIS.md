@@ -30,14 +30,14 @@ CDC Critical0；保留CDC-6 Warning1、CDC-15 Warning12與CDC-3 Info26。WNS+0.0
 
 ## 實際 MAC clocks 與下一步
 
-Reference `udp_stack_64b_top.v` 的MAC分別使用`phy_rx_clk`、`phy_tx_clk`、logic `clk`；新wrapper刻意要求三者同`udp_clk`。P3實際routed clock net是否相同／相關仍UNKNOWN。整合前須由同一pinned P3 DCP證明identity，或設計native-TX-domain TERM/error observer及有界CDC；不得直接以logic clock取樣不相關的XGMII domain。模型watchdog不能觀察整個clock停止，原native12TB／25ms gates不變。
+Reference `udp_stack_64b_top.v` 的MAC ports分別使用`phy_rx_clk`、`phy_tx_clk`、logic `clk`，但後續source稽核查到直接宣告`wire clk=phy_tx_clk;`；不能按port名字推導TX／logic跨域。新wrapper刻意要求三者同`udp_clk`，RX recovered domain仍待physical整合。P3實際routed clock net是否相同／相關仍UNKNOWN。整合前須由同一pinned P3 DCP證明identity，再決定是否需要native-TX-domain observer／CDC；目前observer僅WIP、未編譯或整合。模型watchdog不能觀察整個clock停止，原native12TB／25ms gates不變。
 
-`MAC_CLOCK_BOUNDARY_CONTRACT_001.json` 保存此source邊界。下一個可自主工作是native MAC TX/logic clock間TERM/error觀測契約、不同phase/rate/reset/timeout下的離線驗證，以及physical SDK／immutable endpoint契約。實板base map、clock/reset、整板TX修補保留、PNR、continuous RF video與phase-qualified fan RD仍待完成；板卡／部署／RF／NIC變更需要當次明確授權。
+`MAC_CLOCK_BOUNDARY_CONTRACT_001.json` 保留先前按port名稱的audit時間點；新增alias與[SD-FEC/P3診斷](SDFEC_P3_DIAGNOSTIC.md)分開記錄。接續工作為actual boundary、physical SDK／immutable endpoint契約；只有證實不同domain才整合額外CDC。實板base map、clock/reset、整板TX修補保留、PNR、continuous RF video與phase-qualified fan RD仍待完成；板卡／部署／RF／NIC變更需要當次明確授權。
 
 ## 依使用者提示檢查 .gen
 
 已唯讀檢查repository根目錄`.gen`及`HELIX/HELIX.gen`：前者9份`sd_fec_probe.xml`皆宣告`sd_fec@2018.04`，沒有DCP；後者186個files內無DCP／HWH。35份XCI與9份probe XML均保存SHA pins。未找到可解除先前P3 open_checkpoint阻擋，或可替代同一pinned P3 routed boundary的證據。
 
-`P3_GEN_INSPECTION_001.json` 分類`INSPECTED_LICENSE_BLOCK_NOT_RESOLVED`。本輪沒有改license／vendor metadata，也沒有在相同條件下重試P3 query。較舊research HWH仍只作metadata；目前完整FFT/MAC OOC能開啟，不能推論SD-FEC的P3 DCP已能開啟。
+`P3_GEN_INSPECTION_001.json` 原分類`INSPECTED_LICENSE_BLOCK_NOT_RESOLVED`保持為歷史觀察。後續使用者授權的獨立診斷已確認本機license可checkout，且明確指定license的子程序成功開啟原pinned P3 DCP；接點query隨後因Tcl object型別錯誤中止。原一次重試已用完，修正diff及離線contract測試已備妥，額外一次唯讀query待授權。詳見[最新診斷](SDFEC_P3_DIAGNOSTIC.md)；較舊HWH仍只作metadata，未改license或vendor。
 
 完整pins見 [EXPERIMENT_INDEX.md](EXPERIMENT_INDEX.md)，恢復讀 [HANDOFF_CURRENT.md](HANDOFF_CURRENT.md)。

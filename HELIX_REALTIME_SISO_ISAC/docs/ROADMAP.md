@@ -15,9 +15,9 @@
 | R1 Conducted bounded session | 未授權／未執行 | 新 session/BOOT/recovery、明確時長與 TX/RX 上限、停止契約 |
 | R2 OTA Camera＋fan sensing | 未授權／未執行 | 真實 live video／RF bypass、phase qualification、fan 四階段與實測 metrics |
 
-最新[完整FFT／MAC OOC](FULL_MAC_XGMII_SYNTHESIS.md)已映射FCG1／原FFT／RXR1／owner及原TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、blackbox0。同DCP371接線、1254個actual C-pin clocks、26first-stage／10bounded buses／1949actual source bits與53437 cells不變已驗證。473/473 Host tests，431source pins／588terminal registry／owned0；一次synthesis、兩次同DCP review，原post-DCP query failures保留。Model WNS+.041／WHS+.033、415input/666output無IOdelay與13 CDC warnings不授予physical資格。
+最新[完整FFT／MAC OOC](FULL_MAC_XGMII_SYNTHESIS.md)已映射FCG1／原FFT／RXR1／owner及原TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、blackbox0。同DCP371接線、1254個actual C-pin clocks、26first-stage／10bounded buses／1949actual source bits與53437 cells不變已驗證。原Host067為473/473、431source pins／588terminal registry／owned0；本次診斷後Host068為477/477，詳細pins見最新診斷audit；一次synthesis、兩次同DCP review，原post-DCP query failures保留。Model WNS+.041／WHS+.033、415input/666output無IOdelay與13 CDC warnings不授予physical資格。
 
-下一個可自主工作：MAC TX-native TERM/error與logic-clock之間的有界觀測／CDC契約與離線驗證，另準備physical SDK／immutable endpoint契約。Reference MAC的phy_rx_clk／phy_tx_clk／logic clk與目前model同clock差異已保存，須取得actual P3 identity或做合格的CDC。P3 DCP仍受先前sd_fec開啟限制；本輪已依提示檢查root與HELIX專案.gen，9probe XML仍宣告feature、無可用pinned P3替代物，沒有重試或改vendor/license。待可用context才query同一pinned DCP，保留TX修補；不得用舊HWH/reference Tcl取代actual boundary。Native12TB／25ms、實板／RF授權門檻維持，continuous video／fan RD未完成。
+最新[SD-FEC/P3診斷](SDFEC_P3_DIAGNOSTIC.md)已確認實際checkout通過，原pinned P3 DCP唯讀open成功；接點query因Tcl object型別錯誤中止，原一次重試已用完。修正diff及完整query的離線typed-object contract測試通過，額外一次唯讀open仍待使用者授權。Reference source另查到`wire clk=phy_tx_clk;`，故TX／logic不同port名稱不證明跨域；observer草稿未編譯或整合，先核對actual P3 net identity再決定CDC。SDK／immutable endpoint／overlay可繼續準備，不用舊HWH/reference Tcl取代actual boundary。Native12TB／25ms、實板／RF授權門檻維持，continuous video／fan RD未完成。
 
 下一次 RF 以前，至少先提供可審查的固定 candidate source／binary identity、測試報告與單一有界操作提案。RF 許可不會由 Host 測試或 goal mode 自動取得。教授 demo 的最終 RF 指令尚未存在，當前 runbook 明確限 Host。
 

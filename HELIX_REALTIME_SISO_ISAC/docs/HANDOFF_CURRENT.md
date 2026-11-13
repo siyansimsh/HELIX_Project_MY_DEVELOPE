@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T17:41:16.387106+08:00；狀態：**ACTIVE**；generation：`20261113T174116_2bcfbb4f`。
+更新：2026-11-13T18:11:36.347693+08:00；狀態：**ACTIVE**；generation：`20261113T181136_457f9732`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：完整FCG1/FFT/TX-RX MAC OOC與scoped review、473 Host tests完成；接續native MAC clock CDC／physical SDK準備
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：完整FCG1/FFT/MAC OOC與477 Host tests完成；SD-FEC checkout/P3唯讀open成功，actual boundary query修正已備妥，額外一次查詢待授權
 
 已完成：
 
@@ -237,6 +237,14 @@
 - 同DCP scoped review002 PASS：26first-stage/10timed buses/71receiving FF，1949actual source FF、1963timed destinations含14alias、411GND/VCC覆蓋2374destinations；53437cell/type/INIT rows不變。11INIT0 FDPE與312warned output bits保持INIT0，14warnings保留。Critical0仍有CDC6x1/CDC15x12；modelWNS+.041/WHS+.033、415input/666output無IOdelay，physical未合格。
 - 依使用者提示唯讀查root.gen及HELIX/HELIX.gen：9sd_fec_probe XML均宣告sd_fec@2018.04，project.gen186files/35XCI、無DCP/HWH；未取得解除P3開啟阻擋的證據，沒有重試P3/改license/vendor。Reference MAC以phy_rx_clk/phy_tx_clk/logic clk分別接線，actual P3關係UNKNOWN，已存MAC_CLOCK_BOUNDARY_CONTRACT。
 - Host067完整473/473 PASS、pre/post431sources一致；FULL_MAC_SYNTH_FINAL_AUDIT_001核對588registry均STOPPED_WITNESSED/6matching waits/owned0。shared80/歷史6/protected dirty3/P3-guard-native/inherited14posthashes不變；新XSim/CRC/RF/部署/板卡/NIC0，goal ACTIVE。
+- 完整FCG1／FFT／TX-RX MAC OOC與同DCP review本機恢復commit b167ce87726bedca920e7f9007a2c2b8b34b6fca 已保存，14檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 依本次明確授權完成SD-FEC唯讀診斷：沿用成功Vivado2022.2 launcher/settings，lab609/HOME及child-only explicit XILINXD_LICENSE_FILE；feature2027.08/permanent/uncounted、START已生效、Host ID實際吻合。沒有公開完整license/signature/Host ID、改license或其他程序環境。
+- 初次lmutil在FlexNet尚未開始前因缺ELF interpreter失敗，原root保留；以現有GNU loader載入原binary後lmdiag rc0/TS_OK checkout permitted。沒有安裝套件或系統symlink，不能將loader問題分類成缺feature；原失敗context的唯一根因仍UNKNOWN。
+- 只執行一次已授權P3重試，新root p3_boundary_query_002：原/copy DCP550d367c…不變，actual open_checkpoint完成並進入after_read/before_boundary_query，SD-FEC阻擋於目前explicit child context已解除。隨後Tcl把raw name交給property API而FAILED rc1；get_cells count guard通過，不是TX hierarchy不存在的證據，TX_BEFORE只有header。
+- P3 typed handle修正與具體diff已備妥：render後排序、exact cell resolution、net segments及actual MAC FF C-pin export。離線模型重現old error及完整corrected query PASS，不冒充actual P3資格。原一次重試已用完，額外一次同pinned DCP唯讀query已詢問但尚未獲授權；不自動開第三次。
+- Reference udp_stack_64b_top另查到wire clk=phy_tx_clk，修正只按port名字推導TX/logic CDC的方向；actual P3 net identity仍UNKNOWN。mac_native_observer.sv保留條件式WIP，未編譯/模擬/合成/整合，不計新功能或資格，不因草稿取代原已驗證完整MAC。
+- 完整Host068為477/477 PASS，pre/post433source pins一致；SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_001核對430prior unchanged/1明示修改/2新增、10local matching waits/2owned matching waits、590registry均STOPPED_WITNESSED/owned0。shared80/歷史6/protected dirty3/P3-guard-native/inherited14posthashes保持，新synthesis/XSim/CRC/RF/部署/板卡/NIC0；完整ISAC goal ACTIVE。
+- 提交前新測試檔尾端空行清理後，最終Host069再以433sources前後一致完成477/477 PASS；Host068/原audit001/原seal保留。新audit002與seal002核對590terminal registry/owned0、相同protected hashes，沒有新增DCP open/synthesis/XSim/RF/板卡操作。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -600,6 +608,18 @@
 - Host regression067 473/473：PASS；`results/HOST_NETWORK_TESTS_067.json`
 - Full MAC final source/process audit：PASS_COMPLETE_FFT_MAC_MAPPING_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`results/FULL_MAC_SYNTH_FINAL_AUDIT_001.json`
 - Full MAC current source seal：PINNED；`results/configured_mac_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Initial lmutil ELF-loader failure, no checkout started：LMUTIL_NOT_STARTED_MISSING_ELF_INTERPRETER；`results/sdfec_license_diagnostic_001/DIAGNOSTIC_FAILURE.json`
+- Actual SD-FEC checkout diagnosis in explicit child context：LMDIAG_PERMITTED_READY_FOR_SINGLE_READ_ONLY_P3_RETRY；`results/sdfec_license_diagnostic_002/LICENSE_DIAGNOSTIC.json`
+- Only authorized P3 retry: open succeeded, query method failed：FAILED；`results/p3_boundary_query_002/P3_BOUNDARY_RECEIPT.json`
+- Typed-object inventory contract mock, not Vivado：PASS；`results/sdfec_license_diagnostic_002/query_contract_mock_002/QUERY_CONTRACT_QA.json`
+- Concrete corrected query awaiting extra one-open authority：CORRECTION_MOCK_VERIFIED_AWAITING_ADDITIONAL_OPEN_AUTHORIZATION；`results/sdfec_license_diagnostic_002/P3_QUERY_CORRECTION_PLAN.json`
+- SD-FEC/P3 diagnostic and reference alias summary：LICENSE_VALID_AND_P3_OPEN_SUCCEEDED_BOUNDARY_QUERY_METHOD_FAILED；`results/sdfec_license_diagnostic_002/DIAGNOSTIC_SUMMARY.json`
+- Host regression068 477/477：PASS；`results/HOST_NETWORK_TESTS_068.json`
+- SD-FEC/P3 diagnostic final source/process audit：PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE；`results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_001.json`
+- Current source seal including uncompiled observer WIP：PINNED；`results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Final Host069 477/477 after test-file whitespace cleanup：PASS；`results/HOST_NETWORK_TESTS_069.json`
+- Final diagnostic source/process audit002：PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE；`results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_002.json`
+- Final current source seal002, observer remains uncompiled WIP：PINNED；`results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
 
 未完成與限制：
 
@@ -609,7 +629,7 @@
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- 完整FCG1/原FFT/RXR1/owner/TX-RX MAC已完成model-clock OOC及同DCP scoped review，但尚無actual P3 clock/reset、SDK/base map、ADC binding或整板PNR。Reference MAC有分開PHY TX/RX/logic clocks；新wrapper採同udp_clk，actual關係UNKNOWN，須證明identity或補native TERM/error有界CDC，不能視為實板部署候選。
+- 完整FCG1/原FFT/RXR1/owner/TX-RX MAC已完成model-clock OOC及scoped review，尚無actual P3 clock/reset、SDK/base map、ADC binding或整板PNR。Reference已查到clk=phy_tx_clk，RX為phy_rx_clk；不能因TX/logic名稱不同就加CDC。Observer僅WIP未編譯/整合，先取得actual net identity，不能視為實板候選。
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 - C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
@@ -642,16 +662,16 @@
 - 原full FFT/VHDL reference、shared sources與nativebinary保持；目前原生12TB／25ms、實板SDK endpoint／MTU、持續RFCamera video與相干fan RD仍未完成，Host／XSim不能視為最終驗收。
 - Configured review001／002都是constraint-analysis method FAILED，未輸出reviewed DCP；partial witnesses與工具rc1保存。003才完整核對actual source、aliases與constant drivers；26single-bit／10bus rules限此OOC hierarchy，不可直接套進actual platform或視為full physical CDC qualification。
 - Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。
-- P3 routed DCP來源550d367c…與11source/8input已核對，但唯讀open被sd_fec@2018.04缺授權擋在query之前。Actual RX/clock/reset/AXI/MAC boundary與TX preservation仍待可用授權context；embedded2026-10-20 HWH只作metadata，不用reference Tcl重建丟棄P3修補，不猜當前BOOT。
+- P3 routed DCP550d367c…與11source/8input保持；新explicit license context已checkout且唯讀open成功。Boundary query因Tcl object型別錯誤FAILED，TX inventory仍空，actual RX/clock/reset/AXI/MAC與TX preservation尚未核對。修正已離線驗證，但一次重試額度已用完；額外一次待明確授權，不猜當前BOOT。
 - 新完整MAC top已完成一次mapping與同DCP scoped review，26cuts/10buses/1949actual source bits及1254MAC-owner C pins已核對；原synthesis outer與review001的post-DCP query method failures保留，不能改寫為原tool PASS。模型clock停止watchdog不前進，native12TB/25ms與full-queue/wall-time限制不變，physical ARP/PHY/SDK/overlay未合格。
 - Host namespace原快照enp131s0/enp2s0/wlp132s0 MTU1500、tailscale1280、lo65536；長RXM1 IPv4需8348。Actualfronthaul未選定、TEST-NET immutable endpoint尚未實際binding，NIC/route未改。新MAC model有lane0/4，但RXidle/PTPoff/samewidth64，不授予width adaptation/32bit/PTP/PHY或physical transport資格。
 - Host060為歷史checkpoint current-source比較FAIL；061修正時誤指fixture未保存的副本，ERROR保留。062改用完整seal中同SHA舊檔並核對save/resume AST，targeted及全427通過；原checkpoint lifecycle8-case執行身份不追補成新model或RF資格。
 - MAC owner scoped review002 Critical0但CDC-6 warning1與CDC-15 warning2260保留；2272 actual source/destination timing paths與35 scoped receiving FF僅適用此OOC hierarchy。ModelWNS+.694/WHS+.047，328inputs/397outputs無IOdelay、physical clock/reset/placement/routing未做，不可直接套P3實板或宣告full CDC qualification。
 - Review001錯用RF budget於UDP bundle、保留1248partial witnesses；timeout-bank001是fixture宣告compile FAILED／0simulation。新model1048576-cycle deadlines不是production25ms資格；timeout-bank兩cases是held-idle XGMII、0RX grid、無原MAC/FFT/FCS，不推論實際RF loss/clock原因。
 - configured_mac001執行entry與後續saved-idle oracle filename相容性修正分開封存，DUT/fixture compile inputs未變，原6case模擬未重跑；compatibility只有2個保存trace分析。Host065462與066463及兩audit按source時間點保留，不能把current entry SHA回填為歷史execution。
-- 使用者提示.gen已實查：root9probe XML仍宣告sd_fec@2018.04、HELIX.gen186files/35XCI無DCP/HWH，無P3 license block已解除證據；沒有重試P3或改vendor/license。新完整OOC能開啟不代表有SD-FEC的P3可開，actual routed boundary仍UNKNOWN。
+- .gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。
 
-下一個安全動作：沿用完整MAC mapping001與同DCP review002/Host067 473PASS，不重跑完成的synthesis/XSim/RF。下一步設計與離線驗證native MAC TX-domain TERM/error到logic-clock的有界觀測/CDC契約，覆蓋phase/rate/reset/timeout及owner prefix，再準備physical SDK/immutable endpoint。Reference phy_rx_clk/phy_tx_clk/logic clk的actual P3關係未查證；P3仍受先前sd_fec開啟限制，.gen已查未解，待可用context才query同一pinned routed DCP，保留TX修補，不以舊HWH/reference Tcl替代。實板/部署/RF/NIC仍需當次授權，native12TB/25ms不變，continuous video/fan RD未完成。
+下一個安全動作：沿用已完成完整MAC XSim/mapping/scoped review，不重跑synthesis/RF。額外一次P3唯讀query已提出，等待使用者明確回覆；若授權，僅以新p3_boundary_query_003 root、同pinned DCP/explicit license child context執行修正query一次，核對TX preservation及actual RX/clock/reset/MAC；沒有授權則不open，繼續SDK/immutable endpoint/overlay來源準備。Reference clk=phy_tx_clk alias不是actual P3證據，observer WIP不先整合。板卡/部署/RF/NIC需當次授權，native12TB/25ms不變；continuous video/fan RD仍未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
