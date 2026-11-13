@@ -1,6 +1,7 @@
 """Managed actual Host/AXI FCG1 validation, distinct from full FFT simulations."""
 from pathlib import Path
 import fcntl
+import os
 import re
 import subprocess
 import sys
@@ -12,7 +13,7 @@ from ..processes import process_identity, publish_terminal
 from ..runner import admit, requested_stop
 
 
-def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor_fifos=None):
+def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor_fifos=None, ofdm_job=None):
     owner = admit(root, entry, started_ns=started_ns)
     if owner.others():
         raise RuntimeError('owned actors require review')
@@ -22,13 +23,13 @@ def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor
     commands, tool_pins, compile_inputs, libraries_pins = [], {}, [], []
     failure = None
     stopped = False
-    oracle = kernel = binding = None
+    oracle = kernel = binding = decode_qa = None
     toolroot = Path('/home/lab609/Xilinx/Vivado/2022.2')
     work = root / 'work'
-    receipt_name = 'CONFIGURED_HOST_RECEIPT.json' if full else 'FCG1_HOST_RECEIPT.json'
-    oracle_name = 'CONFIGURED_HOST_QA.json' if full else 'FCG1_CONTROL_QA.json'
-    transport_name = 'CONFIGURED_FILE_TRANSPORT.json' if full else 'FCG1_FILE_TRANSPORT.json'
-    top = 'configured_host_tb' if full else 'fcg1_host_tb'
+    receipt_name = 'OFDM_HOST_RECEIPT.json' if ofdm_job else ('CONFIGURED_HOST_RECEIPT.json' if full else 'FCG1_HOST_RECEIPT.json')
+    oracle_name = 'OFDM_HOST_QA.json' if ofdm_job else ('CONFIGURED_HOST_QA.json' if full else 'FCG1_CONTROL_QA.json')
+    transport_name = 'OFDM_FILE_TRANSPORT.json' if ofdm_job else ('CONFIGURED_FILE_TRANSPORT.json' if full else 'FCG1_FILE_TRANSPORT.json')
+    top = 'ofdm_host_tb' if ofdm_job else ('configured_host_tb' if full else 'fcg1_host_tb')
 
     def stopping():
         return requested_stop(root, owner.epoch)
@@ -46,14 +47,15 @@ def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor
                     checked(simulation_kernel)
                 stage = root / name
                 stage.mkdir()
-                atomic_json(stage / 'COMMAND.json', dict(argv=argv, cwd=str(work)))
+                environment = {'MATLAB_PREFDIR': str(root/'matlab_preferences')} if Path(argv[0]).name == 'matlab' else {}
+                atomic_json(stage / 'COMMAND.json', dict(argv=argv, cwd=str(work), environment_override=environment))
                 out, err = (stage / 'stdout').open('xb'), (stage / 'stderr').open('xb')
                 try:
                     with (PROJECT / 'state/runtime/.operation.lock').open('a') as lock:
                         fcntl.flock(lock, fcntl.LOCK_EX)
                         if stopping():
                             raise InterruptedError('stop before FCG1 tool admission')
-                        child = subprocess.Popen(argv, cwd=work, stdout=out, stderr=err)
+                        child = subprocess.Popen(argv, cwd=work, stdout=out, stderr=err, env=dict(os.environ, **environment))
                         record = dict(pid=child.pid, process_identity=process_identity(child.pid),
                             root=str(stage), kind='HOST_FCG1_CONTROL_VALIDATION', hardware_accessed=False)
                         registry = PROJECT / f'state/runtime/PROCESS_FCG1_{child.pid}_{owner.epoch}.json'
@@ -114,6 +116,11 @@ def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor
     try:
         owner.archive(source_identity())
         work.mkdir()
+        if ofdm_job:
+            if not full:
+                raise ValueError('OFDM Host scope requires the full path')
+            from .fft_numeric import prepare
+            prepare(root, ofdm_job.resolve(strict=True))
         for name in ['xvhdl', 'xvlog', 'xelab', 'xsim']:
             tool_pins[name] = dict(launcher=descriptor(toolroot/'bin'/name),
                 binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name))
@@ -176,7 +183,7 @@ def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor
                 'rx72_grid_tap.sv', 'rxm1_eth_egress.sv', 'fft_config_guard.sv', 'fft_config_bridge.sv',
                 'rxm1_mac_boundary.sv', 'rxr1_mac_path_candidate.sv', 'rx72_mac_path_candidate.sv', 'rx72_configured_mac_candidate.sv']
             files = [toolroot/'data/verilog/src/glbl.v', staged, *staged_fifos, *udp[:6], *mac,
-                *[rtl/name for name in names], *[tb/name for name in ['isq_register_bfm.sv', 'configured_mac_fixture.sv', 'configured_host_tb.sv']]]
+                *[rtl/name for name in names], *[tb/name for name in ['isq_register_bfm.sv', 'configured_mac_fixture.sv', top+'.sv']]]
             binding.update(full_reference=descriptor(root/'REFERENCE_BINDING.json'),
                 udp_reference=descriptor(root/'UDP_REFERENCE_BINDING.json'), mac_reference=descriptor(root/'PLATFORM_REFERENCE_BINDING.json'),
                 fifo_receipt=fifo_pin, fifo_originals=fifo['simulation_sources'], fifo_archives=[descriptor(p) for p in staged_fifos])
@@ -194,29 +201,44 @@ def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor
             f' if {{[file exists {{{work}/BRIDGE_EXIT}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{puts "BRIDGE_EXIT_OBSERVED";break}}\n'
             ' if {[clock milliseconds]>=$deadline} {puts "BRIDGE_WALL_DEADLINE";break}\n'
             f' run {5 if full else 1} us\n if {{[get_value /{top}/failed] == 1}} {{break}}\n after 1\n}}\nquit\n').encode())
-        worker = root / ('source_archive/scripts/configured-control-worker' if full else 'source_archive/scripts/fcg1-control-worker')
+        worker = root / ('source_archive/scripts/ofdm-control-worker' if ofdm_job else ('source_archive/scripts/configured-control-worker' if full else 'source_archive/scripts/fcg1-control-worker'))
         group([('bridge_simulate', [str(toolroot/'bin/xsim'), 'fcg1_host_sim', '--tclbatch', str(script)], kernel),
                ('host_control', [str(runtime), str(worker), str(root)], None)], timeout=310 if full else 70)
         oracle = load(root / oracle_name)
-        if oracle['status'] != 'PASS' or (len(oracle['windows']) != 2 if full else len(oracle['cases']) != 4):
+        denominator_bad = (oracle['counts']['reference_beats'] != 12180 if ofdm_job else
+                           (len(oracle['windows']) != 2 if full else len(oracle['cases']) != 4))
+        if oracle['status'] != 'PASS' or denominator_bad:
             raise ValueError('actual Host scenario denominator')
         for pin in compile_inputs:
             checked(pin)
+        if ofdm_job:
+            from .ofdm_decode import prepare as prepare_decode, analyze as analyze_decode
+            from scripts.helix_host.common import MATLAB
+            job = prepare_decode(root)
+            (root/'matlab_preferences').mkdir()
+            tool_pins['matlab'] = dict(launcher=descriptor(Path(MATLAB)),
+                binary=descriptor(Path(MATLAB).parent/'glnxa64/MATLAB'))
+            quote = lambda p:str(p).replace("'", "''")
+            group([('canonical_decode', [MATLAB, '-batch',
+                f"addpath('{quote(REPO/'matlab')}');helix_host_backend('{quote(job)}');"], None)], timeout=180)
+            decode_qa = analyze_decode(root)
     except BaseException as error:
         failure = f'{type(error).__name__}: {error}'
     finally:
-        atomic_json(root / receipt_name, dict(schema='HELIX_CONFIGURED_HOST_RECEIPT_V1' if full else 'HELIX_FCG1_HOST_RECEIPT_V1',
+        atomic_json(root / receipt_name, dict(schema='HELIX_OFDM_HOST_RECEIPT_V1' if ofdm_job else ('HELIX_CONFIGURED_HOST_RECEIPT_V1' if full else 'HELIX_FCG1_HOST_RECEIPT_V1'),
             status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'), failure=failure,
             scope=('actual Host configuration/RXR1/full reference FFT/serializer/owner/original MAC and same-wire localhost reception' if full else 'actual Host callbacks through file fixture/AXI converter/FCG1/original VHDL register slave; no FFT data'),
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             reference_binding=descriptor(root/'FCG1_REFERENCE_BINDING.json') if binding else None,
             commands=commands, compile_inputs=compile_inputs, vendor_library_pins=libraries_pins, tools=tool_pins,
             simulation_kernel=kernel, oracle=descriptor(root/oracle_name) if oracle else None,
+            decode_qa=descriptor(root/'OFDM_DECODE_QA.json') if decode_qa else None,
+            numeric_input=descriptor(root/'NUMERIC_INPUT_BINDING.json') if ofdm_job and (root/'NUMERIC_INPUT_BINDING.json').exists() else None,
             file_transport=descriptor(root/transport_name) if (root/transport_name).exists() else None,
             owned_processes_after=owner.others(), hardware_accessed=False, rf_operations=0, deployment_operations=0,
             board_commands=0, p3_dcp_opened=False, new_ip_generated=False, full_reference_fft_included=full,
             same_run_host_full_fft_rxr1_mac_control=full and oracle is not None,
-            source_input_beats=oracle['counts']['input_beats'] if full and oracle else (None if full else 0), crc_evaluated=False, production_25ms_transport_qualified=False,
+            source_input_beats=oracle['counts']['input_beats'] if full and oracle else (None if full else 0), crc_evaluated=decode_qa is not None, production_25ms_transport_qualified=False,
             physical_register_map_assigned=False, physical_transport_qualified=False, full_cdc_qualified=False,
             routed_timing_qualified=False, rf_time_qualified=False, phase_coherence_qualified=False,
             native_binary_changed=False, native_limits_relaxed=False))

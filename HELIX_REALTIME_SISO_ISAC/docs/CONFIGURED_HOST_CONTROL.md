@@ -2,6 +2,8 @@
 
 新增 `ConfiguredSessionController`，重用既有 `FftConfigOwner`、RXR1 `RegisterOwner` 與 `SessionController`。這個控制層負責設定證據、selected data reset、RX命令與失敗保存的順序；backend、physical lease／BOOT identity／位址／endpoint 仍由 caller 提供。目前只有 symbolic callbacks／離線 XSim，沒有實板 SDK backend 或 RF 操作入口。
 
+後續[canonical理想OFDM／同批JPEG](FFT_NUMERIC_OFDM.md)重用此controller另完成1 grid／12 wire/FCS／3banks，實際received raw由新鮮MATLAB解碼3CB/TB CRC PASS並重組原JPEG。下文兩normal windows／partial fault仍是原synthetic arithmetic inputs，不將兩輪合併成同次結果；actual TX／RF與physical SDK尚未完成。
+
 ## 控制與資料順序
 
 ```mermaid

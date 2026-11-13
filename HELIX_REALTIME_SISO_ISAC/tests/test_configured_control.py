@@ -2,6 +2,7 @@
 import copy
 import ast
 import fcntl
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -220,7 +221,7 @@ class ConfiguredRunnerFailureTests(unittest.TestCase):
             (project/'state/runtime').mkdir(parents=True)
             runtime = Path(sys.executable).resolve()
             epoch = time.monotonic_ns()
-            namespace = dict(Path=Path, fcntl=fcntl, re=re, subprocess=subprocess, sys=sys, time=time,
+            namespace = dict(Path=Path, fcntl=fcntl, os=os, re=re, subprocess=subprocess, sys=sys, time=time,
                 atomic_json=atomic_json, atomic_bytes=atomic_bytes, descriptor=descriptor, checked=checked,
                 process_identity=process_identity, publish_terminal=publish_terminal,
                 PROJECT=project, root=root, work=work, tool_pins={runtime.name:dict(binary=descriptor(runtime))},

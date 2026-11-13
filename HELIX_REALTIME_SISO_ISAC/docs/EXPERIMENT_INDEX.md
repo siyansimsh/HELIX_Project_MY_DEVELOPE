@@ -1174,3 +1174,21 @@ Actual Host controls both FCG1/RXR1 AXI windows; two received raw grids match sa
 | [Host regression071 513/513](../results/HOST_NETWORK_TESTS_071.json) | PASS | 252 | `6317a31f0a3af6f276e2b767b1781ab921ab747837b3879d68fe16c0e71adfe3` |
 | [Configured Host final source/process audit](../results/CONFIGURED_HOST_FINAL_AUDIT_001.json) | PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_PHYSICAL_UNQUALIFIED | 122267 | `9662f3d82b949c8b064b634d47be3b73dd43fb178a850687f796e884462d37bf` |
 | [Current Host071 source seal](../results/configured_host_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 204244 | `e4fbcffb9c695cd2645de5418bdb2a54f24b26c7d8cc960e718b83e363d1687e` |
+
+## Canonical ideal OFDM numerical probe and same-batch received JPEG
+
+One saved canonical frequency grid was explicitly converted to ideal OFDM, passed through original FFT/wrapper and actual Host-controlled full FFT/MAC, and decoded from actual localhost-received bytes. Core relative RMS0.06131% is not bit-exact proof; wrapper input/shift/crop stages are exact for this stimulus. Export EVM0.187575%;12 wire FCS/three banks; one fresh TB CRC and three CB pass, decoded TB/JPEG SHA match. Original outer FAILED and misleading crc_evaluated=false remain with a separate completed-DSP correction. Saved analysis adds zero simulations/decoders/CRC. No original TX RTL, new camera/browser, RF/board/deployment/NIC/DCP/synthesis/IP generation. Details: [FFT_NUMERIC_OFDM.md](FFT_NUMERIC_OFDM.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Actual original core/wrapper numerical probe](../results/fft_numeric_001/FFT_NUMERIC_RECEIPT.json) | COMPLETED_NUMERICAL_PROBE | 48389 | `c930726b188b1f3ac5931d5f609dd2659a55a7eff1a8a86d96697542ebf36577` |
+| [Six original FFT numerical stage checks](../results/fft_numeric_001/FFT_NUMERIC_QA.json) | PASS_NUMERICAL_CHECKS | 3770 | `3fc8309e190ef83d0025ecc16a8cb8d2bd6e31a5e621cd804459382697c03e30` |
+| [OFDM full Host run retained assembler-method failure](../results/ofdm_host_001/OFDM_HOST_RECEIPT.json) | FAILED | 71690 | `fdc29bf71c0f17bc23a9d9ccc1aa0f8bbebc8e7241bf3f6444976752fbd2f9e9` |
+| [Actual OFDM Host/raw/12FCS/three banks](../results/ofdm_host_001/OFDM_HOST_QA.json) | PASS | 24494 | `75ca43a45772345e21ea8477f254198fae4909c7e9bce21b44892eeead9d36fd` |
+| [Saved completed-DSP analysis without new executions](../results/ofdm_host_analysis_001/OFDM_SAVED_ANALYSIS_RECEIPT.json) | PASS | 1253 | `533c92b580293f449296348daa7497119cdcc2fa8cdbb8d9a3c3ac6f68c0261e` |
+| [Canonical received TB/CRC/JPEG products](../results/ofdm_host_analysis_001/OFDM_DECODE_QA.json) | PASS_IDEAL_OFDM_FULL_PATH_CB_TB_JPEG | 3255 | `78c60656f8fa12d62517ac579c3d9a7c82e8828cfa4950020af8927f629393de` |
+| [Independent same-batch ideal OFDM full-path analysis](../results/ofdm_host_analysis_001/OFDM_FULL_PATH_ANALYSIS.json) | PASS_IDEAL_OFDM_SAME_BATCH_FFT_MAC_HOST_CB_TB_JPEG | 3569 | `ac3477b199809e23e1bb34bb9a4a0a8d31c142c35b6f6e91a721fcc4e298154e` |
+| [Actual one decoder/TB and three CB stage correction](../results/fft_numeric_validation_001/ACTUAL_DSP_STAGE_CORRECTION.json) | ACTUAL_ONE_DECODE_AND_ONE_TB_CRC_COMPLETED_BEFORE_ASSEMBLER_FAILURE | 1139 | `1d16cf4721f063ec3ea6760870c2724ab8c86b3b50f71eb477ac75d697fe06a6` |
+| [Host regression072 523/523](../results/HOST_NETWORK_TESTS_072.json) | PASS | 252 | `b3b41257bb0cd3ea346cc477b47a5d53acd5d6f071102a6b96f012b1cecf1e82` |
+| [Ideal OFDM final source/process audit](../results/IDEAL_OFDM_FINAL_AUDIT_001.json) | PASS_IDEAL_OFDM_FFT_MAC_HOST_CRC_JPEG_PHYSICAL_UNQUALIFIED | 109640 | `c7dfd8faf987434fe7a526feb30a800aca422df8807695f561ae243ef8772ee1` |
+| [Current Host072 source seal](../results/fft_numeric_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 208341 | `470a568d3b6c7d23a902867bf3408443e6bf1cb4c188a1b0c0f9bc9873f6d53e` |

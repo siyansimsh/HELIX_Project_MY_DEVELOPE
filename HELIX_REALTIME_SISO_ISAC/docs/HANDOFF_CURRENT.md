@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T18:49:26.231613+08:00；狀態：**ACTIVE**；generation：`20261113T184926_1f9c0415`。
+更新：2026-11-13T19:16:01.770456+08:00；狀態：**ACTIVE**；generation：`20261113T191601_8fa226b8`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：同次Host FCG1/RXR1/full FFT-MAC兩raw/26FCS/9banks及513 Host tests完成；接續canonical PHY數值等價／SDK準備，P3 extra query待授權
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：一個canonical TB的ideal OFDM→原FFT/MAC→localhost→fresh MATLAB CRC/JPEG及523 Host tests完成；接續SDK/backend與physical candidate準備，P3 extra query待授權
 
 已完成：
 
@@ -258,6 +258,13 @@
 - configured_host003及獨立same-run分析PASS：兩normal windows epoch/first(1,1)/(2,1)，Host兩份received raw各97440bytes與同次full FFT tap完全相同；24RX＋2legacy共26actual wire/FCS，9個actual banks及兩個STOP/finalTERM fences核對。Final-LAST held與serializer已完成但MAC未完成負向觀察保存，沒有新CB/TB CRC或RF acquisition。
 - 第三reservation epoch2/sequence2在1045selected partial words後被同值locked-config-write中止；共33165admitted input/25405FFT及selected words，已完成24RX prefix不增加，原MAC fault0。9號STOP full fault bank保存RX_STATUS_FAULT、單次cancel ACK與data_resetnFalse/fault16 observation；RF stop UNKNOWN，後續START零新I/O。
 - 新增18 checks（12control models/2real Host child probes/4actual artifacts），Host071完整513/513 PASS，pre/post442source pins一致。Final audit436prior unchanged/2明示entry-helper改動/4新增、三個execution archives/18matching owned waits、620registry均STOPPED_WITNESSED/owned0；actual003共628requests逐筆綁定，shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，無新DCP open/synthesis/IP generation/RF/部署/板卡/NIC；完整goal ACTIVE。
+- 同次Host FCG1/RXR1/full FFT-MAC兩raw/26FCS/9banks本機恢復commit 2758f68a3fe8ef45c9cea679a70bfa04e6c6241e 已保存，14檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- Canonical Waveform_0.bin已核對為1740x14頻域QPSK490 grid，不是時域waveform。沿用已封存同一TB／假鏡頭JPEG的encoder job，明示ideal NumPy IFFT/CP與gain32768、real LSB trigger masking、NFFT2048／CP176+13x144／15360SSR2 beats；沒有重跑encoder、原TX RTL或新camera acquisition。
+- fft_numeric001實際81原VHDL／vendorFIFO／standalone core與原wrapper並行，passive inner probes未改RTL。core對quantized-input ideal FFT relative RMS0.06131%（門檻0.1%），28616/28672非零差異保留，非bit-exact core proof。wrapper input／FFTshift與bit slice／crop-marker逐值exact；export對canonical grid EVM0.187575%（門檻1%），無gain/phase/alignment fit。
+- ofdm_host001同次Host FCG1/RXR1→ideal時域slot→完整原FFT／serializer／owner／原MAC，12actual XGMII/FCS frames經bounded localhost relay重組97440-byte raw；逐byte匹配同次tap及standalone probe，3actual PREPARE/START/STOP banks及STOP-after-finalTERM fence通過。relay不保留wire spacing，不證明physical NIC／SDK／25ms。
+- 新鮮canonical MATLAB只接actual received raw＋public PHY/DMRS/PTRS，1次TB CRC及3/3 CB通過；decoded2688-byte TB SHA及原1305-byte JPEG SHA完全相同，Pillow解碼160x90。沒有reference TB/JPEG作decoder輸入，沒有新browser onload／RF或相干sensing claim。
+- ofdm_host001全部6tool processes均rc0，但Python誤呼叫FrameAssembler.accept而outer FAILED；原receipt與crc_evaluated=false保留，另存ACTUAL_DSP_STAGE_CORRECTION，實際MATLAB已完成1decoder／1TB／3CB，不能讀成零CRC。修正ingest後ofdm_host_analysis001僅saved completed-DSP分析PASS：零新simulation／decoder／CRC，獨立same-batch full-path分析PASS；不重跑已完成實驗。
+- 新增10項unit/artifact checks；Host072完整523/523 PASS，pre/post449sources一致。Final audit439prior unchanged／3改動／7新增，13matching owned waits、633registry皆STOPPED_WITNESSED／owned0；actual251control requests逐筆綁定。shared80／歷史6／protected3／P3-guard-native／inherited14posthashes保持，preimages UNKNOWN；新XSim2／decoder1／TB1／CB3，無新DCP open／synthesis／IP generation／RF／部署／板卡／NIC；完整goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -648,6 +655,17 @@
 - Host regression071 513/513：PASS；`results/HOST_NETWORK_TESTS_071.json`
 - Configured Host final source/process audit：PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_PHYSICAL_UNQUALIFIED；`results/CONFIGURED_HOST_FINAL_AUDIT_001.json`
 - Current Host071 source seal：PINNED；`results/configured_host_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Actual original core/wrapper numerical probe：COMPLETED_NUMERICAL_PROBE；`results/fft_numeric_001/FFT_NUMERIC_RECEIPT.json`
+- Six original FFT numerical stage checks：PASS_NUMERICAL_CHECKS；`results/fft_numeric_001/FFT_NUMERIC_QA.json`
+- OFDM full Host run retained assembler-method failure：FAILED；`results/ofdm_host_001/OFDM_HOST_RECEIPT.json`
+- Actual OFDM Host/raw/12FCS/three banks：PASS；`results/ofdm_host_001/OFDM_HOST_QA.json`
+- Saved completed-DSP analysis without new executions：PASS；`results/ofdm_host_analysis_001/OFDM_SAVED_ANALYSIS_RECEIPT.json`
+- Canonical received TB/CRC/JPEG products：PASS_IDEAL_OFDM_FULL_PATH_CB_TB_JPEG；`results/ofdm_host_analysis_001/OFDM_DECODE_QA.json`
+- Independent same-batch ideal OFDM full-path analysis：PASS_IDEAL_OFDM_SAME_BATCH_FFT_MAC_HOST_CB_TB_JPEG；`results/ofdm_host_analysis_001/OFDM_FULL_PATH_ANALYSIS.json`
+- Actual one decoder/TB and three CB stage correction：ACTUAL_ONE_DECODE_AND_ONE_TB_CRC_COMPLETED_BEFORE_ASSEMBLER_FAILURE；`results/fft_numeric_validation_001/ACTUAL_DSP_STAGE_CORRECTION.json`
+- Host regression072 523/523：PASS；`results/HOST_NETWORK_TESTS_072.json`
+- Ideal OFDM final source/process audit：PASS_IDEAL_OFDM_FFT_MAC_HOST_CRC_JPEG_PHYSICAL_UNQUALIFIED；`results/IDEAL_OFDM_FINAL_AUDIT_001.json`
+- Current Host072 source seal：PINNED；`results/fft_numeric_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 
 未完成與限制：
 
@@ -668,7 +686,7 @@
 - Reference SOF／whole-grid LAST與paired acceptance／I0,I1,Q0,Q1 marker已由未改的full FFT核對；FCG1已接實際register readback／seal，layout profile不授予RF／phase資格。Physical controlled buffer wr_en／rx_init gating與ADC→FFT保存邊界仍待platform整合；clock net名字不證明async，model OOC不授予實體timing。
 - RXM1已完成capture banks可在後續fault／quiet reset下按舊identity drain；wire geometry COMPLETE不表示campaign healthy。RXS1 retained status／matching bootstrap／out-of-band cancel已component驗證，實體register／reset tree／last-aborted診斷tuple／partial RAM readback未整合或合格；實際phase-event observer亦未完成
 - IP generation 001 曾將14份生成檔寫入子專案外 legacy .tmp/...gen；preimage UNKNOWN，保留post hashes且未刪除／猜測還原，詳見 rx72_vendor_fifos_001/GENERATED_PATH_DEVIATION.json。002已用import_ip與generation root guard修正。
-- 舊behavioral FIFO depth512／1024 registered read與XCI vendor256／2048 FWFT不等價；同ordered stimulus的24／24 output grids內容不同。兩份PASS分層保存，不據此推論RF根因／delay／sample loss，FFT數值尚未對MATLAB equivalence。
+- 舊behavioral FIFO depth512／1024 registered read與XCI vendor256／2048 FWFT不等價；同ordered stimulus的24／24 output grids內容不同。兩份PASS分層保存，不推論RF根因／delay／sample loss。後續canonical ideal OFDM probe的core relative RMS0.06131%／grid EVM0.187575%及一TB CRC/JPEG另有獨立證據，非完整fixed-point bit-exact proof或舊model追溯等價。
 - RXM1 max UDP payload8320／IPv4 total8348／Ethernet withoutFCS8362；Host快照乙太MTU1500，實際fronthaul介面UNKNOWN，未改NIC。Legacy packet_fragmentation重建TLAST，cached REG_CONFIG1實際負向觀察輸出beat較輸入多；不推論deployed或RF根因。
 - transport001／002 fixture宣告順序compile FAILED；003初版CDC8情境通過但legacy negative fixture錯誤等待相同word count導致deadline FAILED。004修正fixture並加入停鐘短reset events，10fault＋2legacy＋4clock共16情境完整PASS；各失敗及未開始情境原位保留，沒有CRC evaluation。
 - Registered fault levels已使model-clock code-only OOC的CDC-10 Critical3→0，未以新instance exceptions隱藏；scoped OOC核對33 receiving FF／14條single-bit first-stage exceptions／5組仍timed bounded buses，原reference FIFO未改。仍有CDC-6×1與CDC-15×2260未waive；model clocks、synthesis WNS+0.687ns／WHS+0.048ns及skew皆unplaced估計，819 input／122 output bits無I/O delay。6 INIT0 FDPE／4200LUT／11669FF／47.5BRAM只是OOC mapping，不授予physical clock/reset／CDC／routed timing／RF資格
@@ -698,9 +716,10 @@
 - Review001錯用RF budget於UDP bundle、保留1248partial witnesses；timeout-bank001是fixture宣告compile FAILED／0simulation。新model1048576-cycle deadlines不是production25ms資格；timeout-bank兩cases是held-idle XGMII、0RX grid、無原MAC/FFT/FCS，不推論實際RF loss/clock原因。
 - configured_mac001執行entry與後續saved-idle oracle filename相容性修正分開封存，DUT/fixture compile inputs未變，原6case模擬未重跑；compatibility只有2個保存trace分析。Host065462與066463及兩audit按source時間點保留，不能把current entry SHA回填為歷史execution。
 - .gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。
-- FCG1 Host設定前置已接同次Host→full FFT/RXR1/原MAC，actual003兩raw/26FCS/9banks與partial fault收尾PASS；仍沒有device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s為simulation budgets，不能授予production25ms，data hold/cancel ACK非RF stop。Canonical OFDM/FFT/MATLAB數值等價與live decoder尚未由這些synthetic inputs證明。
+- FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
+- Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
 
-下一個安全動作：沿用已完成Host-configured full FFT/MAC actual003/獨立analysis，不重跑已完成synthesis/XSim/RF。接續稽核canonical QPSK OFDM slot／原FFT固定點與I0/I1/Q0/Q1 mapping，準備真實OFDM→同路徑raw→canonical decoder的隔離數值等價；另追SDK實際command/reply與deadline能力，建立explicit endpoint/backend binding，實板base未配置。額外一次P3唯讀query仍待使用者明確授權；未授權不open，若授權僅新p3_boundary_query_003一次corrected query，核對actual TX/RX/clock/reset/MAC。實板／部署／RF／NIC需當次授權，native12TB/25ms不變，continuous RF video／visualization／相干fan RD未完成。
+下一個安全動作：沿用已完成ideal OFDM/full FFT/MAC/same-batch MATLAB TB-JPEG及Host072/audit，不重跑已完成XSim/DSP/synthesis。接續追SDK實際command/reply與blocking callback deadline能力、explicit endpoint/backend binding與physical candidate必要的address/reset契約；實板base尚未配置。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才於新p3_boundary_query_003一次corrected query核對actual TX/RX/clock/reset/MAC。實板／部署／RF／NIC保留當次授權，native12TB/25ms不變，完整continuous RF video／visualization／相干fan RD尚未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

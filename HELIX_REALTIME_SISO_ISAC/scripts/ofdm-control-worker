@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Receive actual full FFT/MAC OFDM wire bytes through the shared controllers."""
+from pathlib import Path
+from dataclasses import asdict
+import os
+import socket
+import sys
+import time
+import zlib
+
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import atomic_json,atomic_bytes,descriptor,checked,load
+from helix_isac.transport.configured_control import ConfiguredSessionController,ReleaseObservation
+from helix_isac.transport.rxr1_control import Reply,ControlError
+from helix_isac.transport.rxm_socket import open_udp
+from helix_isac.transport.configured_mac import endpoint_payload
+from helix_isac.transport.rxm1 import Packet
+
+root=Path(sys.argv[1]).resolve();work=root/'work';sequence=0;rows=[];barriers=[];journals=[];events=[];counters={};destination=None
+peer=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);peer.bind(('127.0.0.1',0));gate=None
+
+def request(kind,window,offset,value,deadline):
+ global sequence
+ if time.monotonic_ns()//1000>=deadline:raise ControlError('OFDM_HOST_DEADLINE_BEFORE_SUBMIT')
+ sequence+=1;n=sequence
+ if n>1024:raise ControlError('OFDM_HOST_TRANSPORT_BUDGET')
+ path=work/f'REQUEST_{n:06d}.hex';temporary=path.with_suffix('.tmp')
+ temporary.write_text(f'{n:x} {kind:x} {window:x} {offset:x} {value:x} {n%3:x} {n%4:x} f\n');os.replace(temporary,path)
+ row=dict(sequence=n,kind=kind,window=window,offset=offset,value=value,request=descriptor(path),response=None);rows.append(row)
+ while not (work/f'REPLY_{n:06d}.ready').exists():
+  if time.monotonic_ns()//1000>=deadline or (root/'STOP_REQUEST.json').exists():raise ControlError('OFDM_HOST_REPLY_DEADLINE_OR_STOP')
+  time.sleep(.001)
+ path=work/f'REPLY_{n:06d}.hex';row['response']=descriptor(path);words=[int(x,16) for x in path.read_text().split()]
+ if len(words)!=5 or words[:3]!=[n,window,offset]:raise ControlError('OFDM_HOST_ASSOCIATION')
+ return words[3:]
+
+def exchange(window):
+ def call(kind,offset,value,deadline):
+  response,result=request(1 if kind=='R' else 2,window,offset,value,deadline)
+  return Reply(kind,offset,response,result)
+ return call
+
+def fixture(operation,value=0,deadline=None):
+ return request(3,2,operation,value,deadline or time.monotonic_ns()//1000+10000000)
+
+def release(requested,deadline):
+ response,word=fixture(0,int(requested),deadline)
+ if response:raise ControlError('OFDM_RELEASE_RESPONSE')
+ return ReleaseObservation(bool(word&1),bool(word&2),bool(word&4),word>>3)
+
+def sink_for(namespace):
+ def sink(record,blobs):
+  n=counters.get(namespace,0);counters[namespace]=n+1
+  if n>=512:raise ControlError('OFDM_JOURNAL_BUDGET')
+  folder=root/namespace/f'{n:04d}';pins={}
+  for name,data in blobs.items():atomic_bytes(folder/name,data);pins[name]=descriptor(folder/name)
+  path=folder/'RECORD.json';atomic_json(path,dict(record,blobs=pins));pin=descriptor(path);barriers.append(pin)
+  if namespace=='journal':journals.append(pin)
+  return pin
+ return sink
+
+def socket_factory():
+ global destination
+ prepared=open_udp('127.0.0.1');destination=prepared.metadata['local_endpoint'];return prepared
+
+def event_sink(pending,binding):
+ event=pending.event
+ if event.status!='COMPLETE' or event.raw is None:raise ControlError('OFDM_RECEIVE_NOT_COMPLETE')
+ path=root/'received/RX_GRID.bin';atomic_bytes(path,event.raw)
+ record=dict(status=event.status,sequence=event.sequence,binding=asdict(binding),raw=descriptor(path))
+ path=root/'received/EVENT.json';atomic_json(path,record);events.append(dict(record,receipt=descriptor(path)));return descriptor(path)
+
+def wait(path,seconds=150):
+ deadline=time.monotonic()+seconds
+ while not path.exists():
+  if time.monotonic()>=deadline or (root/'STOP_REQUEST.json').exists():raise ControlError('OFDM_MARKER_DEADLINE_OR_STOP: '+path.name)
+  time.sleep(.005)
+
+try:
+ wait(work/'OFDM_READY')
+ gate=ConfiguredSessionController(config_exchange=exchange(0),rx_exchange=exchange(1),data_release=release,
+  config_sink=sink_for('config'),rx_sink=sink_for('rx_control'),journal_sink=sink_for('journal'),
+  expected_nonce=0x123456789abcdef0,source_kind='RTL_COMPONENT_SIMULATION',socket_factory=socket_factory,
+  event_sink=event_sink,failure_sink=sink_for('failure'),timeout_us=10000000)
+ context=gate.initialize();binding=gate.start(peer.getsockname(),receive_timeout_us=1000000)
+ fixture(1);wait(work/'OFDM_FINAL_BLOCKED');stop=gate.stop()
+ wire=[];payloads=[]
+ for index in range(12):
+  source=work/f'OFDM_WIRE_{index:04d}.hex';wait(work/f'OFDM_WIRE_{index:04d}.ready')
+  data=bytes(int(x,16) for x in source.read_text().splitlines())
+  assert data[:7]==b'\x55'*6+b'\xd5';frame=data[7:]
+  assert frame[-4:]==zlib.crc32(frame[:-4]).to_bytes(4,'little')
+  payload=endpoint_payload(frame[:-4]);packet=Packet.decode(payload)
+  assert (packet.context.nonce,packet.context.epoch,packet.context.sequence,packet.index)==(binding.nonce,binding.epoch,binding.first_sequence,index)
+  path=root/'wire'/f'FRAME_{index:02d}.bin';atomic_bytes(path,frame)
+  payload_path=root/'emitted'/f'PACKET_{index:02d}.bin';atomic_bytes(payload_path,payload)
+  wire.append(dict(index=index,frame=descriptor(path),payload=descriptor(payload_path),source=descriptor(source)));payloads.append(payload)
+ # Deliberately after actual MAC STOP and complete wire validation: fixture
+ # relay does not preserve RF/MAC packet timing and never sources tap bytes.
+ for payload in payloads:assert peer.sendto(payload,destination)==len(payload)
+ deadline=time.monotonic()+5
+ while not events:
+  gate.drain()
+  if time.monotonic()>deadline:raise ControlError('OFDM_LOCALHOST_RECEIVE_DEADLINE')
+  time.sleep(.001)
+ state=gate.finish();assert state['unobserved_tail'] is None and len(events)==1
+ wait(work/'OFDM_SOURCE_DONE');fixture(2);counts=load(work/'OFDM_COUNTS.json')
+ assert counts==dict(input_beats=15360,reference_beats=12180,selected_words=12180,rx_completed=12,legacy_completed=0,wire_frames=12,config_faults=0,session_faults=0,mac_faults=0)
+ assert (work/'OFDM_STOP_HELD').exists() and (work/'OFDM_SERIALIZER_EARLY').exists()
+ for pin in barriers:checked(pin)
+ atomic_json(root/'OFDM_HOST_QA.json',dict(schema='HELIX_OFDM_HOST_QA_V1',status='PASS',context=context,binding=asdict(binding),stop=asdict(stop),
+  wire=wire,events=events,barriers=barriers,journals=journals,counts=counts,actual_xgmii_fcs_validated=12,
+  raw=events[0]['raw'],source='IDEAL_OFDM_FROM_ARCHIVED_CANONICAL_GRID',data_release_is_fixture_only=True,
+  original_tx_rtl_simulated=False,cb_tb_crc_evaluated=False,physical_identity_proven=False,
+  udp_relay='twelve actual wire payloads after MAC STOP over literal localhost; no wire timing preservation',
+  production_25ms_transport_qualified=False,physical_transport_qualified=False,hardware_accessed=False,rf_operations=0))
+ print('PASS ofdm_host_full_fft_mac_actual_received_grid',flush=True)
+except BaseException as error:
+ if gate and gate.first_error is None:
+  try:gate.abort(error)
+  except ControlError:pass
+ raise
+finally:
+ if gate and gate.session.receiver:gate.session.receiver.stop()
+ peer.close();atomic_json(root/'OFDM_FILE_TRANSPORT.json',dict(rows=rows));atomic_bytes(work/'BRIDGE_EXIT',b'finish\n')

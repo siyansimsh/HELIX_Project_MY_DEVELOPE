@@ -14,6 +14,7 @@
 | P2-c 完整FCG1／FFT／MAC同次整合 | 六個XSim cases、2 healthy grids／24 RX＋25 legacy／49 FCS、partial abort identity與兩STOP fence；463 Host tests | 後續完整TX/RX MAC OOC／scoped review已完成；實板接點／SDK／physical clocks/CDC／PNR與RF未驗證 |
 | P2-d FCG1 Host設定前置 | 新Host owner、14模型＋4actual artifact checks、四個Host→converter/guard/原VHDL AXI情境PASS；full Host070 495/495 | 預設25ms deadline未放寬；實際file fixture用5s/2s simulation budgets，late SEAL仍FAILED、0後續owner I/O；尚未接同次Host→full FFT/RXR1/MAC、實板SDK／base map |
 | P2-e 同次Host configured RX/MAC | ConfiguredSessionController重用FCG1/RXR1；新actual full FFT→original MAC的2 received raw與同次tap完全一致、24RX＋2legacy／26FCS、9banks、兩個STOP/finalTERM fence及1045word partial fault清理PASS | 原P2-d的Host→full path缺口由本列補上；symbolic/file transport10s simulation budget不授予production25ms，physical SDK/base map／actual P3/endpoint／整板PNR仍待完成 |
+| P2-f Canonical理想OFDM數值／JPEG | 原FFT core math relative RMS0.06131%、wrapper input/shift/crop exact；同批full FFT/MAC→Host raw grid EVM0.1876%、12FCS/3banks、fresh MATLAB 3CB/TB CRC及TB/JPEG SHA通過，Host072 523/523 | 限1個已保存canonical TB與ideal IFFT/CP；不是原TX RTL/ADC/RF、long-term/live camera/phase/RD資格。原post-analysis failure及saved analysis分開，未重跑已完成DSP |
 | R1 Conducted bounded session | 未授權／未執行 | 新 session/BOOT/recovery、明確時長與 TX/RX 上限、停止契約 |
 | R2 OTA Camera＋fan sensing | 未授權／未執行 | 真實 live video／RF bypass、phase qualification、fan 四階段與實測 metrics |
 

@@ -2,6 +2,8 @@
 
 本單元使用 repository 內未修改的 `OFDM_demod_TOP_v3_wrp`、AXI-Lite 與完整 FFT HDL，將實際模擬輸出接到子專案的 `rx72_grid_tap.sv`／既有 RXM1 producer，再以 Host reader 核對封包。刺激是 synthetic SSR2 samples，沒有 ADC、RF acquisition、CRC evaluation、板卡或部署操作。Reference source identity 不等於 deployed BOOT identity。
 
+後續[canonical理想OFDM數值probe與同批JPEG](FFT_NUMERIC_OFDM.md)另完成core／wrapper stage檢查及full FFT/MAC→Host→fresh canonical decoder的1 TB CRC／JPEG identity；本文件原先的arithmetic synthetic samples證據保持，不能追補成原run已做數值或CRC驗證。新數值probe亦不授予RF／原TX RTL／phase資格。
+
 ## 固定來源與事件
 
 `src/helix_isac/transport/rx72_reference.py::REFERENCE_INPUTS` pin 97 份原檔；`REFERENCE_BINDING.json` 保存原路徑、SHA、不可覆寫副本及 compile order。81 份 flat VHDL 包含完整 MathWorks FFT HDL、wrapper、AXI-Lite、`vt_single_sync`，不以 FFT stub 取代計算。另 pin FIFO XCI、舊 cached synth wrappers、clock／routing／buffer／stream manager／firmware／canonical reader 來源。Checkpoint 亦追蹤這些外部依賴，避免只查子專案檔名。

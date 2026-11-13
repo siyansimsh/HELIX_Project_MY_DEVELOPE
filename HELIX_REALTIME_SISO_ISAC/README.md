@@ -2,6 +2,8 @@
 
 最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。完整Host071為513/513 PASS；production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；接點查詢因Tcl object型別錯誤中止，修正已備妥，額外一次開檔待授權。Physical clocks／整板PNR／continuous RF仍待完成。恢復請讀[本機交接](docs/HANDOFF_CURRENT.md)。
 
+後續[理想OFDM數值與同批JPEG](docs/FFT_NUMERIC_OFDM.md)已將已保存canonical grid經原FFT／MAC／Host／新鮮MATLAB解碼，3/3 CB與TB CRC PASS、TB與160×90 JPEG SHA相同；12actual wire/FCS、3banks及same-run raw核對，grid EVM0.1876%。原TX RTL／RF未模擬、沒有新camera或browser驗證；原assembler-method failure與0新simulation／decode的saved analysis分開保存。Host072完整523/523 PASS。
+
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 
 恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。

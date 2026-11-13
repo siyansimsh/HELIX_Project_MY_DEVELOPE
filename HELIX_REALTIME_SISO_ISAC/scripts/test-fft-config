@@ -27,7 +27,28 @@ p.add_argument('--idle-fault-only',action='store_true',help='run only two new fu
 p.add_argument('--mac-path',action='store_true',help='fresh same-run FCG1/full FFT/RXR1/frame owner/original MAC integration; synthetic inputs only')
 p.add_argument('--host-control-only',action='store_true',help='new Host-driven FCG1 converter/guard/slave cases; no FFT input or repeat of completed paths')
 p.add_argument('--host-full-mac',action='store_true',help='new Host-driven config/RXR1/full FFT/original MAC and same-wire localhost reception')
+p.add_argument('--phy-numeric',action='store_true',help='new ideal OFDM from pinned canonical grid through original core/wrapper, with passive stage probes')
+p.add_argument('--ofdm-host',action='store_true',help='ideal OFDM through same-run Host/full FFT/MAC and canonical CB/TB/JPEG decode')
+p.add_argument('--encoded-job',type=Path,help='explicit completed canonical one-TB encoder receipt for numeric probe')
+p.add_argument('--saved-ofdm-receipt',type=Path,help='finish only the retained completed OFDM/DSP assembler-method analysis in a fresh root')
 a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if a.saved_ofdm_receipt:
+ if a.phy_numeric or a.ofdm_host or a.encoded_job or a.host_control_only or a.host_full_mac or a.mac_path or a.saved_receipt or a.idle_fault_only:raise ValueError('saved OFDM analysis is a separate scope')
+ from helix_isac.transport.ofdm_decode import analyze_saved
+ analyze_saved(a.saved_ofdm_receipt,root,entry=Path(__file__),started_ns=invocation_started_ns,standby=a.standby_before_archive)
+ raise SystemExit(0)
+if a.phy_numeric or a.ofdm_host:
+ if not a.encoded_job or a.host_control_only or a.host_full_mac or a.mac_path or a.saved_receipt or a.idle_fault_only:raise ValueError('numeric probe requires explicit encoded job and its own scope')
+ if a.phy_numeric and a.ofdm_host:raise ValueError('choose standalone numeric probe or full OFDM Host path')
+ if a.ofdm_host:
+  from helix_isac.transport.fcg1_validation import run
+  run(root,entry=Path(__file__),started_ns=invocation_started_ns,converter=a.converter,standby=a.standby_before_archive,
+      full=True,vendor_fifos=a.vendor_fifos,ofdm_job=a.encoded_job)
+ else:
+  from helix_isac.transport.fft_numeric_run import run
+  run(root,entry=Path(__file__),started_ns=invocation_started_ns,encoded_job=a.encoded_job,vendor_fifos=a.vendor_fifos,standby=a.standby_before_archive)
+ raise SystemExit(0)
+if a.encoded_job:raise ValueError('encoded job only applies to numeric probe')
 if a.host_control_only or a.host_full_mac:
  if a.mac_path or a.saved_receipt or a.idle_fault_only:raise ValueError('Host configuration is a separate new simulation scope')
  if a.host_control_only and a.host_full_mac:raise ValueError('choose one Host simulation scope')
