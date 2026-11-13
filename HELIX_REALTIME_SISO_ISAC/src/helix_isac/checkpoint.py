@@ -25,6 +25,8 @@ def source_identity() -> dict:
     paths.extend(REPO/name for name in REFERENCE_INPUTS)
     from .transport.udp_reference import REFERENCE_INPUTS as UDP_REFERENCE_INPUTS
     paths.extend(REPO/name for name in UDP_REFERENCE_INPUTS)
+    from .transport.platform_reference import REFERENCE_INPUTS as PLATFORM_REFERENCE_INPUTS
+    paths.extend(REPO/name for name in PLATFORM_REFERENCE_INPUTS)
     # Imported shared modules are pinned too, including currently untracked work.
     for directory in ['tools/helix_isac_demo', 'scripts', 'tools/helix_mp4_file_demo']:
         paths.extend((REPO / directory).glob('*.py'))

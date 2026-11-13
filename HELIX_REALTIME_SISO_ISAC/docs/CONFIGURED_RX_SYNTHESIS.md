@@ -74,6 +74,6 @@ Review003 讀 OOC001 的同 SHA DCP，複製後核對 SHA；無 resynthesis／�
 
 Model WNS+0.324ns／WHS+0.033ns，仍有268 input／381 output ports 無 I/O delay，沒有 physical clock binding、HD.CLK_SRC、placement 或 routing。`report_cdc` 不涵蓋未給 I/O timing 的 ports。Reset／外部 `data_release_request`／ADC boundary 仍需 platform 設計；catalog clock annotations 不能證明目前 PS／RFDC／PHY clock identity。
 
-下一步唯讀追 actual platform source 的 clocks／reset tree／ADC→FFT wires、PS AXI address windows、Ethernet endpoint／MTU 與 SDK bindings，建立可審查的隔離 platform integration candidate，再安排完整 physical constraints／PNR。Source architecture 仍不能當 deployed BOOT identity。原 native12TB／25ms、BoardLease／本次 RF 授權、持續 Camera→RF→RX video 與相干 fan RD 的最終 gates 都維持；本輪不授予實板或 RF 資格。
+後續 [Platform／MAC audit](PLATFORM_INTEGRATION.md) 已追 reference sources、SDK／MTU與原MAC尾端，並核對歷史P3 source/DCP lineage。下一步從該pinned P3 DCP查實際boundary，保留TX修補，再實作frame-owner arbitration與MAC drain及完整physical constraints／PNR。Source architecture 仍不能當 deployed BOOT identity。原 native12TB／25ms、BoardLease／本次 RF 授權、持續 Camera→RF→RX video 與相干 fan RD 的最終 gates 都維持；本輪不授予實板或 RF 資格。
 
 完整收據路徑、SHA、bytes與 Host regression／final audit 見 [EXPERIMENT_INDEX.md](EXPERIMENT_INDEX.md)。FCG1 本身與上一輪20個 XSim cases 見 [FFT_CONFIG.md](FFT_CONFIG.md)，本輪沒有重跑那些已完成的模擬。

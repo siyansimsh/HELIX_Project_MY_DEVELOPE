@@ -1,29 +1,33 @@
 {
   "schema": "HELIX_REALTIME_CHECKPOINT_V1",
-  "updated_at_asia_taipei": "2026-11-13T15:29:58.298573+08:00",
+  "updated_at_asia_taipei": "2026-11-13T16:01:41.573225+08:00",
   "status": "ACTIVE",
-  "current_objective": "Exact4.900GHz／30kHz continuous SISO ISAC：configured RX OOC／scoped coverage封存，接續actual platform source與SDK整合",
+  "current_objective": "Exact4.900GHz／30kHz continuous SISO ISAC：platform來源／MAC尾端封存，接續pinned P3 boundary與MAC owner-drain整合",
   "git": {
     "branch": "feature/20261113-realtime-siso-isac",
-    "head": "af364c65efcf89b57bfc13c1d6349d569850c12f",
+    "head": "9ff842cb434003386532260909b5b80696fde523",
     "dirty_files": [
       " M HELIX_REALTIME_SISO_ISAC/README.md",
+      " M HELIX_REALTIME_SISO_ISAC/docs/CONFIGURED_RX_SYNTHESIS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/FFT_CONFIG.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
-      " M HELIX_REALTIME_SISO_ISAC/scripts/synth-full-rx-path",
-      " M HELIX_REALTIME_SISO_ISAC/scripts/synth-rxr1-control",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py",
       " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-      " M HELIX_REALTIME_SISO_ISAC/tests/test_full_rx_synth.py",
+      " M HELIX_REALTIME_SISO_ISAC/tests/test_configured_rx_synth.py",
+      " M HELIX_REALTIME_SISO_ISAC/tests/test_runner.py",
       " M docs/HELIX_CURRENT_ROADMAP.md",
       " M docs/HELIX_P3_CURRENT_HANDOFF_20261111.md",
       " M tools/helix_mp4_file_demo/acquisition.py",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/CONFIGURED_RX_SYNTHESIS.md",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/configured_synthesis.py",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/constraints/configured_rx_cdc_ooc.tcl",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/test_configured_rx_synth.py",
+      "?? HELIX_REALTIME_SISO_ISAC/docs/PLATFORM_INTEGRATION.md",
+      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-platform-mac",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_audit.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_mac.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_reference.py",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/platform_mac_tb.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/test_platform_mac.py",
       "?? docs/HELIX_CODE_AND_DATA_GUIDE.md",
       "?? docs/HELIX_RUNTIME_SOURCE_MAP.tsv",
       "?? docs/HELIX_TRACE_WALKTHROUGH.md",
@@ -738,7 +742,13 @@
     "目前configured RX OOC001完成actual vendor AXI converter／guard／reset adapter＋81VHDL FFT／RXR1-RXS1／Ethernet無黑盒mapping：13430LUT／29326FF／65BRAMtiles／36DSP，10INIT0 FDPE與45guard output INIT0核對；8項declaration warnings保留，RTL未改。",
     "同DCP review003完成26條first-stage exceptions／10timed buses／71scoped receiving FF；1942actual source FF→1956timed destinations（14RF aliases以Q/D net identity核對）＋418GND/VCC driver，2374destinations完整覆蓋。RFbundle622／1024，48903 cell-type-INIT rows前後SHA相同。",
     "Review001 cardinality假設FAILED保留224筆witness；002 all_fanin常數起點缺測FAILED保留860筆；003改leaf net driver完整PASS。只做一次synthesis、三次同DCP review，未重跑完成的20-case FCG1 XSim／CRC／RF。Critical0保留CDC-6×1／CDC-15×12；WNS+0.324／WHS+0.033仍是model估計。",
-    "418/418 Host／localhost PASS；395sources／538terminal registry／8matching waits／owned0；80shared／6歷史／3既有dirty／P3／guard／native與14inherited generated post hashes不變，新RF／部署／板卡／NIC各0；完整SISO ISAC目標仍ACTIVE。"
+    "418/418 Host／localhost PASS；395sources／538terminal registry／8matching waits／owned0；80shared／6歷史／3既有dirty／P3／guard／native與14inherited generated post hashes不變，新RF／部署／板卡／NIC各0；完整SISO ISAC目標仍ACTIVE。",
+    "Configured RX OOC／scoped CDC本機恢復commit 9ff842cb434003386532260909b5b80696fde523 已保存，無push；post-commit checkpoint／source／HEAD已刷新。",
+    "Reference platform audit完成20份pinned source／31條address declarations與精確clock/reset/ADC→FFT/legacy wr_en-rx_init/SDK spans；FFTGIOready只宣告、ADC使用clk_out2而legacybuffer使用DACclock。Reference Tcl／project未執行，RXR1/ISQ1新window未分配，不作deployed BOOT身份。",
+    "歷史P3 lineage另核對actual-final-synthesis11項／historical-input8項與routed DCP550d367c58a1dfa2130bb78158cd79014a2c7a4ed597c1c102dc88c69c3e1ed4全部吻合；canonical HELIX.tcl不等於保留P3 TX修補，下一步需從該pinned DCP查actual boundary，不能丟棄TX修補。",
+    "原64bit MAC fresh XSim4cases PASS：24保存synthetic FFT Ethernet frames／24888beats之actual ingress與XGMII bytes相同、24Ethernet FCS正確；bad replay1與constructed17000B oversize1皆未上wire，26input／24good／1bad／1overflow／24wire分開。沒有完整FFT重跑或新RF／CB-TB CRC。",
+    "實際最後normal ingress LAST52800、XGMII TERM53745，差945model cycles／6.048us；只量MAC replay尾端，未有同次RXR1 STOP。Host實體介面MTU1500、長RXM1需8348且fronthaul未選定，沒有改NIC。frame-owner arbitration／MAC drain與platform overlay仍PROPOSED_NOT_ELABORATED。",
+    "427/427 Host／localhost currentPASS；060歷史pin assertion與061舊archive路徑ERROR保留，062執行前後409 source pins相同且matching local wait；checkpoint save/resume AST保持。409sources／542terminal registry／4new owned waits＋3separate localHost waits／owned0，shared80／歷史6／既有dirty3／P3/guard/native／inherited14hashes保持，新RF／部署／板卡／NIC各0。"
   ],
   "tests": [
     {
@@ -2575,23 +2585,132 @@
       "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CONFIGURED_RX_SYNTH_FINAL_AUDIT_001.json",
       "size_bytes": 87459,
       "sha256": "3cd5f34caa33a6a7c2a3364a7ee287eab513b99bcb2029cd3de9f4137c2753ed"
+    },
+    {
+      "name": "Platform MAC Platform source audit, no Tcl execution",
+      "status": "REFERENCE_PLATFORM_TRACED_DEPLOYED_UNKNOWN",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_SOURCE_AUDIT.json",
+      "size_bytes": 32129,
+      "sha256": "3e773f1822f7614dcbfcbb6c93fcc5bd904a054a05b2907c791a33488a1f8de4"
+    },
+    {
+      "name": "Platform MAC Original MAC replay4-case execution",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_MAC_RECEIPT.json",
+      "size_bytes": 14795,
+      "sha256": "79638b9fbf4bd0bcf4435ddb83d8be59c53f26f9d54f9c63730ef1f48dc707e2"
+    },
+    {
+      "name": "Platform MAC 24 saved Ethernet frames with FCS",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_MAC_QA.json",
+      "size_bytes": 20740,
+      "sha256": "2bab08480d14d851cb55788266034de114b11f45713b3f8b3fa707f2760e44db"
+    },
+    {
+      "name": "Platform MAC Actual ingress / XGMII frame identity and tail",
+      "status": "PASS_SAVED_INGRESS_XGMII_IDENTITY_AND_TAIL",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/MAC_BOUNDARY_AUDIT_001.json",
+      "size_bytes": 29457,
+      "sha256": "3be9205ffb783cd5d3f2cbfeba59a0124e57bb0e7cf450515d39d30da103401d"
+    },
+    {
+      "name": "Platform MAC SDK source spans / unassigned new windows",
+      "status": "SOURCE_CONTRACT_TRACED_EXECUTION_UNQUALIFIED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/SDK_SOURCE_MAP_001.json",
+      "size_bytes": 11560,
+      "sha256": "752de7476ad58ebeb348bbbfa9b8a4448ecf47a6cfa5b6b33fa4e95e2fc75b46"
+    },
+    {
+      "name": "Platform MAC Read-only Host MTU snapshot",
+      "status": "INPUT_OR_SOURCE_PIN",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/HOST_NETWORK_SNAPSHOT_001.json",
+      "size_bytes": 950,
+      "sha256": "884c03456695ef0ef3f27d1bcbd54c214b50d19bc0bd9ed6fc1977ae4fa6aa62"
+    },
+    {
+      "name": "Platform MAC Historical P3 source/DCP lineage preserved",
+      "status": "HISTORICAL_P3_SOURCE_AND_DCP_BINDINGS_TRACED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/BASE_PLATFORM_LINEAGE_001.json",
+      "size_bytes": 11459,
+      "sha256": "ca618323f8df4df3d2709018aae4c74f667a99d3aa4cb606b02fd37bde35548e"
+    },
+    {
+      "name": "Platform MAC Proposed platform contract, not elaborated",
+      "status": "PROPOSED_NOT_ELABORATED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/PLATFORM_INTEGRATION_CONTRACT_001.json",
+      "size_bytes": 4036,
+      "sha256": "937bc6151fbf8f16c7869e4cd213856c390ff6ccc2ee5681599c14852112e04d"
+    },
+    {
+      "name": "Platform MAC 426-suite historical current-pin FAIL preserved",
+      "status": "FAIL",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_060.json",
+      "size_bytes": 381,
+      "sha256": "4edd9e5702a37777324d41efc57ec257f3dc66953e12a4baa5aa747428477aa5"
+    },
+    {
+      "name": "Platform MAC 427-suite missing archive-path FAIL preserved",
+      "status": "FAIL",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_061.json",
+      "size_bytes": 381,
+      "sha256": "19a761121d0b92e799b32117fd86c2970fc10b4a488870c3edc313e059502cc6"
+    },
+    {
+      "name": "Platform MAC 427 Host / localhost current PASS",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_062.json",
+      "size_bytes": 252,
+      "sha256": "fc492da969e55ceec7b1c7927b2556a07208b71c2f3ae9cca3a1b50ceee8c140"
+    },
+    {
+      "name": "Platform MAC Host062 source / entry / Python prelaunch pins",
+      "status": "INPUT_OR_SOURCE_PIN",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/host_regression_062/INPUT.json",
+      "size_bytes": 54818,
+      "sha256": "cb82cb4e9a39c5457eab15a3802d484722e7f5255b54b91726d311bf7aaa4a62"
+    },
+    {
+      "name": "Platform MAC Host062 exact source postcheck",
+      "status": "UNCHANGED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/host_regression_062/SOURCE_POSTCHECK.json",
+      "size_bytes": 340,
+      "sha256": "3422a5befbcebb34ebddd0861d5ec6cda10ac74d9dab4ac3e482a7ab1c5f8e87"
+    },
+    {
+      "name": "Platform MAC 409-source final source seal",
+      "status": "INPUT_OR_SOURCE_PIN",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json",
+      "size_bytes": 178903,
+      "sha256": "1572d264a452325a8098fab70f6e709335cdee65f8efdcfeedba3a46e2173518"
+    },
+    {
+      "name": "Platform MAC 409sources / 542terminal / 4matching waits audit",
+      "status": "PASS_REFERENCE_PLATFORM_AND_SAVED_MAC_REPLAY_PHYSICAL_UNQUALIFIED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/PLATFORM_MAC_FINAL_AUDIT_001.json",
+      "size_bytes": 79004,
+      "sha256": "97cd53a69f727639eab050becdc3bf614bf7289e02ccfddb85659ffb21f5d780"
     }
   ],
   "modified_code": [
     " M HELIX_REALTIME_SISO_ISAC/README.md",
+    " M HELIX_REALTIME_SISO_ISAC/docs/CONFIGURED_RX_SYNTHESIS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/FFT_CONFIG.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
-    " M HELIX_REALTIME_SISO_ISAC/scripts/synth-full-rx-path",
-    " M HELIX_REALTIME_SISO_ISAC/scripts/synth-rxr1-control",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py",
     " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-    " M HELIX_REALTIME_SISO_ISAC/tests/test_full_rx_synth.py",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/CONFIGURED_RX_SYNTHESIS.md",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/configured_synthesis.py",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/constraints/configured_rx_cdc_ooc.tcl",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/test_configured_rx_synth.py"
+    " M HELIX_REALTIME_SISO_ISAC/tests/test_configured_rx_synth.py",
+    " M HELIX_REALTIME_SISO_ISAC/tests/test_runner.py",
+    "?? HELIX_REALTIME_SISO_ISAC/docs/PLATFORM_INTEGRATION.md",
+    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-platform-mac",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_audit.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_mac.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_reference.py",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/platform_mac_tb.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/test_platform_mac.py"
   ],
   "running_processes": [],
   "board": {
@@ -2660,10 +2779,14 @@
     "002與idle001 outer分別保留CONFIGURED_FAULT_BANK／CONFIGURED_IDLE_START_FABRICATED分析FAILED；actual XSim PASS markers與terminals未改。兩個新saved analysis只修method，沒有重跑XSim；idle START_ACK與FATAL共存並由Host拒絕。Aborted-epoch register未匯出，不用current epoch3補造。",
     "原full FFT/VHDL reference、shared sources與nativebinary保持；目前原生12TB／25ms、實板SDK endpoint／MTU、持續RFCamera video與相干fan RD仍未完成，Host／XSim不能視為最終驗收。",
     "Configured review001／002都是constraint-analysis method FAILED，未輸出reviewed DCP；partial witnesses與工具rc1保存。003才完整核對actual source、aliases與constant drivers；26single-bit／10bus rules限此OOC hierarchy，不可直接套進actual platform或視為full physical CDC qualification。",
-    "Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。"
+    "Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。",
+    "Reference Tcl可追clock/reset/AXI/FFT/UDP source graph，但不是pinned P3 implemented platform或當前BOOT。P3 source11/input8/routed DCP hash已核對，尚未Vivado query該DCP的RX／MAC boundary；任何整合須保留P3 TX buffer/upsample/control與RX修補，不能直接重建舊reference Tcl丟掉修補。",
+    "Current RXR1 STOP仍只等candidate serializer egress。MAC replay實測ingress-LAST到XGMII尾端945model cycles，不是同次STOP response／RF delay；需要whole-frame ARP/control arbitration、bounded frame-owner ledger、actual MAC completion／drop-reset-fault fence及joint RXR1 STOP測試，machinecontract仍PROPOSED_NOT_ELABORATED。",
+    "Host namespace快照enp131s0/enp2s0/wlp132s0 MTU1500、tailscale1280、lo65536，長RXM1 IPv4需8348；actualfronthaul未選定、TEST-NET候選endpoint未接實際MAC/IP/port binding，NIC/route未改。MAC digital PASS不證明physical transport；同width64/RXidle/PTPoff/STARTlane0的scope，不授予lane4/widthadaptation/32bit/PTP/PHY資格。",
+    "Host060為歷史checkpoint current-source比較FAIL；061修正時誤指fixture未保存的副本，ERROR保留。062改用完整seal中同SHA舊檔並核對save/resume AST，targeted及全427通過；原checkpoint lifecycle8-case執行身份不追補成新model或RF資格。"
   ],
-  "next_safe_action": "沿用configured OOC001／review003／418 Host與原20-case FCG1 XSim，不重跑完成claims。下一步先唯讀audit actual platform source：RFDC/PS/PHY clocks、reset tree、ADC→FFT valid-ready-marker wires、AXI address windows、SDK endpoint/MTU與目前candidate插入邊界；以pinned sources建立隔離platform integration方案，再實作完整physical constraints／PNR。Source architecture不當deployed BOOT；新RF／部署／板卡／接線仍需本次明確授權，native12TB／25ms保持。",
-  "generation": "20261113T152958_215b57aa",
+  "next_safe_action": "沿用原MAC001／427 Host與已完成configured OOC/review，不重跑FFT/RF claims。先唯讀open pinned P3 candidate_routed.dcp（550d367c…）於fresh Host query root，核對actual RX/clock/reset/AXI/MAC boundary及TX preservation，不能以canonical Tcl代替P3基底。隨後實作whole-frame arbiter／bounded frame-owner ledger／MAC XGMII drain，接joint RXR1 STOP proof；另準備實際endpoint/MTU8348可審查方案。RXR1/ISQ1新base仍未分配，所有RF／部署／板卡／NIC修改需本次授權；native12TB／25ms保持。",
+  "generation": "20261113T160141_a0378ad0",
   "source_sha256": {
     "HELIX/HELIX.srcs/sources_1/bd/design_1/ip/design_1_axis_combiner_0_0/design_1_axis_combiner_0_0.xci": "0b3d86ff09e6741e4095a6a9b351fe3d4655164f941d240edcf2bda8999be3c4",
     "HELIX_REALTIME_SISO_ISAC/scripts/audit-rx-metadata": "70085151166c5b1de67b2d096776221d4f89425d48e262993b0f097bd5f07439",
@@ -2699,6 +2822,7 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/test-native-credits": "51a8b5985c417d042a31c98f0201dcf9c02135f5c657e59bca62f84853856ecc",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-native-session": "87fbfd755c5830d8add9993bf508f73434918f81be4508c3c56f088c34085c9a",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-persistent-guard": "6bf1a64a1c778990e30a43846c5598681e18d2a1ca6757eaac11401fb5c9a033",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-platform-mac": "6e1b478dcf96ac571258d46055afb0c96487e0fb3a14e168b0c9fabfe139f770",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-rolling-decoder": "f0d1cd8df1fef2e7c9a46e207e6ef7e644493c95e78428fc81ea089e4a02867b",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-rtl-runner-lifecycle": "59fec24d3473fe9a16318b45968cf1078cee57b393d263a415ff893ff675cab2",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-runtime-camera": "9534387d66ddb62125ea0928733c134aa7afde97bafa053910e36f0596dac864",
@@ -2741,7 +2865,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/runtime.py": "b1a2a37362dedce9a79aa576038f42a3385a66e9f63d09f7416820c433f5167a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/stream_plan.py": "25684307f7b322444a6eca30cdfa3a3f3a7bfbc880863c3a4efe556be7eda2c5",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/synthetic_peer.py": "b8cde8c130fe18254428398cfc91a0ce34c1b03ed0cef4907b3a161d9403941e",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py": "5086ed7d041c592741ce6ec3937a44bda534c18ab6a78a6d02fa6ad22618f18c",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py": "2f479086b29500783967ee6d1b6b87c9bafed653d9f50c64aa19473737ecb8ad",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/cli.py": "7f8feb8e0154f14831129ede28bcbb582e9232135efb238697fd21000288f751",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/bounded_log.py": "623318e6cf017c0c8086852a27a31146e888929e27aa28a68c880b5463dacd6b",
@@ -2759,7 +2883,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/worker_overlay.py": "ba848dfde4a3ea95a582f76064ad8f7ea57988eac2eaeec70b2e019ef8890577",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/durable_payloads.py": "b2d581f893bb1cb9883e0f1dbc7d2fa870f403cdc2d0fbfdee43566244a8cc99",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/processes.py": "a2c5b5f191328af9fd97e72ec0ae4d3231405263442fb58487c98e24166d3dff",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py": "9fb4c4b180684f611c6f516dbc2a5f45a5a8bf9c8d7cd1096edd8ff2ccde8fb3",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py": "c1c590c032a54ee103b6a95eaa4edebd13ea09c3ec90ef66fee40a744088b3cc",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/range_doppler.py": "9f40d8012ac950b17374cb75f5b2db5b369731bbd38805794ef9baa7e44589f9",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/__init__.py": "b8ff34635813aaf74e62cbe63fc45dd25c55a7f5727e082dfab8ca6350e8bbb2",
@@ -2781,6 +2905,9 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/fft_config.py": "8e734403731b498fd73f4520119a8458505d4afa98948e6eb3c008012e20cb97",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/full_path.py": "031cf8c753f73d323aa5267c1c6ba77a50eeba560956bcf38e8d895538f7a4a6",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/full_path_faults.py": "b76ebf92990afce08da9a7cf3100b5cc1a3cb4a7effb03b18a34ca5bf344e4b5",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_audit.py": "d17c393359fa285ccf654051508991b5dcb699c0516d8ae6d10b32c4bc1a2606",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_mac.py": "964b6c38e165a414d47b1090359e92b9bde69f6150724bc4887aeb8d9f3eaa68",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/platform_reference.py": "a89a86e7c6aa62fc45efac53c5a200fe7560ab66619bcb0db81f6f142e388a72",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/queues.py": "e786344ee989c73d9774a4ba666bb703453d366435c58543735502faf94b24a8",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/fft_config_bridge.sv": "99bb2d4fb3f9eac34db8fcd441e52a128eaece453cddf0574e5671890718429a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/fft_config_guard.sv": "4601329d64cfca78693a062d69091250b9b0c7381427462e609aaacedbddd727",
@@ -2818,6 +2945,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/full_rx_path_fault_tb.sv": "4ada12c7484fd476749254e6b3d4951691d0d6e845de2805b676d8d4d57117e8",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/full_rx_path_tb.sv": "fcb77e2b0f33abf5f302bc722b82159795c27612f4ed7d7ac0f93868a00170a9",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/isq_register_bfm.sv": "c4b095b09283ca846d6bd1cf07fe757051326b43257b36047604cbe9cc38f689",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/platform_mac_tb.sv": "a7780f1b1e3be996822d3d0bd6bfc4e50620f53b032c5391e4ca305ab647d90d",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/rx72_boundary_tb.sv": "2fa48bda737d45fbed22cc1ea5763d07cfc8d8aafbf8ec3112c9891ac9ddb185",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/rx72_tap_fault_tb.sv": "d846df68d49379654e1609ea02559506ea537c8a07a928552a49af68f6bca631",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/rxm1_cdc_fault_tb.sv": "ecc95d9db8bdf4a61d79fae09598a46a2235a2c72bb3a4e2bd8e966da22471f0",
@@ -2836,7 +2964,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/runner_fixture.py": "770d25c771119a34e4cd358ee8b06a620c0f8c2afab9e08dbfa34e92fcf2f907",
     "HELIX_REALTIME_SISO_ISAC/tests/runner_tool_fixture.py": "1a1b12cb2d51ce04019a1e3657108b4de285df8b9928e5a7a526ef450bda0ac3",
     "HELIX_REALTIME_SISO_ISAC/tests/test_checkpoint.py": "4e652be5778bdcaa8f3a97df5b0b832fb9f45ffef5568d2264fa274974a9413b",
-    "HELIX_REALTIME_SISO_ISAC/tests/test_configured_rx_synth.py": "aa4e6529e57b747649ca6d756a2da5956488e9c90deab695fff825be3b9924e0",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_configured_rx_synth.py": "0e031b51fddf867b8b3afcf209ed3e47ba90ff3287badf55e13b523b81e67d2c",
     "HELIX_REALTIME_SISO_ISAC/tests/test_coordinator.py": "ec1b539fb546be94af153da1da06e3b694b9d72f201192069f43a88a0e34120b",
     "HELIX_REALTIME_SISO_ISAC/tests/test_decoder_session.py": "a0d97690e9aafb48dd0de3a008b64cb039e5ffa3c36e992cc18244a349a99e08",
     "HELIX_REALTIME_SISO_ISAC/tests/test_display_trace.py": "e9198dfbb4fe7deac824f76ee2bf880490df7094b0a28eeec4342ec64086c642",
@@ -2850,12 +2978,13 @@
     "HELIX_REALTIME_SISO_ISAC/tests/test_multitb_capture.py": "57f24b53e0950230c37feac2e12700d51ccaad5b7b038861d70536c857049229",
     "HELIX_REALTIME_SISO_ISAC/tests/test_native_import.py": "7e98b704afa0db20bfa7799a77f5e81ffaf7779359cfcec38cc7e06df1e94951",
     "HELIX_REALTIME_SISO_ISAC/tests/test_pipeline.py": "a80b00daa8b0fd3cdab1e2c2c8c248492aed2f9f30a5e3d84031077bf28e77c4",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_platform_mac.py": "7e7a5f308d208669ee4f0ee09805eb46f18c9b819db53fcae532ddfb4ef46c16",
     "HELIX_REALTIME_SISO_ISAC/tests/test_processes.py": "634e3a95bf6a672d504fdf045d62fab1a0262613b8693381dba3f9aa400e0ed1",
     "HELIX_REALTIME_SISO_ISAC/tests/test_register_frontend.py": "257e43773dda3b0afc0bd1c40e7ddba9a73011fd2ee79fe7bad28d1da5331a13",
     "HELIX_REALTIME_SISO_ISAC/tests/test_registered_cdc.py": "74a09954364e9bc804177ba03b03d876ce2fa21ed00845a13898b4f5f3cec8a1",
     "HELIX_REALTIME_SISO_ISAC/tests/test_rolling_decoder.py": "fb50c3882b81743d961685717642f293f89978954ef059bcadb7635ee9d9ef6d",
     "HELIX_REALTIME_SISO_ISAC/tests/test_rolling_runtime.py": "204a811d6d7880506e8fea897777f681e8a3fc5fa2152283750454baa924d175",
-    "HELIX_REALTIME_SISO_ISAC/tests/test_runner.py": "aa7b73a6f026c08007d6181ce5527234a371ed2d654f65fba24fa8f1329077fd",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_runner.py": "2b0e6e04a6453221ec707e00a5dfcac9ea5c19f92390cc163ae2ce617561d6f6",
     "HELIX_REALTIME_SISO_ISAC/tests/test_runtime.py": "020040be70eaa62512c5e675ecdec150891a5006529dfa13cca50b2f5231abdf",
     "HELIX_REALTIME_SISO_ISAC/tests/test_rx72_boundary.py": "b246e8f4bb5f5fc8168d4af525c445af23e51761b41082fb2abf9dc848755f47",
     "HELIX_REALTIME_SISO_ISAC/tests/test_rxm1.py": "535b6963a9230ed274463515676cb55986c8a092c388a394574bd083ffada2c3",
@@ -2874,6 +3003,8 @@
     "HELIX_REALTIME_SISO_ISAC/web/index.html": "54f5000c85da79d462cbaefc46f2cd53454016fae697be3c91f8493d4f783c3d",
     "HELIX_REALTIME_SISO_ISAC/web/style.css": "9ef4359beff76864daa1b77f5e575b940de17cfe9d2bfe4d6b84c1a5dd3d840a",
     "arm_baremetal_app/rx_driver.c": "985edeafd09d103fad7673db22d4a39862a6eb58013ec2419592fe6ed88b16a9",
+    "arm_baremetal_app/udp_dma_driver.c": "ad3a3f747e0f25a49f5c8333cfd14412e8d683b21ca75c8ddb44f614bf19ac89",
+    "arm_baremetal_app/udp_driver.c": "f2b89dd5e6f73157b297d3a2aed153b1820396fe67c849a58e9873e49607df1e",
     "fpga/HELIX.tcl": "3c8c814ec24e88117b00589aac932975608ad1ca0b7e993a435d89447ada3a7a",
     "fpga/IP_REPO/5G_TESTBED/OFDM_DEMOD_V3_5G_IP/src/Complex4Multiply.vhd": "254fc6f6def8e5f080a164d1efa7a5b20b4edb6d019ff1868e4af381fafc5955",
     "fpga/IP_REPO/5G_TESTBED/OFDM_DEMOD_V3_5G_IP/src/Complex4Multiply_block.vhd": "eb2d99c068bde8fd4cb9e75c498b302b40aec0b2867ceafc94a7f88827259ffb",
@@ -2970,14 +3101,20 @@
     "fpga/IP_REPO/stream_manager_1_0/src/axis_register_slice_0/sim/axis_register_slice_0.v": "c79a71237f0182c2f3eda72a270478c1dfa5c60b939c1e2ea4cdc68ff6fae9ab",
     "fpga/IP_REPO/stream_manager_1_0/src/fifo_CCD/fifo_CCD.xci": "7a3df7561ac7076767a1e2c1a8ccc5e184be431b5e4d169e562e7461bb7342a4",
     "fpga/IP_REPO/udp_stack_1_0/hdl/axis_async_fifo.v": "d9f248e3f2e1fef47db1df631595c67fdd9e67fdbebbebbd9df5b577e265bdc8",
+    "fpga/IP_REPO/udp_stack_1_0/hdl/axis_async_fifo_adapter.v": "f35171ca7210f0217b0db8f291ce6234d5a7c6944f12fe2bd77f50d9afe1474f",
     "fpga/IP_REPO/udp_stack_1_0/hdl/axis_fifo.v": "d8b8bb9c33fa43838c69dc760826bac393c16b67e5724086980cb98485e5d896",
+    "fpga/IP_REPO/udp_stack_1_0/hdl/axis_xgmii_rx_64.v": "28971501c382ea2f75ec61ea5ebe8ba897e54716499ad3c67bff96d287a11db0",
+    "fpga/IP_REPO/udp_stack_1_0/hdl/axis_xgmii_tx_64.v": "901f6366cda634eb849f37659bd85486d02d7255c9597a8ede57a75de4bb73da",
     "fpga/IP_REPO/udp_stack_1_0/hdl/eth_axis_tx.v": "ea7da6f0e421c1687381fd879817e685dae206907bc481c33ab447eebf264801",
+    "fpga/IP_REPO/udp_stack_1_0/hdl/eth_mac_10g.v": "57a1e0d10487ff1685bfa3c3709375a0affa616c145b5fef7c825539902e997a",
     "fpga/IP_REPO/udp_stack_1_0/hdl/eth_mac_10g_fifo.v": "46bd920d552e1bc25d573bc4be2cef178a0e340ad405c2783dfe837b93bf5b6e",
     "fpga/IP_REPO/udp_stack_1_0/hdl/ip_eth_tx_64.v": "ec717dc691fc9ede23ec9e593aad84683c68efd245fe088c1ecab18eb74b1e8e",
+    "fpga/IP_REPO/udp_stack_1_0/hdl/lfsr.v": "8629f14ce48ac2190f25fc2c2a96c6dbd1e8150b58d49cbf09c8f7b82005b07e",
     "fpga/IP_REPO/udp_stack_1_0/hdl/udp_checksum_gen_64.v": "cf6b705ef019f8b89d04485100430ef1598d48ea6ce7796377a84703383ac0ae",
     "fpga/IP_REPO/udp_stack_1_0/hdl/udp_complete_64.v": "aacdcfbffd72ed60ee57cfd26ea785a61f5fb09471f8d831f00ae854a73c016d",
     "fpga/IP_REPO/udp_stack_1_0/hdl/udp_ip_tx_64.v": "e3bb0ebd4c7f0c1d9753dcea3940809ac7a747d681e7d3cb9c5744f7aa4088fc",
     "fpga/IP_REPO/udp_stack_1_0/hdl/udp_stack_64b_top.v": "b9a4b9e474bfcdd84bd49f6a0e6add4fc1e7d9c9d69d5f08eb3d46abffd43d0d",
+    "fpga/src/mts.xdc": "796fc4206bff43c83f375e1c878c469563790c02a9e56dd3158bc3b178af32fb",
     "include/cmd_manager.h": "0c58a7596c539b63ce6a5d244259a8f8f236df30973dace77bcf56752ce7863a",
     "include/defines.h": "d91701c51c56f7256fe49299e1464f57e2f0bd7ae98163665c0e881c59f43ef8",
     "include/helix.h": "2adb942b6aa145035de98e0ec674c01b62e8e7c64d9c618b4a44a2f03c9d8f04",
@@ -3063,14 +3200,14 @@
   },
   "documents": {
     "handoff": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T152958_215b57aa/HANDOFF_CURRENT.md",
-      "size_bytes": 109032,
-      "sha256": "6447d5edf4b6b914ce5c16abac3ce9453db7821007227b2d4a7aa578b6a382ae"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T160141_a0378ad0/HANDOFF_CURRENT.md",
+      "size_bytes": 115216,
+      "sha256": "618bc53ef263e17d9fc9c8c644660ba0af005610ef9c6cf26aa8839a6aac78b1"
     },
     "progress": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T152958_215b57aa/PROGRESS.md",
-      "size_bytes": 3865074,
-      "sha256": "cdcb98927fc05c709c0d0cfccfe53e224f08f4e03b5a641cb323bb7d121ab81c"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T160141_a0378ad0/PROGRESS.md",
+      "size_bytes": 3957936,
+      "sha256": "f101a0be943d7503b0735720838e4ad477e435e0f3e4a1047a80f5803a2ded4f"
     }
   },
   "historical_evidence_index": {

@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T15:29:58.298573+08:00；狀態：**ACTIVE**；generation：`20261113T152958_215b57aa`。
+更新：2026-11-13T16:01:41.573225+08:00；狀態：**ACTIVE**；generation：`20261113T160141_a0378ad0`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：configured RX OOC／scoped coverage封存，接續actual platform source與SDK整合
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：platform來源／MAC尾端封存，接續pinned P3 boundary與MAC owner-drain整合
 
 已完成：
 
@@ -204,6 +204,12 @@
 - 同DCP review003完成26條first-stage exceptions／10timed buses／71scoped receiving FF；1942actual source FF→1956timed destinations（14RF aliases以Q/D net identity核對）＋418GND/VCC driver，2374destinations完整覆蓋。RFbundle622／1024，48903 cell-type-INIT rows前後SHA相同。
 - Review001 cardinality假設FAILED保留224筆witness；002 all_fanin常數起點缺測FAILED保留860筆；003改leaf net driver完整PASS。只做一次synthesis、三次同DCP review，未重跑完成的20-case FCG1 XSim／CRC／RF。Critical0保留CDC-6×1／CDC-15×12；WNS+0.324／WHS+0.033仍是model估計。
 - 418/418 Host／localhost PASS；395sources／538terminal registry／8matching waits／owned0；80shared／6歷史／3既有dirty／P3／guard／native與14inherited generated post hashes不變，新RF／部署／板卡／NIC各0；完整SISO ISAC目標仍ACTIVE。
+- Configured RX OOC／scoped CDC本機恢復commit 9ff842cb434003386532260909b5b80696fde523 已保存，無push；post-commit checkpoint／source／HEAD已刷新。
+- Reference platform audit完成20份pinned source／31條address declarations與精確clock/reset/ADC→FFT/legacy wr_en-rx_init/SDK spans；FFTGIOready只宣告、ADC使用clk_out2而legacybuffer使用DACclock。Reference Tcl／project未執行，RXR1/ISQ1新window未分配，不作deployed BOOT身份。
+- 歷史P3 lineage另核對actual-final-synthesis11項／historical-input8項與routed DCP550d367c58a1dfa2130bb78158cd79014a2c7a4ed597c1c102dc88c69c3e1ed4全部吻合；canonical HELIX.tcl不等於保留P3 TX修補，下一步需從該pinned DCP查actual boundary，不能丟棄TX修補。
+- 原64bit MAC fresh XSim4cases PASS：24保存synthetic FFT Ethernet frames／24888beats之actual ingress與XGMII bytes相同、24Ethernet FCS正確；bad replay1與constructed17000B oversize1皆未上wire，26input／24good／1bad／1overflow／24wire分開。沒有完整FFT重跑或新RF／CB-TB CRC。
+- 實際最後normal ingress LAST52800、XGMII TERM53745，差945model cycles／6.048us；只量MAC replay尾端，未有同次RXR1 STOP。Host實體介面MTU1500、長RXM1需8348且fronthaul未選定，沒有改NIC。frame-owner arbitration／MAC drain與platform overlay仍PROPOSED_NOT_ELABORATED。
+- 427/427 Host／localhost currentPASS；060歷史pin assertion與061舊archive路徑ERROR保留，062執行前後409 source pins相同且matching local wait；checkpoint save/resume AST保持。409sources／542terminal registry／4new owned waits＋3separate localHost waits／owned0，shared80／歷史6／既有dirty3／P3/guard/native／inherited14hashes保持，新RF／部署／板卡／NIC各0。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -508,6 +514,21 @@
 - Configured RX 418 Host / localhost regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_059.json`
 - Configured RX 395-source post-execution seal：POST_EXECUTION_SOURCE_SEAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Configured RX 395sources / 538terminal / 8matching waits audit：PASS_CONFIGURED_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CONFIGURED_RX_SYNTH_FINAL_AUDIT_001.json`
+- Platform MAC Platform source audit, no Tcl execution：REFERENCE_PLATFORM_TRACED_DEPLOYED_UNKNOWN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_SOURCE_AUDIT.json`
+- Platform MAC Original MAC replay4-case execution：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_MAC_RECEIPT.json`
+- Platform MAC 24 saved Ethernet frames with FCS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_MAC_QA.json`
+- Platform MAC Actual ingress / XGMII frame identity and tail：PASS_SAVED_INGRESS_XGMII_IDENTITY_AND_TAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/MAC_BOUNDARY_AUDIT_001.json`
+- Platform MAC SDK source spans / unassigned new windows：SOURCE_CONTRACT_TRACED_EXECUTION_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/SDK_SOURCE_MAP_001.json`
+- Platform MAC Read-only Host MTU snapshot：INPUT_OR_SOURCE_PIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/HOST_NETWORK_SNAPSHOT_001.json`
+- Platform MAC Historical P3 source/DCP lineage preserved：HISTORICAL_P3_SOURCE_AND_DCP_BINDINGS_TRACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/BASE_PLATFORM_LINEAGE_001.json`
+- Platform MAC Proposed platform contract, not elaborated：PROPOSED_NOT_ELABORATED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/PLATFORM_INTEGRATION_CONTRACT_001.json`
+- Platform MAC 426-suite historical current-pin FAIL preserved：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_060.json`
+- Platform MAC 427-suite missing archive-path FAIL preserved：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_061.json`
+- Platform MAC 427 Host / localhost current PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_062.json`
+- Platform MAC Host062 source / entry / Python prelaunch pins：INPUT_OR_SOURCE_PIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/host_regression_062/INPUT.json`
+- Platform MAC Host062 exact source postcheck：UNCHANGED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/host_regression_062/SOURCE_POSTCHECK.json`
+- Platform MAC 409-source final source seal：INPUT_OR_SOURCE_PIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Platform MAC 409sources / 542terminal / 4matching waits audit：PASS_REFERENCE_PLATFORM_AND_SAVED_MAC_REPLAY_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/PLATFORM_MAC_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -550,8 +571,12 @@
 - 原full FFT/VHDL reference、shared sources與nativebinary保持；目前原生12TB／25ms、實板SDK endpoint／MTU、持續RFCamera video與相干fan RD仍未完成，Host／XSim不能視為最終驗收。
 - Configured review001／002都是constraint-analysis method FAILED，未輸出reviewed DCP；partial witnesses與工具rc1保存。003才完整核對actual source、aliases與constant drivers；26single-bit／10bus rules限此OOC hierarchy，不可直接套進actual platform或視為full physical CDC qualification。
 - Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。
+- Reference Tcl可追clock/reset/AXI/FFT/UDP source graph，但不是pinned P3 implemented platform或當前BOOT。P3 source11/input8/routed DCP hash已核對，尚未Vivado query該DCP的RX／MAC boundary；任何整合須保留P3 TX buffer/upsample/control與RX修補，不能直接重建舊reference Tcl丟掉修補。
+- Current RXR1 STOP仍只等candidate serializer egress。MAC replay實測ingress-LAST到XGMII尾端945model cycles，不是同次STOP response／RF delay；需要whole-frame ARP/control arbitration、bounded frame-owner ledger、actual MAC completion／drop-reset-fault fence及joint RXR1 STOP測試，machinecontract仍PROPOSED_NOT_ELABORATED。
+- Host namespace快照enp131s0/enp2s0/wlp132s0 MTU1500、tailscale1280、lo65536，長RXM1 IPv4需8348；actualfronthaul未選定、TEST-NET候選endpoint未接實際MAC/IP/port binding，NIC/route未改。MAC digital PASS不證明physical transport；同width64/RXidle/PTPoff/STARTlane0的scope，不授予lane4/widthadaptation/32bit/PTP/PHY資格。
+- Host060為歷史checkpoint current-source比較FAIL；061修正時誤指fixture未保存的副本，ERROR保留。062改用完整seal中同SHA舊檔並核對save/resume AST，targeted及全427通過；原checkpoint lifecycle8-case執行身份不追補成新model或RF資格。
 
-下一個安全動作：沿用configured OOC001／review003／418 Host與原20-case FCG1 XSim，不重跑完成claims。下一步先唯讀audit actual platform source：RFDC/PS/PHY clocks、reset tree、ADC→FFT valid-ready-marker wires、AXI address windows、SDK endpoint/MTU與目前candidate插入邊界；以pinned sources建立隔離platform integration方案，再實作完整physical constraints／PNR。Source architecture不當deployed BOOT；新RF／部署／板卡／接線仍需本次明確授權，native12TB／25ms保持。
+下一個安全動作：沿用原MAC001／427 Host與已完成configured OOC/review，不重跑FFT/RF claims。先唯讀open pinned P3 candidate_routed.dcp（550d367c…）於fresh Host query root，核對actual RX/clock/reset/AXI/MAC boundary及TX preservation，不能以canonical Tcl代替P3基底。隨後實作whole-frame arbiter／bounded frame-owner ledger／MAC XGMII drain，接joint RXR1 STOP proof；另準備實際endpoint/MTU8348可審查方案。RXR1/ISQ1新base仍未分配，所有RF／部署／板卡／NIC修改需本次授權；native12TB／25ms保持。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

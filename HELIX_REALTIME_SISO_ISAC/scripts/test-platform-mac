@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Pinned platform source audit and saved-frame replay through original64bit MAC."""
+import time
+invocation_started_ns=time.monotonic_ns()
+import argparse,fcntl,re,subprocess,sys
+from pathlib import Path
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal
+from helix_isac.cli import save_current
+from helix_isac.runner import admit
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
+p.add_argument('--source-qa',type=Path,default=PROJECT/'results/fft_config_analysis_001/CONFIGURED_PATH_QA.json')
+p.add_argument('--standby-before-archive',action='store_true');a=p.parse_args();root=a.root.resolve()
+owner=admit(root,Path(__file__),started_ns=invocation_started_ns);epoch=owner.epoch;tracked_processes=owner.others
+if tracked_processes():raise RuntimeError('owned actors require review')
+if a.standby_before_archive:owner.standby()
+owner.check_stop()
+commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvlog','xelab','xsim']}
+runtime=Path(sys.executable).resolve()
+tool_pins[runtime.name]=dict(binary=descriptor(runtime))
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+inputs=[]
+sources=source_identity()
+inputs=owner.archive(sources)
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ owner.progress(name)
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_PLATFORM_MAC_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+audit=None;binding=None;oracle=None;simulations=[]
+try:
+ from helix_isac.transport.platform_reference import archive_reference
+ from helix_isac.transport.platform_audit import analyze as audit_platform
+ from helix_isac.transport.platform_mac import prepare,analyze
+ hdl=archive_reference(root);binding=descriptor(root/'PLATFORM_REFERENCE_BINDING.json');audit=audit_platform(root)
+ prepared=prepare(root,a.source_qa)
+ tb=root/'source_archive/tests/rtl/platform_mac_tb.sv'
+ files=[glbl,*hdl,tb];compile_inputs=[descriptor(x) for x in files]+[prepared['limits']]
+ execute('compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
+ top='platform_mac_tb';snap=top+'_sim'
+ execute('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
+ kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+ script=root/'simulate.tcl';stage=root/'simulate'
+ atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 24} {incr n} {\n'+
+  f' if {{[file exists {{{root}/STOP_REQUEST.json}}] || [file exists {{{stage}/STOP_REQUEST.json}}]}} {{set stopped 1;break}}\n'+
+  f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f; if {{[regexp {{requested_host_monotonic_ns[^0-9]*([0-9]+)}} $data -> ns] && $ns >= {epoch}}} {{set stopped 1;break}}}}\n'+
+  ' run 50 us\n if {[get_value /platform_mac_tb/done] == 1 || [get_value /platform_mac_tb/failed] == 1} {break}\n}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
+ output=execute('simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+ cases=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
+ if len(cases)!=4 or 'RESULT PASS platform_mac_tb' not in output:raise ValueError('MAC scenarios incomplete')
+ simulations=[dict(top=top,scenarios=cases,tcl=descriptor(script))]
+ for pin in compile_inputs:checked(pin)
+ for row in prepared['frames']:checked(row['original']);checked(row['archive'])
+ oracle=analyze(root)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'PLATFORM_MAC_RECEIPT.json',dict(schema='HELIX_PLATFORM_MAC_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='source wiring audit and fresh original digital MAC replay of24 saved synthetic FFT Ethernet frames; no full FFT rerun or PHY',
+  source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=binding,platform_audit=descriptor(root/'PLATFORM_SOURCE_AUDIT.json') if audit else None,
+  commands=commands,simulations=simulations,compile_inputs=compile_inputs,tools=tool_pins,simulation_kernels=simulation_kernels,
+  input_binding=descriptor(root/'MAC_INPUT_BINDING.json') if (root/'MAC_INPUT_BINDING.json').exists() else None,oracle=descriptor(root/'PLATFORM_MAC_QA.json') if oracle else None,
+  traces=[descriptor(x) for x in sorted(work.glob('MAC_*'))],owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,
+  full_rx_path_rerun=False,new_rf_acquisitions=0,cb_tb_crc_evaluations=0,phy_pcs_pma_tested=False,arp_or_control_arbitration_tested=False,
+  physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False))
+ owner.finish('STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure);save_current()
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'PLATFORM_MAC_RECEIPT.json')

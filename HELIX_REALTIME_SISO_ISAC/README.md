@@ -8,6 +8,8 @@
 
 後續 [Configured RX OOC／限定 review](docs/CONFIGURED_RX_SYNTHESIS.md) 已映射這份新增配置路徑：13430 LUT／29326 FF／65 BRAM tiles／36 DSP，黑盒0。同DCP核對26條 single-bit exceptions、10組仍 timed buses、1942實際source FF／1956 timed destinations及418常數driver；Critical0，保留 warnings與268／381未約束I/O。這補上前述OOC mapping，physical clock/reset／full CDC／routed timing與RF資格仍未完成。
 
+[Platform／MAC尾端](docs/PLATFORM_INTEGRATION.md) 已保存20份來源接線、31條位址宣告與P3基底lineage，原MAC另以24份保存frames完成逐byte／FCS核對及bad／oversize負向測試。最後ingress LAST早於XGMII TERM945個model cycles；RXR1 STOP尚未與MAC同次驗證。Host實體介面MTU快照1500，長RXM1需8348且fronthaul未選定。下一步需保留pinned P3基底，接frame ownership／MAC drain與實際endpoint；沒有實板或RF資格。
+
 本子專案優先重用 `tools/helix_isac_demo`。歷史 11/11 MP4、11/12 單 JPEG RF 結果保留原位；新輸出只寫本子專案 results 的新目錄。Saved RF Replay 是本次 Host 重播，不能計為本次 RF 驗證。當前新 RF、部署與接線授權均為無。
 
 可執行的目前入口：

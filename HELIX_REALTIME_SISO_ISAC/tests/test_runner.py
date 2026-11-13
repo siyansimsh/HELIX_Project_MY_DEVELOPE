@@ -123,7 +123,19 @@ class RunnerArtifactTests(unittest.TestCase):
         # exact old manager archive; new Vivado evidence covers that new entry.
         manager=root/'fresh_normal/source_archive/src/helix_isac/runner.py'
         self.assertEqual(descriptor(manager)['sha256'],pins['HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py'])
-        for name in ['src/helix_isac/processes.py','src/helix_isac/cli.py','src/helix_isac/checkpoint.py','scripts/test-rtl-runner-lifecycle','scripts/test-full-rx-path','scripts/test-full-rx-faults','scripts/test-rxr1-control','tests/runner_fixture.py','tests/runner_tool_fixture.py']:
+        # The inventory now also pins platform/MAC inputs. Preserve the old
+        # checkpoint archive and prove its save/resume algorithms unchanged.
+        import ast
+        # The lifecycle fixture retained only its manager there. A later full
+        # source seal retains the exact checkpoint bytes matching its SHA pin.
+        seal=load(PROJECT/'results/configured_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json')
+        archived=next(row['archive'] for row in seal['files'] if row['original']['path']==str(PROJECT/'src/helix_isac/checkpoint.py'))
+        checkpoint=checked(archived)
+        self.assertEqual(archived['sha256'],pins['HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py'])
+        functions=lambda path:{n.name:ast.dump(n,include_attributes=False) for n in ast.parse(path.read_text()).body if isinstance(n,ast.FunctionDef)}
+        before=functions(checkpoint);now=functions(PROJECT/'src/helix_isac/checkpoint.py')
+        for name in ['save','resume_check']:self.assertEqual(before[name],now[name])
+        for name in ['src/helix_isac/processes.py','src/helix_isac/cli.py','scripts/test-rtl-runner-lifecycle','scripts/test-full-rx-path','scripts/test-full-rx-faults','scripts/test-rxr1-control','tests/runner_fixture.py','tests/runner_tool_fixture.py']:
             self.assertEqual(descriptor(PROJECT/name)['sha256'],pins['HELIX_REALTIME_SISO_ISAC/'+name])
         self.assertEqual(load(root/'invocations/explicit-host-resume/stdout')['rf_operations'],0)
         self.assertFalse((root/'paused_rejected').exists())
