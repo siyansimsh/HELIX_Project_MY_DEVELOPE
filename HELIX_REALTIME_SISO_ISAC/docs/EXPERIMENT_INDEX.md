@@ -1337,3 +1337,24 @@ One explicitly authorized additional open completed;7292TX rows identical/36430p
 | [Current checkpoint/docs regression513-source execution seal](../results/current_status_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 383563 | `a8447b5bd108015e5297a64f03bf1ae437fdcc3918f967b355cc10fe05b1aa59` |
 | [Compact resume/version/five blockers/history integrity](../results/current_status_validation_001/CURRENT_STATUS_QA.json) | PASS_COMPACT_STATUS_RECOVERY_AND_HISTORY | 2294 | `3c537f3770e238bf1e45e3facbac5c55b873d49dcde48a7322f3aa0c5b8807a9` |
 | [Current compact status and preserved P3/source/process audit](../results/CURRENT_STATUS_FINAL_AUDIT_001.json) | PASS_CURRENT_STATUS_AND_P3_PRESERVED | 83114 | `4097df38df799dce2cbc41cadb62685a790dde7a1bdad88bfd146e4f18145ce1` |
+
+## Shared raw MAC RX routing and complete control graph
+
+21freshHost/8reply/13unadmitted(MAC1/IP1/guard8/legacy3),5additionallegacy and2constructedstall frames;8legacy raw AXI frames exact,688commands/16parsedUDPheaders.11unit prefix in FAILED002 retained;003sameDUT/TB reused/no newunits.001declaration compile fail,002invalid-lane oracle fail preserved. NewOOC2206CLBLUT(1990logic+216memory)/3328FF/0BRAM/DSP/blackbox;MAC/PS/C/legacyconsumer external,16warnings,79input/773output noIOdelay. Model timing notphysical. Host085571/571,current520pins,735terminalregistry. No newFFT/grid/CB-TBCRC/P3open/board/RF/NIC. Details:[SHARED_CONTROL_RX.md](SHARED_CONTROL_RX.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Shared RX001 fixture declaration compile failure retained](../results/shared_control_rx_001/SHARED_RX_RECEIPT.json) | FAILED | 27605 | `f99a9bf2d0d58d3fbbad796c863f184debc8560a3983ddb9b31aa0d5db5958a0` |
+| [Shared RX002 complete units then invalid-lane oracle failure retained](../results/shared_control_rx_002/SHARED_RX_RECEIPT.json) | FAILED | 35237 | `2fb12fe0bc1290a8e42b61c7b5580898909156219a2da94203d6de9b05c1c93a` |
+| [Eleven complete router units in failed outer002, no whole-run upgrade](../results/shared_rx_routing_validation_001/UNIT_PREFIX_QA_002.json) | PASS_UNIT_PREFIX_OUTER_INTEGRATION_FAILED | 17912 | `01af8858f6ce2654bf5efc9df08155c91eb855e776a0b8616f1c1f0402b5bffb` |
+| [Saved raw MAC bits prove invalid-lane oracle correction, no rerun](../results/shared_rx_routing_validation_001/ORACLE_CORRECTION_QA.json) | PASS_SAVED_ORACLE_CORRECTION_NO_NEW_EXECUTION | 1323 | `d5d447c2368618ff8468ed65b58f095aa4ce7a8c03d72035d598173893b270d6` |
+| [Shared RX003 original MAC/fullC/target/TX/localhost execution](../results/shared_control_rx_003/SHARED_RX_RECEIPT.json) | PASS | 35700 | `2b6d5c51054f1e41ddf831e0c7e1baaaeca4b99eacd1b2b24289fea1c518cd03` |
+| [Shared21Host/8reply/13unadmitted and8legacy/11saved units](../results/shared_control_rx_003/SHARED_RX_QA.json) | PASS_SHARED_ROUTER_ORIGINAL_MAC_COMPLETE_CONTROL_GRAPH | 24237 | `b45a15b7bcdcd7fd5930ee147ca0fa6c2fc8da211f8a084a82f33a514f21cc71` |
+| [Shared raw-router/parsers/guard/HRE OOC execution](../results/shared_control_rx_synth_001/SHARED_RX_SYNTH_RECEIPT.json) | PASS | 5326 | `18dcf1cd3a2f31257511093e258bfd44ffae5b18bbf74ffa937855b8640198d9` |
+| [Shared OOC2206CLB LUT/3328FF/distributed-memory mapping](../results/shared_control_rx_synth_001/SHARED_RX_SYNTH_QA.json) | SHARED_ROUTER_PARSERS_GUARD_HRE_MAPPING_PHYSICAL_UNQUALIFIED | 2100 | `ea219c7fbb5fc562604fc194e550d75ec7679eef4c9e427296244b158976bf68` |
+| [Shared16warnings/79input773output/noIOdelay/Host141..689ms](../results/shared_rx_routing_validation_001/MAPPING_AND_LATENCY.json) | MAPPING_AND_FIXTURE_WALL_TIME_REVIEW_PHYSICAL_UNQUALIFIED | 6041 | `76044396c7d60138955411a933e650d942cb8bfa9814c43593d4105cba12ae5b` |
+| [Saved4promoted MAC control nets,2original aliases stillUNKNOWN](../results/shared_rx_routing_validation_001/MAC_ALIAS_TRACE.json) | PROMOTED_CONTROL_NETS_OBSERVED_TWO_ORIGINAL_ALIASES_STILL_UNRESOLVED | 4699 | `2036eeb3cc96c8a5f343be701c2dbd4e110e6d097e1a98d04b022fe1cfe61313` |
+| [Host085571of571 current520-source regression](../results/HOST_NETWORK_TESTS_085.json) | PASS | 252 | `a686b020286bc42170fc2dab50308b69b3e3a93ca185c94fa53211ce63696851` |
+| [Current520source execution seal, normal/OOC519same](../results/shared_rx_routing_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 390492 | `711bcfb626d61064e040ac60db2615e21450d3eb125d8edbb1647b44783b5b01` |
+| [Independent688commands/16headers same-frame route/HRE/C/reply](../results/SHARED_RX_ANALYSIS_001.json) | PASS_SAME_FRAME_RAW_MAC_ROUTER_HRE_C_AND_REPLY | 37856 | `441b4e6b9cb5a56260e63df213b2d1fac43e41a63e3879c178c1fba7becb2c09` |
+| [Shared RX final source/process/legacy-raw scope audit](../results/SHARED_RX_FINAL_AUDIT_001.json) | PASS_SHARED_RX_CONTROL_GRAPH_LEGACY_RAW_PHYSICAL_UNQUALIFIED | 90068 | `9fa7327604d1544a6f545accb6f64bc748364d88edcfc2c6ab1020cd5f1da985` |

@@ -72,3 +72,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-control-transaction \
 ```
 
 入口只接受fresh root並使用既有owned runner／persistent pause／source archive／matching wait。已完成結果不重跑。收據、身份分析、warning/timing review及source/process audit見[實驗索引](EXPERIMENT_INDEX.md)。下一步優先追actual RX MAC/IP/UDP header與payload來源至HRE的整合，再補有界DMA/IRQ/buffer ownership與firmware/MMIO binding；額外P3唯讀query仍待明確授權，板卡／部署／RF／接線維持當次授權門檻。
+
+[Shared RX路由接續](SHARED_CONTROL_RX.md)以未改HCT/C/AXM/backend/target完成21Host/8reply及8legacy frames逐拍保留。Router fault目前僅RTL輸出與endpoint cancel連結，尚未送達實際firmware/C caller；已forward的request不能因無Hostreply而重送。

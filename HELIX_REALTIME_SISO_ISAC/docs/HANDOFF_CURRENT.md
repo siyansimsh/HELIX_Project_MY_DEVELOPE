@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T22:54:40.128029+08:00；狀態：**ACTIVE**；generation：`20261113T225440_7b4bf8b4`。
+更新：2026-11-13T23:30:42.176286+08:00；狀態：**ACTIVE**；generation：`20261113T233042_2850eba0`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：P3唯讀盤點與精簡Resume完成；接續共享RX routing／firmware整合，實板RF與相干驗收未完成
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router/完整C鏈/OOC與Host571完成，接續legacy consumers及firmware整合
 
 已完成：
 
@@ -316,6 +316,12 @@
 - 原RXMAC/parsers/完整UDP校驗/同筆控制路徑本機恢復commit 894e5f53d72290b31765ed7a1276f048d2d6edd3 已保存，21檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
 - 使用者額外一次P3唯讀query003已正常完成：TX6890cells＋402pins＝7292rows前後byte相同，10027hierarchy／81cells／36430pins／21clocks／889MAC FD C-pins保存。434TXdomain、455RXdomain，各完整netset唯一；TX兩aclk/aresetn同net，RX資料clock另為clk_out2。150/152原MAC aliases直接對上，TXready/RXlast仍UNKNOWN；不再open，無synth/板卡/RF。
 - 新增CURRENT_STATUS自動精簡目前版本／門檻／五blockers／下一safeaction，Resume優先讀取；第三份文件納SHA/generation/pointer/recover-docs，舊two-document世代相容。PROGRESS保留全部既有bytes，之後只追加test-index delta與generation路徑，完整tests仍在每世代JSON。9checkpoint checks及Host084565/565 PASS；Host083舊AST固定斷言失敗原位保留，歷史八個pause案例仍只資格原封存版本。
+- 精簡CURRENT_STATUS／checkpoint delta history與P3唯讀盤點本機恢復commit c5b155a930add0b87933f6102bb57091f3c97fdf 已保存；13檔白名單HEAD blobs逐份核對，沒有push。Commit後三份generation文件與checkpoint刷新，source513／Host084565PASS保持，完整goal ACTIVE。
+- 新增control_frame_router及shared_control_rx，原MACRX whole-frame FIFO後先看6拍IPv4/IHL5/UDP/10000/HRC1 prefix，再送原完整guard/HRE；RF10001含HRC1亦保留legacy，原sharedtop不改。兩個32word slots只LAST後publish；滿queue/oversize留stickycontrol fault且legacy可續，已offered frame全程VALID/data保持，unoffered隔離；missingLAST idle/wordlimit HALT，outputstall不age。計數是邊界診斷，非Cdispatch/BOOT/RFtick，coldreset不當warm recovery資格。
+- shared003原MAC/RX parsers/guard/HRE→未改HCT/C/AXM/actualtarget→原TXMAC/localhost完成21Host/8reply/13未受理=MAC1/IP1/guard8/legacy3。另5constructedlegacy與2independentstall共28RX inputs(27good/1badFCS)，8legacyframes逐拍74bits等於同次MACraw，有效body亦核對；包含8234byte RF10001且payload HRC1。Router19enqueued/completed不等於8Cdispatch。TX10FCS=8freshC+2savedbackground；沒有新FFT/grid/decoder/CB-TBCRC。
+- 11routerunits完成mixed/queuefull/oversize/missingLAST/partial/cancel/heldVALID/stall不age/wordlimit/simultaneouspop與fullpopcases，獨立input/C/legacy scoreboard。001 unit宣告compileFAILED/0XSim保留；002units完整但wholefixture因KEEP無效lane oracle FAILED，舊raw與legacy已逐bit相同，修正oracle不改routerRTL。003逐SHA確認DUT/TB相同後沿用002完整unitprefix，newunitinstances0，不追補whole002PASS。
+- SharedOOC2206CLBLUT=1990logic+216memory/3328FF/0BRAM/DSP/blackbox；MAC/PS/C/legacyconsumer外接。16warnings與79input/773output無IOdelay，model10ns unplacedWNS+7.637/WHS+.069，不授予physicaltiming/reset/CDC。8Hostreply141.824..688.655ms全>25ms，fileIPCclockgated/fixture10s，native12TB25ms不改。SavedMAC4promotedcontrolnet已定位，2aliases仍未uniquebinding，newP3open0。
+- Host085571/571 PASS與6新artifact checks，獨立688fixturecommands/16actualUDPheaders串接input→rawMAC→router→HRE→Cbank/reply，同job/bytes而非timestamps。520source=baseline510不變/runner+2validation3改動/7新增；normal003與OOC各519pins/320copies完全相同，後增1artifacttest形成current520seal。19新增globalmatchingwaits，735registry全terminal/owned0；shared80/歷史6/protected3/native/P3/license/inherited14posthashes保持/preimagesUNKNOWN。0新板卡/RF/部署/NIC/deviceMMIO，原legacyconsumer與mixedburst/fault通知尚未整合，完整goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -806,6 +812,20 @@
 - Current checkpoint/docs regression513-source execution seal：PINNED；`results/current_status_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Compact resume/version/five blockers/history integrity：PASS_COMPACT_STATUS_RECOVERY_AND_HISTORY；`results/current_status_validation_001/CURRENT_STATUS_QA.json`
 - Current compact status and preserved P3/source/process audit：PASS_CURRENT_STATUS_AND_P3_PRESERVED；`results/CURRENT_STATUS_FINAL_AUDIT_001.json`
+- Shared RX001 fixture declaration compile failure retained：FAILED；`results/shared_control_rx_001/SHARED_RX_RECEIPT.json`
+- Shared RX002 complete units then invalid-lane oracle failure retained：FAILED；`results/shared_control_rx_002/SHARED_RX_RECEIPT.json`
+- Eleven complete router units in failed outer002, no whole-run upgrade：PASS_UNIT_PREFIX_OUTER_INTEGRATION_FAILED；`results/shared_rx_routing_validation_001/UNIT_PREFIX_QA_002.json`
+- Saved raw MAC bits prove invalid-lane oracle correction, no rerun：PASS_SAVED_ORACLE_CORRECTION_NO_NEW_EXECUTION；`results/shared_rx_routing_validation_001/ORACLE_CORRECTION_QA.json`
+- Shared RX003 original MAC/fullC/target/TX/localhost execution：PASS；`results/shared_control_rx_003/SHARED_RX_RECEIPT.json`
+- Shared21Host/8reply/13unadmitted and8legacy/11saved units：PASS_SHARED_ROUTER_ORIGINAL_MAC_COMPLETE_CONTROL_GRAPH；`results/shared_control_rx_003/SHARED_RX_QA.json`
+- Shared raw-router/parsers/guard/HRE OOC execution：PASS；`results/shared_control_rx_synth_001/SHARED_RX_SYNTH_RECEIPT.json`
+- Shared OOC2206CLB LUT/3328FF/distributed-memory mapping：SHARED_ROUTER_PARSERS_GUARD_HRE_MAPPING_PHYSICAL_UNQUALIFIED；`results/shared_control_rx_synth_001/SHARED_RX_SYNTH_QA.json`
+- Shared16warnings/79input773output/noIOdelay/Host141..689ms：MAPPING_AND_FIXTURE_WALL_TIME_REVIEW_PHYSICAL_UNQUALIFIED；`results/shared_rx_routing_validation_001/MAPPING_AND_LATENCY.json`
+- Saved4promoted MAC control nets,2original aliases stillUNKNOWN：PROMOTED_CONTROL_NETS_OBSERVED_TWO_ORIGINAL_ALIASES_STILL_UNRESOLVED；`results/shared_rx_routing_validation_001/MAC_ALIAS_TRACE.json`
+- Host085571of571 current520-source regression：PASS；`results/HOST_NETWORK_TESTS_085.json`
+- Current520source execution seal, normal/OOC519same：PINNED；`results/shared_rx_routing_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Independent688commands/16headers same-frame route/HRE/C/reply：PASS_SAME_FRAME_RAW_MAC_ROUTER_HRE_C_AND_REPLY；`results/SHARED_RX_ANALYSIS_001.json`
+- Shared RX final source/process/legacy-raw scope audit：PASS_SHARED_RX_CONTROL_GRAPH_LEGACY_RAW_PHYSICAL_UNQUALIFIED；`results/SHARED_RX_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -858,12 +878,12 @@
 - .gen/license舊失敗與query002 Tcl FAILED歷史保留。當前explicit-license主機context成功checkout/open，追加query003亦rc0；原舊context唯一根因UNKNOWN。舊plan授權false是歷史，新admission明確記錄額外一次已用完。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- HRC/HRE/HCT/AXM/HRT及原MACRX/Ethernet-IP-UDP parsers已完成同筆完整離線control graph，21Host frames/8reply/13reject及2獨立stall frames；headers源自建構Ethernet/XGMII的actual reference parser，非NIC/physical fronthaul實收。Dedicated control endpoint仍未接RF10001/ARP/legacy routing、physical MMIO/BSP/firmware/DMA/ASCII/length/cache/IRQ/error/endpoint或ISQ C++。HCT TX completion須外層真實attestation，非BOOT/peerACK；105～939ms Hostfixture全>25ms，production/cancel/RFstop未合格。
+- Shared router與原MACRX/parsers/guard/HRE/C/AXM/target/TX已同筆離線21Host/8reply/13未受理，8legacyframes保留全部raw AXI bits；原RF/ARP/ASCII consumers仍外接，MAC continuous mixed-burst容量、HCT/C caller fault通知、firmware/DMA actual length/cache/IRQ/MMIO/base/endpoint/ISQ尚未綁定。External TX attestation不是peerACK/BOOT；8reply141～689ms不合25ms，實板reset/CDC/PNR/RFstop未qualified。
 - Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
 - Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedbackP3已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
-- AXT1/AXM/HCT與new RXcontrol endpoint均已XSim/OOC，但legacy/RF/ARP共享接收路由與physical MMIO/base/BSP/firmware/bootstrap未接。原top headerReady source tautology未改，P3 clock/net盤點完成但兩個MAC原aliases未直接對上，candidate實際binding未完成；新guard要求nonzero UDPchecksum/full64bytes，IPv4 zero-checksum/VLAN/fragment/options不在此HRC契約，不能直接替換整UDPstack。Caller須single actor/coherentfault/ABI/bufferownership；local nonce/tag/seq不是BOOT/slaveecho。PSreset不resetengine，physical coldinit/reset/clock/CDC/PNR未合格，完成write卻無Hostreply仍不得重送；modelclockgate/10s fixture不能授予25ms，C不能preempt blockinghooks。
+- AXT1/AXM/HCT與shared RX router已XSim/OOC，rawlegacy8frames保留，但原legacy/RF/ARP consumers與physicalMMIO/base/BSP/firmware/bootstrap未接。原top headerReady source tautology不改；P3兩個MACaliases仍未unique，不能做routed ECO猜接。固定HRC10000/IPv4IHL5/UDP/HRC1 classifier不是完整UDPstack，nonzero checksum/full64B由guard另核；VLAN/options等留legacy不授予consumer資格。Fault/cancel尚未接實際Ccaller；PSreset不resetengine，write完成無reply不得重送，C不能preempt blockinghooks。
 
-下一個安全動作：先從已保存P3 TSV／pinned source／.gen追查MAC TX READY及RX LAST兩個aliases，接續共享RX router候選與整包／回壓／queue-full離線驗證，再補DMA/firmware/MMIO binding。P3額度剩餘0，不重開DCP；實板／部署／RF須當次授權。
+下一個安全動作：沿用共享RX003與002完整unitprefix；接回原legacy consumers，做原MAC連續mixed-burst／滿queue／fault通知C caller的同筆驗證，再補DMA/firmware/MMIO binding。不重跑已完成FFT/CRC，不重開P3 DCP；無板卡／部署／RF操作。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

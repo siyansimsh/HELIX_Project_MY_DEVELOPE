@@ -1,6 +1,8 @@
 # HELIX Real-Time SISO ISAC
 
-最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。最新完整Host084為565/565 PASS；production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；[額外一次P3接點查詢](docs/P3_BOUNDARY_CURRENT.md)已完成，TX7292筆前後相同、MAC889個C-pin clocks核對；兩個原MAC aliases仍待離線追查，額度剩餘0。Physical clocks／整板PNR／continuous RF仍待完成。恢復先讀[精簡目前狀態](docs/CURRENT_STATUS.md)。
+最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。最新完整Host085為571/571 PASS；production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；[額外一次P3接點查詢](docs/P3_BOUNDARY_CURRENT.md)已完成，TX7292筆前後相同、MAC889個C-pin clocks核對；兩個原MAC aliases仍待離線追查，額度剩餘0。Physical clocks／整板PNR／continuous RF仍待完成。恢復先讀[精簡目前狀態](docs/CURRENT_STATUS.md)。
+
+[共享RX router](docs/SHARED_CONTROL_RX.md)已接原MAC與完整C控制鏈：21Host／8reply／13未受理、8個legacy frames逐拍保留，另11個queue/fault/stall units保存。新OOC2206CLB LUT／3328registers；原RF/ARP/ASCII consumers、連續mixed-burst與firmware fault通知尚未整合。
 
 後續[理想OFDM數值與同批JPEG](docs/FFT_NUMERIC_OFDM.md)已將已保存canonical grid經原FFT／MAC／Host／新鮮MATLAB解碼，3/3 CB與TB CRC PASS、TB與160×90 JPEG SHA相同；12actual wire/FCS、3banks及same-run raw核對，grid EVM0.1876%。原TX RTL／RF未模擬、沒有新camera或browser驗證；原assembler-method failure與0新simulation／decode的saved analysis分開保存。Host072完整523/523 PASS。
 

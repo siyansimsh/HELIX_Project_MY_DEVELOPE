@@ -73,3 +73,7 @@ HELIX_REALTIME_SISO_ISAC/scripts/synth-control-rx-ingress \
 ```
 
 入口fresh root、owned runner／persistent pause／matching wait保持，已完成結果不重跑。收據、pinned references、source audit、identity analysis與warning/timing review見[實驗索引](EXPERIMENT_INDEX.md)。後續需保留RF／ARP／legacy receive routing並處理control回壓／滿queue，補DMA actual length/cache/IRQ/buffer ownership及firmware/MMIO binding。[P3 actual接點](P3_BOUNDARY_CURRENT.md)已盤點clock/net與TX invariants，兩個MAC aliases仍待離線追查；physical base、candidate reset/CDC與整板PNR未完成，額外query額度已用完。完整continuous RF video／visualization／相干fan RD尚未完成，goal ACTIVE。
+
+## Shared raw MAC routing接續
+
+[Shared control RX](SHARED_CONTROL_RX.md)已在同一個原MAC RX後新增router，再進本endpoint；原本專用endpoint的code保持。新case共21Host/8reply/13未受理，其中1MAC/1IP/8guard/3legacy分類，另5legacy及2stall frames；原本001/002的1/1/11拒絕分母維持。8raw legacy frames逐拍保留，原legacy consumers仍外接，完整整板／continuous stream不列PASS。

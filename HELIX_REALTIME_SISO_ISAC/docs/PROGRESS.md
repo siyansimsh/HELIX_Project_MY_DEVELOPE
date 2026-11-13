@@ -1471,3 +1471,37 @@
 2026-11-13T22:54:39.658129+08:00 [20261113T225439_f3f4a8dc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：P3唯讀盤點與精簡Resume完成；接續共享RX routing／firmware整合，實板RF與相干驗收未完成；驗證索引 485 筆，新增/變更 7、移除 0。完整清單：../state/generations/20261113T225439_f3f4a8dc/CHECKPOINT.json；Additional one-open P3 execution, budget consumed=PASS；Pinned actual P3 boundary query and unchanged7292TX rows=PINNED_P3_BOUNDARY_QUERIED_PHYSICAL_UNQUALIFIED；Saved P3 clocks/reset/MAC net-set analysis,150of152aliases=SAVED_P3_BOUNDARY_ANALYZED_PHYSICAL_UNQUALIFIED；Read-only P3 source/process/immutable-artifact audit=PASS_READONLY_BOUNDARY_PHYSICAL_UNQUALIFIED；Host083 historical checkpoint AST assertion failure preserved=FAIL；Host084 compact status/recovery/full565checks=PASS；Current checkpoint/docs regression513-source execution seal=PINNED
 
 2026-11-13T22:54:40.128029+08:00 [20261113T225440_7b4bf8b4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：P3唯讀盤點與精簡Resume完成；接續共享RX routing／firmware整合，實板RF與相干驗收未完成；驗證索引 487 筆，新增/變更 2、移除 0。完整清單：../state/generations/20261113T225440_7b4bf8b4/CHECKPOINT.json；Compact resume/version/five blockers/history integrity=PASS_COMPACT_STATUS_RECOVERY_AND_HISTORY；Current compact status and preserved P3/source/process audit=PASS_CURRENT_STATUS_AND_P3_PRESERVED
+
+2026-11-13T22:56:40.275644+08:00 [20261113T225640_de6f956b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：P3唯讀盤點與精簡Resume完成；接續共享RX routing／firmware整合，實板RF與相干驗收未完成；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T225640_de6f956b/CHECKPOINT.json
+
+2026-11-13T22:56:40.566542+08:00 [20261113T225640_eb99f30e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：P3唯讀盤點與精簡Resume完成；接續共享RX routing／firmware整合，實板RF與相干驗收未完成；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T225640_eb99f30e/CHECKPOINT.json
+
+2026-11-13T23:12:45.072111+08:00 [20261113T231245_61fbc58d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231245_61fbc58d/CHECKPOINT.json
+
+2026-11-13T23:13:10.124578+08:00 [20261113T231310_c1978586] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231310_c1978586/CHECKPOINT.json
+
+2026-11-13T23:13:17.330649+08:00 [20261113T231317_69711e07] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231317_69711e07/CHECKPOINT.json
+
+2026-11-13T23:13:17.774509+08:00 [20261113T231317_298da68f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231317_298da68f/CHECKPOINT.json
+
+2026-11-13T23:13:36.763907+08:00 [20261113T231336_47273141] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231336_47273141/CHECKPOINT.json
+
+2026-11-13T23:13:54.908815+08:00 [20261113T231354_a201043d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231354_a201043d/CHECKPOINT.json
+
+2026-11-13T23:13:56.247599+08:00 [20261113T231356_e3d2bd64] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231356_e3d2bd64/CHECKPOINT.json
+
+2026-11-13T23:16:12.535375+08:00 [20261113T231612_38874528] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231612_38874528/CHECKPOINT.json
+
+2026-11-13T23:16:35.161875+08:00 [20261113T231635_a2090430] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231635_a2090430/CHECKPOINT.json
+
+2026-11-13T23:16:36.388390+08:00 [20261113T231636_e3e051b9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231636_e3e051b9/CHECKPOINT.json
+
+2026-11-13T23:17:16.865049+08:00 [20261113T231716_79925b8a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231716_79925b8a/CHECKPOINT.json
+
+2026-11-13T23:18:01.307195+08:00 [20261113T231801_0473943a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231801_0473943a/CHECKPOINT.json
+
+2026-11-13T23:18:01.683634+08:00 [20261113T231801_2c09c458] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router與完整控制鏈整合候選開發／驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T231801_2c09c458/CHECKPOINT.json
+
+2026-11-13T23:22:52.234219+08:00 [20261113T232252_640aeac5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router整合與OOC通過，Host085驗證中；驗證索引 487 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T232252_640aeac5/CHECKPOINT.json
+
+2026-11-13T23:30:42.176286+08:00 [20261113T233042_2850eba0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router/完整C鏈/OOC與Host571完成，接續legacy consumers及firmware整合；驗證索引 501 筆，新增/變更 14、移除 0。完整清單：../state/generations/20261113T233042_2850eba0/CHECKPOINT.json；Shared RX001 fixture declaration compile failure retained=FAILED；Shared RX002 complete units then invalid-lane oracle failure retained=FAILED；Eleven complete router units in failed outer002, no whole-run upgrade=PASS_UNIT_PREFIX_OUTER_INTEGRATION_FAILED；Saved raw MAC bits prove invalid-lane oracle correction, no rerun=PASS_SAVED_ORACLE_CORRECTION_NO_NEW_EXECUTION；Shared RX003 original MAC/fullC/target/TX/localhost execution=PASS；Shared21Host/8reply/13unadmitted and8legacy/11saved units=PASS_SHARED_ROUTER_ORIGINAL_MAC_COMPLETE_CONTROL_GRAPH；Shared raw-router/parsers/guard/HRE OOC execution=PASS；Shared OOC2206CLB LUT/3328FF/distributed-memory mapping=SHARED_ROUTER_PARSERS_GUARD_HRE_MAPPING_PHYSICAL_UNQUALIFIED；其餘 6 筆見本世代 checkpoint
