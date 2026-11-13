@@ -1,5 +1,7 @@
 # Platform 來源接線、MAC 尾端與整合契約
 
+後續已完成[獨立RXR1／MAC owner-drain候選](MAC_OWNER_DRAIN.md)：同次main3情境、48 frames／FCS與14個unit cases通過。P3 DCP唯讀查詢在open_checkpoint被SD-FEC license擋住，實際linked boundary仍未確認。下文保留原source-audit／saved-MAC-replay範圍與收據語義。
+
 本輪完成20份 pinned platform／SDK／MAC sources 的唯讀盤點，以及原始64-bit MAC 的獨立 XSim。沒有 source reference Tcl、開 Vivado project、改 platform top／共用 RTL、部署、板卡命令、RF 或 NIC 設定。實際使用中的 BOOT／clock/reset／fronthaul 身份仍 UNKNOWN。
 
 ## 必須保留的基底

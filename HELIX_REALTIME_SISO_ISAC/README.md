@@ -1,5 +1,7 @@
 # HELIX Real-Time SISO ISAC
 
+最新[RXR1／MAC owner-drain候選](docs/MAC_OWNER_DRAIN.md)已完成同次STOP等實際XGMII TERM、48 frames／FCS與14個unit情境，437項Host／localhost regression通過。P3 DCP查詢被SD-FEC license擋在open_checkpoint，整板接點仍未確認；continuous RF／video／fan RD資格未完成。恢復請讀[本機交接](docs/HANDOFF_CURRENT.md)。
+
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 
 恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。

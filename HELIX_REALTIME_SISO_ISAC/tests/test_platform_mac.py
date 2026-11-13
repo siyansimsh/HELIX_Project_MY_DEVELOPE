@@ -38,7 +38,9 @@ class PlatformMacEvidenceTests(unittest.TestCase):
         for row in binding['files']:self.assertEqual(checked(row['original']).read_bytes(),checked(row['archive']).read_bytes())
         for pin in r['compile_inputs']:checked(pin)
         outer=load(self.root/'RUNNER_RECEIPT.json');config=load(checked(outer['config']))
-        checked(config['entry']);checked(config['manager']);self.assertEqual(outer['owned_processes_after'],[])
+        entry=descriptor(self.root/'source_archive/scripts/test-platform-mac')
+        self.assertEqual((config['entry']['sha256'],config['entry']['size_bytes']),(entry['sha256'],entry['size_bytes']))
+        checked(config['manager']);self.assertEqual(outer['owned_processes_after'],[])
         for command in r['commands']:
             self.assertEqual(command['returncode'],0)
             self.assertEqual(load(checked(command['process']))['process_identity'],load(checked(command['terminal']))['process_identity'])

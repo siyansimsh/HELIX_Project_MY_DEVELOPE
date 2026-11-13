@@ -85,7 +85,9 @@ class ConfiguredRxSynthesisEvidenceTests(unittest.TestCase):
     def test_current_dut_entry_and_review_constraints_match_executed_inputs(self):
         for root,receipt in [(self.synth,'CONFIGURED_RX_SYNTH_RECEIPT.json'),(self.review,'CONFIGURED_RX_DCP_REVIEW.json')]:
             r=load(root/receipt);outer=load(root/'RUNNER_RECEIPT.json');config=load(checked(outer['config']))
-            checked(config['entry']);self.assertEqual(outer['owned_processes_after'],[])
+            entry=descriptor(root/'source_archive/scripts'/Path(config['entry']['path']).name)
+            self.assertEqual((config['entry']['sha256'],config['entry']['size_bytes']),(entry['sha256'],entry['size_bytes']))
+            self.assertEqual(outer['owned_processes_after'],[])
             # Later allowlist additions do not change the retained OOC manager.
             manager=descriptor(root/'source_archive/src/helix_isac/runner.py')
             checked(manager);self.assertEqual(config['manager']['sha256'],manager['sha256'])

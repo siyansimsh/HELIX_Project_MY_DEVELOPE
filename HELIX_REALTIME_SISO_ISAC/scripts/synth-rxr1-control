@@ -14,11 +14,17 @@ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Pa
 ap.add_argument('--apply-instance-constraints',action='store_true');ap.add_argument('--standby-before-archive',action='store_true')
 ap.add_argument('--review-full-receipt',type=Path,help='review a pinned full-RX DCP without resynthesis')
 ap.add_argument('--review-configured-receipt',type=Path,help='review the pinned FCG1/full-RX DCP with actual per-bit timing witnesses')
+ap.add_argument('--inspect-platform-receipt',type=Path,help='read-only boundary query of a pinned P3 routed DCP; no synthesis')
 ap.add_argument('--standby-after-read',action='store_true');a=ap.parse_args();root=a.root.resolve()
-if a.review_full_receipt and a.review_configured_receipt:raise ValueError('select one DCP review scope')
+if sum(bool(x) for x in [a.review_full_receipt,a.review_configured_receipt,a.inspect_platform_receipt])>1:raise ValueError('select one DCP review scope')
 owner=admit(root,Path(__file__),started_ns=started_ns)
 if a.standby_before_archive:owner.standby()
 owner.archive(source_identity());owner.check_stop()
+if a.inspect_platform_receipt:
+ from helix_isac.transport.platform_query import inspect
+ status=inspect(owner,a.inspect_platform_receipt,standby_after_read=a.standby_after_read)
+ if status=='FAILED':raise SystemExit(1)
+ print(root/'P3_BOUNDARY_RECEIPT.json');raise SystemExit(0)
 if a.review_configured_receipt:
  from helix_isac.transport.configured_synthesis import review
  status=review(owner,a.review_configured_receipt,standby_after_read=a.standby_after_read)

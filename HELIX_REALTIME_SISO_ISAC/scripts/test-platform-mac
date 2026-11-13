@@ -12,7 +12,10 @@ from helix_isac.cli import save_current
 from helix_isac.runner import admit
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
 p.add_argument('--source-qa',type=Path,default=PROJECT/'results/fft_config_analysis_001/CONFIGURED_PATH_QA.json')
+p.add_argument('--owner-boundary',action='store_true',help='same-run symbolic RXR1 STOP, frame owners and original MAC; also constructed boundary faults')
+p.add_argument('--owner-faults-only',action='store_true',help='only constructed owner-boundary unit simulation, without rerunning completed RXR1/MAC integration')
 p.add_argument('--standby-before-archive',action='store_true');a=p.parse_args();root=a.root.resolve()
+if a.owner_faults_only and not a.owner_boundary:p.error('--owner-faults-only requires --owner-boundary')
 owner=admit(root,Path(__file__),started_ns=invocation_started_ns);epoch=owner.epoch;tracked_processes=owner.others
 if tracked_processes():raise RuntimeError('owned actors require review')
 if a.standby_before_archive:owner.standby()
@@ -64,33 +67,61 @@ try:
  from helix_isac.transport.platform_mac import prepare,analyze
  hdl=archive_reference(root);binding=descriptor(root/'PLATFORM_REFERENCE_BINDING.json');audit=audit_platform(root)
  prepared=prepare(root,a.source_qa)
- tb=root/'source_archive/tests/rtl/platform_mac_tb.sv'
- files=[glbl,*hdl,tb];compile_inputs=[descriptor(x) for x in files]+[prepared['limits']]
+ scope='source wiring audit and fresh original digital MAC replay of24 saved synthetic FFT Ethernet frames; no full FFT rerun or PHY'
+ qa_name='PLATFORM_MAC_QA.json';tops=[('platform_mac_tb',4)]
+ if a.owner_boundary:
+  from helix_isac.transport.udp_reference import archive_reference as archive_udp
+  from helix_isac.transport.platform_owner import prepare as prepare_owner,analyze
+  owner_input=prepare_owner(root,prepared)
+  udp_hdl=archive_udp(root)[:6]
+  vendor=toolroot/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv';vendor_copy=root/'xpm_cdc.sv';atomic_bytes(vendor_copy,vendor.read_bytes())
+  vendor_library_pins=[descriptor(vendor),descriptor(vendor_copy),descriptor(glbl)]
+  rtl=root/'source_archive/src/helix_isac/transport/rtl';tests=root/'source_archive/tests/rtl'
+  names=['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv',
+   'rxs1_register_frontend.sv','rxs1_register_candidate.sv','rxm1_eth_egress.sv','rxm1_mac_boundary.sv','rxr1_mac_path_candidate.sv']
+  files=[glbl,vendor_copy,*hdl,*[x for x in udp_hdl if x.name not in {p.name for p in hdl}],*[rtl/name for name in names],
+   *[tests/name for name in ['isq_register_bfm.sv','rxr1_mac_tb.sv','mac_owner_fault_tb.sv']]]
+  qa_name='MAC_OWNER_QA.json';tops=[('rxr1_mac_tb',3),('mac_owner_fault_tb',14)]
+  scope='same-run symbolic RXR1/RXS1/serializer/frame-owner/original MAC on saved synthetic FFT output; constructed legacy traffic and boundary fault cases'
+  if a.owner_faults_only:
+   tops=[('mac_owner_fault_tb',14)];files=[glbl,rtl/'rxm1_mac_boundary.sv',tests/'mac_owner_fault_tb.sv']
+   scope='constructed boundary unit stimuli only; no RXR1, MAC, FFT, saved-frame replay or RF simulation'
+   qa_name='MAC_OWNER_UNIT_QA.json'
+ else:files=[glbl,*hdl,root/'source_archive/tests/rtl/platform_mac_tb.sv']
+ compile_inputs=[descriptor(x) for x in files]+[prepared['limits']]
+ if a.owner_boundary:compile_inputs.append(owner_input['stimulus'])
  execute('compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
- top='platform_mac_tb';snap=top+'_sim'
- execute('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
- kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
- script=root/'simulate.tcl';stage=root/'simulate'
- atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 24} {incr n} {\n'+
+ for top,expected_cases in tops:
+  snap=top+'_sim';suffix='_'+top if a.owner_boundary else ''
+  execute('elaborate'+suffix,[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
+  kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+  script=root/('simulate'+suffix+'.tcl');stage=root/('simulate'+suffix)
+  atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 64} {incr n} {\n'+
   f' if {{[file exists {{{root}/STOP_REQUEST.json}}] || [file exists {{{stage}/STOP_REQUEST.json}}]}} {{set stopped 1;break}}\n'+
   f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f; if {{[regexp {{requested_host_monotonic_ns[^0-9]*([0-9]+)}} $data -> ns] && $ns >= {epoch}}} {{set stopped 1;break}}}}\n'+
-  ' run 50 us\n if {[get_value /platform_mac_tb/done] == 1 || [get_value /platform_mac_tb/failed] == 1} {break}\n}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
- output=execute('simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
- cases=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
- if len(cases)!=4 or 'RESULT PASS platform_mac_tb' not in output:raise ValueError('MAC scenarios incomplete')
- simulations=[dict(top=top,scenarios=cases,tcl=descriptor(script))]
+   f' run 50 us\n if {{[get_value /{top}/done] == 1 || [get_value /{top}/failed] == 1}} {{break}}\n}}\nif {{$stopped}} {{puts "STOPPED_BY_REQUEST"}}\nquit\n').encode())
+  output=execute('simulate'+suffix,[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+  cases=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
+  if len(cases)!=expected_cases or 'RESULT PASS '+top not in output:raise ValueError('MAC scenarios incomplete: '+top)
+  simulations.append(dict(top=top,scenarios=cases,tcl=descriptor(script)))
  for pin in compile_inputs:checked(pin)
  for row in prepared['frames']:checked(row['original']);checked(row['archive'])
- oracle=analyze(root)
+ if a.owner_faults_only:
+  oracle=dict(schema='HELIX_MAC_OWNER_UNIT_QA_V1',status='PASS',scenarios=simulations,scope=scope,
+   hardware_accessed=False,rf_operations=0,new_rf_acquisitions=0,cb_tb_crc_evaluations=0,rxr1_mac_integration_rerun=False)
+  atomic_json(root/qa_name,oracle)
+ else:oracle=analyze(root)
 except BaseException as error:failure=f'{type(error).__name__}: {error}'
 finally:
  atomic_json(root/'PLATFORM_MAC_RECEIPT.json',dict(schema='HELIX_PLATFORM_MAC_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
-  scope='source wiring audit and fresh original digital MAC replay of24 saved synthetic FFT Ethernet frames; no full FFT rerun or PHY',
+  scope=scope if 'scope' in globals() else 'preflight',owner_boundary=a.owner_boundary,owner_faults_only=a.owner_faults_only,
   source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=binding,platform_audit=descriptor(root/'PLATFORM_SOURCE_AUDIT.json') if audit else None,
   commands=commands,simulations=simulations,compile_inputs=compile_inputs,tools=tool_pins,simulation_kernels=simulation_kernels,
-  input_binding=descriptor(root/'MAC_INPUT_BINDING.json') if (root/'MAC_INPUT_BINDING.json').exists() else None,oracle=descriptor(root/'PLATFORM_MAC_QA.json') if oracle else None,
-  traces=[descriptor(x) for x in sorted(work.glob('MAC_*'))],owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,
+  input_binding=descriptor(root/'MAC_INPUT_BINDING.json') if (root/'MAC_INPUT_BINDING.json').exists() else None,oracle=descriptor(root/qa_name) if oracle else None,
+  traces=[descriptor(x) for x in sorted(work.glob('OWNER_*' if a.owner_boundary else 'MAC_*'))],owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,
   full_rx_path_rerun=False,new_rf_acquisitions=0,cb_tb_crc_evaluations=0,phy_pcs_pma_tested=False,arp_or_control_arbitration_tested=False,
+  rxr1_stop_includes_mac=a.owner_boundary and not a.owner_faults_only and oracle is not None,
+  constructed_legacy_frame_contention_tested=a.owner_boundary and not a.owner_faults_only and oracle is not None,
   physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False))
  owner.finish('STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure);save_current()
 if failure and not stopped:raise RuntimeError(failure)

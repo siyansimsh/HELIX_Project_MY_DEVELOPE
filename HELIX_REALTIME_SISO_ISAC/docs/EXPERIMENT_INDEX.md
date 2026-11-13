@@ -1048,3 +1048,21 @@ Original same-width64 MAC actual XSim4 cases PASS.24 saved synthetic FFT frames 
 Read-only Host snapshot physical interfaces MTU1500; long RXM1 needs IPv4MTU8348, fronthaul not selected and NIC unchanged. Candidate TEST-NET endpoint is not physical binding. Whole-frame arbitration/owner queue/MAC drain and joint RXR1 STOP remain PROPOSED_NOT_ELABORATED, no top/overlay generated.
 
 Current427/427 Host/localhost PASS.060 retains one historical source-vs-current assertion FAIL;061 retains a missing fixture-archive path ERROR.062 prelaunch source/entry/Python pins, matching local wait and postcheck prove409 sources unchanged across that run. Historical checkpoint save/resume AST unchanged; old lifecycle manager/checkpoint evidence stays bound to retained byte identities.409 inventory entries =391 prior unchanged /4 edited child sources /14 added pins (6 child sources plus8 existing external reference files).542 global registry rows STOPPED_WITNESSED,4 new matching owned waits,owned0;3 local Host-suite waits are separately recorded, not retroactively registered as global actors.80 shared hashes/6 historical descriptors/3 protected dirties/P3 guard/native/14 inherited generated hashes preserved. No full FFT rerun/RF/new CB-TB CRC/deployment/board/NIC changes; native12TB/25ms unchanged. GoalACTIVE. See [PLATFORM_INTEGRATION.md](PLATFORM_INTEGRATION.md).
+
+
+## RXR1 MAC owner-drain / pinned P3 query
+
+三個main情境在同次RXR1／RXS1／原serializer／原MAC完成，另修正unit取樣點後只重跑14個unit cases。全部屬Host／saved synthetic inputs，無新FFT／RF／CB-TB CRC。原FAILED與先前MAC replay保持；此輪不是full FCG1/FFT/MAC或physical platform資格。細節見[MAC_OWNER_DRAIN.md](MAC_OWNER_DRAIN.md)。
+
+| Evidence | Status / scope | Bytes | SHA256 |
+| --- | --- | ---: | --- |
+| [P3 DCP read-only query](../results/p3_boundary_query_001/P3_BOUNDARY_RECEIPT.json) | FAILED; sd_fec license before boundary query | 3943 | `e423a1c106237c23cc8268eff082d2a79bb5f726c6df5ee8b395c14d1aa88e36` |
+| [P3 license / embedded metadata limit](../results/p3_boundary_validation_001/P3_QUERY_LIMITATION_001.json) | BLOCKED_IP_LICENSE_BEFORE_QUERY | 4064 | `bfebc43ee1e849088b0dbf3b425675866bfc752116ec67f0c89442d6bd2a93fc` |
+| [First owner campaign](../results/mac_owner_001/PLATFORM_MAC_RECEIPT.json) | FAILED; XSim kernel startup, no RTL scenarios | 18986 | `97a1abc3fe7e833f6148c5a8c542eb256b79a184c92b6b2b647909ffd1b28759` |
+| [Same-run RXR1 / MAC campaign](../results/mac_owner_002/PLATFORM_MAC_RECEIPT.json) | outer FAILED; main3 PASS, separate unit fixture sampling failed | 29326 | `604559004a4191f9ee49d163efa347c92def81cdf1ba0298ec8943963d89b35b` |
+| [Corrected owner units only](../results/mac_owner_units_001/PLATFORM_MAC_RECEIPT.json) | PASS14; completed main not rerun | 12401 | `5a9a4570e9f886a30cee7f1ead628ba3fff757afc6b9402c97f51ed245383ba3` |
+| [Saved main analysis](../results/mac_owner_analysis_001/SAVED_MAC_OWNER_ANALYSIS.json) | PASS; new XSim0 | 5968 | `d9fd618b605a53bb6239805ee190bd6234833bc038092f930705c48a33c8cd4b` |
+| [Owner bytes / FCS / STOP banks](../results/mac_owner_analysis_001/MAC_OWNER_QA.json) | PASS; RX24 / legacy24 / FCS48, CB-TB CRC0 | 29747 | `11d2d6aef7b3cd4a18280584199431e7683fcae915ee9ba05bd3f8d0462a3bcc` |
+| [Integration contract](../results/p3_boundary_validation_001/MAC_OWNER_INTEGRATION_CONTRACT_001.json) | isolated RXR1/MAC PASS; physical integration pending | 3222 | `7e4071f174796517c9743f036067dd5597c80dae833e208499dc54091cb06075` |
+| [Host / localhost regression063](../results/HOST_NETWORK_TESTS_063.json) | PASS437/437 | 252 | `275e9e79bcad8c0f891458259b9a32c81d2a8917709ed312ca7b8836c12d4f80` |
+| [Final source / process audit](../results/MAC_OWNER_FINAL_AUDIT_001.json) | PASS;417sources /558terminal /16matching waits | 87510 | `0a85bcb9fc210d8feacd6a9a459e98093683187e4a27ca7f264726719af2fca8` |
