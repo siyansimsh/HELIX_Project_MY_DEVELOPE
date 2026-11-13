@@ -1699,3 +1699,21 @@
 2026-11-14T03:50:07.758580+08:00 [20261114T035007_f5380ad1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T035007_f5380ad1/CHECKPOINT.json
 
 2026-11-14T03:55:55.764370+08:00 [20261114T035555_94fda180] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T035555_94fda180/CHECKPOINT.json；Return fault001 generated syntax compile failure no C or XSim=FAILED；Return fault002 five same-run cases seven successful commands=PASS；New430callbacks four originalVHDL writes and exact C fault cancel closure=PASS_SAME_RUN_FAULT_CANCEL_C_ACTOR；Same-run107wire and corrected accepted buffered unaccepted prefix analysis=PASS_SAME_RUN_RETURN_FAULT_CANCEL_AND_RX_STALL；Execution and original analysis preserved with explicit classification correction=PINNED；Exact saved fault analysis method archive binding=PINNED；Current595source complete archive=PINNED；Host097 complete620of620 current595source regression=PASS；其餘 1 筆見本世代 checkpoint
+
+2026-11-14T03:56:51.167024+08:00 [20261114T035651_c354dd8b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T035651_c354dd8b/CHECKPOINT.json
+
+2026-11-14T03:56:51.382525+08:00 [20261114T035651_48cec757] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T035651_48cec757/CHECKPOINT.json
+
+2026-11-14T04:03:05.748619+08:00 [20261114T040305_e98cddd9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T040305_e98cddd9/CHECKPOINT.json
+
+2026-11-14T04:05:20.687330+08:00 [20261114T040520_26240a04] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T040520_26240a04/CHECKPOINT.json
+
+2026-11-14T04:05:21.110700+08:00 [20261114T040521_dc789069] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T040521_dc789069/CHECKPOINT.json
+
+2026-11-14T04:07:29.327978+08:00 [20261114T040729_d4c71255] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T040729_d4c71255/CHECKPOINT.json
+
+2026-11-14T04:08:59.577296+08:00 [20261114T040859_a7c436ca] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T040859_a7c436ca/CHECKPOINT.json
+
+2026-11-14T04:08:59.960839+08:00 [20261114T040859_13d418b4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T040859_13d418b4/CHECKPOINT.json
+
+2026-11-14T04:19:19.345120+08:00 [20261114T041919_66f85e42] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：完整legacy RX/return assembly資源與邊界已核，接續新top行為/reset/CDC及實際firmware整合；驗證索引 597 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261114T041919_66f85e42/CHECKPOINT.json；Assembly001 resource mapped but constant hierarchy query failure retained=FAILED；Mapped assembly DCP resource prefix and unclosed timing warning scope=MAPPED_DCP_RETAINED_AFTER_BOUNDARY_QUERY_FAILURE；New assembly DCP read-only query no resynthesis or P3 input=PASS；All1043 endpoint observations with aliases preserved before classification=READONLY_MAPPED_ENDPOINT_OBSERVATIONS_REQUIRES_CLASSIFICATION；Full assembly saved accounting968nets65aliases9constants1unusedLAST=RESOURCE_PASS_LEGACY_ASSEMBLY_CDC_REVIEW_REQUIRED；Exact assembly synthesis classification review method archives=PINNED；Five exercised instance bodies mechanically composed into new top=PINNED；Historical XSA and installed Vitis compiler DMA sources only no BSP binding=VITIS_CROSS_COMPILER_FOUND_GENERATED_PROJECT_BSP_STILL_UNBOUND；其餘 3 筆見本世代 checkpoint

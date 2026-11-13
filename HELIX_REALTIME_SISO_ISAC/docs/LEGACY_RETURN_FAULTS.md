@@ -24,6 +24,6 @@ MAC bad是對owner輸入的**人工feedback**，實際MAC自身的bad／overflow
 
 這些是會在Host IPC期間暫停legacy clocks的離線模型。沒有實際DMA／BSP／MMIO／cache／IRQ／firmware build-link／PHY／peer ACK，未驗收實體clock/reset、25ms、長時段持續容量、全域legacy取消或RF_STOP；無新FFT／decoder／CB-TB CRC／synthesis／P3開檔／板卡／部署／RF。
 
-下一步為完整return assembly的OOC資源與clock/reset／CDC核對，再接實際firmware的DMA實收長度、buffer ownership、cache與IRQ。新實板／RF需當次授權，P3原開檔額度為0。
+後續[完整legacy assembly資源與邊界](LEGACY_ASSEMBLY_MAPPING.md)取得11148LUT／13368FF／26BRAM／0黑盒DCP，1043位元分開記錄實體共網、別名、常數與一個未使用LAST；新top行為、model CDC／時序與actual firmware仍待完成。新實板／RF需當次授權，P3原開檔額度為0。
 
 新入口：`scripts/test-legacy-return-faults --root results/legacy_return_faults_NEW`。已完成的root不重跑；恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)。

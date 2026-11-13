@@ -84,3 +84,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 [完整RX OOC／CDC review](docs/FULL_RX_SYNTHESIS.md)已取得full FFT→RXS1→Ethernet無黑盒DCP：13225 LUT／28890 FF／65 BRAM tiles／36 DSP；同DCP限定review核對35 receiving FF、15 single-bit paths及5組實際pruned buses，Critical0仍保留warnings。兩個synthesis入口已接owned-worker／pause gate；model clocks、248 inputs／366 outputs無I/O delay及未PNR，仍不授予physical／RF資格。
 
 [返程故障／取消](docs/LEGACY_RETURN_FAULTS.md)新增五個同次MAC/C案例：107數位wire、430新callbacks／4原VHDL writes；fault與TERM同邊緣不產生健康完成，late callback拒絕，兩個C取消時點只清pending並保持fault。RXqueuefault＋79MACstall仍完成legacy replies。故障時19return words仍緩衝、6未接受，保留部分frame；實際firmware／整板與持續RF仍未完成。
+
+[完整legacy RX／return assembly](docs/LEGACY_ASSEMBLY_MAPPING.md)已取得含一原MAC的OOC：11148LUT／13368FF／26BRAM／0黑盒。1043位元逐項分成968共網、65別名、9常數、1未使用輸入LAST；13426clock pins／8947reset endpoints。CDC Critical0仍有29warnings，setup41／WNS-.327與KEEP屬性critical warning保留；新top行為／reset／actualfirmware／PNR仍未qualified。

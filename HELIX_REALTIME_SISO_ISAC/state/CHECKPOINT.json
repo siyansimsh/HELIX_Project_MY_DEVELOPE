@@ -1,16 +1,16 @@
 {
   "schema": "HELIX_REALTIME_CHECKPOINT_V1",
-  "updated_at_asia_taipei": "2026-11-14T03:55:55.764370+08:00",
+  "updated_at_asia_taipei": "2026-11-14T04:19:19.345120+08:00",
   "status": "ACTIVE",
-  "current_objective": "Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合",
+  "current_objective": "Exact4.900GHz/30kHz continuous SISO ISAC：完整legacy RX/return assembly資源與邊界已核，接續新top行為/reset/CDC及實際firmware整合",
   "git": {
     "branch": "feature/20261113-realtime-siso-isac",
-    "head": "c2e268a732967901b4bda0e545d1cceda1009089",
+    "head": "4d2a91d8bd8fc267439ae4a250fe46c60c1b9b48",
     "dirty_files": [
       " M HELIX_REALTIME_SISO_ISAC/README.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/CURRENT_STATUS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/LEGACY_RETURN_CHAIN.md",
+      " M HELIX_REALTIME_SISO_ISAC/docs/LEGACY_RETURN_FAULTS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
       " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py",
@@ -19,12 +19,14 @@
       " M docs/HELIX_CURRENT_ROADMAP.md",
       " M docs/HELIX_P3_CURRENT_HANDOFF_20261111.md",
       " M tools/helix_mp4_file_demo/acquisition.py",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/LEGACY_RETURN_FAULTS.md",
-      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-legacy-return-faults",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_return_fault_analysis.py",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_return_faults.py",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/legacy_return_fault_checks.py",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/test_legacy_return_faults.py",
+      "?? HELIX_REALTIME_SISO_ISAC/docs/LEGACY_ASSEMBLY_MAPPING.md",
+      "?? HELIX_REALTIME_SISO_ISAC/scripts/review-legacy-assembly",
+      "?? HELIX_REALTIME_SISO_ISAC/scripts/synth-legacy-assembly",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_analysis.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_review.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_synthesis.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/legacy_return_assembly_candidate.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/test_legacy_assembly.py",
       "?? docs/HELIX_CODE_AND_DATA_GUIDE.md",
       "?? docs/HELIX_RUNTIME_SOURCE_MAP.tsv",
       "?? docs/HELIX_TRACE_WALKTHROUGH.md",
@@ -888,7 +890,11 @@
     "Host096612/612與590source前後一致；原586pins582不變/4既有child改/4新childsource，836globalterminal/16新matchingwaits/owned0。Shared80/歷史6/protected3/native/P3/license/14generatedposthashes保持，preimagesUNKNOWN；2XSim(1failureprefix/1modelCsuccess後analysisFAIL)/0新synthesis/P3open/板卡/RF/部署/NIC/完整FFT/decoder/CB-TBCRC，完整goal ACTIVE。",
     "返程MAC與matching C digital TX completion本機commit c2e268a732967901b4bda0e545d1cceda1009089 已保存；17檔白名單逐HEAD blob核對，無push。Postcommit checkpoint與三份generation docs刷新，完整goal ACTIVE；TXfault/cancel/組合與持續容量、actual DMA/firmware/physicalclock/reset/PNR/RF仍未完成。",
     "新增test-legacy-return-faults owned runner、五個fresh reference MAC/SM/realC/AXM情境；mailbox IDs皆接原ID0 VHDL targets，C subclass關閉舊Bridge依ID注入。七commands0，同次107wire/FCS、430新callbacks/4原VHDL writes。MACbad+TERM同edge不credit健康completion，START時bad後rawTERM latecallback回-1無I/O；首次fault2、sticky130。兩C-only cancel分別在firstDMAbeat及MACinputLAST後，各讓已提交HRT完成一次記帳而fault1保持，duplicate與格式正確nextseq/HRCtransaction2都拒絕，無新I/O，admissionsticky關閉。RXqueuefault+79MACstall時1553upload/113constructedreturn完整，故障後兩PS及wire replies可續；PSdevice/send仍Hoststub。",
-    "MACfault兩批各1536upload、17未接受；return107accepted/88output/19buffered/6未接受，MACpartial8/56bytes及RAW/legacy partial96bytes保存，無後續rearm，不稱CRCfail或完整drain。001generatedendcase缺空白compileFAIL無C/XSim，修generator新002PASS；原PASSanalysis把25未輸出words都稱unstarted，另存readonlyanalysis001改分類、002加RFinputframing/counter核，方法bytes與SHAarchive，原結果不改且成功模擬不重跑。Host097620/620/current595source前後一致、847terminal/11newmatchingwaits/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN。0新synthesis/P3open/板卡/RF/部署/NIC/完整FFT/decoder/CRC，完整goal ACTIVE。"
+    "MACfault兩批各1536upload、17未接受；return107accepted/88output/19buffered/6未接受，MACpartial8/56bytes及RAW/legacy partial96bytes保存，無後續rearm，不稱CRCfail或完整drain。001generatedendcase缺空白compileFAIL無C/XSim，修generator新002PASS；原PASSanalysis把25未輸出words都稱unstarted，另存readonlyanalysis001改分類、002加RFinputframing/counter核，方法bytes與SHAarchive，原結果不改且成功模擬不重跑。Host097620/620/current595source前後一致、847terminal/11newmatchingwaits/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN。0新synthesis/P3open/板卡/RF/部署/NIC/完整FFT/decoder/CRC，完整goal ACTIVE。",
+    "返程fault/cancel與RXstall本機commit 4d2a91d8bd8fc267439ae4a250fe46c60c1b9b48 已保存，16檔白名單逐HEAD blob核對，無push。Postcommit checkpoint與generation docs刷新；完整goal ACTIVE，接續完整return assembly OOC與actual firmware DMA/BSP/cache/IRQ/ownership，尚無physicalclock/reset/PNR/25ms/RF_STOP/持續RF資格。",
+    "新增legacy_return_assembly_candidate，從已執行fixture五個instances機械組合sharedRX、legacyARP/IP/UDP、雙向SM、HRT/PS/RFreturn與一原MAC；原protocol/C/firmware不改，兩份glue與前次編譯逐bytes同。移除兩monotonicfixturegates，明列RX/RFreset、sessioncancel與sideinfo；peer仍TEST-NET，DSP/CPU/PHY外部。1新OOC11148LUT/13368FF/26BRAM/0DSP/黑盒0，resourceDCP5.4MB保存；其後query因HREconstantKEEP alias無net而FAIL，不改原receipt、不resynth。",
+    "新own assembly DCP唯讀query另存、無timing修改/checkpoint輸出/P3input。67組1043bits依實際資料分968共網、65PS DATA/LAST pruned alias(actualUDPdriver+RTLassign核)、9constantdestination、1RFuploadLAST未使用input；SM依ownedgeometry重建LAST，不稱完整TLASTpreservation。13426實際FF/BRAM Cpins=12796UDP/470RX/160RF；8947resetfanout=8808UDP/113RX/26RF。CDC Critical0/29Warning/5Info，setup41/WNS-.327與Netlist29-72 numericKEEP16屬性critical保留，無waiver/套舊SM例外/PNR；新top自身behavior/independentreset未驗收。Saved analysis與方法SHAarchive，錯constant/driver/不明missing path負向checks拒絕。",
+    "Host098627/627/current602source前後一致；595baseline593不變/2manager改/7newsource，851globalterminal/4新matchingwaits/owned0。shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN。另唯讀發現歷史P3XSA的HWH、本機Vitis2022.2 aarch64 compiler及AXIDMA9.13/9.14/9.15來源，尚未generatedBSP/MMIO/BOOT綁定。0新XSim/完整FFT/decoder/CB-TBCRC/板卡/RF/部署/NIC，完整goal ACTIVE。"
   ],
   "tests": [
     {
@@ -4720,24 +4726,103 @@
       "path": "results/LEGACY_RETURN_FAULT_FINAL_AUDIT_001.json",
       "sha256": "c709c57091238dd950b1a55e165d5756545f6f10bfed419ee28941cbf9027c25",
       "size_bytes": 104074
+    },
+    {
+      "name": "Assembly001 resource mapped but constant hierarchy query failure retained",
+      "status": "FAILED",
+      "path": "results/legacy_assembly_synth_001/LEGACY_RX_RECEIPT.json",
+      "sha256": "7dd1e15ce0185eae17b0c5cc4f4be3a2e1c527aeaa54cc321298e7a43a6d9966",
+      "size_bytes": 40267
+    },
+    {
+      "name": "Mapped assembly DCP resource prefix and unclosed timing warning scope",
+      "status": "MAPPED_DCP_RETAINED_AFTER_BOUNDARY_QUERY_FAILURE",
+      "path": "results/legacy_assembly_validation_001/RESOURCE_PREFIX.json",
+      "sha256": "16f2224a94131fa8c1811458a47c5b5e5293e13a8e14d3c8fc64925d1512ae3e",
+      "size_bytes": 3435
+    },
+    {
+      "name": "New assembly DCP read-only query no resynthesis or P3 input",
+      "status": "PASS",
+      "path": "results/legacy_assembly_review_001/LEGACY_ASSEMBLY_REVIEW_RECEIPT.json",
+      "sha256": "6f3a59c37e24c1ff31786122b113d15b0dbec49333a9f27b2e7e7fbe4c0ba46b",
+      "size_bytes": 3903
+    },
+    {
+      "name": "All1043 endpoint observations with aliases preserved before classification",
+      "status": "READONLY_MAPPED_ENDPOINT_OBSERVATIONS_REQUIRES_CLASSIFICATION",
+      "path": "results/legacy_assembly_review_001/LEGACY_ASSEMBLY_OBSERVATIONS.json",
+      "sha256": "a4e456769c7cf7f7ddedb349b8be557be7a4c91bb8ba1bcc9482642f7180e788",
+      "size_bytes": 19864
+    },
+    {
+      "name": "Full assembly saved accounting968nets65aliases9constants1unusedLAST",
+      "status": "RESOURCE_PASS_LEGACY_ASSEMBLY_CDC_REVIEW_REQUIRED",
+      "path": "results/legacy_assembly_saved_analysis_001/LEGACY_RX_SYNTH_QA.json",
+      "sha256": "6fa2f15b92b81d732fd1fbd6b24a93d7b9405b1df18969c158bb76c36763dfe7",
+      "size_bytes": 450341
+    },
+    {
+      "name": "Exact assembly synthesis classification review method archives",
+      "status": "PINNED",
+      "path": "results/legacy_assembly_validation_001/METHOD_BINDING.json",
+      "sha256": "2d3135fe39e0089b43f2f7f6e585e7968d91ad0e93afa052d4d2ccb83b7cebb1",
+      "size_bytes": 1834
+    },
+    {
+      "name": "Five exercised instance bodies mechanically composed into new top",
+      "status": "PINNED",
+      "path": "results/legacy_assembly_validation_001/TOP_DERIVATION.json",
+      "sha256": "b95ff6b74b1e52558c294fdc92954110f88d5b2860552cf78a9848593d40151b",
+      "size_bytes": 21996
+    },
+    {
+      "name": "Historical XSA and installed Vitis compiler DMA sources only no BSP binding",
+      "status": "VITIS_CROSS_COMPILER_FOUND_GENERATED_PROJECT_BSP_STILL_UNBOUND",
+      "path": "results/legacy_assembly_validation_001/FIRMWARE_INPUT_DISCOVERY_002.json",
+      "sha256": "75348453043eafafa1cdfc780ee58e43f2024f32656e0d7dd6d9e70635114b5b",
+      "size_bytes": 1529
+    },
+    {
+      "name": "Current602source complete archive",
+      "status": "PINNED",
+      "path": "results/legacy_assembly_validation_001/CURRENT_SOURCE_ARCHIVE.json",
+      "sha256": "799e33b8b1a146607a381e7f73acad15b60ac998b16b13a35ca7b12c06352911",
+      "size_bytes": 452104
+    },
+    {
+      "name": "Host098 complete627of627 current602source regression",
+      "status": "PASS",
+      "path": "results/HOST_NETWORK_TESTS_098.json",
+      "sha256": "08ce9b27cd035063e370afe0faf73421c3b29cc6674f350f466c70a10fb83091",
+      "size_bytes": 252
+    },
+    {
+      "name": "Assembly resource endpoint source process historical artifact final audit",
+      "status": "PASS_RESOURCE_AND_ENDPOINT_ACCOUNTING_BEHAVIOR_CDC_PHYSICAL_PENDING",
+      "path": "results/LEGACY_ASSEMBLY_FINAL_AUDIT_001.json",
+      "sha256": "6005f45121be0f01cfe0115a1a4f95586d062109acdac1500b2c0b02e52b0d9d",
+      "size_bytes": 98990
     }
   ],
   "modified_code": [
     " M HELIX_REALTIME_SISO_ISAC/README.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/CURRENT_STATUS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/LEGACY_RETURN_CHAIN.md",
+    " M HELIX_REALTIME_SISO_ISAC/docs/LEGACY_RETURN_FAULTS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
     " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py",
     " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_rx_validation.py",
     " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/LEGACY_RETURN_FAULTS.md",
-    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-legacy-return-faults",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_return_fault_analysis.py",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_return_faults.py",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/legacy_return_fault_checks.py",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/test_legacy_return_faults.py"
+    "?? HELIX_REALTIME_SISO_ISAC/docs/LEGACY_ASSEMBLY_MAPPING.md",
+    "?? HELIX_REALTIME_SISO_ISAC/scripts/review-legacy-assembly",
+    "?? HELIX_REALTIME_SISO_ISAC/scripts/synth-legacy-assembly",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_analysis.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_review.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_synthesis.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/legacy_return_assembly_candidate.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/test_legacy_assembly.py"
   ],
   "running_processes": [],
   "board": {
@@ -4817,14 +4902,14 @@
     ".gen/license舊失敗與query002 Tcl FAILED歷史保留。當前explicit-license主機context成功checkout/open，追加query003亦rc0；原舊context唯一根因UNKNOWN。舊plan授權false是歷史，新admission明確記錄額外一次已用完。",
     "FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。",
     "Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。",
-    "Legacy同次返程happy path保持；新五fault/cancel cases107wire/FCS、430callbacks/4原VHDL writes，fault+TERM不credit、late callback拒絕、兩C取消只記帳一次且fault保持，RXqueuefault+79stall及故障後兩PSreply完成。MACfault prefix各1536upload、return107accepted/88out/19buffered/6unaccepted、MAC部分8/56bytes保存，原分析分類錯誤修正版另存，不重跑成功模擬。Actual DMA/firmware/BSP/cache/IRQ/ownership、完整assembly OOC/actualclock/reset/PNR、持續容量/25ms與RF_STOP仍未qualified。",
+    "Legacy happy path及5fault/cancel cases保持；新增完整legacy sharedRX/UDP/雙向SM/return/oneMAC top的OOC11148LUT/13368FF/26BRAM/0黑盒。Resource後aliasqueryFAIL保持，新ownDCP readonlyquery/savedanalysis核1043bits=968共網/65aliases/9const/1未使用LAST，13426clockpins/8947resetendpoints；setup41/WNS-.327、29CDCwarnings/KEEP屬性critical保留。新top自身behavior/independentreset、scopedCDC/actualclock/reset/IO/PNR、實際DMA/BSP/cache/IRQ/ownership與持續容量/25ms/RF_STOP仍未qualified；歷史XSA與本機Vitiscompiler/多AXIDMAversions已找到，非現BOOT綁定。",
     "Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。",
     "Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedbackP3已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。",
     "AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII命令parser、C實際fault事件、physicalMMIO/base/BSP/firmware/bootstrap未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。",
     "舊SM41crossings已逐一分類36Gray/4reset/1CDC10，新SMregistered RX-enable與ownership RX/TX已模擬；限定review保留36Gray及101級間timed、5scalarfirst-stage exceptions，Critical0/setup0/WNS+2.962、8Gray warnings未waive。這不是physical clock/reset/CDC/PNR或外部IO資格；USER reference undriven保持，side-info等待模式未新驗，reference source bit31-only不證明deployed firmware。"
   ],
-  "next_safe_action": "在新results root做完整return assembly的OOC資源與clock/reset/CDC核對，再綁actual firmware DMA實收長度、buffer ownership、cache與IRQ。沿用已保存fault/cancel107wire與舊68wire證據，不重跑成功XSim/完整FFT/CRC、不重開P3；無板卡/部署/RF操作。",
-  "generation": "20261114T035555_94fda180",
+  "next_safe_action": "以新fixture驗證此assembly自身行為與reset邊界，逐endpoint處理SM/MAC的model CDC/時序及KEEP屬性警告，再核歷史XSA HWH與Vitis/BSP的DMA實收長度、IRQ、cache、buffer ownership及實際peer綁定。保留已完成source/收據，不resynth已完成001、不重跑舊XSim/FFT/CRC、不重開P3；無板卡/部署/RF操作。",
+  "generation": "20261114T041919_66f85e42",
   "source_sha256": {
     "HELIX/HELIX.srcs/sources_1/bd/design_1/ip/design_1_axis_combiner_0_0/design_1_axis_combiner_0_0.xci": "0b3d86ff09e6741e4095a6a9b351fe3d4655164f941d240edcf2bda8999be3c4",
     "HELIX_REALTIME_SISO_ISAC/scripts/audit-rx-metadata": "70085151166c5b1de67b2d096776221d4f89425d48e262993b0f097bd5f07439",
@@ -4844,6 +4929,7 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/lifecycle-smoke": "4e37fa0a0da16a9e39592e80d4ab70f96f378ab475d046f51d4bdfd80ed7a90f",
     "HELIX_REALTIME_SISO_ISAC/scripts/ofdm-control-worker": "75afd340797efbf548953665fe1a737335d3425ce7e1fc7baf13c57eaa1c47b9",
     "HELIX_REALTIME_SISO_ISAC/scripts/prepare-camera-frame": "81fb49a1e4faf75ae06f1c79d43804b630a338569f9af54c6352c65b36003718",
+    "HELIX_REALTIME_SISO_ISAC/scripts/review-legacy-assembly": "154ec49ba51ff5ffc57c0d255d6100da20f11a2dac227d0c717d12792e34b88e",
     "HELIX_REALTIME_SISO_ISAC/scripts/review-legacy-cdc": "1d1653ffea76513a9551c2ec2d6cbca5d05600ce63162b926a7ee2acad090374",
     "HELIX_REALTIME_SISO_ISAC/scripts/runtime-host-metrics": "34bd7d2b259552ba032b30ca721f1bd9c3c482740a7eb6ac47c9ef889501a3e2",
     "HELIX_REALTIME_SISO_ISAC/scripts/runtime-stage-profile": "f54fd9d194fa0f498508b3fb3d682624304ee797d2ca4a4b2f6489c63e1a3644",
@@ -4851,6 +4937,7 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/rxs1-socket-worker": "7569479636e5fb2b12a9b2b0ab1063005bbab5586740cef897905460e3907da5",
     "HELIX_REALTIME_SISO_ISAC/scripts/synth-control-rx-ingress": "d45a28b5dfacf77e98845dc37266ffd035346dd3e57e326858c63c5c62e680e4",
     "HELIX_REALTIME_SISO_ISAC/scripts/synth-full-rx-path": "adf4240a7b72622ffe35b20dfbb777212ed959d5362a501704aa2545d0a94182",
+    "HELIX_REALTIME_SISO_ISAC/scripts/synth-legacy-assembly": "20b882e0b507c1d14e51486e880882ff34a14bf3a0368f81438aa585c38e2e7f",
     "HELIX_REALTIME_SISO_ISAC/scripts/synth-legacy-duplex": "a8fc63f392ef912c5fa4e119d5cfad723928c6c2a6678b250cd458ba349e38e6",
     "HELIX_REALTIME_SISO_ISAC/scripts/synth-legacy-rx": "07f7870315872f3532918e8174fb5cfd964965ce7717f0a40eacc1853c4645e2",
     "HELIX_REALTIME_SISO_ISAC/scripts/synth-rxm1-component": "6060d1b3b52ad54e60da630b2c399050fda39dc90186b5487c68de27a73ee063",
@@ -4944,7 +5031,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/worker_overlay.py": "ba848dfde4a3ea95a582f76064ad8f7ea57988eac2eaeec70b2e019ef8890577",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/durable_payloads.py": "b2d581f893bb1cb9883e0f1dbc7d2fa870f403cdc2d0fbfdee43566244a8cc99",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/processes.py": "a2c5b5f191328af9fd97e72ec0ae4d3231405263442fb58487c98e24166d3dff",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py": "cd6ba67be7ba6301b1740661d706cae3d4bb8034390b6d47393881a8257f2e57",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py": "12cfc864936dc80de2c7ad9879e8f4a575bd213f11def008a0bdcf121c12f497",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/range_doppler.py": "9f40d8012ac950b17374cb75f5b2db5b369731bbd38805794ef9baa7e44589f9",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/__init__.py": "b8ff34635813aaf74e62cbe63fc45dd25c55a7f5727e082dfab8ca6350e8bbb2",
@@ -4994,6 +5081,9 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/full_path_faults.py": "b76ebf92990afce08da9a7cf3100b5cc1a3cb4a7effb03b18a34ca5bf344e4b5",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_ascii_reference.py": "3840a2d1fb393fcfe10e36d4e9e2dafc5f0368650bb99227cf7c978f08bac21a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_ascii_validation.py": "eb02e1c2f2c35e6786eedfe6dd638e96bf8a29681d2d2c6f9d29f006a7fcf938",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_analysis.py": "c2ef2b9561db320b8c71f65e1f431acd84351d64e82194e61b54865ca3a63f9f",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_review.py": "8d6bc956334a5a9691ea40c824373a5e1e713a787e941eac5062738ae7b09ae1",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_assembly_synthesis.py": "881b9a629c8a1881ec777222f4d1ed2f39bd44ac15c5bfaaca294c1df8ccfe67",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_cdc_review.py": "ea859c83b82ecb1a21dd964ad8d05877b23e0b6b49346000e4224861f820695f",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_control.py": "5eeec9f18434a5ff623b60a43f7eef1d9b5a94ac611484d5a55cbb1b8e62a132",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_duplex.py": "056ce9a36340c5eade5209f5efe64586c06d91af60361f1d4167671b75552ca2",
@@ -5003,7 +5093,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_rx.py": "cf181cfb9e3630ed77a08c1a4474bc48fc0529d9cee8737590ffa96caeadbef8",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_rx_reference.py": "4f1e69db558d8a929eb502e7ca4ea11011d8aa430da3661045f98e08cd8f87a1",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_rx_synthesis.py": "7417c372865ca02a1d45a18cb52e2ca03555fdfc0a5d65ee81b0d9593c1f8714",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_rx_validation.py": "bb043b4cd0bb9d0da2970337ea60ae6b5ad8a4473769041091260a0cdaa6fab1",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/legacy_rx_validation.py": "80f2b45d84d80c8ff37018b8fc1bdb1712e8b29ed507fcc1dd227786aafd2950",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/mac_owner_synthesis.py": "c558c1dbdbeda7a99e94abae575577c1d60abea81a92dd3213a87b7bb1c69041",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.c": "ff2cb2188481950fea168441b8d2c21081c245ff333628c40947282e323eccdb",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.h": "3e230861f6f36459030b17a6bc7b03a0b008deb82800b47120b896b142df6eaf",
@@ -5041,6 +5131,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/control_udp_envelope.sv": "49a72763405c152f0ebe12dc5276bf2ebbf124c489c944a9d77b9be52a577f4b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/fft_config_bridge.sv": "99bb2d4fb3f9eac34db8fcd441e52a128eaece453cddf0574e5671890718429a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/fft_config_guard.sv": "4601329d64cfca78693a062d69091250b9b0c7381427462e609aaacedbddd727",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/legacy_return_assembly_candidate.sv": "f8f3fd6b2d8e99459650a2ecfa4f6c5d9f0b8a96f370f67afde7f31465750aaf",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/legacy_return_mac_candidate.sv": "9429cc6ae033d569ac4bea3bf5101802cf155406653a59210fb85f376bbfcb6b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/legacy_udp_candidate.sv": "4f15346d6ad6c763711322492ae53201558909d53334b925afe8e48a85eba1c1",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/legacy_udp_demux.sv": "dff31e0b6f103031682b397e6e54ee027199d95a7e732db962bf446392a09098",
@@ -5160,6 +5251,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/test_full_mac_synth.py": "1ea30492f689d165f7f4fcb418a68f5d8dcbdb5a89db005e06e8ae4f6e617933",
     "HELIX_REALTIME_SISO_ISAC/tests/test_full_rx_path.py": "ea7efe8cfc1b2d3ea875e45f04549ed472285279bfb45a44725cbf2a223701d4",
     "HELIX_REALTIME_SISO_ISAC/tests/test_full_rx_synth.py": "3e7df74cc08f86fac7550dce70c7f1e636e88c34275f065e30fe31f5bc0c3e4b",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_legacy_assembly.py": "e9f83c6753422b062b40edf9e592796d4388aeceb3f82eb64ccb742b67cb2ff3",
     "HELIX_REALTIME_SISO_ISAC/tests/test_legacy_cdc.py": "22c9c01f8910c5421513eb6ef60dc4d4d5dd83fc2f03084e8b002c3271d62973",
     "HELIX_REALTIME_SISO_ISAC/tests/test_legacy_control.py": "76a13a3499144b354d0b1d7c2cf7343226a981f48c4af175ef316fdf9ea391c8",
     "HELIX_REALTIME_SISO_ISAC/tests/test_legacy_return.py": "6fab2fc4bf0717a5d654edff95536d9959de6f03f188ef18d720281c7af296b9",
@@ -5424,19 +5516,19 @@
   },
   "documents": {
     "current_status": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261114T035555_94fda180/CURRENT_STATUS.md",
-      "size_bytes": 3056,
-      "sha256": "9cf663b402e7a85db4072ab10651506a8eaac28748b51821ed8d3bdee6de0359"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261114T041919_66f85e42/CURRENT_STATUS.md",
+      "size_bytes": 3270,
+      "sha256": "ba93e35c00ce3fb1b7bee44aee745f69c1311b54bff3480c39fd6281e0667974"
     },
     "handoff": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261114T035555_94fda180/HANDOFF_CURRENT.md",
-      "size_bytes": 218543,
-      "sha256": "35779633db64f363b23b2f0909bca7dacb9e414f2583aedda3f9afd942588ca9"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261114T041919_66f85e42/HANDOFF_CURRENT.md",
+      "size_bytes": 222417,
+      "sha256": "90fde500ff00d8dc1cd849cc9d94c4fbba11db9f74a8fff2a26cd6af4299ea83"
     },
     "progress": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261114T035555_94fda180/PROGRESS.md",
-      "size_bytes": 7836538,
-      "sha256": "757e9e0e5ce9c4d745475a793ab84e5ba3ea440c074b07efb49ce5132811ba23"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261114T041919_66f85e42/PROGRESS.md",
+      "size_bytes": 7840562,
+      "sha256": "8c6d79e1d1cde852ab58163425921bdd241b9b367fdc5c9ee599b9c2c0bf5e3e"
     }
   },
   "historical_evidence_index": {
@@ -5453,21 +5545,21 @@
   ],
   "status_summary": {
     "accepted_gates": [
-      "P3唯讀接點證據保持，TX7292rows/889MAC C-pins；兩aliases未unique、原開檔額度0；未再開檔。",
-      "完整FFT/FCG1/RXR1/MAC及SM scoped CDC證據保持；Critical0/setup0/WNS+2.962僅OOC model，非physical資格。",
-      "先前返程68wire/2matching C digitalTERM保持；新增五fault/cancel案例107wire/FCS，430新callbacks/4原VHDL writes。",
-      "MAC bad與HRT TERM同邊緣不產生健康完成；START時fault後late TERM callback拒絕，無新I/O，首次fault2/最終130保存。",
-      "兩個C取消時點：first DMA beat及MAC LAST後，各只記帳一次已提交HRT完成；pending0但fault1，重複完成/下一HRE拒絕，非RF_STOP。",
-      "RXqueuefault＋79MACstall cycles時，1553upload/113constructed return exact，故障後兩PS及wire reply可續。PS仍Host device/send stubs。",
-      "MACfault兩批各1536upload；return input107/output88/buffered19/未接受6，MAC部分frame8/56bytes保存；修正分析另存，不重跑成功模擬。",
-      "Host097620/620、595source pre/post PASS；847global terminal/owned0，shared/歷史/protected/P3/license保持；無新synthesis/完整FFT/CRC/板卡/RF。"
+      "P3唯讀證據及舊FFT/FCG1/RXR1/MAC/SM門檻保持；P3兩aliases未unique，原開檔額度0，沒有再開檔。",
+      "新增完整legacy sharedRX/UDP/雙向SM/return/一原MAC top，OOC11148LUT/13368FF/26BRAM/0黑盒；DSP/CPU/PHY在外部。",
+      "67組1043bits分開核：968共網、65pruned aliases、9constants、1未使用RF-upload LAST；SM依owned geometry重建LAST，非保留輸入TLAST。",
+      "13426實際FF/BRAM clock pins=12796UDP/470RX/160RF；8947reset endpoints=8808UDP/113RX/26RF，僅model netlist枚舉。",
+      "CDC Critical0/29Warning/5Info；setup41/WNS-.327及KEEP屬性critical warning仍保存，未waive、未套舊SM例外或PNR。",
+      "先前5fault/cancel cases107wire/430callbacks/4原VHDL writes保持；新top移除fixturegates並明列RX/RFreset，其自身行為與independentreset尚未驗收。",
+      "Resource後constant-alias query FAIL根收據保持；新ownDCP唯讀query及saved analysis另存，未resynth；找到歷史XSA/Vitis2022.2 compiler/AXIDMA sources，非BSP/BOOT綁定。",
+      "Host098627/627、602source前後一致；851global terminal/owned0，shared/歷史/protected/P3/license保持。1新OOC/1ownDCPquery，無新XSim/FFT/CRC/板卡/RF。"
     ],
     "blockers": [
-      "五個bounded fault/cancel門檻已過；完整return assembly尚未OOC/整板映射，actual clock/reset/外部IO CDC/PNR仍未完成，P3兩MAC aliases未unique。",
-      "事件送達僅model IPC；實際DMA/firmware length、BSP/MMIO/cache/IRQ/buffer ownership/peer及fault delivery未綁，原recv仍只回status。",
-      "長時段持續容量與Production12TB/25ms未qualified；模型IPC會暫停clock，既有Host往返141～689ms全數超過25ms。",
-      "取消僅binary C actor，已提交HRT可能繼續完成；全域legacy取消、實際TX中止與RF_STOP未qualified，MACfault會fence兩TX lanes並留下部分frame。",
-      "目前BOOT/session UNKNOWN；continuous RF video/visualization/相干fan RD未驗收，實板/RF須當次授權。"
+      "新完整legacy assembly自身尚未behavioral與independentreset驗收；fixture TX/return gates移除，RX/RF reset獨立，peer仍TEST-NET，DSP/CPU/PHY外部。",
+      "Model setup41/WNS-.327、29CDCwarnings與KEEP屬性critical待處理；舊SMscoped rules未移植到新hierarchy，MAC RX同步器/CE crossing及actualclock/reset/IO/PNR未qualified。",
+      "Actual DMA/firmware length、BSP/MMIO/cache/IRQ/buffer ownership/peer/fault delivery仍未綁，原recv只回status；Vitiscompiler/AXIDMA多版本及歷史XSA只是可用輸入。",
+      "長時段持續容量、Production12TB/25ms及RF_STOP未qualified；既有Host141～689ms超25ms，C-only cancel不等於TX撤回或全域legacy取消。",
+      "目前BOOT/session UNKNOWN；P3兩MAC aliases未unique；continuous RF video/visualization/相干fan RD未驗收，實板/RF須當次授權。"
     ]
   }
 }

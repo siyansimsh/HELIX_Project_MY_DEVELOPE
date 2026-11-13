@@ -1499,3 +1499,21 @@ Five cases107wire/FCS,430freshcallbacks/4originalVHDLwrites; fault+TERM nohealth
 | [Current595source complete archive](../results/legacy_return_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 449008 | `0a2188b94cf632e6977a6ec83d3f1b9623cf3b282b7c77fdb052fd915e808f4f` |
 | [Host097 complete620of620 current595source regression](../results/HOST_NETWORK_TESTS_097.json) | PASS | 252 | `dc106d7730e81214ad551086a08465e6d5b2ee944ee783ae66745a25c945b713` |
 | [Fault cancel RXstall final source process immutable history audit](../results/LEGACY_RETURN_FAULT_FINAL_AUDIT_001.json) | PASS_RETURN_FAULT_CANCEL_AND_RX_STALL_OFFLINE | 104074 | `c709c57091238dd950b1a55e165d5756545f6f10bfed419ee28941cbf9027c25` |
+
+## Full legacy RX/return assembly resources and endpoint accounting
+
+One originalMAC/sharedRX/legacyUDP/bidirectionalSM/return top OOC11148LUT/13368FF/26BRAM/0blackbox. Firstresource DCP kept afterconstant-alias queryFAIL; newownDCP readonlyquery/savedanalysis noresynth/P3open.1043bits=968sharednet/65aliases/9constants/1unusedinputLAST;13426clockpins/8947resetendpoints. CDC Critical0/29warnings, setup41/WNS-.327 andnumericKEEPcritical retained. Newtopbehavior/independentreset/actualfirmware/physical/25ms/RF pending. Host098627/627/current602sources/851terminal. [Details](LEGACY_ASSEMBLY_MAPPING.md).
+
+| Evidence | Status/scope | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Assembly001 resource mapped but constant hierarchy query failure retained](../results/legacy_assembly_synth_001/LEGACY_RX_RECEIPT.json) | FAILED | 40267 | `7dd1e15ce0185eae17b0c5cc4f4be3a2e1c527aeaa54cc321298e7a43a6d9966` |
+| [Mapped assembly DCP resource prefix and unclosed timing warning scope](../results/legacy_assembly_validation_001/RESOURCE_PREFIX.json) | MAPPED_DCP_RETAINED_AFTER_BOUNDARY_QUERY_FAILURE | 3435 | `16f2224a94131fa8c1811458a47c5b5e5293e13a8e14d3c8fc64925d1512ae3e` |
+| [New assembly DCP read-only query no resynthesis or P3 input](../results/legacy_assembly_review_001/LEGACY_ASSEMBLY_REVIEW_RECEIPT.json) | PASS | 3903 | `6f3a59c37e24c1ff31786122b113d15b0dbec49333a9f27b2e7e7fbe4c0ba46b` |
+| [All1043 endpoint observations with aliases preserved before classification](../results/legacy_assembly_review_001/LEGACY_ASSEMBLY_OBSERVATIONS.json) | READONLY_MAPPED_ENDPOINT_OBSERVATIONS_REQUIRES_CLASSIFICATION | 19864 | `a4e456769c7cf7f7ddedb349b8be557be7a4c91bb8ba1bcc9482642f7180e788` |
+| [Full assembly saved accounting968nets65aliases9constants1unusedLAST](../results/legacy_assembly_saved_analysis_001/LEGACY_RX_SYNTH_QA.json) | RESOURCE_PASS_LEGACY_ASSEMBLY_CDC_REVIEW_REQUIRED | 450341 | `6fa2f15b92b81d732fd1fbd6b24a93d7b9405b1df18969c158bb76c36763dfe7` |
+| [Exact assembly synthesis classification review method archives](../results/legacy_assembly_validation_001/METHOD_BINDING.json) | PINNED | 1834 | `2d3135fe39e0089b43f2f7f6e585e7968d91ad0e93afa052d4d2ccb83b7cebb1` |
+| [Five exercised instance bodies mechanically composed into new top](../results/legacy_assembly_validation_001/TOP_DERIVATION.json) | PINNED | 21996 | `b95ff6b74b1e52558c294fdc92954110f88d5b2860552cf78a9848593d40151b` |
+| [Historical XSA and installed Vitis compiler DMA sources only no BSP binding](../results/legacy_assembly_validation_001/FIRMWARE_INPUT_DISCOVERY_002.json) | VITIS_CROSS_COMPILER_FOUND_GENERATED_PROJECT_BSP_STILL_UNBOUND | 1529 | `75348453043eafafa1cdfc780ee58e43f2024f32656e0d7dd6d9e70635114b5b` |
+| [Current602source complete archive](../results/legacy_assembly_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 452104 | `799e33b8b1a146607a381e7f73acad15b60ac998b16b13a35ca7b12c06352911` |
+| [Host098 complete627of627 current602source regression](../results/HOST_NETWORK_TESTS_098.json) | PASS | 252 | `08ce9b27cd035063e370afe0faf73421c3b29cc6674f350f466c70a10fb83091` |
+| [Assembly resource endpoint source process historical artifact final audit](../results/LEGACY_ASSEMBLY_FINAL_AUDIT_001.json) | PASS_RESOURCE_AND_ENDPOINT_ACCOUNTING_BEHAVIOR_CDC_PHYSICAL_PENDING | 98990 | `6005f45121be0f01cfe0115a1a4f95586d062109acdac1500b2c0b02e52b0d9d` |

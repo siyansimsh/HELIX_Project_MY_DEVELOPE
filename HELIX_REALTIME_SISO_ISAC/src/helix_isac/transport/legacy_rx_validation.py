@@ -8,7 +8,7 @@ from ..processes import process_identity,publish_terminal
 from ..runner import admit,requested_stop
 
 
-def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duplex=False,cdc_mapping=False,control=False,return_tx=False,return_faults=False):
+def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duplex=False,cdc_mapping=False,control=False,return_tx=False,return_faults=False,assembly_mapping=False):
     root=root.resolve();owner=admit(root,entry,started_ns=started_ns)
     if standby:owner.standby()
     commands,inputs,support=[],[],[];failure=binary=kernel=oracle=None;stopped=False
@@ -88,7 +88,11 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
             origin=REPO/name;assert sha256(origin)==REFERENCE_INPUTS[name]
             target=root/'reference_archive'/name;atomic_bytes(target,origin.read_bytes());refs.append(target);inputs.append(descriptor(origin))
         if mapping:
-            from .legacy_rx_synthesis import prepare as synth_prepare,analyze as synth_analyze
+            if assembly_mapping:
+                assert not control and not original and not cdc_mapping
+                from .legacy_assembly_synthesis import prepare as synth_prepare,analyze as synth_analyze
+            else:
+                from .legacy_rx_synthesis import prepare as synth_prepare,analyze as synth_analyze
             vendor=[]
             for name in ['xpm_cdc','xpm_memory','xpm_fifo']:
                 p=toolroot/f'data/ip/xpm/{name}/hdl/{name}.sv';target=root/'vendor_archive'/p.name
@@ -193,7 +197,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
             actual_c_actor_executed=control and(root/('LEGACY_RETURN_FAULT_NATIVE_QA.json'if return_faults else'LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),actual_firmware_or_dma_integrated=False,
             actual_ascii_command_parser_executed=control and(root/('LEGACY_RETURN_FAULT_NATIVE_QA.json'if return_faults else'LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),
             actual_router_fault_delivery_bound='OFFLINE_EVENT_IPC'if control and(root/('LEGACY_RETURN_FAULT_QA.json'if return_faults else'LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json')).exists()else False,
-            legacy_control_event_variant=control,digital_return_tx_variant=return_tx,return_fault_cancel_variant=return_faults,p3_dcp_opened=False,new_fft_runs=0,new_cb_tb_crc_evaluations=0))
+            legacy_control_event_variant=control,digital_return_tx_variant=return_tx,return_fault_cancel_variant=return_faults,complete_assembly_mapping=assembly_mapping,p3_dcp_opened=False,new_fft_runs=0,new_cb_tb_crc_evaluations=0))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()
