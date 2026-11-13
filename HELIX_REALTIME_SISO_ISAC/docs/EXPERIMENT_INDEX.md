@@ -1159,3 +1159,18 @@ Final source seal after test-file whitespace cleanup; prior Host068/audit001 rem
 | [Host regression070 495/495](../results/HOST_NETWORK_TESTS_070.json) | PASS | 252 | `17d8f6a9c8fe92b25e693dfad9279413deaa45c2e1b4b69ba3d935ea33b87490` |
 | [FCG1 Host final source/process audit](../results/FCG1_HOST_FINAL_AUDIT_001.json) | PASS_FCG1_HOST_CONTROL_ACTUAL_AXI_PHYSICAL_UNQUALIFIED | 104601 | `ce6c5510debefccc1a191dad5a2ccc32d7fae3f1c86363fade9f450f5e47d479` |
 | [Current Host070 source seal](../results/fcg1_host_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 199900 | `08cb94d829101366b692823040c228541ce82986331080035bccb0f35438a168` |
+
+## Same-run Host configured full FFT and MAC
+
+Actual Host controls both FCG1/RXR1 AXI windows; two received raw grids match same-run tap bytes,24 RX +2 legacy /26 wire FCS,9 banks and two final-TERM STOP fences. Third epoch2/sequence2 abort retains1045 selected words without new packets; cancel/data-hold are not RF stop. First before-input failure and second internally misclassified stop are retained with separate correction. No new DCP/synthesis/IP generation/CB-TB CRC/RF/board/deployment/NIC. Details: [CONFIGURED_HOST_CONTROL.md](CONFIGURED_HOST_CONTROL.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [First configured Host run before-input timeout-limit failure](../results/configured_host_001/CONFIGURED_HOST_RECEIPT.json) | FAILED | 70720 | `fd268c147c40d9ac6437a12d847e18a6c2ca9ddd78139b609b3fafcca825faff` |
+| [Second configured Host run original misclassified stop receipt](../results/configured_host_002/CONFIGURED_HOST_RECEIPT.json) | STOPPED_BY_REQUEST | 69724 | `6a4d402ffb6927d9b164235ebf1222212f7ea8f6cb9c22741c57f9f028e6da9c` |
+| [Second run classification correction, originals preserved](../results/configured_host_validation_001/CLASSIFICATION_CORRECTION_002.json) | FAILED_FIXTURE_WALL_DEADLINE_NOT_OPERATOR_STOP | 1562 | `f96cf2b29b0b168ad8f55ea49a2a9f61f6b969ffd99413735162cdfa6c80a43e` |
+| [Actual same-run Host config/full FFT/RXR1/original MAC](../results/configured_host_003/CONFIGURED_HOST_RECEIPT.json) | PASS | 69901 | `697065e9443e97ca137dedc76b9570ef3b5c0f405b56b5dc0d68ea648bd5c00d` |
+| [Independent same-run wire/FCS/banks/received raw analysis](../results/configured_host_003/CONFIGURED_HOST_ANALYSIS.json) | PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_AND_RECEIVED_BYTES | 15059 | `23df89b3d47562a28f9314bcde03e88f2c7663b0bd0dfbd9f22104162896cbac` |
+| [Host regression071 513/513](../results/HOST_NETWORK_TESTS_071.json) | PASS | 252 | `6317a31f0a3af6f276e2b767b1781ab921ab747837b3879d68fe16c0e71adfe3` |
+| [Configured Host final source/process audit](../results/CONFIGURED_HOST_FINAL_AUDIT_001.json) | PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_PHYSICAL_UNQUALIFIED | 122267 | `9662f3d82b949c8b064b634d47be3b73dd43fb178a850687f796e884462d37bf` |
+| [Current Host071 source seal](../results/configured_host_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 204244 | `e4fbcffb9c695cd2645de5418bdb2a54f24b26c7d8cc960e718b83e363d1687e` |

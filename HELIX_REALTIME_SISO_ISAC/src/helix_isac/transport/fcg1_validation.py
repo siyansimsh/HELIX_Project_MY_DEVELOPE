@@ -12,7 +12,7 @@ from ..processes import process_identity, publish_terminal
 from ..runner import admit, requested_stop
 
 
-def run(root, *, entry, started_ns, converter, standby=False):
+def run(root, *, entry, started_ns, converter, standby=False, full=False, vendor_fifos=None):
     owner = admit(root, entry, started_ns=started_ns)
     if owner.others():
         raise RuntimeError('owned actors require review')
@@ -25,6 +25,10 @@ def run(root, *, entry, started_ns, converter, standby=False):
     oracle = kernel = binding = None
     toolroot = Path('/home/lab609/Xilinx/Vivado/2022.2')
     work = root / 'work'
+    receipt_name = 'CONFIGURED_HOST_RECEIPT.json' if full else 'FCG1_HOST_RECEIPT.json'
+    oracle_name = 'CONFIGURED_HOST_QA.json' if full else 'FCG1_CONTROL_QA.json'
+    transport_name = 'CONFIGURED_FILE_TRANSPORT.json' if full else 'FCG1_FILE_TRANSPORT.json'
+    top = 'configured_host_tb' if full else 'fcg1_host_tb'
 
     def stopping():
         return requested_stop(root, owner.epoch)
@@ -67,8 +71,10 @@ def run(root, *, entry, started_ns, converter, standby=False):
                 expired = time.monotonic() >= deadline
                 bad = any(row[0].poll() not in [None, 0] for row in handles)
                 if requested or expired or bad:
-                    stopped = stopped or requested
                     if stop_at is None:
+                        # A self-written cleanup marker must not later turn a
+                        # child failure/deadline into an operator stop receipt.
+                        stopped = requested and not bad and not expired
                         stop_at = time.monotonic()
                         atomic_bytes(work / 'BRIDGE_EXIT', b'stop\n')
                         atomic_json(root / 'STOP_REQUEST.json', dict(reason='operator' if requested else 'deadline_or_child_failure'))
@@ -140,45 +146,77 @@ def run(root, *, entry, started_ns, converter, standby=False):
                 raise ValueError('missing vendor library: ' + library)
             libraries_pins.extend(descriptor(p) for p in sorted(folder.rglob('*')) if p.is_file())
         libraries_pins.append(descriptor(toolroot / 'data/xsim/xsim.ini'))
-        compile_inputs.append(descriptor(slave))
-        group([('vhdl_compile', [str(toolroot/'bin/xvhdl'), '--2008', str(slave)], None)])
         rtl = root / 'source_archive/src/helix_isac/transport/rtl'
         tb = root / 'source_archive/tests/rtl'
         files = [toolroot/'data/verilog/src/glbl.v', staged, rtl/'fft_config_guard.sv', rtl/'fft_config_bridge.sv',
             tb/'isq_register_bfm.sv', tb/'fcg1_host_tb.sv']
+        hdl = [slave]
+        if full:
+            from .rx72_reference import archive_reference as archive_rx
+            from .udp_reference import archive_reference as archive_udp
+            from .platform_reference import archive_reference as archive_mac
+            hdl = archive_rx(root, vendor_fifo=True)
+            udp = archive_udp(root)
+            mac = archive_mac(root)
+            mac = [p for p in mac if p.name not in {x.name for x in udp[:6]}]
+            fifo_pin = descriptor(vendor_fifos.resolve(strict=True))
+            fifo = load(checked(fifo_pin))
+            if fifo['status'] != 'PASS' or not fifo['generation_root_guard'] or not fifo['import_ip_used']:
+                raise ValueError('guarded vendor FIFO receipt required')
+            staged_fifos = []
+            for pin in fifo['simulation_sources']:
+                original = checked(pin)
+                target = root/'vendor_fifo_archive'/original.name
+                atomic_bytes(target, original.read_bytes())
+                staged_fifos.append(target)
+            if len(staged_fifos) != 2:
+                raise ValueError('two pinned FIFO wrappers required')
+            names = ['rxm1_producer.sv', 'rxm1_datagram_cdc.sv', 'rxs1_capture_fence.sv', 'rxs1_status_port.sv',
+                'rxs1_session_candidate.sv', 'rxs1_register_frontend.sv', 'rxs1_register_candidate.sv',
+                'rx72_grid_tap.sv', 'rxm1_eth_egress.sv', 'fft_config_guard.sv', 'fft_config_bridge.sv',
+                'rxm1_mac_boundary.sv', 'rxr1_mac_path_candidate.sv', 'rx72_mac_path_candidate.sv', 'rx72_configured_mac_candidate.sv']
+            files = [toolroot/'data/verilog/src/glbl.v', staged, *staged_fifos, *udp[:6], *mac,
+                *[rtl/name for name in names], *[tb/name for name in ['isq_register_bfm.sv', 'configured_mac_fixture.sv', 'configured_host_tb.sv']]]
+            binding.update(full_reference=descriptor(root/'REFERENCE_BINDING.json'),
+                udp_reference=descriptor(root/'UDP_REFERENCE_BINDING.json'), mac_reference=descriptor(root/'PLATFORM_REFERENCE_BINDING.json'),
+                fifo_receipt=fifo_pin, fifo_originals=fifo['simulation_sources'], fifo_archives=[descriptor(p) for p in staged_fifos])
+            atomic_json(root/'FCG1_REFERENCE_BINDING.json', binding)
+        compile_inputs.extend(descriptor(p) for p in hdl)
+        group([('vhdl_compile', [str(toolroot/'bin/xvhdl'), '--2008', *map(str, hdl)], None)])
         compile_inputs.extend(descriptor(p) for p in files)
         group([('sv_compile', [str(toolroot/'bin/xvlog'), '--sv', *map(str, files)], None)])
         group([('elaborate', [str(toolroot/'bin/xelab'), '--relax', '--debug', 'typical', '--mt', '2',
             *[item for lib in libraries for item in ['-L', lib]], '-L', 'unisims_ver',
-            'work.fcg1_host_tb', 'work.glbl', '--snapshot', 'fcg1_host_sim'], None)])
+            'work.'+top, 'work.glbl', '--snapshot', 'fcg1_host_sim'], None)])
         kernel = descriptor(work / 'xsim.dir/fcg1_host_sim/xsimk')
         script = root / 'bridge.tcl'
-        atomic_bytes(script, ('set deadline [expr {[clock milliseconds]+60000}]\nfor {set n 0} {$n < 50000} {incr n} {\n'
+        atomic_bytes(script, (f'set deadline [expr {{[clock milliseconds]+{300000 if full else 60000}}}]\nfor {{set n 0}} {{$n < {20000 if full else 50000}}} {{incr n}} {{\n'
             f' if {{[file exists {{{work}/BRIDGE_EXIT}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{puts "BRIDGE_EXIT_OBSERVED";break}}\n'
             ' if {[clock milliseconds]>=$deadline} {puts "BRIDGE_WALL_DEADLINE";break}\n'
-            ' run 1 us\n if {[get_value /fcg1_host_tb/failed] == 1} {break}\n after 1\n}\nquit\n').encode())
-        worker = root / 'source_archive/scripts/fcg1-control-worker'
+            f' run {5 if full else 1} us\n if {{[get_value /{top}/failed] == 1}} {{break}}\n after 1\n}}\nquit\n').encode())
+        worker = root / ('source_archive/scripts/configured-control-worker' if full else 'source_archive/scripts/fcg1-control-worker')
         group([('bridge_simulate', [str(toolroot/'bin/xsim'), 'fcg1_host_sim', '--tclbatch', str(script)], kernel),
-               ('host_control', [str(runtime), str(worker), str(root)], None)], timeout=70)
-        oracle = load(root / 'FCG1_CONTROL_QA.json')
-        if oracle['status'] != 'PASS' or len(oracle['cases']) != 4:
-            raise ValueError('four actual FCG1 Host cases required')
+               ('host_control', [str(runtime), str(worker), str(root)], None)], timeout=310 if full else 70)
+        oracle = load(root / oracle_name)
+        if oracle['status'] != 'PASS' or (len(oracle['windows']) != 2 if full else len(oracle['cases']) != 4):
+            raise ValueError('actual Host scenario denominator')
         for pin in compile_inputs:
             checked(pin)
     except BaseException as error:
         failure = f'{type(error).__name__}: {error}'
     finally:
-        atomic_json(root / 'FCG1_HOST_RECEIPT.json', dict(schema='HELIX_FCG1_HOST_RECEIPT_V1',
+        atomic_json(root / receipt_name, dict(schema='HELIX_CONFIGURED_HOST_RECEIPT_V1' if full else 'HELIX_FCG1_HOST_RECEIPT_V1',
             status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'), failure=failure,
-            scope='actual Host callbacks through file fixture/AXI converter/FCG1/original VHDL register slave; no FFT data',
+            scope=('actual Host configuration/RXR1/full reference FFT/serializer/owner/original MAC and same-wire localhost reception' if full else 'actual Host callbacks through file fixture/AXI converter/FCG1/original VHDL register slave; no FFT data'),
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             reference_binding=descriptor(root/'FCG1_REFERENCE_BINDING.json') if binding else None,
             commands=commands, compile_inputs=compile_inputs, vendor_library_pins=libraries_pins, tools=tool_pins,
-            simulation_kernel=kernel, oracle=descriptor(root/'FCG1_CONTROL_QA.json') if oracle else None,
-            file_transport=descriptor(root/'FCG1_FILE_TRANSPORT.json') if (root/'FCG1_FILE_TRANSPORT.json').exists() else None,
+            simulation_kernel=kernel, oracle=descriptor(root/oracle_name) if oracle else None,
+            file_transport=descriptor(root/transport_name) if (root/transport_name).exists() else None,
             owned_processes_after=owner.others(), hardware_accessed=False, rf_operations=0, deployment_operations=0,
-            board_commands=0, p3_dcp_opened=False, new_ip_generated=False, full_reference_fft_included=False,
-            source_input_beats=0, crc_evaluated=False, production_25ms_transport_qualified=False,
+            board_commands=0, p3_dcp_opened=False, new_ip_generated=False, full_reference_fft_included=full,
+            same_run_host_full_fft_rxr1_mac_control=full and oracle is not None,
+            source_input_beats=oracle['counts']['input_beats'] if full and oracle else (None if full else 0), crc_evaluated=False, production_25ms_transport_qualified=False,
             physical_register_map_assigned=False, physical_transport_qualified=False, full_cdc_qualified=False,
             routed_timing_qualified=False, rf_time_qualified=False, phase_coherence_qualified=False,
             native_binary_changed=False, native_limits_relaxed=False))
@@ -187,4 +225,4 @@ def run(root, *, entry, started_ns, converter, standby=False):
         save_current('ACTIVE' if not owner.others() else 'INTERRUPTED_OR_UNKNOWN')
     if failure and not stopped:
         raise RuntimeError(failure)
-    print(root / 'FCG1_HOST_RECEIPT.json')
+    print(root / receipt_name)

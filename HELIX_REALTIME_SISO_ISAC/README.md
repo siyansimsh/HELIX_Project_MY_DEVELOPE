@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC
 
-最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。目前495項Host／localhost tests通過，新增[FCG1 Host設定控制](docs/FCG1_HOST_CONTROL.md)已以實際converter／guard／原VHDL slave完成四個AXI情境，仍未接production SDK或整板。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；接點查詢因Tcl object型別錯誤中止，修正已備妥，額外一次開檔待授權。Physical clocks／整板PNR／continuous RF仍待完成。恢復請讀[本機交接](docs/HANDOFF_CURRENT.md)。
+最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。完整Host071為513/513 PASS；production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；接點查詢因Tcl object型別錯誤中止，修正已備妥，額外一次開檔待授權。Physical clocks／整板PNR／continuous RF仍待完成。恢復請讀[本機交接](docs/HANDOFF_CURRENT.md)。
 
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 

@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T18:27:28.649890+08:00；狀態：**ACTIVE**；generation：`20261113T182728_c8269a28`。
+更新：2026-11-13T18:49:26.231613+08:00；狀態：**ACTIVE**；generation：`20261113T184926_1f9c0415`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：完整FCG1/FFT/MAC OOC保持；Host FCG1設定及四個actual AXI cases、495 Host tests完成；接續同次Host configured RX/MAC整合，P3 extra query待授權
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：同次Host FCG1/RXR1/full FFT-MAC兩raw/26FCS/9banks及513 Host tests完成；接續canonical PHY數值等價／SDK準備，P3 extra query待授權
 
 已完成：
 
@@ -251,6 +251,13 @@
 - FCG1_host001四Host斷言完成但simulator log有stopped-SEAL AW/W512-cycle Fatal，outer FAILED保留；002只修新fixture的明確failed init及專用AW/W/B長simulation bound，原BFM/production gate不變。002四actual cases PASS：normal/quiet-reset readonly verify/locked fault；internal readback corruption；RF停鐘0.3ns warm reset；stopped SEAL timeout及actual late B不採認。
 - Actual002四case原slave writes各2、reads8/3/6/4，faults16/128/32/0；共90fixture requests，唯一無deadline內reply的case3 SEAL由同sequence保存late B=OKAY。外部復鐘後hardware model sealed/ready1但release_request/data_resetn0，Host保留FAILED、0後續owner I/O；deadline前AXI handshakes未記錄保持NOT_CAPTURED，不稱RF_STOP_CONFIRMED。
 - 18新Host checks（14模型＋4actual artifacts）及完整Host070 495/495 PASS，pre/post438sources一致。Final audit核對432prior unchanged/1明示entry修改/5新增、兩個execution archives/12matching owned waits、602registry均STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，無新DCP open/synthesis/IP generation/CRC/RF/部署/板卡/NIC。
+- FCG1 Host設定／actual AXI四情境本機恢復commit 2383b2ded7f33e9734721f0188698772e67bd9be 已保存，15檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增ConfiguredSessionController重用FCG1/RXR1 owners與原SessionController，durable configuration proof先於selected data release／RX bootstrap，每次START先verify，finish後才quiet reset。Outer default25ms clamp全部normal callbacks；外部abort與source failures共用一次cancel／failure-evidence，另以bounded budget觀察data hold；RF stop保持UNKNOWN。Copy/reentry/後續START拒絕，無physical backend。
+- 新test-fft-config --host-full-mac由actual Host驅動兩個symbolic AXI windows，未呼叫SV boot設定或SV PREPARE/START/STOP。重用81VHDL FFT/vendorFIFO/FCG1 converter/原MAC及舊fixture monitors，新增明示synthetic stimulus／final-LAST gate與closed XGMII exports；只有actual wire FCS/IP/UDP核對後的payload經bounded12-packet localhost relay送Receiver，無tap/raw補資料。
+- configured_host001在data input前因新caller2s超過既有Receiver TIMEOUT_LIMIT而FAILED；caller改回允許1s，原Receiver/gates不變。002有完整FFT部分輸出但30s fixture marker wall deadline發生；old helper重讀自身cleanup marker誤標STOPPED_BY_REQUEST，原receipt保留，另存FAILED_FIXTURE_WALL_DEADLINE_NOT_OPERATOR_STOP更正。現版只在first trigger決定分類，actual Host failing child與live operator-stop兩個probe均PASS。
+- configured_host003及獨立same-run分析PASS：兩normal windows epoch/first(1,1)/(2,1)，Host兩份received raw各97440bytes與同次full FFT tap完全相同；24RX＋2legacy共26actual wire/FCS，9個actual banks及兩個STOP/finalTERM fences核對。Final-LAST held與serializer已完成但MAC未完成負向觀察保存，沒有新CB/TB CRC或RF acquisition。
+- 第三reservation epoch2/sequence2在1045selected partial words後被同值locked-config-write中止；共33165admitted input/25405FFT及selected words，已完成24RX prefix不增加，原MAC fault0。9號STOP full fault bank保存RX_STATUS_FAULT、單次cancel ACK與data_resetnFalse/fault16 observation；RF stop UNKNOWN，後續START零新I/O。
+- 新增18 checks（12control models/2real Host child probes/4actual artifacts），Host071完整513/513 PASS，pre/post442source pins一致。Final audit436prior unchanged/2明示entry-helper改動/4新增、三個execution archives/18matching owned waits、620registry均STOPPED_WITNESSED/owned0；actual003共628requests逐筆綁定，shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，無新DCP open/synthesis/IP generation/RF/部署/板卡/NIC；完整goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -633,6 +640,14 @@
 - Host regression070 495/495：PASS；`results/HOST_NETWORK_TESTS_070.json`
 - FCG1 Host final source/process audit：PASS_FCG1_HOST_CONTROL_ACTUAL_AXI_PHYSICAL_UNQUALIFIED；`results/FCG1_HOST_FINAL_AUDIT_001.json`
 - Current Host070 source seal：PINNED；`results/fcg1_host_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- First configured Host run before-input timeout-limit failure：FAILED；`results/configured_host_001/CONFIGURED_HOST_RECEIPT.json`
+- Second configured Host run original misclassified stop receipt：STOPPED_BY_REQUEST；`results/configured_host_002/CONFIGURED_HOST_RECEIPT.json`
+- Second run classification correction, originals preserved：FAILED_FIXTURE_WALL_DEADLINE_NOT_OPERATOR_STOP；`results/configured_host_validation_001/CLASSIFICATION_CORRECTION_002.json`
+- Actual same-run Host config/full FFT/RXR1/original MAC：PASS；`results/configured_host_003/CONFIGURED_HOST_RECEIPT.json`
+- Independent same-run wire/FCS/banks/received raw analysis：PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_AND_RECEIVED_BYTES；`results/configured_host_003/CONFIGURED_HOST_ANALYSIS.json`
+- Host regression071 513/513：PASS；`results/HOST_NETWORK_TESTS_071.json`
+- Configured Host final source/process audit：PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_PHYSICAL_UNQUALIFIED；`results/CONFIGURED_HOST_FINAL_AUDIT_001.json`
+- Current Host071 source seal：PINNED；`results/configured_host_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 
 未完成與限制：
 
@@ -683,9 +698,9 @@
 - Review001錯用RF budget於UDP bundle、保留1248partial witnesses；timeout-bank001是fixture宣告compile FAILED／0simulation。新model1048576-cycle deadlines不是production25ms資格；timeout-bank兩cases是held-idle XGMII、0RX grid、無原MAC/FFT/FCS，不推論實際RF loss/clock原因。
 - configured_mac001執行entry與後續saved-idle oracle filename相容性修正分開封存，DUT/fixture compile inputs未變，原6case模擬未重跑；compatibility只有2個保存trace分析。Host065462與066463及兩audit按source時間點保留，不能把current entry SHA回填為歷史execution。
 - .gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。
-- FCG1 Host configure/verify已actual converter/guard/原VHDL四case驗證，但沒有device nonce/frozen bank/physical SDK/base map，也未接同次Host→full FFT/RXR1/MAC。configure flag只記本owner曾成功；當前資格以verify回傳barrier/first_error為準。Data release/cancel/RF stop是外部caller責任，file fixture5s/2s不授予production25ms；late B不能當作逾時寫入未發生。
+- FCG1 Host設定前置已接同次Host→full FFT/RXR1/原MAC，actual003兩raw/26FCS/9banks與partial fault收尾PASS；仍沒有device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s為simulation budgets，不能授予production25ms，data hold/cancel ACK非RF stop。Canonical OFDM/FFT/MATLAB數值等價與live decoder尚未由這些synthetic inputs證明。
 
-下一個安全動作：不重跑已完成FFT/MAC synthesis/XSim/RF。接續把FftConfigOwner設定/readback/SEAL與durable proof接到同一次RXR1 Host控制及完整FFT→MAC路徑，明確控制data release、failure cancel與actual owner/bank綁定，保持symbolic transport及12TB/25ms gates。額外一次P3唯讀query仍待使用者明確回覆，未授權不open；若授權僅新p3_boundary_query_003 root一次corrected query，核對actual clock/reset/RX/MAC/TX preservation，不以reference alias代替。實板SDK/base map/endpoint/MTU/整板PNR及continuous RF video/fan RD尚未完成，板卡/部署/RF/NIC需當次授權。
+下一個安全動作：沿用已完成Host-configured full FFT/MAC actual003/獨立analysis，不重跑已完成synthesis/XSim/RF。接續稽核canonical QPSK OFDM slot／原FFT固定點與I0/I1/Q0/Q1 mapping，準備真實OFDM→同路徑raw→canonical decoder的隔離數值等價；另追SDK實際command/reply與deadline能力，建立explicit endpoint/backend binding，實板base未配置。額外一次P3唯讀query仍待使用者明確授權；未授權不open，若授權僅新p3_boundary_query_003一次corrected query，核對actual TX/RX/clock/reset/MAC。實板／部署／RF／NIC需當次授權，native12TB/25ms不變，continuous RF video／visualization／相干fan RD未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

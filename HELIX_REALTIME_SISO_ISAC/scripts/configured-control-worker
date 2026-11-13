@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Same-run Host config/RXR1/full FFT/MAC with actual wire-byte localhost relay."""
+from pathlib import Path
+from dataclasses import asdict
+import os
+import socket
+import sys
+import threading
+import time
+import zlib
+
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.storage import atomic_bytes, atomic_json, descriptor, checked, load
+from helix_isac.transport.configured_control import ConfiguredSessionController, ReleaseObservation
+from helix_isac.transport.rxr1_control import Reply, ControlError
+from helix_isac.transport.configured_mac import endpoint_payload, DEST_MAC, SOURCE_MAC
+from helix_isac.transport.fcg1_control import CP
+from helix_isac.transport.rxm1 import Packet
+from helix_isac.transport.rxm_socket import open_udp
+
+root = Path(sys.argv[1]).resolve()
+work = root/'work'
+peer = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+peer.bind(('127.0.0.1', 0))
+halt = threading.Event()
+barriers, journals, events, wire_rows, relay_rows, relay_errors = [], [], [], [], [], []
+destination = None
+counters = {}
+
+
+class FileBus:
+    def __init__(self):
+        self.sequence = 0
+        self.rows = []
+
+    def request(self, kind, window, offset, value, deadline):
+        if time.monotonic_ns()//1000 >= deadline:
+            raise ControlError('CONFIGURED_FILE_DEADLINE_BEFORE_SUBMIT')
+        self.sequence += 1
+        if self.sequence > 4096:
+            raise ControlError('CONFIGURED_FIXTURE_TRANSPORT_BUDGET')
+        n = self.sequence
+        path = work/f'REQUEST_{n:06d}.hex'
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(f'{n:x} {kind:x} {window:x} {offset:x} {value:x} {n%3:x} {n%4:x} f\n')
+        os.replace(temporary, path)
+        row = dict(sequence=n, kind=kind, window=window, offset=offset, value=value,
+                   request=descriptor(path), response=None)
+        self.rows.append(row)
+        while not (work/f'REPLY_{n:06d}.ready').exists():
+            if time.monotonic_ns()//1000 >= deadline:
+                raise ControlError('CONFIGURED_FILE_BRIDGE_DEADLINE')
+            if (root/'STOP_REQUEST.json').exists():
+                raise ControlError('CONFIGURED_HOST_STOP_REQUESTED')
+            time.sleep(.001)
+        reply = work/f'REPLY_{n:06d}.hex'
+        words = [int(x, 16) for x in reply.read_text().split()]
+        row['response'] = descriptor(reply)
+        if len(words) != 5 or words[:3] != [n, window, offset]:
+            raise ControlError('CONFIGURED_FILE_ASSOCIATION')
+        return words[3:]
+
+    def exchange(self, window):
+        def call(kind, offset, value, deadline):
+            response, result = self.request(1 if kind == 'R' else 2, window, offset, value, deadline)
+            return Reply(kind, offset, response, result)
+        return call
+
+    def fixture(self, operation, value=0, deadline=None):
+        return self.request(3, 2, operation, value, deadline or time.monotonic_ns()//1000+10000000)
+
+
+bus = FileBus()
+
+
+def sink_for(namespace):
+    def sink(record, blobs):
+        n = counters.get(namespace, 0)
+        if n >= 2048:
+            raise ControlError('CONFIGURED_FIXTURE_JOURNAL_BUDGET')
+        counters[namespace] = n+1
+        bucket = root/namespace/f'{n:04d}'
+        pins = {}
+        for name, data in blobs.items():
+            path = bucket/name
+            atomic_bytes(path, data)
+            pins[name] = descriptor(path)
+        path = bucket/'RECORD.json'
+        atomic_json(path, dict(record, blobs=pins))
+        pin = descriptor(path)
+        barriers.append(pin)
+        if namespace == 'journal':
+            journals.append(pin)
+        return pin
+    return sink
+
+
+def release(requested, deadline):
+    response, value = bus.fixture(0, int(requested), deadline)
+    if response:
+        raise ControlError('CONFIGURED_RELEASE_FIXTURE_ERROR')
+    return ReleaseObservation(bool(value&1), bool(value&2), bool(value&4), value>>3)
+
+
+def socket_factory():
+    global destination
+    prepared = open_udp('127.0.0.1')
+    destination = prepared.metadata['local_endpoint']
+    return prepared
+
+
+def event_sink(pending, binding):
+    event = pending.event
+    record = dict(identifier=pending.identifier, status=event.status, sequence=event.sequence,
+                  binding=asdict(binding), reason=event.reason, raw=None)
+    if event.raw is not None:
+        path = root/'received'/f'{binding.start_cookie}_{pending.identifier}.bin'
+        atomic_bytes(path, event.raw)
+        record['raw'] = descriptor(path)
+    path = root/'received'/f'{binding.start_cookie}_{pending.identifier}.json'
+    atomic_json(path, record)
+    events.append(dict(record, receipt=descriptor(path)))
+    return descriptor(path)
+
+
+def relay():
+    index = 0
+    pending = []
+    try:
+        while not halt.is_set():
+            if not (work/f'HOST_WIRE_{index:04d}.ready').exists():
+                time.sleep(.001)
+                continue
+            source = work/f'HOST_WIRE_{index:04d}.hex'
+            raw = bytes(int(x, 16) for x in source.read_text().splitlines())
+            if raw[:7] != b'\x55'*6+b'\xd5':
+                raise ValueError('CONFIGURED_LIVE_WIRE_PREAMBLE')
+            wire = raw[7:]
+            if zlib.crc32(wire[:-4]).to_bytes(4, 'little') != wire[-4:]:
+                raise ValueError('CONFIGURED_LIVE_WIRE_FCS')
+            path = root/'wire_frames'/f'FRAME_{index:04d}.bin'
+            atomic_bytes(path, wire)
+            row = dict(index=index, wire=descriptor(path), source=descriptor(source), ethernet_fcs=wire[-4:].hex(), rx=False)
+            if wire[:12] == DEST_MAC+SOURCE_MAC:
+                payload = endpoint_payload(wire[:-4])
+                packet = Packet.decode(payload)
+                payload_path = root/'emitted'/f'PAYLOAD_{index:04d}.bin'
+                atomic_bytes(payload_path, payload)
+                row.update(rx=True, context=asdict(packet.context), packet_index=packet.index, payload=descriptor(payload_path))
+                pending.append(row)
+                if len(pending) > 12:
+                    raise ValueError('CONFIGURED_LIVE_RELAY_BOUND')
+                if len(pending) == 12:
+                    identity = {(x['context']['nonce'], x['context']['epoch'], x['context']['sequence']) for x in pending}
+                    if len(identity) != 1 or [x['packet_index'] for x in pending] != list(range(12)) or destination is None:
+                        raise ValueError('CONFIGURED_LIVE_RELAY_IDENTITY')
+                    for item in pending:
+                        content = checked(item['payload']).read_bytes()
+                        if peer.sendto(content, destination) != len(content):
+                            raise ValueError('CONFIGURED_LIVE_RELAY_SEND')
+                        relay_rows.append(dict(wire_index=item['index'], payload=item['payload'],
+                            context=item['context'], packet_index=item['packet_index'], destination=destination))
+                    pending.clear()
+            wire_rows.append(row)
+            index += 1
+    except BaseException as error:
+        relay_errors.append(f'{type(error).__name__}: {error}')
+
+
+def wait_for(path, seconds=120):
+    deadline = time.monotonic()+seconds
+    while not path.exists():
+        if relay_errors:
+            raise RuntimeError(relay_errors[0])
+        if time.monotonic() >= deadline or (root/'STOP_REQUEST.json').exists():
+            raise RuntimeError('CONFIGURED_FIXTURE_MARKER_DEADLINE: '+path.name)
+        time.sleep(.005)
+
+
+gate = None
+thread = threading.Thread(target=relay, daemon=True)
+thread.start()
+try:
+    wait_for(work/'HOST_READY')
+    # Simulation-only file+fsync budget; default production-facing owner stays25ms.
+    gate = ConfiguredSessionController(config_exchange=bus.exchange(0), rx_exchange=bus.exchange(1),
+        data_release=release, config_sink=sink_for('config'), rx_sink=sink_for('rx_control'),
+        journal_sink=sink_for('journal'), expected_nonce=0x123456789abcdef0,
+        source_kind='RTL_COMPONENT_SIMULATION', socket_factory=socket_factory,
+        event_sink=event_sink, failure_sink=sink_for('failure'), timeout_us=10000000)
+    context = gate.initialize()
+    windows = []
+    for phase in range(2):
+        if phase:
+            gate.quiet()
+            assert gate.state == 'HELD'
+        bus.fixture(1, phase)
+        binding = gate.start(peer.getsockname(), receive_timeout_us=1000000)
+        assert binding.epoch == phase+1 and binding.first_sequence == 1
+        bus.fixture(2)
+        wait_for(work/f'HOST_BLOCKED_{phase}.json')
+        stop = gate.stop()
+        deadline = time.monotonic()+20
+        while len(events) < phase+1:
+            gate.drain()
+            if relay_errors:
+                raise RuntimeError(relay_errors[0])
+            if time.monotonic() >= deadline:
+                raise RuntimeError('CONFIGURED_HOST_RECEIVE_DEADLINE')
+            time.sleep(.005)
+        state = gate.finish()
+        assert state['unobserved_tail'] is None and state['first_error'] is None
+        assert events[-1]['status'] == 'COMPLETE'
+        wait_for(work/f'HOST_SOURCE_DONE_{phase}')
+        windows.append(dict(phase=phase, binding=asdict(binding), stop=asdict(stop), raw=events[-1]['raw'],
+                            held=descriptor(work/f'HOST_STOP_HELD_{phase}.json'), serialized=descriptor(work/f'HOST_SERIALIZED_{phase}.json')))
+    bus.fixture(1, 2)
+    partial = gate.start(peer.getsockname(), receive_timeout_us=1000000)
+    assert (partial.epoch, partial.first_sequence) == (2, 2)
+    bus.fixture(2)
+    wait_for(work/'HOST_PARTIAL_READY')
+    reply = bus.exchange(0)('W', 0, CP, time.monotonic_ns()//1000+10000000)
+    assert reply.response == 2
+    try:
+        gate.stop()
+    except ControlError:
+        assert gate.first_error in ['RX_STATUS_FAULT', 'RX_REGISTER_FAULT']
+    else:
+        raise AssertionError('configuration fault accepted healthy STOP')
+    assert gate.state == 'FAILED' and gate.cleanup_observation['data_resetn'] is False
+    assert gate.registers.cancel_attempt['status'] == 'FRONTEND_WRITE_ACCEPTED_RF_STOP_UNKNOWN'
+    n = bus.sequence
+    try:
+        gate.start(peer.getsockname())
+    except ControlError:
+        pass
+    else:
+        raise AssertionError('failed configured session restarted')
+    assert bus.sequence == n
+    wait_for(work/'HOST_SOURCE_DONE_2')
+    bus.fixture(4)
+    counts = load(work/'HOST_COUNTS.json')
+    assert counts['wire_packets'] == counts['rx_enqueued'] == counts['rx_completed'] == counts['source_committed'] == 24
+    assert counts['wire_frames'] == 26 and counts['legacy_completed'] == 2
+    assert counts['config_faults'] == 16 and counts['mac_faults'] == 0
+    assert (counts['aborted_epoch'], counts['aborted_sequence']) == (2, 2)
+    assert not counts['data_resetn'] and not counts['capture_running']
+    deadline = time.monotonic()+3
+    while len(wire_rows) < 26 and time.monotonic() < deadline:
+        time.sleep(.005)
+    assert len(wire_rows) == 26 and len(relay_rows) == 24 and len(events) == 2 and not relay_errors
+    for pin in barriers:
+        checked(pin)
+    atomic_json(root/'CONFIGURED_HOST_QA.json', dict(schema='HELIX_CONFIGURED_HOST_QA_V1', status='PASS',
+        context=context, windows=windows, events=events, wire=wire_rows, relay=relay_rows, journals=journals,
+        barriers=barriers, counts=counts, partial_binding=asdict(partial), failure_attempt=gate.attempt,
+        cancel=gate.registers.cancel_attempt, no_io_after_failure=True, host_to_actual_config_axi=True,
+        host_to_actual_rxr1_axi=True, full_reference_fft_included=True, original_mac_included=True,
+        same_run_host_full_fft_rxr1_mac_control=True, source_is_synthetic=True, cb_tb_crc_evaluated=False,
+        udp_transport='actual XGMII/FCS validated payloads, bounded twelve-packet grid relay over literal localhost; wire timing not preserved',
+        data_release_is_fixture_only=True, fcg1_device_nonce_available=False, physical_identity_proven=False,
+        production_25ms_transport_qualified=False, physical_register_map_assigned=False, physical_transport_qualified=False,
+        hardware_accessed=False, rf_operations=0, deployment_operations=0, board_commands=0))
+    print('PASS configured_host_two_windows_wire_bytes_and_partial_fault', flush=True)
+except BaseException as error:
+    if gate and gate.first_error is None:
+        try:
+            gate.abort(error)
+        except ControlError:
+            pass
+    raise
+finally:
+    halt.set()
+    thread.join(timeout=3)
+    if gate and gate.session.receiver:
+        gate.session.receiver.stop()
+    peer.close()
+    atomic_json(root/'CONFIGURED_FILE_TRANSPORT.json', dict(rows=bus.rows, relay_errors=relay_errors,
+        relay_thread_terminal=not thread.is_alive()))
+    atomic_bytes(work/'BRIDGE_EXIT', b'finish\n')

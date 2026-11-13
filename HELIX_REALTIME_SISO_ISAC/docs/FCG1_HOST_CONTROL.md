@@ -2,6 +2,8 @@
 
 新增 `FftConfigOwner`，把原本只在 SV BFM 執行的 FCG1 R1／R2 設定、讀回、SEAL 與健康確認提供給 Host callback caller。當前實際執行為 Host → immutable file fixture → AXI BFM → 既有 Xilinx AXI Clock Converter → 未修改 FCG1 guard → 原始 `OFDM_DEMOD_AXI_LITE` VHDL。沒有實板 SDK／MMIO backend、physical base map、ADC input 或新 FFT data。
 
+後續[同次Host configured RX/MAC整合](CONFIGURED_HOST_CONTROL.md)已重用此owner及RXR1 controller，實際完成兩份full FFT received raw、26 wire/FCS、9 banks與第三partial fault清理。下文四case保留其獨立範圍，不追補為原收據的full-path資格；實板SDK／位址／RF仍未合格。
+
 此單元不會開啟 P3 DCP。原額外一次唯讀 boundary query 仍待使用者授權；與 [SD-FEC/P3 診斷](SDFEC_P3_DIAGNOSTIC.md) 的結果分開。
 
 ## Host API 與生命期
