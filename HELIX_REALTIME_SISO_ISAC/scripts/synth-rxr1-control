@@ -13,10 +13,17 @@ from helix_isac.transport.synthesis import execute,tcl_prologue,reports,TOOLROOT
 ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True)
 ap.add_argument('--apply-instance-constraints',action='store_true');ap.add_argument('--standby-before-archive',action='store_true')
 ap.add_argument('--review-full-receipt',type=Path,help='review a pinned full-RX DCP without resynthesis')
+ap.add_argument('--review-configured-receipt',type=Path,help='review the pinned FCG1/full-RX DCP with actual per-bit timing witnesses')
 ap.add_argument('--standby-after-read',action='store_true');a=ap.parse_args();root=a.root.resolve()
+if a.review_full_receipt and a.review_configured_receipt:raise ValueError('select one DCP review scope')
 owner=admit(root,Path(__file__),started_ns=started_ns)
 if a.standby_before_archive:owner.standby()
 owner.archive(source_identity());owner.check_stop()
+if a.review_configured_receipt:
+ from helix_isac.transport.configured_synthesis import review
+ status=review(owner,a.review_configured_receipt,standby_after_read=a.standby_after_read)
+ if status=='FAILED':raise SystemExit(1)
+ print(root/'CONFIGURED_RX_DCP_REVIEW.json');raise SystemExit(0)
 if a.review_full_receipt:
  import re
  receipt_pin=descriptor(a.review_full_receipt.resolve(strict=True));prior=load(checked(receipt_pin))

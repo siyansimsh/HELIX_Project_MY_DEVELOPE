@@ -4,7 +4,9 @@
 
 恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。
 
-[FCG1 FFT configuration](docs/FFT_CONFIG.md) 已把實際 vendor AXI Clock Converter、原暫存器讀回／seal 與資料 reset release 接上 full RX candidate。14設定情境＋4完整路徑情境、另2個零輸入 fault 情境完成 XSim；保存 trace 修正分析確認2 grids／24 frames與同次 tap bytes一致，fault後不輸出 partial grid。原 analysis FAILED 與修正收據分開保存，沒有重跑已完成模擬。新增配置路徑的 OOC／physical CDC／platform與RF資格仍未完成。
+[FCG1 FFT configuration](docs/FFT_CONFIG.md) 已把實際 vendor AXI Clock Converter、原暫存器讀回／seal 與資料 reset release 接上 full RX candidate。14設定情境＋4完整路徑情境、另2個零輸入 fault 情境完成 XSim；保存 trace 修正分析確認2 grids／24 frames與同次 tap bytes一致，fault後不輸出 partial grid。原 analysis FAILED 與修正收據分開保存，沒有重跑已完成模擬。配置路徑的後續 OOC mapping 見下方；physical CDC／platform與RF資格仍未完成。
+
+後續 [Configured RX OOC／限定 review](docs/CONFIGURED_RX_SYNTHESIS.md) 已映射這份新增配置路徑：13430 LUT／29326 FF／65 BRAM tiles／36 DSP，黑盒0。同DCP核對26條 single-bit exceptions、10組仍 timed buses、1942實際source FF／1956 timed destinations及418常數driver；Critical0，保留 warnings與268／381未約束I/O。這補上前述OOC mapping，physical clock/reset／full CDC／routed timing與RF資格仍未完成。
 
 本子專案優先重用 `tools/helix_isac_demo`。歷史 11/11 MP4、11/12 單 JPEG RF 結果保留原位；新輸出只寫本子專案 results 的新目錄。Saved RF Replay 是本次 Host 重播，不能計為本次 RF 驗證。當前新 RF、部署與接線授權均為無。
 

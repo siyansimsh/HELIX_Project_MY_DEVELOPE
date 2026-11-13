@@ -80,4 +80,4 @@ Idle 兩情境在 PREPARE 後、任何 ADC input 前注入 locked write／短 RF
 
 Saved analysis 先核對原收據、完整 PASS markers、tool PID／start-ticks／namespace matching terminal、kernel／vendor library／compile inputs SHA 與目前 DUT source，再只複製保存 trace到新 root。新 analysis 收據明示 `new_simulations=0`；沒有追改原收據、重跑 XSim 或把 saved analysis 計成新 acquisition。
 
-收據／SHA／bytes 見 [EXPERIMENT_INDEX.md](EXPERIMENT_INDEX.md)。完整 Host regression與最終 source／process audit亦在該索引。下一步對目前 configured composition 做新 OOC／scoped CDC review，然後才整合 actual platform clocks／reset／SDK map／endpoint MTU。先前 full004 DCP 與 model WNS 不授予本次新增 converter／guard 的 mapping、CDC 或 routed timing 資格。Native binary、12TB／25ms gates、reference P3／guard與歷史 RF inputs均保持。
+收據／SHA／bytes 見 [EXPERIMENT_INDEX.md](EXPERIMENT_INDEX.md)。完整 Host regression與最終 source／process audit亦在該索引。後續 [Configured RX OOC／scoped review](CONFIGURED_RX_SYNTHESIS.md) 已取得這份 composition 的獨立 mapping 與同DCP timing／net-driver coverage。下一步追 actual platform clocks／reset／ADC wiring、SDK map／endpoint MTU，再建立隔離 platform candidate。先前 full004 DCP 與 model WNS 不授予本次新增 converter／guard 的 mapping、CDC 或 routed timing 資格。Native binary、12TB／25ms gates、reference P3／guard與歷史 RF inputs均保持。

@@ -12,6 +12,8 @@ from helix_isac.cli import save_current
 from helix_isac.transport.synthesis import execute,tcl_prologue,reports,TOOLROOT
 ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True)
 ap.add_argument('--standby-before-archive',action='store_true');ap.add_argument('--standby-after-read',action='store_true')
+ap.add_argument('--configured',action='store_true',help='map FCG1 vendor converter, guard/reset adapter and full RX at 100MHz control')
+ap.add_argument('--converter-receipt',type=Path,default=PROJECT/'results/fft_config_ip_001/FFT_CONFIG_IP_RECEIPT.json')
 a=ap.parse_args();root=a.root.resolve();owner=admit(root,Path(__file__),started_ns=started_ns)
 if a.standby_before_archive:owner.standby()
 owner.archive(source_identity());owner.check_stop()
@@ -24,11 +26,24 @@ for name in ['FIFO_SYM_OFFSET','FFT_SHIFT_FIFO']:
  target=root/'ip_inputs'/name/(name+'.xci');atomic_json(target,value)
  assert (target.parent/value['ip_inst']['gen_directory']).resolve().is_relative_to(root)
  configs.append(target);config_pins.append(dict(pinned_reference=descriptor(source),sanitized_working=descriptor(target)))
+converter_pin=None;converter_xci_pin=None
+if a.configured:
+ converter_pin=descriptor(a.converter_receipt.resolve(strict=True));converter=load(checked(converter_pin))
+ if converter['status']!='PASS' or not converter['generation_root_guard']:raise ValueError('guarded converter generation receipt required')
+ xcis=[pin for pin in converter['outputs'] if Path(pin['path']).suffix=='.xci']
+ if len(xcis)!=1:raise ValueError('one pinned converter XCI required')
+ converter_xci_pin=xcis[0];source=checked(converter_xci_pin)
+ value=load(source);value['ip_inst']['gen_directory']='.'
+ target=root/'ip_inputs/helix_fft_cfg_cc/helix_fft_cfg_cc.xci';atomic_json(target,value)
+ assert (target.parent/value['ip_inst']['gen_directory']).resolve().is_relative_to(root)
+ configs.append(target);config_pins.append(dict(pinned_reference=converter_xci_pin,sanitized_working=descriptor(target)))
 atomic_json(root/'IP_INPUTS.json',dict(files=config_pins,scope='copied pinned XCI, generation directory sanitized; new synthesis target only'))
 rtl=root/'source_archive/src/helix_isac/transport/rtl'
 vendor=TOOLROOT/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv';vtarget=root/vendor.name;atomic_bytes(vtarget,vendor.read_bytes())
 names=['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv','rxs1_register_frontend.sv','rxs1_register_candidate.sv','rx72_grid_tap.sv','rxm1_eth_egress.sv','rx72_full_path_candidate.sv']
+if a.configured:names+=['fft_config_guard.sv','fft_config_bridge.sv','rx72_configured_path_candidate.sv']
 sv=[*udp[:6],*[rtl/n for n in names]];pins=[descriptor(x) for x in [*hdl,*sv,*configs,vendor,vtarget]]
+if converter_pin:pins.extend([converter_pin,converter_xci_pin])
 body=tcl_prologue(root,owner.epoch,standby_after_read=a.standby_after_read)
 body+=f'create_project full_rx_ooc {{{root}/project}} -part xczu48dr-fsvg1517-2-e\nset_property target_language VHDL [current_project]\n'
 body+='set_property XPM_LIBRARIES {XPM_CDC} [current_project]\n'
@@ -57,32 +72,46 @@ generate_target synthesis [get_ips]
 helix_ip_roots
 '''
 body+=f'set f [open {{{root}/IP_PARAMETERS.tsv}} w];puts $f "name width depth mode"\n'
-body+='foreach ip [get_ips] {puts $f "[get_property NAME $ip] [get_property CONFIG.Input_Data_Width $ip] [get_property CONFIG.Input_Depth $ip] [get_property CONFIG.Performance_Options $ip]"};close $f\n'
+body+='foreach name {FIFO_SYM_OFFSET FFT_SHIFT_FIFO} {set ip [get_ips $name];puts $f "$name [get_property CONFIG.Input_Data_Width $ip] [get_property CONFIG.Input_Depth $ip] [get_property CONFIG.Performance_Options $ip]"};close $f\n'
+if a.configured:
+ body+=f'set f [open {{{root}/CONVERTER_PARAMETERS.tsv}} w]\n'
+ body+='foreach name {PROTOCOL READ_WRITE_MODE ADDR_WIDTH DATA_WIDTH ACLK_ASYNC SYNCHRONIZATION_STAGES} {puts $f "$name [get_property CONFIG.$name [get_ips helix_fft_cfg_cc]]"};close $f\n'
 for path in hdl:body+=f'read_vhdl -vhdl2008 {{{path}}}\n'
 body+='read_verilog -sv '+' '.join('{'+str(x)+'}' for x in sv)+'\nhelix_after_read\nhelix_phase before_synthesis\n'
-body+='synth_design -top rx72_full_path_candidate -part xczu48dr-fsvg1517-2-e -mode out_of_context -flatten_hierarchy none\nhelix_phase after_synthesis\n'
-body+='create_clock -name rf_model -period 4.069010416 [get_ports rf_clk]\ncreate_clock -name udp_model -period 6.4 [get_ports udp_clk]\ncreate_clock -name ctrl_model -period 10.6 [get_ports ctrl_clk]\n'
-body+='set_clock_groups -asynchronous -group [get_clocks rf_model] -group [get_clocks udp_model] -group [get_clocks ctrl_model]\n'
-body+=reports(root,'full_rx_synth.dcp')
+top='rx72_configured_path_candidate' if a.configured else 'rx72_full_path_candidate'
+checkpoint='configured_rx_synth.dcp' if a.configured else 'full_rx_synth.dcp'
+control_period=10 if a.configured else 10.6
+body+=f'synth_design -top {top} -part xczu48dr-fsvg1517-2-e -mode out_of_context -flatten_hierarchy none\nhelix_phase after_synthesis\n'
+body+=f'create_clock -name rf_model -period 4.069010416 [get_ports rf_clk]\ncreate_clock -name udp_model -period 6.4 [get_ports udp_clk]\ncreate_clock -name ctrl_model -period {control_period} [get_ports ctrl_clk]\n'
+if not a.configured:body+='set_clock_groups -asynchronous -group [get_clocks rf_model] -group [get_clocks udp_model] -group [get_clocks ctrl_model]\n'
+body+=reports(root,checkpoint)
 r=execute(owner,body,pins);status=r['status'];failure=r['failure']
 if status=='TOOL_COMPLETED':
  try:
   expected={'FIFO_SYM_OFFSET':['32','256','First_Word_Fall_Through'],'FFT_SHIFT_FIFO':['32','2048','First_Word_Fall_Through']}
   values={x[0]:x[1:] for x in [line.split() for line in (root/'IP_PARAMETERS.tsv').read_text().splitlines()[1:]]}
   if values!=expected:raise ValueError('synthesis FIFO configuration differs')
-  if not (root/'full_rx_synth.dcp').is_file() or int((root/'BLACKBOXES.txt').read_text().splitlines()[0])!=0:raise ValueError('full non-blackbox DCP missing')
+  if not (root/checkpoint).is_file() or int((root/'BLACKBOXES.txt').read_text().splitlines()[0])!=0:raise ValueError('full non-blackbox DCP missing')
   if int((root/'RAM_COUNT.txt').read_text())<=0:raise ValueError('no inferred block RAM')
+  if a.configured:
+   values=dict(line.split() for line in (root/'CONVERTER_PARAMETERS.tsv').read_text().splitlines())
+   if values!=dict(PROTOCOL='AXI4LITE',READ_WRITE_MODE='READ_WRITE',ADDR_WIDTH='12',DATA_WIDTH='32',ACLK_ASYNC='1',SYNCHRONIZATION_STAGES='3'):raise ValueError('converter configuration differs')
+   cells=[line.split() for line in (root/'CELL_INVENTORY.tsv').read_text().splitlines()[1:]]
+   events=[row for row in cells if row[1:]==['FDPE',"1'b0"]]
+   if len(events)!=10:raise ValueError('ten retained full-path and FCG1 INIT0 events required')
   status='RESOURCE_PASS_CDC_REVIEW_REQUIRED'
  except Exception as error:status='FAILED';failure=f'{type(error).__name__}: {error}'
-result=dict(schema='HELIX_FULL_RX_SYNTH_V1',status=status,failure=failure,
+result=dict(schema='HELIX_CONFIGURED_RX_SYNTH_V1' if a.configured else 'HELIX_FULL_RX_SYNTH_V1',status=status,failure=failure,top=top,
  scope='full reference FFT plus pinned vendor FIFO synthesis targets, RXS1 and shared Ethernet OOC under model clocks; no physical qualification',
  source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),rx_reference=descriptor(root/'REFERENCE_BINDING.json'),udp_reference=descriptor(root/'UDP_REFERENCE_BINDING.json'),ip_inputs=descriptor(root/'IP_INPUTS.json'),
  compile_files=[descriptor(x) for x in [*hdl,*sv]],vendor_xpm=dict(original=descriptor(vendor),archive=descriptor(vtarget),loading='project XPM_CDC library; not an additional read_verilog definition'),tool_execution=r,
  generated_ip_files=[descriptor(x) for x in sorted((root/'project').rglob('*')) if x.is_file() and x.suffix in ['.v','.vhd','.xci','.xdc','.dcp']],
  outputs=[descriptor(f) for f in sorted(root.glob('*')) if f.suffix in ['.rpt','.tsv','.txt','.dcp']],owned_processes_after=owner.others(),
  hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,original_reference_modified=False,ip_generation_guarded=True,
- model_clock_periods_ns=dict(rf=4.069010416,udp=6.4,control=10.6),physical_clock_binding=False,project_integrated=False,
+ configured=a.configured,converter_generation_receipt=converter_pin,converter_xci=converter_xci_pin,blanket_clock_groups_applied=not a.configured,
+ model_clock_periods_ns=dict(rf=4.069010416,udp=6.4,control=control_period),physical_clock_binding=False,project_integrated=False,
  full_cdc_qualified=False,routed_timing_qualified=False,physical_transport_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False)
-atomic_json(root/'FULL_RX_SYNTH_RECEIPT.json',result);owner.finish('PASS' if status=='RESOURCE_PASS_CDC_REVIEW_REQUIRED' else status,failure);save_current()
+receipt='CONFIGURED_RX_SYNTH_RECEIPT.json' if a.configured else 'FULL_RX_SYNTH_RECEIPT.json'
+atomic_json(root/receipt,result);owner.finish('PASS' if status=='RESOURCE_PASS_CDC_REVIEW_REQUIRED' else status,failure);save_current()
 if status=='FAILED':raise SystemExit(1)
-print(root/'FULL_RX_SYNTH_RECEIPT.json')
+print(root/receipt)

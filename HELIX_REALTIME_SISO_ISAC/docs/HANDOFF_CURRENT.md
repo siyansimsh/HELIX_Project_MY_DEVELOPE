@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T15:09:14.431043+08:00；狀態：**ACTIVE**；generation：`20261113T150914_9576167f`。
+更新：2026-11-13T15:29:58.298573+08:00；狀態：**ACTIVE**；generation：`20261113T152958_215b57aa`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：FCG1配置／seal與full RX XSim封存，接續configured OOC及actual platform整合
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：configured RX OOC／scoped coverage封存，接續actual platform source與SDK整合
 
 已完成：
 
@@ -199,6 +199,11 @@
 - Actual XSim14 guard＋4 full-path cases通過；2 healthy grids／24 frames／同次tap SHA核對、quiet reset與final-LAST STOP，第三reservation epoch2／seq2在1018words後abort無新封包。Fault current epoch3與未匯出aborted-epoch register明確分開。
 - 另2個zero-ADC-input full-path cases通過：locked write／0.3ns config RF reset後START回FATAL、RUNNING0、完成數0；START_ACK不是healthy binding。原兩個analyzer錯誤保留FAILED，兩份saved analysis PASS且0新simulation，完成的XSim不重跑。
 - 408/408 Host／localhost PASS（057的3個歷史source identity errors保留，058現版PASS）；392sources／530terminal registry／20matching waits／owned0，80shared／6歷史／3既有dirty／P3／guard／native與14inherited generated hashes不變；新RF／部署／板卡／NIC各0。
+- FCG1配置／sealed full RX本機恢復commit af364c65efcf89b57bfc13c1d6349d569850c12f 已保存，無push；post-commit checkpoint／source／HEAD已刷新。
+- 目前configured RX OOC001完成actual vendor AXI converter／guard／reset adapter＋81VHDL FFT／RXR1-RXS1／Ethernet無黑盒mapping：13430LUT／29326FF／65BRAMtiles／36DSP，10INIT0 FDPE與45guard output INIT0核對；8項declaration warnings保留，RTL未改。
+- 同DCP review003完成26條first-stage exceptions／10timed buses／71scoped receiving FF；1942actual source FF→1956timed destinations（14RF aliases以Q/D net identity核對）＋418GND/VCC driver，2374destinations完整覆蓋。RFbundle622／1024，48903 cell-type-INIT rows前後SHA相同。
+- Review001 cardinality假設FAILED保留224筆witness；002 all_fanin常數起點缺測FAILED保留860筆；003改leaf net driver完整PASS。只做一次synthesis、三次同DCP review，未重跑完成的20-case FCG1 XSim／CRC／RF。Critical0保留CDC-6×1／CDC-15×12；WNS+0.324／WHS+0.033仍是model估計。
+- 418/418 Host／localhost PASS；395sources／538terminal registry／8matching waits／owned0；80shared／6歷史／3既有dirty／P3／guard／native與14inherited generated post hashes不變，新RF／部署／板卡／NIC各0；完整SISO ISAC目標仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -494,6 +499,15 @@
 - FCG1 408 Host / localhost regression PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_058.json`
 - FCG1 392-source post-execution seal：POST_EXECUTION_SOURCE_SEAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - FCG1 392 sources / 530 terminal / 20 wait witnesses audit：PASS_CONFIGURED_XSIM_AND_SAVED_ANALYSIS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/FFT_CONFIG_FINAL_AUDIT_001.json`
+- Configured RX Configured full FFT/vendor converter OOC：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_001/CONFIGURED_RX_SYNTH_RECEIPT.json`
+- Configured RX First review source/destination cardinality FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_cdc_review_001/CONFIGURED_RX_DCP_REVIEW.json`
+- Configured RX Second review constant-fanin method FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_cdc_review_002/CONFIGURED_RX_DCP_REVIEW.json`
+- Configured RX Current same-DCP net/timing/constant review：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_cdc_review_003/CONFIGURED_RX_DCP_REVIEW.json`
+- Configured RX Actual INIT and vendor-source mapping audit：PASS_RESOURCE_AND_STARTUP_INIT_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_validation_001/MAPPING_AUDIT_001.json`
+- Configured RX Mapping / per-source and per-destination summary：PASS_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_validation_001/RESOURCE_REVIEW_001.json`
+- Configured RX 418 Host / localhost regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_059.json`
+- Configured RX 395-source post-execution seal：POST_EXECUTION_SOURCE_SEAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Configured RX 395sources / 538terminal / 8matching waits audit：PASS_CONFIGURED_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CONFIGURED_RX_SYNTH_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -503,7 +517,7 @@
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- Reference fullFFT／vendor FIFO、RXR1 AXI／RXS1 producer／registered fault CDC及UDP-IP serializers各有隔離證據，尚未形成同一份完整FFT→tap→producer→CDC→Ethernet egress部署候選。下一步需同一條實際資料路徑及選定egress drain。Physical base map／SDK／RF binding/reset tree、原native／Dashboard接線、完整RFDC CDC／routed timing、sample／phase／TX association與OTA video／fan RD仍未驗收
+- 目前完整FFT→tap→RXR1-RXS1→producer→CDC→Ethernet已形成隔離configured candidate並取得OOC／scoped review，但尚未形成實板部署候選。Physical base map／SDK／RF binding-reset tree、原native／Dashboard接線、完整RFDC CDC／routed timing、sample／phase／TX association與OTA video／fan RD仍未驗收。
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 - C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
@@ -511,7 +525,7 @@
 - Register adapter Trace保留backend raw／mask／batch replies，Reader receipt另有delivered mask；整合caller須合併保存，尚無durable實體transport receipt或blocking SDK callback deadline資格。AXI reset policy仍需核對實體reset tree
 - RXS1 actual PREPARE／START banks與RXR1 actual Host→AXI frontend已建立nonce／epoch／first sequence／retained faults binding；bounded socket owner及durable control/event/failure sinks已隔離驗證。仍未接physical SDK／BoardLease／base map、原native與Dashboard；原SDK只改MSS不支援連續多grid。實體endpoint／MTU／buffer／checksum、tick anchor及sync／phase待核對，不猜Host ordinal
 - 新socket owner在poll／feed前expire並保留待durable ACK events；assembler最多4 grids／389760 payload、pending最多8 events，加總retained payload上限1169280，不是RSS／暫時copy或端到端peak資格。Whole-grid未觀察range不等於12個實測UDP loss或CRC FAIL；實體掉包位置、timestamp與CFO reference scale未核定
-- Reference SOF／whole-grid LAST已由未修改的full FFT／wrapper產生，SC1..870／symbol1..14與I0,I1,Q0,Q1 marker bytes已核對；tap只觀察paired joint acceptance。profile_ok目前是TB assertion，實際寄存器變更／phase-event frontend未接；controlled buffer wr_en與rx_init gating仍可能阻止preservation。不同clock net名不證明async；component43BRAM仍只是舊producer resource mapping，沒有新整合CDC／timing資格
+- Reference SOF／whole-grid LAST與paired acceptance／I0,I1,Q0,Q1 marker已由未改的full FFT核對；FCG1已接實際register readback／seal，layout profile不授予RF／phase資格。Physical controlled buffer wr_en／rx_init gating與ADC→FFT保存邊界仍待platform整合；clock net名字不證明async，model OOC不授予實體timing。
 - RXM1已完成capture banks可在後續fault／quiet reset下按舊identity drain；wire geometry COMPLETE不表示campaign healthy。RXS1 retained status／matching bootstrap／out-of-band cancel已component驗證，實體register／reset tree／last-aborted診斷tuple／partial RAM readback未整合或合格；實際phase-event observer亦未完成
 - IP generation 001 曾將14份生成檔寫入子專案外 legacy .tmp/...gen；preimage UNKNOWN，保留post hashes且未刪除／猜測還原，詳見 rx72_vendor_fifos_001/GENERATED_PATH_DEVIATION.json。002已用import_ip與generation root guard修正。
 - 舊behavioral FIFO depth512／1024 registered read與XCI vendor256／2048 FWFT不等價；同ordered stimulus的24／24 output grids內容不同。兩份PASS分層保存，不據此推論RF根因／delay／sample loss，FFT數值尚未對MATLAB equivalence。
@@ -524,18 +538,20 @@
 - Dedicated fault-level001/002為assertion mask截斷的fixture FAILED；003/004只5個partial labels，counter edge-watcher未完成。004原診斷顯示fault32/40、counter MAX64及idle LAST X，raw保留、內部edge wait未喚起原因未定。005改local-clock observer及拒絕X後6情境PASS；不把舊失敗追補成PASS或推論RF原因。Host050因歷史source pin current-path比較而ERROR，051已改核對sealed archive並359全PASS
 - Full path003／fault001及RXS1_005／RXR1_008已通過，369 Host tests PASS；physical ADC／RFDC top、SDK／base map、端點／MTU、MAC FCS／ARP／PHY、完整CDC／routed timing、RF sample tick／phase lineage與TX association未合格。RXS1 RF_QUIET只代表selected path；未admit上游grid仍可運作，不能當ADCquiet。
 - RXR1_007保留FAILED：正常3raw36包已保存，200ms simulation deadline發生於START staging；current mailbox覆寫未回覆request443，後續cancel未確認。008改atomic獨立序號request FIFO與1s simulation-only deadline，明確證明COMMAND START已送達，再核對cancel／復鐘零admission；不變更production25ms/native gates。
-- 前版runner_lifecycle_004只做三個production entry preflight與Python fixture，沒有compiler／DUT／FFT／CRC；full_rx_path_003與fault001原完成收據保留、DUT compile inputs與oracle current相同，但沒有new-wrapper整批FFT執行。physical ADC／SDK／base-map／endpoint MTU／full CDC／routed timing／RF time-phase仍未合格。
+- 前版runner_lifecycle_004只做三入口preflight與Python fixture，沒有compiler／FFT／CRC；當時full003／fault001與其DUT版本同一，後續FCG1及目前configured OOC／review各有獨立source archives，不能把舊wrapper／entry身份追補成current execution。
 - Actual checkpoint metadata lost-update：134025 generation255筆新索引／WIP被134112舊snapshot蓋回252；原收據都在。現版已改None欄位於flock內讀latest，threaded two-writer與live-worker metadata256筆保存PASS；只保留未明確覆寫的欄位，不聲稱任意兩個explicit overwrite會自動merge。
 - Lifecycle QA001因READY早於registry完整發布，4cases後FAILED，50秒觀察timeout不等於退出；tool後以60秒deadline rc2終止，稍後terminal另記closure。舊outer operator有1筆exit code未觀察，以origin PID missing witness保留null；002前版7cases、003首版8cases、004現版atomic metadata8cases分開，舊版本不追補current PASS。
 - Full004與scoped review003已完成model-clock resource／constraint證據，但248inputs／366outputs無I/O delay，HD.CLK_SRC與physical clock/reset未綁定，沒有place／route。WNS+0.449ns／WHS+0.033ns不等於實板timing；Critical0保留CDC-6×1／CDC-15×12且XPMbundles以獨立timing path覆蓋，不宣稱full physical CDC合格。
 - Reference clock audit為historical model ctrl10.6ns；本輪FCG1以10ns control／4.069010416ns RF／6.4ns UDP完成actual vendor converter／seal／full FFT XSim，仍是model clocks。原SDK base map／actual clock-reset／endpoint MTU／BOOT／ADC整合UNKNOWN，不能由generated clock annotation或fixture nonce授予實板身份。
 - Synthesis兩入口已接owned preflight／persistent gate與cooperative Tcl phases；monolithic synth_design只能自然完成目前階段再停，45秒未確認保持UNKNOWN，不force kill。其餘未使用legacy scripts尚未全部遷移。Full001/002為Tcl前置FAILED，003有8duplicate-XPM warnings，004單library為0；review002是封存期間修改test造成source guard FAILED／0tool，prefix與原收據保留。
 - Review003的entry archive早於default component六事件guard恢復；review模式在guard之前已early-exit，actualconstraint／DCP證據保持，current component004另實際驗證6INIT0／14bit／1024-source defaults，不追溯改寫舊entry身份。新FIFO synthesis targets都在guarded fresh roots；原14個legacy generated post hashes未變，preimages仍UNKNOWN。
-- 新增configured composition尚未做OOC／scoped CDC review或PNR；full004與review003是較早candidate source，不能授予本輪converter／guard／configuration fault input的mapping或timing資格。Config reset來源與同步deassert、data_release_request上游RF-domain CDC仍需platform設計；clock annotation保留catalog defaults。
+- Configured OOC001及同DCP review003已取得mapping／完整bus timing-constant coverage，但268inputs／381outputs無I/O delay，HD.CLK_SRC／physical clocks-reset／placement／routing仍未完成。Config reset同步deassert、data_release_request上游CDC與ADC boundary待actual platform設計，catalog clock annotations不作身份。
 - 002與idle001 outer分別保留CONFIGURED_FAULT_BANK／CONFIGURED_IDLE_START_FABRICATED分析FAILED；actual XSim PASS markers與terminals未改。兩個新saved analysis只修method，沒有重跑XSim；idle START_ACK與FATAL共存並由Host拒絕。Aborted-epoch register未匯出，不用current epoch3補造。
 - 原full FFT/VHDL reference、shared sources與nativebinary保持；目前原生12TB／25ms、實板SDK endpoint／MTU、持續RFCamera video與相干fan RD仍未完成，Host／XSim不能視為最終驗收。
+- Configured review001／002都是constraint-analysis method FAILED，未輸出reviewed DCP；partial witnesses與工具rc1保存。003才完整核對actual source、aliases與constant drivers；26single-bit／10bus rules限此OOC hierarchy，不可直接套進actual platform或視為full physical CDC qualification。
+- Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。
 
-下一個安全動作：沿用FCG1 actual002／idle001與兩份saved analysis、408 Host結果，不重跑已完成XSim或RF claims。下一步對目前rx72_configured_path_candidate做fresh guarded OOC：納入vendor converter synthesis IP、新fault/reset events與100MHz control model，重新限定CDC paths／bus bounds，不套用舊DCP身份。接續明確physical clock/reset、SDK base map／endpoint MTU後才做platform與PNR；所有新RF／部署／板卡／接線仍需當次明確授權。
+下一個安全動作：沿用configured OOC001／review003／418 Host與原20-case FCG1 XSim，不重跑完成claims。下一步先唯讀audit actual platform source：RFDC/PS/PHY clocks、reset tree、ADC→FFT valid-ready-marker wires、AXI address windows、SDK endpoint/MTU與目前candidate插入邊界；以pinned sources建立隔離platform integration方案，再實作完整physical constraints／PNR。Source architecture不當deployed BOOT；新RF／部署／板卡／接線仍需本次明確授權，native12TB／25ms保持。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

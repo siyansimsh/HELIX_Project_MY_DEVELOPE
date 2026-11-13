@@ -16,7 +16,10 @@ class FullRxSynthesisEvidenceTests(unittest.TestCase):
         widths={x[1]:(int(x[2]),int(x[3])) for x in rows if x[0]=='bounded_bus'}
         self.assertEqual(widths['RF_BUNDLE'],(1024,1024));self.assertEqual(widths['UDP_BUNDLE'],(1024,1024))
         config=load(checked(load(root/'RUNNER_RECEIPT.json')['config']))
-        self.assertEqual(checked(config['entry']),PROJECT/'scripts/synth-rxr1-control')
+        entry=descriptor(root/'source_archive/scripts/synth-rxr1-control')
+        checked(entry)
+        self.assertEqual(config['entry']['sha256'],entry['sha256'])
+        self.assertEqual(config['entry']['size_bytes'],entry['size_bytes'])
 
     def test_source_change_during_preflight_preserves_partial_archive_and_admits_no_tool(self):
         root=PROJECT/'results/full_rx_cdc_review_002';r=load(root/'RUNNER_RECEIPT.json')
@@ -99,7 +102,10 @@ class FullRxSynthesisEvidenceTests(unittest.TestCase):
         checked(archive)
         self.assertEqual(config['manager']['sha256'],archive['sha256'])
         self.assertEqual(config['manager']['size_bytes'],archive['size_bytes'])
-        self.assertEqual(checked(config['entry']),PROJECT/'scripts/synth-full-rx-path')
+        entry=descriptor(self.root/'source_archive/scripts/synth-full-rx-path')
+        checked(entry)
+        self.assertEqual(config['entry']['sha256'],entry['sha256'])
+        self.assertEqual(config['entry']['size_bytes'],entry['size_bytes'])
         self.assertEqual(outer['owned_processes_after'],[])
         for key in ['physical_clock_binding','project_integrated','full_cdc_qualified','routed_timing_qualified','physical_transport_qualified','rf_time_qualified','phase_coherence_qualified']:self.assertFalse(r[key])
 

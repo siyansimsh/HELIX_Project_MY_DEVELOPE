@@ -996,3 +996,26 @@ Additional idle001 executed2 new cases with zero ADC input. Locked write or0.3ns
 392 sources = 374 prior unchanged / 7 explicit edits / 11 additions. Six managed jobs provide20 matching wait witnesses;530 registry rows are STOPPED_WITNESSED, owned0. Vendor simulation libraries88pins in successful actual jobs; all current executed DUT/testbench inputs match their archives. Unit-suite source seal is post-execution, not a retroactive prelaunch pin.80 shared hashes / 6 historical descriptors / 3 protected dirty files / P3 / guard / native / 14 inherited generated post hashes remain unchanged; inherited preimages remain UNKNOWN.
 
 New configured composition has no OOC / physical clock-reset / full CDC / routed timing qualification. Earlier full004 mapping applies to its prior source revision. Generated clock annotations include catalog defaults; simulation model10ns control is not actual PS binding. No CRC / RF / deployment / board / NIC operation, native12TB / 25ms limits unchanged. Goal ACTIVE. See [FFT_CONFIG.md](FFT_CONFIG.md).
+
+
+## Configured RX OOC / complete scoped bundle coverage (2026-11-13)
+
+| Evidence | Path under project | SHA256 | Bytes |
+| --- | --- | --- | --- |
+| Configured full FFT/vendor converter OOC | `results/configured_rx_synth_001/CONFIGURED_RX_SYNTH_RECEIPT.json` | `6b3b61b594addd7c1369a170803894b3a4e02a849d179b04b4ea57e70b954e6a` | 48504 |
+| First review source/destination cardinality FAILED | `results/configured_rx_cdc_review_001/CONFIGURED_RX_DCP_REVIEW.json` | `e728d185e6d61dc807547c5656426507288a119ebc7d08d5e69fcf50cd0bd475` | 10558 |
+| Second review constant-fanin method FAILED | `results/configured_rx_cdc_review_002/CONFIGURED_RX_DCP_REVIEW.json` | `b857d948552d3802d766332a051354d5aa37cfeee247ac20dbae6af2fd3c271d` | 10826 |
+| Current same-DCP net/timing/constant review | `results/configured_rx_cdc_review_003/CONFIGURED_RX_DCP_REVIEW.json` | `a8186bf4ece42ca353e783f2df7fa66d63106683294a0fd5267211645d0d55cc` | 13645 |
+| Actual INIT and vendor-source mapping audit | `results/configured_rx_synth_validation_001/MAPPING_AUDIT_001.json` | `3e376809d47bd7673d9bdfdc8ce4638b9759a12089351168959fc784fd2ecf27` | 9974 |
+| Mapping / per-source and per-destination summary | `results/configured_rx_synth_validation_001/RESOURCE_REVIEW_001.json` | `7b4e5014d69210e10460e1f585217888b400bf2d96759779c4c13400905917ce` | 3766 |
+| 418 Host / localhost regression | `results/HOST_NETWORK_TESTS_059.json` | `b71b452cf8f6028e07fb4dc7ee751e58c5d6340c405217168a5fce2dff90dadb` | 252 |
+| 395-source post-execution seal | `results/configured_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json` | `f0777da258d779618d1ce80decd0300462a069e6ed123c07791bf964e3afb893` | 175060 |
+| 395sources / 538terminal / 8matching waits audit | `results/CONFIGURED_RX_SYNTH_FINAL_AUDIT_001.json` | `3cd5f34caa33a6a7c2a3364a7ee287eab513b99bcb2029cd3de9f4137c2753ed` | 87459 |
+
+Configured OOC001 maps the current FCG1 converter/guard/reset adapter plus full81VHDL FFT/RXS1/Ethernet:13430LUT /29326FF /59RAMB36+12RAMB18=65tiles /36DSP /blackbox0.10 INIT0 FDPE events and45 mapped guard output FF INIT0 are verified despite8 retained Synth8-11014 declaration warnings; compiler Critical Warnings0. Converter/infrastructure vendor HDL bytes match prior simulation generation.
+
+Review003 reads the same pinned DCP, without resynthesis or IP generation.26 scoped first-stage exceptions /10 timed bundles /71 audited receiving stages. Actual source1942 -> timed destination1956, including14 RF-bank aliases proven by common Q/D net identity;418 remaining destinations have explicit GND/VCC leaf-driver evidence. All2374 destinations are accounted for. RF bundle now622/1024, not historical621.48903 normalized cell/type/INIT rows identical before/after.
+
+Critical0 retains CDC-6 Warning1 /CDC-15 Warning12. Unplaced model WNS+0.324ns /WHS+0.033ns,268 input /381 output ports without IO delay, no HD.CLK_SRC /physical clocks-reset /PNR qualification. Initial review001 saved224 timing witnesses before cardinality assumption failed;002 saved860 before all_fanin omitted a constant driver. Both FAILED receipts and absent reviewed DCPs remain preserved. One synthesis only; all reviews reuse that DCP.
+
+418/418 Host/localhost PASS;395sources=389 prior unchanged /3 explicit entry-test edits /3 additions. Four managed jobs provide8 matching wait witnesses;538 registry rows STOPPED_WITNESSED, owned0. Original RTL and completed20-case FCG1 XSim inputs remain unchanged and no XSim rerun; native12TB/25ms and binary,80shared hashes /6 historical descriptors /3 protected dirties /P3/guard/14 inherited generated post hashes unchanged. Unit source seal is post-execution, not retroactive prelaunch identity. NewRF/deployment/board/NIC/CRC0. Goal ACTIVE; next is physical platform source/reset/address/endpoint audit and isolated integration. See [CONFIGURED_RX_SYNTHESIS.md](CONFIGURED_RX_SYNTHESIS.md).
