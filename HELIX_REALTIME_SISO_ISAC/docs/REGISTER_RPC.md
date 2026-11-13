@@ -55,4 +55,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-register-rpc \
 
 後續[Control metadata envelope](CONTROL_ENVELOPE.md)已將新RTL完整96-byte輸出接入portable C dispatcher，保留exact length／peer與明確reply tuple；尚未接原DMA/ASCII或實際TX，原SDK/實板/25ms限制保持。
 
-新增[AXI transaction engine／AXT1 decoder](AXI_TRANSACTION_ENGINE.md)可保存實際R/B handshake及未完成write的不確定狀態；22個RTL情境／32 banks、既有FCG1/原VHDL/RXR1的10筆單clock交易與engine-only OOC已完成。C目前只消費保存的RTL bank，尚未接PS MMIO frontend／fresh backend，不能將本結果視為既有SDK已取得device ACK。
+新增[AXI transaction engine／AXT1 decoder](AXI_TRANSACTION_ENGINE.md)可保存實際R/B handshake及未完成write的不確定狀態；22個RTL情境／32 banks、既有FCG1/原VHDL/RXR1的10筆單clock交易與engine-only OOC已完成。該輪C只消費保存的RTL bank；後續fresh路徑見下段，既有SDK仍未取得新的device ACK能力。
+
+後續[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)已補上fresh C HRC→symbolic PS AXI mailbox→AXT1/實際register target→C回覆，10筆取得target response（含SLVERR）、5筆backend拒絕，15RTL units及550 Host tests完成。Physical MMIO hooks／firmware／HRE-HRT-MAC完整網路往返仍未接；故障後診斷可能已保存target completion，即使HRC status6/effects1也不能推論write未執行。

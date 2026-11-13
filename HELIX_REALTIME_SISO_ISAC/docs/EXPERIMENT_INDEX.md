@@ -1266,3 +1266,22 @@ Single-clock engine22 RTL scenarios/32banks;10 transactions connect existing FCG
 | [Final Host079544/544 current484-source pre/post](../results/HOST_NETWORK_TESTS_079.json) | PASS | 252 | `77c330eb37cedfcba9de937c0702bccf5225ac993e1926c9ffc0f901fc438c10` |
 | [AXI transaction source/process/frozen-bank final audit](../results/AXI_TRANSACTION_FINAL_AUDIT_001.json) | PASS_AXI_BANK_ENGINE_AND_DECODER_PS_FRONTEND_UNINTEGRATED | 83901 | `dd7806c802cff5654f673fbe4e7ec334201d6c844c31ef370cd86a39ffe93591` |
 | [Current Host079 source seal](../results/axi_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 235640 | `f46f9f7c72e4b05fb2b6f5c91565edbbf01d3eac0b25eacb0884da1b21d45574` |
+
+## AXM1 mailbox and fresh native C backend
+
+Fresh C HRC -> native backend -> symbolic PS AXI mailbox/unchanged AXT1/actual FCG1-original VHDL or RXR1 -> coherent held bank -> C HRA. Current002:15 RTL units,7 bridge cases,15 HRC requests(10 actual responses including SLVERR,5 backend failures),1229 PS file requests individually associated. No physical MMIO/fresh UDP/HRE-HRT-MAC full roundtrip. Prior001 PASS retained;002 improves fixture initialization/unknown counter checks. Saved-analysis staging filter failure retained/corrected without new execution. OOC1345CLB LUT/1946FF,0BRAM/DSP/blackbox;5warnings/108input/136output without I/O delay. Host080550/550 includes one native saved-transcript release-hook failure check, no new RTL for that check.492source pins/695terminal registry/owned0; no new FFT/MAC/CRC/P3 open/RF/board/NIC. Details: [AXI_MAILBOX_BACKEND.md](AXI_MAILBOX_BACKEND.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [First fresh C/mailbox execution with prior fixture initializers](../results/axi_mailbox_001/AXI_MAILBOX_RECEIPT.json) | PASS | 17636 | `054943624a829ce46b0e8d450832c9db32d7df420f56768ebca6bfdb132fa719` |
+| [Current fresh C/mailbox execution with explicit counter exports](../results/axi_mailbox_002/AXI_MAILBOX_RECEIPT.json) | PASS | 17637 | `9564942bffc0cdad026b0c27c6a523705b81e030bf9e3b1455d497d040969924` |
+| [Current15 RTL units/7bridges/15 fresh C HRC requests](../results/axi_mailbox_002/AXI_MAILBOX_QA.json) | PASS_FRESH_NATIVE_MAILBOX_AND_ACTUAL_REGISTER_TARGETS | 12745 | `55edbde5964f01ad31e1df32ee233eb453faa455d55a611844f2ad901634293d` |
+| [Native same-call HRC/backend/PS requests and diagnostics](../results/axi_mailbox_002/NATIVE_MAILBOX_QA.json) | PASS_FRESH_C_REQUEST_TO_RTL_COMPLETION | 1002641 | `5b1e95a66681d9c16035ce16769e9a9d20bcde34db2d388ed26a2fcd4f421552` |
+| [Independent1229 PS files and request/bank/reply association](../results/AXI_MAILBOX_ANALYSIS_001.json) | PASS_SAME_RUN_REQUEST_PS_BANK_REPLY_ASSOCIATION | 13909 | `5059fc87b4222a3e8a5b6836334a56bcdfef1f772a0da2cc68397bc782417e74` |
+| [Initial saved-analysis request versus release-stage method failure](../results/axi_mailbox_validation_001/ANALYSIS_ATTEMPT_001.json) | FAILED_SAVED_ANALYSIS_STAGE_FILTER_METHOD | 549 | `128b54b841a40aafe6f4c702d62d101749f7fa3e0cd62c41c624b6a4427a991c` |
+| [Single mailbox plus engine OOC execution](../results/axi_mailbox_synth_001/AXI_MAILBOX_RECEIPT.json) | PASS | 4303 | `af1ec14b0af8fe62a50e972dd550212064a004aba40209dc155f574e201b8e33` |
+| [Mailbox engine utilization1345LUT/1946FF/0blackbox](../results/axi_mailbox_synth_001/AXI_MAILBOX_SYNTH_QA.json) | MAILBOX_AND_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED | 1704 | `2a9a56d54a4f430c63aef82f9fc940ff4cf582e898edf6b2cc14730e78068ae3` |
+| [Mailbox engine warning and timing limitation review](../results/axi_mailbox_validation_001/AXI_MAILBOX_MAPPING_REVIEW.json) | MAILBOX_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED | 2070 | `1669d9a4cc70389dbfe23607eac6b8e87b40b45d84454acdf14c9615350e7a4f` |
+| [Final Host080550/550 current492-source pre/post](../results/HOST_NETWORK_TESTS_080.json) | PASS | 252 | `4a8d0834bb70eb20ae18d90f70166649508017d5846ba075386c349ea4f5c53a` |
+| [Mailbox native/PS/source/process final audit](../results/AXI_MAILBOX_FINAL_AUDIT_001.json) | PASS_FRESH_NATIVE_PS_MAILBOX_TARGET_PATH_PHYSICAL_UNQUALIFIED | 86241 | `523f44a15e100cb4f96d01dff1ec9b9e272c441847f2e3a9e1e4537f07d1b633` |
+| [Current Host080 source seal](../results/axi_mailbox_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 240416 | `5d33eb2c36b18c1b83dd5f9ba918b8b31cf7b9b7f1a55ba7270ae92101da09e6` |

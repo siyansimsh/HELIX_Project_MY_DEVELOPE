@@ -1,13 +1,14 @@
 {
   "schema": "HELIX_REALTIME_CHECKPOINT_V1",
-  "updated_at_asia_taipei": "2026-11-13T20:50:31.748450+08:00",
+  "updated_at_asia_taipei": "2026-11-13T21:14:31.055826+08:00",
   "status": "ACTIVE",
-  "current_objective": "Exact4.900GHz/30kHz continuous SISO ISAC：AXT1 engine22情境/32banks/native decoder/engine OOC及544 Host tests完成；接續coherent PS frontend與fresh RPC，P3 extra query待授權",
+  "current_objective": "Exact4.900GHz/30kHz continuous SISO ISAC：AXM1 mailbox/fresh C→RTL→C15requests/15RTL units/OOC及550 Host tests完成；接續HRE/HRT/shared MAC同筆控制整合，P3 extra query待授權",
   "git": {
     "branch": "feature/20261113-realtime-siso-isac",
-    "head": "5e2c2768726d7db569b43ce84877077ae209b415",
+    "head": "445f6950b2f7aeb8df5fd5403f7f8ad065665d19",
     "dirty_files": [
       " M HELIX_REALTIME_SISO_ISAC/README.md",
+      " M HELIX_REALTIME_SISO_ISAC/docs/AXI_TRANSACTION_ENGINE.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/REGISTER_RPC.md",
@@ -17,15 +18,15 @@
       " M docs/HELIX_CURRENT_ROADMAP.md",
       " M docs/HELIX_P3_CURRENT_HANDOFF_20261111.md",
       " M tools/helix_mp4_file_demo/acquisition.py",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/AXI_TRANSACTION_ENGINE.md",
-      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-axi-transaction",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/axi_transaction_validation.py",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.c",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.h",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/axi_transaction_engine.sv",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/axi_completion_checks.py",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/axi_transaction_tb.sv",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/test_axi_transaction.py",
+      "?? HELIX_REALTIME_SISO_ISAC/docs/AXI_MAILBOX_BACKEND.md",
+      "?? HELIX_REALTIME_SISO_ISAC/scripts/test-axi-mailbox",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/axi_mailbox_validation.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_mailbox_backend.c",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_mailbox_backend.h",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/axi_transaction_mailbox.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/axi_mailbox_checks.py",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/axi_mailbox_tb.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/test_axi_mailbox.py",
       "?? docs/HELIX_CODE_AND_DATA_GUIDE.md",
       "?? docs/HELIX_RUNTIME_SOURCE_MAP.tsv",
       "?? docs/HELIX_TRACE_WALKTHROUGH.md",
@@ -828,7 +829,14 @@
     "新增pure native axp_decode：核bank/schema/nonce/tag/literal request/elapsed/完整handshake及current live faults；OKAY與actual SLVERR/DECERR分開，failure不改outputs，不做MMIO/release/retry。實際保存32RTL banks經C decoder與未改HRC handler消費，19接受/13拒絕；含wrong release後COMPLETE拒絕、18mutations及completion後reset拒絕。HRC transaction1與engine tag逐筆明示映射，屬saved-bank consumption，不是fresh RPC或新device交易。",
     "獨立saved analysis逐bank核實際request/AXT1/HRA status/effects與10target responses；六份timeout elapsed8/無完成flag/原mask保持，late成功及SLVERR/DECERR不贖回失敗。初版誤抄72-byte HRC schema在size assertion停止，原方法/closure保存，改回既有64bytes後PASS；final audit初版誤把483pins當copy files，改核483pins/287child copies，失敗方法保存。兩項均analysis method修正，沒有重跑RTL/C/PHY/DSP。",
     "axi_transaction_synth001只綜合engine：utilization335CLB LUT全logic/879FF/0BRAM/0DSP/0blackbox，PS frontend及targets外接。5warnings、429input/571output bits無IOdelay及HD.CLK_SRC未設保留；model10ns unplacedWNS+7.935/WHS+.072不授予powerup/reset/physical timing資格。cfg_resetn只是retained warm-reset notice，不是下游AXI reset/recovery；停鐘時budget不前進，無25ms wall-time資格。",
-    "最終Host079544/544 PASS，pre/post484source pins一致，新增5artifact checks；engine/OOC各483pins/287封存child files，後加1個artifact test，已執行inputs均未改。Final audit475prior unchanged/1runner entry改動/8新增；9新增owned waits、679registry均STOPPED_WITNESSED/owned0。Shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持，preimages UNKNOWN；新engine XSim1/OOC1，無新PHY/CRC/fresh RPC/device MMIO/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。"
+    "最終Host079544/544 PASS，pre/post484source pins一致，新增5artifact checks；engine/OOC各483pins/287封存child files，後加1個artifact test，已執行inputs均未改。Final audit475prior unchanged/1runner entry改動/8新增；9新增owned waits、679registry均STOPPED_WITNESSED/owned0。Shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持，preimages UNKNOWN；新engine XSim1/OOC1，無新PHY/CRC/fresh RPC/device MMIO/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。",
+    "AXT1 engine／frozen bank／native decoder／OOC本機恢復commit 445f6950b2f7aeb8df5fd5403f7f8ad065665d19 已保存，17檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。",
+    "新增AXM1 symbolic PS-facing AXI-Lite mailbox，內含未改AXT1 engine：10word完整immutable request stage/nonce bind/一次SUBMIT、24word held view與fault snapshots/sequence/matching RELEASE。AW/W分離及B/R backpressure保持，partial/duplicate/unaligned/unknown/同拍malformed AR均fail closed；PS resetretain ownership/view/fault，沒有reset下游engine或撤回其VALID，也沒有physical base/rearm。",
+    "新增portable native AXM backend：fresh clean bootstrap拒絕adoption/rebind，逐筆核nonce/tag/accepted/view sequence，stage literal request，讀held bank前後核faults/sequence再用未改axp_decode，matching release及postchecks後提供actual R/B給未改HRC。Hooks前後clock/deadline及每call96..4096 I/O上限（fixture128），故障後零新I/O；不能preempt blocking hook。raw prefix/words_read/completion_seen保存，release failure也不遺失已觀察completion。",
+    "axi_mailbox002現版15 RTL units＋7 native bridge cases完成；15筆fresh C HRC requests直接Cfunction pointer→backend→actual PS AXI/mailbox/engine→C HRA，其中10筆取得FCG1/原VHDL/RXR1回覆含1SLVERR、5筆backend拒絕。原VHDL2writes/4reads；五故障為timeout-lateSLVERR/讀bank中PS reset/失去SUBMIT回覆/commit前model clock逾期/注入status不可見觸發128calls停止；另拒絕dirty adoption/rebind。沒有fresh UDP RPC、physical MMIO/DMA/firmware/full FFT或MAC。",
+    "Same-run saved analysis逐份核1229筆PS request/reply、按明確sequence區間對上fresh HRC/stage/bank/HRA。lost-submit後actual write完成但C不重送，timeout後lateSLVERR不覆寫原bank，PS reset不resetengine，10個負向unit master bus counts皆0。首版analysis誤併release tag與request stage，在assertion停止；原方法封存、修正分類後PASS，零新增simulation/native/network。001原PASS保留，002只明確fixture初始化並新增unknown-counter拒絕與15份counts，DUT/C未改。",
+    "AXM mailbox＋engine只做一次OOC：utilization1345CLB LUT全logic/1946FF/0BRAM/DSP/blackbox，targets外接。5warnings、108input/136output無IOdelay、HD.CLK_SRC未設；model10ns unplacedWNS+7.668/WHS+.072不授予powerup/reset/physical timing。File IPC idle期間gate modelclock，C model microsecond不含Host等待，非production25ms資格；missing-file warnings為fixture輪詢，不推論RF原因。",
+    "Host080最終550/550 PASS，新增6個artifact/native checks，其中1個saved PS transcript的C release-hook failure注入保留completion_seen1/24word、outputs不變、poison後零新I/O，不算新RTL/fresh request。492source pre/post一致；各新execution491pins/295child copies，002/OOC source相同，後加1artifact source。Final audit483prior unchanged/1runner改動/8新增，16新增owned waits、695registry全STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持/preimagesUNKNOWN。兩個mailbox XSim與一次OOC，無新PHY/CRC/deviceMMIO/RPCnetwork/P3 query/RF/板卡/部署/NIC，native12TB/25ms不變，完整goal ACTIVE。"
   ],
   "tests": [
     {
@@ -3666,25 +3674,110 @@
       "path": "results/axi_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json",
       "sha256": "f46f9f7c72e4b05fb2b6f5c91565edbbf01d3eac0b25eacb0884da1b21d45574",
       "size_bytes": 235640
+    },
+    {
+      "name": "First fresh C/mailbox execution with prior fixture initializers",
+      "status": "PASS",
+      "path": "results/axi_mailbox_001/AXI_MAILBOX_RECEIPT.json",
+      "sha256": "054943624a829ce46b0e8d450832c9db32d7df420f56768ebca6bfdb132fa719",
+      "size_bytes": 17636
+    },
+    {
+      "name": "Current fresh C/mailbox execution with explicit counter exports",
+      "status": "PASS",
+      "path": "results/axi_mailbox_002/AXI_MAILBOX_RECEIPT.json",
+      "sha256": "9564942bffc0cdad026b0c27c6a523705b81e030bf9e3b1455d497d040969924",
+      "size_bytes": 17637
+    },
+    {
+      "name": "Current15 RTL units/7bridges/15 fresh C HRC requests",
+      "status": "PASS_FRESH_NATIVE_MAILBOX_AND_ACTUAL_REGISTER_TARGETS",
+      "path": "results/axi_mailbox_002/AXI_MAILBOX_QA.json",
+      "sha256": "55edbde5964f01ad31e1df32ee233eb453faa455d55a611844f2ad901634293d",
+      "size_bytes": 12745
+    },
+    {
+      "name": "Native same-call HRC/backend/PS requests and diagnostics",
+      "status": "PASS_FRESH_C_REQUEST_TO_RTL_COMPLETION",
+      "path": "results/axi_mailbox_002/NATIVE_MAILBOX_QA.json",
+      "sha256": "5b1e95a66681d9c16035ce16769e9a9d20bcde34db2d388ed26a2fcd4f421552",
+      "size_bytes": 1002641
+    },
+    {
+      "name": "Independent1229 PS files and request/bank/reply association",
+      "status": "PASS_SAME_RUN_REQUEST_PS_BANK_REPLY_ASSOCIATION",
+      "path": "results/AXI_MAILBOX_ANALYSIS_001.json",
+      "sha256": "5059fc87b4222a3e8a5b6836334a56bcdfef1f772a0da2cc68397bc782417e74",
+      "size_bytes": 13909
+    },
+    {
+      "name": "Initial saved-analysis request versus release-stage method failure",
+      "status": "FAILED_SAVED_ANALYSIS_STAGE_FILTER_METHOD",
+      "path": "results/axi_mailbox_validation_001/ANALYSIS_ATTEMPT_001.json",
+      "sha256": "128b54b841a40aafe6f4c702d62d101749f7fa3e0cd62c41c624b6a4427a991c",
+      "size_bytes": 549
+    },
+    {
+      "name": "Single mailbox plus engine OOC execution",
+      "status": "PASS",
+      "path": "results/axi_mailbox_synth_001/AXI_MAILBOX_RECEIPT.json",
+      "sha256": "af1ec14b0af8fe62a50e972dd550212064a004aba40209dc155f574e201b8e33",
+      "size_bytes": 4303
+    },
+    {
+      "name": "Mailbox engine utilization1345LUT/1946FF/0blackbox",
+      "status": "MAILBOX_AND_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED",
+      "path": "results/axi_mailbox_synth_001/AXI_MAILBOX_SYNTH_QA.json",
+      "sha256": "2a9a56d54a4f430c63aef82f9fc940ff4cf582e898edf6b2cc14730e78068ae3",
+      "size_bytes": 1704
+    },
+    {
+      "name": "Mailbox engine warning and timing limitation review",
+      "status": "MAILBOX_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED",
+      "path": "results/axi_mailbox_validation_001/AXI_MAILBOX_MAPPING_REVIEW.json",
+      "sha256": "1669d9a4cc70389dbfe23607eac6b8e87b40b45d84454acdf14c9615350e7a4f",
+      "size_bytes": 2070
+    },
+    {
+      "name": "Final Host080550/550 current492-source pre/post",
+      "status": "PASS",
+      "path": "results/HOST_NETWORK_TESTS_080.json",
+      "sha256": "4a8d0834bb70eb20ae18d90f70166649508017d5846ba075386c349ea4f5c53a",
+      "size_bytes": 252
+    },
+    {
+      "name": "Mailbox native/PS/source/process final audit",
+      "status": "PASS_FRESH_NATIVE_PS_MAILBOX_TARGET_PATH_PHYSICAL_UNQUALIFIED",
+      "path": "results/AXI_MAILBOX_FINAL_AUDIT_001.json",
+      "sha256": "523f44a15e100cb4f96d01dff1ec9b9e272c441847f2e3a9e1e4537f07d1b633",
+      "size_bytes": 86241
+    },
+    {
+      "name": "Current Host080 source seal",
+      "status": "PINNED",
+      "path": "results/axi_mailbox_validation_001/CURRENT_SOURCE_ARCHIVE.json",
+      "sha256": "5d33eb2c36b18c1b83dd5f9ba918b8b31cf7b9b7f1a55ba7270ae92101da09e6",
+      "size_bytes": 240416
     }
   ],
   "modified_code": [
     " M HELIX_REALTIME_SISO_ISAC/README.md",
+    " M HELIX_REALTIME_SISO_ISAC/docs/AXI_TRANSACTION_ENGINE.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/REGISTER_RPC.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
     " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py",
     " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/AXI_TRANSACTION_ENGINE.md",
-    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-axi-transaction",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/axi_transaction_validation.py",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.c",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.h",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/axi_transaction_engine.sv",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/axi_completion_checks.py",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/axi_transaction_tb.sv",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/test_axi_transaction.py"
+    "?? HELIX_REALTIME_SISO_ISAC/docs/AXI_MAILBOX_BACKEND.md",
+    "?? HELIX_REALTIME_SISO_ISAC/scripts/test-axi-mailbox",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/axi_mailbox_validation.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_mailbox_backend.c",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_mailbox_backend.h",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/axi_transaction_mailbox.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/axi_mailbox_checks.py",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/axi_mailbox_tb.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/test_axi_mailbox.py"
   ],
   "running_processes": [],
   "board": {
@@ -3764,13 +3857,13 @@
     ".gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。",
     "FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。",
     "Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。",
-    "HRC1已有portable C/localhost owners、HRE1 capture/dispatcher及HRT1 explicit-peer TX/legacy/RXM1 shared-MAC boundary候選，actual saved-output wire/localhost/OOC已核對；仍未接原bare-metal DMA/ASCII/header routing、實際TX tuple、physical base/endpoint或ISQ1 C++ backend。未驗證同筆fresh Host request完整往返，C backend仍model/保存輸出，service lifetime非BOOT，原SDK無device write ACK，production25ms/device cancel/RF stop UNKNOWN。",
+    "HRC1/HRE1/HRT1各邊界已驗證，AXM1 fresh C HRC→RTL mailbox/actual targets→C reply亦完成；完整HRE dispatcher→fresh backend→HRT/shared MAC同筆網路往返仍未接。Physical PS MMIO primitives/base、actual bare-metal DMA/ASCII routing/length/cache/IRQ/error/explicit endpoint、ISQ C++與firmware build/session仍UNKNOWN，原SDK無write device ACK；service/nonce/tag非BOOT，production25ms/cancel/RFstop未合格。",
     "Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。",
     "Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedback需actual P3確認；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。",
-    "AXT1 engine/native decoder已有32保存banks及10single-clock actual-target交易，仍無coherent PS MMIO frontend/physical base/firmware bootstrap/fresh backend，C只消費saved RTL bank，不能稱fresh RPC。nonce/tag為local context不是BOOT或slave echo；外層須維持coherent bank/livefault與HRC offset policy。cfg_resetn不是下游AXI reset，無clear/rearm；cold-init/powerup/actual reset/clock tree及timeout後保留VALID的physical整合未合格，停鐘cyclebudget不前進。Engine OOC429input/571output無IOdelay、5warnings及unplaced正slack不授予整板資格，原C blocking callback也無preemption保證。"
+    "AXT1 engine與AXM1 coherent PS-facing mailbox/native backend已完成fresh C→RTL→C，仍無physical MMIO hooks/base/firmware bootstrap及完整HRE/HRT/MAC網路往返。Caller須維持single actor、coherent live faults與HRC target offset policy；nonce/tag不是BOOT或slave echo。cfg_resetn非actual downstream AXI reset，PS reset不resetengine；實體powerup/reset/clock/CDC/PNR未合格。Native診斷保存completion但release failure可回HRC status6/effects1，不能推論target未完成。Modelclock在file IPC等待時停止，C無法preempt blocked hooks；128calls僅fixture bound，非production25ms。OOC108input/136output無IOdelay、5warnings與正unplaced slack不授予physical資格。"
   ],
-  "next_safe_action": "沿用AXT1 engine/32banks/native decoder/engine OOC/Host079與既有HRE/HRT/ideal PHY成果，不重跑已完成實驗。下一步建立coherent PS-facing register frontend/mailbox，包含immutable request commit、nonce/tag/literal fields、held bank/live-fault一致讀取與bounded C backend；先用model-clock actual target核同筆fresh request，尚未配置physical address。另追DMA actual length/cache/IRQ/error及explicit reply，同筆fresh RPC與actual P3 clock/reset/AXI routing/physical timing待後續。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才於新p3_boundary_query_003一次corrected query核對TX/RX/clock/reset/MAC。板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。",
-  "generation": "20261113T205031_ccb23fcf",
+  "next_safe_action": "沿用AXM1/mailbox002/fresh C HRC15requests/same-run1229PS分析/OOC/Host080與HRE/HRT/shared-MAC成果，不重跑已完成實驗。下一步將HRE dispatcher→此backend→HRT packer/RTL reply/shared MAC串成同筆fresh control request，核nonce/session/transaction/engine tag/peer/sequence、actual response及fault/no-retry，保持model-clock與physical範圍分離；另追DMA actual length/cache/IRQ/error及firmware build identity。Physical base/MMIO hooks、actual P3 clocks/reset/AXI routing及整板PNR仍待後續。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才於新p3_boundary_query_003一次corrected query。板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。",
+  "generation": "20261113T211431_f9ad4361",
   "source_sha256": {
     "HELIX/HELIX.srcs/sources_1/bd/design_1/ip/design_1_axis_combiner_0_0/design_1_axis_combiner_0_0.xci": "0b3d86ff09e6741e4095a6a9b351fe3d4655164f941d240edcf2bda8999be3c4",
     "HELIX_REALTIME_SISO_ISAC/scripts/audit-rx-metadata": "70085151166c5b1de67b2d096776221d4f89425d48e262993b0f097bd5f07439",
@@ -3800,6 +3893,7 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/synth-rxr1-control": "028acb6b1c02f16c6380e08f361209a0376f58de6ce62ddc89806613e2da5176",
     "HELIX_REALTIME_SISO_ISAC/scripts/synth-rxs1-session": "821bf78bbb457b858e3b701b2ad6a72196204bd928b086d12b9d445af052fabf",
     "HELIX_REALTIME_SISO_ISAC/scripts/test": "c4d0a27e63ca7bc50dd4921fef81cabee41caab2cacc5fdfc5b4af2d8683c7f9",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-axi-mailbox": "58f8e06ff9c38071f9268a93c27506273bf371966450cf670f86ca0f6e094e94",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-axi-transaction": "abca06038df83be5e0aadda7bebfcb8f14fb7e118fa3c99f951c38468d9f4bb1",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-cdc-fault-levels": "15168bafc1604228d1d9dd3018444ebef0aeeaed98622e29c94862881d458141",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-control-envelope": "2d77b9652e560f1c20c87863f3842bd5cbb98c90a9a97c6a4ee01b4d1a05bd22",
@@ -3874,7 +3968,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/worker_overlay.py": "ba848dfde4a3ea95a582f76064ad8f7ea57988eac2eaeec70b2e019ef8890577",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/durable_payloads.py": "b2d581f893bb1cb9883e0f1dbc7d2fa870f403cdc2d0fbfdee43566244a8cc99",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/processes.py": "a2c5b5f191328af9fd97e72ec0ae4d3231405263442fb58487c98e24166d3dff",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py": "a8563666732bcaa0127703f07f09bfea0c8b54cefe01602c2b496fea3d1dda3d",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py": "c0f6d187f90094a67318c3ebd74d0033fb36f0682c159c9b9fd58c68ac249e19",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/range_doppler.py": "9f40d8012ac950b17374cb75f5b2db5b369731bbd38805794ef9baa7e44589f9",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/__init__.py": "b8ff34635813aaf74e62cbe63fc45dd25c55a7f5727e082dfab8ca6350e8bbb2",
@@ -3890,6 +3984,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sequence/rtl/isac_snapshot_port.sv": "3d89a09182e6ba0d2231fcb81b144b06767b5500da865a15bd4067c127a37100",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/storage.py": "80dfd3d5e4f6d837ab38696225da27b7acaadb8681b4fc4f2dd98e5cb87dea77",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/axi_mailbox_validation.py": "3e69c6de1eaa4bac1a7f507454470b16569a7944d030a9480284ac86da3d5399",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/axi_transaction_validation.py": "254ac25d4ef0606ae2d6bd91a9066090f25f5525408265b4f45f955a08e1f433",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/configured_control.py": "b2d958389fbefd57a2b0fd9ae68a9cbc5291f6392e8018e271085dfaa2c3bf78",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/configured_mac.py": "8d9bccc272961dfa82a84724e2d4db6800f94f605a9532e443003b9b70bb6350",
@@ -3915,6 +4010,8 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/mac_owner_synthesis.py": "c558c1dbdbeda7a99e94abae575577c1d60abea81a92dd3213a87b7bb1c69041",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.c": "ff2cb2188481950fea168441b8d2c21081c245ff333628c40947282e323eccdb",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_completion.h": "3e230861f6f36459030b17a6bc7b03a0b008deb82800b47120b896b142df6eaf",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_mailbox_backend.c": "8e7d8c96ea88ac7d11a1b36e105d50d34cf16ad6cddf111b50d87bcaafce8546",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/axi_mailbox_backend.h": "ec17bc3df67507b076d9e11a77cd64200bfceae309f4f2600baca07aa21d3189",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/control_envelope.c": "a28884b3a0f51e2c30cd12aa572ffb24c50ba6c9534916297586a82776eff156",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/control_envelope.h": "5cdf303b1f0a057680f569d5545c94f38be0da136bf58089b7cfb89efe8b3de0",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/control_reply.c": "3e70c8cb880881c9484ac7ced1c6d44e0caa5eadf28af269eadd2806d45a0c4d",
@@ -3931,6 +4028,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/register_rpc.py": "398c26687c3668a52edbcc6aa485f683952faed4d40619bfa308027ee331d014",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/register_rpc_validation.py": "15a954fead12f475f1e42c7e600f8fbd430f46c7f38392061bd433e17d189a62",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/axi_transaction_engine.sv": "8bd8a0e9100ac99a2214da6e88cb1902a8b308aebdfd204e99d9ce2000dd01d8",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/axi_transaction_mailbox.sv": "c26da36db52a63dbca2bc5d651c50dd14a3963c397f56ba2c01cec958a45c11e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/control_legacy_arbiter.sv": "46245e88d1ede70c542077b3412c6abcb0d2b0326cd67dba95abcf2b50fa57a0",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/control_reply_mac_candidate.sv": "7209bb3814d80eb1af937645549642d5f872a0c8f1858ec8df38bdbae0cf879e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/control_reply_stream.sv": "ebca9870fc5a31c0fbb69e33a3ca53932abe695d82fa68cf7c051a30fe885fea",
@@ -3962,6 +4060,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/synthesis.py": "f53f3cb8959f32ecdea82aadb48a0de5e2fa60a869062336ea3e47db568d0898",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/udp_reference.py": "8f2726a8c37944c0b198abc113a516fa4253fd1470372780b53ef47e42b20a7a",
     "HELIX_REALTIME_SISO_ISAC/tests/axi_completion_checks.py": "078f4fabe0428b940522d75080b9a8e1df14dd8c73da2929a550f5f9bcbc8181",
+    "HELIX_REALTIME_SISO_ISAC/tests/axi_mailbox_checks.py": "ee80b959860f9ea7dc055b33c91f820479cbb281195ec2a2d93ca6c668a67859",
     "HELIX_REALTIME_SISO_ISAC/tests/control_envelope_checks.py": "3683499ee71ddb58d6215446f2a829847c98b4c36714d1c413904c6805cc6ec5",
     "HELIX_REALTIME_SISO_ISAC/tests/live_browser.py": "142a00b3f2cf8b5f07d0d37d33ba2b91682940023cae98dc0f0cec658bcd1ccb",
     "HELIX_REALTIME_SISO_ISAC/tests/native/isq1_test.cpp": "b95392120e85ad1049de01b91e225076ad3ae580493f5626e7d40d33a3d1a5ff",
@@ -3971,6 +4070,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/native_udp_emulator.py": "f54d28f15191928c4d13688abdadefd920cd67929c5c08079e8ad3ff89fc5157",
     "HELIX_REALTIME_SISO_ISAC/tests/network_checks.py": "29f4cd022d45dfb540ffc8143d06beb6c054d1947a80668bc1b1a3792c51d77b",
     "HELIX_REALTIME_SISO_ISAC/tests/register_rpc_checks.py": "2fc70d0321efc3859ac1eed3b4310251cb90b0dab779f0a0aae1050de90d9ad9",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/axi_mailbox_tb.sv": "0a8069ad03d32e5ee08a4a336284be9c7e16dc7eb3cb0b04fb5887999c1b4f41",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/axi_transaction_tb.sv": "44d54c30e2a7da381ba392559d8fc5a9c945f4270ba043cca4a09475328adf00",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/configured_host_tb.sv": "9d8769f0ed78ba4929eacc85b9cbb06592df418f32130268c81fedf0431dae78",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/configured_mac_fixture.sv": "8119e23e44d6411dada643ce9212de865536b56ec241862e5808315db1b16b23",
@@ -4010,6 +4110,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/sequence_register_tb.sv": "4311cdf12d43bac03db6bcf8f8ec9618c62e3703099f4e8852c23106a802698e",
     "HELIX_REALTIME_SISO_ISAC/tests/runner_fixture.py": "770d25c771119a34e4cd358ee8b06a620c0f8c2afab9e08dbfa34e92fcf2f907",
     "HELIX_REALTIME_SISO_ISAC/tests/runner_tool_fixture.py": "1a1b12cb2d51ce04019a1e3657108b4de285df8b9928e5a7a526ef450bda0ac3",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_axi_mailbox.py": "63fa982f895ccb2d10cf3a035171aacb8806973d1ff1a74d7c5dafc1c52bf3dd",
     "HELIX_REALTIME_SISO_ISAC/tests/test_axi_transaction.py": "db476046155eda3d457ac199ca825e650415254e2772803b07ec86044ebfe155",
     "HELIX_REALTIME_SISO_ISAC/tests/test_checkpoint.py": "4e652be5778bdcaa8f3a97df5b0b832fb9f45ffef5568d2264fa274974a9413b",
     "HELIX_REALTIME_SISO_ISAC/tests/test_configured_control.py": "2e4bd18b573aaeaefd3f228fbcbc381641ec321f68298a08cbdbda49c75d4142",
@@ -4259,14 +4360,14 @@
   },
   "documents": {
     "handoff": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T205031_ccb23fcf/HANDOFF_CURRENT.md",
-      "size_bytes": 167141,
-      "sha256": "7b0475ef99520cbf8236f8c31b34f16c2876a0f48bb4a34187e16bf0638be85a"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T211431_f9ad4361/HANDOFF_CURRENT.md",
+      "size_bytes": 172175,
+      "sha256": "8fad7ad13a661e1abbb5d2fbc3fe5b6144ad46386551b95aa05ab5219ddae518"
     },
     "progress": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T205031_ccb23fcf/PROGRESS.md",
-      "size_bytes": 6845066,
-      "sha256": "5305caff7c3b58efb018660d8badc7d52598b434d7179bd6ba35eae9bb58489e"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261113T211431_f9ad4361/PROGRESS.md",
+      "size_bytes": 7154719,
+      "sha256": "af8a770cd90f1da6980fdd148509fce9a5bf611293b5fcf5a5631b994ddd5a1f"
     }
   },
   "historical_evidence_index": {

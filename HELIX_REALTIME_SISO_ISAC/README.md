@@ -10,7 +10,9 @@
 
 新增[explicit-peer reply/MAC候選](docs/CONTROL_REPLY.md)：可重用HRC/legacy/RXM1三來源boundary已通過17情境、10wire/FCS與7localhost payloads；沿用pinned C回覆，未執行新register backend。OOC表列1874CLB LUT／2618registers／4.5BRAM，MAC外接；同筆live RPC、firmware/DMA及實體clock/reset仍待完成。
 
-後續[AXI transaction engine](docs/AXI_TRANSACTION_ENGINE.md)已通過22情境／32 frozen banks與native decoder核對；10筆直接連FCG1／原VHDL／RXR1 frontend的模擬交易包含SLVERR，六個timeout在late completion後維持失敗。Engine-only OOC335LUT／879FF，Host079完整544/544；尚無PS MMIO frontend或fresh RPC，physical clock/reset與實板驗證仍待完成。
+後續[AXI transaction engine](docs/AXI_TRANSACTION_ENGINE.md)已通過22情境／32 frozen banks與native decoder核對；10筆直接連FCG1／原VHDL／RXR1 frontend的模擬交易包含SLVERR，六個timeout在late completion後維持失敗。Engine-only OOC335LUT／879FF，Host079完整544/544；PS-facing frontend的後續整合見下段，physical clock/reset與實板驗證仍待完成。
+
+新增[AXM1 mailbox與native backend](docs/AXI_MAILBOX_BACKEND.md)已補上symbolic PS-facing frontend：fresh C HRC→實際RTL mailbox/engine/FCG1或RXR1→C reply完成15筆與五類backend failure，15個RTL units及550/550 Host tests通過。Mailbox＋engine OOC1345LUT／1946FF；physical MMIO hooks、firmware/DMA與完整HRE/HRT/MAC網路往返仍未整合，25ms／實板資格保持未驗證。
 
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 

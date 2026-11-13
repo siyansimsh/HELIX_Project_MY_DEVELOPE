@@ -36,4 +36,6 @@
 
 - P2-i：[Explicit-peer control reply](CONTROL_REPLY.md)可重用三來源MAC boundary完成17情境/10wire FCS/7localhost reply bytes及OOC表列1874CLB LUT/2618FF/4.5BRAM，原2037 LUT primitive欄位另存計帳更正；仍缺actual DMA/firmware/bus deadline與fresh RPC/P3整板整合。
 
-- P2-j：[AXI transaction engine](AXI_TRANSACTION_ENGINE.md)完成22RTL情境／32 frozen completion banks、native19接受/13拒絕與10筆FCG1/原VHDL/RXR1單clock實際target交易，六份timeout保持失敗且VALID留待late drain。Engine-only OOC335LUT/879FF、Host079544/544；尚缺coherent PS MMIO frontend/fresh backend、actual reset/base/clock及同筆fresh RPC，未授予實板/RF/25ms資格。
+- P2-j：[AXI transaction engine](AXI_TRANSACTION_ENGINE.md)完成22RTL情境／32 frozen completion banks、native19接受/13拒絕與10筆FCG1/原VHDL/RXR1單clock實際target交易，六份timeout保持失敗且VALID留待late drain。Engine-only OOC335LUT/879FF、Host079544/544；PS-facing frontend/fresh C backend缺口由下一項補上，actual reset/base/clock及完整fresh RPC仍待完成，未授予實板/RF/25ms資格。
+
+- P2-k：[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)補上coherent PS-facing frontend及fresh C→RTL→C路徑：15RTL units、7bridge cases、15 HRC requests（10取得actual target response含SLVERR／5 backend拒絕）、同次1229筆PS requests核對；OOC1345LUT/1946FF與Host080550/550。Physical MMIO hooks/firmware/DMA與HRE-HRT-shared MAC fresh network roundtrip仍未整合，model-clock gated IPC不授予production25ms或實板資格。

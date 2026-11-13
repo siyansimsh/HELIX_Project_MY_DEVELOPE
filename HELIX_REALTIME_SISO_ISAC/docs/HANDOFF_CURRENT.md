@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T20:50:31.748450+08:00；狀態：**ACTIVE**；generation：`20261113T205031_ccb23fcf`。
+更新：2026-11-13T21:14:31.055826+08:00；狀態：**ACTIVE**；generation：`20261113T211431_f9ad4361`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：AXT1 engine22情境/32banks/native decoder/engine OOC及544 Host tests完成；接續coherent PS frontend與fresh RPC，P3 extra query待授權
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：AXM1 mailbox/fresh C→RTL→C15requests/15RTL units/OOC及550 Host tests完成；接續HRE/HRT/shared MAC同筆控制整合，P3 extra query待授權
 
 已完成：
 
@@ -292,6 +292,13 @@
 - 獨立saved analysis逐bank核實際request/AXT1/HRA status/effects與10target responses；六份timeout elapsed8/無完成flag/原mask保持，late成功及SLVERR/DECERR不贖回失敗。初版誤抄72-byte HRC schema在size assertion停止，原方法/closure保存，改回既有64bytes後PASS；final audit初版誤把483pins當copy files，改核483pins/287child copies，失敗方法保存。兩項均analysis method修正，沒有重跑RTL/C/PHY/DSP。
 - axi_transaction_synth001只綜合engine：utilization335CLB LUT全logic/879FF/0BRAM/0DSP/0blackbox，PS frontend及targets外接。5warnings、429input/571output bits無IOdelay及HD.CLK_SRC未設保留；model10ns unplacedWNS+7.935/WHS+.072不授予powerup/reset/physical timing資格。cfg_resetn只是retained warm-reset notice，不是下游AXI reset/recovery；停鐘時budget不前進，無25ms wall-time資格。
 - 最終Host079544/544 PASS，pre/post484source pins一致，新增5artifact checks；engine/OOC各483pins/287封存child files，後加1個artifact test，已執行inputs均未改。Final audit475prior unchanged/1runner entry改動/8新增；9新增owned waits、679registry均STOPPED_WITNESSED/owned0。Shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持，preimages UNKNOWN；新engine XSim1/OOC1，無新PHY/CRC/fresh RPC/device MMIO/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。
+- AXT1 engine／frozen bank／native decoder／OOC本機恢復commit 445f6950b2f7aeb8df5fd5403f7f8ad065665d19 已保存，17檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增AXM1 symbolic PS-facing AXI-Lite mailbox，內含未改AXT1 engine：10word完整immutable request stage/nonce bind/一次SUBMIT、24word held view與fault snapshots/sequence/matching RELEASE。AW/W分離及B/R backpressure保持，partial/duplicate/unaligned/unknown/同拍malformed AR均fail closed；PS resetretain ownership/view/fault，沒有reset下游engine或撤回其VALID，也沒有physical base/rearm。
+- 新增portable native AXM backend：fresh clean bootstrap拒絕adoption/rebind，逐筆核nonce/tag/accepted/view sequence，stage literal request，讀held bank前後核faults/sequence再用未改axp_decode，matching release及postchecks後提供actual R/B給未改HRC。Hooks前後clock/deadline及每call96..4096 I/O上限（fixture128），故障後零新I/O；不能preempt blocking hook。raw prefix/words_read/completion_seen保存，release failure也不遺失已觀察completion。
+- axi_mailbox002現版15 RTL units＋7 native bridge cases完成；15筆fresh C HRC requests直接Cfunction pointer→backend→actual PS AXI/mailbox/engine→C HRA，其中10筆取得FCG1/原VHDL/RXR1回覆含1SLVERR、5筆backend拒絕。原VHDL2writes/4reads；五故障為timeout-lateSLVERR/讀bank中PS reset/失去SUBMIT回覆/commit前model clock逾期/注入status不可見觸發128calls停止；另拒絕dirty adoption/rebind。沒有fresh UDP RPC、physical MMIO/DMA/firmware/full FFT或MAC。
+- Same-run saved analysis逐份核1229筆PS request/reply、按明確sequence區間對上fresh HRC/stage/bank/HRA。lost-submit後actual write完成但C不重送，timeout後lateSLVERR不覆寫原bank，PS reset不resetengine，10個負向unit master bus counts皆0。首版analysis誤併release tag與request stage，在assertion停止；原方法封存、修正分類後PASS，零新增simulation/native/network。001原PASS保留，002只明確fixture初始化並新增unknown-counter拒絕與15份counts，DUT/C未改。
+- AXM mailbox＋engine只做一次OOC：utilization1345CLB LUT全logic/1946FF/0BRAM/DSP/blackbox，targets外接。5warnings、108input/136output無IOdelay、HD.CLK_SRC未設；model10ns unplacedWNS+7.668/WHS+.072不授予powerup/reset/physical timing。File IPC idle期間gate modelclock，C model microsecond不含Host等待，非production25ms資格；missing-file warnings為fixture輪詢，不推論RF原因。
+- Host080最終550/550 PASS，新增6個artifact/native checks，其中1個saved PS transcript的C release-hook failure注入保留completion_seen1/24word、outputs不變、poison後零新I/O，不算新RTL/fresh request。492source pre/post一致；各新execution491pins/295child copies，002/OOC source相同，後加1artifact source。Final audit483prior unchanged/1runner改動/8新增，16新增owned waits、695registry全STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持/preimagesUNKNOWN。兩個mailbox XSim與一次OOC，無新PHY/CRC/deviceMMIO/RPCnetwork/P3 query/RF/板卡/部署/NIC，native12TB/25ms不變，完整goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -739,6 +746,18 @@
 - Final Host079544/544 current484-source pre/post：PASS；`results/HOST_NETWORK_TESTS_079.json`
 - AXI transaction source/process/frozen-bank final audit：PASS_AXI_BANK_ENGINE_AND_DECODER_PS_FRONTEND_UNINTEGRATED；`results/AXI_TRANSACTION_FINAL_AUDIT_001.json`
 - Current Host079 source seal：PINNED；`results/axi_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- First fresh C/mailbox execution with prior fixture initializers：PASS；`results/axi_mailbox_001/AXI_MAILBOX_RECEIPT.json`
+- Current fresh C/mailbox execution with explicit counter exports：PASS；`results/axi_mailbox_002/AXI_MAILBOX_RECEIPT.json`
+- Current15 RTL units/7bridges/15 fresh C HRC requests：PASS_FRESH_NATIVE_MAILBOX_AND_ACTUAL_REGISTER_TARGETS；`results/axi_mailbox_002/AXI_MAILBOX_QA.json`
+- Native same-call HRC/backend/PS requests and diagnostics：PASS_FRESH_C_REQUEST_TO_RTL_COMPLETION；`results/axi_mailbox_002/NATIVE_MAILBOX_QA.json`
+- Independent1229 PS files and request/bank/reply association：PASS_SAME_RUN_REQUEST_PS_BANK_REPLY_ASSOCIATION；`results/AXI_MAILBOX_ANALYSIS_001.json`
+- Initial saved-analysis request versus release-stage method failure：FAILED_SAVED_ANALYSIS_STAGE_FILTER_METHOD；`results/axi_mailbox_validation_001/ANALYSIS_ATTEMPT_001.json`
+- Single mailbox plus engine OOC execution：PASS；`results/axi_mailbox_synth_001/AXI_MAILBOX_RECEIPT.json`
+- Mailbox engine utilization1345LUT/1946FF/0blackbox：MAILBOX_AND_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED；`results/axi_mailbox_synth_001/AXI_MAILBOX_SYNTH_QA.json`
+- Mailbox engine warning and timing limitation review：MAILBOX_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED；`results/axi_mailbox_validation_001/AXI_MAILBOX_MAPPING_REVIEW.json`
+- Final Host080550/550 current492-source pre/post：PASS；`results/HOST_NETWORK_TESTS_080.json`
+- Mailbox native/PS/source/process final audit：PASS_FRESH_NATIVE_PS_MAILBOX_TARGET_PATH_PHYSICAL_UNQUALIFIED；`results/AXI_MAILBOX_FINAL_AUDIT_001.json`
+- Current Host080 source seal：PINNED；`results/axi_mailbox_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 
 未完成與限制：
 
@@ -791,12 +810,12 @@
 - .gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- HRC1已有portable C/localhost owners、HRE1 capture/dispatcher及HRT1 explicit-peer TX/legacy/RXM1 shared-MAC boundary候選，actual saved-output wire/localhost/OOC已核對；仍未接原bare-metal DMA/ASCII/header routing、實際TX tuple、physical base/endpoint或ISQ1 C++ backend。未驗證同筆fresh Host request完整往返，C backend仍model/保存輸出，service lifetime非BOOT，原SDK無device write ACK，production25ms/device cancel/RF stop UNKNOWN。
+- HRC1/HRE1/HRT1各邊界已驗證，AXM1 fresh C HRC→RTL mailbox/actual targets→C reply亦完成；完整HRE dispatcher→fresh backend→HRT/shared MAC同筆網路往返仍未接。Physical PS MMIO primitives/base、actual bare-metal DMA/ASCII routing/length/cache/IRQ/error/explicit endpoint、ISQ C++與firmware build/session仍UNKNOWN，原SDK無write device ACK；service/nonce/tag非BOOT，production25ms/cancel/RFstop未合格。
 - Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
 - Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedback需actual P3確認；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
-- AXT1 engine/native decoder已有32保存banks及10single-clock actual-target交易，仍無coherent PS MMIO frontend/physical base/firmware bootstrap/fresh backend，C只消費saved RTL bank，不能稱fresh RPC。nonce/tag為local context不是BOOT或slave echo；外層須維持coherent bank/livefault與HRC offset policy。cfg_resetn不是下游AXI reset，無clear/rearm；cold-init/powerup/actual reset/clock tree及timeout後保留VALID的physical整合未合格，停鐘cyclebudget不前進。Engine OOC429input/571output無IOdelay、5warnings及unplaced正slack不授予整板資格，原C blocking callback也無preemption保證。
+- AXT1 engine與AXM1 coherent PS-facing mailbox/native backend已完成fresh C→RTL→C，仍無physical MMIO hooks/base/firmware bootstrap及完整HRE/HRT/MAC網路往返。Caller須維持single actor、coherent live faults與HRC target offset policy；nonce/tag不是BOOT或slave echo。cfg_resetn非actual downstream AXI reset，PS reset不resetengine；實體powerup/reset/clock/CDC/PNR未合格。Native診斷保存completion但release failure可回HRC status6/effects1，不能推論target未完成。Modelclock在file IPC等待時停止，C無法preempt blocked hooks；128calls僅fixture bound，非production25ms。OOC108input/136output無IOdelay、5warnings與正unplaced slack不授予physical資格。
 
-下一個安全動作：沿用AXT1 engine/32banks/native decoder/engine OOC/Host079與既有HRE/HRT/ideal PHY成果，不重跑已完成實驗。下一步建立coherent PS-facing register frontend/mailbox，包含immutable request commit、nonce/tag/literal fields、held bank/live-fault一致讀取與bounded C backend；先用model-clock actual target核同筆fresh request，尚未配置physical address。另追DMA actual length/cache/IRQ/error及explicit reply，同筆fresh RPC與actual P3 clock/reset/AXI routing/physical timing待後續。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才於新p3_boundary_query_003一次corrected query核對TX/RX/clock/reset/MAC。板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。
+下一個安全動作：沿用AXM1/mailbox002/fresh C HRC15requests/same-run1229PS分析/OOC/Host080與HRE/HRT/shared-MAC成果，不重跑已完成實驗。下一步將HRE dispatcher→此backend→HRT packer/RTL reply/shared MAC串成同筆fresh control request，核nonce/session/transaction/engine tag/peer/sequence、actual response及fault/no-retry，保持model-clock與physical範圍分離；另追DMA actual length/cache/IRQ/error及firmware build identity。Physical base/MMIO hooks、actual P3 clocks/reset/AXI routing及整板PNR仍待後續。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才於新p3_boundary_query_003一次corrected query。板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

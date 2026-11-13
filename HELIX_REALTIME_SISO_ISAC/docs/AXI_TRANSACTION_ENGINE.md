@@ -1,5 +1,7 @@
 # AXI transaction engine 與 frozen completion 候選
 
+本文件記錄AXT1 engine階段；後續[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)已補上symbolic PS-facing frontend與fresh C→RTL→C路徑。下文「未整合」限制指本階段，physical MMIO／firmware與完整網路往返仍未完成。
+
 `axi_transaction_001` 完成22個RTL情境與32份24-word AXT1 bank；native decoder接受19份、拒絕13份。10筆交易直接連到既有FCG1 guard／原VHDL暫存器與RXR1 frontend，包含一筆SLVERR。六份timeout bank在遲到completion後仍保留失敗；另有protocol／reset隔離情境。這補上[HRC1](REGISTER_RPC.md)原先缺少的R/B觀察元件，但尚未提供PS端MMIO mailbox或fresh RPC backend，沒有實板／RF資格。
 
 ```mermaid
