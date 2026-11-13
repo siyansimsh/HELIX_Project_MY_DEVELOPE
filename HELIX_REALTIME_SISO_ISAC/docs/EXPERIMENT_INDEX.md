@@ -786,3 +786,30 @@ Worker執行archive來源，26個unit tests全部PASS。synthetic 1000-grid mode
 最終audit為`PASS_WITH_RECORDED_GENERATED_PATH_DEVIATION`：210／211 prior code hashes保持，唯一修改為checkpoint.py追蹤VHDL及外部RX依賴；97 reference pins、4個執行archives、15個matching tool terminals、325 registry rows均核對。80 shared hashes、6歷史descriptors、P3／guard／native binary維持，新RF／部署／板卡命令各0。
 
 首次IP generation在legacy `.tmp/...gen/sources_1/ip/{FIFO_SYM_OFFSET,FFT_SHIFT_FIFO}`寫入14檔／6,219,820 bytes；preimage UNKNOWN，不能證明有無覆寫，未刪除或猜測還原。修正版生成前檢查import後實際root，002與現版模擬只使用子專案內產物。原reference XCI／pinned sources未變；不得宣稱所有子專案外檔案未變。
+
+## RXM1 frame CDC／UDP-IP serializers／原SDK相容性（2026-11-13）
+
+方法與限制見[RXM1_TRANSPORT](RXM1_TRANSPORT.md)。16個SV情境含10fault／2legacy negative／4clock cases；同三份保存的synthetic-input reference RTL grids重用四次，共144個Ethernet frames、12份重組輸出，不能算12次RF acquisition。UDP／IPv4 checksum與原RXM1 bytes逐份核對；new acquisition／CRC evaluation各0。
+
+| 收據／範圍 | 本機結果路徑 | SHA-256 | Bytes |
+|---|---|---|---|
+| 20份transport sources audit | `results/rxm1_transport_source_001/TRANSPORT_SOURCE_AUDIT.json` | `c51c2b13d9b476469cd299706f5458e4f1d4c8ccd43fab6e81da55fb2ccb556c` | 16514 |
+| Host MTU唯讀快照／非fronthaul身份 | `results/rxm1_transport_source_001/HOST_LINKS.json` | `31638a830133917ee0c4dacb8e71322a99f309313dd23f61160e501f7ad5e194` | 1079 |
+| transport001 fixture compile FAILED | `results/rxm1_transport_001/RXM1_TRANSPORT_RECEIPT.json` | `f00a8c92cfe0f15a87908dad357a04b0863b00ca02a7b8906cee3bceecff29b7` | 22261 |
+| transport002 fixture compile FAILED | `results/rxm1_transport_002/RXM1_TRANSPORT_RECEIPT.json` | `840cf4d3d85b148433c6188b147a89e58d3417023e0d0edd3ded76f9e316e57d` | 22269 |
+| transport003 CDC8 PASS／legacy fixture deadline FAILED | `results/rxm1_transport_003/RXM1_TRANSPORT_RECEIPT.json` | `51c48317ad64f4d8ab7276e1ae42de53b22298bef3bd52655c5f1d2f0676735b` | 34240 |
+| transport004 16情境／144frames PASS | `results/rxm1_transport_004/RXM1_TRANSPORT_RECEIPT.json` | `a265f48ec7f43362049002534a1863d9286b83d10be842326c759ef12d5efb36` | 42096 |
+| checksum／bytes／3 distinct grids×4 cases／legacy negative | `results/rxm1_transport_004/CROSS_LANGUAGE.json` | `76a67c6206b602628c141ca58ea930c81a594165488d5044313589e56ac20c76` | 91497 |
+| OOC 4RAMB36＋1RAMB18／176LUT／286FF／2FDPE | `results/rxm1_transport_synth_001/TRANSPORT_SYNTH_RECEIPT.json` | `54b405ec4922dfbbe532bc91fc821b5805877387e519d070b7adc3b080f5b525` | 4636 |
+| compiled original SDK 4 loopback cases | `results/rxm1_sdk_compat_001/SDK_COMPAT_RECEIPT.json` | `b18e5b0ee55d3f4058ff9beb1b4b57a4f06bc872cf0cfc42c68d69cf93c6e463` | 14052 |
+| SDK負向相容性／單grid bytes核對 | `results/rxm1_sdk_compat_001/SDK_COMPATIBILITY.json` | `8db16350970499a6174d7cf270eb069ff06b40671e98fa7deff8ff696a323f26` | 1663 |
+| 300 Host／localhost regression | `results/HOST_NETWORK_TESTS_046.json` | `7cf1a816e187e621641e4a36a2383da2f59e021c7c9a8785c2095eba690e8145` | 252 |
+| 336 sources／342 terminal registry／17 witnesses audit | `results/RXM1_TRANSPORT_FINAL_AUDIT_001.json` | `c5c50c591b043a798946a61033fe34cd3793fd32bdfd6e5a8799b937ac6d8d7f` | 121964 |
+
+最大UDP payload8320／IPv48348／Ethernet8362 bytes（不含FCS）；Host link快照eth MTU1500，實際fronthaul介面UNKNOWN，未改NIC。cached register slice REG_CONFIG1與XCI0不符；原fragmenter負向比較輸出24768／24767 words、25／24包，與fixture兩grid輸入合併bytes皆不同，不推導部署或RF根因。
+
+原SDK send將8320重切為8192＋128；default receive為truncated；MSS8320單grid12包／98976 bytes完整，但一次收兩grid在7456-byte短尾包失敗，validated prefix91520、後續desynchronized。UBSan loopback helper不建構helix／control owner，原native binary及12TB／25ms gate保持。
+
+OOC為4 RAMB36E2＋1 RAMB18E2（4.5 tiles）／176LUT／286registers／2 INIT0 FDPE，沒有timing constraint／place／route或完整CDC qualification。最終audit核對5份執行archives、17個matching tool terminals、342 terminal registry rows；336目前sources及311／312 prior hashes保持，唯一prior code修改為checkpoint追蹤UDP依賴。80shared／6歷史descriptors／P3／guard／native保持，新RF／部署／板卡命令各0。
+
+前單元14份legacy路徑偏移生成檔的UNKNOWN preimages與post hashes仍保留，未猜測還原；本單元沒有IP regeneration或新的子專案外IP產物。

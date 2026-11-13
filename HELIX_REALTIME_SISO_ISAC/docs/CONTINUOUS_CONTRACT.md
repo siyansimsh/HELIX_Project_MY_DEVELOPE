@@ -35,3 +35,5 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 正式連續 RF 提案尚未 ready，沒有可執行 RF 入口或 claim。本輪不以「完整本機權限」擴大 RF 授權。
 
 [RX_METADATA.md](RX_METADATA.md)已保存14份來源pins與RXM1 pure Host候選：最多4-grid重組，packet／grid換序、duplicate、partial及未觀察grid分開，RF tick／phase assertions不自動授予qualification。1,000個synthetic grids僅驗Host bounded reassembly；[RXM1隔離producer](RXM1_RTL.md)已完成24個SV情境、13grids／156包與43 BRAM resource mapping；後續[reference RX72邊界](RX72_BOUNDARY.md)已核對原FFT／wrapper輸出與vendor FIFO models；下一步仍需實板clock-reset／metadata-preserving transport與整合CDC／timing，不能把synthetic-input reference模擬當成實板accepted-grid資格。
+
+新增transport進度：參見[RXM1_TRANSPORT](RXM1_TRANSPORT.md)。保存的reference RTL packets通過新frame CDC與原UDP/IP/Ethernet serializers，16情境／144 frames的checksum與bytes核對、5 RAM blocks／兩個INIT0 FDPE OOC mapping通過；實際SDK4個loopback cases確認連續多grid仍需新datagram owner。這尚未接完整producer／實際top、RX status bootstrap或實體socket；MTU／CDC／routed timing／RF時間及phase資格維持未完成。

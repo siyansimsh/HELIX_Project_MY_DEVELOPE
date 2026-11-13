@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Compile unmodified SDK UDP socket and verify loopback RXM1 compatibility boundaries."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+import shutil
+compiler=Path(shutil.which('g++'))
+tool_pins={'g++':dict(launcher=descriptor(compiler),binary=descriptor(compiler.resolve()))}
+compiler_support=[]
+for name in ['cc1plus','collect2','as','ld']:
+ location=subprocess.check_output([str(compiler),'-print-prog-name='+name],text=True).strip()
+ location=shutil.which(location) if '/' not in location else location
+ compiler_support.append(descriptor(Path(location)))
+vendor_library_pins=compiler_support
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+vendor_library_pins=compiler_support
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_SDK_SOCKET_COMPARISON',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_RXSDK_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+oracle=None;binding=None;binary=None;saved_inputs=[]
+try:
+ from helix_isac.transport.udp_reference import archive_reference
+ archive_reference(root);binding=descriptor(root/'UDP_REFERENCE_BINDING.json')
+ original=project/'results/rx72_boundary_004/CROSS_LANGUAGE.json';prior=load(original)
+ if prior['status']!='PASS':raise ValueError('completed reference outputs required')
+ wires=[checked(pin).read_bytes() for pin in prior['datagrams'][:24]]
+ saved_inputs=[descriptor(original),*prior['datagrams'][:24]]
+ for i,wire in enumerate(wires):atomic_bytes(root/f'input_{i}.bin',wire)
+ helper=root/'source_archive/tests/native/rxm1_sdk_compat.cpp';sdk=root/'reference_archive/lib/udp_transport.cpp'
+ compile_inputs=[descriptor(helper),descriptor(sdk),descriptor(root/'reference_archive/include/udp_transport.h')]
+ executable=root/'rxm1_sdk_compat'
+ execute('compile',[str(compiler),'-std=c++17','-O1','-g','-fsanitize=undefined','-fno-sanitize-recover=all','-pthread','-I',str(root/'reference_archive/include'),str(helper),str(sdk),'-o',str(executable)])
+ for pin in compile_inputs:checked(pin)
+ binary=descriptor(executable);tool_pins[executable.name]=dict(binary=binary)
+ output=execute('loopback',[str(executable),str(root)])
+ cases=[__import__('json').loads(line) for line in output.splitlines() if line.startswith('{')]
+ if len(cases)!=4 or [c['status'] for c in cases]!=['EXPECTED_RESEGMENTATION','truncated','complete','unexpected_datagram_size']:raise ValueError('SDK compatibility case denominator')
+ received=root/'SDK_SINGLE_GRID.bin'
+ if received.read_bytes()!=b''.join(wires[:12]):raise ValueError('SDK received bytes mismatch')
+ oracle=dict(status='PASS_SCOPED_NEGATIVE_COMPATIBILITY',cases=cases,received=descriptor(received),
+  scope='literal loopback with saved reference RTL datagrams and unmodified SDK UDP socket; no control/board owner',
+  software_undefined_behavior_sanitizer=True,header_identity_parsed_by_sdk=False,continuous_rxm1_supported_by_sdk=False,
+  physical_transport_qualified=False,hardware_accessed=False,rf_operations=0,new_acquisitions=0,crc_evaluated=False)
+ atomic_json(root/'SDK_COMPATIBILITY.json',oracle)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'SDK_COMPAT_RECEIPT.json',dict(schema='HELIX_RXM1_SDK_COMPAT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='four compiled unmodified SDK UDP socket cases; literal loopback only; saved synthetic reference RTL packets',
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=binding,tools=tool_pins,compiler_support=compiler_support,
+  commands=commands,compile_inputs=compile_inputs,binary=binary,saved_inputs=saved_inputs,
+  oracle=descriptor(root/'SDK_COMPATIBILITY.json') if oracle else None,owned_processes_after=tracked_processes(),
+  hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,native_binary_changed=False,native_limits_relaxed=False,
+  physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'SDK_COMPAT_RECEIPT.json')

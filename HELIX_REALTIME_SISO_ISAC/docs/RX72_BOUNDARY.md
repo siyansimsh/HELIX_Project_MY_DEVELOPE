@@ -97,3 +97,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-rx72-boundary \
 省略 `--vendor-fifos` 明確選behavioral comparison。Runner追蹤tool PID／namespace／start ticks，保存matching terminal；XSim在100us simulation chunks之間觀察cooperative stop，不能將尚未執行情境列CRC fail。沒有新增實板stop資格。
 
 下一步為metadata-preserving transport／RF→UDP clock與reset候選、可綁定的RX status bootstrap及physical socket adapter，再做整合CDC與routed timing。現有source trace只讓reference邊界具體化；實際top接線、source identity、physical transport、RF time／phase coherence、TX association與RD qualification仍未完成。Native12 TB／25ms gates及既有binary維持。
+
+新增transport進度：參見[RXM1_TRANSPORT](RXM1_TRANSPORT.md)。保存的reference RTL packets通過新frame CDC與原UDP/IP/Ethernet serializers，16情境／144 frames的checksum與bytes核對、5 RAM blocks／兩個INIT0 FDPE OOC mapping通過；實際SDK4個loopback cases確認連續多grid仍需新datagram owner。這尚未接完整producer／實際top、RX status bootstrap或實體socket；MTU／CDC／routed timing／RF時間及phase資格維持未完成。

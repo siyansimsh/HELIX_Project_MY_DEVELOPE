@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T09:55:21.454287+08:00；狀態：**ACTIVE**；generation：`20261113T095521_f5bf21ac`。
+更新：2026-11-13T10:25:17.293578+08:00；狀態：**ACTIVE**；generation：`20261113T102517_e112aebe`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz SISO ISAC：reference RX72邊界已驗證，接續metadata-preserving transport／RX status bootstrap
+目前目標：Exact4.900 GHz／30kHz SISO ISAC：RXM1 frame transport已隔離驗證，接續coherent RX status bootstrap與datagram socket owner
 
 已完成：
 
@@ -147,6 +147,13 @@
 - 舊behavioral與vendor model各自完整PASS；相同ordered input368640 beats，24／24 grids內容不同，總2,258,446 bytes差異但first export cycles相同，只屬模擬model比較
 - RX72完整289／289 Host／localhost network PASS；312目前sources、210 prior hashes保持／checkpoint.py明示依賴追蹤修改、97reference pins、4archives、15matching tool witnesses與325terminal registry rows核對。80shared／6歷史descriptors／P3／guard／native維持
 - 首次IP生成14檔／6,219,820 bytes偏移到legacy .tmp/...gen，preimage UNKNOWN且不猜還原；完整post hashes保留。002改import_ip與實際generation root guard，最終audit以PASS_WITH_RECORDED_GENERATED_PATH_DEVIATION記錄例外；新RF／部署／板卡命令各0
+- RX72 reference fullFFT／vendor FIFO邊界本機恢復commit a82c8aadcc654d90b5022da8ac31a6548e2176d4 已保存，沒有push；postcommit checkpoint／source／HEAD刷新，繼續獨立transport／RX status整合，整體goal仍ACTIVE
+- Transport source audit pin20份UDP／frame FIFO／legacy fragmenter／SDK sources；保存唯讀Host MTU snapshot。cached register slice REG_CONFIG1與XCI REG_CONFIG0不符，分開記錄，不當作部署身份。
+- 新rxm1_datagram_cdc保留data／keep／LAST／bad-frame跨域，完整packet前不輸出，fatal不autoheal，兩方向停鐘短reset pulse亦留取消事件；現版10fault＋2legacy negative＋4clock cases共16通過
+- 三份保存的reference RTL grids／36個datagrams各通過4個clock-stall cases；144個Ethernet frames的IPv4／UDP長度與checksum、原RXM1 bytes逐份一致，Host每case反序三grid重組通過。12份輸出只重用3份synthetic reference grids，新acquisition／CRC各0
+- CDC OOC resource mapping為4RAMB36E2＋1RAMB18E2（4.5tiles）／176LUT／286registers／0latch，兩個reset事件均INIT0 FDPE並接PRE；只屬unconstrained resource synthesis，沒有timing／完整CDC資格
+- UBSan編譯原udp_socket實測4個literal-loopback traffic cases：8320送出重切8192＋128；default接收truncated；MSS8320單grid98976 bytes完整；兩grid一次收在7456短尾失敗／prefix91520，後續desynchronized且0新consumed；SDK／native binary不改
+- 完整300／300 Host／localhost regression PASS；336目前sources、311 prior hashes保持／checkpoint依賴追蹤修改、20transport source pins、5archives、17matching witnesses及342terminal registry rows核對。80shared／6歷史descriptors／P3／guard／native保持，新RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -332,6 +339,18 @@
 - 289 Host／localhost tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_045.json`
 - Auditor Tcl echo counting失敗紀錄：AUDITOR_ASSERTION_FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_validation_001/AUDIT_ATTEMPT_001.json`
 - RX72來源／terminal最終audit含path exception：PASS_WITH_RECORDED_GENERATED_PATH_DEVIATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RX72_BOUNDARY_FINAL_AUDIT_001.json`
+- Transport20份source audit：SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_source_001/TRANSPORT_SOURCE_AUDIT.json`
+- Host link MTU snapshot：SNAPSHOT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_source_001/HOST_LINKS.json`
+- Transport001 compile：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_001/RXM1_TRANSPORT_RECEIPT.json`
+- Transport002 compile：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_002/RXM1_TRANSPORT_RECEIPT.json`
+- Transport003 partial CDC／legacy fixture：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_003/RXM1_TRANSPORT_RECEIPT.json`
+- Transport004 16cases／144frames：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_004/RXM1_TRANSPORT_RECEIPT.json`
+- Transport checksum／bytes／legacy negative：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_004/CROSS_LANGUAGE.json`
+- Transport OOC RAM／FDPE mapping：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_synth_001/TRANSPORT_SYNTH_RECEIPT.json`
+- Compiled original SDK 4loopback cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_sdk_compat_001/SDK_COMPAT_RECEIPT.json`
+- SDK negative compatibility oracle：PASS_SCOPED_NEGATIVE_COMPATIBILITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_sdk_compat_001/SDK_COMPATIBILITY.json`
+- 300 Host／localhost tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_046.json`
+- Transport source／process final audit：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXM1_TRANSPORT_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -341,20 +360,23 @@
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- RXM1已接pinned reference RX72 full FFT／wrapper與vendor FIFO的單clock隔離模擬；實際top／ADC／fronthaul、RFDC完整CDC／routed timing、sample／phase lineage與實體transport未合格。data-aided mapping／coherence／leakage-range校準／OTA video／fan RD及RF metrics未驗收
+- RXM1 reference full FFT／wrapper、producer與frame CDC／UDP-IP serializers各已隔離驗證，但尚未形成同一份完整top／ADC／fronthaul部署候選。RFDC完整CDC／routed timing、sample／phase lineage、實體transport、data-aided mapping／coherence／校準／OTA video／fan RD及RF metrics未驗收
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 - C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
 - ISQ1 metadata cookie不隨TX soft reset清除；symbolic frontend現已提供coherent frozen last-cookie／core ACK nonce，實板binding與address map／transport尚未整合或合格。不能由Host clock或舊檔名猜測，也不授權RF或恢復舊TX狀態
 - Register adapter Trace保留backend raw／mask／batch replies，Reader receipt另有delivered mask；整合caller須合併保存，尚無durable實體transport receipt或blocking SDK callback deadline資格。AXI reset policy仍需核對實體reset tree
-- RXM1 reference export／Host／single-clock producer已驗證，但未接實板top／SDK sockets／native／Dashboard。128-byte header使full UDP payload成8320 bytes，UDP stack／MTU／buffer與checksum資格待做；tick anchor到DMRS symbol2及sync／phase來源待核對；first_sequence實體bootstrap不存在，不能猜Host ordinal
+- RXM1 frame CDC／UDP-IP serialization已驗證，原SDK4個compiled loopback cases確認僅調MSS不支援連續多grid。仍需datagram-aware socket owner／native／Dashboard整合、可觀察的first_sequence bootstrap／retained status、實體endpoint／MTU／buffer／checksum資格；tick anchor到DMRS symbol2及sync／phase來源待核對，不能猜Host ordinal
 - RXM1 caller須在poll與feed前先expire並保存events；389760為4-grid retained payload，不是RSS或端到端memory peak，output queue仍需獨立有界。whole grid未觀察不等於12個UDP packets丟失，CRC與掉包位置仍未評估；timestamp及CFO scale的reference缺口未修改共用程式
 - Reference SOF／whole-grid LAST已由未修改的full FFT／wrapper產生，SC1..870／symbol1..14與I0,I1,Q0,Q1 marker bytes已核對；tap只觀察paired joint acceptance。profile_ok目前是TB assertion，實際寄存器變更／phase-event frontend未接；controlled buffer wr_en與rx_init gating仍可能阻止preservation。不同clock net名不證明async；component43BRAM仍只是舊producer resource mapping，沒有新整合CDC／timing資格
 - RXM1已完成的capture banks可在後續source fault／quiet reset下按舊identity drain；wire geometry COMPLETE不表示campaign healthy，physical owner須共同檢查retained status。RX status bootstrap／matching fault snapshot、AXIS reset取消ledger與partial RAM readback未整合或合格；實際phase-event observer亦未完成
 - IP generation 001 曾將14份生成檔寫入子專案外 legacy .tmp/...gen；preimage UNKNOWN，保留post hashes且未刪除／猜測還原，詳見 rx72_vendor_fifos_001/GENERATED_PATH_DEVIATION.json。002已用import_ip與generation root guard修正。
 - 舊behavioral FIFO depth512／1024 registered read與XCI vendor256／2048 FWFT不等價；同ordered stimulus的24／24 output grids內容不同。兩份PASS分層保存，不據此推論RF根因／delay／sample loss，FFT數值尚未對MATLAB equivalence。
+- RXM1 max UDP payload8320／IPv4 total8348／Ethernet withoutFCS8362；Host快照乙太MTU1500，實際fronthaul介面UNKNOWN，未改NIC。Legacy packet_fragmentation重建TLAST，cached REG_CONFIG1實際負向觀察輸出beat較輸入多；不推論deployed或RF根因。
+- transport001／002 fixture宣告順序compile FAILED；003初版CDC8情境通過但legacy negative fixture錯誤等待相同word count導致deadline FAILED。004修正fixture並加入停鐘短reset events，10fault＋2legacy＋4clock共16情境完整PASS；各失敗及未開始情境原位保留，沒有CRC evaluation。
+- CDC resource synthesis為4RAMB36E2＋1RAMB18E2／176LUT／286FF／2 INIT0 FDPE；原FIFO只見SHREG_EXTRACT類attrs，尚無此整合的Gray-bus max-delay／skew、synchronizer placement、reset pulse width／CDC report或routed timing資格。s_committed／m_delivered留在各自domain，尚無coherent硬體snapshot／RX bootstrap；m_delivered不是wire或Host到達確認。
 
-下一個安全動作：讀RX72_BOUNDARY.md與RX72_BOUNDARY_FINAL_AUDIT_001.json，先做隔離metadata-preserving RF→UDP clock／reset／transport候選與RX status bootstrap；釐清實際SDK／UDP MTU及socket契約，再整合CDC／routed timing。不要重跑已完成RF、部署或繼承授權；先完成目前whitelist commit與postcommit resume-check。
+下一個安全動作：完成本輪whitelist本機commit與postcommit恢復核對；再讀RXM1_TRANSPORT.md，設計可綁nonce／epoch／first sequence／retained faults的coherent RX status bootstrap與datagram-aware bounded socket owner。保留完整producer/top、endpoint／MTU、CDC constraints／routed timing及RF時間/phase後續資格；不重跑RF、不部署、不中途修改NIC。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

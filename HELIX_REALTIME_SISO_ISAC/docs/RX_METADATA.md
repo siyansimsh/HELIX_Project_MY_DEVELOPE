@@ -85,3 +85,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-rxm1 \
 Host-only階段的完整回歸`HOST_NETWORK_TESTS_043.json`為272/272 PASS。`RXM1_FINAL_AUDIT_002.json`核對14份RX sources、所有201個prior source hashes未變、當時206 source hashes、293 registry rows皆terminal、1個matching QA child witness、80 shared hashes／6歷史descriptors與原native binary。收據SHA見[EXPERIMENT_INDEX](EXPERIMENT_INDEX.md)。
 
 版本保留：`rxm1_host_001`有26 cases／`HOST_NETWORK_TESTS_042`271項；002有27 cases，新增constructed telemetry counter耗盡時整批退休的atomic precheck，避免同次返回的前段events被丟失。counter seed不是實際MAX64次流量；舊來源archive與收據不追補成新版。
+
+新增transport進度：參見[RXM1_TRANSPORT](RXM1_TRANSPORT.md)。保存的reference RTL packets通過新frame CDC與原UDP/IP/Ethernet serializers，16情境／144 frames的checksum與bytes核對、5 RAM blocks／兩個INIT0 FDPE OOC mapping通過；實際SDK4個loopback cases確認連續多grid仍需新datagram owner。這尚未接完整producer／實際top、RX status bootstrap或實體socket；MTU／CDC／routed timing／RF時間及phase資格維持未完成。

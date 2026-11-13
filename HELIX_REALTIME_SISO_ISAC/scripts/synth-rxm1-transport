@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Isolated datagram CDC resource / async reset-event mapping synthesis; no timing or hardware."""
+from pathlib import Path
+import argparse,fcntl,subprocess,sys,time
+p=Path(__file__).resolve().parents[1];sys.path[:0]=[str(p/'src'),str(p.parent)]
+from helix_isac.storage import PROJECT,atomic_bytes,atomic_json,descriptor,checked,load
+from helix_isac.processes import tracked_processes,process_identity,publish_terminal
+from helix_isac.cli import save_current
+ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True);a=ap.parse_args();root=a.root.resolve()
+if root.exists() or not root.is_relative_to(PROJECT/'results') or tracked_processes():raise ValueError('fresh root and no owned actors required')
+root.mkdir(parents=True);source=PROJECT/'src/helix_isac/transport/rtl/rxm1_datagram_cdc.sv';archived=root/source.name;atomic_bytes(archived,source.read_bytes())
+source_pin=descriptor(source);archive_pin=descriptor(archived);runner_pin=descriptor(Path(__file__).resolve())
+reference=PROJECT.parent/'fpga/IP_REPO/udp_stack_1_0/hdl/axis_async_fifo.v'
+from helix_isac.transport.udp_reference import REFERENCE_INPUTS
+if descriptor(reference)['sha256']!=REFERENCE_INPUTS[str(reference.relative_to(PROJECT.parent))]:raise ValueError('FIFO reference changed')
+reference_archive=root/reference.name;atomic_bytes(reference_archive,reference.read_bytes())
+reference_pin=descriptor(reference);reference_archive_pin=descriptor(reference_archive)
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2');tool={k:descriptor(v) for k,v in dict(launcher=toolroot/'bin/vivado',binary=toolroot/'bin/unwrapped/lnx64.o/vivado').items()}
+script=root/'synth.tcl'
+atomic_bytes(script,('set_param general.maxThreads 2\n'+f'read_verilog -sv {{{reference_archive}}} {{{archived}}}\n'+
+ 'synth_design -top rxm1_datagram_cdc -part xczu48dr-fsvg1517-2-e -mode out_of_context -flatten_hierarchy none\n'+
+ f'report_utilization -file {{{root}/UTILIZATION.rpt}}\n'+f'write_checkpoint -force {{{root}/rxm1_synth.dcp}}\n'+
+ 'set nram [llength [get_cells -hier -filter {REF_NAME =~ RAMB*}]]\n'+
+ f'set f [open {{{root}/RAM_COUNT.txt}} w];puts $f $nram;close $f\n'+
+ f'set f [open {{{root}/ASYNC_EVENT_CELLS.tsv}} w]\n'+
+ 'puts $f "cell type init async_pin net"\n'+
+ 'foreach cell [get_cells -hier -filter {NAME =~ *reset_event_reg}] {\n'+
+ ' set pin [get_pins -quiet $cell/PRE]\n'+
+ ' puts $f "$cell [get_property REF_NAME $cell] [get_property INIT $cell] $pin [get_nets -quiet -of_objects $pin]"\n'+
+ '}\nclose $f\nexit\n').encode())
+argv=[tool['launcher']['path'],'-mode','batch','-nolog','-nojournal','-source',str(script)]
+atomic_json(root/'COMMAND.json',dict(argv=argv,cwd=str(root)))
+epoch=time.monotonic_ns();record=None;failure=None;code=None;stopped=False
+def stopping():
+ marker=PROJECT/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+try:
+ for pin in [source_pin,archive_pin,reference_pin,reference_archive_pin,runner_pin,*tool.values()]:checked(pin)
+ with (root/'stdout').open('xb') as out,(root/'stderr').open('xb') as err:
+  with (PROJECT/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before synthesis admission')
+   child=subprocess.Popen(argv,cwd=root,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(root),kind='HOST_RXM1_TRANSPORT_SYNTHESIS',hardware_accessed=False)
+   registry=PROJECT/f'state/runtime/PROCESS_RXUDP_SYNTH_{child.pid}_{epoch}.json';atomic_json(root/'PROCESS.json',record);atomic_json(registry,record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ for pin in [source_pin,archive_pin,reference_pin,reference_archive_pin,runner_pin,*tool.values()]:checked(pin)
+ stopped=stopping()
+ if code:raise RuntimeError('component synthesis failed; inspect tool logs')
+ if not (root/'rxm1_synth.dcp').exists() or int((root/'RAM_COUNT.txt').read_text())<=0:raise ValueError('no checkpoint / inferred block RAM')
+ rows=[line.split() for line in (root/'ASYNC_EVENT_CELLS.tsv').read_text().splitlines()[1:]]
+ if len(rows)!=2 or any(len(x)!=5 or x[1]!='FDPE' or x[2] not in ["1'b0","1'h0",'0'] or not x[3].endswith('/PRE') for x in rows):raise ValueError('two retained async-preset event flops with INIT0 required')
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ result=dict(schema='HELIX_RXM1_TRANSPORT_SYNTH_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='non-project OOC resource and async-event FDPE mapping synthesis; unconstrained clocks; no timing or full CDC qualification',reference=reference_pin,reference_archive=reference_archive_pin,source=source_pin,archive=archive_pin,runner=runner_pin,tools=tool,
+  command=descriptor(root/'COMMAND.json'),tcl=descriptor(script),stdout=descriptor(root/'stdout') if (root/'stdout').exists() else None,
+  stderr=descriptor(root/'stderr') if (root/'stderr').exists() else None,returncode=code,
+  process=descriptor(root/'PROCESS.json') if record else None,terminal=descriptor(root/'PROCESS_TERMINAL.json') if record else None,
+  outputs=[descriptor(root/name) for name in ['UTILIZATION.rpt','RAM_COUNT.txt','ASYNC_EVENT_CELLS.tsv','rxm1_synth.dcp'] if (root/name).exists()],
+  owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,project_integrated=False,full_cdc_qualified=False,routed_timing_qualified=False,native_binary_changed=False)
+ atomic_json(root/'TRANSPORT_SYNTH_RECEIPT.json',result);save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'TRANSPORT_SYNTH_RECEIPT.json')

@@ -71,3 +71,5 @@ Synthesis保留constant keep、移除temporary accumulator、parallel criteria�
 後續reference full-FFT／vendor-FIFO邊界模擬見[RX72_BOUNDARY](RX72_BOUNDARY.md)。下一步補metadata-preserving clock／reset／transport候選、可綁定的RX status bootstrap與socket接收候選，再做整合CDC／timing；RF time／phase lineage及RD qualification仍獨立未完成。沒有新實板入口或RF命令。
 
 現版`HOST_NETWORK_TESTS_044.json`為280/280 PASS；`RXM1_RTL_FINAL_AUDIT_001.json`核對5組執行archives、17個matching child witnesses、310 registry rows皆terminal、211目前source hashes與206個prior hashes未變。80 shared hashes、6歷史descriptors及原native binary保持；SHA與版本分母見[EXPERIMENT_INDEX](EXPERIMENT_INDEX.md)。
+
+新增transport進度：參見[RXM1_TRANSPORT](RXM1_TRANSPORT.md)。保存的reference RTL packets通過新frame CDC與原UDP/IP/Ethernet serializers，16情境／144 frames的checksum與bytes核對、5 RAM blocks／兩個INIT0 FDPE OOC mapping通過；實際SDK4個loopback cases確認連續多grid仍需新datagram owner。這尚未接完整producer／實際top、RX status bootstrap或實體socket；MTU／CDC／routed timing／RF時間及phase資格維持未完成。
