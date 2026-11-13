@@ -1105,3 +1105,19 @@ Fresh synthetic FCG1/full FFT/RXR1/serializer/owner/original MAC simulation. Det
 | [Final source/process audit002](../results/CONFIGURED_MAC_FINAL_AUDIT_002.json) | PASS427sources /582terminal /6matching owned waits | 79130 | `0299dec91e1feffb70653cede641378b251447cdd9ffcfcdc74dff84550cf66a` |
 | [Final current source seal002](../results/configured_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json) | Host066 pre/post pins; actual XSim archive separately retained | 192909 | `d8d091056e40f52a650428e9c8d521d1bc2b893326c8756862267ed1e5db0887` |
 | [Proposed staged board validation](../results/configured_mac_validation_001/BOARD_VALIDATION_PLAN_001.json) | PROPOSED_NOT_READY_FOR_BOARD; no authority | 3933 | `8a98f9c8adf52554bf4ee0c9b017145958e1ddd8b4ad2574712b6556536ec7ce` |
+
+## Full configured FFT and original TX/RX MAC OOC
+
+One synthesis; two same-DCP reviews; no new XSim/CRC/RF. Post-mapping query failures preserved while complete inventory/type/INIT stays identical. Details: [FULL_MAC_XGMII_SYNTHESIS.md](FULL_MAC_XGMII_SYNTHESIS.md). Reference PHY clocks differ from the one-clock model; physical identity, routing and RF remain unqualified.
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Complete mapping with retained post-DCP query failure](../results/configured_mac_synth_001/CONFIGURED_MAC_SYNTH_RECEIPT.json) | FAILED postcheck; actual full resource DCP retained | 52171 | `b9d3d6e86721c4b792bd3e96a2f906992edb1bcc2f8865ccd39131eba6d27280` |
+| [First same-DCP diagnostic review](../results/configured_mac_cdc_review_001/FULL_MAC_DCP_REVIEW.json) | FAILED unused hierarchy clock alias check;372partial net witnesses | 5009 | `3aefc4c245fd88006754d5b6656c08a33fb6b801ddd564f3f2e6c07b0a05fae1` |
+| [Completed same-DCP scoped review](../results/configured_mac_cdc_review_002/FULL_MAC_DCP_REVIEW.json) | PASS371nets /1254C-pins /1949sources /2374destinations | 13917 | `de2973d59c9c7beadc194cc6591ffcb9341b65b669ba1e5e751d8bdecc68dd78` |
+| [Mapped resources and INIT/warnings](../results/configured_mac_synth_validation_001/FULL_MAC_MAPPING_SUMMARY_001.json) | 15799LUT /30753FF /74BRAM /36DSP;14warnings retained | 48335 | `c20f2f41f8ede35ed80386ec55a2648dc87e18dffd7af79f03eb23fc0614e90c` |
+| [Reference versus model MAC clocks](../results/configured_mac_synth_validation_001/MAC_CLOCK_BOUNDARY_CONTRACT_001.json) | Actual P3 relationship UNKNOWN; native TERM/error CDC contract needed | 2560 | `ad600ae8fda4d473d14faf62f20a6b175ad4ad2252c6d1eaf353abaf0970f816` |
+| [User-requested .gen inspection](../results/configured_mac_synth_validation_001/P3_GEN_INSPECTION_001.json) | 9XML sd_fec@2018.04;186project gen files /noDCP,HWH; block not resolved | 13608 | `3784ed73a4fa3dee02113178e28be71e7c933c037b3a45248188e7682eb4318b` |
+| [Host regression067](../results/HOST_NETWORK_TESTS_067.json) | PASS473/473 exact pre/post431 source map | 252 | `f31a827846df7972055738d531dff3db1a89a73d2d11d644e2a1ea74942dec55` |
+| [Full MAC final source/process audit](../results/FULL_MAC_SYNTH_FINAL_AUDIT_001.json) | PASS431sources /588terminal /6matching waits | 87745 | `2211beff3ea49d9587ef351aa63a19ac21e7b528c539b6e471bb4954973002b2` |
+| [Final full MAC source seal](../results/configured_mac_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json) | Actual synthesis/review method versions separately archived | 197453 | `4d1244ae6c2b0110736207a20bd3a1ae43b66ebf712b189c4fb3a05958dcdc09` |

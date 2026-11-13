@@ -13,8 +13,11 @@ from helix_isac.transport.synthesis import execute,tcl_prologue,reports,TOOLROOT
 ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True)
 ap.add_argument('--standby-before-archive',action='store_true');ap.add_argument('--standby-after-read',action='store_true')
 ap.add_argument('--configured',action='store_true',help='map FCG1 vendor converter, guard/reset adapter and full RX at 100MHz control')
+ap.add_argument('--mac-xgmii',action='store_true',help='include full configured RX, owner/deadlines and original TX/RX MAC; one model UDP clock, external RX Ethernet interface')
 ap.add_argument('--converter-receipt',type=Path,default=PROJECT/'results/fft_config_ip_001/FFT_CONFIG_IP_RECEIPT.json')
-a=ap.parse_args();root=a.root.resolve();owner=admit(root,Path(__file__),started_ns=started_ns)
+a=ap.parse_args()
+if a.mac_xgmii and not a.configured:ap.error('--mac-xgmii requires --configured')
+root=a.root.resolve();owner=admit(root,Path(__file__),started_ns=started_ns)
 if a.standby_before_archive:owner.standby()
 owner.archive(source_identity());owner.check_stop()
 from helix_isac.transport.rx72_reference import archive_reference as rx_archive
@@ -42,7 +45,13 @@ rtl=root/'source_archive/src/helix_isac/transport/rtl'
 vendor=TOOLROOT/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv';vtarget=root/vendor.name;atomic_bytes(vtarget,vendor.read_bytes())
 names=['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv','rxs1_register_frontend.sv','rxs1_register_candidate.sv','rx72_grid_tap.sv','rxm1_eth_egress.sv','rx72_full_path_candidate.sv']
 if a.configured:names+=['fft_config_guard.sv','fft_config_bridge.sv','rx72_configured_path_candidate.sv']
-sv=[*udp[:6],*[rtl/n for n in names]];pins=[descriptor(x) for x in [*hdl,*sv,*configs,vendor,vtarget]]
+mac_reference=None;mac_files=[]
+if a.mac_xgmii:
+ from helix_isac.transport.platform_reference import archive_reference as mac_archive
+ mac_files=mac_archive(root);mac_reference=descriptor(root/'PLATFORM_REFERENCE_BINDING.json')
+ mac_files=[x for x in mac_files if x.name not in {item.name for item in udp[:6]}]
+ names=[n for n in names if n not in ['rx72_full_path_candidate.sv','rx72_configured_path_candidate.sv']]+['rxm1_mac_boundary.sv','rxr1_mac_path_candidate.sv','rx72_mac_path_candidate.sv','rx72_configured_mac_candidate.sv','rx72_configured_mac_xgmii_candidate.sv']
+sv=[*udp[:6],*mac_files,*[rtl/n for n in names]];pins=[descriptor(x) for x in [*hdl,*sv,*configs,vendor,vtarget]]
 if converter_pin:pins.extend([converter_pin,converter_xci_pin])
 body=tcl_prologue(root,owner.epoch,standby_after_read=a.standby_after_read)
 body+=f'create_project full_rx_ooc {{{root}/project}} -part xczu48dr-fsvg1517-2-e\nset_property target_language VHDL [current_project]\n'
@@ -78,13 +87,17 @@ if a.configured:
  body+='foreach name {PROTOCOL READ_WRITE_MODE ADDR_WIDTH DATA_WIDTH ACLK_ASYNC SYNCHRONIZATION_STAGES} {puts $f "$name [get_property CONFIG.$name [get_ips helix_fft_cfg_cc]]"};close $f\n'
 for path in hdl:body+=f'read_vhdl -vhdl2008 {{{path}}}\n'
 body+='read_verilog -sv '+' '.join('{'+str(x)+'}' for x in sv)+'\nhelix_after_read\nhelix_phase before_synthesis\n'
-top='rx72_configured_path_candidate' if a.configured else 'rx72_full_path_candidate'
-checkpoint='configured_rx_synth.dcp' if a.configured else 'full_rx_synth.dcp'
+top='rx72_configured_mac_xgmii_candidate' if a.mac_xgmii else ('rx72_configured_path_candidate' if a.configured else 'rx72_full_path_candidate')
+checkpoint='configured_mac_synth.dcp' if a.mac_xgmii else ('configured_rx_synth.dcp' if a.configured else 'full_rx_synth.dcp')
 control_period=10 if a.configured else 10.6
 body+=f'synth_design -top {top} -part xczu48dr-fsvg1517-2-e -mode out_of_context -flatten_hierarchy none\nhelix_phase after_synthesis\n'
 body+=f'create_clock -name rf_model -period 4.069010416 [get_ports rf_clk]\ncreate_clock -name udp_model -period 6.4 [get_ports udp_clk]\ncreate_clock -name ctrl_model -period {control_period} [get_ports ctrl_clk]\n'
 if not a.configured:body+='set_clock_groups -asynchronous -group [get_clocks rf_model] -group [get_clocks udp_model] -group [get_clocks ctrl_model]\n'
-body+=reports(root,checkpoint)
+if a.mac_xgmii:
+ from helix_isac.transport.full_mac_synthesis import mapped_connections
+ pins.append(descriptor(PROJECT/'src/helix_isac/transport/full_mac_synthesis.py'))
+ body+=reports(root,checkpoint).replace('helix_phase complete\n',mapped_connections()+'\nhelix_phase complete\n')
+else:body+=reports(root,checkpoint)
 r=execute(owner,body,pins);status=r['status'];failure=r['failure']
 if status=='TOOL_COMPLETED':
  try:
@@ -98,11 +111,14 @@ if status=='TOOL_COMPLETED':
    if values!=dict(PROTOCOL='AXI4LITE',READ_WRITE_MODE='READ_WRITE',ADDR_WIDTH='12',DATA_WIDTH='32',ACLK_ASYNC='1',SYNCHRONIZATION_STAGES='3'):raise ValueError('converter configuration differs')
    cells=[line.split() for line in (root/'CELL_INVENTORY.tsv').read_text().splitlines()[1:]]
    events=[row for row in cells if row[1:]==['FDPE',"1'b0"]]
-   if len(events)!=10:raise ValueError('ten retained full-path and FCG1 INIT0 events required')
+   if not a.mac_xgmii and len(events)!=10:raise ValueError('ten retained full-path and FCG1 INIT0 events required')
+   if a.mac_xgmii:
+    from helix_isac.transport.full_mac_synthesis import verify_mapping
+    verify_mapping(root)
   status='RESOURCE_PASS_CDC_REVIEW_REQUIRED'
  except Exception as error:status='FAILED';failure=f'{type(error).__name__}: {error}'
-result=dict(schema='HELIX_CONFIGURED_RX_SYNTH_V1' if a.configured else 'HELIX_FULL_RX_SYNTH_V1',status=status,failure=failure,top=top,
- scope='full reference FFT plus pinned vendor FIFO synthesis targets, RXS1 and shared Ethernet OOC under model clocks; no physical qualification',
+result=dict(schema='HELIX_CONFIGURED_MAC_SYNTH_V1' if a.mac_xgmii else ('HELIX_CONFIGURED_RX_SYNTH_V1' if a.configured else 'HELIX_FULL_RX_SYNTH_V1'),status=status,failure=failure,top=top,
+ scope=('full FCG1/original FFT/RXR1/serializer/owner plus original TX/RX MAC under one model UDP clock; RX Ethernet exposed; no PHY or physical qualification' if a.mac_xgmii else 'full reference FFT plus pinned vendor FIFO synthesis targets, RXS1 and shared Ethernet OOC under model clocks; no physical qualification'),mac_reference=mac_reference,original_mac_included=a.mac_xgmii,mac_clock_model='one UDP clock for logic/TX/RX' if a.mac_xgmii else None,
  source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),rx_reference=descriptor(root/'REFERENCE_BINDING.json'),udp_reference=descriptor(root/'UDP_REFERENCE_BINDING.json'),ip_inputs=descriptor(root/'IP_INPUTS.json'),
  compile_files=[descriptor(x) for x in [*hdl,*sv]],vendor_xpm=dict(original=descriptor(vendor),archive=descriptor(vtarget),loading='project XPM_CDC library; not an additional read_verilog definition'),tool_execution=r,
  generated_ip_files=[descriptor(x) for x in sorted((root/'project').rglob('*')) if x.is_file() and x.suffix in ['.v','.vhd','.xci','.xdc','.dcp']],
@@ -111,7 +127,7 @@ result=dict(schema='HELIX_CONFIGURED_RX_SYNTH_V1' if a.configured else 'HELIX_FU
  configured=a.configured,converter_generation_receipt=converter_pin,converter_xci=converter_xci_pin,blanket_clock_groups_applied=not a.configured,
  model_clock_periods_ns=dict(rf=4.069010416,udp=6.4,control=control_period),physical_clock_binding=False,project_integrated=False,
  full_cdc_qualified=False,routed_timing_qualified=False,physical_transport_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False)
-receipt='CONFIGURED_RX_SYNTH_RECEIPT.json' if a.configured else 'FULL_RX_SYNTH_RECEIPT.json'
+receipt='CONFIGURED_MAC_SYNTH_RECEIPT.json' if a.mac_xgmii else ('CONFIGURED_RX_SYNTH_RECEIPT.json' if a.configured else 'FULL_RX_SYNTH_RECEIPT.json')
 atomic_json(root/receipt,result);owner.finish('PASS' if status=='RESOURCE_PASS_CDC_REVIEW_REQUIRED' else status,failure);save_current()
 if status=='FAILED':raise SystemExit(1)
 print(root/receipt)

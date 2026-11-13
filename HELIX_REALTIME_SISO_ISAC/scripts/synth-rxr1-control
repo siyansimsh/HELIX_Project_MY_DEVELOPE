@@ -17,11 +17,17 @@ ap.add_argument('--review-configured-receipt',type=Path,help='review the pinned 
 ap.add_argument('--inspect-platform-receipt',type=Path,help='read-only boundary query of a pinned P3 routed DCP; no synthesis')
 ap.add_argument('--mac-path',action='store_true',help='synthesize RXR1/serializer/MAC-owner composition; original MAC remains external')
 ap.add_argument('--review-mac-receipt',type=Path,help='review the same pinned MAC-owner OOC DCP without resynthesis')
+ap.add_argument('--review-full-mac-receipt',type=Path,help='review same full configured FFT/MAC mapped DCP; no resynthesis, permits retained post-DCP scalar/vector pin-query failure')
 ap.add_argument('--standby-after-read',action='store_true');a=ap.parse_args();root=a.root.resolve()
-if sum(bool(x) for x in [a.review_full_receipt,a.review_configured_receipt,a.inspect_platform_receipt,a.mac_path,a.review_mac_receipt])>1:raise ValueError('select one synthesis or DCP review scope')
+if sum(bool(x) for x in [a.review_full_receipt,a.review_configured_receipt,a.inspect_platform_receipt,a.mac_path,a.review_mac_receipt,a.review_full_mac_receipt])>1:raise ValueError('select one synthesis or DCP review scope')
 owner=admit(root,Path(__file__),started_ns=started_ns)
 if a.standby_before_archive:owner.standby()
 owner.archive(source_identity());owner.check_stop()
+if a.review_full_mac_receipt:
+ from helix_isac.transport.full_mac_synthesis import review
+ status=review(owner,a.review_full_mac_receipt,standby_after_read=a.standby_after_read)
+ if status=='FAILED':raise SystemExit(1)
+ print(root/'FULL_MAC_DCP_REVIEW.json');raise SystemExit(0)
 if a.review_mac_receipt:
  from helix_isac.transport.mac_owner_synthesis import review
  status=review(owner,a.review_mac_receipt,standby_after_read=a.standby_after_read)

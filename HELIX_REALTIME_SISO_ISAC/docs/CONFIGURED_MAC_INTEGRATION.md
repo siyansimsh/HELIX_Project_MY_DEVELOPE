@@ -28,7 +28,7 @@
 
 ## 是否需要上板
 
-需要。這次補齊同次離線整合，仍未驗證實際RFSoC clocks/reset、10GbE link／MTU、physical SDK/base map、sample供料連續性與RF時間／相位。原native binary、12TB／25ms gates保持，continuous RF video與實體手機／fan RD尚未完成。既有 component/configured OOC不是這個新增完整MAC composition的synthesis或routed資格。
+需要。這次補齊同次離線整合，仍未驗證實際RFSoC clocks/reset、10GbE link／MTU、physical SDK/base map、sample供料連續性與RF時間／相位。原native binary、12TB／25ms gates保持，continuous RF video與實體手機／fan RD尚未完成。後續[完整MAC OOC／scoped review](FULL_MAC_XGMII_SYNTHESIS.md)已補上新XGMII wrapper的mapping；model clocks仍不授予physical／routed資格。
 
 可審查的階段方案在 `results/configured_mac_validation_001/BOARD_VALIDATION_PLAN_001.json`：
 
@@ -37,4 +37,4 @@
 3. 候選與操作方案可審查後，取得當次明確授權，先做不發RF的板卡clock/reset/register/transport驗證。
 4. 另以明確時長、TX/RX分母與stop/recovery契約授權新的bounded conducted RF，再接persistent native、實體手機live video與RF tick/phase-qualified fan RD。此文件未設定RF budget，也不授予部署或發射權限。
 
-恢復讀 [HANDOFF_CURRENT.md](HANDOFF_CURRENT.md)，證據pins見 [EXPERIMENT_INDEX.md](EXPERIMENT_INDEX.md)。下一步可自主完成新增完整composition的OOC／constraints與physical SDK契約準備；P3實際邊界仍待可用license context，不能直接進入RF。
+恢復讀 [HANDOFF_CURRENT.md](HANDOFF_CURRENT.md)，證據pins見 [EXPERIMENT_INDEX.md](EXPERIMENT_INDEX.md)。後續已完成新增完整composition的OOC／scoped review，下一步準備MAC native-clock TERM/error CDC與physical SDK契約；P3實際邊界仍待可用license context，不能直接進入RF。
