@@ -17,8 +17,12 @@ def source_identity() -> dict:
     paths = [*PROJECT.glob('src/**/*.py'), *PROJECT.glob('src/**/*.m'), *PROJECT.glob('src/**/*.cpp'),
              *PROJECT.glob('src/**/*.hpp'), *PROJECT.glob('web/*'), *PROJECT.glob('scripts/*'),
              *PROJECT.glob('tests/*.py'), *PROJECT.glob('tests/**/*.cpp')]
-    for extension in ('sv','v','tcl'):
+    for extension in ('sv','v','vhd','tcl'):
         paths.extend(PROJECT.glob('src/**/*.'+extension));paths.extend(PROJECT.glob('tests/**/*.'+extension))
+    # The RX boundary tests execute these external reference inputs. Pin them in
+    # recovery too, so a same-name RTL/FIFO/reader edit cannot resume silently.
+    from .transport.rx72_reference import REFERENCE_INPUTS
+    paths.extend(REPO/name for name in REFERENCE_INPUTS)
     # Imported shared modules are pinned too, including currently untracked work.
     for directory in ['tools/helix_isac_demo', 'scripts', 'tools/helix_mp4_file_demo']:
         paths.extend((REPO / directory).glob('*.py'))

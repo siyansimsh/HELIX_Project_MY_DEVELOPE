@@ -1,6 +1,6 @@
 # RX identity、封包完整性與RF時間契約
 
-本單元先稽核目前repository路徑，再實作隔離的RXM1 Host codec／bounded assembler。沒有修改共用SDK／RTL／firmware、原native binary、12 TB／25ms閘或BOOT；沒有實板入口。本章Host候選另已有[隔離RTL producer](RXM1_RTL.md)模擬及resource synthesis；實際RX來源／clock整合、socket adapter與現有Dashboard整合仍未完成。
+本單元先稽核目前repository路徑，再實作隔離的RXM1 Host codec／bounded assembler。沒有修改共用SDK／RTL／firmware、原native binary、12 TB／25ms閘或BOOT；沒有實板入口。本章Host候選另已有[隔離RTL producer](RXM1_RTL.md)模擬及resource synthesis；後續[reference RX72邊界](RX72_BOUNDARY.md)已有full FFT／wrapper／vendor FIFO的隔離模擬；實板來源／clock整合、socket adapter與現有Dashboard整合仍未完成。
 
 ## 實際來源觀察
 
@@ -80,7 +80,7 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-rxm1 \
 
 另外以歷史`_004`的97440-byte RF raw作**保存bytes＋Host構造RXM1 header**，12包換序後恢復同一SHA `9a68cc4ff5c632035de25aabfe704262c460070a0e29090fbd4459d2e9100d72`。沒有當年的wire headers或phase／tick資料，沒有重跑RF／CRC；原raw／歷史收據原位不改。另兩份離線swap／duplicate bytes長度皆97440、legacy shape皆完整但SHA不同；這證明shape-only觀察限制，不證明歷史RF真的遇到該故障。
 
-隔離RTL producer已完成24個SV情境、實際RTL headers／13grids／156包與Host核對及43 BRAM resource mapping；詳見[RXM1_RTL](RXM1_RTL.md)。下一步核對並接到真正RX accepted-grid／byte mapping及clock/reset邊界，補C++/socket與RX status bootstrap、sample／phase lineage、整合CDC／timing。尚未提供實板base map／producer整合、RX enable控制或RF命令。
+隔離RTL producer已完成24個SV情境、實際RTL headers／13grids／156包與Host核對及43 BRAM resource mapping；詳見[RXM1_RTL](RXM1_RTL.md)。後續[RX72_BOUNDARY](RX72_BOUNDARY.md)已核對reference accepted-grid／I-Q mapping並接隔離producer；下一步為metadata-preserving transport／clock-reset、C++/socket與RX status bootstrap、sample／phase lineage、整合CDC／timing。尚未提供實板base map／producer整合、RX enable控制或RF命令。
 
 Host-only階段的完整回歸`HOST_NETWORK_TESTS_043.json`為272/272 PASS。`RXM1_FINAL_AUDIT_002.json`核對14份RX sources、所有201個prior source hashes未變、當時206 source hashes、293 registry rows皆terminal、1個matching QA child witness、80 shared hashes／6歷史descriptors與原native binary。收據SHA見[EXPERIMENT_INDEX](EXPERIMENT_INDEX.md)。
 

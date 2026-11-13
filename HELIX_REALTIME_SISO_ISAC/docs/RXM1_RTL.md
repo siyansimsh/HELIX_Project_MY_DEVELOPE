@@ -1,6 +1,6 @@
 # RXM1 隔離 RTL producer
 
-`transport/rtl/rxm1_producer.sv`提供單clock的accepted-token旁路擷取、兩個固定grid banks與RXM1 AXI-Stream packetizer。已完成component XSim／Host一致性及OOC resource synthesis；尚未接既有OFDM、ADC、UDP stack、SDK或板卡，沒有physical／RF／phase qualification。wire格式與Host規則見[RX_METADATA.md](RX_METADATA.md)。
+`transport/rtl/rxm1_producer.sv`提供單clock的accepted-token旁路擷取、兩個固定grid banks與RXM1 AXI-Stream packetizer。已完成component XSim／Host一致性及OOC resource synthesis；後續已接pinned reference OFDM完整FFT／wrapper的隔離模擬，詳見[RX72_BOUNDARY](RX72_BOUNDARY.md)；尚未接ADC、UDP stack、SDK或板卡，沒有physical／RF／phase qualification。wire格式與Host規則見[RX_METADATA.md](RX_METADATA.md)。
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
 
 `input_fire`必須由選定資料邊界的**原始valid && ready**或等價accepted-token事件提供，與64-bit data／keep／SOF／whole-grid LAST同clock。這個module不輸出上游ready，`capture_ready`只表示新grid的bank容量，capturing期間亦會為false；不可拿它當上游TREADY或丟掉合法body tokens。
 
-SOF必須表示完整RX7.2x grid的第一筆，LAST必須表示第12180筆64-bit word；每筆keep為0xff。不能直接假設現有`OFDM_demod_TOP_v3_wrp`的`lastOut`是whole-grid last，或把每symbol trigger當grid start；需核對SC／symbol counters、paired I/Q、repacker與FIFO邊界。這一段實際事件接線仍未完成。
+SOF必須表示完整RX7.2x grid的第一筆，LAST必須表示第12180筆64-bit word；每筆keep為0xff。[reference邊界驗證](RX72_BOUNDARY.md)已在pinned wrapper與設定下核對SC1..870／symbol1..14、grid trigger及whole-grid LAST；paired I/Q marker bytes保留。Tap旁路模擬接線已完成，實際top／repacker／FIFO及deployed identity仍未完成。
 
 Bank狀態為FREE → CAPTURE → READY → SEND → FREE。SOF被接受時從free bank寫第一筆並凍結context；只有12180筆、keep與LAST完全正確才轉READY。因此metadata header不會先於完整capture輸出，錯長度不會補零成完整grid。每bank12180×64 bits，共194880 payload bytes，另有兩份128-byte context與控制暫存。RAM不做array reset，也不以未寫入值補資料。
 
@@ -68,6 +68,6 @@ Synthesis保留constant keep、移除temporary accumulator、parallel criteria�
 
 版本原位保存：RTL001為第一版；002增加獨立input scoreboard；003改同步RAM；004使用修正standby marker JSON的runner。各完整run皆24情境／13grids／156包，但執行source不同，沒有追溯升級。tools launcher／binary、compile inputs、simulation kernel前後SHA、source archives、saved raw與PID terminal身份均pin；dynamic libraries與完整Vivado環境未封存。原共用SDK／RTL／firmware、P3 guard、native binary與12TB／25ms閘維持。
 
-下一步先把實際RX export的accepted-grid／byte mapping及clock／reset邊界接到隔離wrapper並做equivalence／CDC／timing，同時補可綁定的RX status bootstrap與socket接收候選；RF time／phase lineage及RD qualification仍獨立未完成。沒有新實板入口或RF命令。
+後續reference full-FFT／vendor-FIFO邊界模擬見[RX72_BOUNDARY](RX72_BOUNDARY.md)。下一步補metadata-preserving clock／reset／transport候選、可綁定的RX status bootstrap與socket接收候選，再做整合CDC／timing；RF time／phase lineage及RD qualification仍獨立未完成。沒有新實板入口或RF命令。
 
 現版`HOST_NETWORK_TESTS_044.json`為280/280 PASS；`RXM1_RTL_FINAL_AUDIT_001.json`核對5組執行archives、17個matching child witnesses、310 registry rows皆terminal、211目前source hashes與206個prior hashes未變。80 shared hashes、6歷史descriptors及原native binary保持；SHA與版本分母見[EXPERIMENT_INDEX](EXPERIMENT_INDEX.md)。

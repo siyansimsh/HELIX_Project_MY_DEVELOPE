@@ -40,4 +40,4 @@
 
 另完成[RX metadata稽核／RXM1 Host契約](RX_METADATA.md)：目前length-only receive不能觀察equal-size swap／duplicate，wire identity仍需新producer。Host候選有64-bit RX epoch／sequence與packet index，有界缺失分類與unknown tick／phase；這不改寫當前wire或native counter gate。
 
-[RXM1隔離producer](RXM1_RTL.md)已驗證兩bank完整capture、retained RX epoch／sequence、24個SV情境／13個grids與43 BRAM resource mapping；目前的SOF／whole-grid LAST仍由TB供給，真實export來源／clock-reset與CDC／timing未整合，不解除既有native gate。
+[RXM1隔離producer](RXM1_RTL.md)已驗證兩bank完整capture、retained RX epoch／sequence、24個SV情境／13個grids與43 BRAM resource mapping；後續[reference RX72邊界](RX72_BOUNDARY.md)已由未修改的full FFT／wrapper實際產生SOF／whole-grid LAST，接tap及producer；輸入仍synthetic，實板clock-reset／transport與CDC／timing未整合，不解除既有native gate。

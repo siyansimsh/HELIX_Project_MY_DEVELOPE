@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Pinned RX72 reference FFT/wrapper, boundary fence and RXM1; no RF."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--vendor-fifos',type=Path,help='explicit completed generated vendor FIFO receipt; default is behavioral comparison')
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvhdl','xvlog','xelab','xsim']}
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_RX72_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+simulations=[];reference_pin=None;oracle=None;vendor_receipt=None;vendor_sv=[]
+try:
+ from helix_isac.transport.rx72_reference import archive_reference
+ if a.vendor_fifos:
+  vendor_receipt=descriptor(a.vendor_fifos.resolve(strict=True));vendor=load(checked(vendor_receipt))
+  if vendor['status']!='PASS' or not vendor.get('generation_root_guard') or not vendor.get('import_ip_used'):raise ValueError('guarded vendor generation receipt required')
+  for row in vendor['input_configs']:checked(row['original']);checked(row['archive'])
+  for pin in vendor['simulation_sources']:
+   source=checked(pin);target=root/'vendor_fifo_archive'/source.name;atomic_bytes(target,source.read_bytes());vendor_sv.append(target)
+  if len(vendor_sv)!=2 or any(x.suffix!='.v' for x in vendor_sv):raise ValueError('two verified vendor Verilog wrappers required')
+  library=toolroot/'data/xsim/ip/fifo_generator_v13_2_7'
+  vendor_library_pins=[descriptor(x) for x in sorted(library.rglob('*')) if x.is_file()]+[descriptor(toolroot/'data/xsim/xsim.ini')]
+  atomic_json(root/'VENDOR_LIBRARY.json',dict(receipt=vendor_receipt,simulation_inputs=vendor['simulation_sources'],staged=[descriptor(x) for x in vendor_sv],library_pins=vendor_library_pins))
+ reference_files=archive_reference(root,vendor_fifo=bool(vendor_receipt));reference_pin=descriptor(root/'REFERENCE_BINDING.json')
+ compile_inputs=[descriptor(x) for x in reference_files]
+ execute('vhdl_compile',[str(toolroot/'bin/xvhdl'),'--2008',*map(str,reference_files)])
+ sv_files=[glbl,root/'source_archive/src/helix_isac/transport/rtl/rxm1_producer.sv',root/'source_archive/src/helix_isac/transport/rtl/rx72_grid_tap.sv',
+  root/'source_archive/tests/rtl/isq_register_bfm.sv',root/'source_archive/tests/rtl/rx72_boundary_tb.sv',root/'source_archive/tests/rtl/rx72_tap_fault_tb.sv',*vendor_sv]
+ compile_inputs.extend(descriptor(x) for x in sv_files)
+ execute('sv_compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,sv_files)])
+ for pin in compile_inputs:checked(pin)
+ for top in ['rx72_tap_fault_tb','rx72_boundary_tb']:
+  snap=top+'_sim'
+  libraries=['-L','fifo_generator_v13_2_7'] if vendor_receipt else []
+  execute(top+'_elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2',*libraries,'work.'+top,'work.glbl','--snapshot',snap])
+  kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+  script=root/(top+'.tcl');stage=root/(top+'_simulate')
+  atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 500} {incr n} {\n'+
+   f' if {{[file exists {{{stage}/STOP_REQUEST.json}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{set stopped 1;break}}\n'+
+   f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{\n'+
+   f'  set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f\n'+
+   '  if {[regexp {requested_host_monotonic_ns[^0-9]*([0-9]+)} $data -> ns] && $ns >= '+str(epoch)+'} {set stopped 1;break}\n }\n'+
+   f' run 100 us\n if {{[get_value /{top}/done] == 1}} {{break}}\n'+
+   '}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
+  output=execute(top+'_simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+  if 'RESULT PASS '+top not in output:raise ValueError('SV did not complete: '+top)
+  simulations.append(dict(top=top,scenarios=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M),tcl=descriptor(script)))
+ from helix_isac.transport.rxm1 import Packet,Context,Assembler
+ from tools.helix_live_monitor.python.helix_monitor.canonical import CanonicalReaders
+ import struct,numpy as np
+ counts=load(work/'COUNTS.json');faults=load(work/'FAULTS.json')
+ if counts['reference_beats']!=292320 or counts['sent_grids']!=24 or counts['packets']!=288 or counts['input_beats']!=368640 or counts['tap_faults'] or counts['producer_faults']:raise ValueError('reference denominator/fault mismatch')
+ if faults['faults']!=[64,2,4,8,16,32,32,64,128,256,512,16,256,1,0,1] or faults['producer_faults']!=128 or faults['producer_aborted_sequence']!=1 or faults['complete_grids']!=0:raise ValueError('fault fence mismatch')
+ refs=[line.split() for line in (work/'REFERENCE_EVENTS.hex').read_text().splitlines()]
+ datagrams=[];buffer=bytearray()
+ for line in (work/'WIRE.hex').read_text().splitlines():
+  word,last=line.split();buffer.extend(int(word,16).to_bytes(8,'little'))
+  if int(last):datagrams.append(bytes(buffer));buffer.clear()
+ if buffer or len(datagrams)!=288 or len(refs)!=292320:raise ValueError('unterminated/incorrect actual trace')
+ sent=[tuple(int(x,16) for x in line.split()) for line in (work/'SENT.hex').read_text().splitlines()]
+ expected=[(phase+1,seq+1) for phase in range(8) for seq in range(3)]
+ if sent!=expected:raise ValueError('output identities do not follow reference phases')
+ reader=CanonicalReaders();rows=[];packet_pins=[]
+ for index,(frame_epoch,sequence) in enumerate(expected):
+  selected=refs[index*12180:(index+1)*12180];phase=index//3
+  for i,row in enumerate(selected):
+   if int(row[0])!=phase or int(row[2])!=i%870+1 or int(row[3])!=i//870+1 or int(row[5])!=(i==12179) or int(row[6])!=(i==0):raise ValueError('reference coordinate/marker/LAST mismatch')
+  raw=b''.join(int(row[4],16).to_bytes(8,'little') for row in selected)
+  packets=[Packet.decode(x) for x in datagrams[index*12:(index+1)*12]];context=Context(0x123456789abcdef0,frame_epoch,sequence)
+  if any(p.context!=context for p in packets) or [p.index for p in packets]!=list(range(12)):raise ValueError('wire identity or order changed')
+  if b''.join(p.payload for p in packets)!=raw:raise ValueError('tap/producer changed reference bytes')
+  assembler=Assembler(context.nonce,frame_epoch,first_sequence=sequence);events=[]
+  for now,wire in enumerate(reversed(datagrams[index*12:(index+1)*12])):events+=assembler.expire(now);events+=assembler.feed(wire,now)
+  if len(events)!=1 or events[0].raw!=raw:raise ValueError('actual RTL packets fail Host reorder')
+  target=root/'decoded'/f'GRID_{index:02d}.bin';atomic_bytes(target,raw)
+  actual=reader.complex_samples(target,97440)
+  quad=np.array([struct.unpack('<hhhh',raw[i:i+8]) for i in range(0,len(raw),8)])
+  wanted=quad[:,:2].reshape(-1)+1j*quad[:,2:].reshape(-1)
+  if not np.array_equal(actual,wanted):raise ValueError('canonical I0,I1,Q0,Q1 interpretation differs')
+  for j,wire in enumerate(datagrams[index*12:(index+1)*12]):
+   path=root/'datagrams'/f'GRID_{index:02d}_PACKET_{j:02d}.bin';atomic_bytes(path,wire);packet_pins.append(descriptor(path))
+  rows.append(dict(phase=phase,epoch=frame_epoch,sequence=sequence,raw=descriptor(target),reference_beats=12180,
+   first_cycle=int(selected[0][1]),last_cycle=int(selected[-1][1]),complex_samples=len(actual),timing_assertions=context.timing_assertions(),
+   source_kind='REFERENCE_FFT_WRAPPER_WITH_'+('VENDOR' if vendor_receipt else 'BEHAVIORAL')+'_FIFOS_SYNTHETIC_INPUT',new_acquisitions=0,crc_evaluated=False))
+ oracle=dict(status='PASS',scope='reference wrapper/FFT byte identity; selected explicit FIFO models, no deployed/ADC/UDP source',
+  counts=counts,faults=faults,grids=rows,datagrams=packet_pins,canonical_reader_checked=True,rf_operations=0)
+ atomic_json(root/'CROSS_LANGUAGE.json',oracle)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'RX72_BOUNDARY_RECEIPT.json',dict(schema='HELIX_RX72_BOUNDARY_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='unmodified pinned OFDM FFT/wrapper + explicit selected FIFO models -> paired boundary fence -> RXM1; synthetic input only',
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=reference_pin,commands=commands,simulations=simulations,
+  compile_inputs=compile_inputs,tools=tool_pins,simulation_kernels=simulation_kernels,
+  oracle=descriptor(root/'CROSS_LANGUAGE.json') if oracle else None,
+  traces=[descriptor(work/name) for name in ['COUNTS.json','FAULTS.json','REFERENCE_EVENTS.hex','WIRE.hex','SENT.hex','INPUT.hex'] if (work/name).exists()],
+  owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,reference_source_modified=False,
+  vendor_fifo_model=bool(vendor_receipt),vendor_fifo_receipt=vendor_receipt,vendor_library_pins=vendor_library_pins,
+  actual_deployed_source_integrated=False,full_cdc_qualified=False,routed_timing_qualified=False,
+  physical_transport_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,native_binary_changed=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'RX72_BOUNDARY_RECEIPT.json')

@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Generate isolated 2022.2 simulation FIFOs from copies of reference XCI files."""
+from pathlib import Path
+import argparse,fcntl,json,subprocess,sys,time
+p=Path(__file__).resolve().parents[1];sys.path[:0]=[str(p/'src'),str(p.parent)]
+from helix_isac.storage import REPO,PROJECT,atomic_bytes,atomic_json,descriptor,checked,load
+from helix_isac.processes import tracked_processes,process_identity,publish_terminal
+from helix_isac.cli import save_current
+ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True);a=ap.parse_args();root=a.root.resolve()
+owned=tracked_processes()
+if root.exists() or not root.is_relative_to(PROJECT/'results'):raise ValueError('fresh root required')
+if any(x['kind']!='HOST_RTL_SIMULATION' or '/rx72_boundary_' not in x['root'] for x in owned):raise ValueError('unrelated owned actor requires review')
+root.mkdir(parents=True);pins=[];configs=[]
+for name in ['FIFO_SYM_OFFSET','FFT_SHIFT_FIFO']:
+ source=REPO/f'fpga/IP_REPO/5G_TESTBED/OFDM_DEMOD_V3_5G_IP/src/{name}/{name}.xci'
+ archive=root/'source_archive'/name/(name+'.xci');working=root/'project_inputs'/name/(name+'.xci')
+ atomic_bytes(archive,source.read_bytes())
+ config=json.loads(source.read_text());config['ip_inst']['gen_directory']='.'
+ atomic_json(working,config)
+ if not (working.parent/config['ip_inst']['gen_directory']).resolve().is_relative_to(root):raise ValueError('working generation directory escapes fresh root')
+ pins.append(dict(original=descriptor(source),archive=descriptor(archive)));configs.append(working)
+tools_root=Path('/home/lab609/Xilinx/Vivado/2022.2')
+tool={key:descriptor(value) for key,value in dict(launcher=tools_root/'bin/vivado',binary=tools_root/'bin/unwrapped/lnx64.o/vivado').items()}
+script=root/'generate.tcl'
+body=f'create_project rx72_fifo_models {{{root}/project}} -part xczu48dr-fsvg1517-2-e -force\nset_property target_language VHDL [current_project]\n'
+for config in configs:body+=f'import_ip -files {{{config}}}\n'
+body+='foreach ip [get_ips] {\n set ipfile [get_property IP_FILE $ip]\n set f [open $ipfile r];set data [read $f];close $f\n'
+body+=' if {![regexp {"gen_directory"\s*:\s*"([^"]+)"} $data -> gen]} {error "no imported generation directory"}\n'
+body+=' set target [file normalize [file join [file dirname $ipfile] $gen]]\n'
+body+=f' if {{[string first {{{root}/}} "$target/"] != 0}} {{error "imported generation directory escapes fresh root"}}\n'
+body+=' puts "VERIFIED_GENERATION_ROOT $target"\n}\n'
+body+='upgrade_ip [get_ips]\ngenerate_target simulation [get_ips]\n'
+body+=f'set f [open {{{root}/PARAMETERS.tsv}} w]\nputs $f "name width depth mode"\n'
+body+='foreach ip [get_ips] {puts $f "[get_property NAME $ip] [get_property CONFIG.Input_Data_Width $ip] [get_property CONFIG.Input_Depth $ip] [get_property CONFIG.Performance_Options $ip]"}\nclose $f\nclose_project\nexit\n'
+atomic_bytes(script,body.encode());argv=[tool['launcher']['path'],'-mode','batch','-nolog','-nojournal','-source',str(script)]
+atomic_json(root/'COMMAND.json',dict(argv=argv,cwd=str(root)));epoch=time.monotonic_ns();record=None;code=None;failure=None;sources=[];stopped=False
+try:
+ for pin in tool.values():checked(pin)
+ with (root/'stdout').open('xb') as out,(root/'stderr').open('xb') as err:
+  with (PROJECT/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   child=subprocess.Popen(argv,cwd=root,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(root),kind='HOST_RX72_IP_GENERATION',hardware_accessed=False)
+   registry=PROJECT/f'state/runtime/PROCESS_RX72IP_{child.pid}_{epoch}.json';atomic_json(root/'PROCESS.json',record);atomic_json(registry,record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ for pin in tool.values():checked(pin)
+ for row in pins:checked(row['original']);checked(row['archive'])
+ if code:raise RuntimeError('vendor simulation generation failed')
+ rows=[line.split() for line in (root/'PARAMETERS.tsv').read_text().splitlines()[1:]]
+ expected={'FIFO_SYM_OFFSET':['32','256','First_Word_Fall_Through'],'FFT_SHIFT_FIFO':['32','2048','First_Word_Fall_Through']}
+ if {row[0]:row[1:] for row in rows}!=expected:raise ValueError('generated FIFO parameters do not match reference')
+ for name in expected:
+  matches=[f for suffix in ['.v','.vhd'] for f in root.rglob(name+suffix) if f.parent.name=='sim']
+  if len(matches)!=1:raise ValueError('unique generated simulation wrapper required: '+name)
+  sources.append(descriptor(matches[0]))
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ marker=PROJECT/'state/runtime/STOP_ALL.json'
+ stopped=(root/'STOP_REQUEST.json').exists() or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+ atomic_json(root/'VENDOR_FIFO_RECEIPT.json',dict(schema='HELIX_RX72_VENDOR_FIFO_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='2022.2 regenerated simulation wrappers from copied reference XCI, verified width/depth/FWFT; not deployed IP identity',
+  input_configs=pins,simulation_sources=sources,tools=tool,tcl=descriptor(script),command=descriptor(root/'COMMAND.json'),
+  stdout=descriptor(root/'stdout') if (root/'stdout').exists() else None,stderr=descriptor(root/'stderr') if (root/'stderr').exists() else None,
+  parameters=descriptor(root/'PARAMETERS.tsv') if (root/'PARAMETERS.tsv').exists() else None,
+  process=descriptor(root/'PROCESS.json') if record else None,terminal=descriptor(root/'PROCESS_TERMINAL.json') if record else None,returncode=code,
+  other_owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,original_xci_modified=False,
+  import_ip_used=True,working_gen_directory_sanitized=True,generation_root_guard=True))
+ save_current('ACTIVE')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'VENDOR_FIFO_RECEIPT.json')

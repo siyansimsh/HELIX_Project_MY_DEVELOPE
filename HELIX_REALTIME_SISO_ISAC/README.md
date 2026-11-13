@@ -37,4 +37,4 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 
 新增[RX metadata來源稽核／RXM1 Host候選](docs/RX_METADATA.md)：14份source pins、帶grid／packet identity的獨立格式與最多4-grid重組。27個unit cases、1,000個synthetic grids及保存RF bytes的Host構造header換序重組通過；Host證據本身不構成producer／實體transport／RF ticks或phase資格，未接原native或解除finite gate。
 
-另完成[RXM1隔離RTL producer](docs/RXM1_RTL.md)：兩bank accepted-event擷取、完整capture後封包化，現版24個SV情境／13grids／156包與Host逐byte核對，43 BRAM OOC resource synthesis及首grid後live XSim standby CLI stop通過。實際RX SOF／byte mapping、clock/reset／CDC、routed timing與RF資格仍未完成。
+另完成[RXM1隔離RTL producer](docs/RXM1_RTL.md)：兩bank accepted-event擷取、完整capture後封包化，現版24個SV情境／13grids／156包與Host逐byte核對，43 BRAM OOC resource synthesis及首grid後live XSim standby CLI stop通過。後續[reference RX72邊界](docs/RX72_BOUNDARY.md)已接未修改的完整FFT／wrapper與vendor FIFO simulation models，核對1-based SC／symbol、whole-grid LAST及I/Q marker bytes；實板top／transport、clock/reset／CDC、routed timing與RF資格仍未完成。

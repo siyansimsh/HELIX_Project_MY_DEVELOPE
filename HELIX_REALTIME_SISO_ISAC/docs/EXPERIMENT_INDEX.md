@@ -763,3 +763,26 @@ Worker執行archive來源，26個unit tests全部PASS。synthetic 1000-grid mode
 實際CLI stop先觀察完整首grid／12包及live XSim PID，再合作式停止simulation standby；STOPPED_BY_REQUEST／matching terminal，沒有整批PASS或把剩餘情境算CRC FAIL。
 
 280/280 Host／localhost network PASS；310 registry rows均terminal、17 matching child witnesses、5執行archives、211目前sources與206 prior hashes核對。80shared hashes／6歷史descriptors／P3／guard／native binary保持，新RF／部署／板卡命令各0。實際RX SOF／I-Q mapping、clock/reset／CDC／routed timing、physical transport與sample／phase qualification仍缺。
+
+## RX72 reference full FFT／vendor FIFO 邊界驗證（2026-11-13）
+
+來源／方法與限制見[RX72_BOUNDARY](RX72_BOUNDARY.md)。兩種FIFO models各自25個SV情境／24grids／288包，不合併為獨立RF樣本。相同ordered synthetic input368640 beats；兩model各2,338,560 bytes輸出中有2,258,446 bytes不同，24／24 grids內容不同且first export cycle相同；不推導RF delay／loss因果。
+
+| 收據／範圍 | 本機結果路徑 | SHA-256 | Bytes |
+|---|---|---|---|
+| RX72001 VHDL analysis order FAILED | `results/rx72_boundary_001/RX72_BOUNDARY_RECEIPT.json` | `aa9016e4b710c7cdd4f7ea88ff40f43763d2adb438dc78cd019fd68037846148` | 33767 |
+| RX72 behavioral comparison 25 cases／24 grids／288包 PASS | `results/rx72_boundary_002/RX72_BOUNDARY_RECEIPT.json` | `23d565c5aab16824ef12dbc26ff49e9d0f26d4775d21e3376e1bd845e1fe5509` | 47773 |
+| RX72 inventory preflight FAILED／0 tool children | `results/rx72_boundary_003/RX72_BOUNDARY_RECEIPT.json` | `e138777d5e580b5e25ce29f191a8a57151cf0e68d2250ed6714349ea9b7a7afc` | 12509 |
+| RX72 vendor full reference 25 cases／24 grids／288包 PASS | `results/rx72_boundary_004/RX72_BOUNDARY_RECEIPT.json` | `4ceb491480109bc91693009d20afabf5a1a83f401cd3b60af1c597ccd7dac649` | 57605 |
+| IP generation001 FAILED／tool rc0／path deviation | `results/rx72_vendor_fifos_001/VENDOR_FIFO_RECEIPT.json` | `12395b63035e1c18647a235650fff0319113afbf1908722026b6323d0b0b1c59` | 4478 |
+| IP generation002 guarded import／FWFT params PASS | `results/rx72_vendor_fifos_002/VENDOR_FIFO_RECEIPT.json` | `29ded55b2a93ee9b9d113895d111c0baf72e8cb9b5f1721929a7289808222240` | 5136 |
+| 14 generated files outside subproject／preimage UNKNOWN | `results/rx72_vendor_fifos_001/GENERATED_PATH_DEVIATION.json` | `6ad5d3d61d8afbc213c5d761983b3a5ba3c1a977e822334230815195731bb543` | 8510 |
+| Same ordered input／24 different grids comparison | `results/rx72_boundary_validation_001/MODEL_COMPARISON.json` | `757bc0fdcc286470bb5c293a26e1cc3a2283e9ec4e31a5dc074a16b2d1c74765` | 23672 |
+| 97 source pins／reference clock-reset trace | `results/rx72_boundary_validation_001/RX72_SOURCE_BOUNDARY_AUDIT.json` | `55f43c403e055f8a3078faa76eb08c404fa1fa910f7174bbd28ce0c5985005e9` | 24343 |
+| 289 Host／localhost tests PASS | `results/HOST_NETWORK_TESTS_045.json` | `0a41e929015aadd0f0b2857c49ae41984bdd3c512c88bad0e6b029d56da78ffd` | 252 |
+| Auditor echoed-Tcl count assertion FAILED／corrected | `results/rx72_boundary_validation_001/AUDIT_ATTEMPT_001.json` | `1c918403ccb2ed14d71acca60389f943091dddad220062a8856cc2b9f069ebdd` | 432 |
+| 312 sources／325 terminal registry／15 witnesses audit | `results/RX72_BOUNDARY_FINAL_AUDIT_001.json` | `343a538ba75b118d2e9beafd6bdf4a23fadb81595db4f1a3cb9f4ec96620cc09` | 111889 |
+
+最終audit為`PASS_WITH_RECORDED_GENERATED_PATH_DEVIATION`：210／211 prior code hashes保持，唯一修改為checkpoint.py追蹤VHDL及外部RX依賴；97 reference pins、4個執行archives、15個matching tool terminals、325 registry rows均核對。80 shared hashes、6歷史descriptors、P3／guard／native binary維持，新RF／部署／板卡命令各0。
+
+首次IP generation在legacy `.tmp/...gen/sources_1/ip/{FIFO_SYM_OFFSET,FFT_SHIFT_FIFO}`寫入14檔／6,219,820 bytes；preimage UNKNOWN，不能證明有無覆寫，未刪除或猜測還原。修正版生成前檢查import後實際root，002與現版模擬只使用子專案內產物。原reference XCI／pinned sources未變；不得宣稱所有子專案外檔案未變。
