@@ -78,7 +78,7 @@ def split_axis(words):
     return result,frame
 
 
-def analyze(root):
+def analyze(root,*,return_tx=False):
     binding=load(root/'LEGACY_INPUT.json');original=binding['original_stream_manager'];observations=[]
     for row in binding['cases']:
         case=row['case'];work=root/'work';counts=load(work/f'COUNTS_{case}.json')
@@ -95,7 +95,10 @@ def analyze(root):
         wire,starts,terms=decode_xgmii((work/f'TX_XGMII_{case}.hex').read_text().splitlines())
         expected_arp=(bytes.fromhex('0200000000020200000000010806')+struct.pack('!HHBBH',1,0x800,6,4,2)+
                       bytes.fromhex('020000000001c6336402020000000002c0000201')).ljust(60,b'\0')
-        assert len(wire)==1 and wire[0]==expected_arp+zlib.crc32(expected_arp).to_bytes(4,'little')
+        arp_indices=[n for n,data in enumerate(wire)if data[12:14]==b'\x08\x06']
+        assert len(arp_indices)==1
+        arp_index=arp_indices[0];assert wire[arp_index]==expected_arp+zlib.crc32(expected_arp).to_bytes(4,'little')
+        if not return_tx:assert len(wire)==1
         if original:
             assert counts['hidden_captures']>0 and (mismatches or len(observed)!=len(expected))
             assert observed and expected and observed[0]==expected[0]
@@ -118,12 +121,12 @@ def analyze(root):
                 assert counts['route_completed']<=counts['route_enqueued']
         observations.append(dict(case=case,counts=counts,rf_expected_words=len(expected),rf_observed_words=len(observed),
             first_rf_mismatch=mismatches[0]if mismatches else None,rf_exact=observed==expected,
-            raw_complete_frames=len(raw),legacy_complete_frames=len(legacy),traces=traces,arp_wire_frames=len(wire),
-            arp_fcs_exact=True,arp_start=starts[0],arp_term=terms[0]))
+            raw_complete_frames=len(raw),legacy_complete_frames=len(legacy),traces=traces,arp_wire_frames=1,tx_wire_frames=len(wire),
+            arp_fcs_exact=True,arp_start=starts[arp_index],arp_term=terms[arp_index]))
     atomic_json(root/'LEGACY_RX_QA.json',dict(schema='HELIX_LEGACY_RX_QA_V1',
         status='OBSERVED_ORIGINAL_HIDDEN_CAPTURE_AND_RF_CORRUPTION'if original else 'PASS_BOUNDED_MIXED_MAC_LEGACY_RF',
         input=descriptor(root/'LEGACY_INPUT.json'),original_stream_manager=original,cases=observations,
         original_full_arp_ip_udp_executed=True,full_stream_manager_executed=True,real_vendor_fifo_and_register_slice=True,
-        actual_ascii_command_parser_executed=False,actual_c_actor_executed=False,actual_router_fault_delivery_bound=False,
+        actual_ascii_command_parser_executed=return_tx,actual_c_actor_executed=return_tx,actual_router_fault_delivery_bound='OFFLINE_EVENT_IPC'if return_tx else False,
         continuous_throughput_qualified=False,physical_reset_or_cdc_or_25ms_qualified=False,
         new_fft_runs=0,new_cb_tb_crc_evaluations=0,hardware_accessed=False,rf_operations=0))

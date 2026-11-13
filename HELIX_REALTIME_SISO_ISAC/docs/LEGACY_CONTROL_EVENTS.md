@@ -1,5 +1,7 @@
 # 同次 MAC／ASCII／C fault 整合
 
+後續[同次返程MAC與C completion](LEGACY_RETURN_CHAIN.md)已另核68wire/FCS及2matching C completion；本文件原002仍保留pending-HRT/0TXcompletion的舊scope。
+
 `results/legacy_control_002` 已把新混合 XGMII→原 MAC／shared router／完整 legacy UDP／雙向 SM 與 C actor 同次執行。原 firmware、RTL、DCP、license 與 bitstream 不改。這次不使用保存 mailbox 回應或保存 PS 重播；輸入是構造的 XGMII，HRC stimulus 重用 pinned 舊 request payload，不是實體 Host NIC／RF 流量。
 
 ## 實際交付

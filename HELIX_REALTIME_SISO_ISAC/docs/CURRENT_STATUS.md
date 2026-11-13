@@ -1,35 +1,35 @@
 # HELIX 目前狀態
 
-更新：2026-11-14T03:08:38.605414+08:00；狀態：**ACTIVE**。
-版本：`feature/20261113-realtime-siso-isac` / `6d81c5b6b1425c31295528fca690791692b061e1`。
-Checkpoint：`20261114T030838_b30ce760`；source pins：586。
+更新：2026-11-14T03:32:53.130932+08:00；狀態：**ACTIVE**。
+版本：`feature/20261113-realtime-siso-isac` / `46697d472760e15ac8f10fc4e76455c51f58dda9`。
+Checkpoint：`20261114T033253_e6316b6b`；source pins：590。
 
-Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware
+Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware
 
 ## 已完成的驗收門檻
 
 - P3唯讀證據保持：TX7292rows/889MAC C-pins，兩aliases未unique，原P3開檔額度0。
-- 完整FFT/FCG1/RXR1/MAC與SM scoped CDC證據保留；Critical0/setup0/WNS+2.962僅OOC model，非physical資格。
-- 新同次MAC/C fixture完成9event ACK：6筆新PS各19bytes、2完整HRE、1router sticky fault，按case/sequence/length綁定非保存回應重播。
-- 第一HRE經75新RTL mailbox callbacks完成1原VHDL register write並產生pending HRT；第二HRE零新增I/O拒絕，未代填TXcompletion。
-- Router fault在model cycle2293交C確認latch；fault後2PS可續，該actor僅26bootstrap callbacks、0target request。非實際firmware/IRQ。
-- 新兩批各1553upload/113constructed return exact、0hidden；22/28 MACframes、20legacy rawframes/3PS/1ARP-FCS保持。
-- Host095完整604/604 PASS，586sources pre/post相同；Host094兩個新查核reader/欄位失敗保存，未重跑成功模擬。
-- 820global terminal/owned0；shared80/歷史6/protected3/native/P3/license/14generated posthashes保持，無新RF/部署/完整FFT/CRC/synthesis。
+- 完整FFT/FCG1/RXR1/MAC及SM scoped CDC證據保持；Critical0/setup0/WNS+2.962僅OOC model，非physical資格。
+- 新同次返程68wire/FCS：6PS四bytes/58SMpackets/2HRT/2ARP，IP/UDP checksum、source payload及frame owner/padding逐筆核。
+- HRT有獨立MAC owner lane；2matching digital TERM事件後C才退休pending，HRE admission受pending限制，正常finalfault0/pending0/seq2。非peer ACK。
+- 同次202新RTL callbacks/2原VHDL register writes；fault批0target、fault後2PS及其reply可續。原readReg device/send仍Host stub。
+- 兩批各1553upload/113constructed return exact/0hidden；case0有679MACstall cycles，case1只測RXqueuefault/0MACstall，組合未qualified。
+- 001static-task race FAIL及002舊分析過度要求FAIL保存；002模型/C七commands0，saved analysis另存PASS，不改002/不重跑成功XSim。
+- Host096612/612、590source pre/post PASS；836global terminal/owned0，shared/歷史/protected/native/P3/license/14posthashes保持，無新RF/部署/synthesis/FFT/CRC。
 
 ## 前五個 blockers
 
-1. Pending HRT、ASCII reply與SM return尚未接回TX Ethernet；需matching TXcompletion才能退休C pending，背壓下admission/持續容量未驗收。
+1. 返程happy path已到數位MAC；TX fault/late completion/cancel與C owner、RXfault+MACstall組合及長時段持續容量尚未驗收。
 2. 事件送達僅model IPC；實際DMA/firmware length、BSP/MMIO/cache/IRQ/buffer ownership/peer及fault delivery未綁，原recv仍只回status。
-3. 實際clock/reset binding、外部IO CDC/reset及整板PNR未完成；P3兩MAC aliases仍未unique，模型clock會因IPC暫停。
+3. 新return assembly尚未OOC/整板映射；actual clock/reset/外部IO CDC/reset/PNR未完成，P3兩MAC aliases未unique；模型IPC會暫停clock。
 4. Production12TB/25ms、取消與RF_STOP未qualified；既有Host往返141～689ms，全數超過25ms。
 5. 目前BOOT/session UNKNOWN；continuous RF video/visualization/相干fan RD未驗收，實板/RF須當次授權。
 
 ## 下一個安全動作
 
-沿用legacy_control002的同次事件/AXM與原MAC TX候選，將pending HRT、ASCII reply及SM return接回TX；只用matching wire completion退休C pending，驗證背壓中admission。再綁實際DMA長度/BSP/cache/IRQ/ownership。保留未完成整板clock/reset/PNR；不重跑完成FFT/CRC、不重開P3，無板卡/部署/RF操作。
+沿用return002保存wire/C證據；以新bounded fixture核TXfault/late-completion/cancel與C owner，補RXqueuefault+MACstall組合，再做return assembly資源/clock/reset及實際DMA/BSP/cache/IRQ/ownership綁定。不重跑已完成FFT/CRC或成功return002、不重開P3；無板卡/部署/RF操作。
 
 Resume 先讀本文件，再執行 `scripts/helix-isac resume-check`。
-完整狀態：[本世代 checkpoint](../state/generations/20261114T030838_b30ce760/CHECKPOINT.json)。
+完整狀態：[本世代 checkpoint](../state/generations/20261114T033253_e6316b6b/CHECKPOINT.json)。
 追查特定實驗才讀 [實驗索引](EXPERIMENT_INDEX.md)、[完整交接](HANDOFF_CURRENT.md) 或 [PROGRESS](PROGRESS.md)。
 新板卡／部署／RF／接線操作須當次明確授權；Host／XSim／DCP 證據不授予實板資格。

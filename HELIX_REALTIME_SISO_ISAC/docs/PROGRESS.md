@@ -1663,3 +1663,21 @@
 2026-11-14T02:59:57.962660+08:00 [20261114T025957_6a6f3625] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025957_6a6f3625/CHECKPOINT.json
 
 2026-11-14T03:08:38.605414+08:00 [20261114T030838_b30ce760] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261114T030838_b30ce760/CHECKPOINT.json；LegacyControl001 declaration order compile failure retained=FAILED；LegacyControl002 same-run MAC duplex and real C actor execution=PASS；Nine event ACKs six PS two HRE one router fault and pending HRT=PASS_SAME_RUN_MAC_ASCII_AND_C_ROUTER_FAULT；Fresh C callbacks127 one real register transaction zero TXcomplete=PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；Independent accepted trace bytes and ACK cycle identity accounting=PASS_INDEPENDENT_ACCEPTED_TRACE_EVENT_ACK_BYTES；Native binary pinned in QA and future receipt-only field change=PINNED_WITHOUT_REWRITING_ACCEPTED_RECEIPT；Base component template C flags scoped against composite proof=CORRECTION_WITHOUT_MUTATING_ORIGINAL_OUTPUTS；Host094 new trace-reader and receipt-field failures retained=FAIL；其餘 3 筆見本世代 checkpoint
+
+2026-11-14T03:09:34.887780+08:00 [20261114T030934_e99ce947] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T030934_e99ce947/CHECKPOINT.json
+
+2026-11-14T03:09:35.104834+08:00 [20261114T030935_e370691f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T030935_e370691f/CHECKPOINT.json
+
+2026-11-14T03:19:55.716279+08:00 [20261114T031955_b3dc34b4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T031955_b3dc34b4/CHECKPOINT.json
+
+2026-11-14T03:20:34.506656+08:00 [20261114T032034_312e208d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T032034_312e208d/CHECKPOINT.json
+
+2026-11-14T03:20:34.909440+08:00 [20261114T032034_b00e9d28] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T032034_b00e9d28/CHECKPOINT.json
+
+2026-11-14T03:21:27.238991+08:00 [20261114T032127_4a1d15c8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T032127_4a1d15c8/CHECKPOINT.json
+
+2026-11-14T03:21:56.417766+08:00 [20261114T032156_c7455d8c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T032156_c7455d8c/CHECKPOINT.json
+
+2026-11-14T03:21:56.819931+08:00 [20261114T032156_256ac221] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T032156_256ac221/CHECKPOINT.json
+
+2026-11-14T03:32:53.130932+08:00 [20261114T033253_e6316b6b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T033253_e6316b6b/CHECKPOINT.json；Return001 concurrent static wait task failure and partial effects retained=FAILED；Return002 seven commands success but old analysis overassertion retained=FAILED；Fresh C return actor202callbacks two matching TXcomplete and clean seq2=PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；Saved analysis68FCS sixPS58SMtwoHRT with exact C bytes and owner=PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；Exact saved analysis method archived for future module edits=PINNED；Generator constants prepare driver prefix unchanged after execution002=EXACT_BYTES_IDENTICAL；Failed001 known two successful C AXI outputs with incomplete run scope=PARTIAL_EFFECTS_RETAINED_NOT_EXECUTION_PASS；Current590source full archive and original shared source preservation=PINNED；其餘 2 筆見本世代 checkpoint

@@ -55,3 +55,5 @@
 - P2-r：[ASCII consumer](LEGACY_ASCII_CONSUMER.md)原parser四項ASan負例已確認；隔離候選保留14命令grammar與原convData ABI，46邊界checks／10000任意byte輸入、6筆保存PS至原readReg body＋Host stub完成。Host092非網路586項通過、11項socket-denied保留；同581source的Host093 localhost11/11通過。原DMA只回傳status，實收長度/BSP/cache/IRQ/ownership、同次MAC/C fault送達與返程Ethernet仍需接；原firmware/RTL/DCP不改，未取得RF或25ms資格。
 
 - P2-s：[同次MAC/C事件](LEGACY_CONTROL_EVENTS.md)原MAC/legacy UDP/雙向SM＋C actor完成9個event ACK：6新PS、2新HRE、1router fault；同次127個RTL mailbox callbacks、1原VHDL register write、1pending HRT，第二HRE零新增I/O拒絕、0TXcompletion。Fault後2PS與每批1553upload/113constructed return維持。Host095604/604、586sources。實際DMA/firmware fault、返程Ethernet/TXcompletion、持續容量及physical clock/reset/PNR未完成；無新FFT/CRC/synthesis/P3open/RF。
+
+- P2-t：[同次返程閉環](LEGACY_RETURN_CHAIN.md)HRT獨立owner lane，ARP/PS/SM return共用另一lane至一原MAC；68wire/FCS=2HRT/6PS/58SM/2ARP，C在matching digital TERM後退休兩筆pending，正常finalfault0/pending0/seq2。Case0有679MACstallcycles，case1測RXfault/0MACstall，組合未qualified。Execution001 static-task race FAIL、002模型與C七commands0但舊分析條件FAIL保持；saved analysis另存PASS不重跑。Host096612/612、590pins；實際DMA/FW、TX error/cancel、physical timing與持續吞吐/RF未驗收。

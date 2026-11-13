@@ -101,8 +101,8 @@ def prepare(root):
         slower_clock_case_is_stress_not_physical_binding=True,hardware_accessed=False))
 
 
-def analyze(root):
-    legacy_analyze(root);base=load(root/'LEGACY_RX_QA.json');rows=[]
+def analyze(root,*,return_tx=False):
+    legacy_analyze(root,return_tx=return_tx);base=load(root/'LEGACY_RX_QA.json');rows=[]
     for case in [0,1]:
         work=root/'work';counts=load(work/f'RETURN_COUNTS_{case}.json')
         expected=[0xa17e000000000000+i for i in range(113)]
@@ -116,5 +116,5 @@ def analyze(root):
             output=descriptor(work/f'RETURN_OUT_{case}.hex'),counter_file=descriptor(work/f'RETURN_COUNTS_{case}.json')))
     atomic_json(root/'LEGACY_DUPLEX_QA.json',dict(status='PASS_DUPLEX_CONSTRUCTED_RF_RETURN_AND_MAC_UPLOAD',
         input=descriptor(root/'DUPLEX_INPUT.json'),upload_qa=descriptor(root/'LEGACY_RX_QA.json'),returns=rows,
-        constructed_return_words=226,adc_or_decoder_executed=False,actual_c_actor_executed=False,
+        constructed_return_words=226,adc_or_decoder_executed=False,actual_c_actor_executed=return_tx,
         physical_reset_or_cdc_or_25ms_qualified=False,hardware_accessed=False,rf_operations=0))

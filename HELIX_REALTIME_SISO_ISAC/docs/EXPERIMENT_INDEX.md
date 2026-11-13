@@ -1466,3 +1466,20 @@ New MAC/SM/C execution:9eventACKs/6freshPS/2freshHRE/1routerfault,127freshRTLcal
 | [Host095 full604of604 current586source regression](../results/HOST_NETWORK_TESTS_095.json) | PASS | 252 | `da056519358c3f1ad4391769f02e36841d0e1cc778aceeae41dfdfd5ddb7dc5f` |
 | [Current586 source archives executed DUT driver C bytes unchanged](../results/legacy_control_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 439104 | `16f7a3aa06833361311a55c999609f854ad6846cb00be9bc0528ebf1a5f64667` |
 | [Same-run event final source process and scope audit](../results/LEGACY_CONTROL_FINAL_AUDIT_001.json) | PASS_SAME_RUN_MAC_C_EVENT_DELIVERY_FIRMWARE_UNQUALIFIED | 96831 | `4f3b5de968d690a92e58cdf005416769463fbb346d17e0a20a152a385a803307` |
+
+## Same-run return MAC and matching C TX completion
+
+68wire/FCS=6PS/58SM/2HRT/2ARP; C pending retired after2matching digitalTERM events, normalfinal0fault/0pending/seq2;202freshRTLcallbacks/2originalVHDLwrites. MACstall679onlycase0; case1RXfault/0MACstall, combinationunqualified. 001static-taskFAIL prefixeffects retained;002XSim/C7commands0 butoldanalysisoverassertionFAIL kept;newreadonlysavedanalysisPASS, no simulationrerun. Host096612/612/current590pins/836terminal. Actual FW/DMA/PHY/TXfault/cancel/continuousRF unqualified. [Details](LEGACY_RETURN_CHAIN.md).
+
+| Evidence | Status/scope | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Return001 concurrent static wait task failure and partial effects retained](../results/legacy_return_001/LEGACY_RX_RECEIPT.json) | FAILED | 77196 | `eee3ad54106e276c36e187a4c23c5c12a550738f6b523e706816f2d811e634e5` |
+| [Return002 seven commands success but old analysis overassertion retained](../results/legacy_return_002/LEGACY_RX_RECEIPT.json) | FAILED | 77168 | `4662c516697c13e09c64318846d0b54ba6aea3c17276ca4849f85fc3bc5b8033` |
+| [Fresh C return actor202callbacks two matching TXcomplete and clean seq2](../results/legacy_return_002/LEGACY_RETURN_NATIVE_QA.json) | PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR | 183945 | `dba9087b862ce9585ba8362244541016a582c385c8fb96ef2e7a431891385593` |
+| [Saved analysis68FCS sixPS58SMtwoHRT with exact C bytes and owner](../results/legacy_return_saved_analysis_001/LEGACY_RETURN_QA.json) | PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION | 35525 | `efca21998abfbaf73b84d95597e44fa9bbc576ec02e20d25cfe364b17037dac9` |
+| [Exact saved analysis method archived for future module edits](../results/legacy_return_validation_001/SAVED_ANALYSIS_METHOD_BINDING.json) | PINNED | 754 | `2e9d48ae33108c7c41d464f4a2dbf994a7f6d5cf263cc9e6a23491e21f88ada2` |
+| [Generator constants prepare driver prefix unchanged after execution002](../results/legacy_return_validation_001/GENERATOR_PREFIX_IDENTITY.json) | EXACT_BYTES_IDENTICAL | 846 | `dde1e99cf6f1959f2dcead9b8e91e7cdc274920433ecb57e11a3d82080dc6a79` |
+| [Failed001 known two successful C AXI outputs with incomplete run scope](../results/legacy_return_validation_001/FAILED_PREFIX_SCOPE.json) | PARTIAL_EFFECTS_RETAINED_NOT_EXECUTION_PASS | 1192 | `dd4f479ecf8fdd39060f24826d51e2e894bd1d2fa8a8d6f8dad97aba6696ac46` |
+| [Current590source full archive and original shared source preservation](../results/legacy_return_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 441573 | `2b8129d18a75bd053f52921015b3903df92fb8286f62923b57834ca6e70921e5` |
+| [Host096 complete612of612 current590source regression](../results/HOST_NETWORK_TESTS_096.json) | PASS | 252 | `cad3958804262beb594d334dbf39a7b5c76029bbb63564727450d17e54a17f12` |
+| [Return MAC C final evidence source process and physical scope audit](../results/LEGACY_RETURN_FINAL_AUDIT_001.json) | PASS_SAVED_ANALYSIS_OF_SAME_RUN_RETURN_MAC_C_COMPLETIONS | 97296 | `37dffc9cec150820d0c15919ab708d9c0a1ec1005dabbbc0a580161013e812da` |
