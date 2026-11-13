@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Vendor AXI converter + FCG1 guard + original FFT + metadata Ethernet; Host only."""
+import time
+invocation_started_ns=time.monotonic_ns()
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+from helix_isac.runner import admit
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--standby-before-archive',action='store_true',help='bounded Host inspection point before source archive; no tools started')
+p.add_argument('--vendor-fifos',type=Path,default=PROJECT/'results/rx72_vendor_fifos_002/VENDOR_FIFO_RECEIPT.json')
+p.add_argument('--converter',type=Path,default=PROJECT/'results/fft_config_ip_001/FFT_CONFIG_IP_RECEIPT.json')
+p.add_argument('--saved-receipt',type=Path,help='analyze retained, completed XSim traces in a fresh root; starts no simulator')
+p.add_argument('--idle-fault-only',action='store_true',help='run only two new full-path idle configuration faults; no repeat of completed data windows')
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if a.saved_receipt and a.idle_fault_only:raise ValueError('saved analysis and idle simulation are separate scopes')
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+owner=admit(root,Path(__file__),started_ns=invocation_started_ns)
+epoch=owner.epoch;tracked_processes=owner.others
+if tracked_processes():raise RuntimeError('owned actors require review')
+if a.standby_before_archive:owner.standby()
+owner.check_stop()
+commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvhdl','xvlog','xelab','xsim']}
+runtime=Path(sys.executable).resolve()
+tool_pins[runtime.name]=dict(binary=descriptor(runtime))
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+inputs=[]
+sources=source_identity()
+inputs=owner.archive(sources)
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ owner.progress(name)
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_FFTCFG_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+simulations=[];reference_pin=None;udp_pin=None;oracle=None;vendor_receipt=None;vendor_sv=[];converter_receipt=None;converter_staged=None;saved_binding=None
+idle_scope=a.idle_fault_only
+try:
+ from helix_isac.transport.rx72_reference import archive_reference as archive_rx
+ from helix_isac.transport.udp_reference import archive_reference as archive_udp
+ from helix_isac.transport.fft_config import analyze,analyze_idle
+ if a.saved_receipt:
+  saved_pin=descriptor(a.saved_receipt.resolve(strict=True));saved=load(checked(saved_pin));saved_root=Path(saved_pin['path']).parent
+  if not saved_root.is_relative_to(PROJECT/'results') or saved['status']!='FAILED' or saved['failure'] not in ['ValueError: CONFIGURED_FAULT_BANK','ValueError: CONFIGURED_IDLE_START_FABRICATED']:
+   raise ValueError('only the retained completed configuration run with this analysis failure is supported')
+  idle_scope=saved['failure']=='ValueError: CONFIGURED_IDLE_START_FABRICATED'
+  expected=[('configured_rx_idle_fault_tb',2)] if idle_scope else [('fft_config_tb',14),('configured_rx_tb',4)]
+  if [(x['top'],len(x['scenarios'])) for x in saved['simulations']]!=expected:raise ValueError('incomplete saved simulations')
+  witnesses=[]
+  for run in saved['commands']:
+   for key in ['command','stdout','stderr','process','terminal']:checked(run[key])
+   process=load(checked(run['process']));terminal=load(checked(run['terminal']))
+   if run['returncode']!=0 or terminal['returncode']!=0 or process['process_identity']!=terminal['process_identity']:raise ValueError('saved tool lacks matching successful terminal')
+   for pin in run['tool'].values():checked(pin)
+   if run['simulation_kernel']:checked(run['simulation_kernel'])
+   witnesses.append(dict(process=run['process'],terminal=run['terminal']))
+  for sim in saved['simulations']:
+   checked(sim['tcl']);run=next(x for x in saved['commands'] if x['name']==sim['top']+'_simulate');output=checked(run['stdout']).read_text()
+   if re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)!=sim['scenarios'] or 'RESULT PASS '+sim['top'] not in output:raise ValueError('saved scenario markers changed')
+  matched=[]
+  for pin in saved['compile_inputs']:
+   origin=checked(pin)
+   if origin.is_relative_to(saved_root/'source_archive'):
+    current=PROJECT/origin.relative_to(saved_root/'source_archive')
+    if descriptor(current)['sha256']!=pin['sha256']:raise ValueError('saved execution source differs from current: '+str(current))
+    matched.append(dict(executed=pin,current=descriptor(current)))
+  for pin in saved['vendor_library_pins']:checked(pin)
+  traces=[]
+  for pin in saved['traces']:
+   origin=checked(pin)
+   if not origin.is_relative_to(saved_root/'work'):raise ValueError('saved trace outside original work directory')
+   target=work/origin.name;atomic_bytes(target,origin.read_bytes());traces.append(dict(original=pin,archive=descriptor(target)))
+  saved_binding=dict(schema='HELIX_FFT_CONFIG_SAVED_TRACE_V1',receipt=saved_pin,saved_simulations=saved['simulations'],
+   matching_executed_sources=matched,tool_witnesses=witnesses,traces=traces,new_simulations=0,new_rf_acquisitions=0)
+  atomic_json(root/'SAVED_TRACE_BINDING.json',saved_binding)
+  reference_pin=saved['reference_binding'];udp_pin=saved['udp_binding'];vendor_receipt=saved['vendor_fifo_receipt'];converter_receipt=saved['converter_receipt']
+  for pin in [reference_pin,udp_pin,vendor_receipt,converter_receipt]:checked(pin)
+  oracle=analyze_idle(root) if idle_scope else analyze(root)
+ else:
+  vendor_receipt=descriptor(a.vendor_fifos.resolve(strict=True));vendor=load(checked(vendor_receipt))
+  if vendor['status']!='PASS' or not vendor.get('generation_root_guard') or not vendor.get('import_ip_used'):raise ValueError('guarded vendor generation receipt required')
+  for row in vendor['input_configs']:checked(row['original']);checked(row['archive'])
+  for pin in vendor['simulation_sources']:
+   origin=checked(pin);target=root/'vendor_fifo_archive'/origin.name;atomic_bytes(target,origin.read_bytes());vendor_sv.append(target)
+  if len(vendor_sv)!=2:raise ValueError('two verified vendor FIFO wrappers required')
+  converter_receipt=descriptor(a.converter.resolve(strict=True));cc=load(checked(converter_receipt))
+  if cc['status']!='PASS' or not cc['generation_root_guard']:raise ValueError('guarded converter IP receipt required')
+  checked(cc['parameters'])
+  if len(cc['simulation_sources'])!=1:raise ValueError('one converter simulation wrapper required')
+  original=checked(cc['simulation_sources'][0]);converter_staged=root/'converter_archive'/original.name;atomic_bytes(converter_staged,original.read_bytes())
+  libraries=['fifo_generator_v13_2_7','axi_clock_converter_v2_1_26','axi_register_slice_v2_1_27','axi_infrastructure_v1_1_0','generic_baseblocks_v2_1_0','xpm']
+  for library in libraries:
+   folder=toolroot/'data/xsim/ip'/library
+   if not folder.is_dir():raise ValueError('missing vendor simulation library: '+library)
+   vendor_library_pins.extend(descriptor(x) for x in sorted(folder.rglob('*')) if x.is_file())
+  vendor_library_pins.append(descriptor(toolroot/'data/xsim/xsim.ini'))
+  atomic_json(root/'CONVERTER_BINDING.json',dict(receipt=converter_receipt,original=cc['simulation_sources'][0],archive=descriptor(converter_staged),parameters=cc['parameters']))
+  atomic_json(root/'VENDOR_LIBRARY.json',dict(receipt=vendor_receipt,simulation_inputs=vendor['simulation_sources'],staged=[descriptor(x) for x in vendor_sv],library_pins=vendor_library_pins))
+  hdl=archive_rx(root,vendor_fifo=True);reference_pin=descriptor(root/'REFERENCE_BINDING.json')
+  udp=archive_udp(root);udp_pin=descriptor(root/'UDP_REFERENCE_BINDING.json')
+  compile_inputs=[descriptor(x) for x in hdl]
+  execute('vhdl_compile',[str(toolroot/'bin/xvhdl'),'--2008',*map(str,hdl)])
+  rtl=root/'source_archive/src/helix_isac/transport/rtl';tb=root/'source_archive/tests/rtl'
+  files=[glbl,converter_staged,*vendor_sv,*udp[:6],*[rtl/name for name in ['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv','rxs1_register_frontend.sv','rxs1_register_candidate.sv','rx72_grid_tap.sv','rxm1_eth_egress.sv','rx72_full_path_candidate.sv','fft_config_guard.sv','fft_config_bridge.sv','rx72_configured_path_candidate.sv']],
+   *[tb/name for name in ['isq_register_bfm.sv','fft_config_tb.sv','configured_rx_fixture.sv','configured_rx_tb.sv','configured_rx_idle_fault_tb.sv']]]
+  compile_inputs.extend(descriptor(x) for x in files)
+  execute('sv_compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
+  for top,count in ([('configured_rx_idle_fault_tb',2)] if a.idle_fault_only else [('fft_config_tb',14),('configured_rx_tb',4)]):
+   snap=top+'_sim'
+   execute(top+'_elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2',*[item for lib in libraries for item in ['-L',lib]],'-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
+   kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+   script=root/(top+'.tcl');stage=root/(top+'_simulate')
+   atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 160} {incr n} {\n'+
+    f' if {{[file exists {{{stage}/STOP_REQUEST.json}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{set stopped 1;break}}\n'+
+    f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f; if {{[regexp {{requested_host_monotonic_ns[^0-9]*([0-9]+)}} $data -> ns] && $ns >= {epoch}}} {{set stopped 1;break}}}}\n'+
+    f' run 50 us\n if {{[get_value /{top}/done] == 1 || [get_value /{top}/failed] == 1}} {{break}}\n'+
+    '}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
+   output=execute(top+'_simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+   cases=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
+   if len(cases)!=count or 'RESULT PASS '+top not in output:raise ValueError('configuration scenarios incomplete: '+top)
+   simulations.append(dict(top=top,scenarios=cases,tcl=descriptor(script)))
+  for pin in compile_inputs:checked(pin)
+  checked(converter_receipt)
+  oracle=analyze_idle(root) if a.idle_fault_only else analyze(root)
+
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'FFT_CONFIG_RECEIPT.json',dict(schema='HELIX_FFT_CONFIG_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  execution_mode=('SAVED_TRACE_IDLE_ANALYSIS' if idle_scope else 'SAVED_TRACE_ANALYSIS') if saved_binding else ('NEW_XSIM_IDLE_FAULTS' if idle_scope else 'NEW_XSIM'),new_simulations=len(simulations),
+  saved_trace_binding=descriptor(root/'SAVED_TRACE_BINDING.json') if saved_binding else None,
+  scope='real vendor AXI converter, RF guard, pinned VHDL register slave and full FFT -> tap -> RXS1 -> frame CDC -> UDP/IP/Ethernet; synthetic inputs only',
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=reference_pin,udp_binding=udp_pin,vendor_fifo_receipt=vendor_receipt,converter_receipt=converter_receipt,
+  converter_binding=descriptor(root/'CONVERTER_BINDING.json') if converter_staged else None,vendor_library_pins=vendor_library_pins,
+  commands=commands,simulations=simulations,compile_inputs=compile_inputs,tools=tool_pins,simulation_kernels=simulation_kernels,
+  oracle=descriptor(root/('CONFIGURED_IDLE_QA.json' if idle_scope else 'CONFIGURED_PATH_QA.json')) if oracle else None,
+  traces=[descriptor(x) for pattern in ['FULL_*.hex','CONFIGURED_COUNTS.json','FFT_CFG_*.json','CFG_*.hex','CONFIGURED_IDLE_*.json','IDLE_*.hex'] for x in sorted(work.glob(pattern))],
+  owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,new_ip_generated=False,
+  full_reference_fft_included=True,actual_vendor_clock_converter=True,full_metadata_ethernet_simulation=True,physical_transport_qualified=False,
+  mac_fcs_verified=False,arp_or_phy_simulated=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,
+  native_binary_changed=False,native_limits_relaxed=False))
+ owner.finish('STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure)
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'FFT_CONFIG_RECEIPT.json')

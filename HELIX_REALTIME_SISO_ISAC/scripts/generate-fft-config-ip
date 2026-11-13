@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Generate an isolated AXI4-Lite clock converter; no board or RF."""
+import time
+started_ns=time.monotonic_ns()
+from pathlib import Path
+import argparse,sys
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.runner import admit
+from helix_isac.cli import save_current
+from helix_isac.transport.synthesis import execute,tcl_prologue,TOOLROOT
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
+p.add_argument('--standby-before-archive',action='store_true');a=p.parse_args();root=a.root.resolve()
+owner=admit(root,Path(__file__),started_ns=started_ns)
+if a.standby_before_archive:owner.standby()
+owner.archive(source_identity());owner.check_stop()
+catalog=TOOLROOT/'data/ip/xilinx/axi_clock_converter_v2_1/component.xml';catalog_pin=descriptor(catalog)
+body=tcl_prologue(root,owner.epoch)
+body+=f'create_project fft_cfg_ip {{{root}/project}} -part xczu48dr-fsvg1517-2-e\n'
+body+='create_ip -name axi_clock_converter -vendor xilinx.com -library ip -version 2.1 -module_name helix_fft_cfg_cc\n'
+body+='set_property -dict [list CONFIG.PROTOCOL {AXI4LITE} CONFIG.READ_WRITE_MODE {READ_WRITE} CONFIG.ADDR_WIDTH {12} CONFIG.DATA_WIDTH {32} CONFIG.ACLK_ASYNC {1} CONFIG.SYNCHRONIZATION_STAGES {3}] [get_ips helix_fft_cfg_cc]\n'
+body+='''set ip [get_ips helix_fft_cfg_cc]
+set ipfile [get_property IP_FILE $ip];set f [open $ipfile r];set value [read $f];close $f
+if {![regexp {"gen_directory"\s*:\s*"([^"]+)"} $value -> gen]} {error "missing generation directory"}
+set target [file normalize [file join [file dirname $ipfile] $gen]]
+'''
+body+=f'if {{[string first {{{root}/}} "$target/"] != 0}} {{error "converter output escapes fresh root"}}\nputs "VERIFIED_GENERATION_ROOT $target"\n'
+body+='helix_phase before_generation\ngenerate_target {simulation synthesis} $ip\n'
+body+=f'set f [open {{{root}/PARAMETERS.tsv}} w]\n'
+body+='foreach name {PROTOCOL READ_WRITE_MODE ADDR_WIDTH DATA_WIDTH ACLK_ASYNC SYNCHRONIZATION_STAGES} {puts $f "$name [get_property CONFIG.$name $ip]"}\nclose $f\nhelix_phase complete\nclose_project\nexit 0\n'
+r=execute(owner,body,[catalog_pin]);status=r['status'];failure=r['failure'];sim=[];synth=[]
+if status=='TOOL_COMPLETED':
+ try:
+  values=dict(line.split() for line in (root/'PARAMETERS.tsv').read_text().splitlines())
+  if values!=dict(PROTOCOL='AXI4LITE',READ_WRITE_MODE='READ_WRITE',ADDR_WIDTH='12',DATA_WIDTH='32',ACLK_ASYNC='1',SYNCHRONIZATION_STAGES='3'):raise ValueError('converter parameters differ')
+  sim=[descriptor(f) for f in root.rglob('helix_fft_cfg_cc.v') if f.parent.name=='sim']
+  synth=[descriptor(f) for f in root.rglob('helix_fft_cfg_cc.v') if f.parent.name=='synth']
+  if len(sim)!=1 or len(synth)!=1:raise ValueError('unique sim and synth wrappers required')
+  status='PASS'
+ except Exception as error:status='FAILED';failure=f'{type(error).__name__}: {error}'
+atomic_json(root/'FFT_CONFIG_IP_RECEIPT.json',dict(schema='HELIX_FFT_CONFIG_IP_V1',status=status,failure=failure,source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),catalog=catalog_pin,tool_execution=r,simulation_sources=sim,synthesis_sources=synth,
+ outputs=[descriptor(f) for f in sorted((root/'project').rglob('*')) if f.is_file() and f.suffix in ['.v','.vhd','.xci','.xdc']],
+ parameters=descriptor(root/'PARAMETERS.tsv') if (root/'PARAMETERS.tsv').exists() else None,generation_root_guard=True,owned_processes_after=owner.others(),
+ hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False))
+owner.finish(status,failure);save_current()
+if status=='FAILED':raise SystemExit(1)
+print(root/'FFT_CONFIG_IP_RECEIPT.json')

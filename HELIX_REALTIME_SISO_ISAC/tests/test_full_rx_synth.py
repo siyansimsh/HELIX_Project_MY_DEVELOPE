@@ -93,7 +93,12 @@ class FullRxSynthesisEvidenceTests(unittest.TestCase):
         self.assertEqual(p['process_identity'],t['process_identity']);self.assertEqual(t['returncode'],0)
         for pin in r['compile_files']+r['outputs']:checked(pin)
         outer=load(self.root/'RUNNER_RECEIPT.json');config=load(checked(outer['config']))
-        self.assertEqual(checked(config['manager']),PROJECT/'src/helix_isac/runner.py')
+        # The manager allowlist evolves. Bind historical execution to its
+        # retained archive rather than requiring today's manager bytes.
+        archive=descriptor(self.root/'source_archive/src/helix_isac/runner.py')
+        checked(archive)
+        self.assertEqual(config['manager']['sha256'],archive['sha256'])
+        self.assertEqual(config['manager']['size_bytes'],archive['size_bytes'])
         self.assertEqual(checked(config['entry']),PROJECT/'scripts/synth-full-rx-path')
         self.assertEqual(outer['owned_processes_after'],[])
         for key in ['physical_clock_binding','project_integrated','full_cdc_qualified','routed_timing_qualified','physical_transport_qualified','rf_time_qualified','phase_coherence_qualified']:self.assertFalse(r[key])
@@ -110,4 +115,8 @@ class FullRxSynthesisEvidenceTests(unittest.TestCase):
         self.assertEqual(q['reference_requested_mhz']['ps_control'],100)
         self.assertEqual(q['execution_model_periods_ns']['control'],10.6)
         self.assertFalse(q['control_model_equals_reference_requested']);self.assertEqual(q['actual_clock_binding'],'UNKNOWN')
-        for row in q['inputs'].values():checked(row['original']);checked(row['archive'])
+        for name,row in q['inputs'].items():
+            checked(row['archive']);self.assertEqual(row['original']['sha256'],row['archive']['sha256'])
+            if name=='HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/rx72_full_path_candidate.sv':
+                self.assertNotEqual(descriptor(PROJECT/'src/helix_isac/transport/rtl/rx72_full_path_candidate.sv')['sha256'],row['original']['sha256'])
+            else:checked(row['original'])

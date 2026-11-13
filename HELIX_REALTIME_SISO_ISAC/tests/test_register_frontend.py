@@ -1,5 +1,6 @@
 """Saved isolated RTL and compiled register adapter evidence, never a board test."""
 import unittest
+from pathlib import Path
 from helix_isac.storage import PROJECT, checked, load, sha256
 from helix_isac.sequence.abi import Snapshot
 
@@ -27,7 +28,7 @@ class RegisterFrontendEvidenceTests(unittest.TestCase):
         checked(cpp['compiler']);checked(cpp['binary'])
         self.assertIn('-fsanitize=undefined',load(checked(cpp['commands'][0]['command']))['argv'])
 
-    def test_compiled_current_adapter_and_rtl_sources_match_archived_inputs(self):
+    def test_current_adapter_and_rtl_match_with_explicit_later_bfm_revision(self):
         for root,receipt,key,suffixes in [
             (self.rtl,'REGISTER_RTL_RECEIPT.json','sources',('.sv',)),
             (self.cpp,'REGISTER_CPP_RECEIPT.json','source_archive',('isq1.hpp','isq1_registers.hpp','isq_register_test.cpp'))]:
@@ -35,7 +36,12 @@ class RegisterFrontendEvidenceTests(unittest.TestCase):
             selected=[x for x in archive['files'] if x['original']['path'].endswith(suffixes)]
             self.assertTrue(selected)
             for row in selected:
-                checked(row['archive']);self.assertEqual(sha256(checked(row['original'])),row['archive']['sha256'])
+                checked(row['archive']);self.assertEqual(row['original']['sha256'],row['archive']['sha256'])
+                if Path(row['original']['path'])==PROJECT/'tests/rtl/isq_register_bfm.sv':
+                    # The new parameter permits vendor channel buffering. The
+                    # old ISQ1 execution remains pinned to its original BFM.
+                    self.assertNotEqual(sha256(PROJECT/'tests/rtl/isq_register_bfm.sv'),row['original']['sha256'])
+                else:self.assertEqual(sha256(checked(row['original'])),row['archive']['sha256'])
 
     def test_frozen_context_carries_retained_cookie_and_acknowledged_instance(self):
         w=self.words('register_context_after_reset.hex');self.assertEqual(len(w),16)

@@ -5,6 +5,7 @@
 module rx72_full_path_candidate (
  input wire rf_clk,rf_resetn,axis_resetn,udp_clk,udp_resetn,ctrl_clk,axi_resetn,
  input wire global_start,profile_ok,bind_valid,input wire [63:0] bind_nonce,
+ input wire [31:0] configuration_faults,
  input wire [31:0] din_re,din_im,input wire din_valid,din_last,
  output wire in_re_ready,in_im_ready,
  // Reference configuration AXI runs on rf_clk in this candidate. The RXR1
@@ -52,7 +53,7 @@ module rx72_full_path_candidate (
  wire [63:0] egress_accepted;
  (* ASYNC_REG="TRUE" *) reg [1:0] egress_fault_sync=0;
  always @(posedge rf_clk)egress_fault_sync<={egress_fault_sync[0],egress_fatal_level};
- wire [31:0] source_faults=tap_source_faults | (egress_fault_sync[1] ? 32'h40000000:32'd0);
+ wire [31:0] source_faults=tap_source_faults | (configuration_faults!=0 ? 32'h20000000:32'd0) | (egress_fault_sync[1] ? 32'h40000000:32'd0);
  // Word27: existing destination-CDC flags in low bits, selected Ethernet-path
  // flags in upper16. They are local UDP-domain observations, not per-bit CDC.
  wire [31:0] udp_path_faults={egress_faults[15:0],16'd0};

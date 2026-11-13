@@ -970,3 +970,29 @@ Review003讀取004同SHA DCP，無resynthesis／newIP；reset broad exceptions�
 Unplaced model WNS+0.449ns／WHS+0.033ns，248inputs與366outputs無I/O delay，沒有HD.CLK_SRC／physical clocks／PNR資格。原reference PS control requested100MHz與model10.6ns不同，FFT config AXI原PS domain與candidate RF domain需明確conversion／reset整合。Component004另驗證原6INIT0／14single-bit及1024／1024 default counts；review entry的較早archive保留，component新guard在其default branch獨立驗證。
 
 381sources含378prior中的374未變／4明示變更／3新增；9個worker jobs共17個matching wait witnesses與510registry rows均terminal，owned0。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native／14inherited generated post hashes保持；本輪新FIFO synthesis targets限fresh results，prior preimages仍UNKNOWN。Full001/002 Tcl FAILED與review002 source-guard FAILED原位保留。原FFT simulation／RF claims未重跑，新CRC／RF／部署／板卡／NIC操作各0；完整ISAC goal仍ACTIVE。詳見[FULL_RX_SYNTHESIS](FULL_RX_SYNTHESIS.md)。
+
+
+## FCG1 configuration conversion / sealed full RX (2026-11-13)
+
+| Evidence | Path under project | SHA256 | Bytes |
+| --- | --- | --- | --- |
+| Guarded vendor converter IP | `results/fft_config_ip_001/FFT_CONFIG_IP_RECEIPT.json` | `d063758c3b152d841554ec4d049afe6b72a8a04391e10d9c27825f0244ed226e` | 7638 |
+| First elaboration FAILED; no XSim | `results/fft_config_001/FFT_CONFIG_RECEIPT.json` | `c0d0236728eafcecd22096b1692a2a21928833b96d28bbb821038fd42cb74ef6` | 57056 |
+| 14+4 actual XSim cases; outer analysis FAILED | `results/fft_config_002/FFT_CONFIG_RECEIPT.json` | `5efd561b61ff6ea822f4111aa6fbaab43d589e8930c96974682c32b7270e68b3` | 78803 |
+| Saved normal trace analysis PASS; 0 new simulation | `results/fft_config_analysis_001/FFT_CONFIG_RECEIPT.json` | `be2e5df99639e6eab19f872c98a17806aafe41c1a972c2f71f2300f6041bb57b` | 12096 |
+| 2 actual idle XSim cases; outer analysis FAILED | `results/fft_config_idle_001/FFT_CONFIG_RECEIPT.json` | `64e767f4fe3a00da4f680445b871a30bc57dea2d6116a04835f699c70c82f492` | 71312 |
+| Saved idle trace analysis PASS; 0 new simulation | `results/fft_config_idle_analysis_001/FFT_CONFIG_RECEIPT.json` | `3140c4149aa083e01db9563968474b1550f8a55de05530d499c20339bf6d7ada` | 8618 |
+| 2 grids / 24 Ethernet frames / same tap bytes | `results/fft_config_analysis_001/CONFIGURED_PATH_QA.json` | `333675b6b29925bed790f141c9922d7079c7c616ca1f523daecf9bc7b78dd35f` | 19202 |
+| Zero-input START faults, no completion | `results/fft_config_idle_analysis_001/CONFIGURED_IDLE_QA.json` | `0fec9cf78a08fd8c35bfcfa15d348cee122357d1c377579de6fff3e54cf38bcc` | 2652 |
+| 408 Host regression initial identity errors preserved | `results/HOST_NETWORK_TESTS_057.json` | `156537396443e7e097ff9b903b71496fbddacf196f5e675613479b89ca53ee31` | 627 |
+| 408 Host / localhost regression PASS | `results/HOST_NETWORK_TESTS_058.json` | `cb8e7ef676487b2c21bcb2297bb78244a7dc13be0079e42a69ad6515ccaa3cb1` | 252 |
+| 392-source post-execution seal | `results/fft_config_validation_001/CURRENT_SOURCE_ARCHIVE.json` | `709b86696a1f3fc85c54a3b9ae77a83d3b66a4ff62266920ab23a77129b99fc7` | 170905 |
+| 392 sources / 530 terminal / 20 wait witnesses audit | `results/FFT_CONFIG_FINAL_AUDIT_001.json` | `17626567729737009191aab39c74994cf9a6019df68b6560edb798d9dcc6875d` | 113979 |
+
+Actual002 executed 14 guard + 4 full-path cases with the vendor converter and original81 VHDL FFT. Two completed grids / 24 frames match the same-run tap bytes after Host reverse-order reassembly; the third reservation epoch2 / sequence2 aborts after1018 source words. Configuration fault asserts data reset, so the current fault-bank epoch is3, not the aborted reservation epoch. The aborted-epoch register itself was not exported.
+
+Additional idle001 executed2 new cases with zero ADC input. Locked write or0.3ns RF config reset causes FATAL START response, RUNNING0 and zero source / Ethernet completion. START_ACK is a command-response marker and coexists with FATAL; Host Binding rejects it. Both original outer receipts remain FAILED for their analyzer assumptions; analysis001 and idle_analysis001 use pinned saved traces, start0 new simulators and preserve all original receipts. First001 missing-XPM elaboration and Host057 three historical-source identity errors remain saved.
+
+392 sources = 374 prior unchanged / 7 explicit edits / 11 additions. Six managed jobs provide20 matching wait witnesses;530 registry rows are STOPPED_WITNESSED, owned0. Vendor simulation libraries88pins in successful actual jobs; all current executed DUT/testbench inputs match their archives. Unit-suite source seal is post-execution, not a retroactive prelaunch pin.80 shared hashes / 6 historical descriptors / 3 protected dirty files / P3 / guard / native / 14 inherited generated post hashes remain unchanged; inherited preimages remain UNKNOWN.
+
+New configured composition has no OOC / physical clock-reset / full CDC / routed timing qualification. Earlier full004 mapping applies to its prior source revision. Generated clock annotations include catalog defaults; simulation model10ns control is not actual PS binding. No CRC / RF / deployment / board / NIC operation, native12TB / 25ms limits unchanged. Goal ACTIVE. See [FFT_CONFIG.md](FFT_CONFIG.md).

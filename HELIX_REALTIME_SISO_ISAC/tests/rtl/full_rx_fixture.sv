@@ -20,7 +20,7 @@ module full_rx_fixture #(parameter ID=0);
  integer phase=0,cycles=0,udp_cycles=0,ref_phase=0,ref_count=0,input_count=0,selected_words=0,wire_packets=0,wire_stalls=0;
  reg m_ready=0,hold_final=0;integer final_target=0;
  wire final_blocked=hold_final && m_valid && m_last && wire_packets+1==final_target;
- rx72_full_path_candidate dut(.f_awaddr(f_awaddr[3:0]),.f_araddr(f_araddr[3:0]),.*);
+ rx72_full_path_candidate dut(.configuration_faults(32'd0),.f_awaddr(f_awaddr[3:0]),.f_araddr(f_araddr[3:0]),.*);
  integer ref_file,input_file,eth_file,rxm_file;reg failed=0;
  reg held=0;reg [73:0] held_word;
  initial begin

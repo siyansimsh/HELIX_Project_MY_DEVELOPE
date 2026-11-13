@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module isq_register_bfm (
+module isq_register_bfm #(parameter SINGLE_OUTSTANDING=1) (
  input wire axi_clk,
  output reg [11:0] s_awaddr,output reg s_awvalid,input wire s_awready,
  output reg [31:0] s_wdata,output reg [3:0] s_wstrb,output reg s_wvalid,input wire s_wready,
@@ -22,7 +22,7 @@ module isq_register_bfm (
   fork address(a,mode==2?3:0);data(d,strobe,mode==1?3:0);join
   n=0;while(!s_bvalid)begin @(negedge axi_clk);n=n+1;if(n>512)$fatal(1,"B timeout");end
   held=s_bresp;
-  repeat(stalls)begin @(negedge axi_clk);if(!s_bvalid || s_bresp!==held || s_awready || s_wready)$fatal(1,"B response/backpressure changed");end
+  repeat(stalls)begin @(negedge axi_clk);if(!s_bvalid || s_bresp!==held || (SINGLE_OUTSTANDING && (s_awready || s_wready)))$fatal(1,"B response/backpressure changed");end
   response=held;@(negedge axi_clk);s_bready=1;@(posedge axi_clk);if(!s_bvalid)$fatal(1,"B disappeared");@(negedge axi_clk);s_bready=0;
  end endtask
  task read_reg(input [11:0] a,input integer stalls,output [31:0] d,output [1:0] response);integer n;reg accepted;reg [31:0] held;reg [1:0] held_resp;begin
@@ -31,7 +31,7 @@ module isq_register_bfm (
   @(negedge axi_clk);s_arvalid=0;n=0;
   while(!s_rvalid)begin @(negedge axi_clk);n=n+1;if(n>512)$fatal(1,"R timeout");end
   held=s_rdata;held_resp=s_rresp;
-  repeat(stalls)begin @(negedge axi_clk);if(!s_rvalid || s_rdata!==held || s_rresp!==held_resp || s_arready)$fatal(1,"R response/backpressure changed");end
+  repeat(stalls)begin @(negedge axi_clk);if(!s_rvalid || s_rdata!==held || s_rresp!==held_resp || (SINGLE_OUTSTANDING && s_arready))$fatal(1,"R response/backpressure changed");end
   d=held;response=held_resp;@(negedge axi_clk);s_rready=1;@(posedge axi_clk);if(!s_rvalid)$fatal(1,"R disappeared");@(negedge axi_clk);s_rready=0;
  end endtask
 endmodule

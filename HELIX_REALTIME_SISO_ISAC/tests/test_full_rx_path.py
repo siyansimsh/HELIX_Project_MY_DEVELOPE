@@ -1,6 +1,7 @@
 """Same-path full FFT/Ethernet evidence and independently corrupted-frame checks."""
 import unittest
-from helix_isac.storage import PROJECT,load,checked
+from pathlib import Path
+from helix_isac.storage import PROJECT,load,checked,sha256
 from helix_isac.transport.full_path import ethernet_payload
 from helix_isac.transport.rxs1 import Status,Binding,RxsError
 
@@ -71,15 +72,23 @@ class FullPathEvidenceTests(unittest.TestCase):
         reset=Status.decode(checked(q['banks']['FAULT_UDP_RESET']['file']).read_bytes());self.assertTrue(reset.faults[3]&0x10000)
         self.assertEqual(q['counter']['accepted'],(1<<64)-1);self.assertEqual(q['counter']['completed'],(1<<64)-1)
 
-    def test_completed_tools_and_executed_source_pins_match_current_candidate(self):
+    def test_completed_tools_pin_the_original_candidate_and_explicit_later_revisions(self):
+        revised={PROJECT/name for name in ['src/helix_isac/transport/rtl/rx72_full_path_candidate.sv','tests/rtl/full_rx_fixture.sv','tests/rtl/isq_register_bfm.sv']}
         for root,name in [(self.root,'FULL_RX_PATH_RECEIPT.json'),(self.faults,'FULL_RX_FAULT_RECEIPT.json')]:
             r=load(root/name);self.assertEqual(r['status'],'PASS');self.assertEqual(r['owned_processes_after'],[])
             for c in r['commands']:
                 p=load(checked(c['process']));t=load(checked(c['terminal']));self.assertEqual(p['process_identity'],t['process_identity']);self.assertEqual(t['returncode'],0)
             archive=load(checked(r['sources']));compiled={x['path'] for x in r['compile_inputs']}
+            differences=set()
             for row in archive['files']:
                 checked(row['archive'])
-                if row['archive']['path'] in compiled:self.assertEqual(checked(row['original']).read_bytes(),checked(row['archive']).read_bytes())
+                if row['archive']['path'] in compiled:
+                    self.assertEqual(row['original']['sha256'],row['archive']['sha256'])
+                    origin=Path(row['original']['path'])
+                    if origin in revised:
+                        self.assertNotEqual(sha256(origin),row['original']['sha256']);differences.add(origin)
+                    else:self.assertEqual(checked(row['original']).read_bytes(),checked(row['archive']).read_bytes())
+            self.assertEqual(differences,revised) # new FCG1 path has its own actual execution receipt
             self.assertFalse(r['physical_transport_qualified']);self.assertFalse(r['full_cdc_qualified']);self.assertFalse(r['routed_timing_qualified'])
 
     def test_failed_compile_roots_are_preserved_without_functional_oracle(self):
