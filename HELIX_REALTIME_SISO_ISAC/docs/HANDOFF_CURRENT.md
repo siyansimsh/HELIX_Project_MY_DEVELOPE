@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T16:56:29.851756+08:00；狀態：**ACTIVE**；generation：`20261113T165629_4010c956`。
+更新：2026-11-13T17:20:32.693695+08:00；狀態：**ACTIVE**；generation：`20261113T172032_cf823c26`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：MAC deadlines／FATAL banks／OOC scoped review已驗證，接續完整FCG1-FFT-MAC同次整合
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：完整FCG1/FFT/RXR1/MAC同次離線整合與463 Host tests已驗證；實板接點／physical build／SDK待完成
 
 已完成：
 
@@ -225,6 +225,12 @@
 - 同DCP review002未resynth：19028 normalized cell/type/INIT不變，15 scoped first-stage cuts／35 scoped receiving FF／5bus／2272 actual source-destination per-bit Q-D net與timing witnesses。RF/UDP status各1024 source，非舊fullFFT裁剪width。Critical0保留CDC6 warning1/CDC15 warning2260；modelWNS+.694/WHS+.047、328in397out缺IOdelay，無physical clock/reset或PNR資格。
 - Review001對UDP6.4ns bundle誤用RF4.069ns budget，method FAILED rc1與1248partial paths保留；002才完整。只做一次新OOC、兩次same-DCP review。舊pre-deadline analyzer來源由同SHA舊seal明確綁定，不拿current helper追補舊身份。
 - 452/452 Host/localhost064 PASS，pre/post421source hashes相同；finalaudit核對576registry均STOPPED_WITNESSED、18new owned waits、owned0。Shared80／歷史6／既有dirty3／P3/guard/native／inherited14 posthashes不變；另唯讀recheck P3 DCP550d367c與11actual-source/8input pins吻合，deployed BOOT UNKNOWN，RF/部署/板卡/NIC各0。
+- MAC progress deadlines／timeout FATAL banks／OOC scoped review本機恢復commit e78ec572de97057d461f234e470ada48e88e926c 已保存，無push；20白名單HEAD blobs逐份核對、postcommit checkpoint／source／HEAD刷新，goal持續ACTIVE。
+- 新增隔離rx72_mac_path_candidate／rx72_configured_mac_candidate，原FCG1／VHDL FFT／tap block2822bytes一致，接RXR1-RXS1／serializer／owner-deadline與原64bit MAC；共享RTL／舊tops／P3 TX修補未改。
+- 同次完整FCG1/FFT/MAC XSim6cases PASS：2 healthy grids／24 RX frames＋25正常legacy共49wire bytes／FCS；raw與同次tap及2份prior synthetic vectors逐byte相同，無新RF或CB/TB CRC。
+- 兩window serializer12/24而MAC10/22時無STOP bank，實際第12/24個RX TERM後才回bank；第三reservation epoch2/sequence2於1018words後abort無partial packet，新trace直接匯出aborted epoch2、current fault epoch3分開。RX-only config fault後legacy仍完成，第26份legacy actual bad drop保留RX24／legacy25 prefix、fault0x12與FATAL bank。
+- 收尾修正舊saved-idle oracle filename publication選擇，原MAC execution entry與current entry分開pin；新compatibility analysis只讀保留2個idle traces，0新simulation，原完成MAC不重跑。Host065 462及最終066 463/463 PASS，源碼前後427pins一致。
+- CONFIGURED_MAC_FINAL_AUDIT_002核對427sources／582registry皆STOPPED_WITNESSED／6matching owned waits、owned0；shared80／歷史6／protected dirty3／P3-guard-native／inherited14 posthashes保持。分階段上板方案已保存，仍需actual P3 boundary與physical build／SDK／PNR；新RF／部署／板卡／NIC0，goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -567,6 +573,18 @@
 - 452 Host/localnetwork regression064：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_064.json`
 - 421source /576terminal /18matching waits audit：PASS_MAC_DEADLINES_TIMEOUT_BANKS_AND_SCOPED_OOC_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MAC_DEADLINE_FINAL_AUDIT_001.json`
 - Protected P3 DCP /11source /8input live pin recheck：MATCHED_HISTORICAL_PINS_CURRENT_READ；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/PROTECTED_PLATFORM_RECHECK_001.json`
+- 完整FCG1/FFT/MAC actual XSim：PASS；`results/configured_mac_001/CONFIGURED_MAC_RECEIPT.json`
+- 完整FFT-MAC same-run bytes/identity/FCS：PASS；`results/configured_mac_001/CONFIGURED_MAC_QA.json`
+- Literal FFT/tap composition：PASS；`results/configured_mac_validation_001/FFT_TAP_COMPOSITION_BINDING_001.json`
+- Prior synthetic vector exact bytes：PASS；`results/configured_mac_validation_001/FFT_SAVED_VECTOR_COMPARISON_001.json`
+- Host regression065 pre-compatibility：PASS；`results/HOST_NETWORK_TESTS_065.json`
+- Pre-compatibility source/process audit：PASS_SAME_RUN_FULL_FCG1_FFT_MAC_PHYSICAL_UNQUALIFIED；`results/CONFIGURED_MAC_FINAL_AUDIT_001.json`
+- Saved idle compatibility no new simulation：PASS；`results/configured_mac_compat_idle_001/FFT_CONFIG_RECEIPT.json`
+- Executed/current entry compatibility binding：PASS；`results/configured_mac_validation_001/ENTRY_COMPATIBILITY_CHANGE_001.json`
+- Final Host regression066 463/463：PASS；`results/HOST_NETWORK_TESTS_066.json`
+- Final full configured MAC source/process audit002：PASS_SAME_RUN_FULL_FCG1_FFT_MAC_PHYSICAL_UNQUALIFIED；`results/CONFIGURED_MAC_FINAL_AUDIT_002.json`
+- Final configured MAC source seal002：PINNED；`results/configured_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
+- Proposed staged board validation no authority：PROPOSED_NOT_READY_FOR_BOARD；`results/configured_mac_validation_001/BOARD_VALIDATION_PLAN_001.json`
 
 未完成與限制：
 
@@ -576,7 +594,7 @@
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- 目前完整FFT→tap→RXR1-RXS1→producer→CDC→Ethernet已形成隔離configured candidate並取得OOC／scoped review，但尚未形成實板部署候選。Physical base map／SDK／RF binding-reset tree、原native／Dashboard接線、完整RFDC CDC／routed timing、sample／phase／TX association與OTA video／fan RD仍未驗收。
+- 完整FCG1／reference FFT／tap→RXR1-RXS1→producer/CDC→serializer→owner/deadline→原MAC已完成同次simulation；新的完整MAC composition尚未synth/PNR，先前configured/OOC不能升級成此top資格。Physical base map／SDK／clock/reset／ADC boundary、原native／Dashboard與sample／phase／TX association／OTA video／fan RD未驗收。
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 - C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
@@ -605,18 +623,19 @@
 - Synthesis兩入口已接owned preflight／persistent gate與cooperative Tcl phases；monolithic synth_design只能自然完成目前階段再停，45秒未確認保持UNKNOWN，不force kill。其餘未使用legacy scripts尚未全部遷移。Full001/002為Tcl前置FAILED，003有8duplicate-XPM warnings，004單library為0；review002是封存期間修改test造成source guard FAILED／0tool，prefix與原收據保留。
 - Review003的entry archive早於default component六事件guard恢復；review模式在guard之前已early-exit，actualconstraint／DCP證據保持，current component004另實際驗證6INIT0／14bit／1024-source defaults，不追溯改寫舊entry身份。新FIFO synthesis targets都在guarded fresh roots；原14個legacy generated post hashes未變，preimages仍UNKNOWN。
 - Configured OOC001及同DCP review003已取得mapping／完整bus timing-constant coverage，但268inputs／381outputs無I/O delay，HD.CLK_SRC／physical clocks-reset／placement／routing仍未完成。Config reset同步deassert、data_release_request上游CDC與ADC boundary待actual platform設計，catalog clock annotations不作身份。
-- 002與idle001 outer分別保留CONFIGURED_FAULT_BANK／CONFIGURED_IDLE_START_FABRICATED分析FAILED；actual XSim PASS markers與terminals未改。兩個新saved analysis只修method，沒有重跑XSim；idle START_ACK與FATAL共存並由Host拒絕。Aborted-epoch register未匯出，不用current epoch3補造。
+- 002與idle001 outer分別保留CONFIGURED_FAULT_BANK／CONFIGURED_IDLE_START_FABRICATED分析FAILED；actual XSim PASS markers與terminals未改。兩個新saved analysis只修method，沒有重跑XSim；idle START_ACK與FATAL共存並由Host拒絕。Aborted-epoch register未匯出，不用current epoch3補造。 此項只指歷史002/idle001；新configured_mac001已直接匯出last_aborted_epoch2，未補寫舊收據。
 - 原full FFT/VHDL reference、shared sources與nativebinary保持；目前原生12TB／25ms、實板SDK endpoint／MTU、持續RFCamera video與相干fan RD仍未完成，Host／XSim不能視為最終驗收。
 - Configured review001／002都是constraint-analysis method FAILED，未輸出reviewed DCP；partial witnesses與工具rc1保存。003才完整核對actual source、aliases與constant drivers；26single-bit／10bus rules限此OOC hierarchy，不可直接套進actual platform或視為full physical CDC qualification。
 - Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。
 - P3 routed DCP來源550d367c…與11source/8input已核對，但唯讀open被sd_fec@2018.04缺授權擋在query之前。Actual RX/clock/reset/AXI/MAC boundary與TX preservation仍待可用授權context；embedded2026-10-20 HWH只作metadata，不用reference Tcl重建丟棄P3修補，不猜當前BOOT。
-- 新RXR1 MAC path已有frame/head期限、registered final-fault launch、main3/unit25/timeout-bank2、OOC與same-DCP scoped review；full RX/FCG1 top尚未接新boundary，完整FCG1/FFT/MAC同次驗證仍待完成。Original MAC/FFT在OOC top外，physical ARP/MAC/PHY/SDK/overlay未合格。整個UDP clock停住watchdog不前進，未授予wall-time或full-queue25ms保證。
+- 新完整FCG1/FFT/MAC同次6cases／49FCS／兩STOP fence與partial abort已驗證；原deadline main/unit/timeout banks與OOC仍分開保存，新完整MAC top尚無synthesis或routed資格。Physical ARP/MAC/PHY/SDK/overlay未合格，整個UDP clock停住watchdog不前進，沒有wall-time或full-queue25ms保證。
 - Host namespace原快照enp131s0/enp2s0/wlp132s0 MTU1500、tailscale1280、lo65536；長RXM1 IPv4需8348。Actualfronthaul未選定、TEST-NET immutable endpoint尚未實際binding，NIC/route未改。新MAC model有lane0/4，但RXidle/PTPoff/samewidth64，不授予width adaptation/32bit/PTP/PHY或physical transport資格。
 - Host060為歷史checkpoint current-source比較FAIL；061修正時誤指fixture未保存的副本，ERROR保留。062改用完整seal中同SHA舊檔並核對save/resume AST，targeted及全427通過；原checkpoint lifecycle8-case執行身份不追補成新model或RF資格。
 - MAC owner scoped review002 Critical0但CDC-6 warning1與CDC-15 warning2260保留；2272 actual source/destination timing paths與35 scoped receiving FF僅適用此OOC hierarchy。ModelWNS+.694/WHS+.047，328inputs/397outputs無IOdelay、physical clock/reset/placement/routing未做，不可直接套P3實板或宣告full CDC qualification。
 - Review001錯用RF budget於UDP bundle、保留1248partial witnesses；timeout-bank001是fixture宣告compile FAILED／0simulation。新model1048576-cycle deadlines不是production25ms資格；timeout-bank兩cases是held-idle XGMII、0RX grid、無原MAC/FFT/FCS，不推論實際RF loss/clock原因。
+- configured_mac001執行entry與後續saved-idle oracle filename相容性修正分開封存，DUT/fixture compile inputs未變，原6case模擬未重跑；compatibility只有2個保存trace分析。Host065462與066463及兩audit按source時間點保留，不能把current entry SHA回填為歷史execution。
 
-下一個安全動作：沿用mac_deadline001 main3/unit25/48FCS、banks002 timeout2、OOC001/review002與Host064 452PASS，不重跑既有RF或舊claims。下一步將完整FCG1/reference FFT與新MAC owner/deadline/final fence做同次Host整合，再形成immutable endpoint/MTU8348可審查方案。P3 actual boundary仍受sd_fec授權阻擋，待可用context才唯讀同一pinned DCP；保留TX修補，不以HWH/reference Tcl冒充。Physical SDK/base map/clock-reset/CDC/PNR與原native/Dashboard待接，native12TB/25ms維持，RF/部署/板卡/NIC修改需要當次授權。
+下一個安全動作：沿用configured_mac001完整FCG1/FFT/MAC 6PASS／49FCS、compat_idle001 saved analysis與Host066 463PASS，不重跑完成的RF或舊claims。下一步可自主準備新增完整composition的OOC/constraints與physical SDK/immutable endpoint契約。P3 actual boundary仍受sd_fec授權阻擋，待可用context才唯讀同一pinned routed DCP；保留TX修補，不以舊HWH/reference Tcl替代。完成physical base map/clock-reset/CDC/PNR與reviewable candidate後，依BOARD_VALIDATION_PLAN先取得當次授權做不發RF板測，再另授權bounded conducted；native12TB/25ms維持，continuous RF video/fan RD未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

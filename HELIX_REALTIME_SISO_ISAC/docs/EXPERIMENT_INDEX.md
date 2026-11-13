@@ -1086,3 +1086,22 @@ New RTL version on saved synthetic FFT words; main3 / unit25 / timeout-bank2. Ti
 | [Integration contract](../results/mac_deadline_validation_001/MAC_DEADLINE_INTEGRATION_CONTRACT_001.json) | physical/full FFT-MAC/SDK pending | 2978 | `adcde6e215f672248955008d029dca5d75db46adfafc03a989b93b4eeb4e0399` |
 | [Host / localhost regression064](../results/HOST_NETWORK_TESTS_064.json) | PASS452/452 | 252 | `ae1308ea3247ff4455c3f2c72840ee7b8acb6289c894e67fa9d7fa24c013688e` |
 | [Final source / process audit](../results/MAC_DEADLINE_FINAL_AUDIT_001.json) | PASS421sources /576terminal /18matching waits | 94416 | `1a2a98ccb1d00deca43cab83cc2741d444a7c24211d92480e62fa89ad0a5ddeb` |
+
+## Configured complete FFT and MAC, same-run integration
+
+Fresh synthetic FCG1/full FFT/RXR1/serializer/owner/original MAC simulation. Details: [CONFIGURED_MAC_INTEGRATION.md](CONFIGURED_MAC_INTEGRATION.md). Two complete grids,49 wire/FCS, one aborted partial grid, actual bad drop1. No new RF or CB/TB CRC, board/deployment/NIC0; physical integration pending. Original complete simulation retained while a later legacy saved-idle oracle compatibility correction is separately bound.
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Fresh full configured FFT/MAC execution](../results/configured_mac_001/CONFIGURED_MAC_RECEIPT.json) | PASS6; synthetic complete FFT and actual MAC, no RF | 76202 | `7c9073e8ec83952f72217fed976acfdcbae8b9132f958caf728f10a000c024f6` |
+| [Independent bytes/identity/FCS analysis](../results/configured_mac_001/CONFIGURED_MAC_QA.json) | PASS2 grids /24 RX +25 legacy /49 FCS | 47465 | `94cda688ba34ec6b6d44e42c3175ec568801fd3c4f1aeef36fa8febf6b2053ad` |
+| [Literal FFT/tap composition binding](../results/configured_mac_validation_001/FFT_TAP_COMPOSITION_BINDING_001.json) | PASS2822-byte block equal | 1646 | `5780421d489820374b5dfbe62cfea2e20016c78c86656c98a7325d98a6d082cd` |
+| [Prior synthetic vector comparison](../results/configured_mac_validation_001/FFT_SAVED_VECTOR_COMPARISON_001.json) | PASS2 fresh raws exact same bytes; historical claims unchanged | 1975 | `8e84ea1ad6263b901f1fd2e88c01514b6a3bf125d9d38620bf3f932fa124227c` |
+| [First Host regression065](../results/HOST_NETWORK_TESTS_065.json) | PASS462/462 before compatibility correction | 252 | `b18319e6ab1a4e21e779cb15784ad464d044b854046137f49be60edb29717d12` |
+| [First source/process audit](../results/CONFIGURED_MAC_FINAL_AUDIT_001.json) | PASS427sources /581terminal; prior entry | 77637 | `166160008c92f6139680ad12499fcfa599ac412a1ec9acb1c601d3e4ab56ac0d` |
+| [Saved idle compatibility analysis](../results/configured_mac_compat_idle_001/FFT_CONFIG_RECEIPT.json) | PASS2 retained idle traces, no new simulation | 8685 | `e0fe68e4d512b477400995bed5da1cc4b1a909ef0b90813b6ff9395af781646c` |
+| [Entry compatibility change binding](../results/configured_mac_validation_001/ENTRY_COMPATIBILITY_CHANGE_001.json) | Separate executed MAC entry and current legacy oracle selection | 1676 | `89f9e4dd5de39bcf6c075b989fd603b91c14f816a2971851821906a5aac78340` |
+| [Final Host regression066](../results/HOST_NETWORK_TESTS_066.json) | PASS463/463 | 252 | `d6a3ecf3b1d66109b2bd57224364c7a9127366eba0092424bd78dc856255f24c` |
+| [Final source/process audit002](../results/CONFIGURED_MAC_FINAL_AUDIT_002.json) | PASS427sources /582terminal /6matching owned waits | 79130 | `0299dec91e1feffb70653cede641378b251447cdd9ffcfcdc74dff84550cf66a` |
+| [Final current source seal002](../results/configured_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json) | Host066 pre/post pins; actual XSim archive separately retained | 192909 | `d8d091056e40f52a650428e9c8d521d1bc2b893326c8756862267ed1e5db0887` |
+| [Proposed staged board validation](../results/configured_mac_validation_001/BOARD_VALIDATION_PLAN_001.json) | PROPOSED_NOT_READY_FOR_BOARD; no authority | 3933 | `8a98f9c8adf52554bf4ee0c9b017145958e1ddd8b4ad2574712b6556536ec7ce` |

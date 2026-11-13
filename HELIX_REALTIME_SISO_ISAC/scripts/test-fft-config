@@ -24,7 +24,9 @@ p.add_argument('--vendor-fifos',type=Path,default=PROJECT/'results/rx72_vendor_f
 p.add_argument('--converter',type=Path,default=PROJECT/'results/fft_config_ip_001/FFT_CONFIG_IP_RECEIPT.json')
 p.add_argument('--saved-receipt',type=Path,help='analyze retained, completed XSim traces in a fresh root; starts no simulator')
 p.add_argument('--idle-fault-only',action='store_true',help='run only two new full-path idle configuration faults; no repeat of completed data windows')
+p.add_argument('--mac-path',action='store_true',help='fresh same-run FCG1/full FFT/RXR1/frame owner/original MAC integration; synthetic inputs only')
 a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if a.mac_path and (a.saved_receipt or a.idle_fault_only):raise ValueError('MAC integration is a separate new simulation scope')
 if a.saved_receipt and a.idle_fault_only:raise ValueError('saved analysis and idle simulation are separate scopes')
 if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
 owner=admit(root,Path(__file__),started_ns=invocation_started_ns)
@@ -74,6 +76,9 @@ def execute(name,argv,*,kernel=None):
  return output
 simulations=[];reference_pin=None;udp_pin=None;oracle=None;vendor_receipt=None;vendor_sv=[];converter_receipt=None;converter_staged=None;saved_binding=None
 idle_scope=a.idle_fault_only
+mac_scope=a.mac_path
+mac_pin=None
+receipt_name='CONFIGURED_MAC_RECEIPT.json' if mac_scope else 'FFT_CONFIG_RECEIPT.json'
 try:
  from helix_isac.transport.rx72_reference import archive_reference as archive_rx
  from helix_isac.transport.udp_reference import archive_reference as archive_udp
@@ -140,11 +145,19 @@ try:
   compile_inputs=[descriptor(x) for x in hdl]
   execute('vhdl_compile',[str(toolroot/'bin/xvhdl'),'--2008',*map(str,hdl)])
   rtl=root/'source_archive/src/helix_isac/transport/rtl';tb=root/'source_archive/tests/rtl'
-  files=[glbl,converter_staged,*vendor_sv,*udp[:6],*[rtl/name for name in ['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv','rxs1_register_frontend.sv','rxs1_register_candidate.sv','rx72_grid_tap.sv','rxm1_eth_egress.sv','rx72_full_path_candidate.sv','fft_config_guard.sv','fft_config_bridge.sv','rx72_configured_path_candidate.sv']],
-   *[tb/name for name in ['isq_register_bfm.sv','fft_config_tb.sv','configured_rx_fixture.sv','configured_rx_tb.sv','configured_rx_idle_fault_tb.sv']]]
+  names=['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv','rxs1_register_frontend.sv','rxs1_register_candidate.sv','rx72_grid_tap.sv','rxm1_eth_egress.sv','rx72_full_path_candidate.sv','fft_config_guard.sv','fft_config_bridge.sv','rx72_configured_path_candidate.sv']
+  test_names=['isq_register_bfm.sv','fft_config_tb.sv','configured_rx_fixture.sv','configured_rx_tb.sv','configured_rx_idle_fault_tb.sv']
+  extra=[];tops=[('configured_rx_idle_fault_tb',2)] if a.idle_fault_only else [('fft_config_tb',14),('configured_rx_tb',4)]
+  if mac_scope:
+   from helix_isac.transport.platform_reference import archive_reference as archive_mac
+   extra=archive_mac(root);mac_pin=descriptor(root/'PLATFORM_REFERENCE_BINDING.json')
+   extra=[x for x in extra if x.name not in {item.name for item in udp[:6]}]
+   names=[name for name in names if name not in ['rx72_full_path_candidate.sv','rx72_configured_path_candidate.sv']]+['rxm1_mac_boundary.sv','rxr1_mac_path_candidate.sv','rx72_mac_path_candidate.sv','rx72_configured_mac_candidate.sv']
+   test_names=['isq_register_bfm.sv','configured_mac_fixture.sv','configured_mac_tb.sv'];tops=[('configured_mac_tb',6)]
+  files=[glbl,converter_staged,*vendor_sv,*udp[:6],*extra,*[rtl/name for name in names],*[tb/name for name in test_names]]
   compile_inputs.extend(descriptor(x) for x in files)
   execute('sv_compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
-  for top,count in ([('configured_rx_idle_fault_tb',2)] if a.idle_fault_only else [('fft_config_tb',14),('configured_rx_tb',4)]):
+  for top,count in tops:
    snap=top+'_sim'
    execute(top+'_elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2',*[item for lib in libraries for item in ['-L',lib]],'-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
    kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
@@ -160,24 +173,27 @@ try:
    simulations.append(dict(top=top,scenarios=cases,tcl=descriptor(script)))
   for pin in compile_inputs:checked(pin)
   checked(converter_receipt)
-  oracle=analyze_idle(root) if a.idle_fault_only else analyze(root)
+  if mac_scope:
+   from helix_isac.transport.configured_mac import analyze as analyze_mac
+   oracle=analyze_mac(root)
+  else:oracle=analyze_idle(root) if a.idle_fault_only else analyze(root)
 
 except BaseException as error:failure=f'{type(error).__name__}: {error}'
 finally:
- atomic_json(root/'FFT_CONFIG_RECEIPT.json',dict(schema='HELIX_FFT_CONFIG_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
-  execution_mode=('SAVED_TRACE_IDLE_ANALYSIS' if idle_scope else 'SAVED_TRACE_ANALYSIS') if saved_binding else ('NEW_XSIM_IDLE_FAULTS' if idle_scope else 'NEW_XSIM'),new_simulations=len(simulations),
+ atomic_json(root/receipt_name,dict(schema='HELIX_CONFIGURED_MAC_RECEIPT_V1' if mac_scope else 'HELIX_FFT_CONFIG_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  execution_mode=('SAVED_TRACE_IDLE_ANALYSIS' if idle_scope else 'SAVED_TRACE_ANALYSIS') if saved_binding else ('NEW_XSIM_CONFIGURED_MAC' if mac_scope else ('NEW_XSIM_IDLE_FAULTS' if idle_scope else 'NEW_XSIM')),new_simulations=len(simulations),
   saved_trace_binding=descriptor(root/'SAVED_TRACE_BINDING.json') if saved_binding else None,
-  scope='real vendor AXI converter, RF guard, pinned VHDL register slave and full FFT -> tap -> RXS1 -> frame CDC -> UDP/IP/Ethernet; synthetic inputs only',
+  scope=('real FCG1 converter/guard, complete original FFT, RXR1/RXS1, serializer, frame owner/deadlines and original MAC/XGMII/FCS in one simulation; synthetic TEST-NET inputs only' if mac_scope else 'real vendor AXI converter, RF guard, pinned VHDL register slave and full FFT -> tap -> RXS1 -> frame CDC -> UDP/IP/Ethernet; synthetic inputs only'),mac_reference_binding=mac_pin,
   sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=reference_pin,udp_binding=udp_pin,vendor_fifo_receipt=vendor_receipt,converter_receipt=converter_receipt,
   converter_binding=descriptor(root/'CONVERTER_BINDING.json') if converter_staged else None,vendor_library_pins=vendor_library_pins,
   commands=commands,simulations=simulations,compile_inputs=compile_inputs,tools=tool_pins,simulation_kernels=simulation_kernels,
-  oracle=descriptor(root/('CONFIGURED_IDLE_QA.json' if idle_scope else 'CONFIGURED_PATH_QA.json')) if oracle else None,
-  traces=[descriptor(x) for pattern in ['FULL_*.hex','CONFIGURED_COUNTS.json','FFT_CFG_*.json','CFG_*.hex','CONFIGURED_IDLE_*.json','IDLE_*.hex'] for x in sorted(work.glob(pattern))],
+  oracle=descriptor(root/('CONFIGURED_MAC_QA.json' if mac_scope else ('CONFIGURED_IDLE_QA.json' if idle_scope else 'CONFIGURED_PATH_QA.json'))) if oracle else None,
+  traces=[descriptor(x) for pattern in ['FULL_*.hex','CONFIGURED_COUNTS.json','FFT_CFG_*.json','CFG_*.hex','CONFIGURED_IDLE_*.json','IDLE_*.hex','CONFIGURED_MAC_COUNTS.json','CONFIGURED_HELD_*.json','CONFIGURED_EARLY_*.json','OWNER_*.hex','OWNER_*.txt'] for x in sorted(work.glob(pattern))],
   owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,new_ip_generated=False,
   full_reference_fft_included=True,actual_vendor_clock_converter=True,full_metadata_ethernet_simulation=True,physical_transport_qualified=False,
-  mac_fcs_verified=False,arp_or_phy_simulated=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,
+  mac_fcs_verified=mac_scope and oracle is not None,arp_or_phy_simulated=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,
   native_binary_changed=False,native_limits_relaxed=False))
  owner.finish('STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure)
  save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
 if failure and not stopped:raise RuntimeError(failure)
-print(root/'FFT_CONFIG_RECEIPT.json')
+print(root/receipt_name)
