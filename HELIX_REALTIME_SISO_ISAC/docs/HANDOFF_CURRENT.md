@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T07:49:59.934422+08:00；狀態：**ACTIVE**；generation：`20261113T074959_c0390b11`。
+更新：2026-11-13T08:27:37.303061+08:00；狀態：**ACTIVE**；generation：`20261113T082737_67cdd8cd`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
@@ -116,6 +116,14 @@
 - 現版74/74 C++ compiled cases（嚴格warnings／UBSan）、31保存XSim banks與Python欄位核對；真實file／directory fsync保存23 candidates，23requests／22releases／20committed monitor snapshots；最後valid-hole fault不算完成，沒有重跑XSim／RF
 - 三個實際CLI stop均為live C++ standby、matching terminal與STOPPED_BY_REQUEST；word15中途stop是deterministic callback case、mask0xFFFF且不release，兩者不合併為實板停止資格
 - 231/231 Host／network通過；278registry rows均terminal、14matching child witnesses、7source archives、191source hashes、80shared hashes與6歷史descriptors核對；版本差異保存，新RF／部署／板卡命令各0
+- C++ ISQ1 reader／guard與cookie起點本機恢復commit 73c9f03ac887c16215afd6f61979fab1da3ee1e4 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 新增symbolic AXI4-Lite frontend：AW／W獨立接收、B／R stall、full／zero／partial WSTRB語義、sticky faults；固定offsets但無實板base address／RF控制命令
+- 新增instance XPM full handshake：RF reset低時綁定非零nonce，確認core實際bound後ACK；frozen INFO攜帶retained last-cookie／nonce／generation／bus epoch，dirty staging與orphan不收養，AXI再次reset留下qualification fault
+- RTL現版14情境／6個exports通過：TX reset保留old bank／cookie、跨32bit cookie、RF停鐘續同cookie、binding／staging／SLVERR與同edge fault OR；event stimulus沒有I/Q或RF
+- C++ symbolic register adapter現版51/51 compiled cases／UBSan；scalar與transport batch逐字核對RTL16-word context及3個banks，既有Reader接續fresh baseline／armed／一個model completion，不當新RF frame
+- context逐word失敗、staging／release三段失敗、missing ACK／frozen clock、full fault優先late、partial backend mask、reentry與generation replay拒絕；新request staging前清舊trace，Reader與backend masks分開
+- 版本保留：RTL001 13／5與002 14／6、CPP001 warning-as-error compile FAILED rc1／無binary、CPP002 40／003 48／004 51 cases；sandbox039十一個socket PermissionError與040／041各239 PASS分開，未覆寫失敗
+- 現版239/239 Host／localhost network PASS；291 registry rows均terminal、13matching witnesses、6 source archives、201 source hashes、80shared hashes與6歷史descriptors核對；原Reader／core／snapshot port／P3／guard／native binary／12TB／25ms未變，新RF／部署／板卡命令各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -255,22 +263,35 @@
 - 現版live C++ standby stop：PASS_STANDBY_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_stop_003/STOP_QA_RECEIPT.json`
 - 現版231 Host／network tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_038.json`
 - 現版C++ identity稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ1_CPP_FINAL_AUDIT_002.json`
+- Symbolic register RTL初版13情境：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_rtl_001/REGISTER_RTL_RECEIPT.json`
+- Symbolic register RTL現版14情境：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_rtl_002/REGISTER_RTL_RECEIPT.json`
+- Register C++初版compile：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_001/REGISTER_CPP_RECEIPT.json`
+- Register C++前版40 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_002/REGISTER_CPP_RECEIPT.json`
+- Register C++前版48 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_003/REGISTER_CPP_RECEIPT.json`
+- Register C++現版51 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_004/REGISTER_CPP_RECEIPT.json`
+- Register actual RTL words跨語言核對：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_004/CROSS_LANGUAGE.json`
+- Restricted sandbox socket回歸：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_039.json`
+- Register前版完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_040.json`
+- Register現版完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_041.json`
+- Register前版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ_REGISTER_FINAL_AUDIT_001.json`
+- Register現版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ_REGISTER_FINAL_AUDIT_002.json`
 
 未完成與限制：
 
 - 有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝
 - 有界payload／產品barrier／rolling compact proof已接通，但長期RAM／storage／穩態live video未驗證。新6frames／7575 JPEG bytes／36.826598741s含首張暖機，與舊不同資料不作公平效能比較；完整power-loss資格未驗證
-- RuntimeCoordinator／原native仍最多12 TB（static14 measured）／25ms；C++ ISQ1 reader／guard僅callback-port候選，實際register frontend／address map／atomic staging／instance binding未合格，未接原native executable。沒有continuous RF資格；Camera／compact export budgets維持
+- RuntimeCoordinator／原native仍最多12 TB（static14 measured）／25ms；ISQ1 symbolic frontend／C++ adapter已隔離驗證，實板base map／SDK transport／top-reset整合未合格，未接原native executable。沒有continuous RF資格；Camera／compact export budgets維持
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
 - 多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
-- C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／burst transport是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；真實CLI stop只有standby，mid-word stop為model
-- ISQ1 metadata cookie不隨TX soft reset清除；C++明確cookie floor需要實際frontend的coherent last-cookie／instance證據，不能由Host clock或舊檔名猜測。physical binding與address map尚未實作／合格；起點參數不授權RF或恢復舊TX狀態
+- C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
+- ISQ1 metadata cookie不隨TX soft reset清除；symbolic frontend現已提供coherent frozen last-cookie／core ACK nonce，實板binding與address map／transport尚未整合或合格。不能由Host clock或舊檔名猜測，也不授權RF或恢復舊TX狀態
+- Register adapter Trace保留backend raw／mask／batch replies，Reader receipt另有delivered mask；整合caller須合併保存，尚無durable實體transport receipt或blocking SDK callback deadline資格。AXI reset policy仍需核對實體reset tree
 
-下一個安全動作：先讀SEQUENCE_NATIVE與ISQ1_CPP_FINAL_AUDIT_002。建立匹配的隔離register frontend／C++ adapter：symbolic offsets、coherent last-cookie／instance、64-bit staging與command strobe、status／word-burst／error semantics，先RTL及model跨核對，不猜實板base address。再補RX grid／datagram／phase metadata與整合CDC／timing；原native12TB／25ms及RF authority gates保持，不接板卡或部署。
+下一個安全動作：先唯讀稽核目前RX grid／datagram／packet邊界、drop／overflow及sync-CFO-CPE-NCO／sample-clock來源，保存精確source identity與metadata能力缺口，建立隔離wire契約與Host／RTL候選；缺失維持UNKNOWN，不由Host時間補造。Symbolic register單元已完成14 RTL／51 C++ cases及239回歸，待本機commit與恢復核對；不接板卡、不放寬native12TB／25ms或RF gates。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

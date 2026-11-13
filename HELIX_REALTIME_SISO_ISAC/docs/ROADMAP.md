@@ -9,11 +9,11 @@
 | H4 Persistent Host decoder／Dashboard | 單MATLAB process動態72 Saved RF jobs；rolling已接新Camera／synthetic UDP，9 CRC／3 onload與HTTPS假鏡頭6 CRC／6 onload；有界compact proof在slot退休後驗證同批次 | 原service仍max12 TB，未達continuous RF；System object跨TB重用及長期穩態未完成 |
 | H5 Sensing processing | Synthetic 座標／拒絕 gates 通過 | 實測 RF tick、sequence、epoch、相位與 leakage qualification 尚缺 |
 | P1 Persistent native TX/RX | guard 16/16、原10/10與runtime admission 9/9真實Host UDP／synthetic peer通過 | 尚無 physical entry；補 Board Lease、BOOT/session、readback/E1 與新授權 |
-| P2 多框 RTL／packet metadata | ISQ1 TX observer XSim18情境；C++ reader／guard74 callback cases、31-bank核對、cookie起點、candidate實檔barriers與standby stop通過 | 實際register frontend／transport、RX grid／packet／phase metadata、整合CDC／routed timing未完成；不得覆寫 P3 BOOT |
+| P2 多框 RTL／packet metadata | ISQ1 TX observer XSim18情境；C++ reader／guard74 callback cases、31-bank核對、cookie起點、candidate實檔barriers與standby stop通過 | symbolic register frontend14個RTL情境／C++ adapter51 cases已驗證；實板transport、RX grid／packet／phase metadata、整合CDC／routed timing未完成；不得覆寫 P3 BOOT |
 | R1 Conducted bounded session | 未授權／未執行 | 新 session/BOOT/recovery、明確時長與 TX/RX 上限、停止契約 |
 | R2 OTA Camera＋fan sensing | 未授權／未執行 | 真實 live video／RF bypass、phase qualification、fan 四階段與實測 metrics |
 
-下一個可自主工作：建立匹配的ISQ1 register frontend／C++ adapter，明訂symbolic offsets、64-bit staging／command strobe、status與word／burst讀取語義，先以isolated RTL與callback model驗證；不猜實板base address。再補instance／session binding、RX grid／datagram／phase metadata與整合CDC／routed timing。原native12 TB／25ms閘維持，實際逐word transport能否滿足吞吐量尚未測試。詳見 [SEQUENCE_NATIVE.md](SEQUENCE_NATIVE.md)、[SEQUENCE_ABI.md](SEQUENCE_ABI.md) 與 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。
+下一個可自主工作：先唯讀稽核目前RX grid／datagram邊界與phase／sample-clock來源，建立有source identity的metadata契約及隔離候選，不從Host時間補造RF epoch。symbolic ISQ1 frontend／instance CDC與C++ adapter已完成隔離驗證，見[REGISTER_FRONTEND.md](REGISTER_FRONTEND.md)；實際SDK transport／base map及既有top／reset tree仍待獨立整合。原native12 TB／25ms閘維持，實際逐word transport能否滿足吞吐量尚未測試。詳見 [SEQUENCE_NATIVE.md](SEQUENCE_NATIVE.md)、[SEQUENCE_ABI.md](SEQUENCE_ABI.md) 與 [CONTINUOUS_CONTRACT.md](CONTINUOUS_CONTRACT.md)。
 
 下一次 RF 以前，至少先提供可審查的固定 candidate source／binary identity、測試報告與單一有界操作提案。RF 許可不會由 Host 測試或 goal mode 自動取得。教授 demo 的最終 RF 指令尚未存在，當前 runbook 明確限 Host。
 

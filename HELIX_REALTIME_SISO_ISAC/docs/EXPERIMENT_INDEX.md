@@ -679,3 +679,28 @@ RTL cookie不隨TX soft reset歸零，reader可由受治理的last_request_cooki
 CLI stop實測為live C++ standby；mid-word stop是deterministic callback case。Synthetic persist hook旗標與23份真實fsync檔案分開。001／002／003結果不追溯升級為74 cases。
 
 現版231/231 Host/network PASS；278 registry rows均terminal、14 matching child witnesses、7 source archives、191 source hashes、80 shared hashes與6歷史descriptors核對。register frontend／RX metadata／CDC／timing及power-loss資格仍未完成，詳見[SEQUENCE_NATIVE.md](SEQUENCE_NATIVE.md)。
+
+## 2026-11-13 ISQ1 symbolic register frontend／adapter
+
+隔離AXI4-Lite slave／instance CDC提供retained-cookie frozen context；尚無實板base map或SDK transport。原native binary／12TB／25ms gates維持。規格與證據範圍見[REGISTER_FRONTEND.md](REGISTER_FRONTEND.md)。
+
+| 證據 | results相對路徑 | SHA-256 | bytes |
+|---|---|---|---|
+| 初版RTL 13情境／5 exports | `isq_register_rtl_001/REGISTER_RTL_RECEIPT.json` | `a4a6c69c826941f9fe36b0ad20b438b907f4ed41189b2ac1f53c333056ae6f1d` | 15003 |
+| 現版RTL 14情境／6 exports | `isq_register_rtl_002/REGISTER_RTL_RECEIPT.json` | `b1950327c462ff9e841c96e72d5c5384bccc620f0f54270a63752276dc10b806` | 15317 |
+| 初版C++ compile FAILED／returncode1 | `isq_register_cpp_001/REGISTER_CPP_RECEIPT.json` | `364c8b229061b432c480d719b5285d79f476cda6c1fc68da590166f7a3fa63fd` | 2914 |
+| 前版C++ 40 cases | `isq_register_cpp_002/REGISTER_CPP_RECEIPT.json` | `19071ed67be8b63009eed57750535748def6179a46e3370aac59a0af7d2ce797` | 5109 |
+| 前版C++ 48 cases | `isq_register_cpp_003/REGISTER_CPP_RECEIPT.json` | `11c7ebf17c4dfbeb7517166643dd09770386dca6b082a5a24d336ed5ad7454f4` | 5109 |
+| 現版C++ 51 cases／UBSan | `isq_register_cpp_004/REGISTER_CPP_RECEIPT.json` | `681730abee260854d2889040b1cc0843f0e130f6074dd75b6077f1aeeacc5c31` | 5109 |
+| 16-word context與3個raw banks跨語言核對 | `isq_register_cpp_004/CROSS_LANGUAGE.json` | `575e0b4569eef0c3857880dcd1087419c298a255f51dc84e08d54cdcbfd05c88` | 1990 |
+| 受限sandbox回歸：11個socket PermissionError | `HOST_NETWORK_TESTS_039.json` | `6584fe04e706a1d9615b7eecd8597c92f6c6312a4c1bfd87cd9534a19513a729` | 1062 |
+| 前版239 Host／network PASS | `HOST_NETWORK_TESTS_040.json` | `c72e4aee3b25d47571b414dcfabe3cb46aa1e98d0338517f96117f5e5c077490` | 252 |
+| 現版239 Host／network PASS | `HOST_NETWORK_TESTS_041.json` | `c72e4aee3b25d47571b414dcfabe3cb46aa1e98d0338517f96117f5e5c077490` | 252 |
+| 前版register identity audit | `ISQ_REGISTER_FINAL_AUDIT_001.json` | `03f6861ea0cd55ff6828be94f7eded7b3d36579f8055ad665bfe3137b606aa82` | 49270 |
+| 現版register identity audit | `ISQ_REGISTER_FINAL_AUDIT_002.json` | `a1921f4e3f2adc785f1b1285fcabea079388c18dfb016fc68e3c197784bea847` | 52330 |
+
+RTL002共14情境、6個exports；CPP004為51 compiled cases，使用保存的原始context與new_epoch／armed／frame banks。scalar與transport batch均驗證，但不是AXI burst或實體transport。完整backend fault優先於late reply；Reader／backend masks分開，新request staging前清掉舊trace。沒有新增CRC或RF frame。
+
+CPP001的strict-warning編譯失敗原位保留；CPP002的40、003的48 cases不升級成51。Sandbox039的11 errors均為socket PermissionError，完整log在validation002並由audit002 pin；040／041於允許localhost sockets的context各239/239 PASS，不覆寫失敗收據。
+
+最終audit002核對291 registry rows均terminal、13 matching child witnesses、6組source archives、201目前source hashes、80 shared hashes及6歷史descriptors；原Reader／core／snapshot port／reference／guard／native binary未變。工具與kernel／執行版本差異留存。尚缺實體map／transport、合併durable adapter trace、RX metadata、完整CDC／routed timing與RF資格；本單元未新增CLI stop測量。

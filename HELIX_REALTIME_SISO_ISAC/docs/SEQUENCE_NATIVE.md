@@ -15,11 +15,11 @@
 | `now／pause／stop` | 同Host非負monotonic microseconds、有限pacing與合作式stop；不同RF／Host clocks不相減 |
 | `flush(receipt)` | 成功返回前必須保存本次candidate／failure raw evidence並完成所需barriers；其後才允許guard commit |
 
-上述是abstract callback contract，實際register address map、instance binding與transport仍未實作／合格。每個I/O callback須在傳入absolute deadline內返回或失敗；reader可拒絕late reply，不能搶先中斷一個不遵守deadline的blocking callback。
+上述是abstract callback contract；新增[symbolic register frontend／adapter](REGISTER_FRONTEND.md)已驗證offsets、staging、core ACK instance binding與retained-cookie context，實體base map與transport尚未實作／合格。每個I/O callback須在傳入absolute deadline內返回或失敗；reader可拒絕late reply，不能搶先中斷一個不遵守deadline的blocking callback。
 
 Session只接受單一thread／actor的序列呼叫，不是thread-safe物件。禁止callback重入owner；即使callback捕捉內層fatal再返回，reader也會在下一個I/O前停止。Stop callback可讀外部thread-safe marker，不可從另一thread並行呼叫session mutators。析構不發release／reset或其他I/O。
 
-Reader／Session可接受明確的`last_request_cookie`起點，下一次從其後一號開始；預設0只適用於已知fresh metadata port。RTL cookie不隨TX soft reset清除，實際frontend必須提供可綁定的last-cookie／instance證據，不能由Host時間或相近timestamp猜起點。cookie起點不恢復舊TX prefix；仍須建立disarmed zero baseline與新campaign權限。MAX64起點在任何port I/O之前拒絕，不wrap。
+Reader／Session可接受明確的`last_request_cookie`起點，下一次從其後一號開始；預設0只適用於已知fresh metadata port。RTL cookie不隨TX soft reset清除，新增symbolic frontend已提供frozen last-cookie／core ACK instance證據，實際部署仍須綁定該來源與transport，不能由Host時間或相近timestamp猜起點。cookie起點不恢復舊TX prefix；仍須建立disarmed zero baseline與新campaign權限。MAX64起點在任何port I/O之前拒絕，不wrap。
 
 ## 一次frozen read
 
@@ -64,6 +64,6 @@ runner封存來源、GCC driver與binary SHA，複製並核對31個已保存XSim
 
 ## 下一個整合單元
 
-先建立可驗證的register frontend／adapter：固定symbolic offsets、64-bit cookie與instance staging、ack／command錯誤、word/burst讀取與有限timeout，核對RTL與C++一致性；不能猜既有硬體空間或直接寫板卡。之後補RX grid／datagram completeness與phase metadata，再做整合CDC／timing、source／binary／session治理。現有SDK的逐word transport是否能滿足25ms及持續吞吐量尚未測試；本單元未放寬舊gate或提供RF命令。
+隔離[symbolic register frontend／adapter](REGISTER_FRONTEND.md)已完成：14個RTL情境／51個compiled cases、core ACK instance、retained-cookie context、scalar與transport-batch原始word核對。沒有AXI4-Lite burst，也未指派實體base address。下一步唯讀稽核RX grid／datagram completeness與phase metadata來源，建立隔離契約；實際SDK transport、top／reset tree、整合CDC／timing、source／binary／session治理仍待完成。現有SDK的逐word transport是否能滿足25ms及持續吞吐量尚未測試；本單元未放寬舊gate或提供RF命令。
 
 現版`HOST_NETWORK_TESTS_038.json`為231/231 PASS；`ISQ1_CPP_FINAL_AUDIT_002.json`核對278 registry rows均terminal、14 matching child witnesses、7 source archives與191個目前source hashes。前版037／230項與audit001／274rows原位保留。80 shared hashes、6歷史descriptors、原reference／guard與native binary未變；執行版本差異另列，舊版本沒有的案例不追溯補成現版證據。

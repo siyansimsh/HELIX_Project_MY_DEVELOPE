@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Compile/check symbolic register adapter against saved frontend RTL exports; no board."""
+import argparse
+import fcntl
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import REPO,atomic_bytes,atomic_json,checked,descriptor,load
+from helix_isac.sequence.abi import Snapshot
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--rtl-receipt',type=Path,default=project/'results/isq_register_rtl_002/REGISTER_RTL_RECEIPT.json')
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve();rtl=a.rtl_receipt.resolve(strict=True)
+if root.exists() or not root.is_relative_to((project/'results').resolve()) or tracked_processes():raise ValueError('fresh subproject root and no owned actors required')
+rtl_pin=descriptor(rtl);r=load(checked(rtl_pin))
+if r.get('schema')!='HELIX_ISQ1_REGISTER_RTL_V1' or r.get('status')!='PASS' or r.get('hardware_accessed') is not False:raise ValueError('completed explicit XSim receipt required')
+compiler=descriptor(Path(shutil.which('g++')).resolve(strict=True))
+root.mkdir(parents=True);inputs=[];archives=[];commands=[];records=[];failure=None;stopped=False;oracle=None
+for name,digest in source_identity().items():
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project);atomic_bytes(target,origin.read_bytes());archives.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(files=archives))
+(root/'vectors').mkdir();(root/'candidates').mkdir()
+for pin in r['exports']:
+ source=checked(pin)
+ if source.parent!=rtl.parent/'work' or source.suffix!='.hex':raise ValueError('unexpected RTL export path')
+ target=root/'vectors'/source.name;atomic_bytes(target,source.read_bytes());inputs.append(dict(original=pin,staged=descriptor(target)))
+if len(inputs)!=6:raise ValueError('complete six frontend exports required')
+atomic_json(root/'RTL_INPUTS.json',dict(receipt=rtl_pin,files=inputs,mode='SAVED_FRONTEND_RTL_CALLBACK_REGISTER_MODEL'))
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(record['root'])/'STOP_REQUEST.json').exists() for record in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,binary=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('stop before child admission')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(root)))
+ checked(compiler)
+ if binary:checked(binary)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop under child admission lock')
+   child=subprocess.Popen(argv,cwd=root,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_ISQ1_CPP_TEST',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_ISQ1CPP_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  while child.poll() is None:
+   if stopping() and not (stage/'STOP_REQUEST.json').exists():atomic_json(stage/'STOP_REQUEST.json',dict(reason='operator cooperative stop'))
+   try:child.wait(timeout=.1)
+   except subprocess.TimeoutExpired:pass
+  publish_terminal(record,registry,returncode=child.returncode)
+ commands.append(dict(command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=child.returncode,
+  process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),binary=binary or compiler))
+ checked(compiler)
+ if binary:checked(binary)
+ if stopping():stopped=True;raise InterruptedError('cooperative child stop confirmed')
+ if child.returncode:raise RuntimeError(name+' failed; see '+str(stage/'stdout'))
+binary_pin=None
+try:
+ include=root/'source_archive/src/helix_isac/sequence/native';test=root/'source_archive/tests/native/isq_register_test.cpp';binary=root/'register_test'
+ compile_inputs=[descriptor(include/name) for name in ['isq1.hpp','isq1_registers.hpp']]+[descriptor(test)]
+ execute('compile',[compiler['path'],'-std=c++17','-O2','-Wall','-Wextra','-Werror','-pedantic','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(include),str(test),'-o',str(binary)])
+ for pin in compile_inputs:checked(pin)
+ binary_pin=descriptor(binary);execute('run',[str(binary),str(root/'vectors'),str(root/'TEST_RESULT.json')],binary_pin)
+ result=load(root/'TEST_RESULT.json')
+ if result['status']!='PASS' or any(c['status']!='PASS' for c in result['cases']):raise ValueError('register adapter cases not all PASS')
+ def words(name):return [int(x,16) for x in (root/'vectors'/name).read_text().splitlines()]
+ if result['rtl_context']!=words('register_context_after_reset.hex'):raise ValueError('context differs from actual RTL export')
+ for actual,name in zip(result['rtl_banks'],['register_new_epoch.hex','register_armed.hex','register_frame.hex']):
+  if actual!=words(name):raise ValueError('bank differs from actual RTL export')
+  Snapshot.decode(b''.join(x.to_bytes(4,'little') for x in actual))
+ if len(result['rtl_banks'])!=3:raise ValueError('register pipeline denominator mismatch')
+ oracle=dict(status='PASS',context_words=16,banks=3,source_kind='SAVED_FRONTEND_RTL_CALLBACK_REGISTER_MODEL',
+  context=descriptor(root/'vectors/register_context_after_reset.hex'),inputs=[x['staged'] for x in inputs])
+ atomic_json(root/'CROSS_LANGUAGE.json',oracle)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'REGISTER_CPP_RECEIPT.json',dict(schema='HELIX_ISQ1_REGISTER_CPP_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),
+  scope='compiled symbolic register adapter; software bus model with saved frontend RTL responses, no physical transport',failure=failure,
+  source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),rtl_inputs=descriptor(root/'RTL_INPUTS.json'),compiler=compiler,binary=binary_pin,commands=commands,
+  result=descriptor(root/'TEST_RESULT.json') if (root/'TEST_RESULT.json').exists() else None,
+  oracle=descriptor(root/'CROSS_LANGUAGE.json') if oracle else None,owned_processes_after=tracked_processes(),
+  hardware_accessed=False,rf_operations=0,physical_register_map_assigned=False,actual_transport_qualified=False,native_live_binary_changed=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'REGISTER_CPP_RECEIPT.json')
