@@ -38,4 +38,6 @@
 
 - P2-j：[AXI transaction engine](AXI_TRANSACTION_ENGINE.md)完成22RTL情境／32 frozen completion banks、native19接受/13拒絕與10筆FCG1/原VHDL/RXR1單clock實際target交易，六份timeout保持失敗且VALID留待late drain。Engine-only OOC335LUT/879FF、Host079544/544；PS-facing frontend/fresh C backend缺口由下一項補上，actual reset/base/clock及完整fresh RPC仍待完成，未授予實板/RF/25ms資格。
 
-- P2-k：[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)補上coherent PS-facing frontend及fresh C→RTL→C路徑：15RTL units、7bridge cases、15 HRC requests（10取得actual target response含SLVERR／5 backend拒絕）、同次1229筆PS requests核對；OOC1345LUT/1946FF與Host080550/550。Physical MMIO hooks/firmware/DMA與HRE-HRT-shared MAC fresh network roundtrip仍未整合，model-clock gated IPC不授予production25ms或實板資格。
+- P2-k：[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)補上coherent PS-facing frontend及fresh C→RTL→C路徑：15RTL units、7bridge cases、15 HRC requests（10取得actual target response含SLVERR／5 backend拒絕）、同次1229筆PS requests核對；OOC1345LUT/1946FF與Host080550/550。HRE-HRT-shared MAC localhost缺口由下一項補上，physical MMIO hooks/firmware/DMA仍未整合；model-clock gated IPC不授予production25ms或實板資格。
+
+- P2-l：[同筆 HRE/C/AXM/HRT/原MAC控制交易](CONTROL_TRANSACTION.md)已補上P2-k的localhost往返缺口：13requests、12HRE/packings、11backend/wire/Host replies、2expected no-reply、13FCS含2saved background；C HCT service有pending reply/explicit TX completion/no replay，1018fixture commands身份核對及Host081556/556通過。Decoded UDP header為起點，RX MAC/UDP parser、DMA/firmware/MMIO與physical binding未接；Host40～825ms全超過25ms，無新OOC或RF資格。

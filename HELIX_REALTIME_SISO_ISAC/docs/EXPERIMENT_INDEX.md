@@ -1285,3 +1285,19 @@ Fresh C HRC -> native backend -> symbolic PS AXI mailbox/unchanged AXT1/actual F
 | [Final Host080550/550 current492-source pre/post](../results/HOST_NETWORK_TESTS_080.json) | PASS | 252 | `4a8d0834bb70eb20ae18d90f70166649508017d5846ba075386c349ea4f5c53a` |
 | [Mailbox native/PS/source/process final audit](../results/AXI_MAILBOX_FINAL_AUDIT_001.json) | PASS_FRESH_NATIVE_PS_MAILBOX_TARGET_PATH_PHYSICAL_UNQUALIFIED | 86241 | `523f44a15e100cb4f96d01dff1ec9b9e272c441847f2e3a9e1e4537f07d1b633` |
 | [Current Host080 source seal](../results/axi_mailbox_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 240416 | `5d33eb2c36b18c1b83dd5f9ba918b8b31cf7b9b7f1a55ba7270ae92101da09e6` |
+
+## Same-request HRE/C/AXM/HRT/original-MAC control path
+
+Fresh localhost request -> explicitly mapped decoded UDP header -> RTL HRE -> new C HCT/unchanged HRD-HRC-AXM -> actual PS mailbox/target -> HRT/shared boundary/original MAC -> actual wire payload -> localhost.13requests/12dispatch-HRE-HRT/11backend-wire-Host replies/2expected no-reply;13FCS includes2saved background frames.1018command identity analysis and7no-replay/init API checks; native short-HRE unit uses saved26PS bootstrap only. Host081556/556/500source pins/702terminal registry/owned0.11Host replies40.268..825.229ms all exceed25ms;10s is fixture only. No physical RX MAC/UDP parser, DMA/firmware/MMIO, new synthesis/FFT/CB-TB CRC/P3 open/board/RF/NIC. Existing RTL unchanged; new C glue/fixture only. Details: [CONTROL_TRANSACTION.md](CONTROL_TRANSACTION.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Fresh same-request HRE/C/AXM/HRT/original MAC execution](../results/control_transaction_001/CONTROL_TRANSACTION_RECEIPT.json) | PASS | 27561 | `ae8ae160c496105ce84e4329bb851299341d7cf94b5a579955ad16cf204b1ee0` |
+| [Saved background and exact derived serializer glue only](../results/control_transaction_001/CONTROL_TRANSACTION_INPUT.json) | SAVED_BACKGROUND_ONLY_NO_SAVED_CONTROL_REPLY | 3850 | `29bf942c450d76b014718257778fa5553d891f32a810cd088a83434849593174` |
+| [Native13 localhost requests/12dispatch/11backend and replies](../results/control_transaction_001/CONTROL_TRANSACTION_NATIVE_QA.json) | PASS_FRESH_LOOPBACK_HRE_C_AXM_HRT_MAC_REPLY | 873148 | `8b2ccaf5762b65b0b3f89c0f402cd94a9e41d45beca3096070221ea72b06f763` |
+| [Actual13FCS/whole-frame MAC inputs/same Host reply bytes](../results/control_transaction_001/CONTROL_TRANSACTION_QA.json) | PASS_SAME_REQUEST_LOOPBACK_TO_ORIGINAL_MAC_AND_REPLY | 15029 | `1186e24c4abd0d5b7d1c1cdbaf11e3b1b9a68658dddb8ab38ea41fa414779bf4` |
+| [Independent1018 fixture commands and full identity chain](../results/CONTROL_TRANSACTION_ANALYSIS_001.json) | PASS_SAME_TRANSACTION_IDENTITY_AND_UNCERTAIN_DELIVERY | 9111 | `d7fbd612be700f90c833bbd07b833f758f03c39e034c17e276fed73e70bb989a` |
+| [Execution warnings and all11Host replies over25ms](../results/control_transaction_validation_001/EXECUTION_REVIEW.json) | DIGITAL_EXECUTION_ONLY_PRODUCTION_25MS_NOT_QUALIFIED | 6845 | `09b9cc3a89f3190a3ab896800878590c050a74469a96b3ea4ada521bc3250096` |
+| [Final Host081556/556 current500-source pre/post](../results/HOST_NETWORK_TESTS_081.json) | PASS | 252 | `3a2515763348deb9e0ad1b77030fda407ae4b0b317b4ba7f996180d65cf4e147` |
+| [Control transaction final identity/source/process audit](../results/CONTROL_TRANSACTION_FINAL_AUDIT_001.json) | PASS_SAME_CONTROL_TRANSACTION_DIGITAL_PATH_PHYSICAL_UNQUALIFIED | 84627 | `b73435157fbdfb702f90879d50fff3734c327d6fb833aa6030c4703543cefc24` |
+| [Current Host081 source seal](../results/control_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 248868 | `c416ac8268e2f914912939467070d1abd53ccab1c510131cb860b191a9c52c82` |

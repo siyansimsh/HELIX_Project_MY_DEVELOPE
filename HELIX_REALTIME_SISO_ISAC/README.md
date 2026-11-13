@@ -12,7 +12,9 @@
 
 後續[AXI transaction engine](docs/AXI_TRANSACTION_ENGINE.md)已通過22情境／32 frozen banks與native decoder核對；10筆直接連FCG1／原VHDL／RXR1 frontend的模擬交易包含SLVERR，六個timeout在late completion後維持失敗。Engine-only OOC335LUT／879FF，Host079完整544/544；PS-facing frontend的後續整合見下段，physical clock/reset與實板驗證仍待完成。
 
-新增[AXM1 mailbox與native backend](docs/AXI_MAILBOX_BACKEND.md)已補上symbolic PS-facing frontend：fresh C HRC→實際RTL mailbox/engine/FCG1或RXR1→C reply完成15筆與五類backend failure，15個RTL units及550/550 Host tests通過。Mailbox＋engine OOC1345LUT／1946FF；physical MMIO hooks、firmware/DMA與完整HRE/HRT/MAC網路往返仍未整合，25ms／實板資格保持未驗證。
+新增[AXM1 mailbox與native backend](docs/AXI_MAILBOX_BACKEND.md)已補上symbolic PS-facing frontend：fresh C HRC→實際RTL mailbox/engine/FCG1或RXR1→C reply完成15筆與五類backend failure，15個RTL units及550/550 Host tests通過。Mailbox＋engine OOC1345LUT／1946FF；HRE/HRT/MAC的後續fixture整合見下段，physical MMIO hooks與firmware/DMA仍未整合，25ms／實板資格保持未驗證。
+
+後續[同筆控制交易](docs/CONTROL_TRANSACTION.md)已完成fresh localhost→RTL HRE→C/AXM→HRT/shared MAC→原MAC wire→Host：13requests／12HRE／11backend交易／11control replies，另2expected no-reply，13FCS含2saved background frames。Host081556/556；起點仍是decoded UDP boundary，physical RX parser/DMA/firmware/MMIO未接。當次Host fixture回覆40～825ms超過25ms，不授予production或RF資格。
 
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 

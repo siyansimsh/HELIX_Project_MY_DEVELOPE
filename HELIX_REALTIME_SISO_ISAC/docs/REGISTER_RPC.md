@@ -57,4 +57,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-register-rpc \
 
 新增[AXI transaction engine／AXT1 decoder](AXI_TRANSACTION_ENGINE.md)可保存實際R/B handshake及未完成write的不確定狀態；22個RTL情境／32 banks、既有FCG1/原VHDL/RXR1的10筆單clock交易與engine-only OOC已完成。該輪C只消費保存的RTL bank；後續fresh路徑見下段，既有SDK仍未取得新的device ACK能力。
 
-後續[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)已補上fresh C HRC→symbolic PS AXI mailbox→AXT1/實際register target→C回覆，10筆取得target response（含SLVERR）、5筆backend拒絕，15RTL units及550 Host tests完成。Physical MMIO hooks／firmware／HRE-HRT-MAC完整網路往返仍未接；故障後診斷可能已保存target completion，即使HRC status6/effects1也不能推論write未執行。
+後續[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)已補上fresh C HRC→symbolic PS AXI mailbox→AXT1/實際register target→C回覆，10筆取得target response（含SLVERR）、5筆backend拒絕，15RTL units及550 Host tests完成。Physical MMIO hooks／firmware仍未接；故障後診斷可能已保存target completion，即使HRC status6/effects1也不能推論write未執行。
+
+新增[HCT同筆控制 service](CONTROL_TRANSACTION.md)已將HRE→HRD/HRC/AXM→HRT/原MAC串成13requests的localhost fixture：11wire/Host replies與2expected no-reply，used AXM不允許重設HRC sequence，pending/wrong TX completion與send failure均阻擋重送。Host081556/556；RX MAC/UDP parser與physical SDK仍未接，40～825ms fixture wall time超過原25ms，沒有放寬Client或native gates。

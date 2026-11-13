@@ -1,5 +1,7 @@
 # AXM1 mailbox 與 native backend
 
+本文件記錄AXM1階段；後續[同筆 HRE/C/AXM/HRT/MAC控制交易](CONTROL_TRANSACTION.md)已補上decoded UDP boundary起點的localhost fixture往返。下文尚未整合的完整網路路徑指本階段，physical RX parser／MMIO／firmware/DMA及production25ms仍未完成。
+
 `axi_mailbox_002` 已把新建C HRC request接到native backend，再經symbolic PS AXI-Lite mailbox、未修改的AXT1 engine、FCG1 guard／原VHDL暫存器或RXR1 frontend，最後由C核對同筆completion並產生HRA。這補上[AXT1](AXI_TRANSACTION_ENGINE.md)上一輪只消費saved banks的缺口。現版15個RTL unit情境、7組C bridge cases、15筆fresh C HRC requests與550/550完整Host tests通過；沒有physical MMIO、firmware/DMA或完整HRE/HRT/MAC網路往返。
 
 ```mermaid
