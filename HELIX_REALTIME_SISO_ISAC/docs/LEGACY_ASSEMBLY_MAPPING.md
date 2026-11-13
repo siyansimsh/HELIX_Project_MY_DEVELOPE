@@ -35,3 +35,5 @@ SM依owned transfer_size／MSS重建輸出LAST，**不是逐包保留輸入TLAST
 下一步：在新fixture驗證此top的行為與reset邊界、逐endpoint處理SM與MAC的model CDC／timing，再核歷史XSA的DMA／IRQ與generated BSP，建立實收長度／buffer ownership／cache／IRQ契約及可交叉編譯的firmware候選。新實板／RF仍需當次授權；原P3開檔額度0。
 
 入口：`scripts/synth-legacy-assembly --root results/legacy_assembly_synth_NEW`；新DCP唯讀觀察用 `scripts/review-legacy-assembly --root results/legacy_assembly_review_NEW --receipt results/legacy_assembly_validation_001/RESOURCE_PREFIX.json`。已完成的root不重跑；恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
+
+後續 [Reset lifetime／domain release](LEGACY_RESET_LIFETIME.md)已完成新110wire MAC/C行為：原core不改，初版外層CDC問題與分類FAIL另存，新外層各domain reset-release及handoff gating獨立驗證。新外層資源／CDC不得套用本文件11148LUT基線；目前門檻見CURRENT_STATUS。

@@ -88,3 +88,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 [完整legacy RX／return assembly](docs/LEGACY_ASSEMBLY_MAPPING.md)已取得含一原MAC的OOC：11148LUT／13368FF／26BRAM／0黑盒。1043位元逐項分成968共網、65別名、9常數、1未使用輸入LAST；13426clock pins／8947reset endpoints。CDC Critical0仍有29warnings，setup41／WNS-.327與KEEP屬性critical warning保留；新top行為／reset／actualfirmware／PNR仍未qualified。
 
 [Canonical assembly行為/reset](docs/LEGACY_ASSEMBLY_BEHAVIOR.md)新增兩cold profiles與新同次68wire／202callbacks／2原VHDL writes，兩C pending依matching TERM清除。首run READY排程race FAIL保留，修fixture後002PASS；FAILED001內已完成的三reset probes／9frames沿用不重跑，來源與新C run分開。RX／RF reset無retained lifetime fault、UDPreset則有fault，是下一步需補的session缺口；Host099636/636，仍非實際FW／RF_STOP資格。
+
+[Reset lifetime 與 domain release 修正版](docs/LEGACY_RESET_LIFETIME.md)新增五 MAC/C 案例110wire／505callbacks／5VHDLwrites，暖 reset 保留故障且不錯記 TERM 成功。初版 fence OOC 暴露跨 domain Critical；新版本各 domain 非同步失效、兩目的 clock edges 後解除，另有34check unit及來源保留。Host101646/646／622sources；綜合／physical CDC、實際 DMA／BSP／IRQ 與RF資格仍以CURRENT_STATUS及新收據為準。

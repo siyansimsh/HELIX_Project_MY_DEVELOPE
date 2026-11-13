@@ -1735,3 +1735,53 @@
 2026-11-14T04:34:40.679352+08:00 [20261114T043440_b5a972a9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：完整legacy RX/return assembly資源與邊界已核，接續新top行為/reset/CDC及實際firmware整合；驗證索引 597 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T043440_b5a972a9/CHECKPOINT.json
 
 2026-11-14T04:44:17.635091+08:00 [20261114T044417_29a14d7c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合；驗證索引 607 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T044417_29a14d7c/CHECKPOINT.json；Canonical assembly001 posedge READY race failed main prefix retained=FAILED；Three completed reset-only probes9FCSframes inside FAILED001 preserved=PASS_BOUNDED_RESET_OBSERVATIONS_WITH_LIFETIME_GAP；Canonical assembly002 actual top seven commands PASS=PASS；New canonical top C202callbacks two VHDLwrites and two matching TERM=PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；New canonical top same-run68wire exact C source and full streams=PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；Canonical behavior two cold orders and retained reset lifetime gap=PASS_BOUNDED_CANONICAL_ASSEMBLY_WITH_RESET_LIFETIME_GAP；Exact generator analysis bytes and scoped artificial stall diff=PINNED；Current606source complete archive=PINNED；其餘 2 筆見本世代 checkpoint
+
+2026-11-14T04:46:49.970644+08:00 [20261114T044649_f9573e7a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合；驗證索引 607 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T044649_f9573e7a/CHECKPOINT.json
+
+2026-11-14T04:46:50.202808+08:00 [20261114T044650_5f46a1af] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合；驗證索引 607 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T044650_5f46a1af/CHECKPOINT.json
+
+2026-11-14T05:07:46.363124+08:00 [20261114T050746_47644f4a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合；驗證索引 607 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T050746_47644f4a/CHECKPOINT.json
+
+2026-11-14T05:08:31.610206+08:00 [20261114T050831_6048b16d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合；驗證索引 607 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T050831_6048b16d/CHECKPOINT.json
+
+2026-11-14T05:08:32.003058+08:00 [20261114T050832_83d40caf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合；驗證索引 607 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T050832_83d40caf/CHECKPOINT.json
+
+2026-11-14T05:12:23.064438+08:00 [20261114T051223_506c24fb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 4、移除 0。完整清單：../state/generations/20261114T051223_506c24fb/CHECKPOINT.json；Retained reset lifetime five-case execution seven commands PASS=PASS；Reset lifetime five fresh cases110wire and seven guard units=PASS_DIGITAL_RESET_LIFETIME_FENCE_AND_C_OWNER；Same-run reset fault to native C owner505callbacks5VHDLwrites=PASS_OBSERVED_LIFETIME_FAULT_TO_C_OWNER；Current613source and875terminal lifetime progress receipt review=PASS_RECEIPT_AND_SOURCE_REVIEW
+
+2026-11-14T05:16:26.342435+08:00 [20261114T051626_6b968741] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T051626_6b968741/CHECKPOINT.json
+
+2026-11-14T05:20:14.113868+08:00 [20261114T052014_6e5a31ee] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052014_6e5a31ee/CHECKPOINT.json
+
+2026-11-14T05:20:14.546277+08:00 [20261114T052014_b7bc084a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052014_b7bc084a/CHECKPOINT.json
+
+2026-11-14T05:24:58.352533+08:00 [20261114T052458_c94eb518] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052458_c94eb518/CHECKPOINT.json
+
+2026-11-14T05:25:47.423648+08:00 [20261114T052547_7a1680d5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052547_7a1680d5/CHECKPOINT.json
+
+2026-11-14T05:25:47.840483+08:00 [20261114T052547_8bc29d57] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052547_8bc29d57/CHECKPOINT.json
+
+2026-11-14T05:27:19.618414+08:00 [20261114T052719_8e52dc13] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052719_8e52dc13/CHECKPOINT.json
+
+2026-11-14T05:28:26.509429+08:00 [20261114T052826_ad413aca] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052826_ad413aca/CHECKPOINT.json
+
+2026-11-14T05:28:28.308965+08:00 [20261114T052828_c99177e8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052828_c99177e8/CHECKPOINT.json
+
+2026-11-14T05:28:41.287457+08:00 [20261114T052841_21c26550] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T052841_21c26550/CHECKPOINT.json
+
+2026-11-14T05:32:41.900317+08:00 [20261114T053241_835b35f8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053241_835b35f8/CHECKPOINT.json
+
+2026-11-14T05:32:42.308599+08:00 [20261114T053242_213e8657] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053242_213e8657/CHECKPOINT.json
+
+2026-11-14T05:34:07.180588+08:00 [20261114T053407_db697a7d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053407_db697a7d/CHECKPOINT.json
+
+2026-11-14T05:35:15.206016+08:00 [20261114T053515_4d3974c3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053515_4d3974c3/CHECKPOINT.json
+
+2026-11-14T05:35:17.077675+08:00 [20261114T053517_250e480c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053517_250e480c/CHECKPOINT.json
+
+2026-11-14T05:36:04.810795+08:00 [20261114T053604_95f7f650] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053604_95f7f650/CHECKPOINT.json
+
+2026-11-14T05:39:47.700635+08:00 [20261114T053947_e7045116] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053947_e7045116/CHECKPOINT.json
+
+2026-11-14T05:39:48.099809+08:00 [20261114T053948_16c7109d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053948_16c7109d/CHECKPOINT.json
+
+2026-11-14T05:41:15.756693+08:00 [20261114T054115_71e31c6e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 12、移除 0。完整清單：../state/generations/20261114T054115_71e31c6e/CHECKPOINT.json；Initial fence OOC saved resource and111Critical observations analysisFAIL preserved=RESOURCE_SAVED_ANALYSIS_FAILED_NEW_CDC_CRITICAL_REQUIRES_FIX；First domain fixture teardownFAIL complete nativeQA retained finalVHDLcounters unavailable=FAILED；Completed domain reset34checks insideFAILED001 preserved without unit rerun=COMPLETED_34_CHECKS_INSIDE_FAILED_CDC001_RETAINED_NOT_REEXECUTED；Domain release five same-run110wire C cases after teardown fix=PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；First domain release OOC resource with two remaining combinational reset CDC10=RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；Registered reset launch current five cases110wire exactprefix and fault completion=PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；Registered launch same-run505callbacks5originalVHDLwrites C fault ledger=PASS_OBSERVED_LIFETIME_FAULT_TO_C_OWNER；Registered launch full legacy assembly OOC zeroCritical CDC unqualified physical timing=RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；其餘 4 筆見本世代 checkpoint

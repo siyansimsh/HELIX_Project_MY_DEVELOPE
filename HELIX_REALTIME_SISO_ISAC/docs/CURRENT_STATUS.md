@@ -1,35 +1,35 @@
 # HELIX 目前狀態
 
-更新：2026-11-14T04:44:17.635091+08:00；狀態：**ACTIVE**。
-版本：`feature/20261113-realtime-siso-isac` / `27527d51dad35ac86470010dde208da3adf9adb4`。
-Checkpoint：`20261114T044417_29a14d7c`；source pins：606。
+更新：2026-11-14T05:41:15.756693+08:00；狀態：**ACTIVE**。
+版本：`feature/20261113-realtime-siso-isac` / `6898f648ddec45cfa101880c2683f0da24cd00df`。
+Checkpoint：`20261114T054115_71e31c6e`；source pins：622。
 
-Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合
+Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合
 
 ## 已完成的驗收門檻
 
-- P3及舊FFT/FCG1/RXR1/MAC/SM證據保持；canonical top逐bytes同原OOC11148LUT/13368FF/26BRAM/0黑盒，DSP/CPU/PHY外部；P3開檔額度0。
-- 新canonical top兩cold profiles/正常與RXqueuefault同次68wire/FCS，202新callbacks/2原VHDL writes；2matching digitalTERM後C清pending至fault0/pending0/seq2。
-- 兩批各1553upload/113constructed return、0hidden captures；6PS/58SM/2HRT/2ARP source/checksum/owner核，queuefault後兩PS及wire replies可續。
-- Cold release RF16→RX24→UDP64及UDP16→RX24→RF32通過；HRE/PS READY改negedge鎖定解fixture排程race，canonical top/coreC/RTL不改。
-- FAILED001只有2HREwords/一PS事件/26bootstraprequests，無HRT/完整nativeQA，原VHDL finalcounter不可用；002七commands0/PASS，原失敗不改。
-- FAILED001內三completed reset probes/9FCSframes沿用不重跑，與新002 C run分開。RX/RFreset後ownerfault0，UDPreset則fault1/fence；lifetime gap未關閉。
-- 新top naturalMACstall皆0，不宣稱背壓/持續容量；原OOC setup41/WNS-.327、29CDCwarnings及KEEP屬性critical仍未修正。
-- Host099636/636、606source前後一致；867global terminal/owned0，shared/歷史/protected/P3/license保持。2新XSim(1主路徑FAIL)、0新synthesis/FFT/CRC/板卡/RF。
+- SD-FEC/P3 checkout與唯讀接點盤點保持；150/152 MAC aliases直接對上，兩者待保存TSV/source/.gen離線追查，P3開檔額度0。
+- 新registered reset-launch＋各domain兩edge release外層五同次MAC/C案例110wire、505callbacks/5原VHDLwrites，三暖reset causes2/4/1保持且無健康HRTcompletion。
+- 原core/guard不改；原7guard units及FAILED CDC001內完成34check domain unit SHA保留不重跑；各3停鐘/12phase probes限unit，不冒充新五case同次。
+- 新外層OOC 11179LUT/13379FF/26BRAM/0DSP/0黑盒，CDC Critical由初版111筆→第一修正版2筆→registered launch0；29warnings與KEEP屬性critical保留，model WNS-0.541ns/44failing endpoints未關閉。
+- Core1043bits=968共網/65UDP別名/8inner-pruned但topVCC實測/1ARP常數/1unusedLAST；不宣稱所有位元直接共網，無自訂waiver/blanket clock groups。
+- 首次CDCfixture有完整native505callbacks但mailbox finalVHDLcounters缺失，teardown競爭FAIL保留；新002/003七commands0，沒有把FAIL升級成PASS。
+- 歷史XSA只抽HWH：ETH DMA B0001000、waveform TX DMA B0010000皆simple，ETH IRQ接PS bits0/1；BSP device/GIC IDs與現在BOOT UNKNOWN。
+- Host102646/646/current622source前後一致；905global terminal/owned0，shared/歷史/protected/license/P3保持。新FFT/NR CRC/P3open/板卡/RF/部署0。
 
 ## 前五個 blockers
 
-1. RX/RF domain reset缺retained lifetime fault/通知：模型RXreset中斷一HRC而無HRE或fault；RFreset後自動恢復。需新增session失效/fence並交C owner，不能當RF_STOP。
-2. Model setup41/WNS-.327、29CDCwarnings與KEEP屬性critical待處理；SMscoped rules未移植到新hierarchy，MAC RX同步器/CE crossing及actualclock/reset/IO/PNR未qualified。
-3. Actual DMA/firmware length、BSP/MMIO/cache/IRQ/buffer ownership/peer/fault delivery仍未綁，原recv只回status；Vitiscompiler/AXIDMA多版本/歷史XSA僅可用輸入，peer仍TEST-NET。
-4. 長時段持續容量、Production12TB/25ms及RF_STOP未qualified；新兩case無MACstall，既有Host141～689ms超25ms，C-only cancel不等於TX撤回/全域legacy取消。
-5. 目前BOOT/session UNKNOWN；P3兩MAC aliases未unique；continuous RF video/visualization/相干fan RD未驗收，實板/RF須當次授權。
+1. 新candidate CDC Critical0仍有29warnings、model WNS-0.541ns/44failing endpoints及KEEP屬性critical；需逐endpoint核reset-launch/sync INIT與SM Gray/scalar scoped timing，physicalclock/reset/IO/PNR未qualified。
+2. Actual DMA實收長度、BSP/MMIO/cache/IRQ/buffer ownership/peer與new CSR/fault通知未綁；模型C清logical pending不證明DMA已quiescent、可釋放buffer或RF_STOP。
+3. 長時段持續容量、production12TB/25ms未qualified；既有Host141～689ms超25ms，fixtureIPC暫停clock，不能外推實體deadline或graceful drain。
+4. 現在BOOT/session UNKNOWN，歷史HWH只供架構輸入；新外層未整板PNR，P3兩MACaliases仍未unique，不由舊DCP推定新設計可部署。
+5. Continuous RF video、實際相機/手機與相干fan RD完整目標未驗收；最終有界上板/RF需當次明確授權。
 
 ## 下一個安全動作
 
-為RX/RF domain reset新增retained lifetime fault/fence並接C owner通知，避免原session在reset後自動恢復；新有界fixture核已提交TX/late completion記帳及各clock/reset情境。再逐endpoint處理CDC/時序/KEEP警告及XSA/Vitis/BSP的實收長度/IRQ/cache/ownership/peer。保留已完成68wire與3resetprobes，不重跑舊XSim/FFT/CRC、不重開P3；無板卡/部署/RF操作。
+以新candidate own DCP唯讀核對reset-launch/sync INIT、每個timing endpoint及core/sm scoped Gray/scalar規則；保留Gray與級間timed，不用blanket waiver。再從歷史HWH/Vitis生成隔離BSP，綁actual DMA實收長度、IRQ/cache/buffer ownership與peer並crossbuild。保留所有已完成結果，不重跑舊XSim/FFT/CRC、不重開P3；目前無板卡/部署/RF。
 
 Resume 先讀本文件，再執行 `scripts/helix-isac resume-check`。
-完整狀態：[本世代 checkpoint](../state/generations/20261114T044417_29a14d7c/CHECKPOINT.json)。
+完整狀態：[本世代 checkpoint](../state/generations/20261114T054115_71e31c6e/CHECKPOINT.json)。
 追查特定實驗才讀 [實驗索引](EXPERIMENT_INDEX.md)、[完整交接](HANDOFF_CURRENT.md) 或 [PROGRESS](PROGRESS.md)。
 新板卡／部署／RF／接線操作須當次明確授權；Host／XSim／DCP 證據不授予實板資格。

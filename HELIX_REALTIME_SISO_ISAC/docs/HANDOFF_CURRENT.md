@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T04:44:17.635091+08:00；狀態：**ACTIVE**；generation：`20261114T044417_29a14d7c`。
+更新：2026-11-14T05:41:15.756693+08:00；狀態：**ACTIVE**；generation：`20261114T054115_71e31c6e`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：canonical assembly兩cold profiles及MAC/C閉環已驗收，接續RX/RF reset lifetime fence與實際firmware整合
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合
 
 已完成：
 
@@ -361,6 +361,12 @@
 - 新增test-legacy-assembly owned variant，fixture五獨立DUT改為同原OOC canonical top，102ports與internalwire readonlyaliases，移除tx/returnfixturegates；原top/C/RTL及OOC bytes不改。Cold RF16→RX24→UDP64與UDP16→RX24→RF32，正常/queuefault兩批各1553upload/113constructedreturn/0hidden，68同次wire=2HRT/6PS/58SM/2ARP exactsource/IPUDPchecksum/FCS/owner；202新callbacks(176/26)/2VHDLwrites，2matchingTERM後C退休pending至fault0/pending0/seq2，fault批無target且其後兩PS/replies可續。NaturalMACstall0/0，不宣稱新top背壓或持續容量。
 - Assemblybehavior001在2HREwords後held assertion，READY依posedge blocking cycle變動有排程race；完整HRE未送C，一PS事件/26bootstraprequests、無HRT/完整nativeQA，VHDLfinalcounter不可用，不能說未執行C。只改fixtureHRE/PSREADY為negedge鎖定，新002七commands0/PASS；001保持。001三獨立pureRTLresetprobes已完成共9FCS/IPUDP/sourcewords frames，SHA綁定prefix沿用不重跑，002無resetprobeinstance或counter檔，不能與002C拼同次reset通知。RXreset於constructedHRCword4中斷，RAW/HRE0且fault0；RFreset期間READY0/accept0，release自動續至4words/4frames且fault0；UDPreset則ownerfault1保持、只1word/frame，後offer不接受。RX/RFretainedlifetimefault/fence與C通知是明確待修缺口，非RF_STOP。
 - Archived legacy_return wire-analyze function僅移除未安排的人工MACstall gate，完整functiondiff與methodpins保存；資料、checksum、owner與pending規則未放寬。Host099636/636/current606source前後一致，867terminal/16newmatchingwaits/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN。原setup41/WNS-.327、29CDCwarnings/KEEPcritical及actualDMA/BSP/cache/IRQ/ownership、physical/25ms/RF仍未qualified，0新synthesis/P3open/板卡/RF/部署/NIC/完整FFT/decoder/CRC，完整goal ACTIVE。
+- Canonical assembly behavior/reset lifetime gap本機commit 6898f648ddec45cfa101880c2683f0da24cd00df 已保存，15檔白名單逐HEAD blob核對，無push。Postcommit checkpoint/generation docs刷新；完整goal ACTIVE，接續RX/RF reset retainedfault/fence與C owner通知，actualFW/CDC/physical/25ms/RF_STOP未完成。
+- 新增reset lifetime guard/fenced wrapper之五新案例與七guard units PASS：110wire、505callbacks、5原VHDLwrites；RX/RF/UDP causes2/4/1保留fatal並封鎖後續handoff，模型IPC通知native C，暖reset三案無健康HRT completion且拒絕late-success/下一交易。389執行archive與目前613source核對、875registry全terminal/owned0；未重跑舊XSim/FFT/CRC/P3。此階段尚未完整Host回歸或新wrapper OOC/physicalCDC；actualIRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
+- Retained lifetime初版五MAC/C案例110wire/505callbacks/5VHDLwrites/七guard units完成。初版外層OOC11177LUT/13372FF/26BRAM/0黑盒卻暴露111Critical rule observations/WNS-2.010/87failing endpoints，原8HRE_KEEP inner aliases pruned造成分析FAIL；原toolreturn0/resourceDCP/FAIL收據不改、不重綜合。Domain release修正版11178LUT/13378FF仍有兩CDC10指向armed→RX/RF synchronizer前組合邏輯；該版保持為資源證據而非完整CDC資格。
+- 新registered active-high reset-launch以raw reset async preset/INIT1，目的各兩edge release/INIT0/ASYNC_REG，UDP與RF handoff使用各自local reset；current五MAC/C案例110wire/FCS/IPUDP/source/owner、505callbacks/5原VHDLwrites，三暖reset causes2/4/1保留且健康HRTcomplete0、same-edgeTERM不credit、late-success/下一HRE零I/O拒絕。新OOC11179LUT/13379FF/26BRAM/0DSP/0黑盒/CDC Critical0/29warnings/WNS-0.541ns，KEEPcritical/physical/scoped timing仍待處理，無新blanketexceptions。1043bits分968共網/65別名/8innerpruned但topVCCdriver實測/1ARP常數/1unusedLAST；outergates不冒稱直連共網。
+- Domain fixture001五Cledger/native505callbacks與34check unit完成，但idleproducer在C_DONE後等待不存在reply導致BRIDGE_EXIT/MBcounter teardown競爭FAIL；final原VHDLcounter UNAVAILABLE，不升級FAIL。新fixture只修done後收尾，002/003七commands0。原7guardunits和FAILED001的34check unit皆SHA保留不重跑，與新五case C分開；原完整日志保留。34checks含三停鐘domain、12pulsephase、兩edge解除。C logical pending清除不代表physical DMAquiescence/buffer reuse或RF_STOP。
+- Historical XSA只讀design_1.hwh，97modules/兩simpleDMA：ETH baseB0001000，waveformTX baseB0010000，ETH MM2S/S2MM→pl_ps_irq0 bit0/1，TX DMA introut在此HWH無SIGNAME。Generated BSP device/GIC IDs、currentBOOT與new CSR/IRQ仍UNKNOWN；未抽bit/DCP、未生成BSP或執行crosscompiler/MMIO。Host100616source/Host101622source/Host102current622source各646PASS，current source pre/post一致，905global terminal/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持、preimagesUNKNOWN。此階段4新XSim/3新synthesis、0新FFT/NRCRC/P3open/板卡/RF/部署，完整goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -971,6 +977,22 @@
 - Current606source complete archive：PINNED；`results/legacy_assembly_behavior_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Host099 complete636of636 current606source regression：PASS；`results/HOST_NETWORK_TESTS_099.json`
 - Canonical behavior reset-prefix identity source process final audit：PASS_BOUNDED_CANONICAL_ASSEMBLY_RESET_LIFETIME_GAP_REMAINS；`results/LEGACY_ASSEMBLY_BEHAVIOR_FINAL_AUDIT_001.json`
+- Retained reset lifetime five-case execution seven commands PASS：PASS；`results/legacy_lifetime_001/LEGACY_RX_RECEIPT.json`
+- Reset lifetime five fresh cases110wire and seven guard units：PASS_DIGITAL_RESET_LIFETIME_FENCE_AND_C_OWNER；`results/legacy_lifetime_001/LEGACY_LIFETIME_QA.json`
+- Same-run reset fault to native C owner505callbacks5VHDLwrites：PASS_OBSERVED_LIFETIME_FAULT_TO_C_OWNER；`results/legacy_lifetime_001/LEGACY_LIFETIME_NATIVE_QA.json`
+- Current613source and875terminal lifetime progress receipt review：PASS_RECEIPT_AND_SOURCE_REVIEW；`results/legacy_lifetime_validation_001/STATUS_REVIEW_001.json`
+- Initial fence OOC saved resource and111Critical observations analysisFAIL preserved：RESOURCE_SAVED_ANALYSIS_FAILED_NEW_CDC_CRITICAL_REQUIRES_FIX；`results/legacy_lifetime_validation_001/OOC_PREFIX_001.json`
+- First domain fixture teardownFAIL complete nativeQA retained finalVHDLcounters unavailable：FAILED；`results/legacy_lifetime_cdc_001/LEGACY_RX_RECEIPT.json`
+- Completed domain reset34checks insideFAILED001 preserved without unit rerun：COMPLETED_34_CHECKS_INSIDE_FAILED_CDC001_RETAINED_NOT_REEXECUTED；`results/legacy_lifetime_validation_001/DOMAIN_UNIT_PREFIX_001.json`
+- Domain release five same-run110wire C cases after teardown fix：PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；`results/legacy_lifetime_cdc_002/LEGACY_LIFETIME_QA.json`
+- First domain release OOC resource with two remaining combinational reset CDC10：RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；`results/legacy_lifetime_cdc_synth_001/LEGACY_RX_SYNTH_QA.json`
+- Registered reset launch current five cases110wire exactprefix and fault completion：PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；`results/legacy_lifetime_cdc_003/LEGACY_LIFETIME_QA.json`
+- Registered launch same-run505callbacks5originalVHDLwrites C fault ledger：PASS_OBSERVED_LIFETIME_FAULT_TO_C_OWNER；`results/legacy_lifetime_cdc_003/LEGACY_LIFETIME_NATIVE_QA.json`
+- Registered launch full legacy assembly OOC zeroCritical CDC unqualified physical timing：RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；`results/legacy_lifetime_cdc_synth_002/LEGACY_RX_SYNTH_QA.json`
+- Historical HWH two simple DMA and PLIRQbits source binding BSP and BOOTunknown：HISTORICAL_METADATA_BOUND_CURRENT_BSP_AND_BOOT_UNKNOWN；`results/legacy_lifetime_validation_001/HISTORICAL_HWH_DMA_BINDING_001.json`
+- Host102 full646of646 current622source matching wait and prepost pins：PASS；`results/HOST_NETWORK_TESTS_102.json`
+- Current622source complete archive registered reset launch：PINNED；`results/legacy_lifetime_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
+- Lifetime current registered launch sources receipts history process final audit：PASS_DIGITAL_FENCE_AND_RESOURCE_REVIEW_PHYSICAL_UNQUALIFIED；`results/LEGACY_LIFETIME_FINAL_AUDIT_002.json`
 
 未完成與限制：
 
@@ -1023,13 +1045,14 @@
 - .gen/license舊失敗與query002 Tcl FAILED歷史保留。當前explicit-license主機context成功checkout/open，追加query003亦rc0；原舊context唯一根因UNKNOWN。舊plan授權false是歷史，新admission明確記錄額外一次已用完。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- Legacy舊fault/cancel及OOC證據保持；canonical top自身已在兩cold profiles/正常與queuefault新68wire/202callbacks/2VHDLwrites驗收，兩批1553upload/113return exact。FAILED001fixtureposedgeREADYrace保存，negedgeREADY修正002PASS；001三completed resetprobes/9FCSframes沿用不重跑，與002C分開。新缺口RX/RFreset無retainedlifetimefault，RXreset中斷HRC無HRE、RFreset後自動恢復；UDPreset有fault1/fence。需session失效/fence與C owner通知；actualBSP/DMA/cache/IRQ/ownership、modelCDC/setup41/KEEPwarning、physicalclock/reset/IO/PNR/持續容量/25ms/RF_STOP仍未qualified。
+- 原canonical core仍無RX/RF retained lifetime fault；新registered launch/domain-release外層已在五MAC/C案例封鎖失效lifetime並通知模型C owner。原7guard units與34check domain unit分別從先前執行SHA保留，不拼成同次。新OOC11179LUT/13379FF/26BRAM/0DSP/0黑盒/CDC Critical0/29warnings/WNS-0.541，KEEPcritical與逐endpoint timing/physical未關閉；actualBSP/DMA/cache/IRQ/ownership/peer、25ms/RF_STOP待整合。
 - Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
 - Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedbackP3已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
-- AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII命令parser、C實際fault事件、physicalMMIO/base/BSP/firmware/bootstrap未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。
+- AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII parser/C事件已在模型同次整合，physicalMMIO/base/BSP/firmware/bootstrap仍未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。
 - 舊SM41crossings已逐一分類36Gray/4reset/1CDC10，新SMregistered RX-enable與ownership RX/TX已模擬；限定review保留36Gray及101級間timed、5scalarfirst-stage exceptions，Critical0/setup0/WNS+2.962、8Gray warnings未waive。這不是physical clock/reset/CDC/PNR或外部IO資格；USER reference undriven保持，side-info等待模式未新驗，reference source bit31-only不證明deployed firmware。
+- 新增reset lifetime guard/fenced wrapper之五新案例與七guard units PASS：110wire、505callbacks、5原VHDLwrites；RX/RF/UDP causes2/4/1保留fatal並封鎖後續handoff，模型IPC通知native C，暖reset三案無健康HRT completion且拒絕late-success/下一交易。389執行archive與目前613source核對、875registry全terminal/owned0；未重跑舊XSim/FFT/CRC/P3。此階段尚未完整Host回歸或新wrapper OOC/physicalCDC；actualIRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
 
-下一個安全動作：為RX/RF domain reset新增retained lifetime fault/fence並接C owner通知，避免原session在reset後自動恢復；新有界fixture核已提交TX/late completion記帳及各clock/reset情境。再逐endpoint處理CDC/時序/KEEP警告及XSA/Vitis/BSP的實收長度/IRQ/cache/ownership/peer。保留已完成68wire與3resetprobes，不重跑舊XSim/FFT/CRC、不重開P3；無板卡/部署/RF操作。
+下一個安全動作：以新candidate own DCP唯讀核對reset-launch/sync INIT、每個timing endpoint及core/sm scoped Gray/scalar規則；保留Gray與級間timed，不用blanket waiver。再從歷史HWH/Vitis生成隔離BSP，綁actual DMA實收長度、IRQ/cache/buffer ownership與peer並crossbuild。保留所有已完成結果，不重跑舊XSim/FFT/CRC、不重開P3；目前無板卡/部署/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
