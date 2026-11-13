@@ -1561,3 +1561,63 @@
 2026-11-14T00:29:21.325004+08:00 [20261114T002921_bf982a66] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 523 筆，新增/變更 16、移除 0。完整清單：../state/generations/20261114T002921_bf982a66/CHECKPOINT.json；Legacy original001 missing glbl elaboration failure retained=FAILED；Legacy original002 RF READY assertion failure despite XSim rc0 retained=FAILED；Original full stream-manager negative execution with proper READY drive=PASS；Original1536in1622out and86hidden captures observed=OBSERVED_ORIGINAL_HIDDEN_CAPTURE_AND_RF_CORRUPTION；Candidate full MAC legacy RF three-transfer mixed burst execution=PASS；Normal22frames andfault28frames each1553words and113LAST=PASS_BOUNDED_MIXED_MAC_LEGACY_RF；Legacy OOC001 output-log directory collision before tool retained=FAILED；Separate full UDP andstream-manager component OOCs=PASS；其餘 8 筆見本世代 checkpoint
 
 2026-11-14T00:37:03.925499+08:00 [20261114T003703_0400a550] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 5、移除 0。完整清單：../state/generations/20261114T003703_0400a550/CHECKPOINT.json；Host089 new cancellation fixture missing runtime lock retained=FAIL；Host090584of584 withcooperative synthesis pause control=PASS；Eight actual generated Tcl gate-only processes no Vivado=PASS_EIGHT_GENERATED_TCL_GATE_EXECUTIONS_ONLY；Current556 seal aftercontrol-only pause correction=PINNED；Legacy RF audit002 control correction andunchanged compiledDUT=PASS_BOUNDED_LEGACY_RX_RF_OOC_TIMING_UNQUALIFIED
+
+2026-11-14T00:39:39.063688+08:00 [20261114T003939_9a8fef2f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T003939_9a8fef2f/CHECKPOINT.json
+
+2026-11-14T00:39:39.370506+08:00 [20261114T003939_6bde9811] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T003939_6bde9811/CHECKPOINT.json
+
+2026-11-14T00:43:22.716944+08:00 [20261114T004322_fd40f4db] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T004322_fd40f4db/CHECKPOINT.json
+
+2026-11-14T00:43:41.461215+08:00 [20261114T004341_8bf4546b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T004341_8bf4546b/CHECKPOINT.json
+
+2026-11-14T00:43:41.841942+08:00 [20261114T004341_37c3a59c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T004341_37c3a59c/CHECKPOINT.json
+
+2026-11-14T00:44:18.857936+08:00 [20261114T004418_c2ec29f5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T004418_c2ec29f5/CHECKPOINT.json
+
+2026-11-14T00:44:49.840970+08:00 [20261114T004449_f1f84f3d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T004449_f1f84f3d/CHECKPOINT.json
+
+2026-11-14T00:44:50.196478+08:00 [20261114T004450_9bdb8b0b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T004450_9bdb8b0b/CHECKPOINT.json
+
+2026-11-14T00:53:20.587832+08:00 [20261114T005320_a668ee55] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005320_a668ee55/CHECKPOINT.json
+
+2026-11-14T00:53:27.659957+08:00 [20261114T005327_2ca1a956] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005327_2ca1a956/CHECKPOINT.json
+
+2026-11-14T00:53:29.474970+08:00 [20261114T005329_213f893c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005329_213f893c/CHECKPOINT.json
+
+2026-11-14T00:55:49.889731+08:00 [20261114T005549_1f03be60] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005549_1f03be60/CHECKPOINT.json
+
+2026-11-14T00:56:12.814856+08:00 [20261114T005612_7433fe51] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005612_7433fe51/CHECKPOINT.json
+
+2026-11-14T00:56:13.258573+08:00 [20261114T005613_f9f861d8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005613_f9f861d8/CHECKPOINT.json
+
+2026-11-14T00:58:21.690805+08:00 [20261114T005821_fef21107] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005821_fef21107/CHECKPOINT.json
+
+2026-11-14T00:58:39.638041+08:00 [20261114T005839_1d748657] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005839_1d748657/CHECKPOINT.json
+
+2026-11-14T00:58:40.045499+08:00 [20261114T005840_16abe365] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T005840_16abe365/CHECKPOINT.json
+
+2026-11-14T01:02:31.471906+08:00 [20261114T010231_58d26dd7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010231_58d26dd7/CHECKPOINT.json
+
+2026-11-14T01:03:15.494230+08:00 [20261114T010315_40d1953a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010315_40d1953a/CHECKPOINT.json
+
+2026-11-14T01:03:15.889416+08:00 [20261114T010315_cdbd00d7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010315_cdbd00d7/CHECKPOINT.json
+
+2026-11-14T01:04:20.632508+08:00 [20261114T010420_a1a3b75a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010420_a1a3b75a/CHECKPOINT.json
+
+2026-11-14T01:04:54.592133+08:00 [20261114T010454_bdf9d07d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010454_bdf9d07d/CHECKPOINT.json
+
+2026-11-14T01:04:54.983775+08:00 [20261114T010454_b3e75f1d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010454_b3e75f1d/CHECKPOINT.json
+
+2026-11-14T01:06:25.960954+08:00 [20261114T010625_dbc1c178] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010625_dbc1c178/CHECKPOINT.json
+
+2026-11-14T01:07:00.420675+08:00 [20261114T010700_ce23bc58] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010700_ce23bc58/CHECKPOINT.json
+
+2026-11-14T01:07:00.831175+08:00 [20261114T010700_be7e914f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T010700_be7e914f/CHECKPOINT.json
+
+2026-11-14T01:10:15.072072+08:00 [20261114T011015_957aa088] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T011015_957aa088/CHECKPOINT.json
+
+2026-11-14T01:10:48.236464+08:00 [20261114T011048_c4645ec6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T011048_c4645ec6/CHECKPOINT.json
+
+2026-11-14T01:10:48.646268+08:00 [20261114T011048_d51662e8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T011048_d51662e8/CHECKPOINT.json
+
+2026-11-14T01:31:10.401119+08:00 [20261114T013110_57e4e77a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 19、移除 0。完整清單：../state/generations/20261114T013110_57e4e77a/CHECKPOINT.json；NewOOC inventory001 missing output-root Tcl failure retained=FAILED；Readonly oldSM all41 timedcrossing endpoints andnetlist inventory=PASS；Actual41 topology36Gray4reset1CriticalCDC10 and101chain edges=ALL41_CLASSIFIED_ONE_REAL_CDC10_NOT_WAIVED；Duplex001 fixture declaration compile failure retained=FAILED；Duplex002 unknownREADY source-model bound failure retained=FAILED；Duplex003 originalMAC upload plusconstructed RF return execution=PASS；Two clockprofiles each1553upload113return exact nohidden captures=PASS_DUPLEX_CONSTRUCTED_RF_RETURN_AND_MAC_UPLOAD；Newregistered enable andowned RXTX fullSM OOC execution=PASS；其餘 11 筆見本世代 checkpoint

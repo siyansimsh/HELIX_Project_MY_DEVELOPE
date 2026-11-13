@@ -1406,3 +1406,29 @@ Worker now waits naturally for monolithic synthesis;8 actual Tcl gate-only proce
 | [Eight actual generated Tcl gate-only processes no Vivado](../results/legacy_rx_integration_validation_001/stop_gate_review_001/STOP_GATE_QA.json) | PASS_EIGHT_GENERATED_TCL_GATE_EXECUTIONS_ONLY | 20604 | `f2825b7eef3108552298919bd241defc7a460c47ff5a7187bbc3030c5944591f` |
 | [Current556 seal aftercontrol-only pause correction](../results/legacy_rx_integration_validation_001/CURRENT_SOURCE_ARCHIVE_002.json) | PINNED | 422892 | `c8bc0ea32f07f5ce167607186854519dbd0118508108c0f002a2631c2cc74aac` |
 | [Legacy RF audit002 control correction andunchanged compiledDUT](../results/LEGACY_RX_FINAL_AUDIT_002.json) | PASS_BOUNDED_LEGACY_RX_RF_OOC_TIMING_UNQUALIFIED | 100128 | `677cfe84970538bd42e750d370b28c1725c65c32e54593c09c138f8884c0975f` |
+
+## Legacy duplex and scoped CDC closure in new OOC model
+
+All41 old endpoints=36Gray/4reset/1CriticalCDC10; newregistered RXenable andowned RX/TX, two constructed profiles each1553upload/113return exact. OOC884LUT/1298FF/2BRAM; scopedreview36Gray+101receivingstage paths timed/5firststagecuts,WNS+2.962/setup0/Critical0,8warnings unwaived. FullEDIF only timestamp differs. Host091591/591,current565pins,786terminalregistry. No ADC/decoder/C/ASCII/FW/DMA/physicalqualification/P3open/RF. Details:[LEGACY_CDC_REVIEW.md](LEGACY_CDC_REVIEW.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [NewOOC inventory001 missing output-root Tcl failure retained](../results/legacy_cdc_inventory_001/LEGACY_CDC_RECEIPT.json) | FAILED | 6140 | `8ee9f117555c44db47246610600c499a12a07c4dee2a99bcf127baf963fd0334` |
+| [Readonly oldSM all41 timedcrossing endpoints andnetlist inventory](../results/legacy_cdc_inventory_002/LEGACY_CDC_RECEIPT.json) | PASS | 6261 | `540e396be261e6692c1548269a734e53b661722979126eaa9825026ad66e1ba2` |
+| [Actual41 topology36Gray4reset1CriticalCDC10 and101chain edges](../results/legacy_cdc_validation_001/CLASSIFICATION_002.json) | ALL41_CLASSIFIED_ONE_REAL_CDC10_NOT_WAIVED | 67309 | `a06506834e2f897d21b466c40d8f2d640458dba8bf683c5fb51bed091cbe0185` |
+| [Duplex001 fixture declaration compile failure retained](../results/legacy_duplex_001/LEGACY_RX_RECEIPT.json) | FAILED | 53606 | `87113a781e2ee788949d923e41e1630c8c31e69d9ff39b2bd211ff738080339f` |
+| [Duplex002 unknownREADY source-model bound failure retained](../results/legacy_duplex_002/LEGACY_RX_RECEIPT.json) | FAILED | 54982 | `ed3e861f0d19bdd6e62319cb4f04198eba042469f3f45e4af53b911574214fd8` |
+| [Duplex003 originalMAC upload plusconstructed RF return execution](../results/legacy_duplex_003/LEGACY_RX_RECEIPT.json) | PASS | 54093 | `48f41086efc1f0e236af6ef2132cb0acc8ed5bd094ca206e6076724757950ba5` |
+| [Two clockprofiles each1553upload113return exact nohidden captures](../results/legacy_duplex_003/LEGACY_DUPLEX_QA.json) | PASS_DUPLEX_CONSTRUCTED_RF_RETURN_AND_MAC_UPLOAD | 2715 | `4b50b7c9188f4a853b87017a077b4d936b8cc6d5bcffb7a734c1fcb2f01c32fc` |
+| [Newregistered enable andowned RXTX fullSM OOC execution](../results/legacy_duplex_synth_001/LEGACY_RX_RECEIPT.json) | PASS | 33384 | `f2f5558751e75a2b73a9969108740e7c33a56e04807d4d045626d80902df1a95` |
+| [FullSM884LUT1298FF2BRAM zeroDSP blackbox](../results/legacy_duplex_synth_001/LEGACY_RX_SYNTH_QA.json) | PASS_SEPARATE_LEGACY_COMPONENT_OOC_PHYSICAL_UNQUALIFIED | 2085 | `7f60274f3c5de66a0163d910e4161ed4f1620b9f6fa297367e0bab1b0cbb119b` |
+| [Review001 design-name identity guard failure retained](../results/legacy_cdc_review_001/LEGACY_CDC_RECEIPT.json) | FAILED | 6418 | `f6eee1746fe96e709926a74f6468a5f0d5cebf774f8a2bb2291fd32d7937bc99` |
+| [Review002 falsepath query-object assumption failure retained](../results/legacy_cdc_review_002/LEGACY_CDC_RECEIPT.json) | FAILED | 6418 | `665e7e9e796d39f9e3ff4c5dcd3a4861239c13a205bf6e7288aafe2df30ffb55` |
+| [Same newDCP scoped36Gray and5single-bit first-stage review](../results/legacy_cdc_review_003/LEGACY_CDC_RECEIPT.json) | PASS | 6535 | `1188432ddb37165a27908d9a6215536ff2fe797fd5c58b533119db19f72b1426` |
+| [Critical0 modelsetup0 WNS2.962 and101receiving paths timed](../results/legacy_cdc_review_003/LEGACY_CDC_QA.json) | PASS_SCOPED_LEGACY_CDC_REVIEW_PHYSICAL_UNQUALIFIED | 46411 | `2ec17f32af2c7df5b66f3d13e97b94812da85e999d13c8139c6d42030992f9d2` |
+| [Independent saved226return3106upload andscoped timing accounting](../results/LEGACY_CDC_ANALYSIS_001.json) | PASS_SAVED_DUPLEX_AND_SCOPED_TIMING_ACCOUNTING | 3437 | `3d07c4d6cc8227f7082908153042b9dbfa74aa05161743e63c58c8cb8e6219a9` |
+| [FullEDIF identical exceptone serialization timestamp](../results/legacy_cdc_validation_001/NETLIST_IDENTITY.json) | FULL_EDIF_EQUAL_EXCEPT_ONE_SERIALIZATION_TIMESTAMP | 1758 | `0a584f0925e366e0a9542bebb7e8c09218b30e1804585a5b397d1cf2047452fa` |
+| [ReferenceRX trigger source sideinfo disabled ACKbeforewrite](../results/legacy_cdc_validation_001/REFERENCE_RX_MODE.json) | REFERENCE_SOURCE_RX_TRIGGER_SIDEINFO_DISABLED | 597 | `0e6222089a6d2040737ee1f7d6d64d6f8abbc850e450921767c7315764fe4ddd` |
+| [Host091591of591 current565source regression](../results/HOST_NETWORK_TESTS_091.json) | PASS | 252 | `bb02ef2d6acd05bbb287fc5e31b97594264f54e84e7481052d2c328b08db642e` |
+| [Current565 source archive andcompiledDUT identity](../results/legacy_cdc_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 421460 | `32742dba0c11edc3653ea6018528b5e9cb3e722c1eefebc9a618caa00e0292e6` |
+| [Duplex CDC final source-process-scope audit](../results/LEGACY_CDC_FINAL_AUDIT_001.json) | PASS_DUPLEX_SCOPED_CDC_REVIEW_PHYSICAL_UNQUALIFIED | 104719 | `59a39d796293624316e4d676eaf28d591f6493712cf1fdb2465f6b61a31da52e` |

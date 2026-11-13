@@ -5,14 +5,16 @@ from ..storage import atomic_bytes,atomic_json,descriptor
 from .axi_transaction_validation import _synth_script
 
 
-def prepare(root,archive,refs,vendor,epoch):
+def prepare(root,archive,refs,vendor,epoch,*,cdc=False):
     rtl=archive/'src/helix_isac/transport/rtl'
     include=[p.parent for p in refs if p.suffix=='.vh']
     duplicate=[p for p in refs if 'generated/fifo_CCD/hdl/axis_infrastructure_v1_1_vl_rfs.v'in str(p)]
     read_files=[*vendor,*[p for p in refs if p.suffix in ['.v','.vhd']and p not in duplicate],
                 *[rtl/name for name in ['legacy_udp_demux.sv','legacy_udp_candidate.sv','packet_fragmentation_candidate.sv','stream_manager_candidate.sv']]]
+    if cdc:read_files.append(rtl/'stream_manager_cdc_candidate.sv')
     rows=[]
-    for top,clocks in [('legacy_udp_candidate',[('clk',6.4)]),('stream_manager_candidate',[('udp_aclk',6.4),('rf_aclk',4.069)])]:
+    components=[('stream_manager_cdc_candidate',[('udp_aclk',6.4),('rf_aclk',4.069)])]if cdc else[('legacy_udp_candidate',[('clk',6.4)]),('stream_manager_candidate',[('udp_aclk',6.4),('rf_aclk',4.069)])]
+    for top,clocks in components:
         output=root/top;output.mkdir()
         reads='\n'.join(('read_vhdl -vhdl2008 'if p.suffix=='.vhd'else'read_verilog -sv ')+'{'+str(p)+'}'for p in read_files)
         reads='create_project -in_memory -part xczu48dr-ffvg1517-2-e\nset_property include_dirs {'+' '.join(str(p)for p in include)+'} [current_fileset]\n'+reads
@@ -26,8 +28,8 @@ def prepare(root,archive,refs,vendor,epoch):
             '\n'.join(f'create_clock -name {port}_model -period {period} [get_ports {port}]'for port,period in clocks))
         target=output/'synth.tcl';atomic_bytes(target,script.encode());rows.append(dict(top=top,script=descriptor(target),clocks=clocks))
     atomic_json(root/'LEGACY_SYNTH_INPUT.json',dict(components=rows,read_files=[descriptor(p)for p in read_files],
-        scope='separate complete legacy UDP/ARP core and complete stream-manager candidate, not their assembly or MAC',
-        udp_tx_input_idle=True,stream_manager_rx_reference_unchanged=True,hardware_accessed=False))
+        scope='full CDC stream-manager candidate, MAC external'if cdc else'separate complete legacy UDP/ARP core and complete stream-manager candidate, not their assembly or MAC',
+        udp_tx_input_idle=True,stream_manager_rx_reference_unchanged=not cdc,rx_enable_registered=cdc,hardware_accessed=False))
     return rows,[descriptor(p)for p in read_files]+[r['script']for r in rows]+[descriptor(root/'LEGACY_SYNTH_INPUT.json')]
 
 

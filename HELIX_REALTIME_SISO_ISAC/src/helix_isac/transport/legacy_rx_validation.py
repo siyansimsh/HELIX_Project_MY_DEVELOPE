@@ -8,7 +8,7 @@ from ..processes import process_identity,publish_terminal
 from ..runner import admit,requested_stop
 
 
-def run(root,*,entry,started_ns,standby=False,original=False,mapping=False):
+def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duplex=False,cdc_mapping=False):
     root=root.resolve();owner=admit(root,entry,started_ns=started_ns)
     if standby:owner.standby()
     commands,inputs,support=[],[],[];failure=binary=kernel=oracle=None;stopped=False
@@ -86,14 +86,18 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False):
                 p=toolroot/f'data/ip/xpm/{name}/hdl/{name}.sv';target=root/'vendor_archive'/p.name
                 atomic_bytes(target,p.read_bytes());support.append(descriptor(p));vendor.append(target)
             for p in refs:inputs.append(descriptor(p))
-            rows,pins=synth_prepare(root,archive,refs,vendor,owner.epoch);inputs.extend(pins)
+            rows,pins=synth_prepare(root,archive,refs,vendor,owner.epoch,cdc=cdc_mapping);inputs.extend(pins)
             environment=dict(os.environ,XILINXD_LICENSE_FILE='/home/lab609/.Xilinx/Xilinx.lic')
             for row in rows:
                 group([(row['top']+'_synthesis',[str(toolroot/'bin/vivado'),'-mode','batch','-nolog','-nojournal','-source',row['script']['path']])],timeout=240,environment=environment)
             synth_analyze(root,rows);oracle=descriptor(root/'LEGACY_RX_SYNTH_QA.json')
             assert source_identity()==sources
             return
-        prepare(root,original=original)
+        if duplex:
+            from .legacy_duplex import prepare,analyze
+            prepare(root)
+            inputs.extend([descriptor(root/'DUPLEX_INPUT.json'),descriptor(root/'DUPLEX_FIXTURE.diff')])
+        else:prepare(root,original=original)
         binding=load(root/'LEGACY_INPUT.json');inputs.extend([descriptor(root/'LEGACY_INPUT.json'),binding['limits']])
         for row in binding['cases']:
             inputs.extend([row['stimulus'],row['rf_payload']]);inputs.extend(r['body']for r in row['frames'])
@@ -114,18 +118,21 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False):
         original_infra=next(p for p in refs if 'axis_register_slice_0/hdl/axis_infrastructure_v1_1_vl_rfs.v'in str(p))
         assert duplicate[0].read_bytes()==original_infra.read_bytes()
         reference_sv=[p for p in reference_sv if p not in duplicate]
-        sv=[*vendor,*reference_sv,*[rtl/name for name in ['control_udp_envelope.sv','control_rx_ingress.sv','control_frame_router.sv','shared_control_rx.sv','legacy_udp_demux.sv','legacy_udp_candidate.sv']],archive/'tests/rtl/isq_register_bfm.sv',archive/'tests/rtl/legacy_rx_tb.sv']
+        tb=root/'legacy_duplex_tb.sv'if duplex else archive/'tests/rtl/legacy_rx_tb.sv'
+        sv=[*vendor,*reference_sv,*[rtl/name for name in ['control_udp_envelope.sv','control_rx_ingress.sv','control_frame_router.sv','shared_control_rx.sv','legacy_udp_demux.sv','legacy_udp_candidate.sv']],archive/'tests/rtl/isq_register_bfm.sv',tb]
         if not original:
             sv.extend([rtl/'packet_fragmentation_candidate.sv',rtl/'stream_manager_candidate.sv'])
+        if duplex:sv.append(rtl/'stream_manager_cdc_candidate.sv')
         inputs.extend(descriptor(p)for p in sv)
         include=[root/'work',original_infra.parent,root/'legacy_reference_archive/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/tests/integrated_S3/generated/fifo_CCD/hdl']
         group([('rtl_compile',[str(toolroot/'bin/xvlog'),'--sv',*[item for p in include for item in ['-i',str(p)]],*map(str,sv)])])
-        group([('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.legacy_rx_tb','work.glbl','--snapshot','legacy_rx_sim'])])
+        top='legacy_duplex_tb'if duplex else'legacy_rx_tb'
+        group([('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot','legacy_rx_sim'])])
         kernel=descriptor(root/'work/xsim.dir/legacy_rx_sim/xsimk')
         script=root/'simulate.tcl';atomic_bytes(script,b'run all\nquit\n');inputs.append(descriptor(script))
         group([('simulate',[str(toolroot/'bin/xsim'),'legacy_rx_sim','--tclbatch',str(script)])])
-        assert 'RESULT PASS legacy_rx_tb'in(root/'simulate/stdout').read_text()
-        analyze(root);oracle=descriptor(root/'LEGACY_RX_QA.json');assert source_identity()==sources
+        assert 'RESULT PASS '+top in(root/'simulate/stdout').read_text()
+        analyze(root);oracle=descriptor(root/('LEGACY_DUPLEX_QA.json'if duplex else'LEGACY_RX_QA.json'));assert source_identity()==sources
     except BaseException as error:
         failure=f'{type(error).__name__}: {error}';stopped=stopped or (isinstance(error,(InterruptedError,SystemExit))and requested_stop(root,owner.epoch))
     finally:
@@ -133,7 +140,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False):
         atomic_json(root/'LEGACY_RX_RECEIPT.json',dict(schema='HELIX_LEGACY_RX_RECEIPT_V1',status=status,failure=failure,
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json')if(root/'SOURCE_ARCHIVE.json').exists()else None,
             commands=commands,tools=tools,tool_support=support,compile_inputs=inputs,simulation_kernel=kernel,oracle=oracle,
-            original_stream_manager=original,separate_component_mapping=mapping,owned_processes_after=owner.others(),hardware_accessed=False,rf_operations=0,
+            original_stream_manager=original,separate_component_mapping=mapping,duplex_constructed_return=duplex,cdc_mapping=cdc_mapping,owned_processes_after=owner.others(),hardware_accessed=False,rf_operations=0,
             actual_c_actor_executed=False,actual_firmware_or_dma_integrated=False,actual_ascii_command_parser_executed=False,
             actual_router_fault_delivery_bound=False,p3_dcp_opened=False,new_fft_runs=0,new_cb_tb_crc_evaluations=0))
         owner.finish(status,failure)

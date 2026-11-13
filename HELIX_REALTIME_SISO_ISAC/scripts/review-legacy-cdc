@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Read only the new stream-manager OOC checkpoint and enumerate CDC endpoints."""
+import time
+started_ns=time.monotonic_ns()
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.transport.legacy_cdc_review import run
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
+p.add_argument('--receipt',type=Path,default=project/'results/legacy_rx_synth_002/LEGACY_RX_SYNTH_QA.json')
+p.add_argument('--standby-before-archive',action='store_true')
+p.add_argument('--component',choices=['stream_manager_candidate','stream_manager_cdc_candidate'],default='stream_manager_candidate')
+p.add_argument('--apply-policy',action='store_true',help='scoped timing review of registered-enable candidate only; write a new derived DCP')
+a=p.parse_args();run(a.root,entry=Path(__file__),started_ns=started_ns,receipt=a.receipt,standby=a.standby_before_archive,component_name=a.component,apply_policy=a.apply_policy)
