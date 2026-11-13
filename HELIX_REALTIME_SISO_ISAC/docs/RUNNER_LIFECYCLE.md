@@ -67,3 +67,5 @@ Unit checks 另覆蓋 source archive 中途停止只保存第一檔、stop epoch
 本輪沒有編譯器或 DUT 執行、沒有新 FFT／CRC／RF／部署／板卡／NIC 設定。原 full-RX003 的實際 compile inputs、payload／raw receipts 仍獨立核對；新 runner 的 preflight PASS 不等於重新執行過現版完整 FFT simulation，更不授予 full physical CDC／routed timing／RF time-phase 資格。
 
 現版完整回歸 `HOST_NETWORK_TESTS_054.json` 為389／389 PASS；`RUNNER_LIFECYCLE_FINAL_AUDIT_001.json` 核對378來源／9明示prior變更／5新增、38個新owned wait witnesses、493 terminal registry rows與owned0。80shared sources、6歷史descriptors、3既有dirty、P3／guard／native及14generated post hashes保持。舊operator有1筆exit code未觀察，origin PID missing witness保留null；不以0補值。
+
+後續[完整RX synthesis](FULL_RX_SYNTHESIS.md)已將 `synth-rxr1-control` 與 `synth-full-rx-path` 加入相同owned-worker／persistent gate。實際Vivado source-read後stop-before-synthesis、完整mapping、同DCP review及component defaults各有新收據；原004的八個Host cases保持原scope，不追補成新增兩入口的歷史證據。其他未使用的legacy入口仍未全面遷移。

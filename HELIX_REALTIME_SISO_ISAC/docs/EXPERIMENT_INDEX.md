@@ -941,3 +941,32 @@ API重驗RXS1_005通過；RXR1_007正常3raw已保存，但200ms fixture deadlin
 實際metadata lost-update保留兩代255→252索引及WIP差異，原receipt檔未刪。現版save_current不在flock前讀欄位，checkpoint.save在鎖內保留None欄位；並發回歸與live-worker期間新增256筆metadata經自動refresh保留均PASS。385為修正前版本回歸，389為現版完整Host regression。
 
 378來源含373prior中的364份未變、9份明示變更及5新增，38個新owned wait witnesses（32workers／6Python tools）與493registry rows均terminal，owned0。舊QA001 outer invocation有1個exit code未觀察，origin PID missing witness另保存且保持null，不填0。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native及14generated post hashes保持。其他legacy standalone RTL／synthesis入口尚未全面遷移；physical SDK／clock-reset／full CDC／routed timing／RF time-phase及完整ISAC goal仍未完成。詳見[RUNNER_LIFECYCLE](RUNNER_LIFECYCLE.md)。
+
+## Full FFT→RXS1→Ethernet OOC mapping／same-DCP scoped review（2026-11-13）
+
+| 證據 | 子專案相對路徑 | SHA256 | Bytes |
+|---|---|---|---|
+| Actual Vivado stop after sources／no synthesis | `results/full_rx_synth_validation_001/READ_STOP_QA.json` | `c05a921663a380dd335cb84edc59e08708c7ed291d7937456b5f980dbf01a2cb` | 1527 |
+| Reference clock trace／physical UNKNOWN | `results/full_rx_synth_validation_001/REFERENCE_CLOCK_AUDIT.json` | `48cc73ef7d531759a63d583d55a384d0f03de63b27219f19b2521000e29a4300` | 8743 |
+| Full001 non-XCI property selector FAILED | `results/full_rx_synth_001/FULL_RX_SYNTH_RECEIPT.json` | `4797149f6e115379767bac043625082e193872bf70fc9db2a701dd51126a8285` | 38254 |
+| Full002 VHDL Tcl positional arguments FAILED | `results/full_rx_synth_002/FULL_RX_SYNTH_RECEIPT.json` | `7fda5ebea98b304c47e7ad866ea919a77b645a13cf6a6817fdd6c6766d8cdda6` | 41008 |
+| Full003 first nonblackbox mapping／8 duplicate warnings | `results/full_rx_synth_003/FULL_RX_SYNTH_RECEIPT.json` | `e015ebbdb510eab4630229aea7455622cf282d9d62d48c674f5046303fb3f780` | 42898 |
+| Full004 single-XPM mapping／0 compiler Critical | `results/full_rx_synth_004/FULL_RX_SYNTH_RECEIPT.json` | `e1c6699d597ad0a8deee215dd57bacaf1ec23bc272d4c61ab9f65136f6424160` | 43237 |
+| Review001 preliminary same-DCP constraints | `results/full_rx_cdc_review_001/FULL_RX_DCP_REVIEW.json` | `83efcd53f1be44cc26f32e969a1372f74b089226412dc78b38d3855edb862f1b` | 10528 |
+| Review002 preflight source-change FAILED／0tool | `results/full_rx_cdc_review_002/RUNNER_RECEIPT.json` | `baa1151800f909a7caaff53c06bdc665f04c7c18825da2eaadc151285ae1833f` | 1091 |
+| Review003 current004 DCP／15bits5buses | `results/full_rx_cdc_review_003/FULL_RX_DCP_REVIEW.json` | `9c8ac91b5403b6833f06bad953a51d117352d2d719cd17fbc7c6c0d063eef5a7` | 10528 |
+| Preliminary resource／scoped review summary | `results/full_rx_synth_validation_001/RESOURCE_REVIEW_001.json` | `ff4f2a0fe7809ba1188769085fd9dbdcf5856e8591d8fcc444c11f9791e361a8` | 6638 |
+| Current resource／35receivingFF／timed pruned buses | `results/full_rx_synth_validation_001/RESOURCE_REVIEW_002.json` | `57abae76af23cce8d2b522d1be2fca32d5a48ade7ff2043eac5bd0f58b6a75d0` | 4958 |
+| Component004 defaults／6INIT0 events | `results/rxr1_synth_004/RXR1_SYNTH_RECEIPT.json` | `5cf489e009a84738fe02e40da0a77ec1ddecc0b07931b2fd98a5239733589e95` | 10856 |
+| 399 Host／localhost prior guard version | `results/HOST_NETWORK_TESTS_055.json` | `dc0a4759dcb9b53ee192973d64dfdb36945a112155e4ce279b3fb55b88c40e55` | 252 |
+| 400 Host／localhost current defaults regression | `results/HOST_NETWORK_TESTS_056.json` | `492e2ef68edf9ba3fcbb91e13ae81979617ac6c7b7d7ace33c98c97faa30dfcf` | 252 |
+| 381-source post-execution seal | `results/full_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json` | `4123483ec3e6b2f7740d32ab05cc70b2a64d9b6afda43912475816d51fe38af7` | 163356 |
+| 381sources／510terminal／17wait witnesses audit | `results/FULL_RX_SYNTH_FINAL_AUDIT_001.json` | `0941fbf7ac8612c325214eeabc4769f6edc41217ea25a0d6c09d035446e9f1d6` | 92755 |
+
+Full004映射完整81 VHDL FFT／guarded vendor FIFO synthesis targets／RXS1／producer／CDC／shared serializers，黑盒0，13225LUT／28890FF／59RAMB36＋12RAMB18（65tiles）／36DSP，8個INIT0 custom events。Project單一XPM_CDC library移除003的8個duplicate-definition compiler Critical Warnings，原vendor bytes保持。
+
+Review003讀取004同SHA DCP，無resynthesis／newIP；reset broad exceptions後採35 receiving FF、15 scoped first-stage paths、5組有效max-delay／skew。RF621／1024、UDP1002／1024符合實際constant pruning。48125筆tokenized/sorted cell-type-INIT rows SHA `b017324191d927048e3b75a81a514d6c654cc4a548eed6404f250bd4c4d56e17` 前後相同，Critical0保留CDC-6×1／CDC-15×12；XPM bundles另有timing witness，不能把CDC表列數當全部crossing bits。
+
+Unplaced model WNS+0.449ns／WHS+0.033ns，248inputs與366outputs無I/O delay，沒有HD.CLK_SRC／physical clocks／PNR資格。原reference PS control requested100MHz與model10.6ns不同，FFT config AXI原PS domain與candidate RF domain需明確conversion／reset整合。Component004另驗證原6INIT0／14single-bit及1024／1024 default counts；review entry的較早archive保留，component新guard在其default branch獨立驗證。
+
+381sources含378prior中的374未變／4明示變更／3新增；9個worker jobs共17個matching wait witnesses與510registry rows均terminal，owned0。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native／14inherited generated post hashes保持；本輪新FIFO synthesis targets限fresh results，prior preimages仍UNKNOWN。Full001/002 Tcl FAILED與review002 source-guard FAILED原位保留。原FFT simulation／RF claims未重跑，新CRC／RF／部署／板卡／NIC操作各0；完整ISAC goal仍ACTIVE。詳見[FULL_RX_SYNTHESIS](FULL_RX_SYNTHESIS.md)。

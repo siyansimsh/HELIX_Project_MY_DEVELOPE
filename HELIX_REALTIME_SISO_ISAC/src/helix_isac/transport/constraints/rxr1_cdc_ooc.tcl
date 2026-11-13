@@ -1,13 +1,18 @@
 # RXR1 component ONLY, after synth_design and explicit model create_clock.
 # No clock-group exception: bounded buses must remain timed. Fail if a named
 # structure changes. This is not the deployed top's physical clock/reset map.
+if {![info exists rxr_scope]} {set rxr_scope ""}
+if {![info exists rxr_source_widths]} {set rxr_source_widths [dict create COMMAND_BUNDLE 200 RF_BUNDLE 1024 UDP_BUNDLE 1024]}
+if {![info exists rxr_dest_widths]} {set rxr_dest_widths [dict create COMMAND_BUNDLE 200 RF_BUNDLE 1024 UDP_BUNDLE 1024]}
 proc rxr_one {name} {
- set cells [get_cells -quiet -hier -filter "NAME == \"$name\""]
+ global rxr_scope
+ set cells [get_cells -quiet -hier -filter "NAME == \"$rxr_scope$name\""]
  if {[llength $cells] != 1} {error "RXR1 expected one cell: $name; got [llength $cells]"}
  return $cells
 }
 proc rxr_bus {pattern count} {
- set cells [get_cells -quiet -hier -filter "NAME =~ \"$pattern\""]
+ global rxr_scope
+ set cells [get_cells -quiet -hier -filter "NAME =~ \"$rxr_scope$pattern\""]
  if {[llength $cells] != $count} {error "RXR1 bus $pattern expected $count; got [llength $cells]"}
  return $cells
 }
@@ -54,16 +59,17 @@ rxr_bit fifo_m_reset session/transport/fifo/m_rst_sync1_reg_reg session/transpor
 rxr_bit fifo_request session/transport/fifo/wr_ptr_update_reg_reg session/transport/fifo/wr_ptr_update_sync1_reg_reg
 rxr_bit fifo_ack session/transport/fifo/wr_ptr_update_sync3_reg_reg session/transport/fifo/wr_ptr_update_ack_sync1_reg_reg
 
-proc rxr_bound {name from to count budget} {
+proc rxr_bound {name from to count budget {dest_count ""}} {
  global rxr_log
- set a [rxr_bus $from $count];set b [rxr_bus $to $count]
+ if {$dest_count == ""} {set dest_count $count}
+ set a [rxr_bus $from $count];set b [rxr_bus $to $dest_count]
  set_max_delay $budget -datapath_only -from $a -to $b
  set_bus_skew $budget -from $a -to $b
  set paths [get_timing_paths -from $a -to $b -max_paths 1]
  if {[llength $paths] != 1} {error "RXR1 bound is untimed/overridden: $name"}
  set req [get_property REQUIREMENT [lindex $paths 0]]
  if {$req > $budget+0.002 || $req <= 0} {error "RXR1 max-delay not effective: $name $req"}
- puts $rxr_log "bounded_bus $name $count $count $budget $req"
+ puts $rxr_log "bounded_bus $name $count $dest_count $budget $req"
  report_timing -from $a -to $b -max_paths 1 -file ${name}_BOUND.rpt
 }
 # Conservative min(source,destination) fixture period, never a physical clock
@@ -74,11 +80,11 @@ rxr_bound GRAY_RETURN session/transport/fifo/rd_ptr_gray_reg_reg* \
 rxr_bound FRAME_POINTER session/transport/fifo/wr_ptr_sync_gray_reg_reg* \
  session/transport/fifo/wr_ptr_gray_sync1_reg_reg* 12 4.069010416
 rxr_bound COMMAND_BUNDLE session/control/commands/src_hsdata_ff_reg* \
- session/control/commands/dest_hsdata_ff_reg* 200 4.069010416
+ session/control/commands/dest_hsdata_ff_reg* [dict get $rxr_source_widths COMMAND_BUNDLE] 4.069010416 [dict get $rxr_dest_widths COMMAND_BUNDLE]
 rxr_bound RF_BUNDLE session/control/rf_bank/src_hsdata_ff_reg* \
- session/control/rf_bank/dest_hsdata_ff_reg* 1024 4.069010416
+ session/control/rf_bank/dest_hsdata_ff_reg* [dict get $rxr_source_widths RF_BUNDLE] 4.069010416 [dict get $rxr_dest_widths RF_BUNDLE]
 rxr_bound UDP_BUNDLE session/control/udp_bank/src_hsdata_ff_reg* \
- session/control/udp_bank/dest_hsdata_ff_reg* 1024 6.4
+ session/control/udp_bank/dest_hsdata_ff_reg* [dict get $rxr_source_widths UDP_BUNDLE] 6.4 [dict get $rxr_dest_widths UDP_BUNDLE]
 close $rxr_log
 report_exceptions -file INSTANCE_EXCEPTIONS.rpt
 report_bus_skew -file BUS_SKEW.rpt

@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T13:53:12.616954+08:00；狀態：**ACTIVE**；generation：`20261113T135312_1fb32376`。
+更新：2026-11-13T14:32:57.803885+08:00；狀態：**ACTIVE**；generation：`20261113T143257_8cbf00d4`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz continuous SISO ISAC：Host runner lifecycle與atomic checkpoint已封存，接續synthesis／full-top整合
+目前目標：Exact4.900 GHz／30kHz continuous SISO ISAC：full FFT→Ethernet mapping與scoped review封存，接續actual configuration-clock／platform整合
 
 已完成：
 
@@ -189,6 +189,11 @@
 - Pause intent持續阻止fresh Host admission，stop-finalizing也拒絕新admission；明確helix-isac resume要求consistent／owned0／cleanup，只恢復Host authority不啟動service或RF。CLI status顯示新runner而不由historical CURRENT STOPPED蓋過，foreign PID namespace pause等待origin wait／completion實際PASS，controlled pause測試結束後explicit Host resume
 - 實際checkpoint metadata255→252 lost-update已保存前後generation及3筆原收據；save_current取消flock前metadata read，checkpoint.save鎖內保留None欄位。確定性兩writer回歸及confirmed-live worker期間加入256筆索引，之後worker／supervisor／CLI refresh均保留metadata，原資料未刪
 - 389／389完整Host／localhost regression PASS；RUNNER_LIFECYCLE_FINAL_AUDIT_001核對378sources、364prior unchanged／9明示變更／5新增、38新owned wait witnesses與493registry terminal。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native／14generated post hashes保持；新RF／部署／板卡／NIC／IP generation各0，goal ACTIVE
+- Owned preflight／persistent Host pause-resume／atomic metadata本機恢復commit 4293fe6f4f9dce2f87c7dbe86b61aa5c6df4a2e0 已保存，24檔whitelist、沒有push；commit後checkpoint／source／HEAD刷新，goal仍ACTIVE
+- synth-rxr1-control與新synth-full-rx-path已接owned-worker／persistent pause gate。實際Vivado source-read standby時確認PID live，CLI stop於before_synthesis正常exit0且無DCP，未做的synthesis不算CRC／resource失敗；預設component004保留6個INIT0 async-event FF與原1024／1024 counts
+- Full004完整pinned81 VHDL FFT／copied guarded FIFO synthesis targets／tap／RXR1-RXS1／producer-CDC／shared Ethernet已映射無黑盒：13225LUT／28890FF／59RAMB36＋12RAMB18（65tiles）／36DSP、8INIT0 events。Project單一XPM_CDC library移除003的8個duplicate-definition warnings，vendor bytes一致，原XCI／shared RTL不改
+- 同004 DCP的review003不重synth／不生IP，reset broad exceptions後35ASYNC_REG／15single-bit／5有效timed buses，RF source621／UDP1002對dest1024；48125筆cell-type-INIT sorted/tokenized SHA前後相同。CDC Critical0保留Gray／clock-enable warnings與physical限制；reference100MHz control／candidate RF config AXI差異已釘source anchors
+- 400／400完整Host／localhost PASS，FULL_RX_SYNTH_FINAL_AUDIT_001核對381sources、374prior unchanged／4明示變更／3新增、9jobs／17matching wait witnesses與510terminal registry rows，owned0。80shared／6歷史／3既有dirty／P3／guard／native／14legacy generated post hashes保持，原FFT simulation及RF claims不重跑；新CRC／RF／部署／板卡／NIC各0，goal ACTIVE
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -457,6 +462,21 @@
 - Prior385 Host／localhost：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_053.json`
 - Current389 Host／localhost：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_054.json`
 - 378sources／493terminal／38owned witnesses audit：PASS_SCOPED_HOST_LIFECYCLE_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNNER_LIFECYCLE_FINAL_AUDIT_001.json`
+- Actual Vivado read-before-synth cooperative stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/READ_STOP_QA.json`
+- Full synth001 property-selector FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_001/FULL_RX_SYNTH_RECEIPT.json`
+- Reference clock trace／physical binding UNKNOWN：SOURCE_TRACED_PHYSICAL_BINDING_UNKNOWN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/REFERENCE_CLOCK_AUDIT.json`
+- Full003 preliminary resource with duplicate-XPM warnings：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_003/FULL_RX_SYNTH_RECEIPT.json`
+- Full004 single-XPM non-blackbox mapping：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_004/FULL_RX_SYNTH_RECEIPT.json`
+- First scoped full-DCP review：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_cdc_review_001/FULL_RX_DCP_REVIEW.json`
+- Review002 source-guard FAILED before tool：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_cdc_review_002/RUNNER_RECEIPT.json`
+- Current scoped full-DCP review：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_cdc_review_003/FULL_RX_DCP_REVIEW.json`
+- Current mapping／constraints review summary：PASS_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/RESOURCE_REVIEW_002.json`
+- Full002 VHDL argument FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_002/FULL_RX_SYNTH_RECEIPT.json`
+- Preliminary resource／constraint summary：PASS_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/RESOURCE_REVIEW_001.json`
+- Current component6-event／default widths：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_004/RXR1_SYNTH_RECEIPT.json`
+- 399 Host prior guard version：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_055.json`
+- 400 Host current regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_056.json`
+- 381source／510terminal／17wait witnesses audit：PASS_MAPPING_SCOPED_CDC_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/FULL_RX_SYNTH_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -487,12 +507,15 @@
 - Dedicated fault-level001/002為assertion mask截斷的fixture FAILED；003/004只5個partial labels，counter edge-watcher未完成。004原診斷顯示fault32/40、counter MAX64及idle LAST X，raw保留、內部edge wait未喚起原因未定。005改local-clock observer及拒絕X後6情境PASS；不把舊失敗追補成PASS或推論RF原因。Host050因歷史source pin current-path比較而ERROR，051已改核對sealed archive並359全PASS
 - Full path003／fault001及RXS1_005／RXR1_008已通過，369 Host tests PASS；physical ADC／RFDC top、SDK／base map、端點／MTU、MAC FCS／ARP／PHY、完整CDC／routed timing、RF sample tick／phase lineage與TX association未合格。RXS1 RF_QUIET只代表selected path；未admit上游grid仍可運作，不能當ADCquiet。
 - RXR1_007保留FAILED：正常3raw36包已保存，200ms simulation deadline發生於START staging；current mailbox覆寫未回覆request443，後續cancel未確認。008改atomic獨立序號request FIFO與1s simulation-only deadline，明確證明COMMAND START已送達，再核對cancel／復鐘零admission；不變更production25ms/native gates。
-- Owned preflight／persistent Host pause gate現版只遷移test-full-rx-path／test-full-rx-faults／test-rxr1-control，CLI start／start-runtime也接pause gate；其他legacy standalone RTL／synthesis／IP generator入口尚未全面遷移。下一個長時間synthesis以前先接同契約，不能宣稱整個workspace所有工作都受supervisor管理。
-- 本輪current004只做三個production entry preflight與Python fixture，沒有compiler／DUT／FFT／CRC；full_rx_path_003與fault001原完成收據保留、DUT compile inputs與oracle current相同，但沒有new-wrapper整批FFT執行。physical ADC／SDK／base-map／endpoint MTU／full CDC／routed timing／RF time-phase仍未合格。
+- 前版runner_lifecycle_004只做三個production entry preflight與Python fixture，沒有compiler／DUT／FFT／CRC；full_rx_path_003與fault001原完成收據保留、DUT compile inputs與oracle current相同，但沒有new-wrapper整批FFT執行。physical ADC／SDK／base-map／endpoint MTU／full CDC／routed timing／RF time-phase仍未合格。
 - Actual checkpoint metadata lost-update：134025 generation255筆新索引／WIP被134112舊snapshot蓋回252；原收據都在。現版已改None欄位於flock內讀latest，threaded two-writer與live-worker metadata256筆保存PASS；只保留未明確覆寫的欄位，不聲稱任意兩個explicit overwrite會自動merge。
 - Lifecycle QA001因READY早於registry完整發布，4cases後FAILED，50秒觀察timeout不等於退出；tool後以60秒deadline rc2終止，稍後terminal另記closure。舊outer operator有1筆exit code未觀察，以origin PID missing witness保留null；002前版7cases、003首版8cases、004現版atomic metadata8cases分開，舊版本不追補current PASS。
+- Full004與scoped review003已完成model-clock resource／constraint證據，但248inputs／366outputs無I/O delay，HD.CLK_SRC與physical clock/reset未綁定，沒有place／route。WNS+0.449ns／WHS+0.033ns不等於實板timing；Critical0保留CDC-6×1／CDC-15×12且XPMbundles以獨立timing path覆蓋，不宣稱full physical CDC合格。
+- Reference clock audit顯示PS control requested100MHz、ADC245.76MHz、UDP156.25MHz；execution ctrl10.6ns仍是model。原FFT config AXI在PS domain，候選在RF domain；下一步必須明確AXI configuration conversion、reset／profile freeze與actual clock-binding契約，不能把reference wires直接搬上候選。SDK base-map／endpoint MTU／BOOT／ADC整合仍UNKNOWN。
+- Synthesis兩入口已接owned preflight／persistent gate與cooperative Tcl phases；monolithic synth_design只能自然完成目前階段再停，45秒未確認保持UNKNOWN，不force kill。其餘未使用legacy scripts尚未全部遷移。Full001/002為Tcl前置FAILED，003有8duplicate-XPM warnings，004單library為0；review002是封存期間修改test造成source guard FAILED／0tool，prefix與原收據保留。
+- Review003的entry archive早於default component六事件guard恢復；review模式在guard之前已early-exit，actualconstraint／DCP證據保持，current component004另實際驗證6INIT0／14bit／1024-source defaults，不追溯改寫舊entry身份。新FIFO synthesis targets都在guarded fresh roots；原14個legacy generated post hashes未變，preimages仍UNKNOWN。
 
-下一個安全動作：先將owned preflight worker／persistent pause gate遷移至synth-rxr1-control等即將使用的synthesis入口，驗證停止後不展開下一工具；再沿用已pin完整RX top及原full003資料，建立實際clock/reset／resource／CDC與SDK/endpoint/MTU整合證據。原normal003／fault001／RF claims不重跑；不得自行RF／部署／板卡或由model clock授予physical資格。
+下一個安全動作：沿用已完成full004／review003與400 Host結果，不重跑既有FFT或RF claims。下一步建立隔離control↔RF FFT configuration AXI conversion／reset／profile-freeze契約並有界XSim驗證，固定reference clock-source證據後再整合actual platform top／SDK base-map／endpoint MTU與PNR。所有新RF／部署／板卡／接線仍需當次明確授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

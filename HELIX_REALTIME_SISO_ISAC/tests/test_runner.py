@@ -95,12 +95,14 @@ class RunnerGateTests(unittest.TestCase):
 
 
 class RunnerArtifactTests(unittest.TestCase):
-    def test_current_sigterm_forwarding_waits_for_live_tool_terminal(self):
+    def test_saved_sigterm_forwarding_keeps_its_executed_manager_identity(self):
         from helix_isac.storage import PROJECT,checked
         q=load(PROJECT/'results/runner_lifecycle_validation_001/TOOL_SIGNAL_QA_002.json')
         self.assertEqual(q['status'],'PASS');self.assertEqual(q['owned_processes_after'],[])
         self.assertEqual(load(checked(q['tool_terminal']))['returncode'],0)
-        command=load(checked(q['source_command']));self.assertEqual(checked(command['manager']),PROJECT/'src/helix_isac/runner.py')
+        command=load(checked(q['source_command']))
+        archived=PROJECT/'results/runner_tool_signal_002/source_archive/src/helix_isac/runner.py'
+        self.assertEqual(descriptor(archived)['sha256'],command['manager']['sha256'])
         self.assertEqual(load(checked(q['runner']))['status'],'STOPPED_BY_REQUEST')
 
     def test_current_foreign_observer_remains_unknown_until_origin_wait_witness(self):
@@ -112,12 +114,16 @@ class RunnerArtifactTests(unittest.TestCase):
         self.assertEqual(q['resume_check']['checkpoint_status'],'PAUSED');self.assertEqual(q['owned_processes_after'],[])
         self.assertEqual(load(PROJECT/'results/runner_lifecycle_validation_001/FOREIGN_HOST_RESUME_003.stdout')['status'],'HOST_RESUMED_NO_RF')
 
-    def test_current_persistent_pause_gate_and_active_status_have_eight_actual_cases(self):
+    def test_saved_persistent_pause_gate_keeps_eight_cases_and_current_unchanged_dependencies(self):
         from helix_isac.storage import PROJECT,checked
         root=PROJECT/'results/runner_lifecycle_004';r=load(root/'RUNNER_LIFECYCLE_QA.json')
         self.assertEqual(r['status'],'PASS');self.assertEqual(len(r['cases']),8);self.assertEqual(r['owned_processes_after'],[])
         pins=load(checked(r['sources']))['source_sha256']
-        for name in ['src/helix_isac/runner.py','src/helix_isac/processes.py','src/helix_isac/cli.py','src/helix_isac/checkpoint.py','scripts/test-rtl-runner-lifecycle','scripts/test-full-rx-path','scripts/test-full-rx-faults','scripts/test-rxr1-control','tests/runner_fixture.py','tests/runner_tool_fixture.py']:
+        # The manager entry allowlist now also admits synthesis. Preserve the
+        # exact old manager archive; new Vivado evidence covers that new entry.
+        manager=root/'fresh_normal/source_archive/src/helix_isac/runner.py'
+        self.assertEqual(descriptor(manager)['sha256'],pins['HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py'])
+        for name in ['src/helix_isac/processes.py','src/helix_isac/cli.py','src/helix_isac/checkpoint.py','scripts/test-rtl-runner-lifecycle','scripts/test-full-rx-path','scripts/test-full-rx-faults','scripts/test-rxr1-control','tests/runner_fixture.py','tests/runner_tool_fixture.py']:
             self.assertEqual(descriptor(PROJECT/name)['sha256'],pins['HELIX_REALTIME_SISO_ISAC/'+name])
         self.assertEqual(load(root/'invocations/explicit-host-resume/stdout')['rf_operations'],0)
         self.assertFalse((root/'paused_rejected').exists())

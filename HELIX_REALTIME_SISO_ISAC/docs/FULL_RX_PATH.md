@@ -72,3 +72,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-full-rx-faults --root HELIX_REALTIME_SISO_
 本文件 normal003 所執行的舊 runner 只將工具children納入registry；當時archive preflight的parent未登記。後續[RUNNER_LIFECYCLE](RUNNER_LIFECYCLE.md)已為兩個full入口與RXR1入口加入owned preflight worker、matching wait／completion、persistent pause gate及explicit Host resume；本輪以Host lifecycle驗證，沒有重跑normal003或將舊runner追溯升為新版。直接呼叫者的tool handle仍須確認terminal。
 
 以上未完成 physical ADC／RFDC top、SDK／base address、共用 traffic routing、實體 endpoint／MTU、MAC FCS／ARP／PHY、完整 CDC／routed timing、RF sample tick／phase lineage／TX association，以及 Camera RF／fan RD 驗收。Metadata flags／tick／phase 欄位保持0（UNKNOWN），原 native binary／12TB／25ms gate 不變。
+
+後續[完整OOC與scoped CDC](FULL_RX_SYNTHESIS.md)已用同一pinned FFT／candidate／engines取得無黑盒mapped DCP及有timing witness的full-top約束review；沒有重新執行本文件normal003的FFT模擬或RF claims。實際clock／FFT配置AXI跨域／SDK／routed timing仍待整合。
