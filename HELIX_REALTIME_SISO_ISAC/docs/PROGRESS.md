@@ -1851,3 +1851,27 @@
 2026-11-14T06:48:38.105094+08:00 [20261114T064838_76cfce79] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064838_76cfce79/CHECKPOINT.json
 
 2026-11-14T06:56:52.784978+08:00 [20261114T065652_42c7ceee] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261114T065652_42c7ceee/CHECKPOINT.json；Two bounded cold clock MAC-C execution68wire202callbacks2writes=PASS；Late RF clock INIT busy gating admission47 no observed reset pulse=PASS_TWO_BOUNDED_RF_COLD_CLOCK_PROFILES；DMA firstFAIL archived evidence path threeERROR retained=FAILED；Two null start identities exact parent waits audited no invented ticks=RESOLVED_TWO_MATCHED_PARENT_WAITS_NO_START_IDENTITY_INVENTED；DMA nine nativePASS fourA53objects vendor GNU asm C11FAIL retained=FAILED；DMA owner backend actual vendor A53 partial11objects fourretained onenew sixhistorical=PASS_HOST_OWNER_AND_A53_PARTIAL_LINK_NOT_FIRMWARE；Host104 historical source pin mismatch retained FAIL=FAIL；Host105 current639source671of671 matching wait PASS=PASS；其餘 3 筆見本世代 checkpoint
+
+2026-11-14T06:58:06.327537+08:00 [20261114T065806_9a21eb60] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T065806_9a21eb60/CHECKPOINT.json
+
+2026-11-14T06:58:06.530549+08:00 [20261114T065806_6d2c6984] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T065806_6d2c6984/CHECKPOINT.json
+
+2026-11-14T07:09:50.095087+08:00 [20261114T070950_1f7ee5f2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T070950_1f7ee5f2/CHECKPOINT.json
+
+2026-11-14T07:09:58.449519+08:00 [20261114T070958_86011633] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T070958_86011633/CHECKPOINT.json
+
+2026-11-14T07:09:59.755560+08:00 [20261114T070959_f31cec3e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T070959_f31cec3e/CHECKPOINT.json
+
+2026-11-14T07:12:57.000468+08:00 [20261114T071257_61e2a451] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T071257_61e2a451/CHECKPOINT.json
+
+2026-11-14T07:13:05.546744+08:00 [20261114T071305_5151390d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T071305_5151390d/CHECKPOINT.json
+
+2026-11-14T07:13:06.050988+08:00 [20261114T071306_0dbe80dd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T071306_0dbe80dd/CHECKPOINT.json
+
+2026-11-14T07:21:22.750845+08:00 [20261114T072122_5fa13a55] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T072122_5fa13a55/CHECKPOINT.json
+
+2026-11-14T07:21:39.936361+08:00 [20261114T072139_a8fa8d8f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T072139_a8fa8d8f/CHECKPOINT.json
+
+2026-11-14T07:21:40.424299+08:00 [20261114T072140_47261b95] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T072140_47261b95/CHECKPOINT.json
+
+2026-11-14T07:26:01.224892+08:00 [20261114T072601_00b06bd8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：RX/HCT/TX supervisor與A53 partial依賴已驗；接續真實MAC事件CSR、actual MMIO／IRQ與完整韌體／整板整合；驗證索引 656 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T072601_00b06bd8/CHECKPOINT.json；DMA duplex native15PASS full vendor heap debug dependency FAIL retained=FAILED；All67public roots vendor section GC raw UND checker FAIL retained=FAILED；One read-only retained A53 ELF relocation query matching wait=QUERY_COMPLETE_NOT_YET_ANALYZED；Saved analysis96relocations zero live undefined raw UND2 retained=PASS_ALL_PUBLIC_ROOTS_AND_LIVE_RELOCATIONS_CLOSED_NOT_FIRMWARE；Historical parser exact old SHA recovered archive correction=EXACT_HISTORICAL_PARSER_BYTES_RECOVERED_SHA_MATCH；Current duplex guards native15 realA53 retain4 new1 public67 relocs98=PASS_DUPLEX_C_AND_A53_DEPENDENCY_CLOSURE_NOT_FIRMWARE；Host107 current649source688of688 matching wait=PASS；Current649source complete duplex integration archive=PINNED；其餘 2 筆見本世代 checkpoint

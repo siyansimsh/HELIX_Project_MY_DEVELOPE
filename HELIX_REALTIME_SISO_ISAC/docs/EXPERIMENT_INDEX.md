@@ -1590,3 +1590,20 @@ Two bounded cold profiles68wire/202callbacks/2writes; lateSMreset-low0/FIFObusy4
 | [Current639source complete cold DMA integration archive](../results/legacy_cold_start_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 482210 | `7129250b35ba703abe561f512cfc55969cb01baddca5c4c8b37b6217b08457df` |
 | [Cold DMA accepted execution scope and supervisor metadata correction](../results/legacy_cold_start_validation_001/ACCEPTED_EXECUTIONS.json) | PASS_COLD_MODELS_AND_HOST_DMA_OWNER_A53_PARTIAL_ONLY | 3732 | `f0a8fc5047fa0dac9974a5534c58a812232f18ffa993dfecfa0170b3fe845e68` |
 | [Cold DMA final source history processes BSP and A53 audit](../results/LEGACY_COLD_DMA_FINAL_AUDIT_001.json) | PASS_COLD_MODELS_DMA_OWNER_AND_A53_PARTIAL_LINK_PHYSICAL_UNQUALIFIED | 102156 | `9ebb4a980ee821014a800f1a4bf20937a4193183c3a676c4ae8eec2fe24b801b` |
+
+## DMA RX/HCT/TX supervisor and A53 live relocation closure
+
+Native15 fake-hook checks; DMA IOC is separate from exact MAC lifetime/sequence completion. A53 current4retained+1new,67public roots/98relocations/0liveundefined; raw UND2 preserved. ET_REL only,actual event CSR/MMIO/IRQ/firmware/physical pending. Host107688/688/source649/992terminal. [Details](DMA_DUPLEX_CONTROL.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [DMA duplex native15PASS full vendor heap debug dependency FAIL retained](../results/dma_duplex_001/RECEIPT.json) | FAILED | 275068 | `1de841f1d1fce8f43a5e0e22b623c9b815aa0d65684583e9ea893a1bff6ceb85` |
+| [All67public roots vendor section GC raw UND checker FAIL retained](../results/dma_duplex_002/RECEIPT.json) | FAILED | 408291 | `1da86724ec1648d82c81990e076445fb8cf8c1bc3fc412543452c93815884e3e` |
+| [One read-only retained A53 ELF relocation query matching wait](../results/dma_duplex_validation_001/link_analysis_001/RECEIPT.json) | QUERY_COMPLETE_NOT_YET_ANALYZED | 1431 | `c743aa34619e360990e96ba463ce015a3b2a1f6aefc426b054f4a66daafaf7df` |
+| [Saved analysis96relocations zero live undefined raw UND2 retained](../results/dma_duplex_validation_001/A53_RELOCATION_CLOSURE_QA.json) | PASS_ALL_PUBLIC_ROOTS_AND_LIVE_RELOCATIONS_CLOSED_NOT_FIRMWARE | 3935 | `e634f1f1b7fd3f52bfbaf845fa41531269726175887c6a24d02411564ef9419a` |
+| [Historical parser exact old SHA recovered archive correction](../results/dma_duplex_validation_001/PARSER_PROVENANCE_CORRECTION_001.json) | EXACT_HISTORICAL_PARSER_BYTES_RECOVERED_SHA_MATCH | 1320 | `c87f1e2becdabe142857bb9c7b09b3c17d54343b24c9366f99d9720a424e0f9f` |
+| [Current duplex guards native15 realA53 retain4 new1 public67 relocs98](../results/dma_duplex_003/RECEIPT.json) | PASS_DUPLEX_C_AND_A53_DEPENDENCY_CLOSURE_NOT_FIRMWARE | 570702 | `2da8730bdd30d6c9fdd15dd6a35e30921fbe936bcd9ead6e994eae1467faa0d5` |
+| [Host107 current649source688of688 matching wait](../results/HOST_NETWORK_TESTS_107.json) | PASS | 252 | `221672c6406783d1caf11794eb4a2a5ca5915f1613516ad16cf1d22c33f03055` |
+| [Current649source complete duplex integration archive](../results/dma_duplex_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 485478 | `1bac548a20be42d9198888b7607e3df06ba0725c386897beaaf93b7f2c0ad3cc` |
+| [Duplex selected execution and old results distinction](../results/dma_duplex_validation_001/ACCEPTED_EXECUTIONS.json) | PASS_DUPLEX_C_AND_A53_PARTIAL_LIVE_RELOCATION_CLOSURE | 3037 | `67f670bf75a79169d29f75a7014749446f08bb771f42103df586694cef3fbb07` |
+| [Duplex final source history processes BSP and link audit](../results/DMA_DUPLEX_FINAL_AUDIT_001.json) | PASS_C_DUPLEX_OWNERSHIP_A53_CLOSURE_PHYSICAL_UNQUALIFIED | 103062 | `09882239299a884b47caf8b44118aa61d3901a92db9bdfcd71c293f6d73a5d91` |

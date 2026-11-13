@@ -1,5 +1,7 @@
 # HELIX Real-Time SISO ISAC
 
+最新 [DMA duplex control](docs/DMA_DUPLEX_CONTROL.md)已接RX／HCT／TX單actor supervisor與真實MM2S backend；DMA與MAC完成分開，C fault／timeout不重送，15個Host fake-hook案例及A53 partial live-relocation closure通過。真實MAC事件CSR、actual MMIO／IRQ、完整韌體與physical／RF仍待完成。
+
 恢復先讀 [CURRENT_STATUS.md](docs/CURRENT_STATUS.md)。最新 [DMA RX owner／cold-clock 整合](docs/DMA_RX_OWNER.md)加入實收長度、cache／buffer 使用權與真實 A53 BSP backend：native9/9、兩個 cold-clock profiles／68 wire，以及 A53 partial link。完整 firmware、實際 DMA／IRQ、整板 PNR、25ms 與 continuous RF 尚待完成；各階段數字依各自收據保存。
 
 最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。目前590source pins，Host096完整612/612 PASS；[C外部fault candidate](docs/CONTROL_EXTERNAL_FAULT.md)以79 actors／75個callback位置完成保存回應重播，後續[同次MAC/C事件](docs/LEGACY_CONTROL_EVENTS.md)已完成離線送達，production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；[額外一次P3接點查詢](docs/P3_BOUNDARY_CURRENT.md)已完成，TX7292筆前後相同、MAC889個C-pin clocks核對；兩個原MAC aliases仍待離線追查，額度剩餘0。Physical clocks／整板PNR／continuous RF仍待完成。恢復先讀[精簡目前狀態](docs/CURRENT_STATUS.md)。 後續[同次返程閉環](docs/LEGACY_RETURN_CHAIN.md)已核68wire/FCS（6PS/58SM/2HRT）與2matching C digital TX completions；實際firmware/PHY與TX fault組合仍待驗收。

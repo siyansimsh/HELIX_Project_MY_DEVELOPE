@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""C DMA duplex control and real A53 dependency closure; no target execution."""
+import time
+started_ns=time.monotonic_ns()
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.transport.dma_duplex_validation import run
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--standby-before-archive',action='store_true')
+p.add_argument('--retain-prefix',type=Path,help='retain completed native/five-object prefix after unused SG/debug dependency discovery')
+p.add_argument('--revise-prefix',action='store_true',help='revalidate changed C and incrementally rebuild only changed A53 inputs')
+a=p.parse_args();run(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive,retain_prefix=a.retain_prefix,revise_prefix=a.revise_prefix)
