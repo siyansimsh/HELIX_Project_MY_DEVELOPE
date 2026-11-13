@@ -1358,3 +1358,16 @@ One explicitly authorized additional open completed;7292TX rows identical/36430p
 | [Current520source execution seal, normal/OOC519same](../results/shared_rx_routing_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 390492 | `711bcfb626d61064e040ac60db2615e21450d3eb125d8edbb1647b44783b5b01` |
 | [Independent688commands/16headers same-frame route/HRE/C/reply](../results/SHARED_RX_ANALYSIS_001.json) | PASS_SAME_FRAME_RAW_MAC_ROUTER_HRE_C_AND_REPLY | 37856 | `441b4e6b9cb5a56260e63df213b2d1fac43e41a63e3879c178c1fba7becb2c09` |
 | [Shared RX final source/process/legacy-raw scope audit](../results/SHARED_RX_FINAL_AUDIT_001.json) | PASS_SHARED_RX_CONTROL_GRAPH_LEGACY_RAW_PHYSICAL_UNQUALIFIED | 90068 | `9fa7327604d1544a6f545accb6f64bc748364d88edcfc2c6ab1020cd5f1da985` |
+
+## Explicit external C actor fault candidate
+
+79 C actors／75 callback fault positions／7904 saved mailbox callbacks; no new RTL/target/MAC/network transaction. Sticky poison preserves pending identity and rejects later requests without I/O; matching completion can account for the existing reply once. Inflight backend is not preempted. Normative C bytes/driver unchanged; later worker archive-cancel classification and test verified in Host087576/576, source526. Actual router delivery, firmware/DMA, physical timing/reset/CDC/25ms remain unbound. Details:[CONTROL_EXTERNAL_FAULT.md](CONTROL_EXTERNAL_FAULT.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Explicit C external fault candidate with saved mailbox replay](../results/control_external_fault_001/EXTERNAL_FAULT_RECEIPT.json) | PASS | 64981 | `f71712c0bffb60411da2e677b76c092e1212517388a7b333183f8e8037cc5932` |
+| [79 C actors and75 callback fault positions preserve identity](../results/control_external_fault_001/EXTERNAL_FAULT_QA.json) | PASS_C_ACTOR_FAULT_SAVED_MAILBOX_REPLAY | 73119 | `aab6ceada251e59317f795e6b888f0581f5d05905e238d8a6032f0e9e7f259d8` |
+| [Host086575of575 before cancellation review](../results/HOST_NETWORK_TESTS_086.json) | PASS | 252 | `d2c6b0e43a726d7bb9e40558522c700f7e75c29e1622593d797a35afbba51ca5` |
+| [Host087576of576 incl archive cancel without compiler](../results/HOST_NETWORK_TESTS_087.json) | PASS | 252 | `59de65f4679ff20fa1d7fbbe2634152287526272db67330cbd2e75739d14d666` |
+| [Current526source seal, native/driver unchanged from79actor execution](../results/control_external_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 397898 | `6a1fb1539d95bd9efce27d617b345ded5390d708ceea7bc319db82146ccb7bcd` |
+| [C fault replay final source/process/protected-artifact audit](../results/EXTERNAL_FAULT_FINAL_AUDIT_001.json) | PASS_C_FAULT_REPLAY_NOT_LIVE_DELIVERY | 87798 | `81f7669f88611e6f1929a8e127de0471ef2b5be6073867c0e100ad3ad3b62b82` |

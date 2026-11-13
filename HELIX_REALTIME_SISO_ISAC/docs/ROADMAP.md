@@ -45,3 +45,5 @@
 - P2-m：[原RX MAC/IP/UDP＋完整HRC校驗](CONTROL_RX_INGRESS.md)補上P2-l的header來源缺口：21建構Ethernet/Host requests有8reply與13reject（MAC FCS1/IP checksum1/guard11），另2frame回壓unit，683command identity與Host082562/562。新endpoint OOC1510CLB LUT/2529FF/0blackbox，MAC/PS/C外接；RF/ARP/legacy routing及physical DMA/firmware/MMIO/clock-reset/PNR仍未整合，105～939ms Hostfixture不授予25ms或RF資格。
 
 - P2-n：[Shared MAC RX router](SHARED_CONTROL_RX.md)完成兩個whole-frame control slots、legacy raw AXI逐拍保留及原MAC/HRE/C/AXM/target/TX鏈21Host/8reply/13未受理、8legacy frames。11-unit prefix在outer002 FAILED中獨立保存，003同DUT/TB沿用，未重跑units；001宣告compile fail與002 invalid-lane oracle fail保留。OOC2206LUT/3328FF/0BRAM/DSP/blackbox、16warnings及79input/773output無IOdelay；Host085571/571。下一步原legacy consumers、MAC mixed-burst容量與C caller fault通知，再進firmware/DMA/MMIO/overlay；不授予physical/25ms/RF資格。
+
+- P2-o：[C 外部 fault candidate](CONTROL_EXTERNAL_FAULT.md)以新通知介面完成79 actors／75個callback位置／7904 callbacks保存回應重播，pending identity與完成寫入紀錄保持，fault後無重執行。原C/RTL與MAC收據保持；實際router訊號送達、legacy consumers與firmware仍待整合，非RF_STOP或hook preemption。
