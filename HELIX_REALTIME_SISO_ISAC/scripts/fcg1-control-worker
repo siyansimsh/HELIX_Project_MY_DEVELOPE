@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Actual Host FCG1 control through a bounded file/AXI XSim fixture; no board."""
+from pathlib import Path
+import os
+import sys
+import time
+
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project / 'src'), str(project.parent)]
+from helix_isac.storage import atomic_bytes, atomic_json, descriptor, checked, load
+from helix_isac.transport.fcg1_control import FftConfigOwner, Reply, ControlError, R1, SEAL, CP
+
+root = Path(sys.argv[1]).resolve()
+work = root / 'work'
+rows, barriers, scenarios, buses = [], [], [], []
+
+
+class FileBus:
+    def __init__(self, case):
+        self.case, self.sequence = case, 0
+        self.rows = []
+
+    def request(self, kind, offset, value, deadline):
+        self.sequence += 1
+        if self.sequence > 256:
+            raise ControlError('FCG1_FIXTURE_TRANSPORT_BUDGET')
+        n = self.sequence
+        path = work / f'CFG_{self.case}_REQUEST_{n:06d}.hex'
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(f'{n:x} {kind:x} {offset:x} {value:x} {n%3:x} {n%5:x} f\n')
+        os.replace(temporary, path)
+        row = dict(case=self.case, sequence=n, kind=kind, offset=offset, value=value,
+                   request=descriptor(path), response=None)
+        self.rows.append(row)
+        while not (work / f'CFG_{self.case}_REPLY_{n:06d}.ready').exists():
+            if (root / 'STOP_REQUEST.json').exists():
+                raise ControlError('FCG1_HOST_STOP_REQUESTED')
+            if time.monotonic_ns() // 1000 >= deadline:
+                raise ControlError('FCG1_FILE_BRIDGE_DEADLINE')
+            time.sleep(.001)
+        reply = work / f'CFG_{self.case}_REPLY_{n:06d}.hex'
+        row['response'] = descriptor(reply)
+        words = [int(x, 16) for x in reply.read_text().split()]
+        if len(words) != 4 or words[:2] != [n, offset]:
+            raise ControlError('FCG1_FILE_BRIDGE_ASSOCIATION')
+        return words[2:]
+
+    def __call__(self, kind, offset, value, deadline):
+        response, result = self.request(1 if kind == 'R' else 2, offset, value, deadline)
+        return Reply(kind, offset, response, result)
+
+    def inject(self, operation):
+        return self.request(3, operation, 0, time.monotonic_ns() // 1000 + 5000000)
+
+
+def sink_for(case, bus):
+    def sink(record, blobs):
+        assert not blobs
+        path = root / 'control' / str(case) / f'{record["ordinal"]:03d}' / (record['phase'] + '.json')
+        atomic_json(path, record)
+        pin = descriptor(path)
+        barriers.append(pin)
+        # Only fixture stimulus, after the real Host has read R1/R2 correctly.
+        if record['phase'] == 'before_seal' and case in [1, 3]:
+            bus.inject(4 if case == 1 else 0)
+        return pin
+    return sink
+
+
+def rejected(owner, operation, reason):
+    try:
+        operation()
+    except ControlError as error:
+        assert reason in str(error), str(error)
+    else:
+        raise AssertionError('unhealthy configuration accepted')
+    assert owner.first_error and owner.barrier is None
+
+
+failure = None
+try:
+    deadline = time.monotonic() + 15
+    while not all((work / f'CFG_{i}_READY').exists() for i in range(4)):
+        if time.monotonic() >= deadline:
+            raise RuntimeError('FCG1 Host bridge startup deadline')
+        time.sleep(.005)
+    for case in range(4):
+        bus = FileBus(case)
+        buses.append(bus)
+        owner = FftConfigOwner(bus, sink_for(case, bus), timeout_us=2000000 if case == 3 else 5000000)
+        if case in [0, 2]:
+            proof = owner.configure()
+            checked(proof)
+            assert owner.configured
+            if case == 0:
+                bus.inject(1)
+                bus.inject(2)  # Quiet data reset leaves the seal intact.
+                verify = owner.verify()
+                bus.inject(5)
+                healthy = load(work / 'CFG_0_COUNTS_0.json')
+                assert healthy['profile_ready'] == healthy['data_resetn'] == 1
+                assert healthy['target_writes'] == 2 and healthy['target_reads'] == 8
+                response, _ = bus.request(2, R1, CP, time.monotonic_ns() // 1000 + 5000000)
+                assert response == 2
+                rejected(owner, owner.verify, 'CONFIG_RETAINED_FAULT')
+                scenarios.append(dict(case=case, scenario='normal_quiet_reset_readonly_verify_then_locked_fault',
+                    initial_proof=proof, healthy_verify=verify, healthy_counts=descriptor(work/'CFG_0_COUNTS_0.json')))
+            else:
+                bus.inject(3)  # A 0.3ns reset while RF clock is stopped.
+                rejected(owner, owner.verify, 'CONFIG_RETAINED_FAULT')
+                scenarios.append(dict(case=case, scenario='sealed_stopped_clock_short_warm_reset', initial_proof=proof))
+        elif case == 1:
+            rejected(owner, owner.configure, 'CONFIG_AXI_RESPONSE_2')
+            assert not owner.configured
+            scenarios.append(dict(case=case, scenario='seal_internal_readback_corruption'))
+        else:
+            rejected(owner, owner.configure, 'FCG1_FILE_BRIDGE_DEADLINE')
+            assert not owner.configured
+            pending = bus.sequence
+            assert bus.rows[-1]['kind'] == 2 and bus.rows[-1]['offset'] == SEAL
+            assert bus.rows[-1]['response'] is None
+            count = len(owner.attempt['io'])
+            # External clock recovery observes, but does not adopt, late B.
+            atomic_bytes(work / 'CFG_3_RESUME', b'fixture clock recovery\n')
+            deadline = time.monotonic() + 5
+            while not (work / f'CFG_3_REPLY_{pending:06d}.ready').exists():
+                if time.monotonic() >= deadline:
+                    raise RuntimeError('late SEAL completion not observed')
+                time.sleep(.005)
+            late = descriptor(work / f'CFG_3_REPLY_{pending:06d}.hex')
+            assert [int(x, 16) for x in checked(late).read_text().split()] == [pending, SEAL, 0, 0]
+            rejected(owner, owner.verify, 'FCG1_FILE_BRIDGE_DEADLINE')
+            assert len(owner.attempt['io']) == count
+            scenarios.append(dict(case=case, scenario='stopped_seal_timeout_late_completion_not_adopted',
+                late_reply=late, late_write_completion_observed=True, configured=False,
+                subsequent_owner_io=0, rf_stop_confirmed=False))
+        bus.inject(5)
+        counts_path = work / f'CFG_{case}_COUNTS_{1 if case == 0 else 0}.json'
+        counts = load(counts_path)
+        assert counts['target_writes'] == 2
+        assert counts['target_reads'] == [8, 3, 6, 4][case]
+        assert counts['faults'] == [16, 128, 32, 0][case]
+        assert counts['data_resetn'] == 0
+        assert counts['profile_ready'] == int(case == 3)
+        scenarios[-1].update(final_counts=descriptor(counts_path), first_error=owner.first_error,
+            failed_attempt=owner.attempt, current_barrier=owner.barrier)
+    for pin in barriers:
+        checked(pin)
+    atomic_json(root / 'FCG1_CONTROL_QA.json', dict(schema='HELIX_FCG1_HOST_QA_V1', status='PASS',
+        cases=scenarios, barriers=barriers, host_to_actual_axi=True, control_model_used=False,
+        original_vhdl_register_slave=True, actual_vendor_clock_converter=True, configured_by_host_cases=[0, 2],
+        full_reference_fft_included=False, source_input_beats=0, crc_evaluated=False, new_rf_acquisitions=0,
+        data_release_is_fixture_only=True, device_nonce_available=False, frozen_status_bank=False,
+        physical_register_map_assigned=False, production_25ms_transport_qualified=False,
+        physical_transport_qualified=False, hardware_accessed=False, rf_operations=0, deployment_operations=0, board_commands=0))
+    print('PASS fcg1_host_four_actual_axi_cases', flush=True)
+except BaseException as error:
+    failure = f'{type(error).__name__}: {error}'
+    raise
+finally:
+    atomic_json(root / 'FCG1_FILE_TRANSPORT.json', dict(rows=[r for b in buses for r in b.rows], failure=failure))
+    atomic_bytes(work / 'BRIDGE_EXIT', b'finish\n')

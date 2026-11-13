@@ -1145,3 +1145,17 @@ Final source seal after test-file whitespace cleanup; prior Host068/audit001 rem
 | [Final Host069 477/477 after test-file whitespace cleanup](../results/HOST_NETWORK_TESTS_069.json) | PASS | 252 | `660d0f90526612ebc8de0fc6fb914c621397f8151eda19fd48a4b955270c9383` |
 | [Final diagnostic source/process audit002](../results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_002.json) | PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE | 83889 | `284125564722df775be607cf7f3ff842634f2857a16838d08c6c02cb7fcce05b` |
 | [Final current source seal002, observer remains uncompiled WIP](../results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json) | PINNED | 197465 | `52f5c670eba6520e8f075376612db2379efb8ae8cf18db2821c33c10c1fa0bee` |
+
+## Host-driven FCG1 configuration control
+
+14 callback-model tests and four archived-artifact checks; four actual Host/AXI converter/guard/original VHDL slave cases. First fixture FAILED with AW/W timeout despite Host markers and simulator rc0; fresh002 fully PASS. No FFT input, CRC, RF, board, deployment, DCP open or synthesis. Actual late SEAL B is retained without adoption; deadline-time AXI handshake state NOT_CAPTURED. Details: [FCG1_HOST_CONTROL.md](FCG1_HOST_CONTROL.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [First Host FCG1 fixture retained failure](../results/fcg1_host_001/FCG1_HOST_RECEIPT.json) | FAILED | 37903 | `8799300321c5722a8c2f7832536811ba688e421c932ed24c7283d8bbf05bb03f` |
+| [Actual Host-to-FCG1 converter/guard/VHDL four cases](../results/fcg1_host_002/FCG1_HOST_RECEIPT.json) | PASS | 35549 | `caa5ebaf403fcd6067d665517edb874e88e1059a9c89caa67de5d6e3b951d1ab` |
+| [Four actual FCG1 Host cases and durable barriers](../results/fcg1_host_002/FCG1_CONTROL_QA.json) | PASS | 24529 | `0205ce77aa6cfecaefc5ec99888f78d466a5dbec531d3ad4602ad4410bdf089b` |
+| [FCG1 Host integration summary and late reply boundary](../results/fcg1_host_validation_001/FCG1_HOST_SUMMARY.json) | PASS_HOST_CONFIG_ACTUAL_AXI_PHYSICAL_PENDING | 5273 | `da4b4fee38c3bfb1f7dcb0b96f88b20191c432094053efbebcd9cdad4e5a5875` |
+| [Host regression070 495/495](../results/HOST_NETWORK_TESTS_070.json) | PASS | 252 | `17d8f6a9c8fe92b25e693dfad9279413deaa45c2e1b4b69ba3d935ea33b87490` |
+| [FCG1 Host final source/process audit](../results/FCG1_HOST_FINAL_AUDIT_001.json) | PASS_FCG1_HOST_CONTROL_ACTUAL_AXI_PHYSICAL_UNQUALIFIED | 104601 | `ce6c5510debefccc1a191dad5a2ccc32d7fae3f1c86363fade9f450f5e47d479` |
+| [Current Host070 source seal](../results/fcg1_host_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 199900 | `08cb94d829101366b692823040c228541ce82986331080035bccb0f35438a168` |

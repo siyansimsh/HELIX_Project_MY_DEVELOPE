@@ -2,6 +2,8 @@
 
 本輪把 control→RF 的完整 AXI transaction conversion、原始設定讀回、profile seal 與資料 reset release 接入隔離 full RX candidate。原 reference FFT／wrapper／AXI VHDL 均未修改。這是 synthetic input 的 XSim 證據，沒有 physical ADC、BOOT、SDK base map、RF time 或 phase coherence 資格。
 
+後續新增[FCG1 Host控制器](FCG1_HOST_CONTROL.md)，已把R1/R2／readback／SEAL交易交由真正Host callbacks驅動原converter／guard／VHDL，四情境及18項Host檢查完成；包含停鐘SEAL逾時後實際late B不採認。下文原14個guard及完整FFT模擬證據保持，沒有重跑或將兩輪合併成同次full-path驗證；目前尚未接實板SDK或Host→full FFT/RXR1/MAC同次控制。
+
 ## 實際組成
 
 ```mermaid

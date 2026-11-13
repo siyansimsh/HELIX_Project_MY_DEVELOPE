@@ -25,7 +25,13 @@ p.add_argument('--converter',type=Path,default=PROJECT/'results/fft_config_ip_00
 p.add_argument('--saved-receipt',type=Path,help='analyze retained, completed XSim traces in a fresh root; starts no simulator')
 p.add_argument('--idle-fault-only',action='store_true',help='run only two new full-path idle configuration faults; no repeat of completed data windows')
 p.add_argument('--mac-path',action='store_true',help='fresh same-run FCG1/full FFT/RXR1/frame owner/original MAC integration; synthetic inputs only')
+p.add_argument('--host-control-only',action='store_true',help='new Host-driven FCG1 converter/guard/slave cases; no FFT input or repeat of completed paths')
 a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if a.host_control_only:
+ if a.mac_path or a.saved_receipt or a.idle_fault_only:raise ValueError('Host configuration is a separate new simulation scope')
+ from helix_isac.transport.fcg1_validation import run
+ run(root,entry=Path(__file__),started_ns=invocation_started_ns,converter=a.converter,standby=a.standby_before_archive)
+ raise SystemExit(0)
 if a.mac_path and (a.saved_receipt or a.idle_fault_only):raise ValueError('MAC integration is a separate new simulation scope')
 if a.saved_receipt and a.idle_fault_only:raise ValueError('saved analysis and idle simulation are separate scopes')
 if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')

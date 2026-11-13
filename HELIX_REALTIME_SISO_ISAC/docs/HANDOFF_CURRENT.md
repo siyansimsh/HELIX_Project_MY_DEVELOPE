@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T18:11:36.347693+08:00；狀態：**ACTIVE**；generation：`20261113T181136_457f9732`。
+更新：2026-11-13T18:27:28.649890+08:00；狀態：**ACTIVE**；generation：`20261113T182728_c8269a28`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：完整FCG1/FFT/MAC OOC與477 Host tests完成；SD-FEC checkout/P3唯讀open成功，actual boundary query修正已備妥，額外一次查詢待授權
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：完整FCG1/FFT/MAC OOC保持；Host FCG1設定及四個actual AXI cases、495 Host tests完成；接續同次Host configured RX/MAC整合，P3 extra query待授權
 
 已完成：
 
@@ -245,6 +245,12 @@
 - Reference udp_stack_64b_top另查到wire clk=phy_tx_clk，修正只按port名字推導TX/logic CDC的方向；actual P3 net identity仍UNKNOWN。mac_native_observer.sv保留條件式WIP，未編譯/模擬/合成/整合，不計新功能或資格，不因草稿取代原已驗證完整MAC。
 - 完整Host068為477/477 PASS，pre/post433source pins一致；SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_001核對430prior unchanged/1明示修改/2新增、10local matching waits/2owned matching waits、590registry均STOPPED_WITNESSED/owned0。shared80/歷史6/protected dirty3/P3-guard-native/inherited14posthashes保持，新synthesis/XSim/CRC/RF/部署/板卡/NIC0；完整ISAC goal ACTIVE。
 - 提交前新測試檔尾端空行清理後，最終Host069再以433sources前後一致完成477/477 PASS；Host068/原audit001/原seal保留。新audit002與seal002核對590terminal registry/owned0、相同protected hashes，沒有新增DCP open/synthesis/XSim/RF/板卡操作。
+- SD-FEC實際checkout／P3唯讀open成功與query修正本機恢復commit 643337d596efed58efee3b57655ae4646a59963b 已保存，11檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增FftConfigOwner，symbolic FCG1 callbacks沿用RXR1 Reply association；intent→fresh schema/status→兩筆exact R1/R2→actual readback/seen bits→durable before-SEAL→SEAL→再次readback/status→durable observation。Default共同25ms、256 I/O/64poll、copy/reentry拒絕，fault/deadline/sink失敗後poison且不發reset/unseal/retry；data release/RF stop外部控制。
+- 新test-fft-config --host-control-only由原owned supervisor/preflight/archive/pause gate執行，與原full/MAC/saved modes互斥；真正Host透過immutable sequence file/AXI BFM驅動原vendor converter/guard/原VHDL slave，無新FFT資料。新worker/fixture/helper隔離，未改共享RTL、FCG1 guard、原BFM、SDK/native或P3。
+- FCG1_host001四Host斷言完成但simulator log有stopped-SEAL AW/W512-cycle Fatal，outer FAILED保留；002只修新fixture的明確failed init及專用AW/W/B長simulation bound，原BFM/production gate不變。002四actual cases PASS：normal/quiet-reset readonly verify/locked fault；internal readback corruption；RF停鐘0.3ns warm reset；stopped SEAL timeout及actual late B不採認。
+- Actual002四case原slave writes各2、reads8/3/6/4，faults16/128/32/0；共90fixture requests，唯一無deadline內reply的case3 SEAL由同sequence保存late B=OKAY。外部復鐘後hardware model sealed/ready1但release_request/data_resetn0，Host保留FAILED、0後續owner I/O；deadline前AXI handshakes未記錄保持NOT_CAPTURED，不稱RF_STOP_CONFIRMED。
+- 18新Host checks（14模型＋4actual artifacts）及完整Host070 495/495 PASS，pre/post438sources一致。Final audit核對432prior unchanged/1明示entry修改/5新增、兩個execution archives/12matching owned waits、602registry均STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，無新DCP open/synthesis/IP generation/CRC/RF/部署/板卡/NIC。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -620,6 +626,13 @@
 - Final Host069 477/477 after test-file whitespace cleanup：PASS；`results/HOST_NETWORK_TESTS_069.json`
 - Final diagnostic source/process audit002：PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE；`results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_002.json`
 - Final current source seal002, observer remains uncompiled WIP：PINNED；`results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
+- First Host FCG1 fixture retained failure：FAILED；`results/fcg1_host_001/FCG1_HOST_RECEIPT.json`
+- Actual Host-to-FCG1 converter/guard/VHDL four cases：PASS；`results/fcg1_host_002/FCG1_HOST_RECEIPT.json`
+- Four actual FCG1 Host cases and durable barriers：PASS；`results/fcg1_host_002/FCG1_CONTROL_QA.json`
+- FCG1 Host integration summary and late reply boundary：PASS_HOST_CONFIG_ACTUAL_AXI_PHYSICAL_PENDING；`results/fcg1_host_validation_001/FCG1_HOST_SUMMARY.json`
+- Host regression070 495/495：PASS；`results/HOST_NETWORK_TESTS_070.json`
+- FCG1 Host final source/process audit：PASS_FCG1_HOST_CONTROL_ACTUAL_AXI_PHYSICAL_UNQUALIFIED；`results/FCG1_HOST_FINAL_AUDIT_001.json`
+- Current Host070 source seal：PINNED；`results/fcg1_host_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 
 未完成與限制：
 
@@ -670,8 +683,9 @@
 - Review001錯用RF budget於UDP bundle、保留1248partial witnesses；timeout-bank001是fixture宣告compile FAILED／0simulation。新model1048576-cycle deadlines不是production25ms資格；timeout-bank兩cases是held-idle XGMII、0RX grid、無原MAC/FFT/FCS，不推論實際RF loss/clock原因。
 - configured_mac001執行entry與後續saved-idle oracle filename相容性修正分開封存，DUT/fixture compile inputs未變，原6case模擬未重跑；compatibility只有2個保存trace分析。Host065462與066463及兩audit按source時間點保留，不能把current entry SHA回填為歷史execution。
 - .gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。
+- FCG1 Host configure/verify已actual converter/guard/原VHDL四case驗證，但沒有device nonce/frozen bank/physical SDK/base map，也未接同次Host→full FFT/RXR1/MAC。configure flag只記本owner曾成功；當前資格以verify回傳barrier/first_error為準。Data release/cancel/RF stop是外部caller責任，file fixture5s/2s不授予production25ms；late B不能當作逾時寫入未發生。
 
-下一個安全動作：沿用已完成完整MAC XSim/mapping/scoped review，不重跑synthesis/RF。額外一次P3唯讀query已提出，等待使用者明確回覆；若授權，僅以新p3_boundary_query_003 root、同pinned DCP/explicit license child context執行修正query一次，核對TX preservation及actual RX/clock/reset/MAC；沒有授權則不open，繼續SDK/immutable endpoint/overlay來源準備。Reference clk=phy_tx_clk alias不是actual P3證據，observer WIP不先整合。板卡/部署/RF/NIC需當次授權，native12TB/25ms不變；continuous video/fan RD仍未完成。
+下一個安全動作：不重跑已完成FFT/MAC synthesis/XSim/RF。接續把FftConfigOwner設定/readback/SEAL與durable proof接到同一次RXR1 Host控制及完整FFT→MAC路徑，明確控制data release、failure cancel與actual owner/bank綁定，保持symbolic transport及12TB/25ms gates。額外一次P3唯讀query仍待使用者明確回覆，未授權不open；若授權僅新p3_boundary_query_003 root一次corrected query，核對actual clock/reset/RX/MAC/TX preservation，不以reference alias代替。實板SDK/base map/endpoint/MTU/整板PNR及continuous RF video/fan RD尚未完成，板卡/部署/RF/NIC需當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
