@@ -54,3 +54,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-register-rpc \
 下一步需要將候選接入可辨識build的firmware dispatch，核對DMA長度／peer／endpoint及deadline-capable bus primitive，再與actual P3 clock/reset、address allocation、BoardLease與deployment/session gates整合。ISQ1 C++ adapter尚未接此Python client；FCG1沒有device nonce/frozen bank的限制仍在。額外P3 query待明確授權，所有新板卡／RF／部署／NIC操作均未執行，continuous RF video與相干fan RD仍未完成。
 
 後續[Control metadata envelope](CONTROL_ENVELOPE.md)已將新RTL完整96-byte輸出接入portable C dispatcher，保留exact length／peer與明確reply tuple；尚未接原DMA/ASCII或實際TX，原SDK/實板/25ms限制保持。
+
+新增[AXI transaction engine／AXT1 decoder](AXI_TRANSACTION_ENGINE.md)可保存實際R/B handshake及未完成write的不確定狀態；22個RTL情境／32 banks、既有FCG1/原VHDL/RXR1的10筆單clock交易與engine-only OOC已完成。C目前只消費保存的RTL bank，尚未接PS MMIO frontend／fresh backend，不能將本結果視為既有SDK已取得device ACK。

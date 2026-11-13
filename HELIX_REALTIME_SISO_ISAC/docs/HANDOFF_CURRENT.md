@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T20:22:10.041777+08:00；狀態：**ACTIVE**；generation：`20261113T202210_de3c4daf`。
+更新：2026-11-13T20:50:31.748450+08:00；狀態：**ACTIVE**；generation：`20261113T205031_ccb23fcf`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：reusable explicit-peer reply/MAC candidate17情境/10wire/7localhost/OOC及539 Host tests完成；接續truthful bounded bus/firmware/fresh RPC整合，P3 extra query待授權
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：AXT1 engine22情境/32banks/native decoder/engine OOC及544 Host tests完成；接續coherent PS frontend與fresh RPC，P3 extra query待授權
 
 已完成：
 
@@ -285,6 +285,13 @@
 - 新增saved same-run MAC input/wire分析：每frame source tag不變，actual XGMII逐byte等於所選MAC input加FCS，所有TERM晚於其ingress LAST；零新增simulation/packing/network relay。版本001 direct fixture PASS；002整理wrapper時net declaration順序compile FAILED/無XSim，收據保留；003現版wrapper PASS，source/method版本分開封存。各新wire root有7packing＋5invalid拒絕，未執行register backend。
 - control_reply_synth001只對可重用boundary/shared serializers做一次OOC，MAC外接、黑盒0/DSP0；Vivado utilization表1874CLB LUT=1792logic+82memory、2618registers、4.5BRAM。原QA的lut2037為primitive count，另存mapping analysis更正欄位，不修改原QA/DCP/收據，不重跑synthesis。38warnings含6舊boundary output initializer，173input/551output bits無I/O delay及HD.CLK_SRC未設保留，physical powerup/reset/timing未合格。
 - Host077與最終078均539/539 PASS；078在mapping欄位更正後pre/post476sources一致，新增5unit/artifact checks。Final audit464prior unchanged/1runner entry改動/11新增，20新增owned waits、670registry均STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，preimages UNKNOWN。新control wire XSim2/compile-only failure1/OOC1，無新PHY encoder/decoder/CB-TB CRC/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。
+- Explicit-peer reply／shared MAC boundary／wire bytes／OOC本機恢復commit 5e2c2768726d7db569b43ce84877077ae209b415 已保存，20檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增隔離AXI transaction engine：單clock、logical window/offset、明確非零nonce及strict64-bit tag、captured request與24-word AXT1 frozen completion bank。AW/W獨立handshake；timeout/reset notice/protocol failure凍結失敗並poison，不撤回已提出VALID，繼續保留原payload/routing等待late R/B。Launch write即標可能執行，不由timeout推論無副作用；最後budget cycle仍可正常完成，MAX64後不wrap。
+- axi_transaction001實際XSim共22情境：21 unit＋1既有FCG1 guard/原VHDL/RXR1 frontend的single10ns-clock agent；32banks中COMPLETE20/TIMEOUT6/BAD_REQUEST3/RESET_NOTICE1/PROTOCOL2，8late completions皆不覆寫原bank。Actual-target10筆含FCG ID/config/seal/readback及RXR ID/version/未held INFO SLVERR，原VHDL2writes/4reads；沒有actual clock converter/full FFT/IQ/MAC/PS frontend或實體bus。
+- 新增pure native axp_decode：核bank/schema/nonce/tag/literal request/elapsed/完整handshake及current live faults；OKAY與actual SLVERR/DECERR分開，failure不改outputs，不做MMIO/release/retry。實際保存32RTL banks經C decoder與未改HRC handler消費，19接受/13拒絕；含wrong release後COMPLETE拒絕、18mutations及completion後reset拒絕。HRC transaction1與engine tag逐筆明示映射，屬saved-bank consumption，不是fresh RPC或新device交易。
+- 獨立saved analysis逐bank核實際request/AXT1/HRA status/effects與10target responses；六份timeout elapsed8/無完成flag/原mask保持，late成功及SLVERR/DECERR不贖回失敗。初版誤抄72-byte HRC schema在size assertion停止，原方法/closure保存，改回既有64bytes後PASS；final audit初版誤把483pins當copy files，改核483pins/287child copies，失敗方法保存。兩項均analysis method修正，沒有重跑RTL/C/PHY/DSP。
+- axi_transaction_synth001只綜合engine：utilization335CLB LUT全logic/879FF/0BRAM/0DSP/0blackbox，PS frontend及targets外接。5warnings、429input/571output bits無IOdelay及HD.CLK_SRC未設保留；model10ns unplacedWNS+7.935/WHS+.072不授予powerup/reset/physical timing資格。cfg_resetn只是retained warm-reset notice，不是下游AXI reset/recovery；停鐘時budget不前進，無25ms wall-time資格。
+- 最終Host079544/544 PASS，pre/post484source pins一致，新增5artifact checks；engine/OOC各483pins/287封存child files，後加1個artifact test，已執行inputs均未改。Final audit475prior unchanged/1runner entry改動/8新增；9新增owned waits、679registry均STOPPED_WITNESSED/owned0。Shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持，preimages UNKNOWN；新engine XSim1/OOC1，無新PHY/CRC/fresh RPC/device MMIO/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -720,6 +727,18 @@
 - Final Host078539/539 after mapping label correction：PASS；`results/HOST_NETWORK_TESTS_078.json`
 - Reply boundary final source/process audit：PASS_REUSABLE_REPLY_BOUNDARY_WIRE_OOC_PHYSICAL_UNQUALIFIED；`results/CONTROL_REPLY_FINAL_AUDIT_001.json`
 - Current Host078 source seal：PINNED；`results/control_reply_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Single-clock AXI engine and native saved-bank execution：PASS；`results/axi_transaction_001/AXI_TRANSACTION_RECEIPT.json`
+- Pinned original VHDL register-only target：PINNED；`results/axi_transaction_001/REGISTER_REFERENCE.json`
+- 22 scenarios/32 frozen banks/native19 accepted13 rejected：PASS_FROZEN_AXI_BANKS_NATIVE_DECODER_AND_HRC_REPLAY；`results/axi_transaction_001/AXI_TRANSACTION_QA.json`
+- Independent saved-bank association and late rejection：PASS_SAVED_BANK_ASSOCIATION_AND_LATE_REJECTION；`results/AXI_TRANSACTION_ANALYSIS_001.json`
+- First saved-analysis schema-method failure closure：ORIGINAL_METHOD_RECONSTRUCTED_BYTE_EXACT；`results/axi_transaction_validation_001/ANALYSIS_FAILURE_CLOSURE.json`
+- First audit pin-versus-copy count method failure retained：FAILED_AUDIT_COUNT_METHOD；`results/axi_transaction_validation_001/FINAL_AUDIT_ATTEMPT_001.json`
+- Engine-only OOC execution：PASS；`results/axi_transaction_synth_001/AXI_TRANSACTION_RECEIPT.json`
+- Engine utilization335LUT/879FF/0blackbox：RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED；`results/axi_transaction_synth_001/AXI_TRANSACTION_SYNTH_QA.json`
+- Engine mapping warnings and physical limitations：ENGINE_ONLY_MAPPING_PHYSICAL_RESET_AND_TIMING_UNQUALIFIED；`results/axi_transaction_validation_001/AXI_TRANSACTION_MAPPING_REVIEW.json`
+- Final Host079544/544 current484-source pre/post：PASS；`results/HOST_NETWORK_TESTS_079.json`
+- AXI transaction source/process/frozen-bank final audit：PASS_AXI_BANK_ENGINE_AND_DECODER_PS_FRONTEND_UNINTEGRATED；`results/AXI_TRANSACTION_FINAL_AUDIT_001.json`
+- Current Host079 source seal：PINNED；`results/axi_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 
 未完成與限制：
 
@@ -775,8 +794,9 @@
 - HRC1已有portable C/localhost owners、HRE1 capture/dispatcher及HRT1 explicit-peer TX/legacy/RXM1 shared-MAC boundary候選，actual saved-output wire/localhost/OOC已核對；仍未接原bare-metal DMA/ASCII/header routing、實際TX tuple、physical base/endpoint或ISQ1 C++ backend。未驗證同筆fresh Host request完整往返，C backend仍model/保存輸出，service lifetime非BOOT，原SDK無device write ACK，production25ms/device cancel/RF stop UNKNOWN。
 - Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
 - Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedback需actual P3確認；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
+- AXT1 engine/native decoder已有32保存banks及10single-clock actual-target交易，仍無coherent PS MMIO frontend/physical base/firmware bootstrap/fresh backend，C只消費saved RTL bank，不能稱fresh RPC。nonce/tag為local context不是BOOT或slave echo；外層須維持coherent bank/livefault與HRC offset policy。cfg_resetn不是下游AXI reset，無clear/rearm；cold-init/powerup/actual reset/clock tree及timeout後保留VALID的physical整合未合格，停鐘cyclebudget不前進。Engine OOC429input/571output無IOdelay、5warnings及unplaced正slack不授予整板資格，原C blocking callback也無preemption保證。
 
-下一個安全動作：沿用Reply003/saved wire analysis/OOC/corrected mapping/Host078與既有HRC/ideal PHY成果，不重跑已完成實驗。接續設計PS→PL transaction proxy/coherent R-B completion或可等價回報真實response與uncertain-write的bounded backend，讓C service不再依靠callback model；並追實際DMA length/cache/error/explicit reply TX與同筆fresh RPC，未配置physical base，不以Xil_Out32返回偽造AXI ACK。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才在新p3_boundary_query_003一次corrected query核對actual TX/RX/clock/reset/MAC。新板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。
+下一個安全動作：沿用AXT1 engine/32banks/native decoder/engine OOC/Host079與既有HRE/HRT/ideal PHY成果，不重跑已完成實驗。下一步建立coherent PS-facing register frontend/mailbox，包含immutable request commit、nonce/tag/literal fields、held bank/live-fault一致讀取與bounded C backend；先用model-clock actual target核同筆fresh request，尚未配置physical address。另追DMA actual length/cache/IRQ/error及explicit reply，同筆fresh RPC與actual P3 clock/reset/AXI routing/physical timing待後續。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才於新p3_boundary_query_003一次corrected query核對TX/RX/clock/reset/MAC。板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

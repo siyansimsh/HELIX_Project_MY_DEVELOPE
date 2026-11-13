@@ -1247,3 +1247,22 @@ Pinned HRE/C HRA outputs -> new native HRT packing -> reusable TX/legacy/RXM1 bo
 | [Final Host078539/539 after mapping label correction](../results/HOST_NETWORK_TESTS_078.json) | PASS | 252 | `c25186a5d281745c4b26608868a91fdcf82a2e1073e8484b67b298e92be1b771` |
 | [Reply boundary final source/process audit](../results/CONTROL_REPLY_FINAL_AUDIT_001.json) | PASS_REUSABLE_REPLY_BOUNDARY_WIRE_OOC_PHYSICAL_UNQUALIFIED | 86800 | `26083bff35fa8cdb5c3d3e3a8d805e721edaaeedd72445273a95ee97c99738f3` |
 | [Current Host078 source seal](../results/control_reply_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 229094 | `f59865900a1d131c53255d92448e52b4de02da9804417516c5ec1ddc517f4377` |
+
+## AXI transaction engine and frozen completion banks
+
+Single-clock engine22 RTL scenarios/32banks;10 transactions connect existing FCG1 guard/original VHDL/RXR1 frontend, including actual SLVERR.6timeouts and8late completions preserve original outcomes; native19accepted/13rejected and18mutations. C consumes saved banks through unchanged HRC service, no fresh RPC/device MMIO/PS frontend. Engine-only OOC335CLB LUT/879FF,0BRAM/DSP/blackbox;5warnings and429input/571output bits without I/O delay retained. Host079544/544,484source pins,679terminal registry/owned0. No new FFT/MAC/CRC/RF/board/P3 open. Initial schema/count analysis-method failures retained separately, no simulation or native rerun. Details: [AXI_TRANSACTION_ENGINE.md](AXI_TRANSACTION_ENGINE.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Single-clock AXI engine and native saved-bank execution](../results/axi_transaction_001/AXI_TRANSACTION_RECEIPT.json) | PASS | 16771 | `48487732f6c57272aa9ae5b925e077ba1024fea9f5c6bbc2dc50e3e1eecbc72e` |
+| [Pinned original VHDL register-only target](../results/axi_transaction_001/REGISTER_REFERENCE.json) | PINNED | 646 | `009036fd4608cd7050a4db5ad085f09c1fad7a4398ddb6e63839fd144c00d584` |
+| [22 scenarios/32 frozen banks/native19 accepted13 rejected](../results/axi_transaction_001/AXI_TRANSACTION_QA.json) | PASS_FROZEN_AXI_BANKS_NATIVE_DECODER_AND_HRC_REPLAY | 36178 | `319a9b05e2e2faf51fcd20930c88dd32df080e17677aa7feea3ddbc86b9b7bdf` |
+| [Independent saved-bank association and late rejection](../results/AXI_TRANSACTION_ANALYSIS_001.json) | PASS_SAVED_BANK_ASSOCIATION_AND_LATE_REJECTION | 29503 | `ed958e3a591dc48375d226c7f3e134626448330d3686451e3f2d09c568357ad2` |
+| [First saved-analysis schema-method failure closure](../results/axi_transaction_validation_001/ANALYSIS_FAILURE_CLOSURE.json) | ORIGINAL_METHOD_RECONSTRUCTED_BYTE_EXACT | 1282 | `3f594871160336fd601727aaeb1b1967b5599a45a92d8772a69a5491b71c4716` |
+| [First audit pin-versus-copy count method failure retained](../results/axi_transaction_validation_001/FINAL_AUDIT_ATTEMPT_001.json) | FAILED_AUDIT_COUNT_METHOD | 540 | `108edea351dde27e33b875d93c64038efb0358b55230f4d8f943cadc79118d2c` |
+| [Engine-only OOC execution](../results/axi_transaction_synth_001/AXI_TRANSACTION_RECEIPT.json) | PASS | 4083 | `4fdf9e2109d21b7ce496262db05006fd6799c94af47a61fa483a3330fede1c8b` |
+| [Engine utilization335LUT/879FF/0blackbox](../results/axi_transaction_synth_001/AXI_TRANSACTION_SYNTH_QA.json) | RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED | 1618 | `01d5b577b415cad904ee0bb2d29df6a21ce8fc66c7b250de99b5565873625d86` |
+| [Engine mapping warnings and physical limitations](../results/axi_transaction_validation_001/AXI_TRANSACTION_MAPPING_REVIEW.json) | ENGINE_ONLY_MAPPING_PHYSICAL_RESET_AND_TIMING_UNQUALIFIED | 2172 | `14d9fccd1fcd6696a28b9711b7375223a5d7dd06c9629af51dbe252e933b2ca8` |
+| [Final Host079544/544 current484-source pre/post](../results/HOST_NETWORK_TESTS_079.json) | PASS | 252 | `77c330eb37cedfcba9de937c0702bccf5225ac993e1926c9ffc0f901fc438c10` |
+| [AXI transaction source/process/frozen-bank final audit](../results/AXI_TRANSACTION_FINAL_AUDIT_001.json) | PASS_AXI_BANK_ENGINE_AND_DECODER_PS_FRONTEND_UNINTEGRATED | 83901 | `dd7806c802cff5654f673fbe4e7ec334201d6c844c31ef370cd86a39ffe93591` |
+| [Current Host079 source seal](../results/axi_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 235640 | `f46f9f7c72e4b05fb2b6f5c91565edbbf01d3eac0b25eacb0884da1b21d45574` |

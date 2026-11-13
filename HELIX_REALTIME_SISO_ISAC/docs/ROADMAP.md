@@ -35,3 +35,5 @@
 - P2-h：[Control metadata envelope](CONTROL_ENVELOPE.md)已完成14RTL情境、6份actual96-byte envelope至C dispatcher的22checks與OOC427LUT/1020FF；尚缺實際header/legacy routing、DMA actual length/cache、explicit reply TX與bounded truthful bus backend，physical P3/SDK整合未合格。
 
 - P2-i：[Explicit-peer control reply](CONTROL_REPLY.md)可重用三來源MAC boundary完成17情境/10wire FCS/7localhost reply bytes及OOC表列1874CLB LUT/2618FF/4.5BRAM，原2037 LUT primitive欄位另存計帳更正；仍缺actual DMA/firmware/bus deadline與fresh RPC/P3整板整合。
+
+- P2-j：[AXI transaction engine](AXI_TRANSACTION_ENGINE.md)完成22RTL情境／32 frozen completion banks、native19接受/13拒絕與10筆FCG1/原VHDL/RXR1單clock實際target交易，六份timeout保持失敗且VALID留待late drain。Engine-only OOC335LUT/879FF、Host079544/544；尚缺coherent PS MMIO frontend/fresh backend、actual reset/base/clock及同筆fresh RPC，未授予實板/RF/25ms資格。
