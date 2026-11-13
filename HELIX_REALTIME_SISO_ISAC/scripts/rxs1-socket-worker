@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Finite literal-loopback QA using captured RXS1 banks and RTL datagrams."""
+from pathlib import Path
+import hashlib,json,socket,sys,time
+from dataclasses import asdict
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import atomic_bytes,atomic_json,checked,descriptor,load
+from helix_isac.transport.rxs1 import Binding
+from helix_isac.transport.rxm_socket import Receiver,ReceiverError,open_udp
+
+root=Path(sys.argv[1]).resolve();config=load(root/'INPUTS.json')
+source=load(checked(config['source']));control_fault=bool(source['counts']['command_fault']);wires=[checked(pin).read_bytes() for pin in source['datagrams']]
+def bank(name):return checked(source['banks'][name]['file']).read_bytes()
+def binding(index):
+    prepare,start=[(1,2),(5,6),(8,9)][index]
+    return Binding.from_banks(bank(f'PREPARE_{prepare:02d}'),bank(f'START_{start:02d}'),expected_nonce=0x123456789abcdef0,
+        prepare_cookie=prepare,start_cookie=start,source_kind='RTL_COMPONENT_SIMULATION',command_fault=control_fault)
+def peer_socket():
+    peer=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);peer.bind(('127.0.0.1',0));return peer
+def make(index,*,buffer_bytes=1024*1024,timeout_us=100000):
+    peer=peer_socket();prepared=open_udp('127.0.0.1',receive_buffer_bytes=buffer_bytes)
+    owner=Receiver(prepared,peer.getsockname(),binding(index),timeout_us=timeout_us)
+    return owner,peer,prepared.metadata['local_endpoint']
+def send(owner,peer,destination,wire):
+    assert peer.sendto(wire,destination)==len(wire)
+    for _ in range(100):
+        if owner.poll():return
+        time.sleep(.001)
+    raise RuntimeError('loopback datagram not observed')
+def persist(owner,bucket):
+    entries=[];ids=[]
+    for pending in owner.peek():
+        event=pending.event;item=dict(identifier=pending.identifier,status=event.status,sequence=event.sequence,
+            context=asdict(event.context) if event.context else None,reason=event.reason,missing_packets=event.missing_packets)
+        if event.raw is not None:
+            path=bucket/f'EVENT_{pending.identifier}.bin';atomic_bytes(path,event.raw);item['raw']=descriptor(path)
+        fragments=[]
+        for index,data in event.partial_packets:
+            path=bucket/f'EVENT_{pending.identifier}_PAYLOAD_{index:02d}.bin';atomic_bytes(path,data)
+            fragments.append(dict(index=index,payload=descriptor(path)))
+        item['partial_packet_payloads']=fragments
+        path=bucket/f'EVENT_{pending.identifier}.json';atomic_json(path,item);entries.append(dict(**item,receipt=descriptor(path)));ids.append(pending.identifier)
+    if ids:
+        atomic_json(bucket/'DURABLE_ACK_PREFIX.json',dict(identifiers=ids,events=[row['receipt'] for row in entries]))
+        owner.acknowledge(ids)
+    return entries
+def summarize(owner,bucket):
+    s=owner.snapshot();s['binding']=asdict(s['binding']);s['pending']=[dict(identifier=x.identifier,status=x.event.status,sequence=x.event.sequence) for x in s['pending']]
+    partial=[]
+    for row in s['partial']:
+        info=dict(sequence=row['sequence'],received_mask=row['received_mask'],context=row['context'],first_host_us=row['first_host_us']);payloads=[]
+        for index,data in row['packets']:
+            path=bucket/f'PARTIAL_{row["sequence"]}_PAYLOAD_{index:02d}.bin';atomic_bytes(path,data);payloads.append(dict(index=index,payload=descriptor(path)))
+        info['packet_payloads']=payloads;partial.append(info)
+    s['partial']=partial
+    if owner.last_rejected is not None:
+        path=bucket/'REJECTED_CAPTURED_PREFIX.bin';atomic_bytes(path,owner.last_rejected);s['last_rejected']=descriptor(path)
+    s['wire_log']=list(owner.log)
+    return s
+cases=[]
+try:
+    # Queue an actual packet before the control bank is parsed. The prepared
+    # socket enabled overflow reporting before any traffic or owner binding.
+    peer=peer_socket();prepared=open_udp('127.0.0.1');destination=prepared.metadata['local_endpoint']
+    assert peer.sendto(wires[23],destination)==len(wires[23])
+    owner=Receiver(prepared,peer.getsockname(),binding(0));assert owner.poll()==1
+    for index in range(22,-1,-1):
+        send(owner,peer,destination,wires[index])
+        if index==17:send(owner,peer,destination,wires[index])
+    owner.observe_status(bank('ACTIVE_03'),expected_cookie=3,command_fault=control_fault)
+    owner.observe_status(bank('STOP_04'),expected_cookie=4,command_fault=control_fault);assert owner.finish()
+    events=persist(owner,root/'normal_initial');state=summarize(owner,root/'normal_initial/state')
+    complete=[x for x in events if x['status']=='COMPLETE'];assert [x['sequence'] for x in complete]==[1,2]
+    assert [x['raw']['sha256'] for x in complete]==[source['grids'][i]['raw']['sha256'] for i in range(2)]
+    assert state['accepted_counts']['duplicates']==1 and state['unobserved_tail'] is None and state['wire_datagrams']==25
+    cases.append(dict(name='initial_with_early_queue_reorder_duplicate',events=events,receiver=state));peer.close();print('PASS socket_initial',flush=True)
+    for index,selected,stop,name in [(1,wires[24:36],7,'same_epoch_resume'),(2,wires[36:48],10,'new_epoch_new_owner')]:
+        owner,peer,destination=make(index)
+        if index==1:send(owner,peer,destination,wires[0])
+        for wire in reversed(selected):send(owner,peer,destination,wire)
+        owner.observe_status(bank(f'STOP_{stop:02d}'),expected_cookie=stop,command_fault=control_fault);assert owner.finish()
+        events=persist(owner,root/name);state=summarize(owner,root/name/'state');complete=[x for x in events if x['status']=='COMPLETE']
+        assert len(complete)==1 and complete[0]['raw']['sha256']==source['grids'][index+1]['raw']['sha256']
+        if index==1:assert state['accepted_counts']['stale_unverified']==1
+        assert state['unobserved_tail'] is None
+        cases.append(dict(name=name,events=events,receiver=state));peer.close();print('PASS '+name,flush=True)
+    owner,peer,destination=make(0)
+    for index in range(12):
+        if index!=5:send(owner,peer,destination,wires[index])
+    owner.observe_status(bank('STOP_04'),expected_cookie=4,command_fault=control_fault);assert owner.finish()
+    events=persist(owner,root/'missing_fragment_and_grid');state=summarize(owner,root/'missing_fragment_and_grid/state')
+    assert len(events)==1 and events[0]['status']=='PARTIAL_GRID_GAP' and events[0]['missing_packets']==(5,) and state['unobserved_tail']==(2,2)
+    assert len(events[0]['partial_packet_payloads'])==11 and state['accepted_counts']['complete_grids']==0
+    cases.append(dict(name='missing_fragment_and_source_declared_unobserved_tail',events=events,receiver=state));peer.close();print('PASS explicit_missing_denominators',flush=True)
+    for name,index,error,wire in [('wrong_epoch',2,'RX_INSTANCE_OR_EPOCH_CHANGED',wires[0]),
+                                 ('truncation',0,'TRUNCATED_DATAGRAM',wires[0]+b'x')]:
+        owner,peer,destination=make(index)
+        try:send(owner,peer,destination,wire)
+        except ReceiverError as exc:assert str(exc)==error
+        else:raise AssertionError('bad datagram accepted')
+        assert owner.stopped and owner.first_error==error
+        state=summarize(owner,root/name)
+        if name=='truncation':assert state['wire_bytes']==8321 and state['last_rejected']['size_bytes']==8320
+        cases.append(dict(name=name,receiver=state));peer.close();print('PASS '+name,flush=True)
+    owner,peer,destination=make(0);foreign=peer_socket()
+    try:send(owner,foreign,destination,wires[0])
+    except ReceiverError as exc:assert str(exc)=='UNEXPECTED_PEER'
+    else:raise AssertionError('foreign source accepted')
+    cases.append(dict(name='unexpected_peer',receiver=summarize(owner,root/'unexpected_peer')));peer.close();foreign.close();print('PASS unexpected_peer',flush=True)
+    owner,peer,destination=make(0);send(owner,peer,destination,wires[0]);changed=wires[0][:-1]+bytes([wires[0][-1]^1])
+    try:send(owner,peer,destination,changed)
+    except ReceiverError as exc:assert str(exc)=='CONFLICTING_DUPLICATE'
+    else:raise AssertionError('conflicting duplicate accepted')
+    state=summarize(owner,root/'conflicting_duplicate');assert state['retained_payload_bytes']==8192 and state['last_rejected']['sha256']==hashlib.sha256(changed).hexdigest()
+    cases.append(dict(name='conflicting_duplicate_retains_both_sides',receiver=state));peer.close();print('PASS conflicting_duplicate',flush=True)
+    owner,peer,destination=make(0,buffer_bytes=16384,timeout_us=1000000)
+    assert owner.prepared.metadata['overflow_reporting_enabled'],'kernel overflow reporting unavailable'
+    for _ in range(64):assert peer.sendto(wires[0],destination)==len(wires[0])
+    while owner.poll():pass
+    before=persist(owner,root/'kernel_overflow/pre');assert peer.sendto(wires[0],destination)==len(wires[0])
+    for _ in range(100):
+        try:owner.poll()
+        except ReceiverError as exc:
+            assert str(exc)=='KERNEL_RX_QUEUE_OVERFLOW';break
+        time.sleep(.001)
+    else:raise AssertionError('bounded real kernel overflow probe did not observe cmsg')
+    state=summarize(owner,root/'kernel_overflow/state');drop=state['wire_log'][-1]['rxq_overflow'];assert drop>0
+    cases.append(dict(name='real_host_socket_queue_overflow',peer_sent_datagrams=65,observed_socket_drop_counter=drop,before_fault_events=before,receiver=state))
+    peer.close();print('PASS real_kernel_overflow',flush=True)
+    atomic_json(root/'SOCKET_QA.json',dict(schema='HELIX_RXS1_SOCKET_QA_V1',status='PASS',cases=cases,
+        scope='literal Host loopback with actual captured RXS1 banks and producer/CDC datagrams; no live FPGA socket',
+        source=config['source'],new_acquisitions=0,crc_evaluated=False,rf_operations=0,hardware_accessed=False,
+        physical_transport_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False))
+finally:
+    if 'owner' in globals():owner.stop()
+    if 'peer' in globals():peer.close()

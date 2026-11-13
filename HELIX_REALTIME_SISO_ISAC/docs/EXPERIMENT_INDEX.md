@@ -813,3 +813,33 @@ Worker執行archive來源，26個unit tests全部PASS。synthetic 1000-grid mode
 OOC為4 RAMB36E2＋1 RAMB18E2（4.5 tiles）／176LUT／286registers／2 INIT0 FDPE，沒有timing constraint／place／route或完整CDC qualification。最終audit核對5份執行archives、17個matching tool terminals、342 terminal registry rows；336目前sources及311／312 prior hashes保持，唯一prior code修改為checkpoint追蹤UDP依賴。80shared／6歷史descriptors／P3／guard／native保持，新RF／部署／板卡命令各0。
 
 前單元14份legacy路徑偏移生成檔的UNKNOWN preimages與post hashes仍保留，未猜測還原；本單元沒有IP regeneration或新的子專案外IP產物。
+
+## RXS1 fenced bootstrap／bounded datagram receiver（2026-11-13）
+
+方法、32-word ABI、cancel與界線見[RXS1_SESSION_RECEIVER](RXS1_SESSION_RECEIVER.md)。現版17fault/control＋5正常流程，共22個SV情境；同instance ticket起點依序epoch1/first1、epoch1/first3、quiet reset後epoch2/first1。正常admit4grids／48720 words／48個實際producer-CDC packets，只重用3份保存的synthetic reference raw，新RF acquisition／CRC evaluation各0。
+
+| 收據／範圍 | 本機結果路徑 | SHA-256 | Bytes |
+|---|---|---|---|
+| RXS1_001 fixture STOP timeout FAILED／16 fault partial PASS | `results/rxs1_session_001/RXS1_SESSION_RECEIPT.json` | `393b64ac30e6608d47bd3db110308d76d5b12d0551190936bf840e615414654c` | 43168 |
+| RXS1_002 first fenced integration21 cases PASS | `results/rxs1_session_002/RXS1_SESSION_RECEIPT.json` | `08e021b6214d4883f20fcd3f49fa97ec504bbd5c09347aec77b35fed09b00975` | 43438 |
+| RXS1_003 lifetime cancel／22 cases PASS | `results/rxs1_session_003/RXS1_SESSION_RECEIPT.json` | `3fb8beb2d879ced0fdae057113a7f614593b6bc3b3099ed500274d3664507c08` | 44202 |
+| RXS1 actual banks／3 bindings／4 grids48包 | `results/rxs1_session_003/CROSS_LANGUAGE.json` | `78efca8df782af33a059e2ac4f4809677c343b27b9854d1ea826a11061689667` | 47261 |
+| RXS1 synthesis001前版OOC | `results/rxs1_synth_001/RXS1_SYNTH_RECEIPT.json` | `5269ed498498a1d579e187eb66194a470ec272b28f8758ae60159a0f6a4fe3b0` | 9000 |
+| RXS1 synthesis002現版OOC／3FDPE | `results/rxs1_synth_002/RXS1_SYNTH_RECEIPT.json` | `48876980866fa1c2323ad78ec01a63d9dbb9b564c7b2e65051e0f04ef9dade91` | 9000 |
+| Socket001 builtin module preflight FAILED／0child | `results/rxs1_socket_001/SOCKET_RECEIPT.json` | `6e452fd3d211eb1146b808453fcc2c81f02aa824b90bd551b0a7c622b4466f21` | 1387 |
+| Socket002 original9 cases PASS | `results/rxs1_socket_002/SOCKET_RECEIPT.json` | `2d5611eca44235998b195d96b34bf6146946d12046076586b82a056a7aca8e16` | 4891 |
+| Socket003 ACK／capacity guards9 cases PASS | `results/rxs1_socket_003/SOCKET_RECEIPT.json` | `e859da422d734adc641e878fb751275c6db0a3a58d345d292525a599e1ab7bba` | 4892 |
+| Socket004 current-RXS1 banks9 cases PASS | `results/rxs1_socket_004/SOCKET_RECEIPT.json` | `f3c134c844e84e6b5147a480ce940f46d541af90322f0718118303bcb1b819e5` | 4892 |
+| Socket004實際loopback／queue overflow／durable ACK | `results/rxs1_socket_004/SOCKET_QA.json` | `4e525b0e8df032d7fb3b995a9cc83342409e1022db6b00c514ba88bd9e44a472` | 70059 |
+| Reference binding V1 metadata label更正／原收據不改 | `results/rxs1_validation_001/REFERENCE_BINDING_METADATA_CORRECTION.json` | `95d381ced71bb9009a344ab2d7d2d19e9be010374bea61e46e409b73bf8d9dd2` | 1992 |
+| 前版326 Host／localhost PASS | `results/HOST_NETWORK_TESTS_047.json` | `35a6c5887f9fb671166218018da7785fc429c29d13795aee8f583043aedf1cd3` | 252 |
+| 現版328 Host／localhost PASS | `results/HOST_NETWORK_TESTS_048.json` | `9e644597fe636baa9a6dedded298d53f513c8481732396e4afe721085c2563d8` | 252 |
+| 349sources／362terminal registry／20witnesses final audit | `results/RXS1_RECEIVER_FINAL_AUDIT_001.json` | `41029587d7f3b84b3e180d1c87b182ff0fc7fd4ed1e3ca13aea78022fbc120a9` | 129112 |
+
+現版9個真實Host loopback cases重組4份完整raw、分開缺片與source-declared未觀察tail，並保留wrong epoch／peer、truncation與conflicting duplicate。Queue probe送65包，Host owner實收3包、SO_RXQ_OVFL counter=62，只證明該Host socket queue drop，不推導NIC／FPGA／RF掉包或CRC。
+
+取消測試在RF clock停止時排隊START，再latch不等待READY的cancel；復鐘後ever_running=0、0 accepted tokens。正常STOP仍完成在途grid並排空，不等同Host socket close。Actual bank／current control-fault observation共同建立binding；magic、nonce或Git HEAD都不授予BOOT/RF資格。
+
+現版combined OOC為47 RAMB36E2＋1 RAMB18E2（47.5 tiles）、2635LUT／10894registers／3 INIT0 FDPE。沒有clock constraints、place／route、完整CDC／routed timing或實體control transport。原native12TB／25ms gates、80 shared hashes、6歷史descriptors、P3／guard／binary保持。
+
+最終audit核對349目前sources、335／336 prior hashes保持，唯一prior code修改為UDP reference binding V2 metadata label更正；7份執行archives、20個matching tool witnesses、362 terminal registry rows均核對。V1 SDK binding列的SV順序不是實際SDK compilation；權威CPP/header inputs／commands一直保存在runner receipt，原收據與資格不改。前單元14份生成偏移檔的UNKNOWN preimages／post hashes仍保留，本輪沒有IP generation、RF／部署／板卡命令或NIC設定變更。

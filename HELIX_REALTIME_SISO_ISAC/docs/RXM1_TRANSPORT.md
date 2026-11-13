@@ -86,3 +86,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-rxm1-sdk-compat \
 每個root只用一次；測試入口目前明確依賴本機 `rx72_boundary_004`保存的實際RTL datagrams，缺檔或SHA不同即拒絕，沒有synthetic fallback補造結果。停止請走既有CLI cooperative stop；XSim每10us simulation chunk檢查，synthesis／SDK helper在bounded step前後檢查，沒有新RF或實板stop資格。
 
 下一步補能綁nonce／epoch／first sequence與retained fault的RX status bootstrap，以及按RXM1 datagram接收的socket owner；其後做實際top／endpoint／MTU、CDC constraints／routed timing整合。現有producer、CDC與serializers尚未成為同一份完整部署候選；RF sample time／sync／CFO／CPE／NCO lineage及phase coherence仍獨立未完成。
+
+後續RXS1進度：見[RXS1_SESSION_RECEIVER](RXS1_SESSION_RECEIVER.md)。原producer／CDC已接fenced PREPARE／START／STOP、三clock frozen bank與out-of-band lifetime cancel；Host從實際banks建立first-sequence binding再接有界datagram owner。仍無實體register address／SDK control transport、完整FFT／serializer top、RF ticks／phase或integration CDC／routed timing資格；原native finite gates維持。

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""RXS1 fenced RX identity, frozen RF/UDP status and actual producer/CDC integration; no RF."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvlog','xelab','xsim']}
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_RXS1_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+simulations=[];binding=None;oracle=None;saved_inputs=[]
+vendor=toolroot/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv'
+try:
+ from helix_isac.transport.udp_reference import archive_reference
+ from helix_isac.transport.rxs1 import Status,Binding,RxsError
+ from helix_isac.transport.rxm1 import Packet,Assembler
+ from dataclasses import asdict
+ archive_reference(root);binding=descriptor(root/'UDP_REFERENCE_BINDING.json')
+ prior_path=project/'results/rx72_boundary_004/CROSS_LANGUAGE.json';prior=load(prior_path)
+ if prior['status']!='PASS':raise ValueError('completed saved reference exports required')
+ saved_inputs=[descriptor(prior_path),*[row['raw'] for row in prior['grids'][:3]],*prior['datagrams'][:36]]
+ raw=[checked(row['raw']).read_bytes() for row in prior['grids'][:3]]
+ if any(len(x)!=97440 for x in raw):raise ValueError('source grid denominator')
+ source=b''.join(raw);atomic_bytes(work/'GRID_INPUT.hex',''.join(f'{int.from_bytes(source[i:i+8],"little"):016x}\n' for i in range(0,len(source),8)).encode())
+ rtl=root/'source_archive/src/helix_isac/transport/rtl';tb=root/'source_archive/tests/rtl'
+ fifo=root/'reference_archive/fpga/IP_REPO/udp_stack_1_0/hdl/axis_async_fifo.v'
+ files=[vendor,glbl,fifo,*[rtl/name for name in ['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv']],
+  *[tb/name for name in ['rxs1_fixture.sv','rxs1_session_tb.sv','rxs1_fault_tb.sv']]]
+ compile_inputs=[descriptor(x) for x in files]
+ execute('compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
+ for pin in compile_inputs:checked(pin)
+ for top in ['rxs1_fault_tb','rxs1_session_tb']:
+  snap=top+'_sim';execute(top+'_elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
+  kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+  script=root/(top+'.tcl');stage=root/(top+'_simulate')
+  atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 1000} {incr n} {\n'+
+   f' if {{[file exists {{{stage}/STOP_REQUEST.json}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{set stopped 1;break}}\n'+
+   f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{\n'+
+   f'  set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f\n'+
+   '  if {[regexp {requested_host_monotonic_ns[^0-9]*([0-9]+)} $data -> ns] && $ns >= '+str(epoch)+'} {set stopped 1;break}\n }\n'+
+   f' run 10 us\n if {{[get_value /{top}/done] == 1 || [get_value /{top}/failed] == 1}} {{break}}\n'+
+   '}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
+  output=execute(top+'_simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+  if 'RESULT PASS '+top not in output:raise ValueError('SV did not complete: '+top)
+  simulations.append(dict(top=top,scenarios=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M),tcl=descriptor(script)))
+ if [len(x['scenarios']) for x in simulations]!=[17,5]:raise ValueError('SV denominator')
+ banks={}
+ for path in sorted(work.glob('*.hex')):
+  if path.name.startswith(('WIRE_','GRID_INPUT')):continue
+  rows=path.read_text().splitlines()
+  if len(rows)!=32:raise ValueError('invalid bank export '+path.name)
+  content=b''.join(int(row,16).to_bytes(4,'little') for row in rows)
+  target=root/'banks'/(path.stem+'.bin');atomic_bytes(target,content);banks[path.stem]=dict(file=descriptor(target),decoded=asdict(Status.decode(content)))
+ def bank(name):return checked(banks[name]['file']).read_bytes()
+ bindings=[]
+ for prepare,start in [(1,2),(5,6),(8,9)]:
+  b=Binding.from_banks(bank(f'PREPARE_{prepare:02d}'),bank(f'START_{start:02d}'),expected_nonce=0x123456789abcdef0,prepare_cookie=prepare,start_cookie=start,source_kind='RTL_COMPONENT_SIMULATION',command_fault=bool(load(work/'COUNTS_0.json')['command_fault']))
+  bindings.append(dict(binding=asdict(b),qualification=b.qualification(),prepare=banks[f'PREPARE_{prepare:02d}']['file'],start=banks[f'START_{start:02d}']['file']))
+ if [(x['binding']['epoch'],x['binding']['first_sequence']) for x in bindings]!=[(1,1),(1,3),(2,1)]:raise ValueError('start identity reservation mismatch')
+ for name in ['STOP_04','STOP_07','STOP_10','WAIT_RF_7','WAIT_UDP_8','CARRY_STOP_12']:Status.decode(bank(name)).require_quiescent()
+ Binding.from_banks(bank('CARRY_PREPARE_12'),bank('CARRY_START_12'),expected_nonce=0x123456789abcdef0,prepare_cookie=0xffffffff,start_cookie=0x100000000,source_kind='RTL_COMPONENT_SIMULATION',command_fault=bool(load(work/'COUNTS_12.json')['command_fault']))
+ fault_rejections=[]
+ for case in [6,9,10,13,14,16]:
+  try:Status.decode(bank(f'FAULT_{case}')).healthy()
+  except RxsError as error:
+   if str(error)!='RX_STATUS_FAULT':raise
+   fault_rejections.append(dict(case=case,reason=str(error)))
+  else:raise ValueError('fatal bank was accepted')
+ for case in [3,15]:
+  try:Status.decode(bank(f'FAULT_{case}')).healthy(command_fault=True)
+  except RxsError as error:
+   if str(error)!='CONTROL_COMMAND_FAULT':raise
+   fault_rejections.append(dict(case=case,reason=str(error)))
+  else:raise ValueError('frozen healthy-looking bank bypassed control fault')
+ rows=load(work/'COUNTS_0.json')
+ if any(rows[k] for k in ['command_fault','session_faults','producer_faults','source_cdc_faults','dest_cdc_faults']) or rows['accepted_words']!=48720 or rows['grid_starts']!=4 or rows['grid_sent']!=4 or rows['egress_packets']!=48:raise ValueError('session denominator/fault mismatch')
+ datagrams=[];data=bytearray()
+ for line in (work/'WIRE_0.hex').read_text().splitlines():
+  word,last=line.split();data.extend(int(word,16).to_bytes(8,'little'))
+  if int(last):datagrams.append(bytes(data));data.clear()
+ if data or len(datagrams)!=48:raise ValueError('session wire count')
+ if datagrams[:36]!=[checked(x).read_bytes() for x in prior['datagrams'][:36]]:raise ValueError('same-epoch path changed prior actual RTL packets')
+ packet_pins=[];grids=[]
+ expected=[(1,1,0),(1,2,1),(1,3,2),(2,1,0)]
+ for index,(epoch,sequence,raw_index) in enumerate(expected):
+  packets=[Packet.decode(x) for x in datagrams[index*12:(index+1)*12]]
+  if any((x.context.nonce,x.context.epoch,x.context.sequence)!=(0x123456789abcdef0,epoch,sequence) for x in packets):raise ValueError('wire identity differs from hardware reservation')
+  payload=b''.join(x.payload for x in packets)
+  if payload!=raw[raw_index]:raise ValueError('selected input grid bytes changed')
+  target=root/'decoded'/f'GRID_{index}.bin';atomic_bytes(target,payload);grids.append(dict(epoch=epoch,sequence=sequence,raw=descriptor(target),source_raw=prior['grids'][raw_index]['raw'],new_acquisitions=0,crc_evaluated=False))
+ for index,wire in enumerate(datagrams):
+  target=root/'datagrams'/f'PACKET_{index:02d}.bin';atomic_bytes(target,wire);packet_pins.append(descriptor(target))
+ for binding_row,selected in zip(bindings,[datagrams[:24],datagrams[24:36],datagrams[36:]]):
+  b=binding_row['binding'];owner=Assembler(b['nonce'],b['epoch'],first_sequence=b['first_sequence']);events=[]
+  for now,wire in enumerate(reversed(selected)):events+=owner.expire(now);events+=owner.feed(wire,now)
+  if len(events)!=len(selected)//12 or any(e.status!='COMPLETE' for e in events):raise ValueError('reserved Host owner failed actual datagrams')
+ faults=[load(work/f'COUNTS_{case}.json') for case in range(1,18)]
+ for case in [1,2,3,4,5,11,15,17]:
+  if not faults[case-1]['command_fault']:raise ValueError('control fault missing')
+ if faults[16]['ever_running'] or faults[16]['accepted_words']:raise ValueError('cancelled late START admitted data')
+ oracle=dict(status='PASS',scope='actual producer/frame CDC + three-clock fenced identity/status; saved reference input bytes only',
+  banks=banks,bindings=bindings,counts=rows,fault_cases=faults,host_fault_rejections=fault_rejections,grids=grids,datagrams=packet_pins,
+  distinct_saved_reference_grids=3,selected_grids=4,packets=48,first_sequence_inferred_from_packets=False,
+  direct_axi_egress_boundary_only=True,actual_register_transport=False,actual_deployed_source_integrated=False,
+  physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,rf_operations=0)
+ atomic_json(root/'CROSS_LANGUAGE.json',oracle)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'RXS1_SESSION_RECEIPT.json',dict(schema='HELIX_RXS1_SESSION_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='isolated producer + frame CDC + RF/UDP/control start fence and frozen status; saved synthetic reference bytes',
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=binding,saved_inputs=saved_inputs,vendor_cdc=descriptor(vendor),
+  commands=commands,simulations=simulations,tools=tool_pins,compile_inputs=compile_inputs,simulation_kernels=simulation_kernels,
+  trace_exports=[descriptor(x) for pattern in ['*.hex','COUNTS_*.json'] for x in sorted(work.glob(pattern))],
+  oracle=descriptor(root/'CROSS_LANGUAGE.json') if oracle else None,owned_processes_after=tracked_processes(),
+  hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,actual_register_transport=False,
+  actual_deployed_source_integrated=False,physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False,
+  rf_time_qualified=False,phase_coherence_qualified=False,native_binary_changed=False,native_limits_relaxed=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'RXS1_SESSION_RECEIPT.json')

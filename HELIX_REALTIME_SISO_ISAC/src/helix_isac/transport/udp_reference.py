@@ -34,8 +34,8 @@ def archive_reference(root):
         if sha256(source)!=digest:raise ValueError('pinned UDP reference changed: '+name)
         target=root/'reference_archive'/name;atomic_bytes(target,source.read_bytes())
         rows.append(dict(original=descriptor(source),archive=descriptor(target)))
-    atomic_json(root/'UDP_REFERENCE_BINDING.json',dict(schema='HELIX_UDP_REFERENCE_BINDING_V1',files=rows,
+    atomic_json(root/'UDP_REFERENCE_BINDING.json',dict(schema='HELIX_UDP_REFERENCE_BINDING_V2',files=rows,
         scope='pinned reference packet pipeline; cached register slice REG_CONFIG1 differs from XCI REG_CONFIG0',
-        compiled_reference_files=COMPILE_FILES,cached_slice_matches_xci=False,
+        reference_compile_order=COMPILE_FILES,execution_compile_inputs_are_in_runner_receipt=True,cached_slice_matches_xci=False,
         actual_deployed_identity='UNKNOWN',hardware_accessed=False,rf_operations=0))
     return [root/'reference_archive'/name for name in COMPILE_FILES]

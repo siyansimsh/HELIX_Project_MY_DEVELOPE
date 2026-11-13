@@ -48,7 +48,7 @@ tick與phase validity只是producer assertion，不是reviewed qualification。�
 
 ## 有界重組與缺失語義
 
-`transport/rxm1.py::Assembler`是單一actor的pure Host候選，無sockets、commands、reset或重發。constructor要求明確nonce、epoch、first_sequence；default window4（可1..4）、timeout100000us（可1..1000000）。first_sequence須由受治理的producer起點／handshake得知，不能猜最近Host ordinal；目前這條實體bootstrap還不存在。QA的起點與header是Host model值。
+`transport/rxm1.py::Assembler`是單一actor的pure Host候選，無sockets、commands、reset或重發。constructor要求明確nonce、epoch、first_sequence；default window4（可1..4）、timeout100000us（可1..1000000）。first_sequence須由受治理的producer起點／handshake得知，不能猜最近Host ordinal；實體bootstrap／register transport仍未整合。本章早期QA的起點與header是Host model值；後續[RXS1](RXS1_SESSION_RECEIVER.md)另以真正producer／CDC component與frozen RTL banks驗證first sequence reservation，不能把兩個證據層級混用。
 
 最多保留4×97440=389760 bytes的packet payload及固定上限metadata。完成但較晚的grid等待前方identity，再按sequence交付。`counts.datagrams`只計已解析且matching session、被接受／判為duplicate或stale的封包，不是全部wire arrivals的分母；錯誤保留first_error與snapshot。輸出events交給caller後不留完整history；caller亦須使用有界queue。組裝輸出的bytes可能暫時再占一個window，389760是**retained payload**峰值，不是process RSS／整機memory peak資格。
 
