@@ -39,3 +39,5 @@
 這些是Host／component RTL evidence。沒有I/Q datapath、RX序號、RF sample ticks、phase epoch、integration CDC、routed timing或實板資格；目前原native執行檔仍讀D3 word與原finite gate。隔離[C++ snapshot reader／guard](SEQUENCE_NATIVE.md)已驗證shared25ms deadline／read failure／release／persist與first-error行為，尚無實際register transport。新增[symbolic register frontend／adapter](REGISTER_FRONTEND.md)已以14個RTL情境／51個compiled cases驗證staging、instance ACK與retained-cookie context；實板map／transport、RX wire metadata與整合資格仍缺，不能以此候選PASS直接放寬現有binary。
 
 另完成[RX metadata稽核／RXM1 Host契約](RX_METADATA.md)：目前length-only receive不能觀察equal-size swap／duplicate，wire identity仍需新producer。Host候選有64-bit RX epoch／sequence與packet index，有界缺失分類與unknown tick／phase；這不改寫當前wire或native counter gate。
+
+[RXM1隔離producer](RXM1_RTL.md)已驗證兩bank完整capture、retained RX epoch／sequence、24個SV情境／13個grids與43 BRAM resource mapping；目前的SOF／whole-grid LAST仍由TB供給，真實export來源／clock-reset與CDC／timing未整合，不解除既有native gate。

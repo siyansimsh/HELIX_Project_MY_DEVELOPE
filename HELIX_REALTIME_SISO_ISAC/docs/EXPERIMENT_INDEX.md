@@ -738,3 +738,28 @@ Worker執行archive來源，26個unit tests全部PASS。synthetic 1000-grid mode
 | Current source／history audit | `RXM1_FINAL_AUDIT_002.json` | `a12d804c86889f7e2f9da3b1a0787b65ab85177d33ed647f2b337c161b3b9ec1` | 65971 |
 
 目前為27 unit cases／272完整回歸／293 terminal registry rows；206 sources及201 prior hashes不變。001的26 cases／271回歸／292rows保留為前版，與002的source差異明列於audit002；沒有把舊收據補成新版。
+
+## 2026-11-13 RXM1 isolated RTL producer
+
+規格與限制見[RXM1_RTL.md](RXM1_RTL.md)。單clock、兩個97440-byte bank；input_fire／SOF／whole-grid LAST來自TB，沒有真實RX source、ADC、OFDM或UDP stack整合。
+
+| 證據 | results相對路徑 | SHA-256 | bytes |
+|---|---|---|---|
+| 初版RTL／24情境 | `rxm1_rtl_001/RXM1_RTL_RECEIPT.json` | `55df3bd2c842720e75635708ae2bd9422a18c283d1379fbfac77160310edf00b` | 25705 |
+| 獨立input scoreboard版 | `rxm1_rtl_002/RXM1_RTL_RECEIPT.json` | `6437045227ccd241ed1f9f9445c7804e98c4d4b56bcb8a31f819c3c498afb52b` | 25705 |
+| 同步RAM版 | `rxm1_rtl_003/RXM1_RTL_RECEIPT.json` | `a74c25b57e05cbe0326a270d69f378021c29ba6698a0d357afe0ff28807df7f4` | 25705 |
+| 現版RTL／24情境 | `rxm1_rtl_004/RXM1_RTL_RECEIPT.json` | `ccf913d1d09e3a7853213515cffea7b1287690780dd02d5f9c6b2f1d8cc0c3a1` | 25705 |
+| 現版13grids／156包／Host原始bytes核對 | `rxm1_rtl_004/CROSS_LANGUAGE.json` | `3ae0b4c2b635f58a4577e6152d36fdeaa0aa0730d9a2208e9f97db948d7f9710` | 52472 |
+| 首grid後live XSim standby CLI stop | `rxm1_rtl_stop_001/STOP_QA_RECEIPT.json` | `01fe5e58a78fd5d6b1dbb1a5f2d94fc80371face289b1c84786f2afc21851e49` | 1268 |
+| 首版resource映射FAILED：tool rc0／RAMB0 | `rxm1_synth_001/SYNTH_RECEIPT.json` | `6fea0def601e27001a480889d885c660b002f1a380f7cd28f4a74efab99bdca3` | 3769 |
+| 同步RAM OOC resource PASS：RAMB36 43 | `rxm1_synth_002/SYNTH_RECEIPT.json` | `67661b668768293f10e50b5a2ebf734417d21783e8001d9e08a38e17fea88962` | 3721 |
+| 280項Host／network回歸 | `HOST_NETWORK_TESTS_044.json` | `8d2e7675a83f03850b0e720781ca89445602704a5225f6591afd01df9e1dd072` | 252 |
+| RTL／kernel／RAM／歷史／process稽核 | `RXM1_RTL_FINAL_AUDIT_001.json` | `7346336cb887f0b092800830fc4320851240bc3867ce3344142f50eff80e9fdd` | 80395 |
+
+各完整run皆24個SV情境／13grids／156datagrams，但sources／kernel不同；現版004包含獨立input scoreboard、同步RAM／prefetch與standby marker修正。13份payload均與同run的input events逐byte相同；12份為synthetic，1份為歷史raw通過RTL。四個run重用同一歷史raw，不算四個新RF acquisition，均未做新CRC。
+
+首版Vivado synthesis tool rc0／有DCP，但RAMB0，verification FAILED；新同步埠版43RAMB36E2／1646LUT／2230registers，僅resource synthesis，沒有clock constraint／place／route／timing PASS。warnings保留，舊DCP／收據不改。
+
+實際CLI stop先觀察完整首grid／12包及live XSim PID，再合作式停止simulation standby；STOPPED_BY_REQUEST／matching terminal，沒有整批PASS或把剩餘情境算CRC FAIL。
+
+280/280 Host／localhost network PASS；310 registry rows均terminal、17 matching child witnesses、5執行archives、211目前sources與206 prior hashes核對。80shared hashes／6歷史descriptors／P3／guard／native binary保持，新RF／部署／板卡命令各0。實際RX SOF／I-Q mapping、clock/reset／CDC／routed timing、physical transport與sample／phase qualification仍缺。

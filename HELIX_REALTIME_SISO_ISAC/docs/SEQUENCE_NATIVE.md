@@ -64,6 +64,6 @@ runner封存來源、GCC driver與binary SHA，複製並核對31個已保存XSim
 
 ## 下一個整合單元
 
-隔離[symbolic register frontend／adapter](REGISTER_FRONTEND.md)已完成：14個RTL情境／51個compiled cases、core ACK instance、retained-cookie context、scalar與transport-batch原始word核對。沒有AXI4-Lite burst，也未指派實體base address。[RX metadata來源稽核／RXM1 Host候選](RX_METADATA.md)已完成，下一步建立隔離RTL producer與Host一致性；實際SDK transport、top／reset tree、整合CDC／timing、source／binary／session治理仍待完成。現有SDK的逐word transport是否能滿足25ms及持續吞吐量尚未測試；本單元未放寬舊gate或提供RF命令。
+隔離[symbolic register frontend／adapter](REGISTER_FRONTEND.md)已完成：14個RTL情境／51個compiled cases、core ACK instance、retained-cookie context、scalar與transport-batch原始word核對。沒有AXI4-Lite burst，也未指派實體base address。[RX metadata來源稽核／RXM1 Host候選](RX_METADATA.md)已完成，另有[RXM1隔離RTL producer](RXM1_RTL.md)完成24情境／13grids／156包／43 BRAM resource synthesis，下一步核對真實RX export與clock/reset並建立隔離整合；實際SDK transport、top／reset tree、整合CDC／timing、source／binary／session治理仍待完成。現有SDK的逐word transport是否能滿足25ms及持續吞吐量尚未測試；本單元未放寬舊gate或提供RF命令。
 
 現版`HOST_NETWORK_TESTS_038.json`為231/231 PASS；`ISQ1_CPP_FINAL_AUDIT_002.json`核對278 registry rows均terminal、14 matching child witnesses、7 source archives與191個目前source hashes。前版037／230項與audit001／274rows原位保留。80 shared hashes、6歷史descriptors、原reference／guard與native binary未變；執行版本差異另列，舊版本沒有的案例不追溯補成現版證據。

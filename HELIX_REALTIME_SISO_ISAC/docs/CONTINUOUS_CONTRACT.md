@@ -34,4 +34,4 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 
 正式連續 RF 提案尚未 ready，沒有可執行 RF 入口或 claim。本輪不以「完整本機權限」擴大 RF 授權。
 
-[RX_METADATA.md](RX_METADATA.md)已保存14份來源pins與RXM1 pure Host候選：最多4-grid重組，packet／grid換序、duplicate、partial及未觀察grid分開，RF tick／phase assertions不自動授予qualification。1,000個synthetic grids僅驗Host bounded reassembly；下一步需隔離RTL producer、真正accepted-grid身份、reset／overflow與Host wire一致性。
+[RX_METADATA.md](RX_METADATA.md)已保存14份來源pins與RXM1 pure Host候選：最多4-grid重組，packet／grid換序、duplicate、partial及未觀察grid分開，RF tick／phase assertions不自動授予qualification。1,000個synthetic grids僅驗Host bounded reassembly；[RXM1隔離producer](RXM1_RTL.md)已完成24個SV情境、13grids／156包與43 BRAM resource mapping；下一步仍需真正RX export邊界／clock-reset與隔離整合，不能把TB事件當成實板accepted-grid資格。

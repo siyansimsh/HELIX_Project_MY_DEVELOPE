@@ -1,6 +1,6 @@
 # RX identity、封包完整性與RF時間契約
 
-本單元先稽核目前repository路徑，再實作隔離的RXM1 Host codec／bounded assembler。沒有修改共用SDK／RTL／firmware、原native binary、12 TB／25ms閘或BOOT；沒有實板入口。RXM1尚無RTL producer、實際socket adapter或現有Dashboard整合。
+本單元先稽核目前repository路徑，再實作隔離的RXM1 Host codec／bounded assembler。沒有修改共用SDK／RTL／firmware、原native binary、12 TB／25ms閘或BOOT；沒有實板入口。本章Host候選另已有[隔離RTL producer](RXM1_RTL.md)模擬及resource synthesis；實際RX來源／clock整合、socket adapter與現有Dashboard整合仍未完成。
 
 ## 實際來源觀察
 
@@ -42,7 +42,7 @@ payload最多8192 bytes，offset必須index×8192，尾包7328 bytes；每個gri
 
 flags bits0..4為tick、sync、CFO、CPE、NCO欄位有效。未有效欄位必須0，Host API回None；有效epochs必須非零。有效tick可為0，但clock_epoch、rate numerator／denominator須非零且tick_domain=1；domain1明訂上表的ADC sample-clock anchor，不能把fabric cycles／valid beats或Host時間換名填入。未知flags／domain／profile／reserved／geometry皆拒絕。
 
-所有封包須攜帶同一個frozen grid context，不能逐包讀live counters。nonce／epoch／sequence非零64-bit，不wrap；nonzero fault mask使assembler保留partial狀態並停止，具體fault來源尚待RTL定義。nonce不是BOOT identity、授權或TX transaction token；RX sequence本身不能把TX與RX配對。payload內容沒有新增CRC或驗證碼，這是framing／association契約；實體傳輸integrity與解碼CRC仍需獨立驗證。
+所有封包須攜帶同一個frozen grid context，不能逐包讀live counters。nonce／epoch／sequence非零64-bit，不wrap；nonzero fault mask使assembler保留partial狀態並停止，隔離producer的fault mask定義見[RXM1_RTL](RXM1_RTL.md)，實體來源仍待整合。nonce不是BOOT identity、授權或TX transaction token；RX sequence本身不能把TX與RX配對。payload內容沒有新增CRC或驗證碼，這是framing／association契約；實體傳輸integrity與解碼CRC仍需獨立驗證。
 
 tick與phase validity只是producer assertion，不是reviewed qualification。還需實際ADC／decimation／sync／FFT時間來源、reset tree、sample counter與grid的同一性、phase correction行為、CDC與routed timing。symbol0 tick推到DMRS symbol2觀測的offset／CP mapping亦須核對；不能直接當DMRS時刻或ADC全時域記錄。`Context.timing_assertions()`一律保留`physical_time_qualified=false`、`phase_coherence_qualified=false`，不解除現有RD gate。
 
@@ -80,8 +80,8 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-rxm1 \
 
 另外以歷史`_004`的97440-byte RF raw作**保存bytes＋Host構造RXM1 header**，12包換序後恢復同一SHA `9a68cc4ff5c632035de25aabfe704262c460070a0e29090fbd4459d2e9100d72`。沒有當年的wire headers或phase／tick資料，沒有重跑RF／CRC；原raw／歷史收據原位不改。另兩份離線swap／duplicate bytes長度皆97440、legacy shape皆完整但SHA不同；這證明shape-only觀察限制，不證明歷史RF真的遇到該故障。
 
-下一步建立隔離RTL packetizer／RX grid observer及C++/socket候選，從真正accepted grid邊界產生nonce／epoch／sequence並凍結context；先驗header／payload backpressure、TLAST、reset／overflow及Host跨語言一致性，再處理sample／phase lineage與整合CDC／timing。尚未提供實板base map、producer、RX enable控制或RF命令。
+隔離RTL producer已完成24個SV情境、實際RTL headers／13grids／156包與Host核對及43 BRAM resource mapping；詳見[RXM1_RTL](RXM1_RTL.md)。下一步核對並接到真正RX accepted-grid／byte mapping及clock/reset邊界，補C++/socket與RX status bootstrap、sample／phase lineage、整合CDC／timing。尚未提供實板base map／producer整合、RX enable控制或RF命令。
 
-完整Host／localhost network回歸`HOST_NETWORK_TESTS_043.json`為272/272 PASS。`RXM1_FINAL_AUDIT_002.json`核對14份RX sources、所有201個prior source hashes未變、206目前source hashes、293 registry rows皆terminal、1個matching QA child witness、80 shared hashes／6歷史descriptors與原native binary。收據SHA見[EXPERIMENT_INDEX](EXPERIMENT_INDEX.md)。
+Host-only階段的完整回歸`HOST_NETWORK_TESTS_043.json`為272/272 PASS。`RXM1_FINAL_AUDIT_002.json`核對14份RX sources、所有201個prior source hashes未變、當時206 source hashes、293 registry rows皆terminal、1個matching QA child witness、80 shared hashes／6歷史descriptors與原native binary。收據SHA見[EXPERIMENT_INDEX](EXPERIMENT_INDEX.md)。
 
 版本保留：`rxm1_host_001`有26 cases／`HOST_NETWORK_TESTS_042`271項；002有27 cases，新增constructed telemetry counter耗盡時整批退休的atomic precheck，避免同次返回的前段events被丟失。counter seed不是實際MAX64次流量；舊來源archive與收據不追補成新版。

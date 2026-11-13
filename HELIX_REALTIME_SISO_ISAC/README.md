@@ -35,4 +35,6 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 
 新增[ISQ1隔離sequence ABI](docs/SEQUENCE_ABI.md)：TX64-bit events／soft-reset epoch／request-cookie frozen bank，XSim18情境及20個P3 monitor handshake frames跨4-bit wrap通過；沒有I/Q datapath或RF。[C++ reader／guard](docs/SEQUENCE_NATIVE.md)已有74個callback-model cases、31-bank cross-language核對、明確cookie起點與真實candidate file／directory fsync；新增[register frontend／adapter](docs/REGISTER_FRONTEND.md)：symbolic AXI4-Lite、instance CDC、retained-cookie frozen context，14個RTL情境與51個compiled cases通過；尚無實板base map／SDK transport、RX wire／phase metadata與整合CDC／timing資格，既有binary與finite gates維持。
 
-新增[RX metadata來源稽核／RXM1 Host候選](docs/RX_METADATA.md)：14份source pins、帶grid／packet identity的獨立格式與最多4-grid重組。27個unit cases、1,000個synthetic grids及保存RF bytes的Host構造header換序重組通過；沒有RTL producer／實體transport／RF ticks或phase資格，未接原native或解除finite gate。
+新增[RX metadata來源稽核／RXM1 Host候選](docs/RX_METADATA.md)：14份source pins、帶grid／packet identity的獨立格式與最多4-grid重組。27個unit cases、1,000個synthetic grids及保存RF bytes的Host構造header換序重組通過；Host證據本身不構成producer／實體transport／RF ticks或phase資格，未接原native或解除finite gate。
+
+另完成[RXM1隔離RTL producer](docs/RXM1_RTL.md)：兩bank accepted-event擷取、完整capture後封包化，現版24個SV情境／13grids／156包與Host逐byte核對，43 BRAM OOC resource synthesis及首grid後live XSim standby CLI stop通過。實際RX SOF／byte mapping、clock/reset／CDC、routed timing與RF資格仍未完成。

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Isolated RXM1 two-bank producer, saved bytes, Host codec; no board."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--standby-after-first',action='store_true')
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvlog','xelab','xsim']}
+simulation_kernels=[];compile_inputs=[]
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_SEQUENCE_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+simulations=[];oracle=None;input_pin=None
+try:
+ audit=load(project/'results/rx_metadata_source_001/RX_SOURCE_AUDIT.json');input_pin=audit['historical_raw'];raw=checked(input_pin,size=97440).read_bytes()
+ atomic_json(root/'SAVED_INPUT.json',dict(raw=input_pin,source_kind='SAVED_RF_BYTES_RTL_STIMULUS_NO_NEW_ACQUISITION'))
+ atomic_bytes(work/'saved_raw.hex',(''.join(f'{int.from_bytes(raw[i:i+8],"little"):016x}\n' for i in range(0,len(raw),8))).encode())
+ rtl=root/'source_archive/src/helix_isac/transport/rtl/rxm1_producer.sv';tb=root/'source_archive/tests/rtl/rxm1_producer_tb.sv'
+ files=[str(glbl),str(rtl),str(tb)];compile_inputs=[descriptor(Path(x)) for x in files]
+ execute('compile',[str(toolroot/'bin/xvlog'),'--sv','--work','work',*files])
+ for pin in compile_inputs:checked(pin)
+ top='rxm1_producer_tb';snap=top+'_sim'
+ execute('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','work.'+top,'work.glbl','--snapshot',snap])
+ kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+ script=root/'run.tcl';stage=root/'simulate'
+ stop_proc=('proc want_stop {} {\n'+
+  f' if {{[file exists {{{stage}/STOP_REQUEST.json}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{return 1}}\n'+
+  f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{\n'+
+  f'  set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f\n'+
+  '  if {[regexp {requested_host_monotonic_ns[^0-9]*([0-9]+)} $data -> ns] && $ns >= '+str(epoch)+'} {return 1}\n }\n return 0\n}\n')
+ hold=('  if {[get_value /rxm1_producer_tb/first_export_done] == 1} {\n'+
+  f'   set f [open {{{root}/STANDBY_READY.json}} w];puts $f {{{{"phase":"SIMULATION_STANDBY_AFTER_FIRST_COMPLETE_GRID","completed_export_observed":true}}}};close $f\n'+
+  '   for {set k 0} {$k < 3000} {incr k} {if {[want_stop]} {set stopped 1; break};after 20}\n   break\n  }\n') if a.standby_after_first else ''
+ atomic_bytes(script,(stop_proc+'set stopped 0\nfor {set n 0} {$n < 400} {incr n} {\n if {[want_stop]} {set stopped 1; break}\n run 100 us\n'+hold+
+  ' if {[get_value /rxm1_producer_tb/done] == 1} {break}\n}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
+ output=execute('simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+ if 'RESULT PASS rxm1_producer_tb' not in output:raise ValueError('SV did not complete; standby without stop is not PASS')
+ simulations.append(dict(top=top,scenarios=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M),tcl=descriptor(script)))
+ # The oracle runs the pinned current Host codec against actual RTL output,
+ # never reconstructing a missing header in Python.
+ from helix_isac.transport.rxm1 import Packet,Context,Assembler
+ for row in inputs:
+  if row['original']['path'].endswith('/transport/rxm1.py'):checked(row['original']);checked(row['archive'])
+ expected={0:[(1,1),(1,2),(1,3),(2,1),(2,2),(2,3),(2,4)],1:[(1,1),(1,2)],12:[(1,(1<<64)-1)],15:[(1,1)],16:[(1,0xffffffff),(1,0x100000000)]}
+ rows=[];packet_pins=[]
+ for unit in range(19):
+  datagrams=[];buffer=bytearray();beats=0
+  for line in (work/f'output_{unit:02d}.hex').read_text().splitlines():
+   word,last=line.split();buffer.extend(int(word,16).to_bytes(8,'little'));beats+=1
+   if int(last):datagrams.append(bytes(buffer));buffer.clear()
+  if buffer:raise ValueError('unterminated datagram in completed simulation')
+  want=expected.get(unit,[])
+  if len(datagrams)!=12*len(want):raise ValueError('unexpected packet denominator for unit '+str(unit))
+  source_rows=[line.split() for line in (work/f'input_{unit:02d}.hex').read_text().splitlines()]
+  sent=[tuple(int(x,16) for x in line.split()) for line in (work/f'sent_{unit:02d}.hex').read_text().splitlines()]
+  if sent!=want:raise ValueError('send receipt differs from actual frame identities')
+  for frame,(frame_epoch,sequence) in enumerate(want):
+   packets=[Packet.decode(x) for x in datagrams[12*frame:12*(frame+1)]]
+   context=Context(0x123456789abcdef0,frame_epoch,sequence)
+   if unit==0 and frame==1:context=Context(context.nonce,frame_epoch,sequence,flags=31,tick=0x100000009,sync_epoch=5,cfo_epoch=6,cpe_epoch=7,nco_epoch=8,clock_epoch=9,tick_hz_num=61440000,tick_hz_den=1,tick_domain=1)
+   if any(x.context!=context for x in packets):raise ValueError('RTL frozen context disagrees with expected first accepted token')
+   selected=source_rows[12180*frame:12180*(frame+1)]
+   if len(selected)!=12180 or any(int(row[3],16)!=255 or int(row[1])!=(i==0) or int(row[2])!=(i==12179) for i,row in enumerate(selected)):raise ValueError('input token/keep/last geometry')
+   source_bytes=b''.join(int(row[0],16).to_bytes(8,'little') for row in selected)
+   received=b''.join(x.payload for x in packets)
+   if received!=source_bytes:raise ValueError('RTL data changed')
+   assembler=Assembler(context.nonce,frame_epoch,first_sequence=sequence);events=[]
+   for now,wire in enumerate(reversed(datagrams[12*frame:12*(frame+1)])):events+=assembler.expire(now);events+=assembler.feed(wire,now)
+   if len(events)!=1 or events[0].raw!=source_bytes:raise ValueError('Host reorder failed on actual RTL packets')
+   target=root/'decoded'/f'UNIT_{unit:02d}_FRAME_{frame:02d}.bin';atomic_bytes(target,received)
+   for index,wire in enumerate(datagrams[12*frame:12*(frame+1)]):
+    path=root/'datagrams'/f'UNIT_{unit:02d}_FRAME_{frame:02d}_PACKET_{index:02d}.bin';atomic_bytes(path,wire);packet_pins.append(descriptor(path))
+   saved_scope=unit==0 and frame==4
+   if saved_scope and received!=raw:raise ValueError('saved raw changed in RTL')
+   rows.append(dict(unit=unit,frame=frame,epoch=frame_epoch,sequence=sequence,raw=descriptor(target),
+    source_kind='SAVED_RF_BYTES_THROUGH_ISOLATED_RTL' if saved_scope else 'SYNTHETIC_RTL_GRID',
+    timing_assertions=context.timing_assertions(),new_acquisitions=0,crc_evaluated=False))
+ if len(rows)!=13 or len(packet_pins)!=156:raise ValueError('grid/packet denominator mismatch')
+ oracle=dict(status='PASS',grids=rows,datagrams=packet_pins,complete_grids=13,packets=156,raw_bytes=13*97440,rf_operations=0)
+ atomic_json(root/'CROSS_LANGUAGE.json',oracle)
+except BaseException as error:
+ failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'RXM1_RTL_RECEIPT.json',dict(schema='HELIX_RXM1_RTL_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),
+  scope='isolated accepted-token tap / two-bank memory / AXIS packetizer; no actual RX/OFDM/ADC/UDP stack',failure=failure,
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),commands=commands,simulations=simulations,tools=tool_pins,
+  compile_inputs=compile_inputs,simulation_kernels=simulation_kernels,saved_input=input_pin,
+  trace_exports=[descriptor(x) for x in sorted(work.glob('*.hex'))]+([descriptor(work/'COUNTS.tsv')] if (work/'COUNTS.tsv').exists() else []),
+  oracle=descriptor(root/'CROSS_LANGUAGE.json') if oracle else None,
+  owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,full_cdc_qualified=False,routed_timing_qualified=False,
+  actual_grid_start_source_integrated=False,physical_transport_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,
+  native_live_binary_changed=False,original_native_limits_changed=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'RXM1_RTL_RECEIPT.json')
