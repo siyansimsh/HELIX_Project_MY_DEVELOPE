@@ -1210,3 +1210,19 @@ Eight SDK/firmware references and15 line anchors confirm no device write ACK and
 | [Host075 531/531 full regression](../results/HOST_NETWORK_TESTS_075.json) | PASS | 252 | `66670421a0e33f30ceff2dd855cb5eb91044a2908d55b7c112a5bd5b3f1e6fc4` |
 | [Register RPC source/process final audit](../results/REGISTER_RPC_FINAL_AUDIT_001.json) | PASS_HRC1_LOCALHOST_C_SERVICE_PHYSICAL_UNQUALIFIED | 80169 | `2d0499788950b47872ac39cc68e71b95daa62c860b9a6a70493fd3646060b4ef` |
 | [Current Host075 source seal](../results/register_rpc_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 213704 | `57823fb5fb91f19302ca3ddf9bb139ffb74dc42b78494787389c15343b27be3a` |
+
+## Control DMA metadata envelope and native dispatcher
+
+Reference DMA returns status without exact received length/peer, while legacy reply IP follows the latest UDP header. New isolated HRE1 capture:14 XSim scenarios;6 actual96-byte envelopes/576bytes through compiled C dispatcher/HRC1 and22 checks. Register backend remains a callback model. Fresh OOC427LUT/1020registers/zero blackboxes;27warnings and158input/269output bits without I/O delay preserved. No physical DMA/firmware/reply TX integration or routed timing. Host076534/534; no repeat of completed FFT/MAC/DSP/HRC24/RF, no original P3 DCP open. Details: [CONTROL_ENVELOPE.md](CONTROL_ENVELOPE.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [DMA control and mutable reply reference audit](../results/control_envelope_validation_001/DMA_CONTROL_REFERENCE_AUDIT.json) | REFERENCE_DMA_METADATA_AND_REPLY_BINDING_GAPS_CONFIRMED_DEPLOYED_UNKNOWN | 14768 | `fd9d4e8a55d42e67223a6d3f1e05ce1ffc1ff67683646d936d65ca944c2d0825` |
+| [Actual new control-envelope RTL and native C run](../results/control_envelope_001/CONTROL_ENVELOPE_RECEIPT.json) | PASS | 13934 | `75b5eaf5436eebd04e81810e6580d9ec0dd979ee3967aeca5ae2c81d2a8b6f5c` |
+| [Six actual RTL envelopes and22 native dispatcher checks](../results/control_envelope_001/CONTROL_ENVELOPE_QA.json) | PASS_RTL_ENVELOPES_AND_C_DISPATCH_CALLBACK_MODEL | 8836 | `8e017c11dd5c0527e01e122fd66ea8512d24445906fab34cf3a0578652afc7e4` |
+| [Single fresh envelope OOC mapping](../results/control_envelope_synth_001/CONTROL_ENVELOPE_RECEIPT.json) | PASS | 4073 | `1e6df86f60359ef94eb4b12771154b5030e1001d60f2ebb0a0aa5741856d0c13` |
+| [Envelope427 LUT/1020 registers no-blackbox resource result](../results/control_envelope_synth_001/CONTROL_ENVELOPE_SYNTH_QA.json) | RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED | 1584 | `11b07edc26faa95c898860a25c33b5c2471e6501ed79db4fd763fda3d73f3ef2` |
+| [Mapping warnings and input/output-delay limits retained](../results/control_envelope_validation_001/CONTROL_ENVELOPE_MAPPING_REVIEW.json) | RESOURCE_ONLY_WARNINGS_AND_IO_LIMITS_RETAINED | 5831 | `7f56d80e532567e5f475b5c1f4dc3bb91decc3e2e7aa2d66de9d6ea3d58920a9` |
+| [Host076534/534 full regression](../results/HOST_NETWORK_TESTS_076.json) | PASS | 252 | `90c7ca15f4a1a17dc607d6943ab1f5839e33808710da88093376975de7f3d15d` |
+| [Control envelope final source/process audit](../results/CONTROL_ENVELOPE_FINAL_AUDIT_001.json) | PASS_CONTROL_ENVELOPE_RTL_C_RESOURCE_PHYSICAL_UNQUALIFIED | 80018 | `cf901b81cdae9d74d47e487430964cb2838e11ede973a0e25186d6570e9402c5` |
+| [Current Host076 source seal](../results/control_envelope_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 221539 | `24c79516a140ec6632d7dcbb56ae6a1f9898a5f8b3424ae11378fc9e41081138` |

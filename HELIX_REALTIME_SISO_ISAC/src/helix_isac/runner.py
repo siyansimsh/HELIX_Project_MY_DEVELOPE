@@ -21,7 +21,8 @@ ENV_CONFIG='HELIX_ISAC_RTL_RUNNER_CONFIG'
 ENTRIES={'scripts/test-full-rx-path','scripts/test-full-rx-faults',
          'scripts/test-rxr1-control','scripts/synth-rxr1-control',
          'scripts/synth-full-rx-path','scripts/generate-fft-config-ip',
-         'scripts/test-fft-config','scripts/test-platform-mac','scripts/test-register-rpc','tests/runner_fixture.py'}
+         'scripts/test-fft-config','scripts/test-platform-mac','scripts/test-register-rpc',
+         'scripts/test-control-envelope','tests/runner_fixture.py'}
 
 
 def requested_stop(root: Path, epoch: int) -> bool:

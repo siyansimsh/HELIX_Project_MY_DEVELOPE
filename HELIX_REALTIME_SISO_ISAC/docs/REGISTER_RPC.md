@@ -52,3 +52,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-register-rpc \
 只允許fresh root；入口使用既有owned runner、persistent pause、source archive與matching parent wait。沒有新增live CLI stop測量；上述等待中stop是實際localhost callback觸發，不能稱為板卡停止驗證。
 
 下一步需要將候選接入可辨識build的firmware dispatch，核對DMA長度／peer／endpoint及deadline-capable bus primitive，再與actual P3 clock/reset、address allocation、BoardLease與deployment/session gates整合。ISQ1 C++ adapter尚未接此Python client；FCG1沒有device nonce/frozen bank的限制仍在。額外P3 query待明確授權，所有新板卡／RF／部署／NIC操作均未執行，continuous RF video與相干fan RD仍未完成。
+
+後續[Control metadata envelope](CONTROL_ENVELOPE.md)已將新RTL完整96-byte輸出接入portable C dispatcher，保留exact length／peer與明確reply tuple；尚未接原DMA/ASCII或實際TX，原SDK/實板/25ms限制保持。

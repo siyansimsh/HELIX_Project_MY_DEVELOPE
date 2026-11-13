@@ -6,6 +6,8 @@
 
 新增[HRC1 控制候選](docs/REGISTER_RPC.md)：已查明原SDK write無裝置ACK、read只有四bytes且預設timeout200ms。Portable C handler與Python明確lifetime／window／sequence的localhost互通24checks PASS，FCG1 configure/verify28筆、RXR1 open/PREPARE83筆與真實durable barriers完成；register值仍為callback models，未接firmware／實板或放寬25ms。
 
+後續[Control DMA metadata envelope](docs/CONTROL_ENVELOPE.md)已補上候選完整封包／peer契約：14個新RTL情境、6份actual envelopes／576bytes→C dispatcher的22checks通過；OOC427LUT／1020registers／黑盒0。原DMA/ASCII與shared UDP未改，尚未接實體length／peer reply routing或truthful bus backend。
+
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 
 恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。
