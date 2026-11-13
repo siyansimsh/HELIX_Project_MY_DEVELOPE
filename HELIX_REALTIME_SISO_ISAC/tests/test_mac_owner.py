@@ -32,7 +32,8 @@ class MacOwnerEvidenceTests(unittest.TestCase):
             r=load(root/'PLATFORM_MAC_RECEIPT.json');outer=load(root/'RUNNER_RECEIPT.json');config=load(checked(outer['config']))
             entry=descriptor(root/'source_archive/scripts/test-platform-mac')
             self.assertEqual((entry['sha256'],entry['size_bytes']),(config['entry']['sha256'],config['entry']['size_bytes']))
-            checked(config['manager']);self.assertEqual(outer['owned_processes_after'],[])
+            checked(dict(config['manager'],path=str(root/'source_archive/src/helix_isac/runner.py')))
+            self.assertEqual(outer['owned_processes_after'],[])
             for row in load(checked(r['source_archive']))['files']:
                 if Path(row['original']['path']).name in names:
                     checked(row['archive']);self.assertEqual(row['original']['sha256'],row['archive']['sha256'])

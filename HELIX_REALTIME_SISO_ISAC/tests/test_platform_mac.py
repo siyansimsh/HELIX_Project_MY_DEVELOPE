@@ -40,7 +40,8 @@ class PlatformMacEvidenceTests(unittest.TestCase):
         outer=load(self.root/'RUNNER_RECEIPT.json');config=load(checked(outer['config']))
         entry=descriptor(self.root/'source_archive/scripts/test-platform-mac')
         self.assertEqual((config['entry']['sha256'],config['entry']['size_bytes']),(entry['sha256'],entry['size_bytes']))
-        checked(config['manager']);self.assertEqual(outer['owned_processes_after'],[])
+        checked(dict(config['manager'],path=str(self.root/'source_archive/src/helix_isac/runner.py')))
+        self.assertEqual(outer['owned_processes_after'],[])
         for command in r['commands']:
             self.assertEqual(command['returncode'],0)
             self.assertEqual(load(checked(command['process']))['process_identity'],load(checked(command['terminal']))['process_identity'])

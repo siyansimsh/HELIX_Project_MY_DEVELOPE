@@ -29,3 +29,5 @@
 唯讀使用既有 `tools/helix_isac_demo/timing_audit.py`，94 chunks：parent transaction 中位數 3.216538 s（2.862304..6.850074），完整 UDP blocking receive 中位數 0.001014 s（0.000961..0.002335），首 socket→priming 中位數 0.701693 s，post-E1 中位數 0.090343 s。完整逐筆結果在 `results/HISTORICAL_HOST_TIMING_001.json`。
 
 這些是歷史 Host boundaries。不能由差值宣稱 RF airtime、PL starvation 或 kernel 根因。11/11 R1/R2 各 121,772-byte 檔案，acquisition 合計 165.359／174.992 s；以此分母計算的歷史 acquisition-only application rate 約 5.89／5.57 kbps，尚未含 batch decode／組裝及手動操作。現有 demo 不應宣稱 camera live fps。
+
+- P2-g：[HRC1 localhost控制候選](REGISTER_RPC.md)已核對原SDK/firmware缺少交易ACK，portable C＋Python24checks與FCG1/RXR1 callback-model owners完成；尚缺firmware dispatch、deadline-capable truthful bus backend與physical binding，25ms/native finite gates保持。

@@ -4,6 +4,8 @@
 
 後續[理想OFDM數值與同批JPEG](docs/FFT_NUMERIC_OFDM.md)已將已保存canonical grid經原FFT／MAC／Host／新鮮MATLAB解碼，3/3 CB與TB CRC PASS、TB與160×90 JPEG SHA相同；12actual wire/FCS、3banks及same-run raw核對，grid EVM0.1876%。原TX RTL／RF未模擬、沒有新camera或browser驗證；原assembler-method failure與0新simulation／decode的saved analysis分開保存。Host072完整523/523 PASS。
 
+新增[HRC1 控制候選](docs/REGISTER_RPC.md)：已查明原SDK write無裝置ACK、read只有四bytes且預設timeout200ms。Portable C handler與Python明確lifetime／window／sequence的localhost互通24checks PASS，FCG1 configure/verify28筆、RXR1 open/PREPARE83筆與真實durable barriers完成；register值仍為callback models，未接firmware／實板或放寬25ms。
+
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 
 恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。

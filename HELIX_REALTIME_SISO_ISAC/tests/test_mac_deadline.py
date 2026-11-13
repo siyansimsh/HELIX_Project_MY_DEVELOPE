@@ -22,7 +22,8 @@ class MacDeadlineEvidenceTests(unittest.TestCase):
                     self.assertEqual(p.read_bytes(),(PROJECT/p.relative_to(root/'source_archive')).read_bytes())
             outer=load(root/'RUNNER_RECEIPT.json');self.assertEqual(outer['status'],'PASS');self.assertEqual(outer['owned_processes_after'],[])
             config=load(checked(outer['config']));archived=root/'source_archive/scripts'/Path(config['entry']['path']).name
-            self.assertEqual(descriptor(archived)['sha256'],config['entry']['sha256']);checked(config['manager'])
+            self.assertEqual(descriptor(archived)['sha256'],config['entry']['sha256'])
+            checked(dict(config['manager'],path=str(root/'source_archive/src/helix_isac/runner.py')))
 
     def test_deadline_version_rechecks_mac_bytes_and_final_stop_on_two_windows(self):
         r=load(self.main/'PLATFORM_MAC_RECEIPT.json');self.assertEqual(r['status'],'PASS')

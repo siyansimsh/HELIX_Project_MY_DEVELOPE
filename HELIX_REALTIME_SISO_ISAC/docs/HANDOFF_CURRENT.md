@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T19:16:01.770456+08:00；狀態：**ACTIVE**；generation：`20261113T191601_8fa226b8`。
+更新：2026-11-13T19:33:56.147383+08:00；狀態：**ACTIVE**；generation：`20261113T193356_e6b6c4ab`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：一個canonical TB的ideal OFDM→原FFT/MAC→localhost→fresh MATLAB CRC/JPEG及523 Host tests完成；接續SDK/backend與physical candidate準備，P3 extra query待授權
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：ideal OFDM/full FFT-MAC/CRC-JPEG完成；HRC1 C/local UDP24checks與531 Host tests完成，接續firmware/bus/backend整合，P3 extra query待授權
 
 已完成：
 
@@ -265,6 +265,13 @@
 - 新鮮canonical MATLAB只接actual received raw＋public PHY/DMRS/PTRS，1次TB CRC及3/3 CB通過；decoded2688-byte TB SHA及原1305-byte JPEG SHA完全相同，Pillow解碼160x90。沒有reference TB/JPEG作decoder輸入，沒有新browser onload／RF或相干sensing claim。
 - ofdm_host001全部6tool processes均rc0，但Python誤呼叫FrameAssembler.accept而outer FAILED；原receipt與crc_evaluated=false保留，另存ACTUAL_DSP_STAGE_CORRECTION，實際MATLAB已完成1decoder／1TB／3CB，不能讀成零CRC。修正ingest後ofdm_host_analysis001僅saved completed-DSP分析PASS：零新simulation／decoder／CRC，獨立same-batch full-path分析PASS；不重跑已完成實驗。
 - 新增10項unit/artifact checks；Host072完整523/523 PASS，pre/post449sources一致。Final audit439prior unchanged／3改動／7新增，13matching owned waits、633registry皆STOPPED_WITNESSED／owned0；actual251control requests逐筆綁定。shared80／歷史6／protected3／P3-guard-native／inherited14posthashes保持，preimages UNKNOWN；新XSim2／decoder1／TB1／CB3，無新DCP open／synthesis／IP generation／RF／部署／板卡／NIC；完整goal ACTIVE。
+- Ideal OFDM／原FFT-MAC／actual received raw／fresh MATLAB TB-CRC-JPEG本機恢復commit 8a74a8191a7a36a9ef314acb52b251b7d892a115 已保存，19檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- SDK/bare-metal reference8份sources與15line anchors完成：writeReg只send無device ACK，readReg只有4bytes無request/address/AXI echo，socket預設200ms且無每筆absolute deadline；deployed firmware仍UNKNOWN，不能把SDK send success偽裝為AXI Reply。原SDK／firmware均未改，來源副本與SHA保存。
+- 新增隔離HRC1 portable C service＋Python Client：固定64-byte LE、instance/session/transaction/window/offset echo，logical FCG1/RXR1/ISQ1 offset access policy、truthful backend response／attempted-completed flags。無physical base、legacy fallback或RF API；Client只literal loopback、single actor、absolute25ms、poison後零I/O、stale／duplicate不收養、不重送uncertain write。
+- C handler以C11 strict warnings／UBSan實際編譯；現版register_rpc003的11C＋13actual localhost共24checks PASS、132actual server requests。FCG1 model owner configure/verify28筆與RXR1 frozen INFO/open/PREPARE83筆均完成，真實file/directory fsync barriers保存；bank值仍為callback models，不是RTL／新FPGA或CRC/RF，production25ms未合格。
+- Lost-write-ACK負向實際觀察backend一次、Host timeout及零重送；waiting stop／wrong echo／legacy4bytes／oversize／stale replies／AXI error等拒絕通過。send()例外也保留write uncertainty，補有零socket-admission physical-binding與mock send-boundary checks。C callback仍須自行遵守deadline，Host timeout不證明device取消或RF stop。
+- register_rpc001的23checks有兩個ERROR原位保留：FCG1完成19I/O但ready-observation fsync跨25ms而拒絕PASS，RXR1測試誤將raw bytes當Status；002改Status.decode並分開記owner完成與deadline拒絕，24PASS；003再修正send exception uncertainty且24PASS，沒有放寬native12TB/25ms或重跑舊FFT/MAC/RF。
+- Host073為531tests/3個historical manager current-path identity errors；改核對相同SHA/bytes的sealed historical runner，不改原收據。074保留522tests/1個本輪縮排import error，修正並語法檢查後Host075完整531/531 PASS。8新增unit/artifact checks；456sources pre/post一致，444prior unchanged／5改動／7新增，642registry皆STOPPED_WITNESSED／owned0，9新增owned waits。shared80／歷史6／protected3／原P3-guard-native／inherited14posthashes保持，preimages UNKNOWN；無新DCP／simulation／encoder/decoder/CRC／RF／部署／板卡／NIC；goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -666,6 +673,17 @@
 - Host regression072 523/523：PASS；`results/HOST_NETWORK_TESTS_072.json`
 - Ideal OFDM final source/process audit：PASS_IDEAL_OFDM_FFT_MAC_HOST_CRC_JPEG_PHYSICAL_UNQUALIFIED；`results/IDEAL_OFDM_FINAL_AUDIT_001.json`
 - Current Host072 source seal：PINNED；`results/fft_numeric_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- SDK and firmware control source audit：LEGACY_CONTROL_CANNOT_SUPPLY_REQUIRED_TRANSACTION_ACK；`results/register_rpc_validation_001/SDK_CONTROL_SOURCE_AUDIT.json`
+- First HRC1 run retained deadline/API failures：FAILED；`results/register_rpc_001/REGISTER_RPC_RECEIPT.json`
+- Second HRC1 run with explicit deadline outcomes：PASS；`results/register_rpc_002/REGISTER_RPC_RECEIPT.json`
+- Current HRC1 C service and actual localhost run：PASS；`results/register_rpc_003/REGISTER_RPC_RECEIPT.json`
+- Current C/local UDP 24 checks and model owner observations：PASS；`results/register_rpc_003/REGISTER_RPC_QA.json`
+- HRC1 scoped protocol and owner summary：PASS_SCOPED_LOCALHOST_REGISTER_PROTOCOL_PHYSICAL_UNQUALIFIED；`results/register_rpc_validation_001/REGISTER_RPC_SUMMARY.json`
+- Host073 retained historical manager path errors：FAIL；`results/HOST_NETWORK_TESTS_073.json`
+- Host074 retained indentation import error：FAIL；`results/HOST_NETWORK_TESTS_074.json`
+- Host075 531/531 full regression：PASS；`results/HOST_NETWORK_TESTS_075.json`
+- Register RPC source/process final audit：PASS_HRC1_LOCALHOST_C_SERVICE_PHYSICAL_UNQUALIFIED；`results/REGISTER_RPC_FINAL_AUDIT_001.json`
+- Current Host075 source seal：PINNED；`results/register_rpc_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 
 未完成與限制：
 
@@ -718,8 +736,9 @@
 - .gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
+- HRC1目前只有portable C handler與Python localhost callback-model owners，尚未接原bare-metal DMA/ASCII dispatch、physical endpoint/base allocation、truthful bounded bus R/B primitive或ISQ1 C++ backend。instance/session是service lifetime而非BOOT，不能由model ACK授予實板身份；C callback無法被handler搶先中斷，production25ms與device cancel/RF stop仍UNKNOWN，原SDK沒有可直接轉接的device write ACK。
 
-下一個安全動作：沿用已完成ideal OFDM/full FFT/MAC/same-batch MATLAB TB-JPEG及Host072/audit，不重跑已完成XSim/DSP/synthesis。接續追SDK實際command/reply與blocking callback deadline能力、explicit endpoint/backend binding與physical candidate必要的address/reset契約；實板base尚未配置。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才於新p3_boundary_query_003一次corrected query核對actual TX/RX/clock/reset/MAC。實板／部署／RF／NIC保留當次授權，native12TB/25ms不變，完整continuous RF video／visualization／相干fan RD尚未完成。
+下一個安全動作：沿用HRC1 actual003/Host075與既有ideal OFDM/FFT/MAC/DSP證據，不重跑已完成實驗。接續稽核bare-metal DMA實際length/peer/dispatch與PS→PL bus錯誤/deadline能力，準備隔離firmware接入契約及可回報真實R/B/uncertain-write的backend；不猜physical base、不用Xil_Out32返回偽造AXI ACK。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才在新p3_boundary_query_003一次corrected query核對actual TX/RX/clock/reset/MAC。實板／部署／RF／NIC保留當次授權，native12TB/25ms不變；完整continuous RF video／visualization／相干fan RD仍未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

@@ -15,8 +15,10 @@ def git(*args: str) -> str:
 
 def source_identity() -> dict:
     paths = [*PROJECT.glob('src/**/*.py'), *PROJECT.glob('src/**/*.m'), *PROJECT.glob('src/**/*.cpp'),
-             *PROJECT.glob('src/**/*.hpp'), *PROJECT.glob('web/*'), *PROJECT.glob('scripts/*'),
-             *PROJECT.glob('tests/*.py'), *PROJECT.glob('tests/**/*.cpp')]
+             *PROJECT.glob('src/**/*.hpp'), *PROJECT.glob('src/**/*.c'), *PROJECT.glob('src/**/*.h'),
+             *PROJECT.glob('web/*'), *PROJECT.glob('scripts/*'),
+             *PROJECT.glob('tests/*.py'), *PROJECT.glob('tests/**/*.cpp'),
+             *PROJECT.glob('tests/**/*.c'), *PROJECT.glob('tests/**/*.h')]
     for extension in ('sv','v','vhd','tcl'):
         paths.extend(PROJECT.glob('src/**/*.'+extension));paths.extend(PROJECT.glob('tests/**/*.'+extension))
     # The RX boundary tests execute these external reference inputs. Pin them in

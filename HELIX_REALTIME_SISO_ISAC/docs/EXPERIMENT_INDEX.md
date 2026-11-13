@@ -1192,3 +1192,21 @@ One saved canonical frequency grid was explicitly converted to ideal OFDM, passe
 | [Host regression072 523/523](../results/HOST_NETWORK_TESTS_072.json) | PASS | 252 | `b3b41257bb0cd3ea346cc477b47a5d53acd5d6f071102a6b96f012b1cecf1e82` |
 | [Ideal OFDM final source/process audit](../results/IDEAL_OFDM_FINAL_AUDIT_001.json) | PASS_IDEAL_OFDM_FFT_MAC_HOST_CRC_JPEG_PHYSICAL_UNQUALIFIED | 109640 | `c7dfd8faf987434fe7a526feb30a800aca422df8807695f561ae243ef8772ee1` |
 | [Current Host072 source seal](../results/fft_numeric_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 208341 | `470a568d3b6c7d23a902867bf3408443e6bf1cb4c188a1b0c0f9bc9873f6d53e` |
+
+## SDK control source audit and HRC1 localhost candidate
+
+Eight SDK/firmware references and15 line anchors confirm no device write ACK and four-byte read data without transaction/address/AXI identity. Portable C HRC1 service plus Python literal-localhost client:24 checks PASS;132 server requests; FCG1 model configure/verify28 and RXR1 model open/PREPARE83 transactions with real fsync. No deployed firmware integration/physical base/SDK or production25ms qualification. First23-case deadline/API errors and Host073/074 failures remain preserved; final Host075 is531/531. No new FFT/MAC simulation, encoder/decoder/CRC, DCP open, board/RF/deployment/NIC. Details: [REGISTER_RPC.md](REGISTER_RPC.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [SDK and firmware control source audit](../results/register_rpc_validation_001/SDK_CONTROL_SOURCE_AUDIT.json) | LEGACY_CONTROL_CANNOT_SUPPLY_REQUIRED_TRANSACTION_ACK | 13054 | `eb6d33a02fefaa1dd2c19b110fb841b7ea8ec6633a73d9aad1cc883aa0936fc8` |
+| [First HRC1 run retained deadline/API failures](../results/register_rpc_001/REGISTER_RPC_RECEIPT.json) | FAILED | 8134 | `3a8ee8b86c5eebd0aab6ade931c54a77348fd48819452313e42d4312482cbccc` |
+| [Second HRC1 run with explicit deadline outcomes](../results/register_rpc_002/REGISTER_RPC_RECEIPT.json) | PASS | 6493 | `6f11b5b70b1f005a3bc74a06686653fdda777883fd748771345bfb4508d0b7aa` |
+| [Current HRC1 C service and actual localhost run](../results/register_rpc_003/REGISTER_RPC_RECEIPT.json) | PASS | 6493 | `a0698ca00f515320701993766477a7375ed731a1defb7ca37d6f06d949c52ffd` |
+| [Current C/local UDP 24 checks and model owner observations](../results/register_rpc_003/REGISTER_RPC_QA.json) | PASS | 119927 | `f95dba373d23a335f449ae809601a49588347ab53854890f68c7c44b57d32887` |
+| [HRC1 scoped protocol and owner summary](../results/register_rpc_validation_001/REGISTER_RPC_SUMMARY.json) | PASS_SCOPED_LOCALHOST_REGISTER_PROTOCOL_PHYSICAL_UNQUALIFIED | 37425 | `11601318633ecf2a7a26b68b5cca990713cb34e5a738fbae0f54acce43d9a7d8` |
+| [Host073 retained historical manager path errors](../results/HOST_NETWORK_TESTS_073.json) | FAIL | 617 | `ea90e144907f425c0e193f8578b4d181e8d0419e0844ab6a4c825a4778d16cbc` |
+| [Host074 retained indentation import error](../results/HOST_NETWORK_TESTS_074.json) | FAIL | 306 | `1fd03559ebc02a9cffe0b9a55267a1a5b15b80668a1c6322147c656847b326d4` |
+| [Host075 531/531 full regression](../results/HOST_NETWORK_TESTS_075.json) | PASS | 252 | `66670421a0e33f30ceff2dd855cb5eb91044a2908d55b7c112a5bd5b3f1e6fc4` |
+| [Register RPC source/process final audit](../results/REGISTER_RPC_FINAL_AUDIT_001.json) | PASS_HRC1_LOCALHOST_C_SERVICE_PHYSICAL_UNQUALIFIED | 80169 | `2d0499788950b47872ac39cc68e71b95daa62c860b9a6a70493fd3646060b4ef` |
+| [Current Host075 source seal](../results/register_rpc_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 213704 | `57823fb5fb91f19302ca3ddf9bb139ffb74dc42b78494787389c15343b27be3a` |

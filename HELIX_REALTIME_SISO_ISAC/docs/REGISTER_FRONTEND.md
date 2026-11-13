@@ -70,3 +70,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-sequence-register-native \
 尚缺實際SDK transport／base map、現有top與reset tree整合、CDC constraints／analysis及routed timing、RX grid／datagram completeness／phase與sample ticks。XPM非同步clock模擬無法證明metastability或physical timing。逐word與batch transport能否滿足25ms仍UNKNOWN，不能據此放寬finite gate或宣稱continuous RF。
 
 現版`HOST_NETWORK_TESTS_041.json`為239/239 PASS；`ISQ_REGISTER_FINAL_AUDIT_002.json`核對291 registry rows均terminal、13 matching witnesses、6 source archives與201個目前source hashes。80 shared hashes、6歷史descriptors及原native binary核對未變；首版sandbox socket errors與兩個PASS版本均保留。收據SHA與分母見[EXPERIMENT_INDEX](EXPERIMENT_INDEX.md)。
+
+後續[HRC1 控制候選](REGISTER_RPC.md)補上portable C service與Python localhost具名交易、absolute deadline及write uncertainty；尚未接本C++ adapter或實板firmware/base map。原SDK write無device ACK，不能偽造AXI response；舊register證據身份不追補升級。
