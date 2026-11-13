@@ -33,3 +33,5 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 需要 RX FFT pilot 的共同 RF sample counter、grid／slot sequence、drop/overflow、sync lock/relock 與 NCO/reset/CFO/CPE phase epoch。若 fronthaul 沒有這些欄位，不能在 Host 用 UDP arrival 或 command timestamp 補造。metadata RTL 必須是隔離候選，先 simulation、CDC、timing 與現有回歸，然後另行授權部署與有界測量。
 
 正式連續 RF 提案尚未 ready，沒有可執行 RF 入口或 claim。本輪不以「完整本機權限」擴大 RF 授權。
+
+[RX_METADATA.md](RX_METADATA.md)已保存14份來源pins與RXM1 pure Host候選：最多4-grid重組，packet／grid換序、duplicate、partial及未觀察grid分開，RF tick／phase assertions不自動授予qualification。1,000個synthetic grids僅驗Host bounded reassembly；下一步需隔離RTL producer、真正accepted-grid身份、reset／overflow與Host wire一致性。

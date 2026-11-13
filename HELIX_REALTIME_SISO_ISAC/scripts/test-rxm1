@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Archived-source RXM1 unit cases and saved raw / synthetic header QA. No sockets."""
+from pathlib import Path
+import argparse,fcntl,hashlib,os,subprocess,sys,time,unittest
+p=Path(__file__).resolve().parents[1];sys.path[:0]=[str(p/'src'),str(p.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+
+
+def worker(root):
+    from helix_isac.transport.rxm1 import Context,Assembler,packetize,legacy_shape_assessment
+    class Records(unittest.TextTestResult):
+        def addSuccess(self,test):super().addSuccess(test);self.successes.append(test.id())
+        def __init__(self,*args,**kwargs):super().__init__(*args,**kwargs);self.successes=[]
+    suite=unittest.defaultTestLoader.discover(str(p/'tests'),pattern='test_rxm1.py')
+    result=unittest.TextTestRunner(verbosity=2,resultclass=Records).run(suite)
+    atomic_json(root/'UNIT_TESTS.json',dict(status='PASS' if result.wasSuccessful() else 'FAIL',tests_run=result.testsRun,
+        successes=result.successes,failures=[(t.id(),text) for t,text in result.failures],errors=[(t.id(),text) for t,text in result.errors],
+        source_kind='SYNTHETIC_RXM1_BYTES',hardware_accessed=False,rf_operations=0))
+    if not result.wasSuccessful():return 1
+    atomic_json(root/'BOUNDED_STREAM.json',sys.modules['test_rxm1'].LONG_STREAM_REPORT)
+    inputs=load(root/'QA_INPUT.json');audit=load(checked(inputs['source_audit']))
+    raw_pin=audit['historical_raw'];raw=checked(raw_pin,size=97440).read_bytes()
+    context=Context(0x123456789abcdef0,7,0x100000002) # Host model values, never historical RF metadata.
+    wires=packetize(raw,context);a=Assembler(context.nonce,context.epoch,first_sequence=context.sequence)
+    events=[];pins=[]
+    for i,w in enumerate(wires):
+        target=root/'datagrams'/f'PACKET_{i:02d}.bin';atomic_bytes(target,w);pins.append(descriptor(target))
+    for time_us,index in enumerate([11,0,7,3,2,10,1,6,4,9,8,5]):
+        events+=a.expire(time_us);events+=a.feed(wires[index],time_us)
+    assert len(events)==1 and events[0].raw==raw and events[0].raw_sha256==raw_pin['sha256']
+    recovered=root/'RECOVERED_SAVED_RAW.bin';atomic_bytes(recovered,events[0].raw)
+    atomic_json(root/'SAVED_RAW_WIRE_MODEL.json',dict(status='PASS',source_kind='SAVED_RF_BYTES_WITH_HOST_CONSTRUCTED_RXM1_HEADER',
+        source_audit=inputs['source_audit'],historical_result=audit['historical_result'],historical_raw=raw_pin,
+        reconstructed=descriptor(recovered),datagrams=pins,context_assertions=context.timing_assertions(),
+        model_nonce=context.nonce,model_epoch=context.epoch,model_sequence=context.sequence,
+        new_acquisitions=0,crc_evaluated=False,hardware_accessed=False,rf_operations=0))
+    chunks=[raw[i:i+8192] for i in range(0,len(raw),8192)]
+    pair=next((i,j) for i in range(11) for j in range(i+1,11) if chunks[i]!=chunks[j])
+    swapped=list(chunks);swapped[pair[0]],swapped[pair[1]]=swapped[pair[1]],swapped[pair[0]]
+    duplicate=list(chunks);duplicate[pair[1]]=duplicate[pair[0]]
+    variants=[]
+    for name,parts in [('equal_length_swap',swapped),('equal_length_duplicate',duplicate)]:
+        data=b''.join(parts);assessment=legacy_shape_assessment(map(len,parts));assert assessment['shape_complete']
+        assert hashlib.sha256(data).hexdigest()!=raw_pin['sha256'];target=root/(name+'.bin');atomic_bytes(target,data)
+        variants.append(dict(name=name,raw=descriptor(target),assessment=assessment))
+    atomic_json(root/'LEGACY_AMBIGUITY.json',dict(status='PASS',scope='offline byte mutation; no CRC or RF fault injection',
+        original=raw_pin,changed_packet_indices=list(pair),variants=variants,crc_evaluated=False,rf_operations=0))
+    return 0
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True)
+    ap.add_argument('--source-audit',type=Path,default=PROJECT/'results/rx_metadata_source_001/RX_SOURCE_AUDIT.json')
+    ap.add_argument('--worker',action='store_true',help=argparse.SUPPRESS);args=ap.parse_args();root=args.root.resolve()
+    if args.worker:return worker(root)
+    from helix_isac.checkpoint import source_identity
+    from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+    from helix_isac.cli import save_current
+    if root.exists() or not root.is_relative_to(PROJECT/'results') or tracked_processes():raise ValueError('fresh root and no owned actors required')
+    audit_pin=descriptor(args.source_audit.resolve(strict=True));audit=load(checked(audit_pin))
+    if audit['status']!='SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION':raise ValueError('explicit source audit required')
+    for row in audit['sources']:checked(row['original']);checked(row['archive'])
+    root.mkdir(parents=True);archives=[]
+    for name in source_identity():
+        if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+            source=REPO/name;target=root/'source_archive'/source.relative_to(PROJECT);atomic_bytes(target,source.read_bytes())
+            archives.append(dict(original=descriptor(source),archive=descriptor(target)))
+    atomic_json(root/'SOURCE_ARCHIVE.json',dict(files=archives));atomic_json(root/'QA_INPUT.json',dict(source_audit=audit_pin))
+    argv=[sys.executable,str(root/'source_archive/scripts/test-rxm1'),'--root',str(root),'--worker']
+    atomic_json(root/'COMMAND.json',dict(argv=argv,cwd=str(root)));epoch=time.monotonic_ns();record=None;code=None;failure=None
+    try:
+        with (root/'stdout').open('xb') as out,(root/'stderr').open('xb') as err:
+            with (PROJECT/'state/runtime/.operation.lock').open('a') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX)
+                marker=PROJECT/'state/runtime/STOP_ALL.json'
+                if (root/'STOP_REQUEST.json').exists() or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch:
+                    raise InterruptedError('stop before QA child admission')
+                child=subprocess.Popen(argv,cwd=root,stdout=out,stderr=err)
+                record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(root),kind='HOST_RX_METADATA_TEST',hardware_accessed=False)
+                registry=PROJECT/f'state/runtime/PROCESS_RXM1_{child.pid}_{epoch}.json'
+                atomic_json(root/'PROCESS.json',record);atomic_json(registry,record)
+            code=child.wait();publish_terminal(record,registry,returncode=code)
+        if code:raise RuntimeError('RXM1 worker failed')
+        for row in archives:checked(row['archive'])
+    except BaseException as error:failure=f'{type(error).__name__}: {error}'
+    products={name:descriptor(root/name) for name in ['UNIT_TESTS.json','BOUNDED_STREAM.json','SAVED_RAW_WIRE_MODEL.json','LEGACY_AMBIGUITY.json'] if (root/name).exists()}
+    stopped=isinstance(failure,str) and failure.startswith('InterruptedError:')
+    atomic_json(root/'RXM1_RECEIPT.json',dict(schema='HELIX_RXM1_QA_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+        command=descriptor(root/'COMMAND.json'),stdout=descriptor(root/'stdout') if (root/'stdout').exists() else None,
+        stderr=descriptor(root/'stderr') if (root/'stderr').exists() else None,source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),
+        python=descriptor(Path(sys.executable).resolve()),process=descriptor(root/'PROCESS.json') if record else None,
+        terminal=descriptor(root/'PROCESS_TERMINAL.json') if record else None,returncode=code,products=products,source_audit=audit_pin,
+        owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,rtl_producer_implemented=False,
+        physical_transport_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,native_binary_changed=False))
+    save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+    if failure and not stopped:raise RuntimeError(failure)
+    print(root/'RXM1_RECEIPT.json');return 0
+
+
+if __name__=='__main__':sys.exit(main())

@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Pin current RX source boundaries. Source observation is not deployment identity."""
+from pathlib import Path
+import argparse,sys
+p=Path(__file__).resolve().parents[1];sys.path[:0]=[str(p/'src'),str(p.parent)]
+from helix_isac.storage import REPO,PROJECT,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.processes import tracked_processes
+from helix_isac.cli import save_current
+ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True);a=ap.parse_args()
+root=a.root.resolve()
+if root.exists() or not root.is_relative_to(PROJECT/'results') or tracked_processes():raise ValueError('fresh subproject root and no owned actors required')
+root.mkdir(parents=True)
+# Exact inspected symbols/anchors, not a claim that arbitrary absent text proves
+# the absence of hardware elsewhere. Each full source copy is pinned too.
+specs=[
+ ('lib/streamer.cpp',['bool streamer::unpack_metadata','bool streamer::triggerRX','bool streamer::receive(std::vector','kMetadataTerminalBytes']),
+ ('include/streamer.h',['struct  slot_str','pre_ce_grid']),
+ ('lib/udp_transport.cpp',['datagram.index = fragment_index','clock_gettime(CLOCK_MONOTONIC','recvmsg(socket_, &message, MSG_TRUNC)','report.status = udp_receive_status::complete']),
+ ('include/udp_transport.h',['struct udp_datagram_record','struct udp_receive_report','monotonic_timestamp_ns']),
+ ('arm_baremetal_app/rx_driver.c',['void triggerRX','cmdArrgs[0].u/8','sendUDPcmd(UDP_CMD_ACK)','int enableRX']),
+ ('arm_baremetal_app/rfdc_driver.c',['int setNCOfreq','XRFdc_ResetNCOPhase']),
+ ('fpga/IP_REPO/stream_manager_1_0/hdl/packet_fragmentation.v',['localparam WAIT_TRIGGER','transfer_size_count>=transfer_size-1','state_w <= WAIT_TRIGGER','m_axis_tdata(m_axis_tdata)']),
+ ('fpga/IP_REPO/stream_manager_1_0/hdl/stream_manager_top.v',['packet_fragmentation_RX','transfer_size(ts_rx)','s_axis_tdata(s01_rf_axis_tdata)']),
+ ('fpga/IP_REPO/packetizer_RT/src/packetizer_top.vhd',['saveTimeVals <= R0_s(7)','--                when st5_SEND_TIME','--            b6_counterTimeStamp <=','m00_axis_tlast <=']),
+ ('fpga/IP_REPO/5G_TESTBED/SSB_v3_5G_IP/src/packet_sync.vhd',['syncIn  : in','b0_validIn <=','slotCounter <','m00_axis_tvalid <=']),
+ ('fpga/IP_REPO/5G_TESTBED/OFDM_DEMOD_V3_5G_IP/src/OFDM_demod_TOP_v3_wrp.vhd',['countSCOut : out std_logic_vector(11','countOFDMOut : out std_logic_vector(4','m00_axis_tlast <= b1_lastOut','s00_axis_tready <=']),
+ ('fpga/IP_REPO/5G_TESTBED/CFO_CORRECTION_5G_IP/src/CFO_correction.vhd',['angleIn_valid','reset => reset']),
+ ('fpga/HELIX.tcl',['OFDM_demod_TOP_v3_wr_0_countOFDMOut','SSB_TOP_v3_0_cfoOut','get_bd_pins CFO_correction_TOP_0/cfo_resetn']),
+ ('HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native/session_main.cpp',['rf_time','phase_epoch','STALE_DATA_BETWEEN_GRIDS'])]
+sources=[]
+for relative,anchors in specs:
+    source=REPO/relative;data=source.read_bytes();target=root/'source_archive'/relative;atomic_bytes(target,data)
+    lines=data.decode().splitlines();matches=[]
+    for anchor in anchors:
+        hits=[dict(line=i,text=line) for i,line in enumerate(lines,1) if anchor in line]
+        if not hits:raise ValueError('source anchor changed: '+relative+' '+anchor)
+        matches.append(dict(anchor=anchor,hits=hits))
+    sources.append(dict(original=descriptor(source),archive=descriptor(target),anchors=matches))
+baseline=load(PROJECT/'results/ISQ_REGISTER_FINAL_AUDIT_002.json')
+for pin in baseline['historical_descriptors_verified']:checked(pin)
+raw_result=baseline['historical_descriptors_verified'][2];result=load(checked(raw_result));checked(result['raw'])
+atomic_json(root/'RX_SOURCE_AUDIT.json',dict(schema='HELIX_RX_SOURCE_AUDIT_V1',status='SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION',
+ sources=sources,historical_result=raw_result,historical_raw=result['raw'],
+ findings=[
+ 'UDP report index is Host receive order, not an on-wire packet/grid identifier',
+ 'recv_exact_datagrams verifies source, shape, MSG_TRUNC and observed SO_RXQ_OVFL; equal-size swap/duplicate cannot be identified by shape alone',
+ 'streamer vector receive requests total bytes once but consumes each grid with its own tail shape; wire grid boundary is not validated',
+ 'fragmentation forwards 64-bit data and synthesizes datagram TLAST from MSS/transfer_size; source has no grid/packet header in this inspected path',
+ 'packetizer has time signals but timestamp counter process and SEND_TIME branch are commented; active output mux emits channel/power/noise/CFO/dummy terminal beat',
+ 'OFDM wrapper exports local SC/symbol counters and trigger marker; inspected path does not export monotonic RX grid sequence or RF sample ticks',
+ 'firmware setNCOfreq explicitly resets NCO phase; no on-wire NCO epoch exists in inspected packetizer path',
+ 'CFO numeric value is not a phase epoch; parser conversion hardcodes 240 kHz, so LOW/30 kHz scale is not qualified here',
+ 'packet_sync output is sync/valid gated; this source is not free-running ADC telemetry',
+ 'candidate RXM1 must be a separately integrated format; current SDK/native binary and BOOT remain unchanged'],
+ capabilities=dict(wire_rx_grid_identity='NOT_EXPORTED_IN_INSPECTED_PATH',wire_packet_identity='NOT_EXPORTED_IN_INSPECTED_PATH',
+  rf_sample_ticks='NOT_EXPORTED_IN_INSPECTED_PATH',sync_cfo_cpe_nco_epochs='NOT_EXPORTED_IN_INSPECTED_PATH',
+  current_board_source_identity='UNKNOWN',rx_drop_location='UNKNOWN'),
+ owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0))
+save_current('ACTIVE',next_action='RX source audit與RXM1 Host候選進行中；完成frozen source pins、saved raw bytes／synthetic headers QA及完整回歸，再保存本機恢復點。無實板map／RF ticks或phase資格，不接板卡、不改原native12TB／25ms。')
+print(root/'RX_SOURCE_AUDIT.json')

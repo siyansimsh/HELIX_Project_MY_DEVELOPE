@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T08:27:37.303061+08:00；狀態：**ACTIVE**；generation：`20261113T082737_67cdd8cd`。
+更新：2026-11-13T08:45:48.808526+08:00；狀態：**ACTIVE**；generation：`20261113T084548_345ab33f`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
@@ -124,6 +124,13 @@
 - context逐word失敗、staging／release三段失敗、missing ACK／frozen clock、full fault優先late、partial backend mask、reentry與generation replay拒絕；新request staging前清舊trace，Reader與backend masks分開
 - 版本保留：RTL001 13／5與002 14／6、CPP001 warning-as-error compile FAILED rc1／無binary、CPP002 40／003 48／004 51 cases；sandbox039十一個socket PermissionError與040／041各239 PASS分開，未覆寫失敗
 - 現版239/239 Host／localhost network PASS；291 registry rows均terminal、13matching witnesses、6 source archives、201 source hashes、80shared hashes與6歷史descriptors核對；原Reader／core／snapshot port／P3／guard／native binary／12TB／25ms未變，新RF／部署／板卡命令各0
+- Symbolic ISQ1 frontend／instance CDC／C++ adapter本機恢復commit 6a960a66c17bf1320c78f2a1f493e836e9265659 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- RX source audit保存14份實際sources／完整副本／line anchors；datagram index為Host receive order，length／source檢查無法辨識equal-size swap／duplicate；packetizer timestamp process與SEND_TIME branch被註解，當前部署身份仍UNKNOWN
+- 新增獨立RXM1 128-byte LE header／pure Host codec：nonce／RX epoch／grid seq／packet index、exact97440-byte grid／12 packets；tick／sync-CFO-CPE-NCO validity與unknown欄位分開，producer assertions不授予RF／phase資格
+- 新增single-actor bounded assembler：最多4 grids／389760 retained payload bytes、ordered delivery、partial／整grid未觀察／duplicate／retired-unverified分開；explicitexpire／close、first error／partial snapshot、跨32-bit與MAX64耗盡拒絕，不改舊wire或native gate
+- Archive-source worker27/27 unit cases通過；1000個synthetic grids／12000datagrams反序重組，retained payload峰值389760 bytes、結束0；不是process RSS／RF throughput或新acquisition；新增constructed counter耗盡時整批退休precheck，舊26-case版本保留
+- 保存歷史_004 raw＋Host構造RXM1 headers的12包換序重組，97440 bytes／SHA完全相同、tick與phase保持UNKNOWN，new acquisition／CRC evaluation各0；等長swap／duplicate raw形狀皆完整但SHA不同，未注入RF或指認歷史故障
+- 272/272完整Host／localhost network PASS；RXM1_FINAL_AUDIT_002核對14sources、201 prior source hashes未變、206目前source hashes、293registry rows均terminal、1matching QA witness／1source archive、80shared hashes與6歷史descriptors；原P3／guard／native binary不改，新RF／部署／板卡命令各0；前版audit001／271回歸保留
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -275,6 +282,18 @@
 - Register現版完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_041.json`
 - Register前版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ_REGISTER_FINAL_AUDIT_001.json`
 - Register現版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ_REGISTER_FINAL_AUDIT_002.json`
+- RX14份source audit：SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_metadata_source_001/RX_SOURCE_AUDIT.json`
+- RXM1 archived-source Host QA：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/RXM1_RECEIPT.json`
+- RXM1 26 unit cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/UNIT_TESTS.json`
+- RXM1保存RF bytes＋Host headers：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/SAVED_RAW_WIRE_MODEL.json`
+- RXM1 legacy shape限制：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/LEGACY_AMBIGUITY.json`
+- RXM1完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_042.json`
+- RXM1來源／歷史／process稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXM1_FINAL_AUDIT_001.json`
+- RXM1現版27 unit cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_002/UNIT_TESTS.json`
+- RXM1現版archived-source QA：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_002/RXM1_RECEIPT.json`
+- RXM1現版保存raw／Host headers：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_002/SAVED_RAW_WIRE_MODEL.json`
+- RXM1現版272項Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_043.json`
+- RXM1現版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXM1_FINAL_AUDIT_002.json`
 
 未完成與限制：
 
@@ -284,14 +303,16 @@
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- 多框RTL／FIFO／RFDC／CDC／routed timing未合格，wire無RF sample ticks／sequence／sync-CFO-CPE-NCO epoch；data-aided mapping／phase coherence／leakage-range校準／OTA video／fan RD與實測RF metrics未驗收
+- 多框RTL／FIFO／RFDC／CDC／routed timing未合格；RXM1 Host候選有identity／optional tick-phase欄位，但尚無RTL producer／實體wire或sample-clock與phase lineage。data-aided mapping／coherence／leakage-range校準／OTA video／fan RD及實測RF metrics未驗收
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 - C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
 - ISQ1 metadata cookie不隨TX soft reset清除；symbolic frontend現已提供coherent frozen last-cookie／core ACK nonce，實板binding與address map／transport尚未整合或合格。不能由Host clock或舊檔名猜測，也不授權RF或恢復舊TX狀態
 - Register adapter Trace保留backend raw／mask／batch replies，Reader receipt另有delivered mask；整合caller須合併保存，尚無durable實體transport receipt或blocking SDK callback deadline資格。AXI reset policy仍需核對實體reset tree
+- RXM1仍為pure Host候選，未接SDK sockets／native／Dashboard或實際producer。128-byte header使full UDP payload成8320 bytes，UDP stack／MTU／buffer與checksum資格待做；tick anchor到DMRS symbol2及sync／phase來源待核對；first_sequence實體bootstrap不存在，不能猜Host ordinal
+- RXM1 caller須在poll與feed前先expire並保存events；389760為4-grid retained payload，不是RSS或端到端memory peak，output queue仍需獨立有界。whole grid未觀察不等於12個UDP packets丟失，CRC與掉包位置仍未評估；timestamp及CFO scale的reference缺口未修改共用程式
 
-下一個安全動作：先唯讀稽核目前RX grid／datagram／packet邊界、drop／overflow及sync-CFO-CPE-NCO／sample-clock來源，保存精確source identity與metadata能力缺口，建立隔離wire契約與Host／RTL候選；缺失維持UNKNOWN，不由Host時間補造。Symbolic register單元已完成14 RTL／51 C++ cases及239回歸，待本機commit與恢復核對；不接板卡、不放寬native12TB／25ms或RF gates。
+下一個安全動作：依RX_METADATA.md建立隔離RTL packetizer／RX grid observer，從真正accepted-grid邊界產生RX nonce／epoch／sequence並凍結context；先做header／payload、backpressure／TLAST、reset／overflow及Host wire一致性，再處理sample／phase lineage與整合CDC／timing。RXM1 Host單元27 cases／1000 synthetic grids／272回歸已完成，待本機commit與恢復核對；無實體producer／SDK資格，不接板卡、不放寬12TB／25ms或RF gates。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

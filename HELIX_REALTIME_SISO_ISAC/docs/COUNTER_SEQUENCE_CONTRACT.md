@@ -37,3 +37,5 @@
 [ISQ1 sequence ABI](SEQUENCE_ABI.md)已新增32-word frozen TX snapshot、64-bit sequences與獨立soft-reset epoch。以SHA-pinned reference生成只增event taps的隔離wrapper，未改原sequential邏輯／working tree；XSim實際跑完20個P3 monitor握手frames，包含第16筆原nibbles回0但wide sequence仍為16。另有reset在途舊bank、新epoch、fault優先、wrong-cookie／busy／停鐘與constructed carry／飽和情境。
 
 這些是Host／component RTL evidence。沒有I/Q datapath、RX序號、RF sample ticks、phase epoch、integration CDC、routed timing或實板資格；目前原native執行檔仍讀D3 word與原finite gate。隔離[C++ snapshot reader／guard](SEQUENCE_NATIVE.md)已驗證shared25ms deadline／read failure／release／persist與first-error行為，尚無實際register transport。新增[symbolic register frontend／adapter](REGISTER_FRONTEND.md)已以14個RTL情境／51個compiled cases驗證staging、instance ACK與retained-cookie context；實板map／transport、RX wire metadata與整合資格仍缺，不能以此候選PASS直接放寬現有binary。
+
+另完成[RX metadata稽核／RXM1 Host契約](RX_METADATA.md)：目前length-only receive不能觀察equal-size swap／duplicate，wire identity仍需新producer。Host候選有64-bit RX epoch／sequence與packet index，有界缺失分類與unknown tick／phase；這不改寫當前wire或native counter gate。

@@ -704,3 +704,37 @@ RTL002共14情境、6個exports；CPP004為51 compiled cases，使用保存的�
 CPP001的strict-warning編譯失敗原位保留；CPP002的40、003的48 cases不升級成51。Sandbox039的11 errors均為socket PermissionError，完整log在validation002並由audit002 pin；040／041於允許localhost sockets的context各239/239 PASS，不覆寫失敗收據。
 
 最終audit002核對291 registry rows均terminal、13 matching child witnesses、6組source archives、201目前source hashes、80 shared hashes及6歷史descriptors；原Reader／core／snapshot port／reference／guard／native binary未變。工具與kernel／執行版本差異留存。尚缺實體map／transport、合併durable adapter trace、RX metadata、完整CDC／routed timing與RF資格；本單元未新增CLI stop測量。
+
+## 2026-11-13 RX source audit／RXM1 pure Host候選
+
+新格式與來源邊界見[RX_METADATA.md](RX_METADATA.md)。未改共用SDK／RTL／firmware或原native binary，沒有RTL producer、實板wire／RF time／phase資格。
+
+| 證據 | results相對路徑 | SHA-256 | bytes |
+|---|---|---|---|
+| 14份RX source與anchors稽核 | `rx_metadata_source_001/RX_SOURCE_AUDIT.json` | `f221755309304d355ef87551bcd392ffa1f8ce31423dcb33c391716b4f39f6ce` | 27729 |
+| Archived-source RXM1 QA | `rxm1_host_001/RXM1_RECEIPT.json` | `063cf6b5c86dfbc33f2639e23495b177d3397853cb861a0789b7d842984ba545` | 3318 |
+| 26個pure Host unit cases | `rxm1_host_001/UNIT_TESTS.json` | `3b5bad3621305042c2cfdec2340e3e03c03b83218d8a8a4ef45cc5a19c2a96a3` | 2516 |
+| 1000 grids／12000 datagrams有界model | `rxm1_host_001/BOUNDED_STREAM.json` | `a8fe2ebfe06c602ccd9f4fb57cde006040fe80a921a02310ca39d9d2020bb8f5` | 223 |
+| 保存RF raw＋Host構造header重組 | `rxm1_host_001/SAVED_RAW_WIRE_MODEL.json` | `a4e5020e94607539b58c06b0f2fe0abae6c3caff74be1726f4202763d3cc8f5d` | 4716 |
+| Legacy等長swap／duplicate限制 | `rxm1_host_001/LEGACY_AMBIGUITY.json` | `e1392cd5aaad4f3082fc590b1dc08e2202d39d0c74435d501337ea9d72b11448` | 1595 |
+| 271項Host／localhost network回歸 | `HOST_NETWORK_TESTS_042.json` | `36be52c145d014115d75744b71f59d720e9b2fdc951916fb3f1bccbe1366c759` | 252 |
+| RX source／wire／歷史／process稽核 | `RXM1_FINAL_AUDIT_001.json` | `4d233c674b9c42f9e03fa5aa0c3e2b0357029bb6ec5a73a94a44731aacdb91f6` | 65322 |
+
+Worker執行archive來源，26個unit tests全部PASS。synthetic 1000-grid model在四grid反序／封包反序下交付1000，retained payload峰值389760 bytes、結束0；此數字不是process RSS／真實UDP／RF吞吐率。
+
+歷史`_004` raw僅作保存bytes oracle；Host構造的RXM1 headers無RF tick／phase欄位。12包換序後仍為原97440 bytes／同一SHA，new acquisition與CRC evaluation各0。另兩份離線等長swap／duplicate bytes形狀完整但SHA不同，不宣稱歷史曾有此故障。
+
+完整271/271回歸；292 registry rows均terminal、1個matching QA child witness、14份RX source／anchors及1組執行archive核對。201 prior source hashes、80 shared hashes、6歷史descriptors、P3／guard／原native binary未變；目前206 source hashes。新RF／部署／板卡命令各0。新版002增加constructed counter耗盡的整批退休precheck，舊001與source archive保留。下一步為隔離RTL producer與Host wire一致性，不直接接既有top或放寬12TB／25ms。
+
+現版追加：
+
+| 證據 | results相對路徑 | SHA-256 | bytes |
+|---|---|---|---|
+| 27-case current QA | `rxm1_host_002/RXM1_RECEIPT.json` | `5a4779332dc9c53e3bca27005fb6979d2c43b1b5cdd09c0f3b8b955d50ed510a` | 3318 |
+| 27-case unit result | `rxm1_host_002/UNIT_TESTS.json` | `185d5b8a2ff13c221d8737086e08affcf10203b6954082ee1fb517f50e378ba6` | 2624 |
+| Current bounded model | `rxm1_host_002/BOUNDED_STREAM.json` | `a8fe2ebfe06c602ccd9f4fb57cde006040fe80a921a02310ca39d9d2020bb8f5` | 223 |
+| Current saved raw＋Host header model | `rxm1_host_002/SAVED_RAW_WIRE_MODEL.json` | `d891ed5089ba333b6a0e4021efc76d867a0fb94fc60ad5bf76eac84cb55277c8` | 4716 |
+| 272 Host／network | `HOST_NETWORK_TESTS_043.json` | `943435ff6bc335a657fae888d4759efd4259ddf3fdac02ad6171b38faa0e3910` | 252 |
+| Current source／history audit | `RXM1_FINAL_AUDIT_002.json` | `a12d804c86889f7e2f9da3b1a0787b65ab85177d33ed647f2b337c161b3b9ec1` | 65971 |
+
+目前為27 unit cases／272完整回歸／293 terminal registry rows；206 sources及201 prior hashes不變。001的26 cases／271回歸／292rows保留為前版，與002的source差異明列於audit002；沒有把舊收據補成新版。
