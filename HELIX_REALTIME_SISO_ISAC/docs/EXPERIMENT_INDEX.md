@@ -1226,3 +1226,24 @@ Reference DMA returns status without exact received length/peer, while legacy re
 | [Host076534/534 full regression](../results/HOST_NETWORK_TESTS_076.json) | PASS | 252 | `90c7ca15f4a1a17dc607d6943ab1f5839e33808710da88093376975de7f3d15d` |
 | [Control envelope final source/process audit](../results/CONTROL_ENVELOPE_FINAL_AUDIT_001.json) | PASS_CONTROL_ENVELOPE_RTL_C_RESOURCE_PHYSICAL_UNQUALIFIED | 80018 | `cf901b81cdae9d74d47e487430964cb2838e11ede973a0e25186d6570e9402c5` |
 | [Current Host076 source seal](../results/control_envelope_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 221539 | `24c79516a140ec6632d7dcbb56ae6a1f9898a5f8b3424ae11378fc9e41081138` |
+
+## Explicit-peer replies and reusable shared-MAC boundary
+
+Pinned HRE/C HRA outputs -> new native HRT packing -> reusable TX/legacy/RXM1 boundary -> original external MAC -> wire/FCS and literal-localhost bytes. Current003:17 scenarios,10 frames(7HRC/2constructed ARP/1saved synthetic RXM1),7payloads; saved analysis proves exact selected MAC input+FCS and whole-frame source tags. No fresh RPC/register backend/RX14/C22/HRC24/FFT/DSP/RF. Direct001 PASS and wrapper002 compile FAILED retained. OOC MAC external:1874CLB LUT/2618FF/4.5BRAM,0blackbox; original2037 LUT primitive label separately corrected without new synthesis.38warnings/173input/551output bits without I/O delay retained. Host078539/539. Details: [CONTROL_REPLY.md](CONTROL_REPLY.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [First direct reply-route wire fixture](../results/control_reply_001/CONTROL_REPLY_RECEIPT.json) | PASS | 21786 | `6ce18dd909017f46dc9c3553c5b6534aaf13d05aff39c212e5e4a00781774683` |
+| [Wrapper fixture net-declaration compile failure retained](../results/control_reply_002/CONTROL_REPLY_RECEIPT.json) | FAILED | 19029 | `cab0004775306772b7daca58240f9893aeab59dd8cb6e9f982459fec3c99780e` |
+| [Current reusable control/legacy/RXM1 reply boundary](../results/control_reply_003/CONTROL_REPLY_RECEIPT.json) | PASS | 22117 | `c6f01f3a974036ef922ddcf703bd6742bf027684da6e97cef0f70bb63769d4a1` |
+| [Pinned saved HRE/C HRA and native HRT input binding](../results/control_reply_003/CONTROL_REPLY_INPUT.json) | PREPARED_FROM_PINNED_SAVED_OUTPUTS | 11616 | `dec8b40d1a6ac6bb58b1d84aa25aa59a45bfe1a6fedc225e3531005993187bff` |
+| [Current17 scenarios/10wire FCS/7localhost payloads](../results/control_reply_003/CONTROL_REPLY_QA.json) | PASS_SAVED_C_REPLY_RTL_MAC_AND_LOCALHOST_BYTES | 8085 | `0d9d4faf875a739bdee077766c51e57340e79619d1916044b60a08955bd5e5b7` |
+| [Independent same-run whole-frame owners and MAC bytes](../results/control_reply_analysis_001/CONTROL_REPLY_WIRE_ANALYSIS.json) | PASS_SAME_RUN_WHOLE_FRAME_OWNERS_AND_MAC_BYTES | 4542 | `ccbfcbc78221f8404df53e4d8d8e89f1f08ec45980d2078f755bb45334939560` |
+| [Single reply boundary OOC with MAC external](../results/control_reply_synth_001/CONTROL_REPLY_RECEIPT.json) | PASS | 7391 | `957c6b51d8439cdb22a295fb86fb4d11658923fd034b489931209f2ce3404c86` |
+| [Original resource QA with LUT primitive count retained](../results/control_reply_synth_001/CONTROL_REPLY_SYNTH_QA.json) | RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED | 2215 | `c191a9bbb4b439a79a2f239ea2f4ad3713eeda1eab14d961d426ce4a0022a00f` |
+| [Saved mapping utilization-table accounting correction](../results/control_reply_mapping_analysis_001/CONTROL_REPLY_SYNTH_QA.json) | RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED | 2911 | `cf633c1668931645dac39520cc336bf6c8476f92f499af8475ed581c05e7502f` |
+| [Mapping warning and I/O constraints review](../results/control_reply_validation_001/CONTROL_REPLY_MAPPING_REVIEW.json) | RESOURCE_REPORT_ACCOUNTING_CORRECTED_ORIGINAL_QA_RETAINED | 9711 | `4aea73c00824a8a1cd983ad6456e7ee331f877cb24d46d9fffee7e34ea19f5dd` |
+| [Host077539/539 before mapping label correction](../results/HOST_NETWORK_TESTS_077.json) | PASS | 252 | `c25186a5d281745c4b26608868a91fdcf82a2e1073e8484b67b298e92be1b771` |
+| [Final Host078539/539 after mapping label correction](../results/HOST_NETWORK_TESTS_078.json) | PASS | 252 | `c25186a5d281745c4b26608868a91fdcf82a2e1073e8484b67b298e92be1b771` |
+| [Reply boundary final source/process audit](../results/CONTROL_REPLY_FINAL_AUDIT_001.json) | PASS_REUSABLE_REPLY_BOUNDARY_WIRE_OOC_PHYSICAL_UNQUALIFIED | 86800 | `26083bff35fa8cdb5c3d3e3a8d805e721edaaeedd72445273a95ee97c99738f3` |
+| [Current Host078 source seal](../results/control_reply_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 229094 | `f59865900a1d131c53255d92448e52b4de02da9804417516c5ec1ddc517f4377` |

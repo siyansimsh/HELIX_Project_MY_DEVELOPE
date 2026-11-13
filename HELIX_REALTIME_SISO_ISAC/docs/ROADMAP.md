@@ -33,3 +33,5 @@
 - P2-g：[HRC1 localhost控制候選](REGISTER_RPC.md)已核對原SDK/firmware缺少交易ACK，portable C＋Python24checks與FCG1/RXR1 callback-model owners完成；尚缺firmware dispatch、deadline-capable truthful bus backend與physical binding，25ms/native finite gates保持。
 
 - P2-h：[Control metadata envelope](CONTROL_ENVELOPE.md)已完成14RTL情境、6份actual96-byte envelope至C dispatcher的22checks與OOC427LUT/1020FF；尚缺實際header/legacy routing、DMA actual length/cache、explicit reply TX與bounded truthful bus backend，physical P3/SDK整合未合格。
+
+- P2-i：[Explicit-peer control reply](CONTROL_REPLY.md)可重用三來源MAC boundary完成17情境/10wire FCS/7localhost reply bytes及OOC表列1874CLB LUT/2618FF/4.5BRAM，原2037 LUT primitive欄位另存計帳更正；仍缺actual DMA/firmware/bus deadline與fresh RPC/P3整板整合。

@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T19:52:42.324616+08:00；狀態：**ACTIVE**；generation：`20261113T195242_61d7fcb3`。
+更新：2026-11-13T20:22:10.041777+08:00；狀態：**ACTIVE**；generation：`20261113T202210_de3c4daf`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：Control metadata RTL→C dispatcher14/22checks與OOC/534 Host tests完成；接續explicit reply TX/firmware/bus整合，P3 extra query待授權
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：reusable explicit-peer reply/MAC candidate17情境/10wire/7localhost/OOC及539 Host tests完成；接續truthful bounded bus/firmware/fresh RPC整合，P3 extra query待授權
 
 已完成：
 
@@ -278,6 +278,13 @@
 - control_envelope001首輪14XSim情境PASS，3instances共6actual envelopes/576bytes逐byte符合獨立oracle；header在capture後變動不改tuple，sparse-valid/timeout/short-long/keep/user/peer/magic/carry/MAX64均核對。實際RTL bytes交compiled portable C dispatcher/HRC1，22checks PASS，exact received96/peer/sequence先於backend，duplicate/invalid零重複effect，sendfailure poison與explicit reply tuple保存；register backend仍callback model，無實板bus。
 - control_envelope_synth001只做一次fresh OOC，427LUT/1020registers/黑盒0/無BRAM-DSP；不重跑14scenario/22C/舊HRC24。27warnings含6output initializer警告、158input/269output bits無I/O delay保存，powerup/physical reset/clock/CDC/timing未合格，未place/route或讀原P3 DCP。Actual simulation與新增synth-only entry版本分開封存。
 - Host076完整534/534 PASS，新增3個artifact checks，pre/post465sources一致；Final audit455prior unchanged/1明示runner entry改動/9新增、8matching owned waits、650registry均STOPPED_WITNESSED/owned0。shared80/歷史6/protected3/P3-guard-native/inherited14posthashes維持，preimages UNKNOWN；新component XSim1/OOC1，舊FFT-MAC/encoder/decoder/CRC/HRC24均未重跑，新RF/部署/板卡/NIC各0，完整goal ACTIVE。
+- Control envelope RTL／actual96-byte exports／C dispatcher／OOC本機恢復commit 5fd36d7510e3a2f87f01f9156b4a4a05f84a0157 已保存，18檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增pure native HRT1 packer：固定96-byte reply frame帶明確peer/local ports/capture seq與原64-byte HRA1，沒有register/send/retry/DMA ACK。沿用6份pinned actual HRE1與saved C reply逐筆綁nonce/session/transaction/window/offset/tuple；另1份constructed tuple＋保存C error payload，backend status6保持，不算成功register transaction。沒有新register backend invocation或原RX14/C22/HRC24/FFT/DSP重跑。
+- 新增完整HRT1 TX parser與control_legacy_arbiter：收齊frame後核peer/sequence/layout再送payload，bad trusted TX格式或missing-LAST停control admission，MAX64不wrap。HRC/legacy整框合成non-RXM1 lane，既有RXM1 owner保留XGMII TERM completion；新control_reply_mac_candidate可重用，MAC在外部且只有一個MAC input cut，沒有第二個MAC/PS/DMA/PHY。
+- control_reply003實際candidate hierarchy通過17RTL情境（4wire fixtures＋13parser negatives）；current run共10actual wire/FCS：7HRC replies＋2constructed ARP＋1saved synthetic RXM1 packet。IP/UDP tuple/checksum與相應C HRA bytes完全一致，7payload經literal localhost relay核對；不是同筆fresh live RPC、physical endpoint或25ms資格。primary非時間近似的source order為RXM1/ARP/HRC/ARP/HRC，HRC payload LAST早於actual final TERM。
+- 新增saved same-run MAC input/wire分析：每frame source tag不變，actual XGMII逐byte等於所選MAC input加FCS，所有TERM晚於其ingress LAST；零新增simulation/packing/network relay。版本001 direct fixture PASS；002整理wrapper時net declaration順序compile FAILED/無XSim，收據保留；003現版wrapper PASS，source/method版本分開封存。各新wire root有7packing＋5invalid拒絕，未執行register backend。
+- control_reply_synth001只對可重用boundary/shared serializers做一次OOC，MAC外接、黑盒0/DSP0；Vivado utilization表1874CLB LUT=1792logic+82memory、2618registers、4.5BRAM。原QA的lut2037為primitive count，另存mapping analysis更正欄位，不修改原QA/DCP/收據，不重跑synthesis。38warnings含6舊boundary output initializer，173input/551output bits無I/O delay及HD.CLK_SRC未設保留，physical powerup/reset/timing未合格。
+- Host077與最終078均539/539 PASS；078在mapping欄位更正後pre/post476sources一致，新增5unit/artifact checks。Final audit464prior unchanged/1runner entry改動/11新增，20新增owned waits、670registry均STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，preimages UNKNOWN。新control wire XSim2/compile-only failure1/OOC1，無新PHY encoder/decoder/CB-TB CRC/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -699,6 +706,20 @@
 - Host076534/534 full regression：PASS；`results/HOST_NETWORK_TESTS_076.json`
 - Control envelope final source/process audit：PASS_CONTROL_ENVELOPE_RTL_C_RESOURCE_PHYSICAL_UNQUALIFIED；`results/CONTROL_ENVELOPE_FINAL_AUDIT_001.json`
 - Current Host076 source seal：PINNED；`results/control_envelope_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- First direct reply-route wire fixture：PASS；`results/control_reply_001/CONTROL_REPLY_RECEIPT.json`
+- Wrapper fixture net-declaration compile failure retained：FAILED；`results/control_reply_002/CONTROL_REPLY_RECEIPT.json`
+- Current reusable control/legacy/RXM1 reply boundary：PASS；`results/control_reply_003/CONTROL_REPLY_RECEIPT.json`
+- Pinned saved HRE/C HRA and native HRT input binding：PREPARED_FROM_PINNED_SAVED_OUTPUTS；`results/control_reply_003/CONTROL_REPLY_INPUT.json`
+- Current17 scenarios/10wire FCS/7localhost payloads：PASS_SAVED_C_REPLY_RTL_MAC_AND_LOCALHOST_BYTES；`results/control_reply_003/CONTROL_REPLY_QA.json`
+- Independent same-run whole-frame owners and MAC bytes：PASS_SAME_RUN_WHOLE_FRAME_OWNERS_AND_MAC_BYTES；`results/control_reply_analysis_001/CONTROL_REPLY_WIRE_ANALYSIS.json`
+- Single reply boundary OOC with MAC external：PASS；`results/control_reply_synth_001/CONTROL_REPLY_RECEIPT.json`
+- Original resource QA with LUT primitive count retained：RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED；`results/control_reply_synth_001/CONTROL_REPLY_SYNTH_QA.json`
+- Saved mapping utilization-table accounting correction：RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED；`results/control_reply_mapping_analysis_001/CONTROL_REPLY_SYNTH_QA.json`
+- Mapping warning and I/O constraints review：RESOURCE_REPORT_ACCOUNTING_CORRECTED_ORIGINAL_QA_RETAINED；`results/control_reply_validation_001/CONTROL_REPLY_MAPPING_REVIEW.json`
+- Host077539/539 before mapping label correction：PASS；`results/HOST_NETWORK_TESTS_077.json`
+- Final Host078539/539 after mapping label correction：PASS；`results/HOST_NETWORK_TESTS_078.json`
+- Reply boundary final source/process audit：PASS_REUSABLE_REPLY_BOUNDARY_WIRE_OOC_PHYSICAL_UNQUALIFIED；`results/CONTROL_REPLY_FINAL_AUDIT_001.json`
+- Current Host078 source seal：PINNED；`results/control_reply_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 
 未完成與限制：
 
@@ -751,10 +772,11 @@
 - .gen檢查未解license的舊收據保留為歷史時間點；新SD-FEC診斷及原pinned P3 open已成功，原失敗唯一根因仍UNKNOWN。實際接點query的Tcl型別錯誤與license分開，修正diff備妥；未獲額外一次唯讀open授權前，不自動重試或把offline mock當actual邊界。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- HRC1已有portable C/localhost owners，後續獨立RTL96-byte metadata envelope→C dispatcher及explicit reply tuple/OOC亦完成；仍未接原bare-metal DMA/ASCII/header routing/legacy仲裁、實際TX目的tuple、physical base/endpoint或ISQ1 C++ backend。instance/session是service lifetime非BOOT；C callback仍須自行守deadline，原SDK無device write ACK，production25ms/device cancel/RF stop UNKNOWN。
+- HRC1已有portable C/localhost owners、HRE1 capture/dispatcher及HRT1 explicit-peer TX/legacy/RXM1 shared-MAC boundary候選，actual saved-output wire/localhost/OOC已核對；仍未接原bare-metal DMA/ASCII/header routing、實際TX tuple、physical base/endpoint或ISQ1 C++ backend。未驗證同筆fresh Host request完整往返，C backend仍model/保存輸出，service lifetime非BOOT，原SDK無device write ACK，production25ms/device cancel/RF stop UNKNOWN。
 - Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
+- Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedback需actual P3確認；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
 
-下一個安全動作：沿用Control envelope001/OOC001/Host076及先前HRC1/ideal OFDM證據，不重跑已完成實驗。接續設計帶明確peer tuple的HRC reply TX path/legacy routing契約，讓reply不依賴最近RX header；再處理實際DMA length/cache與可回報真實R/B/uncertain-write的deadline backend。Physical clock/reset/地址配置與firmware build未合格，不猜base、不以Xil_Out32返回偽造AXI ACK。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才在新p3_boundary_query_003一次corrected query核對actual TX/RX/clock/reset/MAC。新板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。
+下一個安全動作：沿用Reply003/saved wire analysis/OOC/corrected mapping/Host078與既有HRC/ideal PHY成果，不重跑已完成實驗。接續設計PS→PL transaction proxy/coherent R-B completion或可等價回報真實response與uncertain-write的bounded backend，讓C service不再依靠callback model；並追實際DMA length/cache/error/explicit reply TX與同筆fresh RPC，未配置physical base，不以Xil_Out32返回偽造AXI ACK。額外一次P3唯讀query仍待使用者明確授權，未授權不open；若授權才在新p3_boundary_query_003一次corrected query核對actual TX/RX/clock/reset/MAC。新板卡/部署/RF/NIC保留當次授權，native12TB/25ms不變，完整continuous RF video/visualization/相干fan RD未完成。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

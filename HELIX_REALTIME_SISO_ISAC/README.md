@@ -8,6 +8,8 @@
 
 後續[Control DMA metadata envelope](docs/CONTROL_ENVELOPE.md)已補上候選完整封包／peer契約：14個新RTL情境、6份actual envelopes／576bytes→C dispatcher的22checks通過；OOC427LUT／1020registers／黑盒0。原DMA/ASCII與shared UDP未改，尚未接實體length／peer reply routing或truthful bus backend。
 
+新增[explicit-peer reply/MAC候選](docs/CONTROL_REPLY.md)：可重用HRC/legacy/RXM1三來源boundary已通過17情境、10wire/FCS與7localhost payloads；沿用pinned C回覆，未執行新register backend。OOC表列1874CLB LUT／2618registers／4.5BRAM，MAC外接；同筆live RPC、firmware/DMA及實體clock/reset仍待完成。
+
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 
 恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。

@@ -53,3 +53,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-control-envelope --synth-only \
 入口使用owned runner、persistent pause、source archive與parent matching wait。synthesis在自然phase邊界檢查stop；此單元沒有新增live CLI stop資格。新RF／部署／板卡命令／NIC變更／CRC evaluation均0。
 
 下一步仍需接實際header routing與legacy仲裁、DMA actual length/cache ownership、帶明確目的tuple的TX path，以及deadline-capable truthful bus backend；再與P3 actual clock/reset／地址配置、firmware build identity及當次板卡授權整合。額外P3 query仍待明確授權。完整continuous RF video、single-RX visualization及相干fan RD均未完成。
+
+後續[explicit peer控制回覆與共用MAC boundary](CONTROL_REPLY.md)已將pinned C回覆包成HRT1，接新TX parser/shared serializers/legacy仲裁與既有RXM1 owner，actual XGMII/localhost bytes已核對；實際DMA/firmware、同筆fresh RPC與實體P3整合尚未完成。
