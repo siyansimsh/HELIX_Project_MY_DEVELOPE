@@ -1645,3 +1645,21 @@
 2026-11-14T01:46:04.403539+08:00 [20261114T014604_6f1af5f7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014604_6f1af5f7/CHECKPOINT.json
 
 2026-11-14T02:49:45.996175+08:00 [20261114T024945_93cf8513] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T024945_93cf8513/CHECKPOINT.json；ASCII001 original Fortify abort specificity failure retained=FAILED；ASCII002 original negatives valid but LSan ptrace blocked retained=FAILED；ASCII003 original ASan negatives and strict isolated candidate execution=PASS；Four original memory violations 14command46checks10000byteinputs six savedPS=PASS_ISOLATED_ASCII_LENGTH_AND_GRAMMAR；Actual source recv status-only missing BSP and length contract=SOURCE_OBSERVATIONS_NOT_DEPLOYED_IDENTITY；Host092586nonnetwork PASS eleven restricted socket errors retained=FAIL；Host093 same581source localhost HTTP TLS elevenofeleven PASS=PASS；Current581source archives with original command references=PINNED；其餘 1 筆見本世代 checkpoint
+
+2026-11-14T02:51:00.465290+08:00 [20261114T025100_183852bf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025100_183852bf/CHECKPOINT.json
+
+2026-11-14T02:51:00.693915+08:00 [20261114T025100_13fb17d0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025100_13fb17d0/CHECKPOINT.json
+
+2026-11-14T02:58:22.656051+08:00 [20261114T025822_38f4030f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025822_38f4030f/CHECKPOINT.json
+
+2026-11-14T02:58:37.181221+08:00 [20261114T025837_79efa169] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025837_79efa169/CHECKPOINT.json
+
+2026-11-14T02:58:37.648570+08:00 [20261114T025837_fa3389fa] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025837_fa3389fa/CHECKPOINT.json
+
+2026-11-14T02:59:24.037655+08:00 [20261114T025924_f238358f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025924_f238358f/CHECKPOINT.json
+
+2026-11-14T02:59:56.732264+08:00 [20261114T025956_ce7882ff] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025956_ce7882ff/CHECKPOINT.json
+
+2026-11-14T02:59:57.962660+08:00 [20261114T025957_6a6f3625] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T025957_6a6f3625/CHECKPOINT.json
+
+2026-11-14T03:08:38.605414+08:00 [20261114T030838_b30ce760] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261114T030838_b30ce760/CHECKPOINT.json；LegacyControl001 declaration order compile failure retained=FAILED；LegacyControl002 same-run MAC duplex and real C actor execution=PASS；Nine event ACKs six PS two HRE one router fault and pending HRT=PASS_SAME_RUN_MAC_ASCII_AND_C_ROUTER_FAULT；Fresh C callbacks127 one real register transaction zero TXcomplete=PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；Independent accepted trace bytes and ACK cycle identity accounting=PASS_INDEPENDENT_ACCEPTED_TRACE_EVENT_ACK_BYTES；Native binary pinned in QA and future receipt-only field change=PINNED_WITHOUT_REWRITING_ACCEPTED_RECEIPT；Base component template C flags scoped against composite proof=CORRECTION_WITHOUT_MUTATING_ORIGINAL_OUTPUTS；Host094 new trace-reader and receipt-field failures retained=FAIL；其餘 3 筆見本世代 checkpoint

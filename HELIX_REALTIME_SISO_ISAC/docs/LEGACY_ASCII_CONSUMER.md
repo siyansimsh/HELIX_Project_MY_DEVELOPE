@@ -1,5 +1,7 @@
 # Legacy ASCII 命令 consumer
 
+後續[同次MAC／C整合](LEGACY_CONTROL_EVENTS.md)已完成新6筆PS、2筆HRE及router fault交付；本文件的6筆保存重播維持原scope，實際firmware/DMA與返程TX仍未接。
+
 隔離候選 `legacy_ascii_candidate.c/h` 與 `legacy_ascii_dispatch.c` 已完成 Host sanitizer 驗證。原 `arm_baremetal_app`、共用 library、RTL 與 routed DCP 沒有修改。這是接回原命令 consumer 的一個步驟；實際 DMA／firmware 與同次 router fault→C 送達仍未完成。
 
 ## 原來源與觀察

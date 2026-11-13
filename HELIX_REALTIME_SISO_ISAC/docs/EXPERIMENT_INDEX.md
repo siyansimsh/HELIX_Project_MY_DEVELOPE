@@ -1448,3 +1448,21 @@ Original known/unknown commands overrun cmdtab; long/no-NUL inputs confirmed sep
 | [Host093 same581source localhost HTTP TLS elevenofeleven PASS](../results/HOST_NETWORK_TESTS_093.json) | PASS | 278 | `1d02b3d03de3efd53064b6981e018cd879ae7a0f8d87e4278e1c2f3f52d4bdd2` |
 | [Current581source archives with original command references](../results/ascii_consumer_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 435361 | `4fd534be05dc042ca07710b28ec5d79d5e5d6a0526fc41e7cd585a38ff1def13` |
 | [ASCII sourceprocessscope audit protected original files](../results/ASCII_CONSUMER_FINAL_AUDIT_001.json) | PASS_ASCII_HOST_STUBS_AND_SAVED_PS_REPLAY | 96343 | `f642808d33894a4e41109e173fd967f518ef6e425a1bade3caa447efa288f98b` |
+
+## Same-run legacy MAC and C event delivery
+
+New MAC/SM/C execution:9eventACKs/6freshPS/2freshHRE/1routerfault,127freshRTLcallbacks/1originalregisterwrite/1pendingHRT/0TXcompletion. Fault after2PS continues; each1553upload/113constructedreturn exact. Host095604/604/current586pins/820terminal. 001compileFAIL and Host094reader failures retained; direct library pin and base-template scope clarified without changing002. Actual FW/DMA/IRQ/returnTX/physical/25ms/RF unqualified. [Details](LEGACY_CONTROL_EVENTS.md).
+
+| Evidence | Status/scope | Bytes | SHA-256 |
+|---|---|---:|---|
+| [LegacyControl001 declaration order compile failure retained](../results/legacy_control_001/LEGACY_RX_RECEIPT.json) | FAILED | 62170 | `66a9623f129b25d8320a88f50c1faf3c05a2e8e3c261a3fa1d6a016bdb6b3216` |
+| [LegacyControl002 same-run MAC duplex and real C actor execution](../results/legacy_control_002/LEGACY_RX_RECEIPT.json) | PASS | 74370 | `fbd1aa04060f2ca1e59c47e7526671d98e97b1f820e3238e9f1b0c311f839364` |
+| [Nine event ACKs six PS two HRE one router fault and pending HRT](../results/legacy_control_002/LEGACY_CONTROL_QA.json) | PASS_SAME_RUN_MAC_ASCII_AND_C_ROUTER_FAULT | 2979 | `b799dece035ecb848f1351909dba5c7f0e76a274a4d492ce0b52bdab0ba9fc13` |
+| [Fresh C callbacks127 one real register transaction zero TXcomplete](../results/legacy_control_002/LEGACY_CONTROL_NATIVE_QA.json) | PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR | 120435 | `4b963d4eda01f2da2390fd1b0860cdf49cbb081bc0a2d6f60c9b315dd37f1bd9` |
+| [Independent accepted trace bytes and ACK cycle identity accounting](../results/LEGACY_CONTROL_ANALYSIS_001.json) | PASS_INDEPENDENT_ACCEPTED_TRACE_EVENT_ACK_BYTES | 5860 | `6abe6212e3893d7e2768ef88dee5da46c34c4b476fa5a4cb7f7913e0f6b5ec07` |
+| [Native binary pinned in QA and future receipt-only field change](../results/legacy_control_validation_001/NATIVE_BINARY_BINDING.json) | PINNED_WITHOUT_REWRITING_ACCEPTED_RECEIPT | 1715 | `edcdec4a7fb826f2a8af8f63a04c6c8bc22e4e05333c4badf4cd3eccfc92555b` |
+| [Base component template C flags scoped against composite proof](../results/legacy_control_validation_001/COMPONENT_SCOPE_NOTE.json) | CORRECTION_WITHOUT_MUTATING_ORIGINAL_OUTPUTS | 1909 | `47a8fecee09b6f670194a2492bf7dde4ee67f17ee3def41575211a7172ddc853` |
+| [Host094 new trace-reader and receipt-field failures retained](../results/HOST_NETWORK_TESTS_094.json) | FAIL | 513 | `e75b3dc048c7110d875aacd61498bfdb3a8adea54cf0bc8e26ee415b119e0fc1` |
+| [Host095 full604of604 current586source regression](../results/HOST_NETWORK_TESTS_095.json) | PASS | 252 | `da056519358c3f1ad4391769f02e36841d0e1cc778aceeae41dfdfd5ddb7dc5f` |
+| [Current586 source archives executed DUT driver C bytes unchanged](../results/legacy_control_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 439104 | `16f7a3aa06833361311a55c999609f854ad6846cb00be9bc0528ebf1a5f64667` |
+| [Same-run event final source process and scope audit](../results/LEGACY_CONTROL_FINAL_AUDIT_001.json) | PASS_SAME_RUN_MAC_C_EVENT_DELIVERY_FIRMWARE_UNQUALIFIED | 96831 | `4f3b5de968d690a92e58cdf005416769463fbb346d17e0a20a152a385a803307` |

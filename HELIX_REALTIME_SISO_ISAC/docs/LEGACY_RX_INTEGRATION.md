@@ -1,5 +1,7 @@
 # 原 legacy ARP/IP/UDP 與 RF upload consumer
 
+後續[同次MAC/C事件](LEGACY_CONTROL_EVENTS.md)已接新PS/HRE與router fault，使用真實RTL mailbox callbacks；本文件舊legacy execution的C scope不升級。
+
 後續[ASCII consumer候選](LEGACY_ASCII_CONSUMER.md)完成原parser負例、完整14命令grammar與6筆保存PS重播；沒有追補為本文件舊RTL execution已執行命令或送達C fault。
 
 後續[新SM CDC／雙向整合](LEGACY_CDC_REVIEW.md)已修正一個真正的Critical CDC-10來源，完成constructed RF-return及限定timing review；下文保存本階段原41fails與RX idle的收據scope，不追補成新版或physical資格。

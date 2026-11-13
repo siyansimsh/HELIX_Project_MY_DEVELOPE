@@ -1,5 +1,7 @@
 # C caller 的外部 fault 通知
 
+後續[同次MAC／C事件](LEGACY_CONTROL_EVENTS.md)已把router fault經model event IPC交給C確認，fault後2筆PS可續；不是實際firmware/IRQ delivery，也不追補本文件79-actor舊execution。
+
 後續[legacy RX整合](LEGACY_RX_INTEGRATION.md)已接回RF/ARP路徑並產生實際router queue-fault trace；該次C actor未執行，尚未把事件送達本介面。此處79-actor保存回應重播證據保持原scope。 後續[ASCII consumer](LEGACY_ASCII_CONSUMER.md)只完成Host sanitizer與6筆保存PS重播；實際fault事件送達仍未接。
 
 `control_transaction_fault.c/h` 提供隔離 candidate `hct_external_fault(state)`。它編譯時納入原 `control_transaction.c`，取代原 translation unit；兩者不能同時連結。原 HCT、HRD、HRC、AXM 與 HRT 檔案均保持原 bytes，既有 MAC/RTL 收據不變。
