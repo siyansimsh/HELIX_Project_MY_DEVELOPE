@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC
 
-最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。最新完整Host087為576/576 PASS；[C外部fault candidate](docs/CONTROL_EXTERNAL_FAULT.md)以79 actors／75個callback位置完成保存回應重播，實際router事件送達、production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；[額外一次P3接點查詢](docs/P3_BOUNDARY_CURRENT.md)已完成，TX7292筆前後相同、MAC889個C-pin clocks核對；兩個原MAC aliases仍待離線追查，額度剩餘0。Physical clocks／整板PNR／continuous RF仍待完成。恢復先讀[精簡目前狀態](docs/CURRENT_STATUS.md)。
+最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。最新完整Host090為584/584 PASS；[C外部fault candidate](docs/CONTROL_EXTERNAL_FAULT.md)以79 actors／75個callback位置完成保存回應重播，實際router事件送達、production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；[額外一次P3接點查詢](docs/P3_BOUNDARY_CURRENT.md)已完成，TX7292筆前後相同、MAC889個C-pin clocks核對；兩個原MAC aliases仍待離線追查，額度剩餘0。Physical clocks／整板PNR／continuous RF仍待完成。恢復先讀[精簡目前狀態](docs/CURRENT_STATUS.md)。
 
 [共享RX router](docs/SHARED_CONTROL_RX.md)已接原MAC與完整C控制鏈：21Host／8reply／13未受理、8個legacy frames逐拍保留，另11個queue/fault/stall units保存。新OOC2206CLB LUT／3328registers；原RF/ARP/ASCII consumers、連續mixed-burst與firmware fault通知尚未整合。
 
@@ -19,6 +19,8 @@
 後續[同筆控制交易](docs/CONTROL_TRANSACTION.md)已完成fresh localhost→RTL HRE→C/AXM→HRT/shared MAC→原MAC wire→Host：13requests／12HRE／11backend交易／11control replies，另2expected no-reply，13FCS含2saved background frames。Host081556/556；該輪起點是decoded UDP boundary，新RX parser整合見下段，DMA/firmware/MMIO未接。當次Host fixture回覆40～825ms超過25ms，不授予production或RF資格。
 
 新增[原 MAC RX/IP/UDP接收與完整校驗](docs/CONTROL_RX_INGRESS.md)：建構Ethernet/XGMII經原RX MAC/parsers→完整UDP校驗→HRE/C/AXM→TX/Host，21requests有8reply、13個異常／不符契約樣本在C前拒絕；另2frame回壓unit，Host082562/562。Endpoint OOC1510LUT／2529FF、零黑盒，MAC/PS外接；legacy/RF/ARP routing與實板仍未接，105～939ms fixture時間不授予25ms資格。
+
+新增[完整legacy RX整合](docs/LEGACY_RX_INTEGRATION.md)：原ARP/IP/UDP與RF stream-manager接回原MAC/shared router，兩個bounded burst各1553 input/output words、三次transfer與control queue fault通過。原fragmenter在保存的負向fixture有1536→1622words／86次hidden captures；隔離candidate修正，原檔不改。兩份component OOC零blackbox，但stream-manager有41個model interclock setup fails（WNS -0.418ns），仍待CDC／physical review；ASCII命令、C fault實際送達及firmware未接。
 
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 

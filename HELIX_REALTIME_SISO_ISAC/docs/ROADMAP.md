@@ -47,3 +47,5 @@
 - P2-n：[Shared MAC RX router](SHARED_CONTROL_RX.md)完成兩個whole-frame control slots、legacy raw AXI逐拍保留及原MAC/HRE/C/AXM/target/TX鏈21Host/8reply/13未受理、8legacy frames。11-unit prefix在outer002 FAILED中獨立保存，003同DUT/TB沿用，未重跑units；001宣告compile fail與002 invalid-lane oracle fail保留。OOC2206LUT/3328FF/0BRAM/DSP/blackbox、16warnings及79input/773output無IOdelay；Host085571/571。下一步原legacy consumers、MAC mixed-burst容量與C caller fault通知，再進firmware/DMA/MMIO/overlay；不授予physical/25ms/RF資格。
 
 - P2-o：[C 外部 fault candidate](CONTROL_EXTERNAL_FAULT.md)以新通知介面完成79 actors／75個callback位置／7904 callbacks保存回應重播，pending identity與完成寫入紀錄保持，fault後無重執行。原C/RTL與MAC收據保持；實際router訊號送達、legacy consumers與firmware仍待整合，非RF_STOP或hook preemption。
+
+- P2-p：[完整legacy RX／RF upload](LEGACY_RX_INTEGRATION.md)接回原MAC/ARP/IP/UDP、stream-manager AXI與vendor slice/FIFO。原fragmenter保存負向1536→1622words／hidden86；隔離candidate兩情境各1553words、3transfers、113LAST、正常與滿controlqueue通過，原檔保持。Separate UDP OOC1621LUT/2738FF/1.5BRAM、SM920/1169/2、零黑盒；SM有41個interclock setup fails/WNS-.418ns，未waive／未PNR。Host088583/583，後補monolithic synthesis cooperative-pause控制流程與Host090584/584、556sourcepins。下一步逐endpoint CDC核對與C事件／ASCII／firmware整合，非持續吞吐或實板資格。

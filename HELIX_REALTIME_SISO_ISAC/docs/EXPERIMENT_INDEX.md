@@ -1371,3 +1371,38 @@ One explicitly authorized additional open completed;7292TX rows identical/36430p
 | [Host087576of576 incl archive cancel without compiler](../results/HOST_NETWORK_TESTS_087.json) | PASS | 252 | `59de65f4679ff20fa1d7fbbe2634152287526272db67330cbd2e75739d14d666` |
 | [Current526source seal, native/driver unchanged from79actor execution](../results/control_external_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 397898 | `6a1fb1539d95bd9efce27d617b345ded5390d708ceea7bc319db82146ccb7bcd` |
 | [C fault replay final source/process/protected-artifact audit](../results/EXTERNAL_FAULT_FINAL_AUDIT_001.json) | PASS_C_FAULT_REPLAY_NOT_LIVE_DELIVERY | 87798 | `81f7669f88611e6f1929a8e127de0471ef2b5be6073867c0e100ad3ad3b62b82` |
+
+## Full legacy ARP-IP-UDP and RF upload receive integration
+
+Original full SM negative1536→1622words/86hidden; candidate normal22+fault28 MACframes,each1553words/113LAST/3PS/1ARP reply,3transfers and exactrawlegacy bits. Original/failedfixtures preserved; no C actor/ASCII command/FW/DMA. SeparateUDP OOC1621LUT/2738FF/1.5BRAM,SM920/1169/2;0blackbox/DSP,153warnings each,SM41interclockfails/WNS-.418 retained/no waiver,noPNR. Host088583/583,current556pins,761terminalregistry. No FFT/decoder/CRC/P3open/board/RF. Details:[LEGACY_RX_INTEGRATION.md](LEGACY_RX_INTEGRATION.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Legacy original001 missing glbl elaboration failure retained](../results/legacy_rx_original_001/LEGACY_RX_RECEIPT.json) | FAILED | 42918 | `918b57ac33b4e78226b599a00322e8f47f29f7a9e91f6aac7737ffacb0461955` |
+| [Legacy original002 RF READY assertion failure despite XSim rc0 retained](../results/legacy_rx_original_002/LEGACY_RX_RECEIPT.json) | FAILED | 45930 | `961bb9c7ca5c7953880c4b67ed28abbc3367028c5abd7df8d5e5f16819cc539b` |
+| [Original full stream-manager negative execution with proper READY drive](../results/legacy_rx_original_003/LEGACY_RX_RECEIPT.json) | PASS | 45151 | `23c7d129ac9137ffc3aebf23804c3888955e48c844e24ebbc316291523c2f2e4` |
+| [Original1536in1622out and86hidden captures observed](../results/legacy_rx_original_003/LEGACY_RX_QA.json) | OBSERVED_ORIGINAL_HIDDEN_CAPTURE_AND_RF_CORRUPTION | 4496 | `14a179450f08f5861809c445fb6a476ee9e134a359b97b63c21a7d041d482fa5` |
+| [Candidate full MAC legacy RF three-transfer mixed burst execution](../results/legacy_rx_candidate_001/LEGACY_RX_RECEIPT.json) | PASS | 54252 | `5f00fa7e6dfd54b356aa2856819ed3076fc02db3efa7fe33fbadeae7fd819f02` |
+| [Normal22frames andfault28frames each1553words and113LAST](../results/legacy_rx_candidate_001/LEGACY_RX_QA.json) | PASS_BOUNDED_MIXED_MAC_LEGACY_RF | 8120 | `a3e6996a81f3b28c05ca0686592835f1de1a37ee2ca183ecbe818715db9d2532` |
+| [Legacy OOC001 output-log directory collision before tool retained](../results/legacy_rx_synth_001/LEGACY_RX_RECEIPT.json) | FAILED | 31213 | `a40337651b1370a980fac058e0981c9d71f34b7b69135552a16bf60fb9cd8bc4` |
+| [Separate full UDP andstream-manager component OOCs](../results/legacy_rx_synth_002/LEGACY_RX_RECEIPT.json) | PASS | 34430 | `a2afb3039a9cd397800d5c4b6eee7c009879b17355ce74fb955c1b0167367d3b` |
+| [UDP1621LUT2738FF1.5BRAM andSM920LUT1169FF2BRAM no blackbox](../results/legacy_rx_synth_002/LEGACY_RX_SYNTH_QA.json) | PASS_SEPARATE_LEGACY_COMPONENT_OOC_PHYSICAL_UNQUALIFIED | 3453 | `39a3804e9f129898954696ef4961a4c0c091f571deb0953ed799e0916a32806e` |
+| [Independent saved exact UDP RF PS frame-word accounting](../results/LEGACY_RX_ANALYSIS_001.json) | PASS_SAVED_WORD_AND_FRAME_ACCOUNTING | 6104 | `82d84c04198aefdda77999d4089871d72a77fbaa45a5fa2eea5f0f599c2dc11c` |
+| [Mapping warnings153each andSM41interclock setup fails retained](../results/legacy_rx_integration_validation_001/MAPPING_REVIEW.json) | REVIEWED_SEPARATE_MAPPING_NOT_PHYSICAL_TIMING | 57909 | `a8c5c2c54d0b966722aa51297be462d608426b810d19630f92e655969aaf9313` |
+| [Reference ready Boolean source table not P3 runtime proof](../results/legacy_rx_integration_validation_001/REFERENCE_READY_LOGIC.json) | PINNED | 1560 | `66fc06cf36be451eaa6143941a06a5d9a48b9717a66b5401767ca12503eda918` |
+| [Host088583of583 with556sourcepins](../results/HOST_NETWORK_TESTS_088.json) | PASS | 252 | `09cfa598e6f59b55135d28b49c0cb223ce3c71009e84abbb966e151d0fd2e258` |
+| [Current556source archive and18new reference pins](../results/legacy_rx_integration_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 420668 | `b07b6a2da58a218c1e93f7fb339ee9df3ac78a21e61c6ce206cab8e8342372f5` |
+| [Legacy RF final source-process-identity andscope audit](../results/LEGACY_RX_FINAL_AUDIT_001.json) | PASS_BOUNDED_LEGACY_RX_RF_OOC_TIMING_UNQUALIFIED | 98501 | `43474ca0572f93dd89b0fd371db40bd6a074a8a837cde8a959504e0a8a7b0901` |
+| [Isolated TX candidate source diffs with originals unchanged](../results/legacy_rx_integration_validation_001/DERIVATIONS.json) | PINNED | 1825 | `228453738aeab13ae55f7fa44dd3ad4d5d9096197aab3dc757a515e69da32d60` |
+
+## Legacy RX cooperative synthesis cancellation review
+
+Worker now waits naturally for monolithic synthesis;8 actual Tcl gate-only processes verify normal andparent/runner/component stop markers. No newVivado/RTL/OOC. Host089fixture lock missing FAIL retained;090584/584/current556 PASS. Current compiledDUT/TB same as prior completed tools; fullworker archive identity is not upgraded.
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Host089 new cancellation fixture missing runtime lock retained](../results/HOST_NETWORK_TESTS_089.json) | FAIL | 374 | `a2fc75ca2c9360f246277d142e00792a0086256c3ff606b66f685c02fbe2d238` |
+| [Host090584of584 withcooperative synthesis pause control](../results/HOST_NETWORK_TESTS_090.json) | PASS | 252 | `112d561c90eb7610a82ebcaf067935063ab9dd09f2bc8761ec81e8140eee08ab` |
+| [Eight actual generated Tcl gate-only processes no Vivado](../results/legacy_rx_integration_validation_001/stop_gate_review_001/STOP_GATE_QA.json) | PASS_EIGHT_GENERATED_TCL_GATE_EXECUTIONS_ONLY | 20604 | `f2825b7eef3108552298919bd241defc7a460c47ff5a7187bbc3030c5944591f` |
+| [Current556 seal aftercontrol-only pause correction](../results/legacy_rx_integration_validation_001/CURRENT_SOURCE_ARCHIVE_002.json) | PINNED | 422892 | `c8bc0ea32f07f5ce167607186854519dbd0118508108c0f002a2631c2cc74aac` |
+| [Legacy RF audit002 control correction andunchanged compiledDUT](../results/LEGACY_RX_FINAL_AUDIT_002.json) | PASS_BOUNDED_LEGACY_RX_RF_OOC_TIMING_UNQUALIFIED | 100128 | `677cfe84970538bd42e750d370b28c1725c65c32e54593c09c138f8884c0975f` |

@@ -1,5 +1,7 @@
 # C caller 的外部 fault 通知
 
+後續[legacy RX整合](LEGACY_RX_INTEGRATION.md)已接回RF/ARP路徑並產生實際router queue-fault trace；該次C actor未執行，尚未把事件送達本介面。此處79-actor保存回應重播證據保持原scope。
+
 `control_transaction_fault.c/h` 提供隔離 candidate `hct_external_fault(state)`。它編譯時納入原 `control_transaction.c`，取代原 translation unit；兩者不能同時連結。原 HCT、HRD、HRC、AXM 與 HRT 檔案均保持原 bytes，既有 MAC/RTL 收據不變。
 
 通知會設定 HCT sticky fault 並 poison HRD，不做 I/O，也不清除 busy、pending 或 capture sequence。後續 HRE 呼叫失敗且保留 caller output/sequence。若通知時已有 pending HRT，錯誤 sequence 不能退休它；唯一 matching TX completion 仍可記帳一次，fault 不會清除。這個完成回報不是 peer ACK。通知回傳 0 表示已 latch，重複通知亦為 0；NULL 或全零、未初始化的合法 storage 回傳 -1。Caller 負責有效指標與完整生命週期。

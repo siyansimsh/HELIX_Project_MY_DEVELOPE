@@ -1517,3 +1517,47 @@
 2026-11-13T23:54:40.234166+08:00 [20261113T235440_8ecb2d1b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX router/完整C鏈/OOC與Host571完成，接續legacy consumers及firmware整合；驗證索引 501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261113T235440_8ecb2d1b/CHECKPOINT.json
 
 2026-11-13T23:59:33.845718+08:00 [20261113T235933_4345a021] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 6、移除 0。完整清單：../state/generations/20261113T235933_4345a021/CHECKPOINT.json；Explicit C external fault candidate with saved mailbox replay=PASS；79 C actors and75 callback fault positions preserve identity=PASS_C_ACTOR_FAULT_SAVED_MAILBOX_REPLAY；Host086575of575 before cancellation review=PASS；Host087576of576 incl archive cancel without compiler=PASS；Current526source seal, native/driver unchanged from79actor execution=PINNED；C fault replay final source/process/protected-artifact audit=PASS_C_FAULT_REPLAY_NOT_LIVE_DELIVERY
+
+2026-11-14T00:00:54.730220+08:00 [20261114T000054_8a5e3229] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T000054_8a5e3229/CHECKPOINT.json
+
+2026-11-14T00:00:55.027930+08:00 [20261114T000055_d137d393] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T000055_d137d393/CHECKPOINT.json
+
+2026-11-14T00:09:37.947251+08:00 [20261114T000937_97024b46] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T000937_97024b46/CHECKPOINT.json
+
+2026-11-14T00:09:45.501407+08:00 [20261114T000945_37b00dd7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T000945_37b00dd7/CHECKPOINT.json
+
+2026-11-14T00:09:45.933358+08:00 [20261114T000945_cb47a530] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T000945_cb47a530/CHECKPOINT.json
+
+2026-11-14T00:10:09.328052+08:00 [20261114T001009_2e828997] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001009_2e828997/CHECKPOINT.json
+
+2026-11-14T00:10:25.367343+08:00 [20261114T001025_1eb048bb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001025_1eb048bb/CHECKPOINT.json
+
+2026-11-14T00:10:25.766997+08:00 [20261114T001025_8c30b22d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001025_8c30b22d/CHECKPOINT.json
+
+2026-11-14T00:11:26.982645+08:00 [20261114T001126_eeb1a769] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001126_eeb1a769/CHECKPOINT.json
+
+2026-11-14T00:11:43.099565+08:00 [20261114T001143_fc24a4ed] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001143_fc24a4ed/CHECKPOINT.json
+
+2026-11-14T00:11:43.490090+08:00 [20261114T001143_98de8e10] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001143_98de8e10/CHECKPOINT.json
+
+2026-11-14T00:15:12.525114+08:00 [20261114T001512_2b97b381] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001512_2b97b381/CHECKPOINT.json
+
+2026-11-14T00:15:29.510496+08:00 [20261114T001529_2df3fcc1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001529_2df3fcc1/CHECKPOINT.json
+
+2026-11-14T00:15:29.901350+08:00 [20261114T001529_eb34f0e0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001529_eb34f0e0/CHECKPOINT.json
+
+2026-11-14T00:18:56.622244+08:00 [20261114T001856_deca47d4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001856_deca47d4/CHECKPOINT.json
+
+2026-11-14T00:19:01.001416+08:00 [20261114T001901_19d13e56] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001901_19d13e56/CHECKPOINT.json
+
+2026-11-14T00:19:01.424356+08:00 [20261114T001901_e0120df5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T001901_e0120df5/CHECKPOINT.json
+
+2026-11-14T00:20:05.152773+08:00 [20261114T002005_ca59550b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T002005_ca59550b/CHECKPOINT.json
+
+2026-11-14T00:21:26.386106+08:00 [20261114T002126_7b0d7d66] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T002126_7b0d7d66/CHECKPOINT.json
+
+2026-11-14T00:21:26.774404+08:00 [20261114T002126_79563628] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共享RX與C外部fault候選完成離線驗證，接續legacy consumers及事件送達；驗證索引 507 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T002126_79563628/CHECKPOINT.json
+
+2026-11-14T00:29:21.325004+08:00 [20261114T002921_bf982a66] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 523 筆，新增/變更 16、移除 0。完整清單：../state/generations/20261114T002921_bf982a66/CHECKPOINT.json；Legacy original001 missing glbl elaboration failure retained=FAILED；Legacy original002 RF READY assertion failure despite XSim rc0 retained=FAILED；Original full stream-manager negative execution with proper READY drive=PASS；Original1536in1622out and86hidden captures observed=OBSERVED_ORIGINAL_HIDDEN_CAPTURE_AND_RF_CORRUPTION；Candidate full MAC legacy RF three-transfer mixed burst execution=PASS；Normal22frames andfault28frames each1553words and113LAST=PASS_BOUNDED_MIXED_MAC_LEGACY_RF；Legacy OOC001 output-log directory collision before tool retained=FAILED；Separate full UDP andstream-manager component OOCs=PASS；其餘 8 筆見本世代 checkpoint
+
+2026-11-14T00:37:03.925499+08:00 [20261114T003703_0400a550] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 5、移除 0。完整清單：../state/generations/20261114T003703_0400a550/CHECKPOINT.json；Host089 new cancellation fixture missing runtime lock retained=FAIL；Host090584of584 withcooperative synthesis pause control=PASS；Eight actual generated Tcl gate-only processes no Vivado=PASS_EIGHT_GENERATED_TCL_GATE_EXECUTIONS_ONLY；Current556 seal aftercontrol-only pause correction=PINNED；Legacy RF audit002 control correction andunchanged compiledDUT=PASS_BOUNDED_LEGACY_RX_RF_OOC_TIMING_UNQUALIFIED

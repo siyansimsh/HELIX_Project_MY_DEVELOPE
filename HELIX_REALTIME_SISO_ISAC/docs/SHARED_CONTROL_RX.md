@@ -1,5 +1,7 @@
 # Shared MAC RX router 與完整控制鏈
 
+後續[原legacy RX整合](LEGACY_RX_INTEGRATION.md)已在新fixture接回ARP/IP/UDP與RF upload consumer，並保存原fragmenter hidden-capture負向結果及隔離修正版；ASCII命令處理、C fault實際送達與firmware仍未接。下文描述本階段原收據，scope不追補升級。
+
 新 `control_frame_router.sv` 接在原 MAC RX whole-frame FIFO 後，分出 raw legacy 與 HRC1 control。`shared_control_rx.sv` 將 control 接既有 Ethernet/IP/UDP parsers、完整 UDP guard 與 HRE；MAC、legacy consumers 與 PS/C 仍是外層介面。
 
 本次完整離線鏈已執行：建構 Ethernet/XGMII → 原 RX MAC → shared router → 原 parsers/guard/HRE → 未改 HCT/C/AXM/實際 register target → 原 TX MAC → localhost reply。**legacy 分支已逐拍核對，但沒有執行原 RF/ARP/ASCII consumers**。不能宣告整個 UDP stack 或實板已整合完成。
