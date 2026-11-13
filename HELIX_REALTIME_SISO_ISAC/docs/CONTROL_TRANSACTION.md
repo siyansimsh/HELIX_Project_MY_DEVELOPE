@@ -1,5 +1,7 @@
 # 同筆 HRE／C／AXM／HRT／MAC 控制交易
 
+本文件記錄decoded UDP boundary階段；後續[原MAC RX/IP/UDP與完整校驗](CONTROL_RX_INGRESS.md)已在離線fixture補上原接收parsers。下文RX parser未整合指本階段，physical routing／DMA／firmware/MMIO與production25ms仍未完成。
+
 `control_transaction_001` 已將新localhost request送到RTL HRE capture、C dispatcher/HRC/native AXM backend、實際RTL mailbox與register target，再將同筆C回覆經HRT、共用MAC boundary與原MAC輸出，最後把wire中實收的HRA payload送回原Host socket。13個requests中12份HRE、11筆backend交易、12份packed HRT、11份control wire/Host replies；另2筆明確無回覆。這是**decoded UDP boundary起點的Host／XSim fixture**，未含upstream RX MAC／UDP parser、actual DMA／physical MMIO／firmware或RF。
 
 ```mermaid

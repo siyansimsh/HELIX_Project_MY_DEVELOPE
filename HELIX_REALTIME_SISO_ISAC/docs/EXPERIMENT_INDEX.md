@@ -1301,3 +1301,23 @@ Fresh localhost request -> explicitly mapped decoded UDP header -> RTL HRE -> ne
 | [Final Host081556/556 current500-source pre/post](../results/HOST_NETWORK_TESTS_081.json) | PASS | 252 | `3a2515763348deb9e0ad1b77030fda407ae4b0b317b4ba7f996180d65cf4e147` |
 | [Control transaction final identity/source/process audit](../results/CONTROL_TRANSACTION_FINAL_AUDIT_001.json) | PASS_SAME_CONTROL_TRANSACTION_DIGITAL_PATH_PHYSICAL_UNQUALIFIED | 84627 | `b73435157fbdfb702f90879d50fff3734c327d6fb833aa6030c4703543cefc24` |
 | [Current Host081 source seal](../results/control_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 248868 | `c416ac8268e2f914912939467070d1abd53ccab1c510131cb860b191a9c52c82` |
+
+## Original RX MAC/IP/UDP and complete HRC datagram validation
+
+Fresh Host payload -> constructed Ethernet/XGMII -> original RX MAC/frameFIFO/3pinned parsers -> complete UDP guard -> HRE/C/AXM/actual target -> original TX MAC/Host.21Hostframes:8reply/13reject(MAC FCS1/IP checksum1/guard11),19observed UDPheaders; separate2constructed frames test output stalls/no C.683command identity,10TX FCS includes2saved background. First001 duplicate fixture array compile FAILED/0XSim retained;002 PASS. OOC endpoint1510CLB LUT(1470logic+40memory)/2529FF/0BRAM/DSP/blackbox, MAC/PS/C external,15warnings/77input/437output without IOdelay; no physical qualification. Host082562/562/513pins/714terminal registry/owned0; all8reply wall105.888..939.049ms>25ms. IPv4 checksum0 permitted by RFC but unsupported by this HRC policy. RF/ARP/legacy routing/reference top unchanged, no physicalNIC/DMA/MMIO/P3open/RF/board/NIC/CB-TB CRC. Details: [CONTROL_RX_INGRESS.md](CONTROL_RX_INGRESS.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Initial RX fixture duplicate-array compile failure preserved](../results/control_rx_ingress_001/CONTROL_RX_RECEIPT.json) | FAILED | 20744 | `cc0e0d2a8b17e42ff081e9c578329ccce7b4a1951ebc5f882dd0f392b9ddce9e` |
+| [Current raw Ethernet/RX parsers/guard/C/TX execution](../results/control_rx_ingress_002/CONTROL_RX_RECEIPT.json) | PASS | 28632 | `dbe6e86e71f19523e952cc843f30b79aab407c213c7eeed6dcec7f148ef4c532` |
+| [Pinned reference source observations and legacy ready contract](../results/control_rx_ingress_002/RX_SOURCE_AUDIT.json) | REFERENCE_SOURCE_OBSERVATIONS_NOT_P3_IDENTITY | 1757 | `6f325b80c3e624e12de880c9643223d71fda21418d0979e503b5dde105a6017a` |
+| [Three unmodified Ethernet/IPv4/UDP RX references](../results/control_rx_ingress_002/CONTROL_RX_REFERENCE.json) | PINNED | 2042 | `a59045957583a76eaa9c2e858be1961248233374823fe5282045397f34c34e51` |
+| [Actual21Host frames/8replies/13rejects and2constructed stall frames](../results/control_rx_ingress_002/CONTROL_RX_NATIVE_QA.json) | PASS_RAW_ETHERNET_TO_RX_MAC_PARSERS_HRE_C_AND_REPLY | 622764 | `68b7a2e18ac201e853022d7256f7bbdab4e146bb22acde3bdd862c5ac4f8ecb1` |
+| [Original RX MAC to validated HRE/C and original TX MAC](../results/control_rx_ingress_002/CONTROL_RX_QA.json) | PASS_ORIGINAL_RX_PARSERS_GUARDED_HRE_C_AND_TX_MAC | 7688 | `a284bd8d44e10520e737e72d58ed06d2e6f0cbfff452e254a556dc736ea26bdb` |
+| [Independent683commands Ethernet/header/HRE/bank/reply identity](../results/CONTROL_RX_ANALYSIS_001.json) | PASS_RAW_ETHERNET_HEADER_HRE_BANK_AND_REPLY_IDENTITY | 20653 | `4b7e07f626d65696331028eba689df79b32f88496afb8637e1206d2dd02bda9b` |
+| [Single RX endpoint OOC execution with MAC external](../results/control_rx_ingress_synth_001/CONTROL_RX_SYNTH_RECEIPT.json) | PASS | 4729 | `42eda520d098eab4248ef598a6178e82af5d5df09c20e883d2dc42425b372ae5` |
+| [RX endpoint utilization1510LUT/2529FF/0blackbox](../results/control_rx_ingress_synth_001/CONTROL_RX_SYNTH_QA.json) | RX_PARSERS_GUARD_HRE_MAPPING_PHYSICAL_UNQUALIFIED | 1920 | `c4a0ab171d328a3004f34bc22b5352121988186f148001a610ba6fc68aa3762e` |
+| [RX mapping warnings and105..939msHost replies above25ms](../results/control_rx_ingress_validation_001/EXECUTION_MAPPING_REVIEW.json) | RX_CONTROL_MAPPING_AND_HOST_TIMING_PHYSICAL_UNQUALIFIED | 10311 | `45dcdfb479cf2ab249b0bd7583cc4078a3a4907bef48d0dc80657516f70e96fd` |
+| [Final Host082562/562 current513-source pre/post](../results/HOST_NETWORK_TESTS_082.json) | PASS | 252 | `2d01142e391cd80fec5274c542a3a641e81299465faeac11649ebfba7a94fb84` |
+| [RX endpoint final source/identity/process audit](../results/CONTROL_RX_FINAL_AUDIT_001.json) | PASS_ORIGINAL_RX_PARSERS_CHECKED_CONTROL_PATH_PHYSICAL_UNQUALIFIED | 88626 | `81b98d1b41d9d4e4cd2f37aa350769b676ff364966e8bec8b0f6dd8345848c1b` |
+| [Current Host082 source seal](../results/control_rx_ingress_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 256522 | `ffe2558eaeabc521719bc2835d8bd0080a640530a76dc57205386856affc097a` |

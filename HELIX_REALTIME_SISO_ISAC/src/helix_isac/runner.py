@@ -22,7 +22,7 @@ ENTRIES={'scripts/test-full-rx-path','scripts/test-full-rx-faults',
          'scripts/test-rxr1-control','scripts/synth-rxr1-control',
          'scripts/synth-full-rx-path','scripts/generate-fft-config-ip',
          'scripts/test-fft-config','scripts/test-platform-mac','scripts/test-register-rpc',
-         'scripts/test-control-envelope','scripts/test-control-reply','scripts/test-axi-transaction','scripts/test-axi-mailbox','scripts/test-control-transaction','tests/runner_fixture.py'}
+         'scripts/test-control-envelope','scripts/test-control-reply','scripts/test-axi-transaction','scripts/test-axi-mailbox','scripts/test-control-transaction','scripts/test-control-rx-ingress','scripts/synth-control-rx-ingress','tests/runner_fixture.py'}
 
 
 def requested_stop(root: Path, epoch: int) -> bool:

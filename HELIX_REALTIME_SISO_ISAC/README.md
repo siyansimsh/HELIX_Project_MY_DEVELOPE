@@ -14,7 +14,9 @@
 
 新增[AXM1 mailbox與native backend](docs/AXI_MAILBOX_BACKEND.md)已補上symbolic PS-facing frontend：fresh C HRC→實際RTL mailbox/engine/FCG1或RXR1→C reply完成15筆與五類backend failure，15個RTL units及550/550 Host tests通過。Mailbox＋engine OOC1345LUT／1946FF；HRE/HRT/MAC的後續fixture整合見下段，physical MMIO hooks與firmware/DMA仍未整合，25ms／實板資格保持未驗證。
 
-後續[同筆控制交易](docs/CONTROL_TRANSACTION.md)已完成fresh localhost→RTL HRE→C/AXM→HRT/shared MAC→原MAC wire→Host：13requests／12HRE／11backend交易／11control replies，另2expected no-reply，13FCS含2saved background frames。Host081556/556；起點仍是decoded UDP boundary，physical RX parser/DMA/firmware/MMIO未接。當次Host fixture回覆40～825ms超過25ms，不授予production或RF資格。
+後續[同筆控制交易](docs/CONTROL_TRANSACTION.md)已完成fresh localhost→RTL HRE→C/AXM→HRT/shared MAC→原MAC wire→Host：13requests／12HRE／11backend交易／11control replies，另2expected no-reply，13FCS含2saved background frames。Host081556/556；該輪起點是decoded UDP boundary，新RX parser整合見下段，DMA/firmware/MMIO未接。當次Host fixture回覆40～825ms超過25ms，不授予production或RF資格。
+
+新增[原 MAC RX/IP/UDP接收與完整校驗](docs/CONTROL_RX_INGRESS.md)：建構Ethernet/XGMII經原RX MAC/parsers→完整UDP校驗→HRE/C/AXM→TX/Host，21requests有8reply、13個異常／不符契約樣本在C前拒絕；另2frame回壓unit，Host082562/562。Endpoint OOC1510LUT／2529FF、零黑盒，MAC/PS外接；legacy/RF/ARP routing與實板仍未接，105～939ms fixture時間不授予25ms資格。
 
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 

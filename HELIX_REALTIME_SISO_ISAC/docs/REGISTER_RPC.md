@@ -59,4 +59,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-register-rpc \
 
 後續[AXM1 mailbox/native backend](AXI_MAILBOX_BACKEND.md)已補上fresh C HRC→symbolic PS AXI mailbox→AXT1/實際register target→C回覆，10筆取得target response（含SLVERR）、5筆backend拒絕，15RTL units及550 Host tests完成。Physical MMIO hooks／firmware仍未接；故障後診斷可能已保存target completion，即使HRC status6/effects1也不能推論write未執行。
 
-新增[HCT同筆控制 service](CONTROL_TRANSACTION.md)已將HRE→HRD/HRC/AXM→HRT/原MAC串成13requests的localhost fixture：11wire/Host replies與2expected no-reply，used AXM不允許重設HRC sequence，pending/wrong TX completion與send failure均阻擋重送。Host081556/556；RX MAC/UDP parser與physical SDK仍未接，40～825ms fixture wall time超過原25ms，沒有放寬Client或native gates。
+新增[HCT同筆控制 service](CONTROL_TRANSACTION.md)已將HRE→HRD/HRC/AXM→HRT/原MAC串成13requests的localhost fixture：11wire/Host replies與2expected no-reply，used AXM不允許重設HRC sequence，pending/wrong TX completion與send failure均阻擋重送。Host081556/556；該輪RX MAC/UDP parser尚未接，後續見下段，physical SDK仍未完成。40～825ms fixture wall time超過原25ms，沒有放寬Client或native gates。
+
+後續[原RX MAC/parsers與UDP guard](CONTROL_RX_INGRESS.md)已把header來源接到完整Ethernet/XGMII：21Host requests中8reply、13拒絕在HRE/C前，壞封包不消耗交易序號。原UDP parser只取出checksum，新guard收齊64bytes後校驗再放行；Host082562/562。Physical SDK／DMA／MMIO與RF/ARP/legacy共用路由仍未接，25ms資格保持未驗證。
