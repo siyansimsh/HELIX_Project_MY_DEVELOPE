@@ -2,7 +2,7 @@
 
 新增 `legacy_return_assembly_candidate.sv`，把原先分開的 shared RX router、legacy ARP/IP/UDP、雙向 SM、HRT/PS/RF return 與一份原 TX/RX MAC 放入同一個數位 top。五個 instance bodies從已執行的fixture機械衍生，移除兩個單次上升的fixture admission gates，改為明列RX／RF reset與session cancel／side-info輸入。原protocol／MAC／SM／C／firmware與P3不修改，兩份protocol glue逐byte與前次實際編譯相同。
 
-這是**完整legacy網路／SM／return組合**，DSP／FFT／decoder、CPU／firmware、DMA及PHY在外部。Peer仍為fixture的TEST-NET位址，未綁實體endpoint。新top自身尚未行為模擬；原fixture通過不自動授予新reset組合或gate移除後的行為資格。
+這是**完整legacy網路／SM／return組合**，DSP／FFT／decoder、CPU／firmware、DMA及PHY在外部。Peer仍為fixture的TEST-NET位址，未綁實體endpoint。本文件OOC階段尚未行為模擬；後續[canonical assembly行為與reset觀察](LEGACY_ASSEMBLY_BEHAVIOR.md)補上兩個cold profiles及新MAC/C閉環，但RX／RF reset lifetime缺口仍未關閉。
 
 ## 已取得的證據
 
@@ -26,7 +26,7 @@ SM依owned transfer_size／MSS重建輸出LAST，**不是逐包保留輸入TLAST
 - 初始模型時序WNS −0.327ns，41 setup failing endpoints。舊SM單獨OOC的scoped constraints不能直接套在新hierarchy或視為已解決本top。
 - CDC報告Critical0，但有29 Warning與5 Info：CDC-2×7、CDC-5×2、CDC-6×8、CDC-15×12，另CDC-3×5 Info。新MAC RX FIFO與status synchronizers的ASYNC_REG／CE-controlled crossings仍需逐instance核對；沒有waive。
 - Vivado另有一筆 `Netlist29-72` critical warning：guard的numeric localparam `KEEP=16`被當成KEEP屬性值。保留原log與來源，未更名或宣稱已修正；這與CDC Critical0是不同項目。
-- 新top行為模擬、獨立reset、完整CDC／外部IO timing／PNR、實際peer／BSP／DMA／cache／IRQ／ownership未完成。Production12TB／25ms、continuous RF video／visualization／相干fan RD與RF_STOP仍未驗收。
+- 更廣泛的新top行為、warm／任意獨立reset、完整CDC／外部IO timing／PNR、實際peer／BSP／DMA／cache／IRQ／ownership未完成。Production12TB／25ms、continuous RF video／visualization／相干fan RD與RF_STOP仍未驗收。
 
 本輪Host098為627/627 PASS；新7個checks核對完整分母、故障收據保存、pruned／unused分類、clock/reset清單、來源與matching wait，並測試錯常數／錯driver／不明missing path必須拒絕。沒有新XSim、FFT／decoder／CB-TB CRC、RF／板卡／部署操作。
 

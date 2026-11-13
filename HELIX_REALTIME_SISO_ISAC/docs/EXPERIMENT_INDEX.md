@@ -1517,3 +1517,20 @@ One originalMAC/sharedRX/legacyUDP/bidirectionalSM/return top OOC11148LUT/13368F
 | [Current602source complete archive](../results/legacy_assembly_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 452104 | `799e33b8b1a146607a381e7f73acad15b60ac998b16b13a35ca7b12c06352911` |
 | [Host098 complete627of627 current602source regression](../results/HOST_NETWORK_TESTS_098.json) | PASS | 252 | `08ce9b27cd035063e370afe0faf73421c3b29cc6674f350f466c70a10fb83091` |
 | [Assembly resource endpoint source process historical artifact final audit](../results/LEGACY_ASSEMBLY_FINAL_AUDIT_001.json) | PASS_RESOURCE_AND_ENDPOINT_ACCOUNTING_BEHAVIOR_CDC_PHYSICAL_PENDING | 98990 | `6005f45121be0f01cfe0115a1a4f95586d062109acdac1500b2c0b02e52b0d9d` |
+
+## Canonical assembly behavior, cold reset orders and retained reset lifetime gap
+
+Actualtop two cold profiles/new same-run68wire/202callbacks/2VHDLwrites,1553upload/113return each,2matchingC TERM completions.001posedgeREADYrace FAIL retained with2HREwords/onePS;negedgeREADY002sevencommandsPASS. Three completed reset-onlyprobes9FCSframes fromFAILED001 reused without reexecution, separate from002C: RX interruptedHRC noHRE/no fault, RFreset auto-resume/no fault, UDPreset retainedfault1/fence. Newtop naturalMACstall0/0; actualFW/domainresetlifetime/physical/25ms/RF_STOP pending. Host099636/636/source606/867terminal. [Details](LEGACY_ASSEMBLY_BEHAVIOR.md).
+
+| Evidence | Status/scope | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Canonical assembly001 posedge READY race failed main prefix retained](../results/legacy_assembly_behavior_001/LEGACY_RX_RECEIPT.json) | FAILED | 85524 | `41ff7715d5e595388d82cbae9064f5342f2ed169805700c9ab7207f02f16704c` |
+| [Three completed reset-only probes9FCSframes inside FAILED001 preserved](../results/legacy_assembly_behavior_validation_001/RESET_PREFIX_QA.json) | PASS_BOUNDED_RESET_OBSERVATIONS_WITH_LIFETIME_GAP | 6726 | `0c5d935616da0496990b51f45bd783624d332512dc3d9cef252ed4711a996b41` |
+| [Canonical assembly002 actual top seven commands PASS](../results/legacy_assembly_behavior_002/LEGACY_RX_RECEIPT.json) | PASS | 82708 | `dc56fc484c064aa40e20e2371cf0cbfa5ba3fb2aad76f01c6ca7e5522ac3f1eb` |
+| [New canonical top C202callbacks two VHDLwrites and two matching TERM](../results/legacy_assembly_behavior_002/LEGACY_RETURN_NATIVE_QA.json) | PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR | 188906 | `4805e08ba169f7cb70123886e1a45af3cdadfe47bac6390569034b35cb9d22f3` |
+| [New canonical top same-run68wire exact C source and full streams](../results/legacy_assembly_behavior_002/LEGACY_RETURN_QA.json) | PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION | 35085 | `e237cb9451c77fc0183c4e15d71f9696f3d675fdec5d67321ff82d97463b9b43` |
+| [Canonical behavior two cold orders and retained reset lifetime gap](../results/legacy_assembly_behavior_002/LEGACY_ASSEMBLY_BEHAVIOR_QA.json) | PASS_BOUNDED_CANONICAL_ASSEMBLY_WITH_RESET_LIFETIME_GAP | 6628 | `192c06226cf0c188933e091b8022fa8bfd95ead327520279c7bd9396b0986872` |
+| [Exact generator analysis bytes and scoped artificial stall diff](../results/legacy_assembly_behavior_validation_001/METHOD_BINDING.json) | PINNED | 1480 | `5e754c10ef2c2fa8f0a8561161cf5a58b0a1ddb39f4f90323185f253e9e17b93` |
+| [Current606source complete archive](../results/legacy_assembly_behavior_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 460627 | `37c600313fc65b5115259aff125abb5544b07d4b7a08629ecae3412bc07817db` |
+| [Host099 complete636of636 current606source regression](../results/HOST_NETWORK_TESTS_099.json) | PASS | 252 | `f5b56ffa1d3ced39b441c87a1a30bd0e8b152931a63beeadde8b2a5ebdd7c612` |
+| [Canonical behavior reset-prefix identity source process final audit](../results/LEGACY_ASSEMBLY_BEHAVIOR_FINAL_AUDIT_001.json) | PASS_BOUNDED_CANONICAL_ASSEMBLY_RESET_LIFETIME_GAP_REMAINS | 99652 | `af978228437efe4e3b32649f7245de53a3b05892850286c4cc31d1b128d6c313` |

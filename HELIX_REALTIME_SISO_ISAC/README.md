@@ -86,3 +86,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 [返程故障／取消](docs/LEGACY_RETURN_FAULTS.md)新增五個同次MAC/C案例：107數位wire、430新callbacks／4原VHDL writes；fault與TERM同邊緣不產生健康完成，late callback拒絕，兩個C取消時點只清pending並保持fault。RXqueuefault＋79MACstall仍完成legacy replies。故障時19return words仍緩衝、6未接受，保留部分frame；實際firmware／整板與持續RF仍未完成。
 
 [完整legacy RX／return assembly](docs/LEGACY_ASSEMBLY_MAPPING.md)已取得含一原MAC的OOC：11148LUT／13368FF／26BRAM／0黑盒。1043位元逐項分成968共網、65別名、9常數、1未使用輸入LAST；13426clock pins／8947reset endpoints。CDC Critical0仍有29warnings，setup41／WNS-.327與KEEP屬性critical warning保留；新top行為／reset／actualfirmware／PNR仍未qualified。
+
+[Canonical assembly行為/reset](docs/LEGACY_ASSEMBLY_BEHAVIOR.md)新增兩cold profiles與新同次68wire／202callbacks／2原VHDL writes，兩C pending依matching TERM清除。首run READY排程race FAIL保留，修fixture後002PASS；FAILED001內已完成的三reset probes／9frames沿用不重跑，來源與新C run分開。RX／RF reset無retained lifetime fault、UDPreset則有fault，是下一步需補的session缺口；Host099636/636，仍非實際FW／RF_STOP資格。
