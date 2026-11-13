@@ -1,8 +1,8 @@
 # SD-FEC 授權與 P3 唯讀開檔診斷
 
-本次 `sd_fec` 實際診斷通過，原 pinned P3 routed DCP 已成功開啟。接點查詢隨後因 Tcl object 型別錯誤中止；這兩項結果分開保存，不能把 query 的 rc1 再分類為沒有授權。原先失敗 context 沒有完整環境與 license SHA，因此過去阻擋的唯一根因仍 UNKNOWN。
+`sd_fec` 實際 checkout 與原 pinned P3 routed DCP 唯讀開檔已成功。使用者後續額外授權的一次修正查詢亦已完成，見 [P3 實際接點盤點](P3_BOUNDARY_CURRENT.md)。原 `_002` Tcl object 錯誤保持 FAILED；過去失敗 context 的唯一根因仍 UNKNOWN。
 
-使用者限定的一次 P3 重試已執行。修正後查詢的 diff 與離線 API contract 驗證已準備好；**尚未授權額外開啟，不能自動再試**。診斷不需要板卡或 RF。
+原一次重試與後續額外一次授權都已執行。`p3_boundary_query_003` 回傳 0，TX 7,292 筆 inventory 前後相同；額度剩餘 0，不自動再開。診斷沒有板卡或 RF 操作。
 
 ## 實際執行條件
 
@@ -17,7 +17,7 @@
 公開欄位、工具／授權 descriptor、commands、環境與 matching process/terminal witnesses：
 [`LICENSE_DIAGNOSTIC.json`](../results/sdfec_license_diagnostic_002/LICENSE_DIAGNOSTIC.json)。初次 loader 失敗原位保留於 [`DIAGNOSTIC_FAILURE.json`](../results/sdfec_license_diagnostic_001/DIAGNOSTIC_FAILURE.json)。
 
-## 唯一一次 P3 重試
+## 原先限定的一次 P3 重試（歷史 `_002`）
 
 新 root：`results/p3_boundary_query_002`。原檔與 INPUT copy 的 SHA 同為：
 
@@ -34,11 +34,11 @@
 - 總結：[`DIAGNOSTIC_SUMMARY.json`](../results/sdfec_license_diagnostic_002/DIAGNOSTIC_SUMMARY.json)
 - 實際失敗收據：[`P3_BOUNDARY_RECEIPT.json`](../results/p3_boundary_query_002/P3_BOUNDARY_RECEIPT.json)
 - 具體修正：[`P3_QUERY_CORRECTION.diff`](../results/sdfec_license_diagnostic_002/P3_QUERY_CORRECTION.diff)
-- 額外一次查詢範圍及預定新 root：[`P3_QUERY_CORRECTION_PLAN.json`](../results/sdfec_license_diagnostic_002/P3_QUERY_CORRECTION_PLAN.json)，`additional_open_authorized=false`。
+- 額外一次查詢範圍及預定新 root：[`P3_QUERY_CORRECTION_PLAN.json`](../results/sdfec_license_diagnostic_002/P3_QUERY_CORRECTION_PLAN.json)，`additional_open_authorized=false` 是當時歷史狀態；後續授權另存新 [admission](../results/p3_boundary_query_validation_003/AUTHORIZATION_AND_ADMISSION.json)，不改舊 plan。
 
 ## RTL 接續與實板門檻
 
-新查到 reference `fpga/IP_REPO/udp_stack_1_0/hdl/udp_stack_64b_top.v` 有 `wire clk=phy_tx_clk;`。先前按 `phy_tx_clk`／`clk` 不同名稱推導額外 CDC 的方向需要收斂：reference TX 與 logic 有直接 alias，RX 仍使用 `phy_rx_clk` 與原 MAC async FIFO；actual P3 net identity 仍需上述查詢證實。
+新查到 reference `fpga/IP_REPO/udp_stack_1_0/hdl/udp_stack_64b_top.v` 有 `wire clk=phy_tx_clk;`。先前按 `phy_tx_clk`／`clk` 不同名稱推導額外 CDC 的方向需要收斂：reference TX 與 logic 有直接 alias，RX 仍使用 `phy_rx_clk` 與原 MAC async FIFO；後續 actual P3 已由 MAC 889 個 C-pin 與完整 net sets 證實 TX／logic 同 domain、RX domain 不同；詳細覆蓋與兩個尚未對上的原 MAC signal aliases 見 [盤點](P3_BOUNDARY_CURRENT.md)。
 
 `mac_native_observer.sv` 僅為條件式 WIP 草稿，未編譯、模擬、合成或整合；不計入已驗證功能。先保留既有完整 FCG1／FFT／MAC 的 XSim、mapping 與 scoped review 證據，不能把 observer 當必要修補或新資格。若 actual P3 證實共用 TX／logic clock，應採相符接線，不增加不必要的跨域路徑。
 

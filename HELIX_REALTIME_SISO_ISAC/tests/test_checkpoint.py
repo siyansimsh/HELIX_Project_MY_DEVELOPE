@@ -1,4 +1,5 @@
 from pathlib import Path
+from contextlib import contextmanager
 import tempfile
 import threading
 import unittest
@@ -8,6 +9,67 @@ from helix_isac.storage import load
 
 
 class CheckpointTests(unittest.TestCase):
+    @contextmanager
+    def isolated_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'state').mkdir();(root/'docs').mkdir()
+            (root/'docs/PROGRESS.md').write_text('preserved historical bytes\n')
+            with patch.object(checkpoint,'PROJECT',root),patch.object(checkpoint,'REPO',root.parent), \
+                 patch.object(checkpoint,'git',return_value='head'),patch.object(checkpoint,'source_identity',return_value={}):
+                yield root
+
+    def test_compact_status_and_delta_log_keep_full_receipt_history(self):
+        with self.isolated_checkpoint() as root:
+            history=(root/'docs/PROGRESS.md').read_bytes()
+            tests=[dict(name=f'old-test-{i}',status='PASS',path=f'old/{i}.json') for i in range(1000)]
+            summary=dict(accepted_gates=['Host boundary verified; RF remains UNKNOWN'],
+                         blockers=[f'priority blocker {i}' for i in range(5)])
+            first=checkpoint.save(status='ACTIVE',objective='current objective',completed=['historic detail']*300,
+                tests=tests,unresolved=['unprioritized issue']*30,next_action='next safe action',summary=summary)
+            compact=(root/'docs/CURRENT_STATUS.md').read_text()
+            self.assertLess(len(compact.encode()),4096)
+            self.assertIn('priority blocker 4',compact)
+            self.assertNotIn('old-test-',compact);self.assertNotIn('historic detail',compact)
+            self.assertEqual(len(load(root/'state/CHECKPOINT.json')['tests']),1000)
+            prefix=(root/'docs/PROGRESS.md').read_bytes()
+            self.assertTrue(prefix.startswith(history))
+            checkpoint.save()
+            unchanged=(root/'docs/PROGRESS.md').read_bytes()
+            self.assertTrue(unchanged.startswith(prefix))
+            self.assertNotIn(b'old-test-',unchanged[len(prefix):])
+            changed=[dict(t) for t in tests];changed[333]['status']='FAIL'
+            state=checkpoint.save(tests=changed)
+            delta=(root/'docs/PROGRESS.md').read_bytes()[len(unchanged):].decode()
+            self.assertIn('old-test-333=FAIL',delta);self.assertNotIn('old-test-332',delta)
+            self.assertEqual(state['status_summary'],first['status_summary'])
+
+    def test_compact_document_tamper_recovery_and_corrupt_archive_rejection(self):
+        with self.isolated_checkpoint() as root:
+            state=checkpoint.save(status='ACTIVE',objective='known version',completed=[],tests=[],unresolved=[],next_action='safe')
+            current=root/'docs/CURRENT_STATUS.md';expected=current.read_bytes();current.write_text('stale')
+            self.assertIn('working_document:current_status',checkpoint.resume_check()['mismatches'])
+            self.assertEqual(checkpoint.restore_documents()['status'],'CONSISTENT')
+            self.assertEqual(current.read_bytes(),expected)
+            Path(state['documents']['current_status']['path']).write_text('corrupt generation')
+            before={p:p.read_bytes() for p in (root/'docs').glob('*.md')}
+            with self.assertRaises(ValueError):checkpoint.restore_documents()
+            self.assertEqual({p:p.read_bytes() for p in before},before)
+
+    def test_legacy_two_document_checkpoint_migrates_without_losing_history(self):
+        from helix_isac.storage import atomic_json
+        with self.isolated_checkpoint() as root:
+            state=checkpoint.save(status='ACTIVE',objective='legacy',completed=[],tests=[],unresolved=[],next_action='safe')
+            state['documents'].pop('current_status')
+            atomic_json(root/'state/CHECKPOINT.json',state)
+            self.assertIn('unbound_current_status_document',checkpoint.resume_check()['mismatches'])
+            (root/'docs/CURRENT_STATUS.md').unlink()
+            self.assertEqual(checkpoint.resume_check()['status'],'CONSISTENT')
+            history=(root/'docs/PROGRESS.md').read_bytes()
+            migrated=checkpoint.save()
+            self.assertIn('current_status',migrated['documents'])
+            self.assertTrue((root/'docs/PROGRESS.md').read_bytes().startswith(history))
+            self.assertEqual(checkpoint.resume_check()['status'],'CONSISTENT')
+
     def test_actual_live_worker_refresh_retained_the_restored_metadata(self):
         from helix_isac.storage import PROJECT,checked
         q=load(PROJECT/'results/runner_lifecycle_validation_001/METADATA_RECOVERY_RUNTIME_QA.json');self.assertEqual(q['status'],'PASS')
@@ -37,11 +99,12 @@ class CheckpointTests(unittest.TestCase):
                     worker=threading.Thread(target=refresh,name='automatic-refresh');worker.start()
                     self.assertTrue(waiting.wait(5))
                     manual=checkpoint.save(status='PAUSED',objective='new objective',completed=['manual complete'],
-                        tests=[dict(name='manual receipt',status='HOST_ONLY',path='fixture.json')],unresolved=['keep this'],next_action='manual next')
+                        tests=[dict(name='manual receipt',status='HOST_ONLY',path='fixture.json')],unresolved=['keep this'],next_action='manual next',
+                        summary=dict(accepted_gates=['manual gate'],blockers=['manual blocker']))
                     allow.set();worker.join(5)
                 self.assertFalse(worker.is_alive());self.assertEqual(errors,[])
                 current=load(root/'state/CHECKPOINT.json')
-                for key in ['status','current_objective','completed','tests','unresolved','next_safe_action']:
+                for key in ['status','current_objective','completed','tests','unresolved','next_safe_action','status_summary']:
                     self.assertEqual(current[key],manual[key],key)
                 self.assertNotEqual(current['generation'],manual['generation']);self.assertEqual(checkpoint.resume_check()['status'],'CONSISTENT')
 
@@ -84,6 +147,7 @@ class CheckpointTests(unittest.TestCase):
                 result=checkpoint.restore_documents()
                 self.assertEqual(result['status'],'CONSISTENT')
                 self.assertIn('first',(root/'docs/HANDOFF_CURRENT.md').read_text())
+                self.assertIn('first',(root/'docs/CURRENT_STATUS.md').read_text())
 
     def test_corrupt_generation_is_not_used_to_restore(self):
         with tempfile.TemporaryDirectory() as directory:

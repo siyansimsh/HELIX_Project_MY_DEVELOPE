@@ -1321,3 +1321,19 @@ Fresh Host payload -> constructed Ethernet/XGMII -> original RX MAC/frameFIFO/3p
 | [Final Host082562/562 current513-source pre/post](../results/HOST_NETWORK_TESTS_082.json) | PASS | 252 | `2d01142e391cd80fec5274c542a3a641e81299465faeac11649ebfba7a94fb84` |
 | [RX endpoint final source/identity/process audit](../results/CONTROL_RX_FINAL_AUDIT_001.json) | PASS_ORIGINAL_RX_PARSERS_CHECKED_CONTROL_PATH_PHYSICAL_UNQUALIFIED | 88626 | `81b98d1b41d9d4e4cd2f37aa350769b676ff364966e8bec8b0f6dd8345848c1b` |
 | [Current Host082 source seal](../results/control_rx_ingress_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 256522 | `ffe2558eaeabc521719bc2835d8bd0080a640530a76dc57205386856affc097a` |
+
+## P3 additional read-only query and compact resume status
+
+One explicitly authorized additional open completed;7292TX rows identical/36430pins/889MAC C-pins,150of152originalMAC aliases. Remaining TX READY/RX LAST aliases stay unobserved; no additional open. CURRENT_STATUS is SHA-pinned and recovered with the same atomic generation; full existing PROGRESS prefix retained, future entries record deltas. Host083 one historical AST assertion failure preserved; Host084565/565 PASS, current checkpoint9checks. No new RTL simulation/synthesis/board/RF.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Additional one-open P3 execution, budget consumed](../results/p3_boundary_query_validation_003/EXECUTION_RESULT.json) | PASS | 2115 | `278f617267f01fb338836abbff7f877b4cf67b50a492334f509ac02d3a3c3f86` |
+| [Pinned actual P3 boundary query and unchanged7292TX rows](../results/p3_boundary_query_003/P3_BOUNDARY_RECEIPT.json) | PINNED_P3_BOUNDARY_QUERIED_PHYSICAL_UNQUALIFIED | 6304 | `f29f054e3cfed32d49a67d5529eb130ee012be07729f4fd39cc445f1045f1fcd` |
+| [Saved P3 clocks/reset/MAC net-set analysis,150of152aliases](../results/p3_boundary_query_validation_003/P3_BOUNDARY_ANALYSIS.json) | SAVED_P3_BOUNDARY_ANALYZED_PHYSICAL_UNQUALIFIED | 204692 | `08bb1e19d12ee29a5c6688cc3616b0fa5258bf64c6081013307e6c0d3dac96b5` |
+| [Read-only P3 source/process/immutable-artifact audit](../results/P3_BOUNDARY_FINAL_AUDIT_003.json) | PASS_READONLY_BOUNDARY_PHYSICAL_UNQUALIFIED | 84327 | `8a3fdc4d1657cfd7ca7bb36e53956c4c4e3d7dc753b67e631a5af12e0576f4cd` |
+| [Host083 historical checkpoint AST assertion failure preserved](../results/HOST_NETWORK_TESTS_083.json) | FAIL | 381 | `8614ae5867a48a80d746c2aa32a696899889f9977ee215f5b2672386fd8a900e` |
+| [Host084 compact status/recovery/full565checks](../results/HOST_NETWORK_TESTS_084.json) | PASS | 252 | `bdd6b5a3207be7d938fef8423804ddb81336b468f73ac4e30e22b36135c70ab7` |
+| [Current checkpoint/docs regression513-source execution seal](../results/current_status_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 383563 | `a8447b5bd108015e5297a64f03bf1ae437fdcc3918f967b355cc10fe05b1aa59` |
+| [Compact resume/version/five blockers/history integrity](../results/current_status_validation_001/CURRENT_STATUS_QA.json) | PASS_COMPACT_STATUS_RECOVERY_AND_HISTORY | 2294 | `3c537f3770e238bf1e45e3facbac5c55b873d49dcde48a7322f3aa0c5b8807a9` |
+| [Current compact status and preserved P3/source/process audit](../results/CURRENT_STATUS_FINAL_AUDIT_001.json) | PASS_CURRENT_STATUS_AND_P3_PRESERVED | 83114 | `4097df38df799dce2cbc41cadb62685a790dde7a1bdad88bfd146e4f18145ce1` |

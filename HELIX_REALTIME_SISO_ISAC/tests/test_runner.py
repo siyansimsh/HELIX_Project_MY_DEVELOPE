@@ -114,7 +114,7 @@ class RunnerArtifactTests(unittest.TestCase):
         self.assertEqual(q['resume_check']['checkpoint_status'],'PAUSED');self.assertEqual(q['owned_processes_after'],[])
         self.assertEqual(load(PROJECT/'results/runner_lifecycle_validation_001/FOREIGN_HOST_RESUME_003.stdout')['status'],'HOST_RESUMED_NO_RF')
 
-    def test_saved_persistent_pause_gate_keeps_eight_cases_and_current_unchanged_dependencies(self):
+    def test_saved_persistent_pause_gate_keeps_eight_cases_and_scoped_dependencies(self):
         from helix_isac.storage import PROJECT,checked
         root=PROJECT/'results/runner_lifecycle_004';r=load(root/'RUNNER_LIFECYCLE_QA.json')
         self.assertEqual(r['status'],'PASS');self.assertEqual(len(r['cases']),8);self.assertEqual(r['owned_processes_after'],[])
@@ -123,18 +123,16 @@ class RunnerArtifactTests(unittest.TestCase):
         # exact old manager archive; new Vivado evidence covers that new entry.
         manager=root/'fresh_normal/source_archive/src/helix_isac/runner.py'
         self.assertEqual(descriptor(manager)['sha256'],pins['HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py'])
-        # The inventory now also pins platform/MAC inputs. Preserve the old
-        # checkpoint archive and prove its save/resume algorithms unchanged.
-        import ast
+        # Preserve the exact checkpoint version used by the historical cases.
+        # CURRENT_STATUS adds document generation/recovery to the current
+        # save/resume functions, covered by CheckpointTests; it does not upgrade
+        # these eight archived cases to an execution of the new checkpoint.
         # The lifecycle fixture retained only its manager there. A later full
         # source seal retains the exact checkpoint bytes matching its SHA pin.
         seal=load(PROJECT/'results/configured_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json')
         archived=next(row['archive'] for row in seal['files'] if row['original']['path']==str(PROJECT/'src/helix_isac/checkpoint.py'))
-        checkpoint=checked(archived)
+        checked(archived)
         self.assertEqual(archived['sha256'],pins['HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py'])
-        functions=lambda path:{n.name:ast.dump(n,include_attributes=False) for n in ast.parse(path.read_text()).body if isinstance(n,ast.FunctionDef)}
-        before=functions(checkpoint);now=functions(PROJECT/'src/helix_isac/checkpoint.py')
-        for name in ['save','resume_check']:self.assertEqual(before[name],now[name])
         for name in ['src/helix_isac/processes.py','src/helix_isac/cli.py','scripts/test-rtl-runner-lifecycle','scripts/test-full-rx-path','scripts/test-full-rx-faults','scripts/test-rxr1-control','tests/runner_fixture.py','tests/runner_tool_fixture.py']:
             self.assertEqual(descriptor(PROJECT/name)['sha256'],pins['HELIX_REALTIME_SISO_ISAC/'+name])
         self.assertEqual(load(root/'invocations/explicit-host-resume/stdout')['rf_operations'],0)

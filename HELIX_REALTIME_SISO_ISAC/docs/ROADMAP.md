@@ -20,7 +20,7 @@
 
 最新[完整FFT／MAC OOC](FULL_MAC_XGMII_SYNTHESIS.md)已映射FCG1／原FFT／RXR1／owner及原TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、blackbox0。同DCP371接線、1254個actual C-pin clocks、26first-stage／10bounded buses／1949actual source bits與53437 cells不變已驗證。原Host067為473/473、431source pins／588terminal registry／owned0；本次診斷後Host068為477/477，詳細pins見最新診斷audit；一次synthesis、兩次同DCP review，原post-DCP query failures保留。Model WNS+.041／WHS+.033、415input/666output無IOdelay與13 CDC warnings不授予physical資格。
 
-最新[SD-FEC/P3診斷](SDFEC_P3_DIAGNOSTIC.md)已確認實際checkout通過，原pinned P3 DCP唯讀open成功；接點query因Tcl object型別錯誤中止，原一次重試已用完。修正diff及完整query的離線typed-object contract測試通過，額外一次唯讀open仍待使用者授權。Reference source另查到`wire clk=phy_tx_clk;`，故TX／logic不同port名稱不證明跨域；observer草稿未編譯或整合，先核對actual P3 net identity再決定CDC。SDK／immutable endpoint／overlay可繼續準備，不用舊HWH/reference Tcl取代actual boundary。Native12TB／25ms、實板／RF授權門檻維持，continuous video／fan RD未完成。
+最新[SD-FEC/P3診斷](SDFEC_P3_DIAGNOSTIC.md)與[額外一次實際接點查詢](P3_BOUNDARY_CURRENT.md)已完成；TX7292筆inventory前後相同、36430boundary pins與889MAC C-pin clocks匯出。TX/logic同txoutclk、RX另一rxoutclk，TX資料clk_out1與RX資料clk_out2不同，reset只有接線觀察。兩個原MAC aliases待保存TSV/source/.gen離線追查，額度剩餘0，不再open。舊Tcl失敗及原license根因UNKNOWN保留；SDK/base/firmware/新top reset-CDC/整板PNR與RF未合格，observer仍WIP。Resume先讀[CURRENT_STATUS](CURRENT_STATUS.md)。
 
 下一次 RF 以前，至少先提供可審查的固定 candidate source／binary identity、測試報告與單一有界操作提案。RF 許可不會由 Host 測試或 goal mode 自動取得。教授 demo 的最終 RF 指令尚未存在，當前 runbook 明確限 Host。
 

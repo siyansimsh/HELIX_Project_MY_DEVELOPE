@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC
 
-最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。完整Host071為513/513 PASS；production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；接點查詢因Tcl object型別錯誤中止，修正已備妥，額外一次開檔待授權。Physical clocks／整板PNR／continuous RF仍待完成。恢復請讀[本機交接](docs/HANDOFF_CURRENT.md)。
+最新[完整FFT／MAC OOC與scoped review](docs/FULL_MAC_XGMII_SYNTHESIS.md)已映射原FCG1／FFT／RXR1／TX-RX MAC：15799LUT／30753FF／74BRAM／36DSP、黑盒0；同DCP371接線／1254個C-pin clocks／1949個bus source bits已核對。[同次Host設定／RXR1／full FFT-MAC](docs/CONFIGURED_HOST_CONTROL.md)亦已通過：2個received grids與同次tap逐byte一致、26 wire/FCS、9 banks及partial fault清理；原FCG1 Host四AXI情境保持。最新完整Host084為565/565 PASS；production SDK／整板仍未接。[SD-FEC實際診斷](docs/SDFEC_P3_DIAGNOSTIC.md)與P3唯讀開檔已成功；[額外一次P3接點查詢](docs/P3_BOUNDARY_CURRENT.md)已完成，TX7292筆前後相同、MAC889個C-pin clocks核對；兩個原MAC aliases仍待離線追查，額度剩餘0。Physical clocks／整板PNR／continuous RF仍待完成。恢復先讀[精簡目前狀態](docs/CURRENT_STATUS.md)。
 
 後續[理想OFDM數值與同批JPEG](docs/FFT_NUMERIC_OFDM.md)已將已保存canonical grid經原FFT／MAC／Host／新鮮MATLAB解碼，3/3 CB與TB CRC PASS、TB與160×90 JPEG SHA相同；12actual wire/FCS、3banks及same-run raw核對，grid EVM0.1876%。原TX RTL／RF未模擬、沒有新camera或browser驗證；原assembler-method failure與0新simulation／decode的saved analysis分開保存。Host072完整523/523 PASS。
 
@@ -20,13 +20,13 @@
 
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 
-恢復時先讀 [HANDOFF_CURRENT.md](docs/HANDOFF_CURRENT.md)、[CHECKPOINT.json](state/CHECKPOINT.json)、[PROGRESS.md](docs/PROGRESS.md)，再核對 Git 與最後收據。完整任務在 [TASK.md](docs/TASK.md)。後續對話只須要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。
+恢復先讀 [CURRENT_STATUS.md](docs/CURRENT_STATUS.md)，再執行 `scripts/helix-isac resume-check` 並核對所需收據。精簡狀態包含目前版本、已完成門檻、前五個 blockers 與下一個安全動作，每次 checkpoint 自動刷新並保存 SHA；不要手動修改 generated 文件。只有追查特定實驗才開 [完整交接](docs/HANDOFF_CURRENT.md)、[PROGRESS](docs/PROGRESS.md) 或 [實驗索引](docs/EXPERIMENT_INDEX.md)。既有歷史保留；新 PROGRESS 只追加新增／變更摘要，完整測試清單仍在每世代 checkpoint。 每輪收尾請依實際收據更新 checkpoint 的 `status_summary.accepted_gates` 與 `status_summary.blockers`；一般自動刷新會保留這份優先序摘要，避免舊 writer 蓋掉新決策。完整任務在 [TASK.md](docs/TASK.md)。後續可要求「讀取 `HELIX_REALTIME_SISO_ISAC/docs/CURRENT_STATUS.md` 並繼續」；原本的 HANDOFF 恢復指令仍會先導向精簡狀態。
 
 [FCG1 FFT configuration](docs/FFT_CONFIG.md) 已把實際 vendor AXI Clock Converter、原暫存器讀回／seal 與資料 reset release 接上 full RX candidate。14設定情境＋4完整路徑情境、另2個零輸入 fault 情境完成 XSim；保存 trace 修正分析確認2 grids／24 frames與同次 tap bytes一致，fault後不輸出 partial grid。原 analysis FAILED 與修正收據分開保存，沒有重跑已完成模擬。配置路徑的後續 OOC mapping 見下方；physical CDC／platform與RF資格仍未完成。
 
 後續 [Configured RX OOC／限定 review](docs/CONFIGURED_RX_SYNTHESIS.md) 已映射這份新增配置路徑：13430 LUT／29326 FF／65 BRAM tiles／36 DSP，黑盒0。同DCP核對26條 single-bit exceptions、10組仍 timed buses、1942實際source FF／1956 timed destinations及418常數driver；Critical0，保留 warnings與268／381未約束I/O。這補上前述OOC mapping，physical clock/reset／full CDC／routed timing與RF資格仍未完成。
 
-[Platform／MAC尾端](docs/PLATFORM_INTEGRATION.md) 已保存20份來源接線、31條位址宣告與P3基底lineage，原MAC另以24份保存frames完成逐byte／FCS核對及bad／oversize負向測試。最後ingress LAST早於XGMII TERM945個model cycles；該早期replay未含同次RXR1 STOP；後續完整同次驗證已見上方FCG1／MAC整合。Host實體介面MTU快照1500，長RXM1需8348且fronthaul未選定。目前需保留pinned P3基底，取得actual clock/reset／MAC接點並接實際endpoint；沒有實板或RF資格。
+[Platform／MAC尾端](docs/PLATFORM_INTEGRATION.md) 已保存20份來源接線、31條位址宣告與P3基底lineage，原MAC另以24份保存frames完成逐byte／FCS核對及bad／oversize負向測試。最後ingress LAST早於XGMII TERM945個model cycles；該早期replay未含同次RXR1 STOP；後續完整同次驗證已見上方FCG1／MAC整合。Host實體介面MTU快照1500，長RXM1需8348且fronthaul未選定。目前保留pinned P3基底；[實際接點盤點](docs/P3_BOUNDARY_CURRENT.md)已取得clock/net，兩個MAC aliases仍待離線追查，實際endpoint與新candidate reset/CDC/PNR尚未完成；沒有實板或RF資格。
 
 本子專案優先重用 `tools/helix_isac_demo`。歷史 11/11 MP4、11/12 單 JPEG RF 結果保留原位；新輸出只寫本子專案 results 的新目錄。Saved RF Replay 是本次 Host 重播，不能計為本次 RF 驗證。當前新 RF、部署與接線授權均為無。
 

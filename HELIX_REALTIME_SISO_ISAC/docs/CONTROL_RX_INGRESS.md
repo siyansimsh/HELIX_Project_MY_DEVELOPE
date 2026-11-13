@@ -72,4 +72,4 @@ HELIX_REALTIME_SISO_ISAC/scripts/synth-control-rx-ingress \
   --root HELIX_REALTIME_SISO_ISAC/results/NEW_CONTROL_RX_SYNTH_ROOT
 ```
 
-入口fresh root、owned runner／persistent pause／matching wait保持，已完成結果不重跑。收據、pinned references、source audit、identity analysis與warning/timing review見[實驗索引](EXPERIMENT_INDEX.md)。後續需保留RF／ARP／legacy receive routing並處理control回壓／滿queue，補DMA actual length/cache/IRQ/buffer ownership及firmware/MMIO binding。Physical base／clock/reset／P3 actual接點與整板PNR仍UNKNOWN，額外P3唯讀query待明確授權。完整continuous RF video／visualization／相干fan RD尚未完成，goal ACTIVE。
+入口fresh root、owned runner／persistent pause／matching wait保持，已完成結果不重跑。收據、pinned references、source audit、identity analysis與warning/timing review見[實驗索引](EXPERIMENT_INDEX.md)。後續需保留RF／ARP／legacy receive routing並處理control回壓／滿queue，補DMA actual length/cache/IRQ/buffer ownership及firmware/MMIO binding。[P3 actual接點](P3_BOUNDARY_CURRENT.md)已盤點clock/net與TX invariants，兩個MAC aliases仍待離線追查；physical base、candidate reset/CDC與整板PNR未完成，額外query額度已用完。完整continuous RF video／visualization／相干fan RD尚未完成，goal ACTIVE。

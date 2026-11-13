@@ -8,6 +8,50 @@ import uuid
 from zoneinfo import ZoneInfo
 from .storage import PROJECT, REPO, atomic_bytes, atomic_json, descriptor, load, sha256
 
+DOCUMENT_FILES = {'current_status': 'CURRENT_STATUS.md', 'handoff': 'HANDOFF_CURRENT.md',
+                  'progress': 'PROGRESS.md'}
+
+
+def _short(value: str, limit: int = 220) -> str:
+    value = ' '.join(value.split())
+    return value if len(value) <= limit else value[:limit] + '…（詳見 checkpoint）'
+
+
+def _current_status(state: dict) -> str:
+    """Compact resume view; receipts and full history remain in their archives."""
+    summary = state.get('status_summary', {})
+    gates = summary.get('accepted_gates', [])
+    blockers = summary.get('blockers', state.get('unresolved', []))[:5]
+    return '\n'.join([
+        '# HELIX 目前狀態', '',
+        f'更新：{state["updated_at_asia_taipei"]}；狀態：**{state["status"]}**。',
+        f'版本：`{state["git"]["branch"]}` / `{state["git"]["head"]}`。',
+        f'Checkpoint：`{state["generation"]}`；source pins：{len(state["source_sha256"])}。', '',
+        _short(state['current_objective']), '', '## 已完成的驗收門檻', '',
+        *([f'- {_short(gate)}' for gate in gates[:8]] or ['- 尚未彙整；不能將收據數量當作整體驗收。']), '',
+        '## 前五個 blockers', '',
+        *([f'{i}. {_short(blocker)}' for i, blocker in enumerate(blockers, 1)] or ['目前未登記 blockers；不代表實體系統已驗收。']), '',
+        '## 下一個安全動作', '', _short(state['next_safe_action'], 420), '',
+        'Resume 先讀本文件，再執行 `scripts/helix-isac resume-check`。',
+        f'完整狀態：[本世代 checkpoint](../state/generations/{state["generation"]}/CHECKPOINT.json)。',
+        '追查特定實驗才讀 [實驗索引](EXPERIMENT_INDEX.md)、[完整交接](HANDOFF_CURRENT.md) 或 [PROGRESS](PROGRESS.md)。',
+        '新板卡／部署／RF／接線操作須當次明確授權；Host／XSim／DCP 證據不授予實板資格。', ''
+    ])
+
+
+def _progress_entry(previous: dict, state: dict) -> str:
+    before = {(t['name'], t.get('path')): t for t in previous.get('tests', [])}
+    after = {(t['name'], t.get('path')): t for t in state['tests']}
+    changed = [t for key, t in after.items() if before.get(key) != t]
+    removed = len(before.keys() - after.keys())
+    details = '；'.join(f'{_short(t["name"], 100)}={t["status"]}' for t in changed[:8])
+    if len(changed) > 8:
+        details += f'；其餘 {len(changed)-8} 筆見本世代 checkpoint'
+    return (f'\n{state["updated_at_asia_taipei"]} [{state["generation"]}] {state["status"]}：'
+            f'{_short(state["current_objective"])}；驗證索引 {len(state["tests"])} 筆，新增/變更 {len(changed)}、移除 {removed}。'
+            f'完整清單：../state/generations/{state["generation"]}/CHECKPOINT.json'
+            + (f'；{details}' if details else '') + '\n')
+
 
 def git(*args: str) -> str:
     return subprocess.check_output(['git', '-C', str(REPO), *args], text=True)
@@ -48,7 +92,7 @@ def source_identity() -> dict:
 def save(*, status: str | None = None, objective: str | None = None,
          completed: list[str] | None = None, tests: list[dict] | None = None,
          unresolved: list[str] | None = None, next_action: str | None = None,
-         processes: list[dict] | None = None) -> dict:
+         processes: list[dict] | None = None, summary: dict | None = None) -> dict:
     state_path = PROJECT / 'state/CHECKPOINT.json'
     lock = PROJECT / 'state/.checkpoint.lock'
     with lock.open('a') as stream:
@@ -63,19 +107,24 @@ def save(*, status: str | None = None, objective: str | None = None,
         tests=previous.get('tests',[]) if tests is None else tests
         unresolved=previous.get('unresolved',[]) if unresolved is None else unresolved
         next_action=previous['next_safe_action'] if next_action is None else next_action
+        summary=previous.get('status_summary', {}) if summary is None else summary
+        for key, limit in [('accepted_gates', 8), ('blockers', 5)]:
+            values=summary.get(key, [])
+            if not isinstance(values, list) or len(values)>limit or any(not isinstance(v,str) for v in values):
+                raise ValueError(f'status summary {key} must contain at most {limit} strings')
         now = datetime.now(ZoneInfo('Asia/Taipei')).isoformat()
         generation = datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%dT%H%M%S') + '_' + uuid.uuid4().hex[:8]
         state = dict(previous, schema='HELIX_REALTIME_CHECKPOINT_V1', generation=generation,
                      updated_at_asia_taipei=now, status=status, current_objective=objective,
                      git=dict(branch=git('branch', '--show-current').strip(), head=git('rev-parse', 'HEAD').strip(),
                               dirty_files=git('status', '--porcelain=v1', '--untracked-files=normal').splitlines()),
-                     completed=completed, tests=tests, source_sha256=source_identity(),
+                     completed=completed, tests=tests, source_sha256=source_identity(), status_summary=summary,
                      running_processes=processes or [], unresolved=unresolved, next_safe_action=next_action,
                      modified_code=git('status', '--porcelain=v1', '--untracked-files=all', '--',
                                        str(PROJECT.relative_to(REPO))).splitlines())
         handoff = '\n'.join([
             '# HELIX Real-Time SISO ISAC 本機交接', '', f'更新：{now}；狀態：**{status}**；generation：`{generation}`。', '',
-            '恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。',
+            '恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。',
             '執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。', '',
             f'目前目標：{objective}', '', '已完成：', '', *[f'- {v}' for v in completed], '',
             '驗證與收據（下列 PASS 的證據層級不會自動升級）：', '',
@@ -89,14 +138,17 @@ def save(*, status: str | None = None, objective: str | None = None,
             '後續對話只須說「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。', ''
         ])
         old_progress = (PROJECT / 'docs/PROGRESS.md').read_text()
-        progress = old_progress + f'\n{now} [{generation}] {status}：{objective}；' + '；'.join(
-            f'{t["name"]}={t["status"]}' for t in tests) + '\n'
+        progress = old_progress + _progress_entry(previous, state)
         generation_root = PROJECT / 'state/generations' / generation
+        current_status = _current_status(state)
+        atomic_bytes(generation_root / 'CURRENT_STATUS.md', current_status.encode())
         atomic_bytes(generation_root / 'HANDOFF_CURRENT.md', handoff.encode())
         atomic_bytes(generation_root / 'PROGRESS.md', progress.encode())
-        state['documents'] = {'handoff': descriptor(generation_root / 'HANDOFF_CURRENT.md'),
+        state['documents'] = {'current_status': descriptor(generation_root / 'CURRENT_STATUS.md'),
+                              'handoff': descriptor(generation_root / 'HANDOFF_CURRENT.md'),
                               'progress': descriptor(generation_root / 'PROGRESS.md')}
         atomic_json(generation_root / 'CHECKPOINT.json', state)
+        atomic_bytes(PROJECT / 'docs/CURRENT_STATUS.md', current_status.encode())
         atomic_bytes(PROJECT / 'docs/HANDOFF_CURRENT.md', handoff.encode())
         atomic_bytes(PROJECT / 'docs/PROGRESS.md', progress.encode())
         atomic_json(state_path, state)
@@ -107,12 +159,17 @@ def resume_check() -> dict:
     state = load(PROJECT / 'state/CHECKPOINT.json')
     mismatches = []
     for name, item in state.get('documents', {}).items():
-        local = PROJECT / ('docs/HANDOFF_CURRENT.md' if name == 'handoff' else 'docs/PROGRESS.md')
+        if name not in DOCUMENT_FILES:
+            mismatches.append('unknown_generation_document:' + name)
+            continue
+        local = PROJECT / 'docs' / DOCUMENT_FILES[name]
         archived = Path(item['path'])
         if not archived.exists() or sha256(archived) != item['sha256']:
             mismatches.append('generation_document:' + name)
         if not local.exists() or sha256(local) != item['sha256']:
             mismatches.append('working_document:' + name)
+    if 'current_status' not in state.get('documents', {}) and (PROJECT/'docs/CURRENT_STATUS.md').exists():
+        mismatches.append('unbound_current_status_document')
     for relative, digest in state.get('source_sha256', {}).items():
         p = REPO / relative
         if not p.is_file() or sha256(p) != digest:
@@ -137,6 +194,8 @@ def restore_documents() -> dict:
             raise ValueError('no committed checkpoint generation')
         data = {name: checked(item, PROJECT / 'state/generations').read_bytes()
                 for name, item in documents.items()}
-        atomic_bytes(PROJECT / 'docs/HANDOFF_CURRENT.md', data['handoff'])
-        atomic_bytes(PROJECT / 'docs/PROGRESS.md', data['progress'])
+        if not set(data).issubset(DOCUMENT_FILES):
+            raise ValueError('unknown generation document')
+        for name, content in data.items():
+            atomic_bytes(PROJECT / 'docs' / DOCUMENT_FILES[name], content)
     return resume_check()
