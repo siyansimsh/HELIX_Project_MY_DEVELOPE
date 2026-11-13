@@ -90,3 +90,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 [Canonical assembly行為/reset](docs/LEGACY_ASSEMBLY_BEHAVIOR.md)新增兩cold profiles與新同次68wire／202callbacks／2原VHDL writes，兩C pending依matching TERM清除。首run READY排程race FAIL保留，修fixture後002PASS；FAILED001內已完成的三reset probes／9frames沿用不重跑，來源與新C run分開。RX／RF reset無retained lifetime fault、UDPreset則有fault，是下一步需補的session缺口；Host099636/636，仍非實際FW／RF_STOP資格。
 
 [Reset lifetime 與 domain release 修正版](docs/LEGACY_RESET_LIFETIME.md)新增五 MAC/C 案例110wire／505callbacks／5VHDLwrites，暖 reset 保留故障且不錯記 TERM 成功。初版 fence OOC 暴露跨 domain Critical；新版本各 domain 非同步失效、兩目的 clock edges 後解除，另有34check unit及來源保留。Host101646/646／622sources；綜合／physical CDC、實際 DMA／BSP／IRQ 與RF資格仍以CURRENT_STATUS及新收據為準。
+
+[Lifetime限定時序／歷史BSP](docs/LEGACY_LIFETIME_TIMING.md)已將新candidate model44failing endpoints收斂為0，WNS+2.633ns；36Graybits／105接收級間及2同clock UDP reset路徑仍timed，前後EDIF僅timestamp不同。歷史A53 BSP1109files與11個object編譯綁定完成，非已連結firmware。Host103657/657/current627source；SM reset INIT1的RF停鐘cold profile、actual DMA/IRQ/cache/ownership、physical/25ms/RF仍未qualified。

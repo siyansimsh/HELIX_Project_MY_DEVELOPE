@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T05:41:15.756693+08:00；狀態：**ACTIVE**；generation：`20261114T054115_71e31c6e`。
+更新：2026-11-14T06:16:00.348479+08:00；狀態：**ACTIVE**；generation：`20261114T061600_21e1ac06`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合
 
 已完成：
 
@@ -367,6 +367,11 @@
 - 新registered active-high reset-launch以raw reset async preset/INIT1，目的各兩edge release/INIT0/ASYNC_REG，UDP與RF handoff使用各自local reset；current五MAC/C案例110wire/FCS/IPUDP/source/owner、505callbacks/5原VHDLwrites，三暖reset causes2/4/1保留且健康HRTcomplete0、same-edgeTERM不credit、late-success/下一HRE零I/O拒絕。新OOC11179LUT/13379FF/26BRAM/0DSP/0黑盒/CDC Critical0/29warnings/WNS-0.541ns，KEEPcritical/physical/scoped timing仍待處理，無新blanketexceptions。1043bits分968共網/65別名/8innerpruned但topVCCdriver實測/1ARP常數/1unusedLAST；outergates不冒稱直連共網。
 - Domain fixture001五Cledger/native505callbacks與34check unit完成，但idleproducer在C_DONE後等待不存在reply導致BRIDGE_EXIT/MBcounter teardown競爭FAIL；final原VHDLcounter UNAVAILABLE，不升級FAIL。新fixture只修done後收尾，002/003七commands0。原7guardunits和FAILED001的34check unit皆SHA保留不重跑，與新五case C分開；原完整日志保留。34checks含三停鐘domain、12pulsephase、兩edge解除。C logical pending清除不代表physical DMAquiescence/buffer reuse或RF_STOP。
 - Historical XSA只讀design_1.hwh，97modules/兩simpleDMA：ETH baseB0001000，waveformTX baseB0010000，ETH MM2S/S2MM→pl_ps_irq0 bit0/1，TX DMA introut在此HWH無SIGNAME。Generated BSP device/GIC IDs、currentBOOT與new CSR/IRQ仍UNKNOWN；未抽bit/DCP、未生成BSP或執行crosscompiler/MMIO。Host100616source/Host101622source/Host102current622source各646PASS，current source pre/post一致，905global terminal/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持、preimagesUNKNOWN。此階段4新XSim/3新synthesis、0新FFT/NRCRC/P3open/板卡/RF/部署，完整goal ACTIVE。
+- Retained lifetime/domain release本機commit afef13c112dc828ef2581c716d7ed7fe24a51cb6已保存，27檔白名單逐HEAD blob核對，無push。Registered reset launch/full MAC C模型及OOC CDC Critical0，622source/Host102646/905terminal；postcommit checkpoint刷新，physical timing/KEEP警告、BSP/DMA/IRQ/cache/ownership/25ms/RF_STOP及完整目標仍ACTIVE。
+- 新增review-legacy-lifetime-timing：只開newcandidate ownDCP，44負slack=36Gray/5既有scalar/1SMreset入口/2RF CLR，初版四個FAIL收據保留（001未啟Vivado、002Tcl字串表示差但實際44pairs相同、003觀察SM reset chain INIT1、004Q不是set_false_path合法startpoint）。005依實際INIT/clock/directnet與C timingstartpoints限定policy，model44FAIL→0/WNS+2.633/Critical0，29warnings/KEEPcritical仍存；36Gray/105級間/2同clock UDP reset保持finite非負，6scalarfirststage/4RXRF CLR例外，無blanketgroups/waiver。完整EDIF只timestamp差異，全cell/INIT/ASYNC inventory不改；原DCP/RTL/C不改、0新synthesis/XSim/FFT/NRCRC/P3open。
+- 實測反相reset_launch_reg_inv為FDCE/INIT0，六domainrelease FDCE皆INIT0；SM vt_single_sync_rx_rst兩FDRE INIT1對上原VHDL STARTUP_VALUE1，未改成0或waive。Cold UDP已啟動/RFclock停止之FIFOreset/admission契約仍未覆蓋，需要新boundedfixture；physical clock/reset/IO/PNR及actual RF_STOP/25ms不因scopedmodelPASS而合格。
+- Historical XSA隔離A53 BSP：001 bundledCMake3.3.2缺libidn.so11 FAIL，002 parentTcl hook未到driverinterp仍FAIL，003 private SDKoverlay只替換CMake launcher為system3.22.1/unset其childLD路徑，原SDK/系統套件不改、不假造ABI symlink。完整1109sources/configurefiles/0archives，Standalone8.0/AXIDMA9.15/SCUGIC5.0；generated IDsETH0/TX1、baseB0001000/B0010000、ETH GIC121/122綁HWH。這是歷史平台非currentBOOT/newCSR；CMake可能probecompiler，未完整instrument明列UNKNOWN而不說零compile。
+- Generated vendor make include targets將真實standalone/AXIDMA/SCUGIC headers安裝新root，原1109BSPfiles不改、無Hoststub。A53 GCC11.2.0實際targetaarch64-xilinx-elf，命名alias/SG length lowercase canonical macro先前FAIL保留。11relocatable objects＝8控制C/2configtables/1ABI witness，6完成物件自FAILED003 SHA保留、5新編譯，tool/dependencyheaders/ELF與matchingwaits保存；FAILED003缺xil_io.h不升級PASS。未linkhandlers/main/firmware，未target執行或接actual DMA/cache/IRQ/ownership/peer。Host103657/657/source627前後一致，914globalterminal/owned0，shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN；goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -993,6 +998,18 @@
 - Host102 full646of646 current622source matching wait and prepost pins：PASS；`results/HOST_NETWORK_TESTS_102.json`
 - Current622source complete archive registered reset launch：PINNED；`results/legacy_lifetime_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
 - Lifetime current registered launch sources receipts history process final audit：PASS_DIGITAL_FENCE_AND_RESOURCE_REVIEW_PHYSICAL_UNQUALIFIED；`results/LEGACY_LIFETIME_FINAL_AUDIT_002.json`
+- Timing policy derivation firstFAIL before Vivado admission retained：FAILED；`results/legacy_lifetime_timing_review_001/LEGACY_LIFETIME_TIMING_RECEIPT.json`
+- Actual44 endpoint pairs equal Tcl quoting correction evidence：ACTUAL_44_ENDPOINT_PAIRS_IDENTICAL_TCL_STRING_REPRESENTATION_DIFFERED；`results/legacy_lifetime_timing_validation_001/QUERY_CORRECTION_001.json`
+- SM reset reference INIT1 observation original guardFAIL retained：FAILED；`results/legacy_lifetime_timing_review_003/LEGACY_LIFETIME_TIMING_RECEIPT.json`
+- Scoped whole-model timing zeroFAIL WNS2.633 Grey36 stages105 resetpins4：PASS_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED；`results/legacy_lifetime_timing_review_005/LEGACY_LIFETIME_TIMING_QA.json`
+- Derived policy exact diff and installed vendor timing sources：PINNED；`results/legacy_lifetime_timing_review_005/METHOD_BINDING.json`
+- Historical BSP firstFAIL bundled CMake libidn11 ABI retained：FAILED；`results/historical_a53_bsp_001/RECEIPT.json`
+- Historical BSP1109sources private CMake overlay only no currentBOOT：PASS_HISTORICAL_BSP_SOURCE_GENERATION_ONLY；`results/historical_a53_bsp_003/RECEIPT.json`
+- Generated real BSP headers installed by vendor make include targets：PASS_GENERATED_REAL_BSP_HEADER_INSTALL_ONLY；`results/historical_a53_headers_001/RECEIPT.json`
+- A53 objectonly11 aggregate6retained5new actual headers no firmwarelink：PASS_AARCH64_OBJECTS_ONLY_NOT_FIRMWARE；`results/historical_a53_control_objects_004/RECEIPT.json`
+- Host103 full657of657 current627source matching wait：PASS；`results/HOST_NETWORK_TESTS_103.json`
+- Current627source complete timing review archive：PINNED；`results/legacy_lifetime_timing_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Timing source history process BSP and A53 object identity final audit：PASS_MODEL_TIMING_HISTORICAL_BSP_AND_A53_OBJECTS_PHYSICAL_UNQUALIFIED；`results/LEGACY_LIFETIME_TIMING_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1045,14 +1062,14 @@
 - .gen/license舊失敗與query002 Tcl FAILED歷史保留。當前explicit-license主機context成功checkout/open，追加query003亦rc0；原舊context唯一根因UNKNOWN。舊plan授權false是歷史，新admission明確記錄額外一次已用完。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- 原canonical core仍無RX/RF retained lifetime fault；新registered launch/domain-release外層已在五MAC/C案例封鎖失效lifetime並通知模型C owner。原7guard units與34check domain unit分別從先前執行SHA保留，不拼成同次。新OOC11179LUT/13379FF/26BRAM/0DSP/0黑盒/CDC Critical0/29warnings/WNS-0.541，KEEPcritical與逐endpoint timing/physical未關閉；actualBSP/DMA/cache/IRQ/ownership/peer、25ms/RF_STOP待整合。
+- 原core保持，registered外層MAC/C/fault行為與新ownDCP限定model timing已驗證：44FAIL→0/WNS+2.633/36Gray/105級間/4CLR例外，無功能網表修改；29warnings/KEEPcritical及physical未qualified。實測SM reset chain INIT1符合reference，RF停鐘cold contract需新fixture。歷史BSP1109files/11A53objects已產生，無firmwarelink或actualDMA/cache/IRQ/ownership，25ms/RF_STOP/BOOT仍未合格。
 - Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；DMA實收長度/cache ownership與explicit reply TX尚未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
 - Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，DMA IRQ/error/cache/actual length未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedbackP3已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
 - AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII parser/C事件已在模型同次整合，physicalMMIO/base/BSP/firmware/bootstrap仍未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。
 - 舊SM41crossings已逐一分類36Gray/4reset/1CDC10，新SMregistered RX-enable與ownership RX/TX已模擬；限定review保留36Gray及101級間timed、5scalarfirst-stage exceptions，Critical0/setup0/WNS+2.962、8Gray warnings未waive。這不是physical clock/reset/CDC/PNR或外部IO資格；USER reference undriven保持，side-info等待模式未新驗，reference source bit31-only不證明deployed firmware。
 - 新增reset lifetime guard/fenced wrapper之五新案例與七guard units PASS：110wire、505callbacks、5原VHDLwrites；RX/RF/UDP causes2/4/1保留fatal並封鎖後續handoff，模型IPC通知native C，暖reset三案無健康HRT completion且拒絕late-success/下一交易。389執行archive與目前613source核對、875registry全terminal/owned0；未重跑舊XSim/FFT/CRC/P3。此階段尚未完整Host回歸或新wrapper OOC/physicalCDC；actualIRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
 
-下一個安全動作：以新candidate own DCP唯讀核對reset-launch/sync INIT、每個timing endpoint及core/sm scoped Gray/scalar規則；保留Gray與級間timed，不用blanket waiver。再從歷史HWH/Vitis生成隔離BSP，綁actual DMA實收長度、IRQ/cache/buffer ownership與peer並crossbuild。保留所有已完成結果，不重跑舊XSim/FFT/CRC、不重開P3；目前無板卡/部署/RF。
+下一個安全動作：新增RF cold clock停住、UDP先啟動的有界fixture，核SM INIT1 reset chain/FIFO reset與local admission；沿用已完成timing/物件不重跑。再以已綁歷史BSP/GIC定義建立actual DMA實收長度、cache/IRQ/buffer ownership/newCSR/peer契約及可link firmware候選。Model以外physical/IO/PNR/BOOT仍待證；原P3不重開，無板卡/部署/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

@@ -1553,3 +1553,22 @@ Five current MAC/C cases110wire/505callbacks/5VHDLwrites; three warm reset cause
 | [Host102 full646of646 current622source matching wait and prepost pins](../results/HOST_NETWORK_TESTS_102.json) | PASS | 252 | `6ced700752e3b2cb837558842b0872e5e3b31a6cb36bba50237be644edaac92d` |
 | [Current622source complete archive registered reset launch](../results/legacy_lifetime_validation_001/CURRENT_SOURCE_ARCHIVE_002.json) | PINNED | 470120 | `55982081ba254956d1cf73a41d0aa4396deb7ed4fab77d53c52cb030cc990c76` |
 | [Lifetime current registered launch sources receipts history process final audit](../results/LEGACY_LIFETIME_FINAL_AUDIT_002.json) | PASS_DIGITAL_FENCE_AND_RESOURCE_REVIEW_PHYSICAL_UNQUALIFIED | 106642 | `5bcd99bbe642ba6066416495a79f2b5517a36cc05434e887f8028e586de4ed78` |
+
+## Lifetime scoped model timing and historical A53 platform inputs
+
+New own-DCP review44FAIL→0/WNS+2.633/Critical0;36Gray/105receiving arcs/two same-clock reset paths remain timed, netlist/INIT unchanged. Actual SM reset INIT1 cold-clock-stop contract pending. Historical BSP1109files/privateCMake overlay, IDs0/1 and GIC121/122,11A53objects=6retained+5new; no firmwarelink/actualDMA/currentBOOT. Host103657/657/source627/914terminal. [Details](LEGACY_LIFETIME_TIMING.md).
+
+| Evidence | Status/scope | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Timing policy derivation firstFAIL before Vivado admission retained](../results/legacy_lifetime_timing_review_001/LEGACY_LIFETIME_TIMING_RECEIPT.json) | FAILED | 2856 | `fed806ec5d6c9f679790692e0c5c3b0ee9a72bf19f64d3b5454c4e75f248c687` |
+| [Actual44 endpoint pairs equal Tcl quoting correction evidence](../results/legacy_lifetime_timing_validation_001/QUERY_CORRECTION_001.json) | ACTUAL_44_ENDPOINT_PAIRS_IDENTICAL_TCL_STRING_REPRESENTATION_DIFFERED | 1045 | `27943a05bf763646814c93192fb2dc40caf25c7d1563cf3551a6df6a1cb9ab34` |
+| [SM reset reference INIT1 observation original guardFAIL retained](../results/legacy_lifetime_timing_review_003/LEGACY_LIFETIME_TIMING_RECEIPT.json) | FAILED | 8348 | `323a57f43f52d1ee0b9608e0ffd5254283b8f05565c848250da7634f8e6fc265` |
+| [Scoped whole-model timing zeroFAIL WNS2.633 Grey36 stages105 resetpins4](../results/legacy_lifetime_timing_review_005/LEGACY_LIFETIME_TIMING_QA.json) | PASS_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED | 35197 | `59902ff85efb8c15cd4cd29c5b38d0e5b86234290f10c190b39520db18109a0c` |
+| [Derived policy exact diff and installed vendor timing sources](../results/legacy_lifetime_timing_review_005/METHOD_BINDING.json) | PINNED | 3144 | `8d7b2733fc22a7b712d2772ccd5c6ba91458626df6f6251b7c020209c627f990` |
+| [Historical BSP firstFAIL bundled CMake libidn11 ABI retained](../results/historical_a53_bsp_001/RECEIPT.json) | FAILED | 1679 | `b38c01ac048295e5509927d8c4afb7ab589663cfb31c8877225b8efc77f92c8e` |
+| [Historical BSP1109sources private CMake overlay only no currentBOOT](../results/historical_a53_bsp_003/RECEIPT.json) | PASS_HISTORICAL_BSP_SOURCE_GENERATION_ONLY | 1853 | `7323e78a0f516c2fad5f2a49c38af0a58cb179a198485931728df69e8892c454` |
+| [Generated real BSP headers installed by vendor make include targets](../results/historical_a53_headers_001/RECEIPT.json) | PASS_GENERATED_REAL_BSP_HEADER_INSTALL_ONLY | 362615 | `fec75ee83ffd67c748476929cc4100bd774e9f4c8fb8679dadee179533639ac3` |
+| [A53 objectonly11 aggregate6retained5new actual headers no firmwarelink](../results/historical_a53_control_objects_004/RECEIPT.json) | PASS_AARCH64_OBJECTS_ONLY_NOT_FIRMWARE | 129389 | `7718020d99b2131fdfacdd4b795d7b494ddb6ff14cfee6f51ddcf4c3adbb029f` |
+| [Host103 full657of657 current627source matching wait](../results/HOST_NETWORK_TESTS_103.json) | PASS | 252 | `6f6fc25b53d8385983c1055647b54e85235ac0f240073360ec8fbb0dbb234d3f` |
+| [Current627source complete timing review archive](../results/legacy_lifetime_timing_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 476050 | `392be880b1f3966f688ab640e95f396d4cba0b49eba222b350dba7112fd35a34` |
+| [Timing source history process BSP and A53 object identity final audit](../results/LEGACY_LIFETIME_TIMING_FINAL_AUDIT_001.json) | PASS_MODEL_TIMING_HISTORICAL_BSP_AND_A53_OBJECTS_PHYSICAL_UNQUALIFIED | 103687 | `1f831b0d0191ef0071f098b5600ed633fce49547535a7241db8edb1fbe26501a` |

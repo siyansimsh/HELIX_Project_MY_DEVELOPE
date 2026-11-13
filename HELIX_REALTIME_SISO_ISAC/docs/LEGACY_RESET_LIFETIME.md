@@ -74,3 +74,5 @@
 - [Host102：目前 622 sources／646 tests](../results/HOST_NETWORK_TESTS_102.json)，source identity 與 Host101 不同，不能因 count 相同混用。
 
 完整來源／收據／matching terminal audit 在 [FINAL_AUDIT_002](../results/LEGACY_LIFETIME_FINAL_AUDIT_002.json)。完整目標保持 ACTIVE；本階段沒有新增 FFT／NR CRC、P3 開檔、板卡、部署或 RF 操作。
+
+後續 [限定model timing與歷史BSP](LEGACY_LIFETIME_TIMING.md)已對同一新candidate ownDCP完成launch實際INIT0、SM reset chain INIT1及每個負slack endpoint核對，套用限定約束後model44FAIL→0/WNS+2.633；原rawDCP仍保持-.541的歷史收據。Cold RF clock停止情境、physical/IO/PNR與實際firmware/DMA/IRQ仍未qualified。

@@ -1785,3 +1785,39 @@
 2026-11-14T05:39:48.099809+08:00 [20261114T053948_16c7109d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：MAC/RTL/C數位整合與reset lifetime fence模型通過；接續新fence驗證、CDC/時序及實際firmware整合；驗證索引 611 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T053948_16c7109d/CHECKPOINT.json
 
 2026-11-14T05:41:15.756693+08:00 [20261114T054115_71e31c6e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 12、移除 0。完整清單：../state/generations/20261114T054115_71e31c6e/CHECKPOINT.json；Initial fence OOC saved resource and111Critical observations analysisFAIL preserved=RESOURCE_SAVED_ANALYSIS_FAILED_NEW_CDC_CRITICAL_REQUIRES_FIX；First domain fixture teardownFAIL complete nativeQA retained finalVHDLcounters unavailable=FAILED；Completed domain reset34checks insideFAILED001 preserved without unit rerun=COMPLETED_34_CHECKS_INSIDE_FAILED_CDC001_RETAINED_NOT_REEXECUTED；Domain release five same-run110wire C cases after teardown fix=PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；First domain release OOC resource with two remaining combinational reset CDC10=RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；Registered reset launch current five cases110wire exactprefix and fault completion=PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；Registered launch same-run505callbacks5originalVHDLwrites C fault ledger=PASS_OBSERVED_LIFETIME_FAULT_TO_C_OWNER；Registered launch full legacy assembly OOC zeroCritical CDC unqualified physical timing=RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；其餘 4 筆見本世代 checkpoint
+
+2026-11-14T05:41:52.810525+08:00 [20261114T054152_6e27a19a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T054152_6e27a19a/CHECKPOINT.json
+
+2026-11-14T05:41:53.027214+08:00 [20261114T054153_de6b41a5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T054153_de6b41a5/CHECKPOINT.json
+
+2026-11-14T05:49:05.074567+08:00 [20261114T054905_3037e64d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T054905_3037e64d/CHECKPOINT.json
+
+2026-11-14T05:49:09.886311+08:00 [20261114T054909_8cbbfac3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T054909_8cbbfac3/CHECKPOINT.json
+
+2026-11-14T05:49:10.373264+08:00 [20261114T054910_f93b9a9d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T054910_f93b9a9d/CHECKPOINT.json
+
+2026-11-14T05:49:43.109415+08:00 [20261114T054943_0b6b4466] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T054943_0b6b4466/CHECKPOINT.json
+
+2026-11-14T05:50:19.486933+08:00 [20261114T055019_e16f5dff] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055019_e16f5dff/CHECKPOINT.json
+
+2026-11-14T05:50:19.913607+08:00 [20261114T055019_4e1e4c95] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055019_4e1e4c95/CHECKPOINT.json
+
+2026-11-14T05:51:30.359637+08:00 [20261114T055130_648e38a7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055130_648e38a7/CHECKPOINT.json
+
+2026-11-14T05:52:10.445701+08:00 [20261114T055210_338eefbd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055210_338eefbd/CHECKPOINT.json
+
+2026-11-14T05:52:10.861636+08:00 [20261114T055210_2b591b79] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055210_2b591b79/CHECKPOINT.json
+
+2026-11-14T05:54:26.090561+08:00 [20261114T055426_8a29493d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055426_8a29493d/CHECKPOINT.json
+
+2026-11-14T05:55:06.417601+08:00 [20261114T055506_3fd91f3b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055506_3fd91f3b/CHECKPOINT.json
+
+2026-11-14T05:55:06.833760+08:00 [20261114T055506_9812c74c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055506_9812c74c/CHECKPOINT.json
+
+2026-11-14T05:56:25.694973+08:00 [20261114T055625_adc237a7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055625_adc237a7/CHECKPOINT.json
+
+2026-11-14T05:57:08.417603+08:00 [20261114T055708_4b05a461] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055708_4b05a461/CHECKPOINT.json
+
+2026-11-14T05:57:08.802378+08:00 [20261114T055708_29e71751] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055708_29e71751/CHECKPOINT.json
+
+2026-11-14T06:16:00.348479+08:00 [20261114T061600_21e1ac06] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 12、移除 0。完整清單：../state/generations/20261114T061600_21e1ac06/CHECKPOINT.json；Timing policy derivation firstFAIL before Vivado admission retained=FAILED；Actual44 endpoint pairs equal Tcl quoting correction evidence=ACTUAL_44_ENDPOINT_PAIRS_IDENTICAL_TCL_STRING_REPRESENTATION_DIFFERED；SM reset reference INIT1 observation original guardFAIL retained=FAILED；Scoped whole-model timing zeroFAIL WNS2.633 Grey36 stages105 resetpins4=PASS_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED；Derived policy exact diff and installed vendor timing sources=PINNED；Historical BSP firstFAIL bundled CMake libidn11 ABI retained=FAILED；Historical BSP1109sources private CMake overlay only no currentBOOT=PASS_HISTORICAL_BSP_SOURCE_GENERATION_ONLY；Generated real BSP headers installed by vendor make include targets=PASS_GENERATED_REAL_BSP_HEADER_INSTALL_ONLY；其餘 4 筆見本世代 checkpoint
