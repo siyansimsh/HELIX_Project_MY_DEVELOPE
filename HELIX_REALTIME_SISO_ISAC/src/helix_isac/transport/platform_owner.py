@@ -41,6 +41,58 @@ def read_axis(lines,*,owner_column=False):
     return result
 
 
+def analyze_units(root):
+    """Check exported observations as well as simulator PASS markers."""
+    healthy={0,9,12,19,20}
+    masks={1:2,2:4,3:8,4:16,5:1,6:128,7:64,8:64,10:128,11:16,13:128,
+        14:256,15:256,16:256,17:512,18:512,21:256,22:512,23:512,24:512}
+    rows=[]
+    for index in range(25):
+        pin=descriptor(root/'work'/f'OWNER_UNIT_{index}.json');q=load(checked(pin))
+        if q['case']!=index:raise ValueError('OWNER_UNIT_IDENTITY')
+        if index in healthy:
+            if q['faults'] or q['fatal'] or q['pending']:raise ValueError('HEALTHY_UNIT_FAULT_OR_PENDING')
+        else:
+            if not q['faults']&masks[index] or q['fatal']!=1 or q['legacy_completed'] or q['rx_completed']!=(2**64-1 if index==7 else 0):
+                raise ValueError('UNIT_FAULT_OR_KNOWN_PREFIX')
+        rows.append(dict(file=pin,observed=q))
+    for index,beats in [(14,0),(15,1),(16,16),(21,16)]:
+        q=rows[index]['observed']
+        if q['accepted_beats']!=beats or q['accepted_frames'] or q['frame_limit']!=16:raise ValueError('FRAME_DEADLINE_BUDGET')
+    q=rows[19]['observed']
+    if q['accepted_beats']!=16 or q['accepted_frames']!=1 or q['rx_completed']!=1:raise ValueError('FINAL_EDGE_LAST')
+    q=rows[20]['observed']
+    if q['last_term_cycle']-q['first_enqueue_cycle']!=16 or q['rx_completed']!=1 or q['wire_limit']!=16:raise ValueError('FINAL_EDGE_TERM')
+    if rows[23]['observed']['wire_age']!=2**32-1 or rows[24]['observed']['pending']!=2:raise ValueError('AGE_WRAP_OR_ENQUEUE_RENEWAL')
+    result=dict(schema='HELIX_MAC_OWNER_UNITS_QA_V1',status='PASS',unit_cases=25,deadline_cases=11,observations=rows,
+        scope='constructed clock-edge boundary unit stimuli; no original MAC/PHY or wall-time qualification',
+        hardware_accessed=False,rf_operations=0,cb_tb_crc_evaluations=0,physical_clock_stop_detected=False)
+    atomic_json(root/'MAC_OWNER_UNITS_QA.json',result);return result
+
+
+def analyze_timeout_banks(root):
+    rows=[]
+    for index in range(2):
+        pin=descriptor(root/'work'/f'OWNER_TIMEOUT_COUNTS_{index}.json');counts=load(checked(pin));mask=256 if index==0 else 512
+        if counts['case']!=index or counts['mac_faults']!=mask or any(counts[k] for k in ['rx_completed','legacy_completed','selected_grids']):
+            raise ValueError('TIMEOUT_BANK_DENOMINATOR')
+        if counts['accepted_beats']!=(16 if index==0 else 8) or counts['accepted_frames']!=index or counts['final_fault_level']!=1 or counts['rf_fault_sync']!=1:
+            raise ValueError('TIMEOUT_BANK_FAULT_LAUNCH')
+        banks=[]
+        for cookie in [1,2,3]:
+            bpin=descriptor(root/'work'/f'OWNER_TIMEOUT_BANK_{index}_{cookie}.hex');words=[int(s,16) for s in checked(bpin).read_text().splitlines()]
+            if len(words)!=32 or words[8]|words[9]<<32!=cookie or words[4]|words[5]<<32!=0x123456789abcdef0:raise ValueError('TIMEOUT_BANK_IDENTITY')
+            if cookie==3 and (not words[3]&64 or words[3]&32 or words[22] or words[23] or not words[27]&(mask<<16)):
+                raise ValueError('TIMEOUT_STOP_FABRICATED_HEALTHY_QUIET')
+            banks.append(dict(file=bpin,cookie=cookie,flags=words[3],udp_faults=words[27],completed=words[22]|words[23]<<32))
+        rows.append(dict(counts_file=pin,counts=counts,banks=banks))
+    result=dict(schema='HELIX_MAC_TIMEOUT_BANK_QA_V1',status='PASS',cases=rows,
+        scope='fresh symbolic RXR1 AXI/RXS1/serializer/owner timeout fault propagation with held-idle XGMII; no original MAC/FFT/RF',
+        rxr1_stop_timeout_fault_banks=2,selected_rx_grids=0,original_mac_instantiated=False,ethernet_fcs_checks=0,
+        hardware_accessed=False,rf_operations=0,cb_tb_crc_evaluations=0,physical_transport_qualified=False)
+    atomic_json(root/'MAC_DEADLINE_BANK_QA.json',result);return result
+
+
 def analyze(root,*,output_root=None):
     output_root=root if output_root is None else output_root
     work=root/'work';binding=load(root/'OWNER_INPUT_BINDING.json');counts=load(work/'OWNER_COUNTS.json')

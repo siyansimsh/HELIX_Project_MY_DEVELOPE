@@ -1066,3 +1066,23 @@ Current427/427 Host/localhost PASS.060 retains one historical source-vs-current 
 | [Integration contract](../results/p3_boundary_validation_001/MAC_OWNER_INTEGRATION_CONTRACT_001.json) | isolated RXR1/MAC PASS; physical integration pending | 3222 | `7e4071f174796517c9743f036067dd5597c80dae833e208499dc54091cb06075` |
 | [Host / localhost regression063](../results/HOST_NETWORK_TESTS_063.json) | PASS437/437 | 252 | `275e9e79bcad8c0f891458259b9a32c81d2a8917709ed312ca7b8836c12d4f80` |
 | [Final source / process audit](../results/MAC_OWNER_FINAL_AUDIT_001.json) | PASS;417sources /558terminal /16matching waits | 87510 | `0a85bcb9fc210d8feacd6a9a459e98093683187e4a27ca7f264726719af2fca8` |
+
+
+## MAC frame / head progress deadlines and scoped OOC
+
+New RTL version on saved synthetic FFT words; main3 / unit25 / timeout-bank2. Timeout banks use held-idle XGMII with no original MAC/FFT/RX payload. Resource synthesis includes RXR1/RXS1/serializer/owner, with MAC/FFT external; one synthesis, two same-DCP reviews. Failed review budget method and fixture compile are preserved. No RF/board/deployment/NIC operations; complete goal remains ACTIVE. Details: [MAC_DEADLINES_OOC.md](MAC_DEADLINES_OOC.md).
+
+| Evidence | Status / scope | Bytes | SHA256 |
+| --- | --- | ---: | --- |
+| [New deadline RTL / same-run MAC](../results/mac_deadline_001/PLATFORM_MAC_RECEIPT.json) | PASS main3 + units25; RX24 / legacy24 / FCS48 | 35064 | `9f8583dd008e318cf7228740e01ed9cbcf4b40378f38510e16883de652b58447` |
+| [Exported owner / deadline units](../results/mac_deadline_001/MAC_OWNER_UNITS_QA.json) | PASS25, including11 deadline cases | 18294 | `b7ce8c12f36fea8b44a030fc1ae185bf28961285fcccab1f0e71853ca21c7512` |
+| [Timeout bank first compile](../results/mac_deadline_banks_001/PLATFORM_MAC_RECEIPT.json) | FAILED fixture declaration; no simulation | 14464 | `2de91d239592ef7f5d5b4af9f39b544ce45a3628a4cb993103e7b42248c5ba86` |
+| [Timeout to RXR1 STOP fatal banks](../results/mac_deadline_banks_002/MAC_DEADLINE_BANK_QA.json) | PASS2; selected RX0, original MAC0 / FCS0 | 4231 | `e803ee023e7d8f70ea7b44d768afc4d22d380460bef0c530806680b3ba8a2323` |
+| [Owner OOC resource mapping](../results/mac_owner_synth_001/MAC_OWNER_SYNTH_RECEIPT.json) | RESOURCE_PASS_CDC_REVIEW_REQUIRED; MAC/FFT external | 10724 | `c6018ff5f6479c78660afe0fe478b4594e42d75efd19ac3264cafc3437713fd4` |
+| [Mapped INIT / warnings / resources](../results/mac_deadline_validation_001/MAC_DEADLINE_MAPPING_001.json) | INIT0 observed; six warnings retained;5152LUT/12273FF/52BRAM | 33901 | `61073b905ba8b58e24af93cbbd6c193940051614268d66a7daca01b742a4c7af` |
+| [First same-DCP review](../results/mac_owner_cdc_review_001/MAC_OWNER_DCP_REVIEW.json) | FAILED review budget method;1248 partial paths | 8105 | `da414c9adca3fecd652a010616afcaf4122aecb612eb4f88611a6cda73fec1a7` |
+| [Corrected same-DCP review](../results/mac_owner_cdc_review_002/MAC_OWNER_DCP_REVIEW.json) | CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED;2272 paths | 10849 | `fc82a8bddd93805ce77eb9ea2ac1f44b0eff002c2526510d1c175764715d9d3d` |
+| [Deadline / OOC summary](../results/mac_deadline_validation_001/MAC_DEADLINE_SUMMARY_001.json) | Critical0;CDC-6 warning1 / CDC-15 warning2260 retained | 4498 | `5fedd7675d2f787679c7ac36519f437b6c343786172b3f44aeab18afb0ec4492` |
+| [Integration contract](../results/mac_deadline_validation_001/MAC_DEADLINE_INTEGRATION_CONTRACT_001.json) | physical/full FFT-MAC/SDK pending | 2978 | `adcde6e215f672248955008d029dca5d75db46adfafc03a989b93b4eeb4e0399` |
+| [Host / localhost regression064](../results/HOST_NETWORK_TESTS_064.json) | PASS452/452 | 252 | `ae1308ea3247ff4455c3f2c72840ee7b8acb6289c894e67fa9d7fa24c013688e` |
+| [Final source / process audit](../results/MAC_DEADLINE_FINAL_AUDIT_001.json) | PASS421sources /576terminal /18matching waits | 94416 | `1a2a98ccb1d00deca43cab83cc2741d444a7c24211d92480e62fa89ad0a5ddeb` |

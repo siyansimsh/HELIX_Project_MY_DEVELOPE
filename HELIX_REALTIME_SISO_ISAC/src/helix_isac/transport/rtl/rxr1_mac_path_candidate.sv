@@ -4,7 +4,8 @@
 module rxr1_mac_path_candidate #(
  parameter [47:0] DEST_MAC=48'h020000000002,SOURCE_MAC=48'h020000000001,
  parameter [31:0] SOURCE_IP=32'hc0000201,DEST_IP=32'hc6336402,
- parameter [15:0] UDP_PORT=16'd10001,parameter OWNER_BITS=6
+ parameter [15:0] UDP_PORT=16'd10001,parameter OWNER_BITS=6,
+ parameter [31:0] FRAME_DEADLINE_CYCLES=32'd1048576,WIRE_DEADLINE_CYCLES=32'd1048576
 )(
  input wire rf_clk,rf_resetn,axis_resetn,udp_clk,udp_resetn,ctrl_clk,axi_resetn,
  input wire bind_valid,input wire [63:0] bind_nonce,
@@ -28,8 +29,10 @@ module rxr1_mac_path_candidate #(
  wire payload_valid,payload_last,payload_user,payload_ready,rx_valid,rx_last,rx_user,rx_ready;
  wire serializer_idle,serializer_fatal,mac_fatal;
  wire [63:0] serializer_accepted;
+ reg final_fault_level=0;
+ always @(posedge udp_clk)final_fault_level<=final_fault_level || serializer_fatal || mac_fatal;
  (* ASYNC_REG="TRUE" *)reg [1:0] final_fault_sync=0;
- always @(posedge rf_clk)final_fault_sync<={final_fault_sync[0],serializer_fatal|mac_fatal};
+ always @(posedge rf_clk)final_fault_sync<={final_fault_sync[0],final_fault_level};
  wire [31:0] selected_source_faults=source_faults | (final_fault_sync[1] ? 32'h40000000:32'd0);
  wire [31:0] udp_path_faults={mac_faults[15:0],serializer_faults[15:0]};
  wire egress_idle=serializer_idle && mac_rx_idle;
@@ -42,7 +45,7 @@ module rxr1_mac_path_candidate #(
   .s_data(payload_data),.s_keep(payload_keep),.s_valid(payload_valid),.s_last(payload_last),.s_user(payload_user),.s_ready(payload_ready),
   .m_data(rx_data),.m_keep(rx_keep),.m_valid(rx_valid),.m_last(rx_last),.m_user(rx_user),.m_ready(rx_ready),
   .accepted_packets(serializer_accepted),.completed_packets(serialized_packets),.idle(serializer_idle),.faults(serializer_faults),.fatal_level(serializer_fatal),.*);
- rxm1_mac_boundary #(.OWNER_BITS(OWNER_BITS)) boundary(.clk(udp_clk),.resetn(udp_resetn),
+ rxm1_mac_boundary #(.OWNER_BITS(OWNER_BITS),.FRAME_DEADLINE_CYCLES(FRAME_DEADLINE_CYCLES),.WIRE_DEADLINE_CYCLES(WIRE_DEADLINE_CYCLES)) boundary(.clk(udp_clk),.resetn(udp_resetn),
   .rx_enqueued(mac_rx_enqueued),.rx_completed(mac_rx_completed),.legacy_completed(mac_legacy_completed),.rx_idle(mac_rx_idle),.faults(mac_faults),.fatal_level(mac_fatal),
   .legacy_enqueued(),.legacy_idle(),.selected_owner(),.pending_frames(),.*);
 endmodule

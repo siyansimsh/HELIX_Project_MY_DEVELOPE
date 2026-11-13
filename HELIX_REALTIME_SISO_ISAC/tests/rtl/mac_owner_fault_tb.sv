@@ -10,7 +10,19 @@ module mac_owner_fixture #(parameter ID=0)(output reg done,failed);
  wire [31:0] faults;wire [1:0] pending_frames;
  reg [63:0] xgmii_data=64'h0707070707070707;reg [7:0] xgmii_ctrl=255;
  reg mac_bad_frame=0,mac_overflow=0,mac_underflow=0;
- rxm1_mac_boundary #(.OWNER_BITS(1)) dut(.*);
+ localparam [31:0] FRAME_LIMIT=(ID==14 || ID==15 || ID==16 || ID==19 || ID==21) ? 16:1048576;
+ localparam [31:0] WIRE_LIMIT=(ID==17 || ID==18 || ID==20 || ID==22 || ID==23 || ID==24) ? 16:1048576;
+ rxm1_mac_boundary #(.OWNER_BITS(1),.FRAME_DEADLINE_CYCLES(FRAME_LIMIT),.WIRE_DEADLINE_CYCLES(WIRE_LIMIT)) dut(.*);
+ integer cycles=0,accepted_beats=0,accepted_frames=0,first_offer_cycle=0,first_enqueue_cycle=0,last_term_cycle=0,file;
+ always @(posedge clk)begin
+  cycles=cycles+1;
+  if(m_valid && first_offer_cycle==0)first_offer_cycle=cycles;
+  if(m_valid && m_ready)begin
+   accepted_beats=accepted_beats+1;
+   if(m_last)begin accepted_frames=accepted_frames+1;if(first_enqueue_cycle==0)first_enqueue_cycle=cycles;end
+  end
+  if(xgmii_ctrl[0] && xgmii_data[7:0]==8'hfd)last_term_cycle=cycles;
+ end
  task check(input ok,input string why);begin if(ok!==1'b1)begin failed=1;$fatal(1,"owner unit ID=%0d: %s",ID,why);end end endtask
  task idle;begin @(negedge clk);xgmii_data=64'h0707070707070707;xgmii_ctrl=255;end endtask
  task enqueue(input owner_bit);
@@ -53,8 +65,17 @@ module mac_owner_fixture #(parameter ID=0)(output reg done,failed);
    @(negedge clk);rx_valid=0;xgmii_data=64'h0707070707070707;
    check(legacy_completed==1 && pending_frames==1 && rx_enqueued==1,"simultaneous enqueue/pop");
    start_frame();term_frame();check(rx_completed==1 && faults==0 && pending_frames==0,"simultaneous owner identity");
+  end else if(ID==19)begin
+   // Sixteen offered/accepted edges; LAST uses the final permitted edge.
+   @(negedge clk);rx_valid=1;rx_last=0;repeat(15)@(posedge clk);
+   @(negedge clk);rx_last=1;@(posedge clk);@(negedge clk);rx_valid=0;
+   check(accepted_beats==16 && accepted_frames==1 && faults==0,"on-time LAST rejected");
+   start_frame();term_frame();#1;check(rx_completed==1 && rx_idle && !fatal_level,"on-time frame did not drain");
+  end else if(ID==20)begin
+   enqueue(1);start_frame();repeat(13)@(posedge clk);term_frame();#1;
+   check(last_term_cycle-first_enqueue_cycle==16 && rx_completed==1 && rx_idle && !fatal_level,"on-time TERM rejected");
   end else begin
-   if(ID!=8)enqueue(1);
+   if(ID!=8 && ID!=14 && ID!=15 && ID!=16 && ID!=21)enqueue(1);
    case(ID)
     1,2,3:begin
      start_frame();@(negedge clk);xgmii_data=64'h07070707070707fd;xgmii_ctrl=255;
@@ -68,19 +89,35 @@ module mac_owner_fixture #(parameter ID=0)(output reg done,failed);
     10:begin start_frame();@(negedge clk);xgmii_data=64'h55555555555555fb;xgmii_ctrl=1;@(posedge clk);idle();end
     11:begin @(negedge clk);legacy_valid=1;legacy_user=1;@(negedge clk);legacy_valid=0;end
     13:begin @(negedge clk);xgmii_data=64'h07070707070707fe;xgmii_ctrl=255;@(posedge clk);idle();end
+    14:begin @(negedge clk);m_ready=0;rx_valid=1;rx_last=0;repeat(20)@(negedge clk);rx_valid=0;end
+    15:begin @(negedge clk);rx_valid=1;rx_last=0;@(negedge clk);rx_valid=0;repeat(20)@(negedge clk);end
+    16:begin @(negedge clk);rx_valid=1;rx_last=0;repeat(20)@(negedge clk);rx_valid=0;end
+    17:begin repeat(20)@(negedge clk);end
+    18:begin start_frame();repeat(20)@(negedge clk);end
+    21:begin
+     @(negedge clk);rx_valid=1;rx_last=0;repeat(20)@(negedge clk);rx_last=1;
+     repeat(4)@(negedge clk);rx_valid=0;check(accepted_frames==0,"late LAST redeemed expired frame");
+    end
+    22:begin repeat(20)@(negedge clk);start_frame();term_frame();end
+    23:begin @(negedge clk);dut.wire_age=32'hffffffff;repeat(4)@(negedge clk);check(dut.wire_age==32'hffffffff,"constructed age wrapped");end
+    24:begin enqueue(0);repeat(20)@(negedge clk);end
    endcase
    repeat(8)@(negedge clk);
    check(fatal_level && faults!=0 && !rx_idle && !legacy_idle,"missing sticky fatal fence");
    check(rx_completed==(ID==7 ? 64'hffffffffffffffff:64'd0) && legacy_completed==0,"fault edge falsely credited TERM");
+   if(ID==14 || ID==15 || ID==16 || ID==21)check((faults&32'h100)!=0,"frame deadline absent");
+   if(ID==17 || ID==18 || ID==22 || ID==23 || ID==24)check((faults&32'h200)!=0,"wire deadline absent");
    mac_bad_frame=0;mac_overflow=0;mac_underflow=0;legacy_valid=1;rx_valid=1;
    repeat(8)@(negedge clk);check(!m_valid && !legacy_ready && !rx_ready && fatal_level,"fault autohealed or unfenced input");
   end
+  file=$fopen($sformatf("OWNER_UNIT_%0d.json",ID),"w");
+  $fdisplay(file,"{\"case\":%0d,\"frame_limit\":%0d,\"wire_limit\":%0d,\"faults\":%0d,\"fatal\":%0d,\"accepted_beats\":%0d,\"accepted_frames\":%0d,\"rx_completed\":%0d,\"legacy_completed\":%0d,\"pending\":%0d,\"frame_age\":%0d,\"wire_age\":%0d,\"first_offer_cycle\":%0d,\"first_enqueue_cycle\":%0d,\"last_term_cycle\":%0d}",ID,FRAME_LIMIT,WIRE_LIMIT,faults,fatal_level,accepted_beats,accepted_frames,rx_completed,legacy_completed,pending_frames,dut.frame_age,dut.wire_age,first_offer_cycle,first_enqueue_cycle,last_term_cycle);$fclose(file);
   $display("PASS mac_owner_unit_%0d",ID);done=1;
  end
 endmodule
 module mac_owner_fault_tb;
- wire [13:0] completed,failures;wire done=&completed,failed=|failures;
- genvar n;generate for(n=0;n<14;n=n+1)begin:cases
+ wire [24:0] completed,failures;wire done=&completed,failed=|failures;
+ genvar n;generate for(n=0;n<25;n=n+1)begin:cases
   mac_owner_fixture #(.ID(n)) f(.done(completed[n]),.failed(failures[n]));
  end endgenerate
  initial begin wait(done);$display("RESULT PASS mac_owner_fault_tb");$finish;end

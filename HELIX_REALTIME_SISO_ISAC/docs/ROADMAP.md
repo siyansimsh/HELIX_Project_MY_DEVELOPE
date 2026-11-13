@@ -10,12 +10,13 @@
 | H5 Sensing processing | Synthetic 座標／拒絕 gates 通過 | 實測 RF tick、sequence、epoch、相位與 leakage qualification 尚缺 |
 | P1 Persistent native TX/RX | guard 16/16、原10/10與runtime admission 9/9真實Host UDP／synthetic peer通過 | 尚無 physical entry；補 Board Lease、BOOT/session、readback/E1 與新授權 |
 | P2 多框 RTL／packet metadata | ISQ1 TX observer XSim18情境；C++ reader／guard74 callback cases、31-bank核對、cookie起點、candidate實檔barriers與standby stop通過 | symbolic register frontend14個RTL情境／C++ adapter51 cases已驗證；RXM1 Host27 cases、RTL24情境／13grids／156包／43 BRAM component synthesis已驗證；reference fullFFT／vendorFIFO邊界及frame CDC／UDP-IP serializer16情境已隔離模擬；SDK4個compiled loopback比較通過；RXS1 22情境及RXR1 10個AXI情境／actual Host-XSim控制、兩window3grids36包／durable failure evidence已驗證；完整FFT→Ethernet同路徑24source／23selected／276frames與8個final-LAST STOP、3個fault cases及localhost23raw已通過；registered fault levels已令model-clock OOC Critical3→0，scoped33FF／14single-bit／5bounded-bus rules已核對；Gray／bundled warnings仍在，physical SDK／base map及實板clock／transport、sample／phase／routed timing未完成；不得覆寫 P3 BOOT |
+| P2-b MAC owner與進度期限 | 新RTL main3／unit25／timeout-bank2、48FCS；OOC5152LUT／12273FF／52BRAM及同DCP2272paths已核對 | Critical0仍有2261 warnings；完整FCG1/FFT/MAC、physical clock/reset／SDK／MTU／PNR待完成 |
 | R1 Conducted bounded session | 未授權／未執行 | 新 session/BOOT/recovery、明確時長與 TX/RX 上限、停止契約 |
 | R2 OTA Camera＋fan sensing | 未授權／未執行 | 真實 live video／RF bypass、phase qualification、fan 四階段與實測 metrics |
 
-最新[RXR1／MAC owner-drain候選](MAC_OWNER_DRAIN.md)已完成同次main3情境、24 RX＋24 legacy frames／48 FCS、STOP等actual TERM與bad-drop fatal prefix；14個unit cases及437項Host regression通過。原full RX／FCG1 top未修改，仍需完整FFT＋MAC共同驗證。
+最新[MAC進度deadline／OOC review](MAC_DEADLINES_OOC.md)已完成frame與head-TERM期限、registered UDP fault launch、新RTL main3／unit25／timeout-bank2、48 FCS與452項Host regression。OOC無黑盒，15 first-stage cuts／5 buses／2272 source-destination paths與19028 cells不變；model WNS+0.694／WHS+0.047，仍保留2261 CDC warnings與缺I/O delays，未授予physical資格。
 
-下一個可自主工作：補frame／wire進度deadline與新boundary OOC／scoped CDC review。P3 DCP唯讀query在open_checkpoint被sd_fec授權擋住，不能用embedded舊HWH取代linked boundary；待可用授權context，才query同一pinned DCP並確認TX保留。接續endpoint／MTU8348、physical overlay／constraints／PNR與SDK，保留原native12TB／25ms及RF授權門檻。前階段來源／收據見[Platform integration](PLATFORM_INTEGRATION.md)、[configured OOC](CONFIGURED_RX_SYNTHESIS.md)、[FCG1](FFT_CONFIG.md)、[full RX](FULL_RX_PATH.md)、[RXR1](RXR1_CONTROL.md)及[runner lifecycle](RUNNER_LIFECYCLE.md)。
+下一個可自主工作：完整FCG1／reference FFT＋新MAC fence的同次Host整合，另形成immutable endpoint／MTU8348可審查方案。P3 DCP仍受sd_fec授權阻擋；待可用context再query同一pinned DCP，不以舊HWH/reference Tcl取代actual boundary，保留P3 TX修補。Physical base map／SDK、clock-reset／CDC／PNR、原native／Dashboard與continuous RF仍待完成；native12TB／25ms與RF授權門檻維持。
 
 下一次 RF 以前，至少先提供可審查的固定 candidate source／binary identity、測試報告與單一有界操作提案。RF 許可不會由 Host 測試或 goal mode 自動取得。教授 demo 的最終 RF 指令尚未存在，當前 runbook 明確限 Host。
 

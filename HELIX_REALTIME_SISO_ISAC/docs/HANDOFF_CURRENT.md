@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T16:30:00.529281+08:00；狀態：**ACTIVE**；generation：`20261113T163000_32f6174e`。
+更新：2026-11-13T16:56:29.851756+08:00；狀態：**ACTIVE**；generation：`20261113T165629_4010c956`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：RXR1 MAC owner/drain離線候選已驗證；接續bounded進度／OOC與P3授權boundary
+目前目標：Exact4.900GHz／30kHz continuous SISO ISAC：MAC deadlines／FATAL banks／OOC scoped review已驗證，接續完整FCG1-FFT-MAC同次整合
 
 已完成：
 
@@ -217,6 +217,14 @@
 - mac_owner001為restricted環境kernel啟動例外，002的main3 PASS但另unit取樣過早使outerFAILED；兩者保留。只修fixture delta取樣點，units001獨立14PASS，沒有重跑已完成main；saved analysis另存48frame/FCS與7banks pins。
 - Pinned P3 DCP唯讀open在LDPC sd_fec@2018.04缺授權rc1受阻，分類BLOCKED_IP_LICENSE_BEFORE_QUERY，未執行boundary query、無TX inventory。Original/copy550d367c…及lineage source/input pins不變；embedded HWH為2026-10-20 metadata，不當作actual routed boundary或P3 TX身份。
 - 437/437 Host／localhost regression063 PASS，pre/post417sources一致；finalaudit核對558registry均STOPPED_WITNESSED、16new owned matching waits、owned0。80shared／6歷史／3既有dirty／P3-guard-native／14inherited posthashes保持，RF／部署／板卡／NIC各0；goal持續ACTIVE。
+- RXR1 MAC owner-drain與P3 query限制本機恢復commit 4c7d86b8949abe725ad797febf8c1fbc5795404b 已保存，無push；20白名單HEAD blobs逐份核對，postcommit checkpoint／source／HEAD刷新；goal維持ACTIVE。
+- MAC owner新增immutable FRAME／WIRE_DEADLINE_CYCLES各1048576 UDP edges，stall/valid-hole/連續non-LAST不延長frame期限，START/data/enqueue不延長head TERM期限。最後允許edge可完成，逾期不autoheal／wrap；fatal保留已知prefix並fence雙來源。非wall-time或64格queue25ms資格，原native25ms/12TB不改。
+- Boundary fatal_level與wrapper final_fault_level於UDP註冊後才過RF兩級sync。新RTL mac_deadline001 main3＋unit25全部PASS，11個新增deadline cases另匯出age/fault/admission/completion；同次24RX＋24legacy frames／48FCS、STOP12/24與bad-drop prefix保持。
+- Timeout-to-bank002 fresh symbolic AXI/RXS1/serializer/owner兩情境PASS，frame/wire逾期分別匯出word27 bit24/25，六banks與STOP FATAL/非QUIET/completed0核對；0RX grids／無原MAC/FFT/FCS，held-idle XGMII不當作物理MAC/停鐘原因。001 fixture wire宣告compile FAILED保留，僅改fixture。
+- mac_owner_synth001 OOC無blackbox：5152LUT／12273FF／51RAMB36+2RAMB18=52tiles／0DSP，原MAC/FFT在top外。六non-net init warnings保留，四64-bit counters／10fault bits／fatal／兩32-bit ages mapped INIT0，new reset FDPE INIT0與launch/sync FDRE INIT0；9 retained INIT0及2vendor INIT1分開。
+- 同DCP review002未resynth：19028 normalized cell/type/INIT不變，15 scoped first-stage cuts／35 scoped receiving FF／5bus／2272 actual source-destination per-bit Q-D net與timing witnesses。RF/UDP status各1024 source，非舊fullFFT裁剪width。Critical0保留CDC6 warning1/CDC15 warning2260；modelWNS+.694/WHS+.047、328in397out缺IOdelay，無physical clock/reset或PNR資格。
+- Review001對UDP6.4ns bundle誤用RF4.069ns budget，method FAILED rc1與1248partial paths保留；002才完整。只做一次新OOC、兩次same-DCP review。舊pre-deadline analyzer來源由同SHA舊seal明確綁定，不拿current helper追補舊身份。
+- 452/452 Host/localhost064 PASS，pre/post421source hashes相同；finalaudit核對576registry均STOPPED_WITNESSED、18new owned waits、owned0。Shared80／歷史6／既有dirty3／P3/guard/native／inherited14 posthashes不變；另唯讀recheck P3 DCP550d367c與11actual-source/8input pins吻合，deployed BOOT UNKNOWN，RF/部署/板卡/NIC各0。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -546,6 +554,19 @@
 - MAC owner physical integration contract：ISOLATED_SIM_PASS_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_boundary_validation_001/MAC_OWNER_INTEGRATION_CONTRACT_001.json`
 - 437 Host / localhost regression063：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_063.json`
 - 417source / 558terminal / 16matching waits audit：PASS_SAVED_RXR1_MAC_OWNER_AND_UNITS_P3_QUERY_LICENSE_BLOCKED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MAC_OWNER_FINAL_AUDIT_001.json`
+- New deadline RTL main3 / units25 / 48FCS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_001/PLATFORM_MAC_RECEIPT.json`
+- Exported owner deadline unit observations25：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_001/MAC_OWNER_UNITS_QA.json`
+- Timeout bank fixture compile001：FAILED_FIXTURE_COMPILE_ZERO_SIMULATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_banks_001/PLATFORM_MAC_RECEIPT.json`
+- RXR1 timeout FATAL STOP banks2 / zero RX：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_banks_002/MAC_DEADLINE_BANK_QA.json`
+- MAC owner OOC 5152LUT /12273FF /52BRAM：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_synth_001/MAC_OWNER_SYNTH_RECEIPT.json`
+- Mapped INIT0 and six retained warnings：MAPPED_INIT0_OBSERVED_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/MAC_DEADLINE_MAPPING_001.json`
+- MAC same-DCP review001 partial1248：FAILED_REVIEW_BUDGET_METHOD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_cdc_review_001/MAC_OWNER_DCP_REVIEW.json`
+- MAC same-DCP scoped review002 /2272 paths：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_cdc_review_002/MAC_OWNER_DCP_REVIEW.json`
+- Deadline OOC integration summary：RTL_DEADLINES_AND_OOC_SCOPED_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/MAC_DEADLINE_SUMMARY_001.json`
+- Deadline integration contract：ISOLATED_PASS_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/MAC_DEADLINE_INTEGRATION_CONTRACT_001.json`
+- 452 Host/localnetwork regression064：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_064.json`
+- 421source /576terminal /18matching waits audit：PASS_MAC_DEADLINES_TIMEOUT_BANKS_AND_SCOPED_OOC_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MAC_DEADLINE_FINAL_AUDIT_001.json`
+- Protected P3 DCP /11source /8input live pin recheck：MATCHED_HISTORICAL_PINS_CURRENT_READ；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/PROTECTED_PLATFORM_RECHECK_001.json`
 
 未完成與限制：
 
@@ -589,11 +610,13 @@
 - Configured review001／002都是constraint-analysis method FAILED，未輸出reviewed DCP；partial witnesses與工具rc1保存。003才完整核對actual source、aliases與constant drivers；26single-bit／10bus rules限此OOC hierarchy，不可直接套進actual platform或視為full physical CDC qualification。
 - Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。
 - P3 routed DCP來源550d367c…與11source/8input已核對，但唯讀open被sd_fec@2018.04缺授權擋在query之前。Actual RX/clock/reset/AXI/MAC boundary與TX preservation仍待可用授權context；embedded2026-10-20 HWH只作metadata，不用reference Tcl重建丟棄P3修補，不猜當前BOOT。
-- 新獨立RXR1 MAC path已同次證明STOP等selected RX XGMII TERM，並測whole-frame legacy contention／bounded owner memory／drop-reset-fault prefix；舊full RX／FCG1 top未接新boundary。Frame/wire進度watchdog、new OOC／physical CDC／完整FFT＋MAC共同驗證、實際ARP protocol與整板overlay仍待完成，不能由合法valid-hole等待推論有界physical progress。
+- 新RXR1 MAC path已有frame/head期限、registered final-fault launch、main3/unit25/timeout-bank2、OOC與same-DCP scoped review；full RX/FCG1 top尚未接新boundary，完整FCG1/FFT/MAC同次驗證仍待完成。Original MAC/FFT在OOC top外，physical ARP/MAC/PHY/SDK/overlay未合格。整個UDP clock停住watchdog不前進，未授予wall-time或full-queue25ms保證。
 - Host namespace原快照enp131s0/enp2s0/wlp132s0 MTU1500、tailscale1280、lo65536；長RXM1 IPv4需8348。Actualfronthaul未選定、TEST-NET immutable endpoint尚未實際binding，NIC/route未改。新MAC model有lane0/4，但RXidle/PTPoff/samewidth64，不授予width adaptation/32bit/PTP/PHY或physical transport資格。
 - Host060為歷史checkpoint current-source比較FAIL；061修正時誤指fixture未保存的副本，ERROR保留。062改用完整seal中同SHA舊檔並核對save/resume AST，targeted及全427通過；原checkpoint lifecycle8-case執行身份不追補成新model或RF資格。
+- MAC owner scoped review002 Critical0但CDC-6 warning1與CDC-15 warning2260保留；2272 actual source/destination timing paths與35 scoped receiving FF僅適用此OOC hierarchy。ModelWNS+.694/WHS+.047，328inputs/397outputs無IOdelay、physical clock/reset/placement/routing未做，不可直接套P3實板或宣告full CDC qualification。
+- Review001錯用RF budget於UDP bundle、保留1248partial witnesses；timeout-bank001是fixture宣告compile FAILED／0simulation。新model1048576-cycle deadlines不是production25ms資格；timeout-bank兩cases是held-idle XGMII、0RX grid、無原MAC/FFT/FCS，不推論實際RF loss/clock原因。
 
-下一個安全動作：沿用mac_owner002 main3／saved48FCS、units001 14PASS與Host063 437PASS，不重跑既有claims。先實作frame/wire progress deadline與新owner-boundary OOC/scoped review，之後完整FCG1/FFT/MAC共同驗證。P3 DCP query被sd_fec license擋住：待有效授權context再唯讀同一pinned DCP，不用舊HWH/reference Tcl冒充linked boundary；保留P3 TX/RX修補。另形成endpoint/MTU8348可審查方案；RXR1/ISQ1新physical base仍未分配，RF/部署/板卡/NIC修改維持當次授權，native12TB/25ms不變。
+下一個安全動作：沿用mac_deadline001 main3/unit25/48FCS、banks002 timeout2、OOC001/review002與Host064 452PASS，不重跑既有RF或舊claims。下一步將完整FCG1/reference FFT與新MAC owner/deadline/final fence做同次Host整合，再形成immutable endpoint/MTU8348可審查方案。P3 actual boundary仍受sd_fec授權阻擋，待可用context才唯讀同一pinned DCP；保留TX修補，不以HWH/reference Tcl冒充。Physical SDK/base map/clock-reset/CDC/PNR與原native/Dashboard待接，native12TB/25ms維持，RF/部署/板卡/NIC修改需要當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

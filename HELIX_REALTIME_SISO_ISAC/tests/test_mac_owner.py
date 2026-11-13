@@ -20,9 +20,13 @@ class MacOwnerEvidenceTests(unittest.TestCase):
         self.assertEqual(command['returncode'],0);checked(command['simulation_kernel'])
         a=load(self.analysis/'SAVED_MAC_OWNER_ANALYSIS.json');self.assertEqual(a['status'],'PASS')
         self.assertFalse(a['new_xsim_executed']);self.assertEqual(a['source_outer_status'],'FAILED')
-        for pin in a['inputs']:checked(pin)
+        bindings=load(PROJECT/'results/mac_deadline_validation_001/PRIOR_ANALYZER_BINDING_001.json')['source_bindings']
+        for pin in a['inputs']:
+            archived=next((row['archive'] for row in bindings if row['recorded']==pin),None)
+            if archived:self.assertEqual(checked(archived).stat().st_size,pin['size_bytes']);self.assertEqual(archived['sha256'],pin['sha256'])
+            else:checked(pin)
 
-    def test_current_rtl_and_fixture_match_the_specific_executed_archive(self):
+    def test_historical_rtl_and_fixture_match_the_specific_executed_archive(self):
         names=['rxm1_mac_boundary.sv','rxr1_mac_path_candidate.sv','rxm1_eth_egress.sv','rxs1_register_candidate.sv','rxs1_session_candidate.sv']
         for root in [self.main,self.units]:
             r=load(root/'PLATFORM_MAC_RECEIPT.json');outer=load(root/'RUNNER_RECEIPT.json');config=load(checked(outer['config']))
@@ -30,12 +34,14 @@ class MacOwnerEvidenceTests(unittest.TestCase):
             self.assertEqual((entry['sha256'],entry['size_bytes']),(config['entry']['sha256'],config['entry']['size_bytes']))
             checked(config['manager']);self.assertEqual(outer['owned_processes_after'],[])
             for row in load(checked(r['source_archive']))['files']:
-                if Path(row['original']['path']).name in names:checked(row['original']);checked(row['archive'])
+                if Path(row['original']['path']).name in names:
+                    checked(row['archive']);self.assertEqual(row['original']['sha256'],row['archive']['sha256'])
             for pin in r['compile_inputs']:checked(pin)
             for command in r['commands']:
                 self.assertEqual(load(checked(command['process']))['process_identity'],load(checked(command['terminal']))['process_identity'])
-        for root,name in [(self.main,'rxr1_mac_tb.sv'),(self.units,'mac_owner_fault_tb.sv')]:
-            self.assertEqual((root/'source_archive/tests/rtl'/name).read_bytes(),(PROJECT/'tests/rtl'/name).read_bytes())
+        # Later deadline RTL/fixtures have their own execution roots. This
+        # evidence retains the pre-deadline archives rather than asserting
+        # that today's same-name sources were used by the historical run.
 
     def test_corrected_units_pass_without_rerunning_the_completed_main_simulation(self):
         r=load(self.units/'PLATFORM_MAC_RECEIPT.json');self.assertEqual(r['status'],'PASS');self.assertTrue(r['owner_faults_only'])

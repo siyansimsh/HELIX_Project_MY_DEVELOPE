@@ -14,8 +14,10 @@ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path
 p.add_argument('--source-qa',type=Path,default=PROJECT/'results/fft_config_analysis_001/CONFIGURED_PATH_QA.json')
 p.add_argument('--owner-boundary',action='store_true',help='same-run symbolic RXR1 STOP, frame owners and original MAC; also constructed boundary faults')
 p.add_argument('--owner-faults-only',action='store_true',help='only constructed owner-boundary unit simulation, without rerunning completed RXR1/MAC integration')
+p.add_argument('--owner-deadline-banks-only',action='store_true',help='only symbolic RXR1 timeout-to-fatal-bank simulation with XGMII held idle')
 p.add_argument('--standby-before-archive',action='store_true');a=p.parse_args();root=a.root.resolve()
-if a.owner_faults_only and not a.owner_boundary:p.error('--owner-faults-only requires --owner-boundary')
+if (a.owner_faults_only or a.owner_deadline_banks_only) and not a.owner_boundary:p.error('owner-only modes require --owner-boundary')
+if a.owner_faults_only and a.owner_deadline_banks_only:p.error('select one owner-only mode')
 owner=admit(root,Path(__file__),started_ns=invocation_started_ns);epoch=owner.epoch;tracked_processes=owner.others
 if tracked_processes():raise RuntimeError('owned actors require review')
 if a.standby_before_archive:owner.standby()
@@ -71,7 +73,7 @@ try:
  qa_name='PLATFORM_MAC_QA.json';tops=[('platform_mac_tb',4)]
  if a.owner_boundary:
   from helix_isac.transport.udp_reference import archive_reference as archive_udp
-  from helix_isac.transport.platform_owner import prepare as prepare_owner,analyze
+  from helix_isac.transport.platform_owner import prepare as prepare_owner,analyze,analyze_units
   owner_input=prepare_owner(root,prepared)
   udp_hdl=archive_udp(root)[:6]
   vendor=toolroot/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv';vendor_copy=root/'xpm_cdc.sv';atomic_bytes(vendor_copy,vendor.read_bytes())
@@ -81,12 +83,16 @@ try:
    'rxs1_register_frontend.sv','rxs1_register_candidate.sv','rxm1_eth_egress.sv','rxm1_mac_boundary.sv','rxr1_mac_path_candidate.sv']
   files=[glbl,vendor_copy,*hdl,*[x for x in udp_hdl if x.name not in {p.name for p in hdl}],*[rtl/name for name in names],
    *[tests/name for name in ['isq_register_bfm.sv','rxr1_mac_tb.sv','mac_owner_fault_tb.sv']]]
-  qa_name='MAC_OWNER_QA.json';tops=[('rxr1_mac_tb',3),('mac_owner_fault_tb',14)]
+  qa_name='MAC_OWNER_QA.json';tops=[('rxr1_mac_tb',3),('mac_owner_fault_tb',25)]
   scope='same-run symbolic RXR1/RXS1/serializer/frame-owner/original MAC on saved synthetic FFT output; constructed legacy traffic and boundary fault cases'
   if a.owner_faults_only:
-   tops=[('mac_owner_fault_tb',14)];files=[glbl,rtl/'rxm1_mac_boundary.sv',tests/'mac_owner_fault_tb.sv']
+   tops=[('mac_owner_fault_tb',25)];files=[glbl,rtl/'rxm1_mac_boundary.sv',tests/'mac_owner_fault_tb.sv']
    scope='constructed boundary unit stimuli only; no RXR1, MAC, FFT, saved-frame replay or RF simulation'
    qa_name='MAC_OWNER_UNIT_QA.json'
+  if a.owner_deadline_banks_only:
+   tops=[('mac_deadline_bank_tb',2)];files=[glbl,vendor_copy,*udp_hdl,*[rtl/name for name in names],tests/'isq_register_bfm.sv',tests/'mac_deadline_bank_tb.sv']
+   scope='symbolic RXR1 AXI timeout-to-fatal-bank propagation; XGMII held idle; no original MAC/FFT/RF'
+   qa_name='MAC_DEADLINE_BANK_QA.json'
  else:files=[glbl,*hdl,root/'source_archive/tests/rtl/platform_mac_tb.sv']
  compile_inputs=[descriptor(x) for x in files]+[prepared['limits']]
  if a.owner_boundary:compile_inputs.append(owner_input['stimulus'])
@@ -106,7 +112,11 @@ try:
   simulations.append(dict(top=top,scenarios=cases,tcl=descriptor(script)))
  for pin in compile_inputs:checked(pin)
  for row in prepared['frames']:checked(row['original']);checked(row['archive'])
- if a.owner_faults_only:
+ if a.owner_boundary and not a.owner_deadline_banks_only:analyze_units(root)
+ if a.owner_deadline_banks_only:
+  from helix_isac.transport.platform_owner import analyze_timeout_banks
+  oracle=analyze_timeout_banks(root)
+ elif a.owner_faults_only:
   oracle=dict(schema='HELIX_MAC_OWNER_UNIT_QA_V1',status='PASS',scenarios=simulations,scope=scope,
    hardware_accessed=False,rf_operations=0,new_rf_acquisitions=0,cb_tb_crc_evaluations=0,rxr1_mac_integration_rerun=False)
   atomic_json(root/qa_name,oracle)
@@ -114,14 +124,15 @@ try:
 except BaseException as error:failure=f'{type(error).__name__}: {error}'
 finally:
  atomic_json(root/'PLATFORM_MAC_RECEIPT.json',dict(schema='HELIX_PLATFORM_MAC_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
-  scope=scope if 'scope' in globals() else 'preflight',owner_boundary=a.owner_boundary,owner_faults_only=a.owner_faults_only,
+  scope=scope if 'scope' in globals() else 'preflight',owner_boundary=a.owner_boundary,owner_faults_only=a.owner_faults_only,owner_deadline_banks_only=a.owner_deadline_banks_only,
   source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=binding,platform_audit=descriptor(root/'PLATFORM_SOURCE_AUDIT.json') if audit else None,
   commands=commands,simulations=simulations,compile_inputs=compile_inputs,tools=tool_pins,simulation_kernels=simulation_kernels,
   input_binding=descriptor(root/'MAC_INPUT_BINDING.json') if (root/'MAC_INPUT_BINDING.json').exists() else None,oracle=descriptor(root/qa_name) if oracle else None,
+  owner_units_qa=descriptor(root/'MAC_OWNER_UNITS_QA.json') if (root/'MAC_OWNER_UNITS_QA.json').exists() else None,
   traces=[descriptor(x) for x in sorted(work.glob('OWNER_*' if a.owner_boundary else 'MAC_*'))],owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,
   full_rx_path_rerun=False,new_rf_acquisitions=0,cb_tb_crc_evaluations=0,phy_pcs_pma_tested=False,arp_or_control_arbitration_tested=False,
-  rxr1_stop_includes_mac=a.owner_boundary and not a.owner_faults_only and oracle is not None,
-  constructed_legacy_frame_contention_tested=a.owner_boundary and not a.owner_faults_only and oracle is not None,
+  rxr1_stop_includes_mac=a.owner_boundary and not (a.owner_faults_only or a.owner_deadline_banks_only) and oracle is not None,
+  constructed_legacy_frame_contention_tested=a.owner_boundary and not (a.owner_faults_only or a.owner_deadline_banks_only) and oracle is not None,
   physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False))
  owner.finish('STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure);save_current()
 if failure and not stopped:raise RuntimeError(failure)

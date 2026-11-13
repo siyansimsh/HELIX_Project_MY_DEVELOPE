@@ -134,6 +134,8 @@ module rxr1_mac_tb;
   n=$fopen("OWNER_COUNTS.json","w");
   $fdisplay(n,"{\"rx_axis_frames\":%0d,\"legacy_axis_frames\":%0d,\"wire_frames\":%0d,\"rx_completed\":%0d,\"legacy_completed\":%0d,\"selected_words\":%0d,\"good_frames\":%0d,\"bad_frames\":%0d,\"overflow_frames\":%0d,\"early_cycle\":%0d,\"early_completed\":%0d,\"early_bank\":%0d,\"last_rx_axis_cycle\":%0d,\"last_rx_term_cycle\":%0d,\"mac_faults\":%0d}",rx_axis_frames,legacy_axis_frames,wire_frames,mac_rx_completed,mac_legacy_completed,selected_words,good_frames,bad_frames,overflow_frames,early_cycle,early_complete,early_bank,last_rx_axis_cycle,last_rx_term_cycle,mac_faults);$fclose(n);
   $fclose(accept_file);$fclose(wire_file);$fclose(bank_file);$fclose(event_file);$fclose(source_file);$fclose(legacy_file);
+  n=$fopen("OWNER_DEADLINES.json","w");
+  $fdisplay(n,"{\"frame_limit\":%0d,\"wire_limit\":%0d}",dut.boundary.FRAME_DEADLINE_CYCLES,dut.boundary.WIRE_DEADLINE_CYCLES);$fclose(n);
   done=1;$display("PASS rxr1_actual_mac_drop_preserves_prefix_and_exports_fatal");$display("RESULT PASS rxr1_mac_tb");$finish;
  end
  initial begin #3000000;check(0,"bounded RXR1 MAC simulation deadline");end

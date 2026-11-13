@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC
 
-最新[RXR1／MAC owner-drain候選](docs/MAC_OWNER_DRAIN.md)已完成同次STOP等實際XGMII TERM、48 frames／FCS與14個unit情境，437項Host／localhost regression通過。P3 DCP查詢被SD-FEC license擋在open_checkpoint，整板接點仍未確認；continuous RF／video／fan RD資格未完成。恢復請讀[本機交接](docs/HANDOFF_CURRENT.md)。
+最新[MAC進度deadline／OOC review](docs/MAC_DEADLINES_OOC.md)已完成新RTL main3＋unit25＋timeout-bank2、48 frames／FCS與2272條bus timing paths，452項Host／localhost tests通過。P3 DCP查詢仍被SD-FEC license擋在open_checkpoint，physical CDC／整板接點與continuous RF／video／fan RD未合格。恢復請讀[本機交接](docs/HANDOFF_CURRENT.md)。
 
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 

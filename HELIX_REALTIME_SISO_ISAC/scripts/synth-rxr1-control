@@ -15,11 +15,23 @@ ap.add_argument('--apply-instance-constraints',action='store_true');ap.add_argum
 ap.add_argument('--review-full-receipt',type=Path,help='review a pinned full-RX DCP without resynthesis')
 ap.add_argument('--review-configured-receipt',type=Path,help='review the pinned FCG1/full-RX DCP with actual per-bit timing witnesses')
 ap.add_argument('--inspect-platform-receipt',type=Path,help='read-only boundary query of a pinned P3 routed DCP; no synthesis')
+ap.add_argument('--mac-path',action='store_true',help='synthesize RXR1/serializer/MAC-owner composition; original MAC remains external')
+ap.add_argument('--review-mac-receipt',type=Path,help='review the same pinned MAC-owner OOC DCP without resynthesis')
 ap.add_argument('--standby-after-read',action='store_true');a=ap.parse_args();root=a.root.resolve()
-if sum(bool(x) for x in [a.review_full_receipt,a.review_configured_receipt,a.inspect_platform_receipt])>1:raise ValueError('select one DCP review scope')
+if sum(bool(x) for x in [a.review_full_receipt,a.review_configured_receipt,a.inspect_platform_receipt,a.mac_path,a.review_mac_receipt])>1:raise ValueError('select one synthesis or DCP review scope')
 owner=admit(root,Path(__file__),started_ns=started_ns)
 if a.standby_before_archive:owner.standby()
 owner.archive(source_identity());owner.check_stop()
+if a.review_mac_receipt:
+ from helix_isac.transport.mac_owner_synthesis import review
+ status=review(owner,a.review_mac_receipt,standby_after_read=a.standby_after_read)
+ if status=='FAILED':raise SystemExit(1)
+ print(root/'MAC_OWNER_DCP_REVIEW.json');raise SystemExit(0)
+if a.mac_path:
+ from helix_isac.transport.mac_owner_synthesis import synthesize
+ status=synthesize(owner,standby_after_read=a.standby_after_read)
+ if status=='FAILED':raise SystemExit(1)
+ print(root/'MAC_OWNER_SYNTH_RECEIPT.json');raise SystemExit(0)
 if a.inspect_platform_receipt:
  from helix_isac.transport.platform_query import inspect
  status=inspect(owner,a.inspect_platform_receipt,standby_after_read=a.standby_after_read)

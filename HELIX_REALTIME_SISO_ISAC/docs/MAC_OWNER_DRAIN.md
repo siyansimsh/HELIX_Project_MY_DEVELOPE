@@ -1,5 +1,7 @@
 # RXR1 的 MAC frame ownership 與 drain 候選
 
+後續已完成[frame／wire deadline與OOC／scoped review](MAC_DEADLINES_OOC.md)：新RTL main3＋unit25＋timeout-bank2、2272條bus paths與452項Host tests通過。下文保留初版owner／drain的實驗範圍，初版未有deadline／OOC的限制不追溯改寫。
+
 新增獨立 `rxm1_mac_boundary` 與 `rxr1_mac_path_candidate`，接既有symbolic RXR1 registers／RXS1、原Ethernet serializer與原始MAC。以保存synthetic FFT output words完成同次三clock整合模擬。沒有重跑FFT、取得新RF資料、修改P3 TX／shared RTL、部署、板卡命令或NIC設定。舊full RX／FCG1 top及其收據保持原樣；新候選尚未接入整板或完成完整FFT＋MAC共同實驗。
 
 ## 接線與完成語義
