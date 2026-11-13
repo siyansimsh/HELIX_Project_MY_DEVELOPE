@@ -1621,3 +1621,27 @@
 2026-11-14T01:10:48.646268+08:00 [20261114T011048_d51662e8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原legacy RF/ARP三次transfer整合完成，接續跨clock核對與C事件／firmware；驗證索引 528 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T011048_d51662e8/CHECKPOINT.json
 
 2026-11-14T01:31:10.401119+08:00 [20261114T013110_57e4e77a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 19、移除 0。完整清單：../state/generations/20261114T013110_57e4e77a/CHECKPOINT.json；NewOOC inventory001 missing output-root Tcl failure retained=FAILED；Readonly oldSM all41 timedcrossing endpoints andnetlist inventory=PASS；Actual41 topology36Gray4reset1CriticalCDC10 and101chain edges=ALL41_CLASSIFIED_ONE_REAL_CDC10_NOT_WAIVED；Duplex001 fixture declaration compile failure retained=FAILED；Duplex002 unknownREADY source-model bound failure retained=FAILED；Duplex003 originalMAC upload plusconstructed RF return execution=PASS；Two clockprofiles each1553upload113return exact nohidden captures=PASS_DUPLEX_CONSTRUCTED_RF_RETURN_AND_MAC_UPLOAD；Newregistered enable andowned RXTX fullSM OOC execution=PASS；其餘 11 筆見本世代 checkpoint
+
+2026-11-14T01:34:17.021711+08:00 [20261114T013417_13789e97] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T013417_13789e97/CHECKPOINT.json
+
+2026-11-14T01:34:17.311286+08:00 [20261114T013417_5362eb00] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T013417_5362eb00/CHECKPOINT.json
+
+2026-11-14T01:44:12.302470+08:00 [20261114T014412_f6702dca] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014412_f6702dca/CHECKPOINT.json
+
+2026-11-14T01:44:17.791169+08:00 [20261114T014417_07880c88] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014417_07880c88/CHECKPOINT.json
+
+2026-11-14T01:44:18.222304+08:00 [20261114T014418_372b5d6f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014418_372b5d6f/CHECKPOINT.json
+
+2026-11-14T01:44:45.637214+08:00 [20261114T014445_0ae9b186] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014445_0ae9b186/CHECKPOINT.json
+
+2026-11-14T01:44:51.395846+08:00 [20261114T014451_80239f91] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014451_80239f91/CHECKPOINT.json
+
+2026-11-14T01:44:51.836129+08:00 [20261114T014451_b01c5206] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014451_b01c5206/CHECKPOINT.json
+
+2026-11-14T01:45:57.907646+08:00 [20261114T014557_811c1f1d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014557_811c1f1d/CHECKPOINT.json
+
+2026-11-14T01:46:03.983943+08:00 [20261114T014603_bd800ad4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014603_bd800ad4/CHECKPOINT.json
+
+2026-11-14T01:46:04.403539+08:00 [20261114T014604_6f1af5f7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：新SM雙向離線與限定CDC review完成，接續C事件／ASCII／firmware整合；驗證索引 547 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T014604_6f1af5f7/CHECKPOINT.json
+
+2026-11-14T02:49:45.996175+08:00 [20261114T024945_93cf8513] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：ASCII parser候選離線完成，接續同次MAC/C事件與實際DMA/firmware整合；驗證索引 556 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T024945_93cf8513/CHECKPOINT.json；ASCII001 original Fortify abort specificity failure retained=FAILED；ASCII002 original negatives valid but LSan ptrace blocked retained=FAILED；ASCII003 original ASan negatives and strict isolated candidate execution=PASS；Four original memory violations 14command46checks10000byteinputs six savedPS=PASS_ISOLATED_ASCII_LENGTH_AND_GRAMMAR；Actual source recv status-only missing BSP and length contract=SOURCE_OBSERVATIONS_NOT_DEPLOYED_IDENTITY；Host092586nonnetwork PASS eleven restricted socket errors retained=FAIL；Host093 same581source localhost HTTP TLS elevenofeleven PASS=PASS；Current581source archives with original command references=PINNED；其餘 1 筆見本世代 checkpoint

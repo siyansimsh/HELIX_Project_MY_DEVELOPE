@@ -1432,3 +1432,19 @@ All41 old endpoints=36Gray/4reset/1CriticalCDC10; newregistered RXenable andowne
 | [Host091591of591 current565source regression](../results/HOST_NETWORK_TESTS_091.json) | PASS | 252 | `bb02ef2d6acd05bbb287fc5e31b97594264f54e84e7481052d2c328b08db642e` |
 | [Current565 source archive andcompiledDUT identity](../results/legacy_cdc_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 421460 | `32742dba0c11edc3653ea6018528b5e9cb3e722c1eefebc9a618caa00e0292e6` |
 | [Duplex CDC final source-process-scope audit](../results/LEGACY_CDC_FINAL_AUDIT_001.json) | PASS_DUPLEX_SCOPED_CDC_REVIEW_PHYSICAL_UNQUALIFIED | 104719 | `59a39d796293624316e4d676eaf28d591f6493712cf1fdb2465f6b61a31da52e` |
+
+## ASCII consumer boundary and original memory violations
+
+Original known/unknown commands overrun cmdtab; long/no-NUL inputs confirmed separately. Isolated candidate14grammar/46checks/10000byteinputs; six SAVED PS payloads→original readReg body with Host stubs only. Host092586nonnetworkPASS+11socket-denied retained; same581sources Host093 localhost11/11PASS. 809terminalregistry/owned0. No actual DMA/FW/router-fault delivery or new RTL/P3/RF. Details:[LEGACY_ASCII_CONSUMER.md](LEGACY_ASCII_CONSUMER.md).
+
+| Evidence | Status/scope | Bytes | SHA-256 |
+|---|---|---:|---|
+| [ASCII001 original Fortify abort specificity failure retained](../results/ascii_consumer_001/ASCII_CONSUMER_RECEIPT.json) | FAILED | 17415 | `021c290585e1a45f282badd8a8e69859308d341ce7d2956cde4d0897c01debcf` |
+| [ASCII002 original negatives valid but LSan ptrace blocked retained](../results/ascii_consumer_002/ASCII_CONSUMER_RECEIPT.json) | FAILED | 20598 | `45b335d42a761a2e263ec8629c64c46b9f4467cfdba4ae222e1340c5d836baf8` |
+| [ASCII003 original ASan negatives and strict isolated candidate execution](../results/ascii_consumer_003/ASCII_CONSUMER_RECEIPT.json) | PASS | 25042 | `efefbdae302a8c27ecc6b28df632bc00d7eee9fe0f87dad8235a8817e48b26fe` |
+| [Four original memory violations 14command46checks10000byteinputs six savedPS](../results/ascii_consumer_003/ASCII_CONSUMER_QA.json) | PASS_ISOLATED_ASCII_LENGTH_AND_GRAMMAR | 4259 | `7144e6d3a6194eeae0d2633449fac2b13ec8ec93173d6c7e3f43d8c2b5dd3935` |
+| [Actual source recv status-only missing BSP and length contract](../results/ascii_consumer_validation_001/REFERENCE_FINDINGS.json) | SOURCE_OBSERVATIONS_NOT_DEPLOYED_IDENTITY | 3392 | `b6d09752a7706a23bee44f8b4593c2192911410ccdd1daddf8eba2b9609ac8ba` |
+| [Host092586nonnetwork PASS eleven restricted socket errors retained](../results/HOST_NETWORK_TESTS_092.json) | FAIL | 1062 | `d4a703b1db33699a321f6a5d11be07814a3191f2e77e56046b82b7edf9cd11c5` |
+| [Host093 same581source localhost HTTP TLS elevenofeleven PASS](../results/HOST_NETWORK_TESTS_093.json) | PASS | 278 | `1d02b3d03de3efd53064b6981e018cd879ae7a0f8d87e4278e1c2f3f52d4bdd2` |
+| [Current581source archives with original command references](../results/ascii_consumer_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 435361 | `4fd534be05dc042ca07710b28ec5d79d5e5d6a0526fc41e7cd585a38ff1def13` |
+| [ASCII sourceprocessscope audit protected original files](../results/ASCII_CONSUMER_FINAL_AUDIT_001.json) | PASS_ASCII_HOST_STUBS_AND_SAVED_PS_REPLAY | 96343 | `f642808d33894a4e41109e173fd967f518ef6e425a1bade3caa447efa288f98b` |

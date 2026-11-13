@@ -1,5 +1,7 @@
 # 原 legacy ARP/IP/UDP 與 RF upload consumer
 
+後續[ASCII consumer候選](LEGACY_ASCII_CONSUMER.md)完成原parser負例、完整14命令grammar與6筆保存PS重播；沒有追補為本文件舊RTL execution已執行命令或送達C fault。
+
 後續[新SM CDC／雙向整合](LEGACY_CDC_REVIEW.md)已修正一個真正的Critical CDC-10來源，完成constructed RF-return及限定timing review；下文保存本階段原41fails與RX idle的收據scope，不追補成新版或physical資格。
 
 新隔離 candidate 已把原 MAC RX、shared router、原 `eth_axis_rx`／完整 `udp_complete_64`／`eth_axis_tx`、原 stream-manager AXI registers、cached vendor register slice 與既有 S3 generated XPM FIFO 接成完整離線路徑。RF upload 的 TX fragmenter 使用修正版；stream-manager RX fragmenter 保持原檔且本次 idle。原 production RTL、P3 DCP 與 firmware 沒有修改。
