@@ -843,3 +843,22 @@ OOC為4 RAMB36E2＋1 RAMB18E2（4.5 tiles）／176LUT／286registers／2 INIT0 F
 現版combined OOC為47 RAMB36E2＋1 RAMB18E2（47.5 tiles）、2635LUT／10894registers／3 INIT0 FDPE。沒有clock constraints、place／route、完整CDC／routed timing或實體control transport。原native12TB／25ms gates、80 shared hashes、6歷史descriptors、P3／guard／binary保持。
 
 最終audit核對349目前sources、335／336 prior hashes保持，唯一prior code修改為UDP reference binding V2 metadata label更正；7份執行archives、20個matching tool witnesses、362 terminal registry rows均核對。V1 SDK binding列的SV順序不是實際SDK compilation；權威CPP/header inputs／commands一直保存在runner receipt，原收據與資格不改。前單元14份生成偏移檔的UNKNOWN preimages／post hashes仍保留，本輪沒有IP generation、RF／部署／板卡命令或NIC設定變更。
+
+## RXR1 AXI／durable control-data integration（2026-11-13）
+
+| 證據 | 子專案相對路徑 | SHA256 | Bytes |
+|---|---|---|---|
+| RXR1_001 fixture階層elaboration FAILED | `results/rxr1_control_001/RXR1_CONTROL_RECEIPT.json` | `d942c793a9f9801dd0c33a0d6ed11acbf666d49e7585b0406c2666c7dfb3a5d9` | 14410 |
+| RXR1_002 28-word prefix／bridge deadline FAILED | `results/rxr1_control_002/RXR1_CONTROL_RECEIPT.json` | `49bf436386964d125e7448c8a5a8954655ee13b475f646b50b8c6632c60482a0` | 24149 |
+| RXR1_003 full bank／release deadline FAILED | `results/rxr1_control_003/RXR1_CONTROL_RECEIPT.json` | `1c91fbf2be19b859c3775d9d87777740e223b3261b652750971225401b473a98` | 24151 |
+| RXR1_004 24 emitted／0 received complete FAILED | `results/rxr1_control_004/RXR1_CONTROL_RECEIPT.json` | `6bf5f24060cc7cc13bef8d1b0b1bcc3814225e631d9bfac326ada45424cbcbfa` | 21433 |
+| RXR1_005 10 AXI cases＋actual Host/RTL integration PASS | `results/rxr1_control_005/RXR1_CONTROL_RECEIPT.json` | `e0007d57be1ca21d8bdac4c26d52c2e1b7701bd1a7cdbf3ad5e0398ab1430641` | 21284 |
+| RXR1 actual banks／3 raw／36包／cancel | `results/rxr1_control_005/CONTROL_QA.json` | `72a83cb1c81955808f54db0d748d28ca7edc1209850d4ddea70f4eea49fa209a` | 33952 |
+| RXR1 OOC resource／CDC review required | `results/rxr1_synth_001/RXR1_SYNTH_RECEIPT.json` | `c82c4c00d4c5b2482ce6d9fd93aee93aa6bc76af8355edaea2e079ba349d32e3` | 11440 |
+| CDC Critical3未解／clock constraints僅model | `results/rxr1_validation_001/CDC_REVIEW_001.json` | `c37de47e6ec43e313afe2d0ed8dacba5fbf7bc031c81f09705e739ee92c56906` | 4258 |
+| 352 Host／localhost tests | `results/HOST_NETWORK_TESTS_049.json` | `c229cb0fee9971bd8597bedef78c6bafc5402955268f6dc65ebd763f362ecfe5` | 252 |
+| 358 source／349 prior unchanged／390 terminal audit | `results/RXR1_CONTROL_FINAL_AUDIT_001.json` | `14477fc2842ea898dc15d7832c6218c38a33baea26434b44b5c520b320722f31` | 137526 |
+
+現版Host實際驅動AXI BFM，沒有用callback register model代替RTL。接收raw各自SHA匹配三份保存reference；normal windows與刻意timeout/cancel之後faults分開保存。Transient IPC無逐字fsync，真正intent／bank／terminal／event barriers有fsync；12-packet grid relay不保留RTL spacing，不構成RF／SDK25ms資格。
+
+OOC為47.5BRAM tiles／4152LUT／11666registers／4 INIT0 FDPE。假設clock下的CDC有3個Critical未解，4個single-bit與1個multi-bit missing ASYNC_REG warnings，另有2260 bundled/clock-enable warnings；不以resource或synthesis WNS PASS取代CDC／routed timing。349 prior source hashes全數保持；28個新tool witnesses與390 registry rows均terminal。無RF／板卡／部署／NIC操作，完整系統goal仍ACTIVE。

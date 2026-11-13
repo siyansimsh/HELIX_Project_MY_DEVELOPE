@@ -109,3 +109,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-rxs1-socket --root HELIX_REALTIME_SISO_ISA
 Root只用一次；現版入口依賴明確保存的reference／RXS1 roots，缺檔或SHA不符即拒絕，沒有mock fallback。後續先接symbolic register frontend／真實可審查的control transport與durable controller，再串完整FFT→producer→CDC→UDP serializers→socket／decoder；仍須實體MTU、integration CDC／routed timing、TX association與RF time／phase資格，原native12TB／25ms閘保持。
 
 現版完整回歸 `HOST_NETWORK_TESTS_048.json` 為328／328 PASS（前版047為326）。`RXS1_RECEIVER_FINAL_AUDIT_001.json`核對349 sources、335 prior hashes保持、7 source archives、20 matching tool witnesses與362 terminal registry rows；唯一prior code變更為UDP reference binding metadata更正。所有上述PASS皆限本文scope，完整ISAC／RF驗收仍未達成。
+
+後續[RXR1_CONTROL](RXR1_CONTROL.md)已將未改RXS1接symbolic AXI frontend與durable single controller，實際Host驅動XSim命令並接收3份reference raw／36包；包含stopped-clock queued START的Host timeout/cancel。實板base／SDK binding仍缺，新的OOC CDC報告有3個Critical未解，不能將component control PASS升為CDC／RF資格。

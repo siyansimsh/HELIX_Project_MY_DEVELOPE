@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T11:39:22.472978+08:00；狀態：**ACTIVE**；generation：`20261113T113922_37caaea4`。
+更新：2026-11-13T12:06:17.106250+08:00；狀態：**ACTIVE**；generation：`20261113T120617_9c043cef`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz SISO ISAC：RXS1 fenced bootstrap與bounded datagram owner已隔離驗證；接續實際RX control frontend及完整資料路徑整合
+目前目標：Exact4.900 GHz／30kHz SISO ISAC：RXR1 actual Host/AXI與durable session已驗證，接續未解CDC與完整資料路徑整合
 
 已完成：
 
@@ -163,6 +163,14 @@
 - Socket004綁RXS1_003 actual banks與producer/CDC packets，9個真實127.0.0.1 cases PASS、4份完整raw SHA核對；missing片與unobserved tail分開。65包probe實收3／SO_RXQ_OVFL62，只證明該Host queue drop，未改NIC或觸碰RF
 - UDP reference binding V2將compiled_reference_files更名reference_compile_order；實際SDK CPP/header compile inputs始終由runner receipt記錄，舊receipts保持，未追溯提升資格
 - 現版328／328 Host／localhost regression PASS；final audit核對349目前sources／335 prior hashes保持／7 source archives／20 matching tool witnesses／362 terminal registry rows／0 owned。80 shared／6歷史／P3／guard／native保持，14 inherited generated post hashes／UNKNOWN preimages保留，無新RF／部署／板卡／NIC變更
+- RXS1 fenced bootstrap／bounded datagram owner本機commit 879fc07905551bc92961ad2ac4dcec22d67021e3 已保存，25檔白名單、不含results／vendor outputs／其他既有修改，無push；postcommit checkpoint／HEAD／sources刷新，完整ISAC goal持續ACTIVE
+- RXR1 symbolic AXI4-Lite frontend接未改RXS1 session；獨立AW/W、B/R backpressure、完整cookie/nonce/ticket staging、frozen INFO/RXS1 banks、matching release與out-of-band cancel，10個protocol-only SV情境通過。Warm reset停鐘短pulse留fatal，無實板base／RF reset或bind register
+- RegisterOwner單actorcallback含共同absolute deadline、1024 I/O budget與512/poll cap，intent／frozen bank prefix+mask／terminal經durable sink；先保存再release。Fault／late／reentry／sink失敗後只嘗試一次cancel，B成功仍標RF_STOP_UNKNOWN，不autoheal或收養orphan
+- SessionController接PREPARE→預開UDP→START→actual binding→Receiver，durable event保存後ACK。STOP／Host drain分開；failure sink保存pending／partial／rejected bytes／wire log／last status與cancel。修正resume失敗cleanup需關新socket，original first error不被failure sink覆蓋
+- RXR1_005 Host實際drives AXI BFM＋真實XPM／原producer/CDC，兩normal windows first1→first3，共36540 accepted words／36包／3完整raw逐byte匹配三份保存synthetic reference；無重跑FFT／acquisition／CRC。新owner讀lastcookie6後PREPARE first4，再stopped-clock START timeout/cancel，復鐘後ever_after_mark0／新增admission0
+- Transient模擬IPC採atomic rename，真正durable intent／bank／event／terminal有fsync；有界12-packet relay只送actual RTL bytes至127.0.0.1，不保留RTL spacing、不授予實體或production25ms資格。001～004失敗與005現版PASS各存原root
+- RXR1 OOC resource為47.5BRAM tiles／4152LUT／11666registers／4 INIT0 FDPE；假設clock下報告3個Critical CDC及2260 bundled warnings，source sites及未waive action另存CDC_REVIEW_001。Synthesis timing不當作routed／physical資格
+- 24項新Host檢查（21模型＋3actual artifact）與完整352／352 Host/localhost tests PASS。Final audit358目前sources／349 prior hashes全數保持／5 execution archives／28 matching tool witnesses／390 terminal registry rows／0 owned；80shared／6歷史／P3／guard／native及14 generated post hashes保持，原preimages UNKNOWN，新RF／部署／板卡／NIC變更各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -375,6 +383,16 @@
 - 前版326 Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_047.json`
 - 現版328 Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_048.json`
 - 349sources／362terminal registry／20witnesses final audit：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXS1_RECEIVER_FINAL_AUDIT_001.json`
+- RXR1_001 fixture階層elaboration FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_001/RXR1_CONTROL_RECEIPT.json`
+- RXR1_002 28-word prefix／bridge deadline FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_002/RXR1_CONTROL_RECEIPT.json`
+- RXR1_003 full bank／release deadline FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_003/RXR1_CONTROL_RECEIPT.json`
+- RXR1_004 24 emitted／0 received complete FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_004/RXR1_CONTROL_RECEIPT.json`
+- RXR1_005 10 AXI cases＋actual Host/RTL integration PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_005/RXR1_CONTROL_RECEIPT.json`
+- RXR1 actual banks／3 raw／36包／cancel：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_005/CONTROL_QA.json`
+- RXR1 OOC resource／CDC review required：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_001/RXR1_SYNTH_RECEIPT.json`
+- CDC Critical3未解／clock constraints僅model：UNRESOLVED_CRITICAL_CDC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_validation_001/CDC_REVIEW_001.json`
+- 352 Host／localhost tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_049.json`
+- 358 source／349 prior unchanged／390 terminal audit：PASS_SCOPED_CDC_UNRESOLVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXR1_CONTROL_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -384,13 +402,13 @@
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- RXM1 reference full FFT／wrapper、RXS1 admission／producer／frame CDC及UDP-IP serializers各已隔離驗證，但尚未形成同一份完整top／ADC／fronthaul部署候選。實際RX register frontend／SDK control transport／durable controller待接；RFDC完整CDC／routed timing、sample／phase lineage、實體transport、data-aided mapping／coherence／校準／OTA video／fan RD及RF metrics未驗收
+- Reference fullFFT／vendor FIFO、RXR1 AXI／RXS1 producer／CDC及UDP-IP serializers各有隔離證據，但尚未形成同一份完整top／ADC／fronthaul部署候選。Symbolic AXI／durable single controller已由actual Host-XSim接通，physical base map／SDK／RF binding/reset tree及原native／Dashboard接線未完成；RFDC完整CDC／routed timing、sample／phase lineage、data-aided mapping／coherence／校準／OTA video／fan RD與RF metrics未驗收
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 - C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
 - ISQ1 metadata cookie不隨TX soft reset清除；symbolic frontend現已提供coherent frozen last-cookie／core ACK nonce，實板binding與address map／transport尚未整合或合格。不能由Host clock或舊檔名猜測，也不授權RF或恢復舊TX狀態
 - Register adapter Trace保留backend raw／mask／batch replies，Reader receipt另有delivered mask；整合caller須合併保存，尚無durable實體transport receipt或blocking SDK callback deadline資格。AXI reset policy仍需核對實體reset tree
-- RXS1 actual PREPARE／START banks已建立nonce／epoch／first sequence／retained faults binding；有界datagram socket owner現版9-case真實loopback通過，尚未接實體控制transport、原native與Dashboard。原SDK4個compiled loopback cases僅調MSS仍不支援連續多grid；實體endpoint／MTU／buffer／checksum及tick anchor到DMRS symbol2、sync／phase來源待核對，不猜Host ordinal
+- RXS1 actual PREPARE／START banks與RXR1 actual Host→AXI frontend已建立nonce／epoch／first sequence／retained faults binding；bounded socket owner及durable control/event/failure sinks已隔離驗證。仍未接physical SDK／BoardLease／base map、原native與Dashboard；原SDK只改MSS不支援連續多grid。實體endpoint／MTU／buffer／checksum、tick anchor及sync／phase待核對，不猜Host ordinal
 - 新socket owner在poll／feed前expire並保留待durable ACK events；assembler最多4 grids／389760 payload、pending最多8 events，加總retained payload上限1169280，不是RSS／暫時copy或端到端peak資格。Whole-grid未觀察range不等於12個實測UDP loss或CRC FAIL；實體掉包位置、timestamp與CFO reference scale未核定
 - Reference SOF／whole-grid LAST已由未修改的full FFT／wrapper產生，SC1..870／symbol1..14與I0,I1,Q0,Q1 marker bytes已核對；tap只觀察paired joint acceptance。profile_ok目前是TB assertion，實際寄存器變更／phase-event frontend未接；controlled buffer wr_en與rx_init gating仍可能阻止preservation。不同clock net名不證明async；component43BRAM仍只是舊producer resource mapping，沒有新整合CDC／timing資格
 - RXM1已完成capture banks可在後續fault／quiet reset下按舊identity drain；wire geometry COMPLETE不表示campaign healthy。RXS1 retained status／matching bootstrap／out-of-band cancel已component驗證，實體register／reset tree／last-aborted診斷tuple／partial RAM readback未整合或合格；實際phase-event observer亦未完成
@@ -398,11 +416,12 @@
 - 舊behavioral FIFO depth512／1024 registered read與XCI vendor256／2048 FWFT不等價；同ordered stimulus的24／24 output grids內容不同。兩份PASS分層保存，不據此推論RF根因／delay／sample loss，FFT數值尚未對MATLAB equivalence。
 - RXM1 max UDP payload8320／IPv4 total8348／Ethernet withoutFCS8362；Host快照乙太MTU1500，實際fronthaul介面UNKNOWN，未改NIC。Legacy packet_fragmentation重建TLAST，cached REG_CONFIG1實際負向觀察輸出beat較輸入多；不推論deployed或RF根因。
 - transport001／002 fixture宣告順序compile FAILED；003初版CDC8情境通過但legacy negative fixture錯誤等待相同word count導致deadline FAILED。004修正fixture並加入停鐘短reset events，10fault＋2legacy＋4clock共16情境完整PASS；各失敗及未開始情境原位保留，沒有CRC evaluation。
-- CDC原OOC為4RAMB36E2＋1RAMB18E2／176LUT／286FF／2 INIT0 FDPE；RXS1整合OOC為47RAMB36E2＋1RAMB18E2／2635LUT／10894FF／3 INIT0 FDPE，皆無clock constraints。RXS1在RF quiet後凍結source count，再等selected egress drain形成coherent fenced bank；active snapshot只是各domain局部sample。尚無Gray-bus max-delay／skew、placement／reset pulse width／完整CDC report或routed timing資格；selected egress只接AXI consumer，非實體MAC或Host到達確認
+- RXR1 combined OOC為47RAMB36E2＋1RAMB18E2／4152LUT／11666registers／4 INIT0 FDPE。假設3個clock的synth WNS+0.687ns不是physical／routed timing；819 input bits及122 output bits無I/O delay。CDC_REVIEW有3個CDC-10 Critical（control UDP fault與CDC雙向fault reduction在sync前組合邏輯）、4個CDC-2、1個CDC-5及2260個CDC-15 warnings，全部未waive／未合格。需source-domain registered fault levels及instance ASYNC_REG／Gray max-delay/skew／XPM bundled handshake review，並重驗cancel/reset latency；pinned外部FIFO source保持
 - UDP reference helper的新V2 binding將compiled_reference_files更名reference_compile_order，實際compile inputs由runner receipt記錄；舊V1 SDK binding的該欄位是candidate SV順序，實際SDK只編譯其compile_inputs列出的CPP/header，舊收據不改寫。
 - RXS1_001因fixture過早hold egress導致STOP timeout FAILED；002修正後21情境PASS；003新增cancel共22情境PASS。Socket001為builtin module identity preflight FAILED／0child，002／003前版9-case PASS，004現版9-case PASS。047為前版326、048現版328回歸；各版收據不改寫，不把前版或失敗版當現版資格
+- RXR1_001階層elaboration FAILED；002保存28-word prefix後bridge deadline；003完整bank後release deadline；004 actual AXI通過／24 emitted packets但0完整Host grids，保存2 partial＋13 stale events，完整send spacing未保存，不推論RF原因；005才以有界12包relay完成3 raw／36包，relay不保留RTL spacing，不授予production25ms／NIC／RF timing資格。Failure evidence與first error保留；sink retention／完整power-loss資格仍待外層整合
 
-下一個安全動作：讀RXS1_SESSION_RECEIVER.md及RXS1_RECEIVER_FINAL_AUDIT_001.json，沿用現版RXS1_003／synth002／socket004已完成收據。下一步先做symbolic RX register frontend、bounded control transport及durable single controller（含cancel／STOP error paths與identity receipts），再串同一份完整FFT→producer→CDC→UDP serializers→socket／decoder；補實體MTU、整合CDC／routed timing與RF time／phase／TX association資格。原native12TB／25ms gates保持，不重跑既有claims、不新增RF／板卡／部署或NIC設定操作。
+下一個安全動作：讀RXR1_CONTROL.md及RXR1_CONTROL_FINAL_AUDIT_001.json，沿用rxr1_control_005與rxr1_synth_001已完成收據。下一步先處理CDC_REVIEW_001列出的3個Critical：在隔離候選將rxs1_status_port的UDP fault與rxm1_datagram_cdc的雙向fault聚合為source-domain registered sticky levels，重驗cancel／短reset／停鐘與latency；審查pinned FIFO的instance ASYNC_REG／Gray max-delay/skew及XPM bundled handshakes，不用廣泛false-path waiver。再接同一份完整FFT→producer→CDC→UDP/IP serializers→socket／decoder，補physical SDK／base map／BoardLease、MTU、routed timing與RF time/phase/TX association。保持原native12TB／25ms gates，不重跑既有RF claims、不新增RF／部署／板卡或NIC操作。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""RXR1 AXI frontend and Host-to-XSim control/data integration; no board or RF."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvlog','xelab','xsim']}
+tool_pins[Path(sys.executable).resolve().name]=dict(binary=descriptor(Path(sys.executable).resolve()))
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+work=root/'work';work.mkdir();atomic_bytes(work/'REQUEST_CURRENT.hex',b'0 0 0 0 0 0 0\n')
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_RXR1_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+simulations=[];binding=None;oracle=None;saved_inputs=[];live=[]
+vendor=toolroot/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv'
+def group(stages):
+ global stopped
+ handles=[]
+ try:
+  for name,argv,kernel in stages:
+   stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+   tool=tool_pins[Path(argv[0]).name]
+   for pin in tool.values():checked(pin)
+   if kernel:checked(kernel)
+   out=(stage/'stdout').open('xb');err=(stage/'stderr').open('xb')
+   with (project/'state/runtime/.operation.lock').open('a') as lock:
+    fcntl.flock(lock,fcntl.LOCK_EX)
+    if stopping():raise InterruptedError('stop before interactive group admission')
+    child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+    record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RXR1_INTERACTIVE',hardware_accessed=False)
+    registry=project/f'state/runtime/PROCESS_RXR1_{child.pid}_{epoch}.json'
+    atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+   handles.append((child,record,registry,stage,tool,kernel,out,err));live.append(child)
+  deadline=time.monotonic()+110;stop_at=None
+  while any(x[0].poll() is None for x in handles):
+   requested=stopping();expired=time.monotonic()>=deadline
+   bad=any(x[0].poll() not in [None,0] for x in handles)
+   if requested or expired or bad:
+    stopped=stopped or requested
+    if stop_at is None:
+     stop_at=time.monotonic();atomic_bytes(work/'BRIDGE_EXIT',b'stop\n');atomic_json(root/'STOP_REQUEST.json',dict(reason='operator' if requested else 'deadline_or_child_failure'))
+    if time.monotonic()-stop_at>5:
+     for child,*_ in handles:
+      if child.poll() is None:child.terminate()
+    if time.monotonic()-stop_at>8:
+     for child,*_ in handles:
+      if child.poll() is None:child.kill()
+   time.sleep(.02)
+ finally:
+  for child,record,registry,stage,tool,kernel,out,err in handles:
+   if child.poll() is None:child.terminate()
+   code=child.wait();out.close();err.close();publish_terminal(record,registry,returncode=code)
+   commands.append(dict(name=stage.name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,
+    process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+   for pin in tool.values():checked(pin)
+   if kernel:checked(kernel)
+ if stopped:raise InterruptedError('interactive group stopped')
+ for c in commands[-len(handles):]:
+  output=checked(c['stdout']).read_text(errors='replace')+'\n'+checked(c['stderr']).read_text(errors='replace')
+  if c['returncode'] or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(c['name']+' failed: '+output[-3000:])
+try:
+ from helix_isac.transport.udp_reference import archive_reference
+ archive_reference(root);binding=descriptor(root/'UDP_REFERENCE_BINDING.json')
+ source=load(project/'results/rx72_boundary_004/CROSS_LANGUAGE.json');saved_inputs=[source['grids'][i]['raw'] for i in range(3)]
+ content=b''.join(checked(x).read_bytes() for x in saved_inputs)
+ atomic_json(root/'INPUTS.json',dict(raw=saved_inputs,reference=descriptor(project/'results/rx72_boundary_004/CROSS_LANGUAGE.json')))
+ atomic_bytes(work/'GRID_INPUT.hex',''.join(f'{int.from_bytes(content[i:i+8],"little"):016x}\n' for i in range(0,len(content),8)).encode())
+ rtl=root/'source_archive/src/helix_isac/transport/rtl';tb=root/'source_archive/tests/rtl'
+ fifo=root/'reference_archive/fpga/IP_REPO/udp_stack_1_0/hdl/axis_async_fifo.v'
+ files=[vendor,glbl,fifo,*[rtl/name for name in ['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv','rxs1_register_frontend.sv','rxs1_register_candidate.sv']],
+  *[tb/name for name in ['isq_register_bfm.sv','rxr1_frontend_tb.sv','rxr1_bridge_tb.sv']]]
+ compile_inputs=[descriptor(x) for x in files];execute('compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
+ for top in ['rxr1_frontend_tb','rxr1_bridge_tb']:
+  snap=top+'_sim';execute(top+'_elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
+  simulation_kernels.append(descriptor(work/'xsim.dir'/snap/'xsimk'))
+ script=root/'frontend.tcl';atomic_bytes(script,b'for {set n 0} {$n < 20} {incr n} {run 10 us; if {[get_value /rxr1_frontend_tb/done] == 1 || [get_value /rxr1_frontend_tb/failed] == 1} {break}}\nquit\n')
+ output=execute('frontend_simulate',[str(toolroot/'bin/xsim'),'rxr1_frontend_tb_sim','--tclbatch',str(script)],kernel=simulation_kernels[0])
+ if 'RESULT PASS rxr1_frontend_tb' not in output:raise ValueError('frontend did not reach completion')
+ cases=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
+ if len(cases)!=10:raise ValueError('frontend case denominator')
+ simulations.append(dict(top='rxr1_frontend_tb',scenarios=cases,tcl=descriptor(script)))
+ script=root/'bridge.tcl'
+ atomic_bytes(script,('set stop_at [expr {[clock milliseconds]+100000}]\nfor {set n 0} {$n < 20000} {incr n} {\n'+
+  f' if {{[file exists {{{work}/BRIDGE_EXIT}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{puts "BRIDGE_EXIT_OBSERVED";break}}\n'+
+  f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f; if {{[regexp {{requested_host_monotonic_ns[^0-9]*([0-9]+)}} $data -> ns] && $ns >= {epoch}}} {{puts "STOPPED_BY_REQUEST";break}}}}\n'+
+  ' if {[clock milliseconds]>=$stop_at} {puts "BRIDGE_WALL_DEADLINE";break}\n run 1 us\n if {[get_value /rxr1_bridge_tb/failed] == 1} {break}\n after 1\n}\nquit\n').encode())
+ worker=root/'source_archive/scripts/rxr1-control-worker'
+ group([('bridge_simulate',[str(toolroot/'bin/xsim'),'rxr1_bridge_tb_sim','--tclbatch',str(script)],simulation_kernels[1]),
+  ('host_control',[str(Path(sys.executable).resolve()),str(worker),str(root)],None)])
+ oracle=load(root/'CONTROL_QA.json')
+ if oracle['status']!='PASS' or len(oracle['events'])!=3:raise ValueError('interactive control denominator')
+ for pin in compile_inputs:checked(pin)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'RXR1_CONTROL_RECEIPT.json',dict(schema='HELIX_RXR1_CONTROL_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='symbolic AXI frontend + actual Host/XSim register reads/writes + saved reference producer/CDC bytes over localhost',
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=binding,saved_inputs=saved_inputs,vendor_cdc=descriptor(vendor),commands=commands,simulations=simulations,tools=tool_pins,
+  compile_inputs=compile_inputs,simulation_kernels=simulation_kernels,oracle=descriptor(root/'CONTROL_QA.json') if oracle else None,
+  file_transport=descriptor(root/'FILE_TRANSPORT.json') if (root/'FILE_TRANSPORT.json').exists() else None,
+  owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,
+  physical_register_map_assigned=False,physical_transport_qualified=False,full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,
+  production_25ms_transport_qualified=False,native_binary_changed=False,native_limits_relaxed=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'RXR1_CONTROL_RECEIPT.json')

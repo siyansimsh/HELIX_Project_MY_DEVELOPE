@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Finite actual AXI/XPM/producer/CDC + Host loopback control integration."""
+from pathlib import Path
+from dataclasses import asdict
+import json,os,socket,sys,threading,time
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import atomic_bytes,atomic_json,descriptor,checked,load
+from helix_isac.transport.rxr1_control import RegisterOwner,SessionController,Reply,ControlError,STATE,FAULTS,PREPARE,START
+from helix_isac.transport.rxm_socket import open_udp
+from helix_isac.transport.rxs1 import Status
+
+root=Path(sys.argv[1]).resolve();work=root/'work';peer=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);peer.bind(('127.0.0.1',0))
+halt=threading.Event();destination=None;relay_rows=[];relay_errors=[];events=[];barriers=[];attempts=[]
+class FileBus:
+    def __init__(self):self.sequence=0;self.rows=[]
+    def request(self,kind,offset,value,deadline):
+        self.sequence+=1
+        if self.sequence>4096:raise ControlError('FIXTURE_TRANSPORT_BUDGET')
+        n=self.sequence;path=work/f'REQUEST_{n:06d}.hex'
+        content=f'{n:x} {kind:x} {offset:x} {value:x} {n%3:x} {n%4:x} f\n'.encode()
+        path.write_bytes(content)
+        temporary=work/'REQUEST_CURRENT.tmp';temporary.write_bytes(content);os.replace(temporary,work/'REQUEST_CURRENT.hex')
+        row=dict(sequence=n,kind=kind,offset=offset,value=value,request=descriptor(path),response=None);self.rows.append(row)
+        while not (work/f'REPLY_{n:06d}.ready').exists():
+            if time.monotonic_ns()//1000>=deadline:raise ControlError('FILE_BRIDGE_DEADLINE')
+            if halt.is_set() or (root/'STOP_REQUEST.json').exists():raise ControlError('HOST_CONTROL_STOP_REQUESTED')
+            time.sleep(.001)
+        reply=work/f'REPLY_{n:06d}.hex';words=[int(x,16) for x in reply.read_text().split()]
+        row['response']=descriptor(reply)
+        if len(words)!=4 or words[:2]!=[n,offset]:raise ControlError('FILE_BRIDGE_ASSOCIATION')
+        return words[2],words[3]
+    def __call__(self,kind,offset,value,deadline):
+        response,result=self.request(1 if kind=='R' else 2,offset,value,deadline)
+        return Reply(kind,offset,response,result)
+    def inject(self,fixture_op):self.request(3,fixture_op,0,time.monotonic_ns()//1000+5000000)
+
+def sink(record,blobs):
+    bucket=root/'control'/f'{record["ordinal"]:03d}'/record['phase'];files={}
+    for name,data in blobs.items():
+        path=bucket/name;atomic_bytes(path,data);files[name]=descriptor(path)
+    path=bucket/'RECORD.json';atomic_json(path,dict(record,blobs=files));barriers.append(descriptor(path))
+    if record['phase']=='terminal':attempts.append(descriptor(path))
+    return descriptor(path)
+
+def event_sink(pending,binding):
+    event=pending.event;bucket=root/'received'/f'{binding.prepare_cookie}_{pending.identifier}'
+    record=dict(identifier=pending.identifier,status=event.status,sequence=event.sequence,binding=asdict(binding),
+        reason=event.reason,missing_packets=event.missing_packets,raw=None,partial=[])
+    if event.raw is not None:
+        path=bucket/'RAW.bin';atomic_bytes(path,event.raw);record['raw']=descriptor(path)
+    for index,data in event.partial_packets:
+        path=bucket/f'PAYLOAD_{index:02d}.bin';atomic_bytes(path,data);record['partial'].append(dict(index=index,file=descriptor(path)))
+    path=bucket/'EVENT.json';atomic_json(path,record);events.append(dict(record,receipt=descriptor(path)))
+    return descriptor(path)
+
+def socket_factory():
+    global destination
+    prepared=open_udp('127.0.0.1');destination=prepared.metadata['local_endpoint'];return prepared
+
+def failure_sink(record,blobs):
+    pins={}
+    for name,data in blobs.items():
+        path=root/'failure'/name;atomic_bytes(path,data);pins[name]=descriptor(path)
+    path=root/'failure/FAILURE.json';atomic_json(path,dict(record,blobs=pins));return descriptor(path)
+
+def relay():
+    index=0
+    try:
+        while not halt.is_set():
+            # Bounded fixture relay: wait for 12 fully closed packet exports,
+            # then send one actual RTL grid without per-packet fsync delays.
+            if all((work/f'LIVE_PACKET_{n:04d}.ready').exists() for n in range(index,index+12)):
+                if destination is None:raise RuntimeError('packet emitted before socket setup')
+                for n in range(index,index+12):
+                    path=work/f'LIVE_PACKET_{n:04d}.hex'
+                    content=b''.join(int(x,16).to_bytes(8,'little') for x in path.read_text().splitlines())
+                    target=root/'emitted'/f'PACKET_{n:04d}.bin';target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(content)
+                    sent_us=time.monotonic_ns()//1000;assert peer.sendto(content,destination)==len(content)
+                    relay_rows.append(dict(index=n,wire=descriptor(target),destination=destination,sent_host_monotonic_us=sent_us))
+                index+=12
+            else:time.sleep(.001)
+    except BaseException as error:relay_errors.append(str(error))
+
+bus=FileBus();thread=threading.Thread(target=relay,daemon=True);thread.start();owner=None;controller=None
+try:
+    deadline=time.monotonic()+10
+    while not (work/'BRIDGE_READY').exists():
+        if time.monotonic()>deadline:raise RuntimeError('XSim bridge startup deadline')
+        time.sleep(.005)
+    # Deliberately longer simulation callback deadline; not the production
+    # 25ms/native gate and not a physical transport timing measurement.
+    owner=RegisterOwner(bus,sink,timeout_us=5000000);context=owner.open()
+    controller=SessionController(owner,expected_nonce=0x123456789abcdef0,source_kind='RTL_COMPONENT_SIMULATION',socket_factory=socket_factory,event_sink=event_sink,failure_sink=failure_sink)
+    states=[]
+    for first,expected_count in [(1,2),(3,3)]:
+        binding=controller.start(peer.getsockname(),receive_timeout_us=1000000)
+        assert binding.first_sequence==first
+        deadline=time.monotonic()+25
+        while len([x for x in events if x['status']=='COMPLETE'])<expected_count:
+            controller.poll()
+            if relay_errors:raise RuntimeError(relay_errors[0])
+            if time.monotonic()>deadline:raise RuntimeError('finite RTL grid receive deadline')
+            time.sleep(.001)
+        controller.stop()
+        for _ in range(8):controller.drain();time.sleep(.002)
+        state=controller.finish();state['binding']=asdict(state['binding']);state['pending']=[]
+        assert state['unobserved_tail'] is None and state['first_error'] is None
+        states.append(state)
+    # A new owner can read a clean STOP context without inferring first sequence
+    # from packets. It must still obtain a new PREPARE and START acknowledgement.
+    resumed=RegisterOwner(bus,sink,timeout_us=5000000)
+    # Keep sink ordinals unique: independent journal namespace for this owner.
+    original_sink=resumed.sink
+    def resumed_sink(record,blobs):return original_sink(dict(record,ordinal=record['ordinal']+100),blobs)
+    resumed.sink=resumed_sink;resumed_context=resumed.open();assert resumed_context['last_cookie']==6
+    prepare=resumed.transact(PREPARE,0x123456789abcdef0);assert Status.decode(prepare).first_sequence==4
+    bus.inject(2);bus.inject(0);resumed.timeout_us=200000
+    try:resumed.transact(START,0x123456789abcdef0,ticket=7)
+    except ControlError as error:assert str(error) in ['CONTROL_DEADLINE','CONTROL_POLL_LIMIT','FILE_BRIDGE_DEADLINE']
+    else:raise AssertionError('stopped RF clock invented START acknowledgement')
+    assert resumed.cancel_attempt['status']=='FRONTEND_WRITE_ACCEPTED_RF_STOP_UNKNOWN'
+    assert resumed.attempt['bank_mask']==0 and resumed.first_error
+    bus.inject(1);time.sleep(.05);bus.inject(5)
+    counts=load(work/'BRIDGE_COUNTS.json')
+    assert counts['accepted_words']==36540 and counts['packets']==36 and counts['egress']==36
+    assert not counts['ever_after_mark'] and counts['new_accepted_after_mark']==0 and counts['command_fault']
+    actual=[x['raw'] for x in events if x['status']=='COMPLETE'];source=load(root/'INPUTS.json')
+    assert [x['sha256'] for x in actual]==[x['sha256'] for x in source['raw']]
+    assert len(relay_rows)==36 and not relay_errors
+    for pin in barriers:checked(pin)
+    atomic_json(root/'CONTROL_QA.json',dict(schema='HELIX_RXR1_CONTROL_QA_V1',status='PASS',context=context,resumed_context=resumed_context,
+        states=states,events=events,attempts=attempts,barriers=barriers,relay=relay_rows,counts=counts,
+        cancelled_attempt=dict(resumed.attempt),cancel=resumed.cancel_attempt,host_to_actual_axi=True,
+        control_model_used=False,udp_transport='bounded 12-packet grid relay over literal localhost of actual producer/CDC bytes; RTL spacing not preserved',
+        saved_reference_grids=3,new_acquisitions=0,crc_evaluated=False,hardware_accessed=False,rf_operations=0,
+        production_25ms_transport_qualified=False,physical_register_map_assigned=False,physical_transport_qualified=False,
+        full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False))
+    print('PASS actual_axi_control_three_grids_resume_and_cancel',flush=True)
+except BaseException as error:
+    if controller:
+        if controller.first_error is None:controller.first_error=str(error)
+        if owner:owner.cancel(error)
+        record,blobs=controller.failure_evidence();failure_sink(record,blobs)
+    raise
+finally:
+    if controller and controller.receiver:controller.receiver.stop()
+    halt.set();thread.join(timeout=2);peer.close()
+    atomic_json(root/'FILE_TRANSPORT.json',dict(rows=bus.rows,relay_errors=relay_errors,thread_terminal=not thread.is_alive()))
+    atomic_bytes(work/'BRIDGE_EXIT',b'finish\n')

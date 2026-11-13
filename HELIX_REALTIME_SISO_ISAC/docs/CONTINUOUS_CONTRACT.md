@@ -39,3 +39,5 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 新增transport進度：參見[RXM1_TRANSPORT](RXM1_TRANSPORT.md)。保存的reference RTL packets通過新frame CDC與原UDP/IP/Ethernet serializers，16情境／144 frames的checksum與bytes核對、5 RAM blocks／兩個INIT0 FDPE OOC mapping通過；實際SDK4個loopback cases確認連續多grid仍需新datagram owner。這尚未接完整producer／實際top、RX status bootstrap或實體socket；MTU／CDC／routed timing／RF時間及phase資格維持未完成。
 
 後續RXS1進度：見[RXS1_SESSION_RECEIVER](RXS1_SESSION_RECEIVER.md)。原producer／CDC已接fenced PREPARE／START／STOP、三clock frozen bank與out-of-band lifetime cancel；Host從實際banks建立first-sequence binding再接有界datagram owner。仍無實體register address／SDK control transport、完整FFT／serializer top、RF ticks／phase或integration CDC／routed timing資格；原native finite gates維持。
+
+[RXR1_CONTROL](RXR1_CONTROL.md)提供symbolic AXI frontend、durable控制barriers、single control/data actor及failure partial/pending bytes保存；實際Host/XSim控制與兩視窗3grids／36包通過，並驗證cancel後復RF clock沒有新增admission。這仍只接保存reference bytes與direct AXI egress、localhost有界grid relay；未整合完整FFT／serializer top、physical SDK／BoardLease／RF。新的假設clock OOC CDC有3個Critical及FIFO／bundled data warnings，尚未授予CDC或routed timing資格。

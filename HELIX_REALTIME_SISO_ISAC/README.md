@@ -42,3 +42,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 新增[RXM1 datagram transport](docs/RXM1_TRANSPORT.md)：保留TLAST的frame CDC與原UDP/IP/Ethernet serializers已通過16個隔離情境、144個checksum／原bytes核對；5 RAM blocks與兩個INIT0 FDPE只屬OOC resource mapping。原SDK的4個compiled loopback cases確認只改MSS仍不支援連續多grid，接續datagram receiver／RX status bootstrap；實板MTU／top／CDC／routed timing／RF資格仍未完成。
 
 新增[RXS1 fenced session／datagram receiver](docs/RXS1_SESSION_RECEIVER.md)：原producer／frame CDC已接三clock PREPARE／START／STOP與lifetime cancel，22個隔離情境核對同instance first sequence1→3及新epoch first1。Host以實際banks綁定有界UDP owner，明確ACK已保存的events，分開記錄partial／未觀察tail／kernel overflow；實際register frontend／control transport、完整FFT／UDP top與RF資格仍未完成。
+
+新增[RXR1 AXI／durable controller](docs/RXR1_CONTROL.md)：10個frontend情境、實際Host→AXI→RXS1→producer/CDC→localhost，兩視窗接收3份raw／36包及late START cancel通過；352項Host回歸PASS。OOC CDC報告有3個未解Critical，實板SDK／base map、完整FFT/serializer top與RF資格未完成。
