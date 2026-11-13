@@ -862,3 +862,30 @@ OOC為4 RAMB36E2＋1 RAMB18E2（4.5 tiles）／176LUT／286registers／2 INIT0 F
 現版Host實際驅動AXI BFM，沒有用callback register model代替RTL。接收raw各自SHA匹配三份保存reference；normal windows與刻意timeout/cancel之後faults分開保存。Transient IPC無逐字fsync，真正intent／bank／terminal／event barriers有fsync；12-packet grid relay不保留RTL spacing，不構成RF／SDK25ms資格。
 
 OOC為47.5BRAM tiles／4152LUT／11666registers／4 INIT0 FDPE。假設clock下的CDC有3個Critical未解，4個single-bit與1個multi-bit missing ASYNC_REG warnings，另有2260 bundled/clock-enable warnings；不以resource或synthesis WNS PASS取代CDC／routed timing。349 prior source hashes全數保持；28個新tool witnesses與390 registry rows均terminal。無RF／板卡／部署／NIC操作，完整系統goal仍ACTIVE。
+
+## Registered CDC／instance constraints（2026-11-13）
+
+| 證據 | 子專案相對路徑 | SHA256 | Bytes |
+|---|---|---|---|
+| Fault-level001 mask assertion fixture FAILED | `results/fault_level_cdc_001/FAULT_LEVEL_RECEIPT.json` | `68571fd7991df2c7499ac36c2ed1d424f75d9365d0b0d729fac17b882fd233ee` | 12883 |
+| Fault-level002 mask assertion仍FAILED | `results/fault_level_cdc_002/FAULT_LEVEL_RECEIPT.json` | `1bbfed423eeeedbb3513132b3f9d74af5324900845016f84f73b8ac6ec2bc384` | 12883 |
+| Fault-level003 5 labels／counter watcher incomplete FAILED | `results/fault_level_cdc_003/FAULT_LEVEL_RECEIPT.json` | `19a2cd27d0f2005cc3e7224266b6481dbb7cc54f20ec9ea6f561db128ad723b2` | 11552 |
+| Fault-level004 counter watcher deadline診斷FAILED | `results/fault_level_cdc_004/FAULT_LEVEL_RECEIPT.json` | `ef0ae0810969080f20b8518d0c7cd040c695a878257b7ee83d630a22279cbb16` | 13113 |
+| Fault-level005 6 current fault-level cases PASS | `results/fault_level_cdc_005/FAULT_LEVEL_RECEIPT.json` | `dce6ac4472e8b92608bcfad77611c131deea1d213447b4f1a6221c23084ccfb3` | 11992 |
+| 6 cases／3 receiving-edge bounds／stopped-clock resets | `results/fault_level_cdc_005/FAULT_LEVEL_QA.json` | `7324b48bc3e97c2dee3114b390712ef0d78ba93965119f305ad0b29d6bb672ae` | 1576 |
+| Current transport16 cases／144frames | `results/rxm1_transport_005/RXM1_TRANSPORT_RECEIPT.json` | `c4dc45e4cc128776b6cffd4e483649464a7324321478a05a15547fbd6b1ba9ff` | 42096 |
+| Current UDP/IP checksum／bytes／fault results | `results/rxm1_transport_005/CROSS_LANGUAGE.json` | `11e6353fd52a79357729fb320605a3336c0efda8f9da103f1e663aacbe9f1899` | 91497 |
+| Current RXS1 22 cases | `results/rxs1_session_004/RXS1_SESSION_RECEIPT.json` | `24fd21d5e6e9bf33dc886b3397efe138a120d80bcc2c6ec36003ab7f4b42b9df` | 44202 |
+| Current 4 grids48包／3 reserved bindings | `results/rxs1_session_004/CROSS_LANGUAGE.json` | `f46c84a9373b40454fdf8eeb3511d239d421b31a381e258719e59e2379404353` | 47261 |
+| Current actual Host/RTL control integration | `results/rxr1_control_006/RXR1_CONTROL_RECEIPT.json` | `a1a42e3684b476d7c6e7b1d82af4f8825eae022295ba06608aef4c718f92614e` | 21284 |
+| Current 3 received raw／36包／cancel evidence | `results/rxr1_control_006/CONTROL_QA.json` | `bb0f8e504a234fc6ebd296f754f1f7380bd20a51849402de222826aae13984cb` | 36813 |
+| Code-only OOC Critical3→0／6 FDPE | `results/rxr1_synth_002/RXR1_SYNTH_RECEIPT.json` | `5f0c14361781501de6912245ffc99b9f1d237bfa231658a32ac130944e8e252e` | 11515 |
+| Scoped33FF／14bits／5timed buses OOC | `results/rxr1_synth_003/RXR1_SYNTH_RECEIPT.json` | `93ebc8880a43bed429f61c0cca626bf62225490c791d16521c9956980cfa7afb` | 14706 |
+| CDC comparison／bounded paths／physical unqualified | `results/cdc_registered_validation_001/CDC_REVIEW_002.json` | `829ab6a5d2e0e3b215c76390670da35618416f87c0b12d4efd5b915d9c2f0b33` | 5131 |
+| 359 tests／historical source-pin ERROR保留 | `results/HOST_NETWORK_TESTS_050.json` | `76dcbcb51e5e7f69f4c0081b2645d2f07c2640d5f7b6a451fae4fda016f02461` | 380 |
+| 359 current Host／localhost PASS | `results/HOST_NETWORK_TESTS_051.json` | `74f04082313bc4384eb87b5827be3a67100801662e4530726683a6e2f3440dd8` | 252 |
+| 362 sources／425 terminal／35 witnesses audit | `results/REGISTERED_CDC_FINAL_AUDIT_001.json` | `1066896f8180c02ee5dc630d365f3f953b94e1be8679d67523f1b42764038001` | 149632 |
+
+Critical3→0先發生於未套新instance constraints的code-only OOC；限定規則另核對33個receiving FF、14條single-bit initial-stage exceptions，以及5組仍有max-delay timing paths的buses。CDC-6×1與CDC-15×2260保留，synthesis timing／skew使用unplaced估計，不作physical／routed qualification。原reference FIFO與native12TB／25ms gates未改。
+
+6個fault-level情境、current transport16／RXS1 22及actual Host-XSim control-data均通過；normal bytes源自保存reference，無新FFT／RF acquisition／CRC evaluation。根據359項完整Host regression與362-source audit核對當前來源；歷史與失敗roots不改寫。無新RF／部署／板卡／NIC操作，完整系統goal仍ACTIVE。

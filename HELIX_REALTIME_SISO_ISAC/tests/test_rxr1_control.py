@@ -237,7 +237,7 @@ class ControlModelTests(unittest.TestCase):
 
 
 class ControlEvidenceTests(unittest.TestCase):
-    root=PROJECT/'results/rxr1_control_005'
+    root=PROJECT/'results/rxr1_control_006'
     def test_real_axi_and_udp_outputs_have_exact_source_identity(self):
         j=load(self.root/'CONTROL_QA.json');self.assertEqual(j['status'],'PASS');self.assertTrue(j['host_to_actual_axi']);self.assertFalse(j['control_model_used'])
         self.assertEqual(len(j['events']),3)

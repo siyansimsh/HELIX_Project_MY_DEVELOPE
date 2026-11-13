@@ -1,6 +1,6 @@
 # RXR1 symbolic register 與 durable session controller
 
-RXR1 將 [RXS1 admission／status port](RXS1_SESSION_RECEIVER.md) 接到真正的 AXI4-Lite slave。`rxs1_register_candidate.sv` 包含未修改的 RXS1 session、producer 與 frame CDC。Host `rxr1_control.py` 透過 read/write callback 發命令；現版 integration test 的 callback **實際驅動 XSim AXI BFM**，沒有用 callback register model 代替 DUT。
+RXR1 將 [RXS1 admission／status port](RXS1_SESSION_RECEIVER.md) 接到真正的 AXI4-Lite slave。`rxs1_register_candidate.sv` 包含 RXS1 session、producer 與 frame CDC；後續 [registered CDC](REGISTERED_CDC.md) 已修改候選的fault export，producer及資料ABI保持。Host `rxr1_control.py` 透過 read/write callback 發命令；現版 integration test 的 callback **實際驅動 XSim AXI BFM**，沒有用 callback register model 代替 DUT。
 
 這仍是隔離候選。沒有實板 base address、SDK/MMIO backend、BoardLease、RF arm/reset 指令或 BOOT identity。RF nonce binding 與 reset 是 wrapper 外部 inputs；fixture 在初始 RF reset 時提供固定 nonce，不能當正式 initialization reuse。資料來源是三份既有 vendor-reference synthetic grids，沒有重跑 FFT、RF acquisition 或 CRC。完整 FFT→producer→CDC→UDP/IP/Ethernet serializer top 尚未接通。
 
@@ -75,6 +75,8 @@ OOC source／resource、假設 clock constraints 下 CDC report、完整 Host re
 
 現版完整回歸 `HOST_NETWORK_TESTS_049.json` 為352／352 PASS。`rxr1_synth_001` 為47 RAMB36E2＋1 RAMB18E2（47.5tiles）、4152LUT／11666 registers、4個 INIT0 FDPE。假設 RF4.069010416ns／UDP6.4ns／control10.6ns 且各為 asynchronous clock group 的 synthesis timing為 WNS+0.687ns／WHS+0.048ns，但819個 input bits／122個 output bits沒有I/O delay；沒有place／route或physical clock binding。
 
-CDC report列 CDC-10 Critical3、CDC-2 Warning4、CDC-5 Warning1、CDC-15 Warning2260、CDC-3 Info7。三個Critical是 `control/udp_faults`、`transport/m_faults`、`transport/s_faults` 聚合到接收domain synchronizer前的組合邏輯。2260個clock-enable warnings包含3條XPM bundled buses的1024＋1024＋200 bits與FIFO12 bits。這些尚未waive或結案；下一步先做source-domain registered sticky level候選並重驗cancel／reset latency，再審查pinned FIFO的ASYNC_REG／Gray bus max-delay/skew與bundled handshakes，不以廣泛false-path隱藏問題。
+CDC report列 CDC-10 Critical3、CDC-2 Warning4、CDC-5 Warning1、CDC-15 Warning2260、CDC-3 Info7。初版三個Critical是 `control/udp_faults`、`transport/m_faults`、`transport/s_faults` 聚合到接收domain synchronizer前的組合邏輯。2260個clock-enable warnings包含3條XPM bundled buses的1024＋1024＋200 bits與FIFO12 bits。該版未waive；後續 [REGISTERED_CDC](REGISTERED_CDC.md) 已用source-domain registered sticky levels、current behavior回歸與限定instance constraints處理。Code-only OOC的Critical先降為0，physical CDC／routed timing仍未合格。
 
 `RXR1_CONTROL_FINAL_AUDIT_001.json`為 `PASS_SCOPED_CDC_UNRESOLVED`：核對358目前sources、349 prior hashes全數保持、5 source archives、28 matching tool witnesses與390 terminal registry rows，owned0。80 shared hashes、6歷史descriptors、P3／guard／native及先前14份generated post hashes保持；UNKNOWN preimages不追補。本輪無新RF、部署、板卡命令或NIC設定變更。
+
+目前current-source integration為`rxr1_control_006`；005完整保留為前版來源。新6-event FF mapping與pre/post CDC見`REGISTERED_CDC.md`，不能由初版4-event資源推定現版身份。

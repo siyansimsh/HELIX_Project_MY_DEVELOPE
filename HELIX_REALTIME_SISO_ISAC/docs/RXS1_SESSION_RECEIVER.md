@@ -26,7 +26,7 @@ sequenceDiagram
 
 Fixture nonce固定只供simulation；實體owner必須提供fresh per-instance nonce並另保有BOOT／build／lease身份，不能由bank magic或Git HEAD推定。
 
-`rxs1_session_candidate.sv`包含原producer、frame CDC、`rxs1_capture_fence`與`rxs1_status_port`，不改原兩個modules。Input仍須來自已核對的RX72 accepted-event邊界；本輪刺激是保存的vendor reference grid bytes及其已確認的SOF／LAST位置，沒有重跑FFT或RF。Gate不驅動上游TREADY；未admit的source body被忽略，RUN開始亦等到SOF。這是選定capture window，不是free-running ADC或未選期間零掉資料的證明。
+`rxs1_session_candidate.sv`包含原producer、frame CDC、`rxs1_capture_fence`與`rxs1_status_port`，producer保持，後續 [registered CDC](REGISTERED_CDC.md) 僅調整隔離CDC候選的fault export。Input仍須來自已核對的RX72 accepted-event邊界；本輪刺激是保存的vendor reference grid bytes及其已確認的SOF／LAST位置，沒有重跑FFT或RF。Gate不驅動上游TREADY；未admit的source body被忽略，RUN開始亦等到SOF。這是選定capture window，不是free-running ADC或未選期間零掉資料的證明。
 
 STOP在同edge阻止新SOF，已開始的grid繼續到LAST，再等producer complete banks與整條選定egress排空。正常STOP不reset RF／CDC、不改nonce。相同instance可再PREPARE，保留epoch並取得下一個sequence；quiet RF reset只能在disarmed／drained後建立新epoch ticket。source grid若缺LAST或clock停住，不能捏造STOP完成。
 
@@ -110,4 +110,6 @@ Root只用一次；現版入口依賴明確保存的reference／RXS1 roots，缺
 
 現版完整回歸 `HOST_NETWORK_TESTS_048.json` 為328／328 PASS（前版047為326）。`RXS1_RECEIVER_FINAL_AUDIT_001.json`核對349 sources、335 prior hashes保持、7 source archives、20 matching tool witnesses與362 terminal registry rows；唯一prior code變更為UDP reference binding metadata更正。所有上述PASS皆限本文scope，完整ISAC／RF驗收仍未達成。
 
-後續[RXR1_CONTROL](RXR1_CONTROL.md)已將未改RXS1接symbolic AXI frontend與durable single controller，實際Host驅動XSim命令並接收3份reference raw／36包；包含stopped-clock queued START的Host timeout/cancel。實板base／SDK binding仍缺，新的OOC CDC報告有3個Critical未解，不能將component control PASS升為CDC／RF資格。
+後續[RXR1_CONTROL](RXR1_CONTROL.md)已將未改RXS1接symbolic AXI frontend與durable single controller，實際Host驅動XSim命令並接收3份reference raw／36包；包含stopped-clock queued START的Host timeout/cancel。實板base／SDK binding仍缺，初版OOC的3個Critical已在後續registered-level候選的code-only OOC降為0；Gray／bundled warnings與physical CDC仍未合格，不能將component control PASS升為RF資格。
+
+現版來源重驗為`rxs1_session_004`，22情境／4grids48包及cancel／epoch邊界通過；前版003原位保留。Fault-level edge tests、6個FDPE與instance constraints見[REGISTERED_CDC](REGISTERED_CDC.md)。

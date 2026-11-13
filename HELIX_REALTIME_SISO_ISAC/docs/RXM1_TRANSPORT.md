@@ -88,3 +88,5 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-rxm1-sdk-compat \
 下一步補能綁nonce／epoch／first sequence與retained fault的RX status bootstrap，以及按RXM1 datagram接收的socket owner；其後做實際top／endpoint／MTU、CDC constraints／routed timing整合。現有producer、CDC與serializers尚未成為同一份完整部署候選；RF sample time／sync／CFO／CPE／NCO lineage及phase coherence仍獨立未完成。
 
 後續RXS1進度：見[RXS1_SESSION_RECEIVER](RXS1_SESSION_RECEIVER.md)。原producer／CDC已接fenced PREPARE／START／STOP、三clock frozen bank與out-of-band lifetime cancel；Host從實際banks建立first-sequence binding再接有界datagram owner。仍無實體register address／SDK control transport、完整FFT／serializer top、RF ticks／phase或integration CDC／routed timing資格；原native finite gates維持。
+
+[Registered CDC](REGISTERED_CDC.md)已將source/destination fault聚合改為source-domain sticky FF，保留停鐘短reset的async preset。當前`rxm1_transport_005`重驗原16情境／144frames通過，歷史004與兩event資源保留；現版combined OOC有6個async-event FF，三個pre-sync Critical已於code-only OOC移除，physical CDC／routed timing仍未合格。

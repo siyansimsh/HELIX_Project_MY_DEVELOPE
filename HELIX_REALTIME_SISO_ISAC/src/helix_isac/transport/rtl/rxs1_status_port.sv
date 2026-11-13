@@ -27,8 +27,9 @@ module rxs1_status_port (
  reg [1023:0] udp_response_words=0,udp_pending_words=0;
  reg udp_pending=0;
  wire udp_request;wire [1023:0] udp_request_words;
+ reg udp_fault_level=0;
  (* ASYNC_REG="TRUE" *) reg [1:0] ctrl_fault_sync=0,udp_fault_sync=0;
- always @(posedge rf_clk)begin ctrl_fault_sync<={ctrl_fault_sync[0],command_fault};udp_fault_sync<={udp_fault_sync[0],udp_faults!=0};end
+ always @(posedge rf_clk)begin ctrl_fault_sync<={ctrl_fault_sync[0],command_fault};udp_fault_sync<={udp_fault_sync[0],udp_fault_level};end
  assign rf_peer_fault=ctrl_fault_sync[1] || udp_fault_sync[1];
  assign command_ready=!busy && !bank_valid && !request_send && !request_received && !ctrl_response && !command_fault && !cancel_valid;
  xpm_cdc_handshake #(.DEST_EXT_HSK(0),.DEST_SYNC_FF(3),.SRC_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.WIDTH(200)) commands (
@@ -56,6 +57,8 @@ module rxs1_status_port (
   if(udp_response_send && udp_response_received)udp_response_send<=0;
   if(udp_pending && fenced && (udp_delivered>expected_packets || egress_completed>expected_packets))udp_error=udp_error|32'h00020000;
   udp_faults<=udp_faults|udp_error;
+  // Same source edge as the vector; no combinational reduction at RF sync D.
+  udp_fault_level<=udp_fault_level || (udp_faults|udp_error)!=0;
   if(udp_pending && !udp_response_send && !udp_response_received &&
      (udp_faults!=0 || udp_error!=0 || udp_cdc_faults!=0 || udp_resetn && (!fenced || udp_quiet)))begin
    assembled=udp_pending_words;assembled[20*32+:64]=udp_delivered;assembled[22*32+:64]=egress_completed;

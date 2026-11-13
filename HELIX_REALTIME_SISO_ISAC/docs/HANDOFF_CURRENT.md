@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T12:06:17.106250+08:00；狀態：**ACTIVE**；generation：`20261113T120617_9c043cef`。
+更新：2026-11-13T12:32:14.596222+08:00；狀態：**ACTIVE**；generation：`20261113T123214_c5075efb`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz SISO ISAC：RXR1 actual Host/AXI與durable session已驗證，接續未解CDC與完整資料路徑整合
+目前目標：Exact4.900 GHz／30kHz SISO ISAC：registered CDC與限定constraints已驗證，接續完整FFT→metadata→Ethernet同路徑整合
 
 已完成：
 
@@ -171,6 +171,14 @@
 - Transient模擬IPC採atomic rename，真正durable intent／bank／event／terminal有fsync；有界12-packet relay只送actual RTL bytes至127.0.0.1，不保留RTL spacing、不授予實體或production25ms資格。001～004失敗與005現版PASS各存原root
 - RXR1 OOC resource為47.5BRAM tiles／4152LUT／11666registers／4 INIT0 FDPE；假設clock下報告3個Critical CDC及2260 bundled warnings，source sites及未waive action另存CDC_REVIEW_001。Synthesis timing不當作routed／physical資格
 - 24項新Host檢查（21模型＋3actual artifact）與完整352／352 Host/localhost tests PASS。Final audit358目前sources／349 prior hashes全數保持／5 execution archives／28 matching tool witnesses／390 terminal registry rows／0 owned；80shared／6歷史／P3／guard／native及14 generated post hashes保持，原preimages UNKNOWN，新RF／部署／板卡／NIC變更各0
+- RXR1 actual Host/AXI／durable controller本機commit c0c19a752413dcc1d82ef797f8331427b957237c 已保存，18檔白名單不含results／vendor outputs／其他既有修改，無push；postcommit HEAD／source／checkpoint刷新，3個CDC Critical未解，完整ISAC goal維持ACTIVE
+- 隔離rxm1_datagram_cdc與rxs1_status_port將fault OR/reduction改為source-domain registered sticky levels，普通fault與vector同edge更新；雙向export另保留runtime reset async preset，原reset-cause ledger與direct control cancel順序保持。共享FIFO／producer／SDK／P3／native不改
+- fault_level_cdc_005六情境PASS：普通bad frame、constructed counter exhaustion、兩方向停鐘短reset、receiving clock停止/恢復、UDP fault source停鐘；五個transport cases均3個目的edges留下peer fault。Physical pulse width／metastability未qualified；001～004失敗與raw X診斷保留
+- 當前rxm1_transport_005原16情境／144個Ethernet frames／原bytes與UDP/IP checksum PASS；RXS1_004當前22情境、4 selected grids／48包／48720 accepted words與三張bindings PASS，quiet epoch/reset與queued START cancel不變；新FFT／RF acquisition及CRC各0
+- RXR1_control_006重新以actual Host→AXI→RXS1→producer/CDC→localhost接收3份保存reference raw／36包，兩window first1→3及durable bank/event barriers通過；stopped-clock START timeout/cancel後復鐘仍0新增admission，B response不當RF_STOP_CONFIRMED
+- rxr1_synth_002未套新instance rules即CDC-10由3降0；source levels實際由FF驅動同步器。新OOC共6 INIT0 FDPE／4200LUT／11669registers／47.5BRAM tiles，沒有physical或routed資格
+- rxr1_synth_003套限定instance Tcl，核對33 FIFO receiving FF、14條single-bit source→first-stage exception及5組max-delay+bus-skew；無global clock-group cut，實際timing paths正requirement均核對，data bundles未標成async FF。Return pointer為Gray，frame commit pointer是held bundled data，保留CDC-6×1／CDC-15×2260未waive
+- 完整359／359 Host/localhost regression PASS；050唯一historical OOC source-pin comparison ERROR原位保留，歷史source由sealed archive核對。Final audit核對362 sources／352 prior hashes保持／6明確改動／8 full execution archives／35 matching tool witnesses／425 terminal registry rows／owned0；80 shared／6歷史／P3／guard／native與14 generated post hashes保持，原preimages UNKNOWN，新RF／部署／板卡／NIC變更各0
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -393,6 +401,24 @@
 - CDC Critical3未解／clock constraints僅model：UNRESOLVED_CRITICAL_CDC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_validation_001/CDC_REVIEW_001.json`
 - 352 Host／localhost tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_049.json`
 - 358 source／349 prior unchanged／390 terminal audit：PASS_SCOPED_CDC_UNRESOLVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXR1_CONTROL_FINAL_AUDIT_001.json`
+- Fault-level001 mask assertion fixture FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_001/FAULT_LEVEL_RECEIPT.json`
+- Fault-level002 mask assertion仍FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_002/FAULT_LEVEL_RECEIPT.json`
+- Fault-level003 5 labels／counter watcher incomplete FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_003/FAULT_LEVEL_RECEIPT.json`
+- Fault-level004 counter watcher deadline診斷FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_004/FAULT_LEVEL_RECEIPT.json`
+- Fault-level005 6 current fault-level cases PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_005/FAULT_LEVEL_RECEIPT.json`
+- 6 cases／3 receiving-edge bounds／stopped-clock resets：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_005/FAULT_LEVEL_QA.json`
+- Current transport16 cases／144frames：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_005/RXM1_TRANSPORT_RECEIPT.json`
+- Current UDP/IP checksum／bytes／fault results：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_005/CROSS_LANGUAGE.json`
+- Current RXS1 22 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_004/RXS1_SESSION_RECEIPT.json`
+- Current 4 grids48包／3 reserved bindings：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_004/CROSS_LANGUAGE.json`
+- Current actual Host/RTL control integration：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_006/RXR1_CONTROL_RECEIPT.json`
+- Current 3 received raw／36包／cancel evidence：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_006/CONTROL_QA.json`
+- Code-only OOC Critical3→0／6 FDPE：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_002/RXR1_SYNTH_RECEIPT.json`
+- Scoped33FF／14bits／5timed buses OOC：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_003/RXR1_SYNTH_RECEIPT.json`
+- CDC comparison／bounded paths／physical unqualified：COMPONENT_CRITICAL_REMOVED_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cdc_registered_validation_001/CDC_REVIEW_002.json`
+- 359 tests／historical source-pin ERROR保留：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_050.json`
+- 359 current Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_051.json`
+- 362 sources／425 terminal／35 witnesses audit：PASS_COMPONENT_CRITICAL_REMOVED_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/REGISTERED_CDC_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -402,7 +428,7 @@
 - 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
 - MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
 - Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- Reference fullFFT／vendor FIFO、RXR1 AXI／RXS1 producer／CDC及UDP-IP serializers各有隔離證據，但尚未形成同一份完整top／ADC／fronthaul部署候選。Symbolic AXI／durable single controller已由actual Host-XSim接通，physical base map／SDK／RF binding/reset tree及原native／Dashboard接線未完成；RFDC完整CDC／routed timing、sample／phase lineage、data-aided mapping／coherence／校準／OTA video／fan RD與RF metrics未驗收
+- Reference fullFFT／vendor FIFO、RXR1 AXI／RXS1 producer／registered fault CDC及UDP-IP serializers各有隔離證據，尚未形成同一份完整FFT→tap→producer→CDC→Ethernet egress部署候選。下一步需同一條實際資料路徑及選定egress drain。Physical base map／SDK／RF binding/reset tree、原native／Dashboard接線、完整RFDC CDC／routed timing、sample／phase／TX association與OTA video／fan RD仍未驗收
 - Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
 - ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
 - C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
@@ -416,12 +442,13 @@
 - 舊behavioral FIFO depth512／1024 registered read與XCI vendor256／2048 FWFT不等價；同ordered stimulus的24／24 output grids內容不同。兩份PASS分層保存，不據此推論RF根因／delay／sample loss，FFT數值尚未對MATLAB equivalence。
 - RXM1 max UDP payload8320／IPv4 total8348／Ethernet withoutFCS8362；Host快照乙太MTU1500，實際fronthaul介面UNKNOWN，未改NIC。Legacy packet_fragmentation重建TLAST，cached REG_CONFIG1實際負向觀察輸出beat較輸入多；不推論deployed或RF根因。
 - transport001／002 fixture宣告順序compile FAILED；003初版CDC8情境通過但legacy negative fixture錯誤等待相同word count導致deadline FAILED。004修正fixture並加入停鐘短reset events，10fault＋2legacy＋4clock共16情境完整PASS；各失敗及未開始情境原位保留，沒有CRC evaluation。
-- RXR1 combined OOC為47RAMB36E2＋1RAMB18E2／4152LUT／11666registers／4 INIT0 FDPE。假設3個clock的synth WNS+0.687ns不是physical／routed timing；819 input bits及122 output bits無I/O delay。CDC_REVIEW有3個CDC-10 Critical（control UDP fault與CDC雙向fault reduction在sync前組合邏輯）、4個CDC-2、1個CDC-5及2260個CDC-15 warnings，全部未waive／未合格。需source-domain registered fault levels及instance ASYNC_REG／Gray max-delay/skew／XPM bundled handshake review，並重驗cancel/reset latency；pinned外部FIFO source保持
+- Registered fault levels已使model-clock code-only OOC的CDC-10 Critical3→0，未以新instance exceptions隱藏；scoped OOC核對33 receiving FF／14條single-bit first-stage exceptions／5組仍timed bounded buses，原reference FIFO未改。仍有CDC-6×1與CDC-15×2260未waive；model clocks、synthesis WNS+0.687ns／WHS+0.048ns及skew皆unplaced估計，819 input／122 output bits無I/O delay。6 INIT0 FDPE／4200LUT／11669FF／47.5BRAM只是OOC mapping，不授予physical clock/reset／CDC／routed timing／RF資格
 - UDP reference helper的新V2 binding將compiled_reference_files更名reference_compile_order，實際compile inputs由runner receipt記錄；舊V1 SDK binding的該欄位是candidate SV順序，實際SDK只編譯其compile_inputs列出的CPP/header，舊收據不改寫。
 - RXS1_001因fixture過早hold egress導致STOP timeout FAILED；002修正後21情境PASS；003新增cancel共22情境PASS。Socket001為builtin module identity preflight FAILED／0child，002／003前版9-case PASS，004現版9-case PASS。047為前版326、048現版328回歸；各版收據不改寫，不把前版或失敗版當現版資格
 - RXR1_001階層elaboration FAILED；002保存28-word prefix後bridge deadline；003完整bank後release deadline；004 actual AXI通過／24 emitted packets但0完整Host grids，保存2 partial＋13 stale events，完整send spacing未保存，不推論RF原因；005才以有界12包relay完成3 raw／36包，relay不保留RTL spacing，不授予production25ms／NIC／RF timing資格。Failure evidence與first error保留；sink retention／完整power-loss資格仍待外層整合
+- Dedicated fault-level001/002為assertion mask截斷的fixture FAILED；003/004只5個partial labels，counter edge-watcher未完成。004原診斷顯示fault32/40、counter MAX64及idle LAST X，raw保留、內部edge wait未喚起原因未定。005改local-clock observer及拒絕X後6情境PASS；不把舊失敗追補成PASS或推論RF原因。Host050因歷史source pin current-path比較而ERROR，051已改核對sealed archive並359全PASS
 
-下一個安全動作：讀RXR1_CONTROL.md及RXR1_CONTROL_FINAL_AUDIT_001.json，沿用rxr1_control_005與rxr1_synth_001已完成收據。下一步先處理CDC_REVIEW_001列出的3個Critical：在隔離候選將rxs1_status_port的UDP fault與rxm1_datagram_cdc的雙向fault聚合為source-domain registered sticky levels，重驗cancel／短reset／停鐘與latency；審查pinned FIFO的instance ASYNC_REG／Gray max-delay/skew及XPM bundled handshakes，不用廣泛false-path waiver。再接同一份完整FFT→producer→CDC→UDP/IP serializers→socket／decoder，補physical SDK／base map／BoardLease、MTU、routed timing與RF time/phase/TX association。保持原native12TB／25ms gates，不重跑既有RF claims、不新增RF／部署／板卡或NIC操作。
+下一個安全動作：讀REGISTERED_CDC.md及REGISTERED_CDC_FINAL_AUDIT_001.json，沿用fault_level005／transport005／RXS1_004／RXR1_006／synth002-003既有完成收據。下一步將同一份完整reference FFT／vendor FIFO／RX72 tap接RXR1/RXS1 producer→registered frame CDC→既有UDP/IP/Ethernet serializers，直接核對accepted-event、bank reservation、datagram／raw bytes與checksum；egress_completed須來自同一RXM1路徑最終Ethernet AXI LAST handshake，STOP不能只等CDC input drain。保持pinned reference不動、區分model clocks與actual physical constraints；後續再做real SDK/base map／BoardLease／MTU、placement/routed timing、RF sample／phase／TX association。原native12TB/25ms gates維持，不重跑既有RF claims、不自行操作RF／部署／板卡／NIC。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

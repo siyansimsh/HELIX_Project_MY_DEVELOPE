@@ -6,7 +6,8 @@ p=Path(__file__).resolve().parents[1];sys.path[:0]=[str(p/'src'),str(p.parent)]
 from helix_isac.storage import PROJECT,atomic_bytes,atomic_json,descriptor,checked,load
 from helix_isac.processes import tracked_processes,process_identity,publish_terminal
 from helix_isac.cli import save_current
-ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True);a=ap.parse_args();root=a.root.resolve()
+ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,required=True)
+ap.add_argument('--apply-instance-constraints',action='store_true');a=ap.parse_args();root=a.root.resolve()
 if root.exists() or not root.is_relative_to(PROJECT/'results') or tracked_processes():raise ValueError('fresh root and no owned actors required')
 root.mkdir(parents=True);source=PROJECT/'src/helix_isac/transport/rtl/rxs1_register_candidate.sv';archived=root/source.name;atomic_bytes(archived,source.read_bytes())
 source_pin=descriptor(source);archive_pin=descriptor(archived);runner_pin=descriptor(Path(__file__).resolve())
@@ -27,12 +28,19 @@ read_command='read_verilog -sv '+' '.join('{'+str(path)+'}' for path in compile_
 
 toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2');tool={k:descriptor(v) for k,v in dict(launcher=toolroot/'bin/vivado',binary=toolroot/'bin/unwrapped/lnx64.o/vivado').items()}
 script=root/'synth.tcl'
+constraint_pin=None;constraint_archive=None
+if a.apply_instance_constraints:
+ constraint_source=PROJECT/'src/helix_isac/transport/constraints/rxr1_cdc_ooc.tcl'
+ constraint_target=root/'rxr1_cdc_ooc.tcl';atomic_bytes(constraint_target,constraint_source.read_bytes())
+ constraint_pin=descriptor(constraint_source);constraint_archive=descriptor(constraint_target)
+constraints=(f'report_cdc -details -file {{{root}/CDC_PRE_INSTANCE.rpt}}\nsource {{{constraint_archive["path"]}}}\n' if a.apply_instance_constraints else
+ 'set_clock_groups -asynchronous -group [get_clocks rf_model] -group [get_clocks udp_model] -group [get_clocks ctrl_model]\n')
 atomic_bytes(script,('set_param general.maxThreads 2\n'+read_command+
  'synth_design -top rxs1_register_candidate -part xczu48dr-fsvg1517-2-e -mode out_of_context -flatten_hierarchy none\n'+
  'create_clock -name rf_model -period 4.069010416 [get_ports rf_clk]\n'+
  'create_clock -name udp_model -period 6.4 [get_ports udp_clk]\n'+
  'create_clock -name ctrl_model -period 10.6 [get_ports ctrl_clk]\n'+
- 'set_clock_groups -asynchronous -group [get_clocks rf_model] -group [get_clocks udp_model] -group [get_clocks ctrl_model]\n'+
+ constraints+
  f'report_clocks -file {{{root}/MODEL_CLOCKS.rpt}}\n'+
  f'report_cdc -details -file {{{root}/CDC_REVIEW.rpt}}\n'+
  f'report_timing_summary -file {{{root}/SYNTH_TIMING.rpt}}\n'+
@@ -41,7 +49,7 @@ atomic_bytes(script,('set_param general.maxThreads 2\n'+read_command+
  f'set f [open {{{root}/RAM_COUNT.txt}} w];puts $f $nram;close $f\n'+
  f'set f [open {{{root}/ASYNC_EVENT_CELLS.tsv}} w]\n'+
  'puts $f "cell type init async_pin net"\n'+
- 'foreach cell [get_cells -hier -filter {NAME =~ *reset_event_reg || NAME =~ *warm_reset_reg}] {\n'+
+ 'foreach cell [get_cells -hier -filter {NAME =~ *reset_event_reg || NAME =~ *warm_reset_reg || NAME =~ *m_fault_level_reg || NAME =~ *s_fault_level_reg}] {\n'+
  ' set pin [get_pins -quiet $cell/PRE]\n'+
  ' puts $f "$cell [get_property REF_NAME $cell] [get_property INIT $cell] $pin [get_nets -quiet -of_objects $pin]"\n'+
  '}\nclose $f\nexit\n').encode())
@@ -52,7 +60,7 @@ def stopping():
  marker=PROJECT/'state/runtime/STOP_ALL.json'
  return (root/'STOP_REQUEST.json').exists() or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
 try:
- for pin in [source_pin,archive_pin,reference_pin,reference_archive_pin,runner_pin,*all_pins,*tool.values()]:checked(pin)
+ for pin in [source_pin,archive_pin,reference_pin,reference_archive_pin,runner_pin,*all_pins,*tool.values(),*[x for x in [constraint_pin,constraint_archive] if x]]:checked(pin)
  with (root/'stdout').open('xb') as out,(root/'stderr').open('xb') as err:
   with (PROJECT/'state/runtime/.operation.lock').open('a') as lock:
    fcntl.flock(lock,fcntl.LOCK_EX)
@@ -61,20 +69,21 @@ try:
    record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(root),kind='HOST_RXR1_SYNTHESIS',hardware_accessed=False)
    registry=PROJECT/f'state/runtime/PROCESS_RXR1_SYNTH_{child.pid}_{epoch}.json';atomic_json(root/'PROCESS.json',record);atomic_json(registry,record)
   code=child.wait();publish_terminal(record,registry,returncode=code)
- for pin in [source_pin,archive_pin,reference_pin,reference_archive_pin,runner_pin,*all_pins,*tool.values()]:checked(pin)
+ for pin in [source_pin,archive_pin,reference_pin,reference_archive_pin,runner_pin,*all_pins,*tool.values(),*[x for x in [constraint_pin,constraint_archive] if x]]:checked(pin)
  stopped=stopping()
  if code:raise RuntimeError('component synthesis failed; inspect tool logs')
  if not (root/'rxr1_synth.dcp').exists() or int((root/'RAM_COUNT.txt').read_text())<=0:raise ValueError('no checkpoint / inferred block RAM')
  rows=[line.split() for line in (root/'ASYNC_EVENT_CELLS.tsv').read_text().splitlines()[1:]]
- if len(rows)!=4 or any(len(x)!=5 or x[1]!='FDPE' or x[2] not in ["1'b0","1'h0",'0'] or not x[3].endswith('/PRE') for x in rows):raise ValueError('four retained async-preset event flops with INIT0 required')
+ if len(rows)!=6 or any(len(x)!=5 or x[1]!='FDPE' or x[2] not in ["1'b0","1'h0",'0'] or not x[3].endswith('/PRE') for x in rows):raise ValueError('six retained async-preset event flops with INIT0 required')
 except BaseException as error:failure=f'{type(error).__name__}: {error}'
 finally:
  result=dict(schema='HELIX_RXR1_SYNTH_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'RESOURCE_PASS_CDC_REVIEW_REQUIRED'),failure=failure,
-  scope='AXI frontend + producer/frame CDC/control OOC resources and CDC report under hypothetical clock constraints; report review is not physical CDC/timing qualification',additional_inputs=additional_inputs,compile_files=[descriptor(x) for x in compile_files],reference=reference_pin,reference_archive=reference_archive_pin,source=source_pin,archive=archive_pin,runner=runner_pin,tools=tool,
+  scope='AXI frontend + registered fault levels OOC resources and hypothetical-clock CDC review; not physical CDC/timing qualification',additional_inputs=additional_inputs,compile_files=[descriptor(x) for x in compile_files],reference=reference_pin,reference_archive=reference_archive_pin,source=source_pin,archive=archive_pin,runner=runner_pin,tools=tool,
+  instance_constraints_applied=a.apply_instance_constraints,instance_constraints=constraint_pin,instance_constraints_archive=constraint_archive,
   command=descriptor(root/'COMMAND.json'),tcl=descriptor(script),stdout=descriptor(root/'stdout') if (root/'stdout').exists() else None,
   stderr=descriptor(root/'stderr') if (root/'stderr').exists() else None,returncode=code,
   process=descriptor(root/'PROCESS.json') if record else None,terminal=descriptor(root/'PROCESS_TERMINAL.json') if record else None,
-  outputs=[descriptor(root/name) for name in ['UTILIZATION.rpt','RAM_COUNT.txt','ASYNC_EVENT_CELLS.tsv','MODEL_CLOCKS.rpt','CDC_REVIEW.rpt','SYNTH_TIMING.rpt','rxr1_synth.dcp'] if (root/name).exists()],
+  outputs=[descriptor(root/name) for name in ['UTILIZATION.rpt','RAM_COUNT.txt','ASYNC_EVENT_CELLS.tsv','MODEL_CLOCKS.rpt','CDC_REVIEW.rpt','SYNTH_TIMING.rpt','rxr1_synth.dcp','CDC_PRE_INSTANCE.rpt','INSTANCE_CONSTRAINTS.tsv','ASYNC_PROPERTIES.tsv','GRAY_RETURN_BOUND.rpt','FRAME_POINTER_BOUND.rpt','COMMAND_BUNDLE_BOUND.rpt','RF_BUNDLE_BOUND.rpt','UDP_BUNDLE_BOUND.rpt','INSTANCE_EXCEPTIONS.rpt','BUS_SKEW.rpt','APPLIED_CONSTRAINTS.xdc'] if (root/name).exists()],
   owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,project_integrated=False,full_cdc_qualified=False,routed_timing_qualified=False,native_binary_changed=False)
  atomic_json(root/'RXR1_SYNTH_RECEIPT.json',result);save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
 if failure and not stopped:raise RuntimeError(failure)

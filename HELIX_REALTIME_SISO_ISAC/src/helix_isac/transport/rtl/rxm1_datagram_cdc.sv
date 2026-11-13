@@ -24,11 +24,22 @@ module rxm1_datagram_cdc (
  // These lifetime latches require implementation/timing review like the FIFO.
  always @(posedge s_clk or posedge s_runtime_reset)if(s_runtime_reset)s_reset_event<=1;
  always @(posedge m_clk or posedge m_runtime_reset)if(m_runtime_reset)m_reset_event<=1;
- // Only lifetime-sticky one-bit fault levels cross here. Multibit status and
- // counters stay in their own domains and require a coherent snapshot owner.
+ // Aggregate in the producing domain, then cross a single registered bit.
+ // A stopped-clock reset must still reach the peer: retain asynchronous preset
+ // on the exported level as well as on the diagnostic reset event. Ordinary
+ // errors set the level on the SAME edge as the local fault vector.
+ reg s_fault_level=0,m_fault_level=0;
+ reg [31:0] s_new,m_new;
+ always @(posedge s_clk or posedge s_runtime_reset)
+  if(s_runtime_reset)s_fault_level<=1;
+  else s_fault_level<=s_fault_level || (s_faults|s_new)!=0;
+ always @(posedge m_clk or posedge m_runtime_reset)
+  if(m_runtime_reset)m_fault_level<=1;
+  else m_fault_level<=m_fault_level || (m_faults|m_new)!=0;
+ // Multibit status/counters stay local; their owner snapshots them separately.
  (* ASYNC_REG="TRUE" *) reg [1:0] m_fault_sync=0,s_fault_sync=0;
- always @(posedge s_clk)m_fault_sync<={m_fault_sync[0],m_faults!=0 || m_reset_event};
- always @(posedge m_clk)s_fault_sync<={s_fault_sync[0],s_faults!=0 || s_reset_event};
+ always @(posedge s_clk)m_fault_sync<={m_fault_sync[0],m_fault_level};
+ always @(posedge m_clk)s_fault_sync<={s_fault_sync[0],s_fault_level};
  wire admit=s_faults==0 && !s_reset && !s_reset_event && !m_fault_sync[1];
  assign s_ready=admit && fs_ready;
  assign m_valid=!m_reset && fm_valid;
@@ -46,10 +57,8 @@ module rxm1_datagram_cdc (
   .m_axis_tid(),.m_axis_tdest(),.m_axis_tuser(m_user),
   .s_status_overflow(overflow),.s_status_bad_frame(bad_frame),.s_status_good_frame(good_frame),
   .m_status_overflow(),.m_status_bad_frame(),.m_status_good_frame());
- reg [31:0] s_new,m_new;
- always @(posedge s_clk)begin
+ always @* begin
   s_new=0;
-  if(!s_reset)s_started<=1;
   if(s_reset_event || s_runtime_reset)s_new=s_new|F_RESET;
   if(overflow)s_new=s_new|F_OVERFLOW;
   if(bad_frame)s_new=s_new|F_BAD_FRAME;
@@ -58,23 +67,22 @@ module rxm1_datagram_cdc (
    if(s_keep!=8'hff)s_new=s_new|F_KEEP;
    if(s_user)s_new=s_new|F_BAD_FRAME;
   end
-  if(good_frame)begin
-   if(s_committed==MAX64)s_new=s_new|F_EXHAUST;
-   else s_committed<=s_committed+1'b1;
-  end
+  if(good_frame && s_committed==MAX64)s_new=s_new|F_EXHAUST;
+ end
+ always @* begin
+  m_new=0;
+  if(m_reset_event || m_runtime_reset)m_new=m_new|F_RESET;
+  if(s_fault_sync[1])m_new=m_new|F_PEER;
+  if(m_valid && m_ready && m_last && m_delivered==MAX64)m_new=m_new|F_EXHAUST;
+ end
+ always @(posedge s_clk)begin
+  if(!s_reset)s_started<=1;
+  if(good_frame && s_committed!=MAX64)s_committed<=s_committed+1'b1;
   s_faults<=s_faults|s_new;
  end
  always @(posedge m_clk)begin
-  m_new=0;
   if(!m_reset)m_started<=1;
-  if(m_reset_event || m_runtime_reset)m_new=m_new|F_RESET;
-  if(s_fault_sync[1])m_new=m_new|F_PEER;
-  if(m_valid && m_ready)begin
-   if(m_last)begin
-    if(m_delivered==MAX64)m_new=m_new|F_EXHAUST;
-    else m_delivered<=m_delivered+1'b1;
-   end
-  end
+  if(m_valid && m_ready && m_last && m_delivered!=MAX64)m_delivered<=m_delivered+1'b1;
   m_faults<=m_faults|m_new;
  end
 endmodule

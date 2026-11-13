@@ -15,7 +15,7 @@ def sum16(data):
 
 
 class RxmTransportEvidenceTests(unittest.TestCase):
-    root=PROJECT/'results/rxm1_transport_004'
+    root=PROJECT/'results/rxm1_transport_005'
 
     def test_16_scenarios_have_pinned_tools_kernels_and_terminal_identities(self):
         r=load(self.root/'RXM1_TRANSPORT_RECEIPT.json')
@@ -77,10 +77,14 @@ class RxmTransportEvidenceTests(unittest.TestCase):
         self.assertEqual(rows[6]['committed'],(1<<64)-1);self.assertEqual(rows[7]['delivered'],(1<<64)-1)
         self.assertEqual((rows[6]['output_beats'],rows[7]['output_beats']),(1,1))
 
-    def test_synthesis_keeps_two_init0_async_preset_events_and_five_ram_blocks(self):
+    def test_historical_synthesis_keeps_two_init0_async_preset_events_and_five_ram_blocks(self):
         root=PROJECT/'results/rxm1_transport_synth_001';r=load(root/'TRANSPORT_SYNTH_RECEIPT.json')
         self.assertEqual(r['status'],'PASS');self.assertEqual(r['returncode'],0)
-        for key in ['source','archive','reference','reference_archive','runner','command','tcl','stdout','stderr']:checked(r[key])
+        # This is the archived pre-registered-level implementation. Its original
+        # source path now holds the new candidate; retain the executed source
+        # identity via the sealed archive, not today's same-name file.
+        for key in ['archive','reference','reference_archive','runner','command','tcl','stdout','stderr']:checked(r[key])
+        self.assertEqual((r['source']['sha256'],r['source']['size_bytes']),(r['archive']['sha256'],r['archive']['size_bytes']))
         for pin in r['outputs']:checked(pin)
         self.assertEqual((root/'RAM_COUNT.txt').read_text().strip(),'5')
         rows=[line.split() for line in (root/'ASYNC_EVENT_CELLS.tsv').read_text().splitlines()[1:]]

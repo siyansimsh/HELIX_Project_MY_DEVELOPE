@@ -43,4 +43,6 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 
 新增[RXS1 fenced session／datagram receiver](docs/RXS1_SESSION_RECEIVER.md)：原producer／frame CDC已接三clock PREPARE／START／STOP與lifetime cancel，22個隔離情境核對同instance first sequence1→3及新epoch first1。Host以實際banks綁定有界UDP owner，明確ACK已保存的events，分開記錄partial／未觀察tail／kernel overflow；實際register frontend／control transport、完整FFT／UDP top與RF資格仍未完成。
 
-新增[RXR1 AXI／durable controller](docs/RXR1_CONTROL.md)：10個frontend情境、實際Host→AXI→RXS1→producer/CDC→localhost，兩視窗接收3份raw／36包及late START cancel通過；352項Host回歸PASS。OOC CDC報告有3個未解Critical，實板SDK／base map、完整FFT/serializer top與RF資格未完成。
+新增[RXR1 AXI／durable controller](docs/RXR1_CONTROL.md)：10個frontend情境、實際Host→AXI→RXS1→producer/CDC→localhost，兩視窗接收3份raw／36包及late START cancel通過；352項Host回歸PASS。初版OOC曾有3個CDC Critical，後續registered-level處理見下方；實板SDK／base map、完整FFT/serializer top與RF資格未完成。
+
+[Registered CDC](docs/REGISTERED_CDC.md)已在未套新instance rules的OOC移除3個Critical；6個fault-level情境、current transport16／RXS1 22及actual Host/RTL control回歸通過。另核對33個receiving FF、14個single-bit及5組仍timed的bounded bus；Gray／bundled warnings、實體clock/reset、placement／routed timing與RF資格仍未完成。

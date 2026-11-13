@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Registered fault-level CDC latency and stopped-clock reset tests; isolated simulation only."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvlog','xelab','xsim']}
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_LEVEL_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+compile_inputs=[];oracle=None;binding=None
+vendor=toolroot/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv'
+try:
+ from helix_isac.transport.udp_reference import archive_reference
+ archive_reference(root);binding=descriptor(root/'UDP_REFERENCE_BINDING.json')
+ rtl=root/'source_archive/src/helix_isac/transport/rtl';tb=root/'source_archive/tests/rtl/fault_level_cdc_tb.sv'
+ files=[vendor,glbl,root/'reference_archive/fpga/IP_REPO/udp_stack_1_0/hdl/axis_async_fifo.v',rtl/'rxm1_datagram_cdc.sv',rtl/'rxs1_status_port.sv',tb]
+ compile_inputs=[descriptor(x) for x in files]
+ execute('compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
+ execute('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.fault_level_cdc_tb','work.glbl','--snapshot','fault_level_sim'])
+ kernel=descriptor(work/'xsim.dir/fault_level_sim/xsimk');simulation_kernels.append(kernel)
+ script=root/'simulate.tcl';atomic_bytes(script,b'for {set n 0} {$n < 50} {incr n} {run 10 us; if {[get_value /fault_level_cdc_tb/done] == 1 || [get_value /fault_level_cdc_tb/failed] == 1} {break}}\nquit\n')
+ output=execute('simulate',[str(toolroot/'bin/xsim'),'fault_level_sim','--tclbatch',str(script)],kernel=kernel)
+ cases=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
+ if len(cases)!=6 or 'RESULT PASS fault_level_cdc_tb' not in output:raise ValueError('six scenarios did not complete')
+ rows=[load(work/f'LEVEL_{i}.json') for i in range(5)];udp=load(work/'UDP_LEVEL.json')
+ if any(not x['s_level'] or not x['m_level'] or not 1<=x['peer_edges']<=3 for x in rows):raise ValueError('registered peer propagation bound')
+ if udp['udp_faults']!=0x20000 or not udp['level'] or not udp['rf_peer_fault'] or not 0<=udp['rf_edges_after_udp_stop']<=2:raise ValueError('UDP level propagation bound')
+ for pin in compile_inputs:checked(pin)
+ oracle=dict(schema='HELIX_REGISTERED_FAULT_LEVEL_QA_V1',status='PASS',cases=cases,transport=rows,udp=udp,scope='RTL edge latency and stopped-clock reset logic only, constructed UDP bank and counter-boundary stimulus',full_cdc_qualified=False,routed_timing_qualified=False,hardware_accessed=False,rf_operations=0)
+ atomic_json(root/'FAULT_LEVEL_QA.json',oracle)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'FAULT_LEVEL_RECEIPT.json',dict(schema='HELIX_REGISTERED_FAULT_LEVEL_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='isolated registered fault-level simulation; no PHY/RF/physical timing',sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=binding,
+  commands=commands,tools=tool_pins,compile_inputs=compile_inputs,simulation_kernels=simulation_kernels,exports=[descriptor(x) for x in sorted(work.glob('*.json'))],
+  oracle=descriptor(root/'FAULT_LEVEL_QA.json') if oracle else None,owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,full_cdc_qualified=False,routed_timing_qualified=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'FAULT_LEVEL_RECEIPT.json')
