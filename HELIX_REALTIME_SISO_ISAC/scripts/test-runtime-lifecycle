@@ -30,6 +30,8 @@ try:
     if check['status']!='CONSISTENT' or check['currently_owned_processes']:raise AssertionError('paused recovery inconsistent')
     first_root=root/'pause_during_startup'
     if list((first_root/'success/native_run').glob('Grid_*.bin')) or (first_root/'encoder/inputs').exists():raise AssertionError('startup pause admitted Camera/RX jobs')
+    resumed=cli('resume');atomic_json(root/'HOST_RESUME.json',resumed)
+    if resumed['status']!='HOST_RESUMED_NO_RF' or resumed['rf_operations']!=0:raise AssertionError('Host resume did not acknowledge no-RF admission')
     second=start('fresh_resume','90');atomic_json(root/'START_SECOND.json',second)
     if second['status']!='READY':raise AssertionError('explicit fresh resume did not reach READY')
     status=cli('status');atomic_json(root/'READY_STATUS.json',status)

@@ -915,3 +915,29 @@ Normal003含完整reference VHDL FFT／vendor models、同次tap／RXS1／produc
 API重驗RXS1_005通過；RXR1_007正常3raw已保存，但200ms fixture deadline在START staging階段發生，current mailbox覆寫令queued CANCEL未確認，整體FAILED保留。008改atomic獨立序號request FIFO、1s simulation-only deadline且明確核對COMMAND START回覆，再以停鐘／復鐘零admission驗證取消。原production25ms／native12TB／DSP／P3不變。
 
 373來源中362prior的353份未變，9份為isolated wrapper接口／fixtures／bridge及test指向修改，另新增11份。7archives／30matching tool witnesses與455registry rows均terminal；80shared hashes、6歷史descriptors、3既有dirty檔及先前14份generated post hashes保持，preimages仍UNKNOWN。本輪無新IP生成、RF／部署／板卡／NIC操作，physical ADC／SDK／MTU／full CDC／routed timing／RF time-phase與完整系統goal仍未完成。Parent archive preflight未登記是保留的lifecycle限制；詳見[FULL_RX_PATH](FULL_RX_PATH.md)。
+
+## Owned preflight／persistent Host pause-resume／atomic metadata（2026-11-13）
+
+| 證據 | 子專案相對路徑 | SHA256 | Bytes |
+|---|---|---|---|
+| QA001 READY／registry race FAILED保留 | `results/runner_lifecycle_001/RUNNER_LIFECYCLE_QA.json` | `5f60321533585ca09ebd3e65587daa2993fa3657263aaeb17670bb5e6b5a0dea` | 19237 |
+| QA001稍後terminal／tool deadline rc2 | `results/runner_lifecycle_validation_001/FIRST_QA_CLEANUP.json` | `6ba83c017fa01e6f15fd5af32c3532e45828444712b60e8e91fdf0e08fbdcc7b` | 1173 |
+| QA002前版7個Host cases | `results/runner_lifecycle_002/RUNNER_LIFECYCLE_QA.json` | `4593fbbd2fc545a788ce036633a69ccfe3752b0d0667376686e745d95476df8d` | 25000 |
+| QA003初版persistent gate 8cases | `results/runner_lifecycle_003/RUNNER_LIFECYCLE_QA.json` | `8090b61929e4442a226a85e98aadab94158d660df4c4df572344e0116e79413e` | 30018 |
+| QA004現版atomic metadata／8cases | `results/runner_lifecycle_004/RUNNER_LIFECYCLE_QA.json` | `e2d09b94b30d40f353e118199f87f4d506af62ca19c840c3b5691e726f9aa51a` | 30018 |
+| Actual live-tool SIGTERM cooperative rc0 | `results/runner_lifecycle_validation_001/TOOL_SIGNAL_QA_002.json` | `4191d9c80f38e1157c5ea36ef8d82b11b0ee3920594c0240ff36b6db0d2a115c` | 1317 |
+| Current foreign namespace pause／PAUSED／owned0 | `results/runner_lifecycle_validation_001/FOREIGN_PAUSE_QA_003.json` | `bbd0d9485f2155f838047c723222fdf5daa56de70b261add6f77bea1127b9466` | 1610 |
+| Explicit Host resume／0 RF | `results/runner_lifecycle_validation_001/FOREIGN_HOST_RESUME_003.stdout` | `0214a7f34924f8f914b363adcd4e61e89a19cf7bf553bb8fc190d7b75d117675` | 133 |
+| Actual metadata 255→252 lost-update incident | `results/runner_lifecycle_validation_001/LOST_CHECKPOINT_METADATA_001.json` | `dcf86039682aec84060b9df2eaebac44419962768078cee4f9d77da6e806ee43` | 1314 |
+| Live-worker refresh retained256 metadata entries | `results/runner_lifecycle_validation_001/METADATA_RECOVERY_RUNTIME_QA.json` | `17fb61fd532b2590e12d1bb8b416079dc7c0b74dc15969fd653043e3bf6f5fcc` | 1176 |
+| 前版385 Host／localhost PASS | `results/HOST_NETWORK_TESTS_053.json` | `ef7bc8194824aabbf560eff39d3b989bc0ca17a415587c4db1e62a4c94458b29` | 252 |
+| Current389 Host／localhost PASS | `results/HOST_NETWORK_TESTS_054.json` | `ad7aa6bfadc2862b77ab19390b0df77f1cb4143a20d9f326490eb65266d304b9` | 252 |
+| Current378-source post-execution seal | `results/runner_lifecycle_validation_001/CURRENT_SOURCE_ARCHIVE.json` | `58e39bb6099a4da2dbd2fc3859ce9a9c7d2c0c674f30235825dace35bcca9754` | 161881 |
+| Old fixture current-path audit attempt FAILED保留 | `results/runner_lifecycle_validation_001/AUDIT_ATTEMPT_001.json` | `df35788c2d2d426b82bcfb7a600f3573b96d2c1cd0c51fab5eaca39b295534ec` | 409 |
+| 378sources／493terminal／38new wait witnesses audit | `results/RUNNER_LIFECYCLE_FINAL_AUDIT_001.json` | `54bc4ed9aeb9c1dc3f04dfab1d6b387816151b6b2e47f21b433397b7842614d9` | 222459 |
+
+三個真實full／full-fault／RXR1入口已在source archive前owned。Current004含8個Host lifecycle cases，pause intent持續拒絕fresh admission，明確Host-only resume不啟動service或RF；SIGTERM及foreign PID namespace另有實際wait／completion證據。本輪無compiler／DUT／FFT／CRC或RF重跑，原full003的實際compile inputs與23raw／276frames另行核對，不追溯升級成new-wrapper完整執行。
+
+實際metadata lost-update保留兩代255→252索引及WIP差異，原receipt檔未刪。現版save_current不在flock前讀欄位，checkpoint.save在鎖內保留None欄位；並發回歸與live-worker期間新增256筆metadata經自動refresh保留均PASS。385為修正前版本回歸，389為現版完整Host regression。
+
+378來源含373prior中的364份未變、9份明示變更及5新增，38個新owned wait witnesses（32workers／6Python tools）與493registry rows均terminal，owned0。舊QA001 outer invocation有1個exit code未觀察，origin PID missing witness另保存且保持null，不填0。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native及14generated post hashes保持。其他legacy standalone RTL／synthesis入口尚未全面遷移；physical SDK／clock-reset／full CDC／routed timing／RF time-phase及完整ISAC goal仍未完成。詳見[RUNNER_LIFECYCLE](RUNNER_LIFECYCLE.md)。

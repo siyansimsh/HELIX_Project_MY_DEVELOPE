@@ -36,6 +36,15 @@ def observed_state(record: dict) -> str:
             terminal = load(checked(record['terminal'], Path(record['root'])))
             if terminal.get('schema') == 'HELIX_OWNED_PROCESS_TERMINAL_V1' and \
                terminal.get('process_identity') == identity and terminal.get('observed_terminal') is True:
+                if record.get('kind')=='HOST_RTL_RUNNER':
+                    completion=Path(record['root']).parent/'RUNNER_RECEIPT.json'
+                    if not completion.exists():return 'FINALIZING_RUNNER_RECEIPT'
+                    receipt=load(completion)
+                    if receipt.get('schema')!='HELIX_RTL_RUNNER_RECEIPT_V1' or receipt.get('terminal')!=record['terminal']:
+                        return 'UNKNOWN_RUNNER_RECEIPT_IDENTITY'
+                    if load(checked(receipt['process'],Path(record['root'])))['process_identity']!=identity:
+                        return 'UNKNOWN_RUNNER_RECEIPT_IDENTITY'
+                    if receipt.get('owned_processes_after'):return 'UNKNOWN_RUNNER_CLEANUP'
                 return 'STOPPED_WITNESSED'
         except (OSError, ValueError, KeyError):
             return 'UNKNOWN_TERMINAL_IDENTITY'
@@ -46,7 +55,9 @@ def observed_state(record: dict) -> str:
     actual = process_identity(record['pid'])
     if actual and actual.get('observation') == 'UNAVAILABLE':
         return 'UNKNOWN_PROCESS_ACCESS'
-    return 'RUNNING' if actual == identity else 'STOPPED_ORIGIN_PID_MISSING_OR_REUSED'
+    if actual==identity:return 'RUNNING'
+    if record.get('kind')=='HOST_RTL_RUNNER':return 'UNKNOWN_RUNNER_WAIT_WITNESS'
+    return 'STOPPED_ORIGIN_PID_MISSING_OR_REUSED'
 
 
 def publish_terminal(record: dict, registry_path: Path, *, returncode=None,
@@ -79,3 +90,15 @@ def registry_records():
 def tracked_processes():
     return [dict(row, process_observation=observed_state(row)) for row in registry_records()
             if not observed_state(row).startswith('STOPPED')]
+
+
+def host_admission_error(project: Path, epoch: int) -> str | None:
+    """Call under the operation lock; resume never clears old cancellation."""
+    marker=project/'state/runtime/STOP_ALL.json'
+    if not marker.exists():return None
+    value=load(marker);requested=value.get('requested_host_monotonic_ns',0)
+    if requested>=epoch:return 'STOP_DURING_PREFLIGHT'
+    resumed=value.get('resumed_host_monotonic_ns',0)>requested
+    if value.get('requested_action')=='pause' and not resumed:return 'HOST_PAUSED_REQUIRES_EXPLICIT_RESUME'
+    if value.get('finalized') is False and not resumed:return 'HOST_STOP_FINALIZING'
+    return None

@@ -57,6 +57,19 @@ class ServicePreflightTests(unittest.TestCase):
         c=SimpleNamespace(cleanup_errors=['cleanup acknowledgement unavailable'],encoder=None,decoder=None,child=None,peer=None,dashboard=None)
         self.assertTrue(module.RuntimeCoordinator._unknown(c))
 
+    def test_persistent_pause_blocks_a_fresh_runtime_before_output_or_popen(self):
+        from helix_isac import cli
+        with tempfile.TemporaryDirectory() as d,patch.object(module,'PROJECT',Path(d)),patch.object(cli,'PROJECT',Path(d)), \
+             patch.object(cli,'CURRENT',Path(d)/'state/runtime/CURRENT.json'),patch.object(cli.subprocess,'Popen') as popen:
+            base=Path(d);config=self.config(base)
+            atomic_json(base/'state/runtime/STOP_ALL.json',dict(requested_host_monotonic_ns=1,requested_action='pause',finalized=True))
+            args=SimpleNamespace(root=base/'results/service',profile_plan=self.profile,native_binary=self.binary,
+                max_frames=12,max_tbs=12,duration=150,idle=45,bind='127.0.0.1',port=0,cert=None,key=None,
+                allowed_host=None,wait_ready=0)
+            with patch.object(module,'service_config',return_value=config),self.assertRaisesRegex(RuntimeError,'HOST_PAUSED'):
+                cli.start_runtime(args)
+            popen.assert_not_called();self.assertFalse(Path(config['root']).exists())
+
     def test_dashboard_constructed_but_not_started_can_close(self):
         # Bind is mocked here; no socket or thread is started.
         with tempfile.TemporaryDirectory() as d,patch('helix_isac.backend.live_dashboard.PROJECT',Path(d)), \

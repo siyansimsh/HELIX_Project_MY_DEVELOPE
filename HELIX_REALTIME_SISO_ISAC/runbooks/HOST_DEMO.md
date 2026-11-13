@@ -31,7 +31,7 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac stop
 HELIX_REALTIME_SISO_ISAC/scripts/helix-isac pause
 ```
 
-`stop` 只停止已追蹤的 Host 服務／MATLAB／native／Chrome QA actors並保存，專案目標不會自動標完成。`pause` 另外保存 PAUSED；如果合作式停止尚未確認則 INTERRUPTED_OR_UNKNOWN。新對話「繼續」先執行 resume-check，確認 source／HEAD／docs／程序，再建立 ACTIVE checkpoint。
+`stop` 只停止已追蹤的 Host 服務／MATLAB／native／Chrome QA actors並保存，專案目標不會自動標完成。`pause` 另外保存 PAUSED；如果合作式停止尚未確認則 INTERRUPTED_OR_UNKNOWN。新對話「繼續」先執行 resume-check，確認 source／HEAD／docs／程序，確認無owned／unknown actors及前次cleanup後，明確執行 `HELIX_REALTIME_SISO_ISAC/scripts/helix-isac resume` 恢復Host admission；它不啟動service／RF。
 
 若 checkpoint 寫入中斷造成 docs 與 CHECKPOINT.json generation 不同：先檢查 `state/generations/` 的 pinned descriptors，再執行 `scripts/helix-isac recover-docs`。這只恢復兩份 docs，不動程式、不重跑 acquisition，也不自動消除 source/HEAD mismatch。
 

@@ -48,3 +48,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 [Registered CDC](docs/REGISTERED_CDC.md)已在未套新instance rules的OOC移除3個Critical；6個fault-level情境、current transport16／RXS1 22及actual Host/RTL control回歸通過。另核對33個receiving FF、14個single-bit及5組仍timed的bounded bus；Gray／bundled warnings、實體clock/reset、placement／routed timing與RF資格仍未完成。
 
 後續[完整 reference RX→Ethernet 整合](docs/FULL_RX_PATH.md)已在同次模擬串接完整 FFT／vendor FIFO、RXR1/RXS1、producer／CDC 與共用 serializers：24來源 grids 中明確選取23個、276 frames，8次 STOP 都等待最後 Ethernet LAST；實際 localhost 重組的23份 raw 與同次 tap SHA 一致。Profile abort、短 UDP reset 與計數飽和3個負向情境亦通過。這補上上述單元原先分開驗證的路徑，仍沒有 physical ADC／SDK／MTU／完整 CDC／routed timing 或 RF time／phase 資格。
+
+[Runner lifecycle](docs/RUNNER_LIFECYCLE.md)已為full RX／full faults／RXR1三入口加入owned preflight、matching worker wait及durable completion；持續pause gate與明確 `helix-isac resume` 只恢復Host admission，沒有RF或service自動啟動。原snapshot曾實際蓋掉三筆新收據索引，現版在checkpoint flock內選取保留欄位，並發與live-worker metadata回歸通過。其他legacy standalone runners尚未全面遷移。

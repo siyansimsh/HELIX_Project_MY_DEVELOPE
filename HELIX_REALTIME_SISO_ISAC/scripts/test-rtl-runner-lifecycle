@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Actual Host CLI/worker lifecycle QA; no compiler, DUT, NIC or RF required."""
+from pathlib import Path
+import argparse,os,signal,subprocess,sys,time
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_json,descriptor,load,checked
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.checkpoint import source_identity
+from helix_isac.cli import save_current
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
+a=p.parse_args();root=a.root.resolve()
+if not root.is_relative_to(PROJECT/'results') or tracked_processes():raise ValueError('fresh isolated results root and no owned actors required')
+root.mkdir(parents=True,exist_ok=False);invocations=[];live=[];cases=[];failure=None
+atomic_json(root/'SOURCE_PINS.json',dict(source_sha256=source_identity(),driver=descriptor(Path(__file__)),python=descriptor(Path(sys.executable).resolve())))
+
+def start(label,entry,args):
+ log=root/'invocations'/label;log.mkdir(parents=True)
+ argv=[sys.executable,str(PROJECT/entry),*map(str,args)]
+ atomic_json(log/'COMMAND.json',dict(argv=argv,cwd=str(REPO),entry=descriptor(PROJECT/entry)))
+ out=(log/'stdout').open('xb');err=(log/'stderr').open('xb')
+ child=subprocess.Popen(argv,cwd=REPO,stdout=out,stderr=err)
+ record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(log),kind='HOST_QA_INVOCATION',hardware_accessed=False)
+ atomic_json(log/'PROCESS.json',record);live.append((child,log,record,out,err))
+ return child,log,record,out,err
+
+def finish(handle,expected=0):
+ child,log,record,out,err=handle;code=child.wait(timeout=50);out.close();err.close()
+ publish_terminal(record,log/'REGISTRY.json',returncode=code)
+ row=dict(label=log.name,command=descriptor(log/'COMMAND.json'),process=descriptor(log/'PROCESS.json'),terminal=descriptor(log/'PROCESS_TERMINAL.json'),
+          returncode=code,stdout=descriptor(log/'stdout'),stderr=descriptor(log/'stderr'))
+ invocations.append(row)
+ if expected is not None and code!=expected:raise RuntimeError(log.name+': '+(log/'stderr').read_text()[-2500:])
+ return (log/'stdout').read_text()
+
+def ready(handle,path,timeout=20):
+ end=time.monotonic()+timeout
+ while not path.exists():
+  if handle[0].poll() is not None:raise RuntimeError('invocation ended before readiness: '+handle[1].name)
+  if time.monotonic()>=end:raise TimeoutError('readiness: '+str(path))
+  time.sleep(.01)
+ if process_identity(handle[0].pid)!=handle[2]['process_identity']:raise RuntimeError('supervisor no longer live at readiness')
+
+def cli(label,command):
+ return load_json(finish(start(label,'scripts/helix-isac',[command])))
+
+def load_json(text):
+ import json
+ return json.loads(text)
+
+def result(name,expected):
+ r=load(root/name/'RUNNER_RECEIPT.json');assert r['status']==expected and r['owned_processes_after']==[]
+ p=load(checked(r['process']));t=load(checked(r['terminal']));assert p['process_identity']==t['process_identity'] and t['observed_terminal']
+ return r
+
+try:
+ # All three production entrypoints exercise their real early worker bootstrap,
+ # not a Python register/DUT model or a replay of an old lifecycle receipt.
+ first=start('full-preflight','scripts/test-full-rx-path',['--root',root/'full_preflight','--standby-before-archive'])
+ ready(first,root/'full_preflight/runner/STANDBY_READY.json')
+ status=cli('status-during-preflight','status');owned=status['owned_processes'];worker=load(root/'full_preflight/runner/PROCESS.json')
+ assert status['status']=='RUNNING' and status['mode']=='HOST_RTL_RUNNER'
+ assert any(x['process_identity']==worker['process_identity'] for x in owned)
+ assert process_identity(worker['pid'])==worker['process_identity']
+ denied=start('concurrent-rejected','scripts/test-full-rx-faults',['--root',root/'concurrent_rejected','--standby-before-archive'])
+ finish(denied,1);assert not (root/'concurrent_rejected').exists()
+ paused=cli('pause-preflight','pause');assert paused['status']=='STOPPED'
+ finish(first);r=result('full_preflight','STOPPED_BY_REQUEST')
+ check=cli('resume-check-paused','resume-check');assert check['checkpoint_status']=='PAUSED' and not check['currently_owned_processes']
+ assert not (root/'full_preflight/SOURCE_ARCHIVE.json').exists()
+ cases.append(dict(name='actual_full_preflight_pause_and_concurrent_rejection',status='PASS',worker=worker,receipt=descriptor(root/'full_preflight/RUNNER_RECEIPT.json'),checkpoint_status=check['checkpoint_status'],tool_admissions=0))
+ blocked=start('paused-admission-rejected','tests/runner_fixture.py',['--root',root/'paused_rejected'])
+ finish(blocked,1);assert not (root/'paused_rejected').exists()
+ resumed=cli('explicit-host-resume','resume');assert resumed['status']=='HOST_RESUMED_NO_RF' and resumed['rf_operations']==0
+ cases.append(dict(name='pause_intent_blocks_fresh_admission_until_explicit_host_resume',status='PASS',resume=resumed))
+
+ fault=start('fault-preflight','scripts/test-full-rx-faults',['--root',root/'fault_preflight','--standby-before-archive'])
+ ready(fault,root/'fault_preflight/runner/STANDBY_READY.json');cli('stop-fault-preflight','stop');finish(fault)
+ result('fault_preflight','STOPPED_BY_REQUEST');cases.append(dict(name='actual_full_fault_entry_stop_before_archive',status='PASS',tool_admissions=0))
+
+ control=start('control-signal','scripts/test-rxr1-control',['--root',root/'control_signal','--standby-before-archive'])
+ ready(control,root/'control_signal/runner/STANDBY_READY.json');control[0].send_signal(signal.SIGTERM);finish(control)
+ result('control_signal','STOPPED_BY_REQUEST')
+ assert load(root/'control_signal/STOP_REQUEST.json')['signal']==signal.SIGTERM
+ cases.append(dict(name='actual_rxr1_supervisor_sigterm_cooperative_forward',status='PASS',tool_admissions=0))
+
+ normal=start('fresh-normal','tests/runner_fixture.py',['--root',root/'fresh_normal']);finish(normal)
+ nr=result('fresh_normal','PASS');new=load(checked(nr['config']));old=load(checked(r['config']))
+ assert new['nonce']!=old['nonce'] and new['operation_started_ns']>old['operation_started_ns']
+ assert load(PROJECT/'state/CHECKPOINT.json')['status']=='ACTIVE'
+ cases.append(dict(name='fresh_explicit_invocation_after_pause_new_identity',status='PASS',source_archive=descriptor(root/'fresh_normal/SOURCE_ARCHIVE.json')))
+
+ tool=start('tool-pause','tests/runner_fixture.py',['--root',root/'tool_pause','--mode','tool'])
+ ready(tool,root/'tool_pause/tool/READY')
+ ready(tool,root/'tool_pause/tool/PROCESS.json')
+ tool_record=load(root/'tool_pause/tool/PROCESS.json');epoch=load(root/'tool_pause/runner/CONFIG.json')['operation_started_ns']
+ ready(tool,PROJECT/f'state/runtime/PROCESS_RUNNER_TOOL_{tool_record["pid"]}_{epoch}.json')
+ owned=cli('status-with-tool','status')['owned_processes']
+ assert {x['kind'] for x in owned}=={'HOST_RTL_RUNNER','HOST_TEST_TOOL'}
+ cli('pause-tool','pause');finish(tool);result('tool_pause','STOPPED_BY_REQUEST')
+ assert load(root/'tool_pause/tool/PROCESS_TERMINAL.json')['returncode']==0
+ cases.append(dict(name='pause_waits_for_worker_and_cooperative_tool_terminal',status='PASS',tool_terminal=descriptor(root/'tool_pause/tool/PROCESS_TERMINAL.json')))
+ cli('resume-after-tool-pause','resume')
+
+ for mode in ['failure','abrupt']:
+  h=start(mode,'tests/runner_fixture.py',['--root',root/mode,'--mode',mode]);finish(h,1);r=result(mode,'FAILED')
+  assert r['worker_returncode']==(7 if mode=='abrupt' else 1)
+  assert (r['outcome'] is None)==(mode=='abrupt')
+  cases.append(dict(name=mode+'_does_not_become_pass_or_leave_owned_actor',status='PASS',receipt=descriptor(root/mode/'RUNNER_RECEIPT.json')))
+ assert not tracked_processes()
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ # Only cooperative requests; never convert a polling timeout into termination.
+ for child,log,record,out,err in live:
+  if child.poll() is None:
+   if log.name not in {'pause-preflight','pause-tool','stop-fault-preflight'}:
+    child.send_signal(signal.SIGTERM)
+   try:finish((child,log,record,out,err),None)
+   except BaseException as error:
+    failure=failure or f'cleanup: {type(error).__name__}: {error}'
+ atomic_json(root/'RUNNER_LIFECYCLE_QA.json',dict(schema='HELIX_RTL_RUNNER_LIFECYCLE_QA_V1',status='FAILED' if failure else 'PASS',failure=failure,cases=cases,invocations=invocations,
+  sources=descriptor(root/'SOURCE_PINS.json'),owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,
+  compiler_or_dut_executed=False,scope='actual production-entry preflight and actual Host CLI; cooperative synthetic Python tool/worker lifecycle only'))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure:raise RuntimeError(failure)
+print(root/'RUNNER_LIFECYCLE_QA.json')

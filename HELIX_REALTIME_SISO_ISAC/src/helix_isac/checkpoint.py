@@ -39,13 +39,24 @@ def source_identity() -> dict:
     return {str(p.relative_to(REPO)): sha256(p) for p in sorted(set(paths)) if p.is_file()}
 
 
-def save(*, status: str, objective: str, completed: list[str], tests: list[dict],
-         unresolved: list[str], next_action: str, processes: list[dict] | None = None) -> dict:
+def save(*, status: str | None = None, objective: str | None = None,
+         completed: list[str] | None = None, tests: list[dict] | None = None,
+         unresolved: list[str] | None = None, next_action: str | None = None,
+         processes: list[dict] | None = None) -> dict:
     state_path = PROJECT / 'state/CHECKPOINT.json'
     lock = PROJECT / 'state/.checkpoint.lock'
     with lock.open('a') as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)
         previous = load(state_path) if state_path.exists() else {}
+        # None means preserve the latest committed field *under this lock*.
+        # Explicit empty lists remain meaningful updates. Selecting previous
+        # metadata in a caller before flock can overwrite a newer generation.
+        status=previous['status'] if status is None else status
+        objective=previous['current_objective'] if objective is None else objective
+        completed=previous['completed'] if completed is None else completed
+        tests=previous.get('tests',[]) if tests is None else tests
+        unresolved=previous.get('unresolved',[]) if unresolved is None else unresolved
+        next_action=previous['next_safe_action'] if next_action is None else next_action
         now = datetime.now(ZoneInfo('Asia/Taipei')).isoformat()
         generation = datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%dT%H%M%S') + '_' + uuid.uuid4().hex[:8]
         state = dict(previous, schema='HELIX_REALTIME_CHECKPOINT_V1', generation=generation,

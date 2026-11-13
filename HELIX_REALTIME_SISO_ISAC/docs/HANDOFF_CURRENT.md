@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-13T13:18:20.390791+08:00；狀態：**ACTIVE**；generation：`20261113T131820_9b7db367`。
+更新：2026-11-13T13:53:12.616954+08:00；狀態：**ACTIVE**；generation：`20261113T135312_1fb32376`。
 
 恢復請讀 README → 本文件 → state/CHECKPOINT.json → PROGRESS → Git status／最近 commits → 最後收據。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900 GHz／30kHz SISO ISAC：full RX reference integration已封存，接續runner lifecycle與full-top資格
+目前目標：Exact4.900 GHz／30kHz continuous SISO ISAC：Host runner lifecycle與atomic checkpoint已封存，接續synthesis／full-top整合
 
 已完成：
 
@@ -184,6 +184,11 @@
 - Full path fault001三情境PASS：profile改變於1000words中止且不export、兩UDP edges間0.3ns reset保留fatal及後續START零admission、constructed MAX64飽和不wrap。新增udp_path_faults／word27 upper16，原Host fault拒絕契約不變；無RF／IP generation／部署／板卡／NIC操作
 - Current接口回歸RXS1_005為22cases／4grids48包PASS；RXR1_008實際Host-XSim FIFO bridge為10frontendcases／3raw36包PASS、queued START與cancel復鐘零admission；_007失敗原位保留，沒有放寬native12TB／25ms
 - 369／369完整Host／localhost regression PASS；FULL_RX_PATH_FINAL_AUDIT_001核對373sources、353prior unchanged／9明示變更、7archives／30matching tool witnesses與455registry terminal。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native與先前14generated post hashes保持；physical unqualified、整體goal ACTIVE
+- Full reference RX→final Ethernet fence／same-run23raw本機恢復commit c1b2a333a843e2877a74da43c4970bd49f83995c 已保存，29檔whitelist、沒有push；commit後checkpoint／source／HEAD刷新，整體goal仍ACTIVE
+- 三個full／fault／RXR1入口改由supervisor在source archive前登記owned worker；worker不自證terminal，wait witness與durable RUNNER_RECEIPT缺一仍pending／UNKNOWN。Current004八個真實Host lifecycle情境PASS，來源、並發admission拒絕、前置pause／SIGTERM、worker＋tool cleanup與failure／abrupt outcome分開
+- Pause intent持續阻止fresh Host admission，stop-finalizing也拒絕新admission；明確helix-isac resume要求consistent／owned0／cleanup，只恢復Host authority不啟動service或RF。CLI status顯示新runner而不由historical CURRENT STOPPED蓋過，foreign PID namespace pause等待origin wait／completion實際PASS，controlled pause測試結束後explicit Host resume
+- 實際checkpoint metadata255→252 lost-update已保存前後generation及3筆原收據；save_current取消flock前metadata read，checkpoint.save鎖內保留None欄位。確定性兩writer回歸及confirmed-live worker期間加入256筆索引，之後worker／supervisor／CLI refresh均保留metadata，原資料未刪
+- 389／389完整Host／localhost regression PASS；RUNNER_LIFECYCLE_FINAL_AUDIT_001核對378sources、364prior unchanged／9明示變更／5新增、38新owned wait witnesses與493registry terminal。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native／14generated post hashes保持；新RF／部署／板卡／NIC／IP generation各0，goal ACTIVE
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -439,6 +444,19 @@
 - Current queued START／zero admission／3raw36packet：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_008/CONTROL_QA.json`
 - 369 current Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_052.json`
 - 373source／455terminal／30witness audit：PASS_FULL_REFERENCE_PATH_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/FULL_RX_PATH_FINAL_AUDIT_001.json`
+- Runner lifecycle001 FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_001/RUNNER_LIFECYCLE_QA.json`
+- Runner lifecycle002 seven Host cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_002/RUNNER_LIFECYCLE_QA.json`
+- Persistent pause first8case version：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_003/RUNNER_LIFECYCLE_QA.json`
+- Current atomic metadata／pause eight cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_004/RUNNER_LIFECYCLE_QA.json`
+- QA001 later terminal／deadline2：TERMINAL_WITNESSES_CONFIRMED_AFTER_FAILED_QA；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/FIRST_QA_CLEANUP.json`
+- Live-tool SIGTERM cooperative：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/TOOL_SIGNAL_QA_002.json`
+- Current foreign namespace pause：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/FOREIGN_PAUSE_QA_003.json`
+- Explicit Host resume／0 RF：HOST_RESUMED_NO_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/FOREIGN_HOST_RESUME_003.stdout`
+- Actual metadata lost update preserved：CONFIRMED_METADATA_LOST_UPDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/LOST_CHECKPOINT_METADATA_001.json`
+- Live worker metadata retained256：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/METADATA_RECOVERY_RUNTIME_QA.json`
+- Prior385 Host／localhost：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_053.json`
+- Current389 Host／localhost：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_054.json`
+- 378sources／493terminal／38owned witnesses audit：PASS_SCOPED_HOST_LIFECYCLE_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNNER_LIFECYCLE_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -469,9 +487,12 @@
 - Dedicated fault-level001/002為assertion mask截斷的fixture FAILED；003/004只5個partial labels，counter edge-watcher未完成。004原診斷顯示fault32/40、counter MAX64及idle LAST X，raw保留、內部edge wait未喚起原因未定。005改local-clock observer及拒絕X後6情境PASS；不把舊失敗追補成PASS或推論RF原因。Host050因歷史source pin current-path比較而ERROR，051已改核對sealed archive並359全PASS
 - Full path003／fault001及RXS1_005／RXR1_008已通過，369 Host tests PASS；physical ADC／RFDC top、SDK／base map、端點／MTU、MAC FCS／ARP／PHY、完整CDC／routed timing、RF sample tick／phase lineage與TX association未合格。RXS1 RF_QUIET只代表selected path；未admit上游grid仍可運作，不能當ADCquiet。
 - RXR1_007保留FAILED：正常3raw36包已保存，200ms simulation deadline發生於START staging；current mailbox覆寫未回覆request443，後續cancel未確認。008改atomic獨立序號request FIFO與1s simulation-only deadline，明確證明COMMAND START已送達，再核對cancel／復鐘零admission；不變更production25ms/native gates。
-- Runner lifecycle觀測缺口：現有RTL entrypoints只登記工具children；parent archive preflight尚未owned，owned0不等於orchestrator terminal。此次全部tool handles已觀察終止；下一階段須補parent admission／pause-stop邊界與終止見證，再展開長時間full top工作。
+- Owned preflight／persistent Host pause gate現版只遷移test-full-rx-path／test-full-rx-faults／test-rxr1-control，CLI start／start-runtime也接pause gate；其他legacy standalone RTL／synthesis／IP generator入口尚未全面遷移。下一個長時間synthesis以前先接同契約，不能宣稱整個workspace所有工作都受supervisor管理。
+- 本輪current004只做三個production entry preflight與Python fixture，沒有compiler／DUT／FFT／CRC；full_rx_path_003與fault001原完成收據保留、DUT compile inputs與oracle current相同，但沒有new-wrapper整批FFT執行。physical ADC／SDK／base-map／endpoint MTU／full CDC／routed timing／RF time-phase仍未合格。
+- Actual checkpoint metadata lost-update：134025 generation255筆新索引／WIP被134112舊snapshot蓋回252；原收據都在。現版已改None欄位於flock內讀latest，threaded two-writer與live-worker metadata256筆保存PASS；只保留未明確覆寫的欄位，不聲稱任意兩個explicit overwrite會自動merge。
+- Lifecycle QA001因READY早於registry完整發布，4cases後FAILED，50秒觀察timeout不等於退出；tool後以60秒deadline rc2終止，稍後terminal另記closure。舊outer operator有1筆exit code未觀察，以origin PID missing witness保留null；002前版7cases、003首版8cases、004現版atomic metadata8cases分開，舊版本不追補current PASS。
 
-下一個安全動作：先補RTL runner parent archive preflight的owned identity／pause-admission／terminal見證，保留已完成roots不重跑；再以已pin完整RX top進行實際clock/reset／resource／CDC整合，SDK/base-map與endpoint/MTU仍需實體身份核對。不能新RF／部署／板卡操作或由model clock授予資格。
+下一個安全動作：先將owned preflight worker／persistent pause gate遷移至synth-rxr1-control等即將使用的synthesis入口，驗證停止後不展開下一工具；再沿用已pin完整RX top及原full003資料，建立實際clock/reset／resource／CDC與SDK/endpoint/MTU整合證據。原normal003／fault001／RF claims不重跑；不得自行RF／部署／板卡或由model clock授予physical資格。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

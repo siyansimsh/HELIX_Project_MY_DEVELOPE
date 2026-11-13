@@ -69,6 +69,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-full-rx-faults --root HELIX_REALTIME_SISO_
 
 兩入口保存完整 source archive、compile inputs、工具／kernel 前後 SHA、PID namespace／start ticks／terminal witnesses。已完成 root 不重跑。001／002 的 SV compile failure 原位保存，各僅2個工具子程序且沒有功能 oracle；003 為修正 declaration 問題後的新 root。
 
-目前 runner 只將工具 children 納入 registry；archive preflight 的 parent 未登記。看到 owned0 不能單憑此判斷 orchestrator 已終止，必須核對原 tool session／parent 的 terminal 結果。完整長時間 supervisor admission／pause-stop 邊界仍需後續處理。
+本文件 normal003 所執行的舊 runner 只將工具children納入registry；當時archive preflight的parent未登記。後續[RUNNER_LIFECYCLE](RUNNER_LIFECYCLE.md)已為兩個full入口與RXR1入口加入owned preflight worker、matching wait／completion、persistent pause gate及explicit Host resume；本輪以Host lifecycle驗證，沒有重跑normal003或將舊runner追溯升為新版。直接呼叫者的tool handle仍須確認terminal。
 
 以上未完成 physical ADC／RFDC top、SDK／base address、共用 traffic routing、實體 endpoint／MTU、MAC FCS／ARP／PHY、完整 CDC／routed timing、RF sample tick／phase lineage／TX association，以及 Camera RF／fan RD 驗收。Metadata flags／tick／phase 欄位保持0（UNKNOWN），原 native binary／12TB／25ms gate 不變。

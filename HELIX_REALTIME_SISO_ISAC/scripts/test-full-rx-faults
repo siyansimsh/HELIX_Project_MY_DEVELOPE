@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Full reference FFT/tap/RXR1/frame CDC/UDP-IP-Ethernet path and profile/reset faults and counter exhaustion; no RF."""
+import time
+invocation_started_ns=time.monotonic_ns()
 import argparse
 import fcntl
 from pathlib import Path
@@ -13,14 +15,20 @@ from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,
 from helix_isac.checkpoint import source_identity
 from helix_isac.processes import process_identity,publish_terminal,tracked_processes
 from helix_isac.cli import save_current
+from helix_isac.runner import admit
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,required=True)
+p.add_argument('--standby-before-archive',action='store_true',help='bounded Host inspection point before source archive; no tools started')
 p.add_argument('--vendor-fifos',type=Path,default=PROJECT/'results/rx72_vendor_fifos_002/VENDOR_FIFO_RECEIPT.json')
 a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
 if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+owner=admit(root,Path(__file__),started_ns=invocation_started_ns)
+epoch=owner.epoch;tracked_processes=owner.others
 if tracked_processes():raise RuntimeError('owned actors require review')
-root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+if a.standby_before_archive:owner.standby()
+owner.check_stop()
+commands=[];records=[];failure=None;stopped=False
 toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
 glbl=toolroot/'data/verilog/src/glbl.v'
 tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvhdl','xvlog','xelab','xsim']}
@@ -29,11 +37,7 @@ tool_pins[runtime.name]=dict(binary=descriptor(runtime))
 simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
 inputs=[]
 sources=source_identity()
-for name in sources:
- if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
-  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
-  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
-atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+inputs=owner.archive(sources)
 work=root/'work';work.mkdir()
 def stopping():
  marker=project/'state/runtime/STOP_ALL.json'
@@ -41,6 +45,7 @@ def stopping():
 def execute(name,argv,*,kernel=None):
  global stopped
  if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ owner.progress(name)
  stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
  tool=tool_pins[Path(argv[0]).name]
  for pin in tool.values():checked(pin)
@@ -112,6 +117,7 @@ finally:
   owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,new_ip_generated=False,
   full_reference_fft_included=True,full_metadata_ethernet_simulation=True,physical_transport_qualified=False,mac_fcs_verified=False,arp_or_phy_simulated=False,
   full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,native_binary_changed=False,native_limits_relaxed=False))
+ owner.finish('STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure)
  save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
 if failure and not stopped:raise RuntimeError(failure)
 print(root/'FULL_RX_FAULT_RECEIPT.json')

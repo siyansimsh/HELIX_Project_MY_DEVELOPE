@@ -64,7 +64,7 @@ HELIX_REALTIME_SISO_ISAC/scripts/helix-isac pause
 HELIX_REALTIME_SISO_ISAC/scripts/helix-isac resume-check
 ```
 
-stop保存operational結果，pause在確認收尾後保存PAUSED。只要仍有未知process／cleanup，就保留INTERRUPTED_OR_UNKNOWN，不force-kill。恢復使用新root與新session，不續寫舊jobs、不繼承RF authority；明確start-runtime後恢復ACTIVE。
+stop保存operational結果，pause在確認收尾後保存PAUSED並持續阻止新admission。只要仍有未知process／cleanup，就保留INTERRUPTED_OR_UNKNOWN，不force-kill。恢復使用新root與新session，不續寫舊jobs、不繼承RF authority；核對resume-check與cleanup後，先明確執行 `HELIX_REALTIME_SISO_ISAC/scripts/helix-isac resume`；它只恢復Host admission、不啟動service或RF，再使用新root執行start-runtime。
 
 frame／TB預算或idle到了會正常END，頁面進MONITORING；Camera upload顯示`PREVIEW UPLOAD / TX INPUT CLOSED`，RX轉STALE／WAITING。這不是又發下一批。duration到了或stop/pause會關閉服務；長期無限串流、session rollover與RF counter契約仍未完成。
 

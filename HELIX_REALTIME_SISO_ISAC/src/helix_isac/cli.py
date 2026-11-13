@@ -16,7 +16,7 @@ from .backend.pipeline import Pipeline
 from .backend.server import create_server, make_credentials
 from .capture.replay import import_single, read_manifest
 from .storage import PROJECT, REPO, atomic_json, descriptor, load,checked
-from .processes import process_identity, observed_state, tracked_processes, publish_terminal, registry_records
+from .processes import process_identity, observed_state, tracked_processes, publish_terminal, registry_records, host_admission_error
 
 CURRENT = PROJECT / 'state/runtime/CURRENT.json'
 
@@ -26,12 +26,8 @@ def active(record: dict) -> bool:
 
 
 def save_current(status=None, *, completed=None, tests=None, next_action=None):
-    previous = load(PROJECT / 'state/CHECKPOINT.json')
-    return checkpoint.save(status=status or previous['status'], objective=previous['current_objective'],
-        completed=completed if completed is not None else previous['completed'],
-        tests=tests if tests is not None else previous.get('tests', []),
-        unresolved=previous.get('unresolved', []),
-        next_action=next_action or previous['next_safe_action'], processes=tracked_processes())
+    return checkpoint.save(status=status,completed=completed,tests=tests,
+        next_action=next_action,processes=tracked_processes())
 
 
 def serve(config_path: Path):
@@ -85,6 +81,8 @@ def serve(config_path: Path):
 
 
 def start(args):
+    gate=host_admission_error(PROJECT,time.monotonic_ns())
+    if gate:raise RuntimeError(gate+'; use helix-isac resume after review')
     if tracked_processes():
         raise RuntimeError('an owned session is running; use status/stop first')
     if CURRENT.exists():
@@ -150,9 +148,8 @@ def start_runtime(args):
     CURRENT.parent.mkdir(parents=True,exist_ok=True)
     with (CURRENT.parent/'.operation.lock').open('a') as operation:
         fcntl.flock(operation,fcntl.LOCK_EX|fcntl.LOCK_NB);reconcile_current_terminal()
-        marker=PROJECT/'state/runtime/STOP_ALL.json'
-        if marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=config['admission_started_ns']:
-            raise RuntimeError('operator stop prevents runtime supervisor admission')
+        gate=host_admission_error(PROJECT,config['admission_started_ns'])
+        if gate:raise RuntimeError('operator stop prevents runtime supervisor admission: '+gate)
         if tracked_processes():raise RuntimeError('an owned session is running or unknown; use status/stop first')
         if CURRENT.exists():
             old=Path(load(CURRENT)['root'])/'SESSION.json'
@@ -200,11 +197,13 @@ def serve_runtime(config_path):
     if result['status'] in ('FAILED','INTERRUPTED_OR_UNKNOWN'):raise SystemExit(2)
 
 
-def stop():
+def stop(action='stop'):
     CURRENT.parent.mkdir(parents=True,exist_ok=True)
     with (CURRENT.parent/'.operation.lock').open('a') as operation:
         fcntl.flock(operation,fcntl.LOCK_EX)
-        atomic_json(PROJECT/'state/runtime/STOP_ALL.json',dict(requested_host_monotonic_ns=time.monotonic_ns()))
+        requested=time.monotonic_ns()
+        atomic_json(PROJECT/'state/runtime/STOP_ALL.json',dict(requested_host_monotonic_ns=requested,
+            requested_action=action,finalized=False,requester_identity=process_identity(os.getpid())))
         owned=tracked_processes()
         for record in owned:
             name='ABORT.json' if record.get('kind')=='MATLAB_SAVED_REPLAY' else 'STOP_REQUEST.json'
@@ -216,18 +215,38 @@ def stop():
         reconcile_current_terminal()
         pending=[p for p in owned if not observed_state(p).startswith('STOPPED')]
         if not pending or time.monotonic()>=deadline:break
-        if all(observed_state(p).startswith('UNKNOWN') for p in pending):break
+        # An origin supervisor can publish a matching wait witness while this
+        # observer is in another PID namespace. Allow that bounded handoff.
+        if all(observed_state(p).startswith('UNKNOWN') and p.get('kind')!='HOST_RTL_RUNNER' for p in pending):break
         time.sleep(.1)
     root=Path(load(CURRENT)['root']) if CURRENT.exists() else None
     if pending:return dict(status='INTERRUPTED_OR_UNKNOWN',root=str(root) if root else None,
-        reason='cooperative exit not confirmed; no forced kill',pending_processes=pending)
+        reason='cooperative exit not confirmed; no forced kill',pending_processes=pending,stop_request_ns=requested)
     if root:
         session=root/'SESSION.json'
         if not session.exists() or load(session).get('status') not in ('STOPPED','STARTUP_FAILED_NO_RF'):
-            return dict(status='INTERRUPTED_OR_UNKNOWN',root=str(root),reason='supervisor resource cleanup not confirmed')
+            return dict(status='INTERRUPTED_OR_UNKNOWN',root=str(root),reason='supervisor resource cleanup not confirmed',stop_request_ns=requested)
         receipt=next((root/n for n in ['RUNTIME_RECEIPT.json','RECEIPT.json','SESSION.json'] if (root/n).exists()))
-        return dict(status='STOPPED',root=str(root),receipt=str(receipt))
-    return dict(status='STOPPED' if owned else 'NO_OWNED_SESSION')
+        return dict(status='STOPPED',root=str(root),receipt=str(receipt),stop_request_ns=requested)
+    return dict(status='STOPPED' if owned else 'NO_OWNED_SESSION',stop_request_ns=requested)
+
+
+def resume_host():
+    """Explicit Host admission only. No service launch, reset, binding or RF."""
+    CURRENT.parent.mkdir(parents=True,exist_ok=True)
+    with (CURRENT.parent/'.operation.lock').open('a') as operation:
+        fcntl.flock(operation,fcntl.LOCK_EX);reconcile_current_terminal()
+        review=checkpoint.resume_check()
+        if review['status']!='CONSISTENT' or tracked_processes():raise RuntimeError('resume requires consistent checkpoint and no owned or unknown actors')
+        if review['checkpoint_status'] not in ('ACTIVE','PAUSED'):raise RuntimeError('interrupted checkpoint requires cleanup review before resume')
+        if CURRENT.exists():
+            session=Path(load(CURRENT)['root'])/'SESSION.json'
+            if not session.exists() or load(session).get('status') not in ('STOPPED','STARTUP_FAILED_NO_RF'):
+                raise RuntimeError('previous runtime cleanup is not confirmed')
+        marker=PROJECT/'state/runtime/STOP_ALL.json'
+        if marker.exists():atomic_json(marker,dict(load(marker),resumed_host_monotonic_ns=time.monotonic_ns()))
+        state=save_current('ACTIVE')
+        return dict(status='HOST_RESUMED_NO_RF',generation=state['generation'],hardware_accessed=False,rf_operations=0)
 
 
 def main():
@@ -261,6 +280,7 @@ def main():
     sub.add_parser('stop')
     sub.add_parser('pause')
     sub.add_parser('resume-check')
+    sub.add_parser('resume',help='reviewed Host admission only; starts no service or RF')
     sub.add_parser('recover-docs')
     p = sub.add_parser('checkpoint')
     p.add_argument('--completed', action='append')
@@ -307,10 +327,27 @@ def main():
                     receipt = load(root / 'RECEIPT.json')
                     result.update({k: receipt[k] for k in ('mode', 'status', 'video_status', 'metrics')})
                     result['terminal'] = receipt.get('terminal')
+            runners=[row for row in result['owned_processes'] if row.get('kind')=='HOST_RTL_RUNNER']
+            if runners:
+                previous={k:v for k,v in result.items() if k not in ('owned_processes','checkpoint')}
+                result=dict(owned_processes=result['owned_processes'],checkpoint=result['checkpoint'],
+                    status='INTERRUPTED_OR_UNKNOWN' if any(row['process_observation'].startswith('UNKNOWN') for row in runners) else 'RUNNING',
+                    mode='HOST_RTL_RUNNER',previous_runtime_session=previous)
+        elif args.command=='resume':
+            result=resume_host()
         elif args.command in ('stop', 'pause'):
-            result = stop()
+            result = stop(args.command)
             paused = 'PAUSED' if result['status'] in ('STOPPED', 'NO_OWNED_SESSION') else 'INTERRUPTED_OR_UNKNOWN'
-            save_current(paused if args.command == 'pause' else ('ACTIVE' if paused == 'PAUSED' else paused))
+            with (CURRENT.parent/'.operation.lock').open('a') as operation:
+                fcntl.flock(operation,fcntl.LOCK_EX)
+                marker=PROJECT/'state/runtime/STOP_ALL.json';intent=load(marker)
+                if intent['requested_host_monotonic_ns']!=result['stop_request_ns'] or intent.get('resumed_host_monotonic_ns',0)>result['stop_request_ns']:
+                    result['status']='SUPERSEDED_BY_LATER_HOST_CONTROL'
+                    save_current()
+                else:
+                    if tracked_processes():paused='INTERRUPTED_OR_UNKNOWN';result['status']=paused
+                    atomic_json(marker,dict(intent,finalized=True))
+                    save_current(paused if args.command == 'pause' else ('ACTIVE' if paused == 'PAUSED' else paused))
         elif args.command in ('resume-check', 'recover-docs'):
             reconcile_current_terminal()
             result = checkpoint.restore_documents() if args.command == 'recover-docs' else checkpoint.resume_check()
