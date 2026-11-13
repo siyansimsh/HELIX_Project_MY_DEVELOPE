@@ -8,7 +8,7 @@ from ..processes import process_identity,publish_terminal
 from ..runner import admit,requested_stop
 
 
-def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duplex=False,cdc_mapping=False,control=False,return_tx=False,return_faults=False,assembly_mapping=False,assembly_behavior=False,assembly_reset_source=None,assembly_lifetime=False,lifetime_mapping=False,domain_lifetime=False,lifetime_domain_mapping=False):
+def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duplex=False,cdc_mapping=False,control=False,return_tx=False,return_faults=False,assembly_mapping=False,assembly_behavior=False,assembly_reset_source=None,assembly_lifetime=False,lifetime_mapping=False,domain_lifetime=False,lifetime_domain_mapping=False,cold_start=False):
     root=root.resolve();owner=admit(root,entry,started_ns=started_ns)
     if standby:owner.standby()
     commands,inputs,support=[],[],[];failure=binary=kernel=oracle=None;stopped=False
@@ -120,7 +120,10 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
                     from .legacy_lifetime import prepare,analyze
             elif assembly_behavior:
                 assert return_tx and control and not return_faults
-                from .legacy_assembly_behavior import prepare,analyze
+                if cold_start:
+                    from .legacy_cold_start import prepare,analyze
+                else:
+                    from .legacy_assembly_behavior import prepare,analyze
             elif return_faults:
                 assert return_tx and control
                 from .legacy_return_faults import prepare,analyze
@@ -141,6 +144,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
                 inputs.extend(descriptor(root/name)for name in ['LEGACY_RETURN_FAULT_INPUT.json','LEGACY_RETURN_FAULT_INPUTS.json','RETURN_FAULT_FIXTURE.diff','RETURN_FAULT_MAILBOX.diff'])
             if assembly_behavior:
                 inputs.extend(descriptor(root/name)for name in ['LEGACY_ASSEMBLY_BEHAVIOR_INPUT.json','ASSEMBLY_BEHAVIOR_FIXTURE.diff','ASSEMBLY_MAILBOX.diff','ASSEMBLY_RETURN_ANALYSIS.py','ASSEMBLY_ANALYSIS.diff','work/ASSEMBLY_RESET.vh','work/RESET_RX_FRAME.hex'])
+            if cold_start:inputs.extend(descriptor(root/name)for name in ['LEGACY_COLD_START_INPUT.json','COLD_FIXTURE.diff'])
             if assembly_lifetime:
                 inputs.extend(descriptor(root/name)for name in ['LEGACY_LIFETIME_INPUT.json','LEGACY_LIFETIME_INPUTS.json','LIFETIME_FIXTURE.diff','work/LIFETIME_FIXTURE.vh'])
         else:prepare(root,original=original)
@@ -165,7 +169,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
         original_infra=next(p for p in refs if 'axis_register_slice_0/hdl/axis_infrastructure_v1_1_vl_rfs.v'in str(p))
         assert duplicate[0].read_bytes()==original_infra.read_bytes()
         reference_sv=[p for p in reference_sv if p not in duplicate]
-        tb=root/'legacy_lifetime_tb.sv'if assembly_lifetime else root/'legacy_assembly_behavior_tb.sv'if assembly_behavior else root/'legacy_return_faults_tb.sv'if return_faults else root/'legacy_return_tb.sv'if return_tx else root/'legacy_control_tb.sv'if control else root/'legacy_duplex_tb.sv'if duplex else archive/'tests/rtl/legacy_rx_tb.sv'
+        tb=root/'legacy_cold_start_tb.sv'if cold_start else root/'legacy_lifetime_tb.sv'if assembly_lifetime else root/'legacy_assembly_behavior_tb.sv'if assembly_behavior else root/'legacy_return_faults_tb.sv'if return_faults else root/'legacy_return_tb.sv'if return_tx else root/'legacy_control_tb.sv'if control else root/'legacy_duplex_tb.sv'if duplex else archive/'tests/rtl/legacy_rx_tb.sv'
         sv=[*vendor,*reference_sv,*[rtl/name for name in ['control_udp_envelope.sv','control_rx_ingress.sv','control_frame_router.sv','shared_control_rx.sv','legacy_udp_demux.sv','legacy_udp_candidate.sv']],archive/'tests/rtl/isq_register_bfm.sv',tb]
         if not original:
             sv.extend([rtl/'packet_fragmentation_candidate.sv',rtl/'stream_manager_candidate.sv'])
@@ -179,10 +183,11 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
         if assembly_behavior:sv.extend([rtl/'legacy_return_assembly_candidate.sv',archive/'tests/rtl/legacy_assembly_reset_tb.sv'])
         if assembly_lifetime:sv.extend([rtl/'legacy_return_assembly_candidate.sv',rtl/'legacy_reset_lifetime.sv',rtl/'legacy_lifetime_fenced_assembly.sv',archive/'tests/rtl/legacy_lifetime_units.sv'])
         if domain_lifetime:sv.extend([rtl/'legacy_domain_reset_release.sv',rtl/'legacy_lifetime_cdc_assembly.sv',archive/'tests/rtl/legacy_domain_reset_unit.sv'])
+        if cold_start:sv.extend([rtl/'legacy_reset_lifetime.sv',rtl/'legacy_domain_reset_release.sv',rtl/'legacy_lifetime_cdc_assembly.sv'])
         inputs.extend(descriptor(p)for p in sv)
         include=[root/'work',original_infra.parent,root/'legacy_reference_archive/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/tests/integrated_S3/generated/fifo_CCD/hdl']
         group([('rtl_compile',[str(toolroot/'bin/xvlog'),'--sv',*[item for p in include for item in ['-i',str(p)]],*map(str,sv)])])
-        top='legacy_lifetime_tb'if assembly_lifetime else'legacy_assembly_behavior_tb'if assembly_behavior else'legacy_return_faults_tb'if return_faults else'legacy_return_tb'if return_tx else'legacy_control_tb'if control else'legacy_duplex_tb'if duplex else'legacy_rx_tb'
+        top='legacy_cold_start_tb'if cold_start else'legacy_lifetime_tb'if assembly_lifetime else'legacy_assembly_behavior_tb'if assembly_behavior else'legacy_return_faults_tb'if return_faults else'legacy_return_tb'if return_tx else'legacy_control_tb'if control else'legacy_duplex_tb'if duplex else'legacy_rx_tb'
         group([('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot','legacy_rx_sim'])])
         kernel=descriptor(root/'work/xsim.dir/legacy_rx_sim/xsimk')
         if control:
@@ -208,7 +213,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
         if control:stages.append(('control_actor',[str(python),str(wrapper),str(library),str(root)]))
         group(stages)
         assert 'RESULT PASS '+top in(root/'simulate/stdout').read_text()
-        analyze(root);oracle=descriptor(root/('LEGACY_LIFETIME_QA.json'if assembly_lifetime else'LEGACY_ASSEMBLY_BEHAVIOR_QA.json'if assembly_behavior else'LEGACY_RETURN_FAULT_QA.json'if return_faults else'LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json'if control else'LEGACY_DUPLEX_QA.json'if duplex else'LEGACY_RX_QA.json'));assert source_identity()==sources
+        analyze(root);oracle=descriptor(root/('LEGACY_COLD_START_QA.json'if cold_start else'LEGACY_LIFETIME_QA.json'if assembly_lifetime else'LEGACY_ASSEMBLY_BEHAVIOR_QA.json'if assembly_behavior else'LEGACY_RETURN_FAULT_QA.json'if return_faults else'LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json'if control else'LEGACY_DUPLEX_QA.json'if duplex else'LEGACY_RX_QA.json'));assert source_identity()==sources
     except BaseException as error:
         failure=f'{type(error).__name__}: {error}';stopped=stopped or (isinstance(error,(InterruptedError,SystemExit))and requested_stop(root,owner.epoch))
     finally:
@@ -221,7 +226,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
             actual_c_actor_executed=control and(root/('LEGACY_LIFETIME_NATIVE_QA.json'if assembly_lifetime else'LEGACY_RETURN_FAULT_NATIVE_QA.json'if return_faults else'LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),actual_firmware_or_dma_integrated=False,
             actual_ascii_command_parser_executed=control and(root/('LEGACY_LIFETIME_NATIVE_QA.json'if assembly_lifetime else'LEGACY_RETURN_FAULT_NATIVE_QA.json'if return_faults else'LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),
             actual_router_fault_delivery_bound='OFFLINE_EVENT_IPC'if control and(root/('LEGACY_LIFETIME_QA.json'if assembly_lifetime else'LEGACY_RETURN_FAULT_QA.json'if return_faults else'LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json')).exists()else False,
-            legacy_control_event_variant=control,digital_return_tx_variant=return_tx,return_fault_cancel_variant=return_faults,complete_assembly_mapping=assembly_mapping,canonical_assembly_behavior=assembly_behavior,retained_reset_lifetime_variant=assembly_lifetime,retained_reset_lifetime_mapping=lifetime_mapping,destination_domain_lifetime=domain_lifetime,destination_domain_lifetime_mapping=lifetime_domain_mapping,p3_dcp_opened=False,new_fft_runs=0,new_cb_tb_crc_evaluations=0))
+            legacy_control_event_variant=control,digital_return_tx_variant=return_tx,return_fault_cancel_variant=return_faults,complete_assembly_mapping=assembly_mapping,canonical_assembly_behavior=assembly_behavior,retained_reset_lifetime_variant=assembly_lifetime,retained_reset_lifetime_mapping=lifetime_mapping,destination_domain_lifetime=domain_lifetime,destination_domain_lifetime_mapping=lifetime_domain_mapping,cold_clock_start_variant=cold_start,p3_dcp_opened=False,new_fft_runs=0,new_cb_tb_crc_evaluations=0))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()

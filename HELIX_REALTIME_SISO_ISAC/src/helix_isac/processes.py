@@ -24,13 +24,13 @@ def process_identity(pid: int) -> dict | None:
 
 def observed_state(record: dict) -> str:
     identity = record.get('process_identity')
-    if not isinstance(identity, dict) or 'start_ticks' not in identity:
-        return 'UNKNOWN_IDENTITY'
     registry = record.get('registry_path')
     if registry and Path(registry).exists():
         latest = load(Path(registry))
-        if latest.get('process_identity') == identity:
+        if latest.get('process_identity') == identity and latest.get('pid')==record.get('pid') and latest.get('root')==record.get('root'):
             record = latest
+    if not isinstance(identity, dict) or 'start_ticks' not in identity:
+        return _audited_parent_wait(record)
     if record.get('terminal'):
         try:
             terminal = load(checked(record['terminal'], Path(record['root'])))
@@ -44,7 +44,8 @@ def observed_state(record: dict) -> str:
                         return 'UNKNOWN_RUNNER_RECEIPT_IDENTITY'
                     if load(checked(receipt['process'],Path(record['root'])))['process_identity']!=identity:
                         return 'UNKNOWN_RUNNER_RECEIPT_IDENTITY'
-                    if receipt.get('owned_processes_after'):return 'UNKNOWN_RUNNER_CLEANUP'
+                    if any(not observed_state(row).startswith('STOPPED') for row in receipt.get('owned_processes_after',[])):
+                        return 'UNKNOWN_RUNNER_CLEANUP'
                 return 'STOPPED_WITNESSED'
         except (OSError, ValueError, KeyError):
             return 'UNKNOWN_TERMINAL_IDENTITY'
@@ -58,6 +59,46 @@ def observed_state(record: dict) -> str:
     if actual==identity:return 'RUNNING'
     if record.get('kind')=='HOST_RTL_RUNNER':return 'UNKNOWN_RUNNER_WAIT_WITNESS'
     return 'STOPPED_ORIGIN_PID_MISSING_OR_REUSED'
+
+
+def _audited_parent_wait(record: dict) -> str:
+    """A separately pinned origin wait can prove exit without inventing ticks.
+
+    This only resolves short-lived children whose original parent stored a
+    matching wait return. Missing PID/start identity alone remains UNKNOWN.
+    Historical process/terminal/worker receipts are never rewritten.
+    """
+    if record.get('process_identity') is not None or not record.get('parent_wait_audit'):
+        return 'UNKNOWN_IDENTITY'
+    try:
+        audit=load(checked(record['parent_wait_audit'],Path(record['root'])))
+        if audit['schema']!='HELIX_PARENT_WAIT_AUDIT_V1':raise ValueError('audit schema')
+        original=load(checked(audit['child_process'],Path(record['root'])))
+        if any(original.get(k)!=record.get(k) for k in ['pid','process_identity','root','kind']):raise ValueError('child differs')
+        if audit['child_terminal']!=record['terminal']:raise ValueError('terminal differs')
+        terminal=load(checked(audit['child_terminal'],Path(record['root'])))
+        if terminal['schema']!='HELIX_OWNED_PROCESS_TERMINAL_V1' or terminal['process_identity'] is not None or \
+           terminal['observation_kind']!='WAIT_RETURNED' or terminal['observed_terminal'] is not True or \
+           type(terminal['returncode']) is not int:raise ValueError('not a wait')
+        parent=load(checked(audit['parent_process']));parent_terminal=load(checked(audit['parent_terminal']))
+        identity=parent['process_identity']
+        if not isinstance(identity,dict) or 'start_ticks' not in identity or \
+           parent['root']!=str(Path(record['root']).parent/'runner') or \
+           parent_terminal['schema']!='HELIX_OWNED_PROCESS_TERMINAL_V1' or \
+           parent_terminal['process_identity']!=identity or parent_terminal['observed_terminal'] is not True or \
+           parent_terminal['observation_kind']!='WAIT_RETURNED' or \
+           terminal['observer_pid_namespace']!=identity['pid_namespace'] or \
+           terminal['observed_host_monotonic_ns']>parent_terminal['observed_host_monotonic_ns']:raise ValueError('origin parent differs')
+        execution=load(checked(audit['execution_receipt']))
+        rows=[r for r in execution['commands'] if r['process']==audit['child_process'] and r['terminal']==audit['child_terminal']]
+        if len(rows)!=1 or rows[0]['returncode']!=terminal['returncode']:raise ValueError('unmatched wait')
+        checked(rows[0]['command']);checked(rows[0]['stdout']);checked(rows[0]['stderr'])
+        checked(audit['executed_parent_source'])
+        archive=load(checked(execution['source_archive']))
+        if not any(row['archive']==audit['executed_parent_source'] for row in archive['files']):raise ValueError('source not archived')
+        return 'STOPPED_MATCHED_PARENT_WAIT_NO_START_IDENTITY'
+    except (OSError,ValueError,KeyError,TypeError):
+        return 'UNKNOWN_PARENT_WAIT_AUDIT'
 
 
 def publish_terminal(record: dict, registry_path: Path, *, returncode=None,

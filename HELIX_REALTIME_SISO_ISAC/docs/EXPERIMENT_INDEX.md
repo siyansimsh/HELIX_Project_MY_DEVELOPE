@@ -1572,3 +1572,21 @@ New own-DCP review44FAIL→0/WNS+2.633/Critical0;36Gray/105receiving arcs/two sa
 | [Host103 full657of657 current627source matching wait](../results/HOST_NETWORK_TESTS_103.json) | PASS | 252 | `6f6fc25b53d8385983c1055647b54e85235ac0f240073360ec8fbb0dbb234d3f` |
 | [Current627source complete timing review archive](../results/legacy_lifetime_timing_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 476050 | `392be880b1f3966f688ab640e95f396d4cba0b49eba222b350dba7112fd35a34` |
 | [Timing source history process BSP and A53 object identity final audit](../results/LEGACY_LIFETIME_TIMING_FINAL_AUDIT_001.json) | PASS_MODEL_TIMING_HISTORICAL_BSP_AND_A53_OBJECTS_PHYSICAL_UNQUALIFIED | 103687 | `1f831b0d0191ef0071f098b5600ed633fce49547535a7241db8edb1fbe26501a` |
+
+## Cold-clock profiles and DMA RX owner / real-BSP A53 partial link
+
+Two bounded cold profiles68wire/202callbacks/2writes; lateSMreset-low0/FIFObusy45/admission47. Native9/9 fake hooks; A53 partial11=4retained+1new+6historical. Firmware/IRQ/TXowner/physical/25ms pending. Host105671/671/source639/960terminal. [Details](DMA_RX_OWNER.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Two bounded cold clock MAC-C execution68wire202callbacks2writes](../results/legacy_cold_start_001/LEGACY_RX_RECEIPT.json) | PASS | 82645 | `a7a8fecf2646caf1f1a7e56a590f9d7c116128d51d2153a60b0d6c95fb625369` |
+| [Late RF clock INIT busy gating admission47 no observed reset pulse](../results/legacy_cold_start_001/LEGACY_COLD_START_QA.json) | PASS_TWO_BOUNDED_RF_COLD_CLOCK_PROFILES | 3481 | `c15a9356e40704c6da180a7f180d826a5b17e678ba05a43a59b6df2e441406d5` |
+| [DMA firstFAIL archived evidence path threeERROR retained](../results/dma_rx_owner_001/RECEIPT.json) | FAILED | 29723 | `afb4ce0b922eb1d8e4685ebd0160c6ccd74bf0d55f86c5b030d26c35dbeb073a` |
+| [Two null start identities exact parent waits audited no invented ticks](../results/legacy_cold_start_validation_001/PARENT_WAIT_CORRECTION_001.json) | RESOLVED_TWO_MATCHED_PARENT_WAITS_NO_START_IDENTITY_INVENTED | 2084 | `4c8fddf2f83b55fa1b036927aef6028b0f1b838c98b24a62724b14a662010516` |
+| [DMA nine nativePASS fourA53objects vendor GNU asm C11FAIL retained](../results/dma_rx_owner_002/RECEIPT.json) | FAILED | 116290 | `5fff9be4b69ea0cbddc1f20f569aef009332a547fbe4259b29a9769ac59e8bbc` |
+| [DMA owner backend actual vendor A53 partial11objects fourretained onenew sixhistorical](../results/dma_rx_owner_003/RECEIPT.json) | PASS_HOST_OWNER_AND_A53_PARTIAL_LINK_NOT_FIRMWARE | 149938 | `edefdd050fd96d0a58e20b08bc8d3c322a9b6956c8a4567b227e5feeaba086d5` |
+| [Host104 historical source pin mismatch retained FAIL](../results/HOST_NETWORK_TESTS_104.json) | FAIL | 485 | `8443ac8814c1594e3a4d05397867277dafd09f74ade020f6a195f465b9dee651` |
+| [Host105 current639source671of671 matching wait PASS](../results/HOST_NETWORK_TESTS_105.json) | PASS | 252 | `afbec226a0d91c4b153846145d1c33c9ab6a7c154ad72eeda9d2faad84ec218e` |
+| [Current639source complete cold DMA integration archive](../results/legacy_cold_start_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 482210 | `7129250b35ba703abe561f512cfc55969cb01baddca5c4c8b37b6217b08457df` |
+| [Cold DMA accepted execution scope and supervisor metadata correction](../results/legacy_cold_start_validation_001/ACCEPTED_EXECUTIONS.json) | PASS_COLD_MODELS_AND_HOST_DMA_OWNER_A53_PARTIAL_ONLY | 3732 | `f0a8fc5047fa0dac9974a5534c58a812232f18ffa993dfecfa0170b3fe845e68` |
+| [Cold DMA final source history processes BSP and A53 audit](../results/LEGACY_COLD_DMA_FINAL_AUDIT_001.json) | PASS_COLD_MODELS_DMA_OWNER_AND_A53_PARTIAL_LINK_PHYSICAL_UNQUALIFIED | 102156 | `9ebb4a980ee821014a800f1a4bf20937a4193183c3a676c4ae8eec2fe24b801b` |

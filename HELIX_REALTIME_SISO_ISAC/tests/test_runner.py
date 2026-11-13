@@ -105,12 +105,18 @@ class RunnerArtifactTests(unittest.TestCase):
         self.assertEqual(descriptor(archived)['sha256'],command['manager']['sha256'])
         self.assertEqual(load(checked(q['runner']))['status'],'STOPPED_BY_REQUEST')
 
-    def test_current_foreign_observer_remains_unknown_until_origin_wait_witness(self):
+    def test_saved_foreign_observer_remains_unknown_until_origin_wait_witness(self):
         from helix_isac.storage import PROJECT,checked
         q=load(PROJECT/'results/runner_lifecycle_validation_001/FOREIGN_PAUSE_QA_003.json')
         self.assertEqual(q['status'],'PASS');self.assertNotEqual(q['worker_namespace'],q['observer_namespace'])
         before=load(checked(q['before']));self.assertEqual(before['worker']['process_observation'],'UNKNOWN_FOREIGN_PID_NAMESPACE')
-        checked(before['cli']);checked(before['processes'])
+        checked(before['cli'])
+        # The new parent-wait audit changes processes.py. Preserve the exact
+        # historical observer implementation; current namespace behavior and
+        # audit rejection are independently covered by ProcessTests.
+        seal=load(PROJECT/'results/configured_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json')
+        archived=next(row['archive'] for row in seal['files'] if row['original']['path']==before['processes']['path'])
+        checked(archived);self.assertEqual(archived['sha256'],before['processes']['sha256'])
         self.assertEqual(q['resume_check']['checkpoint_status'],'PAUSED');self.assertEqual(q['owned_processes_after'],[])
         self.assertEqual(load(PROJECT/'results/runner_lifecycle_validation_001/FOREIGN_HOST_RESUME_003.stdout')['status'],'HOST_RESUMED_NO_RF')
 
@@ -133,7 +139,10 @@ class RunnerArtifactTests(unittest.TestCase):
         archived=next(row['archive'] for row in seal['files'] if row['original']['path']==str(PROJECT/'src/helix_isac/checkpoint.py'))
         checked(archived)
         self.assertEqual(archived['sha256'],pins['HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py'])
-        for name in ['src/helix_isac/processes.py','src/helix_isac/cli.py','scripts/test-rtl-runner-lifecycle','scripts/test-full-rx-path','scripts/test-full-rx-faults','scripts/test-rxr1-control','tests/runner_fixture.py','tests/runner_tool_fixture.py']:
+        process_archive=next(row['archive'] for row in seal['files'] if row['original']['path']==str(PROJECT/'src/helix_isac/processes.py'))
+        checked(process_archive)
+        self.assertEqual(process_archive['sha256'],pins['HELIX_REALTIME_SISO_ISAC/src/helix_isac/processes.py'])
+        for name in ['src/helix_isac/cli.py','scripts/test-rtl-runner-lifecycle','scripts/test-full-rx-path','scripts/test-full-rx-faults','scripts/test-rxr1-control','tests/runner_fixture.py','tests/runner_tool_fixture.py']:
             self.assertEqual(descriptor(PROJECT/name)['sha256'],pins['HELIX_REALTIME_SISO_ISAC/'+name])
         self.assertEqual(load(root/'invocations/explicit-host-resume/stdout')['rf_operations'],0)
         self.assertFalse((root/'paused_rejected').exists())

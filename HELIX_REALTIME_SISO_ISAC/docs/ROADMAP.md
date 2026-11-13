@@ -1,5 +1,7 @@
 # Roadmap 與驗收狀態
 
+最新階段：[DMA RX owner／cold-clock](DMA_RX_OWNER.md)。兩profile有界冷啟動、實收長度與buffer owner負向測試、真實BSP A53 partial link已完成；下一步完整韌體、TX owner／supervisor／IRQ與actual AXM MMIO，再進整板實作與當次授權的有界上板驗證。
+
 | 工作單元 | 狀態 | 完成條件／下一步 |
 |---|---|---|
 | H0 repository audit／隔離／Checkpoint | 已實作 | 原子 generation、resume-check、recover-docs、pause；故障注入測試 |

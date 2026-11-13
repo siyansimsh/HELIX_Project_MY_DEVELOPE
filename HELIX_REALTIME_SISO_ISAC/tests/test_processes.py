@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from helix_isac import processes
-from helix_isac.storage import load,atomic_json
+from helix_isac.storage import PROJECT,load,atomic_json
 
 
 class ProcessTests(unittest.TestCase):
@@ -60,3 +60,28 @@ class ProcessTests(unittest.TestCase):
             processes.publish_terminal(record,registry,returncode=0)
             with patch.object(processes,'namespace_id',return_value='OTHER_NS'):
                 self.assertEqual(processes.observed_state(stale),'STOPPED_WITNESSED')
+
+    def test_short_children_need_a_pinned_original_parent_wait_not_missing_pid(self):
+        correction=load(PROJECT/'results/legacy_cold_start_validation_001/PARENT_WAIT_CORRECTION_001.json')
+        self.assertEqual(len(correction['rows']),2)
+        for item in correction['rows']:
+            row=load(Path(item['registry']))
+            self.assertIsNone(row['process_identity'])
+            self.assertEqual(processes.observed_state(row),'STOPPED_MATCHED_PARENT_WAIT_NO_START_IDENTITY')
+            row.pop('parent_wait_audit')
+            self.assertEqual(processes.observed_state(row),'UNKNOWN_IDENTITY')
+
+    def test_parent_wait_audit_cannot_be_applied_to_another_child_or_terminal(self):
+        correction=load(PROJECT/'results/legacy_cold_start_validation_001/PARENT_WAIT_CORRECTION_001.json')
+        row=load(Path(correction['rows'][0]['registry']))
+        self.assertEqual(processes.observed_state(dict(row,pid=row['pid']+1)),'UNKNOWN_PARENT_WAIT_AUDIT')
+        self.assertEqual(processes.observed_state(dict(row,terminal={})), 'UNKNOWN_PARENT_WAIT_AUDIT')
+
+    def test_old_runner_cleanup_is_revalidated_without_upgrading_failed_execution(self):
+        root=PROJECT/'results/dma_rx_owner_001'
+        receipt=load(root/'RUNNER_RECEIPT.json')
+        self.assertEqual(receipt['status'],'INTERRUPTED_OR_UNKNOWN')
+        self.assertEqual(receipt['worker_returncode'],1)
+        row=load(root/'runner/PROCESS.json');row['terminal']=receipt['terminal']
+        self.assertEqual(processes.observed_state(row),'STOPPED_WITNESSED')
+        self.assertEqual(load(root/'RECEIPT.json')['status'],'FAILED')

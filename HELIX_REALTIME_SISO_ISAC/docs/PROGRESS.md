@@ -1821,3 +1821,33 @@
 2026-11-14T05:57:08.802378+08:00 [20261114T055708_29e71751] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：registered reset launch/domain fence MAC/C與OOC CDC Critical0；接續scoped時序及actual BSP/DMA韌體整合；驗證索引 623 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T055708_29e71751/CHECKPOINT.json
 
 2026-11-14T06:16:00.348479+08:00 [20261114T061600_21e1ac06] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 12、移除 0。完整清單：../state/generations/20261114T061600_21e1ac06/CHECKPOINT.json；Timing policy derivation firstFAIL before Vivado admission retained=FAILED；Actual44 endpoint pairs equal Tcl quoting correction evidence=ACTUAL_44_ENDPOINT_PAIRS_IDENTICAL_TCL_STRING_REPRESENTATION_DIFFERED；SM reset reference INIT1 observation original guardFAIL retained=FAILED；Scoped whole-model timing zeroFAIL WNS2.633 Grey36 stages105 resetpins4=PASS_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED；Derived policy exact diff and installed vendor timing sources=PINNED；Historical BSP firstFAIL bundled CMake libidn11 ABI retained=FAILED；Historical BSP1109sources private CMake overlay only no currentBOOT=PASS_HISTORICAL_BSP_SOURCE_GENERATION_ONLY；Generated real BSP headers installed by vendor make include targets=PASS_GENERATED_REAL_BSP_HEADER_INSTALL_ONLY；其餘 4 筆見本世代 checkpoint
+
+2026-11-14T06:17:51.611577+08:00 [20261114T061751_1118cb64] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T061751_1118cb64/CHECKPOINT.json
+
+2026-11-14T06:17:51.840099+08:00 [20261114T061751_4e075d8c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T061751_4e075d8c/CHECKPOINT.json
+
+2026-11-14T06:26:28.978662+08:00 [20261114T062628_2504fbb4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T062628_2504fbb4/CHECKPOINT.json
+
+2026-11-14T06:27:00.134588+08:00 [20261114T062700_a333b358] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T062700_a333b358/CHECKPOINT.json
+
+2026-11-14T06:27:00.592362+08:00 [20261114T062700_9e4b1322] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T062700_9e4b1322/CHECKPOINT.json
+
+2026-11-14T06:43:36.390279+08:00 [20261114T064336_810509fc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064336_810509fc/CHECKPOINT.json
+
+2026-11-14T06:43:41.350087+08:00 [20261114T064341_889a2ebe] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064341_889a2ebe/CHECKPOINT.json
+
+2026-11-14T06:43:41.829249+08:00 [20261114T064341_bb635dfd] INTERRUPTED_OR_UNKNOWN：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064341_bb635dfd/CHECKPOINT.json
+
+2026-11-14T06:47:29.332436+08:00 [20261114T064729_d22cbbb3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064729_d22cbbb3/CHECKPOINT.json
+
+2026-11-14T06:47:35.975927+08:00 [20261114T064735_1e26b8d3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064735_1e26b8d3/CHECKPOINT.json
+
+2026-11-14T06:47:36.493170+08:00 [20261114T064736_cc10cd03] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064736_cc10cd03/CHECKPOINT.json
+
+2026-11-14T06:48:31.765138+08:00 [20261114T064831_2ba080ac] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064831_2ba080ac/CHECKPOINT.json
+
+2026-11-14T06:48:37.603292+08:00 [20261114T064837_72c8911a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064837_72c8911a/CHECKPOINT.json
+
+2026-11-14T06:48:38.105094+08:00 [20261114T064838_76cfce79] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：lifetime外層model timing已收斂，歷史BSP與A53物件已綁；接續cold clock-stop與actual DMA/firmware整合；驗證索引 635 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T064838_76cfce79/CHECKPOINT.json
+
+2026-11-14T06:56:52.784978+08:00 [20261114T065652_42c7ceee] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：cold profiles與DMA RX owner已驗，接續完整韌體／actual MMIO與TX/IRQ/lifetime整合；physical/RF待當次授權；驗證索引 646 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261114T065652_42c7ceee/CHECKPOINT.json；Two bounded cold clock MAC-C execution68wire202callbacks2writes=PASS；Late RF clock INIT busy gating admission47 no observed reset pulse=PASS_TWO_BOUNDED_RF_COLD_CLOCK_PROFILES；DMA firstFAIL archived evidence path threeERROR retained=FAILED；Two null start identities exact parent waits audited no invented ticks=RESOLVED_TWO_MATCHED_PARENT_WAITS_NO_START_IDENTITY_INVENTED；DMA nine nativePASS fourA53objects vendor GNU asm C11FAIL retained=FAILED；DMA owner backend actual vendor A53 partial11objects fourretained onenew sixhistorical=PASS_HOST_OWNER_AND_A53_PARTIAL_LINK_NOT_FIRMWARE；Host104 historical source pin mismatch retained FAIL=FAIL；Host105 current639source671of671 matching wait PASS=PASS；其餘 3 筆見本世代 checkpoint
