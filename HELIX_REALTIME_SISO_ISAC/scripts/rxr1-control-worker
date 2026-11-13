@@ -18,8 +18,9 @@ class FileBus:
         if self.sequence>4096:raise ControlError('FIXTURE_TRANSPORT_BUDGET')
         n=self.sequence;path=work/f'REQUEST_{n:06d}.hex'
         content=f'{n:x} {kind:x} {offset:x} {value:x} {n%3:x} {n%4:x} f\n'.encode()
-        path.write_bytes(content)
-        temporary=work/'REQUEST_CURRENT.tmp';temporary.write_bytes(content);os.replace(temporary,work/'REQUEST_CURRENT.hex')
+        # Immutable sequence files are the FIFO. A late request remains visible
+        # while a fresh-deadline CANCEL queues behind it; no request is replaced.
+        temporary=work/f'REQUEST_{n:06d}.tmp';temporary.write_bytes(content);os.replace(temporary,path)
         row=dict(sequence=n,kind=kind,offset=offset,value=value,request=descriptor(path),response=None);self.rows.append(row)
         while not (work/f'REPLY_{n:06d}.ready').exists():
             if time.monotonic_ns()//1000>=deadline:raise ControlError('FILE_BRIDGE_DEADLINE')
@@ -114,11 +115,16 @@ try:
     def resumed_sink(record,blobs):return original_sink(dict(record,ordinal=record['ordinal']+100),blobs)
     resumed.sink=resumed_sink;resumed_context=resumed.open();assert resumed_context['last_cookie']==6
     prepare=resumed.transact(PREPARE,0x123456789abcdef0);assert Status.decode(prepare).first_sequence==4
-    bus.inject(2);bus.inject(0);resumed.timeout_us=200000
+    bus.inject(2);bus.inject(0);resumed.timeout_us=1000000
+    start_request_begin=bus.sequence
     try:resumed.transact(START,0x123456789abcdef0,ticket=7)
     except ControlError as error:assert str(error) in ['CONTROL_DEADLINE','CONTROL_POLL_LIMIT','FILE_BRIDGE_DEADLINE']
     else:raise AssertionError('stopped RF clock invented START acknowledgement')
-    assert resumed.cancel_attempt['status']=='FRONTEND_WRITE_ACCEPTED_RF_STOP_UNKNOWN'
+    # The wall-clock simulation budget must allow staging and COMMAND itself.
+    # A timeout before issuing START does not test cancellation of queued START.
+    start_issued=any(r['sequence']>start_request_begin and r['kind']==2 and r['offset']==40 and r['value']==START and r['response'] is not None for r in bus.rows)
+    if not start_issued:raise RuntimeError('STOPPED_RF_START_NOT_ISSUED')
+    if resumed.cancel_attempt['status']!='FRONTEND_WRITE_ACCEPTED_RF_STOP_UNKNOWN':raise RuntimeError('CANCEL_NOT_CONFIRMED: '+str(resumed.cancel_attempt))
     assert resumed.attempt['bank_mask']==0 and resumed.first_error
     bus.inject(1);time.sleep(.05);bus.inject(5)
     counts=load(work/'BRIDGE_COUNTS.json')
@@ -130,7 +136,7 @@ try:
     for pin in barriers:checked(pin)
     atomic_json(root/'CONTROL_QA.json',dict(schema='HELIX_RXR1_CONTROL_QA_V1',status='PASS',context=context,resumed_context=resumed_context,
         states=states,events=events,attempts=attempts,barriers=barriers,relay=relay_rows,counts=counts,
-        cancelled_attempt=dict(resumed.attempt),cancel=resumed.cancel_attempt,host_to_actual_axi=True,
+        cancelled_attempt=dict(resumed.attempt),cancel=resumed.cancel_attempt,stopped_rf_start_issued=start_issued,host_to_actual_axi=True,
         control_model_used=False,udp_transport='bounded 12-packet grid relay over literal localhost of actual producer/CDC bytes; RTL spacing not preserved',
         saved_reference_grids=3,new_acquisitions=0,crc_evaluated=False,hardware_accessed=False,rf_operations=0,
         production_25ms_transport_qualified=False,physical_register_map_assigned=False,physical_transport_qualified=False,

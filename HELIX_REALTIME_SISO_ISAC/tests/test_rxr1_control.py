@@ -237,7 +237,7 @@ class ControlModelTests(unittest.TestCase):
 
 
 class ControlEvidenceTests(unittest.TestCase):
-    root=PROJECT/'results/rxr1_control_006'
+    root=PROJECT/'results/rxr1_control_008'
     def test_real_axi_and_udp_outputs_have_exact_source_identity(self):
         j=load(self.root/'CONTROL_QA.json');self.assertEqual(j['status'],'PASS');self.assertTrue(j['host_to_actual_axi']);self.assertFalse(j['control_model_used'])
         self.assertEqual(len(j['events']),3)
@@ -246,8 +246,21 @@ class ControlEvidenceTests(unittest.TestCase):
         self.assertEqual(j['counts']['packets'],36);self.assertFalse(j['crc_evaluated'])
     def test_cancelled_late_start_did_not_admit_any_new_tokens(self):
         j=load(self.root/'CONTROL_QA.json');self.assertEqual(j['counts']['ever_after_mark'],0);self.assertEqual(j['counts']['new_accepted_after_mark'],0)
+        self.assertTrue(j['stopped_rf_start_issued'])
         self.assertEqual(j['cancelled_attempt']['bank_mask'],0);self.assertTrue(j['cancelled_attempt']['error'])
         self.assertEqual(j['cancel']['status'],'FRONTEND_WRITE_ACCEPTED_RF_STOP_UNKNOWN')
+
+    def test_failed_single_mailbox_version_keeps_completed_prefix_and_unknown_cancel(self):
+        root=PROJECT/'results/rxr1_control_007'
+        r=load(root/'RXR1_CONTROL_RECEIPT.json');self.assertEqual(r['status'],'FAILED');self.assertIsNone(r['oracle'])
+        terminal=load(root/'control/103/terminal/RECORD.json');self.assertEqual(terminal['bank_mask'],0)
+        self.assertEqual(terminal['cancel']['status'],'ATTEMPTED_NOT_CONFIRMED');self.assertEqual(terminal['cancel']['error'],'FILE_BRIDGE_DEADLINE')
+        rows=load(root/'FILE_TRANSPORT.json')['rows'];self.assertTrue(all(x['response'] is None for x in rows[-3:]))
+        self.assertEqual([(x['kind'],x['offset']) for x in rows[-3:]],[(1,44),(2,48),(2,48)])
+        raw=[checked(load(p)['raw']) for p in sorted((root/'received').glob('*/EVENT.json'))]
+        expected=[checked(p) for p in load(root/'INPUTS.json')['raw']]
+        self.assertEqual(sorted(p.read_bytes() for p in raw),sorted(p.read_bytes() for p in expected))
+
     def test_managed_actual_rtl_and_worker_have_matching_terminal_witnesses(self):
         j=load(self.root/'RXR1_CONTROL_RECEIPT.json');self.assertEqual(j['status'],'PASS');self.assertEqual(len(j['commands']),6)
         self.assertEqual(len(j['simulations'][0]['scenarios']),10);self.assertEqual(j['owned_processes_after'],[])

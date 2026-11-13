@@ -79,4 +79,10 @@ CDC report列 CDC-10 Critical3、CDC-2 Warning4、CDC-5 Warning1、CDC-15 Warnin
 
 `RXR1_CONTROL_FINAL_AUDIT_001.json`為 `PASS_SCOPED_CDC_UNRESOLVED`：核對358目前sources、349 prior hashes全數保持、5 source archives、28 matching tool witnesses與390 terminal registry rows，owned0。80 shared hashes、6歷史descriptors、P3／guard／native及先前14份generated post hashes保持；UNKNOWN preimages不追補。本輪無新RF、部署、板卡命令或NIC設定變更。
 
-目前current-source integration為`rxr1_control_006`；005完整保留為前版來源。新6-event FF mapping與pre/post CDC見`REGISTERED_CDC.md`，不能由初版4-event資源推定現版身份。
+目前current-source integration為`rxr1_control_008`；005／006完整保留為前版來源。新6-event FF mapping與pre/post CDC見`REGISTERED_CDC.md`，不能由初版4-event資源推定現版身份。
+
+後續[完整 reference RX→Ethernet](FULL_RX_PATH.md)已另建立同次 FFT／tap／本 frontend／RXS1／producer／CDC／serializers 的候選，含實際 AXI BFM 配置／控制、276 frames 與最終 Ethernet LAST 的 STOP-blocked witnesses。這補上本文初版尚缺的隔離 full path，並未接 physical register backend。新 `udp_path_faults` 將局部 Ethernet faults 併入 RXS1 word27；本文原 Host-XSim file bridge 仍使用保存 raw，兩種來源不可混稱。
+
+接口重驗 `_007` 的正常3 raw／36 packets 已保存，但 late START 情境在200ms simulation deadline 內尚未完成 staging，逾時 request443 尚待回覆時，新 CANCEL444／445 覆寫單一 current mailbox；SV 正在等443，後續無法確認。整體 FAILED、cancel 為 ATTEMPTED_NOT_CONFIRMED，不能當已取消或RF停止。該 root／partial bank mask0／failure evidence 原位保留。
+
+`_008` 改用已完成 atomic rename 的獨立 `REQUEST_<sequence>.hex` FIFO，SV 按次序讀取，不以新請求覆寫未完成請求。停鐘情境使用1s simulation-only deadline並明確要求 COMMAND START 的實際回覆，避免 staging逾時冒充 queued START。結果 START issued=true、CANCEL frontend write accepted、復鐘 ever_running／new accepted 都0；10個frontend情境與3 raw／36 packets亦PASS。這不是把 production 25ms gate 放寬；canonical owner 預設與native gates都未改，Host file bridge不授予實板deadline資格。

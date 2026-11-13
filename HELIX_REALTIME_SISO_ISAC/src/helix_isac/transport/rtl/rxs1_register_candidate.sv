@@ -10,6 +10,7 @@ module rxs1_register_candidate (
  input wire [31:0] meta_tick_num,meta_tick_den,meta_tick_domain,
  output wire [63:0] m_data,output wire [7:0] m_keep,output wire m_valid,m_last,m_user,input wire m_ready,
  input wire [63:0] egress_completed,input wire egress_idle,
+ input wire [31:0] udp_path_faults,
  input wire [11:0] s_awaddr,input wire s_awvalid,output wire s_awready,
  input wire [31:0] s_wdata,input wire [3:0] s_wstrb,input wire s_wvalid,output wire s_wready,
  output wire [1:0] s_bresp,output wire s_bvalid,input wire s_bready,

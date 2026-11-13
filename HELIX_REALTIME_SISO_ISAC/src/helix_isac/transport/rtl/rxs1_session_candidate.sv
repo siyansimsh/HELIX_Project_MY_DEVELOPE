@@ -12,6 +12,7 @@ module rxs1_session_candidate (
  input wire [31:0] meta_tick_num,meta_tick_den,meta_tick_domain,
  output wire [63:0] m_data,output wire [7:0] m_keep,output wire m_valid,m_last,m_user,input wire m_ready,
  input wire [63:0] egress_completed,input wire egress_idle,
+ input wire [31:0] udp_path_faults,
  input wire command_valid,cancel_valid,input wire [7:0] command_op,
  input wire [63:0] command_cookie,command_nonce,ticket_cookie,
  output wire command_ready,input wire release_valid,input wire [63:0] release_cookie,
@@ -55,6 +56,6 @@ module rxs1_session_candidate (
   .command_valid(command_valid),.cancel_valid(cancel_valid),.command_op(command_op),.command_cookie(command_cookie),.command_nonce(command_nonce),.ticket_cookie(ticket_cookie),
   .command_ready(command_ready),.release_valid(release_valid),.release_cookie(release_cookie),.bank_valid(bank_valid),.command_fault(command_fault),.bank_words(bank_words),
   .rf_request(rf_request),.rf_request_words(rf_request_words),.rf_response_send(rf_response_send),.rf_response_words(rf_response_words),
-  .rf_response_received(rf_response_received),.rf_peer_fault(rf_peer_fault),.udp_cdc_faults(cdc_dest_faults),.udp_delivered(dest_delivered),
+  .rf_response_received(rf_response_received),.rf_peer_fault(rf_peer_fault),.udp_cdc_faults(cdc_dest_faults|udp_path_faults),.udp_delivered(dest_delivered),
   .egress_completed(egress_completed),.udp_valid(m_valid),.egress_idle(egress_idle),.udp_faults(udp_control_faults));
 endmodule

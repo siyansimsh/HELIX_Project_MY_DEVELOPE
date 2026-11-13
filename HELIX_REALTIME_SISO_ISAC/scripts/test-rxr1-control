@@ -32,7 +32,7 @@ for name in sources:
   origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
   atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
 atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
-work=root/'work';work.mkdir();atomic_bytes(work/'REQUEST_CURRENT.hex',b'0 0 0 0 0 0 0\n')
+work=root/'work';work.mkdir()
 def stopping():
  marker=project/'state/runtime/STOP_ALL.json'
  return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch

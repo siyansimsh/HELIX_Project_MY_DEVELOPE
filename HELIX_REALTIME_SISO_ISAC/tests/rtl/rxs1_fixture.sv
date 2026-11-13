@@ -22,7 +22,7 @@ module rxs1_fixture #(parameter ID=0);
   .bind_valid(bind_valid),.bind_nonce(NONCE),.event_fire(event_fire),.event_data(event_data),.event_keep(8'hff),.event_sof(event_sof),.event_last(event_last),.source_faults(source_faults),
   .meta_flags(32'd0),.meta_tick(64'd0),.meta_sync_epoch(64'd0),.meta_cfo_epoch(64'd0),.meta_cpe_epoch(64'd0),.meta_nco_epoch(64'd0),.meta_clock_epoch(64'd0),
   .meta_tick_num(32'd0),.meta_tick_den(32'd0),.meta_tick_domain(32'd0),.m_data(m_data),.m_keep(m_keep),.m_valid(m_valid),.m_last(m_last),.m_user(m_user),.m_ready(m_ready),
-  .egress_completed(egress_completed),.egress_idle(!m_valid),.command_valid(command_valid),.command_op(command_op),.command_cookie(command_cookie),.command_nonce(command_nonce),
+  .egress_completed(egress_completed),.egress_idle(!m_valid),.udp_path_faults(32'd0),.command_valid(command_valid),.command_op(command_op),.command_cookie(command_cookie),.command_nonce(command_nonce),
   .ticket_cookie(ticket_cookie),.cancel_valid(cancel_valid),.command_ready(command_ready),.release_valid(release_valid),.release_cookie(release_cookie),.bank_valid(bank_valid),.command_fault(command_fault),
   .bank_words(bank_words),.capture_running(capture_running),.capture_in_grid(capture_in_grid),.session_faults(session_faults));
  initial begin $readmemh("GRID_INPUT.hex",source_words);wire_file=$fopen($sformatf("WIRE_%0d.hex",ID),"w");end

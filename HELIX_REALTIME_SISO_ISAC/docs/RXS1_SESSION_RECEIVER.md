@@ -65,7 +65,7 @@ RF reset在prepared／running／stopping期間以async-preset latch保留，包�
 | 10..11／12..13 | reserved first sequence／當前RF issued sequence |
 | 14..15／16..17 | lifetime admitted grid starts／producer sent grids |
 | 18..19／20..21／22..23 | source committed packets／CDC destination delivered packets／selected egress completed packets |
-| 24／25／26／27／28 | producer faults／source faults／source CDC faults／destination CDC faults／controller faults |
+| 24／25／26／27／28 | producer faults／source faults／source CDC faults／destination-path faults（低位CDC，高16位可放Ethernet）／controller faults |
 | 29／30..31 | operation／prepared ticket cookie |
 
 RF controller fault values為1 command／binding、2 count exhaustion、4 sensitive RF reset、8 source／producer／CDC fault、16 control/UDP peer fault、32 reserved nonce／epoch改變。UDP controller另用`0x10000` pending protocol、`0x20000` egress count超過fenced source count。兩域狀態不直接逐bit跨域讀取；RF bank先freeze再由UDP補上其局部欄位。
@@ -112,4 +112,6 @@ Root只用一次；現版入口依賴明確保存的reference／RXS1 roots，缺
 
 後續[RXR1_CONTROL](RXR1_CONTROL.md)已將未改RXS1接symbolic AXI frontend與durable single controller，實際Host驅動XSim命令並接收3份reference raw／36包；包含stopped-clock queued START的Host timeout/cancel。實板base／SDK binding仍缺，初版OOC的3個Critical已在後續registered-level候選的code-only OOC降為0；Gray／bundled warnings與physical CDC仍未合格，不能將component control PASS升為RF資格。
 
-現版來源重驗為`rxs1_session_004`，22情境／4grids48包及cancel／epoch邊界通過；前版003原位保留。Fault-level edge tests、6個FDPE與instance constraints見[REGISTERED_CDC](REGISTERED_CDC.md)。
+現版來源重驗為`rxs1_session_005`（含新udp_path_faults tie0），22情境／4grids48包及cancel／epoch邊界通過；前版003／004原位保留。Fault-level edge tests、6個FDPE與instance constraints見[REGISTERED_CDC](REGISTERED_CDC.md)。
+
+後續[完整 FFT→Ethernet](FULL_RX_PATH.md)已將本文件早期的直接 packet consumer 換為同路徑最終 serializer counter，8個 STOP-blocked witnesses 與276 frames／23同次 raw 通過。候選新增 UDP-domain `udp_path_faults`，本 full wrapper 將 Ethernet faults 放入 word27 高16位；既有 Host 對非零 fault 的拒絕契約及 ABI version 不變。其他 fixture 明確 tie0。上述早期 receipts 的來源／證據層級維持原樣，不能追溯升級。

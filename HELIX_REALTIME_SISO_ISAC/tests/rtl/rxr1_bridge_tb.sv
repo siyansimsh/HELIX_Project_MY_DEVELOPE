@@ -23,7 +23,7 @@ module rxr1_bridge_tb;
   .bind_valid(bind_valid),.bind_nonce(NONCE),.event_fire(event_fire),.event_data(event_data),.event_keep(8'hff),.event_sof(event_sof),.event_last(event_last),.source_faults(source_faults),
   .meta_flags(32'd0),.meta_tick(64'd0),.meta_sync_epoch(64'd0),.meta_cfo_epoch(64'd0),.meta_cpe_epoch(64'd0),.meta_nco_epoch(64'd0),.meta_clock_epoch(64'd0),
   .meta_tick_num(32'd0),.meta_tick_den(32'd0),.meta_tick_domain(32'd0),.m_data(m_data),.m_keep(m_keep),.m_valid(m_valid),.m_last(m_last),.m_user(m_user),.m_ready(m_ready),
-  .egress_completed(egress_completed),.egress_idle(!m_valid),.axi_resetn(axi_resetn),
+  .egress_completed(egress_completed),.egress_idle(!m_valid),.udp_path_faults(32'd0),.axi_resetn(axi_resetn),
   .s_awaddr(s_awaddr),.s_awvalid(s_awvalid),.s_awready(s_awready),.s_wdata(s_wdata),.s_wstrb(s_wstrb),.s_wvalid(s_wvalid),.s_wready(s_wready),
   .s_bresp(s_bresp),.s_bvalid(s_bvalid),.s_bready(s_bready),.s_araddr(s_araddr),.s_arvalid(s_arvalid),.s_arready(s_arready),
   .s_rdata(s_rdata),.s_rresp(s_rresp),.s_rvalid(s_rvalid),.s_rready(s_rready),
@@ -75,7 +75,9 @@ module rxr1_bridge_tb;
   packet_file=0;repeat(20)@(negedge ctrl_clk);axi_resetn=1;boot();
   file=$fopen("BRIDGE_READY","w");$fclose(file);
   forever begin
-   file=$fopen("REQUEST_CURRENT.hex","r");
+   // Preserve every accepted Host request across a callback deadline. CANCEL
+   // must follow the outstanding request rather than overwrite its mailbox.
+   file=$fopen($sformatf("REQUEST_%06d.hex",request),"r");
    if(file)begin
     scan=$fscanf(file,"%h %h %h %h %h %h %h",request_id,kind,offset,value,mode,stalls,strobe);$fclose(file);
     if(scan!=7)abort("invalid Host bridge request");

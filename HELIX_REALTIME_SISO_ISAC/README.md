@@ -41,8 +41,10 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 
 新增[RXM1 datagram transport](docs/RXM1_TRANSPORT.md)：保留TLAST的frame CDC與原UDP/IP/Ethernet serializers已通過16個隔離情境、144個checksum／原bytes核對；5 RAM blocks與兩個INIT0 FDPE只屬OOC resource mapping。原SDK的4個compiled loopback cases確認只改MSS仍不支援連續多grid，接續datagram receiver／RX status bootstrap；實板MTU／top／CDC／routed timing／RF資格仍未完成。
 
-新增[RXS1 fenced session／datagram receiver](docs/RXS1_SESSION_RECEIVER.md)：原producer／frame CDC已接三clock PREPARE／START／STOP與lifetime cancel，22個隔離情境核對同instance first sequence1→3及新epoch first1。Host以實際banks綁定有界UDP owner，明確ACK已保存的events，分開記錄partial／未觀察tail／kernel overflow；實際register frontend／control transport、完整FFT／UDP top與RF資格仍未完成。
+新增[RXS1 fenced session／datagram receiver](docs/RXS1_SESSION_RECEIVER.md)：原producer／frame CDC已接三clock PREPARE／START／STOP與lifetime cancel，22個隔離情境核對同instance first sequence1→3及新epoch first1。Host以實際banks綁定有界UDP owner，明確ACK已保存的events，分開記錄partial／未觀察tail／kernel overflow；後續RXR1／full path見下方，實體SDK／RF資格仍未完成。
 
-新增[RXR1 AXI／durable controller](docs/RXR1_CONTROL.md)：10個frontend情境、實際Host→AXI→RXS1→producer/CDC→localhost，兩視窗接收3份raw／36包及late START cancel通過；352項Host回歸PASS。初版OOC曾有3個CDC Critical，後續registered-level處理見下方；實板SDK／base map、完整FFT/serializer top與RF資格未完成。
+新增[RXR1 AXI／durable controller](docs/RXR1_CONTROL.md)：10個frontend情境、實際Host→AXI→RXS1→producer/CDC→localhost，兩視窗接收3份raw／36包及late START cancel通過；352項Host回歸PASS。初版OOC曾有3個CDC Critical，後續registered-level處理見下方；實板SDK／base map與RF資格未完成，完整FFT/serializer候選見下方。
 
 [Registered CDC](docs/REGISTERED_CDC.md)已在未套新instance rules的OOC移除3個Critical；6個fault-level情境、current transport16／RXS1 22及actual Host/RTL control回歸通過。另核對33個receiving FF、14個single-bit及5組仍timed的bounded bus；Gray／bundled warnings、實體clock/reset、placement／routed timing與RF資格仍未完成。
+
+後續[完整 reference RX→Ethernet 整合](docs/FULL_RX_PATH.md)已在同次模擬串接完整 FFT／vendor FIFO、RXR1/RXS1、producer／CDC 與共用 serializers：24來源 grids 中明確選取23個、276 frames，8次 STOP 都等待最後 Ethernet LAST；實際 localhost 重組的23份 raw 與同次 tap SHA 一致。Profile abort、短 UDP reset 與計數飽和3個負向情境亦通過。這補上上述單元原先分開驗證的路徑，仍沒有 physical ADC／SDK／MTU／完整 CDC／routed timing 或 RF time／phase 資格。

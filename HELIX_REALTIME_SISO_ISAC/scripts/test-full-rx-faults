@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Full reference FFT/tap/RXR1/frame CDC/UDP-IP-Ethernet path and profile/reset faults and counter exhaustion; no RF."""
+import argparse
+import fcntl
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import PROJECT,REPO,atomic_bytes,atomic_json,descriptor,load,checked
+from helix_isac.checkpoint import source_identity
+from helix_isac.processes import process_identity,publish_terminal,tracked_processes
+from helix_isac.cli import save_current
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--vendor-fifos',type=Path,default=PROJECT/'results/rx72_vendor_fifos_002/VENDOR_FIFO_RECEIPT.json')
+a=p.parse_args();epoch=time.monotonic_ns();root=a.root.resolve()
+if not root.is_relative_to((project/'results').resolve()) or not re.fullmatch(r'[A-Za-z0-9_./-]+',str(root)):raise ValueError('fresh simple subproject results path required')
+if tracked_processes():raise RuntimeError('owned actors require review')
+root.mkdir(parents=True,exist_ok=False);commands=[];records=[];failure=None;stopped=False
+toolroot=Path('/home/lab609/Xilinx/Vivado/2022.2')
+glbl=toolroot/'data/verilog/src/glbl.v'
+tool_pins={name:dict(launcher=descriptor(toolroot/'bin'/name),binary=descriptor(toolroot/'bin/unwrapped/lnx64.o'/name)) for name in ['xvhdl','xvlog','xelab','xsim']}
+runtime=Path(sys.executable).resolve()
+tool_pins[runtime.name]=dict(binary=descriptor(runtime))
+simulation_kernels=[];compile_inputs=[];vendor_library_pins=[]
+inputs=[]
+sources=source_identity()
+for name in sources:
+ if name.startswith('HELIX_REALTIME_SISO_ISAC/'):
+  origin=REPO/name;target=root/'source_archive'/origin.relative_to(project)
+  atomic_bytes(target,origin.read_bytes());inputs.append(dict(original=descriptor(origin),archive=descriptor(target)))
+atomic_json(root/'SOURCE_ARCHIVE.json',dict(source_sha256=sources,files=inputs))
+work=root/'work';work.mkdir()
+def stopping():
+ marker=project/'state/runtime/STOP_ALL.json'
+ return (root/'STOP_REQUEST.json').exists() or any((Path(r['root'])/'STOP_REQUEST.json').exists() for r in records) or marker.exists() and load(marker).get('requested_host_monotonic_ns',0)>=epoch
+def execute(name,argv,*,kernel=None):
+ global stopped
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ stage=root/name;stage.mkdir();atomic_json(stage/'COMMAND.json',dict(argv=argv,cwd=str(work)))
+ tool=tool_pins[Path(argv[0]).name]
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ with (stage/'stdout').open('xb') as out,(stage/'stderr').open('xb') as err:
+  with (project/'state/runtime/.operation.lock').open('a') as lock:
+   fcntl.flock(lock,fcntl.LOCK_EX)
+   if stopping():stopped=True;raise InterruptedError('stop before compiler/simulator admission')
+   child=subprocess.Popen(argv,cwd=work,stdout=out,stderr=err)
+   record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(stage),kind='HOST_RTL_SIMULATION',hardware_accessed=False)
+   registry=project/f'state/runtime/PROCESS_FULLRX_{child.pid}_{epoch}.json'
+   atomic_json(stage/'PROCESS.json',record);atomic_json(registry,record);records.append(record)
+  code=child.wait();publish_terminal(record,registry,returncode=code)
+ output=(stage/'stdout').read_text(errors='replace')+'\n'+(stage/'stderr').read_text(errors='replace')
+ commands.append(dict(name=name,command=descriptor(stage/'COMMAND.json'),stdout=descriptor(stage/'stdout'),stderr=descriptor(stage/'stderr'),returncode=code,process=descriptor(stage/'PROCESS.json'),terminal=descriptor(stage/'PROCESS_TERMINAL.json'),tool=tool,simulation_kernel=kernel))
+ for pin in tool.values():checked(pin)
+ for pin in vendor_library_pins:checked(pin)
+ if kernel:checked(kernel)
+ if stopping():stopped=True;raise InterruptedError('cooperative sequence test stop')
+ if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:|ERROR\s)',output):raise RuntimeError(name+' failed: '+output[-2500:])
+ return output
+simulations=[];reference_pin=None;udp_pin=None;oracle=None;vendor_receipt=None;vendor_sv=[];socket_oracle=None
+try:
+ from helix_isac.transport.rx72_reference import archive_reference as archive_rx
+ from helix_isac.transport.udp_reference import archive_reference as archive_udp
+ from helix_isac.transport.full_path_faults import analyze_faults
+ vendor_receipt=descriptor(a.vendor_fifos.resolve(strict=True));vendor=load(checked(vendor_receipt))
+ if vendor['status']!='PASS' or not vendor.get('generation_root_guard') or not vendor.get('import_ip_used'):raise ValueError('guarded vendor generation receipt required')
+ for row in vendor['input_configs']:checked(row['original']);checked(row['archive'])
+ for pin in vendor['simulation_sources']:
+  origin=checked(pin);target=root/'vendor_fifo_archive'/origin.name;atomic_bytes(target,origin.read_bytes());vendor_sv.append(target)
+ if len(vendor_sv)!=2:raise ValueError('two verified vendor FIFO wrappers required')
+ library=toolroot/'data/xsim/ip/fifo_generator_v13_2_7'
+ vendor_library_pins=[descriptor(x) for x in sorted(library.rglob('*')) if x.is_file()]+[descriptor(toolroot/'data/xsim/xsim.ini')]
+ atomic_json(root/'VENDOR_LIBRARY.json',dict(receipt=vendor_receipt,simulation_inputs=vendor['simulation_sources'],staged=[descriptor(x) for x in vendor_sv],library_pins=vendor_library_pins))
+ hdl=archive_rx(root,vendor_fifo=True);reference_pin=descriptor(root/'REFERENCE_BINDING.json')
+ udp=archive_udp(root);udp_pin=descriptor(root/'UDP_REFERENCE_BINDING.json')
+ compile_inputs=[descriptor(x) for x in hdl]
+ execute('vhdl_compile',[str(toolroot/'bin/xvhdl'),'--2008',*map(str,hdl)])
+ rtl=root/'source_archive/src/helix_isac/transport/rtl';tb=root/'source_archive/tests/rtl'
+ vendor_cdc=toolroot/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv'
+ files=[glbl,vendor_cdc,*vendor_sv,*udp[:6],*[rtl/name for name in ['rxm1_producer.sv','rxm1_datagram_cdc.sv','rxs1_capture_fence.sv','rxs1_status_port.sv','rxs1_session_candidate.sv','rxs1_register_frontend.sv','rxs1_register_candidate.sv','rx72_grid_tap.sv','rxm1_eth_egress.sv','rx72_full_path_candidate.sv']],
+  *[tb/name for name in ['isq_register_bfm.sv','full_rx_fixture.sv','full_rx_path_fault_tb.sv']]]
+ compile_inputs.extend(descriptor(x) for x in files)
+ execute('sv_compile',[str(toolroot/'bin/xvlog'),'--sv',*map(str,files)])
+ top='full_rx_path_fault_tb';snap=top+'_sim'
+ execute('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','fifo_generator_v13_2_7','-L','unisims_ver','work.'+top,'work.glbl','--snapshot',snap])
+ kernel=descriptor(work/'xsim.dir'/snap/'xsimk');simulation_kernels.append(kernel)
+ script=root/'simulate.tcl';stage=root/'simulate'
+ atomic_bytes(script,('set stopped 0\nfor {set n 0} {$n < 800} {incr n} {\n'+
+  f' if {{[file exists {{{stage}/STOP_REQUEST.json}}] || [file exists {{{root}/STOP_REQUEST.json}}]}} {{set stopped 1;break}}\n'+
+  f' if {{[file exists {{{project}/state/runtime/STOP_ALL.json}}]}} {{set f [open {{{project}/state/runtime/STOP_ALL.json}} r];set data [read $f];close $f; if {{[regexp {{requested_host_monotonic_ns[^0-9]*([0-9]+)}} $data -> ns] && $ns >= {epoch}}} {{set stopped 1;break}}}}\n'+
+  ' run 50 us\n if {[get_value /full_rx_path_fault_tb/done] == 1 || [get_value /full_rx_path_fault_tb/failed] == 1} {break}\n}\nif {$stopped} {puts "STOPPED_BY_REQUEST"}\nquit\n').encode())
+ output=execute('simulate',[str(toolroot/'bin/xsim'),snap,'--tclbatch',str(script)],kernel=kernel)
+ cases=re.findall(r'^PASS ([A-Za-z0-9_]+)$',output,re.M)
+ if len(cases)!=3 or 'RESULT PASS '+top not in output:raise ValueError('full FFT/Ethernet scenarios incomplete')
+ simulations.append(dict(top=top,scenarios=cases,tcl=descriptor(script)))
+ for pin in compile_inputs:checked(pin)
+ oracle=analyze_faults(root)
+except BaseException as error:failure=f'{type(error).__name__}: {error}'
+finally:
+ atomic_json(root/'FULL_RX_FAULT_RECEIPT.json',dict(schema='HELIX_FULL_RX_FAULT_RECEIPT_V1',status='STOPPED_BY_REQUEST' if stopped else ('FAILED' if failure else 'PASS'),failure=failure,
+  scope='full pinned reference FFT/vendor FIFO -> passive tap -> AXI RXS1 -> producer/frame CDC -> shared UDP/IP/Ethernet engines; synthetic input and localhost only',
+  sources=descriptor(root/'SOURCE_ARCHIVE.json'),reference_binding=reference_pin,udp_binding=udp_pin,vendor_fifo_receipt=vendor_receipt,vendor_library_pins=vendor_library_pins,
+  commands=commands,simulations=simulations,compile_inputs=compile_inputs,tools=tool_pins,simulation_kernels=simulation_kernels,
+  oracle=descriptor(root/'FAULT_QA.json') if oracle else None,socket_oracle=descriptor(root/'SOCKET_QA.json') if socket_oracle else None,
+  traces=[descriptor(x) for pattern in ['FULL_*.hex','FULL_FAULT_*.json','EGRESS_COUNTER.json','FAULT_*.hex'] for x in sorted(work.glob(pattern))],
+  owned_processes_after=tracked_processes(),hardware_accessed=False,rf_operations=0,deployment_operations=0,board_commands=0,new_ip_generated=False,
+  full_reference_fft_included=True,full_metadata_ethernet_simulation=True,physical_transport_qualified=False,mac_fcs_verified=False,arp_or_phy_simulated=False,
+  full_cdc_qualified=False,routed_timing_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False,native_binary_changed=False,native_limits_relaxed=False))
+ save_current('ACTIVE' if not tracked_processes() else 'INTERRUPTED_OR_UNKNOWN')
+if failure and not stopped:raise RuntimeError(failure)
+print(root/'FULL_RX_FAULT_RECEIPT.json')

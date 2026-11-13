@@ -889,3 +889,29 @@ OOC為47.5BRAM tiles／4152LUT／11666registers／4 INIT0 FDPE。假設clock下�
 Critical3→0先發生於未套新instance constraints的code-only OOC；限定規則另核對33個receiving FF、14條single-bit initial-stage exceptions，以及5組仍有max-delay timing paths的buses。CDC-6×1與CDC-15×2260保留，synthesis timing／skew使用unplaced估計，不作physical／routed qualification。原reference FIFO與native12TB／25ms gates未改。
 
 6個fault-level情境、current transport16／RXS1 22及actual Host-XSim control-data均通過；normal bytes源自保存reference，無新FFT／RF acquisition／CRC evaluation。根據359項完整Host regression與362-source audit核對當前來源；歷史與失敗roots不改寫。無新RF／部署／板卡／NIC操作，完整系統goal仍ACTIVE。
+
+## 完整 reference FFT→RXM1 Ethernet 同路徑（2026-11-13）
+
+| 證據 | 子專案相對路徑 | SHA256 | Bytes |
+|---|---|---|---|
+| Full001 net宣告順序compile FAILED | `results/full_rx_path_001/FULL_RX_PATH_RECEIPT.json` | `bfaaf0c2f64ad57ae55852219ae7cff198d75976e1fb3574b7e9ac1aeb2f2b24` | 52068 |
+| Full002 mixed alias宣告compile FAILED | `results/full_rx_path_002/FULL_RX_PATH_RECEIPT.json` | `c47c96ea03ec3d9f9591cc481cdf3f0aa8e62b6872d49fd27bfc82a7b7cc732a` | 52068 |
+| Full003 完整FFT／8windows／276frames PASS | `results/full_rx_path_003/FULL_RX_PATH_RECEIPT.json` | `281b437c3b4320b5718e2fdd1ce1a06fc0413c481b542978ebc9bba49b7df738` | 65970 |
+| 24source選23grids／8 final-LAST STOP／checksum bytes | `results/full_rx_path_003/CROSS_LANGUAGE.json` | `d29105c047de65d20035741d36fada26119cfcb6dbfcfd803376083e3b1286a0` | 295135 |
+| Actual localhost8owners／23同次raw／durable ACK | `results/full_rx_path_003/SOCKET_QA.json` | `b970c4d81abd7a0ef3b39cb4695c5fa1db42c5d33f4dff2cc5f905a56ec11c96` | 33323 |
+| Profile／short UDP reset／counter 3cases PASS | `results/full_rx_faults_001/FULL_RX_FAULT_RECEIPT.json` | `cc43bd6a895ee387fc32f13ffdfc0d7ce043e9b32106281aa90a4cf47292c280` | 58840 |
+| Fatal banks／1000-word abort／MAX64 oracle | `results/full_rx_faults_001/FAULT_QA.json` | `eeb0c9495505b648d17a71d51aa69e5653ac8c571fc684e64167b25e333717e0` | 5692 |
+| Current RXS1 udp_path_faults tie0／22cases | `results/rxs1_session_005/RXS1_SESSION_RECEIPT.json` | `28d1524d2a93c1346485ace43af007e03b7e7eca4c03970691a37e4a64430ed3` | 44202 |
+| Current RXS1 4grids／48packets | `results/rxs1_session_005/CROSS_LANGUAGE.json` | `ec7b58c272e682bc418fec45568c1e7d4c07ffd80fccf8da0e642212764120aa` | 47261 |
+| RXR1_007 deadline／current mailbox cancel FAILED | `results/rxr1_control_007/RXR1_CONTROL_RECEIPT.json` | `6ba13c0652d7ced45e7b3205b6b626047091e643623de32fbc23da35052fde2a` | 21402 |
+| RXR1_007 0-word prefix／unconfirmed cancel | `results/rxr1_control_007/control/103/terminal/RECORD.json` | `008ccea5fabf4e2b707c3a8e5472690bea67cad9d45e877294b4570910503dda` | 2902 |
+| RXR1_008 FIFO bridge／10frontend cases PASS | `results/rxr1_control_008/RXR1_CONTROL_RECEIPT.json` | `5932431de04360c9a9aa84e0f7f475c6e565946d89fc333cec0c36bcd0539ac2` | 21286 |
+| Actual queued START／cancel zero admission／3raw36packets | `results/rxr1_control_008/CONTROL_QA.json` | `c05190e7cb899b2693564bd25340808ab7ecd5f4d47f20c833385796f4832432` | 45019 |
+| 369 Host／localhost regression PASS | `results/HOST_NETWORK_TESTS_052.json` | `00947b6099bf4b3d80fb0d34f50f7a952032de2d4f4c47a57979bae025591687` | 252 |
+| 373sources／7archives／30witnesses／455terminal audit | `results/FULL_RX_PATH_FINAL_AUDIT_001.json` | `e168b0ec5116f5b9fb3cba5ef034dbec0360456167ebeb65ecd815c96eac1e61` | 96047 |
+
+Normal003含完整reference VHDL FFT／vendor models、同次tap／RXS1／producer／CDC／UDP-IP-Ethernet，24source grids中phase0第3grid未admission，23selected輸出276frames。8個STOP皆先保持final Ethernet LAST而不發布bank，再解除後healthy STOP；同次localhost反序重組23raw與tap SHA一致。Fault001的profile在1000words中止、0.3ns UDP reset後START零admission及constructed MAX64飽和分開計數。沒有CRC或新RF。
+
+API重驗RXS1_005通過；RXR1_007正常3raw已保存，但200ms fixture deadline在START staging階段發生，current mailbox覆寫令queued CANCEL未確認，整體FAILED保留。008改atomic獨立序號request FIFO、1s simulation-only deadline且明確核對COMMAND START回覆，再以停鐘／復鐘零admission驗證取消。原production25ms／native12TB／DSP／P3不變。
+
+373來源中362prior的353份未變，9份為isolated wrapper接口／fixtures／bridge及test指向修改，另新增11份。7archives／30matching tool witnesses與455registry rows均terminal；80shared hashes、6歷史descriptors、3既有dirty檔及先前14份generated post hashes保持，preimages仍UNKNOWN。本輪無新IP生成、RF／部署／板卡／NIC操作，physical ADC／SDK／MTU／full CDC／routed timing／RF time-phase與完整系統goal仍未完成。Parent archive preflight未登記是保留的lifecycle限制；詳見[FULL_RX_PATH](FULL_RX_PATH.md)。

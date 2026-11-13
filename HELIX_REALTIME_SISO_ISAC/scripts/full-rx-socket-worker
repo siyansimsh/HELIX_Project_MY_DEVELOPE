@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Actual localhost Receiver for banks and datagrams from full FFT/Ethernet RTL."""
+from pathlib import Path
+from dataclasses import asdict
+import socket,sys
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.storage import load,checked,atomic_bytes,atomic_json,descriptor
+from helix_isac.transport.rxs1 import Binding,Status
+from helix_isac.transport.rxm_socket import Receiver,open_udp
+root=Path(sys.argv[1]).resolve();source=load(root/'CROSS_LANGUAGE.json');cases=[];total=0;owner=None;peer=None
+try:
+    for window in source['windows']:
+        b=window['binding'];binding=Binding.from_banks(checked(window['prepare']).read_bytes(),checked(window['start']).read_bytes(),expected_nonce=b['nonce'],
+            prepare_cookie=b['prepare_cookie'],start_cookie=b['start_cookie'],source_kind='RTL_COMPONENT_SIMULATION',command_fault=False)
+        peer=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);peer.bind(('127.0.0.1',0));prepared=open_udp('127.0.0.1')
+        owner=Receiver(prepared,peer.getsockname(),binding,timeout_us=1000000);events=[]
+        for pin in reversed(window['datagrams']):
+            content=checked(pin).read_bytes();assert peer.sendto(content,prepared.metadata['local_endpoint'])==len(content);owner.poll()
+        stop=checked(window['stop']).read_bytes();owner.observe_status(stop,expected_cookie=Status.decode(stop).cookie,command_fault=False)
+        for _ in range(4):owner.poll()
+        assert owner.finish()
+        for pending in owner.peek():
+            e=pending.event;assert e.status=='COMPLETE' and e.raw is not None
+            path=root/'loopback_received'/f'PHASE_{window["phase"]}_SEQ_{e.sequence}.bin';atomic_bytes(path,e.raw)
+            event_path=path.with_suffix('.json');atomic_json(event_path,dict(identifier=pending.identifier,status=e.status,sequence=e.sequence,binding=asdict(binding),raw=descriptor(path)))
+            events.append(dict(sequence=e.sequence,raw=descriptor(path),receipt=descriptor(event_path)));total+=1
+        ids=[x.identifier for x in owner.peek()]
+        barrier=root/'loopback_received'/f'PHASE_{window["phase"]}_ACK.json';atomic_json(barrier,dict(identifiers=ids,receipts=[x['receipt'] for x in events]));owner.acknowledge(ids)
+        expected=[x for x in source['grids'] if x['phase']==window['phase']]
+        assert [x['raw']['sha256'] for x in events]==[x['raw']['sha256'] for x in expected]
+        state=owner.snapshot();state['binding']=asdict(state['binding']);state['pending']=[]
+        assert state['first_error'] is None and state['unobserved_tail'] is None and not state['partial']
+        cases.append(dict(phase=window['phase'],events=events,ack=descriptor(barrier),receiver=state));peer.close();peer=None
+    assert total==23 and len(cases)==8
+    atomic_json(root/'SOCKET_QA.json',dict(schema='HELIX_FULL_RX_SOCKET_QA_V1',status='PASS',cases=cases,complete_grids=total,
+        scope='actual localhost UDP with serialized full-FFT output bytes and actual captured bank binding; RTL arrival spacing not preserved',
+        source=descriptor(root/'CROSS_LANGUAGE.json'),new_rf_acquisitions=0,crc_evaluated=False,hardware_accessed=False,rf_operations=0,physical_transport_qualified=False,rf_time_qualified=False,phase_coherence_qualified=False))
+finally:
+    if owner:owner.stop()
+    if peer:peer.close()

@@ -64,10 +64,10 @@ class RegisteredCdcEvidenceTests(unittest.TestCase):
         self.assertFalse(r['full_cdc_qualified']);self.assertFalse(r['routed_timing_qualified'])
 
     def test_current_rxs1_and_host_control_preserve_identity_and_cancel(self):
-        s=load(PROJECT/'results/rxs1_session_004/CROSS_LANGUAGE.json');self.assertEqual(s['status'],'PASS')
+        s=load(PROJECT/'results/rxs1_session_005/CROSS_LANGUAGE.json');self.assertEqual(s['status'],'PASS')
         self.assertEqual([(x['binding']['epoch'],x['binding']['first_sequence']) for x in s['bindings']],[(1,1),(1,3),(2,1)])
         self.assertEqual((s['selected_grids'],s['packets']),(4,48));self.assertFalse(s['fault_cases'][16]['ever_running'])
-        h=load(PROJECT/'results/rxr1_control_006/CONTROL_QA.json');self.assertEqual(h['status'],'PASS');self.assertEqual(len(h['events']),3)
+        h=load(PROJECT/'results/rxr1_control_008/CONTROL_QA.json');self.assertEqual(h['status'],'PASS');self.assertEqual(len(h['events']),3)
         self.assertEqual(h['counts']['new_accepted_after_mark'],0);self.assertFalse(h['crc_evaluated'])
 
     def test_failed_fixture_versions_are_not_six_case_passes(self):
