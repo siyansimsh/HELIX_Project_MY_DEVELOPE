@@ -8,7 +8,7 @@ from ..processes import process_identity,publish_terminal
 from ..runner import admit,requested_stop
 
 
-def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duplex=False,cdc_mapping=False,control=False,return_tx=False):
+def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duplex=False,cdc_mapping=False,control=False,return_tx=False,return_faults=False):
     root=root.resolve();owner=admit(root,entry,started_ns=started_ns)
     if standby:owner.standby()
     commands,inputs,support=[],[],[];failure=binary=kernel=oracle=None;stopped=False
@@ -102,7 +102,10 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
             assert source_identity()==sources
             return
         if duplex:
-            if return_tx:
+            if return_faults:
+                assert return_tx and control
+                from .legacy_return_faults import prepare,analyze
+            elif return_tx:
                 assert control
                 from .legacy_return import prepare,analyze
             elif control:
@@ -114,8 +117,11 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
             if control:inputs.extend([descriptor(root/'LEGACY_CONTROL_INPUT.json'),descriptor(root/'CONTROL_FIXTURE.diff')])
             if return_tx:
                 inputs.extend(descriptor(root/name)for name in ['LEGACY_RETURN_INPUT.json','RETURN_FIXTURE.diff','RETURN_DRIVER.diff','PS_PARTIAL_LAST.diff'])
+            if return_faults:
+                inputs.extend(descriptor(root/name)for name in ['LEGACY_RETURN_FAULT_INPUT.json','LEGACY_RETURN_FAULT_INPUTS.json','RETURN_FAULT_FIXTURE.diff','RETURN_FAULT_MAILBOX.diff'])
         else:prepare(root,original=original)
-        binding=load(root/'LEGACY_INPUT.json');inputs.extend([descriptor(root/'LEGACY_INPUT.json'),binding['limits']])
+        binding_path=root/('LEGACY_RETURN_FAULT_INPUTS.json'if return_faults else'LEGACY_INPUT.json')
+        binding=load(binding_path);inputs.extend([descriptor(binding_path),binding['limits']])
         for row in binding['cases']:
             inputs.extend([row['stimulus'],row['rf_payload']]);inputs.extend(r['body']for r in row['frames'])
         for p in refs:inputs.append(descriptor(p))
@@ -135,21 +141,21 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
         original_infra=next(p for p in refs if 'axis_register_slice_0/hdl/axis_infrastructure_v1_1_vl_rfs.v'in str(p))
         assert duplicate[0].read_bytes()==original_infra.read_bytes()
         reference_sv=[p for p in reference_sv if p not in duplicate]
-        tb=root/'legacy_return_tb.sv'if return_tx else root/'legacy_control_tb.sv'if control else root/'legacy_duplex_tb.sv'if duplex else archive/'tests/rtl/legacy_rx_tb.sv'
+        tb=root/'legacy_return_faults_tb.sv'if return_faults else root/'legacy_return_tb.sv'if return_tx else root/'legacy_control_tb.sv'if control else root/'legacy_duplex_tb.sv'if duplex else archive/'tests/rtl/legacy_rx_tb.sv'
         sv=[*vendor,*reference_sv,*[rtl/name for name in ['control_udp_envelope.sv','control_rx_ingress.sv','control_frame_router.sv','shared_control_rx.sv','legacy_udp_demux.sv','legacy_udp_candidate.sv']],archive/'tests/rtl/isq_register_bfm.sv',tb]
         if not original:
             sv.extend([rtl/'packet_fragmentation_candidate.sv',rtl/'stream_manager_candidate.sv'])
         if duplex:sv.append(rtl/'stream_manager_cdc_candidate.sv')
         if control:
             sv.extend(rtl/name for name in ['axi_transaction_engine.sv','axi_transaction_mailbox.sv','fft_config_guard.sv','rxs1_register_frontend.sv'])
-            sv.append(archive/'tests/rtl/axi_mailbox_tb.sv')
+            sv.append(root/'fault_axi_mailbox_tb.sv'if return_faults else archive/'tests/rtl/axi_mailbox_tb.sv')
         if return_tx:
             sv.extend(rtl/name for name in ['rxm1_eth_egress.sv','control_reply_stream.sv','control_legacy_arbiter.sv','rxm1_mac_boundary.sv','legacy_return_mac_candidate.sv'])
             sv.extend([root/'control_reply_eth_egress.sv',root/'legacy_ps_eth_egress.sv'])
         inputs.extend(descriptor(p)for p in sv)
         include=[root/'work',original_infra.parent,root/'legacy_reference_archive/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/tests/integrated_S3/generated/fifo_CCD/hdl']
         group([('rtl_compile',[str(toolroot/'bin/xvlog'),'--sv',*[item for p in include for item in ['-i',str(p)]],*map(str,sv)])])
-        top='legacy_return_tb'if return_tx else'legacy_control_tb'if control else'legacy_duplex_tb'if duplex else'legacy_rx_tb'
+        top='legacy_return_faults_tb'if return_faults else'legacy_return_tb'if return_tx else'legacy_control_tb'if control else'legacy_duplex_tb'if duplex else'legacy_rx_tb'
         group([('elaborate',[str(toolroot/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot','legacy_rx_sim'])])
         kernel=descriptor(root/'work/xsim.dir/legacy_rx_sim/xsimk')
         if control:
@@ -167,7 +173,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
             inputs.extend(descriptor(p)for p in [*files,*[native/(name+'.h')for name in names],native/'control_transaction.c',native/'control_transaction.h',native/'legacy_ascii_candidate.h',host/'xil_io.h'])
             library=root/'legacy_control.so'
             group([('candidate_c_compile',common+['-Wall','-Wextra','-Werror','-Wconversion','-shared',*map(str,files),str(obj),'-o',str(library)])])
-            binary=descriptor(library);driver=root/'legacy_return_checks.py'if return_tx else archive/'tests/legacy_control_checks.py';wrapper=root/'CHECK.py'
+            binary=descriptor(library);driver=root/'legacy_return_fault_checks.py'if return_faults else root/'legacy_return_checks.py'if return_tx else archive/'tests/legacy_control_checks.py';wrapper=root/'CHECK.py'
             atomic_bytes(wrapper,('import sys,runpy\n'+f'sys.path[:0]={[str(archive/"src"),str(archive/"tests"),str(REPO)]!r}\n'+f'runpy.run_path({str(driver)!r},run_name="__main__")\n').encode())
             inputs.extend(descriptor(p)for p in [driver,wrapper])
         script=root/'simulate.tcl';atomic_bytes(script,b'run all\nquit\n');inputs.append(descriptor(script))
@@ -175,7 +181,7 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
         if control:stages.append(('control_actor',[str(python),str(wrapper),str(library),str(root)]))
         group(stages)
         assert 'RESULT PASS '+top in(root/'simulate/stdout').read_text()
-        analyze(root);oracle=descriptor(root/('LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json'if control else'LEGACY_DUPLEX_QA.json'if duplex else'LEGACY_RX_QA.json'));assert source_identity()==sources
+        analyze(root);oracle=descriptor(root/('LEGACY_RETURN_FAULT_QA.json'if return_faults else'LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json'if control else'LEGACY_DUPLEX_QA.json'if duplex else'LEGACY_RX_QA.json'));assert source_identity()==sources
     except BaseException as error:
         failure=f'{type(error).__name__}: {error}';stopped=stopped or (isinstance(error,(InterruptedError,SystemExit))and requested_stop(root,owner.epoch))
     finally:
@@ -184,10 +190,10 @@ def run(root,*,entry,started_ns,standby=False,original=False,mapping=False,duple
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json')if(root/'SOURCE_ARCHIVE.json').exists()else None,
             commands=commands,tools=tools,tool_support=support,compile_inputs=inputs,binary=binary,simulation_kernel=kernel,oracle=oracle,
             original_stream_manager=original,separate_component_mapping=mapping,duplex_constructed_return=duplex,cdc_mapping=cdc_mapping,owned_processes_after=owner.others(),hardware_accessed=False,rf_operations=0,
-            actual_c_actor_executed=control and(root/('LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),actual_firmware_or_dma_integrated=False,
-            actual_ascii_command_parser_executed=control and(root/('LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),
-            actual_router_fault_delivery_bound='OFFLINE_EVENT_IPC'if control and(root/('LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json')).exists()else False,
-            legacy_control_event_variant=control,digital_return_tx_variant=return_tx,p3_dcp_opened=False,new_fft_runs=0,new_cb_tb_crc_evaluations=0))
+            actual_c_actor_executed=control and(root/('LEGACY_RETURN_FAULT_NATIVE_QA.json'if return_faults else'LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),actual_firmware_or_dma_integrated=False,
+            actual_ascii_command_parser_executed=control and(root/('LEGACY_RETURN_FAULT_NATIVE_QA.json'if return_faults else'LEGACY_RETURN_NATIVE_QA.json'if return_tx else'LEGACY_CONTROL_NATIVE_QA.json')).exists(),
+            actual_router_fault_delivery_bound='OFFLINE_EVENT_IPC'if control and(root/('LEGACY_RETURN_FAULT_QA.json'if return_faults else'LEGACY_RETURN_QA.json'if return_tx else'LEGACY_CONTROL_QA.json')).exists()else False,
+            legacy_control_event_variant=control,digital_return_tx_variant=return_tx,return_fault_cancel_variant=return_faults,p3_dcp_opened=False,new_fft_runs=0,new_cb_tb_crc_evaluations=0))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()

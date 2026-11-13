@@ -1483,3 +1483,19 @@ New MAC/SM/C execution:9eventACKs/6freshPS/2freshHRE/1routerfault,127freshRTLcal
 | [Current590source full archive and original shared source preservation](../results/legacy_return_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 441573 | `2b8129d18a75bd053f52921015b3903df92fb8286f62923b57834ca6e70921e5` |
 | [Host096 complete612of612 current590source regression](../results/HOST_NETWORK_TESTS_096.json) | PASS | 252 | `cad3958804262beb594d334dbf39a7b5c76029bbb63564727450d17e54a17f12` |
 | [Return MAC C final evidence source process and physical scope audit](../results/LEGACY_RETURN_FINAL_AUDIT_001.json) | PASS_SAVED_ANALYSIS_OF_SAME_RUN_RETURN_MAC_C_COMPLETIONS | 97296 | `37dffc9cec150820d0c15919ab708d9c0a1ec1005dabbbc0a580161013e812da` |
+
+## Same-run return faults, late completion, C cancel and RX queue/MAC stall
+
+Five cases107wire/FCS,430freshcallbacks/4originalVHDLwrites; fault+TERM nohealthycredit, latecallback rejected, twoC-onlycancels keepstickyfault and account submittedTX once. RXqueuefault+79stall with postfault2PSwire replies. Faultreturn107input/88out/19buffered/6unaccepted and8/56byteMACpartial preserved. Compile001FAIL kept;002sevencommands0/PASS; originalanalysis25unstartedlabel corrected in newreadonlyanalysis002, no simulationrerun. Host097620/620/current595sources/847terminal. Actual FW/DMA/physicalclock/25ms/RF_STOP/RF notqualified. [Details](LEGACY_RETURN_FAULTS.md).
+
+| Evidence | Status/scope | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Return fault001 generated syntax compile failure no C or XSim](../results/legacy_return_faults_001/LEGACY_RX_RECEIPT.json) | FAILED | 86337 | `1b8283e7dd6cedcc986313386446eaa5982b244e76c23ad576e371a67886578a` |
+| [Return fault002 five same-run cases seven successful commands](../results/legacy_return_faults_002/LEGACY_RX_RECEIPT.json) | PASS | 99084 | `e24a829780c0b048b3868ea39dc5a616689e35b29c12d7963fd5a8d68df75e3a` |
+| [New430callbacks four originalVHDL writes and exact C fault cancel closure](../results/legacy_return_faults_002/LEGACY_RETURN_FAULT_NATIVE_QA.json) | PASS_SAME_RUN_FAULT_CANCEL_C_ACTOR | 407077 | `b94a981f23cd866d603292cde943a234ff94c3c9227c809a990d5e1ebb49ca59` |
+| [Same-run107wire and corrected accepted buffered unaccepted prefix analysis](../results/legacy_return_fault_saved_analysis_002/LEGACY_RETURN_FAULT_QA.json) | PASS_SAME_RUN_RETURN_FAULT_CANCEL_AND_RX_STALL | 94764 | `e9ec78e05dfc5053cd3a902f0eaabd2b957736cba79cacdc3492958b4165af30` |
+| [Execution and original analysis preserved with explicit classification correction](../results/legacy_return_fault_validation_001/ACCEPTED_EXECUTIONS.json) | PINNED | 1882 | `3628080dbbded25ccb6eb2e14e9ef561c01842758f5cfecb223969cafcdbb63d` |
+| [Exact saved fault analysis method archive binding](../results/legacy_return_fault_validation_001/SAVED_ANALYSIS_METHOD_BINDING.json) | PINNED | 828 | `45731a1ff42e76e0fb065f9058212653547b70e8fbe0e7dfa81e896f2b5f867e` |
+| [Current595source complete archive](../results/legacy_return_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 449008 | `0a2188b94cf632e6977a6ec83d3f1b9623cf3b282b7c77fdb052fd915e808f4f` |
+| [Host097 complete620of620 current595source regression](../results/HOST_NETWORK_TESTS_097.json) | PASS | 252 | `dc106d7730e81214ad551086a08465e6d5b2ee944ee783ae66745a25c945b713` |
+| [Fault cancel RXstall final source process immutable history audit](../results/LEGACY_RETURN_FAULT_FINAL_AUDIT_001.json) | PASS_RETURN_FAULT_CANCEL_AND_RX_STALL_OFFLINE | 104074 | `c709c57091238dd950b1a55e165d5756545f6f10bfed419ee28941cbf9027c25` |

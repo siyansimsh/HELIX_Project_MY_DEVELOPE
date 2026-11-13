@@ -1681,3 +1681,21 @@
 2026-11-14T03:21:56.819931+08:00 [20261114T032156_256ac221] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次MAC/ASCII/C事件已離線接通，接續返程TX completion與實際DMA/firmware；驗證索引 567 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T032156_256ac221/CHECKPOINT.json
 
 2026-11-14T03:32:53.130932+08:00 [20261114T033253_e6316b6b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T033253_e6316b6b/CHECKPOINT.json；Return001 concurrent static wait task failure and partial effects retained=FAILED；Return002 seven commands success but old analysis overassertion retained=FAILED；Fresh C return actor202callbacks two matching TXcomplete and clean seq2=PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；Saved analysis68FCS sixPS58SMtwoHRT with exact C bytes and owner=PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；Exact saved analysis method archived for future module edits=PINNED；Generator constants prepare driver prefix unchanged after execution002=EXACT_BYTES_IDENTICAL；Failed001 known two successful C AXI outputs with incomplete run scope=PARTIAL_EFFECTS_RETAINED_NOT_EXECUTION_PASS；Current590source full archive and original shared source preservation=PINNED；其餘 2 筆見本世代 checkpoint
+
+2026-11-14T03:33:50.750887+08:00 [20261114T033350_22d66c75] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T033350_22d66c75/CHECKPOINT.json
+
+2026-11-14T03:33:50.983512+08:00 [20261114T033350_45a932eb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T033350_45a932eb/CHECKPOINT.json
+
+2026-11-14T03:48:51.270394+08:00 [20261114T034851_ba513f93] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T034851_ba513f93/CHECKPOINT.json
+
+2026-11-14T03:48:59.356199+08:00 [20261114T034859_f24227f3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T034859_f24227f3/CHECKPOINT.json
+
+2026-11-14T03:48:59.832509+08:00 [20261114T034859_39f879dd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T034859_39f879dd/CHECKPOINT.json
+
+2026-11-14T03:49:17.240506+08:00 [20261114T034917_363ef4d4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T034917_363ef4d4/CHECKPOINT.json
+
+2026-11-14T03:50:07.388001+08:00 [20261114T035007_1c579798] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T035007_1c579798/CHECKPOINT.json
+
+2026-11-14T03:50:07.758580+08:00 [20261114T035007_f5380ad1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同次返程MAC與matching C TX completion已離線接通，接續fault/cancel/持續容量與實際firmware；驗證索引 577 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T035007_f5380ad1/CHECKPOINT.json
+
+2026-11-14T03:55:55.764370+08:00 [20261114T035555_94fda180] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：五個同次返程fault/cancel與RXstall案例已離線驗收，接續完整assembly及實際firmware整合；驗證索引 586 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T035555_94fda180/CHECKPOINT.json；Return fault001 generated syntax compile failure no C or XSim=FAILED；Return fault002 five same-run cases seven successful commands=PASS；New430callbacks four originalVHDL writes and exact C fault cancel closure=PASS_SAME_RUN_FAULT_CANCEL_C_ACTOR；Same-run107wire and corrected accepted buffered unaccepted prefix analysis=PASS_SAME_RUN_RETURN_FAULT_CANCEL_AND_RX_STALL；Execution and original analysis preserved with explicit classification correction=PINNED；Exact saved fault analysis method archive binding=PINNED；Current595source complete archive=PINNED；Host097 complete620of620 current595source regression=PASS；其餘 1 筆見本世代 checkpoint

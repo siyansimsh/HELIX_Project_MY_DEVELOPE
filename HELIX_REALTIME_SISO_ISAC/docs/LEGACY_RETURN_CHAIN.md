@@ -31,7 +31,7 @@ SM source tag1在此明確映射為RF port10001，serializer的USER error輸入�
 
 所有三個legacy model clocks在Host event IPC期間會暫停；獨立mailbox model跑C callbacks。TERM只代表數位MAC完成，不代表PHY、remote reception、CB/TB CRC或25ms。原readReg body仍使用Host device/send stubs；實際DMA實收長度／BSP／MMIO／cache／IRQ／buffer ownership／peer與firmware build/link尚未接。這輪沒有新完整FFT／decoder／CRC、synthesis、P3開檔、板卡、部署、NIC或RF操作。
 
-下一步驗證TX fault／late-completion／取消與C owner的組合及持續容量，再綁實際DMA／firmware和完整assembly clock/reset／CDC／PNR。Production12TB／25ms、continuous RF video／visualization／相干fan RD仍未完成。P3開檔額度0；新實板／RF仍須當次授權。
+後續[返程故障與取消驗收](LEGACY_RETURN_FAULTS.md)已補五個新bounded案例：107wire、430新callbacks／4原VHDL writes；同邊緣fault不creditTERM、late callback拒絕、兩個C取消時點sticky fault保持、RX queue fault＋79 MACstall通過。完整assembly OOC／實際DMA／firmware／持續容量與clock/reset／CDC／PNR仍待完成。Production12TB／25ms、continuous RF video／visualization／相干fan RD仍未完成。P3開檔額度0；新實板／RF仍須當次授權。
 
 ```sh
 HELIX_REALTIME_SISO_ISAC/scripts/test-legacy-return \
