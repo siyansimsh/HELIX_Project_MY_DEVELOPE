@@ -1,10 +1,11 @@
 """Synthesize the new guarded AXI128 entry using copied generated IP only."""
-import fcntl,re,subprocess,sys,time,shutil,json
+import fcntl,re,subprocess,sys,time
 from pathlib import Path
 from ..storage import PROJECT,REPO,load,checked,descriptor,atomic_json,atomic_bytes
 from ..checkpoint import source_identity
 from ..processes import process_identity,publish_terminal
 from ..runner import admit,requested_stop
+from .ip_copy import isolated_xci,verify_isolated_xci
 
 
 def run(root,*,entry,started_ns):
@@ -41,12 +42,11 @@ def run(root,*,entry,started_ns):
         owner.archive(sources);(root/'work').mkdir();archive=root/'source_archive'
         b=load(PROJECT/'results/ps_axi128_validation_001/ACCEPTED_IP.json');g=load(checked(b['generated']));pins.extend([b['receipt'],b['qa'],b['generated']])
         for pin in g['files']:checked(pin)
-        originals=[];copies=[]
+        originals=[];copies=[];copy_bindings=[]
         for module in ['helix_ps128_dw','helix_ps128_pc']:
-            xci=checked(g['cores'][module]['xci']);data=json.loads(xci.read_text(),strict=False)
-            assert data['ip_inst']['gen_directory']=='.'
-            destination=root/'ip_copy'/module;shutil.copytree(xci.parent,destination)
-            copies.append(destination/(module+'.xci'));originals.append(xci)
+            xci=checked(g['cores'][module]['xci']);destination=root/'ip_copy'/module/(module+'.xci')
+            binding=isolated_xci(xci,destination,root);copy_bindings.append(binding)
+            copies.append(destination);originals.append(xci);pins.extend([binding['original'],binding['preimage']])
         for f in [tool/'bin/vivado',tool/'bin/unwrapped/lnx64.o/vivado',Path(sys.executable).resolve()]:pins.append(descriptor(f))
         rtl=archive/'src/helix_isac/transport/rtl';files=[rtl/n for n in ['legacy_domain_reset_release.sv','ps_control_fabric.sv','axi_aperture_guard.sv','ps_axi128_entry.sv']]
         script=root/'synthesis.tcl'
@@ -68,11 +68,13 @@ def run(root,*,entry,started_ns):
             m=re.search(r'^\|\s*'+re.escape(label)+r'\*?\s*\|\s*([0-9.]+)\s*\|',utilization,re.M);assert m,label
             return int(float(m[1]))
         for pin in pins+inputs+g['files']:checked(pin)
+        copied_outputs=[verify_isolated_xci(binding,root) for binding in copy_bindings]
         assert source_identity()==sources
         atomic_json(root/'QA.json',dict(status='PASS_AXI128_ENTRY_OOC_RESOURCE_SYNTHESIS_PHYSICAL_UNQUALIFIED',
             clb_luts=used('CLB LUTs'),registers=used('CLB Registers'),blackboxes=0,bram=used('Block RAM Tile'),dsps=used('DSPs'),
             dcp=descriptor(root/'ENTRY.dcp'),timing=descriptor(root/'TIMING.rpt'),cdc=descriptor(root/'CDC.rpt'),utilization=descriptor(root/'UTILIZATION.rpt'),cells=descriptor(root/'CELLS.tsv'),
             original_ip_files_unchanged=True,test_only_base=0xb0020000,physical_base_assigned=False,formal_soc_mounted=False,
+            copied_ip_bindings=copy_bindings,copied_ip_outputs=copied_outputs,output_root_contained=True,
             downstream_axm_hwe_synthesized=False,physical_cdc_reset_io_or_timing_qualified=False,hardware_accessed=False,rf_operations=0))
     except BaseException as error:
         failure=f'{type(error).__name__}: {error}';stopped=stopped or isinstance(error,(SystemExit,InterruptedError)) and requested_stop(root,owner.epoch)

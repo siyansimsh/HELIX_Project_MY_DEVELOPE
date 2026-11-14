@@ -1773,3 +1773,14 @@ Generated-path correction: postcommit recovery found9 copied-FCG outputs under c
 |---|---|---:|---|
 | [Generated outputs23post hashes and9new archives](../results/ps_island_integrated_validation_001/GENERATED_PATH_DEVIATION_ROLLUP.json) | POST_HASHES_VERIFIED_PREIMAGES_NOT_FULLY_AVAILABLE | 16990 | `de2ae177d1a2ddd27f961d0ebd44a09aadae88a7c3a9ed8b7a171cde32eec6c2` |
 | [Corrected audit preserves generated path and timing gaps](../results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_002.json) | PASS_CONTROL_RESOURCE_MAPPING_OUTPUT_PATH_AND_TIMING_GAPS_RECORDED | 116640 | `feefa5c1532c154c8fb9f763dde337e396a225cabc87d88c4e7f4a4e30ded5f1` |
+
+Production-mount scoped CDC and copied-IP containment: new model constraints16x6.4ns,2932paths/747constants,13warnings retained; saved-analysis correction does not rewrite original FAILED. Actual3copied converters/34products stay in fresh results; no resynthesis, original P3 open, FFT/CRC or board/RF. Host118 new-test assumption failure retained; Host119779/779 current731source PASS.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Saved model bundle and FIFO warning analysis, original FAILED retained](../results/ps_mount_cdc_analysis_002/RECEIPT.json) | PASS_SAVED_MODEL_ANALYSIS_PHYSICAL_UNQUALIFIED | 103967 | `008d5e02b4ea0801eed3d7d46d368d9897ba6c85b82ebf680ecfc26d99b7a67c` |
+| [Three copied converters actual generation contained](../results/copied_converter_generation_001/RECEIPT.json) | PASS | 34014 | `4ece71527a648a1aa872b4a078ac8781c2aabe2711ab04885e568eda2a0c9568` |
+| [Host118779cases retained new alias evidence test failure](../results/HOST_NETWORK_TESTS_118.json) | FAIL | 374 | `430478795e8c09c0e4727c195cf6a3c83e59c26109e275888ff8356c25095bbb` |
+| [Host119779of779 current731source prepost](../results/HOST_NETWORK_TESTS_119.json) | PASS | 252 | `f217a19116da6f800e606a2fcedaca0d8a45143e4d904c283f1d4bc96fa7842d` |
+| [Current731source mount review and generation archive](../results/ps_mount_cdc_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 549474 | `5fbbc5ed02d19dbfe7446841d8149125c912615807631ecadefc7ee596fe798c` |
+| [Scoped model CDC and IP containment final audit](../results/PS_MOUNT_CDC_FINAL_AUDIT_001.json) | PASS_SCOPED_MODEL_REVIEW_AND_COPIED_IP_CONTAINMENT_PHYSICAL_PENDING | 117208 | `570648ebd00b914b80c71c08b643770f6768b2156a3b3c1cd2d42a1770318eda` |

@@ -1,6 +1,6 @@
 # Roadmap 與驗收狀態
 
-目前 [Transaction observed control](TRANSACTION_OBSERVED_CONTROL.md)完成同次actual RX/HRE→HDS→actual AXM→HWE/MAC：12requests／11HRE／10AXM／8正常＋1錯誤回覆／9FCS，722/722 Host；沒有保存request/AXM回應。下一步正式PS decode／clock bridge／ISQ1 target、realBSP／MMIO/IRQ／韌體，再處理physical／持續RF。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
+目前 [PS39 三目標完整控制鏈](PS_CONTROL_ISLAND.md)已通 11,507 callbacks／52 FCS；[mount model constraints／copied-IP review](PS_MOUNT_CDC_REVIEW.md)已取得實際 16 組 6.4 ns 約束與隔離輸出證據，13 個 CDC 警告保留。下一步 RXR payload／完整 FFT／共用 MAC、正式 SoC map/reset/IRQ 與 realBSP／完整韌體，再做 physical PNR；continuous RF／長時／25ms 仍未驗收。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
 
 先前 [Lifetime observed assembly](LIFETIME_OBSERVED_ASSEMBLY.md)已完成新gate/scoped model WNS+1.292與六wrapper案例；當時saved HRE/AXM缺口由上述階段補上。
 

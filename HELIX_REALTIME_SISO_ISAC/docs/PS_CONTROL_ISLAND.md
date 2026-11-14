@@ -26,7 +26,9 @@ Test map仍是明確的`0x00B0020000`、BASE_VALID預設false；原BD25MI／segm
 
 002只將新fixture的model request改為close後atomic rename，省去逐筆fsync；完整51筆正常control、DUT、C binary與600秒simulation group budget保持。Source／receipt仍封存，未宣告model傳遞的power-loss資格或實體25ms效能。Production `storage.atomic_bytes`與原fixtures未改。新stdout1146bytes、missing-file warnings0。
 
-## Mapped資源與尚未閉合的constraints
+## 原始 mapped 資源與後續 constraints review
+
+以下記錄原 synthesis／唯讀 review 的限制；後續 [有效 model constraints 與 copied-IP review](PS_MOUNT_CDC_REVIEW.md)已完成 16 組 6.4 ns／2,932 timed paths、13 個保留警告的逐項分類與三個 IP 的實際輸出 containment。原 FAILED 收據與生成偏離均保留，沒有重跑 synthesis 或完整控制模型；physical／SoC 資格仍未完成。
 
 `ps_island_mount_synth_001`在新root複製兩個PS IP與FCG converter XCI，初始copy的gen_directory改為本地；Vivado又將FCG copy改回相對路徑，9個generated files落在子專案根目錄`fft_cfg_ip.gen`。恢復檢查抓到這項偏離後，原位保留、另存SHA archive並加入精確ignore；原14項加本次9項共23個post hashes已核，preimages未完整取得。後續generation仍須修正輸出目錄控制，不能只改JSON gen_directory。Component parameters與所有原IP輸出SHA保持。新mount OOC為**9493LUT／21828FF／47.5BRAM／0DSP／0blackbox**。外部FFT slave／HWE／MAC不在此OOC內。
 
@@ -38,4 +40,4 @@ Test map仍是明確的`0x00B0020000`、BASE_VALID預設false；原BD25MI／segm
 
 ## 接續主線
 
-先完成新mount的有效model-clock CDC／bus-skew review，再將RXR1 payload／完整原FFT掛入同一個共用MAC／ownership組合，建立正式SoC candidate與明確address/reset／IRQ契約；接realBSP DMA/cache/MMIO、persistent static buffers、GIC/deferred IRQ／CPU abort與startup/main/linker，最後準備需當次授權的實板／長時／25ms／RF video／相干感測驗收。完整目標ACTIVE。
+有效 model-clock bundle／FIFO review 與 copied-IP containment 已由後續階段完成。接續將 RXR1 payload／完整原 FFT 掛入同一個共用 MAC／ownership 組合，建立正式 SoC candidate 與明確 address/reset／IRQ 契約；接 realBSP DMA/cache/MMIO、persistent static buffers、GIC/deferred IRQ／CPU abort 與 startup/main/linker，最後準備需當次授權的實板／長時／25ms／RF video／相干感測驗收。完整目標 ACTIVE。

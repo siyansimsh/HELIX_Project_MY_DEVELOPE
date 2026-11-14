@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Model-clock CDC review of the new production mount only; no P3 or hardware."""
+import time
+started_ns=time.monotonic_ns()
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.transport.ps_mount_cdc_review import run
+parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--receipt',type=Path,required=True)
+args=parser.parse_args();run(args.root,entry=Path(__file__),started_ns=started_ns,receipt=args.receipt)

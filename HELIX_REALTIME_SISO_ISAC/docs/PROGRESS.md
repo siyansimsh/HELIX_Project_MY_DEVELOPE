@@ -2117,3 +2117,23 @@
 2026-11-14T12:31:14.808204+08:00 [20261114T123114_7a7903dd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 745 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T123114_7a7903dd/CHECKPOINT.json
 
 2026-11-14T12:35:10.005614+08:00 [20261114T123510_f018a671] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 747 筆，新增/變更 2、移除 0。完整清單：../state/generations/20261114T123510_f018a671/CHECKPOINT.json；Generated outputs23post hashes and9new archives=POST_HASHES_VERIFIED_PREIMAGES_NOT_FULLY_AVAILABLE；Corrected audit preserves generated path and timing gaps=PASS_CONTROL_RESOURCE_MAPPING_OUTPUT_PATH_AND_TIMING_GAPS_RECORDED
+
+2026-11-14T12:35:41.011064+08:00 [20261114T123541_273e185e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 747 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T123541_273e185e/CHECKPOINT.json
+
+2026-11-14T12:35:41.234961+08:00 [20261114T123541_fc15e4f6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 747 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T123541_fc15e4f6/CHECKPOINT.json
+
+2026-11-14T12:47:55.976051+08:00 [20261114T124755_84483760] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 747 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T124755_84483760/CHECKPOINT.json
+
+2026-11-14T12:49:45.772675+08:00 [20261114T124945_08c63cc6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 747 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T124945_08c63cc6/CHECKPOINT.json
+
+2026-11-14T12:49:46.244152+08:00 [20261114T124946_ef63e434] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 747 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T124946_ef63e434/CHECKPOINT.json
+
+2026-11-14T12:52:36.556323+08:00 [20261114T125236_11b4b4a6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 751 筆，新增/變更 4、移除 0。完整清單：../state/generations/20261114T125236_11b4b4a6/CHECKPOINT.json；PS mount inventory001 Tcl help option failure retained=FAILED；PS mount actual mapped driver inventory002=PASS_MAPPING_PRESERVED_REPORTS_ONLY；PS mount review001 tool complete analysis FAILED=FAILED；Saved review warning expectation diagnosis=DIAGNOSED_FAILED_WARNING_EXPECTATION_REVIEW_PENDING
+
+2026-11-14T12:58:04.941441+08:00 [20261114T125804_2189d98d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 751 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T125804_2189d98d/CHECKPOINT.json
+
+2026-11-14T12:58:18.569694+08:00 [20261114T125818_dd480083] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 751 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T125818_dd480083/CHECKPOINT.json
+
+2026-11-14T12:58:19.055008+08:00 [20261114T125819_dee7fec2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 751 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T125819_dee7fec2/CHECKPOINT.json
+
+2026-11-14T13:04:43.822336+08:00 [20261114T130443_9bfab0de] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 757 筆，新增/變更 6、移除 0。完整清單：../state/generations/20261114T130443_9bfab0de/CHECKPOINT.json；Saved model bundle and FIFO warning analysis, original FAILED retained=PASS_SAVED_MODEL_ANALYSIS_PHYSICAL_UNQUALIFIED；Three copied converters actual generation contained=PASS；Host118779cases retained new alias evidence test failure=FAIL；Host119779of779 current731source prepost=PASS；Current731source mount review and generation archive=PINNED；Scoped model CDC and IP containment final audit=PASS_SCOPED_MODEL_REVIEW_AND_COPIED_IP_CONTAINMENT_PHYSICAL_PENDING

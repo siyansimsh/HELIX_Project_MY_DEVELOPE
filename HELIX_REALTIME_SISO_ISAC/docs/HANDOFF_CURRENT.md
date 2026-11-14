@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T12:35:10.005614+08:00；狀態：**ACTIVE**；generation：`20261114T123510_f018a671`。
+更新：2026-11-14T13:04:43.822336+08:00；狀態：**ACTIVE**；generation：`20261114T130443_9bfab0de`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
@@ -423,6 +423,9 @@
 - 新mount OOC9493LUT/21828FF/47.5BRAM/0DSP/0blackbox，copyIP gen_directory僅改新root且component params/原輸出SHA保持。Raw WNS+.076/WHS+.046/0FAIL/CDC37Info0Critical17Warning；own新DCP唯讀報告mapping不變、無resynth。發現10bus-skew為3003ns XPM missing-clock fallback（腳本synth後才create_clock），1197in380out無IO delay；resource mapping通過但model timing NOT_CLOSED。接續先修新DCP constraints，再合併RXR payload/fullFFT/sharedMAC、正式SoC/BSP/physical；完整目標ACTIVE。
 - PS39/production三target完整控制鏈以本機commit 25ff978574dfb940165e27ca9567c06fc4a626f7 保存19個reviewed child檔案，無push；11507callbacks/52FCS/ISQ全32word/Host769及mapped資源通過。3003ns fallback/17CDC warnings使model timing NOT_CLOSED；RXR payload/fullFFT/sharedMAC/SoC/BSP/physical與完整continuous目標ACTIVE。
 - Postcommit恢復guard發現9個FCG generated files落子專案根目錄fft_cfg_ip.gen；Vivado將copy gen_directory改回相對路徑，原component params/原IP輸出不變。9檔原位保留並另存SHA archive，精確gitignore只排除此generated目錄，未搬移/刪除或納入source commit；原14＋新9共23post hashes核對，preimages未完整保存，輸出root containment仍待修。Audit001與初次recovery failure原位保留，audit002補記偏離；RTL source724/Host769/1151terminal及既有控制PASS不變。
+- Generated-path correction以本機commit 49fccdc4d6ac34a87bd12dad709cea2433917142 保存7個ignore/docs/state檔案，9generated artifacts原位與SHA archive保持，23post hashes核對，無push；11507callbacks/52FCS/ISQ全32word/Host769及mapped資源通過。3003ns fallback/17CDC warnings使model timing NOT_CLOSED；RXR payload/fullFFT/sharedMAC/SoC/BSP/physical與完整continuous目標ACTIVE。
+- 使用者詢問現況後唯讀核對：SD-FEC/P3 query003已完成；最新新mount review001的Vivado rc0/runner rc1，分析第一失敗為預期CDC-15×12但實際另有FIFO Gray CDC-6×1。16bundles6.4ns、2932timed paths/747constants與mapping/INIT保存核對通過，不將整輪FAILED改為PASS；728source WIP未新Host回歸，最近Host117769/769限724source。無新工具/板卡/RF實驗，無owned程序；CURRENT已更新，保留原歷史。
+- 新mount有效model bundle/FIFO review與copied-IP containment完成：16x6.4ns/2932timed＋747constant/33receiving FF/13warnings全保留；8192Gray正常轉移含wrap已核，reset/physical未qualify。原review001 rc0但oracle FAILED保留，新saved analysis無重跑Vivado通過。實際三copied converters34products均在新root，原23posthash與舊escaped inventory不變；工具後核兩欄output dirs。Host118新alias測試誤假設source必跨hierarchy而1FAIL，119修成同source多dest後779/779/731source通過，原收據不改。新synthesis/FFT/CRC/C/A53/P3開檔/板卡/RF均0；完整continuous目標ACTIVE，下一步RXR payload/fullFFT/sharedMAC/PS控制同一top整合。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1173,6 +1176,16 @@
 - Partial first attempt agent stop classification retained：RETAINED_PARTIAL_AGENT_STOP_FOR_TRANSPORT_REVISION；`results/ps_island_integrated_validation_001/STOPPED_ATTEMPT.json`
 - Generated outputs23post hashes and9new archives：POST_HASHES_VERIFIED_PREIMAGES_NOT_FULLY_AVAILABLE；`results/ps_island_integrated_validation_001/GENERATED_PATH_DEVIATION_ROLLUP.json`
 - Corrected audit preserves generated path and timing gaps：PASS_CONTROL_RESOURCE_MAPPING_OUTPUT_PATH_AND_TIMING_GAPS_RECORDED；`results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_002.json`
+- PS mount inventory001 Tcl help option failure retained：FAILED；`results/ps_mount_cdc_inventory_001/RECEIPT.json`
+- PS mount actual mapped driver inventory002：PASS_MAPPING_PRESERVED_REPORTS_ONLY；`results/ps_mount_cdc_inventory_002/RECEIPT.json`
+- PS mount review001 tool complete analysis FAILED：FAILED；`results/ps_mount_cdc_review_001/RECEIPT.json`
+- Saved review warning expectation diagnosis：DIAGNOSED_FAILED_WARNING_EXPECTATION_REVIEW_PENDING；`results/ps_mount_cdc_validation_001/STATUS_DIAGNOSIS_001.json`
+- Saved model bundle and FIFO warning analysis, original FAILED retained：PASS_SAVED_MODEL_ANALYSIS_PHYSICAL_UNQUALIFIED；`results/ps_mount_cdc_analysis_002/RECEIPT.json`
+- Three copied converters actual generation contained：PASS；`results/copied_converter_generation_001/RECEIPT.json`
+- Host118779cases retained new alias evidence test failure：FAIL；`results/HOST_NETWORK_TESTS_118.json`
+- Host119779of779 current731source prepost：PASS；`results/HOST_NETWORK_TESTS_119.json`
+- Current731source mount review and generation archive：PINNED；`results/ps_mount_cdc_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Scoped model CDC and IP containment final audit：PASS_SCOPED_MODEL_REVIEW_AND_COPIED_IP_CONTAINMENT_PHYSICAL_PENDING；`results/PS_MOUNT_CDC_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1233,8 +1246,10 @@
 - 原五lifetime cases110wire/505callbacks/5writes及guard units保持；後續domain-local reset、OOC與限定model timing已完成，新cold兩profiles68wire/202callbacks已驗。1052registry已終止、Host111722/722、682source，原FAIL/partial保留。實體IRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
 - PS39 production三target完整控制鏈11507callbacks/52FCS/ISQ全32word返程已驗；新mount資源9493LUT21828FF47.5BRAM，但10bus-skew3003ns fallback/17CDC warnings/1197in380out無IOdelay使model/physical timing未閉合。RXR payload/fullFFT/sharedMAC、正式SoC/base/reset/IRQ、BSP/firmware/25ms/RF仍未完成。
 - FCG copied-IP generation曾重寫gen_directory，9outputs落child根目錄而非results。原位/封存SHA已保留並精確ignore；23generated post hashes核對，preimages UNKNOWN。後續需驗證Vivado實際output location控制，不把JSON初始值當結果。
+- 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
+- 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 
-下一個安全動作：針對新ps_island_mount_synth_001/MOUNT.dcp與已保存own-DCP reports修正model clocks/XPM fallback constraint建立順序，逐bundle實際source bits核有效max-delay/bus-skew與17FIFO CDC warnings，不重跑已通的完整控制模型。再把RXR1 payload及完整原FFT掛入同一MAC/ownership，建立正式SoC BD/base/reset/USER政策/IRQ契約，補realBSP static buffers/DMA/cache/MMIO/GIC/deferred IRQ/abort/startup/main/linker與physical PNR。就緒後才提出有界實板25ms/長時/RF video/sensing驗證；原P3開檔額度0，新板卡/部署/RF/接線須當次明確授權。 未來再generate FCG IP前，先修正並驗證實際output root containment；9個escaped generated outputs保留於原位及SHA archive。
+下一個安全動作：先盤點既有full FFT/RXR1/MAC與PS39控制top的實際ports/ownership，將完整RXR payload與原FFT接入同一MAC仲裁及Host控制組合，使用新的隔離root做同次資料與控制模型驗證；IP副本沿用已驗證的雙欄輸出containment helper。接續正式SoC map/reset/IRQ/USER政策、realBSP完整firmware與physical PNR；長時/25ms/RF video/sensing另需當次實板授權。原P3開檔額度0，不重跑既有通過批次。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
