@@ -1,6 +1,6 @@
 # 128-bit PS 轉換與完整位址 guard
 
-`ps_axi128_entry.sv`把vendor AXI128 downsizer、完整AXI4→AXI-Lite converter、40-bit aperture guard與既有PS/control CDC fabric串接。`ps_axi128_001`六個XSim案例使用實際vendor precompiled models與AXM／HWE CSR通過；尚未把這個128-bit入口接回完整RX/HDS/MAC模型或正式SoC。
+`ps_axi128_entry.sv`把vendor AXI128 downsizer、完整AXI4→AXI-Lite converter、40-bit aperture guard與既有PS/control CDC fabric串接。`ps_axi128_001`六個XSim案例使用實際vendor precompiled models與AXM／HWE CSR通過；完整同次RX/HDS/MAC模型的後續驗證另見[PS_AXI128_INTEGRATED](PS_AXI128_INTEGRATED.md)，正式SoC仍未完成。
 
 ## 參考介面與產生方式
 

@@ -1717,3 +1717,19 @@ Six actual CSR cases; 33source requests/32complete+1explicit reset-abort; 12B/24
 | [Host114745of745 current704source prepost](../results/HOST_NETWORK_TESTS_114.json) | PASS | 252 | `def38dd6ce3894c92ac22dad459b7548aec373ef8283807a75a0b06bcd55a412` |
 | [Current704source AXI128 entry archive](../results/ps_axi128_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 526639 | `58ad5c2ff54559723cf575108059e3fece617af049b11a84e400db2f760c42be` |
 | [AXI128 source history and scope final audit](../results/PS_AXI128_FINAL_AUDIT_001.json) | PASS_AXI128_VENDOR_GUARDED_CSR_ENTRY_PHYSICAL_UNQUALIFIED | 112797 | `1fcb71ac72579e7225a6ae6f82dff12099feecfec0370a67da6d72b7287c3e4c` |
+
+## Same-run vendor AXI128 RX HDS MAC control chain
+
+2348 actual C callbacks/2375 IPC commands; P128/Lite40/target12 projection and FFFF-to-0000 ID roundtrip. 8 normal controls plus 1 error reply form 9 complete FCS frames. Read-only IPC probe component stop checked separately; first wildcard elaboration failure retained. Host115753/753; no new IP/C/A53/synthesis/P3/board/RF. Formal SoC, real BSP/GIC, physical timing and continuous RF pending. [Details](PS_AXI128_INTEGRATED.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Same-run vendor AXI128 RX HDS MAC execution](../results/ps_axi128_integrated_001/RECEIPT.json) | PASS | 151832 | `c4e4c30a332293b6c5a3aa970b046b4f9e897829220b9a02e648b754ec373dfc` |
+| [Actual2348 vendor AXI128 callback projection and nine FCS](../results/ps_axi128_integrated_001/PS_AXI128_INTEGRATED_QA.json) | PASS_SAME_RUN_RX_HDS_VENDOR_AXI128_LITE_CSR_HWE_MAC | 648071 | `3f87cf36b98e46a013f2cc46926e7fe4da9286a7444ff9fcd952b06215f9a26a` |
+| [Same-run native control ownership and return bytes](../results/ps_axi128_integrated_001/TRANSACTION_OBSERVED_NATIVE_QA.json) | PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK | 2472700 | `ca04700c21dbc8279bb45ac366f2311de852f8cf719d0872aa3a39b1996e00b4` |
+| [Isolated file probe pending stop execution](../results/request_file_probe_002/RECEIPT.json) | PASS | 6933 | `53e6487fd70d86dd4ec2854c0fb10eb559e1b12c1205ab1d6557da688db7723b` |
+| [File probe absent wrong matching serial and pending stop](../results/request_file_probe_002/QA.json) | PASS_REQUEST_PROBE_ABSENT_WRONG_MATCHING_AND_PENDING_STOP | 1023 | `4bfda17c30ec7ceceef47242668f8c907698a780ccd725e73a9bce2c0d10afb1` |
+| [Retained vendor IP and precompiled library identities](../results/ps_axi128_integrated_001/RETAINED_VENDOR_IP.json) | PINNED | 1072 | `3e7ded29c2652b051b4075a743dc7caec2be3bf6ec2ca1be0fe6b42d58f5df73` |
+| [Host115753of753 current710source prepost](../results/HOST_NETWORK_TESTS_115.json) | PASS | 252 | `a45514e9fb2e3916f6607134eb5057b3a0465bf41118244bc7415cdb3c02143b` |
+| [Current710source full AXI128 control archive](../results/ps_axi128_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 538970 | `0e428a68f815aaa7eeca0e5af631a0ea43031a16f0169491e02f6c3d101d44de` |
+| [Full AXI128 source history process and scope audit](../results/PS_AXI128_INTEGRATED_FINAL_AUDIT_001.json) | PASS_SAME_RUN_VENDOR_AXI128_RX_HDS_MAC_PHYSICAL_UNQUALIFIED | 112536 | `6d95e8b8f8b4f7a5585b7bed56ea2568a3806e0a133f54a7328a99a77878d8a8` |

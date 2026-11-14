@@ -85,3 +85,5 @@
 - PS control integration：[十八case reset cone與2348筆同次PS握手](PS_CONTROL_INTEGRATED.md)完成；局部OOC WNS+5.035/0FAIL，舊-0.153模型路徑已移除，無自訂cut。接續128-bit轉換／正式map與SoC mount／realBSP，physical/RF仍未驗收。
 
 - PS AXI128 entry：[vendor conversion／guard／actual CSR](PS_AXI128_ENTRY.md)六case與saved-trace analysis完成；局部OOC WNS+4.981/0FAIL。33source requests含1explicit reset-abort，test map非實體；接續完整HDS/MAC鏈、正式SoC／BSP／IRQ。
+
+- AXI128 full model：[2348筆同次vendor128/Lite/target/RX HDS MAC](PS_AXI128_INTEGRATED.md)完成，ID wrap與immutable readback/ACK保持；IPC probe及其pending stop另存。接續正式sideband/map/reset/SoC三target island與BSP/IRQ/firmware，不代表physical或RF資格。

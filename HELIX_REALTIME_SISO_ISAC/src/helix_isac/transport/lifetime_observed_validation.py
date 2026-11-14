@@ -12,8 +12,9 @@ from ..processes import process_identity,publish_terminal
 from ..runner import admit,requested_stop
 
 
-def run(root,*,entry,started_ns,standby=False,joint=False,fabric=False):
+def run(root,*,entry,started_ns,standby=False,joint=False,fabric=False,axi128=False):
     if fabric and not joint:raise ValueError('PS fabric requires the fresh joint transaction path')
+    if axi128 and not fabric:raise ValueError('PS AXI128 requires the PS fabric path')
     root=root.resolve();owner=admit(root,entry,started_ns=started_ns)
     if standby:owner.standby()
     sources=source_identity();commands=[];pins=[];inputs=[];failure=None;stopped=False
@@ -67,6 +68,8 @@ def run(root,*,entry,started_ns,standby=False,joint=False,fabric=False):
         def argv(name):
             row=next(r for r in old['commands'] if r['name']==name);pins.append(row['command']);return load(checked(row['command']))['argv']
         vhdl=[copy_input(p) for p in argv('vhdl_compile')[1:] if p.endswith('.vhd')]
+        if axi128:
+            probe=archive/'tests/rtl/request_file_probe.vhd';vhdl.append(probe);inputs.append(descriptor(probe))
         oldargs=argv('rtl_compile');include=[]
         for i,arg in enumerate(oldargs):
             if arg=='-i':
@@ -77,9 +80,22 @@ def run(root,*,entry,started_ns,standby=False,joint=False,fabric=False):
                 include.extend(['-i',str(target)])
         sv=[copy_input(p) for p in oldargs[1:] if p.endswith(('.sv','.v')) and not Path(p).name.endswith(('_tb.sv','_units.sv'))]
         sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['hrt_wire_event_csr.sv','legacy_lifetime_observed_assembly.sv'])
-        sv.append(archive/'tests/rtl'/('ps_control_integrated_tb.sv' if fabric else 'transaction_observed_tb.sv' if joint else 'lifetime_observed_tb.sv'))
+        sv.append(archive/'tests/rtl'/('ps_axi128_integrated_tb.sv' if axi128 else 'ps_control_integrated_tb.sv' if fabric else 'transaction_observed_tb.sv' if joint else 'lifetime_observed_tb.sv'))
         if joint:sv.append(archive/'tests/rtl/axi_mailbox_tb.sv')
-        if fabric:sv.extend([archive/'tests/rtl/ps_control_bfm.sv',archive/'src/helix_isac/transport/rtl/ps_control_fabric.sv'])
+        if fabric:sv.extend([archive/'tests/rtl'/('ps_axi128_bfm.sv' if axi128 else 'ps_control_bfm.sv'),archive/'src/helix_isac/transport/rtl/ps_control_fabric.sv'])
+        libraries=[]
+        if axi128:
+            binding=load(PROJECT/'results/ps_axi128_validation_001/ACCEPTED_IP.json');generated=load(checked(binding['generated']))
+            pins.extend([binding['receipt'],binding['qa'],binding['generated']])
+            for pin in generated['files']:checked(pin)
+            libpin=descriptor(PROJECT/'results/ps_axi128_001/PRECOMPILED_LIBRARIES.json');pins.append(libpin)
+            lib=load(checked(libpin));libraries=lib['libraries'];pins.extend(lib['files'])
+            for module in ['helix_ps128_dw','helix_ps128_pc']:
+                xci=checked(generated['cores'][module]['xci']);origin=xci.parent/'sim'/(module+'.v')
+                pin=next(row for row in generated['files'] if row['path']==str(origin));checked(pin);pins.append(pin)
+                target=root/'vendor_reference'/(module+'.v');atomic_bytes(target,origin.read_bytes());sv.append(target)
+            sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['axi_aperture_guard.sv','ps_axi128_entry.sv'])
+            atomic_json(root/'RETAINED_VENDOR_IP.json',dict(generation=binding,libraries=libpin,new_ip_generation_runs=0))
         inputs.extend(descriptor(p) for p in sv)
         from .control_rx_ingress import frame,xgmii
         payload=b'LEGACY_PS_LIFETIME'+bytes(64-len(b'LEGACY_PS_LIFETIME'));wire=frame(payload);words=xgmii(wire)
@@ -104,16 +120,21 @@ def run(root,*,entry,started_ns,standby=False,joint=False,fabric=False):
         atomic_json(root/'RETAINED_C_AND_A53.json',dict(status='CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT',receipt=cpin,binary=c['binary'],a53=a53,
             previous_15_cases=descriptor(croot/'LEGACY_HDS_CURRENT_QA.json'),a53_symbols=descriptor(croot/'A53_OBSERVED_SYMBOLS.json')))
         actor=archive/'tests'/('transaction_observed_checks.py' if joint else 'lifetime_observed_checks.py');inputs.append(descriptor(actor))
-        top='ps_control_integrated_tb' if fabric else 'transaction_observed_tb' if joint else 'lifetime_observed_tb'
+        top='ps_axi128_integrated_tb' if axi128 else 'ps_control_integrated_tb' if fabric else 'transaction_observed_tb' if joint else 'lifetime_observed_tb'
         group([('vhdl_compile',[str(tools/'bin/xvhdl'),'--2008',*map(str,vhdl)])])
         group([('rtl_compile',[str(tools/'bin/xvlog'),'--sv',*include,*map(str,sv)])])
-        group([('elaborate',[str(tools/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot','lifetime_observed_sim'])])
+        extra=[]
+        for name in libraries:extra.extend(['-L',name])
+        group([('elaborate',[str(tools/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'-L','unisims_ver','work.'+top,'work.glbl','--snapshot','lifetime_observed_sim'])])
         pins.append(descriptor(root/'work/xsim.dir/lifetime_observed_sim/xsimk'))
         script=root/'simulate.tcl';atomic_bytes(script,b'run all\nquit\n');inputs.append(descriptor(script))
         env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(archive/'src'),str(archive/'tests'),str(REPO)]))
         group([('simulate',[str(tools/'bin/xsim'),'lifetime_observed_sim','--tclbatch',str(script)]),('c_actor',[str(python),str(actor),str(root)])],env=env)
         assert 'RESULT PASS '+top in (root/'simulate/stdout').read_text()
-        if fabric:
+        if axi128:
+            from .ps_axi128_integrated import analyze
+            analyze(root)
+        elif fabric:
             from .ps_control_integrated import analyze
             analyze(root)
         elif joint:
@@ -129,13 +150,13 @@ def run(root,*,entry,started_ns,standby=False,joint=False,fabric=False):
         atomic_json(root/'RECEIPT.json',dict(schema='HELIX_TRANSACTION_OBSERVED_VALIDATION_V1' if joint else 'HELIX_LIFETIME_OBSERVED_VALIDATION_V1',status=status,failure=failure,
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             commands=commands,pins=pins,compile_inputs=inputs,source_count=len(sources),owned_processes_after=owner.others(),
-            fresh_full_lifetime_assembly=True,joint_control_transaction=joint,ps_control_fabric_integrated=fabric,new_c_builds=0,new_a53_builds=0,new_synthesis_runs=0,new_fft_runs=0,new_cb_tb_crc_evaluations=0,
+            fresh_full_lifetime_assembly=True,joint_control_transaction=joint,ps_control_fabric_integrated=fabric,ps_axi128_integrated=axi128,new_ip_generation_runs=0,new_c_builds=0,new_a53_builds=0,new_synthesis_runs=0,new_fft_runs=0,new_cb_tb_crc_evaluations=0,
             p3_dcp_opened=False,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure:
-            publication='ps_control_integrated_validation_001' if fabric else 'transaction_observed_validation_001' if joint else 'lifetime_observed_validation_001'
+            publication='ps_axi128_integrated_validation_001' if axi128 else 'ps_control_integrated_validation_001' if fabric else 'transaction_observed_validation_001' if joint else 'lifetime_observed_validation_001'
             prefix='TRANSACTION_OBSERVED' if joint else 'LIFETIME_OBSERVED'
             atomic_json(PROJECT/'results'/publication/'ACCEPTED_EXECUTION.json',dict(status='ACCEPTED_FRESH_JOINT_TRANSACTION' if joint else 'ACCEPTED_FULL_LIFETIME_OBSERVED',
-                receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/('PS_CONTROL_INTEGRATED_QA.json' if fabric else prefix+'_QA.json')),native=descriptor(root/(prefix+'_NATIVE_QA.json')),retained=descriptor(root/'RETAINED_C_AND_A53.json')))
+                receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/('PS_AXI128_INTEGRATED_QA.json' if axi128 else 'PS_CONTROL_INTEGRATED_QA.json' if fabric else prefix+'_QA.json')),native=descriptor(root/(prefix+'_NATIVE_QA.json')),retained=descriptor(root/'RETAINED_C_AND_A53.json')))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()
