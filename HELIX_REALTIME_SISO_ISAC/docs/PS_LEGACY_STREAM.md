@@ -41,3 +41,5 @@ Runner 封存目前來源、retained vendor libraries、原 C inputs／binary �
 三 domain 的 raw reset 仍由原 lifetime guard 判定，新增部分使用 registered reset launch 與 UDP／RF local two-edge release。正常 cold reset 已執行；**新 wrapper 的 warm reset／stopped-clock／fault matrix、aggregate legacy faults／IRQ、新頂層 OOC／mapped INIT／CDC／PNR 尚未驗收**。不能將舊 wrapper 的資格套用到這個組合。
 
 DMA／cache／MMIO／中斷仍為 Host models，SM AXI 為 BFM，沒有 target firmware／BOOT／實板證據。Model clocks 與 file IPC 不證明 physical25ms、連續吞吐、RF timing 或相干性。下一步先整合 fault／IRQ與完整 reset matrix，再進行正式 SoC／BSP／firmware 與新頂層 physical review。
+
+後續 [platform fault fence與PS bank](PLATFORM_FAULT.md) 已以7個完整頂層案例核對 reset／停鐘後的pending HRT失敗與完成prefix保留，另10個guard units；PS-domain IRQ／bank可交給原C actor停止。仍非實體CSR/GIC/DMA/RF_STOP，PS/control reset與protocol fault矩陣、SoC/BSP/physical/continuous目標待完成。

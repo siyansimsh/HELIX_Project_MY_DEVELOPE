@@ -118,3 +118,5 @@ PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-ca
 [PS39＋production三target完整控制鏈](docs/PS_CONTROL_ISLAND.md)已通11507callbacks／51正常＋1errorreply／52FCS，整個ISQ1 bank經32fresh HRC/HRA回傳。新mount OOC資源已得；3003ns vendor fallback與17CDC warnings仍待有效model-clock review，未掛正式SoC或RF。
 
 最新 legacy 整合：[完整 legacy streams 與原 C／full FFT／單 MAC 同次模型](docs/PS_LEGACY_STREAM.md) 已通過 `ps_legacy_stream_004`，ARP1／PS1／SM return2取代任意背景封包，完成 prefix仍為8／4／12。正式 SoC／BSP／fault IRQ／physical／continuous RF目標尚未完成。
+
+後續 [platform fault fence與PS bank](docs/PLATFORM_FAULT.md) 已以7個完整頂層案例核對 reset／停鐘後的pending HRT失敗與完成prefix保留，另10個guard units；PS-domain IRQ／bank可交給原C actor停止。仍非實體CSR/GIC/DMA/RF_STOP，PS/control reset與protocol fault矩陣、SoC/BSP/physical/continuous目標待完成。

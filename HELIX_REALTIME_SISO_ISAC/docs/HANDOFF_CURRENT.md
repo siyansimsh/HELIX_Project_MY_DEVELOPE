@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T14:23:06.039047+08:00；狀態：**ACTIVE**；generation：`20261114T142306_9e214a37`。
+更新：2026-11-14T14:51:05.096847+08:00；狀態：**ACTIVE**；generation：`20261114T145105_1d2c89c0`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy/原C/fullFFT/單MAC加入platform fault IRQ/bank與有界停止矩陣；接續完整fault matrix、正式SoC/BSP/firmware與physical整合
 
 已完成：
 
@@ -432,6 +432,8 @@
 - Retained C同次閉環完成：8fresh actual MAC HRC/HRE→原C/HDS/AXM/HWE→C產生HRT/同MAC TERM；11437PS/11457IPC/137targets(129direct C backend＋8HRC)。完整FFT12180selected、一grid97440B同tap、24FCS/owner8,4,12/STOP12/HWE退休8正確；job6於input9460未完時退休，job7與RXR drain重疊。24word readback/ACK owner-state與trace256保持，無prebuilt reply。Native742/probe743/current744/Host795分開sealed；probe001 wildcard elab失敗保留，002零clock/pending stop通過，非user pause。Audit001誤把capture executable和control C.so相較，原方法/failure保留後修正，兩者SHA都未變，無model重跑。新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0；legacy/SoC/BSP/OOC/CDC/PNR/continuous仍ACTIVE。
 - 原C與fullFFT/RXR/單MAC同次閉環以本機commit 52484566f7d60394aca375c60830654b09b0c2dc保存17個child檔案，無push。744source/Host795/8fresh HRC-HRE-C-HRT/11437PS/137targets/97440B/24FCS與completion8,4,12已核。C.so955738b5與capture executable84176d9f分開保持；probe局部stop非user pause。Legacy/platform/OOC/CDC/PNR/physical/continuous目標仍ACTIVE。
 - 完整legacy engines已接同top原C/fullFFT/RXR/單MAC：fresh ARP1、實收ASCII→原C parser→PS四byte回覆1、SM return2，upload/return各32words；24FCS/owner8,4,12/STOP12/HWE8/97440B同tap。PS讀值是Host stub、SM AXI是BFM。11437PS/11463IPC/137targets；legacy完成inputs457/selected0，C6/7仍與FFT/RXR重疊。Native748/current749/Host800分開sealed。早期001準備與002/003compile失敗未跑FFT；audit001可變checkpoint pointer用同SHA凍結generation更正，無模型重跑。原core/三種binary/80shared/歷史6/protected3/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。新wrapper reset fault/aggregate IRQ/OOC/CDC/SoC/BSP/physical/continuous仍ACTIVE。
+- 完整legacy streams與原C/fullFFT/RXR/單MAC同次正常流量以本機commit 0d3168acc5908d973edf60918713c8d13a0e00ba保存17個child檔案，無push。749source/Host800/native748/8HRC/1PS/32word雙向SM/24FCS/97440B同tap，owner8,4,12；三種binary角色分開。Warm-reset/fault matrix/aggregate IRQ/SoC/BSP/OOC/CDC/PNR/physical/continuous仍ACTIVE。
+- Platform fault整合已通：新wrapper沿用原legacy/fullFFT/PS/RXR/單MAC，sticky category/三raw reset→registered fence、PS IRQ與一次性post-fence448bit bank。10guard units＋7full-top lifetimes：partial/queued/TERM與停UDP/RF/PS；14正常C completed＋7pending失敗，C/HCT pending0但HWE fault/pending1保留，不可稱清空；原hds_stop無新PS callbacks，late success不加成功。Case0正常prefix仍8/4/12、97440B同tap/24FCS，9th1beat遇reset保留prefix；normal_review同次非新FFT。Pending backend tag逐TARGET核對。Fulltop755/unit753/current756/Host806分開sealed，1252terminal/owned0；entry首次拒絕、unit001 glbl elab失敗保留，無已通模型重跑。三binary/80shared/歷史6/protected3/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。PS/control/protocol全矩陣、formal CSR/GIC/DMA、SoC/BSP/OOC/CDC/PNR/physical/continuous仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1220,6 +1222,22 @@
 - Audit001 mutable checkpoint pointer correction via exact frozen generation：FAILED_AUDIT_METHOD_MUTABLE_CHECKPOINT_POINTER；`results/ps_legacy_stream_validation_001/AUDIT_FAILURE_001.json`
 - Current749source full legacy stream integration archive：PINNED；`results/ps_legacy_stream_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Full legacy retained C full FFT same MAC final scope audit：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_PLATFORM_PENDING；`results/PS_LEGACY_STREAM_FINAL_AUDIT_001.json`
+- Ten platform fault fence category reset and clock units：PASS；`results/platform_fault_units_002/RECEIPT.json`
+- Fault units IRQ before bank immutable snapshot and two edge RF release：PASS_TEN_PLATFORM_FAULT_FENCE_UNITS；`results/platform_fault_units_002/QA.json`
+- Fault unit001 glbl elaboration failure no simulation retained：FAILED；`results/platform_fault_units_001/RECEIPT.json`
+- New entry admission rejection before registry registration retained：REJECTED_UNREGISTERED_ENTRY；`results/ps_fault_validation_001/ADMISSION_FAILURE_001.json`
+- Full top pending C fault case0：PASS；`results/platform_fault_case0_001/RECEIPT.json`
+- Full top pending C fault case1：PASS；`results/platform_fault_case1_001/RECEIPT.json`
+- Full top pending C fault case2：PASS；`results/platform_fault_case2_001/RECEIPT.json`
+- Full top pending C fault case3：PASS；`results/platform_fault_case3_001/RECEIPT.json`
+- Full top pending C fault case4：PASS；`results/platform_fault_case4_001/RECEIPT.json`
+- Full top pending C fault case5：PASS；`results/platform_fault_case5_001/RECEIPT.json`
+- Full top pending C fault case6：PASS；`results/platform_fault_case6_001/RECEIPT.json`
+- Same-run frozen normal prefix full FFT legacy and 24 MAC FCS：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；`results/platform_fault_case0_001/normal_review/QA.json`
+- Sequential fresh lifetime matrix no passed case rerun：PASS_SIX_ADDITIONAL_LIFETIMES；`results/ps_fault_validation_001/MATRIX_RECEIPT.json`
+- Host123806of806 current756source prepost：PASS；`results/HOST_NETWORK_TESTS_123.json`
+- Current756source platform fault integration archive：PINNED；`results/ps_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Bounded full top fault reset deferred C final scope audit：PASS_BOUNDED_FULL_TOP_FAULT_RESET_DEFERRED_C_PLATFORM_PENDING；`results/PS_FAULT_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1282,10 +1300,10 @@
 - FCG copied-IP generation曾重寫gen_directory，9outputs落child根目錄而非results。原位/封存SHA已保留並精確ignore；23generated post hashes核對，preimages UNKNOWN。後續需驗證Vivado實際output location控制，不把JSON初始值當結果。
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
-- ps_data_mac_island先前僅PS BFM的限制已由native001與ps_legacy_stream004正常同次模型推進：原C dispatcher/HDS及完整legacy engines已接。新wrapper reset/fault/aggregate IRQ、SoC/BSP/target firmware與OOC/mapped INIT/CDC/PNR/physical/25ms/continuous資格仍未完成。歷史失敗原位保留。
-- 歷史native001的8HRC/一grid與目前legacy004的8HRC/一PS/雙向32word SM是不同sealed executions；目前正常legacy流量已接回同MAC。129個RXR操作仍直呼同C AXM backend，非129個HRC。Native748/current749 identities分開；完整fault matrix/target firmware/physical仍未qualified。
+- ps_fault_data_mac_island已在原legacy/fullFFT/PS/RXR/單MAC上加入sticky aggregate categories/fence/PS IRQ/atomic post-fence bank。10guard units與7raw-reset/stopped-clock full-top cases通過，原C actor依同次IRQ/bank停止pending HRT，無新PS callbacks。PS/control reset/protocol fault全矩陣、formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
+- 不同sealed execution不可混寫：歷史native001、legacy004正常模型、目前fault cases0..6的正常與失敗prefix各保留。Case0正常8/4/12與97440B同tap，另9th HRT失敗；C/HCT pending0但HWE fault/pending1保留。Fulltop755/unit753/current756身份分開；bank非BOOT identity/physical CSR，完整continuous目標ACTIVE。
 
-下一個安全動作：先整合新legacy wrapper的aggregate fault/IRQ與cold/warm/stopped-clock reset矩陣，保留三路owner已完成prefix及未完成交易身份；接續正式SoC BD/SM AXI CDC、BSP/完整firmware與新top OOC/mapped INIT/CDC/PNR，再準備有界實板驗證。原P3開檔額度0；新板卡/RF須當次授權。
+下一個安全動作：接續PS/control reset與實際legacy protocol-error producer的full-top矩陣，保留pending HRT/C/HWE身份與三路已完成prefix；再完成正式SoC fault CSR/base/SM AXI CDC/IRQ契約、BSP/完整firmware與新top OOC/mapped INIT/CDC/PNR。原P3開檔額度0；新板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

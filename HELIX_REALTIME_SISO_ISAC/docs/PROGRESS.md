@@ -2215,3 +2215,63 @@
 2026-11-14T14:17:52.470698+08:00 [20261114T141752_96c7ed32] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141752_96c7ed32/CHECKPOINT.json
 
 2026-11-14T14:23:06.039047+08:00 [20261114T142306_9e214a37] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T142306_9e214a37/CHECKPOINT.json；Full legacy ARP PS SM plus retained C full FFT one MAC=PASS；Same-run ARP PS RF payloads and distinct wire completion prefixes=PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；Actual received ASCII bytes original C parser and same MAC reply=PASS_FRESH_PS_BYTES_TO_ORIGINAL_C_PARSER；Legacy001 fixture removal ordering failure no simulation=FAILED；Legacy002 wire declaration compile failure no simulation=FAILED；Legacy003 forward declaration compile failure no simulation=FAILED；Host122800of800 current749source prepost=PASS；Audit001 mutable checkpoint pointer correction via exact frozen generation=FAILED_AUDIT_METHOD_MUTABLE_CHECKPOINT_POINTER；其餘 2 筆見本世代 checkpoint
+
+2026-11-14T14:24:11.182279+08:00 [20261114T142411_87fd9ca2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T142411_87fd9ca2/CHECKPOINT.json
+
+2026-11-14T14:24:11.406765+08:00 [20261114T142411_74f0455b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T142411_74f0455b/CHECKPOINT.json
+
+2026-11-14T14:32:02.812432+08:00 [20261114T143202_68e7f7cf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143202_68e7f7cf/CHECKPOINT.json
+
+2026-11-14T14:32:09.879257+08:00 [20261114T143209_a750a041] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143209_a750a041/CHECKPOINT.json
+
+2026-11-14T14:32:10.430695+08:00 [20261114T143210_397bc4ec] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143210_397bc4ec/CHECKPOINT.json
+
+2026-11-14T14:32:23.849046+08:00 [20261114T143223_868c83fa] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143223_868c83fa/CHECKPOINT.json
+
+2026-11-14T14:32:37.036602+08:00 [20261114T143237_d262c325] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143237_d262c325/CHECKPOINT.json
+
+2026-11-14T14:32:38.918591+08:00 [20261114T143238_7732d413] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143238_7732d413/CHECKPOINT.json
+
+2026-11-14T14:36:17.690467+08:00 [20261114T143617_141b47c5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143617_141b47c5/CHECKPOINT.json
+
+2026-11-14T14:37:10.785423+08:00 [20261114T143710_8beb4390] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143710_8beb4390/CHECKPOINT.json
+
+2026-11-14T14:37:12.579018+08:00 [20261114T143712_1692acf2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143712_1692acf2/CHECKPOINT.json
+
+2026-11-14T14:37:51.979480+08:00 [20261114T143751_6c5a36b1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143751_6c5a36b1/CHECKPOINT.json
+
+2026-11-14T14:38:40.338609+08:00 [20261114T143840_a5fe3016] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143840_a5fe3016/CHECKPOINT.json
+
+2026-11-14T14:38:40.840366+08:00 [20261114T143840_0385bcca] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143840_0385bcca/CHECKPOINT.json
+
+2026-11-14T14:38:42.021194+08:00 [20261114T143842_b57765e5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143842_b57765e5/CHECKPOINT.json
+
+2026-11-14T14:39:37.808527+08:00 [20261114T143937_723729a6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143937_723729a6/CHECKPOINT.json
+
+2026-11-14T14:39:39.035186+08:00 [20261114T143939_51b13837] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143939_51b13837/CHECKPOINT.json
+
+2026-11-14T14:39:39.683048+08:00 [20261114T143939_41c649fd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T143939_41c649fd/CHECKPOINT.json
+
+2026-11-14T14:40:31.606933+08:00 [20261114T144031_21640d96] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144031_21640d96/CHECKPOINT.json
+
+2026-11-14T14:40:32.405764+08:00 [20261114T144032_cb3ed276] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144032_cb3ed276/CHECKPOINT.json
+
+2026-11-14T14:40:33.096219+08:00 [20261114T144033_4739ff0a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144033_4739ff0a/CHECKPOINT.json
+
+2026-11-14T14:41:35.728197+08:00 [20261114T144135_3c611552] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144135_3c611552/CHECKPOINT.json
+
+2026-11-14T14:41:36.445581+08:00 [20261114T144136_cbd513de] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144136_cbd513de/CHECKPOINT.json
+
+2026-11-14T14:41:37.062858+08:00 [20261114T144137_32536642] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144137_32536642/CHECKPOINT.json
+
+2026-11-14T14:42:24.281165+08:00 [20261114T144224_4c2447a5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144224_4c2447a5/CHECKPOINT.json
+
+2026-11-14T14:42:25.290368+08:00 [20261114T144225_257b6ae1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144225_257b6ae1/CHECKPOINT.json
+
+2026-11-14T14:42:26.314732+08:00 [20261114T144226_86dfde98] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144226_86dfde98/CHECKPOINT.json
+
+2026-11-14T14:47:26.756108+08:00 [20261114T144726_f10b49a0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144726_f10b49a0/CHECKPOINT.json
+
+2026-11-14T14:47:27.260491+08:00 [20261114T144727_9972adaf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T144727_9972adaf/CHECKPOINT.json
+
+2026-11-14T14:51:05.096847+08:00 [20261114T145105_1d2c89c0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy/原C/fullFFT/單MAC加入platform fault IRQ/bank與有界停止矩陣；接續完整fault matrix、正式SoC/BSP/firmware與physical整合；驗證索引 801 筆，新增/變更 16、移除 0。完整清單：../state/generations/20261114T145105_1d2c89c0/CHECKPOINT.json；Ten platform fault fence category reset and clock units=PASS；Fault units IRQ before bank immutable snapshot and two edge RF release=PASS_TEN_PLATFORM_FAULT_FENCE_UNITS；Fault unit001 glbl elaboration failure no simulation retained=FAILED；New entry admission rejection before registry registration retained=REJECTED_UNREGISTERED_ENTRY；Full top pending C fault case0=PASS；Full top pending C fault case1=PASS；Full top pending C fault case2=PASS；Full top pending C fault case3=PASS；其餘 8 筆見本世代 checkpoint

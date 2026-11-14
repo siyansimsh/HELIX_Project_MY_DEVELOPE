@@ -93,3 +93,5 @@
 - PS control mount：[39signal／128bit／三target／HWE／原MAC同次鏈](PS_CONTROL_ISLAND.md)11507callbacks／52FCS／完整ISQ1 bank回傳，Host117769/769。OOC9493LUT21828FF47.5BRAM；raw正slack不構成閉合，10條3003ns fallback／17CDC warnings及physical IO待處理。
 
 最新 legacy 整合：[完整 legacy streams 與原 C／full FFT／單 MAC 同次模型](PS_LEGACY_STREAM.md) 已通過 `ps_legacy_stream_004`，ARP1／PS1／SM return2取代任意背景封包，完成 prefix仍為8／4／12。正式 SoC／BSP／fault IRQ／physical／continuous RF目標尚未完成。
+
+後續 [platform fault fence與PS bank](PLATFORM_FAULT.md) 已以7個完整頂層案例核對 reset／停鐘後的pending HRT失敗與完成prefix保留，另10個guard units；PS-domain IRQ／bank可交給原C actor停止。仍非實體CSR/GIC/DMA/RF_STOP，PS/control reset與protocol fault矩陣、SoC/BSP/physical/continuous目標待完成。

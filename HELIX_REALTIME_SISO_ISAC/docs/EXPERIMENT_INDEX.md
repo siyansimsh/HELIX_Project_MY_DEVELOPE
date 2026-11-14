@@ -1827,3 +1827,24 @@ Full legacy engines / retained C / full FFT / one MAC: fresh ARP1, PS1 from actu
 | [Audit001 mutable checkpoint pointer correction via exact frozen generation](../results/ps_legacy_stream_validation_001/AUDIT_FAILURE_001.json) | FAILED_AUDIT_METHOD_MUTABLE_CHECKPOINT_POINTER | 502 | `c942f3e1738fca8801a4dc90570627381cc0200012ebb30ebbbe55336ed2a075` |
 | [Current749source full legacy stream integration archive](../results/ps_legacy_stream_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 566164 | `9d29ac191c73919232f23e074c991e940eba251e71c3b4929cb9775aa1c69849` |
 | [Full legacy retained C full FFT same MAC final scope audit](../results/PS_LEGACY_STREAM_FINAL_AUDIT_001.json) | PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_PLATFORM_PENDING | 120246 | `6b2de841245545355dcb1d845b4868ab65391174d5f00111368b8486ef96e184` |
+
+Platform fault:10guard units +7 full-top reset/stopped-clock lifetimes,14normal C completions+7pending HRT failures; HWE fault/pending retained. Case0 same-run normal prefix fullFFT/97440B/24FCS owner8,4,12. IRQ before bank with UDP stopped; PS-domain448bit bank is sideband, no physical CSR/GIC/RF_STOP. Fulltop755/unit753/current756/Host123806of806. PS/control/protocol matrix/SoC/BSP/physical pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Ten platform fault fence category reset and clock units](../results/platform_fault_units_002/RECEIPT.json) | PASS | 9870 | `17b39c546b4a9ac323db57993b980a2fbd56b744753c95e07aed681ec57e2c34` |
+| [Fault units IRQ before bank immutable snapshot and two edge RF release](../results/platform_fault_units_002/QA.json) | PASS_TEN_PLATFORM_FAULT_FENCE_UNITS | 2047 | `aa1fd0cad8a3c6efa059e24336fe89b8b3d91af30edb636535976f25000288a5` |
+| [Fault unit001 glbl elaboration failure no simulation retained](../results/platform_fault_units_001/RECEIPT.json) | FAILED | 7873 | `aa4293f97f1756bd9fc0040797b6f4390bc98825d6a62ef7b3a02e5b02721644` |
+| [New entry admission rejection before registry registration retained](../results/ps_fault_validation_001/ADMISSION_FAILURE_001.json) | REJECTED_UNREGISTERED_ENTRY | 217 | `06c2be378256022197b46d723b99035b79974be167dc17148ed71b15a0cf75d2` |
+| [Full top pending C fault case0](../results/platform_fault_case0_001/RECEIPT.json) | PASS | 363185 | `8be0d802b04f8c712156c038bcaede735316e0f2b55059b3b34ea0908f6b65fc` |
+| [Full top pending C fault case1](../results/platform_fault_case1_001/RECEIPT.json) | PASS | 363185 | `2fb9aa6b7efad46de2aecb1c577cd2af3aa55a4a189fd7f9ac62794e41fc4a80` |
+| [Full top pending C fault case2](../results/platform_fault_case2_001/RECEIPT.json) | PASS | 363185 | `21503364da4d2d675788d30f86a18a92184f51d04fd3f86653992b5fd6873951` |
+| [Full top pending C fault case3](../results/platform_fault_case3_001/RECEIPT.json) | PASS | 363185 | `a03112236ea47583c2bf15074c9e3750433b4f3d887dd1c2a31423c04dbba50a` |
+| [Full top pending C fault case4](../results/platform_fault_case4_001/RECEIPT.json) | PASS | 363185 | `53ebab0e573d1235160beacb19b3e0e814fb9dd8436b61dd03dfe26e9fc32cd5` |
+| [Full top pending C fault case5](../results/platform_fault_case5_001/RECEIPT.json) | PASS | 363185 | `a5ec2e5cf1f5fe102b373403a45d666108295334c672f17ca9d780e4e798f698` |
+| [Full top pending C fault case6](../results/platform_fault_case6_001/RECEIPT.json) | PASS | 363185 | `e49466aeb7c5b12ddab7972efa83384d596a67d5bbd56d35329db01f70981dff` |
+| [Same-run frozen normal prefix full FFT legacy and 24 MAC FCS](../results/platform_fault_case0_001/normal_review/QA.json) | PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC | 13245 | `ca30028044a060b8480a3d720b1f12f1194db8f352a8d6d5c5a6fc845bccfa74` |
+| [Sequential fresh lifetime matrix no passed case rerun](../results/ps_fault_validation_001/MATRIX_RECEIPT.json) | PASS_SIX_ADDITIONAL_LIFETIMES | 1339 | `9a8a7f1d1308e561dd260299ed30e2b66303c9b8d105f96b3801a0f838e6bcf7` |
+| [Host123806of806 current756source prepost](../results/HOST_NETWORK_TESTS_123.json) | PASS | 252 | `dac73bd3ce0df363ab17a653c4b863a5ec57d940cbf02fa2f40abe466432033d` |
+| [Current756source platform fault integration archive](../results/ps_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 565516 | `54227e91314917f1c0f57afef4043fceaf0aff5c632e06de2ff9a9f62f6b1d31` |
+| [Bounded full top fault reset deferred C final scope audit](../results/PS_FAULT_FINAL_AUDIT_001.json) | PASS_BOUNDED_FULL_TOP_FAULT_RESET_DEFERRED_C_PLATFORM_PENDING | 133190 | `1ff29b201e76a2b80c6771153ebd43b1888619ba736c84a8bd047426384e059a` |
