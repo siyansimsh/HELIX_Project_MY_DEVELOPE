@@ -57,3 +57,5 @@ MAC RX另接一個 fresh constructed HRC，實際收到96-byte HRE，其64-byte 
 一般入口為 `scripts/test-ps-data-mac --mode owner|full --root <新的 results root>`。每次有 source archive、工具/PID/terminal與收據；僅在階段結束後承認停止，不承諾中途搶先中斷 compiler／simulation。此 top 尚無自己的 OOC／mapped INIT／CDC／routed timing 證據，不能沿用舊 PS-only mount 的資源與時序數字。
 
 下一步接回原 C/HDS/HWE backend，以同一次 actual HRC/HRE與原 C產生的HRT控制本top，同時維持完整FFT/RXR1 payload；再接legacy engines、aggregate faults/IRQ、正式SoC map/reset、realBSP與完整firmware。完整continuous RF video／長時／25ms／相干感測目標仍ACTIVE。
+
+最新 legacy 整合：[完整 legacy streams 與原 C／full FFT／單 MAC 同次模型](PS_LEGACY_STREAM.md) 已通過 `ps_legacy_stream_004`，ARP1／PS1／SM return2取代任意背景封包，完成 prefix仍為8／4／12。正式 SoC／BSP／fault IRQ／physical／continuous RF目標尚未完成。

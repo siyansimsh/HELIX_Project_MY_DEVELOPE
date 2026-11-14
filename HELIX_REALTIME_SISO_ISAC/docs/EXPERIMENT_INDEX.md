@@ -1812,3 +1812,18 @@ Retained-C/fullFFT/sameMAC:8fresh HRC/HRE/C/HRT,11437PS/11457IPC/137targets,24FC
 | [Audit001 capture versus control binary role correction retained](../results/ps_data_native_validation_001/AUDIT_FAILURE_001.json) | AUDIT_METHOD_BINARY_ROLE_CONFUSION | 515 | `b72ca32007dee0533b4bd71653b1c093055ddd273d6eba021e20b9ab8b0d8459` |
 | [Current744source native full FFT integration archive](../results/ps_data_native_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 560766 | `9a01c2213a4cef019b40c89d2d56defd408e087a7bf3cb1ee40910bdbfae2de5` |
 | [Retained C full FFT same-top final scope audit](../results/PS_DATA_NATIVE_FINAL_AUDIT_001.json) | PASS_RETAINED_C_FULL_FFT_SAME_TOP_LEGACY_PLATFORM_PENDING | 119147 | `59ad9c2424443501664c8b08544ad5cc28eaadbee3ec104e4465c358b038c6f3` |
+
+Full legacy engines / retained C / full FFT / one MAC: fresh ARP1, PS1 from actual C parser, SM return2, upload/return32words; owner8,4,12 / 24FCS / 97440B. Native748/current749/Host122800of800. PS device is Host stub, SM AXI BFM; reset fault matrix/aggregate IRQ/physical pending. No new RF/deployment.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Full legacy ARP PS SM plus retained C full FFT one MAC](../results/ps_legacy_stream_004/RECEIPT.json) | PASS | 360398 | `5df6a97e51e51384b9302ea2310e73e66144d59fd19571e291a7d9ad5c3ea2cc` |
+| [Same-run ARP PS RF payloads and distinct wire completion prefixes](../results/ps_legacy_stream_004/QA.json) | PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC | 12741 | `74f3bdbefd7162ca90f05722ee6650226f724dcdcbd9b02dafa3ee3436a478f7` |
+| [Actual received ASCII bytes original C parser and same MAC reply](../results/ps_legacy_stream_004/LEGACY_C_QA.json) | PASS_FRESH_PS_BYTES_TO_ORIGINAL_C_PARSER | 770 | `3ac478c744332526e9c7ab60bc23184f01fa1c0f44d371f40d990384e767ddf4` |
+| [Legacy001 fixture removal ordering failure no simulation](../results/ps_legacy_stream_001/RECEIPT.json) | FAILED | 300455 | `d35acd293efb79fc7f78ef97d68db8317afd3e4cf824e73b4f54cd1fda364a6a` |
+| [Legacy002 wire declaration compile failure no simulation](../results/ps_legacy_stream_002/RECEIPT.json) | FAILED | 357505 | `bfbd38205343b9af45eb89b433e885cc880055f1aef0b111ca72dc1f6194565e` |
+| [Legacy003 forward declaration compile failure no simulation](../results/ps_legacy_stream_003/RECEIPT.json) | FAILED | 357505 | `748d730e6e21a8e76bf6bd06f580694ca8843ad87c535ae786b104fbc16814cf` |
+| [Host122800of800 current749source prepost](../results/HOST_NETWORK_TESTS_122.json) | PASS | 252 | `df5228bd1c8e718fe4e23d1e1fe5cfb8cc88f7a95db43383e30340f02c3e74d3` |
+| [Audit001 mutable checkpoint pointer correction via exact frozen generation](../results/ps_legacy_stream_validation_001/AUDIT_FAILURE_001.json) | FAILED_AUDIT_METHOD_MUTABLE_CHECKPOINT_POINTER | 502 | `c942f3e1738fca8801a4dc90570627381cc0200012ebb30ebbbe55336ed2a075` |
+| [Current749source full legacy stream integration archive](../results/ps_legacy_stream_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 566164 | `9d29ac191c73919232f23e074c991e940eba251e71c3b4929cb9775aa1c69849` |
+| [Full legacy retained C full FFT same MAC final scope audit](../results/PS_LEGACY_STREAM_FINAL_AUDIT_001.json) | PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_PLATFORM_PENDING | 120246 | `6b2de841245545355dcb1d845b4868ab65391174d5f00111368b8486ef96e184` |

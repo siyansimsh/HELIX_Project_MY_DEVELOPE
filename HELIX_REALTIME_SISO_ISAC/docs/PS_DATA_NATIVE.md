@@ -39,3 +39,5 @@ Control C library為`wire_event_host.so`（SHA前綴`955738b5`）；歷史checkp
 完整legacy ARP／PS四byte reply／SM engines尚未接回目前Ethernet seam；下一步須讓原legacy streams接到單一三路owner，避免疊加舊MAC或重複計同一TERM。接續aggregate faults/IRQ、正式SoC map/reset/USER政策、realBSP／完整firmware，以及另需當次授權的實板、continuous RF video與相干感測驗收。目標仍ACTIVE。
 
 恢復先讀 [CURRENT_STATUS](CURRENT_STATUS.md)；各收據及SHA見 [實驗索引](EXPERIMENT_INDEX.md)。
+
+最新 legacy 整合：[完整 legacy streams 與原 C／full FFT／單 MAC 同次模型](PS_LEGACY_STREAM.md) 已通過 `ps_legacy_stream_004`，ARP1／PS1／SM return2取代任意背景封包，完成 prefix仍為8／4／12。正式 SoC／BSP／fault IRQ／physical／continuous RF目標尚未完成。

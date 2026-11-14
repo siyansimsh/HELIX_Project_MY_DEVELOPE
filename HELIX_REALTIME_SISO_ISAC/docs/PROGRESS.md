@@ -2185,3 +2185,33 @@
 2026-11-14T13:48:11.778680+08:00 [20261114T134811_07b22923] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134811_07b22923/CHECKPOINT.json
 
 2026-11-14T13:57:50.901926+08:00 [20261114T135750_31112841] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 8、移除 0。完整清單：../state/generations/20261114T135750_31112841/CHECKPOINT.json；Retained C actual HRC HRE HRT and full FFT same top=PASS；Same-transaction C identities wire owner and complete received grid=PASS_SAME_TRANSACTION_RETAINED_C_FULL_FFT_RXR_HWE_ONE_MAC；Probe001 mixed-language wildcard elaboration failure retained=FAILED；Probe002 no-clock stop with pending request not completed=PASS；Host121795of795 current744source prepost=PASS；Audit001 capture versus control binary role correction retained=AUDIT_METHOD_BINARY_ROLE_CONFUSION；Current744source native full FFT integration archive=PINNED；Retained C full FFT same-top final scope audit=PASS_RETAINED_C_FULL_FFT_SAME_TOP_LEGACY_PLATFORM_PENDING
+
+2026-11-14T13:59:22.971165+08:00 [20261114T135922_ae2449b8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T135922_ae2449b8/CHECKPOINT.json
+
+2026-11-14T13:59:23.212135+08:00 [20261114T135923_629c1a26] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T135923_629c1a26/CHECKPOINT.json
+
+2026-11-14T14:11:37.948093+08:00 [20261114T141137_796bc8ea] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141137_796bc8ea/CHECKPOINT.json
+
+2026-11-14T14:11:59.615788+08:00 [20261114T141159_4b569288] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141159_4b569288/CHECKPOINT.json
+
+2026-11-14T14:12:00.163248+08:00 [20261114T141200_79f0758e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141200_79f0758e/CHECKPOINT.json
+
+2026-11-14T14:12:17.889777+08:00 [20261114T141217_df5fa8c4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141217_df5fa8c4/CHECKPOINT.json
+
+2026-11-14T14:12:31.873900+08:00 [20261114T141231_10da655f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141231_10da655f/CHECKPOINT.json
+
+2026-11-14T14:12:32.420918+08:00 [20261114T141232_f4ce1d8b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141232_f4ce1d8b/CHECKPOINT.json
+
+2026-11-14T14:12:40.427055+08:00 [20261114T141240_606d9cc7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141240_606d9cc7/CHECKPOINT.json
+
+2026-11-14T14:12:56.705518+08:00 [20261114T141256_866bf6e0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141256_866bf6e0/CHECKPOINT.json
+
+2026-11-14T14:12:57.213130+08:00 [20261114T141257_0ebf6fca] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141257_0ebf6fca/CHECKPOINT.json
+
+2026-11-14T14:13:14.116041+08:00 [20261114T141314_49c7d945] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141314_49c7d945/CHECKPOINT.json
+
+2026-11-14T14:17:52.006043+08:00 [20261114T141752_5438131c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141752_5438131c/CHECKPOINT.json
+
+2026-11-14T14:17:52.470698+08:00 [20261114T141752_96c7ed32] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T141752_96c7ed32/CHECKPOINT.json
+
+2026-11-14T14:23:06.039047+08:00 [20261114T142306_9e214a37] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合；驗證索引 785 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T142306_9e214a37/CHECKPOINT.json；Full legacy ARP PS SM plus retained C full FFT one MAC=PASS；Same-run ARP PS RF payloads and distinct wire completion prefixes=PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；Actual received ASCII bytes original C parser and same MAC reply=PASS_FRESH_PS_BYTES_TO_ORIGINAL_C_PARSER；Legacy001 fixture removal ordering failure no simulation=FAILED；Legacy002 wire declaration compile failure no simulation=FAILED；Legacy003 forward declaration compile failure no simulation=FAILED；Host122800of800 current749source prepost=PASS；Audit001 mutable checkpoint pointer correction via exact frozen generation=FAILED_AUDIT_METHOD_MUTABLE_CHECKPOINT_POINTER；其餘 2 筆見本世代 checkpoint

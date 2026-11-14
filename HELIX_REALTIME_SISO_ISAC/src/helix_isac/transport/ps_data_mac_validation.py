@@ -152,7 +152,9 @@ def run(root,*,entry,started_ns,mode):
             seen={}
             ps_libraries=descriptor(PROJECT/'results/ps_axi128_001/PRECOMPILED_LIBRARIES.json');pins.append(ps_libraries)
             pins.extend(load(checked(ps_libraries))['files'])
-            for rel in ['configured_host_003/CONFIGURED_HOST_RECEIPT.json','ps_island_integrated_002/RECEIPT.json']:
+            receipts=['configured_host_003/CONFIGURED_HOST_RECEIPT.json','ps_island_integrated_002/RECEIPT.json']
+            if mode=='legacy':receipts.append('legacy_lifetime_cdc_003/LEGACY_RX_RECEIPT.json')
+            for rel in receipts:
                 receipt_pin=descriptor(PROJECT/'results'/rel);r=load(checked(receipt_pin));pins.append(receipt_pin);pins.extend(r.get('vendor_library_pins',[]))
                 for c in r['commands']:
                     if c['name']=='elaborate':
@@ -172,12 +174,19 @@ def run(root,*,entry,started_ns,mode):
                     elif origin.suffix=='.vh':include.extend(['-i',str(target.parent)])
                     else:sv.append(target)
             sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['three_stream_mac_owner.sv','ps_data_mac_island.sv'])
-            sv.extend(archive/'tests/rtl'/name for name in ['ps_axi128_bfm.sv','ps_data_native_tb.sv' if mode=='native' else 'ps_data_mac_tb.sv'])
+            native_mode=mode in ['native','legacy']
+            if mode=='legacy':
+                sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['legacy_stream_engines.sv','ps_legacy_data_mac_island.sv'])
+            sv.extend(archive/'tests/rtl'/name for name in ['ps_axi128_bfm.sv','ps_data_native_tb.sv' if native_mode else 'ps_data_mac_tb.sv'])
             sv=list(dict.fromkeys(sv));include.extend(['-i',str(root/'work')]);top='ps_data_native_tb' if mode=='native' else 'ps_data_mac_tb'
-            if mode=='native':
+            if native_mode:
                 vhdl.append(archive/'tests/rtl/native_file_probe.vhd')
                 from .ps_data_native import prepare_native
                 prepare_native(root,pins,inputs)
+                if mode=='legacy':
+                    from .ps_legacy_stream import prepare_legacy
+                    fixture=prepare_legacy(root,pins,inputs)
+                    sv=[fixture if path.name=='ps_data_native_tb.sv' else path for path in sv];top='ps_legacy_native_tb'
             else:
                 prepare(root)
                 inputs.extend(descriptor(root/name) for name in ['MODEL_HRT.bin','MODEL_HRC.bin','MODEL_HRC_ETH.bin','work/MODEL_HRT.hex','work/MODEL_HRC.hex','work/PS_DATA_MAC_INPUT.vh'])
@@ -187,12 +196,12 @@ def run(root,*,entry,started_ns,mode):
         command('rtl_compile',[str(tool/'bin/xvlog'),'--sv',*include,*map(str,sv)])
         extra=[]
         for lib in dict.fromkeys(libraries):extra.extend(['-L',lib])
-        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode in ['full','native'] else []),'--snapshot','ps_data_sim'])
+        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode in ['full','native','legacy'] else []),'--snapshot','ps_data_sim'])
         inputs.append(descriptor(root/'work/xsim.dir/ps_data_sim/xsimk'))
         atomic_bytes(root/'run.tcl',b'run all\nquit\n');inputs.append(descriptor(root/'run.tcl'))
         simulation=[str(tool/'bin/xsim'),'ps_data_sim','--tclbatch',str(root/'run.tcl')]
-        if mode=='native':
-            actor=archive/'tests/ps_data_native_checks.py';inputs.append(descriptor(actor));pins.append(descriptor(Path(sys.executable).resolve()))
+        if mode in ['native','legacy']:
+            actor=archive/'tests'/('ps_legacy_native_checks.py' if mode=='legacy' else 'ps_data_native_checks.py');inputs.append(descriptor(actor));pins.append(descriptor(Path(sys.executable).resolve()))
             env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(archive/'src'),str(archive/'tests'),str(REPO)]))
             native_group(simulation,[sys.executable,str(actor),str(root)],env)
         else:command('simulate',simulation)
@@ -200,6 +209,9 @@ def run(root,*,entry,started_ns,mode):
         if mode=='probe':
             probe=load(root/'work/PROBE_QA.json');assert probe==dict(status='PASS_STOP_WITHOUT_CLOCK_AND_PENDING_REQUEST',requested_serial=2,ready_serial=1,stopping=1,clock_edges=0)
             atomic_json(root/'QA.json',dict(probe,actual_operator_pause=False,global_stop_marker_written=False,hardware_accessed=False))
+        elif mode=='legacy':
+            from .ps_legacy_stream import analyze_legacy
+            analyze_legacy(root)
         elif mode=='native':
             from .ps_data_native import analyze_native
             analyze_native(root)
@@ -213,12 +225,12 @@ def run(root,*,entry,started_ns,mode):
         atomic_json(root/'RECEIPT.json',dict(schema='HELIX_PS_DATA_MAC_MODEL_V1',status=status,failure=failure,mode=mode,source_count=len(source),
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             input=descriptor(root/'INPUT.json') if (root/'INPUT.json').exists() else None,commands=commands,pins=pins,compile_inputs=inputs,
-            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int(mode in ['full','native'] and any(row['name']=='simulate' for row in commands)),
-            actual_c_dispatcher_used=mode=='native' and (root/'NATIVE_QA.json').exists(),c_actor_invoked=any(row['name']=='c_actor' for row in commands),
+            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int(mode in ['full','native','legacy'] and any(row['name']=='simulate' for row in commands)),
+            actual_c_dispatcher_used=mode in ['native','legacy'] and (root/'NATIVE_QA.json').exists(),c_actor_invoked=any(row['name']=='c_actor' for row in commands),
             new_ip_generation_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,original_p3_opened=False,
             hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure:
-            publication='ps_data_native_validation_001' if mode in ['native','probe'] else 'ps_data_mac_validation_001'
+            publication='ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001' if mode in ['native','probe'] else 'ps_data_mac_validation_001'
             name='ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MODEL.json'
             atomic_json(PROJECT/'results'/publication/name,dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)

@@ -91,3 +91,5 @@
 - Control island：[同一AXM／三實際targets](CONTROL_ISLAND.md)四case／179banks、RXR1完整session12datagrams／97440bytes與獨立TX ISQ1快照完成；接續128-bit＋HWE/MAC整合與PS USER/REGION adapter／正式SoC。Physical/BSP/RF仍未驗收。
 
 - PS control mount：[39signal／128bit／三target／HWE／原MAC同次鏈](PS_CONTROL_ISLAND.md)11507callbacks／52FCS／完整ISQ1 bank回傳，Host117769/769。OOC9493LUT21828FF47.5BRAM；raw正slack不構成閉合，10條3003ns fallback／17CDC warnings及physical IO待處理。
+
+最新 legacy 整合：[完整 legacy streams 與原 C／full FFT／單 MAC 同次模型](PS_LEGACY_STREAM.md) 已通過 `ps_legacy_stream_004`，ARP1／PS1／SM return2取代任意背景封包，完成 prefix仍為8／4／12。正式 SoC／BSP／fault IRQ／physical／continuous RF目標尚未完成。

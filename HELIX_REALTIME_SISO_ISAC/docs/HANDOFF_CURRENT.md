@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T13:57:50.901926+08:00；狀態：**ACTIVE**；generation：`20261114T135750_31112841`。
+更新：2026-11-14T14:23:06.039047+08:00；狀態：**ACTIVE**；generation：`20261114T142306_9e214a37`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy ARP/PS/SM與原C/fullFFT/RXR/單MAC正常同次模型已通；接續aggregate faults/reset matrix、SoC/BSP/firmware與physical整合
 
 已完成：
 
@@ -430,6 +430,8 @@
 - 新同top PS39/fullFFT/RXR/HWE/單MAC完成：2849PS callbacks/139target/15360input/12180selected、一grid97440B與同次tap逐byte相同；實際17FCS的HRT/legacy/RXR completion為1/4/12，STOP只計12/HWE只計1，HWE ctrl→UDP橋接已接。三owner10case完成；fresh HRC經同MAC到96B HRE。此輪是SV BFM與constructed HRT，原C dispatcher/完整legacy engines未接，不能與舊C模型合併。Preimport syntax、unit oracle(132)、full001 JSON compile、full002 Event.kind分析錯誤全部保留原收據，saved analysis另root修正且不重跑已完成model。Host787/738source通過；新top未OOC/CDC/PNR，RF/firmware/continuous仍ACTIVE。
 - 同top PS39/fullFFT/RXR/HWE/單MAC以本機commit db9d851e630de7a2fe55411f5565c2ac1531bd75保存17個child檔案，無push。738source/Host787/PS2849/AXM139/97440B/17FCS與completion1/4/12已核，原失敗和81原FFT VHDL/23posthash/歷史prefix保留；原C/完整legacy/新top OOC-CDC-PNR/SoC-BSP與continuous目標仍ACTIVE。
 - Retained C同次閉環完成：8fresh actual MAC HRC/HRE→原C/HDS/AXM/HWE→C產生HRT/同MAC TERM；11437PS/11457IPC/137targets(129direct C backend＋8HRC)。完整FFT12180selected、一grid97440B同tap、24FCS/owner8,4,12/STOP12/HWE退休8正確；job6於input9460未完時退休，job7與RXR drain重疊。24word readback/ACK owner-state與trace256保持，無prebuilt reply。Native742/probe743/current744/Host795分開sealed；probe001 wildcard elab失敗保留，002零clock/pending stop通過，非user pause。Audit001誤把capture executable和control C.so相較，原方法/failure保留後修正，兩者SHA都未變，無model重跑。新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0；legacy/SoC/BSP/OOC/CDC/PNR/continuous仍ACTIVE。
+- 原C與fullFFT/RXR/單MAC同次閉環以本機commit 52484566f7d60394aca375c60830654b09b0c2dc保存17個child檔案，無push。744source/Host795/8fresh HRC-HRE-C-HRT/11437PS/137targets/97440B/24FCS與completion8,4,12已核。C.so955738b5與capture executable84176d9f分開保持；probe局部stop非user pause。Legacy/platform/OOC/CDC/PNR/physical/continuous目標仍ACTIVE。
+- 完整legacy engines已接同top原C/fullFFT/RXR/單MAC：fresh ARP1、實收ASCII→原C parser→PS四byte回覆1、SM return2，upload/return各32words；24FCS/owner8,4,12/STOP12/HWE8/97440B同tap。PS讀值是Host stub、SM AXI是BFM。11437PS/11463IPC/137targets；legacy完成inputs457/selected0，C6/7仍與FFT/RXR重疊。Native748/current749/Host800分開sealed。早期001準備與002/003compile失敗未跑FFT；audit001可變checkpoint pointer用同SHA凍結generation更正，無模型重跑。原core/三種binary/80shared/歷史6/protected3/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。新wrapper reset fault/aggregate IRQ/OOC/CDC/SoC/BSP/physical/continuous仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1208,6 +1210,16 @@
 - Audit001 capture versus control binary role correction retained：AUDIT_METHOD_BINARY_ROLE_CONFUSION；`results/ps_data_native_validation_001/AUDIT_FAILURE_001.json`
 - Current744source native full FFT integration archive：PINNED；`results/ps_data_native_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Retained C full FFT same-top final scope audit：PASS_RETAINED_C_FULL_FFT_SAME_TOP_LEGACY_PLATFORM_PENDING；`results/PS_DATA_NATIVE_FINAL_AUDIT_001.json`
+- Full legacy ARP PS SM plus retained C full FFT one MAC：PASS；`results/ps_legacy_stream_004/RECEIPT.json`
+- Same-run ARP PS RF payloads and distinct wire completion prefixes：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；`results/ps_legacy_stream_004/QA.json`
+- Actual received ASCII bytes original C parser and same MAC reply：PASS_FRESH_PS_BYTES_TO_ORIGINAL_C_PARSER；`results/ps_legacy_stream_004/LEGACY_C_QA.json`
+- Legacy001 fixture removal ordering failure no simulation：FAILED；`results/ps_legacy_stream_001/RECEIPT.json`
+- Legacy002 wire declaration compile failure no simulation：FAILED；`results/ps_legacy_stream_002/RECEIPT.json`
+- Legacy003 forward declaration compile failure no simulation：FAILED；`results/ps_legacy_stream_003/RECEIPT.json`
+- Host122800of800 current749source prepost：PASS；`results/HOST_NETWORK_TESTS_122.json`
+- Audit001 mutable checkpoint pointer correction via exact frozen generation：FAILED_AUDIT_METHOD_MUTABLE_CHECKPOINT_POINTER；`results/ps_legacy_stream_validation_001/AUDIT_FAILURE_001.json`
+- Current749source full legacy stream integration archive：PINNED；`results/ps_legacy_stream_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Full legacy retained C full FFT same MAC final scope audit：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_PLATFORM_PENDING；`results/PS_LEGACY_STREAM_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1270,10 +1282,10 @@
 - FCG copied-IP generation曾重寫gen_directory，9outputs落child根目錄而非results。原位/封存SHA已保留並精確ignore；23generated post hashes核對，preimages UNKNOWN。後續需驗證Vivado實際output location控制，不把JSON初始值當結果。
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
-- 後續新ps_data_mac_island已接完整FFT/RXR payload與PS39到同一三路owner/單MAC，僅PS BFM模型；原C dispatcher/HDS/完整legacy engines、該新top OOC/mapped INIT/CDC/PNR與實板/25ms/continuous資格仍待完成。原Failed工具/分析收據分開保留。
-- 新native001已將實際HRC/HRE與原C產生HRT接回同top fullFFT/RXR/單MAC，正常8筆C控制與一grid已驗；129個RXR操作直呼同C AXM backend，非各自一個HRC。完整legacy engines/native fault matrix/target firmware/physical仍未qualified。Native742與current744 identities不混寫。
+- ps_data_mac_island先前僅PS BFM的限制已由native001與ps_legacy_stream004正常同次模型推進：原C dispatcher/HDS及完整legacy engines已接。新wrapper reset/fault/aggregate IRQ、SoC/BSP/target firmware與OOC/mapped INIT/CDC/PNR/physical/25ms/continuous資格仍未完成。歷史失敗原位保留。
+- 歷史native001的8HRC/一grid與目前legacy004的8HRC/一PS/雙向32word SM是不同sealed executions；目前正常legacy流量已接回同MAC。129個RXR操作仍直呼同C AXM backend，非129個HRC。Native748/current749 identities分開；完整fault matrix/target firmware/physical仍未qualified。
 
-下一個安全動作：先audit原legacy return/ARP/PS reply/SM的raw streams、CDC/lifetime與內部MAC owner依賴，建立保留原協定與三domain reset的stream-only組合，接入新top唯一三路owner/單MAC；在同次原C/fullFFT/RXR模型驗證legacy輸入/回覆與各完成prefix。接續aggregate faults/IRQ、正式SoC/BSP/完整firmware與新top OOC/CDC/PNR，再準備有界實板驗證。原P3開檔額度0；新板卡/RF須當次授權。
+下一個安全動作：先整合新legacy wrapper的aggregate fault/IRQ與cold/warm/stopped-clock reset矩陣，保留三路owner已完成prefix及未完成交易身份；接續正式SoC BD/SM AXI CDC、BSP/完整firmware與新top OOC/mapped INIT/CDC/PNR，再準備有界實板驗證。原P3開檔額度0；新板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
