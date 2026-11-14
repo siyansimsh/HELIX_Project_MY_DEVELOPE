@@ -2022,3 +2022,10 @@ PBM1 bulk RX component:ASCII127/bulk8192/FIFO32768/drained commit/readback/defer
 前五次FAILED與來源／工具／C收據原位保留；`results/ps_bulk_full_validation_001/RUN_INDEX.json` 索引七次結果。
 Host136965/965：`results/HOST_NETWORK_TESTS_136.json`；`results/PS_BULK_FULL_FINAL_AUDIT_001.json`核對856source與所有邊界。
 本輪4XSim/3FFT models，無新synthesis/IPgen/CRC/P3/板卡/RF；正式owner/DDR/backend/firmware/physical仍待。[整合文件](PS_BULK_FULL_TOP.md)。
+
+## HSC/PBM1 C same-owner SSB session 001
+
+Native32/A53 objects2：`results/ssb_session_native_001/RECEIPT.json`、MODE/SESSION QA。
+正式full003 canonical4032、004 constructed16400：各RECEIPT/QA/SESSION_FULL_C_QA；fresh LWE ACK16、同HDRX/one-packet permits，仍paced/model IOC/cache/loader。
+Full001 pin gate、002 Host arena UAF/0FFT input FAILED原位；`results/ssb_session_validation_001/RUN_INDEX.json`索引。3XSim attempts/2完整grids，無新synth/LDPC-CRC/P3/板卡/RF。
+Host1371000/1000與`results/SSB_SESSION_FINAL_AUDIT_001.json`核對866source；[控制器文件](SSB_SESSION_CONTROLLER.md)。

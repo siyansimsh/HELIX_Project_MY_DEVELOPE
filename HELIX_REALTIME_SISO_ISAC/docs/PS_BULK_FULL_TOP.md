@@ -51,3 +51,5 @@ case4 在新頂層上保留既有 UDP 停鐘／MAC reset／pending HRT 故障序
 這次的 HSU ACK retirement 與 loader 完成仍是 constructed hooks；PBM1 read/write callback 是 Python＋RTL BFM，尚無正式 C mode backend。bulk bytes 也尚未由普通 HMS RX owner／reserved DDR／cache／真實 IOC 管理。不能據此宣稱完整 bare-metal 初始化、DMA1／LBM、physical25ms、連續 RF、fresh CB／TB CRC、手機 camera 或相干 RD 通過。
 
 下一步建立 PBM1 C backend，將 `loadSSB`／raw RX／ACK16 的 LWE 退休與 HSU 接入 HFS／HMS 同一個 owner，配置足夠保留緩衝區，再接真實 DMA／DMA1、handler／trigger 順序與 SoC／firmware。HPM1 既有25 targets／SM M03 保留，B0020000 仍是未配置的 test aperture；原 P3 開檔額度為 0，板卡／RF／部署須當次授權。
+
+本文件是前一階段 bulk 元件掛入 full top 的收據範圍；後續正式 C mode backend／同一 RX owner／fresh LWE ACK16 見 [SSB_SESSION_CONTROLLER.md](SSB_SESSION_CONTROLLER.md)。

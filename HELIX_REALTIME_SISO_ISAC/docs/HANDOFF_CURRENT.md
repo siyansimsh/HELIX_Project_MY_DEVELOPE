@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T01:42:07.724896+08:00；狀態：**ACTIVE**；generation：`20261115T014207_779739df`。
+更新：2026-11-15T02:27:32.605261+08:00；狀態：**ACTIVE**；generation：`20261115T022732_2f238156`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -462,6 +462,8 @@
 - PBM1/new bulk RX component補decoded PS/HRE至S2MM容量與mode：ASCII127/bulk8192、32768-byte FIFO、stage/atomic commit/readback、life固定upload遞增、全路徑排空與下一header延後。16RTL通，4032發布507cycles、57360B背壓2859cycles，bad length/KEEP/USER/clockstop warm reset/noLAST/busy模式皆fence。原axis admission保留，新單同步讀埠packet store與舊版16streams逐byte相同；OOC由5000LUT/LUTRAM降至1265LUT/1211FF/4BRAM/2URAM/0blackboxes，7個指定VALID/mode INIT0。Units001/002宣告compileFAIL、003早期8cycles觀察FAIL，004/005兩PASS保留；OOC001 Vivado成功但資源postcheckFAIL，002 mapped review worker0/CLI1依runner語意。兩PASS各saved RTL4032/16400至既有HSU C，4case SHA相同、非concurrent/modeACKloader仍fakes。Units005/OOC002848/current849/Host135961/961，1714registry terminal/owned0；80shared/6history/protected3/11舊binaries/license/P3/BSP/23posthash保持。2synth/3XSim，無IPgen/FFT/CRC/P3/板卡/RF。完整UDP/FFT top/同actor/backend/DDR/SoC/firmware/physical仍ACTIVE。
 - PBM1 bulk RX 以本機 commit 6d2256b65e5e796735a0592661bb598d4f8fa784 保存19個child檔案，無push。849 source、Host135 961/961、16 RTL、OOC 4 BRAM/2 URAM；完整top、同actor、真實DMA/DDR/firmware與physical仍待整合，沒有板卡/RF操作，目標ACTIVE。
 - PBM1已接進新derived legacy UDP/FFT/DMA完整頂層，raw PS旁路舊127 admission，再經PBM1整包/32768 FIFO，MM2S96 router、原MAC/FFT/SM/HWE/LWE/PFS保留。正式normal006同次完整15360 input/12180 FFT/97440B grid/[8,4,12]MAC、9 C transactions後，送真實Ethernet4032 canonical/16400(8192+8192+16)/57344(7x8192)；concurrent retained HSU C final buffer SHA一致，mode Python callback讀寫當次RTL CSR，loader pending仍bulk，下一ASCII只在LEAVE後交付，ASCII128 drop/127 recovery。27RX/19PS admitted-delivered/1drop，life777/upload11/fault0；獨立frame ordinal修正避免LAST observer競爭。ACK retirement/loader與DMA IOC/cache仍fakes，普通HMS owner未管理bulk。新top case4 UDP停鐘early PS IRQ與actual C hfs/dual stop backend接RTL CR/SR model通，無bulk in-flight。001/002 compileFAIL、003 finish後poll/舊observer寫closedFD、004準備replace兩處、005 QA descriptor重包FAIL均保留；006/007 PASS。common DMA faults只留UDP-domain；首版preimages/final derivation保留。Host136965/965、856source、1748registry terminal/owned0；舊shared80/history6/protected3/11binaries/license/P3/BSP/23posthash不變。4XSim/3FFT models，無新synth/IPgen/CRC/P3/板卡/RF/部署；完整owner/backend/SoC/firmware/physical仍ACTIVE。
+- PBM1完整parser/FFT/DMA頂層與concurrent HSU候選以本機commit 6fd7e637891ceb5c87ac228962985863ca402cb5保存19個child檔案，無push。856source/Host136965/965；normal006三bulk與case4停鐘模型通，前五次FAILED保持。正式RX owner/reserved DDR/C backend/ACK16退休/DMA1/firmware/physical仍待，沒有板卡/RF操作，目標ACTIVE。
+- 新增HBM C backend與HSC單actor controller：pristine bind/atomic PBM1 stage commit readback，clock/deadline/call bounds/fail-stop；重用HFS/HMS/HPR/HDRX/HDTX/HSU。loadSSB在實際RX lease內攔截，ENTER後才ACK16，必須HMS+LWE exact退休才開始同一HDRX bulk，保持全域ticket；raw不進ASCII/HRE，loader pending不arm下一RX，fault先關gates/雙stop後loader abort，無buffer reclaim。Native00132tests與2A53 ET_REL objects通；hbc新fixture RX8192/TX512/address不重疊，原fixture/C/RTL不改。Full0034032 canonical與00416400 constructed(8192/8192/16)各完成同次完整FFT/grid後跑真HSC/HBM C、fresh PBM1/LWE；load RX10/ACK TX10，bulk RX11或11..13，下一命令RX12或14/TX11，data SHA相同，26FCS/lanes[8,6,12]/LWE retired3。S2MM ready只在實際HDRX_DMA/ticket/cap8192 permit開一packet，LAST關閉；輸入paced，無原Host burst或bulk in-flight RTL fault資格。Full001準備pin overwrite被gate擋，exact expected preimage另存原postimage保留；002wrapper釋放HFS arena被UBSan擋、0FFT input，改獨立allocation；FAIL保留。Native863/full003865/current004866，C/headers/hbc與same native binary不變，diagnostic欄位與General runtime scratch差異封存。Host1371000/1000、12QA/runtime SHA保持、1785registry terminal/owned0，舊80shared/6history/protected3/11binaries/license/P3/BSP/23posthash不變。3XSim attempts/2完整grids，0synth/IPgen/LDPC-CRC/P3/板卡/RF/部署；真DMA/cache/DDR/DMA1/LBM/SoC/firmware/physical仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1386,6 +1388,16 @@
 - Host136 full network regression965：PASS；`results/HOST_NETWORK_TESTS_136.json`
 - BulkFull current856 source archive：SEALED；`results/ps_bulk_full_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - BulkFull final provenance and boundaries audit：PASS_MODEL；`results/PS_BULK_FULL_FINAL_AUDIT_001.json`
+- HSC HBM native32 and A53 objects2：PASS_HOST_MODELS_OBJECTS_ONLY；`results/ssb_session_native_001/RECEIPT.json`
+- HBM atomic mode backend fake CSR QA：PASS_HOST_MODEL；`results/ssb_session_native_001/MODE_QA.json`
+- HSC same HDRX owner command ACK bulk QA：PASS_HOST_MODEL；`results/ssb_session_native_001/SESSION_QA.json`
+- HSC canonical4032 fresh RTL real LWE ACK16：PASS_MODEL；`results/ssb_session_full_003/RECEIPT.json`
+- HSC canonical full-top QA：PASS_MODEL；`results/ssb_session_full_003/QA.json`
+- HSC multipart16400 fresh RTL real LWE ACK16：PASS_MODEL；`results/ssb_session_full_004/RECEIPT.json`
+- HSC multipart full-top QA：PASS_MODEL；`results/ssb_session_full_004/QA.json`
+- Host137 full network regression1000：PASS；`results/HOST_NETWORK_TESTS_137.json`
+- HSC current866 source archive：SEALED；`results/ssb_session_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- HSC final identity and evidence audit：PASS_MODEL；`results/SSB_SESSION_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1449,9 +1461,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- PBM1 derived完整parser/FFT/DMA top與concurrent HSU模型、4032/16400/57344與PFS停鐘通；正式普通HMS RX owner/reserved DDR/PBM1 C backend/實際ACK16退休/loader/DMA1、SoC/firmware/physical仍未整合。
+- HSC/HBM C、same HDRX owner8192與fresh LWE ACK16已由Native32/A53 objects2/兩fulltop模型驗證；原Host unpaced burst與bulk in-flight fault、真DMA/cache/DDR/DMA1、SoC/firmware/physical仍待。
 
-下一個安全動作：建立PBM1 C backend並接入HFS/HMS同一RX owner：擴充reserved RX容量，將loadSSB command、ACK16的實際LWE退休、bulk raw RX與HSU依同life/RX/globalTX順序路由；再接真實S2MM IOC/cache與DMA1/LBM非阻塞loader、handler/trigger順序及故障隔離。其後完成PS AXI CDC/base/GIC/CPU abort/DDR/firmware與newtop physical。原P3不再開檔；板卡/RF須當次授權。
+下一個安全動作：用同一HSC actor驗證原Host tight burst與bulk in-flight故障，再接真實DMA0 RX/TX的IOC/cache/共享engine與reserved DDR，建立DMA1/LBM非阻塞loader及handler/trigger副作用契約；保持單owner、exact ACK退休與fault buffer隔離。之後完成PS AXI CDC/base/GIC/CPU abort/MMU/startup/linker/firmware和newtop physical。原P3不再開檔；板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

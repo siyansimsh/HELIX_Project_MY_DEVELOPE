@@ -2799,3 +2799,39 @@
 2026-11-15T01:38:37.991805+08:00 [20261115T013837_c4bc896d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013837_c4bc896d/CHECKPOINT.json
 
 2026-11-15T01:42:07.724896+08:00 [20261115T014207_779739df] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261115T014207_779739df/CHECKPOINT.json；BulkFull normal parser FFT MAC concurrent HSU=PASS；BulkFull normal QA canonical multipart deferred ASCII=PASS_MODEL；BulkFull actual HSU C fresh CSR buffers=PASS_MODEL；BulkFull UDP stopped PFS scheduler=PASS_MODEL；BulkFull PFS dual DMA quarantine model QA=PASS_MODEL；BulkFull retained HSU actor library identity=VERIFIED；Host136 full network regression965=PASS；BulkFull current856 source archive=SEALED；其餘 1 筆見本世代 checkpoint
+
+2026-11-15T01:42:55.229517+08:00 [20261115T014255_e4ea7206] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T014255_e4ea7206/CHECKPOINT.json
+
+2026-11-15T01:42:55.473368+08:00 [20261115T014255_1c1fa479] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T014255_1c1fa479/CHECKPOINT.json
+
+2026-11-15T01:55:34.540195+08:00 [20261115T015534_8fd5f3b9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T015534_8fd5f3b9/CHECKPOINT.json
+
+2026-11-15T01:55:48.150380+08:00 [20261115T015548_d1418543] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T015548_d1418543/CHECKPOINT.json
+
+2026-11-15T01:55:48.760803+08:00 [20261115T015548_64e307b6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T015548_64e307b6/CHECKPOINT.json
+
+2026-11-15T02:03:09.656850+08:00 [20261115T020309_f43f193e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T020309_f43f193e/CHECKPOINT.json
+
+2026-11-15T02:03:32.031361+08:00 [20261115T020332_36e0a5b6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T020332_36e0a5b6/CHECKPOINT.json
+
+2026-11-15T02:03:32.678487+08:00 [20261115T020332_4f89076d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T020332_4f89076d/CHECKPOINT.json
+
+2026-11-15T02:04:17.667094+08:00 [20261115T020417_7af17961] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T020417_7af17961/CHECKPOINT.json
+
+2026-11-15T02:05:05.982487+08:00 [20261115T020505_4b7221f8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T020505_4b7221f8/CHECKPOINT.json
+
+2026-11-15T02:05:06.842155+08:00 [20261115T020506_c8901292] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T020506_c8901292/CHECKPOINT.json
+
+2026-11-15T02:06:00.975455+08:00 [20261115T020600_ae516684] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T020600_ae516684/CHECKPOINT.json
+
+2026-11-15T02:11:58.865634+08:00 [20261115T021158_ad222cc7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T021158_ad222cc7/CHECKPOINT.json
+
+2026-11-15T02:11:59.860892+08:00 [20261115T021159_dd80d5bd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T021159_dd80d5bd/CHECKPOINT.json
+
+2026-11-15T02:14:40.450794+08:00 [20261115T021440_7015f05b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T021440_7015f05b/CHECKPOINT.json
+
+2026-11-15T02:20:37.142678+08:00 [20261115T022037_56cd4c89] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T022037_56cd4c89/CHECKPOINT.json
+
+2026-11-15T02:20:37.729304+08:00 [20261115T022037_579735dc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T022037_579735dc/CHECKPOINT.json
+
+2026-11-15T02:27:32.605261+08:00 [20261115T022732_2f238156] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261115T022732_2f238156/CHECKPOINT.json；HSC HBM native32 and A53 objects2=PASS_HOST_MODELS_OBJECTS_ONLY；HBM atomic mode backend fake CSR QA=PASS_HOST_MODEL；HSC same HDRX owner command ACK bulk QA=PASS_HOST_MODEL；HSC canonical4032 fresh RTL real LWE ACK16=PASS_MODEL；HSC canonical full-top QA=PASS_MODEL；HSC multipart16400 fresh RTL real LWE ACK16=PASS_MODEL；HSC multipart full-top QA=PASS_MODEL；Host137 full network regression1000=PASS；其餘 2 筆見本世代 checkpoint

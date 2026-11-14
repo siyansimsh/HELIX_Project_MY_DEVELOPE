@@ -144,3 +144,5 @@ PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-ca
 [PBM1 bulk RX候選](docs/PS_BULK_RX.md)已通16RTL情境、saved RTL→HSU C內容比對與Host135961/961；非bulk保持ASCII127，bulk接4032/8192並延後下一命令header。單同步RAM讀埠後OOC1265LUT/1211FF/4BRAM/2URAM/0blackboxes，7個指定INIT0。原完整UDP/FFT頂層、PS bus CDC/base、reserved DDR與hfs/HSU尚待整合，非實板初始化資格。
 
 完整 parser／FFT／DMA 頂層的 bulk RX 整合與限制見 [PS_BULK_FULL_TOP.md](docs/PS_BULK_FULL_TOP.md)。
+
+HSC／HBM C backend、同一 RX owner 與 fresh LWE ACK16 整合見 [SSB_SESSION_CONTROLLER.md](docs/SSB_SESSION_CONTROLLER.md)。

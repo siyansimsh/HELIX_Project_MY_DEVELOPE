@@ -119,3 +119,5 @@ DMA隔離階段：見[DMA_QUARANTINE.md](DMA_QUARANTINE.md)。完成真實HMS/ow
 [PS bulk RX](PS_BULK_RX.md)完成新元件容量/模式：32768-byte frame FIFO、ASCII127/bulk8192、一次commit/readback與延後header；16RTL與兩profile saved C replay通，Host135961/961。原memory read型態導致LUTRAM，獨立新store重構後4BRAM/2URAM/1265LUT。2次OOC保留、16份舊/新stream byte相同。下一步接derived legacy PS/DMA fulltop與PBM1 C backend/HSU/hfs/reservedRX，再firmware/SoC/physical。
 
 PBM1 已接入完整 parser／FFT／DMA 模型；驗證與剩餘 owner／firmware 門檻見 [PS_BULK_FULL_TOP.md](PS_BULK_FULL_TOP.md)。
+
+HSC／HBM 已完成 Native32、A53 objects 與兩個完整 RTL session 模型；下一步見 [SSB_SESSION_CONTROLLER.md](SSB_SESSION_CONTROLLER.md) 的 unpaced burst／實體 backend／firmware 門檻。
