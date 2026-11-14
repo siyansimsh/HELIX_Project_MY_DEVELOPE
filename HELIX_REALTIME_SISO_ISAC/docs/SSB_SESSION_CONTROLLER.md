@@ -44,13 +44,13 @@ Host fixture 由舊測試 fixture 衍生為新 `hbc_*` namespace：RX8192、TX51
 
 ## 來源版本與保留的失敗
 
-Native `_001` 執行 source863；canonical full `_003` 執行 source865；multipart full `_004` 與 Host137 執行 current source866。四個新 C／header 與 `hbc` fixture 均維持同 bytes／同 native binary。canonical 之後只修正 tail 的 inherited 診斷 kind／tx_started 欄位，以及一般回歸的 runtime receipt 目的地；AST／實驗來源差異保存在 `TAIL_DIAGNOSTIC_METADATA_REVIEW.json`。舊 tail 的 derived `control_completed` 欄位未用於資格判定；C diagnostics、tickets 與實際 LWE 才是證據。
+Native `_001` 執行 source863；canonical full `_003` 執行 source865；multipart full `_004` 與 Host137 執行 該階段 source866。四個新 C／header 與 `hbc` fixture 均維持同 bytes／同 native binary。canonical 之後只修正 tail 的 inherited 診斷 kind／tx_started 欄位，以及一般回歸的 runtime receipt 目的地；AST／實驗來源差異保存在 `TAIL_DIAGNOSTIC_METADATA_REVIEW.json`。舊 tail 的 derived `control_completed` 欄位未用於資格判定；C diagnostics、tickets 與實際 LWE 才是證據。
 
 full `_001` 因生成流程覆寫已 pinned 的準備檔而被 gate 擋下，尚無工具執行；舊 expected bytes 以 exact SHA 從獨立 run 找回封存，原 postimage 保留。後續使用獨立 overlay。full `_002` 的 Python wrapper 複用了父類 storage 名稱，提早釋放 HFS arena；UBSan 在資料輸入前抓到錯誤。修正為獨立 allocation，兩份 FAILED 收據不改寫。3 次 XSim invocation 中，只有 2 次完成 grid；不能把失敗 run 的 `new_fft_runs=1` 意圖欄位當成第三個完整 grid。
 
 ## 尚未完成
 
-上述兩個 full-top 案例依 owner 節奏注入資料。後續已完成 [原 Host tight burst 與同一 HSC actor](SSB_HOST_BURST.md)：4032／16400 bytes 與下一條命令先抵 RTL，CPU 才開始 bulk 接收，Host138 回歸1004／1004。兩個新案例與兩份保留的測試失敗、KEEP 解碼修正及來源差異詳見該文件；資格限於上述長度與模型範圍。bulk in-flight 停鐘／IRQ／DMA 錯誤的完整 RTL matrix 仍未完成。
+上述兩個 full-top 案例依 owner 節奏注入資料。後續已完成 [原 Host tight burst 與同一 HSC actor](SSB_HOST_BURST.md)：4032／16400 bytes 與下一條命令先抵 RTL，CPU 才開始 bulk 接收，Host138 回歸1004／1004。兩個新案例與兩份保留的測試失敗、KEEP 解碼修正及來源差異詳見該文件；資格限於上述長度與模型範圍。後續 [七個 bounded bulk faults](SSB_BULK_FAULTS.md) 已通過，涵蓋停鐘／reset／late USER／錯長／部分upload後的model DMA error；此結果不擴為所有phase／故障覆蓋或實體DMA資格。
 
 真實 S2MM／MM2S IOC、cache、同一實體 DMA engine、reserved DDR／MMU／linker、DMA1／LBM loader、handler／trigger 的實體副作用仍待整合。PBM1 仍為 UDP-domain logical CSR，PS AXI converter／base／GIC／CPU stalled-MMIO abort 未配置；HPM1 既有25 targets／SM M03 保留，B0020000 不當作已配置地址。
 

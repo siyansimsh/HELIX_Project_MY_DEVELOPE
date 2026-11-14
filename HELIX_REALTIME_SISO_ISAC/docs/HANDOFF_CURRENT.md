@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T03:06:01.065204+08:00；狀態：**ACTIVE**；generation：`20261115T030601_675c1425`。
+更新：2026-11-15T03:31:29.081184+08:00；狀態：**ACTIVE**；generation：`20261115T033129_d6c6c494`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：原Host unpaced4032/16400＋同HSC/fullRTL完整FFT模型通；接續bulk故障/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -466,6 +466,8 @@
 - 新增HBM C backend與HSC單actor controller：pristine bind/atomic PBM1 stage commit readback，clock/deadline/call bounds/fail-stop；重用HFS/HMS/HPR/HDRX/HDTX/HSU。loadSSB在實際RX lease內攔截，ENTER後才ACK16，必須HMS+LWE exact退休才開始同一HDRX bulk，保持全域ticket；raw不進ASCII/HRE，loader pending不arm下一RX，fault先關gates/雙stop後loader abort，無buffer reclaim。Native00132tests與2A53 ET_REL objects通；hbc新fixture RX8192/TX512/address不重疊，原fixture/C/RTL不改。Full0034032 canonical與00416400 constructed(8192/8192/16)各完成同次完整FFT/grid後跑真HSC/HBM C、fresh PBM1/LWE；load RX10/ACK TX10，bulk RX11或11..13，下一命令RX12或14/TX11，data SHA相同，26FCS/lanes[8,6,12]/LWE retired3。S2MM ready只在實際HDRX_DMA/ticket/cap8192 permit開一packet，LAST關閉；輸入paced，無原Host burst或bulk in-flight RTL fault資格。Full001準備pin overwrite被gate擋，exact expected preimage另存原postimage保留；002wrapper釋放HFS arena被UBSan擋、0FFT input，改獨立allocation；FAIL保留。Native863/full003865/current004866，C/headers/hbc與same native binary不變，diagnostic欄位與General runtime scratch差異封存。Host1371000/1000、12QA/runtime SHA保持、1785registry terminal/owned0，舊80shared/6history/protected3/11binaries/license/P3/BSP/23posthash不變。3XSim attempts/2完整grids，0synth/IPgen/LDPC-CRC/P3/板卡/RF/部署；真DMA/cache/DDR/DMA1/LBM/SoC/firmware/physical仍ACTIVE。
 - HSC/HBM C與同一HDRX owner/fresh LWE ACK16候選以本機commit 515fc12cecfa0d66e23e268e92b19f46b16c734a保存22個child檔案，無push。866source/Native32/A53objects2/fulltop4032+16400/Host1371000；931索引/795SHA，3XSim attempts/2完整grids，無新synth/CRC/P3/板卡/RF。原Host unpaced burst與in-flight RTL fault/真DMA/cache/DDR/DMA1/SoC/firmware/physical仍待，目標ACTIVE。
 - 完成原Host tight burst與同一HSC C/fullRTL joint模型：10參考檔原函式不變，test-only ephemeral loopback/30s timeout。4032與16400(8192/8192/16)全部bulk及下一readReg6先抵RTL，無CPU bulk arm/IOC；實際PBM1 remaining_in0與deferred成立後，同HDRX逐包permit接收，HSU final bytes相同。ACK16與下一reply由同次MAC實際frame bytes回Host，兩child identity-gated/真正wait rc0；load RX10/ACK TX10、下一RX12或14/TX11、26FCS/lanes[8,6,12]/LWE retired3，兩次各完整97440B grid。Burst001在Host啟動前因archive runtime path lookup失敗，固定runtime及KEEP-selected bytes解碼後002/004通；003高位inactive X誤解析FAILED保留；4XSim attempts/4完整FFT prefixes/2驗收burst cases。Host1381004通，871source、舊C/RTL/binaries/QA/runtime/shared/history/protected/license/P3/BSP不變；仍模型DMA/cache/loader，無physical25ms/原200ms/262144burst/in-flight完整故障資格，無板卡/RF/部署。
+- 原Host unpaced4032/16400與同HSC C/fullRTL驗證以本機commit 957ffb0ca7e27c4070da1901a28babcefe77b74d保存14個child檔案、無push。871source/Host1381004、943索引/807SHA；4XSim attempts/4完整FFT prefixes/2已驗收burst cases，第一次Host啟動前path failure保留。接續bulk in-flight faults與真DMA/loader/firmware/physical；目標ACTIVE。
+- 完成同HSC C/fulltop七個bounded bulk in-flight faults：一筆fresh HRC與exact LWE ACK16 RX2/TX2後arm bulk RX3；partial MAC frame reset、UDP停鐘/早PS IRQ、RF停鐘reset、PS邏輯reset、post-MAC constructed late USER、有效FCS但bulk24錯長、16400 upload已copy8192後modeled S2MM ERROR。abort callback觀察RX5/TX6/HMS4，雙gates已閉；一次雙DMA stop、兩次穩定Halted(HDQ3)/isolated。0–5 reserved全0xa5，6只留8192正確prefix/尾8208未改；loader不begin/abort一次，無LEAVE/rearm/reclaim。0–5真PFS IRQ/bank/fence/immutable completion-prefix；case6僅software gates/model DMA停，PL IRQ/bank0/run1，不能稱RF_STOP。UDP停鐘先只讀PS/DMA CSR，clock恢復後才讀bank。9XSim attempts/7fault驗收/0新FFT data，原C/RTL不改；001 HALTED enum及006過早poll測試FAILED保留，新增bounded frame IRQ wait，既有0–3不重跑且AST/literal差異封存。獨立archive stop002重現缺SOURCE令local receipt失敗，003修正後途中STOPPED_BY_REQUEST/rc0/partial/no compiler；001 missed-window正常compile與mutable selector exact pre/post保存並恢復原qualified selector。Host1391008/1008、874source、舊qualified QA/runtime/shared/history/protected/license/P3/BSP不變。仍模型DMA/cache/DDR/loader/GIC/CPU reset，無新RF/板卡/部署，目標ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1412,6 +1414,27 @@
 - Original Host burst case1 real UDP identity：PASS_LOOPBACK_MODEL；`results/ssb_burst_full_002/HOST_BURST_QA.json`
 - Host138 network regression1004：PASS；`results/HOST_NETWORK_TESTS_138.json`
 - Original Host burst final evidence audit：PASS_MODEL；`results/SSB_BURST_FINAL_AUDIT_001.json`
+- Compile archive stop before fix：FAILED_MISSING_LOCAL_RECEIPT；`results/ssb_compile_archive_stop_002/RUNNER_RECEIPT.json`
+- Compile partial archive stop after fix：STOPPED_BY_REQUEST；`results/ssb_compile_archive_stop_003/RECEIPT.json`
+- Archive stop and selector provenance review：PASS_SCOPE_REVIEW；`results/ssb_fault_validation_001/ARCHIVE_STOP_REVIEW.json`
+- Bulk fault first HALTED enum checker failure：FAILED_TEST_ABI；`results/ssb_bulk_fault_001/RECEIPT.json`
+- Bulk late USER premature IRQ poll：FAILED_TEST_IRQ_TIMING；`results/ssb_bulk_fault_006/RECEIPT.json`
+- HSC bulk bounded fault case0：PASS_MODEL；`results/ssb_bulk_fault_003/RECEIPT.json`
+- HSC bulk fault case0 QA：PASS_MODEL；`results/ssb_bulk_fault_003/QA.json`
+- HSC bulk bounded fault case1：PASS_MODEL；`results/ssb_bulk_fault_002/RECEIPT.json`
+- HSC bulk fault case1 QA：PASS_MODEL；`results/ssb_bulk_fault_002/QA.json`
+- HSC bulk bounded fault case2：PASS_MODEL；`results/ssb_bulk_fault_004/RECEIPT.json`
+- HSC bulk fault case2 QA：PASS_MODEL；`results/ssb_bulk_fault_004/QA.json`
+- HSC bulk bounded fault case3：PASS_MODEL；`results/ssb_bulk_fault_005/RECEIPT.json`
+- HSC bulk fault case3 QA：PASS_MODEL；`results/ssb_bulk_fault_005/QA.json`
+- HSC bulk bounded fault case4：PASS_MODEL；`results/ssb_bulk_fault_007/RECEIPT.json`
+- HSC bulk fault case4 QA：PASS_MODEL；`results/ssb_bulk_fault_007/QA.json`
+- HSC bulk bounded fault case5：PASS_MODEL；`results/ssb_bulk_fault_008/RECEIPT.json`
+- HSC bulk fault case5 QA：PASS_MODEL；`results/ssb_bulk_fault_008/QA.json`
+- HSC bulk bounded fault case6：PASS_MODEL；`results/ssb_bulk_fault_009/RECEIPT.json`
+- HSC bulk fault case6 QA：PASS_MODEL；`results/ssb_bulk_fault_009/QA.json`
+- Host139 network regression1008：PASS；`results/HOST_NETWORK_TESTS_139.json`
+- HSC bulk fault and archive stop final audit：PASS_MODEL；`results/SSB_BULK_FAULT_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1475,9 +1498,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- 原Host unpaced4032/16400已由同HSC C/fullRTL actor驗證；bulk in-flight faults/更大burst/真DMA/cache/DDR/DMA1/SoC/firmware/physical仍待。
+- 七個同HSC bounded bulk faults及archive stop已驗；現有真DMA0 backend仍待joint bind、cache/DDR/DMA1/SoC/firmware/physical未完成。
 
-下一個安全動作：先用同一HSC actor補bulk in-flight停鐘/IRQ/壞frame/長度/DMA error故障矩陣，確認先閉gates/雙stop、未完成buffer不重用、loader不誤完成；再接真DMA0 RX/TX IOC/cache/共享engine/reserved DDR及DMA1/LBM非阻塞loader。之後完成PS AXI CDC/base/GIC/CPU abort/MMU/startup/linker/firmware/newtop physical。原P3不再開檔；板卡/RF須當次授權。
+下一個安全動作：接續audit既有hdrx_xaxidma_bind/hdtx_xaxidma_bind，將同一XAxiDma物件、RX8192/TX512、reserved DDR/cacheline與stop backend接入同一HSC。先用pinned BSP/API/register/cache模型及A53 objects/linker契約驗證，再接DMA1/LBM非阻塞loader與handler/trigger副作用；後續PS AXI/CDC/base/GIC/CPU abort/MMU/startup/main/linker/physical。原P3額度0，板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

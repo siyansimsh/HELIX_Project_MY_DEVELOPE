@@ -49,7 +49,7 @@ def run(root,*,entry,started_ns):
     except BaseException as error:
         failure=f'{type(error).__name__}: {error}';stopped=isinstance(error,(InterruptedError,SystemExit)) and requested_stop(root,owner.epoch)
     finally:
-        atomic_json(root/'RECEIPT.json',dict(status='STOPPED_BY_REQUEST' if stopped else 'FAILED' if failure else 'PASS_ISOLATED_ORIGINAL_HOST_BURST_CLIENT_COMPILE',failure=failure,source_count=len(source),source_archive=descriptor(root/'SOURCE_ARCHIVE.json'),commands=commands,pins=pins,source_pre_post='UNCHANGED' if source_identity()==source else 'MISMATCH',new_fft_runs=0,new_synthesis_runs=0,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
+        atomic_json(root/'RECEIPT.json',dict(status='STOPPED_BY_REQUEST' if stopped else 'FAILED' if failure else 'PASS_ISOLATED_ORIGINAL_HOST_BURST_CLIENT_COMPILE',failure=failure,source_count=len(source),source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,partial_archive=descriptor(root/'runner/PARTIAL_ARCHIVE.json') if (root/'runner/PARTIAL_ARCHIVE.json').exists() else None,commands=commands,pins=pins,source_pre_post='UNCHANGED' if source_identity()==source else 'MISMATCH',new_fft_runs=0,new_synthesis_runs=0,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure and not stopped:atomic_json(PROJECT/'results/ssb_burst_validation_001/ACCEPTED_CLIENT.json',dict(receipt=descriptor(root/'RECEIPT.json'),input=descriptor(root/'HOST_BURST_INPUT.json')))
         owner.finish('STOPPED_BY_REQUEST' if stopped else 'FAILED' if failure else 'PASS',failure)
         from ..cli import save_current

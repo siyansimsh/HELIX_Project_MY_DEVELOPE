@@ -2036,3 +2036,10 @@ Host1371000/1000與`results/SSB_SESSION_FINAL_AUDIT_001.json`核對866source；[
 Burst001 archive runtime path FAILED保留、Host未啟動；002 multipart16400與004 canonical4032通；003 inactive KEEP X checker failure保留，見各RECEIPT/QA/HOST_BURST_QA，全部input先進RTL再CPU arm。
 Host1381004與 `results/SSB_BURST_FINAL_AUDIT_001.json`；模型IOC/cache/loader、loopback payload重建Ethernet，未保留實體Host-NIC timing。
 [範圍與限制](SSB_HOST_BURST.md)。
+
+## Same HSC bounded bulk faults and archive stop 001
+
+七案例case0..6對應roots003/002/004/005/007/008/009；各RECEIPT/QA/BULK_FAULT_C_QA/RTL final。9XSim/0新FFT data，001 enum與006早poll兩FAILED保留。
+Compile archive stop002 before-fix FAILED、003 after-fix STOPPED_BY_REQUEST與partial；001 missed-window PASS及selector provenance另存。
+`results/ssb_fault_validation_001/RUN_INDEX.json`、`FRAME_WAIT_SOURCE_REVIEW.json`、`ARCHIVE_STOP_REVIEW.json`；Host1391008與 `results/SSB_BULK_FAULT_FINAL_AUDIT_001.json`。
+[測試範圍與限制](SSB_BULK_FAULTS.md)。

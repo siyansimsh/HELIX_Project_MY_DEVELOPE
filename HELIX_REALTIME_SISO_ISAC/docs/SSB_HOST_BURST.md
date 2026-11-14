@@ -28,12 +28,12 @@
 
 兩份 FAILED 收據與原資料均未改寫。4 次新 XSim invocation 都有完整 FFT prefix，其中 2 次完成並驗收 burst 全流程。不能把失敗 prefix 算成已驗收 burst。
 
-`_002` 與 `_004` 的 source count 都是 871，但 hashes 不全相同：兩者只差 burst decoder helper 與其回歸測試。`MASKED_DMA_DECODE_REVIEW.json` 逐份核對 `_002` 已保存的 DMA words，在新／舊解碼規則下 bytes 完全一致；沒有重跑或改寫其 PASS。實際 C／RTL／Host binary 保持相同。`_004` 與 Host138 使用當前 source identity。
+`_002` 與 `_004` 的 source count 都是 871，但 hashes 不全相同：兩者只差 burst decoder helper 與其回歸測試。`MASKED_DMA_DECODE_REVIEW.json` 逐份核對 `_002` 已保存的 DMA words，在新／舊解碼規則下 bytes 完全一致；沒有重跑或改寫其 PASS。實際 C／RTL／Host binary 保持相同。`_004` 與 Host138 使用該階段 source871 identity；後續版本另存新的 source pins，歷史收據保持不變。
 
 ## 證據與下一步
 
 正式入口為 `results/ssb_burst_validation_001/ACCEPTED_CLIENT.json`、`ACCEPTED_CASE_0.json`、`ACCEPTED_CASE_1.json`。各 root 保存 `RECEIPT.json`、`QA.json`、`HOST_BURST_QA.json`、`SESSION_FULL_C_QA.json`、stream words 與六個 runtime libraries 的 PID／inode／maps／SHA。總核對見 `results/SSB_BURST_FINAL_AUDIT_001.json`；Host138 回歸 1004／1004。
 
-下一步是同一 HSC 的 bulk in-flight 停鐘／IRQ／壞 frame／長度／DMA error 測試，再接真實 DMA0 IOC／cache／reserved DDR、DMA1／LBM 非阻塞 loader 與完整 SoC firmware。新 full top 的實體 clock／reset／CDC／I/O／PNR／timing、持續 RF 影像與相干 RD 仍未驗收。原 P3 DCP 額度0；本階段沒有板卡、RF、部署或接線操作。
+後續 [七個 bounded bulk fault cases](SSB_BULK_FAULTS.md) 已完成，下一步接真實 DMA0 IOC／cache／共享engine／reserved DDR、DMA1／LBM 非阻塞 loader 與完整 SoC firmware。新 full top 的實體 clock／reset／CDC／I/O／PNR／timing、持續 RF 影像與相干 RD 仍未驗收。原 P3 DCP 額度0；本階段沒有板卡、RF、部署或接線操作。
 
 Resume 優先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，追查本階段才讀本文件與實驗索引。
