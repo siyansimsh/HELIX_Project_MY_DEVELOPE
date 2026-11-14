@@ -1974,3 +1974,16 @@ Shared DMA isolation:19C real retained HMS/gates with constructed CR/SR; twoA53 
 | [Host132915of915 current826source](../results/HOST_NETWORK_TESTS_132.json) | PASS | 252 | `9e1af2a3ce96b4317d9e919f1d15a36d4c0903ff163d778c39ba6591fc5dc97c` |
 | [Current826source DMA isolation archive](../results/dma_quarantine_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 624972 | `def940a1853d5dcd6ac799b28fd0cac1c61698ea07375a5f43624e71bbc46e8b` |
 | [Shared DMA isolation scope audit](../results/DMA_QUARANTINE_FINAL_AUDIT_001.json) | PASS_DMA_ISOLATION_GATES_AND_HALT_OBSERVATION_HOST_FAKE_A53_PARTIAL | 159768 | `dd775020d1558a2d813026ad78519e557e64eddffff92e4849612a6d13af8fbc` |
+
+IRQ/DMA same-actor scheduler:16C/1A53, real stop backend C with redirected Xil_IO + genuine headers. Two fresh PASS fulltops:normal9 replies/97440B tap/24FCS8,4,12; UDP stopped:PS IRQ then two CR stop writes before nonce/bank, prefix1/pending0, two dual Halted sweeps. DMA CSR is test model, normal DMA/cache/device and context bridge remain fakes. Native832/full834/current835; four libraries mapped in3 live actors. Host133935/935; QA hashes unchanged, no new CRC/synth/P3/board/RF. Handler/SSB/firmware/SoC/physical pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [IRQ DMA scheduler16C oneA53 and actual redirected backend](../results/fault_scheduler_native_001/RECEIPT.json) | PASS_IRQ_DMA_FAULT_SCHEDULER_REAL_BACKEND_REDIRECTED_IO_A53_OBJECT_ONLY | 52428 | `25adb5972af1284d9db9cf34371c81ea809d3f205c1033ed1b5ee57670b78321` |
+| [Both stop CR requests before nonce and bank C order](../results/fault_scheduler_native_001/IRQ_DMA_ORDER_QA.json) | PASS_REAL_STOP_BACKEND_BEFORE_NONCE_BANK_FAKE_IO | 6801 | `663d2d70c3b6b969947be662ec543571417fcbdc8f956ec52700d47fdbe0d0b6` |
+| [Fresh scheduler normal97440B24FCS9replies](../results/fault_scheduler_case00_001/RECEIPT.json) | PASS | 391814 | `2538f5527f5a8943dd564ca56828bcafe11fa50a7b472c229e82a6571eff4225` |
+| [Fresh scheduler UDP stopped PS both CR stops then late bank](../results/fault_scheduler_case04_001/RECEIPT.json) | PASS | 391814 | `7a6bf562c8b3e9474ffc6d142527d71f9341af1b3fad899029c288caf416e99a` |
+| [Host133935of935 current835source](../results/HOST_NETWORK_TESTS_133.json) | PASS | 252 | `1f295b1a656ceeb2080383df90dbfe111ec0a66874f95cf38ce17b275921077f` |
+| [Host133 matching process terminal and retained QA hashes](../results/fault_scheduler_validation_001/full/RECEIPT.json) | PASS | 1440 | `90ce3ca620c4250c0a0fdf9c53f5bba8ac774629261cc28b1d3a8376030f1766` |
+| [Current835source scheduler archive](../results/fault_scheduler_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 632781 | `77fd9a1cebb04739a64485bff8a05f577d961f436c8ea733d16c605cb80d1b9c` |
+| [IRQ DMA scheduler scope audit](../results/FAULT_SCHEDULER_FINAL_AUDIT_001.json) | PASS_IRQ_BEFORE_BANK_DUAL_DMA_STOP_FRESH_RTL_MODEL | 146444 | `f105eec5bba696c063aee70906622280ee72a67c03174bd4c3be81cf26f64910` |

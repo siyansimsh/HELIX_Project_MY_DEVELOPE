@@ -136,3 +136,5 @@ PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-ca
 [PS fault CSR與IRQ-first guard](docs/PLATFORM_GUARD.md)已通12RTL units、12C測試及10fresh頂層（9fault／1fullFFT）；UDP停鐘時PS先讀IRQ停止HMS，bank稍後收集，pending不計完成。Host892/892；payload固定16-edge FAIL與bounded觀察20-edge PASS分開保存。Logical CSR／C stop不等於硬體DMA quiescence，SoC/GIC/BSP/firmware/physical仍待。
 
 [共用DMA故障隔離與停止觀察](docs/DMA_QUARANTINE.md)新增RX/TX操作gate，先poison HMS再清兩側RS/IRQ；兩次完整sweep觀察雙側Halted後仍不回收buffer或補算pending。19C情境／2 A53 objects＋partial／Host132915/915通過；原handler同步ACK／bulk接收、guard排程與實體SoC/firmware仍待整合。
+
+[IRQ guard與DMA停止排程器](docs/FAULT_SCHEDULER.md)統一同actor呼叫：IRQ後先經實際backend程式提出雙側停止，才讀nonce/bank；bank與Halted各自驗證。16C、1A53 object、fresh正常9回覆/97440B/24FCS及UDP停鐘案例通過，Host133935/935。Xil_IO導向測試模型，非vendor DMA IP或實板quiescence；handler/SoC/firmware/physical仍待。

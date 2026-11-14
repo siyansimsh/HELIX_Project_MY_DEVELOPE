@@ -30,3 +30,5 @@ AMD PG021 說明清除 RS 後 Halted 可能延遲，並指出停止中的 S2MM �
 原生第一次測試因 archived PROJECT 路徑解析錯誤，0 tests／0 A53 objects，保留 FAILED。002 的17案例通過後，加入重入與初始時鐘保護；003的19案例通過。一般 Host131 回歸915/915後，發現該新測試會將 HALT_QA 的 test path 寫回003 root；原始003 HALT_QA bytes無法取得，不重建或冒充原檔。偏差保存在 QA_SCOPE_CORRECTION.json。修正為只有專屬測試環境才寫 QA，使用新004 root重驗19案例／2 A53 objects，之後Host132再通915/915，並核對004的兩個QA SHA完全不變。Native004與Host132為本階段正式入口；所有早期PASS／FAIL與偏差保留。
 
 尚需把 IRQ-first guard 與這個停止器接成單一正常／錯誤排程、測試 real backend 的受控寄存器模型與新 RTL full top 故障、完成正式 firmware／SoC／OOC／CDC／PNR。未新增 P3 開檔、綜合、RF acquisition、板卡或部署；original P3 開檔額度仍為0。
+
+後續[FAULT_SCHEDULER](FAULT_SCHEDULER.md)已補同actor IRQ guard排程及實際backend C的受控寄存器存取。16C／1A53、fresh正常與UDP停鐘兩案例及Host935通；雙側停止要求早於nonce/bank，Halted與bank獨立。不將明示DMA CSR測試模型升級為vendor IP或實體quiescence。

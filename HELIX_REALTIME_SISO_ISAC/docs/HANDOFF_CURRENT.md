@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T23:47:18.641813+08:00；狀態：**ACTIVE**；generation：`20261114T234718_296f2c2e`。
+更新：2026-11-15T00:09:02.823451+08:00；狀態：**ACTIVE**；generation：`20261115T000902_99395c96`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ/DMA同actor排程16C/2fresh RTL/Host935通；接續handler/SSB/firmware/SoC，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -454,6 +454,8 @@
 - PFS1 PS-domain CSR/nonce/14word held bank與hpf C guard接新ps_platform_status_island：原HMS/HPR/HDTX/HMW/HWE/HLE與RTL不改，guard library動態重用原actor未重編。IRQ讀到先HMS stop才nonce/bank，bank未到可後續poll但不再arm/step；14word雙讀與nonce/status/counter檢核，bank不補application完成數。12RTL units/12C測試/1A53 object通，normal live C process的guard/actor映射path/inode/SHA核對。9fresh fault profiles含pending HRT/ASCII、queue、UDP/RF/PS停鐘/reset/TERM可見/payload錯；prefix HMS1/HPR1/MAC1,0,0保持，pending HCT僅失敗一次。Case04 UDP停鐘IRQ1/bank0、第一筆status後stop、UDP恢復後讀bank，PS model time獨立前進。正常root同actor9/HWE8/LWE1、81VHDL FFT97440B同tap/24FCS8,4,12且C重疊。Native001 Werror排版compileFAIL無binary/tests/A53；002通。Payload08_001固定16PSedge觀察FAIL，matrix立即停、09/00未啟動；08_002僅改bounded1024 wait，實測20edges後IRQ，RTL/C不改且已通cases不重跑。11full invocations=10PASS+1FAIL，1完整modelgrid，其餘10輸入0；unit813/native815/full817/current818與codegen兩版分開保存。Host130892/892、1576registry terminal/owned0，shared80/歷史6/protected3/6既有binaries/license/P3/BSP/23posthash保持；無新IP/synth/CB-TB CRC/P3開檔/板卡/RF。PS AXI reset非CPU復原，hardware quiescence/handler/base/GIC/BSP/firmware/newtop physical/continuous仍ACTIVE。
 - PS PFS1／IRQ-first guard以本機commit d1f60dcbc7089a787f9d12f65d21d7f43a7f0fb3保存22個child檔案，無push。818source/Host892/12RTL/12C/1A53 object；10fresh tops PASS(9fault/1grid)+payload fixed-window FAILED保留。UDP停止PS先stop後收bank，prefix1/pending不退列；normal9回覆/97440B同tap/24FCS8,4,12。Payload bounded觀測20PSedges/舊16，codegen兩版、已通profiles不重跑，normal兩library runtime mapping有實際PID/inode/SHA證據。Hardware quiescence/handler/base/GIC/BSP/firmware/newtop physical/continuous仍ACTIVE，本輪板卡/RF0。
 - 共用DMA隔離層完成pristine HMS兩側gate，先封gate/poison才讀寫CR，只清RS/IRQ；雙側兩次RS0/Halted1才報HALTED，仍隔離buffer不補pending完成。真實retained HMS正常mixed/no-reply、prefix1/pending0及19C故障情境通；BSP下2A53 objects＋partial未firmware。Native001 archived PROJECT錯誤0tests；00217C/00319C通。Host131915通後發現003 HALT_QA被一般回歸改寫test path，原QA bytes不可得，不重建冒充；偏差保存。修正僅專屬env寫QA，00419C與Host132915/915後QA SHA不變。Current826、1643registry terminal/owned0；既有RTL/7binaries/80shared/6history/protected3/license/P3/BSP/23posthash不改。無FFT/CRC/synth/P3/板卡/RF/部署；guard排程/真實backend模型/handler/SoC/firmware/physical仍ACTIVE。
+- 共用DMA故障隔離以本機commit 98e269910c3f1cc4fbe00244209e7b78c7c0a7c2保存18個child檔案，無push；826source/Host132915/915/19C/2A53 partial，prefix1/pending0與HALTED仍隔離。Native001路徑錯誤及003 QA來源path覆寫偏差保留，004新root/Host132後QA不變。實際backend、guard排程、handler/SoC/firmware/physical與RF/RD仍ACTIVE。
+- IRQ與DMA停止接成同actor hfs，保留原HMS/PFSguard/HDQ/RTL。讀IRQ後先封兩側gate/poison並經真實backend C要求TX/RX CR停止，再nonce/bank；bank與兩次雙側Halted獨立，失敗可收另一診斷但無rearm/reclaim/補算pending。16C/1A53 object通，4個真實BSP headers不改而Xil_IOredirect到模型，HMS context橋接/normalDMA/cache/device仍Host fakes。Fresh UDP-stop04在UDP0/PS1時兩停止寫入、prefix1/pending0/HCT失敗一次，latebank與Halted通。Fresh normal00同actor9/HWE8/LWE1、81VHDL FFT97440B同tap/24FCS8,4,12。2新fulltops=2PASS/1grid，fault輸入0、無CRC。Native832/full834/current835分sealed；3個存活actor各4libraries路徑/inode/SHA/maps核對。Host133935/935後專屬QA SHA保持；1669registry terminal/owned0，80shared/6history/protected3/8舊binaries/license/P3/BSP/23posthash保持。無IPgen/synth/P3/板卡/RF/部署，handler/firmware/SoC/physical/continuous仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1344,6 +1346,14 @@
 - Host132915of915 current826source：PASS；`results/HOST_NETWORK_TESTS_132.json`
 - Current826source DMA isolation archive：PINNED；`results/dma_quarantine_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Shared DMA isolation scope audit：PASS_DMA_ISOLATION_GATES_AND_HALT_OBSERVATION_HOST_FAKE_A53_PARTIAL；`results/DMA_QUARANTINE_FINAL_AUDIT_001.json`
+- IRQ DMA scheduler16C oneA53 and actual redirected backend：PASS_IRQ_DMA_FAULT_SCHEDULER_REAL_BACKEND_REDIRECTED_IO_A53_OBJECT_ONLY；`results/fault_scheduler_native_001/RECEIPT.json`
+- Both stop CR requests before nonce and bank C order：PASS_REAL_STOP_BACKEND_BEFORE_NONCE_BANK_FAKE_IO；`results/fault_scheduler_native_001/IRQ_DMA_ORDER_QA.json`
+- Fresh scheduler normal97440B24FCS9replies：PASS；`results/fault_scheduler_case00_001/RECEIPT.json`
+- Fresh scheduler UDP stopped PS both CR stops then late bank：PASS；`results/fault_scheduler_case04_001/RECEIPT.json`
+- Host133935of935 current835source：PASS；`results/HOST_NETWORK_TESTS_133.json`
+- Host133 matching process terminal and retained QA hashes：PASS；`results/fault_scheduler_validation_001/full/RECEIPT.json`
+- Current835source scheduler archive：PINNED；`results/fault_scheduler_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- IRQ DMA scheduler scope audit：PASS_IRQ_BEFORE_BANK_DUAL_DMA_STOP_FRESH_RTL_MODEL；`results/FAULT_SCHEDULER_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1407,9 +1417,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- DMA隔離層19C/2A53 partial/Host915通；IRQ-first guard同actor排程、真實backend受控寄存器模型、handler分階段SSB/ACK、SoC/base/GIC/CPU abort/DDR/cache/BSP/firmware/newtop physical仍待。
+- IRQ/DMA同actor scheduler已16C/1A53/2fresh RTL tops/Host935通；真實stopbackend C的Xil_IO仍指模型、normal DMA/cache為fakes。接續handler/SSB/ACK、真實backend firmware/SoC/base/GIC/CPU abort/DDR/cache/newtop physical。
 
-下一個安全動作：將IRQ-first guard與hdq隔離/雙側停止觀察接成同actor fault排程，補真實XAxiDma CR/SR backend的受控寄存器模型與fresh RTL故障驗證。再完成原handler受控回覆、loadSSB分階段ACK/上傳與trigger順序、SoC/PFS/base/GIC/CPU abort/保留DDR/cache/完整firmware及新top OOC/INIT/CDC/PNR。原P3不再開檔；板卡/RF須當次授權。
+下一個安全動作：接續原handler受控回覆與同actor分階段SSB上傳/ACK/trigger順序；先核對handler副作用與Host協定，再實作候選並離線驗證。把真實RX/TX normal backend與hfs/guard/HDQ接正式firmware，完成SoC/PFS/base/GIC/CPU abort/DDR/MMU/cache/startup/linker及新top OOC/INIT/CDC/PNR。原P3不再開檔；板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

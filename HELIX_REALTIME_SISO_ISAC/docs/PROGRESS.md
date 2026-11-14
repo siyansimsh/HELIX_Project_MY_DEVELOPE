@@ -2667,3 +2667,27 @@
 2026-11-14T23:43:48.023592+08:00 [20261114T234348_dc90b1d2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234348_dc90b1d2/CHECKPOINT.json
 
 2026-11-14T23:47:18.641813+08:00 [20261114T234718_296f2c2e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 8、移除 0。完整清單：../state/generations/20261114T234718_296f2c2e/CHECKPOINT.json；Original sendUDPcmd bulk ACK and shared reset audit=AUDITED_NOT_EXECUTED；Shared DMA gates19C twoA53 partial native004=PASS_DMA_QUARANTINE_RETAINED_HMS_FAKE_REGISTERS_A53_PARTIAL_ONLY；Both channels two sweeps halt keeps buffers isolated=PASS_CONSTRUCTED_BOTH_CHANNEL_HALT_GATES_REMAIN_CLOSED；Actual HMS completed prefix preserved pending not credited=PASS_ACTUAL_RETAINED_HMS_PREFIX_NOT_PENDING；QA publishing scope deviation retained and corrected=DETECTED_QA_REWRITE_BY_GENERAL_HOST_REGRESSION；Host132915of915 current826source=PASS；Current826source DMA isolation archive=PINNED；Shared DMA isolation scope audit=PASS_DMA_ISOLATION_GATES_AND_HALT_OBSERVATION_HOST_FAKE_A53_PARTIAL
+
+2026-11-14T23:48:07.085366+08:00 [20261114T234807_c7223889] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234807_c7223889/CHECKPOINT.json
+
+2026-11-14T23:48:07.320908+08:00 [20261114T234807_9ea9b139] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234807_9ea9b139/CHECKPOINT.json
+
+2026-11-14T23:55:14.626752+08:00 [20261114T235514_61135598] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T235514_61135598/CHECKPOINT.json
+
+2026-11-14T23:55:21.871953+08:00 [20261114T235521_179caa53] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T235521_179caa53/CHECKPOINT.json
+
+2026-11-14T23:55:24.226579+08:00 [20261114T235524_a1f32005] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T235524_a1f32005/CHECKPOINT.json
+
+2026-11-14T23:57:39.176746+08:00 [20261114T235739_d61086ca] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T235739_d61086ca/CHECKPOINT.json
+
+2026-11-14T23:58:34.230829+08:00 [20261114T235834_83a7cee8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T235834_83a7cee8/CHECKPOINT.json
+
+2026-11-14T23:58:35.799624+08:00 [20261114T235835_6fb61cb4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T235835_6fb61cb4/CHECKPOINT.json
+
+2026-11-14T23:58:47.915510+08:00 [20261114T235847_04d18ef6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T235847_04d18ef6/CHECKPOINT.json
+
+2026-11-15T00:04:40.839166+08:00 [20261115T000440_ea44b02f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T000440_ea44b02f/CHECKPOINT.json
+
+2026-11-15T00:04:41.405105+08:00 [20261115T000441_687ebc7b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T000441_687ebc7b/CHECKPOINT.json
+
+2026-11-15T00:09:02.823451+08:00 [20261115T000902_99395c96] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ/DMA同actor排程16C/2fresh RTL/Host935通；接續handler/SSB/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 895 筆，新增/變更 8、移除 0。完整清單：../state/generations/20261115T000902_99395c96/CHECKPOINT.json；IRQ DMA scheduler16C oneA53 and actual redirected backend=PASS_IRQ_DMA_FAULT_SCHEDULER_REAL_BACKEND_REDIRECTED_IO_A53_OBJECT_ONLY；Both stop CR requests before nonce and bank C order=PASS_REAL_STOP_BACKEND_BEFORE_NONCE_BANK_FAKE_IO；Fresh scheduler normal97440B24FCS9replies=PASS；Fresh scheduler UDP stopped PS both CR stops then late bank=PASS；Host133935of935 current835source=PASS；Host133 matching process terminal and retained QA hashes=PASS；Current835source scheduler archive=PINNED；IRQ DMA scheduler scope audit=PASS_IRQ_BEFORE_BANK_DUAL_DMA_STOP_FRESH_RTL_MODEL

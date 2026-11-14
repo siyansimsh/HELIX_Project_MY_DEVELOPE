@@ -111,3 +111,5 @@
 [PS fault CSR／C guard](PLATFORM_GUARD.md)：PFS1與14word held bank／nonce、IRQ先stop後收bank已接mixed頂層，UDP停止仍由PS clock推進CSR；12RTL/12C/1A53 object、9fresh fault及1normal full-grid通過，Host892/892。Case08舊固定等待窗FAIL保持，新bounded等待實測20PSedges，未改RTL/C或重跑已通case。接續受控handler／硬體DMA halt-quiescence，SoC/base/GIC/BSP/firmware與OOC/physical仍待。
 
 DMA隔離階段：見[DMA_QUARANTINE.md](DMA_QUARANTINE.md)。完成真實HMS/owner gate與建構CR/SR的19個C情境、2A53物件及partial、Host132915/915；實際MMIO/AXI停止與RF_STOP仍未驗。下一步整合IRQ guard排程、真實backend受控寄存器模型、handler分階段SSB/ACK契約，再接SoC/BSP/firmware與physical。
+
+[Fault scheduler](FAULT_SCHEDULER.md)已接PFS guard與DMA隔離層：16C/1A53、2fresh fulltops與Host133935/935；UDP停鐘時PS先停止兩側再讀bank，正常97440B/24FCS/9回覆保持。實際backend C經Host seam存取明示RTL DMA CSR模型，尚非實體停止。接續原handler受控回覆與分階段SSB/ACK/trigger契約，SoC/DDR/cache/CPU abort/firmware與newtop physical。
