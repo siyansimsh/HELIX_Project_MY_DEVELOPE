@@ -1749,3 +1749,20 @@ Four cases/179 AXT1 banks; normal176, FCG1 original VHDL2writes/2reads, full RXR
 | [Control island history process source and scope audit](../results/CONTROL_ISLAND_FINAL_AUDIT_001.json) | PASS_THREE_ACTUAL_TARGETS_PS_SOC_PHYSICAL_PENDING | 112847 | `6b8a287df898b5a975810f87959536dd6846f017b38c986bd02f5f46e83165ff` |
 | [Initial missing FIFO elaboration failure retained](../results/control_island_001/RECEIPT.json) | FAILED | 36158 | `677fadf3c90923cc9d80cb3b8509949696597072184fb238ae8eab42196c4b2e` |
 | [Missing XPM library elaboration failure retained](../results/control_island_002/RECEIPT.json) | FAILED | 37485 | `c0a09dbe51a10f3120732f41172221f805b0b0afa79f696cf8fb859fd92f49c3` |
+
+## PS39 vendor AXI128 production island full control and mapped resources
+
+11507callbacks/11621IPC;55fresh HRC/54HRE/53AXM/51normal plus1error/52FCS. Full ISQ1 bank returns via32fresh HRC/HRA frames; owner API remains observable beyond256fake trace events. Partial agent stop retained; buffered-model successor uses unchanged DUT/C/600s scope. OOC9493LUT21828FF47.5BRAM; raw positive slack is not closure:10bus-skew3003ns fallback/17CDC warnings/1197in380out without IO delay. Original P3/board/RF untouched. [Details](PS_CONTROL_ISLAND.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [PS39 production island full control execution](../results/ps_island_integrated_002/RECEIPT.json) | PASS | 175984 | `5d2f75d2d620d064ea99d37838264e1b80f09994773e1cfef44d37bf60c63fb3` |
+| [Actual11507callbacks51normal1error52FCS](../results/ps_island_integrated_002/PS_ISLAND_INTEGRATED_QA.json) | PASS_SAME_RUN_PS39_THREE_TARGET_ISLAND_HDS_HWE_MAC | 3173317 | `9e58a9698cb4bae63776233bf9e1806833c99d6b786bcc81fa231c0a0071acfe` |
+| [Retained C fresh HRC HRE owner state and complete ISQ bank](../results/ps_island_integrated_002/TRANSACTION_OBSERVED_NATIVE_QA.json) | PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK | 14063058 | `bcd803cc801bc627103c89718a1bccb1e87977ca62d5114e4d7c767adbdd22f5` |
+| [Exact PS39 adapter explicit USER policy](../results/ps_island_integrated_002/PS_HPM1_ADAPTER_CONTRACT.json) | PASS_PS39_PORT_ADAPTATION_WITH_EXPLICIT_USER_DROP_NOT_SECURITY | 1403 | `73d495ef9e6948424a95de7d43a8b4974bc5fb83da8483de3c2dc7499d5efab7` |
+| [Production PS island mount OOC resource mapping](../results/ps_island_mount_synth_001/RECEIPT.json) | PASS | 2186 | `3db0a1d723801ec9eb7efcc764f2b1e4c43e4c31694036d9301d3667319e489b` |
+| [Model clock fallback and missing IO timing gap](../results/ps_island_integrated_validation_001/MODEL_CONSTRAINT_GAP.json) | RESOURCE_MAPPING_PASS_MODEL_CDC_TIMING_NOT_CLOSED | 2446 | `84b6363ba7a2a5c22bfaad20b6670e99dfae1855f7aff7e9f134b35f951c0c8d` |
+| [Host117769of769 current724source prepost](../results/HOST_NETWORK_TESTS_117.json) | PASS | 252 | `5e3fd180e83a3a68a579814030e93a46b8b0b59d54e8ccf3b8172071cb3d31e8` |
+| [Current724source integrated PS island archive](../results/ps_island_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 549883 | `b06277e0db3f789b4c180a54fe7f45829a08c0fed19dfbe10dc0195dbc1740bd` |
+| [PS island control resource mapping and timing scope audit](../results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_001.json) | PASS_FULL_CONTROL_RESOURCE_MAPPING_MODEL_PHYSICAL_TIMING_PENDING | 115339 | `c9f484035d80526c8933264f678615cfc9ff9a1e48ae3e2beb9b1e35e40cf414` |
+| [Partial first attempt agent stop classification retained](../results/ps_island_integrated_validation_001/STOPPED_ATTEMPT.json) | RETAINED_PARTIAL_AGENT_STOP_FOR_TRANSPORT_REVISION | 851 | `99bc7766c66845f0470ee61df3344c7a9db294ec27c8e389ffaf15c2d0c57c30` |

@@ -89,3 +89,5 @@
 - AXI128 full model：[2348筆同次vendor128/Lite/target/RX HDS MAC](PS_AXI128_INTEGRATED.md)完成，ID wrap與immutable readback/ACK保持；IPC probe及其pending stop另存。接續正式sideband/map/reset/SoC三target island與BSP/IRQ/firmware，不代表physical或RF資格。
 
 - Control island：[同一AXM／三實際targets](CONTROL_ISLAND.md)四case／179banks、RXR1完整session12datagrams／97440bytes與獨立TX ISQ1快照完成；接續128-bit＋HWE/MAC整合與PS USER/REGION adapter／正式SoC。Physical/BSP/RF仍未驗收。
+
+- PS control mount：[39signal／128bit／三target／HWE／原MAC同次鏈](PS_CONTROL_ISLAND.md)11507callbacks／52FCS／完整ISQ1 bank回傳，Host117769/769。OOC9493LUT21828FF47.5BRAM；raw正slack不構成閉合，10條3003ns fallback／17CDC warnings及physical IO待處理。

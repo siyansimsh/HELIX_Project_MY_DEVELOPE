@@ -114,3 +114,5 @@ PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-ca
 [AXI128接回同次控制鏈](docs/PS_AXI128_INTEGRATED.md)：2348CSR callbacks／16bitID跨FFFF→0000／8normal+1errorreply/9FCS已通；read-only VHDL IPC probe令stdout1143B/0missing warnings，另有pending-stop小型測試。未重跑IPgen/C/A53/synthesis；正式SoC／BSP／physical/RF仍待完成。
 
 [三目標 control island](docs/CONTROL_ISLAND.md)已完成同一AXM對FCG1／完整RXR1 session／ISQ1的179筆模型交易，建構grid12datagrams／97440bytes及獨立TX快照通過；尚未掛回128-bit完整鏈或正式SoC。
+
+[PS39＋production三target完整控制鏈](docs/PS_CONTROL_ISLAND.md)已通11507callbacks／51正常＋1errorreply／52FCS，整個ISQ1 bank經32fresh HRC/HRA回傳。新mount OOC資源已得；3003ns vendor fallback與17CDC warnings仍待有效model-clock review，未掛正式SoC或RF。

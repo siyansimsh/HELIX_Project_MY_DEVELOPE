@@ -2093,3 +2093,21 @@
 2026-11-14T11:53:21.390108+08:00 [20261114T115321_7d2e8cc9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115321_7d2e8cc9/CHECKPOINT.json
 
 2026-11-14T11:58:58.420088+08:00 [20261114T115858_56e6a5e7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T115858_56e6a5e7/CHECKPOINT.json；Three actual targets four-case execution=PASS；AXM179banks RXR full session and TX snapshot=PASS_THREE_ACTUAL_TARGETS_RX_SESSION_AND_TX_SNAPSHOT；Reference PS39signals map clock reset and pending adapter=OBSERVED_REFERENCE_SCHEMA_SOC_MOUNT_PENDING；Control island source scope and failed attempts review=PASS_ACTUAL_TARGET_ISLAND_PS_SOC_MOUNT_PENDING；Host116761of761 current716source prepost=PASS；Current716source control island archive=PINNED；Control island history process source and scope audit=PASS_THREE_ACTUAL_TARGETS_PS_SOC_PHYSICAL_PENDING；Initial missing FIFO elaboration failure retained=FAILED；其餘 1 筆見本世代 checkpoint
+
+2026-11-14T12:00:13.660904+08:00 [20261114T120013_99c3abdf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T120013_99c3abdf/CHECKPOINT.json
+
+2026-11-14T12:00:13.904766+08:00 [20261114T120013_28102040] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T120013_28102040/CHECKPOINT.json
+
+2026-11-14T12:09:16.659374+08:00 [20261114T120916_cbd1a68a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T120916_cbd1a68a/CHECKPOINT.json
+
+2026-11-14T12:13:27.027227+08:00 [20261114T121327_7a8f288d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T121327_7a8f288d/CHECKPOINT.json
+
+2026-11-14T12:13:29.012687+08:00 [20261114T121329_485fc956] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T121329_485fc956/CHECKPOINT.json
+
+2026-11-14T12:13:49.524444+08:00 [20261114T121349_0fb83203] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T121349_0fb83203/CHECKPOINT.json
+
+2026-11-14T12:16:13.644941+08:00 [20261114T121613_7f1f9c16] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T121613_7f1f9c16/CHECKPOINT.json
+
+2026-11-14T12:16:15.145386+08:00 [20261114T121615_1c3f1f6b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T121615_1c3f1f6b/CHECKPOINT.json
+
+2026-11-14T12:30:11.714486+08:00 [20261114T123011_842b2897] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 745 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T123011_842b2897/CHECKPOINT.json；PS39 production island full control execution=PASS；Actual11507callbacks51normal1error52FCS=PASS_SAME_RUN_PS39_THREE_TARGET_ISLAND_HDS_HWE_MAC；Retained C fresh HRC HRE owner state and complete ISQ bank=PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK；Exact PS39 adapter explicit USER policy=PASS_PS39_PORT_ADAPTATION_WITH_EXPLICIT_USER_DROP_NOT_SECURITY；Production PS island mount OOC resource mapping=PASS；Model clock fallback and missing IO timing gap=RESOURCE_MAPPING_PASS_MODEL_CDC_TIMING_NOT_CLOSED；Host117769of769 current724source prepost=PASS；Current724source integrated PS island archive=PINNED；其餘 2 筆見本世代 checkpoint

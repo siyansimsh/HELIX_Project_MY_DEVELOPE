@@ -1,35 +1,35 @@
 # HELIX 目前狀態
 
-更新：2026-11-14T11:58:58.420088+08:00；狀態：**ACTIVE**。
-版本：`feature/20261113-realtime-siso-isac` / `a02df979b2abef5744c7c2da3b94593b8a34f2d9`。
-Checkpoint：`20261114T115858_56e6a5e7`；source pins：716。
+更新：2026-11-14T12:30:11.714486+08:00；狀態：**ACTIVE**。
+版本：`feature/20261113-realtime-siso-isac` / `695c97fa7eff931c0c15554cff046a92fe5fcb62`。
+Checkpoint：`20261114T123011_842b2897`；source pins：724。
 
-Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合
+Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP
 
 ## 已完成的驗收門檻
 
-- Exact4.900GHz/30kHz continuous SISO ISAC目標ACTIVE。SD-FEC checkout/P3 query003已通，原P3開檔額度0，BOOT/session UNKNOWN；新板卡/RF/部署0。
-- 上一批128bit同次RX/HRE/HDS/AXM/HWE/MAC模型2348callbacks、8正常＋1errorreply/9FCS保持；本批沒有重跑它，也沒有追補其原fixture的ISQ1覆蓋。
-- 新production axi_control_island共用一個AXM/AXT1，window1 FCG1真實clock converter/guard、window2完整RXR1/RXS1 session/producer/CDC、window3完整ISQ1 binding/core/snapshot。四case179banks，正常case176筆。
-- 正常FCG1原VHDL2writes/2reads；RXR1實際PREPARE/START/STOP與建構grid12180words，12datagrams重組97440bytes逐位元相符。ISQ1獨立TX clock四events各1、cookie77快照；三個nonce分離，不作BOOT/RF同筆身份。
-- Actual RXR unlatched read回RRESP2/engine64；pending FCG1遇1ns bus reset後write只完成一次/frontend16；window4 BAD_REQUEST且0target I/O。兩負例RX session24保持fault，不作健康控制或RF_STOP。
-- 唯讀PS BD/XCI已列39signals/128data/40addr/16ID/16USER，原25MI/segments保持；entry缺AWUSER/ARUSER、多AWREGION/ARREGION需正式adapter。未分配physical base。001漏FIFO/002漏XPM皆elab FAIL保留，003另存PASS。
-- Host116761/761 PASS、716source prepost相同、1136registry終止/owned0；80shared/6歷史/3protected/license/P3/native/BSP/14generatedposthash與PROGRESS prefix保持。無新IP/C/A53/synthesis/FFT/NRCRC。
-- 新island尚未掛回128bit/HWE/MAC完整鏈或正式SoC；本批FCG僅原VHDL registers、RX sink為model/0FCS，無physical clock/phase/25ms資格。RealBSP/完整韌體/整板PNR/長時/continuous RF video/真實camera-phone/相干fan RD仍未完成。
+- Exact4.900GHz/30kHz continuous SISO ISAC目標ACTIVE；SD-FEC checkout/P3 query已通，原P3開檔額度0，BOOT/session UNKNOWN。本批新板卡/RF/部署0。
+- 新ps_hpm1_control_entry與ps_control_island把39signal PS boundary/vendor128→32/Lite/guard/CDC、production AXM三target與外部HWE接回完整原RX/HRE/HDS/原MAC模型。11507callbacks逐筆P128/Lite40/target12與ID wrap通過。
+- 同次55fresh HRC/54actual HRE/53AXM，51正常control＋1actual SLVERR error reply＝52完整FCS；錯peer/短RX/末word錯bit保持拒絕，CPwrite一次不重送。ISQ1 cookie77完整32words由32fresh HRC/HRA frames回傳，獨立TX clock四events各1。
+- PS39名稱/方向/寬度符合本機XCI；USER16明確終止、REGION接0，ALLOW_USER_DROP預設0須顯式1，不授予master存取控制。Test base B0020000非physical allocation；原BD25MI/segments未改。
+- 保留原C/A53，fake trace仍256events；飽和後以公開owner API核每筆24word readback時TX_FILL/已完成前綴/pending1及ACK時TX_IDLE/pending0。第一輪Agent局部協作stop保留，002原子rename省逐筆fsync而全scope通過，非user pause/斷電/25ms資格。
+- 新mount OOC9493LUT/21828FF/47.5BRAM/0DSP/0blackbox；raw WNS+0.076/WHS+0.046/0FAIL、CDC37Info/0Critical/17Warning。新ownDCP唯讀mapping不變；10bus-skew為3003ns vendor無clock fallback、1197inputs/380outputs無IOdelay，model timing尚未閉合。
+- Host117769/769 PASS，724source prepost、1151registry終止/owned0；80shared/6歷史/3protected/license/P3/native/BSP/14generatedposthash及PROGRESS prefix保持。新synthesis1；無新IP generation/C/A53/FFT/NRCRC。
+- Production三target完整控制鏈缺口已閉合；有效model constraints/FIFO CDC review、RXR1 payload與完整FFT到同一MAC、正式SoC/map/reset/IRQ、realBSP/完整firmware、physical/長時/25ms/continuous RF video/真實camera-phone/相干fan RD仍未完成。
 
 ## 前五個 blockers
 
-1. 三實際target island已驗，但仍須正式PS USER/REGION adapter、address/reset schema，掛回128bit入口與HWE/MAC完整鏈，再完成SoC mount。原BD25MI/segments未改，physical AXM/HWE base未分配。
-2. RealBSP DMA/cache/MMIO、GIC/deferred IRQ含idle fault、CPU data-abort/stalled-MMIO、persistent static buffers及startup/main/linker未完成。現有DMA/cache與本批RX payload sink仍為model。
-3. 新island尚無mapped synthesis；physical clocks/reset pulse-width/IO/bus-skew/整板PNR、舊29CDC warnings/KEEP critical與兩P3 MAC aliases仍待處理。ISQ1 bus reset須有效control edge；舊entry-only WNS+4.981不能授予新assembly資格。
-4. Production現有12TB容量之外的長時運作與Host end-to-end25ms未qualified。Model bus/handshake/file IPC及constructed RX bytes都不是實體A53/transport效能或完整power-loss資格。
-5. Current BOOT/session UNKNOWN；continuous RF video/真實camera-phone/相干fan RD未驗收。實板最終需要驗證；新板卡/部署/RF/接線操作須當次明確授權。
+1. 新mount在synth後才建model clocks，10條XPM bus-skew落在3003ns fallback；需以已生成的新DCP校正有效clock/bundle budgets與source-bit coverage，再處理17FIFO CDC warnings。Raw正slack不是model timing閉合。
+2. RXR1 payload與完整原FFT尚未掛入此共用MAC/ownership；正式SoC BD/base/reset/IRQ mount未完成。PS USER終止政策已顯示但沒有master access-control資格；1197in/380out無IO delay，physical clocks/PNR及舊29CDC/KEEP/兩P3 aliases待處理。
+3. RealBSP DMA/cache/MMIO、aggregate target idle faults到PS IRQ/GIC/deferred handler、CPU abort/stalled-MMIO、persistent static buffers及startup/main/linker未完成。現有DMA/cache與TX events仍是models。
+4. 現有production12TB容量之外的長時運作、Host end-to-end25ms、完整power-loss/cross-process recovery未qualified。Buffered model IPC與gated clocks不作實體latency或goodput證據。
+5. Current BOOT/session UNKNOWN；continuous RF video/真實camera-phone/相干fan RD未驗收。新板卡/部署/RF/接線須當次明確授權；原P3開檔額度0。
 
 ## 下一個安全動作
 
-完成PS HPM1 USER/REGION adapter與明確map/reset契約，把新production三target island掛回128bit入口及HWE/MAC完整鏈，保留原FFT/原MAC並核對同次control/data/ownership；再建立正式SoC candidate與realBSP singleactor/static buffers/DMA/cache/MMIO/GIC deferred IRQ/abort/startup/main/linker、mapped clock/reset/IO/PNR檢查。就緒後提出有界實板驗證以量測25ms/長時，後續驗continuous RF/video/sensing。原P3開檔額度0；新板卡/部署/RF/接線須當次明確授權。
+針對新ps_island_mount_synth_001/MOUNT.dcp與已保存own-DCP reports修正model clocks/XPM fallback constraint建立順序，逐bundle實際source bits核有效max-delay/bus-skew與17FIFO CDC warnings，不重跑已通的完整控制模型。再把RXR1 payload及完整原FFT掛入同一MAC/ownership，建立正式SoC BD/base/reset/USER政策/IRQ契約，補realBSP static buffers/DMA/cache/MMIO/GIC/deferred IRQ/abort/startup/main/linker與physical PNR。就緒後才提出有界實板25ms/長時/RF video/sensing驗證；原P3開檔額度0，新板卡/部署/RF/接線須當次明確授權。
 
 Resume 先讀本文件，再執行 `scripts/helix-isac resume-check`。
-完整狀態：[本世代 checkpoint](../state/generations/20261114T115858_56e6a5e7/CHECKPOINT.json)。
+完整狀態：[本世代 checkpoint](../state/generations/20261114T123011_842b2897/CHECKPOINT.json)。
 追查特定實驗才讀 [實驗索引](EXPERIMENT_INDEX.md)、[完整交接](HANDOFF_CURRENT.md) 或 [PROGRESS](PROGRESS.md)。
 新板卡／部署／RF／接線操作須當次明確授權；Host／XSim／DCP 證據不授予實板資格。

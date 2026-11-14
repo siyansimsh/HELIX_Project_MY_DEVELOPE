@@ -38,3 +38,5 @@ Model clocks為control10ns、RX RF4.2ns、UDP6.4ns、TX sequence7.4ns，RX／TX 
 001漏列既有`axis_async_fifo`相依檔，002漏列precompiled XPM library，均在elaboration回傳1、尚未開始simulation。003複製已雜湊的FIFO source與FCG converter wrapper、使用單一precompiled XPM library後PASS。沒有修改共用FIFO／vendor IP或覆寫前兩份失敗。原vendor models與其library檔案維持原SHA，沒有IP generation、C／A53 build或synthesis。
 
 接續將這個production island掛回128-bit控制入口與HWE/MAC完整模型，完成PS USER／REGION adapter及明確map/reset契約，再建立正式SoC candidate、real BSP DMA/cache/MMIO/GIC與startup/main/linker。新island尚未有mapped synthesis／整板physical timing資格；舊entry-only WNS+4.981不延伸套用。完整continuous SISO ISAC目標ACTIVE，所有新板卡／部署／RF／接線仍須當次授權。
+
+後續[PS39與128bit完整控制鏈整合](PS_CONTROL_ISLAND.md)已將本production island掛回HWE／原MAC，並完成ISQ1完整bank的32個fresh HRC/HRA返程；RXR1 payload／原FFT datapath與正式SoC仍待同組合整合。

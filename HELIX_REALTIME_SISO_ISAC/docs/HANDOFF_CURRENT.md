@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T11:58:58.420088+08:00；狀態：**ACTIVE**；generation：`20261114T115858_56e6a5e7`。
+更新：2026-11-14T12:30:11.714486+08:00；狀態：**ACTIVE**；generation：`20261114T123011_842b2897`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP
 
 已完成：
 
@@ -417,6 +417,10 @@
 - 新axi_control_island共用production AXM/AXT1，FCG1實際converter/guard、完整RXR1/RXS1 producer/frameCDC及完整ISQ1 binding/core/snapshot三targets並存；四case179banks，正常176筆。179同tag銀行與target window/address/data/strobe/response逐筆一致。原VHDL正常2writes/2reads；一個建構grid12180words經12RXM1 datagrams重組97440bytes exact，ISQ獨立TXclock/nonce/cookie77與四events各1；未接128bit/HWE/MAC或fullFFT datapath。
 - 負例保留actual RXR unlatched RRESP2/engine64、pending FCG短busreset frontend16且已送write完成一次、invalidwindow4 argument16/0targetI/O；兩負例RXsession24是fault非健康。PS本機39signals與25MI/segments/clock/reset已封存；entry缺2USER/多2REGION明列，正式adapter/map/SoC仍待。001缺FIFO與002缺XPM library都elab FAILED、0simulation；003補相依檔與單一precompiled XPM後PASS。Audit初版只因集合排序比較method失敗，另存修正不重跑實驗。
 - Host116761/761、source716prepost/1136terminal/owned0、80shared/6歷史/3protected/license/P3/native/BSP/14generatedposthash及原history prefix保持。無IP/C/A53/synthesis/FFT/NRCRC/P3open/板卡/RF/部署；舊128bit2348callbacks/9FCS收據保持其範圍。新island下一步掛回完整鏈、正式PSadapter/SoC與realBSP/physical；完整continuous RF/video/sensing目標ACTIVE。
+- 三實際targets island以本機commit 695c97fa7eff931c0c15554cff046a92fe5fcb62 保存16個reviewed child檔案，無push；179banks/完整RXR1建構grid97440exactbytes/獨立ISQ1快照/Host761通過，128bit掛接/PSadapter/正式SoC/BSP/physical及完整continuous目標ACTIVE。
+- 新PS39adapter/default USER政策拒絕隱式使用，明確USER16終止/REGION0；production ps_control_island把vendor128/Lite/guard/PSCDC、共用AXM的FCG1/完整RXR1/ISQ1與HWE lane掛回原RX/HRE/HDS/HWE/MAC同次模型。11507callbacks/11621IPC/55HRC54HRE53AXM/51正常＋1error/52FCS；ISQ cookie77全32words由32fresh HRC/HRA frames相符返程，四TX fixture events各1，非RF/BOOT身分。原C/A53不重建；trace256飽和後用公開owner state核readback先於DMA與ACK前綴。
+- 首輪逐request fsync actor在jbd2等待，Agent僅對該root協作STOP並保留原STOPPED_BY_REQUEST/partial與來源分類，非user pause/global stop；002以model-only atomic rename保留51control/600s group與DUT/C/驗收條件後PASS，沒有power-loss或實體25ms資格。Host117769/769/source724prepost/1151terminal；原shared/history/protected/license/P3/native/BSP/generatedposthash保持，無IP/C/A53/FFT/NRCRC/原P3open/板卡/RF/部署。
+- 新mount OOC9493LUT/21828FF/47.5BRAM/0DSP/0blackbox，copyIP gen_directory僅改新root且component params/原輸出SHA保持。Raw WNS+.076/WHS+.046/0FAIL/CDC37Info0Critical17Warning；own新DCP唯讀報告mapping不變、無resynth。發現10bus-skew為3003ns XPM missing-clock fallback（腳本synth後才create_clock），1197in380out無IO delay；resource mapping通過但model timing NOT_CLOSED。接續先修新DCP constraints，再合併RXR payload/fullFFT/sharedMAC、正式SoC/BSP/physical；完整目標ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1155,6 +1159,16 @@
 - Control island history process source and scope audit：PASS_THREE_ACTUAL_TARGETS_PS_SOC_PHYSICAL_PENDING；`results/CONTROL_ISLAND_FINAL_AUDIT_001.json`
 - Initial missing FIFO elaboration failure retained：FAILED；`results/control_island_001/RECEIPT.json`
 - Missing XPM library elaboration failure retained：FAILED；`results/control_island_002/RECEIPT.json`
+- PS39 production island full control execution：PASS；`results/ps_island_integrated_002/RECEIPT.json`
+- Actual11507callbacks51normal1error52FCS：PASS_SAME_RUN_PS39_THREE_TARGET_ISLAND_HDS_HWE_MAC；`results/ps_island_integrated_002/PS_ISLAND_INTEGRATED_QA.json`
+- Retained C fresh HRC HRE owner state and complete ISQ bank：PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK；`results/ps_island_integrated_002/TRANSACTION_OBSERVED_NATIVE_QA.json`
+- Exact PS39 adapter explicit USER policy：PASS_PS39_PORT_ADAPTATION_WITH_EXPLICIT_USER_DROP_NOT_SECURITY；`results/ps_island_integrated_002/PS_HPM1_ADAPTER_CONTRACT.json`
+- Production PS island mount OOC resource mapping：PASS；`results/ps_island_mount_synth_001/RECEIPT.json`
+- Model clock fallback and missing IO timing gap：RESOURCE_MAPPING_PASS_MODEL_CDC_TIMING_NOT_CLOSED；`results/ps_island_integrated_validation_001/MODEL_CONSTRAINT_GAP.json`
+- Host117769of769 current724source prepost：PASS；`results/HOST_NETWORK_TESTS_117.json`
+- Current724source integrated PS island archive：PINNED；`results/ps_island_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PS island control resource mapping and timing scope audit：PASS_FULL_CONTROL_RESOURCE_MAPPING_MODEL_PHYSICAL_TIMING_PENDING；`results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_001.json`
+- Partial first attempt agent stop classification retained：RETAINED_PARTIAL_AGENT_STOP_FOR_TRANSPORT_REVISION；`results/ps_island_integrated_validation_001/STOPPED_ATTEMPT.json`
 
 未完成與限制：
 
@@ -1207,15 +1221,15 @@
 - .gen/license舊失敗與query002 Tcl FAILED歷史保留。當前explicit-license主機context成功checkout/open，追加query003亦rc0；原舊context唯一根因UNKNOWN。舊plan授權false是歷史，新admission明確記錄額外一次已用完。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- Actual同次RX/HRE→HDS→AXM→HWE/MAC閉環已通，12/11/10/9含8正常control+1errorreply；saved request/AXM已移除。PS128bit vendor入口已接同次完整鏈2348callbacks/9FCS；新三target island已另驗，仍需掛回128bit完整鏈與正式SoCmap、realBSP DMA/cache/MMIO/IRQ與startup/main/linker，physical/25ms/RF_STOP/BOOT未驗收。
+- Actual同次RX/HRE→HDS→AXM→HWE/MAC閉環已通，12/11/10/9含8正常control+1errorreply；saved request/AXM已移除。PS128bit vendor入口已接同次完整鏈2348callbacks/9FCS；production三target已掛回PS128完整控制鏈，仍需RXR payload/fullFFT共享MAC與正式SoCmap、realBSP DMA/cache/MMIO/IRQ與startup/main/linker，physical/25ms/RF_STOP/BOOT未驗收。
 - Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；RX實收長度/cache與TX owner/supervisor portable入口已驗；v2 event CSR與HDS前置順序已接，完整legacy lifetime assembly已掛HWE，同次actual HRE/AXM已接，production實體DMA/MMIO map仍未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
 - Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，portable RX/TX ownership與fault supervisor已驗，MAC completion CSR與HDS poll/retire/ACK及full-lifetime同次HRE/HDS/AXM model已驗，實際DMA IRQ／整板map未整合，control_faults亦須外層接session cancel。reply component的MAC外接；full-lifetime wrapper已包含原MAC，P3同clock/reset/XGMII feedback已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
 - AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII parser/C事件已在模型同次整合，歷史BSP與A53 partial已綁，physicalMMIO/base/currentBOOT/完整firmware/bootstrap仍未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。
 - 舊SM41crossings已逐一分類36Gray/4reset/1CDC10，新SMregistered RX-enable與ownership RX/TX已模擬；限定review保留36Gray及101級間timed、5scalarfirst-stage exceptions，Critical0/setup0/WNS+2.962、8Gray warnings未waive。這不是physical clock/reset/CDC/PNR或外部IO資格；USER reference undriven保持，side-info等待模式未新驗，reference source bit31-only不證明deployed firmware。
 - 原五lifetime cases110wire/505callbacks/5writes及guard units保持；後續domain-local reset、OOC與限定model timing已完成，新cold兩profiles68wire/202callbacks已驗。1052registry已終止、Host111722/722、682source，原FAIL/partial保留。實體IRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
-- PS32bit十八cases與vendor128bit完整控制鏈2348callbacks/9FCS保持；新FCG1/完整RXR1 session/ISQ1三target island四cases179banks已另驗，尚未掛回128bit/HWE/MAC完整鏈。正式PS USER/REGION adapter/map/reset/SoC、realBSP/GIC/完整韌體/physical/25ms/RF仍未驗收。
+- PS39 production三target完整控制鏈11507callbacks/52FCS/ISQ全32word返程已驗；新mount資源9493LUT21828FF47.5BRAM，但10bus-skew3003ns fallback/17CDC warnings/1197in380out無IOdelay使model/physical timing未閉合。RXR payload/fullFFT/sharedMAC、正式SoC/base/reset/IRQ、BSP/firmware/25ms/RF仍未完成。
 
-下一個安全動作：完成PS HPM1 USER/REGION adapter與明確map/reset契約，把新production三target island掛回128bit入口及HWE/MAC完整鏈，保留原FFT/原MAC並核對同次control/data/ownership；再建立正式SoC candidate與realBSP singleactor/static buffers/DMA/cache/MMIO/GIC deferred IRQ/abort/startup/main/linker、mapped clock/reset/IO/PNR檢查。就緒後提出有界實板驗證以量測25ms/長時，後續驗continuous RF/video/sensing。原P3開檔額度0；新板卡/部署/RF/接線須當次明確授權。
+下一個安全動作：針對新ps_island_mount_synth_001/MOUNT.dcp與已保存own-DCP reports修正model clocks/XPM fallback constraint建立順序，逐bundle實際source bits核有效max-delay/bus-skew與17FIFO CDC warnings，不重跑已通的完整控制模型。再把RXR1 payload及完整原FFT掛入同一MAC/ownership，建立正式SoC BD/base/reset/USER政策/IRQ契約，補realBSP static buffers/DMA/cache/MMIO/GIC/deferred IRQ/abort/startup/main/linker與physical PNR。就緒後才提出有界實板25ms/長時/RF video/sensing驗證；原P3開檔額度0，新板卡/部署/RF/接線須當次明確授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
