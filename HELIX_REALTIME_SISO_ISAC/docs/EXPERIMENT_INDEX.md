@@ -1903,3 +1903,19 @@ Single PS RX owner HRE/ASCII C dispatch:5actual transfers19/96/127/15/96→reply
 | [Host126 matching gated process terminal and source identity](../results/ps_rx_dispatch_validation_001/full/RECEIPT.json) | PASS | 1434 | `6761dcea1364ddcdb4872ee49a8e5ee29b0b18d7523cd6004bcbd99c7e7b46c6` |
 | [Current776source single RX dispatcher archive](../results/ps_rx_dispatch_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 585784 | `604eb6b137b778f3aa389261f719f9315bc8f74777ee9ef3f3fedccd70c51780` |
 | [Single RX dispatcher final scope audit](../results/PS_RX_DISPATCH_FINAL_AUDIT_001.json) | PASS_SINGLE_RX_DISPATCH_HOST_A53_PARTIAL_SOC_PENDING | 123964 | `62365c49412ee29ccb65b15d3e31d1812f37c1c49fc016d3d603dc77bdda2a6a` |
+
+Reference common-clock single ETH DMA/C/fullFFT/MAC:24current sync/async units;9mixed RX/TX frames/8HRT/1ASCII, same-run97440B tap match/24FCS/8,4,12. ETH DMA stream=UDP phy_tx_clk, AXI-Lite=pl_clk0; no added reference data CDC. All failures and prior constructed async saved-data scope retained. Four fulltop invocations/receipt FFT flags4, two complete model grids (one common-clock PASS, one async outerFAILED); early two zero inputs. Host127835of835/current785/execution784; formal supervisor/BSP/physical pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Twentyfour common and asynchronous DMA stream unit scenarios](../results/ps_dma_units_006/RECEIPT.json) | PASS | 10249 | `85cf9b6caca7802c3be58198bd6c576a2c7dcaab3bb345b8b22b133e3e3d9b32` |
+| [Reference common stream clock single DMA C full FFT one MAC](../results/ps_dma_full_004/RECEIPT.json) | PASS | 376760 | `2d5628f9ee272bdb8ffdbd8f4d6998bde65e200cff60b2699ddab196658fb92e` |
+| [Reference ETH DMA stream UDP clock AXI Lite clock separation](../results/ps_dma_bridge_validation_001/REFERENCE_DMA_CLOCK_AUDIT.json) | REFERENCE_ETH_DMA_STREAM_UDP_COMMON_CLOCK_AXI_LITE_SEPARATE | 3239 | `b925f1436abc052cbbea9ad48ce1b8f3fdf8a6edababc6f8435891871a9be541` |
+| [All failed and earlier execution scope receipts retained](../results/ps_dma_bridge_validation_001/EXECUTION_HISTORY_INDEX.json) | RETAINED_ALL_PRIOR_SCOPE_AND_TERMINAL_RESULTS | 3316 | `86e3720b6a90771a7374442f3a007cdd6719b412b42d92a04df82bc375995e65` |
+| [Twenty completed RTL units outer marker failure analysis no rerun](../results/ps_dma_bridge_validation_001/UNIT_ANALYSIS_004.json) | PASS_TWENTY_COMPLETED_RTL_UNITS_OUTER_MARKER_FAILURE_RETAINED | 13015 | `4befe5115e9e3c5bf74a21a732ef85fe31b67fc8101bda08de64020688b79fb4` |
+| [Saved constructed asynchronous DMA full grid review outer FAILED retained](../results/ps_dma_bridge_validation_001/ASYNC_REVIEW_RECEIPT_002.json) | PASS_SAVED_ASYNC_DATA_OUTER_FAILED_RETAINED | 1334 | `cf112b56255d8ca93c614c04462cb7fbede67c466012a99c133c6774491ec5c0` |
+| [Same run single HPR RX owner nine fresh DMA transfers and HWE](../results/ps_dma_full_004/DMA_C_QA.json) | PASS_SINGLE_RX_C_AND_REAL_HWE_MAC_EVENTS | 9101 | `14b7a03ae8563e2ff3e3b9b29a9c58219f8f91992b07b7e89781855e67034f4b` |
+| [Host127835of835 current785source prepost](../results/HOST_NETWORK_TESTS_127.json) | PASS | 252 | `7293a885b95cdc36bdaf6a804a36f7783b90d2ff4996c7160d0e787b29c4c3c5` |
+| [Host127 gated process and matching terminal source evidence](../results/ps_dma_bridge_validation_001/full/RECEIPT.json) | PASS | 1429 | `826fbac6abf1d15ea2a3a02e18926b83c319271e338b0a5699fe57847e181f9b` |
+| [Current785source single DMA bridge archive](../results/ps_dma_bridge_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 591972 | `4dfa83a15d9ca91f65880625dc15ce4289fcf372870f179fb0434783751e6069` |
+| [Single DMA common clock C FFT MAC final scope audit](../results/PS_DMA_BRIDGE_FINAL_AUDIT_001.json) | PASS_REFERENCE_COMMON_CLOCK_SINGLE_DMA_C_FFT_MAC_PLATFORM_PENDING | 127678 | `c1788daca5d06dc8817290ea3c58edca74ed5f23ada0fc8914dafa89c5b7a834` |

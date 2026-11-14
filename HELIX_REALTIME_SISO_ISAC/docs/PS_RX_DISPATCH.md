@@ -62,3 +62,5 @@ Trace中的 `callback_observed_rx_state` 保存最近一次 ASCII callback觀察
 下一步須完成 UDP↔PS DMA的 packet合流、HRT／4-byte回覆分流與 CDC／lifetime，將本 C owner與 deadline／wire completion／fault supervisor接在同一條實際路徑，並以原 handlers的受控回覆 adapter取代舊 `send()` bypass。Formal CSR／IRQ／GIC、physical RAM／INIT／clocks／reset／PNR、長時多grid／25ms／fresh CRC與continuous RF仍待完成。
 
 保留 HPM1既有25 targets與SM M03/B000A000；B0020000尚未allocation。原P3唯讀額度0；本階段新XSim／FFT／synthesis／RF／板卡／部署均0。目標維持 **ACTIVE**。
+
+後續[單一ETH DMA PL整合](PS_DMA_BRIDGE.md)已將同一RX C owner接到完整頂層：9筆混合S2MM/MM2S、8HRT/1ASCII、同次FFT97440B/24FCS；依reference BD採UDP與DMA stream共同clock，PS AXI clock另行保留。這只關閉離線PL接線／C消費缺口，正式HDS/deadline/TX owner、legacy reply完成CSR、BSP/firmware/physical仍未驗收。

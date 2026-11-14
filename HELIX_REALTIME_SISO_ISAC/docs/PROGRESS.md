@@ -2413,3 +2413,69 @@
 2026-11-14T16:04:31.710092+08:00 [20261114T160431_2348b17b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160431_2348b17b/CHECKPOINT.json
 
 2026-11-14T16:10:17.396453+08:00 [20261114T161017_51e9d753] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T161017_51e9d753/CHECKPOINT.json；Single RX HRE ASCII native10 and A53 partial13 objects=PASS_SINGLE_RX_HRE_ASCII_DISPATCH_A53_PARTIAL_NOT_FIRMWARE；Dispatcher001 missing optional compiler real file preflight failure retained=FAILED；Dispatcher002 duplicate original and fault HCT link failure retained=FAILED；Single S2MM and separate RTL HRE ASCII ports source audit=SOURCE_CONTRACTS_AND_MISSING_SOC_BINDING_OBSERVED；Same RX owner five mixed actual-length C transfers=PASS_SINGLE_OWNER_MIXED_FIVE_TRANSFERS；Host126830of830 current776source prepost=PASS；Host126 matching gated process terminal and source identity=PASS；Current776source single RX dispatcher archive=PINNED；其餘 1 筆見本世代 checkpoint
+
+2026-11-14T16:11:12.795412+08:00 [20261114T161112_c1baa525] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T161112_c1baa525/CHECKPOINT.json
+
+2026-11-14T16:11:13.043095+08:00 [20261114T161113_1f9bfdb8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T161113_1f9bfdb8/CHECKPOINT.json
+
+2026-11-14T21:04:58.723147+08:00 [20261114T210458_50eef074] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210458_50eef074/CHECKPOINT.json
+
+2026-11-14T21:05:10.283913+08:00 [20261114T210510_c91e4a0d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210510_c91e4a0d/CHECKPOINT.json
+
+2026-11-14T21:05:11.120061+08:00 [20261114T210511_81cf3f4f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210511_81cf3f4f/CHECKPOINT.json
+
+2026-11-14T21:05:40.608817+08:00 [20261114T210540_3ccfa291] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210540_3ccfa291/CHECKPOINT.json
+
+2026-11-14T21:05:54.856024+08:00 [20261114T210554_2a1875df] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210554_2a1875df/CHECKPOINT.json
+
+2026-11-14T21:05:55.397154+08:00 [20261114T210555_ab60c11d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210555_ab60c11d/CHECKPOINT.json
+
+2026-11-14T21:06:48.535771+08:00 [20261114T210648_4cc7ed79] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210648_4cc7ed79/CHECKPOINT.json
+
+2026-11-14T21:07:02.738941+08:00 [20261114T210702_01a0aa38] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210702_01a0aa38/CHECKPOINT.json
+
+2026-11-14T21:07:03.277825+08:00 [20261114T210703_94b5f711] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210703_94b5f711/CHECKPOINT.json
+
+2026-11-14T21:07:21.858189+08:00 [20261114T210721_76b9e028] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210721_76b9e028/CHECKPOINT.json
+
+2026-11-14T21:07:41.859456+08:00 [20261114T210741_c732da7b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210741_c732da7b/CHECKPOINT.json
+
+2026-11-14T21:07:42.434701+08:00 [20261114T210742_87d69354] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T210742_87d69354/CHECKPOINT.json
+
+2026-11-14T21:11:46.752509+08:00 [20261114T211146_5968f08f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T211146_5968f08f/CHECKPOINT.json
+
+2026-11-14T21:12:47.907437+08:00 [20261114T211247_eb945cd6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T211247_eb945cd6/CHECKPOINT.json
+
+2026-11-14T21:12:49.100607+08:00 [20261114T211249_eab8ffdf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T211249_eab8ffdf/CHECKPOINT.json
+
+2026-11-14T21:13:51.402412+08:00 [20261114T211351_e67d343d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T211351_e67d343d/CHECKPOINT.json
+
+2026-11-14T21:18:53.776160+08:00 [20261114T211853_aef1c789] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T211853_aef1c789/CHECKPOINT.json
+
+2026-11-14T21:18:55.216655+08:00 [20261114T211855_76e17eb2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T211855_76e17eb2/CHECKPOINT.json
+
+2026-11-14T21:21:28.484558+08:00 [20261114T212128_d1239eaa] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212128_d1239eaa/CHECKPOINT.json
+
+2026-11-14T21:21:44.362637+08:00 [20261114T212144_72870d73] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212144_72870d73/CHECKPOINT.json
+
+2026-11-14T21:21:44.931551+08:00 [20261114T212144_4722919d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212144_4722919d/CHECKPOINT.json
+
+2026-11-14T21:21:58.642263+08:00 [20261114T212158_590d0385] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212158_590d0385/CHECKPOINT.json
+
+2026-11-14T21:22:49.137023+08:00 [20261114T212249_7170feb6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212249_7170feb6/CHECKPOINT.json
+
+2026-11-14T21:22:50.229734+08:00 [20261114T212250_595eecfb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212250_595eecfb/CHECKPOINT.json
+
+2026-11-14T21:24:25.475525+08:00 [20261114T212425_1974bf8d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212425_1974bf8d/CHECKPOINT.json
+
+2026-11-14T21:24:43.615294+08:00 [20261114T212443_31a2cc18] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212443_31a2cc18/CHECKPOINT.json
+
+2026-11-14T21:24:45.310511+08:00 [20261114T212445_fe8e5fae] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212445_fe8e5fae/CHECKPOINT.json
+
+2026-11-14T21:25:00.857114+08:00 [20261114T212500_964f9ce4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T212500_964f9ce4/CHECKPOINT.json
+
+2026-11-14T21:30:10.281755+08:00 [20261114T213010_4a5f7209] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T213010_4a5f7209/CHECKPOINT.json
+
+2026-11-14T21:30:10.855514+08:00 [20261114T213010_42dc30c3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T213010_42dc30c3/CHECKPOINT.json
+
+2026-11-14T21:34:30.423352+08:00 [20261114T213430_b8d46f97] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261114T213430_b8d46f97/CHECKPOINT.json；Twentyfour common and asynchronous DMA stream unit scenarios=PASS；Reference common stream clock single DMA C full FFT one MAC=PASS；Reference ETH DMA stream UDP clock AXI Lite clock separation=REFERENCE_ETH_DMA_STREAM_UDP_COMMON_CLOCK_AXI_LITE_SEPARATE；All failed and earlier execution scope receipts retained=RETAINED_ALL_PRIOR_SCOPE_AND_TERMINAL_RESULTS；Twenty completed RTL units outer marker failure analysis no rerun=PASS_TWENTY_COMPLETED_RTL_UNITS_OUTER_MARKER_FAILURE_RETAINED；Saved constructed asynchronous DMA full grid review outer FAILED retained=PASS_SAVED_ASYNC_DATA_OUTER_FAILED_RETAINED；Same run single HPR RX owner nine fresh DMA transfers and HWE=PASS_SINGLE_RX_C_AND_REAL_HWE_MAC_EVENTS；Host127835of835 current785source prepost=PASS；其餘 3 筆見本世代 checkpoint

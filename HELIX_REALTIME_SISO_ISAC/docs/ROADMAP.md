@@ -101,3 +101,5 @@
 最新 [PS／RF整包驗證與放行](FRAME_ADMISSION.md)：16個gate units與6個完整頂層案例已通，修補晚到USER error前資料已交consumer的缺口。PS128拒絕／127實收交原C，RF8192逐byte通過／非對齊與8200拒絕；同top完整FFT97440B與prefix保持。正式SoC／BSP的實收長度、共用DMA dispatch ownership、physical與continuous RF仍未驗收。
 
 [單一PS RX owner分派](PS_RX_DISPATCH.md)完成HRE／ASCII共用接收buffer的C候選：5筆實收19/96/127/15/96、reply4/96/4/0/4，HRE序號獨立；截短tail／reply ownership／failed completion等12情境通過。Host830/830，新A53兩object與保留11 partial link。PL合流、回覆route／CDC與正式deadline／BSP／firmware／physical仍未驗收。
+
+[單一ETH DMA路徑](PS_DMA_BRIDGE.md)已在reference共同stream clock下整合HRE/ASCII合流、單RX C owner、MM2S HRT/4byte分流；24units、同次完整FFT97440B與24FCS/prefix8,4,12已通。PS AXI控制clock仍分開，不額外替reference同域資料加CDC。Formal supervisor/BSP/CSR/GIC/firmware/physical仍待，初期FAIL與async保存資料分析分開留存。
