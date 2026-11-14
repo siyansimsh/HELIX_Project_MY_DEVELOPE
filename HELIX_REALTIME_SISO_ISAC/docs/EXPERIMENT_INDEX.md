@@ -1889,3 +1889,17 @@ Whole-frame PS/RF admission:16units/6fulltop lifetimes; goodPS19/127 actual C, P
 | [Host125818of818 current771source prepost](../results/HOST_NETWORK_TESTS_125.json) | PASS | 252 | `76c1eaf1fd3b86888e98fb14b907cc21c22ac9cfd4df4f0f3c6030996b4da1af` |
 | [Current771source whole-frame admission archive](../results/frame_admission_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 582666 | `3435ad601f3034b2ac97e5b0af97558fce727e5bbebc50da8c6a1fdbc976bb27` |
 | [Whole-frame admission bounded matrix final scope audit](../results/FRAME_ADMISSION_FINAL_AUDIT_001.json) | PASS_WHOLE_FRAME_ADMISSION_BOUNDED_MATRIX_PLATFORM_PENDING | 131035 | `99410f99d751de8d245d0b13865b015e48830dd02568aab18eb412a60b83bd86` |
+
+Single PS RX owner HRE/ASCII C dispatch:5actual transfers19/96/127/15/96→reply4/96/4/0/4, independent HRE sequence, leased callback/reply ownership; short residual-tail and failed completion protected. Native10/current12tests, A53new2+retained11/9undefined partial-not-firmware, Host126830of830/current776. PL merge/TX route/CDC and HDS/BSP/physical pending; newFFT/XSim/RF0.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Single RX HRE ASCII native10 and A53 partial13 objects](../results/ps_rx_dispatch_003/RECEIPT.json) | PASS_SINGLE_RX_HRE_ASCII_DISPATCH_A53_PARTIAL_NOT_FIRMWARE | 149363 | `6fa10768c427221157dae88a7a97a4f3e2975de8eb4bcabd43c3529a69d29581` |
+| [Dispatcher001 missing optional compiler real file preflight failure retained](../results/ps_rx_dispatch_001/RECEIPT.json) | FAILED | 2406 | `69075152d1299c560ceb236780a71b5fc8327d56b68de53e55d7e7015ea4c2a3` |
+| [Dispatcher002 duplicate original and fault HCT link failure retained](../results/ps_rx_dispatch_002/RECEIPT.json) | FAILED | 36733 | `3b5bb935c243315ec027f0fa3af89291c2ba50a334ba194022792710e6add5ee` |
+| [Single S2MM and separate RTL HRE ASCII ports source audit](../results/ps_rx_dispatch_validation_001/RECEIVE_CONTRACT_AUDIT.json) | SOURCE_CONTRACTS_AND_MISSING_SOC_BINDING_OBSERVED | 1844 | `46666408b8fb7a3a69a279bccd4f47743612aa4c28cb85902859b79dab97840e` |
+| [Same RX owner five mixed actual-length C transfers](../results/ps_rx_dispatch_validation_001/full/MIXED_RX_QA.json) | PASS_SINGLE_OWNER_MIXED_FIVE_TRANSFERS | 3313 | `32d123e1d62440f658907cb90364f6c9a1607903160a110d7533fb76720a52e1` |
+| [Host126830of830 current776source prepost](../results/HOST_NETWORK_TESTS_126.json) | PASS | 252 | `1542235063c9bcf2f800b32b84bc76430153c14cd073c8bd7bd8891ba572322c` |
+| [Host126 matching gated process terminal and source identity](../results/ps_rx_dispatch_validation_001/full/RECEIPT.json) | PASS | 1434 | `6761dcea1364ddcdb4872ee49a8e5ee29b0b18d7523cd6004bcbd99c7e7b46c6` |
+| [Current776source single RX dispatcher archive](../results/ps_rx_dispatch_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 585784 | `604eb6b137b778f3aa389261f719f9315bc8f74777ee9ef3f3fedccd70c51780` |
+| [Single RX dispatcher final scope audit](../results/PS_RX_DISPATCH_FINAL_AUDIT_001.json) | PASS_SINGLE_RX_DISPATCH_HOST_A53_PARTIAL_SOC_PENDING | 123964 | `62365c49412ee29ccb65b15d3e31d1812f37c1c49fc016d3d603dc77bdda2a6a` |

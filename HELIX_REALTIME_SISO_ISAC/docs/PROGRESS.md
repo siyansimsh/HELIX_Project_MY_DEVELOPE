@@ -2389,3 +2389,27 @@
 2026-11-14T15:53:52.029314+08:00 [20261114T155352_fd9efa1a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T155352_fd9efa1a/CHECKPOINT.json
 
 2026-11-14T15:55:17.912294+08:00 [20261114T155517_24038943] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 15、移除 0。完整清單：../state/generations/20261114T155517_24038943/CHECKPOINT.json；Sixteen whole-frame admission units=PASS；Whole-frame admission actual MAC C SM case14=PASS；Whole-frame admission actual MAC C SM case15=PASS；Whole-frame admission actual MAC C SM case16=PASS；Whole-frame admission actual MAC C SM case17=PASS；Whole-frame admission actual MAC C SM case18=PASS；Whole-frame admission actual MAC C SM case19=PASS；First admission fixture missing metadata flush retained=FAILED；其餘 7 筆見本世代 checkpoint
+
+2026-11-14T15:55:42.928421+08:00 [20261114T155542_f1625c9c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T155542_f1625c9c/CHECKPOINT.json
+
+2026-11-14T15:55:43.151706+08:00 [20261114T155543_1e6401a7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T155543_1e6401a7/CHECKPOINT.json
+
+2026-11-14T16:03:18.750388+08:00 [20261114T160318_f20adac7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160318_f20adac7/CHECKPOINT.json
+
+2026-11-14T16:03:24.473094+08:00 [20261114T160324_81a44e70] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160324_81a44e70/CHECKPOINT.json
+
+2026-11-14T16:03:25.222264+08:00 [20261114T160325_1305a93e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160325_1305a93e/CHECKPOINT.json
+
+2026-11-14T16:03:42.194304+08:00 [20261114T160342_67127487] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160342_67127487/CHECKPOINT.json
+
+2026-11-14T16:03:49.257440+08:00 [20261114T160349_b7a9dcbe] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160349_b7a9dcbe/CHECKPOINT.json
+
+2026-11-14T16:03:50.410362+08:00 [20261114T160350_1758baee] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160350_1758baee/CHECKPOINT.json
+
+2026-11-14T16:04:18.765958+08:00 [20261114T160418_b0b736c0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160418_b0b736c0/CHECKPOINT.json
+
+2026-11-14T16:04:31.157122+08:00 [20261114T160431_afae203e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160431_afae203e/CHECKPOINT.json
+
+2026-11-14T16:04:31.710092+08:00 [20261114T160431_2348b17b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T160431_2348b17b/CHECKPOINT.json
+
+2026-11-14T16:10:17.396453+08:00 [20261114T161017_51e9d753] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T161017_51e9d753/CHECKPOINT.json；Single RX HRE ASCII native10 and A53 partial13 objects=PASS_SINGLE_RX_HRE_ASCII_DISPATCH_A53_PARTIAL_NOT_FIRMWARE；Dispatcher001 missing optional compiler real file preflight failure retained=FAILED；Dispatcher002 duplicate original and fault HCT link failure retained=FAILED；Single S2MM and separate RTL HRE ASCII ports source audit=SOURCE_CONTRACTS_AND_MISSING_SOC_BINDING_OBSERVED；Same RX owner five mixed actual-length C transfers=PASS_SINGLE_OWNER_MIXED_FIVE_TRANSFERS；Host126830of830 current776source prepost=PASS；Host126 matching gated process terminal and source identity=PASS；Current776source single RX dispatcher archive=PINNED；其餘 1 筆見本世代 checkpoint

@@ -55,3 +55,5 @@ Units執行時765 source pins，full-top執行770，最後加入 artifact tests 
 5. 更完整 fault／多 grid／長時間與電源中斷驗證，以及同頂層 fresh MATLAB CRC／JPEG、真實 camera、continuous RF video與相干 sensing。Current BOOT/session UNKNOWN，尚無新板卡／RF／部署證據。
 
 原 pinned P3唯讀額度0，本階段未再開啟。License、原 DCP、歷史收據、共用 bitstream與三個 retained binaries未改。整體 continuous SISO ISAC目標仍 **ACTIVE**。
+
+接續[單一RX owner C分派](PS_RX_DISPATCH.md)已完成12個有界情境，使用實收長度在同一個RX lifetime處理HRE／ASCII並保留reply ownership。這不等於本文realBSP門檻已完成：現有RTL仍有分開的兩路接收及兩種回覆入口，PL合流／TX分流／CDC、正式supervisor與firmware仍待整合。

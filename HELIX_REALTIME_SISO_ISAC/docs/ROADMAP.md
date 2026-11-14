@@ -99,3 +99,5 @@
 最新 [parser error觀測與header recovery／PS-control reset](PLATFORM_PROTOCOL.md)：7個新完整頂層案例已通，實際header drop後原C可回覆下一命令；payload錯誤進入fence，但已量測到partial PS words，尚需formal ingress/BSP契約。Reference BD的SM M03/B000A000與既有25targets已唯讀核對，未改實體map／BOOT／RF。
 
 最新 [PS／RF整包驗證與放行](FRAME_ADMISSION.md)：16個gate units與6個完整頂層案例已通，修補晚到USER error前資料已交consumer的缺口。PS128拒絕／127實收交原C，RF8192逐byte通過／非對齊與8200拒絕；同top完整FFT97440B與prefix保持。正式SoC／BSP的實收長度、共用DMA dispatch ownership、physical與continuous RF仍未驗收。
+
+[單一PS RX owner分派](PS_RX_DISPATCH.md)完成HRE／ASCII共用接收buffer的C候選：5筆實收19/96/127/15/96、reply4/96/4/0/4，HRE序號獨立；截短tail／reply ownership／failed completion等12情境通過。Host830/830，新A53兩object與保留11 partial link。PL合流、回覆route／CDC與正式deadline／BSP／firmware／physical仍未驗收。

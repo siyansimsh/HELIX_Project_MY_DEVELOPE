@@ -11,4 +11,11 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,required=True)
 p.add_argument('--standby-before-archive',action='store_true')
 p.add_argument('--retain-prefix',type=Path,help='SHA-retain a completed native/four-object prefix after vendor cache dialect failure')
-a=p.parse_args();run(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive,retain_prefix=a.retain_prefix)
+p.add_argument('--dispatch',action='store_true',help='single RX owner HRE/ASCII dispatcher; Host fakes and A53 partial only')
+a=p.parse_args()
+if a.dispatch:
+    if a.retain_prefix:p.error('--dispatch cannot retain a DMA-owner build prefix')
+    from helix_isac.transport.ps_rx_dispatch_validation import run as run_dispatch
+    run_dispatch(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive)
+else:
+    run(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive,retain_prefix=a.retain_prefix)
