@@ -50,15 +50,15 @@ class WireEventEvidenceTests(unittest.TestCase):
         for i in [11,12]:self.assertGreater(q['units'][i]['fatal'],0)
         self.assertEqual(q['units'][13]['words'],11)
 
-    def test_tools_waits_and_current_c_candidate_are_bound(self):
+    def test_tools_waits_and_historical_v2_candidate_are_bound(self):
         b,root=execution();r=load(checked(b['receipt']));self.assertEqual(r['status'],'PASS')
         for cmd in r['commands']:
             self.assertEqual(cmd['returncode'],0)
             self.assertEqual(load(checked(cmd['process']))['process_identity'],load(checked(cmd['terminal']))['process_identity'])
-        for pin in r['compile_inputs']:
-            p=checked(pin)
-            if p.is_relative_to(root/'source_archive') and p.suffix in ['.c','.h','.sv']:
-                self.assertEqual(p.read_bytes(),(PROJECT/p.relative_to(root/'source_archive')).read_bytes())
+        archive=load(checked(r['source_archive']))
+        for row in archive['files']:
+            checked(row['archive'])
+            self.assertEqual(row['archive']['sha256'],row['original']['sha256'])
         self.assertFalse(r['p3_dcp_opened']);self.assertFalse(r['hardware_accessed'])
 
 

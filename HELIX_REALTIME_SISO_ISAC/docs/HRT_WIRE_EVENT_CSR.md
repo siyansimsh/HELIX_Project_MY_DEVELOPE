@@ -1,5 +1,7 @@
 # HRT committed-packet wire-event CSR
 
+後續 [Observed DMA control](OBSERVED_DMA_CONTROL.md)已把下文的TXprepare順序缺口接入HDS：全部readback早於DMA prepare/start，poll→retire→ACK亦由HDS執行。本文件保留CSR階段原始範圍；完整lifetime assembly與實體MMIO／IRQ仍待完成。
+
 新增 `hrt_wire_event_csr.sv` 與 `legacy_return_mac_observed.sv`；原MAC／return core／HCT／AXM／RX/TX owners保持原bytes。CSR與MAC owner同UDP clock，沒有新增未宣告的CDC。C `wire_event_source`以bounded callbacks取得bank；`wire_event_mmio`用真實A53 BSP編譯但未執行CPU MMIO，沒有選擇PS base或宣稱current BOOT身份。
 
 ## 完成證據與精確封包綁定

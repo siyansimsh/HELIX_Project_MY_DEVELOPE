@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T08:11:32.957711+08:00；狀態：**ACTIVE**；generation：`20261114T081132_f3114e7f`。
+更新：2026-11-14T08:35:20.084233+08:00；狀態：**ACTIVE**；generation：`20261114T083520_c796973b`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HRT v2 exact-packet CSR／原MAC／C事件已驗；接續真實TXprepare順序、完整lifetime assembly與MMIO／IRQ／韌體整合
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體
 
 已完成：
 
@@ -385,6 +385,10 @@
 - 新增HRT wire-event CSR與observed MAC wrapper，原core/owners/HCT/AXM bytes不改。001 sequence-only v1 prototype獨立保存；審查後v2先stage/commit/readback96-byte HRT，逐beat比較raw offer並於原core接受前fence mismatch，防同seq不同payload／header被當成本次。Fresh binding要求五HRT counters0／idle／無舊raw offer，warm reset含停鐘pulse保留fatal與nonce，32word bank不可變、generation/exact ACK防重複收養。
 - 002 v2同次原MAC/CSR/C：14units涵蓋snapshot/backpressure/fault/timeout/reset/wrongACK/preoffer/payload；正常一PS背景＋一HRT=2FCS，背景TERM未credit HRT，C收到fake DMA完成仍pending，後以實際CSR事件退HCT再ACK。同TERM model badframe仍1完整FCS但completed0／C failed pending一次；payload末word一bit錯，前88bytes接受、第12beat被擋，parser accepted／MAC enqueue／wire皆0，未給fake IOC、無CRC evaluation。RX/MM2S/cache/clock fake、AXM responses saved replay明示，actual HRT/CSR AXI/MAC事件同run，非PHY/peer/RF。
 - 真實BSP wire_event_source/MMIO兩A53objects連既有partial，104relocations/raw和liveundefined0，仍ET_REL／無base／無CPU MMIO/firmware。獨立nm query parent初版將67指定roots誤當所有globals，保存同query按前版73實際globals補6依賴函式，確認加11API共84，0重query/compile。C consumer另負向測magic/epoch/seq/gen/count/fault/geometry/reserved/packet-readback/BEGINlost/wrongACK/deadline，Host108697/697/661source前後一致；1016registry終止、80shared/6歷史/3protected/native/P3/license/14generated posthashes保持，goal ACTIVE。
+- HRT v2 exact-packet CSR/MAC/C本機commit 2836e63afdebe0e4d2827400214f51ac1ff6db25 已保存21個reviewed child檔案，無push；刷新HEAD與精簡恢復狀態，完整RF/video/sensing目標ACTIVE。
+- HDS新增一次attach的wire ops與HWE adapter，attest idle lifetime後由單actor先commit/readback96-byte HRT，再TX cache prepare/start；TX loop自動poll exact事件，DMA與MAC皆完成後退休HCT/TX，再ACK並加healthy。錯讀回／BEGINlost／deadline／重入stop不啟動TX；ACKlost在已退休後保持source pending/delivered、healthy0、service sticky fault，無重新綁定/重送。
+- observed_control001三個fresh原MAC/CSR/C案例證明24readbacks早於兩TXhooks，ACK時TXidle1/HCTpending0/healthy0；正常1HRT＋1PS／2FCS、同TERM fault1FCS但0credit、末payloadbit錯0wire且無fakeIOC。RX/MM2S/cache/supervisorclock fake、CSRmodelclock與AXM saved replay明示，舊14units未重跑；新HDS舊15fake-hook案例保持。A53四currentobjects保留87globals、126live relocations closed，raw2unused，ET_REL／無MMIO/IRQ/firmware。
+- 新增11Host方法／7native方法涵蓋保存CSR故障與event先於IOC；初次focused evidence一項讀錯A53欄位出KeyError，原FAIL/方法SHA重建與修正均保存，只有Host測試修正、無C/RTL重跑。完整Host109708/708／667source前後相同；execution archive666後僅新增Host驗證檔，compiled inputs全部仍current。1033registry已終止，80shared/6歷史/3protected/license/P3/native/14generatedposthash保持；完整目標ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1054,6 +1058,14 @@
 - Current661source exact-packet event integration archive：PINNED；`results/wire_event_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - V1 historical versus selected v2 event phase bindings：PASS_V2_COMMITTED_HRT_ORIGINAL_MAC_CSR_C_EVENT；`results/wire_event_validation_001/ACCEPTED_PHASE.json`
 - Wire-event final source history MAC C CSR and A53 audit：PASS_V2_PACKET_BOUND_DIGITAL_MAC_CSR_C_EVENT_PHYSICAL_UNQUALIFIED；`results/WIRE_EVENT_FINAL_AUDIT_001.json`
+- Observed HDS current C and same original MAC CSR execution：PASS；`results/observed_control_001/RECEIPT.json`
+- Three MAC cases commit beforeDMA retire beforeACK currentHDS15：PASS_HDS_COMMIT_BEFORE_DMA_AND_SAME_MAC_RETIRE_ACK；`results/observed_control_001/WIRE_EVENT_NATIVE_QA.json`
+- Four current A53 objects live126closed raw2unused notfirmware：PASS_REAL_BSP_EVENT_SOURCE_MMIO_OBJECTS_PARTIAL_ONLY；`results/observed_control_001/A53_WIRE_EVENT_QA.json`
+- All prior84globals plus3APIs preserved：PINNED；`results/observed_control_001/A53_OBSERVED_SYMBOLS.json`
+- Failed evidence field lookup preserved corrected without RTL rerun：CORRECTED_RECEIPT_FIELD_LOCATION_FULL708_PASS；`results/observed_control_validation_001/METHOD_CORRECTION.json`
+- Host109708of708 current667source prepost：PASS；`results/HOST_NETWORK_TESTS_109.json`
+- Current667source archive HDS beforeDMA integration：PINNED；`results/observed_control_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Observed control final source C MAC CSR A53 audit：PASS_CURRENT_HDS_COMMIT_BEFORE_MM2S_MAC_EVENT_RETIRE_ACK_PHYSICAL_UNQUALIFIED；`results/OBSERVED_CONTROL_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1106,14 +1118,14 @@
 - .gen/license舊失敗與query002 Tcl FAILED歷史保留。當前explicit-license主機context成功checkout/open，追加query003亦rc0；原舊context唯一根因UNKNOWN。舊plan授權false是歷史，新admission明確記錄額外一次已用完。
 - FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
 - Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- Registered lifetime/cold與RX/HCT/TX模型保持；新HWE v2 exact96-byte CSR/observed MAC/real C component有14units/3MACcases通過。實際TXprepare需在MM2S前commit/readback，再整合full lifetime assembly、AXM/newCSR map/IRQ/startup/main/linker與physical/25ms/RF_STOP/BOOT。
-- Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；RX實收長度/cache與TX owner/supervisor portable入口已驗；v2 event CSR component已接，實體DMA／完整assembly與MMIO map仍未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
-- Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，portable RX/TX ownership與fault supervisor已驗，MAC completion CSR component已驗，實際DMA IRQ／整板map未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedbackP3已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
+- HWE v2與HDS已接commit/readback→DMA→MAC event→HCT/TX退休→ACK，三component／目前C15案例及Host708通過。尚需完整lifetime assembly／共同實體clock與actual AXM/HWE map／IRQ／startup/main/linker、physical/25ms/RF_STOP/BOOT。
+- Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；RX實收長度/cache與TX owner/supervisor portable入口已驗；v2 event CSR與HDS前置順序已接，實體DMA／完整assembly與MMIO map仍未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
+- Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，portable RX/TX ownership與fault supervisor已驗，MAC completion CSR與HDS poll/retire/ACK已驗，實際DMA IRQ／整板map未整合，control_faults亦須外層接session cancel。MAC仍外接且同clock/reset/XGMII feedbackP3已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
 - AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII parser/C事件已在模型同次整合，歷史BSP與A53 partial已綁，physicalMMIO/base/currentBOOT/完整firmware/bootstrap仍未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。
 - 舊SM41crossings已逐一分類36Gray/4reset/1CDC10，新SMregistered RX-enable與ownership RX/TX已模擬；限定review保留36Gray及101級間timed、5scalarfirst-stage exceptions，Critical0/setup0/WNS+2.962、8Gray warnings未waive。這不是physical clock/reset/CDC/PNR或外部IO資格；USER reference undriven保持，side-info等待模式未新驗，reference source bit31-only不證明deployed firmware。
-- 原五lifetime cases110wire/505callbacks/5writes及guard units保持；後續domain-local reset、OOC與限定model timing已完成，新cold兩profiles68wire/202callbacks已驗。1016registry已終止、Host108697/697、661source，原FAIL/partial保留。實體IRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
+- 原五lifetime cases110wire/505callbacks/5writes及guard units保持；後續domain-local reset、OOC與限定model timing已完成，新cold兩profiles68wire/202callbacks已驗。1033registry已終止、Host109708/708、667source，原FAIL/partial保留。實體IRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
 
-下一個安全動作：將v2 BEGIN/96byte readback放進TXprepare且早於真實MM2S kick，owner loop接CSR poll→HDS exact event/retire→ACK；把observed MAC掛入完整lifetime assembly，再接AXM/newCSR memory map／deferred IRQ與startup/main/linker。接續new-gate timing／整板PNR／持續容量及Host25ms；原P3不重開，無板卡／部署／RF／接線。
+下一個安全動作：將observed CSR掛入完整lifetime／clock-reset assembly，核raw HRT offer／實際handshake、任一reset retained fault及新gate timing；再整合AXM/HWE MMIO map／peer／deferred IRQ、data-abort與startup/main/linker，接續整板PNR／長時容量與Host25ms。原P3不重開；無板卡／部署／RF／接線。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

@@ -11,6 +11,8 @@ typedef int (*hwe_write_fn)(void *,uint32_t,uint32_t,uint64_t);
 size_t hwe_size(void);
 int hwe_init(void *,size_t,uint64_t,uint32_t,hwe_now_fn,hwe_read_fn,hwe_write_fn,void *);
 int hwe_bind(void *,uint64_t deadline);
+/* Attest an already-bound idle source before attaching a supervisor. */
+int hwe_ready(void *,uint64_t lifetime,uint64_t next_sequence,uint64_t deadline);
 /* Commit all96 bytes and verify immutable readback before admitting DMA.
  * This binds even identical capture sequences to this exact reply payload. */
 int hwe_begin(void *,const unsigned char *packet,size_t,uint64_t deadline);

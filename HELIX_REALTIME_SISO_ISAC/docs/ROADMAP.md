@@ -1,8 +1,10 @@
 # Roadmap 與驗收狀態
 
-最新 [HRT full-packet event CSR](HRT_WIRE_EVENT_CSR.md)以ABI v2提交／讀回96-byte HRT，逐beat匹配後才進原MAC；14 RTL units與正常／同TERM fault／payload mismatch三個component案例通過。真實BSP C/MMIO只編譯／partial link；完整assembly、實際DMA準備順序、MMIO map／IRQ與physical／RF仍待整合。
+目前 [Observed DMA control](OBSERVED_DMA_CONTROL.md)由HDS執行96-byte commit/readback→DMA start→MAC事件→HCT/TX退休→ACK，三個同次MAC案例、目前C的15個既有案例及Host109708/708通過；A53保留87globals、126live relocations closed，仍為ET_REL。下一步完整lifetime assembly、實體MMIO／IRQ／韌體與physical驗證。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
 
-最新 [DMA duplex control](DMA_DUPLEX_CONTROL.md)已接RX／HCT／TX單actor supervisor與真實MM2S backend；DMA與MAC完成分開，C fault／timeout不重送，15個Host fake-hook案例及A53 partial live-relocation closure通過。真實MAC事件CSR、actual MMIO／IRQ、完整韌體與physical／RF仍待完成。
+先前 [HRT full-packet event CSR](HRT_WIRE_EVENT_CSR.md)完成ABI v2與14 RTL units／三個component案例；DMA前置順序已由上述HDS整合補上。
+
+先前 [DMA duplex control](DMA_DUPLEX_CONTROL.md)完成RX/HCT/TX單actor supervisor及MM2S backend候選。MAC事件後續已接HWE；actual MMIO／IRQ、完整韌體與physical／RF仍待完成。
 
 最新階段：[DMA RX owner／cold-clock](DMA_RX_OWNER.md)。兩profile有界冷啟動、實收長度與buffer owner負向測試、真實BSP A53 partial link已完成；下一步完整韌體、TX owner／supervisor／IRQ與actual AXM MMIO，再進整板實作與當次授權的有界上板驗證。
 

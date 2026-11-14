@@ -58,6 +58,14 @@ int hwe_bind(void *state,uint64_t deadline){
  s->bound=1;s->max_cycles=limit;return leave(s,0);
 }
 static uint32_t packet_word(const unsigned char *p){return (uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);}
+int hwe_ready(void *state,uint64_t lifetime,uint64_t next_sequence,uint64_t deadline){
+ struct source *s=state;
+ if(enter(s,deadline))return -1;
+ if(!s->bound || s->pending || s->lifetime!=lifetime || s->next_sequence!=next_sequence ||
+    eq(s,8,33,deadline) || clean(s,deadline) || eq64(s,24,s->retired,deadline) ||
+    eq64(s,56,next_sequence,deadline))return leave(s,-1);
+ return leave(s,0);
+}
 int hwe_begin(void *state,const unsigned char *packet,size_t length,uint64_t deadline){
  struct source *s=state;uint64_t sequence;unsigned int i;
  if(enter(s,deadline))return -1;

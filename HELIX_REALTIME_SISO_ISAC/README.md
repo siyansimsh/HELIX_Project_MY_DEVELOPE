@@ -1,8 +1,10 @@
 # HELIX Real-Time SISO ISAC
 
-最新 [HRT full-packet event CSR](docs/HRT_WIRE_EVENT_CSR.md)以ABI v2提交／讀回96-byte HRT，逐beat匹配後才進原MAC；14 RTL units與正常／同TERM fault／payload mismatch三個component案例通過。真實BSP C/MMIO只編譯／partial link；完整assembly、實際DMA準備順序、MMIO map／IRQ與physical／RF仍待整合。
+目前 [Observed DMA control](docs/OBSERVED_DMA_CONTROL.md)已由HDS執行96-byte commit/readback→DMA start→MAC事件→HCT/TX退休→ACK；三個同次原MAC案例、修改後15個既有C案例與Host109708/708通過。A53保留87globals、126live relocations closed，仍為ET_REL；完整lifetime assembly／MMIO map／IRQ／韌體／physical與RF尚待完成。恢復先讀 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。下列歷史階段依各自收據解讀。
 
-最新 [DMA duplex control](docs/DMA_DUPLEX_CONTROL.md)已接RX／HCT／TX單actor supervisor與真實MM2S backend；DMA與MAC完成分開，C fault／timeout不重送，15個Host fake-hook案例及A53 partial live-relocation closure通過。真實MAC事件CSR、actual MMIO／IRQ、完整韌體與physical／RF仍待完成。
+先前 [HRT full-packet event CSR](docs/HRT_WIRE_EVENT_CSR.md)以ABI v2提交／讀回96-byte HRT，逐beat匹配後才進原MAC；14 RTL units與三個component案例通過。當時DMA前置順序缺口已由上述observed HDS補上。
+
+先前 [DMA duplex control](docs/DMA_DUPLEX_CONTROL.md)已接RX／HCT／TX單actor supervisor與MM2S backend候選，15個Host fake-hook案例及A53 partial closure通過；MAC事件來源後續已接HWE。實際MMIO／IRQ、韌體與physical／RF仍待完成。
 
 恢復先讀 [CURRENT_STATUS.md](docs/CURRENT_STATUS.md)。最新 [DMA RX owner／cold-clock 整合](docs/DMA_RX_OWNER.md)加入實收長度、cache／buffer 使用權與真實 A53 BSP backend：native9/9、兩個 cold-clock profiles／68 wire，以及 A53 partial link。完整 firmware、實際 DMA／IRQ、整板 PNR、25ms 與 continuous RF 尚待完成；各階段數字依各自收據保存。
 

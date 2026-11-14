@@ -1624,3 +1624,18 @@ V1 historical;v2 commit/readback96B and gate every beat,14units/3MACcases/1event
 | [Current661source exact-packet event integration archive](../results/wire_event_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 494707 | `1757071b20480a49576b53ca7d340c961be6a77a692a38b0aecc73ce89409e17` |
 | [V1 historical versus selected v2 event phase bindings](../results/wire_event_validation_001/ACCEPTED_PHASE.json) | PASS_V2_COMMITTED_HRT_ORIGINAL_MAC_CSR_C_EVENT | 2207 | `9b6bfac4a18d89e7963c8ce9d4889aec02bdd038527b117568a4db759433bf5d` |
 | [Wire-event final source history MAC C CSR and A53 audit](../results/WIRE_EVENT_FINAL_AUDIT_001.json) | PASS_V2_PACKET_BOUND_DIGITAL_MAC_CSR_C_EVENT_PHYSICAL_UNQUALIFIED | 104992 | `7cb9f2501ce84b2f1d87f6c648fe91e95c6e477335a8271be4cbfdd5faebc519` |
+
+## Observed HDS commit before MM2S and automatic MAC retire/ACK
+
+Three fresh original-MAC cases;24readbacks beforeTXhooks,retire beforeACK;current HDS15 legacy cases. Host109708/708/source667;87A53globals/126live closed ET_REL;DMA/cache/clocks fake/AXM replay. [Details](OBSERVED_DMA_CONTROL.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Observed HDS current C and same original MAC CSR execution](../results/observed_control_001/RECEIPT.json) | PASS | 601046 | `66e00c5b9ef7fbda17c3c9ca13b3c6c8ca860a8fabb56b2dc3ab59123246dbda` |
+| [Three MAC cases commit beforeDMA retire beforeACK currentHDS15](../results/observed_control_001/WIRE_EVENT_NATIVE_QA.json) | PASS_HDS_COMMIT_BEFORE_DMA_AND_SAME_MAC_RETIRE_ACK | 419335 | `b153dfb8ba3e309d99e75b977c5b22e95a6c16d06906a32eaff081df065af8e3` |
+| [Four current A53 objects live126closed raw2unused notfirmware](../results/observed_control_001/A53_WIRE_EVENT_QA.json) | PASS_REAL_BSP_EVENT_SOURCE_MMIO_OBJECTS_PARTIAL_ONLY | 25652 | `f06b53bf10d0eea02b351019da5f3d9b7e682a09f576c8d80cac6145c1694a1b` |
+| [All prior84globals plus3APIs preserved](../results/observed_control_001/A53_OBSERVED_SYMBOLS.json) | PINNED | 46052 | `d9fff9a3d792e902c3cfe5eb81e609024d51a220cedd86beb30f54c2eecbb892` |
+| [Failed evidence field lookup preserved corrected without RTL rerun](../results/observed_control_validation_001/METHOD_CORRECTION.json) | CORRECTED_RECEIPT_FIELD_LOCATION_FULL708_PASS | 1344 | `582e05be69720458636b694ea439f73842353b32ce7602cc928539861553be31` |
+| [Host109708of708 current667source prepost](../results/HOST_NETWORK_TESTS_109.json) | PASS | 252 | `9555a7338216d24544216ac34dbbe5e43a3c11b6021b2922ac12af3cdf7433e9` |
+| [Current667source archive HDS beforeDMA integration](../results/observed_control_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 503250 | `bed7ff993296ebe64bab5489ecbf7f09e73d9101c4826ab8d47ddc39d1fe6106` |
+| [Observed control final source C MAC CSR A53 audit](../results/OBSERVED_CONTROL_FINAL_AUDIT_001.json) | PASS_CURRENT_HDS_COMMIT_BEFORE_MM2S_MAC_EVENT_RETIRE_ACK_PHYSICAL_UNQUALIFIED | 106517 | `fcfe078adbea693d7b989ffe03470ebb93a69c906b23bcbac893da40f39cc8f0` |
