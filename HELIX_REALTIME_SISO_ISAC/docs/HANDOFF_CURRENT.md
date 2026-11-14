@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T22:34:11.472194+08:00；狀態：**ACTIVE**；generation：`20261114T223411_e922239f`。
+更新：2026-11-14T23:26:47.213015+08:00；狀態：**ACTIVE**；generation：`20261114T232647_67aff802`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz連續SISO ISAC持續開發：fresh單DMA/HPR/HMS/HDTX/HMW/FFT/MAC已通；接續mixed fault與quiescence、SoC/BSP/firmware/physical，Live Video/RF視覺化/相干RD仍待驗收
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -447,6 +447,11 @@
 - Legacy origin queue/LWE1/C consumer/單DMA/fullFFT/MAC以本機commit 2c1a924a592a3c5df755fa8f5dbaf40e0d2618e6保存25個child檔案，無push。798source/Host848/16units/8C/1A53 object、正常lane1四包中PS僅ticket6一包，32word bank/immutable readback/HPR finish後ACK，97440B同tap/24FCS8,4,12。原FAIL與早期PASS分別保留，formal mixed supervisor/base/GIC/BSP/firmware/physical/continuous仍ACTIVE，板卡/RF0。
 - HMS/HMW mixed supervisor候選已實作，native001一次22/22 PASS，strictC11/UBSan與2A53 objects。Reuse原HPR/HDTX/HWE/HLE；READY先建立deadline，再HPR分派，無回覆命令不耗globalTX。9筆保存CSR元件重播核對control sequence到RX/globalTX的明確tuple，獨立tape clocks不能當fresh整合。Fresh fulltop model與actor已備妥，維持板卡/RF/P3開檔0。
 - HMS/HMW mixed supervisor由原HPR/HDTX/HWE/HLE組成單actor，原HDS/owners/consumers/RTL保持。Native001一次22/22（19Host fake owner/fault＋3保存CSR元件重播），2A53 objects，原parser object保留未重編；HPR分派前以observed RX READY建立<=25000us deadline。Native五筆RX含writeReg無回覆，globalTX只1/2/3/4，RX為1/2/3/5；錯life/RX/TX/IOC與MAC先後/alias/deadline/callback/reentry/stop/errorreply/ACK不確定已驗。Fresh full001一次完整PASS，同HPR/HMS/HDTX/HMW/HWE/HLE library9回覆，HMS9/retired9/HPR9/HWE8/LWE1；control6/7/8對globalTX7/8/9。HWE24word及LWE5word讀回時HDTX仍FILL，DMA+MAC完成後HPR/HDTX retire再ACK；同次81VHDL FFT97440B同tap/24FCS8,4,12且C重疊，無保存request/AXIresponse/預建HRT驅動。新增mode preflight縮排修正於啟動前，不列simulation FAIL；1native build/1fulltop/1完整grid。Host129875/875/current808/native805/full807封存；shared80/歷史6/protected3/5既有binaries/license/P3/BSP/23posthash保持，無新IP/synth/CRC/P3開檔/板卡/RF。DMA/cache/device/SM仍模型、saved CSR元件各自clock；physical25ms/quiescence/正式handler/base/GIC/firmware/mixed fault矩陣/OOC/physical/continuous仍ACTIVE。
+- Mixed HPR/HMS/HDTX/HMW/HWE/HLE supervisor以本機commit d33cf64013969fd0adc44dffbce6e62e22ddac60保存22個child檔案，無push。808source/Host875/22native/2A53 objects、fresh fulltop9回覆/HMS9/HPR9/HWE8/LWE1/97440B同tap/24FCS8,4,12；readback早於TX submit、ACK晚於HPR/HDTX retire，3sequence分開。Native805/full807/current808分別封存；mixed fault matrix/platform IRQ/handler/hardware quiescence/base/GIC/BSP/firmware/physical/continuous仍ACTIVE，本輪板卡/RF0。
+- Platform status/guard候選：原448-bit PS snapshot原先無CSR，新PFS1提供immutable nonce/14word bank與earlyIRQ；C guard先HMS stop再收bank、不採bank作完成credit。12RTL units PASS(source813)；native001 strict-Werror排版compile FAILED無測試/A53，修正後native002一次12/12 PASS與1A53 object(source815)，重用mixed actor binary未重編。新增頂層/fixture以PS clock回覆RPC並提供單調C model time，UDP停止仍可讀PS CSR；case04_001已啟動，待收據，不重啟。P3/板卡/RF0。
+- Fresh platform_guard_case04_001 PASS：UDP停鐘/MAC reset時PS PFS1讀status3、snapshot尚無，C第一筆status後停止HMS；恢復UDP再收14word bank。HMS completed/retired prefix1、pendingHRT failed一次、不重啟同root。餘9fresh profiles由同matrix driver循序啟動，首個失敗即停，實際測試仍用原exclusive registered runner；orchestration PID另存matrix/PROCESS.json供恢復查核。
+- Platform guard matrix001於payload case08_001固定16PS-edge IRQ檢查FAILED停止，前7fault PASS保存；case09/normal00當時未啟動，不列FAIL。失敗root工具已terminal，partial C actor執行至pending transaction，但未完成fault QA，FFT輸入0。只改case08 fixture為最多1024PS edges等待IRQ並另匯出實際edge數；RTL/C/native tests與其餘case stimulus不改、不重跑。Matrix002只執行08_002/09_001/00_001，source count817相同但codegen SHA分版保存。
+- PFS1 PS-domain CSR/nonce/14word held bank與hpf C guard接新ps_platform_status_island：原HMS/HPR/HDTX/HMW/HWE/HLE與RTL不改，guard library動態重用原actor未重編。IRQ讀到先HMS stop才nonce/bank，bank未到可後續poll但不再arm/step；14word雙讀與nonce/status/counter檢核，bank不補application完成數。12RTL units/12C測試/1A53 object通，normal live C process的guard/actor映射path/inode/SHA核對。9fresh fault profiles含pending HRT/ASCII、queue、UDP/RF/PS停鐘/reset/TERM可見/payload錯；prefix HMS1/HPR1/MAC1,0,0保持，pending HCT僅失敗一次。Case04 UDP停鐘IRQ1/bank0、第一筆status後stop、UDP恢復後讀bank，PS model time獨立前進。正常root同actor9/HWE8/LWE1、81VHDL FFT97440B同tap/24FCS8,4,12且C重疊。Native001 Werror排版compileFAIL無binary/tests/A53；002通。Payload08_001固定16PSedge觀察FAIL，matrix立即停、09/00未啟動；08_002僅改bounded1024 wait，實測20edges後IRQ，RTL/C不改且已通cases不重跑。11full invocations=10PASS+1FAIL，1完整modelgrid，其餘10輸入0；unit813/native815/full817/current818與codegen兩版分開保存。Host130892/892、1576registry terminal/owned0，shared80/歷史6/protected3/6既有binaries/license/P3/BSP/23posthash保持；無新IP/synth/CB-TB CRC/P3開檔/板卡/RF。PS AXI reset非CPU復原，hardware quiescence/handler/base/GIC/BSP/firmware/newtop physical/continuous仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1320,6 +1325,15 @@
 - Host129 gated process matching terminal source evidence：PASS；`results/mixed_supervisor_validation_001/full/RECEIPT.json`
 - Current808source mixed supervisor archive：PINNED；`results/mixed_supervisor_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Mixed supervisor fresh DMA CSR FFT MAC scope audit：PASS_FRESH_MIXED_OWNER_DMA_CSR_FFT_MAC_PLATFORM_PENDING；`results/MIXED_SUPERVISOR_FINAL_AUDIT_001.json`
+- PFS1 twelve RTL scenarios：PASS；`results/platform_status_units_001/RECEIPT.json`
+- IRQ first guard twelve C cases and one A53 object：PASS_PLATFORM_GUARD_IRQ_FIRST_SAVED_RTL_BANK_HOST_FAKES_A53_OBJECT_ONLY；`results/platform_guard_native_002/RECEIPT.json`
+- Ten PASS fulltops and original failures retained：TEN_PASS_FULLTOPS_WITH_ORIGINAL_FAILURES_PRESERVED；`results/platform_guard_validation_001/MATRIX_INDEX.json`
+- PFS normal fresh mixed DMA FFT MAC：PASS；`results/platform_guard_case00_001/RECEIPT.json`
+- UDP stopped PS IRQ first C stop before bank：PASS；`results/platform_guard_case04_001/RECEIPT.json`
+- Host130892of892 current818source：PASS；`results/HOST_NETWORK_TESTS_130.json`
+- Host130 gated matching terminal：PASS；`results/platform_guard_validation_001/full/RECEIPT.json`
+- Current818source platform guard archive：PINNED；`results/platform_guard_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PFS guard fresh fault matrix scope audit：PASS_PS_IRQ_FIRST_GUARD_FRESH_MIXED_FAULT_MATRIX_PLATFORM_PENDING；`results/PLATFORM_GUARD_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1383,9 +1397,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- Fresh單HPR/HMS/HDTX/HMW/HWE/HLE actor已通9回覆/97440B/24FCS，22native+2A53 objects；期限/immutable readback/DMA+MAC/retire/ACK與3sequence分開。待platform fault bank/IRQ→同actor stop及fulltop fault矩陣、受控原handler/DMA halt-quiescence/cache/MMU/GIC/base/BSP/firmware，以及newtop OOC/CDC/PNR/physical。
+- PFS1/IRQ-first C guard與mixed fresh normal/fault矩陣離線已通：9fault prefix保持與1完整97440B/24FCS，12RTL/12C/1A53；UDP停止仍PS先stop後收bank。仍需實際DMA halt/quiescence/失敗buffer隔離、受控原handler、SoC/PFS/base/GIC/CPU abort/保留DDR/cache/BSP/firmware，以及newtop OOC/INIT/CDC/PNR/physical。
 
-下一個安全動作：接續mixed完整頂層fault整合：唯讀核對platform_fault_fence的PS bank/IRQ契約，實作bounded fault-source adapter交同HMS actor停機，驗證pending HRT/legacy、停鐘、reset/protocol/timeout與完成prefix。並完成受控原handler reply adapter、實際DMA halt/quiescence，再SoC base/GIC/BSP/完整firmware及OOC/RAM/INIT/CDC/PNR。原P3不再開檔；板卡/RF須當次授權。
+下一個安全動作：接續受控原handler reply adapter與實際DMA halt/quiescence：先audit現有XAxiDma backend/status與原sendUDPcmd路徑，設計同actor受控回覆、失敗buffer隔離及quiescent證據，再做離線測試與A53/BSP整合。其後SoC/PFS base/GIC/CPU abort/保留DDR/cache/完整firmware與新top OOC/RAM/INIT/CDC/PNR。保留既有25targets/M03/clock，原P3不再開檔；板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

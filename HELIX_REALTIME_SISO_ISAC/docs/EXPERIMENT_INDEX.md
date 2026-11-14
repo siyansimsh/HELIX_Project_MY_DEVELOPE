@@ -1947,3 +1947,17 @@ Mixed supervisor HMS/HPR/HDTX/HMW/HWE/LWE:22native cases/2A53 objects;9fresh sam
 | [Host129 gated process matching terminal source evidence](../results/mixed_supervisor_validation_001/full/RECEIPT.json) | PASS | 1444 | `a633c76fc717003bc2128a698b5f6cd13c84eef8eb950ef2ff68ca1185373b02` |
 | [Current808source mixed supervisor archive](../results/mixed_supervisor_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 612430 | `8d17728fece480216b68ed060232cf4421670f30f7a6e306ed167e1a3348cf04` |
 | [Mixed supervisor fresh DMA CSR FFT MAC scope audit](../results/MIXED_SUPERVISOR_FINAL_AUDIT_001.json) | PASS_FRESH_MIXED_OWNER_DMA_CSR_FFT_MAC_PLATFORM_PENDING | 131813 | `dcb88b28a957f4cfcae9082912ae5874a660cae9ffc2291d685f4913f9579a89` |
+
+PFS1 / IRQ-first mixed guard:12RTL/12C/1A53, ten fresh PASS tops(9fault+1full grid), one preserved fixed-window payload FAIL. UDP stopped:PS status IRQ1/bank0 causes C stop first, late14word bank never credits pending reply. Normal97440B tap match/24FCS8,4,12/9HMS. Payload latency20PSedges versus old16, currentbounded1024; codegen two SHAs and all earlier PASS/FAIL retained. Host130892/892/current818/unit813/native815/full817. Hardware quiescence/handler/base/GIC/BSP/firmware/physical pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [PFS1 twelve RTL scenarios](../results/platform_status_units_001/RECEIPT.json) | PASS | 8318 | `02e688a3235c5ba9f96fbae788b36790532f62b4589023b4f6a14ff33f39197e` |
+| [IRQ first guard twelve C cases and one A53 object](../results/platform_guard_native_002/RECEIPT.json) | PASS_PLATFORM_GUARD_IRQ_FIRST_SAVED_RTL_BANK_HOST_FAKES_A53_OBJECT_ONLY | 31686 | `eb5186eebea9c33222621aee852ca4fdee4b90d13c797e6992fca8d4391a64df` |
+| [Ten PASS fulltops and original failures retained](../results/platform_guard_validation_001/MATRIX_INDEX.json) | TEN_PASS_FULLTOPS_WITH_ORIGINAL_FAILURES_PRESERVED | 4000 | `35ed8221935e425fb5397029239fe8c189f97671d9dae69d6d5836e6dedced41` |
+| [PFS normal fresh mixed DMA FFT MAC](../results/platform_guard_case00_001/RECEIPT.json) | PASS | 388079 | `e773b34d31a6d5d759b56a121df31c4ca7590f900a9456552187f72fdba82a8f` |
+| [UDP stopped PS IRQ first C stop before bank](../results/platform_guard_case04_001/RECEIPT.json) | PASS | 388079 | `c9e79b4c3320f4f8b310ad749f390c1ecc88ae744ad4d730403ae425f6d99335` |
+| [Host130892of892 current818source](../results/HOST_NETWORK_TESTS_130.json) | PASS | 252 | `cfc8858c6502dc8b9fcb817c04efbc8fe2abee75e6fd6a11011e10c2a0f73e33` |
+| [Host130 gated matching terminal](../results/platform_guard_validation_001/full/RECEIPT.json) | PASS | 1435 | `7926905a3dc116b040417d14cc8418b425a104479230d96ada8635ed152624c8` |
+| [Current818source platform guard archive](../results/platform_guard_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 618685 | `7a37dc0abfad5a16aad5942d9acee8f02c287714bfedf3bf913fec4093ee825c` |
+| [PFS guard fresh fault matrix scope audit](../results/PLATFORM_GUARD_FINAL_AUDIT_001.json) | PASS_PS_IRQ_FIRST_GUARD_FRESH_MIXED_FAULT_MATRIX_PLATFORM_PENDING | 143972 | `2106f0e00e06ca55cf153f001797286751f4540a7ad51c7e973ce2cf3ded3206` |

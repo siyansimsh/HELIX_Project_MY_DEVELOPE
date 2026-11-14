@@ -61,3 +61,5 @@ Stop、API reentry、回退clock、期限到期、DMA錯誤、錯lifetime／RX�
 後續仍須完成SoC CSR/base／正常IRQ CDC／GIC／CPU abort、保留DDR／MMU／cache、BSP/startup/main/linker、完整firmware，以及新頂層OOC／RAM／INIT／CDC／reset／I/O／PNR。Reference ETH DMA stream=UDP `phy_tx_clk`、AXI-Lite=`pl_clk0`、HPM1既有25targets與SM M03保持；B0020000未配置。
 
 Physical25ms、長時多grid、fresh CRC/JPEG、真實camera、continuous RF video與相干fan RD未驗收，current BOOT/session UNKNOWN。原P3開檔額度0，板卡／部署／RF／接線操作須當次明確授權。整體目標維持ACTIVE。
+
+後續[PS fault CSR與IRQ-first guard](PLATFORM_GUARD.md)已把原fence的PS IRQ／snapshot交給同一HMS actor：9fresh fault profiles與1normal full-grid通過，UDP停鐘先停止pending交易、恢復後收bank。原HMS／owners／consumers／RTL不改，固定等待窗FAIL與native compile FAIL均保留；硬體quiescence、正式GIC/handler/BSP/firmware與physical仍待完成。

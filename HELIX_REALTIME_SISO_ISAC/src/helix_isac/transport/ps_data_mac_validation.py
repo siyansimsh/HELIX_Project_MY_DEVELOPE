@@ -144,7 +144,9 @@ def run(root,*,entry,started_ns,mode,case_index=0):
     try:
         owner.archive(source);(root/'work').mkdir();archive=root/'source_archive';vhdl=[];sv=[];libraries=[];include=[]
         for name in ['xvhdl','xvlog','xelab','xsim']:pins.extend([descriptor(tool/'bin'/name),descriptor(tool/'bin/unwrapped/lnx64.o'/name)])
-        if mode=='legacy-event-units':
+        if mode=='platform-status-units':
+            sv=[archive/'src/helix_isac/transport/rtl/platform_status_csr.sv',archive/'tests/rtl/platform_status_units.sv'];top='platform_status_units'
+        elif mode=='legacy-event-units':
             sv=[*[archive/'src/helix_isac/transport/rtl'/name for name in ['legacy_frame_tracker.sv','legacy_wire_event_csr.sv']],archive/'tests/rtl/legacy_completion_units.sv'];top='legacy_completion_units'
         elif mode=='dma-units':
             fifo=REPO/'fpga/IP_REPO/udp_stack_1_0/hdl/axis_async_fifo.v';pins.append(descriptor(fifo));target=root/'reference_copy/axis_async_fifo.v';atomic_bytes(target,fifo.read_bytes())
@@ -166,7 +168,7 @@ def run(root,*,entry,started_ns,mode,case_index=0):
             ps_libraries=descriptor(PROJECT/'results/ps_axi128_001/PRECOMPILED_LIBRARIES.json');pins.append(ps_libraries)
             pins.extend(load(checked(ps_libraries))['files'])
             receipts=['configured_host_003/CONFIGURED_HOST_RECEIPT.json','ps_island_integrated_002/RECEIPT.json']
-            if mode in ['legacy','fault','fault-extra','admission','dma','legacy-event','mixed']:receipts.append('legacy_lifetime_cdc_003/LEGACY_RX_RECEIPT.json')
+            if mode in ['legacy','fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard']:receipts.append('legacy_lifetime_cdc_003/LEGACY_RX_RECEIPT.json')
             for rel in receipts:
                 receipt_pin=descriptor(PROJECT/'results'/rel);r=load(checked(receipt_pin));pins.append(receipt_pin);pins.extend(r.get('vendor_library_pins',[]))
                 for c in r['commands']:
@@ -187,17 +189,18 @@ def run(root,*,entry,started_ns,mode,case_index=0):
                     elif origin.suffix=='.vh':include.extend(['-i',str(target.parent)])
                     else:sv.append(target)
             sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['three_stream_mac_owner.sv','ps_data_mac_island.sv'])
-            native_mode=mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed']
-            if mode in ['legacy','fault','fault-extra','admission','dma','legacy-event','mixed']:
+            native_mode=mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard']
+            if mode in ['legacy','fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard']:
                 sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['legacy_stream_engines.sv','ps_legacy_data_mac_island.sv'])
-            if mode in ['fault','fault-extra','admission','dma','legacy-event','mixed']:
+            if mode in ['fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard']:
                 sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['platform_fault_fence.sv','ps_fault_data_mac_island.sv'])
-            if mode in ['fault-extra','admission','dma','legacy-event','mixed']:
+            if mode in ['fault-extra','admission','dma','legacy-event','mixed','platform-guard']:
                 sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['legacy_udp_observed.sv','legacy_stream_protocol.sv','ps_legacy_protocol_island.sv','ps_protocol_fault_island.sv'])
-            if mode in ['admission','dma','legacy-event','mixed']:
+            if mode in ['admission','dma','legacy-event','mixed','platform-guard']:
                 sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['axis_frame_admission.sv','legacy_stream_admission.sv','ps_legacy_admission_island.sv','ps_admitted_fault_island.sv'])
-            if mode in ['dma','legacy-event','mixed']:sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['ps_dma_frame_cdc.sv','ps_dma_sync_transport.sv','ps_dma_tx_router.sv','ps_dma_bridge.sv','ps_dma_fault_island.sv'])
-            if mode in ['legacy-event','mixed']:sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['legacy_frame_tracker.sv','legacy_wire_event_csr.sv','legacy_stream_tagged.sv','ps_legacy_event_island.sv','ps_dma_completion_island.sv'])
+            if mode in ['dma','legacy-event','mixed','platform-guard']:sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['ps_dma_frame_cdc.sv','ps_dma_sync_transport.sv','ps_dma_tx_router.sv','ps_dma_bridge.sv','ps_dma_fault_island.sv'])
+            if mode in ['legacy-event','mixed','platform-guard']:sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['legacy_frame_tracker.sv','legacy_wire_event_csr.sv','legacy_stream_tagged.sv','ps_legacy_event_island.sv','ps_dma_completion_island.sv'])
+            if mode=='platform-guard':sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['platform_status_csr.sv','ps_platform_status_island.sv'])
             sv.extend(archive/'tests/rtl'/name for name in ['ps_axi128_bfm.sv','ps_data_native_tb.sv' if native_mode else 'ps_data_mac_tb.sv'])
             sv=list(dict.fromkeys(sv));include.extend(['-i',str(root/'work')]);top='ps_data_native_tb' if mode=='native' else 'ps_data_mac_tb'
             if native_mode:
@@ -216,6 +219,10 @@ def run(root,*,entry,started_ns,mode,case_index=0):
                     from .platform_protocol_model import prepare_extra
                     fixture,fault_actor=prepare_extra(root,pins,inputs,case_index)
                     sv=[fixture if path.name=='ps_data_native_tb.sv' else path for path in sv];top='platform_protocol_tb'
+                elif mode=='platform-guard':
+                    from .platform_guard_model import prepare_guard
+                    fixture,fault_actor=prepare_guard(root,pins,inputs,case_index)
+                    sv=[fixture if path.name=='ps_data_native_tb.sv' else path for path in sv];top='platform_guard_tb'
                 elif mode=='mixed':
                     from .ps_mixed_model import prepare_mixed
                     fixture,fault_actor=prepare_mixed(root,pins,inputs)
@@ -241,18 +248,21 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         command('rtl_compile',[str(tool/'bin/xvlog'),'--sv',*include,*map(str,sv)])
         extra=[]
         for lib in dict.fromkeys(libraries):extra.extend(['-L',lib])
-        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode in ['full','native','legacy','fault','fault-extra','fault-units','admission','dma','legacy-event','mixed'] else []),'--snapshot','ps_data_sim'])
+        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode in ['full','native','legacy','fault','fault-extra','fault-units','admission','dma','legacy-event','mixed','platform-guard'] else []),'--snapshot','ps_data_sim'])
         inputs.append(descriptor(root/'work/xsim.dir/ps_data_sim/xsimk'))
         atomic_bytes(root/'run.tcl',b'run all\nquit\n');inputs.append(descriptor(root/'run.tcl'))
         simulation=[str(tool/'bin/xsim'),'ps_data_sim','--tclbatch',str(root/'run.tcl')]
-        if mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed']:
-            actor=fault_actor if mode in ['fault','fault-extra','admission','dma','legacy-event','mixed'] else archive/'tests'/('ps_legacy_native_checks.py' if mode=='legacy' else 'ps_data_native_checks.py');inputs.append(descriptor(actor));pins.append(descriptor(Path(sys.executable).resolve()))
+        if mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard']:
+            actor=fault_actor if mode in ['fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard'] else archive/'tests'/('ps_legacy_native_checks.py' if mode=='legacy' else 'ps_data_native_checks.py');inputs.append(descriptor(actor));pins.append(descriptor(Path(sys.executable).resolve()))
             env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(archive/'src'),str(archive/'tests'),str(REPO)]))
             native_group(simulation,[sys.executable,str(actor),str(root)],env)
         else:command('simulate',simulation)
         marker='RESULT PASS '+top
         assert marker in (root/'simulate/stdout').read_text()
-        if mode=='legacy-event-units':
+        if mode=='platform-status-units':
+            rows=[load(root/'work'/f'PFS_UNIT_{i}.json') for i in range(12)]
+            atomic_json(root/'QA.json',dict(status='PASS_TWELVE_PS_PLATFORM_STATUS_CSR_UNITS',cases=rows,inputs_are_unit_models=True,physical_qualified=False,hardware_accessed=False))
+        elif mode=='legacy-event-units':
             rows=[load(root/'work'/f'LWE_UNIT_{i}.json') for i in range(16)]
             atomic_json(root/'QA.json',dict(status='PASS_SIXTEEN_LEGACY_WIRE_EVENT_UNITS',cases=rows,actual_mac=False,physical_qualified=False,hardware_accessed=False))
         elif mode=='dma-units':
@@ -270,6 +280,9 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         elif mode=='probe':
             probe=load(root/'work/PROBE_QA.json');assert probe==dict(status='PASS_STOP_WITHOUT_CLOCK_AND_PENDING_REQUEST',requested_serial=2,ready_serial=1,stopping=1,clock_edges=0)
             atomic_json(root/'QA.json',dict(probe,actual_operator_pause=False,global_stop_marker_written=False,hardware_accessed=False))
+        elif mode=='platform-guard':
+            from .platform_guard_model import analyze_guard
+            analyze_guard(root)
         elif mode=='mixed':
             from .ps_mixed_model import analyze_mixed
             analyze_mixed(root)
@@ -304,13 +317,13 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         atomic_json(root/'RECEIPT.json',dict(schema='HELIX_PS_DATA_MAC_MODEL_V1',status=status,failure=failure,mode=mode,source_count=len(source),
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             input=descriptor(root/'INPUT.json') if (root/'INPUT.json').exists() else None,commands=commands,pins=pins,compile_inputs=inputs,case_index=case_index,
-            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int((mode in ['full','native','legacy','dma','legacy-event','mixed'] or mode=='fault' and case_index==0 or mode=='fault-extra' and case_index==13 or mode=='admission' and case_index==19) and any(row['name']=='simulate' for row in commands)),
-            actual_c_dispatcher_used=mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed'] and (root/'NATIVE_QA.json').exists(),c_actor_invoked=any(row['name']=='c_actor' for row in commands),
+            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int((mode in ['full','native','legacy','dma','legacy-event','mixed'] or mode=='platform-guard' and case_index==0 or mode=='fault' and case_index==0 or mode=='fault-extra' and case_index==13 or mode=='admission' and case_index==19) and any(row['name']=='simulate' for row in commands)),
+            actual_c_dispatcher_used=mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard'] and (root/'NATIVE_QA.json').exists(),c_actor_invoked=any(row['name']=='c_actor' for row in commands),
             new_ip_generation_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,original_p3_opened=False,
             hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure:
-            publication='mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001' if mode in ['native','probe'] else 'ps_data_mac_validation_001'
-            name=f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
+            publication='platform_guard_validation_001' if mode in ['platform-status-units','platform-guard'] else 'mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001'
+            name=f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission','platform-guard'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units','platform-status-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
             atomic_json(PROJECT/'results'/publication/name,dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)
         from ..cli import save_current
