@@ -5,7 +5,6 @@ import re
 import unittest
 import zlib
 from helix_isac.storage import PROJECT,load,checked
-from helix_isac.checkpoint import source_identity
 from helix_isac.transport.platform_mac import decode_xgmii
 
 STAGE=PROJECT/'results/ps_control_integrated_validation_001'
@@ -18,7 +17,11 @@ def evidence(name):
 
 class PsControlIntegratedEvidenceTests(unittest.TestCase):
     def test_current_compile_inputs_and_scoped_unit_archive_difference(self):
-        source=source_identity()
+        # The PS128 successor makes this a frozen qualification. Retain the
+        # original final source seal instead of claiming current-byte coverage.
+        audit=load(PROJECT/'results/PS_CONTROL_INTEGRATED_FINAL_AUDIT_001.json');source=audit['source_sha256']
+        seal=load(checked(audit['source_seal']))
+        frozen={Path(row['original']['path']).relative_to(PROJECT):row['archive'] for row in seal['files'] if Path(row['original']['path']).is_relative_to(PROJECT)}
         for name in ['ACCEPTED_RESET_EXECUTION.json','ACCEPTED_EXECUTION.json','ACCEPTED_SYNTHESIS.json']:
             root,r,q,b=evidence(name);a=load(checked(r['source_archive']))
             self.assertEqual(r['status'],'PASS')
@@ -28,7 +31,7 @@ class PsControlIntegratedEvidenceTests(unittest.TestCase):
             for pin in r['compile_inputs']:
                 path=checked(pin)
                 if path.is_relative_to(root/'source_archive'):
-                    self.assertEqual(path.read_bytes(),(PROJECT/path.relative_to(root/'source_archive')).read_bytes())
+                    self.assertEqual(path.read_bytes(),checked(frozen[path.relative_to(root/'source_archive')]).read_bytes())
             for cmd in r['commands']:
                 self.assertEqual(cmd['returncode'],0)
                 self.assertEqual(load(checked(cmd['process']))['process_identity'],load(checked(cmd['terminal']))['process_identity'])

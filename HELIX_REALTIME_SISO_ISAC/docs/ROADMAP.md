@@ -83,3 +83,5 @@
 - PS control fabric：[16-case aperture/CDC/actual registers](PS_CONTROL_FABRIC.md)已驗；局部OOC完成，reset recovery -0.153ns保持未qualified。接續正式SoC／128-bit轉換／同次閉環與realBSP，不授予實板資格。
 
 - PS control integration：[十八case reset cone與2348筆同次PS握手](PS_CONTROL_INTEGRATED.md)完成；局部OOC WNS+5.035/0FAIL，舊-0.153模型路徑已移除，無自訂cut。接續128-bit轉換／正式map與SoC mount／realBSP，physical/RF仍未驗收。
+
+- PS AXI128 entry：[vendor conversion／guard／actual CSR](PS_AXI128_ENTRY.md)六case與saved-trace analysis完成；局部OOC WNS+4.981/0FAIL。33source requests含1explicit reset-abort，test map非實體；接續完整HDS/MAC鏈、正式SoC／BSP／IRQ。

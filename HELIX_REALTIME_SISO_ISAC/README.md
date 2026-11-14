@@ -108,3 +108,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-case AXM/HWE/ISQ register fixture通過；局部OOC 137LUT/572FF/0blackbox、CDC6Info，但reset recovery -0.153ns未結案。正式SoC mount／128-bit上游轉換、realBSP/IRQ/firmware與continuous RF仍待完成。
 
 [PS入口接回同次RX/MAC](docs/PS_CONTROL_INTEGRATED.md)：2348筆callbacks實際經單一PS aperture/CDC/正確target，仍為8正常control+1errorreply/9FCS；reset successor18cases、局部OOC WNS+5.035/0FAIL且無新增自訂例外。正式128-bit轉換/SoC mount、BSP/IRQ/firmware與physical/RF資格仍待完成。
+
+[Vendor AXI128→32/Lite入口](docs/PS_AXI128_ENTRY.md)與40-bit address guard六案例通過，33requests/32完成+1PS-reset-abort、ID16/byte lanes/INCR/partial/alias已驗；entry OOC1550LUT2088FF/CDC8Info/WNS+4.981。Test-only map非實體base；尚未接128-bit完整HDS/MAC鏈或正式SoC，firmware/physical/RF資格保持未完成。

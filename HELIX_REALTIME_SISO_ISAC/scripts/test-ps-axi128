@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Vendor AXI128/AXI32/Lite -> guarded PS aperture -> actual AXM/HWE CSR."""
+import time
+started_ns=time.monotonic_ns()
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.transport.ps_axi128_validation import run
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
+a=p.parse_args();run(a.root,entry=Path(__file__),started_ns=started_ns)

@@ -1701,3 +1701,19 @@ Current00616cases, actual AXM/HWE/ISQ1 fixture; OOC002137LUT572FF0blackbox/CDC6I
 | [Host113737of737 current692source prepost](../results/HOST_NETWORK_TESTS_113.json) | PASS | 252 | `4890522fde344e819e921177fb96bd17b0b05de9888f1b85d935fe40728887fa` |
 | [Current692source reset and integrated PS archive](../results/ps_control_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 525905 | `db51349e52a29a0c40f74d90dd1b0cba726cf7fdfa772f7c904c92e2cf2c8386` |
 | [Reset and same-transaction PS fabric final evidence audit](../results/PS_CONTROL_INTEGRATED_FINAL_AUDIT_001.json) | PASS_RESET_CONE_AND_SAME_TRANSACTION_PS_FABRIC_PHYSICAL_UNQUALIFIED | 111572 | `42b75508434d7c2efd01869eef048c7f9915e16fa1be23d5e3c3a8af59838379` |
+
+## Vendor AXI128 entry and full-address CSR guard
+
+Six actual CSR cases; 33source requests/32complete+1explicit reset-abort; 12B/24R beats. Independent saved trace projection, OOC1550LUT2088FF/CDC8Info/WNS+4.981/0FAIL. Test-only map; 128bit full HDS/MAC/SoC/firmware/physical25ms pending. [Details](PS_AXI128_ENTRY.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Isolated vendor AXI128 width and protocol IP generation](../results/ps_axi128_ip_002/RECEIPT.json) | PASS | 3745 | `a787d81834e09add58ec3587b670583ee14c63695bddd72823cf1ed956630b7d` |
+| [AXI128 guarded actual CSR six-case execution](../results/ps_axi128_001/RECEIPT.json) | PASS | 27341 | `f53a81c09526ba30f856787a3123b48ba301765c32e34b87487a77ea4571b837` |
+| [AXI128 actual source and target counters](../results/ps_axi128_001/QA.json) | PASS_VENDOR_AXI128_NARROW_BURST_ID_AND_FULL_ADDRESS_GUARD_TO_ACTUAL_CSR | 5611 | `9b9948e2ec228654f00b6b209ba82d0617b9d0e7116e30998818c5b88f3b19cc` |
+| [Independent saved AXI128 Lite target byte-lane ID projection](../results/ps_axi128_analysis_001/ANALYSIS.json) | PASS_SOURCE_LITE_TARGET_BYTE_LANE_AND_ID_PROJECTION | 20886 | `8441134663cd5b4958a37f337a806495672a2b184bc05bb6bd3885515c97e9dd` |
+| [AXI128 entry vendor copied-IP OOC synthesis](../results/ps_axi128_synth_001/RECEIPT.json) | PASS | 5006 | `e40400e6b5ae1cdcc3f949a40bdb19da965dae8542a16d83a56b82aa2f0a7054` |
+| [AXI128 parameters no cut and scoped synthesis review](../results/ps_axi128_validation_001/AXI128_REVIEW.json) | PASS_VENDOR_CONVERSION_GUARD_AND_SCOPED_OOC_NOT_PHYSICAL | 5419 | `dccef46a6d4f73e73c9820a11e8d4d915a190c3974f1fe3f3843194de58a0cb2` |
+| [Host114745of745 current704source prepost](../results/HOST_NETWORK_TESTS_114.json) | PASS | 252 | `def38dd6ce3894c92ac22dad459b7548aec373ef8283807a75a0b06bcd55a412` |
+| [Current704source AXI128 entry archive](../results/ps_axi128_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 526639 | `58ad5c2ff54559723cf575108059e3fece617af049b11a84e400db2f760c42be` |
+| [AXI128 source history and scope final audit](../results/PS_AXI128_FINAL_AUDIT_001.json) | PASS_AXI128_VENDOR_GUARDED_CSR_ENTRY_PHYSICAL_UNQUALIFIED | 112797 | `1fcb71ac72579e7225a6ae6f82dff12099feecfec0370a67da6d72b7287c3e4c` |
