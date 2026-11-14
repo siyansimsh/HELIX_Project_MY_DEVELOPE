@@ -44,6 +44,6 @@ Host overlay只替換I/O／cache headers與未使用的A53 clock function；RX�
 
 ## 下一步
 
-把這組SDK backend接入fresh RTL actor，讓同次S2MM words、寄存器completion與HWE／LWE退休共同驅動HSC，補normal／bulk／stop案例。既有完整RTL與七個fault案例用的是hbc completion模型，不能與本輪Native結果合併成SDK＋RTL已聯跑。之後接DMA1／LBM非阻塞loader與handler/trigger副作用、PS AXI／CDC／base／GIC／CPU abort／MMU／startup／main／linker，再做physical OOC／I/O／clock/reset／PNR／timing與RF／camera／RD驗證。原P3額度0，本階段無板卡／RF／部署。
+後續已完成同一SDK backend的fresh RTL聯跑：4032、16400與UDP clock stop三例，見 [DMA0 RTL 整合](DMA0_RTL_INTEGRATION.md)。舊七個fault案例仍維持hbc模型的原資格，不合併擴張覆蓋。接續DMA1／LBM非阻塞loader與handler/trigger副作用、PS AXI／CDC／base／GIC／CPU abort／MMU／startup／main／linker，再做physical OOC／I/O／clock/reset／PNR／timing與RF／camera／RD驗證。原P3額度0，沒有板卡／RF／部署。
 
 Resume優先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)。

@@ -2973,3 +2973,37 @@
 2026-11-15T03:52:17.877514+08:00 [20261115T035217_84152d7a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T035217_84152d7a/CHECKPOINT.json
 
 2026-11-15T03:58:49.223585+08:00 [20261115T035849_81ee7362] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261115T035849_81ee7362/CHECKPOINT.json；HDB optional compiler companion preflight=FAILED_BEFORE_TOOLS；HDB old TestCase discovery error=FAILED_TEST_DISCOVERY；HDB Native12 A53 layout NOTE failure=FAILED_LAYOUT_METADATA；HDB retained Native A53 and fresh layout=PASS_MODELS_LAYOUT_ONLY；HSC SDK backend register cache model=PASS_HOST_MODEL；HDB A53 partial and data-only layout=PASS_OBJECT_LAYOUT_ONLY；SDK exact body and header overlay review=PASS_SOURCE_IDENTITY；Failed002 exact header preimage recovery=PRESERVED_SCOPE_REVIEW；其餘 2 筆見本世代 checkpoint
+
+2026-11-15T03:59:40.819205+08:00 [20261115T035940_68848142] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T035940_68848142/CHECKPOINT.json
+
+2026-11-15T04:07:25.625595+08:00 [20261115T040725_1745fcc6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T040725_1745fcc6/CHECKPOINT.json
+
+2026-11-15T04:07:46.030042+08:00 [20261115T040746_2b7c73fd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T040746_2b7c73fd/CHECKPOINT.json
+
+2026-11-15T04:07:47.060067+08:00 [20261115T040747_95fbd5e3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T040747_95fbd5e3/CHECKPOINT.json
+
+2026-11-15T04:07:53.337313+08:00 [20261115T040753_95cae872] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T040753_95cae872/CHECKPOINT.json
+
+2026-11-15T04:08:29.925690+08:00 [20261115T040829_419ec87d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T040829_419ec87d/CHECKPOINT.json
+
+2026-11-15T04:08:30.665605+08:00 [20261115T040830_8b2531d8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T040830_8b2531d8/CHECKPOINT.json
+
+2026-11-15T04:09:09.534802+08:00 [20261115T040909_e2cb3ba3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T040909_e2cb3ba3/CHECKPOINT.json
+
+2026-11-15T04:10:09.770328+08:00 [20261115T041009_58455405] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041009_58455405/CHECKPOINT.json
+
+2026-11-15T04:10:10.436629+08:00 [20261115T041010_96918234] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041010_96918234/CHECKPOINT.json
+
+2026-11-15T04:10:17.193913+08:00 [20261115T041017_0216e74a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041017_0216e74a/CHECKPOINT.json
+
+2026-11-15T04:11:41.001958+08:00 [20261115T041141_0204212a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041141_0204212a/CHECKPOINT.json
+
+2026-11-15T04:11:42.073364+08:00 [20261115T041142_9bf6c8ae] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041142_9bf6c8ae/CHECKPOINT.json
+
+2026-11-15T04:12:18.405044+08:00 [20261115T041218_8b1656e4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041218_8b1656e4/CHECKPOINT.json
+
+2026-11-15T04:13:11.110388+08:00 [20261115T041311_d60734a8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041311_d60734a8/CHECKPOINT.json
+
+2026-11-15T04:13:12.056384+08:00 [20261115T041312_e2c2e4f3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T041312_e2c2e4f3/CHECKPOINT.json
+
+2026-11-15T04:15:38.636203+08:00 [20261115T041538_e04a7784] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK DMA0/HSC與fresh RTL三例通；接續DMA1/LBM非阻塞loader、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 983 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261115T041538_e04a7784/CHECKPOINT.json；DMA0 single library Native12 with real wire source code=PASS_DEVICE_MODEL；Fresh SDK RTL malformed read input preserved=FAILED_TEST_INPUT；Fresh SDK RTL canonical4032 and next command=PASS_RTL_DEVICE_MODEL；Fresh SDK RTL multipart16400 and next command=PASS_RTL_DEVICE_MODEL；Fresh SDK RTL UDP stopped early IRQ and dual stop=PASS_RTL_DEVICE_MODEL；Malformed read exact HRC and observed HRA review=PASS_FAILURE_CLASSIFICATION；Fresh SDK RTL run evidence index=PASS_SCOPE_INDEX；Host141 full regression1020=PASS；其餘 1 筆見本世代 checkpoint

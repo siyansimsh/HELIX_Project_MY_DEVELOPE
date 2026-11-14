@@ -2,6 +2,7 @@
  * No device addresses are dereferenced. Binding/owners/backends/SDK submit
  * bodies execute unchanged, except the unused A53 clock has a Host overlay. */
 #include "dma0_binding.h"
+#include "mixed_wire_source.h"
 #include "ps_mixed_supervisor.h"
 #include "legacy_ascii_candidate.h"
 #include "xparameters.h"
@@ -50,6 +51,7 @@ void hjd_mmio_write(UINTPTR address,u32 value){
 }
 void Xil_DCacheFlushRange(INTPTR address,INTPTR length){log_event(4,(uintptr_t)address,(uint64_t)length,0);}
 void Xil_DCacheInvalidateRange(INTPTR address,INTPTR length){log_event(5,(uintptr_t)address,(uint64_t)length,0);}
+size_t hjd_wire_size(void){return sizeof(struct hmw_source);}
 size_t hjd_size(void){return sizeof(struct fixture);}
 int hjd_init(void *p,size_t bytes,uint32_t defect){
  struct fixture *f=p;struct hdb_config c;size_t cap=(bytes+63U)&~(size_t)63;

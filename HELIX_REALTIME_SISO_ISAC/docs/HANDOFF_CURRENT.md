@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T03:58:49.223585+08:00；狀態：**ACTIVE**；generation：`20261115T035849_81ee7362`。
+更新：2026-11-15T04:15:38.636203+08:00；狀態：**ACTIVE**；generation：`20261115T041538_e04a7784`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK DMA0/HSC與fresh RTL三例通；接續DMA1/LBM非阻塞loader、SoC/firmware/physical，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -470,6 +470,8 @@
 - 完成同HSC C/fulltop七個bounded bulk in-flight faults：一筆fresh HRC與exact LWE ACK16 RX2/TX2後arm bulk RX3；partial MAC frame reset、UDP停鐘/早PS IRQ、RF停鐘reset、PS邏輯reset、post-MAC constructed late USER、有效FCS但bulk24錯長、16400 upload已copy8192後modeled S2MM ERROR。abort callback觀察RX5/TX6/HMS4，雙gates已閉；一次雙DMA stop、兩次穩定Halted(HDQ3)/isolated。0–5 reserved全0xa5，6只留8192正確prefix/尾8208未改；loader不begin/abort一次，無LEAVE/rearm/reclaim。0–5真PFS IRQ/bank/fence/immutable completion-prefix；case6僅software gates/model DMA停，PL IRQ/bank0/run1，不能稱RF_STOP。UDP停鐘先只讀PS/DMA CSR，clock恢復後才讀bank。9XSim attempts/7fault驗收/0新FFT data，原C/RTL不改；001 HALTED enum及006過早poll測試FAILED保留，新增bounded frame IRQ wait，既有0–3不重跑且AST/literal差異封存。獨立archive stop002重現缺SOURCE令local receipt失敗，003修正後途中STOPPED_BY_REQUEST/rc0/partial/no compiler；001 missed-window正常compile與mutable selector exact pre/post保存並恢復原qualified selector。Host1391008/1008、874source、舊qualified QA/runtime/shared/history/protected/license/P3/BSP不變。仍模型DMA/cache/DDR/loader/GIC/CPU reset，無新RF/板卡/部署，目標ACTIVE。
 - 同HSC七個bounded bulk faults與partial archive stop修正以本機commit 8f22fd3c0536d21d5f8ac2e028893922b5fe0805保存14個child檔案，無push。874source/Host1391008、964索引/828SHA；9XSim/7fault PASS/0新FFT data，兩fault檢查器FAILED與archive stop pre-fix/missed-window歷史保留。下一步joint bind既有真DMA0 backends/reserved DDR/cache與DMA1 loader，firmware/physical/RF仍未完成，目標ACTIVE。
 - 新增production dma0_binding HDB：同一XAxiDma物件整合原RX/TX/stop backend、RX8192/TX512與upload三區CPU/DMA overlap/alignment/low-DDR契約；pure init、一次read-only bind、stale IOC/partial failure sticky無reset/ack/start。Native單library執行原backends及SDK Busy/SimpleTransfer函式，12測試含18init拒絕；真SDK寫RxBTT8192/TxBTT4，actual length→IOC W1C→invalidate8192，flush512/IOC+wire barrier，4032/16400同HSC成功，8192 prefix後SR ERROR同engine雙stop保持錯誤bits與尾canary、無loader完成/rearm。兩A53objects＋舊RX/TX/SDK ET_REL closure/liveundefined0；新source-pinned .ld要求exclusive lowDDR三區，data-only layout entry0/無code/startup，正向與小region拒絕通，非firmware/MMU/實體allocation。001 compiler companion錯誤無工具、002 discovery額外舊TestCase/header preimage metadata、003 default build-id佔arena起點三FAILED保留；004僅重做build-id-none layout，exact retain003 Native/A53，不重跑；failed002 header exact preimages另存。Host1401020/1020、881source，舊69QA/runtime/shared/history/protected/license/P3/BSP不變；I/O/cache/clock/CSR/wire/loader/handler仍模型、無fresh RTL/FFT/synth/CRC/板卡/RF。下一步同SDK backend與freshRTL聯跑再接DMA1/SoC/firmware/physical，目標ACTIVE。
+- HDB production joint binding與同一DMA0 RX/TX/stop SDK/backend HSC模型，以本機commit 9e5b7a74f1a555906ab8ac619c0fe02cc5f7d260保存16個child檔案、無push。881source/Native12(18拒絕)/A53objects2/Host1401020、974索引/838SHA；004只重做data-only layout、retain003 Native/A53，三FAILED保留。尚待同SDK+freshRTL及實體DMA/cache/DDR/loader/SoC/firmware/physical/RF，目標ACTIVE。
+- 同一HDB/XAxiDma與SDK RX/TX/stop接fresh RTL三例通：4032/16400同bytes、RX4/6 TX3、HWE1/LWE2與下一命令等待；UDP停鐘early IRQ/bank0先關RX5/TX6/HMS4再abort，同image雙stop/HALTED3、恢復immutable bank、loader未開始。Native12/Host1411020；首輪malformed read FAILED保留，修正0/0新root通，C core未改。883source、無新FFT/CRC/A53/synth/板卡/RF；MMIO/cache/device/loader模型，下一DMA1/LBM非阻塞整合，目標ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1447,6 +1449,15 @@
 - Failed002 exact header preimage recovery：PRESERVED_SCOPE_REVIEW；`results/dma0_binding_validation_001/FAILED_HEADER_PREIMAGE_REVIEW.json`
 - Host140 regression1020：PASS；`results/HOST_NETWORK_TESTS_140.json`
 - HDB joint binding final evidence audit：PASS_MODELS；`results/DMA0_BINDING_FINAL_AUDIT_001.json`
+- DMA0 single library Native12 with real wire source code：PASS_DEVICE_MODEL；`results/dma0_wire_native_001/RECEIPT.json`
+- Fresh SDK RTL malformed read input preserved：FAILED_TEST_INPUT；`results/dma0_sdk_rtl_001/RECEIPT.json`
+- Fresh SDK RTL canonical4032 and next command：PASS_RTL_DEVICE_MODEL；`results/dma0_sdk_rtl_002/QA.json`
+- Fresh SDK RTL multipart16400 and next command：PASS_RTL_DEVICE_MODEL；`results/dma0_sdk_rtl_003/QA.json`
+- Fresh SDK RTL UDP stopped early IRQ and dual stop：PASS_RTL_DEVICE_MODEL；`results/dma0_sdk_rtl_004/QA.json`
+- Malformed read exact HRC and observed HRA review：PASS_FAILURE_CLASSIFICATION；`results/dma0_rtl_validation_001/MALFORMED_CONTROL_REVIEW.json`
+- Fresh SDK RTL run evidence index：PASS_SCOPE_INDEX；`results/dma0_rtl_validation_001/RUN_INDEX.json`
+- Host141 full regression1020：PASS；`results/HOST_NETWORK_TESTS_141.json`
+- Fresh SDK RTL final immutable evidence audit：PASS_DEVICE_MODELS_ONLY；`results/DMA0_RTL_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1510,9 +1521,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- HDB/SDK Native同HSC與A53/layout契約已驗；fresh SDK+RTL joint、真DMA/cache/DDR/DMA1/SoC/firmware/physical仍待。
+- 同SDK+freshRTL三例已驗；DMA1/LBM loader、真DMA/cache/DDR/PS SoC/firmware/physical/RF仍待。
 
-下一個安全動作：將同一HDB/SDK library接到fresh RTL actor，串接實際S2MM words→device寄存器completion→原RX snapshot/cache→HSC，TX SDK submit→MM2S→HWE/LWE exact退休；先normal/4032/16400與stop，保持單一權威DMA register image及同driver。再接DMA1/LBM非阻塞loader、PS AXI/CDC/base/GIC/CPU abort/MMU/startup/main/firmware與physical。原P3不再開檔，板卡/RF須當次授權。
+下一個安全動作：從已保存tx_driver.c:loadLBM/SendPacketsDMA、DMA1與GPIO/SM來源建立exact契約，實作HSC可用的非阻塞begin/poll/abort與bounded stop，保持upload buffer ownership；先Native與freshRTL離線驗證，再接PS AXI/CDC/base/GIC/CPU abort/MMU/startup/main/完整firmware及physical。原P3不再開檔，無板卡/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
