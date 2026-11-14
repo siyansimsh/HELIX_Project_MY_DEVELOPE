@@ -1,5 +1,7 @@
 # PS39、完整 FFT、RXR1 與單一 MAC 的同一個 top
 
+後續 [原C同次閉環](PS_DATA_NATIVE.md)已接回C dispatcher/HDS/HWE，另以8個fresh HRC/HRE/C/HRT及完整FFT grid驗證；下文保留原PS BFM／constructed HRT階段的獨立執行身份，不將兩輪混成同次結果。
+
 `ps_data_mac_island.sv`把既有 PS39／128-bit／三 target 控制入口、原完整 VHDL FFT、同一個 RXR1、HWE CSR／HRT serializer 與原 MAC 組成一個可執行模型。`ps_data_mac_model_002`完成 2,849 筆 PS callbacks、139 筆 AXM target 交易、15,360 個新 arithmetic input beats、12,180 個 FFT／selected words，以及 17 個完整 wire/FCS frames。
 
 這輪由 SV PS BFM 驅動；HRC／HRT 為新建 fixture 封包。原 C dispatcher、實體 DMA/cache、完整 legacy ARP／SM 與 firmware 尚未接入這個新 top，不能把先前 C 閉環與本次資料面結果合併為同次 C 執行。

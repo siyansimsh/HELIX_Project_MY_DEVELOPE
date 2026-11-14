@@ -1,6 +1,6 @@
 # Roadmap 與驗收狀態
 
-目前 [PS39／完整 FFT／RXR1／三路 owner／單一 MAC](PS_DATA_MAC_ISLAND.md)已完成同top模型：2,849 PS callbacks／139 target transactions／一個grid／17FCS；三個獨立完成前綴1／4／12正確。下一步把原 C dispatcher／HDS與完整legacy engines接回同次資料面，補新top OOC/CDC、正式SoC map/reset/IRQ、realBSP／完整韌體及physical PNR；continuous RF／長時／25ms 仍未驗收。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
+目前 [原C／完整FFT／RXR1／單MAC同次閉環](PS_DATA_NATIVE.md)已完成8個fresh HRC/HRE/C/HRT、11,437 PS callbacks／137 targets／一grid／24FCS，三路完成8／4／12正確；C控制與FFT資料重疊。下一步完整legacy engines、aggregate faults/IRQ、新top OOC/CDC、正式SoC map/reset/USER政策、realBSP／完整韌體及physical PNR；實體DMA、continuous RF／長時／25ms仍未驗收。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
 
 先前 [Lifetime observed assembly](LIFETIME_OBSERVED_ASSEMBLY.md)已完成新gate/scoped model WNS+1.292與六wrapper案例；當時saved HRE/AXM缺口由上述階段補上。
 

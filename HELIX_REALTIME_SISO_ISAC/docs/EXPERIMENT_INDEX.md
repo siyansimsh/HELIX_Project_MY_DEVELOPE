@@ -1799,3 +1799,16 @@ Same-top PS39/fullFFT/RXR/HWE/three-owner/oneMAC model:2849PS/139AXM/12180FFTwor
 | [Host120787of787 current738source prepost](../results/HOST_NETWORK_TESTS_120.json) | PASS | 252 | `8903edb0c93185776f04928a80249c62c13c1cd8fcabc66244ee8f39cf7b9d65` |
 | [Current738source same-top integration archive](../results/ps_data_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 554068 | `70162aab692d6af25c0e4cea98077207ea01c805f8e33344418c70d43661895a` |
 | [Same-top data control final scope audit](../results/PS_DATA_MAC_FINAL_AUDIT_001.json) | PASS_SAME_TOP_DIGITAL_DATA_CONTROL_C_NATIVE_AND_PHYSICAL_PENDING | 117888 | `7a21ae16c533312337e25e5af260d1f519cc811686cc1d47ca5f922ae5e1cd6a` |
+
+Retained-C/fullFFT/sameMAC:8fresh HRC/HRE/C/HRT,11437PS/11457IPC/137targets,24FCS/owners8,4,12,97440B same-run grid. Native742/probe743/current744 distinct; Host121795/795. Probe001 mixed-language wildcard elab failure and audit001 binary-role method failure retained; no passed model rerun. Legacy engines/SoC/BSP/physical/continuous pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Retained C actual HRC HRE HRT and full FFT same top](../results/ps_data_native_001/RECEIPT.json) | PASS | 236501 | `73cf6aafeaca64ebf412b5cf5c1c4705fe681d6bded145e85a84fd6108a45a3d` |
+| [Same-transaction C identities wire owner and complete received grid](../results/ps_data_native_001/QA.json) | PASS_SAME_TRANSACTION_RETAINED_C_FULL_FFT_RXR_HWE_ONE_MAC | 11571 | `c249f11125d37ab93bd07453b174ac28370491da52501d4ef6a810a96fee4ea6` |
+| [Probe001 mixed-language wildcard elaboration failure retained](../results/ps_data_native_probe_001/RECEIPT.json) | FAILED | 8190 | `3beade6fcba1964fba4610a037d4a5a51bcca494e81af81eaa1994cb69afc873` |
+| [Probe002 no-clock stop with pending request not completed](../results/ps_data_native_probe_002/RECEIPT.json) | PASS | 9706 | `e305bb76bf0f138a37e209eb06668c97f1159ff2b3f42899ad5d4277146fbde2` |
+| [Host121795of795 current744source prepost](../results/HOST_NETWORK_TESTS_121.json) | PASS | 252 | `19ca9e42ef5e85715325a615ad52f03ea9c41aa48b01359635703e449d207a0f` |
+| [Audit001 capture versus control binary role correction retained](../results/ps_data_native_validation_001/AUDIT_FAILURE_001.json) | AUDIT_METHOD_BINARY_ROLE_CONFUSION | 515 | `b72ca32007dee0533b4bd71653b1c093055ddd273d6eba021e20b9ab8b0d8459` |
+| [Current744source native full FFT integration archive](../results/ps_data_native_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 560766 | `9a01c2213a4cef019b40c89d2d56defd408e087a7bf3cb1ee40910bdbfae2de5` |
+| [Retained C full FFT same-top final scope audit](../results/PS_DATA_NATIVE_FINAL_AUDIT_001.json) | PASS_RETAINED_C_FULL_FFT_SAME_TOP_LEGACY_PLATFORM_PENDING | 119147 | `59ad9c2424443501664c8b08544ad5cc28eaadbee3ec104e4465c358b038c6f3` |

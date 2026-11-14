@@ -2161,3 +2161,27 @@
 2026-11-14T13:23:40.491185+08:00 [20261114T132340_13d8bb46] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/128bit production三target完整控制鏈已通；先修新mount有效model constraints，再整合RXR payload/fullFFT/sharedMAC與正式SoC/BSP；驗證索引 757 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T132340_13d8bb46/CHECKPOINT.json
 
 2026-11-14T13:31:28.099036+08:00 [20261114T133128_95eadeed] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261114T133128_95eadeed/CHECKPOINT.json；Preimport syntax failure without admission or tool=PREIMPORT_SYNTAX_FAILED_NO_ADMISSION；Three owner RTL pass original analysis failed retained=FAILED；Three owner saved ten-case analysis=PASS_SAVED_UNIT_ANALYSIS_ORIGINAL_FAILED_RETAINED；Unified model001 fixture compile failure no simulation=FAILED；Unified model002 tool PASS Event field analysis FAILED retained=FAILED；Same-top PS39 full FFT RXR HWE one MAC saved analysis=PASS_SAVED_FULL_MODEL_ANALYSIS_ORIGINAL_FAILED_RETAINED；PS and FCG precompiled libraries closure=RETAINED_PS_AND_FCG_LIBRARIES_MATCH_CURRENT；Host120787of787 current738source prepost=PASS；其餘 2 筆見本世代 checkpoint
+
+2026-11-14T13:32:43.806880+08:00 [20261114T133243_25b920e4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T133243_25b920e4/CHECKPOINT.json
+
+2026-11-14T13:32:44.050872+08:00 [20261114T133244_6b0cfe72] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T133244_6b0cfe72/CHECKPOINT.json
+
+2026-11-14T13:42:22.331245+08:00 [20261114T134222_b87c41cf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134222_b87c41cf/CHECKPOINT.json
+
+2026-11-14T13:46:23.282379+08:00 [20261114T134623_44b69ef2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134623_44b69ef2/CHECKPOINT.json
+
+2026-11-14T13:46:23.766581+08:00 [20261114T134623_3a8217ca] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134623_3a8217ca/CHECKPOINT.json
+
+2026-11-14T13:47:25.261560+08:00 [20261114T134725_f6694293] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134725_f6694293/CHECKPOINT.json
+
+2026-11-14T13:47:34.670577+08:00 [20261114T134734_3d16690b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134734_3d16690b/CHECKPOINT.json
+
+2026-11-14T13:47:35.197869+08:00 [20261114T134735_2df864ac] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134735_2df864ac/CHECKPOINT.json
+
+2026-11-14T13:47:52.664794+08:00 [20261114T134752_3dea4844] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134752_3dea4844/CHECKPOINT.json
+
+2026-11-14T13:48:10.261219+08:00 [20261114T134810_25de4330] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134810_25de4330/CHECKPOINT.json
+
+2026-11-14T13:48:11.778680+08:00 [20261114T134811_07b22923] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS39/fullFFT/RXR/三路owner/單MAC同top模型已通；接續原C/HRC-HRE-HRT同次閉環、legacy engines與正式SoC/BSP/physical整合；驗證索引 767 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T134811_07b22923/CHECKPOINT.json
+
+2026-11-14T13:57:50.901926+08:00 [20261114T135750_31112841] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：原C/HRC-HRE-HRT與完整FFT/RXR/三路owner/單MAC同次模型已通；接續完整legacy streams、SoC/BSP/firmware與physical整合；驗證索引 775 筆，新增/變更 8、移除 0。完整清單：../state/generations/20261114T135750_31112841/CHECKPOINT.json；Retained C actual HRC HRE HRT and full FFT same top=PASS；Same-transaction C identities wire owner and complete received grid=PASS_SAME_TRANSACTION_RETAINED_C_FULL_FFT_RXR_HWE_ONE_MAC；Probe001 mixed-language wildcard elaboration failure retained=FAILED；Probe002 no-clock stop with pending request not completed=PASS；Host121795of795 current744source prepost=PASS；Audit001 capture versus control binary role correction retained=AUDIT_METHOD_BINARY_ROLE_CONFUSION；Current744source native full FFT integration archive=PINNED；Retained C full FFT same-top final scope audit=PASS_RETAINED_C_FULL_FFT_SAME_TOP_LEGACY_PLATFORM_PENDING

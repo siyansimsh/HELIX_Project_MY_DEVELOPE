@@ -111,10 +111,42 @@ def run(root,*,entry,started_ns,mode):
         owner.check_stop()
         output=(folder/'stdout').read_text(errors='replace')+'\n'+(folder/'stderr').read_text(errors='replace')
         if code or re.search(r'(^|\n)(ERROR:|Fatal:|Error:)',output):raise RuntimeError(name+': '+output[-2500:])
+    def native_group(simulation,actor,env):
+        nonlocal stopped
+        handles=[];reason=None
+        try:
+            for name,argv in [('simulate',simulation),('c_actor',actor)]:
+                owner.check_stop();folder=root/name;folder.mkdir()
+                atomic_json(folder/'COMMAND.json',dict(argv=argv,cwd=str(root/'work'),identity_gate_before_exec=True))
+                for pin in pins+inputs:checked(pin)
+                out=(folder/'stdout').open('xb');err=(folder/'stderr').open('xb')
+                with (PROJECT/'state/runtime/.operation.lock').open('a') as lock:
+                    fcntl.flock(lock,fcntl.LOCK_EX);owner.check_stop()
+                    gate='import os,sys;assert sys.stdin.buffer.read(1)==b"G";os.execv(sys.argv[1],sys.argv[1:])'
+                    child=subprocess.Popen([sys.executable,'-c',gate,*argv],cwd=root/'work',env=env,stdin=subprocess.PIPE,stdout=out,stderr=err)
+                    record=dict(pid=child.pid,process_identity=process_identity(child.pid),root=str(folder),kind='OFFLINE_PS_DATA_NATIVE_'+name.upper(),hardware_accessed=False);assert record['process_identity']
+                    registry=PROJECT/f'state/runtime/PROCESS_PS_DATA_NATIVE_{child.pid}_{owner.epoch}.json'
+                    atomic_json(folder/'PROCESS.json',record);atomic_json(registry,record);child.stdin.write(b'G');child.stdin.close()
+                handles.append((child,record,registry,folder,out,err))
+            deadline=time.monotonic()+600
+            while any(child.poll() is None for child,*_ in handles):
+                requested=requested_stop(root,owner.epoch);bad=any(child.poll() not in [None,0] for child,*_ in handles);expired=time.monotonic()>=deadline
+                if reason is None and (requested or bad or expired):
+                    stopped=requested and not bad and not expired;reason='operator' if stopped else 'child_failed' if bad else 'deadline'
+                    atomic_bytes(root/'work/BRIDGE_EXIT',b'native model cooperative group stop\n');atomic_json(root/'GROUP_STOP.json',dict(reason=reason))
+                time.sleep(.01)
+        finally:
+            for child,record,registry,folder,out,err in handles:
+                code=child.wait();out.close();err.close();publish_terminal(record,registry,returncode=code)
+                commands.append(dict(name=folder.name,returncode=code,**{key:descriptor(folder/file) for key,file in [('command','COMMAND.json'),('process','PROCESS.json'),('terminal','PROCESS_TERMINAL.json'),('stdout','stdout'),('stderr','stderr')]}))
+        if stopped:raise InterruptedError('native model group stop')
+        if reason or any(row['returncode'] for row in commands[-len(handles):]):raise RuntimeError('native model group '+str(reason))
     try:
         owner.archive(source);(root/'work').mkdir();archive=root/'source_archive';vhdl=[];sv=[];libraries=[];include=[]
         for name in ['xvhdl','xvlog','xelab','xsim']:pins.extend([descriptor(tool/'bin'/name),descriptor(tool/'bin/unwrapped/lnx64.o'/name)])
-        if mode=='owner':
+        if mode=='probe':
+            vhdl=[archive/'tests/rtl/native_file_probe.vhd'];sv=[archive/'tests/rtl/native_stop_probe_tb.sv'];top='native_stop_probe_tb'
+        elif mode=='owner':
             sv=[archive/'src/helix_isac/transport/rtl/three_stream_mac_owner.sv',archive/'tests/rtl/three_stream_owner_tb.sv'];top='three_stream_owner_tb'
         else:
             seen={}
@@ -140,21 +172,38 @@ def run(root,*,entry,started_ns,mode):
                     elif origin.suffix=='.vh':include.extend(['-i',str(target.parent)])
                     else:sv.append(target)
             sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['three_stream_mac_owner.sv','ps_data_mac_island.sv'])
-            sv.extend(archive/'tests/rtl'/name for name in ['ps_axi128_bfm.sv','ps_data_mac_tb.sv'])
-            sv=list(dict.fromkeys(sv));include.extend(['-i',str(root/'work')]);top='ps_data_mac_tb';prepare(root)
-            inputs.extend(descriptor(root/name) for name in ['MODEL_HRT.bin','MODEL_HRC.bin','MODEL_HRC_ETH.bin','work/MODEL_HRT.hex','work/MODEL_HRC.hex','work/PS_DATA_MAC_INPUT.vh'])
+            sv.extend(archive/'tests/rtl'/name for name in ['ps_axi128_bfm.sv','ps_data_native_tb.sv' if mode=='native' else 'ps_data_mac_tb.sv'])
+            sv=list(dict.fromkeys(sv));include.extend(['-i',str(root/'work')]);top='ps_data_native_tb' if mode=='native' else 'ps_data_mac_tb'
+            if mode=='native':
+                vhdl.append(archive/'tests/rtl/native_file_probe.vhd')
+                from .ps_data_native import prepare_native
+                prepare_native(root,pins,inputs)
+            else:
+                prepare(root)
+                inputs.extend(descriptor(root/name) for name in ['MODEL_HRT.bin','MODEL_HRC.bin','MODEL_HRC_ETH.bin','work/MODEL_HRT.hex','work/MODEL_HRC.hex','work/PS_DATA_MAC_INPUT.vh'])
         inputs.extend(descriptor(path) for path in vhdl+sv)
         atomic_json(root/'INPUT.json',dict(source_sha256=source,mode=mode,top=top,compile_inputs=inputs,pins=pins,libraries=list(dict.fromkeys(libraries))))
         if vhdl:command('vhdl_compile',[str(tool/'bin/xvhdl'),'--2008',*map(str,vhdl)])
         command('rtl_compile',[str(tool/'bin/xvlog'),'--sv',*include,*map(str,sv)])
         extra=[]
         for lib in dict.fromkeys(libraries):extra.extend(['-L',lib])
-        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode!='owner' else []),'--snapshot','ps_data_sim'])
+        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode in ['full','native'] else []),'--snapshot','ps_data_sim'])
         inputs.append(descriptor(root/'work/xsim.dir/ps_data_sim/xsimk'))
         atomic_bytes(root/'run.tcl',b'run all\nquit\n');inputs.append(descriptor(root/'run.tcl'))
-        command('simulate',[str(tool/'bin/xsim'),'ps_data_sim','--tclbatch',str(root/'run.tcl')])
+        simulation=[str(tool/'bin/xsim'),'ps_data_sim','--tclbatch',str(root/'run.tcl')]
+        if mode=='native':
+            actor=archive/'tests/ps_data_native_checks.py';inputs.append(descriptor(actor));pins.append(descriptor(Path(sys.executable).resolve()))
+            env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(archive/'src'),str(archive/'tests'),str(REPO)]))
+            native_group(simulation,[sys.executable,str(actor),str(root)],env)
+        else:command('simulate',simulation)
         assert 'RESULT PASS '+top in (root/'simulate/stdout').read_text()
-        (analyze_units if mode=='owner' else analyze_full)(root)
+        if mode=='probe':
+            probe=load(root/'work/PROBE_QA.json');assert probe==dict(status='PASS_STOP_WITHOUT_CLOCK_AND_PENDING_REQUEST',requested_serial=2,ready_serial=1,stopping=1,clock_edges=0)
+            atomic_json(root/'QA.json',dict(probe,actual_operator_pause=False,global_stop_marker_written=False,hardware_accessed=False))
+        elif mode=='native':
+            from .ps_data_native import analyze_native
+            analyze_native(root)
+        else:(analyze_units if mode=='owner' else analyze_full)(root)
         for pin in pins+inputs:checked(pin)
         assert source_identity()==source
     except BaseException as error:
@@ -164,10 +213,14 @@ def run(root,*,entry,started_ns,mode):
         atomic_json(root/'RECEIPT.json',dict(schema='HELIX_PS_DATA_MAC_MODEL_V1',status=status,failure=failure,mode=mode,source_count=len(source),
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             input=descriptor(root/'INPUT.json') if (root/'INPUT.json').exists() else None,commands=commands,pins=pins,compile_inputs=inputs,
-            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int(mode=='full' and any(row['name']=='simulate' for row in commands)),
-            actual_c_dispatcher_used=False,new_ip_generation_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,original_p3_opened=False,
+            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int(mode in ['full','native'] and any(row['name']=='simulate' for row in commands)),
+            actual_c_dispatcher_used=mode=='native' and (root/'NATIVE_QA.json').exists(),c_actor_invoked=any(row['name']=='c_actor' for row in commands),
+            new_ip_generation_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,original_p3_opened=False,
             hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
-        if not failure:atomic_json(PROJECT/'results/ps_data_mac_validation_001'/('ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_MODEL.json'),dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
+        if not failure:
+            publication='ps_data_native_validation_001' if mode in ['native','probe'] else 'ps_data_mac_validation_001'
+            name='ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MODEL.json'
+            atomic_json(PROJECT/'results'/publication/name,dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()
