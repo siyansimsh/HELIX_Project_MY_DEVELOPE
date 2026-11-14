@@ -138,3 +138,5 @@ PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-ca
 [共用DMA故障隔離與停止觀察](docs/DMA_QUARANTINE.md)新增RX/TX操作gate，先poison HMS再清兩側RS/IRQ；兩次完整sweep觀察雙側Halted後仍不回收buffer或補算pending。19C情境／2 A53 objects＋partial／Host132915/915通過；原handler同步ACK／bulk接收、guard排程與實體SoC/firmware仍待整合。
 
 [IRQ guard與DMA停止排程器](docs/FAULT_SCHEDULER.md)統一同actor呼叫：IRQ後先經實際backend程式提出雙側停止，才讀nonce/bank；bank與Halted各自驗證。16C、1A53 object、fresh正常9回覆/97440B/24FCS及UDP停鐘案例通過，Host133935/935。Xil_IO導向測試模型，非vendor DMA IP或實板quiescence；handler/SoC/firmware/physical仍待。
+
+[分階段SSB上傳](docs/SSB_UPLOAD.md)完成ACK完成屏障、8192分包/逐byte canonical比對與非阻塞loader，18C/2A53 objects及原Host純loopback4032、16400B通，Host134957/957。已確認初始化缺口：canonicalSSB4032B超過PS127上限，現RX FIFO僅512B；bulk mode/容量/同actor路由仍待，不能宣稱新頂層已支援原初始化。

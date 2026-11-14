@@ -33,3 +33,5 @@ UDP 停鐘 fresh case04 已驗證：第一筆 PFS IRQ 後立即是 TX CR read/wr
 接續原 handler 受控回覆與分階段 loadSSB／ACK／trigger 順序、實際 DMA normal backend 與統一 actor 的 firmware 整合。另需 SoC base／GIC／IRQ CDC、DDR／MMU／cache／startup／linker／CPU abort，及新完整 top 的 OOC／INIT／CDC／reset／PNR。長時 continuous、多 grid、實體25ms、同 top fresh MATLAB CRC／JPEG／真實 camera 與相干 RD 仍未驗。
 
 本階段不重開原 P3 DCP、不改 `.lic`、歷史收據、共用 binary 或受保護的外部修改。新板卡／部署／接線／RF 操作仍需當次明確授權。
+
+後續[SSB_UPLOAD](SSB_UPLOAD.md)已完成分階段C候選與原Hostloopback驗證，並確認當前PS127/512-byte RX FIFO無法承載canonical4032-byte SSB。此文件正常完整grid驗證未包含原SSB初始化；須先整合bulk mode、容量、ACK與raw路由，再驗收整份firmware。

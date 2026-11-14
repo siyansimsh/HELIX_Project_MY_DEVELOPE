@@ -1987,3 +1987,16 @@ IRQ/DMA same-actor scheduler:16C/1A53, real stop backend C with redirected Xil_I
 | [Host133 matching process terminal and retained QA hashes](../results/fault_scheduler_validation_001/full/RECEIPT.json) | PASS | 1440 | `90ce3ca620c4250c0a0fdf9c53f5bba8ac774629261cc28b1d3a8376030f1766` |
 | [Current835source scheduler archive](../results/fault_scheduler_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 632781 | `77fd9a1cebb04739a64485bff8a05f577d961f436c8ea733d16c605cb80d1b9c` |
 | [IRQ DMA scheduler scope audit](../results/FAULT_SCHEDULER_FINAL_AUDIT_001.json) | PASS_IRQ_BEFORE_BANK_DUAL_DMA_STOP_FRESH_RTL_MODEL | 146444 | `f105eec5bba696c063aee70906622280ee72a67c03174bd4c3be81cf26f64910` |
+
+SSB staged candidate:18C/2A53, original Host4032 canonical and16400 synthetic loopback, exact received SHA/8192 segmentation/ACK barrier/next read queued until loader READY. Four C++client invocations(native+general), no extra success ACK. Current PS127 and frame FIFO512 cannot carry canonical4032; bulk mode/capacity/raw route/actual loader remain pending. Mode/ACK wire/loader are fakes, no new RTL/FFT/CRC/synth/P3/board/RF. Host134957/957/native840/current841, original QA unchanged.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Original Host SSB ACK datagram and firmware contract audit](../results/ssb_upload_validation_001/CONTRACT_AUDIT.json) | AUDITED_UNRESOLVED_BULK_PATH_MISMATCH | 4172 | `9349c065c5857ed6f8919934e9c3aec33d758c321f2d9e47925f82e753234978` |
+| [PS127 and FIFO512 cannot carry canonical4032 capacity audit](../results/ssb_upload_validation_001/PS_TRANSPORT_CAPACITY_AUDIT.json) | CURRENT_PS_PATH_CANNOT_CARRY_CANONICAL_SSB | 2087 | `931505e0aac1d9a1da0898edd709e4dc1d56e5fc41479323992ceadffd5f6006` |
+| [Staged canonical SSB18C twoA53 objects](../results/ssb_upload_native_001/RECEIPT.json) | PASS_SSB_STAGED_CANONICAL_ORIGINAL_HOST_LOOPBACK_A53_OBJECTS_ONLY | 97713 | `90b09615c5bc4ce40ee29b3ae9e78fdfecc7d907d7def22cd5fa0ff19b5ed041` |
+| [Original Host4032 and16400 loopback exact buffer queued next command](../results/ssb_upload_native_001/ORIGINAL_HOST_QA.json) | PASS_ORIGINAL_HOST_SSB_ACK_AND_QUEUED_COMMAND_LOOPBACK | 743 | `c5a3bf64bb890f4d21246e8e73f7b4445a0f604f6a70de556bc3e86ca4b30718` |
+| [Host134957of957 current841source](../results/HOST_NETWORK_TESTS_134.json) | PASS | 252 | `c746a43da2579812260ef55c69b8237795bb77038fd0a681c9bd159b87cbf395` |
+| [Host134 matching terminal and retained QA](../results/ssb_upload_validation_001/full/RECEIPT.json) | PASS | 1415 | `30722005ae2579e7151a8c6473c7f31db273a91b61c2059b26d02f93c7f8b0e9` |
+| [Current841source SSB archive](../results/ssb_upload_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 633179 | `878efc04208b9b047f6968aff1e807bb9df26005d812ee4337eff69d3c956243` |
+| [Staged SSB original Host and platform pending scope audit](../results/SSB_UPLOAD_FINAL_AUDIT_001.json) | PASS_STAGED_CANONICAL_SSB_ORIGINAL_HOST_LOOPBACK_PLATFORM_PENDING | 161491 | `75d3cf8b9c2bd7cb5690937e964d3daa8eb27c65eb06cd832a5c50530aa98ab0` |

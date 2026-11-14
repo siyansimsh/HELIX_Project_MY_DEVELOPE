@@ -17,8 +17,13 @@ p.add_argument('--mixed',action='store_true',help='mixed HPR/TX supervisor Host 
 p.add_argument('--platform-guard',action='store_true',help='PS fault guard, retained actor and saved RTL bank with Host fakes')
 p.add_argument('--quarantine',action='store_true',help='shared DMA isolation gates and CR/SR stop polling, Host fakes and A53 objects')
 p.add_argument('--fault-scheduler',action='store_true',help='IRQ guard plus DMA isolation scheduler and redirected real stop backend')
+p.add_argument('--ssb-upload',action='store_true',help='staged canonical SSB loader and original Host loopback sender; no board')
 a=p.parse_args()
-if a.fault_scheduler:
+if a.ssb_upload:
+    if a.dispatch or a.legacy_wire or a.mixed or a.platform_guard or a.quarantine or a.fault_scheduler or a.retain_prefix:p.error('--ssb-upload is a separate validation')
+    from helix_isac.transport.ssb_upload_validation import run as run_ssb
+    run_ssb(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive)
+elif a.fault_scheduler:
     if a.dispatch or a.legacy_wire or a.mixed or a.platform_guard or a.quarantine or a.retain_prefix:p.error('--fault-scheduler is a separate validation')
     from helix_isac.transport.fault_scheduler_validation import run as run_scheduler
     run_scheduler(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive)
