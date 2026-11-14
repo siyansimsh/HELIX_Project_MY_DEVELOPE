@@ -1933,3 +1933,17 @@ Legacy origin-specific MAC completion:16RTL scenarios/8C tests, one A53 object; 
 | [Host128 gated process matching terminal source evidence](../results/legacy_completion_validation_001/full/RECEIPT.json) | PASS | 1449 | `242fc62309dbccf8250c8fb6763bf74f0b2b6206c918df641dd1e265162349b7` |
 | [Current798source LWE completion archive](../results/legacy_completion_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 605411 | `e2a7d322772d7b993b7aa252804afc5f50dbef9bb5a607acb9a3e4f5cb609346` |
 | [LWE origin queue C full FFT MAC final scope audit](../results/LEGACY_COMPLETION_FINAL_AUDIT_001.json) | PASS_ORIGIN_SPECIFIC_LWE_C_FULL_DMA_FFT_MAC_PLATFORM_PENDING | 129521 | `a8225458c91f4a35992c7edf76ce3a810a01d0e677f0688d58e892d63b637438` |
+
+Mixed supervisor HMS/HPR/HDTX/HMW/HWE/LWE:22native cases/2A53 objects;9fresh same-top replies, retire9/HWE8/LWE1, RX/control/globalTX distinct. Immutable reads whileTX FILL, ACK after HPR/HDTX retirement. Same81VHDL FFT97440B tap match/24FCS8,4,12. Native saved CSR component tapes use independent clocks; full model has fresh CSR/MAC. Host129875/875/current808/native805/full807. Hardware quiescence/platform fault source/fulltop fault matrix/handler/BSP/firmware/physical pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Mixed supervisor22 native cases and two A53 objects](../results/mixed_supervisor_native_001/RECEIPT.json) | PASS_MIXED_SUPERVISOR_HOST_FAKES_SAVED_CSR_ADAPTER_A53_OBJECTS_ONLY | 86038 | `321a47021cd787789920a2dfc61c9697ba182c085c28c4ee71d9b9f7970f7ae9` |
+| [Mixed RX no reply and distinct global TX control sequences](../results/mixed_supervisor_native_001/MIXED_OWNER_QA.json) | PASS_MIXED_OWNER_THREE_DISTINCT_SEQUENCES_HOST_FAKES | 754 | `22ae078d52e06425a8baf3087638d3dba2c2f9f8338cd98b1490ee336ecc6800` |
+| [Nine saved CSR tuple translations independent clocks component scope](../results/mixed_supervisor_native_001/MIXED_WIRE_REPLAY_QA.json) | PASS_NINE_SAVED_CSR_TUPLE_TRANSLATIONS_NOT_FRESH_EXECUTION | 830 | `0c24f5f4c201e800f44fb5f13971f9638e48cc7f21a5fd8bae4255615da3b792` |
+| [Fresh mixed supervisor one DMA full FFT one MAC](../results/mixed_supervisor_full_001/RECEIPT.json) | PASS | 384841 | `87af0954c2a56063e0f7c13dba1af8dc0961edde7db2fb3bcb39d2afeaca62bb` |
+| [Same actor HMS HPR HDTX HMW HWE LWE exact retirement prefixes](../results/mixed_supervisor_full_001/MIXED_C_QA.json) | PASS_FRESH_MIXED_HMS_HPR_HDTX_HMW_HWE_LWE_FULL_TOP | 2192 | `2f625f00adabd29ad597c46fb121e730f61cc4a1647664a53a218b189741ed25` |
+| [Host129875of875 current808source](../results/HOST_NETWORK_TESTS_129.json) | PASS | 252 | `bba9b3088aa8991fd5b1c53d18b90d425ad16ae02ab976865368c23e74851e3c` |
+| [Host129 gated process matching terminal source evidence](../results/mixed_supervisor_validation_001/full/RECEIPT.json) | PASS | 1444 | `a633c76fc717003bc2128a698b5f6cd13c84eef8eb950ef2ff68ca1185373b02` |
+| [Current808source mixed supervisor archive](../results/mixed_supervisor_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 612430 | `8d17728fece480216b68ed060232cf4421670f30f7a6e306ed167e1a3348cf04` |
+| [Mixed supervisor fresh DMA CSR FFT MAC scope audit](../results/MIXED_SUPERVISOR_FINAL_AUDIT_001.json) | PASS_FRESH_MIXED_OWNER_DMA_CSR_FFT_MAC_PLATFORM_PENDING | 131813 | `dcb88b28a957f4cfcae9082912ae5874a660cae9ffc2291d685f4913f9579a89` |

@@ -59,3 +59,5 @@ Frozen bank 含 ID／version／status／fault、nonce、RX／TX、value／tap、
 Reference ETH DMA stream 與 UDP 共用 `phy_tx_clk`，AXI-Lite 才使用 `pl_clk0`；本頂層保持預設 DMA_ASYNC0，不額外新增 reference data CDC。HPM1既有25 targets、SM M03／B000A000保持；B0020000未配置。
 
 本批新 IP／synthesis／CB-TB CRC／P3開檔／板卡／部署／RF操作均0。原P3開檔額度0；BOOT/session UNKNOWN，physical 25ms／RF_STOP／長時連續 video／真實camera／相干fan RD仍未驗收。模型 IPC 使用受控 model clock，不能拿 callback wall time 證明 RF deadline。整體目標保持 ACTIVE。
+
+後續[共用mixed supervisor](PS_MIXED_SUPERVISOR.md)已把HPR/HDTX/HWE/LWE接到同HMS/HMW actor，完成22native測試與fresh完整頂層9回覆／97440B／24FCS。HWE與LWE commit/readback時TX仍FILL，ACK時HPR/HDTX已retire。正式platform fault通知、fulltop fault matrix、受控handler／硬體DMA quiescence、SoC/base/GIC/BSP/firmware及physical仍待完成。

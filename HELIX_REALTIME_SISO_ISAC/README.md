@@ -130,3 +130,5 @@ PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-ca
 最新[單一ETH DMA接收／回覆路徑](docs/PS_DMA_BRIDGE.md)已接原C／完整FFT／單MAC：reference BD確認DMA stream與UDP共用phy_tx_clk，預設同步FIFO；24units與同次9筆混合DMA／8HRT＋1ASCII／97440B／24FCS通過。正式supervisor/BSP/firmware與新top physical仍待完成。
 
 [Legacy逐筆MAC完成來源](docs/LEGACY_COMPLETION.md)已接回單DMA／原C／fullFFT頂層：被動origin queue區分共用lane1的ARP／PS／RF，LWE frozen bank與C consumer核對ticket／TX sequence／value；16units、8C測試、同次97440B／24FCS及Host848/848通過。正式mixed supervisor／SoC位址／GIC／firmware／physical仍待整合。
+
+[共用PS mixed supervisor](docs/PS_MIXED_SUPERVISOR.md)已接回fresh單DMA／原FFT／單MAC：同HPR/HMS/HDTX/HMW actor完成9回覆，HWE8/LWE1；RX ticket／control sequence／globalTX分開，immutable readback早於TX submit、ACK晚於retirement。22native測試、2A53 objects與Host875/875通過；fulltop fault矩陣、受控handler、DMA quiescence、SoC/BSP/firmware/physical仍待。

@@ -105,3 +105,5 @@
 [單一ETH DMA路徑](PS_DMA_BRIDGE.md)已在reference共同stream clock下整合HRE/ASCII合流、單RX C owner、MM2S HRT/4byte分流；24units、同次完整FFT97440B與24FCS/prefix8,4,12已通。PS AXI控制clock仍分開，不額外替reference同域資料加CDC。Formal supervisor/BSP/CSR/GIC/firmware/physical仍待，初期FAIL與async保存資料分析分開留存。
 
 [Legacy逐筆MAC完成來源](LEGACY_COMPLETION.md)：LWE1／被動origin queue／C consumer已通16units、8C測試與完整reference-clock單DMA／FFT／MAC頂層；lane1完成4包中PS ticket6只有1包，非總數或時間戳配對。Host848/848，一個A53 object、未link firmware。接續HPR＋HDS deadline／HDTX owner＋HWE／LWE正式mixed supervisor，再完成CSR base／GIC／BSP／physical。
+
+[共用PS mixed supervisor](PS_MIXED_SUPERVISOR.md)：HPR/HMS/HDTX/HMW/HWE/LWE單actor已完成fresh9回覆／97440B／24FCS，control6/7/8對globalTX7/8/9。22native（19Host fake owner/fault＋3保存CSR元件重播）、2A53 objects，Host875/875；接續platform fault bank/IRQ→同actor stop與fulltop fault matrix、受控handler adapter／硬體DMA quiescence，再完成SoC/BSP/firmware/physical。

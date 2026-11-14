@@ -13,8 +13,13 @@ p.add_argument('--standby-before-archive',action='store_true')
 p.add_argument('--retain-prefix',type=Path,help='SHA-retain a completed native/four-object prefix after vendor cache dialect failure')
 p.add_argument('--dispatch',action='store_true',help='single RX owner HRE/ASCII dispatcher; Host fakes and A53 partial only')
 p.add_argument('--legacy-wire',action='store_true',help='LWE C consumer, saved RTL banks and A53 object only')
+p.add_argument('--mixed',action='store_true',help='mixed HPR/TX supervisor Host fakes, saved CSR adapter and A53 objects only')
 a=p.parse_args()
-if a.legacy_wire:
+if a.mixed:
+    if a.dispatch or a.legacy_wire or a.retain_prefix:p.error('--mixed is a separate validation')
+    from helix_isac.transport.mixed_supervisor_validation import run as run_mixed
+    run_mixed(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive)
+elif a.legacy_wire:
     if a.dispatch or a.retain_prefix:p.error('--legacy-wire is a separate validation')
     from helix_isac.transport.legacy_wire_validation import run as run_legacy_wire
     run_legacy_wire(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive)
