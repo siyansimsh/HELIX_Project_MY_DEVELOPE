@@ -1,6 +1,8 @@
 # Roadmap 與驗收狀態
 
-目前 [Lifetime observed assembly](LIFETIME_OBSERVED_ASSEMBLY.md)完成HWE/full-lifetime六案例、PS64bytes／3FCS，三domain停鐘reset與preoffer不adopt；新OOC14650LUT／16227FF／26BRAM，scoped model44→0FAIL／WNS+1.292、HWE300paths不cut，Host110715/715。下一步actual HRE→HDS／同次AXM，再接MMIO／IRQ／韌體與physical驗證。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
+目前 [Transaction observed control](TRANSACTION_OBSERVED_CONTROL.md)完成同次actual RX/HRE→HDS→actual AXM→HWE/MAC：12requests／11HRE／10AXM／8正常＋1錯誤回覆／9FCS，722/722 Host；沒有保存request/AXM回應。下一步正式PS decode／clock bridge／ISQ1 target、realBSP／MMIO/IRQ／韌體，再處理physical／持續RF。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
+
+先前 [Lifetime observed assembly](LIFETIME_OBSERVED_ASSEMBLY.md)已完成新gate/scoped model WNS+1.292與六wrapper案例；當時saved HRE/AXM缺口由上述階段補上。
 
 先前 [Observed DMA control](OBSERVED_DMA_CONTROL.md)完成HDS前置順序、poll/retire/ACK與A53部分連結；後續full-lifetime wrapper已由上述階段補上。
 

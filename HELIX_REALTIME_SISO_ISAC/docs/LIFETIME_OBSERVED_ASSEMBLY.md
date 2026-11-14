@@ -1,5 +1,7 @@
 # 完整 lifetime assembly 的 HWE gate 與模型時序
 
+後續 [同次Transaction observed control](TRANSACTION_OBSERVED_CONTROL.md)已以fresh HRC、actual HRE與actual AXM完成HDS/HWE/MAC閉環，取代本文件當時的保存request/AXM回應。本文件保留wrapper／時序階段原始範圍；正式PS decode／MMIO/IRQ／韌體與physical仍待完成。
+
 `legacy_lifetime_observed_assembly.sv` 已從外層接入 HWE CSR。此處完整 assembly 指既有 legacy RX／ARP/IP/UDP／stream manager／返程／原 TX-RX MAC 與三時脈 reset fence；FFT/DSP、CPU、PHY 與韌體整合仍屬後續工作。完整 exact4.900GHz/30kHz continuous RF video／camera-phone／相干感測目標維持 ACTIVE。
 
 原 `legacy_lifetime_cdc_assembly` 與原 core bytes 保持。HWE 使用 UDP clock，直接核對 raw HRT offer；permit 同時 gate VALID 與外部 READY，tap 以 core 實際 READY 計數。CSR 的 idle 條件包含 UDP local reset 已釋放與 lifetime valid。三個 raw reset 的任一 assertion 都會保留 HWE warm-reset fault；既有 lifetime fence 負責各 domain handoff 的中止。

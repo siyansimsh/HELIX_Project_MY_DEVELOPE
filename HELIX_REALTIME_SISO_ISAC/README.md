@@ -1,6 +1,8 @@
 # HELIX Real-Time SISO ISAC
 
-目前 [Lifetime observed assembly](docs/LIFETIME_OBSERVED_ASSEMBLY.md)已掛入HWE gate：六個full-wrapper案例、實收PS64bytes、3wire/FCS、停鐘三domain reset與preoffer驗證通過；新OOC14650LUT／16227FF／26BRAM，scoped model44→0FAIL／WNS+1.292，HWE300paths保持計時。Host110715/715；actual HRE→HDS／AXM、MMIO/IRQ、韌體與physical/RF仍待整合。恢復先讀 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。下列歷史階段依各自收據解讀。
+目前 [同次transaction observed control](docs/TRANSACTION_OBSERVED_CONTROL.md)已接actual RX/HRE→HDS→actual AXM→HWE/原MAC：12fresh HRC／11HRE／10AXM／8正常control＋1錯誤回覆＝9FCS，保存request／AXM responses已移除；722/722 Host PASS。DMA/cache仍fake，正式PS decode/clock bridge／ISQ1 target／MMIO/IRQ／韌體與physical/RF待整合。恢復先讀 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。下列歷史階段依各自收據解讀。
+
+先前 [Lifetime observed assembly](docs/LIFETIME_OBSERVED_ASSEMBLY.md)完成六wrapper案例、三domain停鐘reset／preoffer與新scoped model WNS+1.292／0FAIL／HWE300timed。當時saved HRE/AXM缺口已由上述同次閉環補上；模型時序仍不授予整板資格。
 
 先前 [Observed DMA control](docs/OBSERVED_DMA_CONTROL.md)已完成HDS commit/readback→DMA→MAC event→retire→ACK及A53部分連結；完整lifetime wrapper缺口由上述新階段補上，並不代表實體DMA／整板已驗收。
 

@@ -18,7 +18,7 @@ from .storage import PROJECT, REPO, atomic_json, atomic_bytes, descriptor, check
 from .processes import process_identity, tracked_processes, publish_terminal, host_admission_error
 
 ENV_CONFIG='HELIX_ISAC_RTL_RUNNER_CONFIG'
-ENTRIES={'scripts/review-lifetime-observed','scripts/synth-lifetime-observed','scripts/test-lifetime-observed','scripts/test-observed-control','scripts/test-wire-event','scripts/test-dma-control','scripts/test-dma-rx-owner','scripts/test-legacy-cold-start','scripts/review-legacy-lifetime-timing','scripts/test-legacy-lifetime-cdc','scripts/synth-legacy-lifetime-cdc','scripts/synth-legacy-lifetime','scripts/test-full-rx-path','scripts/test-full-rx-faults',
+ENTRIES={'scripts/test-transaction-observed','scripts/review-lifetime-observed','scripts/synth-lifetime-observed','scripts/test-lifetime-observed','scripts/test-observed-control','scripts/test-wire-event','scripts/test-dma-control','scripts/test-dma-rx-owner','scripts/test-legacy-cold-start','scripts/review-legacy-lifetime-timing','scripts/test-legacy-lifetime-cdc','scripts/synth-legacy-lifetime-cdc','scripts/synth-legacy-lifetime','scripts/test-full-rx-path','scripts/test-full-rx-faults',
          'scripts/test-rxr1-control','scripts/synth-rxr1-control',
          'scripts/synth-full-rx-path','scripts/generate-fft-config-ip',
          'scripts/test-fft-config','scripts/test-platform-mac','scripts/test-register-rpc',

@@ -1655,3 +1655,17 @@ Six fresh full-wrapper cases,PS64bytes/3FCS,event-beforeIOC,three stopped-domain
 | [Host110715of715 current677source prepost](../results/HOST_NETWORK_TESTS_110.json) | PASS | 252 | `e4c33c0ab5d5c96275d29688025eb3d77325701e8b568e78a6e8f481d801875f` |
 | [Current677source full lifetime archive](../results/lifetime_observed_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 511699 | `031b7712a6a42e73174acc68dbd7d99ca8657aadd26a26dca985dd0b67e794a6` |
 | [Full lifetime model final evidence/protection audit](../results/LIFETIME_OBSERVED_FINAL_AUDIT_001.json) | PASS_FULL_LIFETIME_HWE_AND_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED | 110074 | `d35e2baae2ba20e9bd70fecd1d582ed88ba95c2eaafc1cd0ac82567861be2551` |
+
+## Same-run RX/HRE/HDS/actual AXM/HWE/MAC control closure
+
+12freshHRC/11actualHRE/10actualAXM/8normal+1SLVERRreply/9FCS; fresh target B/R identity, no saved request/AXM response. FakeDMA/cache; no MMIO/IRQ/firmware/physical25ms. No C/A53 rebuild/synthesis/FFT/NRCRC. Host111722/722/source682. [Details](TRANSACTION_OBSERVED_CONTROL.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Fresh joint RX HRE HDS AXM HWE MAC execution](../results/transaction_observed_001/RECEIPT.json) | PASS | 133271 | `2d0a0ff57251471d545f6635f872cf2bdcdccd01d7d9987c9dbbaf31e2a4ad10` |
+| [Fresh12HRC11HRE10AXM eightcontrol plusone errorreply](../results/transaction_observed_001/TRANSACTION_OBSERVED_NATIVE_QA.json) | PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK | 2928177 | `3d193e369cacbe473288f592cbd8ce35948e1d3d667d6f43ac1359de4e2bff7c` |
+| [Actual target completions and same payload wire identities](../results/transaction_observed_001/TRANSACTION_OBSERVED_QA.json) | PASS_SAME_TRANSACTION_RX_HRE_HDS_ACTUAL_AXM_HWE_MAC | 45855 | `c192d9ea8c04ebf16eac3c51d8b1dbc6f2b8465c8aea6b0025c71b7096fee33e` |
+| [Current C A53 retained and all compiled inputs unchanged](../results/transaction_observed_001/RETAINED_C_AND_A53.json) | CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT | 1352 | `9c2067723aeca19e69d04bd1dd9c7fd2c8f61b88ba9f2657596e693ba1bc3605` |
+| [Host111722of722 current682source prepost](../results/HOST_NETWORK_TESTS_111.json) | PASS | 252 | `dea7f08c99ffcf9255b9b81fca0c62b9676fd4b736edc4d5d8321017a5bbf825` |
+| [Current682source same-transaction archive](../results/transaction_observed_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 517571 | `69b8cb8dc8241fdfef17676bf608a6750d352148fa4206988936e80c1c88962e` |
+| [Same-transaction final source history and scope audit](../results/TRANSACTION_OBSERVED_FINAL_AUDIT_001.json) | PASS_FRESH_SAME_TRANSACTION_HRE_HDS_AXM_HWE_MAC_PHYSICAL_UNQUALIFIED | 108950 | `135d9e5d779eb88474e33da32e7d7f3c9c6e9ada0dd162756cefae40ff987da9` |
