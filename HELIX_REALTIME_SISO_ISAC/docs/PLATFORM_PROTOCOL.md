@@ -82,3 +82,5 @@ UDP 與 IP payload 錯誤案例都觀測到 PS stream 接受7 words：有效命�
 Case11的001在fixture宣告順序 compile失敗，未進XSim；002確實觀測payload error，但被沿用的正常-only assertion提前停止，C timeout為後續等待結果，不能解讀為RTL根因。修正fixture範圍後003通過，原失敗收據與 partial prefix 保留。
 
 本輪沒有 C／A53／IP generation／synthesis、CB／TB CRC、板卡／RF／部署，也沒有改寫 `.lic`、原 P3 DCP或歷史收據。Physical IRQ／GIC、DMA halt／cache／MMIO、CPU abort、長時多grid／25ms、真實camera／RF video與相干感測仍未驗收。
+
+後續 [FRAME_ADMISSION](FRAME_ADMISSION.md) 已在獨立新compositions加入整包驗證：16個units／6個full-top cases，bad PS／SM／RF handshakes0，PS127實收與RF8192逐byte核對。本文的partial payload觀測仍屬前一版實際證據；新候選也不能保證已驗證正常frame在reset時無partial delivery，realBSP ownership／DMA length／physical尚待完成。

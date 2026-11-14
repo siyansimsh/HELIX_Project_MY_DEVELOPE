@@ -2335,3 +2335,57 @@
 2026-11-14T15:15:42.040424+08:00 [20261114T151542_e98c33b2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：完整legacy/原C/fullFFT/單MAC加入platform fault IRQ/bank與有界停止矩陣；接續完整fault matrix、正式SoC/BSP/firmware與physical整合；驗證索引 801 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T151542_e98c33b2/CHECKPOINT.json
 
 2026-11-14T15:19:17.510503+08:00 [20261114T151917_b77cd1dd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 16、移除 0。完整清單：../state/generations/20261114T151917_b77cd1dd/CHECKPOINT.json；Observed parser and PS control reset fulltop case7=PASS；Observed parser and PS control reset fulltop case8=PASS；Observed parser and PS control reset fulltop case9=PASS；Observed parser and PS control reset fulltop case10=PASS；Observed parser and PS control reset fulltop case11=PASS；Observed parser and PS control reset fulltop case12=PASS；Observed parser and PS control reset fulltop case13=PASS；Protocol001 forward declaration compile failure retained=FAILED；其餘 8 筆見本世代 checkpoint
+
+2026-11-14T15:20:38.616548+08:00 [20261114T152038_21e367e0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T152038_21e367e0/CHECKPOINT.json
+
+2026-11-14T15:20:38.842365+08:00 [20261114T152038_eb840b79] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T152038_eb840b79/CHECKPOINT.json
+
+2026-11-14T15:30:19.597609+08:00 [20261114T153019_e858fb82] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T153019_e858fb82/CHECKPOINT.json
+
+2026-11-14T15:30:34.044790+08:00 [20261114T153034_0dedda92] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T153034_0dedda92/CHECKPOINT.json
+
+2026-11-14T15:30:34.653859+08:00 [20261114T153034_647f132d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T153034_647f132d/CHECKPOINT.json
+
+2026-11-14T15:39:25.623349+08:00 [20261114T153925_448f7ae5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T153925_448f7ae5/CHECKPOINT.json
+
+2026-11-14T15:40:13.420336+08:00 [20261114T154013_2637511d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154013_2637511d/CHECKPOINT.json
+
+2026-11-14T15:40:13.928524+08:00 [20261114T154013_3cfe7e73] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154013_3cfe7e73/CHECKPOINT.json
+
+2026-11-14T15:41:38.370108+08:00 [20261114T154138_f88f8cbc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154138_f88f8cbc/CHECKPOINT.json
+
+2026-11-14T15:42:30.084334+08:00 [20261114T154230_02657c62] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154230_02657c62/CHECKPOINT.json
+
+2026-11-14T15:42:31.216669+08:00 [20261114T154231_e58b2027] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154231_e58b2027/CHECKPOINT.json
+
+2026-11-14T15:44:48.641505+08:00 [20261114T154448_3bbdcc8a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154448_3bbdcc8a/CHECKPOINT.json
+
+2026-11-14T15:45:44.806377+08:00 [20261114T154544_056d88b7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154544_056d88b7/CHECKPOINT.json
+
+2026-11-14T15:45:46.110062+08:00 [20261114T154546_e8f9052e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154546_e8f9052e/CHECKPOINT.json
+
+2026-11-14T15:45:46.976968+08:00 [20261114T154546_b8356721] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154546_b8356721/CHECKPOINT.json
+
+2026-11-14T15:46:44.970438+08:00 [20261114T154644_17d577de] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154644_17d577de/CHECKPOINT.json
+
+2026-11-14T15:46:45.938489+08:00 [20261114T154645_83bd93c8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154645_83bd93c8/CHECKPOINT.json
+
+2026-11-14T15:46:46.761834+08:00 [20261114T154646_18aa0c7a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154646_18aa0c7a/CHECKPOINT.json
+
+2026-11-14T15:47:35.349218+08:00 [20261114T154735_3dbf6d2d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154735_3dbf6d2d/CHECKPOINT.json
+
+2026-11-14T15:47:36.600050+08:00 [20261114T154736_947c0ba9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154736_947c0ba9/CHECKPOINT.json
+
+2026-11-14T15:47:37.330507+08:00 [20261114T154737_29708583] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154737_29708583/CHECKPOINT.json
+
+2026-11-14T15:48:33.505794+08:00 [20261114T154833_b167322b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154833_b167322b/CHECKPOINT.json
+
+2026-11-14T15:48:34.046131+08:00 [20261114T154834_6030806f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154834_6030806f/CHECKPOINT.json
+
+2026-11-14T15:48:35.242483+08:00 [20261114T154835_719a1254] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T154835_719a1254/CHECKPOINT.json
+
+2026-11-14T15:53:51.521015+08:00 [20261114T155351_82389a12] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T155351_82389a12/CHECKPOINT.json
+
+2026-11-14T15:53:52.029314+08:00 [20261114T155352_fd9efa1a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合；驗證索引 817 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T155352_fd9efa1a/CHECKPOINT.json
+
+2026-11-14T15:55:17.912294+08:00 [20261114T155517_24038943] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合；驗證索引 832 筆，新增/變更 15、移除 0。完整清單：../state/generations/20261114T155517_24038943/CHECKPOINT.json；Sixteen whole-frame admission units=PASS；Whole-frame admission actual MAC C SM case14=PASS；Whole-frame admission actual MAC C SM case15=PASS；Whole-frame admission actual MAC C SM case16=PASS；Whole-frame admission actual MAC C SM case17=PASS；Whole-frame admission actual MAC C SM case18=PASS；Whole-frame admission actual MAC C SM case19=PASS；First admission fixture missing metadata flush retained=FAILED；其餘 7 筆見本世代 checkpoint

@@ -97,3 +97,5 @@
 後續 [platform fault fence與PS bank](PLATFORM_FAULT.md) 已以7個完整頂層案例核對 reset／停鐘後的pending HRT失敗與完成prefix保留，另10個guard units；PS-domain IRQ／bank可交給原C actor停止。仍非實體CSR/GIC/DMA/RF_STOP，PS/control reset與protocol fault矩陣、SoC/BSP/physical/continuous目標待完成。
 
 最新 [parser error觀測與header recovery／PS-control reset](PLATFORM_PROTOCOL.md)：7個新完整頂層案例已通，實際header drop後原C可回覆下一命令；payload錯誤進入fence，但已量測到partial PS words，尚需formal ingress/BSP契約。Reference BD的SM M03/B000A000與既有25targets已唯讀核對，未改實體map／BOOT／RF。
+
+最新 [PS／RF整包驗證與放行](FRAME_ADMISSION.md)：16個gate units與6個完整頂層案例已通，修補晚到USER error前資料已交consumer的缺口。PS128拒絕／127實收交原C，RF8192逐byte通過／非對齊與8200拒絕；同top完整FFT97440B與prefix保持。正式SoC／BSP的實收長度、共用DMA dispatch ownership、physical與continuous RF仍未驗收。

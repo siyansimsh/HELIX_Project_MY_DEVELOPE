@@ -1869,3 +1869,23 @@ Real parser ports / header drop recovery / PS-control reset:7 new fulltop cases,
 | [Host124812of812 current763source prepost](../results/HOST_NETWORK_TESTS_124.json) | PASS | 252 | `fa74dd08ccb3a52567f2c8b7840a316eb526945117782842dde27f912e681e49` |
 | [Current763source parser observation integration archive](../results/platform_protocol_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 577890 | `32ed7a75f3a6c69878dd04fe1dacfe594171357192ec29b51ed6283e7ad84b16` |
 | [Protocol recovery and PS control reset final scope audit](../results/PLATFORM_PROTOCOL_FINAL_AUDIT_001.json) | PASS_REAL_PROTOCOL_RECOVERY_AND_PS_CONTROL_RESET_MATRIX_PLATFORM_PENDING | 133393 | `e901c9415ba965a145200d4177d55a18444faf25e841c328631ce70f7d912fe5` |
+
+Whole-frame PS/RF admission:16units/6fulltop lifetimes; goodPS19/127 actual C, PS128 reject; RF8192 same bytes at SM/RF, short/9byte/8200 reject with SM credit available. Bad PS/SM/RF0. Case19 fullFFT97440B/24normal FCS8,4,12 then25FCS8,5,12. RealBSP DMA actual length/dispatch ownership/partial-frame abort and physical pending. Units765/top770/current771/Host125818of818.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Sixteen whole-frame admission units](../results/frame_admission_units_001/RECEIPT.json) | PASS | 8314 | `7e19ec8ed01342185fc1d6772033e5a59ae74fa0e51153299f9eb5875949724c` |
+| [Whole-frame admission actual MAC C SM case14](../results/frame_admission_case14_002/RECEIPT.json) | PASS | 375568 | `5e332eb35b73ddf0eebcf283394d167b764e4d42927a8d0b34624f2031bf2132` |
+| [Whole-frame admission actual MAC C SM case15](../results/frame_admission_case15_001/RECEIPT.json) | PASS | 375568 | `21fbe4243f0b6598f2b5397f59ac364fd9c8c9c6f8b869362c30cb5bde66add7` |
+| [Whole-frame admission actual MAC C SM case16](../results/frame_admission_case16_001/RECEIPT.json) | PASS | 375569 | `0cdc5d528ae2c7161fd56c10333f2cd8de2dbfbf5f69372ca8ef29003dd4c52b` |
+| [Whole-frame admission actual MAC C SM case17](../results/frame_admission_case17_001/RECEIPT.json) | PASS | 375568 | `9e9152dc7428d879584701cddccca239b60744290983c764aaceeda6d4ee93d2` |
+| [Whole-frame admission actual MAC C SM case18](../results/frame_admission_case18_001/RECEIPT.json) | PASS | 375568 | `5e286a3b984116d83d4777f519ef056c0f9d479279e6afc0167683c2397c084b` |
+| [Whole-frame admission actual MAC C SM case19](../results/frame_admission_case19_001/RECEIPT.json) | PASS | 375568 | `106a215c59a27fc9d9f2c2cd20ff5db5e94240ae65f7352c54cfd8e7c512ee24` |
+| [First admission fixture missing metadata flush retained](../results/frame_admission_case14_001/RECEIPT.json) | FAILED | 375386 | `9da689a3f821c0b4f17e86199ff9b00c3743674e869180d71092bceb7b4eff05` |
+| [Whole-frame admission original-engine derivations](../results/frame_admission_validation_001/RTL_DERIVATIONS.json) | PASS_ORIGINAL_ENGINES_WITH_TWO_PACKET_ADMISSION_GATES | 2959 | `d0dcddcfc9eef2435893a0f4d44d8803f519ebccd9decc5118b0c7b1c044ee2f` |
+| [PS127 and RF8192 existing format source contracts](../results/frame_admission_validation_001/ADMISSION_CONTRACT_AUDIT.json) | SOURCE_CONTRACTS_MATCH | 1350 | `4735ca5b6412963364ebdfa404643b180e35692a3193fcf9055eede8c26941ba` |
+| [Same-run admitted top full FFT normal prefix](../results/frame_admission_case19_001/normal_review/QA.json) | PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC | 13301 | `1cfbd5c6b954e3686ce233e9744ba315488f2d880034b4d60fe9a03d9a57cddc` |
+| [Five additional whole-frame admission lifetimes](../results/frame_admission_validation_001/MATRIX_RECEIPT.json) | PASS_FIVE_ADDITIONAL_ADMISSION_LIFETIMES | 1206 | `40f16a363f4d391b9c98b0cd23af76eccfbc5b1b559bd7fda56cd6dcb3b82867` |
+| [Host125818of818 current771source prepost](../results/HOST_NETWORK_TESTS_125.json) | PASS | 252 | `76c1eaf1fd3b86888e98fb14b907cc21c22ac9cfd4df4f0f3c6030996b4da1af` |
+| [Current771source whole-frame admission archive](../results/frame_admission_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 582666 | `3435ad601f3034b2ac97e5b0af97558fce727e5bbebc50da8c6a1fdbc976bb27` |
+| [Whole-frame admission bounded matrix final scope audit](../results/FRAME_ADMISSION_FINAL_AUDIT_001.json) | PASS_WHOLE_FRAME_ADMISSION_BOUNDED_MATRIX_PLATFORM_PENDING | 131035 | `99410f99d751de8d245d0b13865b015e48830dd02568aab18eb412a60b83bd86` |

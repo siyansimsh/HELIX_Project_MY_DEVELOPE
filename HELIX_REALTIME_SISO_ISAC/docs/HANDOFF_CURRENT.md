@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T15:19:17.510503+08:00；狀態：**ACTIVE**；generation：`20261114T151917_b77cd1dd`。
+更新：2026-11-14T15:55:17.912294+08:00；狀態：**ACTIVE**；generation：`20261114T155517_24038943`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：實際parser error/header recovery與PS-control reset已接原C/fullFFT/單MAC；接續whole-frame admission、正式SoC/BSP/firmware與physical整合
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS/RF whole-frame admission已接原parser/C/fullFFT/單MAC並通有界矩陣；接續正式SoC/BSP receive ownership、firmware與physical整合
 
 已完成：
 
@@ -436,6 +436,8 @@
 - Platform fault整合已通：新wrapper沿用原legacy/fullFFT/PS/RXR/單MAC，sticky category/三raw reset→registered fence、PS IRQ與一次性post-fence448bit bank。10guard units＋7full-top lifetimes：partial/queued/TERM與停UDP/RF/PS；14正常C completed＋7pending失敗，C/HCT pending0但HWE fault/pending1保留，不可稱清空；原hds_stop無新PS callbacks，late success不加成功。Case0正常prefix仍8/4/12、97440B同tap/24FCS，9th1beat遇reset保留prefix；normal_review同次非新FFT。Pending backend tag逐TARGET核對。Fulltop755/unit753/current756/Host806分開sealed，1252terminal/owned0；entry首次拒絕、unit001 glbl elab失敗保留，無已通模型重跑。三binary/80shared/歷史6/protected3/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。PS/control/protocol全矩陣、formal CSR/GIC/DMA、SoC/BSP/OOC/CDC/PNR/physical/continuous仍ACTIVE。
 - Platform fault fence/PS IRQ/atomic bank與原C停止驗證以本機commit 61afb56b36cf64cb1fa57666a1003125383fdac2保存18個child檔案，無push。756source/Host806/10guard＋7fulltop cases、14normal completed＋7pending失敗；HWE fault/pending保留不可重用。Case0同次fullFFT/97440B/24FCS/owner8,4,12未退步。PS/control/protocol全矩陣、formal CSR/GIC/DMA/SoC/BSP/OOC/CDC/PNR/physical/continuous仍ACTIVE。
 - 實際parser error接線與PS/control矩陣完成有界推進：7新fulltop cases，各3header錯誤＋badFCS後goodPS實收交原C回覆cafe0006，共21header drops/7badFCS/7fresh recovery；header不halt，payload/TX mask3c4→legacy category3。4PS/control reset/停鐘、3實際payload errors均失敗pending HRT一次，無force fault；HWE fault/pending保留。Case13完整FFT97440B同tap/正常24FCS8,4,12，額外PS後25FCS8,5,12，第9筆HRT不加成功。觀測7PSwords=good3+bad4/user1，無rollback或無partial effects資格；real admission/BSP未驗。Reference BD25targets/HPM1與SM M03/B000A000已唯讀核對，model B0020000無overlap不等於allocation/BOOT。Native762/current763/Host812/1304terminal/owned0，001compile、002正常-only assertion及secondary timeout原位保留，無已通模型重跑。共用80/歷史6/protected3/三binary/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。Formal SoC/ingress/BSP/physical/continuous仍ACTIVE。
+- Parser error觀測/header recovery/PS-control reset以本機commit 5ead7f71eb276aa86023034d72a398033390a922保存18個child檔案，無push。763source/Host812/執行762/7cases，21header drops/7badFCS/7fresh goodPS C回覆，4reset＋3payloaderror fence；Case13 FFT97440B同tap/25FCS與prefix8,5,12。Partial bad PS words/user1已觀測，不能視為rollback或real admission資格；referenceBD25targets/SM M03僅source context。Formal SoC/BSP/physical/continuous仍ACTIVE。
+- 整包放行完成有界推進：16gate units與6新fulltop cases PASS，晚到USER/長度錯誤/PS128/RF9或8200在consumer前拒絕，bad PS/SM/RF handshakes0。每例goodPS交原C回cafe0006，含127bytes；正常RF8192bytes經SM/RF逐byte一致且錯誤前SM READY1。6pending HRT失敗一次，C停止無新callbacks，HWE fault/pending1保留。Case19新完整FFT97440B同tap，normal24FCS8,4,12、額外PS後25FCS8,5,12，第9筆HRT不加成功。初次case14 fixture漏flush metadata FAILED保留，補flush另root002通過，非gate或板卡根因。Admitted正常frame在reset前仍可能partial delivery；realBSP actual_length/共用HRE-ASCII DMA ownership/abort/cache/GIC仍未驗。Current771/fulltop770/unit765 identities分開；Host818、shared80/歷史6/protected3/license/P3/三binary/BSP/23posthash保持。新FFT1、C/A53/IP/synth/CRC/P3/板卡/RF0。正式SoC/physical/continuous仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1256,6 +1258,21 @@
 - Host124812of812 current763source prepost：PASS；`results/HOST_NETWORK_TESTS_124.json`
 - Current763source parser observation integration archive：PINNED；`results/platform_protocol_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Protocol recovery and PS control reset final scope audit：PASS_REAL_PROTOCOL_RECOVERY_AND_PS_CONTROL_RESET_MATRIX_PLATFORM_PENDING；`results/PLATFORM_PROTOCOL_FINAL_AUDIT_001.json`
+- Sixteen whole-frame admission units：PASS；`results/frame_admission_units_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case14：PASS；`results/frame_admission_case14_002/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case15：PASS；`results/frame_admission_case15_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case16：PASS；`results/frame_admission_case16_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case17：PASS；`results/frame_admission_case17_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case18：PASS；`results/frame_admission_case18_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case19：PASS；`results/frame_admission_case19_001/RECEIPT.json`
+- First admission fixture missing metadata flush retained：FAILED；`results/frame_admission_case14_001/RECEIPT.json`
+- Whole-frame admission original-engine derivations：PASS_ORIGINAL_ENGINES_WITH_TWO_PACKET_ADMISSION_GATES；`results/frame_admission_validation_001/RTL_DERIVATIONS.json`
+- PS127 and RF8192 existing format source contracts：SOURCE_CONTRACTS_MATCH；`results/frame_admission_validation_001/ADMISSION_CONTRACT_AUDIT.json`
+- Same-run admitted top full FFT normal prefix：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；`results/frame_admission_case19_001/normal_review/QA.json`
+- Five additional whole-frame admission lifetimes：PASS_FIVE_ADDITIONAL_ADMISSION_LIFETIMES；`results/frame_admission_validation_001/MATRIX_RECEIPT.json`
+- Host125818of818 current771source prepost：PASS；`results/HOST_NETWORK_TESTS_125.json`
+- Current771source whole-frame admission archive：PINNED；`results/frame_admission_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Whole-frame admission bounded matrix final scope audit：PASS_WHOLE_FRAME_ADMISSION_BOUNDED_MATRIX_PLATFORM_PENDING；`results/FRAME_ADMISSION_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1318,10 +1335,10 @@
 - FCG copied-IP generation曾重寫gen_directory，9outputs落child根目錄而非results。原位/封存SHA已保留並精確ignore；23generated post hashes核對，preimages UNKNOWN。後續需驗證Vivado實際output location控制，不把JSON初始值當結果。
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
-- PS/control reset與停PS/control的4個實際full-top案例、3個實際IP/UDP payload error producer案例已通；header errors非fatal並已實證drop後下一goodPS交原C回覆。完整native matrix的其他error producers/active-grid/timeout、formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- Protocol cases7..13的normal與fault prefixes各自sealed；case13正常fullFFT8,4,12，額外recoveredPS後8,5,12，pending9失敗。已觀測PS partial/error words先於fence，real admission/BSP契約未驗。HWE fault/pending1保留。Native762/current763 identities分開；referenceBD map非BOOT/physical allocation，continuous目標ACTIVE。
+- Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
+- Whole-frame candidate已驗證consumer前拒絕badframe；正常validated frame遇reset仍可能partial delivery，real DMA actual_length/共用HRE與ASCII dispatch/buffer-cache ownership/半包abort仍未完成。Case19 fullFFT正常8,4,12／加PS8,5,12／pending9失敗，HWE fault/pending1保留。
 
-下一個安全動作：先audit並完成legacy PS/SM整個frame的USER/length/admission與C dispatch ownership契約，避免partial/error payload被當成命令或完整upload；再以reference BD保留HPM1既有25targets/M03，完成正式control/fault/protocol CSR、CDC/IRQ/BSP與newtop OOC/mapped INIT/CDC/PNR。原P3開檔額度0；新板卡/RF須當次授權。
+下一個安全動作：先完成正式SoC/BSP的PS receive contract：實際DMA長度、HRE/ASCII分類與buffer/cache/lifetime ownership、半包取消；保留HPM1既有25targets與SM M03，再完成control/fault/protocol CSR、CDC/IRQ/GIC與新top OOC/RAM mapping/INIT/PNR。原P3不再開檔；新板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
