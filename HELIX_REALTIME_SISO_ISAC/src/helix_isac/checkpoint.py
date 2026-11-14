@@ -63,7 +63,7 @@ def source_identity() -> dict:
              *PROJECT.glob('web/*'), *PROJECT.glob('scripts/*'),
              *PROJECT.glob('tests/*.py'), *PROJECT.glob('tests/**/*.cpp'),
              *PROJECT.glob('tests/**/*.c'), *PROJECT.glob('tests/**/*.h')]
-    for extension in ('sv','v','vhd','tcl'):
+    for extension in ('sv','v','vhd','tcl','ld'):
         paths.extend(PROJECT.glob('src/**/*.'+extension));paths.extend(PROJECT.glob('tests/**/*.'+extension))
     # The RX boundary tests execute these external reference inputs. Pin them in
     # recovery too, so a same-name RTL/FIFO/reader edit cannot resume silently.

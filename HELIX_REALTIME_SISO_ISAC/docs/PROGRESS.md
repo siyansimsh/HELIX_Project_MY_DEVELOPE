@@ -2945,3 +2945,31 @@
 2026-11-15T03:28:23.756959+08:00 [20261115T032823_1ae4aebe] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原Host unpaced4032/16400＋同HSC/fullRTL完整FFT模型通；接續bulk故障/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 943 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T032823_1ae4aebe/CHECKPOINT.json
 
 2026-11-15T03:31:29.081184+08:00 [20261115T033129_d6c6c494] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 21、移除 0。完整清單：../state/generations/20261115T033129_d6c6c494/CHECKPOINT.json；Compile archive stop before fix=FAILED_MISSING_LOCAL_RECEIPT；Compile partial archive stop after fix=STOPPED_BY_REQUEST；Archive stop and selector provenance review=PASS_SCOPE_REVIEW；Bulk fault first HALTED enum checker failure=FAILED_TEST_ABI；Bulk late USER premature IRQ poll=FAILED_TEST_IRQ_TIMING；HSC bulk bounded fault case0=PASS_MODEL；HSC bulk fault case0 QA=PASS_MODEL；HSC bulk bounded fault case1=PASS_MODEL；其餘 13 筆見本世代 checkpoint
+
+2026-11-15T03:31:57.966983+08:00 [20261115T033157_0e83e196] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T033157_0e83e196/CHECKPOINT.json
+
+2026-11-15T03:46:52.078737+08:00 [20261115T034652_5248c907] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034652_5248c907/CHECKPOINT.json
+
+2026-11-15T03:47:01.285123+08:00 [20261115T034701_2b7607b1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034701_2b7607b1/CHECKPOINT.json
+
+2026-11-15T03:47:02.617940+08:00 [20261115T034702_25326445] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034702_25326445/CHECKPOINT.json
+
+2026-11-15T03:47:52.183246+08:00 [20261115T034752_791fa7e8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034752_791fa7e8/CHECKPOINT.json
+
+2026-11-15T03:48:02.620370+08:00 [20261115T034802_4b943a10] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034802_4b943a10/CHECKPOINT.json
+
+2026-11-15T03:48:03.327038+08:00 [20261115T034803_96ac2c73] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034803_96ac2c73/CHECKPOINT.json
+
+2026-11-15T03:49:37.812228+08:00 [20261115T034937_9e64680a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034937_9e64680a/CHECKPOINT.json
+
+2026-11-15T03:49:51.431761+08:00 [20261115T034951_f0ee0c48] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034951_f0ee0c48/CHECKPOINT.json
+
+2026-11-15T03:49:52.164566+08:00 [20261115T034952_fe161ff5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T034952_fe161ff5/CHECKPOINT.json
+
+2026-11-15T03:52:07.660183+08:00 [20261115T035207_cf34aed7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T035207_cf34aed7/CHECKPOINT.json
+
+2026-11-15T03:52:17.206163+08:00 [20261115T035217_efe29efe] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T035217_efe29efe/CHECKPOINT.json
+
+2026-11-15T03:52:17.877514+08:00 [20261115T035217_84152d7a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC七bounded bulk faults與partial archive stop通；接續真DMA0/DDR/cache/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 964 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T035217_84152d7a/CHECKPOINT.json
+
+2026-11-15T03:58:49.223585+08:00 [20261115T035849_81ee7362] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HDB同DMA0 SDK backend/HSC Native12＋A53/layout契約通；接續fresh RTL joint/loader/firmware/physical，Live Video/RF/RD待驗。；驗證索引 974 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261115T035849_81ee7362/CHECKPOINT.json；HDB optional compiler companion preflight=FAILED_BEFORE_TOOLS；HDB old TestCase discovery error=FAILED_TEST_DISCOVERY；HDB Native12 A53 layout NOTE failure=FAILED_LAYOUT_METADATA；HDB retained Native A53 and fresh layout=PASS_MODELS_LAYOUT_ONLY；HSC SDK backend register cache model=PASS_HOST_MODEL；HDB A53 partial and data-only layout=PASS_OBJECT_LAYOUT_ONLY；SDK exact body and header overlay review=PASS_SOURCE_IDENTITY；Failed002 exact header preimage recovery=PRESERVED_SCOPE_REVIEW；其餘 2 筆見本世代 checkpoint

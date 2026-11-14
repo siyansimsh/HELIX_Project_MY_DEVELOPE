@@ -2043,3 +2043,9 @@ Host1381004與 `results/SSB_BURST_FINAL_AUDIT_001.json`；模型IOC/cache/loader
 Compile archive stop002 before-fix FAILED、003 after-fix STOPPED_BY_REQUEST與partial；001 missed-window PASS及selector provenance另存。
 `results/ssb_fault_validation_001/RUN_INDEX.json`、`FRAME_WAIT_SOURCE_REVIEW.json`、`ARCHIVE_STOP_REVIEW.json`；Host1391008與 `results/SSB_BULK_FAULT_FINAL_AUDIT_001.json`。
 [測試範圍與限制](SSB_BULK_FAULTS.md)。
+
+## DMA0 same-driver binding and HSC SDK model 001
+
+Native00312tests/18init拒絕，原backends＋SDK subset/HSC，尚非freshRTL/physical。004 retain003 Native/A53、只重做data-only layout；001/002/003 FAILED歷史保留。
+`results/dma0_binding_validation_001/RUN_INDEX.json`、SDK_BODY_REVIEW、FAILED_HEADER_PREIMAGE_REVIEW；Host1401020與 `results/DMA0_BINDING_FINAL_AUDIT_001.json`。
+[契約與限制](DMA0_BINDING.md)。

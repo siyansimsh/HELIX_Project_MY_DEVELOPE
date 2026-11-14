@@ -36,6 +36,6 @@ case6只有軟體 device-error 通知，PFS IRQ／bank 都是0，PL run gates �
 
 入口：`results/ssb_fault_validation_001/ACCEPTED_CASE_0.json` 至 `ACCEPTED_CASE_6.json`。各 root 保存 RECEIPT、QA、BULK_FAULT_C_QA、BULK_FAULT_FINAL、stream／CSR trace，以及六個 C runtime libraries 的 PID／inode／maps／SHA。總核對為 `results/SSB_BULK_FAULT_FINAL_AUDIT_001.json`，Host139回歸1008／1008。
 
-七個 bounded cases 不代表所有故障／reset phase 已覆蓋。下一步接真實 DMA0 IOC／cache／共享 engine／reserved DDR、DMA1／LBM 非阻塞 loader 與副作用契約，再完成 PS AXI／CDC／base／GIC／CPU stalled-MMIO abort／MMU／startup／main／linker。Physical OOC／clock-reset-I/O／PNR／timing、長時間與262144-byte burst、實體25ms、continuous RF video／camera／相干RD仍待驗。原 P3 DCP 額度0，本階段沒有板卡、RF、部署或接線操作。
+七個 bounded cases 不代表所有故障／reset phase 已覆蓋。後續 [DMA0 joint binding](DMA0_BINDING.md) 已完成 Native SDK/backend/HSC 與 A53/layout 契約，尚待 fresh RTL 聯跑及實體驗證；之後接 DMA1／LBM 非阻塞 loader 與副作用契約，再完成 PS AXI／CDC／base／GIC／CPU stalled-MMIO abort／MMU／startup／main／linker。Physical OOC／clock-reset-I/O／PNR／timing、長時間與262144-byte burst、實體25ms、continuous RF video／camera／相干RD仍待驗。原 P3 DCP 額度0，本階段沒有板卡、RF、部署或接線操作。
 
 Resume 優先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，只在追查此實驗時讀本文件與完整索引。
