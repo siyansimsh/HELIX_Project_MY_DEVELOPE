@@ -1961,3 +1961,16 @@ PFS1 / IRQ-first mixed guard:12RTL/12C/1A53, ten fresh PASS tops(9fault+1full gr
 | [Host130 gated matching terminal](../results/platform_guard_validation_001/full/RECEIPT.json) | PASS | 1435 | `7926905a3dc116b040417d14cc8418b425a104479230d96ada8635ed152624c8` |
 | [Current818source platform guard archive](../results/platform_guard_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 618685 | `7a37dc0abfad5a16aad5942d9acee8f02c287714bfedf3bf913fec4093ee825c` |
 | [PFS guard fresh fault matrix scope audit](../results/PLATFORM_GUARD_FINAL_AUDIT_001.json) | PASS_PS_IRQ_FIRST_GUARD_FRESH_MIXED_FAULT_MATRIX_PLATFORM_PENDING | 143972 | `2106f0e00e06ca55cf153f001797286751f4540a7ad51c7e973ce2cf3ded3206` |
+
+Shared DMA isolation:19C real retained HMS/gates with constructed CR/SR; twoA53 objects+partial, Host132915/915/current826. Prefix1 preserved/pending0; both RS0/Halted1 twice still keep buffers quarantined. Native001 path error,00217C/00319C and QA publishing deviation retained; corrected004/Host132 preserve both QA hashes. No new FFT/CRC/synth/P3/board/RF; guard scheduler/real backend model/handler/SoC/firmware/physical pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Original sendUDPcmd bulk ACK and shared reset audit](../results/dma_quarantine_validation_001/REFERENCE_AUDIT.json) | AUDITED_NOT_EXECUTED | 2418 | `159d23bc3ddb0bae26ee35f95d5598d78fd6a75247bc37860d70352fb17c279d` |
+| [Shared DMA gates19C twoA53 partial native004](../results/dma_quarantine_native_004/RECEIPT.json) | PASS_DMA_QUARANTINE_RETAINED_HMS_FAKE_REGISTERS_A53_PARTIAL_ONLY | 90437 | `fda613ce95dfab182165822437d5ce78ed4c99aad1022e020885c9b00a3a82d0` |
+| [Both channels two sweeps halt keeps buffers isolated](../results/dma_quarantine_native_004/HALT_QA.json) | PASS_CONSTRUCTED_BOTH_CHANNEL_HALT_GATES_REMAIN_CLOSED | 4096 | `af3b2bebc8d39ba285979d81cc5c400bb23b3a41f5d03567da605f53db7251df` |
+| [Actual HMS completed prefix preserved pending not credited](../results/dma_quarantine_native_004/PREFIX_QUARANTINE_QA.json) | PASS_ACTUAL_RETAINED_HMS_PREFIX_NOT_PENDING | 1880 | `14213641dc638c80464db5eb7eee6d23a09e7da5d45102298baffc5dde944511` |
+| [QA publishing scope deviation retained and corrected](../results/dma_quarantine_validation_001/QA_SCOPE_CORRECTION.json) | DETECTED_QA_REWRITE_BY_GENERAL_HOST_REGRESSION | 1864 | `2c50805510ef2e8cc57e32f3046343e13e620377fd2f3f69f17e227f8573d9ab` |
+| [Host132915of915 current826source](../results/HOST_NETWORK_TESTS_132.json) | PASS | 252 | `9e1af2a3ce96b4317d9e919f1d15a36d4c0903ff163d778c39ba6591fc5dc97c` |
+| [Current826source DMA isolation archive](../results/dma_quarantine_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 624972 | `def940a1853d5dcd6ac799b28fd0cac1c61698ea07375a5f43624e71bbc46e8b` |
+| [Shared DMA isolation scope audit](../results/DMA_QUARANTINE_FINAL_AUDIT_001.json) | PASS_DMA_ISOLATION_GATES_AND_HALT_OBSERVATION_HOST_FAKE_A53_PARTIAL | 159768 | `dd775020d1558a2d813026ad78519e557e64eddffff92e4849612a6d13af8fbc` |

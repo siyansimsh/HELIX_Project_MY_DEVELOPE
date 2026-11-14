@@ -2637,3 +2637,33 @@
 2026-11-14T23:20:35.912282+08:00 [20261114T232035_1b6a9ce2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC（Live Video/RF/RD）：PF guard與mixed fault整合。；驗證索引 870 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T232035_1b6a9ce2/CHECKPOINT.json
 
 2026-11-14T23:26:47.213015+08:00 [20261114T232647_67aff802] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T232647_67aff802/CHECKPOINT.json；PFS1 twelve RTL scenarios=PASS；IRQ first guard twelve C cases and one A53 object=PASS_PLATFORM_GUARD_IRQ_FIRST_SAVED_RTL_BANK_HOST_FAKES_A53_OBJECT_ONLY；Ten PASS fulltops and original failures retained=TEN_PASS_FULLTOPS_WITH_ORIGINAL_FAILURES_PRESERVED；PFS normal fresh mixed DMA FFT MAC=PASS；UDP stopped PS IRQ first C stop before bank=PASS；Host130892of892 current818source=PASS；Host130 gated matching terminal=PASS；Current818source platform guard archive=PINNED；其餘 1 筆見本世代 checkpoint
+
+2026-11-14T23:28:09.225959+08:00 [20261114T232809_531070b9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T232809_531070b9/CHECKPOINT.json
+
+2026-11-14T23:28:09.461844+08:00 [20261114T232809_70435a80] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T232809_70435a80/CHECKPOINT.json
+
+2026-11-14T23:39:31.746341+08:00 [20261114T233931_c474875d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T233931_c474875d/CHECKPOINT.json
+
+2026-11-14T23:39:38.025980+08:00 [20261114T233938_64e07abb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T233938_64e07abb/CHECKPOINT.json
+
+2026-11-14T23:39:39.714244+08:00 [20261114T233939_87d50acb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T233939_87d50acb/CHECKPOINT.json
+
+2026-11-14T23:39:53.181573+08:00 [20261114T233953_c8eb3e0d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T233953_c8eb3e0d/CHECKPOINT.json
+
+2026-11-14T23:40:04.704352+08:00 [20261114T234004_90351ce8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234004_90351ce8/CHECKPOINT.json
+
+2026-11-14T23:40:05.284671+08:00 [20261114T234005_d79641d1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234005_d79641d1/CHECKPOINT.json
+
+2026-11-14T23:40:53.269239+08:00 [20261114T234053_b938d2cb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234053_b938d2cb/CHECKPOINT.json
+
+2026-11-14T23:41:03.991341+08:00 [20261114T234103_81013707] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234103_81013707/CHECKPOINT.json
+
+2026-11-14T23:41:05.338586+08:00 [20261114T234105_030756ec] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234105_030756ec/CHECKPOINT.json
+
+2026-11-14T23:43:35.673520+08:00 [20261114T234335_17b44d45] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234335_17b44d45/CHECKPOINT.json
+
+2026-11-14T23:43:46.691253+08:00 [20261114T234346_f2bd16fa] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234346_f2bd16fa/CHECKPOINT.json
+
+2026-11-14T23:43:48.023592+08:00 [20261114T234348_dc90b1d2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：IRQ-first guard離線已通；接續quiescence/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 879 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T234348_dc90b1d2/CHECKPOINT.json
+
+2026-11-14T23:47:18.641813+08:00 [20261114T234718_296f2c2e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：共用DMA隔離層19C/Host915通；接續guard排程/真實backend模型/handler/SoC/firmware，Live Video/RF/RD待驗。；驗證索引 887 筆，新增/變更 8、移除 0。完整清單：../state/generations/20261114T234718_296f2c2e/CHECKPOINT.json；Original sendUDPcmd bulk ACK and shared reset audit=AUDITED_NOT_EXECUTED；Shared DMA gates19C twoA53 partial native004=PASS_DMA_QUARANTINE_RETAINED_HMS_FAKE_REGISTERS_A53_PARTIAL_ONLY；Both channels two sweeps halt keeps buffers isolated=PASS_CONSTRUCTED_BOTH_CHANNEL_HALT_GATES_REMAIN_CLOSED；Actual HMS completed prefix preserved pending not credited=PASS_ACTUAL_RETAINED_HMS_PREFIX_NOT_PENDING；QA publishing scope deviation retained and corrected=DETECTED_QA_REWRITE_BY_GENERAL_HOST_REGRESSION；Host132915of915 current826source=PASS；Current826source DMA isolation archive=PINNED；Shared DMA isolation scope audit=PASS_DMA_ISOLATION_GATES_AND_HALT_OBSERVATION_HOST_FAKE_A53_PARTIAL

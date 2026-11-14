@@ -72,3 +72,5 @@ Case08_001使用固定16個PS edge後檢查IRQ，當時IRQ尚未到，外層FAIL
 先完成受控原handler reply adapter與硬體DMA halt／quiescence的buffer契約，再接正式SoC CSR/base、GIC／deferred handler／CPU abort、保留DDR／MMU／cache與完整BSP/startup/main/linker。新完整top的OOC／RAM／INIT／CDC／reset／I/O／PNR仍待驗證。
 
 Reference ETH DMA stream保持UDP `phy_tx_clk`，AXI-Lite才`pl_clk0`；HPM1既有25targets與SM M03／B000A000保持，B0020000未配置。Current BOOT/session UNKNOWN，原P3開檔額度0。Physical25ms、長時多grid、fresh CRC/JPEG、真實camera、continuous RF video與相干fan RD未驗收。板卡／部署／RF／接線操作須當次明確授權，整體目標保持ACTIVE。
+
+後續[DMA_QUARANTINE](DMA_QUARANTINE.md)新增同actor RX/TX backend操作gate與雙側RS/Halted觀察；19C／2A53／Host915通過。此停止器尚未接入本文件fresh RTL fault top／IRQ guard排程，不能將本文件的IRQ-first軟體stop升級為硬體quiescence。

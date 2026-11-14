@@ -109,3 +109,5 @@
 [共用PS mixed supervisor](PS_MIXED_SUPERVISOR.md)：HPR/HMS/HDTX/HMW/HWE/LWE單actor已完成fresh9回覆／97440B／24FCS，control6/7/8對globalTX7/8/9。22native（19Host fake owner/fault＋3保存CSR元件重播）、2A53 objects，Host875/875；接續platform fault bank/IRQ→同actor stop與fulltop fault matrix、受控handler adapter／硬體DMA quiescence，再完成SoC/BSP/firmware/physical。
 
 [PS fault CSR／C guard](PLATFORM_GUARD.md)：PFS1與14word held bank／nonce、IRQ先stop後收bank已接mixed頂層，UDP停止仍由PS clock推進CSR；12RTL/12C/1A53 object、9fresh fault及1normal full-grid通過，Host892/892。Case08舊固定等待窗FAIL保持，新bounded等待實測20PSedges，未改RTL/C或重跑已通case。接續受控handler／硬體DMA halt-quiescence，SoC/base/GIC/BSP/firmware與OOC/physical仍待。
+
+DMA隔離階段：見[DMA_QUARANTINE.md](DMA_QUARANTINE.md)。完成真實HMS/owner gate與建構CR/SR的19個C情境、2A53物件及partial、Host132915/915；實際MMIO/AXI停止與RF_STOP仍未驗。下一步整合IRQ guard排程、真實backend受控寄存器模型、handler分階段SSB/ACK契約，再接SoC/BSP/firmware與physical。
