@@ -1919,3 +1919,17 @@ Reference common-clock single ETH DMA/C/fullFFT/MAC:24current sync/async units;9
 | [Host127 gated process and matching terminal source evidence](../results/ps_dma_bridge_validation_001/full/RECEIPT.json) | PASS | 1429 | `826fbac6abf1d15ea2a3a02e18926b83c319271e338b0a5699fe57847e181f9b` |
 | [Current785source single DMA bridge archive](../results/ps_dma_bridge_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 591972 | `4dfa83a15d9ca91f65880625dc15ce4289fcf372870f179fb0434783751e6069` |
 | [Single DMA common clock C FFT MAC final scope audit](../results/PS_DMA_BRIDGE_FINAL_AUDIT_001.json) | PASS_REFERENCE_COMMON_CLOCK_SINGLE_DMA_C_FFT_MAC_PLATFORM_PENDING | 127678 | `c1788daca5d06dc8817290ea3c58edca74ed5f23ada0fc8914dafa89c5b7a834` |
+
+Legacy origin-specific MAC completion:16RTL scenarios/8C tests, one A53 object; fulltop same-run LWE CSR bank/RX6/TX6/valuecafe0005, lane1 four frames but one PS completion. Same one-DMA HPR/HWE/full81VHDL FFT97440B tap match/24FCS8,4,12. Two fulltop attempts, one compile failure/no actor or FFT, one simulation complete. Host128848/848/current798/execution unit793/native795/full797. Formal mixed supervisor/base/GIC/BSP/firmware/physical pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Sixteen current legacy origin queue and LWE RTL scenarios](../results/legacy_event_units_003/RECEIPT.json) | PASS | 8555 | `c3285708a990818ec49af52c0c63589af59a03a994a07c3cc06943ea90ed52e7` |
+| [Legacy C consumer eight saved RTL bank cases and one A53 object](../results/legacy_wire_native_001/RECEIPT.json) | PASS_LWE_C_CONSUMER_SAVED_RTL_BANKS_A53_OBJECT_ONLY | 22128 | `f4cbec0c67fac0bc426d77cc7d28038cec73c33035f5216ec38d1ab267d94043` |
+| [Fresh LWE CSR C single DMA full FFT one MAC](../results/legacy_event_full_002/RECEIPT.json) | PASS | 382068 | `b7e6fc3be28a7308d7b86b9ac3b3f15ef99701af0dfd64eac46169326af0f572` |
+| [Same transaction legacy ticket bank immutable readback and C ACK](../results/legacy_event_full_002/LEGACY_WIRE_C_QA.json) | PASS_FRESH_LWE_ORIGIN_TICKET_BANK_BEFORE_HPR_ACK | 119844 | `fe31e16f52ba978ea4bfeb3f7bb7d1c63cf06c10bba22f486d06001a881b1a5d` |
+| [LWE compile failures earlier PASS and current execution scopes preserved](../results/legacy_completion_validation_001/EXECUTION_HISTORY_INDEX.json) | ORIGINAL_FAILURES_AND_EARLIER_PASS_RETAINED | 1821 | `e93c89c153286707506704704d77e3940add7460ae2ab67fc3e634d40b48b2be` |
+| [Host128848of848 current798source](../results/HOST_NETWORK_TESTS_128.json) | PASS | 252 | `17ab84c84a82319abebf980dfc02a8defd4b0a6baf85651c15b93410908d6ca3` |
+| [Host128 gated process matching terminal source evidence](../results/legacy_completion_validation_001/full/RECEIPT.json) | PASS | 1449 | `242fc62309dbccf8250c8fb6763bf74f0b2b6206c918df641dd1e265162349b7` |
+| [Current798source LWE completion archive](../results/legacy_completion_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 605411 | `e2a7d322772d7b993b7aa252804afc5f50dbef9bb5a607acb9a3e4f5cb609346` |
+| [LWE origin queue C full FFT MAC final scope audit](../results/LEGACY_COMPLETION_FINAL_AUDIT_001.json) | PASS_ORIGIN_SPECIFIC_LWE_C_FULL_DMA_FFT_MAC_PLATFORM_PENDING | 129521 | `a8225458c91f4a35992c7edf76ce3a810a01d0e677f0688d58e892d63b637438` |

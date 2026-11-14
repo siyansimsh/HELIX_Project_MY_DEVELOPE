@@ -103,3 +103,5 @@
 [單一PS RX owner分派](PS_RX_DISPATCH.md)完成HRE／ASCII共用接收buffer的C候選：5筆實收19/96/127/15/96、reply4/96/4/0/4，HRE序號獨立；截短tail／reply ownership／failed completion等12情境通過。Host830/830，新A53兩object與保留11 partial link。PL合流、回覆route／CDC與正式deadline／BSP／firmware／physical仍未驗收。
 
 [單一ETH DMA路徑](PS_DMA_BRIDGE.md)已在reference共同stream clock下整合HRE/ASCII合流、單RX C owner、MM2S HRT/4byte分流；24units、同次完整FFT97440B與24FCS/prefix8,4,12已通。PS AXI控制clock仍分開，不額外替reference同域資料加CDC。Formal supervisor/BSP/CSR/GIC/firmware/physical仍待，初期FAIL與async保存資料分析分開留存。
+
+[Legacy逐筆MAC完成來源](LEGACY_COMPLETION.md)：LWE1／被動origin queue／C consumer已通16units、8C測試與完整reference-clock單DMA／FFT／MAC頂層；lane1完成4包中PS ticket6只有1包，非總數或時間戳配對。Host848/848，一個A53 object、未link firmware。接續HPR＋HDS deadline／HDTX owner＋HWE／LWE正式mixed supervisor，再完成CSR base／GIC／BSP／physical。

@@ -2479,3 +2479,45 @@
 2026-11-14T21:30:10.855514+08:00 [20261114T213010_42dc30c3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：整包admission與單RX HRE/ASCII C分派已通；接續PL單DMA合流/回覆路由/CDC、正式SoC/BSP supervisor、firmware與physical整合；驗證索引 841 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T213010_42dc30c3/CHECKPOINT.json
 
 2026-11-14T21:34:30.423352+08:00 [20261114T213430_b8d46f97] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261114T213430_b8d46f97/CHECKPOINT.json；Twentyfour common and asynchronous DMA stream unit scenarios=PASS；Reference common stream clock single DMA C full FFT one MAC=PASS；Reference ETH DMA stream UDP clock AXI Lite clock separation=REFERENCE_ETH_DMA_STREAM_UDP_COMMON_CLOCK_AXI_LITE_SEPARATE；All failed and earlier execution scope receipts retained=RETAINED_ALL_PRIOR_SCOPE_AND_TERMINAL_RESULTS；Twenty completed RTL units outer marker failure analysis no rerun=PASS_TWENTY_COMPLETED_RTL_UNITS_OUTER_MARKER_FAILURE_RETAINED；Saved constructed asynchronous DMA full grid review outer FAILED retained=PASS_SAVED_ASYNC_DATA_OUTER_FAILED_RETAINED；Same run single HPR RX owner nine fresh DMA transfers and HWE=PASS_SINGLE_RX_C_AND_REAL_HWE_MAC_EVENTS；Host127835of835 current785source prepost=PASS；其餘 3 筆見本世代 checkpoint
+
+2026-11-14T21:35:54.091165+08:00 [20261114T213554_80eb9db4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T213554_80eb9db4/CHECKPOINT.json
+
+2026-11-14T21:35:54.333715+08:00 [20261114T213554_37fb35a3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T213554_37fb35a3/CHECKPOINT.json
+
+2026-11-14T21:42:38.556766+08:00 [20261114T214238_a14eb03b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214238_a14eb03b/CHECKPOINT.json
+
+2026-11-14T21:42:49.778331+08:00 [20261114T214249_d103e1d0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214249_d103e1d0/CHECKPOINT.json
+
+2026-11-14T21:42:50.426188+08:00 [20261114T214250_ebc6ee60] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214250_ebc6ee60/CHECKPOINT.json
+
+2026-11-14T21:44:48.712910+08:00 [20261114T214448_93099c7e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214448_93099c7e/CHECKPOINT.json
+
+2026-11-14T21:45:01.460871+08:00 [20261114T214501_8e77686f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214501_8e77686f/CHECKPOINT.json
+
+2026-11-14T21:45:01.993951+08:00 [20261114T214501_f4d1616f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214501_f4d1616f/CHECKPOINT.json
+
+2026-11-14T21:48:05.491130+08:00 [20261114T214805_7b8bccdd] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214805_7b8bccdd/CHECKPOINT.json
+
+2026-11-14T21:48:19.435482+08:00 [20261114T214819_a46cd661] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214819_a46cd661/CHECKPOINT.json
+
+2026-11-14T21:48:19.981910+08:00 [20261114T214819_c63b60d5] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T214819_c63b60d5/CHECKPOINT.json
+
+2026-11-14T21:50:37.424956+08:00 [20261114T215037_9a30c3a4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T215037_9a30c3a4/CHECKPOINT.json
+
+2026-11-14T21:50:48.695862+08:00 [20261114T215048_a00e4437] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T215048_a00e4437/CHECKPOINT.json
+
+2026-11-14T21:50:49.238544+08:00 [20261114T215049_e82d2168] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T215049_e82d2168/CHECKPOINT.json
+
+2026-11-14T21:54:06.408267+08:00 [20261114T215406_75038ce0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T215406_75038ce0/CHECKPOINT.json
+
+2026-11-14T21:54:31.935420+08:00 [20261114T215431_12a6c5fb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T215431_12a6c5fb/CHECKPOINT.json
+
+2026-11-14T21:54:32.511869+08:00 [20261114T215432_748dd811] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T215432_748dd811/CHECKPOINT.json
+
+2026-11-14T21:55:32.618920+08:00 [20261114T215532_e65752e2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T215532_e65752e2/CHECKPOINT.json
+
+2026-11-14T22:01:12.578131+08:00 [20261114T220112_92479def] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T220112_92479def/CHECKPOINT.json
+
+2026-11-14T22:01:13.126497+08:00 [20261114T220113_7afbfe58] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合；驗證索引 852 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T220113_7afbfe58/CHECKPOINT.json
+
+2026-11-14T22:06:34.780729+08:00 [20261114T220634_13b93bdd] ACTIVE：Exact4.900GHz/30kHz連續SISO ISAC持續開發：單DMA/HPR/fullFFT/MAC與LWE逐筆完成離線已通；接續正式mixed supervisor、SoC/BSP/firmware與physical，Live Video/RF視覺化/相干RD仍待驗收；驗證索引 861 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T220634_13b93bdd/CHECKPOINT.json；Sixteen current legacy origin queue and LWE RTL scenarios=PASS；Legacy C consumer eight saved RTL bank cases and one A53 object=PASS_LWE_C_CONSUMER_SAVED_RTL_BANKS_A53_OBJECT_ONLY；Fresh LWE CSR C single DMA full FFT one MAC=PASS；Same transaction legacy ticket bank immutable readback and C ACK=PASS_FRESH_LWE_ORIGIN_TICKET_BANK_BEFORE_HPR_ACK；LWE compile failures earlier PASS and current execution scopes preserved=ORIGINAL_FAILURES_AND_EARLIER_PASS_RETAINED；Host128848of848 current798source=PASS；Host128 gated process matching terminal source evidence=PASS；Current798source LWE completion archive=PINNED；其餘 1 筆見本世代 checkpoint

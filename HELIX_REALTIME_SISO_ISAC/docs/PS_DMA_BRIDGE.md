@@ -58,3 +58,5 @@ Host127完整835/835 PASS，新增5項artifact核對。本批unit／fulltop執�
 原P3開檔額度0，本階段未再開啟。新板卡、部署、RF或接線操作須當次授權。整體目標保持 **ACTIVE**。
 
 收據：[24 units](../results/ps_dma_bridge_validation_001/ACCEPTED_UNITS.json)、[reference fulltop](../results/ps_dma_bridge_validation_001/ACCEPTED_DMA.json)、[scope audit](../results/PS_DMA_BRIDGE_FINAL_AUDIT_001.json)、[本機恢復核對](../results/PS_DMA_BRIDGE_RECOVERY_001.json)。
+
+後續[Legacy逐筆MAC完成來源](LEGACY_COMPLETION.md)已在新`ps_dma_completion_island`加入LWE1與被動origin queue，完成16units、8C測試與同次完整FFT／單MAC驗證。獨立legacy完成CSR的離線producer／consumer已通；本文件記錄的原DMA階段與失敗歷史保持。正式mixed supervisor、實體base／GIC／BSP／firmware與physical資格仍待完成。

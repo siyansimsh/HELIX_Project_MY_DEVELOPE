@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T21:34:30.423352+08:00；狀態：**ACTIVE**；generation：`20261114T213430_b8d46f97`。
+更新：2026-11-14T22:06:34.780729+08:00；狀態：**ACTIVE**；generation：`20261114T220634_13b93bdd`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reference共同clock的單DMA/HPR/fullFFT/單MAC已通；接續正式mixed supervisor/完成CSR、SoC/BSP/firmware與physical整合
+目前目標：Exact4.900GHz/30kHz連續SISO ISAC持續開發：單DMA/HPR/fullFFT/MAC與LWE逐筆完成離線已通；接續正式mixed supervisor、SoC/BSP/firmware與physical，Live Video/RF視覺化/相干RD仍待驗收
 
 已完成：
 
@@ -442,6 +442,8 @@
 - 單RX owner HRE/ASCII C候選完成：同一hdrx_owner的5transfers實收19/96/127/15/96、reply4/96/4/0/4，HRE sequence獨立，ASCII callbacks在LEASED，reply持有期間禁止arm/init。截短ASCII7/HRE95帶完整舊tail仍拒絕，錯HRE不fallback，錯lease/failed completion/stop失敗pending HCT一次且無成功額度，callback取消/重入不發布。10native情境＋新增2ownership回歸均通，Host126830/830/current776；同C binary/A53 bytes保持。A53新增dispatcher/parser2objects＋保留11，partial13objects/9undefined symbols，非firmware；HCT/HDS/RXbackend/ASCII原sources未改。001 optional gcc.real preflight FAIL無compile、002 original+fault HCT重複符號link FAIL無native tests，原收據保留，003通過。Actual RTL仍分開HRE/ASCII與HRT/ASCII回覆ports，PL單DMA合流/route/CDC及正式supervisor/BSP未整合；MAC完成constructed，裝置/DMA/cache全Host fakes。Shared80/歷史6/protected3/三binary/license/P3/BSP/23posthash保持；新XSim/FFT/synth/CRC/P3/板卡/RF0，formalSoC/physical/continuous仍ACTIVE。
 - 單RX HRE/ASCII dispatcher以本機commit 0c5face853fc2222ce6d1f273239fbdfe5c4df4e保存15個child檔案，無push。776source/Host830/目前12個C情境／原native10，混合5transfers共用RX owner，HRE序號與reply使用權獨立；A53新增2＋保留11/9undefined partial非firmware。PL合流/回覆route/CDC、HDS/wire/fault/BSP/physical仍未整合；本輪XSim/FFT/板卡/RF0，continuous目標ACTIVE。
 - 單DMA PL/C/fullFFT/MAC整合完成有界推進：reference BD證實ETH DMA stream與UDP同phy_tx_clk，AXI-Lite才pl_clk0；新top預設DMA_ASYNC0同步FIFO，不額外新增reference資料CDC。單S2MM/MM2S與同HPR owner9transfers=HRE96×5/ASCII19/HRE96×3，HRE sequence獨立，HRT8/ASCII1。8fresh HRC/HRE/C/HRT、每筆HWE24word readback先於MM2S、actual MAC event後HPR完成與ACK；同top81VHDL FFT97440B同tap/24FCS8,4,12且C重疊。24sync/async units通；local router fault未關MM2S READY修正，保留原FAIL；unit001宣告/002static task/003實際fault/004marker FAIL與005早期PASS/006目前PASS分開。Full001舊ACK觀察器、002完成async資料但退出流程、003READY上升沿競態實收88被C拒絕，原FAIL保持；004 reference共同clock完整PASS。4次fulltop invocations/receipt FFT旗標4，完整model grids2（async002失敗外層＋reference004通過），另兩次輸入0；保存資料分析不重跑。Current785/執行784/Host835/1430terminal/owned0，shared80/歷史6/protected3/4既有binaries/license/P3/BSP/23posthash不改，無新C/A53/IP/synth/CRC/板卡/RF。Formal supervisor/legacy完成CSR/BSP/firmware/physical/continuous仍ACTIVE。
+- 單ETH DMA／reference共同stream clock／retained HPR/fullFFT/單MAC以本機commit 9ff48c95221296db2a05df3f1b9f1fbb333d7092保存20個child檔案，無push。785source/Host835/24units、9DMA frames/8HRT/1ASCII/97440B同tap/24FCS8,4,12。Reference ETH DMA stream=phy_tx_clk、AXI-Lite=pl_clk0，不額外加dataCDC；4次fulltop invocation實際完整grid2分scope，原FAIL保持。正式mixed supervisor/legacy完成CSR/BSP/firmware/physical/continuous仍ACTIVE；本輪板卡/RF0。
+- Legacy完成來源離線整合完成：新origin queue按實際lane1入列來源/原MAC TERM順序配對PS ticket，非總完成數或時間戳；LWE1 immutable RX/TX/value先讀回再MM2S，32word frozen bank→C→HPR finish→LWE ACK。完整top同lane4包僅PS1/ticket6/tx6/valuecafe0005/retired1，8HRT保留原HWE，同HPR9DMAframes/full81VHDL FFT97440B同tap/24FCS8,4,12且C重疊。16現版RTL情境+8C測試/相同value RX6TX6及RX9TX8/ACK讀回不確定永久fault；C library1與A53 object1，未firmware link。Unit001宣告compile FAIL/002早期PASS/003現版PASS保留，full001 fixture宣告compileFAIL無actor/FFT，002完整PASS：2attempts/1simulation/1完整modelgrid。Host128848/848/current798/unit793/native795/full797封存；1462registry terminal/owned0；shared80/歷史6/protected3/4既有binaries/license/P3/BSP/23posthash保持，無新IP/synth/CRC/P3開檔/板卡/RF。Legacy正常IRQ僅UDP/base/GIC未整合，formal mixed supervisor/HDS deadline/HDTX owner/BSP/firmware/newtop fault及physical/continuous仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1297,6 +1299,15 @@
 - Host127 gated process and matching terminal source evidence：PASS；`results/ps_dma_bridge_validation_001/full/RECEIPT.json`
 - Current785source single DMA bridge archive：PINNED；`results/ps_dma_bridge_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Single DMA common clock C FFT MAC final scope audit：PASS_REFERENCE_COMMON_CLOCK_SINGLE_DMA_C_FFT_MAC_PLATFORM_PENDING；`results/PS_DMA_BRIDGE_FINAL_AUDIT_001.json`
+- Sixteen current legacy origin queue and LWE RTL scenarios：PASS；`results/legacy_event_units_003/RECEIPT.json`
+- Legacy C consumer eight saved RTL bank cases and one A53 object：PASS_LWE_C_CONSUMER_SAVED_RTL_BANKS_A53_OBJECT_ONLY；`results/legacy_wire_native_001/RECEIPT.json`
+- Fresh LWE CSR C single DMA full FFT one MAC：PASS；`results/legacy_event_full_002/RECEIPT.json`
+- Same transaction legacy ticket bank immutable readback and C ACK：PASS_FRESH_LWE_ORIGIN_TICKET_BANK_BEFORE_HPR_ACK；`results/legacy_event_full_002/LEGACY_WIRE_C_QA.json`
+- LWE compile failures earlier PASS and current execution scopes preserved：ORIGINAL_FAILURES_AND_EARLIER_PASS_RETAINED；`results/legacy_completion_validation_001/EXECUTION_HISTORY_INDEX.json`
+- Host128848of848 current798source：PASS；`results/HOST_NETWORK_TESTS_128.json`
+- Host128 gated process matching terminal source evidence：PASS；`results/legacy_completion_validation_001/full/RECEIPT.json`
+- Current798source LWE completion archive：PINNED；`results/legacy_completion_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- LWE origin queue C full FFT MAC final scope audit：PASS_ORIGIN_SPECIFIC_LWE_C_FULL_DMA_FFT_MAC_PLATFORM_PENDING；`results/LEGACY_COMPLETION_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1360,9 +1371,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- Reference共同DMA stream clock下的單S2MM/MM2S與同HPR owner/fullFFT/單MAC已通：9transfers/8HRT/1ASCII/97440B/24FCS8,4,12，24units。仍非正式HDS/deadline/TX owner/legacy完成CSR/DMA halt/cache/MMU/GIC/BSP/firmware，newtop完整fault/OOC/CDC/PNR與physical未驗。
+- 單DMA同HPR/fullFFT/MAC與獨立legacy完成producer/consumer離線已通：LWE exact RX/TX/value/32word bank、16units/8C/同次97440B及24FCS。正式mixed supervisor/HDS deadline/HDTX owner/受控sendUDPcmd/DMA halt/cache/MMU/GIC/base/BSP/firmware，以及newtop完整fault/OOC/CDC/PNR/physical仍待完成。
 
-下一個安全動作：接續reference共同DMA stream clock的正式mixed supervisor：HPR接bounded deadline/TX owner、HRT與legacy4byte各自可核對的MAC completion/CSR、fault/stop與受控handler reply adapter；補新top fault matrix，再做OOC/RAM/INIT/CDC/PNR與BSP/firmware/GIC/保留DDR。保留HPM1既有25targets/M03與ETH DMA clock，原P3不再開檔；板卡/RF須當次授權。
+下一個安全動作：整合正式mixed supervisor：同HPR RX owner接HDS bounded deadline/HDTX global TX owner；HRT採HWE、4byte採LWE，明確保留RX ticket/control sequence/global TX sequence差異，完成fault/stop與受控原handler reply adapter及DMA quiescence。接續新top fault matrix、SoC base/GIC/BSP/完整firmware與OOC/RAM/INIT/CDC/PNR。原P3不再開檔；板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
