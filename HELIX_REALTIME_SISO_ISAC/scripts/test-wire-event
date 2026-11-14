@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""New HRT CSR, actual digital MAC and C snapshot consumer; no board or RF."""
+import time
+started_ns=time.monotonic_ns()
+import argparse
+from pathlib import Path
+import sys
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.transport.wire_event_validation import run
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root',type=Path,required=True)
+p.add_argument('--standby-before-archive',action='store_true')
+a=p.parse_args();run(a.root,entry=Path(__file__),started_ns=started_ns,standby=a.standby_before_archive)

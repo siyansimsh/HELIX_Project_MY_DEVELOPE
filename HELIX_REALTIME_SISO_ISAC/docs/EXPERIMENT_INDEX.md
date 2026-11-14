@@ -1607,3 +1607,20 @@ Native15 fake-hook checks; DMA IOC is separate from exact MAC lifetime/sequence 
 | [Current649source complete duplex integration archive](../results/dma_duplex_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 485478 | `1bac548a20be42d9198888b7607e3df06ba0725c386897beaaf93b7f2c0ad3cc` |
 | [Duplex selected execution and old results distinction](../results/dma_duplex_validation_001/ACCEPTED_EXECUTIONS.json) | PASS_DUPLEX_C_AND_A53_PARTIAL_LIVE_RELOCATION_CLOSURE | 3037 | `67f670bf75a79169d29f75a7014749446f08bb771f42103df586694cef3fbb07` |
 | [Duplex final source history processes BSP and link audit](../results/DMA_DUPLEX_FINAL_AUDIT_001.json) | PASS_C_DUPLEX_OWNERSHIP_A53_CLOSURE_PHYSICAL_UNQUALIFIED | 103062 | `09882239299a884b47caf8b44118aa61d3901a92db9bdfcd71c293f6d73a5d91` |
+
+## HRT v2 exact-packet wire-event CSR / original MAC / C consumer
+
+V1 historical;v2 commit/readback96B and gate every beat,14units/3MACcases/1event2faults, payload lastword mismatch fenced after88B/0wire/no fakeIOC. C reads same-run CSR; DMA/cache/clock fake and AXM replies saved. RealBSP2objects/104relocations/raw-live0/84globals ET_REL only. Host108697/697/source661/1016terminal. [Details](HRT_WIRE_EVENT_CSR.md).
+
+| Evidence | Scope/status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Historical v1 sequence-only CSR prototype PASS superseded not current v2](../results/wire_event_001/RECEIPT.json) | PASS | 541117 | `944c38aae41366ee462caa5df2d9800b83a7f99f08525e7ce04f42c465bb99ec` |
+| [Current v2 committed96byte CSR originalMAC C execution](../results/wire_event_002/RECEIPT.json) | PASS | 541119 | `43a82b3e2012260fcc81b8ff1e55cf18053105fdbeba5b116260751cd648904b` |
+| [Same-run exact event one success two faults fakeDMA savedAXI disclosed](../results/wire_event_002/WIRE_EVENT_NATIVE_QA.json) | PASS_FRESH_C_CSR_TO_SAME_MAC_HRT_EVENT | 340951 | `86317577ea1699021276ce534c70004ac9c37efe7b57e71f51d86ef74fa994a4` |
+| [Fourteen CSR units three MAC cases payload mismatch beforeLAST fence](../results/wire_event_002/WIRE_EVENT_QA.json) | PASS_SAME_RUN_HRT_CSR_ORIGINAL_MAC_C_EVENT | 6222 | `f538e82e99e1c425292748bab53216e75420d7c420a0c006f3d8cc8d8eb51dfc` |
+| [RealBSP two event/MMIO A53 objects partial104relocations raw/live0](../results/wire_event_002/A53_WIRE_EVENT_QA.json) | PASS_REAL_BSP_EVENT_SOURCE_MMIO_OBJECTS_PARTIAL_ONLY | 17362 | `182966559ea69db18a0d5f8762ee8c449f7b9d0e78387db0306f3711f200bda2` |
+| [One symbol query corrected against73 actual prior globals plus11 APIs](../results/wire_event_validation_001/link_symbols_001/RECEIPT.json) | PASS_ALL_PRIOR_GLOBALS_AND_EVENT_APIS_PRESERVED | 4733 | `b11feac577f87d26cb047990bca4d73f036db6920601a6205e1457c1bb63bede` |
+| [Host108 current661source697of697 matching wait](../results/HOST_NETWORK_TESTS_108.json) | PASS | 252 | `837ae9b4baeacf2dcf4adef86c178c9b9630e14ddb5bc22d55997ee0fb621af4` |
+| [Current661source exact-packet event integration archive](../results/wire_event_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 494707 | `1757071b20480a49576b53ca7d340c961be6a77a692a38b0aecc73ce89409e17` |
+| [V1 historical versus selected v2 event phase bindings](../results/wire_event_validation_001/ACCEPTED_PHASE.json) | PASS_V2_COMMITTED_HRT_ORIGINAL_MAC_CSR_C_EVENT | 2207 | `9b6bfac4a18d89e7963c8ce9d4889aec02bdd038527b117568a4db759433bf5d` |
+| [Wire-event final source history MAC C CSR and A53 audit](../results/WIRE_EVENT_FINAL_AUDIT_001.json) | PASS_V2_PACKET_BOUND_DIGITAL_MAC_CSR_C_EVENT_PHYSICAL_UNQUALIFIED | 104992 | `7cb9f2501ce84b2f1d87f6c648fe91e95c6e477335a8271be4cbfdd5faebc519` |
