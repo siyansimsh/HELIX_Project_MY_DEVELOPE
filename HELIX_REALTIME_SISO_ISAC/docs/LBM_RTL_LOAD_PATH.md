@@ -54,3 +54,7 @@ Live Video／camera／相干RD與長時實體連續性仍待驗；原P3額度0�
 結果入口：`results/lbm_rtl_validation_001/RUN_INDEX.json`、
 `COPY_SOURCE_REVIEW.json`、`WIRE_FCS_AUDIT.json`、
 `results/LBM_RTL_FINAL_AUDIT_001.json`。
+
+## 後續 I/Q element formatter
+
+[LBM_SAMPLE_PATH.md](LBM_SAMPLE_PATH.md) 記錄 raw256 到 SSR2 I/Q elements 的候選契約與同 SDK/HSC 聯跑。raw transport 的 partial KEEP 資格與有效 I/Q profile 分開；完整 grid/OFDM/upsample、實體與 RF 資格仍待。以新階段 RUN_INDEX／final audit 判讀實際通過情境。

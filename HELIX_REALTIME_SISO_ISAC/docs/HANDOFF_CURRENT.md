@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T04:59:08.420917+08:00；狀態：**ACTIVE**；generation：`20261115T045908_a037865a`。
+更新：2026-11-15T05:27:18.308319+08:00；狀態：**ACTIVE**；generation：`20261115T052718_ba8b12ee`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -476,6 +476,8 @@
 - 新增production HLL非阻塞DMA1/LBM，明確CPU/DMA mapping、pinned256-bit/DRE1/14-bit BTT，每段8192/每poll至多一次SDK submit。Native18含18init拒絕、4032/16400/262144 bytes同、HSC direct C loader三例與8192 prefix取消；stop不reset/不釋放，unsafeCR不writeback、diagnostic不alias driver。current003 A53 object/partial閉合，001/002 source PASS保持。Host1421038、888source；GPIO/clock/cache/device/wire/CSR仍模型，無新RTL/FFT/CRC/synth/板卡/RF；下一freshRTL DMA1/LBM，目標ACTIVE。
 - DMA1/LBM非阻塞SDK loader與HSC Native以本機commit c12b81b8ec4e6415cad548704047e165108d1151保存13檔、無push。current003 Native18含18init拒絕/一A53object、Host1421038；888source/992索引856SHA，舊source001/002 PASS保持。下一freshRTL LBM與實體GPIO/SoC/firmware/physical/RF，目標ACTIVE。
 - 同HSC/SDK0/SDK1與fresh MAC/CSR/candidate LBM四例通：4032/16400/262144載入與兩loop bytes一致，KEEP/TLAST保持；cancel RTL accepted9216但IOC completed8192、gates0/loop0，原upload保留。參考FIFO僅8192bytes，獨立候選262144bytes，READY/VALID同步LOAD/reset遮罩與同步START；原mem/mux/sync僅rename copies。IP003與RTL003-006通，IP001/002與RTL001/002 FAILED保持。Host1431038/895source，無新FFT/CBTB CRC/A53/synth/板卡/RF；raw256尚未接完整modulator，下一樣本/PAYLOAD契約及SoC/physical，目標ACTIVE。
+- 同HSC/SDK0/1與fresh candidate LBM raw path，以本機commit 0dba18b9ed34f54e9091e8f0359115407970ad63保存19檔，無push。895source/Host1431038/1006索引870SHA；4032/16400/262144兩loop與cancel accepted9216 vs IOC8192通，參考8192byte store保留、候選262144。下一完整sample generator/modulator與SoC/firmware/physical/RF，目標ACTIVE。
+- LBM signed I/Q formatter：來源契約分離32byte儲存向量與logical elements；unit十種長度/九負向通，同SDK0/SDK1/HSC/fresh MAC/FIFO三例4032/1008、4032/1004、16416/4100各兩frame逐byte一致，next待loader與每例3FCS通。unit001 marker及integration001 HRT envelope analyzer FAILED保留；case0收據漏列C actor metadata，由實際command/terminal/mappings與execution AST未變核對，不改原收據。Host1441047/902source；無新FFT/CRC/native/A53/IPgen/synth/板卡/RF。完整grid/OFDM/upsample/SoC/firmware/physical仍待，goal ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1485,6 +1487,19 @@
 - Host143 full regression1038：PASS；`results/HOST_NETWORK_TESTS_143.json`
 - LBM RTL exact run index：PASS_SCOPE_INDEX；`results/lbm_rtl_validation_001/RUN_INDEX.json`
 - LBM RTL preserved evidence audit：PASS_RAW_MODELS_ONLY；`results/LBM_RTL_FINAL_AUDIT_001.json`
+- Formatter unit attempt001 marker mismatch：FAILED_RUNNER_MARKER；`results/lbm_sample_units_001/RECEIPT.json`
+- Formatter ten positive nine negative units：PASS_COMPONENT_RTL；`results/lbm_sample_units_002/QA.json`
+- Pinned I/Q storage versus logical profile：PASS_SOURCE_CONTRACT；`results/lbm_samples_validation_001/SOURCE_CONTRACT.json`
+- Sample integration001 HRT envelope analyzer：FAILED_ANALYZER_BOUNDARY；`results/lbm_samples_001/RECEIPT.json`
+- Same SDK HSC FIFO formatter canonical1008：PASS_IQ_ELEMENTS_DEVICE_MODELS；`results/lbm_samples_002/QA.json`
+- Same SDK HSC FIFO formatter partial1004：PASS_IQ_ELEMENTS_DEVICE_MODELS；`results/lbm_samples_003/QA.json`
+- Same SDK HSC FIFO formatter padded4100：PASS_IQ_ELEMENTS_DEVICE_MODELS；`results/lbm_samples_004/QA.json`
+- Next full TX reference source index：REFERENCE_ONLY_NOT_COMPILED；`results/lbm_samples_validation_001/NEXT_TX_SOURCE_INDEX.json`
+- HRT envelope analyzer failure diagnosis：CONFIRMED_SAVED_OUTPUT；`results/lbm_samples_validation_001/INTEGRATION_001_FAILURE_ANALYSIS.json`
+- C actor dispatcher metadata correction：EXECUTION_AST_UNCHANGED_OLD_RECEIPT_PRESERVED；`results/lbm_samples_validation_001/DISPATCHER_METADATA_REVIEW.json`
+- Host144 full1047 regression：PASS；`results/HOST_NETWORK_TESTS_144.json`
+- Formatter SDK joint exact run index：PASS_SCOPE_INDEX；`results/lbm_samples_validation_001/RUN_INDEX.json`
+- LBM I/Q sample path immutable-evidence audit：PASS_MODELS_ONLY；`results/LBM_SAMPLES_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1548,9 +1563,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- 同HSC/SDK0/1 fresh raw LBM四例已驗；完整sample generator/modulator、實體GPIO/coordinator/SoC/firmware/physical/RF仍待。
+- 同SDK/HSC/FIFO的I/Q formatter三例已驗；完整txBuildGrid/OFDM/upsample、profile AXIL/firmware、實體GPIO/coordinator/SoC/physical/RF仍待。
 
-下一個安全動作：讀pinned TX_BLOCK_TOP_v2/TX_BLOCK_AXI_LITE，建立raw256到複數樣本、PAYLOAD_L/rem與KEEP/樣本排列契約，將candidate LBM接完整sample generator/modulator做同SDK/HSC離線聯跑；先canonical及partial profile，再做OOC/CDC/clock-reset/timing、bounded GPIO/coordinator stop、PS AXI/GIC/MMU/startup/main/firmware。保留原TX/P3，不上板/RF。
+下一個安全動作：依NEXT_TX_SOURCE_INDEX展開pinned txBuildGrid子IP與OFDM_MOD/TxUpsample來源，核配置/TKEEP/TSTRB/TLAST/trigger/timer/normalization及30k/full-grid分母，再把canonical1008元素接下游作同SDK/HSC離線聯跑；partial profile不得直接當PHY有效。其後補GPIO/coordinator/SoC/firmware與physical CDC/clock-reset/PNR；原P3額度0，不上板/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

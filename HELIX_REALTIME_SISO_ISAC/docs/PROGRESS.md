@@ -3087,3 +3087,43 @@
 2026-11-15T04:55:18.712123+08:00 [20261115T045518_aed0e46a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：DMA1/LBM非阻塞SDK loader與HSC Native18/A53通；接續fresh RTL LBM、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 992 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T045518_aed0e46a/CHECKPOINT.json
 
 2026-11-15T04:59:08.420917+08:00 [20261115T045908_a037865a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 14、移除 0。完整清單：../state/generations/20261115T045908_a037865a/CHECKPOINT.json；LBM simulation IP generation1=FAILED_OUTPUT_DIRECTORY；LBM simulation IP generation2=FAILED_TCL_FILE_QUERY；LBM simulation IP generation3=PASS_ISOLATED_SIM_IP；LBM fresh RTL attempt1=FAILED_ELAB_DEPENDENCY；LBM fresh RTL attempt2=FAILED_OBSERVATION_TIMEOUT；Fresh HSC SDK0 SDK1 LBM canonical4032=PASS_RAW_RTL_DEVICE_MODELS；Fresh HSC SDK0 SDK1 LBM multipart16400=PASS_RAW_RTL_DEVICE_MODELS；Fresh HSC SDK0 SDK1 LBM full262144=PASS_RAW_RTL_DEVICE_MODELS；其餘 6 筆見本世代 checkpoint
+
+2026-11-15T05:00:25.645900+08:00 [20261115T050025_a6d8b3f9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T050025_a6d8b3f9/CHECKPOINT.json
+
+2026-11-15T05:09:34.626761+08:00 [20261115T050934_d48210b6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T050934_d48210b6/CHECKPOINT.json
+
+2026-11-15T05:09:49.615146+08:00 [20261115T050949_8c5d9253] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T050949_8c5d9253/CHECKPOINT.json
+
+2026-11-15T05:09:50.321563+08:00 [20261115T050950_f9230790] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T050950_f9230790/CHECKPOINT.json
+
+2026-11-15T05:12:30.084291+08:00 [20261115T051230_5c406139] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T051230_5c406139/CHECKPOINT.json
+
+2026-11-15T05:12:42.961123+08:00 [20261115T051242_2ec5f7d0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T051242_2ec5f7d0/CHECKPOINT.json
+
+2026-11-15T05:12:43.651742+08:00 [20261115T051243_27b08e27] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T051243_27b08e27/CHECKPOINT.json
+
+2026-11-15T05:14:41.047270+08:00 [20261115T051441_28771f85] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T051441_28771f85/CHECKPOINT.json
+
+2026-11-15T05:16:49.439381+08:00 [20261115T051649_86cb430e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T051649_86cb430e/CHECKPOINT.json
+
+2026-11-15T05:16:51.081579+08:00 [20261115T051651_52e06793] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T051651_52e06793/CHECKPOINT.json
+
+2026-11-15T05:17:47.007274+08:00 [20261115T051747_0260a4d8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T051747_0260a4d8/CHECKPOINT.json
+
+2026-11-15T05:20:01.890082+08:00 [20261115T052001_d628491f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052001_d628491f/CHECKPOINT.json
+
+2026-11-15T05:20:03.485426+08:00 [20261115T052003_fbab62bc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052003_fbab62bc/CHECKPOINT.json
+
+2026-11-15T05:20:28.994822+08:00 [20261115T052028_261af2b1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052028_261af2b1/CHECKPOINT.json
+
+2026-11-15T05:22:38.161704+08:00 [20261115T052238_6369606e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052238_6369606e/CHECKPOINT.json
+
+2026-11-15T05:22:39.867245+08:00 [20261115T052239_d6f1e3df] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052239_d6f1e3df/CHECKPOINT.json
+
+2026-11-15T05:22:53.443394+08:00 [20261115T052253_a9fcbd7b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052253_a9fcbd7b/CHECKPOINT.json
+
+2026-11-15T05:25:21.366618+08:00 [20261115T052521_4d6b1ce4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052521_4d6b1ce4/CHECKPOINT.json
+
+2026-11-15T05:25:22.556397+08:00 [20261115T052522_5a691195] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052522_5a691195/CHECKPOINT.json
+
+2026-11-15T05:27:18.308319+08:00 [20261115T052718_ba8b12ee] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 13、移除 0。完整清單：../state/generations/20261115T052718_ba8b12ee/CHECKPOINT.json；Formatter unit attempt001 marker mismatch=FAILED_RUNNER_MARKER；Formatter ten positive nine negative units=PASS_COMPONENT_RTL；Pinned I/Q storage versus logical profile=PASS_SOURCE_CONTRACT；Sample integration001 HRT envelope analyzer=FAILED_ANALYZER_BOUNDARY；Same SDK HSC FIFO formatter canonical1008=PASS_IQ_ELEMENTS_DEVICE_MODELS；Same SDK HSC FIFO formatter partial1004=PASS_IQ_ELEMENTS_DEVICE_MODELS；Same SDK HSC FIFO formatter padded4100=PASS_IQ_ELEMENTS_DEVICE_MODELS；Next full TX reference source index=REFERENCE_ONLY_NOT_COMPILED；其餘 5 筆見本世代 checkpoint

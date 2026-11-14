@@ -2067,3 +2067,9 @@ Current003 Native18/18 invalid-init子案例、HSC direct loader／SDK DMA1分�
 IP003獨立3cores與262144byte store；RTL003/004/005/006 canonical4032/16400/full262144/cancel四例，raw loop bytes與KEEP/TLAST，無modulator/physical/RF資格。IP001/002與RTL001/002 FAILED保持。
 `results/lbm_rtl_validation_001/RUN_INDEX.json`、`COPY_SOURCE_REVIEW.json`、`WIRE_FCS_AUDIT.json`；Host1431038與 `results/LBM_RTL_FINAL_AUDIT_001.json`。
 [契約與限制](LBM_RTL_LOAD_PATH.md)。
+
+## LBM I/Q element formatter and same-SDK integration 001
+
+Formatter units002十positive/九negative正式PASS；units001 marker錯誤FAILED保留。Integration001 HRT封套analyzer FAILED、002/003/004對應canonical1008/partial1004/padded4100三例PASS，各兩logical frame逐byte、SDK/HSC/loader/next reply同次核對。002原收據C actor分類false-negative保留，actual actor command/terminal/mappings與metadata-only AST修正另記。
+`results/lbm_samples_validation_001/RUN_INDEX.json`、`SOURCE_CONTRACT.json`、`DISPATCHER_METADATA_REVIEW.json`、`NEXT_TX_SOURCE_INDEX.json`；Host1441047與 `results/LBM_SAMPLES_FINAL_AUDIT_001.json`。
+[格式、契約與限制](LBM_SAMPLE_PATH.md)。尚未完整grid/OFDM/upsample/physical/RF。
