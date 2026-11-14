@@ -1848,3 +1848,24 @@ Platform fault:10guard units +7 full-top reset/stopped-clock lifetimes,14normal 
 | [Host123806of806 current756source prepost](../results/HOST_NETWORK_TESTS_123.json) | PASS | 252 | `dac73bd3ce0df363ab17a653c4b863a5ec57d940cbf02fa2f40abe466432033d` |
 | [Current756source platform fault integration archive](../results/ps_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 565516 | `54227e91314917f1c0f57afef4043fceaf0aff5c632e06de2ff9a9f62f6b1d31` |
 | [Bounded full top fault reset deferred C final scope audit](../results/PS_FAULT_FINAL_AUDIT_001.json) | PASS_BOUNDED_FULL_TOP_FAULT_RESET_DEFERRED_C_PLATFORM_PENDING | 133190 | `1ff29b201e76a2b80c6771153ebd43b1888619ba736c84a8bd047426384e059a` |
+
+Real parser ports / header drop recovery / PS-control reset:7 new fulltop cases,21header drops+7badFCS+7fresh ASCII C replies; four resets and three payload errors fence pending HRT. Case13 fullFFT97440B/normal24FCS8,4,12 then recoveredPS25FCS8,5,12. Partial bad PS words observed before fence; not rollback or realBSP qualification. Reference BD25targets/SM M03 B000A000 only; B0020000 not allocated/BOOT. Native762/current763/Host124812of812.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Observed parser and PS control reset fulltop case7](../results/platform_protocol_case7_001/RECEIPT.json) | PASS | 370100 | `3443c4e135c9ef8b919b4f4863c3f351aa660e93514e3c8a50c928f7845f5946` |
+| [Observed parser and PS control reset fulltop case8](../results/platform_protocol_case8_001/RECEIPT.json) | PASS | 370100 | `7e774ce6548dd152b3dbda0de6bf305ceaa86559d334bfb66e2b257798c2bc57` |
+| [Observed parser and PS control reset fulltop case9](../results/platform_protocol_case9_001/RECEIPT.json) | PASS | 370100 | `79322c0e1ddc354ddef98c201bba18c63e844ab06babf4f28fb40c5493ed0234` |
+| [Observed parser and PS control reset fulltop case10](../results/platform_protocol_case10_001/RECEIPT.json) | PASS | 370356 | `384b95c686f77d6666f8ce933f0e9b9224d915b7bff9d3bd41524bea500b53c5` |
+| [Observed parser and PS control reset fulltop case11](../results/platform_protocol_case11_003/RECEIPT.json) | PASS | 370356 | `0f4e624a272168f0f4b8940746dad859a204fd6a50faddb27d68b81eed2bce29` |
+| [Observed parser and PS control reset fulltop case12](../results/platform_protocol_case12_001/RECEIPT.json) | PASS | 370356 | `22624530d1a4a172f7c8cc262b0aa7a0f3a9bbfc86a9eda79190ea1063ca2100` |
+| [Observed parser and PS control reset fulltop case13](../results/platform_protocol_case13_001/RECEIPT.json) | PASS | 370356 | `780c64472f5b70a55e0b8894affae16fe4909ecc1f3d5b66924a1d8b99727114` |
+| [Protocol001 forward declaration compile failure retained](../results/platform_protocol_case11_001/RECEIPT.json) | FAILED | 367334 | `6bb69bf672fa002284de8650223ee4ec78c9edf3452344c45af093c4fc92c7fe` |
+| [Protocol002 normal-only assertion and secondary C timeout retained](../results/platform_protocol_case11_002/RECEIPT.json) | FAILED | 370165 | `69af5e981a0be0a47bab0c9e772a14072d754532090634b60a2a87b8b57c9c20` |
+| [Exact port observation derivations and unchanged original graph](../results/platform_protocol_validation_001/RTL_DERIVATIONS.json) | PASS_UNCHANGED_ORIGINAL_PROTOCOL_LOGIC_WITH_ERROR_PORT_OBSERVATION | 3630 | `75bb1a40114979fa8bc267e57b9e5b7f1ab7da6a529fbb735c0af55b0b1d6f14` |
+| [Reference BD25targets SM M03 map not current BOOT](../results/platform_protocol_validation_001/REFERENCE_SOC_AUDIT.json) | READ_ONLY_REFERENCE_BD_CONTEXT_NOT_DEPLOYMENT | 13118 | `ddbdbe4800fc616856e3c224bf6bfbc9b4f0eee22e962fae4efb3ed6e76f3a8b` |
+| [Same-run new protocol top full FFT normal prefix](../results/platform_protocol_case13_001/normal_review/QA.json) | PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC | 13357 | `43be70be3290697c19ff201ec90a3b7ba68abe7165cb55eccf0c5af835db461f` |
+| [Sequential additional six protocol and reset lifetimes](../results/platform_protocol_validation_001/MATRIX_RECEIPT.json) | PASS_SIX_ADDITIONAL_LIFETIMES | 1372 | `c1efc545735d84c1123fe43b53609b4f27a2d1d1a99e6ad15ad6453ae3211463` |
+| [Host124812of812 current763source prepost](../results/HOST_NETWORK_TESTS_124.json) | PASS | 252 | `fa74dd08ccb3a52567f2c8b7840a316eb526945117782842dde27f912e681e49` |
+| [Current763source parser observation integration archive](../results/platform_protocol_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 577890 | `32ed7a75f3a6c69878dd04fe1dacfe594171357192ec29b51ed6283e7ad84b16` |
+| [Protocol recovery and PS control reset final scope audit](../results/PLATFORM_PROTOCOL_FINAL_AUDIT_001.json) | PASS_REAL_PROTOCOL_RECOVERY_AND_PS_CONTROL_RESET_MATRIX_PLATFORM_PENDING | 133393 | `e901c9415ba965a145200d4177d55a18444faf25e841c328631ce70f7d912fe5` |

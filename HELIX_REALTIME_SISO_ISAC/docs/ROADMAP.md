@@ -95,3 +95,5 @@
 最新 legacy 整合：[完整 legacy streams 與原 C／full FFT／單 MAC 同次模型](PS_LEGACY_STREAM.md) 已通過 `ps_legacy_stream_004`，ARP1／PS1／SM return2取代任意背景封包，完成 prefix仍為8／4／12。正式 SoC／BSP／fault IRQ／physical／continuous RF目標尚未完成。
 
 後續 [platform fault fence與PS bank](PLATFORM_FAULT.md) 已以7個完整頂層案例核對 reset／停鐘後的pending HRT失敗與完成prefix保留，另10個guard units；PS-domain IRQ／bank可交給原C actor停止。仍非實體CSR/GIC/DMA/RF_STOP，PS/control reset與protocol fault矩陣、SoC/BSP/physical/continuous目標待完成。
+
+最新 [parser error觀測與header recovery／PS-control reset](PLATFORM_PROTOCOL.md)：7個新完整頂層案例已通，實際header drop後原C可回覆下一命令；payload錯誤進入fence，但已量測到partial PS words，尚需formal ingress/BSP契約。Reference BD的SM M03/B000A000與既有25targets已唯讀核對，未改實體map／BOOT／RF。

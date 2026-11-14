@@ -7,5 +7,8 @@ import sys,argparse
 project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
 from helix_isac.transport.ps_data_mac_validation import run
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
-p.add_argument('--mode',choices=['units','case'],default='units');p.add_argument('--case',type=int,choices=range(7),default=0)
-a=p.parse_args();run(a.root,entry=Path(__file__),started_ns=started_ns,mode='fault-units' if a.mode=='units' else 'fault',case_index=a.case)
+p.add_argument('--mode',choices=['units','case','extra'],default='units');p.add_argument('--case',type=int,choices=range(14),default=0)
+a=p.parse_args()
+if a.mode=='case' and a.case>6:p.error('case mode accepts0..6')
+if a.mode=='extra' and a.case<7:p.error('extra mode accepts7..13')
+run(a.root,entry=Path(__file__),started_ns=started_ns,mode='fault-units' if a.mode=='units' else 'fault-extra' if a.mode=='extra' else 'fault',case_index=a.case)

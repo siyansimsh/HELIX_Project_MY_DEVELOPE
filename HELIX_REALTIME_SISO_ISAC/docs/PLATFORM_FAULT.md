@@ -61,6 +61,6 @@ Real DMA quiescence、cache、實體 IRQ／GIC、CPU stalled-MMIO／abort 與 pe
 
 ## 尚未完成
 
-PS／control reset 的完整頂層矩陣、legacy protocol-error producer 的實際注入、其他 faults／timeout 的完整 native matrix 仍待驗證。Fault bank 目前為 PS-domain sideband，尚未完成正式 SoC CSR／base allocation、SM AXI CDC、GIC/deferred handler 與 firmware 整合。
+PS／control reset 的有界案例與實際 parser error 注入已由後續 [PLATFORM_PROTOCOL](PLATFORM_PROTOCOL.md) 推進；其他 faults／timeout 與 active-grid 組合的完整 native matrix 仍待驗證。Fault bank 目前為 PS-domain sideband，尚未完成正式 SoC CSR／base allocation、SM AXI CDC、GIC/deferred handler 與 firmware 整合。
 
 新頂層 OOC、mapped INIT、reset／CDC、I/O constraints 與 PNR 尚未通過；不能套用舊 PS-only 或舊 legacy wrapper 的資格。長時間多grid、25ms、真實 camera／RF video、相干感測及 BOOT/session 身份仍未驗收。本輪沒有板卡／RF／部署操作，也沒有重新開啟原 P3 DCP。
