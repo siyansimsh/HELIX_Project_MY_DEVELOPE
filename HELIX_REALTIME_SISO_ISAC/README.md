@@ -1,6 +1,8 @@
 # HELIX Real-Time SISO ISAC
 
-目前 [Observed DMA control](docs/OBSERVED_DMA_CONTROL.md)已由HDS執行96-byte commit/readback→DMA start→MAC事件→HCT/TX退休→ACK；三個同次原MAC案例、修改後15個既有C案例與Host109708/708通過。A53保留87globals、126live relocations closed，仍為ET_REL；完整lifetime assembly／MMIO map／IRQ／韌體／physical與RF尚待完成。恢復先讀 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。下列歷史階段依各自收據解讀。
+目前 [Lifetime observed assembly](docs/LIFETIME_OBSERVED_ASSEMBLY.md)已掛入HWE gate：六個full-wrapper案例、實收PS64bytes、3wire/FCS、停鐘三domain reset與preoffer驗證通過；新OOC14650LUT／16227FF／26BRAM，scoped model44→0FAIL／WNS+1.292，HWE300paths保持計時。Host110715/715；actual HRE→HDS／AXM、MMIO/IRQ、韌體與physical/RF仍待整合。恢復先讀 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。下列歷史階段依各自收據解讀。
+
+先前 [Observed DMA control](docs/OBSERVED_DMA_CONTROL.md)已完成HDS commit/readback→DMA→MAC event→retire→ACK及A53部分連結；完整lifetime wrapper缺口由上述新階段補上，並不代表實體DMA／整板已驗收。
 
 先前 [HRT full-packet event CSR](docs/HRT_WIRE_EVENT_CSR.md)以ABI v2提交／讀回96-byte HRT，逐beat匹配後才進原MAC；14 RTL units與三個component案例通過。當時DMA前置順序缺口已由上述observed HDS補上。
 

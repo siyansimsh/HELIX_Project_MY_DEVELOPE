@@ -1,6 +1,8 @@
 # Roadmap 與驗收狀態
 
-目前 [Observed DMA control](OBSERVED_DMA_CONTROL.md)由HDS執行96-byte commit/readback→DMA start→MAC事件→HCT/TX退休→ACK，三個同次MAC案例、目前C的15個既有案例及Host109708/708通過；A53保留87globals、126live relocations closed，仍為ET_REL。下一步完整lifetime assembly、實體MMIO／IRQ／韌體與physical驗證。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
+目前 [Lifetime observed assembly](LIFETIME_OBSERVED_ASSEMBLY.md)完成HWE/full-lifetime六案例、PS64bytes／3FCS，三domain停鐘reset與preoffer不adopt；新OOC14650LUT／16227FF／26BRAM，scoped model44→0FAIL／WNS+1.292、HWE300paths不cut，Host110715/715。下一步actual HRE→HDS／同次AXM，再接MMIO／IRQ／韌體與physical驗證。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
+
+先前 [Observed DMA control](OBSERVED_DMA_CONTROL.md)完成HDS前置順序、poll/retire/ACK與A53部分連結；後續full-lifetime wrapper已由上述階段補上。
 
 先前 [HRT full-packet event CSR](HRT_WIRE_EVENT_CSR.md)完成ABI v2與14 RTL units／三個component案例；DMA前置順序已由上述HDS整合補上。
 

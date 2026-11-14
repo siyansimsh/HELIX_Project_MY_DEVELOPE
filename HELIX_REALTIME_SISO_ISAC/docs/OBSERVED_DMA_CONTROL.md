@@ -1,5 +1,7 @@
 # HDS 整合封包提交、MAC 事件與退休 ACK
 
+後續 [Lifetime observed assembly](LIFETIME_OBSERVED_ASSEMBLY.md)已掛入完整legacy lifetime wrapper並完成新scoped model timing。本文件保留HDS階段的當時範圍；下一步actual HRE／同次AXM、實體MMIO/IRQ與韌體整合仍未完成。
+
 本階段將既有 `wire_event_source` 接入 `dma_control_supervisor`，補上 component driver 在 fake DMA 提交後才 BEGIN 的順序缺口。完整 RF／影片／感測目標維持 ACTIVE；目前證據限數位 MAC component、Host C 與 A53 部分連結。
 
 ## 正式候選呼叫順序

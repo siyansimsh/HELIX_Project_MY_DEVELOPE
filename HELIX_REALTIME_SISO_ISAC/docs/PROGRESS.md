@@ -1905,3 +1905,27 @@
 2026-11-14T08:25:08.586463+08:00 [20261114T082508_da9ec095] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HRT v2 exact-packet CSR／原MAC／C事件已驗；接續真實TXprepare順序、完整lifetime assembly與MMIO／IRQ／韌體整合；驗證索引 666 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T082508_da9ec095/CHECKPOINT.json
 
 2026-11-14T08:35:20.084233+08:00 [20261114T083520_c796973b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 8、移除 0。完整清單：../state/generations/20261114T083520_c796973b/CHECKPOINT.json；Observed HDS current C and same original MAC CSR execution=PASS；Three MAC cases commit beforeDMA retire beforeACK currentHDS15=PASS_HDS_COMMIT_BEFORE_DMA_AND_SAME_MAC_RETIRE_ACK；Four current A53 objects live126closed raw2unused notfirmware=PASS_REAL_BSP_EVENT_SOURCE_MMIO_OBJECTS_PARTIAL_ONLY；All prior84globals plus3APIs preserved=PINNED；Failed evidence field lookup preserved corrected without RTL rerun=CORRECTED_RECEIPT_FIELD_LOCATION_FULL708_PASS；Host109708of708 current667source prepost=PASS；Current667source archive HDS beforeDMA integration=PINNED；Observed control final source C MAC CSR A53 audit=PASS_CURRENT_HDS_COMMIT_BEFORE_MM2S_MAC_EVENT_RETIRE_ACK_PHYSICAL_UNQUALIFIED
+
+2026-11-14T08:37:05.228875+08:00 [20261114T083705_9cb550d4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T083705_9cb550d4/CHECKPOINT.json
+
+2026-11-14T08:37:05.460401+08:00 [20261114T083705_7cdda632] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T083705_7cdda632/CHECKPOINT.json
+
+2026-11-14T08:48:58.589070+08:00 [20261114T084858_7fdc64e6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T084858_7fdc64e6/CHECKPOINT.json
+
+2026-11-14T08:49:45.772588+08:00 [20261114T084945_9d157d76] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T084945_9d157d76/CHECKPOINT.json
+
+2026-11-14T08:49:47.546285+08:00 [20261114T084947_aade475f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T084947_aade475f/CHECKPOINT.json
+
+2026-11-14T08:53:37.104132+08:00 [20261114T085337_2c9d7c34] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T085337_2c9d7c34/CHECKPOINT.json
+
+2026-11-14T08:55:13.098588+08:00 [20261114T085513_812738d4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T085513_812738d4/CHECKPOINT.json
+
+2026-11-14T08:55:13.538375+08:00 [20261114T085513_c820496d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T085513_c820496d/CHECKPOINT.json
+
+2026-11-14T08:59:33.214867+08:00 [20261114T085933_5033d875] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T085933_5033d875/CHECKPOINT.json
+
+2026-11-14T09:00:40.812861+08:00 [20261114T090040_a4199f09] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T090040_a4199f09/CHECKPOINT.json
+
+2026-11-14T09:00:41.254041+08:00 [20261114T090041_62797b27] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HDS已整合HRT commit/readback先於DMA與MAC event/retire/ACK；接續完整lifetime assembly、實體MMIO/IRQ及韌體；驗證索引 674 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T090041_62797b27/CHECKPOINT.json
+
+2026-11-14T09:13:07.755135+08:00 [20261114T091307_71f4d8a0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HWE已接full legacy lifetime assembly且新scoped model timing通過；接續同次actual HRE/HDS/AXM與MMIO/IRQ/韌體；驗證索引 683 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T091307_71f4d8a0/CHECKPOINT.json；Fresh full lifetime HWE wrapper six cases=PASS；Full wrapper C events beforeIOC three stopped resets raw preoffer=PASS_FULL_LIFETIME_CSR_AND_RETAINED_HDS_C；Retained current C/A53 byte checks no rebuild or old15 rerun=CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT；NewOOC14650LUT16227FF26BRAM raw44 method error corrected saved=MAPPED_RAW_MODEL_REVIEW_REQUIRED_METHOD_CORRECTED_NO_RESYNTH；New scoped model44to0 WNS1.292 logic invariant oldFAIL preserved=PASS_SCOPED_NEW_OBSERVED_MODEL_TIMING_PHYSICAL_UNQUALIFIED；Postpolicy HWE300paths and permit still timed no policy replay=PASS_POST_POLICY_HWE_AND_PERMIT_MODEL_TIMING；Host110715of715 current677source prepost=PASS；Current677source full lifetime archive=PINNED；其餘 1 筆見本世代 checkpoint

@@ -1639,3 +1639,19 @@ Three fresh original-MAC cases;24readbacks beforeTXhooks,retire beforeACK;curren
 | [Host109708of708 current667source prepost](../results/HOST_NETWORK_TESTS_109.json) | PASS | 252 | `9555a7338216d24544216ac34dbbe5e43a3c11b6021b2922ac12af3cdf7433e9` |
 | [Current667source archive HDS beforeDMA integration](../results/observed_control_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 503250 | `bed7ff993296ebe64bab5489ecbf7f09e73d9101c4826ab8d47ddc39d1fe6106` |
 | [Observed control final source C MAC CSR A53 audit](../results/OBSERVED_CONTROL_FINAL_AUDIT_001.json) | PASS_CURRENT_HDS_COMMIT_BEFORE_MM2S_MAC_EVENT_RETIRE_ACK_PHYSICAL_UNQUALIFIED | 106517 | `fcfe078adbea693d7b989ffe03470ebb93a69c906b23bcbac893da40f39cc8f0` |
+
+## Full lifetime observed HWE assembly / new OOC / scoped model timing
+
+Six fresh full-wrapper cases,PS64bytes/3FCS,event-beforeIOC,three stopped-domain resets/preoffer/postACK retention;current C/A53 retained. NewOOC14650LUT16227FF26BRAM;44→0modelFAIL/WNS+1.292/HWE300timed;29CDCwarnings/KEEPcritical. Two original postprocess FAIL preserved; no resynthesis/policy replay. Actual HRE/HDS/AXM/MMIO/IRQ/firmware/physical/RF incomplete. Host110715/715/source677. [Details](LIFETIME_OBSERVED_ASSEMBLY.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Fresh full lifetime HWE wrapper six cases](../results/lifetime_observed_001/RECEIPT.json) | PASS | 132439 | `dba18a62b6e9fddf9700d5d370c88ac9034b33e537fc89d2ba671a7f31b762f9` |
+| [Full wrapper C events beforeIOC three stopped resets raw preoffer](../results/lifetime_observed_001/LIFETIME_OBSERVED_NATIVE_QA.json) | PASS_FULL_LIFETIME_CSR_AND_RETAINED_HDS_C | 729886 | `329722abd67ee434e76f1bee72252d5df7cde60e3101de2cf25444094b9cc8c5` |
+| [Retained current C/A53 byte checks no rebuild or old15 rerun](../results/lifetime_observed_001/RETAINED_C_AND_A53.json) | CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT | 1352 | `9c2067723aeca19e69d04bd1dd9c7fd2c8f61b88ba9f2657596e693ba1bc3605` |
+| [NewOOC14650LUT16227FF26BRAM raw44 method error corrected saved](../results/lifetime_observed_validation_001/SYNTHESIS_CORRECTED_QA.json) | MAPPED_RAW_MODEL_REVIEW_REQUIRED_METHOD_CORRECTED_NO_RESYNTH | 7151 | `7788a9f6bcff2102ad6bb4450ada23fe646ed751ec49a96ee2b10ba0992bc86d` |
+| [New scoped model44to0 WNS1.292 logic invariant oldFAIL preserved](../results/lifetime_observed_validation_001/TIMING_CORRECTED_QA.json) | PASS_SCOPED_NEW_OBSERVED_MODEL_TIMING_PHYSICAL_UNQUALIFIED | 13537 | `c9d7cadb85b0857ae183b8db18977273ff7490aeea5c8af8cfe88a1c21a3ce3f` |
+| [Postpolicy HWE300paths and permit still timed no policy replay](../results/lifetime_observed_event_query_001/EVENT_QUERY_QA.json) | PASS_POST_POLICY_HWE_AND_PERMIT_MODEL_TIMING | 3942 | `23fe9b6dec086ac7c9c04529355636ce0f53a1e3a3bf17c507a31904b7efd71f` |
+| [Host110715of715 current677source prepost](../results/HOST_NETWORK_TESTS_110.json) | PASS | 252 | `e4c33c0ab5d5c96275d29688025eb3d77325701e8b568e78a6e8f481d801875f` |
+| [Current677source full lifetime archive](../results/lifetime_observed_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 511699 | `031b7712a6a42e73174acc68dbd7d99ca8657aadd26a26dca985dd0b67e794a6` |
+| [Full lifetime model final evidence/protection audit](../results/LIFETIME_OBSERVED_FINAL_AUDIT_001.json) | PASS_FULL_LIFETIME_HWE_AND_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED | 110074 | `d35e2baae2ba20e9bd70fecd1d582ed88ba95c2eaafc1cd0ac82567861be2551` |
