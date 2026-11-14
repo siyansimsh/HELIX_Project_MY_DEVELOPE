@@ -37,7 +37,7 @@ PFS／GPIO／clock／cache／device memory為模型，HCT初始化用saved tape�
 qualification為003，前兩次不當作current binary。003另完成一個A53
 object與既有HDB／SDK partial link閉合；不是完整firmware或部署資格。
 
-下一步將本loader接fresh RTL DMA1 stream與LBM，驗證KEEP／TLAST／GPIO
+後續已完成 [fresh RTL load／loop 聯跑](LBM_RTL_LOAD_PATH.md) 四例；發現參考循環FIFO僅8192 bytes，獨立候選改為262144 bytes，不能把原Native結果當實體容量資格。接續整合raw輸出與完整modulator／payload控制介面，驗證KEEP／TLAST／GPIO
 sync／FIFO容量／load-to-loop與取消；再補bounded實體GPIO backend、完整
 coordinator stop、PS AXI／GIC／MMU／startup／main與physical整合。當前沒有
 新XSim／FFT／CRC／synthesis／板卡／RF，原P3 DCP額度0。

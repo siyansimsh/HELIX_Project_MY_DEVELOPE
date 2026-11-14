@@ -50,7 +50,7 @@ class SdkActor(SessionActor):
         # Deliberately bypass SessionActor/FaultScheduler constructors: neither
         # old shared libraries nor hqb's independent stop image may be loaded.
         self.root=root;self.bridge=bridge;self.actor_lib=self.ctl=self.lib=lib;self.supervisor=supervisor
-        self.data=checked(load(root/'DMA0_RTL_INPUT.json')['payload']).read_bytes()
+        self.data=self.load_data(root)
         self.storage=C.create_string_buffer(lib.hfs_size()+15);self.state=(C.addressof(self.storage)+15)&~15
         self.io=IO();assert lib.hjd_stop_io(bridge.fixture,C.byref(self.io))==0
         self.read=READ(self._read);self.write=WRITE(self._write)
@@ -65,12 +65,15 @@ class SdkActor(SessionActor):
         def write(_,off,value,deadline):
             try:return 0 if bridge.access(61,off,value)[1]==0 else -1
             except BaseException as e:self.callback_errors.append(repr(e));return -1
+        self.callbacks=READ(read),WRITE(write),*self.make_loader_callbacks();self.ops=SessionOps(None,*self.callbacks)
+        assert lib.hsc_init(self.controller,lib.hsc_size(),supervisor,self.state,self.source,len(self.data),self.buffer,capacity,9,1000000,C.byref(self.ops))==0
+        assert lib.hsc_bind(self.controller,self.deadline())==0
+    def load_data(self,root):return checked(load(root/'DMA0_RTL_INPUT.json')['payload']).read_bytes()
+    def make_loader_callbacks(self):
         def begin(_,data,length,deadline):self.loaded=C.string_at(data,length);self.events.append('modeled_loader_begin');return 0
         def poll(_,deadline):return int(self.loader_ready)
         def abort(_):self.events.append(dict(loader_abort_owners=self.info(0,1,2)))
-        self.callbacks=READ(read),WRITE(write),BEGIN(begin),POLL(poll),ABORT(abort);self.ops=SessionOps(None,*self.callbacks)
-        assert lib.hsc_init(self.controller,lib.hsc_size(),supervisor,self.state,self.source,len(self.data),self.buffer,capacity,9,1000000,C.byref(self.ops))==0
-        assert lib.hsc_bind(self.controller,self.deadline())==0
+        return BEGIN(begin),POLL(poll),ABORT(abort)
     def info(self,*fields):return [self.lib.hjd_info(self.bridge.fixture,k) for k in fields]
     def received(self,ticket):
         assert self.bridge.access(64,ticket)[1]==0
@@ -143,19 +146,20 @@ class SdkActor(SessionActor):
         return dict(datagram_lengths=list(map(len,parts)),ack_bank=bank,next_bank=next_bank,next_command_waited_for_ready=True)
 
 
-def main(root):
-    cfg=load(root/'DMA0_RTL_INPUT.json');os.environ['HELIX_DMA0_BINDING_TEST_ROOT']=str(Path(checked(cfg['native_input'])).parent)
+def main(root,*,actor_type=SdkActor,bridge_type=SdkBridge,config_name='DMA0_RTL_INPUT.json'):
+    cfg=load(root/config_name);os.environ['HELIX_DMA0_BINDING_TEST_ROOT']=str(Path(checked(cfg['native_input'])).parent)
     Dma0BindingTests.setUpClass();lib=Dma0BindingTests.lib;configure(lib)
     for name in ['hle_size','hjd_wire_size']:getattr(lib,name).restype=C.c_size_t
     lib.hmw_init.argtypes=[C.c_void_p,C.c_void_p,C.c_size_t,C.c_void_p,C.c_size_t,C.c_uint64,C.c_uint32,NOW,READ,WRITE,C.c_void_p,NOW,READ,WRITE,C.c_void_p]
     lib.hmw_ops.argtypes=[C.c_void_p,C.POINTER(WireOps)]
     lib.hle_diagnostics.argtypes=[C.c_void_p,*([C.POINTER(C.c_uint32)]*3),C.POINTER(C.c_uint64),C.POINTER(C.c_uint32)]
-    bridge=SdkBridge(root,0,lib);bridge.wait(bridge.work/'WE_READY_0')
+    bridge=bridge_type(root,0,lib);bridge.wait(bridge.work/'WE_READY_0')
     backing=C.create_string_buffer(lib.hjd_size()+63);f=(C.addressof(backing)+63)&~63;bridge.fixture=f
     payload=checked(cfg['payload']).read_bytes();assert lib.hjd_init(f,len(payload),0)==lib.hjd_bind(f)==0
     backend=C.create_string_buffer(lib.axm_backend_size());service=C.create_string_buffer(lib.hrc_service_size());dispatch=C.create_string_buffer(lib.hrd_size());transaction=C.create_string_buffer(lib.hct_size())
     control=C.create_string_buffer(lib.hwe_size());legacy=C.create_string_buffer(lib.hle_size());mixed=C.create_string_buffer(lib.hjd_wire_size());wireops=WireOps();bridge.legacy=legacy
     lread=READ(bridge.legacy_read);lwrite=WRITE(bridge.legacy_write)
+    actor=None
     try:
         assert lib.axm_init(backend,len(backend),100,128,128,bridge.now,bridge.axm_read,bridge.axm_write,None)==0
         assert lib.axm_bind(backend,bridge.cycle*64//10000+25000)==0
@@ -163,7 +167,7 @@ def main(root):
         assert lib.hjd_attach(f,transaction)==0;s=lib.hjd_object(f,2)
         assert lib.hmw_init(mixed,control,len(control),legacy,len(legacy),777,128,bridge.now,bridge.read,bridge.write,None,bridge.now,lread,lwrite,None)==0
         assert lib.hmw_ops(mixed,C.byref(wireops))==0 and lib.hms_attach_wire(s,C.byref(wireops),bridge.cycle*64//10000+25000)==0
-        actor=SdkActor(root,bridge,lib,s);actor.prefix(control);result=actor.run_tail(cfg['case'])
+        actor=actor_type(root,bridge,lib,s);actor.prefix(control);result=actor.run_tail(cfg['case'])
         assert not actor.callback_errors and not bridge.errors and lib.hjd_info(f,20)==0
         atomic_bytes(root/'SDK_RECEIVED.bin',C.string_at(actor.buffer,len(payload)))
         events=[[lib.hjd_event(f,i,j) for j in range(4)] for i in range(lib.hjd_info(f,19))]
@@ -175,6 +179,7 @@ def main(root):
         atomic_json(root/'DMA0_RTL_C_QA.json',dict(status='PASS_FRESH_RTL_SINGLE_SDK_DMA0_MODEL',case=cfg['case'],result=result,controller=d,upload=u,mode=b,owners=actor.info(0,1,2,4,7,8,9),events=events,loader_events=actor.events,received=descriptor(root/'SDK_RECEIVED.bin'),dma_packets=actor.dma_packets,wire_inputs=actor.wire_inputs,permits=actor.permits,source_rows=bridge.rows,runtime_library=descriptor(root/'SDK_RUNTIME_LIBRARY.json'),callback_errors=actor.callback_errors+bridge.errors,single_register_image=True,cache_and_device_registers_are_models=True,physical_mmio_or_rf=False))
         print('PASS SDK DMA0 with fresh MAC/CSR and one register image')
     finally:
+        if actor is not None and hasattr(actor,'close'):actor.close()
         lib.hjd_release(f);atomic_bytes(root/'work/BRIDGE_EXIT',b'exit\n')
 
 if __name__=='__main__':main(Path(sys.argv[1]).resolve())

@@ -39,7 +39,7 @@ Native binary 不需重編；每個 RTL input 保存與該 binary source generat
 AXI／base map、clock/reset、完整 firmware、physical OOC／PNR／timing、
 連續 RF／Video／Camera／相干 RD 仍待驗證。
 
-後續已新增 [DMA1／LBM 非阻塞 loader](LBM_NONBLOCKING_LOADER.md) 的Native與HSC整合；fresh RTL LBM仍待驗。歷史 `tx_driver.c:loadLBM` 會同步
+後續已新增 [DMA1／LBM 非阻塞 loader](LBM_NONBLOCKING_LOADER.md) 的Native與HSC整合，並完成 [fresh RTL LBM raw path四例](LBM_RTL_LOAD_PATH.md)，完整modulator／實體整合仍待驗。歷史 `tx_driver.c:loadLBM` 會同步
 呼叫 `SendPacketsDMA`、sleep 並啟用 START／LOOPBACK，不能直接拿來作
 HSC 的非阻塞 callback；須先保存來源／DMA1 geometry／GPIO 契約，再
 實作有界 begin／poll／abort，保留 fault 時的 buffer ownership。

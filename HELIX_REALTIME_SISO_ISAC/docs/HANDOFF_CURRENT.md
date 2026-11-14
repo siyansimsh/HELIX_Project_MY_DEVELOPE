@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T04:28:33.561028+08:00；狀態：**ACTIVE**；generation：`20261115T042833_3adeb5fa`。
+更新：2026-11-15T04:59:08.420917+08:00；狀態：**ACTIVE**；generation：`20261115T045908_a037865a`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：DMA1/LBM非阻塞SDK loader與HSC Native18/A53通；接續fresh RTL LBM、SoC/firmware/physical，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -474,6 +474,8 @@
 - 同一HDB/XAxiDma與SDK RX/TX/stop接fresh RTL三例通：4032/16400同bytes、RX4/6 TX3、HWE1/LWE2與下一命令等待；UDP停鐘early IRQ/bank0先關RX5/TX6/HMS4再abort，同image雙stop/HALTED3、恢復immutable bank、loader未開始。Native12/Host1411020；首輪malformed read FAILED保留，修正0/0新root通，C core未改。883source、無新FFT/CRC/A53/synth/板卡/RF；MMIO/cache/device/loader模型，下一DMA1/LBM非阻塞整合，目標ACTIVE。
 - 同一SDK DMA0/HDB接fresh RTL三例，以本機commit a14e54bda69b3bdb4c227b61cb51be28fbb7503d保存13個child檔案、無push。883source/Native12/Host1411020、983索引847SHA；4032/16400同bytes、UDP停鐘early IRQ與同image雙stop，首輪malformed input FAILED保留。仍待DMA1/LBM、SoC/firmware/physical/RF，目標ACTIVE。
 - 新增production HLL非阻塞DMA1/LBM，明確CPU/DMA mapping、pinned256-bit/DRE1/14-bit BTT，每段8192/每poll至多一次SDK submit。Native18含18init拒絕、4032/16400/262144 bytes同、HSC direct C loader三例與8192 prefix取消；stop不reset/不釋放，unsafeCR不writeback、diagnostic不alias driver。current003 A53 object/partial閉合，001/002 source PASS保持。Host1421038、888source；GPIO/clock/cache/device/wire/CSR仍模型，無新RTL/FFT/CRC/synth/板卡/RF；下一freshRTL DMA1/LBM，目標ACTIVE。
+- DMA1/LBM非阻塞SDK loader與HSC Native以本機commit c12b81b8ec4e6415cad548704047e165108d1151保存13檔、無push。current003 Native18含18init拒絕/一A53object、Host1421038；888source/992索引856SHA，舊source001/002 PASS保持。下一freshRTL LBM與實體GPIO/SoC/firmware/physical/RF，目標ACTIVE。
+- 同HSC/SDK0/SDK1與fresh MAC/CSR/candidate LBM四例通：4032/16400/262144載入與兩loop bytes一致，KEEP/TLAST保持；cancel RTL accepted9216但IOC completed8192、gates0/loop0，原upload保留。參考FIFO僅8192bytes，獨立候選262144bytes，READY/VALID同步LOAD/reset遮罩與同步START；原mem/mux/sync僅rename copies。IP003與RTL003-006通，IP001/002與RTL001/002 FAILED保持。Host1431038/895source，無新FFT/CBTB CRC/A53/synth/板卡/RF；raw256尚未接完整modulator，下一樣本/PAYLOAD契約及SoC/physical，目標ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1469,6 +1471,20 @@
 - LBM qualified source variants index：PASS_SCOPE_INDEX；`results/lbm_loader_validation_001/RUN_INDEX.json`
 - Host142 full regression1038：PASS；`results/HOST_NETWORK_TESTS_142.json`
 - LBM loader final preserved evidence audit：PASS_MODELS_ONLY；`results/LBM_LOADER_FINAL_AUDIT_001.json`
+- LBM simulation IP generation1：FAILED_OUTPUT_DIRECTORY；`results/lbm_ip_001/RECEIPT.json`
+- LBM simulation IP generation2：FAILED_TCL_FILE_QUERY；`results/lbm_ip_002/RECEIPT.json`
+- LBM simulation IP generation3：PASS_ISOLATED_SIM_IP；`results/lbm_ip_003/RECEIPT.json`
+- LBM fresh RTL attempt1：FAILED_ELAB_DEPENDENCY；`results/lbm_rtl_001/RECEIPT.json`
+- LBM fresh RTL attempt2：FAILED_OBSERVATION_TIMEOUT；`results/lbm_rtl_002/RECEIPT.json`
+- Fresh HSC SDK0 SDK1 LBM canonical4032：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_003/QA.json`
+- Fresh HSC SDK0 SDK1 LBM multipart16400：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_004/QA.json`
+- Fresh HSC SDK0 SDK1 LBM full262144：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_005/QA.json`
+- Fresh HSC SDK0 SDK1 LBM partial cancel：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_006/QA.json`
+- LBM three renamed reference bodies：PASS_SOURCE_SCOPE；`results/lbm_rtl_validation_001/COPY_SOURCE_REVIEW.json`
+- Same-run HRT ACK16 next reply Ethernet FCS：PASS_SAVED_WIRE；`results/lbm_rtl_validation_001/WIRE_FCS_AUDIT.json`
+- Host143 full regression1038：PASS；`results/HOST_NETWORK_TESTS_143.json`
+- LBM RTL exact run index：PASS_SCOPE_INDEX；`results/lbm_rtl_validation_001/RUN_INDEX.json`
+- LBM RTL preserved evidence audit：PASS_RAW_MODELS_ONLY；`results/LBM_RTL_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1532,9 +1548,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- HLL Native/HSC已驗；fresh RTL LBM/實體GPIO/完整coordinator與PS SoC/firmware/physical/RF仍待。
+- 同HSC/SDK0/1 fresh raw LBM四例已驗；完整sample generator/modulator、實體GPIO/coordinator/SoC/firmware/physical/RF仍待。
 
-下一個安全動作：以current003 loader/SDK binary與pinned reference LBM建fresh RTL聯跑，將SDK實際DMA1 source/BTT串成256-bit KEEP/TLAST，核對GPIO同步/FIFO接收/loaded-to-loop與8192 prefix後取消；與同HSC/DMA0及獨立DMA1 stop輪詢整合。再接bounded實體GPIO、PS AXI/CDC/base/GIC/CPU abort/MMU/startup/main/完整firmware及physical；不開P3、不操作板卡/RF。
+下一個安全動作：讀pinned TX_BLOCK_TOP_v2/TX_BLOCK_AXI_LITE，建立raw256到複數樣本、PAYLOAD_L/rem與KEEP/樣本排列契約，將candidate LBM接完整sample generator/modulator做同SDK/HSC離線聯跑；先canonical及partial profile，再做OOC/CDC/clock-reset/timing、bounded GPIO/coordinator stop、PS AXI/GIC/MMU/startup/main/firmware。保留原TX/P3，不上板/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

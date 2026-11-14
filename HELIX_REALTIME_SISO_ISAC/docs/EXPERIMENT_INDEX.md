@@ -2061,3 +2061,9 @@ Single SDK library Native12；fresh canonical4032、multipart16400、UDP-stop三
 Current003 Native18/18 invalid-init子案例、HSC direct loader／SDK DMA1分段到262144與bounded stop；一current A53 object/partial閉合，001/002 source PASS保留。
 `results/lbm_loader_validation_001/RUN_INDEX.json`、`REFERENCE_REVIEW.json`；Host1421038與 `results/LBM_LOADER_FINAL_AUDIT_001.json`。
 [契約與限制](LBM_NONBLOCKING_LOADER.md)。
+
+## HSC SDK0 SDK1 candidate LBM raw RTL 001
+
+IP003獨立3cores與262144byte store；RTL003/004/005/006 canonical4032/16400/full262144/cancel四例，raw loop bytes與KEEP/TLAST，無modulator/physical/RF資格。IP001/002與RTL001/002 FAILED保持。
+`results/lbm_rtl_validation_001/RUN_INDEX.json`、`COPY_SOURCE_REVIEW.json`、`WIRE_FCS_AUDIT.json`；Host1431038與 `results/LBM_RTL_FINAL_AUDIT_001.json`。
+[契約與限制](LBM_RTL_LOAD_PATH.md)。
