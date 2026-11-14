@@ -40,3 +40,5 @@ mode／loader回呼與ACK wire completion在本階段都是明示測試替代。
 建立可排空、一次提交並readback的PS bulk mode，保持非bulk時ASCII127上限，同步擴充RX frame FIFO／reserved buffer，接同actor hfs與HSU路由／ACK retirement。再完成受控readReg／writeReg／triggerTX／triggerRX順序、DMA1/LBM非阻塞完成與隔離、正式SoC/GIC/DDR/cache/firmware及newtop physical。新板卡／部署／接線／RF操作仍需當次明確授權；原P3開檔額度0。
 
 後續[PS_BULK_RX](PS_BULK_RX.md)已新增32768-byte FIFO與PBM1模式候選，通16RTL情境/4032與8192容量、saved RTL→HSU C replay/OOC4BRAM2URAM/Host961。此處原PS127/512路徑仍保留未替換；完整UDP/FFT頂層、正式mode backend及同actor路由尚待整合，不能將元件驗證當作整份初始化已通。
+
+後續 PBM1 full-top／concurrent HSU 模型已建立；見 [PS_BULK_FULL_TOP.md](PS_BULK_FULL_TOP.md)，ACK retirement／loader／reserved DDR 仍未接真實 backend。

@@ -2014,3 +2014,11 @@ PBM1 bulk RX component:ASCII127/bulk8192/FIFO32768/drained commit/readback/defer
 | [Host135961of961 current849source](../results/HOST_NETWORK_TESTS_135.json) | PASS | 252 | `60871b66c011234b93c6eb1d82fb4d6e9a2817404b7b695c79b318288aee17fb` |
 | [Current849source bulk RX archive](../results/ps_bulk_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 636843 | `2dd161b3aadaf499d414679a03c5bbd9ba86b25c7ead2b22e9a3cef9f50ad81e` |
 | [PBM1 bulk component scope and all earlier failures audit](../results/PS_BULK_FINAL_AUDIT_001.json) | PASS_PBM1_CAPACITY_MODE_RESOURCE_MAPPING_FULLTOP_PENDING | 142959 | `882427737213f960518045d0e34fc53f325fda96d2e7ca21098b38076cfa7410` |
+
+## PBM1 full-top bulk / PFS integration 001
+
+正常完整grid＋三bulk：`results/ps_bulk_full_006/RECEIPT.json`、`QA.json`、`BULK_FULL_C_QA.json`。
+停鐘故障：`results/ps_bulk_full_007/RECEIPT.json`、`QA.json`；沒有bulk in-flight。
+前五次FAILED與來源／工具／C收據原位保留；`results/ps_bulk_full_validation_001/RUN_INDEX.json` 索引七次結果。
+Host136965/965：`results/HOST_NETWORK_TESTS_136.json`；`results/PS_BULK_FULL_FINAL_AUDIT_001.json`核對856source與所有邊界。
+本輪4XSim/3FFT models，無新synthesis/IPgen/CRC/P3/板卡/RF；正式owner/DDR/backend/firmware/physical仍待。[整合文件](PS_BULK_FULL_TOP.md)。

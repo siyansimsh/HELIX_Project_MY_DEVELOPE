@@ -1,6 +1,6 @@
 # PBM1 bulk RX：容量、模式提交與記憶體映射
 
-Exact4.900GHz／30kHz continuous SISO ISAC的初始化，必須接收canonical4032-byte SSB與原Host最多8192-byte datagrams。本候選新增`ps_bulk_rx_path`、PBM1 CSR、RAM-friendly packet store與32768-byte frame FIFO；非bulk仍限制ASCII127。現有完整legacy UDP／FFT頂層尚未替換，原127／512-byte路徑與舊證據保留。
+Exact4.900GHz／30kHz continuous SISO ISAC的初始化，必須接收canonical4032-byte SSB與原Host最多8192-byte datagrams。本文件記錄新增`ps_bulk_rx_path`、PBM1 CSR、RAM-friendly packet store與32768-byte frame FIFO的元件階段；非bulk仍限制ASCII127。該批收據未涵蓋完整legacy UDP／FFT頂層；後續derived完整頂層整合見[PS_BULK_FULL_TOP.md](PS_BULK_FULL_TOP.md)，原127／512-byte路徑與舊證據保留。
 
 ## 邊界與模式
 
@@ -50,3 +50,5 @@ LEAVE需兩個remaining為0且整個元件的stream路徑排空，可保留下�
 尚未接原legacy UDP parser／完整FFT top、PS AXI clock crossing／base、reserved DDR／真實RX owner/cache、hfs／HSU／DMA1/LBM及受控handler。OOC只有局部synthesis resource與指定INIT檢查，沒有place／route、完整I/O/reset/CDC或clock closure；報告也明確提示無input delay的ports不納入CDC分析。沒有新增IPgen、FFT grid、CB/TB CRC、板卡、部署、RF或原P3開檔。
 
 下一步把此元件接進derived legacy PS／DMA RX頂層，再建立PBM1 readback backend與HSU/hfs的同actor切換／ACK retirement／raw routing，擴充reserved RX allocation。保留HPM1既有25targets／SM M03／reference DMA stream clock，B0020000仍未配置；板卡／部署／接線／RF須當次明確授權。
+
+後續完整頂層整合已有新的獨立收據：見 [PS_BULK_FULL_TOP.md](PS_BULK_FULL_TOP.md)。本文件的 units／OOC 舊收據維持原證據範圍。

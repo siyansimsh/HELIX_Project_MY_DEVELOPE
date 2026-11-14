@@ -2751,3 +2751,51 @@
 2026-11-15T00:54:21.003468+08:00 [20261115T005421_fabf6e28] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：SSB分階段候選/原Hostloopback/Host957通；接續PS bulk mode與容量、同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 903 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T005421_fabf6e28/CHECKPOINT.json
 
 2026-11-15T01:02:39.493472+08:00 [20261115T010239_0f2f1199] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261115T010239_0f2f1199/CHECKPOINT.json；PBM1 final16 RTL units current RAM variant=PASS；4032 and8192 mode deferred header error and reset scenarios=PASS_PBM1_LARGE_FIFO_SIXTEEN_RTL_SCENARIOS_SAVED_C_REPLAY；Saved actual RTL frames to retained HSU C two profiles=PASS_SAVED_RTL_FRAMES_TO_RETAINED_C_HSU；New bulk RX OOC worker completed review required=MAPPED_REVIEW_REQUIRED；Bulk RX1265LUT1211FF4BRAM2URAM mapping=MAPPED_BULK_RX_OOC_RESOURCES_PHYSICAL_PENDING；Seven mapped mode and valid INIT zero review=SEVEN_MAPPED_MODE_AND_VALID_INITS_ZERO；Host135961of961 current849source=PASS；Current849source bulk RX archive=PINNED；其餘 1 筆見本世代 checkpoint
+
+2026-11-15T01:06:05.673822+08:00 [20261115T010605_18a21639] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T010605_18a21639/CHECKPOINT.json
+
+2026-11-15T01:06:05.916098+08:00 [20261115T010605_ce229020] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T010605_ce229020/CHECKPOINT.json
+
+2026-11-15T01:13:44.039507+08:00 [20261115T011344_7814bec9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T011344_7814bec9/CHECKPOINT.json
+
+2026-11-15T01:14:02.829963+08:00 [20261115T011402_a0a4c465] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T011402_a0a4c465/CHECKPOINT.json
+
+2026-11-15T01:14:03.461314+08:00 [20261115T011403_5e867446] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T011403_5e867446/CHECKPOINT.json
+
+2026-11-15T01:14:24.531707+08:00 [20261115T011424_219de519] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T011424_219de519/CHECKPOINT.json
+
+2026-11-15T01:14:47.520439+08:00 [20261115T011447_ff3930b6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T011447_ff3930b6/CHECKPOINT.json
+
+2026-11-15T01:14:48.251174+08:00 [20261115T011448_ab64aff4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T011448_ab64aff4/CHECKPOINT.json
+
+2026-11-15T01:15:03.936392+08:00 [20261115T011503_10990d33] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T011503_10990d33/CHECKPOINT.json
+
+2026-11-15T01:22:10.809497+08:00 [20261115T012210_044d2363] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T012210_044d2363/CHECKPOINT.json
+
+2026-11-15T01:22:11.414019+08:00 [20261115T012211_ed476bab] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T012211_ed476bab/CHECKPOINT.json
+
+2026-11-15T01:23:59.223387+08:00 [20261115T012359_9583f75e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T012359_9583f75e/CHECKPOINT.json
+
+2026-11-15T01:24:14.106146+08:00 [20261115T012414_b01bed17] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T012414_b01bed17/CHECKPOINT.json
+
+2026-11-15T01:24:14.797708+08:00 [20261115T012414_5b0338a9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T012414_5b0338a9/CHECKPOINT.json
+
+2026-11-15T01:24:46.709903+08:00 [20261115T012446_5bb6c6d7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T012446_5bb6c6d7/CHECKPOINT.json
+
+2026-11-15T01:30:51.649255+08:00 [20261115T013051_088230e4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013051_088230e4/CHECKPOINT.json
+
+2026-11-15T01:30:52.745060+08:00 [20261115T013052_eae1545e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013052_eae1545e/CHECKPOINT.json
+
+2026-11-15T01:31:28.386250+08:00 [20261115T013128_b6d21109] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013128_b6d21109/CHECKPOINT.json
+
+2026-11-15T01:37:33.306497+08:00 [20261115T013733_eb59eb56] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013733_eb59eb56/CHECKPOINT.json
+
+2026-11-15T01:37:33.895254+08:00 [20261115T013733_d3467ec8] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013733_d3467ec8/CHECKPOINT.json
+
+2026-11-15T01:37:39.970493+08:00 [20261115T013739_9d134905] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013739_9d134905/CHECKPOINT.json
+
+2026-11-15T01:38:36.153352+08:00 [20261115T013836_6e8823a3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013836_6e8823a3/CHECKPOINT.json
+
+2026-11-15T01:38:37.991805+08:00 [20261115T013837_c4bc896d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 912 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T013837_c4bc896d/CHECKPOINT.json
+
+2026-11-15T01:42:07.724896+08:00 [20261115T014207_779739df] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261115T014207_779739df/CHECKPOINT.json；BulkFull normal parser FFT MAC concurrent HSU=PASS；BulkFull normal QA canonical multipart deferred ASCII=PASS_MODEL；BulkFull actual HSU C fresh CSR buffers=PASS_MODEL；BulkFull UDP stopped PFS scheduler=PASS_MODEL；BulkFull PFS dual DMA quarantine model QA=PASS_MODEL；BulkFull retained HSU actor library identity=VERIFIED；Host136 full network regression965=PASS；BulkFull current856 source archive=SEALED；其餘 1 筆見本世代 checkpoint
