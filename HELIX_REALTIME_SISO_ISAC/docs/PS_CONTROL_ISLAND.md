@@ -40,4 +40,4 @@ Test map仍是明確的`0x00B0020000`、BASE_VALID預設false；原BD25MI／segm
 
 ## 接續主線
 
-有效 model-clock bundle／FIFO review 與 copied-IP containment 已由後續階段完成。接續將 RXR1 payload／完整原 FFT 掛入同一個共用 MAC／ownership 組合，建立正式 SoC candidate 與明確 address/reset／IRQ 契約；接 realBSP DMA/cache/MMIO、persistent static buffers、GIC/deferred IRQ／CPU abort 與 startup/main/linker，最後準備需當次授權的實板／長時／25ms／RF video／相干感測驗收。完整目標 ACTIVE。
+有效 model-clock bundle／FIFO review 與 copied-IP containment 已由後續階段完成。[同top PS資料／MAC模型](PS_DATA_MAC_ISLAND.md)另接完整FFT/RXR1與單一三路owner，通過一個grid／17FCS；該輪由PS BFM驅動，原C dispatcher與完整legacy engines尚未接回，不能合併為本頁原C模型的同次結果。接續補完整C/HRC閉環、正式SoC candidate與明確address/reset／IRQ契約、新top OOC/CDC/PNR；接realBSP DMA/cache/MMIO、persistent buffers、GIC/deferred IRQ／CPU abort與startup/main/linker。完整continuous目標ACTIVE。

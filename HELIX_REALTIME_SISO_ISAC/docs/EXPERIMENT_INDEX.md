@@ -1784,3 +1784,18 @@ Production-mount scoped CDC and copied-IP containment: new model constraints16x6
 | [Host119779of779 current731source prepost](../results/HOST_NETWORK_TESTS_119.json) | PASS | 252 | `f217a19116da6f800e606a2fcedaca0d8a45143e4d904c283f1d4bc96fa7842d` |
 | [Current731source mount review and generation archive](../results/ps_mount_cdc_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 549474 | `5fbbc5ed02d19dbfe7446841d8149125c912615807631ecadefc7ee596fe798c` |
 | [Scoped model CDC and IP containment final audit](../results/PS_MOUNT_CDC_FINAL_AUDIT_001.json) | PASS_SCOPED_MODEL_REVIEW_AND_COPIED_IP_CONTAINMENT_PHYSICAL_PENDING | 117208 | `570648ebd00b914b80c71c08b643770f6768b2156a3b3c1cd2d42a1770318eda` |
+
+Same-top PS39/fullFFT/RXR/HWE/three-owner/oneMAC model:2849PS/139AXM/12180FFTwords/97440B/17FCS; completion1/4/12,STOP12,HWE1. SV BFM and constructed HRT; actual C/legacy engines/physical pending. Original method/setup failures preserved; saved corrections do not rerun passed RTL. Host120787/787 current738source.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Preimport syntax failure without admission or tool](../results/ps_data_mac_validation_001/PREIMPORT_FAILURE_001.json) | PREIMPORT_SYNTAX_FAILED_NO_ADMISSION | 174 | `3c30ef22d42255a9d2f60e60b370c8824ce89d061b5f6a3509fd386e58a2619b` |
+| [Three owner RTL pass original analysis failed retained](../results/three_stream_owner_001/RECEIPT.json) | FAILED | 7985 | `6e38f29b35738ec84283828b47080a2296651c59ae3f72afec3e125e680915af` |
+| [Three owner saved ten-case analysis](../results/three_stream_owner_analysis_001/RECEIPT.json) | PASS_SAVED_UNIT_ANALYSIS_ORIGINAL_FAILED_RETAINED | 1093 | `f68b1b36697061dcd52a7a7fbeec316fab3e8401369b87ac8ce1ea3fb33d26e8` |
+| [Unified model001 fixture compile failure no simulation](../results/ps_data_mac_model_001/RECEIPT.json) | FAILED | 162917 | `858faa258106fa5a1b0554a9e6f98dd2a35e17aa2efafaeb5f0f84d05f65657c` |
+| [Unified model002 tool PASS Event field analysis FAILED retained](../results/ps_data_mac_model_002/RECEIPT.json) | FAILED | 163795 | `b1e3eaea9397658e14c27a223e3832718186bffe1007db64b715f68d8ee343d2` |
+| [Same-top PS39 full FFT RXR HWE one MAC saved analysis](../results/ps_data_mac_analysis_001/RECEIPT.json) | PASS_SAVED_FULL_MODEL_ANALYSIS_ORIGINAL_FAILED_RETAINED | 4865 | `6d3db5b87b821cf10cd9abf0706d8948741205332c00712e1963de85522b9916` |
+| [PS and FCG precompiled libraries closure](../results/ps_data_mac_validation_001/LIBRARY_CLOSURE.json) | RETAINED_PS_AND_FCG_LIBRARIES_MATCH_CURRENT | 1002 | `5920450fa6ccd70c7f32893ef76831b36848ed7cc90a0ba59213c72c904bc2c6` |
+| [Host120787of787 current738source prepost](../results/HOST_NETWORK_TESTS_120.json) | PASS | 252 | `8903edb0c93185776f04928a80249c62c13c1cd8fcabc66244ee8f39cf7b9d65` |
+| [Current738source same-top integration archive](../results/ps_data_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 554068 | `70162aab692d6af25c0e4cea98077207ea01c805f8e33344418c70d43661895a` |
+| [Same-top data control final scope audit](../results/PS_DATA_MAC_FINAL_AUDIT_001.json) | PASS_SAME_TOP_DIGITAL_DATA_CONTROL_C_NATIVE_AND_PHYSICAL_PENDING | 117888 | `7a21ae16c533312337e25e5af260d1f519cc811686cc1d47ca5f922ae5e1cd6a` |

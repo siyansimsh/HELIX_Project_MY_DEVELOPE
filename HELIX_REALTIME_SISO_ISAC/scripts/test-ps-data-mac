@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+"""Offline PS39/full FFT/RXR1/three-owner/one-MAC candidate models."""
+import time
+started_ns=time.monotonic_ns()
+from pathlib import Path
+import sys,argparse
+project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.transport.ps_data_mac_validation import run
+parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--root',type=Path,required=True);parser.add_argument('--mode',choices=['owner','full'],default='full')
+args=parser.parse_args();run(args.root,entry=Path(__file__),started_ns=started_ns,mode=args.mode)

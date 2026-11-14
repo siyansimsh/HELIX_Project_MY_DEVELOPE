@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC
 
-目前 [PS39／128-bit／三目標控制鏈](docs/PS_CONTROL_ISLAND.md)已通 11,507 callbacks／52 FCS；[新 mount 的有效 model constraints 與 copied-IP 輸出驗證](docs/PS_MOUNT_CDC_REVIEW.md)完成 16 組 6.4 ns bundles／2,932 條實際路徑及三個 converter 的隔離生成，13 個 CDC 警告保留。下一步是 RXR payload／完整 FFT／共用 MAC 與正式 SoC／BSP 整合；physical／長時／25ms／continuous RF 尚未驗收。恢復先讀 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。下列歷史階段依各自收據解讀。
+目前 [PS39／完整 FFT／RXR1／三路 owner／單一 MAC](docs/PS_DATA_MAC_ISLAND.md)已在同一個 top 通過 2,849 PS callbacks／139 AXM target transactions／一個完整 grid／17 FCS；HRT、legacy、RXR1完成數分別1／4／12。此輪使用 PS BFM，尚未接回原 C dispatcher與完整legacy engines；下一步補同次 C閉環、正式SoC／BSP及新top OOC/CDC/PNR。Physical／長時／25ms／continuous RF 尚未驗收。恢復先讀 [CURRENT_STATUS](docs/CURRENT_STATUS.md)。下列歷史階段依各自收據解讀。
 
 先前 [Lifetime observed assembly](docs/LIFETIME_OBSERVED_ASSEMBLY.md)完成六wrapper案例、三domain停鐘reset／preoffer與新scoped model WNS+1.292／0FAIL／HWE300timed。當時saved HRE/AXM缺口已由上述同次閉環補上；模型時序仍不授予整板資格。
 
