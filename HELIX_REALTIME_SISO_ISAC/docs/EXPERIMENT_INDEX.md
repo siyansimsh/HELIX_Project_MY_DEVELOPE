@@ -1733,3 +1733,19 @@ Six actual CSR cases; 33source requests/32complete+1explicit reset-abort; 12B/24
 | [Host115753of753 current710source prepost](../results/HOST_NETWORK_TESTS_115.json) | PASS | 252 | `a45514e9fb2e3916f6607134eb5057b3a0465bf41118244bc7415cdb3c02143b` |
 | [Current710source full AXI128 control archive](../results/ps_axi128_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 538970 | `0e428a68f815aaa7eeca0e5af631a0ea43031a16f0169491e02f6c3d101d44de` |
 | [Full AXI128 source history process and scope audit](../results/PS_AXI128_INTEGRATED_FINAL_AUDIT_001.json) | PASS_SAME_RUN_VENDOR_AXI128_RX_HDS_MAC_PHYSICAL_UNQUALIFIED | 112536 | `6d95e8b8f8b4f7a5585b7bed56ea2568a3806e0a133f54a7328a99a77878d8a8` |
+
+## Three actual targets under one AXM control island
+
+Four cases/179 AXT1 banks; normal176, FCG1 original VHDL2writes/2reads, full RXR1 PREPARE/START/STOP with constructed12180word grid/12datagrams/97440exact bytes, independent TX ISQ1 binding/cookie77/four events. SLVERR, retained warm-reset write and invalid window remain distinct. Reference PS39signals observed; USER/REGION adapter/128bit full-chain/SoC/physical pending. First two elaboration failures preserved. [Details](CONTROL_ISLAND.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Three actual targets four-case execution](../results/control_island_003/RECEIPT.json) | PASS | 37594 | `ddb35bce089539a8ea585c5217c83c2939c1bcfbc1feace06e621fa9f9dd8585` |
+| [AXM179banks RXR full session and TX snapshot](../results/control_island_003/QA.json) | PASS_THREE_ACTUAL_TARGETS_RX_SESSION_AND_TX_SNAPSHOT | 50178 | `90f78b4f6ab7c633f31c9a1551d8687ba54190759c3353ca4cb6acae69f343f8` |
+| [Reference PS39signals map clock reset and pending adapter](../results/control_island_003/PS_REFERENCE_CONTRACT.json) | OBSERVED_REFERENCE_SCHEMA_SOC_MOUNT_PENDING | 13116 | `8bfbee857bfc2fff0bba091f1f58f04ee6c3a997ce5b13a9ec5357201e013ed7` |
+| [Control island source scope and failed attempts review](../results/control_island_validation_001/CONTROL_ISLAND_REVIEW.json) | PASS_ACTUAL_TARGET_ISLAND_PS_SOC_MOUNT_PENDING | 6080 | `2312d2f0abcfd61f93fa0a33df9361224c078f2ac5dcd373cea31d39d13884ae` |
+| [Host116761of761 current716source prepost](../results/HOST_NETWORK_TESTS_116.json) | PASS | 252 | `ef1a16d1889fd2ba74cb4f5342e5e6c2e42e61a64a540b8de4dff92ba172cc74` |
+| [Current716source control island archive](../results/control_island_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 539323 | `063ceab08aadab44cf9c27a83d1b7dea1a10972b41ea61a7e6160240a7753939` |
+| [Control island history process source and scope audit](../results/CONTROL_ISLAND_FINAL_AUDIT_001.json) | PASS_THREE_ACTUAL_TARGETS_PS_SOC_PHYSICAL_PENDING | 112847 | `6b8a287df898b5a975810f87959536dd6846f017b38c986bd02f5f46e83165ff` |
+| [Initial missing FIFO elaboration failure retained](../results/control_island_001/RECEIPT.json) | FAILED | 36158 | `677fadf3c90923cc9d80cb3b8509949696597072184fb238ae8eab42196c4b2e` |
+| [Missing XPM library elaboration failure retained](../results/control_island_002/RECEIPT.json) | FAILED | 37485 | `c0a09dbe51a10f3120732f41172221f805b0b0afa79f696cf8fb859fd92f49c3` |

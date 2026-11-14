@@ -87,3 +87,5 @@
 - PS AXI128 entry：[vendor conversion／guard／actual CSR](PS_AXI128_ENTRY.md)六case與saved-trace analysis完成；局部OOC WNS+4.981/0FAIL。33source requests含1explicit reset-abort，test map非實體；接續完整HDS/MAC鏈、正式SoC／BSP／IRQ。
 
 - AXI128 full model：[2348筆同次vendor128/Lite/target/RX HDS MAC](PS_AXI128_INTEGRATED.md)完成，ID wrap與immutable readback/ACK保持；IPC probe及其pending stop另存。接續正式sideband/map/reset/SoC三target island與BSP/IRQ/firmware，不代表physical或RF資格。
+
+- Control island：[同一AXM／三實際targets](CONTROL_ISLAND.md)四case／179banks、RXR1完整session12datagrams／97440bytes與獨立TX ISQ1快照完成；接續128-bit＋HWE/MAC整合與PS USER/REGION adapter／正式SoC。Physical/BSP/RF仍未驗收。

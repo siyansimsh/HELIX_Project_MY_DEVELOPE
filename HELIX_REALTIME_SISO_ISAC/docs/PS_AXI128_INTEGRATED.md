@@ -35,3 +35,5 @@ PS10ns、control6.4ns、RX8.2ns、RF10ns為gated model clocks；C now仍取contr
 後續完成正式PS sideband/address/reset schema、FCG1/RXR1/ISQ1三target island與SoC mount，再接realBSP singleactor／persistent buffers／DMA/cache／GIC deferred IRQ含idle fault／data-abort／stalled-MMIO／startup/main/linker。Physical clock/reset/IO/bus-skew／整板PNR、舊29CDC warnings／KEEP critical與兩P3 MACaliases、長時容量／Host25ms及continuous RF video／真實camera-phone／相干fan RD保持未驗收。
 
 本次新板卡／RF／部署／原P3 DCP開檔／FFT datapath／NR CRC均0。完整目標ACTIVE；恢復先讀[CURRENT_STATUS](CURRENT_STATUS.md)，元件與六CSR cases見[PS_AXI128_ENTRY](PS_AXI128_ENTRY.md)。
+
+後續[三目標control island](CONTROL_ISLAND.md)已另完成179筆AXM交易、完整RXR1 session與獨立TX ISQ1快照；尚未掛回本份128-bit完整鏈，不追補本份原fixture的target覆蓋範圍。

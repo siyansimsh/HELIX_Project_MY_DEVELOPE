@@ -2069,3 +2069,27 @@
 2026-11-14T11:41:36.199492+08:00 [20261114T114136_0f4e7d10] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T114136_0f4e7d10/CHECKPOINT.json；Same-run vendor AXI128 RX HDS MAC execution=PASS；Actual2348 vendor AXI128 callback projection and nine FCS=PASS_SAME_RUN_RX_HDS_VENDOR_AXI128_LITE_CSR_HWE_MAC；Same-run native control ownership and return bytes=PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK；Isolated file probe pending stop execution=PASS；File probe absent wrong matching serial and pending stop=PASS_REQUEST_PROBE_ABSENT_WRONG_MATCHING_AND_PENDING_STOP；Retained vendor IP and precompiled library identities=PINNED；Host115753of753 current710source prepost=PASS；Current710source full AXI128 control archive=PINNED；其餘 1 筆見本世代 checkpoint
 
 2026-11-14T11:42:42.718167+08:00 [20261114T114242_f67306f7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T114242_f67306f7/CHECKPOINT.json
+
+2026-11-14T11:42:48.028633+08:00 [20261114T114248_5f8ffbd2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T114248_5f8ffbd2/CHECKPOINT.json
+
+2026-11-14T11:42:48.267401+08:00 [20261114T114248_a5aa128a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T114248_a5aa128a/CHECKPOINT.json
+
+2026-11-14T11:51:44.364155+08:00 [20261114T115144_28490938] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115144_28490938/CHECKPOINT.json
+
+2026-11-14T11:51:58.513488+08:00 [20261114T115158_f94b148b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115158_f94b148b/CHECKPOINT.json
+
+2026-11-14T11:51:59.021379+08:00 [20261114T115159_32daa2ee] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115159_32daa2ee/CHECKPOINT.json
+
+2026-11-14T11:52:16.117053+08:00 [20261114T115216_3f9187e2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115216_3f9187e2/CHECKPOINT.json
+
+2026-11-14T11:52:25.255499+08:00 [20261114T115225_744a8a83] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115225_744a8a83/CHECKPOINT.json
+
+2026-11-14T11:52:25.746807+08:00 [20261114T115225_f2c00719] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115225_f2c00719/CHECKPOINT.json
+
+2026-11-14T11:52:58.030301+08:00 [20261114T115258_4a2bc16f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115258_4a2bc16f/CHECKPOINT.json
+
+2026-11-14T11:53:20.897555+08:00 [20261114T115320_a8c2c777] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115320_a8c2c777/CHECKPOINT.json
+
+2026-11-14T11:53:21.390108+08:00 [20261114T115321_7d2e8cc9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：vendor AXI128同次RX/HDS/MAC控制鏈已通；接續正式SoC三target整合、realBSP/IRQ/完整韌體與physical驗收準備；驗證索引 726 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T115321_7d2e8cc9/CHECKPOINT.json
+
+2026-11-14T11:58:58.420088+08:00 [20261114T115858_56e6a5e7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：FCG1/完整RXR1/ISQ1三target island已驗；接續PS adapter與128bit完整鏈/正式SoC/realBSP整合；驗證索引 735 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T115858_56e6a5e7/CHECKPOINT.json；Three actual targets four-case execution=PASS；AXM179banks RXR full session and TX snapshot=PASS_THREE_ACTUAL_TARGETS_RX_SESSION_AND_TX_SNAPSHOT；Reference PS39signals map clock reset and pending adapter=OBSERVED_REFERENCE_SCHEMA_SOC_MOUNT_PENDING；Control island source scope and failed attempts review=PASS_ACTUAL_TARGET_ISLAND_PS_SOC_MOUNT_PENDING；Host116761of761 current716source prepost=PASS；Current716source control island archive=PINNED；Control island history process source and scope audit=PASS_THREE_ACTUAL_TARGETS_PS_SOC_PHYSICAL_PENDING；Initial missing FIFO elaboration failure retained=FAILED；其餘 1 筆見本世代 checkpoint
