@@ -77,7 +77,7 @@ def run(root,*,entry,started_ns,standby=False,synth=False):
                 'report_utilization -file {'+str(root/'UTILIZATION.rpt')+'}\n'+
                 'report_timing_summary -file {'+str(root/'TIMING.rpt')+'}\n'+
                 'report_cdc -details -file {'+str(root/'CDC.rpt')+'}\n'+
-                'set f [open {'+str(root/'BLACKBOXES.txt')+'} w]\nputs $f [join [get_cells -quiet -hier -filter {IS_BLACKBOX == 1}] \"\\n\"]\nclose $f\n'+
+                'set f [open {'+str(root/'BLACKBOXES.txt')+'} w]\nforeach c [get_cells -quiet -hier -filter {IS_BLACKBOX == 1}] {puts $f $c}\nclose $f\n'+
                 'set f [open {'+str(root/'CELLS.tsv')+'} w]\nforeach c [get_cells -hier -filter {IS_PRIMITIVE == 1}] {puts $f "$c [get_property REF_NAME $c]"}\nclose $f\nexit\n').encode())
             inputs.extend(descriptor(p) for p in files+[script])
             command('synthesis',[str(tool/'bin/vivado'),'-mode','batch','-nojournal','-nolog','-source',str(script)])
@@ -86,7 +86,7 @@ def run(root,*,entry,started_ns,standby=False,synth=False):
             def used(label):
                 m=re.search(r'^\|\s*'+re.escape(label)+r'\*?\s*\|\s*([0-9.]+)\s*\|',text,re.M);assert m,label
                 return int(float(m[1]))
-            assert source_identity()==sources
+            assert source_identity()==sources and not (root/'BLACKBOXES.txt').read_text().strip()
             atomic_json(root/'PS_CONTROL_QA.json',dict(status='PASS_FABRIC_OOC_SYNTHESIS_PHYSICAL_UNQUALIFIED',part=part,
                 clb_luts=used('CLB LUTs'),registers=used('CLB Registers'),blackboxes=len((root/'BLACKBOXES.txt').read_text().split()),
                 cells=descriptor(root/'CELLS.tsv'),dcp=descriptor(root/'FABRIC.dcp'),utilization=descriptor(root/'UTILIZATION.rpt'),
@@ -106,17 +106,17 @@ def run(root,*,entry,started_ns,standby=False,synth=False):
         script=root/'simulate.tcl';atomic_bytes(script,b'run all\nquit\n');inputs.append(descriptor(script))
         command('simulate',[str(tool/'bin/xsim'),'ps_control_sim','--tclbatch',str(script)])
         output=(root/'simulate/stdout').read_text();assert 'RESULT PASS ps_control_fabric_tb' in output
-        labels=re.findall(r'^PASS ps_control_(\d+)$',output,re.M);assert sorted(map(int,labels))==list(range(16))
-        counts=[load(root/f'work/PS_CONTROL_{i}.json') for i in range(16)]
-        assert [c['faults'] for c in counts]==[0,0,0,0,1,1,1,2,1,0,2,0,0,1,1,2]
+        labels=re.findall(r'^PASS ps_control_(\d+)$',output,re.M);assert sorted(map(int,labels))==list(range(18))
+        counts=[load(root/f'work/PS_CONTROL_{i}.json') for i in range(18)]
+        assert [c['faults'] for c in counts]==[0,0,0,0,1,1,1,2,1,0,2,0,0,1,1,2,1,1]
         for c in counts:
             for lane in ['lane0','lane1']:
                 assert c[lane]['b']<=c[lane]['aw'] and c[lane]['b']<=c[lane]['w'] and c[lane]['r']<=c[lane]['ar']
         for p in pins+inputs:checked(p)
         assert source_identity()==sources
         atomic_json(root/'PS_CONTROL_QA.json',dict(status='PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS',
-            counts=counts,count_files=[descriptor(root/f'work/PS_CONTROL_{i}.json') for i in range(16)],
-            scenarios=16,ps_period_ns=10,ctrl_period_ns=6.4,rf_period_ns=14,max_ps_cycles=128,
+            counts=counts,count_files=[descriptor(root/f'work/PS_CONTROL_{i}.json') for i in range(18)],
+            scenarios=18,ps_period_ns=10,ctrl_period_ns=6.4,rf_period_ns=14,max_ps_cycles=128,
             actual_axm_hwe_isq_registers=True,full_same_transaction_rx_mac_closure=False,
             physical_base_assigned=False,upstream_128bit_axi4_conversion_included=False,
             actual_dma_mmio_irq_or_firmware_executed=False,physical_cdc_reset_or_timing_qualified=False,

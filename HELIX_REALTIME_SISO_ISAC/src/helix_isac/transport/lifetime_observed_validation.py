@@ -12,7 +12,8 @@ from ..processes import process_identity,publish_terminal
 from ..runner import admit,requested_stop
 
 
-def run(root,*,entry,started_ns,standby=False,joint=False):
+def run(root,*,entry,started_ns,standby=False,joint=False,fabric=False):
+    if fabric and not joint:raise ValueError('PS fabric requires the fresh joint transaction path')
     root=root.resolve();owner=admit(root,entry,started_ns=started_ns)
     if standby:owner.standby()
     sources=source_identity();commands=[];pins=[];inputs=[];failure=None;stopped=False
@@ -76,8 +77,9 @@ def run(root,*,entry,started_ns,standby=False,joint=False):
                 include.extend(['-i',str(target)])
         sv=[copy_input(p) for p in oldargs[1:] if p.endswith(('.sv','.v')) and not Path(p).name.endswith(('_tb.sv','_units.sv'))]
         sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['hrt_wire_event_csr.sv','legacy_lifetime_observed_assembly.sv'])
-        sv.append(archive/'tests/rtl'/('transaction_observed_tb.sv' if joint else 'lifetime_observed_tb.sv'))
+        sv.append(archive/'tests/rtl'/('ps_control_integrated_tb.sv' if fabric else 'transaction_observed_tb.sv' if joint else 'lifetime_observed_tb.sv'))
         if joint:sv.append(archive/'tests/rtl/axi_mailbox_tb.sv')
+        if fabric:sv.extend([archive/'tests/rtl/ps_control_bfm.sv',archive/'src/helix_isac/transport/rtl/ps_control_fabric.sv'])
         inputs.extend(descriptor(p) for p in sv)
         from .control_rx_ingress import frame,xgmii
         payload=b'LEGACY_PS_LIFETIME'+bytes(64-len(b'LEGACY_PS_LIFETIME'));wire=frame(payload);words=xgmii(wire)
@@ -102,7 +104,7 @@ def run(root,*,entry,started_ns,standby=False,joint=False):
         atomic_json(root/'RETAINED_C_AND_A53.json',dict(status='CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT',receipt=cpin,binary=c['binary'],a53=a53,
             previous_15_cases=descriptor(croot/'LEGACY_HDS_CURRENT_QA.json'),a53_symbols=descriptor(croot/'A53_OBSERVED_SYMBOLS.json')))
         actor=archive/'tests'/('transaction_observed_checks.py' if joint else 'lifetime_observed_checks.py');inputs.append(descriptor(actor))
-        top='transaction_observed_tb' if joint else 'lifetime_observed_tb'
+        top='ps_control_integrated_tb' if fabric else 'transaction_observed_tb' if joint else 'lifetime_observed_tb'
         group([('vhdl_compile',[str(tools/'bin/xvhdl'),'--2008',*map(str,vhdl)])])
         group([('rtl_compile',[str(tools/'bin/xvlog'),'--sv',*include,*map(str,sv)])])
         group([('elaborate',[str(tools/'bin/xelab'),'--relax','--debug','typical','--mt','2','-L','unisims_ver','work.'+top,'work.glbl','--snapshot','lifetime_observed_sim'])])
@@ -111,7 +113,10 @@ def run(root,*,entry,started_ns,standby=False,joint=False):
         env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(archive/'src'),str(archive/'tests'),str(REPO)]))
         group([('simulate',[str(tools/'bin/xsim'),'lifetime_observed_sim','--tclbatch',str(script)]),('c_actor',[str(python),str(actor),str(root)])],env=env)
         assert 'RESULT PASS '+top in (root/'simulate/stdout').read_text()
-        if joint:
+        if fabric:
+            from .ps_control_integrated import analyze
+            analyze(root)
+        elif joint:
             from .transaction_observed import analyze
             analyze(root)
         else:_analyze_lifetime(root,payload)
@@ -124,13 +129,13 @@ def run(root,*,entry,started_ns,standby=False,joint=False):
         atomic_json(root/'RECEIPT.json',dict(schema='HELIX_TRANSACTION_OBSERVED_VALIDATION_V1' if joint else 'HELIX_LIFETIME_OBSERVED_VALIDATION_V1',status=status,failure=failure,
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             commands=commands,pins=pins,compile_inputs=inputs,source_count=len(sources),owned_processes_after=owner.others(),
-            fresh_full_lifetime_assembly=True,joint_control_transaction=joint,new_c_builds=0,new_a53_builds=0,new_synthesis_runs=0,new_fft_runs=0,new_cb_tb_crc_evaluations=0,
+            fresh_full_lifetime_assembly=True,joint_control_transaction=joint,ps_control_fabric_integrated=fabric,new_c_builds=0,new_a53_builds=0,new_synthesis_runs=0,new_fft_runs=0,new_cb_tb_crc_evaluations=0,
             p3_dcp_opened=False,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure:
-            publication='transaction_observed_validation_001' if joint else 'lifetime_observed_validation_001'
+            publication='ps_control_integrated_validation_001' if fabric else 'transaction_observed_validation_001' if joint else 'lifetime_observed_validation_001'
             prefix='TRANSACTION_OBSERVED' if joint else 'LIFETIME_OBSERVED'
             atomic_json(PROJECT/'results'/publication/'ACCEPTED_EXECUTION.json',dict(status='ACCEPTED_FRESH_JOINT_TRANSACTION' if joint else 'ACCEPTED_FULL_LIFETIME_OBSERVED',
-                receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/(prefix+'_QA.json')),native=descriptor(root/(prefix+'_NATIVE_QA.json')),retained=descriptor(root/'RETAINED_C_AND_A53.json')))
+                receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/('PS_CONTROL_INTEGRATED_QA.json' if fabric else prefix+'_QA.json')),native=descriptor(root/(prefix+'_NATIVE_QA.json')),retained=descriptor(root/'RETAINED_C_AND_A53.json')))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()

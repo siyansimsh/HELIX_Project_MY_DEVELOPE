@@ -1,4 +1,6 @@
-# PS 控制 aperture 與 clock bridge
+# PS 控制 aperture 與 clock bridge（初版紀錄）
+
+目前版本與reset四edge釋放／十八case／局部OOC正slack／2,348筆同次PS握手，請讀[PS_CONTROL_INTEGRATED](PS_CONTROL_INTEGRATED.md)。下列保留初版十六case與舊負slack的歷史範圍，不能當現版介面契約。
 
 `ps_control_fabric.sv`提供32-bit AXI4-Lite控制入口，跨PS／control兩個clock，把page0路由至AXM、page1路由至HWE。它位於上游AXI4 protocol／128→32-bit width conversion之後；尚未掛入正式BD或完整RX／MAC assembly，也沒有實體base address。
 

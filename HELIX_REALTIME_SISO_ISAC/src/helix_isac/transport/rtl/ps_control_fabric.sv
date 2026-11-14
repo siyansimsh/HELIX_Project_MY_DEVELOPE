@@ -27,12 +27,27 @@ module ps_control_fabric #(
  initial begin s_bresp=0;s_rresp=0;s_rdata=0;end
  legacy_domain_reset_release ps_channel_reset(.clk(ps_clk),.permitn(ps_resetn),.resetn(ps_bus_resetn));
  assign s_bvalid=ps_bus_resetn && bvalid;assign s_rvalid=ps_bus_resetn && rvalid;
- legacy_domain_reset_release target_reset(.clk(ctrl_clk),.permitn(pair_resetn),.resetn(target_resetn));
- reg lifetime_started=0,warm_reset=0,ctrl_warm_reset=0,timeout_fault=0,response_fault=0;
- always @(posedge ps_clk)if(pair_resetn)lifetime_started<=1;
- wire unexpected_reset=lifetime_started && !pair_resetn;
- always @(posedge ps_clk or posedge unexpected_reset)if(unexpected_reset)warm_reset<=1;
- always @(posedge ctrl_clk or posedge unexpected_reset)if(unexpected_reset)ctrl_warm_reset<=1;
+ // Raw reset pins alone drive asynchronous capture. A PS register must not
+ // drive a control-domain asynchronous PRE/recovery path.
+ reg startup_armed=0,ps_reset_event=0,ctrl_reset_event=0,timeout_fault=0,response_fault=0;
+ always @(posedge ps_clk or negedge ps_resetn)
+  if(!ps_resetn)ps_reset_event<=1;else if(!startup_armed)ps_reset_event<=0;
+ always @(posedge ps_clk or negedge ctrl_resetn)
+  if(!ctrl_resetn)ctrl_reset_event<=1;else if(!startup_armed)ctrl_reset_event<=0;
+ // Clear cold-start events before arming, even if PS starts after control.
+ always @(posedge ps_clk)
+  if(!startup_armed && pair_resetn && !ps_reset_event && !ctrl_reset_event)startup_armed<=1;
+ wire warm_reset=startup_armed && (ps_reset_event || ctrl_reset_event);
+ wire [1:0] ctrl_reset_events;
+ xpm_cdc_array_single #(.WIDTH(2),.DEST_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.SRC_INPUT_REG(0)) reset_events_cdc(
+  .src_clk(ps_clk),.src_in({ctrl_reset_event,ps_reset_event}),.dest_clk(ctrl_clk),.dest_out(ctrl_reset_events));
+ wire ctrl_warm_reset=|ctrl_reset_events;
+ // Four reset-release edges cover the three reset-event synchronization
+ // stages before a queued full-handshake request may reach a target.
+ (* ASYNC_REG="TRUE", SHREG_EXTRACT="NO" *) reg [3:0] target_release=0;
+ always @(posedge ctrl_clk or negedge pair_resetn)
+  if(!pair_resetn)target_release<=0;else target_release<={target_release[2:0],1'b1};
+ assign target_resetn=target_release[3];
  assign bridge_faults={29'd0,response_fault,timeout_fault,warm_reset};
  wire event_irq_ps,timeout_ctrl;
  xpm_cdc_single #(.DEST_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.SRC_INPUT_REG(1)) irq_cdc(
@@ -55,10 +70,10 @@ module ps_control_fabric #(
  reg aw_have=0,w_have=0,busy=0,waiting=0,is_read=0,request_pending=0;
  reg [15:0] aw_hold=0;reg [31:0] w_hold=0,age=0;reg [3:0] strb_hold=0;
  reg [52:0] pending_request=0;
- assign s_awready=ps_bus_resetn && !busy && !aw_have && !s_bvalid && !s_rvalid;
- assign s_wready=ps_bus_resetn && !busy && !w_have && !s_bvalid && !s_rvalid;
+ assign s_awready=ps_bus_resetn && startup_armed && !busy && !aw_have && !s_bvalid && !s_rvalid;
+ assign s_wready=ps_bus_resetn && startup_armed && !busy && !w_have && !s_bvalid && !s_rvalid;
  // A partial write owns the actor. Concurrent write offers take priority.
- assign s_arready=ps_bus_resetn && !busy && !aw_have && !w_have && !s_bvalid && !s_rvalid && !s_awvalid && !s_wvalid;
+ assign s_arready=ps_bus_resetn && startup_armed && !busy && !aw_have && !w_have && !s_bvalid && !s_rvalid && !s_awvalid && !s_wvalid;
  initial if(MAX_PS_CYCLES<32)$fatal(1,"PS cycle bound must be at least 32");
  always @(posedge ps_clk)begin
   // Once launched, full-handshake payload and SEND survive bus reset/timeout.

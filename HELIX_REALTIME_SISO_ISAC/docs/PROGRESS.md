@@ -1995,3 +1995,33 @@
 2026-11-14T10:07:02.847742+08:00 [20261114T100702_69f3c5a7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100702_69f3c5a7/CHECKPOINT.json
 
 2026-11-14T10:12:07.690638+08:00 [20261114T101207_041a7919] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T101207_041a7919/CHECKPOINT.json；PS reference BD address clock schema; no physical allocation=PINNED；PS fabric current sixteen-case execution=PASS；PS fabric actual AXM HWE ISQ1 and late reset counts=PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS；PS fabric reference-part OOC synthesis=PASS；PS fabric CDC info6 and raw negative recovery review=RESOURCE_AND_CDC_OBSERVED_TIMING_NOT_MET；PS fabric failed and passed attempts preserved=PINNED；Host112729of729 current688source prepost=PASS；Current688source PS fabric archive=PINNED；其餘 1 筆見本世代 checkpoint
+
+2026-11-14T10:13:14.338263+08:00 [20261114T101314_e38c2c42] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T101314_e38c2c42/CHECKPOINT.json
+
+2026-11-14T10:13:14.562837+08:00 [20261114T101314_8437d657] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T101314_8437d657/CHECKPOINT.json
+
+2026-11-14T10:21:02.075562+08:00 [20261114T102102_81dc2d61] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102102_81dc2d61/CHECKPOINT.json
+
+2026-11-14T10:21:16.991052+08:00 [20261114T102116_b5cd3166] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102116_b5cd3166/CHECKPOINT.json
+
+2026-11-14T10:21:17.473685+08:00 [20261114T102117_5704bc78] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102117_5704bc78/CHECKPOINT.json
+
+2026-11-14T10:22:29.004782+08:00 [20261114T102229_66450339] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102229_66450339/CHECKPOINT.json
+
+2026-11-14T10:22:56.037303+08:00 [20261114T102256_b8e2514f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102256_b8e2514f/CHECKPOINT.json
+
+2026-11-14T10:22:56.503622+08:00 [20261114T102256_7438a7e4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102256_7438a7e4/CHECKPOINT.json
+
+2026-11-14T10:23:16.435765+08:00 [20261114T102316_7caade01] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102316_7caade01/CHECKPOINT.json
+
+2026-11-14T10:24:19.643400+08:00 [20261114T102419_8a52916a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102419_8a52916a/CHECKPOINT.json
+
+2026-11-14T10:24:21.145634+08:00 [20261114T102421_16c46edc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102421_16c46edc/CHECKPOINT.json
+
+2026-11-14T10:24:50.256394+08:00 [20261114T102450_1284df14] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102450_1284df14/CHECKPOINT.json
+
+2026-11-14T10:25:31.312174+08:00 [20261114T102531_3f648852] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102531_3f648852/CHECKPOINT.json
+
+2026-11-14T10:25:31.758199+08:00 [20261114T102531_fcba2307] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T102531_fcba2307/CHECKPOINT.json
+
+2026-11-14T10:32:30.829193+08:00 [20261114T103230_8f671ddc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：reset cone局部STA已通、新PS入口2348筆同次RX MAC callbacks已驗；接續128-bit上游/正式SoC與realBSP/IRQ/韌體；驗證索引 708 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T103230_8f671ddc/CHECKPOINT.json；Raw reset event successor eighteen-case execution=PASS；Queued request and stopped PS reset target counters=PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS；Fresh same-run RX HDS PS aperture CDC AXM HWE MAC execution=PASS；Exact2348PS callbacks and target handshakes plus9FCS=PASS_SAME_RUN_RX_HDS_PS_APERTURE_CDC_AXM_HWE_MAC；Reset cone reference-part OOC synthesis=PASS；Reset cone no custom cut scoped STA and archive review=PASS_RAW_RESET_CAPTURE_AND_SCOPED_INTERNAL_STA_NOT_PHYSICAL；Host113737of737 current692source prepost=PASS；Current692source reset and integrated PS archive=PINNED；其餘 1 筆見本世代 checkpoint

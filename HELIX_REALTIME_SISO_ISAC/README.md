@@ -106,3 +106,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 [Lifetime限定時序／歷史BSP](docs/LEGACY_LIFETIME_TIMING.md)已將新candidate model44failing endpoints收斂為0，WNS+2.633ns；36Graybits／105接收級間及2同clock UDP reset路徑仍timed，前後EDIF僅timestamp不同。歷史A53 BSP1109files與11個object編譯綁定完成，非已連結firmware。Host103657/657/current627source；SM reset INIT1的RF停鐘cold profile、actual DMA/IRQ/cache/ownership、physical/25ms/RF仍未qualified。
 
 PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-case AXM/HWE/ISQ register fixture通過；局部OOC 137LUT/572FF/0blackbox、CDC6Info，但reset recovery -0.153ns未結案。正式SoC mount／128-bit上游轉換、realBSP/IRQ/firmware與continuous RF仍待完成。
+
+[PS入口接回同次RX/MAC](docs/PS_CONTROL_INTEGRATED.md)：2348筆callbacks實際經單一PS aperture/CDC/正確target，仍為8正常control+1errorreply/9FCS；reset successor18cases、局部OOC WNS+5.035/0FAIL且無新增自訂例外。正式128-bit轉換/SoC mount、BSP/IRQ/firmware與physical/RF資格仍待完成。

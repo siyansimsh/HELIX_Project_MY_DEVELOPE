@@ -3,7 +3,6 @@ import re
 import unittest
 from pathlib import Path
 from helix_isac.storage import PROJECT,load,checked
-from helix_isac.checkpoint import source_identity
 
 STAGE=PROJECT/'results/ps_control_fabric_validation_001'
 
@@ -14,8 +13,11 @@ def evidence(name):
 
 
 class PsControlEvidenceTests(unittest.TestCase):
-    def test_current_compiled_sources_and_exact_child_terminal_identities(self):
-        source=source_identity()
+    def test_frozen_compiled_sources_and_exact_child_terminal_identities(self):
+        # This phase is historical after the reset-cone RTL successor. Bind
+        # these receipts to their original audit, never relabel old PASS as
+        # qualification of current source bytes.
+        source=load(PROJECT/'results/PS_CONTROL_FABRIC_FINAL_AUDIT_001.json')['source_sha256']
         for name in ['ACCEPTED_CURRENT_EXECUTION.json','ACCEPTED_SYNTHESIS.json']:
             root,r,q=evidence(name);self.assertEqual(r['status'],'PASS')
             archive=load(checked(r['source_archive']))

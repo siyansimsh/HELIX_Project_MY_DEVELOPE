@@ -104,6 +104,7 @@ module ps_control_unit #(parameter ID=0)(output reg done=0);
   @(negedge ps_clk);bus.s_rready=1;@(negedge ps_clk);bus.s_rready=0;
  end endtask
  initial begin
+  if(ID==16 || ID==17)ctrl_on=0;
   repeat(5)@(negedge ps_clk);ps_resetn=1;ctrl_resetn=1;repeat(8)@(negedge ps_clk);
   case(ID)
    0:begin
@@ -207,6 +208,18 @@ module ps_control_unit #(parameter ID=0)(output reg done=0);
     hold_r=0;repeat(40)@(negedge ps_clk);read('h1004,2);
     if(ars[1]!=1 || rs[1]!=1 || source_r!=2)$fatal(1,"late R was replayed/adopted");
    end
+   16,17:begin
+    // Control has never clocked. Leave a request in the full-handshake CDC,
+    // then pulse reset with PS stopped and restart only control first.
+    offer_read(4);repeat(10)@(negedge ps_clk);ps_on=0;
+    if(ID==16)ps_resetn=0;else ctrl_resetn=0;
+    #30;ps_resetn=1;ctrl_resetn=1;ctrl_on=1;
+    repeat(12)@(negedge ctrl_clk);
+    if(ars[0]+ars[1]+aws[0]+aws[1]!=0 || bridge_faults!=1)$fatal(1,"queued reset request adopted with PS still stopped");
+    ps_on=1;repeat(10)@(negedge ps_clk);
+    if(ID==17)take_read(2);else if(s_rvalid)$fatal(1,"reset PS returned old R");
+    read(0,2);if(ars[0]+ars[1]!=0)$fatal(1,"reset queued read replayed");
+   end
   endcase
   repeat(10)@(negedge ps_clk);
   file=$fopen($sformatf("PS_CONTROL_%0d.json",ID),"w");
@@ -216,8 +229,8 @@ module ps_control_unit #(parameter ID=0)(output reg done=0);
 endmodule
 
 module ps_control_fabric_tb;
- wire [15:0] done;
- generate for(genvar i=0;i<16;i=i+1)begin:units ps_control_unit #(.ID(i)) unit0(done[i]);end endgenerate
+ wire [17:0] done;
+ generate for(genvar i=0;i<18;i=i+1)begin:units ps_control_unit #(.ID(i)) unit0(done[i]);end endgenerate
  initial begin wait(&done);$display("RESULT PASS ps_control_fabric_tb");$finish;end
  initial begin #200000;$fatal(1,"PS control simulation watchdog");end
  integer stop_file;

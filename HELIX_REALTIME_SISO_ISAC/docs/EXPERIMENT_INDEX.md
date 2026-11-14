@@ -1685,3 +1685,19 @@ Current00616cases, actual AXM/HWE/ISQ1 fixture; OOC002137LUT572FF0blackbox/CDC6I
 | [Host112729of729 current688source prepost](../results/HOST_NETWORK_TESTS_112.json) | PASS | 252 | `0a4e2cd9b4d7fa4bc0ed692cc962466a35e944b58287a68edebe2e105535b724` |
 | [Current688source PS fabric archive](../results/ps_control_fabric_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 520060 | `206dcf8a45fce356491bfcde5a95e39c830312e27744cbe1669fce238a11940d` |
 | [PS fabric final history source and physical-scope audit](../results/PS_CONTROL_FABRIC_FINAL_AUDIT_001.json) | PASS_PS_FABRIC_LOGIC_AND_RESOURCES_RESET_RECOVERY_UNRESOLVED | 109454 | `38e27e6aef5ed970eca388fa7ac6fd9b942bcf3076d8f931c76a651c5828bb93` |
+
+## Reset-cone successor and same-run PS aperture control chain
+
+18reset cases; 2348actual PS callback transactions/8normal+1errorreply/9FCS. New OOC136LUT580FF/CDC8Info/WNS+5.035/0FAIL, no custom timing cut. Formal SoC/GIC/firmware/physical25ms remain unqualified. [Details](PS_CONTROL_INTEGRATED.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Raw reset event successor eighteen-case execution](../results/ps_control_fabric_007/RECEIPT.json) | PASS | 12041 | `afd2a2d3addfc2a81b4649cc7697aa2ea5209bdb346122de96eb13486da86fb7` |
+| [Queued request and stopped PS reset target counters](../results/ps_control_fabric_007/PS_CONTROL_QA.json) | PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS | 11482 | `75b6d2809d63e4501e750a7be61bd25a80bcb0a57025980923ba75d6039cb512` |
+| [Fresh same-run RX HDS PS aperture CDC AXM HWE MAC execution](../results/ps_control_integrated_002/RECEIPT.json) | PASS | 134064 | `2b1cd172c849af7f5c1b274ff3acb034a080d76f19cb11d880fcfc4ee226a3fb` |
+| [Exact2348PS callbacks and target handshakes plus9FCS](../results/ps_control_integrated_002/PS_CONTROL_INTEGRATED_QA.json) | PASS_SAME_RUN_RX_HDS_PS_APERTURE_CDC_AXM_HWE_MAC | 572921 | `c99d8aa6f78ffc08fb8d13851d4e9f4e15a564071ecd2cfe30616abae4829cec` |
+| [Reset cone reference-part OOC synthesis](../results/ps_control_fabric_synth_003/RECEIPT.json) | PASS | 4587 | `910e05f67f41ad0b721dbe6e4d3b79f8a9a59f5d5d425e86b786a7dd15f51620` |
+| [Reset cone no custom cut scoped STA and archive review](../results/ps_control_integrated_validation_001/RESET_CONE_REVIEW.json) | PASS_RAW_RESET_CAPTURE_AND_SCOPED_INTERNAL_STA_NOT_PHYSICAL | 5553 | `550e2647678a51e72eadc64b0d921b6897bcc1c32915a0cc5f7e939910fc4fcf` |
+| [Host113737of737 current692source prepost](../results/HOST_NETWORK_TESTS_113.json) | PASS | 252 | `4890522fde344e819e921177fb96bd17b0b05de9888f1b85d935fe40728887fa` |
+| [Current692source reset and integrated PS archive](../results/ps_control_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 525905 | `db51349e52a29a0c40f74d90dd1b0cba726cf7fdfa772f7c904c92e2cf2c8386` |
+| [Reset and same-transaction PS fabric final evidence audit](../results/PS_CONTROL_INTEGRATED_FINAL_AUDIT_001.json) | PASS_RESET_CONE_AND_SAME_TRANSACTION_PS_FABRIC_PHYSICAL_UNQUALIFIED | 111572 | `42b75508434d7c2efd01869eef048c7f9915e16fa1be23d5e3c3a8af59838379` |
