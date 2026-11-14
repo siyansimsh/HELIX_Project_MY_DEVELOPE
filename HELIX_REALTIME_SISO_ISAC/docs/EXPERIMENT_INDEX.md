@@ -2000,3 +2000,17 @@ SSB staged candidate:18C/2A53, original Host4032 canonical and16400 synthetic lo
 | [Host134 matching terminal and retained QA](../results/ssb_upload_validation_001/full/RECEIPT.json) | PASS | 1415 | `30722005ae2579e7151a8c6473c7f31db273a91b61c2059b26d02f93c7f8b0e9` |
 | [Current841source SSB archive](../results/ssb_upload_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 633179 | `878efc04208b9b047f6968aff1e807bb9df26005d812ee4337eff69d3c956243` |
 | [Staged SSB original Host and platform pending scope audit](../results/SSB_UPLOAD_FINAL_AUDIT_001.json) | PASS_STAGED_CANONICAL_SSB_ORIGINAL_HOST_LOOPBACK_PLATFORM_PENDING | 161491 | `75d3cf8b9c2bd7cb5690937e964d3daa8eb27c65eb06cd832a5c50530aa98ab0` |
+
+PBM1 bulk RX component:ASCII127/bulk8192/FIFO32768/drained commit/readback/deferred next header;16RTL PASS,4032 wait507cycles and large-flow2859 stalledcycles. New single-read admission preserves all16streams, OOC1265LUT1211FF4BRAM2URAM,7namedINIT0. Two compile FAILs/one early-observation FAIL/two unit PASS versions and two OOCs retained; first Vivado0/resource postcheckFAIL, final worker0 mapped-review/CLI1 convention. Four saved RTL→HSU C replay cases exact SHA, still fake mode/ACK/loader, no concurrent firmware. Host135961/961/current849/unit005-ooc002848, no full legacy/FFT top or physical qualification. No new IPgen/FFT/CRC/P3/board/RF.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [PBM1 final16 RTL units current RAM variant](../results/ps_bulk_units_005/RECEIPT.json) | PASS | 11539 | `8fed5e21090138de3fc0a1bbb95dbeff1c304f467e7d35ae3023e0697e98d717` |
+| [4032 and8192 mode deferred header error and reset scenarios](../results/ps_bulk_units_005/QA.json) | PASS_PBM1_LARGE_FIFO_SIXTEEN_RTL_SCENARIOS_SAVED_C_REPLAY | 28441 | `d94f548d50f96de9989233981566a17399ba79771b63b0e8ce0c1a8871e4926c` |
+| [Saved actual RTL frames to retained HSU C two profiles](../results/ps_bulk_units_005/BULK_HSU_REPLAY.json) | PASS_SAVED_RTL_FRAMES_TO_RETAINED_C_HSU | 1182 | `a1358a3bb578549fc4f3cdb1cc5a35a0587494ae15140419e428b9ecab4175f9` |
+| [New bulk RX OOC worker completed review required](../results/ps_bulk_ooc_002/RECEIPT.json) | MAPPED_REVIEW_REQUIRED | 5746 | `fc4c779956b0fb2d1d177e6940da77d89a460cc68f4d0909e6d06ca5a7411898` |
+| [Bulk RX1265LUT1211FF4BRAM2URAM mapping](../results/ps_bulk_ooc_002/QA.json) | MAPPED_BULK_RX_OOC_RESOURCES_PHYSICAL_PENDING | 2874 | `650a0fa9536c4dd5f43dbd9ed5c834f3b97a974e6225681fdaacc44eaf9c421f` |
+| [Seven mapped mode and valid INIT zero review](../results/ps_bulk_validation_001/VALID_INIT_REVIEW.json) | SEVEN_MAPPED_MODE_AND_VALID_INITS_ZERO | 950 | `da011a9e8058d00397ec1e1f252c117f122afebfab329f4adfd4639da082f6f3` |
+| [Host135961of961 current849source](../results/HOST_NETWORK_TESTS_135.json) | PASS | 252 | `60871b66c011234b93c6eb1d82fb4d6e9a2817404b7b695c79b318288aee17fb` |
+| [Current849source bulk RX archive](../results/ps_bulk_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 636843 | `2dd161b3aadaf499d414679a03c5bbd9ba86b25c7ead2b22e9a3cef9f50ad81e` |
+| [PBM1 bulk component scope and all earlier failures audit](../results/PS_BULK_FINAL_AUDIT_001.json) | PASS_PBM1_CAPACITY_MODE_RESOURCE_MAPPING_FULLTOP_PENDING | 142959 | `882427737213f960518045d0e34fc53f325fda96d2e7ca21098b38076cfa7410` |

@@ -1,30 +1,33 @@
 {
   "schema": "HELIX_REALTIME_CHECKPOINT_V1",
-  "updated_at_asia_taipei": "2026-11-15T00:30:30.567293+08:00",
+  "updated_at_asia_taipei": "2026-11-15T01:02:39.493472+08:00",
   "status": "ACTIVE",
-  "current_objective": "Exact4.900GHz/30kHz continuous SISO ISAC：SSB分階段候選/原Hostloopback/Host957通；接續PS bulk mode與容量、同actor/firmware/SoC，Live Video/RF/RD待驗。",
+  "current_objective": "Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。",
   "git": {
     "branch": "feature/20261113-realtime-siso-isac",
-    "head": "3babd0d2af9c8d247eec00c36973ac04069b6ba1",
+    "head": "b9927639909479dede80360c457b0965fadbaf93",
     "dirty_files": [
       " M HELIX_REALTIME_SISO_ISAC/README.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/CURRENT_STATUS.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/FAULT_SCHEDULER.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
-      " M HELIX_REALTIME_SISO_ISAC/scripts/test-dma-rx-owner",
+      " M HELIX_REALTIME_SISO_ISAC/docs/SSB_UPLOAD.md",
+      " M HELIX_REALTIME_SISO_ISAC/scripts/test-platform-fault",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_data_mac_validation.py",
       " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
       " M docs/HELIX_CURRENT_ROADMAP.md",
       " M docs/HELIX_P3_CURRENT_HANDOFF_20261111.md",
       " M tools/helix_mp4_file_demo/acquisition.py",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/SSB_UPLOAD.md",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/ssb_upload.c",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/ssb_upload.h",
-      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ssb_upload_validation.py",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/native/ssb_upload_client.cpp",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/test_ssb_upload.py",
-      "?? HELIX_REALTIME_SISO_ISAC/tests/test_ssb_upload_integration.py",
+      "?? HELIX_REALTIME_SISO_ISAC/docs/PS_BULK_RX.md",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_bulk_synthesis.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_bulk_validation.py",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_frame_fifo.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_mode_csr.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_packet_store.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_rx_path.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_bulk_units.sv",
+      "?? HELIX_REALTIME_SISO_ISAC/tests/test_ps_bulk_integration.py",
       "?? docs/HELIX_CODE_AND_DATA_GUIDE.md",
       "?? docs/HELIX_RUNTIME_SOURCE_MAP.tsv",
       "?? docs/HELIX_TRACE_WALKTHROUGH.md",
@@ -993,7 +996,9 @@
     "共用DMA故障隔離以本機commit 98e269910c3f1cc4fbe00244209e7b78c7c0a7c2保存18個child檔案，無push；826source/Host132915/915/19C/2A53 partial，prefix1/pending0與HALTED仍隔離。Native001路徑錯誤及003 QA來源path覆寫偏差保留，004新root/Host132後QA不變。實際backend、guard排程、handler/SoC/firmware/physical與RF/RD仍ACTIVE。",
     "IRQ與DMA停止接成同actor hfs，保留原HMS/PFSguard/HDQ/RTL。讀IRQ後先封兩側gate/poison並經真實backend C要求TX/RX CR停止，再nonce/bank；bank與兩次雙側Halted獨立，失敗可收另一診斷但無rearm/reclaim/補算pending。16C/1A53 object通，4個真實BSP headers不改而Xil_IOredirect到模型，HMS context橋接/normalDMA/cache/device仍Host fakes。Fresh UDP-stop04在UDP0/PS1時兩停止寫入、prefix1/pending0/HCT失敗一次，latebank與Halted通。Fresh normal00同actor9/HWE8/LWE1、81VHDL FFT97440B同tap/24FCS8,4,12。2新fulltops=2PASS/1grid，fault輸入0、無CRC。Native832/full834/current835分sealed；3個存活actor各4libraries路徑/inode/SHA/maps核對。Host133935/935後專屬QA SHA保持；1669registry terminal/owned0，80shared/6history/protected3/8舊binaries/license/P3/BSP/23posthash保持。無IPgen/synth/P3/板卡/RF/部署，handler/firmware/SoC/physical/continuous仍ACTIVE。",
     "IRQ/DMA同actor排程以本機commit 3babd0d2af9c8d247eec00c36973ac04069b6ba1保存21個child檔案，無push。835source/Host133935/935/16C/1A53/2fresh PASS tops；normal97440B/24FCS/9回覆、UDP停止PS先雙側CR再nonce/bank、prefix1/pending0。三個存活actors各4libraries映射核對、專屬QA未被一般回歸改寫。Xil_IO/normalDMA/cache/context橋接仍測試模型，handler/SSB/firmware/SoC/physical/continuous仍ACTIVE；本輪板卡/RF0。",
-    "原Host SSB契約與capacity audit確認canonical4032B、Host8192分包，而目前PS admission/DMA127與axis_fifo DEPTH512/KEEP8僅512B不相容；只改MAX_BYTES不足。新HSU候選mode→ACK完成屏障→raw整包/RXticket/逐byte canonical→nonblocking loader→mode退出/READY，錯誤只abort一次且不回收buffer。18C/2A53 objects通。原Host streamer/cmd_manager/UDP函式body不改，獨立header只加ephemeral ports constructor；literal127.0.0.1實收4032 canonical與16400 synthetic=[8192,8192,16]、接收SHA相同、下一readReg排隊至READY，無第二成功ACK。Native與general共4C++clients有程序身分/收據，專屬QA前後SHA不變。Native840/current841/Host134957/957；1691registry terminal/owned0，80shared/6history/protected3/9舊binaries/license/P3/BSP/23posthash保持。Mode/loader與ACK wire completion仍fakes，未接PSbulk/hfs/DMA1/firmware；新RTL/FFT/CRC/synth/P3/板卡/RF/部署0。下一步bulk mode/容量再handler/SoC/physical，完整continuous仍ACTIVE。"
+    "原Host SSB契約與capacity audit確認canonical4032B、Host8192分包，而目前PS admission/DMA127與axis_fifo DEPTH512/KEEP8僅512B不相容；只改MAX_BYTES不足。新HSU候選mode→ACK完成屏障→raw整包/RXticket/逐byte canonical→nonblocking loader→mode退出/READY，錯誤只abort一次且不回收buffer。18C/2A53 objects通。原Host streamer/cmd_manager/UDP函式body不改，獨立header只加ephemeral ports constructor；literal127.0.0.1實收4032 canonical與16400 synthetic=[8192,8192,16]、接收SHA相同、下一readReg排隊至READY，無第二成功ACK。Native與general共4C++clients有程序身分/收據，專屬QA前後SHA不變。Native840/current841/Host134957/957；1691registry terminal/owned0，80shared/6history/protected3/9舊binaries/license/P3/BSP/23posthash保持。Mode/loader與ACK wire completion仍fakes，未接PSbulk/hfs/DMA1/firmware；新RTL/FFT/CRC/synth/P3/板卡/RF/部署0。下一步bulk mode/容量再handler/SoC/physical，完整continuous仍ACTIVE。",
+    "SSB分階段候選以本機commit b9927639909479dede80360c457b0965fadbaf93保存16個child檔案，無push。841source/Host134957/957/18C/2A53；原Host4032 canonical與16400 synthetic實際loopback接收SHA一致、下一指令排隊至loader READY，4client程序身分保存。PS127/FIFO512無法承載canonical4032的初始化缺口已確認，先補bulk mode與容量再hfs/HSU/handler/DMA1/firmware/SoC/physical。ACK wire/mode/loader仍fakes，沒有新RTL/FFT/CRC/synth/P3/板卡/RF，目標ACTIVE。",
+    "PBM1/new bulk RX component補decoded PS/HRE至S2MM容量與mode：ASCII127/bulk8192、32768-byte FIFO、stage/atomic commit/readback、life固定upload遞增、全路徑排空與下一header延後。16RTL通，4032發布507cycles、57360B背壓2859cycles，bad length/KEEP/USER/clockstop warm reset/noLAST/busy模式皆fence。原axis admission保留，新單同步讀埠packet store與舊版16streams逐byte相同；OOC由5000LUT/LUTRAM降至1265LUT/1211FF/4BRAM/2URAM/0blackboxes，7個指定VALID/mode INIT0。Units001/002宣告compileFAIL、003早期8cycles觀察FAIL，004/005兩PASS保留；OOC001 Vivado成功但資源postcheckFAIL，002 mapped review worker0/CLI1依runner語意。兩PASS各saved RTL4032/16400至既有HSU C，4case SHA相同、非concurrent/modeACKloader仍fakes。Units005/OOC002848/current849/Host135961/961，1714registry terminal/owned0；80shared/6history/protected3/11舊binaries/license/P3/BSP/23posthash保持。2synth/3XSim，無IPgen/FFT/CRC/P3/板卡/RF。完整UDP/FFT top/同actor/backend/DDR/SoC/firmware/physical仍ACTIVE。"
   ],
   "tests": [
     {
@@ -7044,24 +7049,90 @@
       "path": "results/SSB_UPLOAD_FINAL_AUDIT_001.json",
       "sha256": "75d3cf8b9c2bd7cb5690937e964d3daa8eb27c65eb06cd832a5c50530aa98ab0",
       "size_bytes": 161491
+    },
+    {
+      "name": "PBM1 final16 RTL units current RAM variant",
+      "status": "PASS",
+      "path": "results/ps_bulk_units_005/RECEIPT.json",
+      "sha256": "8fed5e21090138de3fc0a1bbb95dbeff1c304f467e7d35ae3023e0697e98d717",
+      "size_bytes": 11539
+    },
+    {
+      "name": "4032 and8192 mode deferred header error and reset scenarios",
+      "status": "PASS_PBM1_LARGE_FIFO_SIXTEEN_RTL_SCENARIOS_SAVED_C_REPLAY",
+      "path": "results/ps_bulk_units_005/QA.json",
+      "sha256": "d94f548d50f96de9989233981566a17399ba79771b63b0e8ce0c1a8871e4926c",
+      "size_bytes": 28441
+    },
+    {
+      "name": "Saved actual RTL frames to retained HSU C two profiles",
+      "status": "PASS_SAVED_RTL_FRAMES_TO_RETAINED_C_HSU",
+      "path": "results/ps_bulk_units_005/BULK_HSU_REPLAY.json",
+      "sha256": "a1358a3bb578549fc4f3cdb1cc5a35a0587494ae15140419e428b9ecab4175f9",
+      "size_bytes": 1182
+    },
+    {
+      "name": "New bulk RX OOC worker completed review required",
+      "status": "MAPPED_REVIEW_REQUIRED",
+      "path": "results/ps_bulk_ooc_002/RECEIPT.json",
+      "sha256": "fc4c779956b0fb2d1d177e6940da77d89a460cc68f4d0909e6d06ca5a7411898",
+      "size_bytes": 5746
+    },
+    {
+      "name": "Bulk RX1265LUT1211FF4BRAM2URAM mapping",
+      "status": "MAPPED_BULK_RX_OOC_RESOURCES_PHYSICAL_PENDING",
+      "path": "results/ps_bulk_ooc_002/QA.json",
+      "sha256": "650a0fa9536c4dd5f43dbd9ed5c834f3b97a974e6225681fdaacc44eaf9c421f",
+      "size_bytes": 2874
+    },
+    {
+      "name": "Seven mapped mode and valid INIT zero review",
+      "status": "SEVEN_MAPPED_MODE_AND_VALID_INITS_ZERO",
+      "path": "results/ps_bulk_validation_001/VALID_INIT_REVIEW.json",
+      "sha256": "da011a9e8058d00397ec1e1f252c117f122afebfab329f4adfd4639da082f6f3",
+      "size_bytes": 950
+    },
+    {
+      "name": "Host135961of961 current849source",
+      "status": "PASS",
+      "path": "results/HOST_NETWORK_TESTS_135.json",
+      "sha256": "60871b66c011234b93c6eb1d82fb4d6e9a2817404b7b695c79b318288aee17fb",
+      "size_bytes": 252
+    },
+    {
+      "name": "Current849source bulk RX archive",
+      "status": "PINNED",
+      "path": "results/ps_bulk_validation_001/CURRENT_SOURCE_ARCHIVE.json",
+      "sha256": "2dd161b3aadaf499d414679a03c5bbd9ba86b25c7ead2b22e9a3cef9f50ad81e",
+      "size_bytes": 636843
+    },
+    {
+      "name": "PBM1 bulk component scope and all earlier failures audit",
+      "status": "PASS_PBM1_CAPACITY_MODE_RESOURCE_MAPPING_FULLTOP_PENDING",
+      "path": "results/PS_BULK_FINAL_AUDIT_001.json",
+      "sha256": "882427737213f960518045d0e34fc53f325fda96d2e7ca21098b38076cfa7410",
+      "size_bytes": 142959
     }
   ],
   "modified_code": [
     " M HELIX_REALTIME_SISO_ISAC/README.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/CURRENT_STATUS.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/FAULT_SCHEDULER.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/ROADMAP.md",
-    " M HELIX_REALTIME_SISO_ISAC/scripts/test-dma-rx-owner",
+    " M HELIX_REALTIME_SISO_ISAC/docs/SSB_UPLOAD.md",
+    " M HELIX_REALTIME_SISO_ISAC/scripts/test-platform-fault",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_data_mac_validation.py",
     " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/SSB_UPLOAD.md",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/ssb_upload.c",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/native/ssb_upload.h",
-    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ssb_upload_validation.py",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/native/ssb_upload_client.cpp",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/test_ssb_upload.py",
-    "?? HELIX_REALTIME_SISO_ISAC/tests/test_ssb_upload_integration.py"
+    "?? HELIX_REALTIME_SISO_ISAC/docs/PS_BULK_RX.md",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_bulk_synthesis.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_bulk_validation.py",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_frame_fifo.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_mode_csr.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_packet_store.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_rx_path.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_bulk_units.sv",
+    "?? HELIX_REALTIME_SISO_ISAC/tests/test_ps_bulk_integration.py"
   ],
   "running_processes": [],
   "board": {
@@ -7152,10 +7223,10 @@
     "新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。",
     "後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。",
     "Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。",
-    "SSB分階段候選18C/2A53與原Hostloopback/Host957通；canonical4032超過PS127與RXFIFO512，須bulk mode/容量/reservedRX、同actor hfs/HSU ACK/raw路由/DMA1非阻塞完成，再handler/firmware/SoC/physical。"
+    "PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961與saved HSU C通，尚未替換完整legacy UDP/FFT/DMA top；接raw/header與PBM1 backend/hfs/HSU ACK/routes/reservedRX，再真實DMA/handler/SoC/firmware/physical。"
   ],
-  "next_safe_action": "先補PS bulk mode：排空後一次commit/readback、按4032 canonical/8192 MSS擴充frame FIFO與reserved RX allocation，非bulk保持ASCII127；建立fresh RTL容量/模式切換/錯誤驗證。再接同actor hfs+HSU的ACK retirement/raw路由、DMA1/LBM非阻塞完成與隔離及受控handler/trigger順序，完成SoC/GIC/DDR/cache/firmware與newtop physical。原P3不再開檔；板卡/RF須當次授權。",
-  "generation": "20261115T003030_9fada641",
+  "next_safe_action": "把PBM1 bulk RX接進derived legacy raw PS/header與DMA RX完整頂層，保持原MAC/FFT/SM/clock；建立PBM1 C backend與hfs/HSU同actor mode/ACK/raw routing及足夠reserved RX allocation，做fresh整合驗證。再接真實RX/TX/DMA1 backend、handler/trigger順序、PS bus CDC/base/GIC/CPU abort/DDR/cache/firmware與newtop physical。原P3不再開檔；板卡/RF須當次授權。",
+  "generation": "20261115T010239_0f2f1199",
   "source_sha256": {
     "HELIX/HELIX.srcs/sources_1/bd/design_1/ip/design_1_axis_combiner_0_0/design_1_axis_combiner_0_0.xci": "0b3d86ff09e6741e4095a6a9b351fe3d4655164f941d240edcf2bda8999be3c4",
     "HELIX_REALTIME_SISO_ISAC/scripts/audit-rx-metadata": "70085151166c5b1de67b2d096776221d4f89425d48e262993b0f097bd5f07439",
@@ -7232,7 +7303,7 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/test-native-session": "87fbfd755c5830d8add9993bf508f73434918f81be4508c3c56f088c34085c9a",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-observed-control": "43c34ceb93b77a61402923b65456a3a1f178de7a4c21a4940a2e4dbea2e190c2",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-persistent-guard": "6bf1a64a1c778990e30a43846c5598681e18d2a1ca6757eaac11401fb5c9a033",
-    "HELIX_REALTIME_SISO_ISAC/scripts/test-platform-fault": "e70c26e0540f721b8347ff6ef2d4f34154fc5fb06563343ba01e845176a7bb10",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-platform-fault": "3e8f97518161a1c6568c5f6b990802c5d8e13ecc6b8cf83b61cf97734fdb6861",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-platform-mac": "14970706bfb4978daedb96f236800d4615734fcebae5a196e26d3db62af3bd8d",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-ps-axi128": "07a6a422abb3bde0b96f4062988cfd456dc86e4933e68e9d8c9827ac44435a69",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-ps-axi128-integrated": "7ee05f82a02746a428887e7079b0cceb1ea8dd05ce37c9386ddfbfe65cb981e4",
@@ -7461,9 +7532,11 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_axi128_integrated.py": "96af88b50386a98c9225d4e415a90cefe6faedd84e72bad1b45de9191c62f012",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_axi128_synthesis.py": "c233d06bfc8f130fccb9fcd82d595b0acdf1207f04a1fceb65552ffc9e1fbf44",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_axi128_validation.py": "876059480e1d0678877ddf8c5e470a45bc68f63ee4e5c0bc24ebef149279c748",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_bulk_synthesis.py": "bfdc0ceb5ec06f67c964d624b88f57d33306baa7a38ff01c9383737674092c60",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_bulk_validation.py": "a85d5feb7bf2a2257e04cf23685714311dd9474bae31ad0891672bf196b7ff10",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_control_integrated.py": "b97f45b73d249d192761e4433c1dac21e2c084fb83d460967ce39370b22eedd4",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_control_validation.py": "5d2e534b98adb5ff7a38cdeb57125d0f0e7e7605e1bfc28a62035e65b9527d7d",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_data_mac_validation.py": "12423eb23206bf726966604e5d2f52311297df84950d26a3d0565eb5a05280b4",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_data_mac_validation.py": "916b44185bfa4ffa7f5ce22418a16292fdf9c8fc9f8194beee28baa4644ed6cb",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_data_native.py": "d86a3a7cad4c0f6d1fd3d08299cdba44b6b47cddb21217896811eca45124238c",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_dma_model.py": "b7f494fe6e8dcf2a311ae3ce88076519729d217fd661e5c59695d397f362331c",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/ps_island_integrated.py": "d818753a7002f185a5b26c7732a3a83c04a6fa400192412c756b9734d8c94726",
@@ -7513,6 +7586,10 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/platform_status_csr.sv": "38c9612f2885643ac862607ca045ee17ec4a2c0c277a0d4c46e7f5c8b9dfb547",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_admitted_fault_island.sv": "b17c3adef71b51f30ad10dd45d13458fa64020aa00952366065125cdebeabdae",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_axi128_entry.sv": "79f462e45eb3a80cc54a9f905526169bc4c7fd4d49d69beb51d7145300b763cc",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_frame_fifo.sv": "04468ef75f5d5a93c98340fbb37e504cf928d0fb65ff8d3c4336821869389e5d",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_mode_csr.sv": "58a82723988c4726b5d7284309bb8f1660b5438837729578759b7b8079a729bb",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_packet_store.sv": "2df34d5e504c562e723f7f948e1f7dc46abc838c35494a2d02d1dccdbab5affb",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_bulk_rx_path.sv": "58f50bb8101d8d34d54a7a094adbf74d4bf5d91b0b8bbfbd7cb784df949397ce",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_control_fabric.sv": "de7a8d9c984601a8f0aa0b132214fcc0f42a8ce9befb4a1395629d500aa7080c",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_control_island.sv": "dc2973fee40e72451e51b3ef1054a3cd4ae49f0e4933828627173eea9e36d5ba",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/rtl/ps_data_mac_island.sv": "8f92d0be107a0f3f6e68d4db821ce772a7c35d913015a85ee93c963d75077555",
@@ -7644,6 +7721,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_axi128_bfm.sv": "fc06ecb6fc5aa6d2734b7b208c8cb500962ab51114e4afc4b0df7d56ab2c9c83",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_axi128_integrated_tb.sv": "02b8206a79d81ab0fdedb41395c8d9252547415cddfccbb217bc0655690b541b",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_axi128_tb.sv": "98f563e43f09cfad097ec04116e71ea816445645a64b55519bf9862fb4e899e2",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_bulk_units.sv": "86b76a538644f59998ce62b314bd2dea8ed4ab3fcace0c3ec41c11208a7e3433",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_control_bfm.sv": "aaf7b913c8c5c6d23fde8526e92cb1674b1c68d1b505d97c1f9e757085637b88",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_control_fabric_tb.sv": "e1b748dc7aee5d042dfd4e4d07f058cf75ae8cbd4efec9a0ed399a5a57c90277",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/ps_control_integrated_tb.sv": "e56ab1d8198e711e2935056ea5ab4a14379945c5ddfc008284f821fda0365326",
@@ -7733,6 +7811,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/test_processes.py": "df1c2d4048987b449322de1d51ff5397fca46271b2406f88a7f98d64e2de7de8",
     "HELIX_REALTIME_SISO_ISAC/tests/test_ps_axi128.py": "e7f80fef0743d3b53877721fae22e6d159cb3b8e4b6e37bf689eb7ba34a0c474",
     "HELIX_REALTIME_SISO_ISAC/tests/test_ps_axi128_integrated.py": "bdf09786f021802a5ee3d66e775470f2dff72c448d8b371d2a0cb6e4ea80d0dc",
+    "HELIX_REALTIME_SISO_ISAC/tests/test_ps_bulk_integration.py": "cf1243e1825ef9136d28d9011e8b714e3efa465c5cdd596e6f75a41761d636b0",
     "HELIX_REALTIME_SISO_ISAC/tests/test_ps_control.py": "5eb029ca4f7850af1da982c3ef9e936ed378d22045c9c4d3901cc82bf69f0f8c",
     "HELIX_REALTIME_SISO_ISAC/tests/test_ps_control_integrated.py": "24e05305702a8bab96794f36d4fe1099000f6f8a77ab92b89e5af3b40c921f52",
     "HELIX_REALTIME_SISO_ISAC/tests/test_ps_data_mac.py": "4361c28bd0c564db907d64a111ad1bdaa97ef8cabdc464c905d4e11b785a0473",
@@ -8001,19 +8080,19 @@
   },
   "documents": {
     "current_status": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261115T003030_9fada641/CURRENT_STATUS.md",
-      "size_bytes": 4089,
-      "sha256": "468270998c54db975d42313e1f07114623d193781f612e4d83715628498ddcfc"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261115T010239_0f2f1199/CURRENT_STATUS.md",
+      "size_bytes": 4118,
+      "sha256": "7b384262f3cb76f206ce07d03a75ca52a90e84b7a9d9ff5e8d86837177a5f9b2"
     },
     "handoff": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261115T003030_9fada641/HANDOFF_CURRENT.md",
-      "size_bytes": 320754,
-      "sha256": "df39fdc9dc20689b061d368f2b6108e44b2d5491b9c3b37791ffc4a80f5d008b"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261115T010239_0f2f1199/HANDOFF_CURRENT.md",
+      "size_bytes": 323422,
+      "sha256": "959933e1efdb549e58e1bd297c017588d8adb96f5c25065aeeccaca69b2d2463"
     },
     "progress": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261115T003030_9fada641/PROGRESS.md",
-      "size_bytes": 8049260,
-      "sha256": "d5a674d71250a8655c5986558cbaf408d5593da0415cb6f74101347dc57443f0"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261115T010239_0f2f1199/PROGRESS.md",
+      "size_bytes": 8058805,
+      "sha256": "fe2f34aaf63a71643a4b370c6c35dfedc89328ca22ad385ac36b53c445951527"
     }
   },
   "historical_evidence_index": {
@@ -8030,21 +8109,21 @@
   ],
   "status_summary": {
     "accepted_gates": [
-      "Exact4.900GHz/30kHz continuous SISO ISAC仍ACTIVE；SD-FEC/P3唯讀query已通、開檔額度0。本批板卡/RF/部署0，current BOOT UNKNOWN。",
-      "新增HSU分階段SSB候選：mode證明就緒才備ACK16，等精確life/RXticket/TXseq/ASCII4 DMA+MAC完成屏障後才收raw；8192分包/逐byte canonical核對後copy，全收齊才nonblocking loader。",
-      "18C覆蓋ACK前資料、內容/長度/身分/順序/缺包、deadline/clock/重入/cancel/backend失敗與READY。Loader完成並退出mode才放下一指令；無第二成功ACK，失敗buffer不清除/重用。",
-      "原Host streamer/cmd_manager/UDP函式body不改，只有獨立header加測試ports constructor；literal127.0.0.1收4032 canonical及16400 synthetic=[8192,8192,16]，SHA相同，下一readReg在loader READY後回覆。",
-      "已確認初始化缺口：4.900GHz/30kHz profile的SSB4032B超過PS127；原axis_fifo DEPTH512/KEEP8實際64beats/512B，改MAX_BYTES不足。容量結論為source推導，無RAM mapping測量。",
-      "Mode/loader/ACK wire completion仍Host fakes；HSU與parser新增2A53 objects，未firmware/RTL/hfs整合。本輪新RTL/FFT/CRC/synth0；既有normal97440B/24FCS與UDP-stop scheduler收據不改。",
-      "Native840/current841 sealed；native與一般回歸各2個原Hostclient，共4程序有input/binary/process/terminal/stdout。專屬ORIGINAL_HOST_QA在一般回歸前後SHA不變，原source/binary不覆寫。",
-      "Host134957/957；1691registry terminal/owned0，含保留2舊weaker witness；shared80/歷史6/protected3/9既有binaries/license/P3/BSP/23posthash保持，無P3/板卡/RF/部署。"
+      "Exact4.900GHz/30kHz continuous SISO ISAC仍ACTIVE；SD-FEC/P3唯讀query已通、開檔額度0，本批板卡/RF/部署0，current BOOT UNKNOWN。",
+      "新增decoded PS/HRE→ETH S2MM common-clock bulk RX：PBM1一次stage/commit/readback，nonbulk ASCII127、bulk8192與32768-byte FIFO；life不暖reset採用，upload嚴格增加，enter要全路徑排空。",
+      "下一命令header在bulk資料收齊後暫存/背壓，LEAVE後依ASCII重播；HRE bulk時背壓。remaining_in/out與直接LAST counters封住假idle，stream delivery不等於DMA IOC/DDR或application完成。",
+      "16RTL通：4032/8192多包/ASCII128 drop-recover/deferred header/busy mode/錯誤/reset/缺LAST。4032發布實測507cycles；57360B案例背壓2859cycles。Warm reset停鐘時fault/life保留，無rearm。",
+      "獨立新packet store改單同步讀埠，原admission/RTL不改；新舊16份stream byte相同。OOC1265LUT/1211FF/4BRAM/2URAM/0blackboxes，7個指定VALID/mode INIT0，未PNR/physical。",
+      "Units001/002 compileFAIL、003固定8-cycle觀察FAIL、004舊RAM與005新RAM PASS保留。OOC001 Vivado0但資源assertFAIL(LUTRAM/URAM)，002 mapped review worker0；CLI1為共用runner review狀態語意，不重跑。",
+      "兩PASS版本各將saved RTL4032/16400 frames交retained HSU C，4replay cases SHA相同；非concurrent actor，mode/ACK/loader仍fakes。Units005/OOC002848、current849 sealed，專屬QA在一般回歸後SHA不變。",
+      "Host135961/961；1714registry terminal/owned0，保留2舊weaker witnesses；shared80/歷史6/protected3/11既有binaries/license/P3/BSP/23posthash保持。本輪2synth/3XSim、無IPgen/FFT/CRC/P3/板卡/RF。"
     ],
     "blockers": [
-      "原SSB初始化尚未整合：canonical4032B/Host每包8192，現PS admission/DMA上限127且RX FIFO DEPTH512/KEEP8僅64beats=512B。須排空/一次commit/readback的bulk mode、足夠frame FIFO與reserved RX allocation；只改MAX_BYTES不足。",
-      "HSU mode/loader回呼與ACK wire completion仍fixture，未接同actor hfs/HPR/HMS raw路由/retirement及DMA1/LBM完成與隔離；原SendPacketsDMA可timeout後仍success，不能直接用。其他handler/trigger ACK前後順序仍待。",
-      "正常DMA/cache/device hooks仍Host fakes、stop backend Xil_IO仍指明示CSR模型。正式SoC/base/GIC/IRQ CDC、CPU abort/stalled-MMIO、DDR/MMU/cache/startup/main/linker/firmware仍缺；HPM1既有25targets/SM M03/ETH DMA clock保留。",
-      "新完整top OOC/RAM/INIT/CDC/reset/PNR、長時多grid/physical25ms、同top fresh MATLAB CRC/JPEG/真實camera與相干RD未驗；SSB配置budget最多1s與25ms ACK gate分開，無timer freeze/物理時間資格。",
-      "Current BOOT/session UNKNOWN；continuous RF video/camera-phone/真實RF fan RD未驗收；P3兩MAC aliases UNKNOWN、原P3開檔額度0，B0020000未配置。板卡/部署/RF/接線須當次授權。"
+      "新PBM1/large FIFO尚未替換進完整legacy UDP/FFT/DMA頂層，舊PS127/FIFO512路徑保留。需derived raw PS/header接線與RX merge替換，保留原MAC/FFT/SM/reference ETH DMA stream clock；不能只換MAX_BYTES。",
+      "PBM1 C readback backend、同actor hfs/HSU ACK retirement/raw RX路由與reserved RX allocation仍缺；目前C為saved RTL replay，mode/ACK/loader為fakes。LEAVE只能證stream drained，軟體還需真實S2MM IOC/cache與DMA1/LBM完成/隔離。",
+      "CSR目前UDP-domain logical target，無PS AXI clock converter/base/GIC/IRQ CDC；CPU abort/stalled-MMIO、DDR/MMU/cache/startup/main/linker/firmware仍缺。HPM1既有25targets/SM M03保留，B0020000未配置。",
+      "OOC只有synthesis資源與7個INIT核對，未place/route或完整clock/reset/I-O/CDC/INIT資格；6.4ns僅model。長時多grid/physical25ms、fresh MATLAB CRC/JPEG/真實camera/相干RD仍未驗，RF slow-time不能由Host/modelclock替代。",
+      "Current BOOT/session UNKNOWN；continuous RF video/camera-phone/真實fan RD未驗收；P3兩MAC aliases UNKNOWN、原P3開檔額度0。原handler/trigger ACK前後順序、實際backend整合仍待；板卡/部署/RF/接線須當次授權。"
     ]
   }
 }

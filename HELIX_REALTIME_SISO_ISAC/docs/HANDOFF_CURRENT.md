@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T00:30:30.567293+08:00；狀態：**ACTIVE**；generation：`20261115T003030_9fada641`。
+更新：2026-11-15T01:02:39.493472+08:00；狀態：**ACTIVE**；generation：`20261115T010239_0f2f1199`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：SSB分階段候選/原Hostloopback/Host957通；接續PS bulk mode與容量、同actor/firmware/SoC，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961通；接續完整top/同actor/firmware/SoC，Live Video/RF/RD待驗。
 
 已完成：
 
@@ -458,6 +458,8 @@
 - IRQ與DMA停止接成同actor hfs，保留原HMS/PFSguard/HDQ/RTL。讀IRQ後先封兩側gate/poison並經真實backend C要求TX/RX CR停止，再nonce/bank；bank與兩次雙側Halted獨立，失敗可收另一診斷但無rearm/reclaim/補算pending。16C/1A53 object通，4個真實BSP headers不改而Xil_IOredirect到模型，HMS context橋接/normalDMA/cache/device仍Host fakes。Fresh UDP-stop04在UDP0/PS1時兩停止寫入、prefix1/pending0/HCT失敗一次，latebank與Halted通。Fresh normal00同actor9/HWE8/LWE1、81VHDL FFT97440B同tap/24FCS8,4,12。2新fulltops=2PASS/1grid，fault輸入0、無CRC。Native832/full834/current835分sealed；3個存活actor各4libraries路徑/inode/SHA/maps核對。Host133935/935後專屬QA SHA保持；1669registry terminal/owned0，80shared/6history/protected3/8舊binaries/license/P3/BSP/23posthash保持。無IPgen/synth/P3/板卡/RF/部署，handler/firmware/SoC/physical/continuous仍ACTIVE。
 - IRQ/DMA同actor排程以本機commit 3babd0d2af9c8d247eec00c36973ac04069b6ba1保存21個child檔案，無push。835source/Host133935/935/16C/1A53/2fresh PASS tops；normal97440B/24FCS/9回覆、UDP停止PS先雙側CR再nonce/bank、prefix1/pending0。三個存活actors各4libraries映射核對、專屬QA未被一般回歸改寫。Xil_IO/normalDMA/cache/context橋接仍測試模型，handler/SSB/firmware/SoC/physical/continuous仍ACTIVE；本輪板卡/RF0。
 - 原Host SSB契約與capacity audit確認canonical4032B、Host8192分包，而目前PS admission/DMA127與axis_fifo DEPTH512/KEEP8僅512B不相容；只改MAX_BYTES不足。新HSU候選mode→ACK完成屏障→raw整包/RXticket/逐byte canonical→nonblocking loader→mode退出/READY，錯誤只abort一次且不回收buffer。18C/2A53 objects通。原Host streamer/cmd_manager/UDP函式body不改，獨立header只加ephemeral ports constructor；literal127.0.0.1實收4032 canonical與16400 synthetic=[8192,8192,16]、接收SHA相同、下一readReg排隊至READY，無第二成功ACK。Native與general共4C++clients有程序身分/收據，專屬QA前後SHA不變。Native840/current841/Host134957/957；1691registry terminal/owned0，80shared/6history/protected3/9舊binaries/license/P3/BSP/23posthash保持。Mode/loader與ACK wire completion仍fakes，未接PSbulk/hfs/DMA1/firmware；新RTL/FFT/CRC/synth/P3/板卡/RF/部署0。下一步bulk mode/容量再handler/SoC/physical，完整continuous仍ACTIVE。
+- SSB分階段候選以本機commit b9927639909479dede80360c457b0965fadbaf93保存16個child檔案，無push。841source/Host134957/957/18C/2A53；原Host4032 canonical與16400 synthetic實際loopback接收SHA一致、下一指令排隊至loader READY，4client程序身分保存。PS127/FIFO512無法承載canonical4032的初始化缺口已確認，先補bulk mode與容量再hfs/HSU/handler/DMA1/firmware/SoC/physical。ACK wire/mode/loader仍fakes，沒有新RTL/FFT/CRC/synth/P3/板卡/RF，目標ACTIVE。
+- PBM1/new bulk RX component補decoded PS/HRE至S2MM容量與mode：ASCII127/bulk8192、32768-byte FIFO、stage/atomic commit/readback、life固定upload遞增、全路徑排空與下一header延後。16RTL通，4032發布507cycles、57360B背壓2859cycles，bad length/KEEP/USER/clockstop warm reset/noLAST/busy模式皆fence。原axis admission保留，新單同步讀埠packet store與舊版16streams逐byte相同；OOC由5000LUT/LUTRAM降至1265LUT/1211FF/4BRAM/2URAM/0blackboxes，7個指定VALID/mode INIT0。Units001/002宣告compileFAIL、003早期8cycles觀察FAIL，004/005兩PASS保留；OOC001 Vivado成功但資源postcheckFAIL，002 mapped review worker0/CLI1依runner語意。兩PASS各saved RTL4032/16400至既有HSU C，4case SHA相同、非concurrent/modeACKloader仍fakes。Units005/OOC002848/current849/Host135961/961，1714registry terminal/owned0；80shared/6history/protected3/11舊binaries/license/P3/BSP/23posthash保持。2synth/3XSim，無IPgen/FFT/CRC/P3/板卡/RF。完整UDP/FFT top/同actor/backend/DDR/SoC/firmware/physical仍ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1364,6 +1366,15 @@
 - Host134 matching terminal and retained QA：PASS；`results/ssb_upload_validation_001/full/RECEIPT.json`
 - Current841source SSB archive：PINNED；`results/ssb_upload_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Staged SSB original Host and platform pending scope audit：PASS_STAGED_CANONICAL_SSB_ORIGINAL_HOST_LOOPBACK_PLATFORM_PENDING；`results/SSB_UPLOAD_FINAL_AUDIT_001.json`
+- PBM1 final16 RTL units current RAM variant：PASS；`results/ps_bulk_units_005/RECEIPT.json`
+- 4032 and8192 mode deferred header error and reset scenarios：PASS_PBM1_LARGE_FIFO_SIXTEEN_RTL_SCENARIOS_SAVED_C_REPLAY；`results/ps_bulk_units_005/QA.json`
+- Saved actual RTL frames to retained HSU C two profiles：PASS_SAVED_RTL_FRAMES_TO_RETAINED_C_HSU；`results/ps_bulk_units_005/BULK_HSU_REPLAY.json`
+- New bulk RX OOC worker completed review required：MAPPED_REVIEW_REQUIRED；`results/ps_bulk_ooc_002/RECEIPT.json`
+- Bulk RX1265LUT1211FF4BRAM2URAM mapping：MAPPED_BULK_RX_OOC_RESOURCES_PHYSICAL_PENDING；`results/ps_bulk_ooc_002/QA.json`
+- Seven mapped mode and valid INIT zero review：SEVEN_MAPPED_MODE_AND_VALID_INITS_ZERO；`results/ps_bulk_validation_001/VALID_INIT_REVIEW.json`
+- Host135961of961 current849source：PASS；`results/HOST_NETWORK_TESTS_135.json`
+- Current849source bulk RX archive：PINNED；`results/ps_bulk_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PBM1 bulk component scope and all earlier failures audit：PASS_PBM1_CAPACITY_MODE_RESOURCE_MAPPING_FULLTOP_PENDING；`results/PS_BULK_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1427,9 +1438,9 @@
 - 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
 - 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- SSB分階段候選18C/2A53與原Hostloopback/Host957通；canonical4032超過PS127與RXFIFO512，須bulk mode/容量/reservedRX、同actor hfs/HSU ACK/raw路由/DMA1非阻塞完成，再handler/firmware/SoC/physical。
+- PBM1 bulk RX16RTL/OOC4BRAM2URAM/Host961與saved HSU C通，尚未替換完整legacy UDP/FFT/DMA top；接raw/header與PBM1 backend/hfs/HSU ACK/routes/reservedRX，再真實DMA/handler/SoC/firmware/physical。
 
-下一個安全動作：先補PS bulk mode：排空後一次commit/readback、按4032 canonical/8192 MSS擴充frame FIFO與reserved RX allocation，非bulk保持ASCII127；建立fresh RTL容量/模式切換/錯誤驗證。再接同actor hfs+HSU的ACK retirement/raw路由、DMA1/LBM非阻塞完成與隔離及受控handler/trigger順序，完成SoC/GIC/DDR/cache/firmware與newtop physical。原P3不再開檔；板卡/RF須當次授權。
+下一個安全動作：把PBM1 bulk RX接進derived legacy raw PS/header與DMA RX完整頂層，保持原MAC/FFT/SM/clock；建立PBM1 C backend與hfs/HSU同actor mode/ACK/raw routing及足夠reserved RX allocation，做fresh整合驗證。再接真實RX/TX/DMA1 backend、handler/trigger順序、PS bus CDC/base/GIC/CPU abort/DDR/cache/firmware與newtop physical。原P3不再開檔；板卡/RF須當次授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

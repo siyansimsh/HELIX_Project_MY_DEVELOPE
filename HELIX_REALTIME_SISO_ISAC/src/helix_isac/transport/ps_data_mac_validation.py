@@ -144,7 +144,12 @@ def run(root,*,entry,started_ns,mode,case_index=0):
     try:
         owner.archive(source);(root/'work').mkdir();archive=root/'source_archive';vhdl=[];sv=[];libraries=[];include=[]
         for name in ['xvhdl','xvlog','xelab','xsim']:pins.extend([descriptor(tool/'bin'/name),descriptor(tool/'bin/unwrapped/lnx64.o'/name)])
-        if mode=='platform-status-units':
+        if mode=='bulk-units':
+            from .ps_bulk_validation import prepare_bulk
+            prepare_bulk(root,pins,inputs)
+            origin=REPO/'fpga/IP_REPO/udp_stack_1_0/hdl/axis_fifo.v';pins.append(descriptor(origin));target=root/'reference_copy/axis_fifo.v';atomic_bytes(target,origin.read_bytes())
+            sv=[target,*[archive/'src/helix_isac/transport/rtl'/name for name in ['ps_bulk_packet_store.sv','control_legacy_arbiter.sv','ps_bulk_mode_csr.sv','ps_bulk_frame_fifo.sv','ps_bulk_rx_path.sv']],archive/'tests/rtl/ps_bulk_units.sv'];top='ps_bulk_units'
+        elif mode=='platform-status-units':
             sv=[archive/'src/helix_isac/transport/rtl/platform_status_csr.sv',archive/'tests/rtl/platform_status_units.sv'];top='platform_status_units'
         elif mode=='legacy-event-units':
             sv=[*[archive/'src/helix_isac/transport/rtl'/name for name in ['legacy_frame_tracker.sv','legacy_wire_event_csr.sv']],archive/'tests/rtl/legacy_completion_units.sv'];top='legacy_completion_units'
@@ -263,7 +268,10 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         else:command('simulate',simulation)
         marker='RESULT PASS '+top
         assert marker in (root/'simulate/stdout').read_text()
-        if mode=='platform-status-units':
+        if mode=='bulk-units':
+            from .ps_bulk_validation import analyze_bulk
+            analyze_bulk(root,pins,inputs)
+        elif mode=='platform-status-units':
             rows=[load(root/'work'/f'PFS_UNIT_{i}.json') for i in range(12)]
             atomic_json(root/'QA.json',dict(status='PASS_TWELVE_PS_PLATFORM_STATUS_CSR_UNITS',cases=rows,inputs_are_unit_models=True,physical_qualified=False,hardware_accessed=False))
         elif mode=='legacy-event-units':
@@ -329,8 +337,8 @@ def run(root,*,entry,started_ns,mode,case_index=0):
             new_ip_generation_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,original_p3_opened=False,
             hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure:
-            publication='fault_scheduler_validation_001' if mode=='fault-scheduler' else 'platform_guard_validation_001' if mode in ['platform-status-units','platform-guard','fault-scheduler'] else 'mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001'
-            name=f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission','platform-guard','fault-scheduler'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units','platform-status-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
+            publication='ps_bulk_validation_001' if mode=='bulk-units' else 'fault_scheduler_validation_001' if mode=='fault-scheduler' else 'platform_guard_validation_001' if mode in ['platform-status-units','platform-guard','fault-scheduler'] else 'mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001'
+            name=f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission','platform-guard','fault-scheduler'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units','platform-status-units','bulk-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
             atomic_json(PROJECT/'results'/publication/name,dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)
         from ..cli import save_current

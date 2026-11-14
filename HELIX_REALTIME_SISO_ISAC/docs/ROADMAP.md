@@ -115,3 +115,5 @@ DMA隔離階段：見[DMA_QUARANTINE.md](DMA_QUARANTINE.md)。完成真實HMS/ow
 [Fault scheduler](FAULT_SCHEDULER.md)已接PFS guard與DMA隔離層：16C/1A53、2fresh fulltops與Host133935/935；UDP停鐘時PS先停止兩側再讀bank，正常97440B/24FCS/9回覆保持。實際backend C經Host seam存取明示RTL DMA CSR模型，尚非實體停止。接續原handler受控回覆與分階段SSB/ACK/trigger契約，SoC/DDR/cache/CPU abort/firmware與newtop physical。
 
 [SSB分階段接收候選](SSB_UPLOAD.md)：18C/2A53、原Host函式純loopback兩資料案例與Host134957/957通。當前canonical4032B/Host每包8192，PS admission/DMA127與FIFO512不相容；下一步先補排空/commit/readback的bulk mode與足夠frame FIFO/保留RX allocation，保持非bulk ASCII127，再接hfs/HSU/原handler與DMA1 loader。沒有新RTL/RF/部署。
+
+[PS bulk RX](PS_BULK_RX.md)完成新元件容量/模式：32768-byte frame FIFO、ASCII127/bulk8192、一次commit/readback與延後header；16RTL與兩profile saved C replay通，Host135961/961。原memory read型態導致LUTRAM，獨立新store重構後4BRAM/2URAM/1265LUT。2次OOC保留、16份舊/新stream byte相同。下一步接derived legacy PS/DMA fulltop與PBM1 C backend/HSU/hfs/reservedRX，再firmware/SoC/physical。
