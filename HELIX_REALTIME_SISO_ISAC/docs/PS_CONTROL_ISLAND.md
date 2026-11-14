@@ -28,7 +28,7 @@ Test map仍是明確的`0x00B0020000`、BASE_VALID預設false；原BD25MI／segm
 
 ## Mapped資源與尚未閉合的constraints
 
-`ps_island_mount_synth_001`只在新root複製兩個PS IP與FCG converter XCI，copy的gen_directory改為本地，component parameters不變；所有原IP輸出保持SHA。新mount OOC為**9493LUT／21828FF／47.5BRAM／0DSP／0blackbox**。外部FFT slave／HWE／MAC不在此OOC內。
+`ps_island_mount_synth_001`在新root複製兩個PS IP與FCG converter XCI，初始copy的gen_directory改為本地；Vivado又將FCG copy改回相對路徑，9個generated files落在子專案根目錄`fft_cfg_ip.gen`。恢復檢查抓到這項偏離後，原位保留、另存SHA archive並加入精確ignore；原14項加本次9項共23個post hashes已核，preimages未完整取得。後續generation仍須修正輸出目錄控制，不能只改JSON gen_directory。Component parameters與所有原IP輸出SHA保持。新mount OOC為**9493LUT／21828FF／47.5BRAM／0DSP／0blackbox**。外部FFT slave／HWE／MAC不在此OOC內。
 
 原始model STA顯示WNS+0.076ns／WHS+0.046ns／0failing endpoints；CDC37Info／0Critical／17Warning（CDC-2×4、CDC-5×1、CDC-15×12），沒有新增自訂timing exception。Warnings位於保留的RX frame FIFO同步器／Gray pointer／frame pointer，尚未waive。
 

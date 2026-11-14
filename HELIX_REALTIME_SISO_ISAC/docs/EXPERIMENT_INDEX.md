@@ -1766,3 +1766,10 @@ Four cases/179 AXT1 banks; normal176, FCG1 original VHDL2writes/2reads, full RXR
 | [Current724source integrated PS island archive](../results/ps_island_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 549883 | `b06277e0db3f789b4c180a54fe7f45829a08c0fed19dfbe10dc0195dbc1740bd` |
 | [PS island control resource mapping and timing scope audit](../results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_001.json) | PASS_FULL_CONTROL_RESOURCE_MAPPING_MODEL_PHYSICAL_TIMING_PENDING | 115339 | `c9f484035d80526c8933264f678615cfc9ff9a1e48ae3e2beb9b1e35e40cf414` |
 | [Partial first attempt agent stop classification retained](../results/ps_island_integrated_validation_001/STOPPED_ATTEMPT.json) | RETAINED_PARTIAL_AGENT_STOP_FOR_TRANSPORT_REVISION | 851 | `99bc7766c66845f0470ee61df3344c7a9db294ec27c8e389ffaf15c2d0c57c30` |
+
+Generated-path correction: postcommit recovery found9 copied-FCG outputs under child/fft_cfg_ip.gen. Files preserved and SHA-archived; narrow ignore added,23post hashes verified,preimages incomplete. No RTL/test/synthesis rerun; source724/Host769 unchanged. Output containment remains pending.
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [Generated outputs23post hashes and9new archives](../results/ps_island_integrated_validation_001/GENERATED_PATH_DEVIATION_ROLLUP.json) | POST_HASHES_VERIFIED_PREIMAGES_NOT_FULLY_AVAILABLE | 16990 | `de2ae177d1a2ddd27f961d0ebd44a09aadae88a7c3a9ed8b7a171cde32eec6c2` |
+| [Corrected audit preserves generated path and timing gaps](../results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_002.json) | PASS_CONTROL_RESOURCE_MAPPING_OUTPUT_PATH_AND_TIMING_GAPS_RECORDED | 116640 | `feefa5c1532c154c8fb9f763dde337e396a225cabc87d88c4e7f4a4e30ded5f1` |
