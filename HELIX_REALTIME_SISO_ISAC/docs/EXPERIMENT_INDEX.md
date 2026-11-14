@@ -2029,3 +2029,10 @@ Native32/A53 objects2：`results/ssb_session_native_001/RECEIPT.json`、MODE/SES
 正式full003 canonical4032、004 constructed16400：各RECEIPT/QA/SESSION_FULL_C_QA；fresh LWE ACK16、同HDRX/one-packet permits，仍paced/model IOC/cache/loader。
 Full001 pin gate、002 Host arena UAF/0FFT input FAILED原位；`results/ssb_session_validation_001/RUN_INDEX.json`索引。3XSim attempts/2完整grids，無新synth/LDPC-CRC/P3/板卡/RF。
 Host1371000/1000與`results/SSB_SESSION_FINAL_AUDIT_001.json`核對866source；[控制器文件](SSB_SESSION_CONTROLLER.md)。
+
+## Original Host burst with same HSC C and full RTL 001
+
+原Host client：`results/ssb_burst_client_001/RECEIPT.json`；10份reference body identity見 `results/ssb_burst_validation_001/HOST_REFERENCE_REVIEW.json`。
+Burst001 archive runtime path FAILED保留、Host未啟動；002 multipart16400與004 canonical4032通；003 inactive KEEP X checker failure保留，見各RECEIPT/QA/HOST_BURST_QA，全部input先進RTL再CPU arm。
+Host1381004與 `results/SSB_BURST_FINAL_AUDIT_001.json`；模型IOC/cache/loader、loopback payload重建Ethernet，未保留實體Host-NIC timing。
+[範圍與限制](SSB_HOST_BURST.md)。

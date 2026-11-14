@@ -2835,3 +2835,39 @@
 2026-11-15T02:20:37.729304+08:00 [20261115T022037_579735dc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：PBM1完整parser/FFT/DMA頂層與concurrent HSU/三bulk/PFS/Host965模型通；接續正式owner/backend/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 921 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T022037_579735dc/CHECKPOINT.json
 
 2026-11-15T02:27:32.605261+08:00 [20261115T022732_2f238156] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261115T022732_2f238156/CHECKPOINT.json；HSC HBM native32 and A53 objects2=PASS_HOST_MODELS_OBJECTS_ONLY；HBM atomic mode backend fake CSR QA=PASS_HOST_MODEL；HSC same HDRX owner command ACK bulk QA=PASS_HOST_MODEL；HSC canonical4032 fresh RTL real LWE ACK16=PASS_MODEL；HSC canonical full-top QA=PASS_MODEL；HSC multipart16400 fresh RTL real LWE ACK16=PASS_MODEL；HSC multipart full-top QA=PASS_MODEL；Host137 full network regression1000=PASS；其餘 2 筆見本世代 checkpoint
+
+2026-11-15T02:28:16.039854+08:00 [20261115T022816_aea7437c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T022816_aea7437c/CHECKPOINT.json
+
+2026-11-15T02:28:16.272158+08:00 [20261115T022816_22511271] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T022816_22511271/CHECKPOINT.json
+
+2026-11-15T02:37:37.581473+08:00 [20261115T023737_f0f03e94] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T023737_f0f03e94/CHECKPOINT.json
+
+2026-11-15T02:37:50.144286+08:00 [20261115T023750_659e90e3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T023750_659e90e3/CHECKPOINT.json
+
+2026-11-15T02:37:50.775861+08:00 [20261115T023750_19c682c0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T023750_19c682c0/CHECKPOINT.json
+
+2026-11-15T02:38:02.042053+08:00 [20261115T023802_1fc83269] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T023802_1fc83269/CHECKPOINT.json
+
+2026-11-15T02:44:12.127845+08:00 [20261115T024412_51e5a73e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T024412_51e5a73e/CHECKPOINT.json
+
+2026-11-15T02:44:12.763564+08:00 [20261115T024412_b5db71f6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T024412_b5db71f6/CHECKPOINT.json
+
+2026-11-15T02:45:04.247888+08:00 [20261115T024504_a22ab086] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T024504_a22ab086/CHECKPOINT.json
+
+2026-11-15T02:51:12.043613+08:00 [20261115T025112_34409b99] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T025112_34409b99/CHECKPOINT.json
+
+2026-11-15T02:51:12.635540+08:00 [20261115T025112_2e17dd4b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T025112_2e17dd4b/CHECKPOINT.json
+
+2026-11-15T02:51:19.283118+08:00 [20261115T025119_47fe0cd3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T025119_47fe0cd3/CHECKPOINT.json
+
+2026-11-15T02:57:34.451734+08:00 [20261115T025734_43fb87c6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T025734_43fb87c6/CHECKPOINT.json
+
+2026-11-15T02:57:35.060873+08:00 [20261115T025735_46b64824] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T025735_46b64824/CHECKPOINT.json
+
+2026-11-15T02:58:27.212192+08:00 [20261115T025827_654d00d4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T025827_654d00d4/CHECKPOINT.json
+
+2026-11-15T03:04:24.375515+08:00 [20261115T030424_10f424e3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T030424_10f424e3/CHECKPOINT.json
+
+2026-11-15T03:04:25.516356+08:00 [20261115T030425_a6a9a328] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：HSC/HBM C單RX owner＋fresh LWE ACK16/4032與16400/fullFFT/Host1000模型通；接續unpaced burst/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 931 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T030425_a6a9a328/CHECKPOINT.json
+
+2026-11-15T03:06:01.065204+08:00 [20261115T030601_675c1425] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：原Host unpaced4032/16400＋同HSC/fullRTL完整FFT模型通；接續bulk故障/真DMA/loader/firmware/SoC，Live Video/RF/RD待驗。；驗證索引 943 筆，新增/變更 12、移除 0。完整清單：../state/generations/20261115T030601_675c1425/CHECKPOINT.json；Original Host burst client isolated compile=PASS_COMPILE_ONLY；Original Host exact body and overlay review=PASS_SOURCE_IDENTITY；Burst001 archived runtime path failure=FAILED_BEFORE_HOST_LAUNCH；Burst003 inactive KEEP bytes decoder failure=FAILED_TEST_DECODER；Original Host burst case0 same C RTL run=PASS_MODEL；Original Host burst case0 QA=PASS_MODEL；Original Host burst case0 real UDP identity=PASS_LOOPBACK_MODEL；Original Host burst case1 same C RTL run=PASS_MODEL；其餘 4 筆見本世代 checkpoint

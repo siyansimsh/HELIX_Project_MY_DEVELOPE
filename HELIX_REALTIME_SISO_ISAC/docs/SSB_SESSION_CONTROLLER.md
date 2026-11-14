@@ -50,7 +50,7 @@ full `_001` 因生成流程覆寫已 pinned 的準備檔而被 gate 擋下，尚
 
 ## 尚未完成
 
-這兩個 full-top 案例依 owner 節奏注入資料；原 Host 無 pacing burst 尚未接到同一個 HSC actor。bulk in-flight 停鐘／IRQ／DMA 錯誤的完整 RTL matrix 也未完成。
+上述兩個 full-top 案例依 owner 節奏注入資料。後續已完成 [原 Host tight burst 與同一 HSC actor](SSB_HOST_BURST.md)：4032／16400 bytes 與下一條命令先抵 RTL，CPU 才開始 bulk 接收，Host138 回歸1004／1004。兩個新案例與兩份保留的測試失敗、KEEP 解碼修正及來源差異詳見該文件；資格限於上述長度與模型範圍。bulk in-flight 停鐘／IRQ／DMA 錯誤的完整 RTL matrix 仍未完成。
 
 真實 S2MM／MM2S IOC、cache、同一實體 DMA engine、reserved DDR／MMU／linker、DMA1／LBM loader、handler／trigger 的實體副作用仍待整合。PBM1 仍為 UDP-domain logical CSR，PS AXI converter／base／GIC／CPU stalled-MMIO abort 未配置；HPM1 既有25 targets／SM M03 保留，B0020000 不當作已配置地址。
 
