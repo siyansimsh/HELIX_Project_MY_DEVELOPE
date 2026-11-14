@@ -2055,3 +2055,9 @@ Native00312tests/18init拒絕，原backends＋SDK subset/HSC，尚非freshRTL/ph
 Single SDK library Native12；fresh canonical4032、multipart16400、UDP-stop三例，FFT input0／無physical資格。首輪malformed read FAILED保留。
 `results/dma0_rtl_validation_001/RUN_INDEX.json`、`MALFORMED_CONTROL_REVIEW.json`、`NEXT_LOADER_REVIEW.json`；Host1411020與 `results/DMA0_RTL_FINAL_AUDIT_001.json`。
 [契約與限制](DMA0_RTL_INTEGRATION.md)。
+
+## DMA1 LBM nonblocking loader 001
+
+Current003 Native18/18 invalid-init子案例、HSC direct loader／SDK DMA1分段到262144與bounded stop；一current A53 object/partial閉合，001/002 source PASS保留。
+`results/lbm_loader_validation_001/RUN_INDEX.json`、`REFERENCE_REVIEW.json`；Host1421038與 `results/LBM_LOADER_FINAL_AUDIT_001.json`。
+[契約與限制](LBM_NONBLOCKING_LOADER.md)。

@@ -1,35 +1,35 @@
 # HELIX 目前狀態
 
-更新：2026-11-15T04:15:38.636203+08:00；狀態：**ACTIVE**。
-版本：`feature/20261113-realtime-siso-isac` / `9e5b7a74f1a555906ab8ac619c0fe02cc5f7d260`。
-Checkpoint：`20261115T041538_e04a7784`；source pins：883。
+更新：2026-11-15T04:28:33.561028+08:00；狀態：**ACTIVE**。
+版本：`feature/20261113-realtime-siso-isac` / `a14e54bda69b3bdb4c227b61cb51be28fbb7503d`。
+Checkpoint：`20261115T042833_3adeb5fa`；source pins：888。
 
-Exact4.900GHz/30kHz continuous SISO ISAC：同SDK DMA0/HSC與fresh RTL三例通；接續DMA1/LBM非阻塞loader、SoC/firmware/physical，Live Video/RF/RD待驗。
+Exact4.900GHz/30kHz continuous SISO ISAC：DMA1/LBM非阻塞SDK loader與HSC Native18/A53通；接續fresh RTL LBM、SoC/firmware/physical，Live Video/RF/RD待驗。
 
 ## 已完成的驗收門檻
 
-- Exact4.900GHz/30kHz continuous SISO ISAC仍ACTIVE；原P3額度0、BOOT UNKNOWN，無板卡/MMIO/RF/部署。既有fullFFT與七fault原資格保持。
-- 同一HDB/XAxiDma＋原RX/TX/stop backend與SDK Busy/SimpleTransfer，單一Native library接fresh RTL HSC/PBM1/PFS/HMW/HWE/LWE與原MAC；沒有舊fixture libraries。
-- Native12含18 init拒絕通；fresh4032與16400兩例RX4/6、TX3，bulk8192/8192/16重組相同，HWE retired1/LWE2、dropped0；下一命令等loader ready。
-- RX SDK BTT每次8192，actual length→IOC W1C→invalidate8192；TX96/4/4與flush512，實際MAC bank成立但無IOC仍不退休，同frame sequence由原C核對。
-- UDP stopped early PS IRQ在bank0時關閉RX5/TX6/HMS4再loader abort；同SDK image雙CR清RS，stop_calls1/HALTED3/isolated1。resume後immutable bank，upload全canary、loader未開始。
-- device memory/MMIO/cache/loader/clock仍模型；fulltop三例FFT input/selected0，無新FFT/CRC/synth。舊HDB A53/layout保持，新增wire C A53 closure與完整firmware未驗。
-- 首輪malformed read預設value42/strobe15實際BAD_REQUEST保持FAILED；明確0/0修正，以新root通過，production C未改、Native library不重編。
-- Host1411020/1020；883source/1981registry terminal/owned0，舊qualified receipts/shared80/history6/protected3/license/P3/BSP保持。
+- Exact4.900GHz/30kHz continuous SISO ISAC仍ACTIVE；原P3額度0、BOOT UNKNOWN，無板卡/MMIO/RF/部署；既有fullFFT/SDK DMA0 freshRTL三例與七fault保持原資格。
+- 新增production hll非阻塞DMA1/LBM loader，pinned B0010000/TX-only/256-bit/DRE1/14-bit BTT；pure init/read-only bind、exclusive CPU/DMA upload mapping，HSC直接呼叫C begin/poll/abort。
+- Native18含18 invalid-init子案例；4032/16400/262144模型裝置接收bytes相同，SDK每段最多8192、262144共32段；flush全exclusive arena一次，每段IOC+IDLE才前進。
+- 無sleep/Busy loop；RESET至少10us、最後IOC後至少1000us才開LOOP/START，absolute deadline不延長與雙poll budgets。GPIO callback/reentry/timeout/error不宣告成功。
+- Abort先關GPIO再僅清DMA1 RS一次，不reset/清error/釋放buffer；兩次HALTED才isolated，unsafe CR不writeback。HSC已完成8192 prefix後取消，DMA0/1各stop，upload保持。
+- 當前003 Native18與一A53 object/ET_REL partial閉合，001/002舊source PASS保留；003新增diagnostics不得alias driver。全Host1421038/1038，888source/2032registry terminal/owned0。
+- GPIO/cache/device memory/clock/wire/PBM1/PFS仍模型；HCT init用saved tape，無freshRTL LBM/FIFO或完整firmware/physical資格；reference timeout後回成功是來源觀察，不是歷史RF根因。
+- shared80/history6/protected3/license/P3/BSP及所有舊qualified SHA保持；本輪無新XSim/FFT/CRC/synth，下一fresh RTL DMA1/LBM。
 
 ## 前五個 blockers
 
-1. DMA1/LBM非阻塞loader尚未接HSC；原loadLBM含SendPacketsDMA/sleep/START副作用，須先pin driver/GPIO/SM契約，再做bounded begin/poll/abort。ordinary handler仍stub。
-2. PBM1仍UDP-domain logical CSR；PS AXI converter/base/GIC/IRQ CDC、CPU stalled-MMIO abort、MMU/startup/main/完整firmware未建立；B0020000未配置，HPM1 25targets/SM M03保持。
-3. SDK+fresh RTL聯跑已通三例，但實體DMA0 IOC/cache/DDR allocation/clock-reset尚未驗；新fulltop physical OOC/I-O/CDC/INIT/PNR/timing未閉合。
-4. 262144-byte/長時burst與更多fault phases、長時multi-grid/physical25ms/fresh MATLAB CB/TB CRC/JPEG、真camera與相干RD未驗。
+1. HLL Native/HSC已通；fresh RTL DMA1/LBM KEEP/TLAST/GPIO sync/FIFO容量/load-to-loop/取消與bounded實體GPIO backend、clock attestation未驗。
+2. 完整coordinator須在HSC DMA0停止後獨立poll DMA1 stop；ordinary handler仍stub。PS AXI converter/base/GIC/IRQ CDC/CPU stalled-MMIO abort/startup/main/完整firmware未建立，B0020000未配置。
+3. 實體DMA0/1 IOC/cache/DDR/MMU allocation與clock/reset未驗；新fulltop physical OOC/I-O/CDC/INIT/PNR/timing未閉合，HPM1 25targets/SM M03保持。
+4. 長時burst/更多fault phases、長時multi-grid/physical25ms/fresh MATLAB CB/TB CRC/JPEG、真camera與相干RD未驗。
 5. Current BOOT/session UNKNOWN；continuous RF video/camera-phone/fan RD未驗收，P3兩MAC aliases UNKNOWN、DCP額度0；板卡/部署/RF/接線須當次明確授權。
 
 ## 下一個安全動作
 
-從已保存tx_driver.c:loadLBM/SendPacketsDMA、DMA1與GPIO/SM來源建立exact契約，實作HSC可用的非阻塞begin/poll/abort與bounded stop，保持upload buffer ownership；先Native與freshRTL離線驗證，再接PS AXI/CDC/base/GIC/CPU abort/MMU/startup/main/完整firmware及physical。原P3不再開檔，無板卡/RF。
+以current003 loader/SDK binary與pinned reference LBM建fresh RTL聯跑，將SDK實際DMA1 source/BTT串成256-bit KEEP/TLAST，核對GPIO同步/FIFO接收/loaded-to-loop與8192 prefix後取消；與同HSC/DMA0及獨立DMA1 stop輪詢整合。再接bounded實體GPIO、PS AXI/CDC/base/GIC/CPU abort/MMU/startup/main/完整firmware及physical；不開P3、不操作板卡/RF。
 
 Resume 先讀本文件，再執行 `scripts/helix-isac resume-check`。
-完整狀態：[本世代 checkpoint](../state/generations/20261115T041538_e04a7784/CHECKPOINT.json)。
+完整狀態：[本世代 checkpoint](../state/generations/20261115T042833_3adeb5fa/CHECKPOINT.json)。
 追查特定實驗才讀 [實驗索引](EXPERIMENT_INDEX.md)、[完整交接](HANDOFF_CURRENT.md) 或 [PROGRESS](PROGRESS.md)。
 新板卡／部署／RF／接線操作須當次明確授權；Host／XSim／DCP 證據不授予實板資格。
