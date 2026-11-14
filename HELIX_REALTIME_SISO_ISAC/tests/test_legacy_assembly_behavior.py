@@ -2,6 +2,7 @@
 from pathlib import Path
 import unittest,zlib
 from helix_isac.storage import PROJECT,load,checked
+from legacy_current_inputs import verify_current_inputs
 
 
 class AssemblyBehaviorEvidenceTests(unittest.TestCase):
@@ -96,9 +97,7 @@ class AssemblyBehaviorEvidenceTests(unittest.TestCase):
         checked(r['binary']);checked(r['simulation_kernel'])
         for c in r['commands']:
             self.assertEqual(load(checked(c['process']))['process_identity'],load(checked(c['terminal']))['process_identity'])
-        for pin in r['compile_inputs']:
-            p=checked(pin)
-            if p.is_relative_to(root/'source_archive'):self.assertEqual(p.read_bytes(),(PROJECT/p.relative_to(root/'source_archive')).read_bytes())
+        verify_current_inputs(self.binding()['accepted_execution'], 'assembly_behavior')
         q=self.qa()
         for key in ['actual_firmware_or_dma_integrated','full_cdc_or_physical_clock_reset_timing_qualified','continuous_throughput_qualified','actual_firmware_fault_delivery','rf_stop_qualified','p3_dcp_opened','hardware_accessed']:
             self.assertFalse(q[key])

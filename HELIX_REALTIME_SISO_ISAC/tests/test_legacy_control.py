@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from helix_isac.storage import PROJECT,load,checked
+from legacy_current_inputs import verify_current_inputs
 from helix_isac.transport.shared_control_rx import read_axis,valid_bytes
 from helix_isac.transport.legacy_rx import split_axis
 
@@ -72,9 +73,7 @@ class LegacyControlEvidenceTests(unittest.TestCase):
         checked(self.native()['binary']);checked(r['simulation_kernel'])
         for c in r['commands']:
             self.assertEqual(load(checked(c['process']))['process_identity'],load(checked(c['terminal']))['process_identity'])
-        for pin in r['compile_inputs']:
-            p=checked(pin)
-            if p.is_relative_to(root/'source_archive'):self.assertEqual(p.read_bytes(),(PROJECT/p.relative_to(root/'source_archive')).read_bytes())
+        verify_current_inputs(self.binding()['accepted'], 'control')
         q=self.qa();self.assertFalse(q['saved_mailbox_or_ps_replay'])
         self.assertEqual(q['actual_router_fault_delivery_bound'],'OFFLINE_MODEL_EVENT_IPC_ONLY')
         self.assertFalse(q['actual_firmware_or_dma_integrated']);self.assertFalse(q['physical_clock_reset_timing_or_25ms_qualified'])

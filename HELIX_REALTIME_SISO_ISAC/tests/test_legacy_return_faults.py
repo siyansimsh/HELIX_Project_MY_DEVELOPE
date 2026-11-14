@@ -2,6 +2,7 @@
 from pathlib import Path
 import struct,unittest
 from helix_isac.storage import PROJECT,checked,load
+from legacy_current_inputs import verify_current_inputs
 from helix_isac.transport.register_rpc import WIRE
 
 
@@ -20,10 +21,7 @@ class ReturnFaultEvidenceTests(unittest.TestCase):
         root=Path(b['accepted_execution']['path']).parent
         for c in good['commands']:
             self.assertEqual(load(checked(c['process']))['process_identity'],load(checked(c['terminal']))['process_identity'])
-        for pin in good['compile_inputs']:
-            p=checked(pin)
-            if p.is_relative_to(root/'source_archive'):
-                self.assertEqual(p.read_bytes(),(PROJECT/p.relative_to(root/'source_archive')).read_bytes())
+        verify_current_inputs(self.binding()['accepted_execution'], 'faults')
         self.assertEqual((root/'legacy_return_fault_checks.py').read_bytes(),(PROJECT/'tests/legacy_return_fault_checks.py').read_bytes())
 
     def test_same_edge_fault_and_term_never_credit_healthy_hrt(self):

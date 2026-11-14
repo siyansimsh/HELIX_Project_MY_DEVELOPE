@@ -7,7 +7,7 @@ import sys,argparse
 project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
 from helix_isac.transport.ps_data_mac_validation import run
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
-p.add_argument('--mode',choices=['units','case','extra','admission-units','admission','dma-units','dma','legacy-event-units','legacy-event','mixed','platform-status-units','platform-guard','fault-scheduler','bulk-units','bulk-ooc','bulk-full','ssb-native','ssb-full','ssb-burst-client','ssb-burst','ssb-fault','dma0-native','dma0-wire-lib','dma0-rtl','lbm-native','lbm-ip','lbm-rtl','lbm-sample-units','lbm-samples','tx-chain','tx-chain-analysis','tx-admission-units'],default='units');p.add_argument('--case',type=int,choices=range(20),default=0)
+p.add_argument('--mode',choices=['units','case','extra','admission-units','admission','dma-units','dma','legacy-event-units','legacy-event','mixed','platform-status-units','platform-guard','fault-scheduler','bulk-units','bulk-ooc','bulk-full','ssb-native','ssb-full','ssb-burst-client','ssb-burst','ssb-fault','dma0-native','dma0-wire-lib','dma0-rtl','lbm-native','lbm-ip','lbm-rtl','lbm-sample-units','lbm-samples','tx-chain','tx-chain-analysis','tx-admission-units','tx72-native','tx72-ingress'],default='units');p.add_argument('--case',type=int,choices=range(20),default=0)
 p.add_argument('--retain-prefix',type=Path)
 p.add_argument('--saved-tx-receipt',type=Path)
 a=p.parse_args()
@@ -24,7 +24,10 @@ if a.mode in ['ssb-full','ssb-burst'] and a.case not in [0,1]:p.error('ssb-full 
 if a.mode=='lbm-rtl' and a.case not in range(4):p.error('lbm-rtl accepts0..3')
 if a.mode=='dma0-rtl' and a.case not in range(3):p.error('dma0-rtl accepts0..2')
 if a.mode=='ssb-fault' and a.case not in range(7):p.error('ssb-fault mode accepts0..6')
-if a.mode=='tx-chain-analysis':
+if a.mode=='tx72-native':
+    from helix_isac.transport.dma0_binding_validation import run as run_tx72
+    run_tx72(a.root,entry=Path(__file__),started_ns=started_ns,wire=True,control_handlers=True)
+elif a.mode=='tx-chain-analysis':
     from helix_isac.transport.tx_chain_numeric import run_saved
     run_saved(a.root,a.saved_tx_receipt,entry=Path(__file__),started_ns=started_ns)
 elif a.mode=='lbm-ip':
@@ -46,4 +49,4 @@ elif a.mode=='bulk-ooc':
     from helix_isac.transport.ps_bulk_synthesis import run as run_bulk_ooc
     run_bulk_ooc(a.root,entry=Path(__file__),started_ns=started_ns)
 else:
-    run(a.root,entry=Path(__file__),started_ns=started_ns,mode='tx-admission-units' if a.mode=='tx-admission-units' else 'tx-chain' if a.mode=='tx-chain' else 'lbm-samples' if a.mode=='lbm-samples' else 'lbm-sample-units' if a.mode=='lbm-sample-units' else 'lbm-rtl' if a.mode=='lbm-rtl' else 'dma0-rtl' if a.mode=='dma0-rtl' else 'ssb-fault' if a.mode=='ssb-fault' else 'ssb-burst' if a.mode=='ssb-burst' else 'ssb-full' if a.mode=='ssb-full' else 'bulk-full' if a.mode=='bulk-full' else 'bulk-units' if a.mode=='bulk-units' else 'fault-scheduler' if a.mode=='fault-scheduler' else 'platform-guard' if a.mode=='platform-guard' else 'platform-status-units' if a.mode=='platform-status-units' else 'mixed' if a.mode=='mixed' else 'legacy-event-units' if a.mode=='legacy-event-units' else 'legacy-event' if a.mode=='legacy-event' else 'dma-units' if a.mode=='dma-units' else 'dma' if a.mode=='dma' else 'admission' if a.mode=='admission' else 'admission-units' if a.mode=='admission-units' else 'fault-units' if a.mode=='units' else 'fault-extra' if a.mode=='extra' else 'fault',case_index=a.case)
+    run(a.root,entry=Path(__file__),started_ns=started_ns,mode='tx72-ingress' if a.mode=='tx72-ingress' else 'tx-admission-units' if a.mode=='tx-admission-units' else 'tx-chain' if a.mode=='tx-chain' else 'lbm-samples' if a.mode=='lbm-samples' else 'lbm-sample-units' if a.mode=='lbm-sample-units' else 'lbm-rtl' if a.mode=='lbm-rtl' else 'dma0-rtl' if a.mode=='dma0-rtl' else 'ssb-fault' if a.mode=='ssb-fault' else 'ssb-burst' if a.mode=='ssb-burst' else 'ssb-full' if a.mode=='ssb-full' else 'bulk-full' if a.mode=='bulk-full' else 'bulk-units' if a.mode=='bulk-units' else 'fault-scheduler' if a.mode=='fault-scheduler' else 'platform-guard' if a.mode=='platform-guard' else 'platform-status-units' if a.mode=='platform-status-units' else 'mixed' if a.mode=='mixed' else 'legacy-event-units' if a.mode=='legacy-event-units' else 'legacy-event' if a.mode=='legacy-event' else 'dma-units' if a.mode=='dma-units' else 'dma' if a.mode=='dma' else 'admission' if a.mode=='admission' else 'admission-units' if a.mode=='admission-units' else 'fault-units' if a.mode=='units' else 'fault-extra' if a.mode=='extra' else 'fault',case_index=a.case)

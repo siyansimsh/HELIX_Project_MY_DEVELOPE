@@ -13,7 +13,8 @@ def function(text,name):
         if not depth:return start,end+1,text[start:end+1]
     raise ValueError('unclosed SDK function '+name)
 
-def run(root,*,entry,started_ns,retain_prefix=None,wire=False):
+def run(root,*,entry,started_ns,retain_prefix=None,wire=False,control_handlers=False):
+    if control_handlers and (not wire or retain_prefix is not None):raise ValueError('TX handlers require a fresh wire SDK library')
     root=root.resolve();owner=admit(root,entry,started_ns=started_ns);source=source_identity();pins=[];commands=[];objects=[];failure=None;stopped=False;passed=None
     def execute(name,argv,*,cwd=None,env=None,expect_failure=False):
         owner.check_stop();owner.progress(name)
@@ -61,14 +62,37 @@ def run(root,*,entry,started_ns,retain_prefix=None,wire=False):
             original=PROJECT/'results/ssb_upload_native_001/reference_archive/arm_baremetal_app';pins.extend(descriptor(p) for p in original.glob('*.h'))
             units=[native/(n+'.c') for n in ['axi_completion','axi_mailbox_backend','register_rpc_service','control_envelope','control_reply','control_transaction_fault','dma_rx_owner','dma_tx_owner','legacy_ascii_candidate','ps_rx_dispatch','ps_mixed_supervisor','platform_fault_guard','dma_quarantine','ps_fault_scheduler','bulk_mode_backend','ssb_upload','ssb_session_controller','dma0_binding','dma_rx_xaxidma','dma_quarantine_xaxidma']]+[native_tx,archive/'tests/native/dma0_binding_host.c']
             if wire:units.extend(native/(n+'.c') for n in ['wire_event_source','legacy_wire_source','mixed_wire_source'])
+            if control_handlers:
+                # Compile exact original function bodies with explicit Host
+                # I/O/reply/delay/log seams. Never rewrite shared handlers.
+                def body(origin,name):
+                    text=origin.read_text();match=re.search(r'\b(?:int|void)\s+'+name+r'\s*\([^;{}]*\)\s*\{',text);assert match
+                    begin=match.start();brace=match.end()-1;depth=0
+                    for end in range(brace,len(text)):
+                        depth+=int(text[end]=='{')-int(text[end]=='}')
+                        if not depth:return text[begin:end+1],text[:begin].count('\n')+1
+                    raise ValueError('unclosed original handler '+name)
+                rows=[];bodies=[]
+                for filename,name in [('cmd_parser.c','readReg'),('cmd_parser.c','writeReg'),('tx_driver.c','triggerTX')]:
+                    origin=REPO/'arm_baremetal_app'/filename;pin=descriptor(origin);pins.append(pin);content,line=body(checked(pin),name)
+                    saved=root/'handler_bodies'/(name+'.c');atomic_bytes(saved,content.encode());rows.append(dict(name=name,origin=pin,line=line,body=descriptor(saved)));bodies.append(content)
+                generated=root/'ORIGINAL_TX_HANDLERS.c'
+                header=REPO/'arm_baremetal_app/udp_driver.h';pins.append(descriptor(header));atomic_bytes(overlay/'udp_driver.h',checked(pins[-1]).read_bytes());pins.append(descriptor(overlay/'udp_driver.h'))
+                prelude='#include "legacy_ascii_candidate.h"\n#include "xparameters.h"\n#include "udp_driver.h"\n#include "tx72_control_shim.h"\n#define printf(...) ((void)0)\n#undef Xil_In32\n#undef Xil_Out32\n#define Xil_In32 hjt_control_read\n#define Xil_Out32 hjt_control_write\n#define sendUDPcmd hjt_capture_reply\n#define usleep hjt_control_delay\n'
+                atomic_bytes(generated,(prelude+'\n\n'.join(bodies)+'\n').encode())
+                atomic_json(root/'HANDLER_BODY_REVIEW.json',dict(functions=rows,generated=descriptor(generated),udp_header=dict(original=descriptor(header),copy=descriptor(overlay/'udp_driver.h')),function_body_text_unchanged=True,seams=['MMIO callbacks','staged reply capture','delay callback','printf log suppression'],physical_or_firmware_qualified=False))
+                units=[archive/'tests/native/tx72_binding_host.c' if path==archive/'tests/native/dma0_binding_host.c' else path for path in units]
+                units.append(generated)
             inputs=[descriptor(p) for p in [*units,subset,*native.glob('*.h'),native/'control_transaction.c',archive/'tests/test_dma0_binding.py']];pins.extend(inputs)
+            if control_handlers:inputs.extend(descriptor(path) for path in [archive/'tests/native/dma0_binding_host.c',archive/'tests/native/tx72_control_shim.h',archive/'tests/test_tx72_handlers.py',root/'HANDLER_BODY_REVIEW.json']);pins.extend(inputs[-4:])
             vendor=root/'SDK_SUBMISSION.o';execute('native_sdk_compile',[str(gcc),'-std=c11','-O1','-g','-Wall','-Wextra','-fPIC','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(overlay),'-c',str(subset),'-o',str(vendor)]);pins.append(descriptor(vendor))
-            lib=root/'dma0_binding.so';execute('native_compile',[str(gcc),'-std=c11','-O1','-g','-Wall','-Wextra','-Werror','-Wconversion','-fPIC','-shared','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(overlay),'-I',str(original),'-I',str(native),*map(str,units),str(vendor),'-Wl,-z,defs','-o',str(lib)]);binary=descriptor(lib);pins.append(binary)
+            lib=root/('tx72_binding.so' if control_handlers else 'dma0_binding.so');execute('native_compile',[str(gcc),'-std=c11','-O1','-g','-Wall','-Wextra','-Werror','-Wconversion','-fPIC','-shared','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(overlay),'-I',str(original),'-I',str(native),*(['-I',str(archive/'tests/native')] if control_handlers else []),*map(str,units),str(vendor),'-Wl,-z,defs','-o',str(lib)]);binary=descriptor(lib);pins.append(binary)
             dynamic=execute('native_dynamic',[str(readelf_host),'-d',str(lib)]);assert all(n not in dynamic for n in ['ssb_session.so','ps_fault_scheduler.so','ps_mixed_supervisor.so'])
             canonical=load(checked(load(PROJECT/'results/ssb_session_validation_001/ACCEPTED_NATIVE.json')['input']))['canonical_binary'];replay=descriptor(PROJECT/'results/control_transaction_001/CONTROL_TRANSACTION_NATIVE_QA.json');pins.extend([canonical,replay])
-            atomic_json(root/'NATIVE_INPUT.json',dict(binary=binary,compile_inputs=inputs,control_replay=replay,canonical_binary=canonical,host_overlay=descriptor(root/'HOST_OVERLAY.json'),source_sha256=source,wire_sources_included=wire,actual_backend_and_sdk_submit_bodies=True,csr_wire_cache_loader_registers_are_models=True,physical_allocation_or_mmio=False))
+            atomic_json(root/'NATIVE_INPUT.json',dict(binary=binary,compile_inputs=inputs,control_replay=replay,canonical_binary=canonical,host_overlay=descriptor(root/'HOST_OVERLAY.json'),source_sha256=source,wire_sources_included=wire,controlled_tx_handlers=control_handlers,handler_body_review=descriptor(root/'HANDLER_BODY_REVIEW.json') if control_handlers else None,actual_backend_and_sdk_submit_bodies=True,csr_wire_cache_loader_registers_are_models=True,physical_allocation_or_mmio=False))
             env=dict(os.environ,HELIX_DMA0_BINDING_TEST_ROOT=str(root),PYTHONPATH=os.pathsep.join([str(archive/'src'),str(archive/'tests'),str(REPO)]))
-            execute('native_tests',[str(python),'-m','unittest','-v','test_dma0_binding.Dma0BindingTests'],cwd=archive/'tests',env=env);match=re.search(r'Ran (\d+) tests',(root/'native_tests/stderr').read_text());assert match and int(match[1])==12;passed=12
+            if control_handlers:env['HELIX_TX72_BINDING_TEST_ROOT']=str(root)
+            execute('native_tests',[str(python),'-m','unittest','-v','test_dma0_binding.Dma0BindingTests',*(['test_tx72_handlers.Tx72HandlerTests'] if control_handlers else [])],cwd=archive/'tests',env=env);match=re.search(r'Ran (\d+) tests',(root/'native_tests/stderr').read_text());assert match and int(match[1])==(21 if control_handlers else 12);passed=int(match[1])
             if not wire:
                 for i,name in enumerate(['dma0_binding','dma_quarantine_xaxidma']):
                     unit=native/(name+'.c');obj=root/(name+'.o');dep=root/(name+'.d')
@@ -122,7 +146,7 @@ def run(root,*,entry,started_ns,retain_prefix=None,wire=False):
         status='STOPPED_BY_REQUEST' if stopped else 'FAILED' if failure else 'PASS_NATIVE_SDK_DMA0_WITH_WIRE_SOURCES_MODEL' if wire else 'PASS_HSC_SDK_BACKEND_REGISTER_CACHE_MODELS_A53_LAYOUT_ONLY'
         atomic_json(root/'RECEIPT.json',dict(status=status,failure=failure,retained_prefix=descriptor(root/'RETAINED_EXECUTION.json') if (root/'RETAINED_EXECUTION.json').exists() else None,native_reexecuted=retain_prefix is None,source_count=len(source),source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,partial_archive=descriptor(root/'runner/PARTIAL_ARCHIVE.json') if (root/'runner/PARTIAL_ARCHIVE.json').exists() else None,commands=commands,pins=pins,new_a53_objects=objects,native_tests_passed=passed,source_pre_post='UNCHANGED' if source_identity()==source else 'MISMATCH',actual_backend_bodies_and_sdk_submission=True,physical_mmio_or_cache_executed=False,register_cache_hooks_executed=passed==12,concurrent_rtl_actor=False,firmware_linked=False,physical_mapping_or_clock_reset_qualified=False,new_fft_runs=0,new_xsim_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,p3_dcp_opened=False,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure and not stopped:
-            publication=PROJECT/('results/dma0_rtl_validation_001/ACCEPTED_LIBRARY.json' if wire else 'results/dma0_binding_validation_001/ACCEPTED_NATIVE.json')
+            publication=PROJECT/('results/tx72_sdk_validation_001/ACCEPTED_NATIVE.json' if control_handlers else 'results/dma0_rtl_validation_001/ACCEPTED_LIBRARY.json' if wire else 'results/dma0_binding_validation_001/ACCEPTED_NATIVE.json')
             atomic_json(publication,dict(receipt=descriptor(root/'RECEIPT.json'),input=descriptor(root/'NATIVE_INPUT.json'),layout=None if wire else descriptor(root/'A53_LAYOUT_QA.json')))
         owner.finish('STOPPED_BY_REQUEST' if stopped else 'FAILED' if failure else 'PASS',failure)
         from ..cli import save_current

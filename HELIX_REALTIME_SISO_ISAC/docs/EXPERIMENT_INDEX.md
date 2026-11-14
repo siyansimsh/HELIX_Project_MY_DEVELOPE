@@ -2078,3 +2078,20 @@ Formatter units002十positive/九negative正式PASS；units001 marker錯誤FAILE
 
 `results/tx_chain_validation_001`：固定profile frontend009兩不同canonical grids、018不同synthetic tails/unused X通，010～015/017七fault通。019完整總數齊但P3 status正式FAILED保持；獨立admission六unit與完整020兩框正式PASS，`tx_chain_analysis_001` IFFT57344個樣本RMS約4.724e-5、其餘各stage exact至FIR/DAC495104樣本。框內連續、框間22410模型cycles；原HLS尾X、SSB差異、CP probe及P3契約衝突均保留。Saved019兩credit ledger僅Python可行性證據。
 Host1451047/1047與 `results/TX_CHAIN_FINAL_AUDIT_001.json` 正式PASS，來源908／owned0；`RUN_INDEX.json` 保留8FAILED／2STOPPED及其執行身份。[來源、分母與限制](TX_REFERENCE_CHAIN.md)。下一主線優先TX7.2x完整grid的同次SDK/HSC/MAC整合，再完成continuous owner／physical／RF。
+
+## TX72 real handlers, same SDK MAC ingress, and current source requalification
+
+見 [TX72_SDK_INGRESS.md](TX72_SDK_INGRESS.md)。Native00421checks、ingress005兩不同完整grids24360words與24UDP精確核對；六個fresh legacy contexts補新版reserved-status RTL資格。Host146六失敗保持，Host1471060/1060與source915一致。完整同SDK到P3/IFFT/FIR仍未合流，無continuous/physical/RF資格。
+
+| Evidence | Status | Bytes | SHA256 |
+| --- | --- | ---: | --- |
+| [TX72 local final audit](../results/TX72_SDK_FINAL_AUDIT_001.json) | PASS_REAL_HANDLER_SDK_MAC_TWO_GRID_INGRESS_AND_SIX_CURRENT_CONTEXTS_MODEL_ONLY | 145304 | `8034533d3a6aac57f479029d95f7de546377f55cb71e14dc681aaa6e10ffec36` |
+| [All native/ingress attempts](../results/tx72_sdk_validation_001/RUN_INDEX.json) | PINNED | 4272 | `789c869a3db81947528a02b3ff4eb13c1d93a2efb7d28b245e58e291692220da` |
+| [Actual native handlers21](../results/tx72_native_004/RECEIPT.json) | PASS_NATIVE_SDK_DMA0_WITH_WIRE_SOURCES_MODEL | 73785 | `c29152f56ae9b5b39a72a758d4477f3dd811edb6a8c8c7c60d982d009c779452` |
+| [Same SDK MAC ingress005](../results/tx72_ingress_005/RECEIPT.json) | PASS | 470650 | `b8879efabcaf62785daedb6a1944985a619ca64fcdf8eeb83b297e03ea1084df` |
+| [Two-grid ingress output QA](../results/tx72_ingress_005/QA.json) | PASS_SAME_SDK_HSC_REAL_HANDLERS_MAC_TX72_TWO_FULL_GRIDS_MODEL | 1277 | `8f7b3155a188cc86d9c0eeeff662e564bd4dbd12d3dc53e7402b1bad22af24cb` |
+| [Same-run loaded C and grid provenance](../results/tx72_sdk_validation_001/INGRESS_PROVENANCE_001.json) | PASS_SAME_RUN_HANDLER_SDK_GPIO_MAC_SM_AND_TWO_GRIDS_PROVENANCE_MODEL_ONLY | 27887 | `79a7aed2c2591a150e11a52d42046b3fef464d325378588e1a831f0b32dd5757` |
+| [Six fresh current-source contexts](../results/legacy_sm_requalification_001/QUALIFICATION_MATRIX_001.json) | PASS_SIX_FRESH_EXECUTION_CONTEXTS_CURRENT_RESERVED_STATUS_FIX | 211597 | `a74748b0af186da5d89ce34869326648b8450a71bbc6a8ed0cffa9436e846ec2` |
+| [Original Host146 failure retained](../results/HOST_NETWORK_TESTS_146.json) | FAIL | 1028 | `cf217e6d93682ed4eddeccf63476e6ea844a46bf82952cd9106a93ed22f38949` |
+| [Current Host1471060](../results/HOST_NETWORK_TESTS_147.json) | PASS | 253 | `98dc6516aba9fd1500b607288ad9b233e50d008f0673e5f3966f21dd29dd6884` |
+| [Two failed preflight pins exact preimages](../results/tx72_sdk_validation_001/CONFIG_BINDING_FAILURE_002.json) | EXACT_PREIMAGES_VERIFIED_FOR_TWO_FAILED_PREFLIGHT_INPUT_PINS | 2535 | `e4a9bc01f3d42dd45bdbceb10a4e6b35a0b9843ab6acb746d809eba30a191bfa` |

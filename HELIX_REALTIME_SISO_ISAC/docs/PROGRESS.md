@@ -3277,3 +3277,113 @@
 2026-11-15T06:58:55.522373+08:00 [20261115T065855_5f9c7020] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1057 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T065855_5f9c7020/CHECKPOINT.json
 
 2026-11-15T07:01:21.677484+08:00 [20261115T070121_3afdd218] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261115T070121_3afdd218/CHECKPOINT.json；TX chain attempt020=PASS；TX saved numeric analysis=PASS；TX Host full regression145=PASS；Host network tests145=PASS；TX full digital-chain final audit=PASS_TWO_SLOT_TX_IFFT_CP_FIR_MODELS_ONLY；TX_MODEL_CADENCE_001=MEASURED_TWO_SLOT_DAC_MODEL_CADENCE；QA_BEFORE_GENERAL_REGRESSION=SEALED_COMPLETED_PHASE_EVIDENCE_BEFORE_HOST_REGRESSION；TX72_BOUNDARY_SOURCE_AUDIT_001=PASS_SOURCE_AUDIT_TX72_MSS_TRANSFER_AND_UDP_BOUNDARIES_RUNTIME_PENDING；其餘 1 筆見本世代 checkpoint
+
+2026-11-15T07:01:51.044229+08:00 [20261115T070151_57f89633] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070151_57f89633/CHECKPOINT.json
+
+2026-11-15T07:08:09.116094+08:00 [20261115T070809_4744ce1e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070809_4744ce1e/CHECKPOINT.json
+
+2026-11-15T07:08:21.601850+08:00 [20261115T070821_6c6c0c09] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070821_6c6c0c09/CHECKPOINT.json
+
+2026-11-15T07:08:22.326228+08:00 [20261115T070822_8212e58e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070822_8212e58e/CHECKPOINT.json
+
+2026-11-15T07:08:49.698386+08:00 [20261115T070849_051ad4bf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070849_051ad4bf/CHECKPOINT.json
+
+2026-11-15T07:08:57.965219+08:00 [20261115T070857_f669bb23] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070857_f669bb23/CHECKPOINT.json
+
+2026-11-15T07:08:58.887601+08:00 [20261115T070858_6f73d6da] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070858_6f73d6da/CHECKPOINT.json
+
+2026-11-15T07:09:17.194259+08:00 [20261115T070917_8d11fd3a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070917_8d11fd3a/CHECKPOINT.json
+
+2026-11-15T07:09:24.985088+08:00 [20261115T070924_3b357541] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070924_3b357541/CHECKPOINT.json
+
+2026-11-15T07:09:25.712387+08:00 [20261115T070925_50e3572a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070925_50e3572a/CHECKPOINT.json
+
+2026-11-15T07:09:51.632758+08:00 [20261115T070951_df7940a4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T070951_df7940a4/CHECKPOINT.json
+
+2026-11-15T07:10:00.917791+08:00 [20261115T071000_f8455d90] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071000_f8455d90/CHECKPOINT.json
+
+2026-11-15T07:10:02.531615+08:00 [20261115T071002_268c8c5c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071002_268c8c5c/CHECKPOINT.json
+
+2026-11-15T07:10:37.326001+08:00 [20261115T071037_1a0eaf81] ACTIVE：TX72同SDK真實handler foundation已通21C測試；接續fresh MAC/SM CSR與既定完整grid→P3→原IFFT/FIR，同SDK/HSC資料身份整合；continuous/physical/RF仍待。；驗證索引 1072 筆，新增/變更 6、移除 0。完整清單：../state/generations/20261115T071037_1a0eaf81/CHECKPOINT.json；TX72 native attempt001=FAILED；TX72 native attempt002=FAILED；TX72 native attempt003=FAILED；TX72 native attempt004=PASS_NATIVE_SDK_DMA0_WITH_WIRE_SOURCES_MODEL；TX72 handler foundation=PASS_FRESH_SAME_SDK_LIBRARY_21_TESTS_WITH_EXACT_THREE_ORIGINAL_HANDLER_BODIES；TX72 extraction failure correction=FAILED_GENERATOR_SELECTED_PROTOTYPE_BEFORE_DEFINITION
+
+2026-11-15T07:16:49.864748+08:00 [20261115T071649_0adf2673] ACTIVE：TX72同SDK真實handler foundation已通21C測試；接續fresh MAC/SM CSR與既定完整grid→P3→原IFFT/FIR，同SDK/HSC資料身份整合；continuous/physical/RF仍待。；驗證索引 1072 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071649_0adf2673/CHECKPOINT.json
+
+2026-11-15T07:17:02.096555+08:00 [20261115T071702_a3d45c1d] ACTIVE：TX72同SDK真實handler foundation已通21C測試；接續fresh MAC/SM CSR與既定完整grid→P3→原IFFT/FIR，同SDK/HSC資料身份整合；continuous/physical/RF仍待。；驗證索引 1072 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071702_a3d45c1d/CHECKPOINT.json
+
+2026-11-15T07:17:02.848229+08:00 [20261115T071702_e9d4bca7] ACTIVE：TX72同SDK真實handler foundation已通21C測試；接續fresh MAC/SM CSR與既定完整grid→P3→原IFFT/FIR，同SDK/HSC資料身份整合；continuous/physical/RF仍待。；驗證索引 1072 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071702_e9d4bca7/CHECKPOINT.json
+
+2026-11-15T07:17:15.172057+08:00 [20261115T071715_a9708826] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1072 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071715_a9708826/CHECKPOINT.json
+
+2026-11-15T07:17:35.980194+08:00 [20261115T071735_6f2dd70e] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1072 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071735_6f2dd70e/CHECKPOINT.json
+
+2026-11-15T07:17:48.621687+08:00 [20261115T071748_5d4f09ac] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1072 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071748_5d4f09ac/CHECKPOINT.json
+
+2026-11-15T07:17:49.324622+08:00 [20261115T071749_f87ff5ec] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1072 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071749_f87ff5ec/CHECKPOINT.json
+
+2026-11-15T07:18:04.852785+08:00 [20261115T071804_741c67bd] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1074 筆，新增/變更 2、移除 0。完整清單：../state/generations/20261115T071804_741c67bd/CHECKPOINT.json；TX72 ingress attempt001=FAILED；TX72 ingress attempt002=FAILED
+
+2026-11-15T07:18:48.462905+08:00 [20261115T071848_b6560033] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1074 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071848_b6560033/CHECKPOINT.json
+
+2026-11-15T07:19:55.937023+08:00 [20261115T071955_5c99eed9] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1074 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T071955_5c99eed9/CHECKPOINT.json
+
+2026-11-15T07:21:03.631537+08:00 [20261115T072103_f54515d9] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1074 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072103_f54515d9/CHECKPOINT.json
+
+2026-11-15T07:21:05.339813+08:00 [20261115T072105_32b807b2] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1074 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072105_32b807b2/CHECKPOINT.json
+
+2026-11-15T07:22:58.277440+08:00 [20261115T072258_b785fae2] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1074 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072258_b785fae2/CHECKPOINT.json
+
+2026-11-15T07:24:21.048199+08:00 [20261115T072421_52a1902d] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1077 筆，新增/變更 3、移除 0。完整清單：../state/generations/20261115T072421_52a1902d/CHECKPOINT.json；TX72 ingress attempt003=FAILED；SM reserved status diagnosis=OBSERVED_UNDRIVEN_RESERVED_SM_STATUS_BITS_BREAK_ACTUAL_HANDLER_READ；TX72 binding preflight diagnosis=FAILED_PREFLIGHT_PARENT_PIN_CHANGED_BEFORE_COMPILE
+
+2026-11-15T07:25:11.157042+08:00 [20261115T072511_ec83cb2f] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1077 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072511_ec83cb2f/CHECKPOINT.json
+
+2026-11-15T07:25:12.719273+08:00 [20261115T072512_e872bb27] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1077 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072512_e872bb27/CHECKPOINT.json
+
+2026-11-15T07:26:20.939666+08:00 [20261115T072620_609d7086] ACTIVE：TX72真實handler同SDK native21通；tx72_ingress_001聯跑fresh HSC/SDK0/SDK1/MAC/SM CSR與兩個完整canonical grids，待實際收據；後接P3/IFFT/FIR與continuous owner。；驗證索引 1077 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072620_609d7086/CHECKPOINT.json
+
+2026-11-15T07:28:50.639644+08:00 [20261115T072850_d5c53237] ACTIVE：TX72同SDK真實handler native21通；reserved SM status bits已定0，004已過真實讀回但actor誤判no-reply返回碼，005依原API2重驗fresh MAC/SM與兩個完整grid。；驗證索引 1079 筆，新增/變更 2、移除 0。完整清單：../state/generations/20261115T072850_d5c53237/CHECKPOINT.json；TX72 ingress attempt004=FAILED；TX72 no-reply API review=CORRECT_ACTOR_EXPECTATION_TO_EXISTING_NO_REPLY_RESULT2
+
+2026-11-15T07:28:59.778133+08:00 [20261115T072859_28701589] ACTIVE：TX72同SDK真實handler native21通；reserved SM status bits已定0，004已過真實讀回但actor誤判no-reply返回碼，005依原API2重驗fresh MAC/SM與兩個完整grid。；驗證索引 1079 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072859_28701589/CHECKPOINT.json
+
+2026-11-15T07:29:01.542250+08:00 [20261115T072901_afa7c657] ACTIVE：TX72同SDK真實handler native21通；reserved SM status bits已定0，004已過真實讀回但actor誤判no-reply返回碼，005依原API2重驗fresh MAC/SM與兩個完整grid。；驗證索引 1079 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T072901_afa7c657/CHECKPOINT.json
+
+2026-11-15T07:40:06.546556+08:00 [20261115T074006_2eeb48bc] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 7、移除 0。完整清單：../state/generations/20261115T074006_2eeb48bc/CHECKPOINT.json；TX72 ingress attempt005=PASS；TX72 same SDK handlers MAC ingress QA=PASS_SAME_SDK_HSC_REAL_HANDLERS_MAC_TX72_TWO_FULL_GRIDS_MODEL；TX72 same-run ingress provenance=PASS_SAME_RUN_HANDLER_SDK_GPIO_MAC_SM_AND_TWO_GRIDS_PROVENANCE_MODEL_ONLY；TX72 test import identity review=PASS_HELPER_IMPORT_ALIAS_ONLY_NO_EXECUTION_AST_CHANGE；Host146 current913 full regression=FAIL；Host146 owned execution=FAILED；Host146 six identity failure diagnosis=OBSERVED_SIX_CURRENT_SOURCE_IDENTITY_FAILURES_FOR_ONE_CHANGED_CANDIDATE_RTL
+
+2026-11-15T07:41:40.755241+08:00 [20261115T074140_8ae2a7ce] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074140_8ae2a7ce/CHECKPOINT.json
+
+2026-11-15T07:42:01.011711+08:00 [20261115T074201_cc6487c3] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074201_cc6487c3/CHECKPOINT.json
+
+2026-11-15T07:42:01.770216+08:00 [20261115T074201_24d24544] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074201_24d24544/CHECKPOINT.json
+
+2026-11-15T07:42:10.324420+08:00 [20261115T074210_69f11e4f] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074210_69f11e4f/CHECKPOINT.json
+
+2026-11-15T07:42:34.366906+08:00 [20261115T074234_692c4aa5] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074234_692c4aa5/CHECKPOINT.json
+
+2026-11-15T07:42:36.301897+08:00 [20261115T074236_2d6c6d32] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074236_2d6c6d32/CHECKPOINT.json
+
+2026-11-15T07:42:52.305662+08:00 [20261115T074252_2ce46f9b] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074252_2ce46f9b/CHECKPOINT.json
+
+2026-11-15T07:43:22.398639+08:00 [20261115T074322_4cc977bc] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074322_4cc977bc/CHECKPOINT.json
+
+2026-11-15T07:43:24.004059+08:00 [20261115T074324_db4d27c5] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074324_db4d27c5/CHECKPOINT.json
+
+2026-11-15T07:43:51.940283+08:00 [20261115T074351_b50715d1] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074351_b50715d1/CHECKPOINT.json
+
+2026-11-15T07:44:38.899939+08:00 [20261115T074438_d58a4e8a] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074438_d58a4e8a/CHECKPOINT.json
+
+2026-11-15T07:44:39.737228+08:00 [20261115T074439_26cca64b] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074439_26cca64b/CHECKPOINT.json
+
+2026-11-15T07:44:46.915801+08:00 [20261115T074446_cb5c9680] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074446_cb5c9680/CHECKPOINT.json
+
+2026-11-15T07:45:18.171782+08:00 [20261115T074518_2b191434] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074518_2b191434/CHECKPOINT.json
+
+2026-11-15T07:45:19.825830+08:00 [20261115T074519_46d23361] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074519_46d23361/CHECKPOINT.json
+
+2026-11-15T07:45:28.311122+08:00 [20261115T074528_8cfbcac4] ACTIVE：TX72同SDK/HSC/MAC兩完整grid ingress005已PASS；Host146完成1056項、6項同一候選RTL來源身份失敗，先補現版整合資格，再接完整P3/IFFT/CP/FIR。；驗證索引 1086 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074528_8cfbcac4/CHECKPOINT.json
+
+2026-11-15T07:47:08.178110+08:00 [20261115T074708_5c45eb84] ACTIVE：TX72同SDK/MAC ingress已通；新版reserved-status影響的五組整合模擬已PASS，fresh組合頂層模型OOC執行中。；驗證索引 1091 筆，新增/變更 5、移除 0。完整清單：../state/generations/20261115T074708_5c45eb84/CHECKPOINT.json；Current SM requalification duplex=PASS；Current SM requalification control=PASS；Current SM requalification return=PASS；Current SM requalification faults=PASS；Current SM requalification assembly_behavior=PASS
+
+2026-11-15T07:48:48.149614+08:00 [20261115T074848_99940d6c] ACTIVE：TX72同SDK/MAC ingress已通；新版reserved-status影響的五組整合模擬已PASS，fresh組合頂層模型OOC執行中。；驗證索引 1091 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074848_99940d6c/CHECKPOINT.json
+
+2026-11-15T07:48:49.079215+08:00 [20261115T074849_b3906456] ACTIVE：TX72同SDK/MAC ingress已通；新版reserved-status影響的五組整合模擬已PASS，fresh組合頂層模型OOC執行中。；驗證索引 1091 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T074849_b3906456/CHECKPOINT.json
+
+2026-11-15T07:53:29.664533+08:00 [20261115T075329_6cf31bcf] ACTIVE：TX72同SDK原handler/SM AXI/MAC兩完整grid ingress005與六個新版legacy contexts已通；Host1471060與source915已封存。接續同SDK完整P3/IFFT/CP/FIR，再補continuous owner/SoC/firmware/physical與RF影片/RD。；驗證索引 1109 筆，新增/變更 18、移除 0。完整清單：../state/generations/20261115T075329_6cf31bcf/CHECKPOINT.json；TX72 final current-source audit=PASS_REAL_HANDLER_SDK_MAC_TWO_GRID_INGRESS_AND_SIX_CURRENT_CONTEXTS_MODEL_ONLY；TX72 run index=PINNED；Host147 network1060=PASS；Host147 owned execution=PASS；CONFIG_BINDING_FAILURE_002=EXACT_PREIMAGES_VERIFIED_FOR_TWO_FAILED_PREFLIGHT_INPUT_PINS；FAILED_INPUT_PIN_AUDIT_001=OBSERVED_STALE_PINS_IN_FAILED_PREFLIGHT_ROOTS；AUDIT_METHOD_FAILURE_REVIEW_001=TWO_FAILED_ANALYSIS_ATTEMPTS_RETAINED_WITH_EXACT_METHOD_PREIMAGES；QA_BEFORE_GENERAL_REGRESSION_147=SEALED_SIX_CURRENT_CONTEXTS_BEFORE_HOST147；其餘 10 筆見本世代 checkpoint

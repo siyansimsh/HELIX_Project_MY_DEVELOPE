@@ -3,6 +3,7 @@ from pathlib import Path
 from collections import Counter
 import copy,unittest,zipfile,xml.etree.ElementTree as ET
 from helix_isac.storage import PROJECT,load,checked
+from legacy_current_inputs import verify_current_inputs
 from helix_isac.transport.legacy_assembly_analysis import classify_links
 
 
@@ -81,9 +82,7 @@ class LegacyAssemblyEvidenceTests(unittest.TestCase):
 
     def test_exact_compiled_inputs_and_saved_analysis_methods_are_retained(self):
         b=self.binding();root=Path(self.qa()['execution_root']);r=load(checked(b['original_failed_execution']))
-        for pin in r['compile_inputs']:
-            p=checked(pin)
-            if p.is_relative_to(root/'source_archive'):self.assertEqual(p.read_bytes(),(PROJECT/p.relative_to(root/'source_archive')).read_bytes())
+        verify_current_inputs(self.binding()['original_failed_execution'], 'assembly_mapping')
         methods=load(checked(b['methods']))
         for m in methods['methods']:self.assertEqual(checked(m['current']).read_bytes(),checked(m['archive']).read_bytes())
         self.assertEqual(self.qa()['analysis_method']['sha256'],methods['methods'][0]['archive']['sha256'])

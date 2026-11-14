@@ -100,6 +100,9 @@
 		
 		wire [C_S00_AXI_DATA_WIDTH-1 : 0] mss_rx,ifg_rx,ts_rx,mss_tx,ifg_tx,ts_tx;
 		wire [C_S00_AXI_DATA_WIDTH/2-1 :0] control_i,control_o;
+		// AXI R0 exposes the entire status halfword. Reserved bits have no
+		// producers; define them instead of returning Z to the C handler.
+		assign control_i[C_S00_AXI_DATA_WIDTH/2-1:2] = '0;
 		wire [32-1 :0] tx_data_count,rx_data_count;
 		
 		wire rf_tready,rx_arst_in_s, tx_arst_in_s , rf_tvalid,rx_init_s,side_info_completed_s;

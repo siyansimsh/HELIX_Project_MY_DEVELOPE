@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T07:01:21.677484+08:00；狀態：**ACTIVE**；generation：`20261115T070121_3afdd218`。
+更新：2026-11-15T07:53:29.664533+08:00；狀態：**ACTIVE**；generation：`20261115T075329_6cf31bcf`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。
+目前目標：TX72同SDK原handler/SM AXI/MAC兩完整grid ingress005與六個新版legacy contexts已通；Host1471060與source915已封存。接續同SDK完整P3/IFFT/CP/FIR，再補continuous owner/SoC/firmware/physical與RF影片/RD。
 
 已完成：
 
@@ -487,6 +487,10 @@
 - P3 admission元件六單元正式PASS，source908。原P3 sources不改；020完整兩框以新gate與CP observer修正執行中，handle88731；019 FAILED保持，無RF/板卡。
 - 019保存DAC資料247552words逐cycle連續，但P3 status仍FAILED；同一有序flow的兩credit Python ledger正向與6定向破壞已分析，尚非continuous RTL/RF。020既有handle88731持續，下一TX7.2x主線10份sources已pin。
 - TX020完整兩不同saved slots device model與saved numeric通：grid24360/OFDM30944/DAC247552words、IFFT57344樣本RMS4.7237052e-05，其餘stage exact。7fault PASS、standby Tcl stop與8FAILED/2STOPPED分開保存；Host1451047、source908、owned0。下一同SDK完整TX，無RF/板卡/P3open。
+- 完整兩slot TX device model與saved numeric以本機commit 2a286e511a5eecc609845d2b4e995a715952a48f保存16檔、無push。Source906/Host1451047；7fault PASS、8FAILED/2STOPPED保持。下一優先SPLIT7.2x完整grid同SDK/HSC/MAC合流，SoC/firmware/physical/RF/RD仍待，目標ACTIVE。
+- TX72 native004原12 SDK/HSC＋9新真實handler callback tests正式PASS，三個原函式本體獨立封存且來源唯一匹配。新binary不替換舊SDK指標；001–003生成/編譯FAILED保持，源911、owned0、無板卡/RF。
+- TX72 ingress005已通同SDK/HSC原handler/SM AXI與同MAC的兩完整grid逐byte驗證；Host146已執行1056項但6個current-source身份檢查失敗，現版legacy整合資格待補。
+- TX72原handler native21及同SDK/HSC/MAC兩完整grid005模型通；reserved-status修正後六fresh contexts與Host1471060/1060、source915最終audit通。舊Host146六失敗、native/ingress七失敗、兩筆preflight stale inputs與原始資料保留；非full SDK DSP/continuous/physical。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1556,6 +1560,49 @@
 - QA_BEFORE_GENERAL_REGRESSION：SEALED_COMPLETED_PHASE_EVIDENCE_BEFORE_HOST_REGRESSION；`results/tx_chain_validation_001/QA_BEFORE_GENERAL_REGRESSION.json`
 - TX72_BOUNDARY_SOURCE_AUDIT_001：PASS_SOURCE_AUDIT_TX72_MSS_TRANSFER_AND_UDP_BOUNDARIES_RUNTIME_PENDING；`results/tx_chain_validation_001/TX72_BOUNDARY_SOURCE_AUDIT_001.json`
 - ifft_prefix_diagnostic_001：FAILED_PREFIX_ANALYSIS_GEOMETRY；`results/tx_chain_validation_001/ifft_prefix_diagnostic_001/QA.json`
+- TX72 native attempt001：FAILED；`results/tx72_native_001/RECEIPT.json`
+- TX72 native attempt002：FAILED；`results/tx72_native_002/RECEIPT.json`
+- TX72 native attempt003：FAILED；`results/tx72_native_003/RECEIPT.json`
+- TX72 native attempt004：PASS_NATIVE_SDK_DMA0_WITH_WIRE_SOURCES_MODEL；`results/tx72_native_004/RECEIPT.json`
+- TX72 handler foundation：PASS_FRESH_SAME_SDK_LIBRARY_21_TESTS_WITH_EXACT_THREE_ORIGINAL_HANDLER_BODIES；`results/tx72_sdk_validation_001/HANDLER_RUNTIME_FOUNDATION_001.json`
+- TX72 extraction failure correction：FAILED_GENERATOR_SELECTED_PROTOTYPE_BEFORE_DEFINITION；`results/tx72_sdk_validation_001/EXTRACTION_FAILURE_001.json`
+- TX72 ingress attempt001：FAILED；`results/tx72_ingress_001/RECEIPT.json`
+- TX72 ingress attempt002：FAILED；`results/tx72_ingress_002/RECEIPT.json`
+- TX72 ingress attempt003：FAILED；`results/tx72_ingress_003/RECEIPT.json`
+- SM reserved status diagnosis：OBSERVED_UNDRIVEN_RESERVED_SM_STATUS_BITS_BREAK_ACTUAL_HANDLER_READ；`results/tx72_sdk_validation_001/SM_RESERVED_STATUS_DIAGNOSIS_001.json`
+- TX72 binding preflight diagnosis：FAILED_PREFLIGHT_PARENT_PIN_CHANGED_BEFORE_COMPILE；`results/tx72_sdk_validation_001/CONFIG_BINDING_FAILURE_001.json`
+- TX72 ingress attempt004：FAILED；`results/tx72_ingress_004/RECEIPT.json`
+- TX72 no-reply API review：CORRECT_ACTOR_EXPECTATION_TO_EXISTING_NO_REPLY_RESULT2；`results/tx72_sdk_validation_001/NO_REPLY_RESULT_REVIEW_001.json`
+- TX72 ingress attempt005：PASS；`results/tx72_ingress_005/RECEIPT.json`
+- TX72 same SDK handlers MAC ingress QA：PASS_SAME_SDK_HSC_REAL_HANDLERS_MAC_TX72_TWO_FULL_GRIDS_MODEL；`results/tx72_ingress_005/QA.json`
+- TX72 same-run ingress provenance：PASS_SAME_RUN_HANDLER_SDK_GPIO_MAC_SM_AND_TWO_GRIDS_PROVENANCE_MODEL_ONLY；`results/tx72_sdk_validation_001/INGRESS_PROVENANCE_001.json`
+- TX72 test import identity review：PASS_HELPER_IMPORT_ALIAS_ONLY_NO_EXECUTION_AST_CHANGE；`results/tx72_sdk_validation_001/TEST_IMPORT_REVIEW_001.json`
+- Host146 current913 full regression：FAIL；`results/HOST_NETWORK_TESTS_146.json`
+- Host146 owned execution：FAILED；`results/tx72_sdk_validation_001/full/RECEIPT.json`
+- Host146 six identity failure diagnosis：OBSERVED_SIX_CURRENT_SOURCE_IDENTITY_FAILURES_FOR_ONE_CHANGED_CANDIDATE_RTL；`results/tx72_sdk_validation_001/HOST146_FAILURE_DIAGNOSIS_001.json`
+- Current SM requalification duplex：PASS；`results/legacy_sm_requalification_001/duplex_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification control：PASS；`results/legacy_sm_requalification_001/control_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification return：PASS；`results/legacy_sm_requalification_001/return_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification faults：PASS；`results/legacy_sm_requalification_001/faults_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification assembly_behavior：PASS；`results/legacy_sm_requalification_001/assembly_behavior_001/LEGACY_RX_RECEIPT.json`
+- TX72 final current-source audit：PASS_REAL_HANDLER_SDK_MAC_TWO_GRID_INGRESS_AND_SIX_CURRENT_CONTEXTS_MODEL_ONLY；`results/TX72_SDK_FINAL_AUDIT_001.json`
+- TX72 run index：PINNED；`results/tx72_sdk_validation_001/RUN_INDEX.json`
+- Host147 network1060：PASS；`results/HOST_NETWORK_TESTS_147.json`
+- Host147 owned execution：PASS；`results/tx72_sdk_validation_001/full147/RECEIPT.json`
+- CONFIG_BINDING_FAILURE_002：EXACT_PREIMAGES_VERIFIED_FOR_TWO_FAILED_PREFLIGHT_INPUT_PINS；`results/tx72_sdk_validation_001/CONFIG_BINDING_FAILURE_002.json`
+- FAILED_INPUT_PIN_AUDIT_001：OBSERVED_STALE_PINS_IN_FAILED_PREFLIGHT_ROOTS；`results/tx72_sdk_validation_001/FAILED_INPUT_PIN_AUDIT_001.json`
+- AUDIT_METHOD_FAILURE_REVIEW_001：TWO_FAILED_ANALYSIS_ATTEMPTS_RETAINED_WITH_EXACT_METHOD_PREIMAGES；`results/tx72_sdk_validation_001/AUDIT_METHOD_FAILURE_REVIEW_001.json`
+- QA_BEFORE_GENERAL_REGRESSION_147：SEALED_SIX_CURRENT_CONTEXTS_BEFORE_HOST147；`results/tx72_sdk_validation_001/QA_BEFORE_GENERAL_REGRESSION_147.json`
+- QUALIFICATION_MATRIX_001：PASS_SIX_FRESH_EXECUTION_CONTEXTS_CURRENT_RESERVED_STATUS_FIX；`results/legacy_sm_requalification_001/QUALIFICATION_MATRIX_001.json`
+- TEST_IDENTITY_CHANGE_001：CURRENT_CHECKS_REQUIRE_FRESH_MATCHING_CONTEXT_AND_RETAIN_HISTORICAL_PINS；`results/legacy_sm_requalification_001/TEST_IDENTITY_CHANGE_001.json`
+- BASELINE_CHECKPOINT_LOCATION_REVIEW_001：EXACT_BASELINE_CHECKPOINT_RETAINED_IN_IMMUTABLE_GENERATION；`results/legacy_sm_requalification_001/BASELINE_CHECKPOINT_LOCATION_REVIEW_001.json`
+- Current legacy assembly_mapping：PASS；`results/legacy_sm_requalification_001/assembly_mapping_001/LEGACY_RX_RECEIPT.json`
+- Current legacy QA assembly_mapping：RESOURCE_PASS_LEGACY_ASSEMBLY_CDC_REVIEW_REQUIRED；`results/legacy_sm_requalification_001/assembly_mapping_001/LEGACY_RX_SYNTH_QA.json`
+- Current legacy QA assembly_behavior：PASS_BOUNDED_CANONICAL_ASSEMBLY_WITH_RESET_LIFETIME_GAP；`results/legacy_sm_requalification_001/assembly_behavior_001/LEGACY_ASSEMBLY_BEHAVIOR_QA.json`
+- Current legacy QA duplex：PASS_DUPLEX_CONSTRUCTED_RF_RETURN_AND_MAC_UPLOAD；`results/legacy_sm_requalification_001/duplex_001/LEGACY_DUPLEX_QA.json`
+- Current legacy QA control：PASS_SAME_RUN_MAC_ASCII_AND_C_ROUTER_FAULT；`results/legacy_sm_requalification_001/control_001/LEGACY_CONTROL_QA.json`
+- Current legacy QA return：PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；`results/legacy_sm_requalification_001/return_001/LEGACY_RETURN_QA.json`
+- Current legacy QA faults：PASS_SAME_RUN_RETURN_FAULT_CANCEL_AND_RX_STALL；`results/legacy_sm_requalification_001/faults_001/LEGACY_RETURN_FAULT_QA.json`
 
 未完成與限制：
 
@@ -1621,7 +1668,7 @@
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
 - 同SDK/HSC/FIFO的I/Q formatter三例已驗；完整txBuildGrid/OFDM/upsample、profile AXIL/firmware、實體GPIO/coordinator/SoC/physical/RF仍待。
 
-下一個安全動作：保存白名單本機commit與恢復收據，接續同次SDK/HSC/MAC TX模型整合。優先既定SPLIT7.2x完整grid→P3 buffer→原IFFT/CP/FIR，先核對mount與實際routing/ownership；HLS/PDSCH為獨立候選支線。以新root驗證同次資料身份；不重跑既有PASS或P3 DCP，無板卡/RF。
+下一個安全動作：完成白名單本機commit與恢復收據後，直接接同SDK/HSC/MAC→P3 admission/buffer→原IFFT/CP/FIR完整模型。核對原start/complete/status事件與4069ps時鐘，DAC運行時不可因RPC空檔停鐘；用新root、保留原P3 fault門檻。無P3重開、板卡/部署/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

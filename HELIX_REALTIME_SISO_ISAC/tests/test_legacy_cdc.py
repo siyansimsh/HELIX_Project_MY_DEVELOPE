@@ -3,6 +3,7 @@ import csv
 from pathlib import Path
 import unittest
 from helix_isac.storage import PROJECT,load,checked
+from legacy_current_inputs import verify_current_inputs
 
 
 class LegacyCdcEvidenceTests(unittest.TestCase):
@@ -44,10 +45,7 @@ class LegacyCdcEvidenceTests(unittest.TestCase):
         self.assertEqual([c['returncode']for c in r['commands']],[0,0,0,0])
         for c in r['commands']:
             self.assertEqual(load(checked(c['process']))['process_identity'],load(checked(c['terminal']))['process_identity'])
-        for pin in r['compile_inputs']:
-            path=checked(pin)
-            if path.is_relative_to(root/'source_archive'):
-                self.assertEqual(path.read_bytes(),(PROJECT/path.relative_to(root/'source_archive')).read_bytes())
+        verify_current_inputs(self.binding()['duplex'], 'duplex')
 
     def test_new_scoped_review_preserves_netlist_and_keeps_gray_and_receiving_paths_timed(self):
         r=load(checked(self.binding()['reviewed']));self.assertEqual(r['status'],'PASS')

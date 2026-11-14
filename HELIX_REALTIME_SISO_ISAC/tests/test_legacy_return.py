@@ -4,6 +4,7 @@ import tempfile,zlib
 import unittest
 from unittest.mock import patch
 from helix_isac.storage import PROJECT,load,checked
+from legacy_current_inputs import verify_current_inputs
 
 
 class LegacyReturnEvidenceTests(unittest.TestCase):
@@ -79,9 +80,7 @@ class LegacyReturnEvidenceTests(unittest.TestCase):
         checked(r['binary']);checked(r['simulation_kernel'])
         for c in r['commands']:
             self.assertEqual(load(checked(c['process']))['process_identity'],load(checked(c['terminal']))['process_identity'])
-        for pin in r['compile_inputs']:
-            p=checked(pin)
-            if p.is_relative_to(root/'source_archive'):self.assertEqual(p.read_bytes(),(PROJECT/p.relative_to(root/'source_archive')).read_bytes())
+        verify_current_inputs(self.binding()['post_analysis_failure'], 'return_tx')
         q=self.qa();self.assertFalse(q['actual_firmware_or_dma_integrated']);self.assertFalse(q['hardware_accessed'])
         self.assertFalse(q['physical_clock_reset_timing_or_25ms_qualified']);self.assertFalse(q['continuous_throughput_qualified'])
         self.assertTrue(q['original_readreg_device_functions_are_host_stubs']);self.assertEqual(q['new_fft_runs'],0)
