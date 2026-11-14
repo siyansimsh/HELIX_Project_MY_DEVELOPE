@@ -121,3 +121,5 @@ DMA隔離階段：見[DMA_QUARANTINE.md](DMA_QUARANTINE.md)。完成真實HMS/ow
 PBM1 已接入完整 parser／FFT／DMA 模型；驗證與剩餘 owner／firmware 門檻見 [PS_BULK_FULL_TOP.md](PS_BULK_FULL_TOP.md)。
 
 HSC／HBM 已完成 Native32、A53 objects 與兩個完整 RTL session 模型；下一步見 [SSB_SESSION_CONTROLLER.md](SSB_SESSION_CONTROLLER.md) 的 unpaced burst／實體 backend／firmware 門檻。
+
+[TX數位鏈](TX_REFERENCE_CHAIN.md)已驗固定profile grid frontend兩不同canonical grids、7fault與獨立admission六units。019違反原P3單框契約FAILED保持；完整020與saved numeric正式PASS，IFFT57344樣本RMS約4.724e-5，其餘stage exact至FIR/DAC495104樣本。框間22410模型cycles，尚非無間隙continuous owner；saved019兩credit ledger僅離線可行性證據。Host1451047/1047與TX final audit通、source908／owned0；下一優先既定TX7.2x完整grid→P3 buffer→原IFFT/FIR的同SDK/HSC/MAC整合，再完成continuous owner、SoC/firmware、clock/reset/CDC/PNR與conducted/OTA。

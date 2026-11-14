@@ -3127,3 +3127,153 @@
 2026-11-15T05:25:22.556397+08:00 [20261115T052522_5a691195] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同HSC/SDK0/1與fresh LBM raw stream四例通；接續sample generator/modulator、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1006 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052522_5a691195/CHECKPOINT.json
 
 2026-11-15T05:27:18.308319+08:00 [20261115T052718_ba8b12ee] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 13、移除 0。完整清單：../state/generations/20261115T052718_ba8b12ee/CHECKPOINT.json；Formatter unit attempt001 marker mismatch=FAILED_RUNNER_MARKER；Formatter ten positive nine negative units=PASS_COMPONENT_RTL；Pinned I/Q storage versus logical profile=PASS_SOURCE_CONTRACT；Sample integration001 HRT envelope analyzer=FAILED_ANALYZER_BOUNDARY；Same SDK HSC FIFO formatter canonical1008=PASS_IQ_ELEMENTS_DEVICE_MODELS；Same SDK HSC FIFO formatter partial1004=PASS_IQ_ELEMENTS_DEVICE_MODELS；Same SDK HSC FIFO formatter padded4100=PASS_IQ_ELEMENTS_DEVICE_MODELS；Next full TX reference source index=REFERENCE_ONLY_NOT_COMPILED；其餘 5 筆見本世代 checkpoint
+
+2026-11-15T05:27:39.914876+08:00 [20261115T052739_127ff5eb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T052739_127ff5eb/CHECKPOINT.json
+
+2026-11-15T05:37:52.491849+08:00 [20261115T053752_ed9ab509] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T053752_ed9ab509/CHECKPOINT.json
+
+2026-11-15T05:38:00.741763+08:00 [20261115T053800_5fa63199] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T053800_5fa63199/CHECKPOINT.json
+
+2026-11-15T05:38:01.457178+08:00 [20261115T053801_ed831fa9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T053801_ed831fa9/CHECKPOINT.json
+
+2026-11-15T05:39:09.544859+08:00 [20261115T053909_7aa363c4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T053909_7aa363c4/CHECKPOINT.json
+
+2026-11-15T05:39:37.604121+08:00 [20261115T053937_299655d3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T053937_299655d3/CHECKPOINT.json
+
+2026-11-15T05:39:38.280004+08:00 [20261115T053938_b0411ef9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T053938_b0411ef9/CHECKPOINT.json
+
+2026-11-15T05:39:50.333640+08:00 [20261115T053950_ff669f93] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T053950_ff669f93/CHECKPOINT.json
+
+2026-11-15T05:40:33.211956+08:00 [20261115T054033_a7ea367a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T054033_a7ea367a/CHECKPOINT.json
+
+2026-11-15T05:40:33.876101+08:00 [20261115T054033_984cee1b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T054033_984cee1b/CHECKPOINT.json
+
+2026-11-15T05:40:37.543586+08:00 [20261115T054037_d0cd8b1d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T054037_d0cd8b1d/CHECKPOINT.json
+
+2026-11-15T05:43:23.295485+08:00 [20261115T054323_a45004fa] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T054323_a45004fa/CHECKPOINT.json
+
+2026-11-15T05:43:38.316119+08:00 [20261115T054338_0c42b8d0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T054338_0c42b8d0/CHECKPOINT.json
+
+2026-11-15T05:43:39.001236+08:00 [20261115T054339_a94ec70d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T054339_a94ec70d/CHECKPOINT.json
+
+2026-11-15T05:45:21.848442+08:00 [20261115T054521_3ca8ce68] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T054521_3ca8ce68/CHECKPOINT.json
+
+2026-11-15T05:51:42.775000+08:00 [20261115T055142_b83df931] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T055142_b83df931/CHECKPOINT.json
+
+2026-11-15T05:55:42.754461+08:00 [20261115T055542_c610ccfe] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T055542_c610ccfe/CHECKPOINT.json
+
+2026-11-15T05:55:43.543101+08:00 [20261115T055543_58d2d4ac] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T055543_58d2d4ac/CHECKPOINT.json
+
+2026-11-15T05:57:23.818549+08:00 [20261115T055723_d1972a99] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T055723_d1972a99/CHECKPOINT.json
+
+2026-11-15T05:57:58.982741+08:00 [20261115T055758_1a11881d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T055758_1a11881d/CHECKPOINT.json
+
+2026-11-15T05:57:59.913825+08:00 [20261115T055759_bbdc711a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T055759_bbdc711a/CHECKPOINT.json
+
+2026-11-15T06:03:04.560862+08:00 [20261115T060304_0d014962] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060304_0d014962/CHECKPOINT.json
+
+2026-11-15T06:03:32.974612+08:00 [20261115T060332_98f6905a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060332_98f6905a/CHECKPOINT.json
+
+2026-11-15T06:03:33.810023+08:00 [20261115T060333_3cc2aaaf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060333_3cc2aaaf/CHECKPOINT.json
+
+2026-11-15T06:05:40.699348+08:00 [20261115T060540_ea956096] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060540_ea956096/CHECKPOINT.json
+
+2026-11-15T06:06:28.320119+08:00 [20261115T060628_49290eeb] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060628_49290eeb/CHECKPOINT.json
+
+2026-11-15T06:06:29.018795+08:00 [20261115T060629_e0f62ab9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060629_e0f62ab9/CHECKPOINT.json
+
+2026-11-15T06:07:47.595391+08:00 [20261115T060747_b2f88ec4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060747_b2f88ec4/CHECKPOINT.json
+
+2026-11-15T06:08:51.884400+08:00 [20261115T060851_4b9b6e03] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060851_4b9b6e03/CHECKPOINT.json
+
+2026-11-15T06:08:52.665481+08:00 [20261115T060852_ff740b59] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T060852_ff740b59/CHECKPOINT.json
+
+2026-11-15T06:11:44.681236+08:00 [20261115T061144_fbe5e56e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061144_fbe5e56e/CHECKPOINT.json
+
+2026-11-15T06:12:12.323438+08:00 [20261115T061212_d5e2bd8e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061212_d5e2bd8e/CHECKPOINT.json
+
+2026-11-15T06:12:13.030247+08:00 [20261115T061213_9be8ee51] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。；驗證索引 1019 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061213_9be8ee51/CHECKPOINT.json
+
+2026-11-15T06:14:13.758203+08:00 [20261115T061413_e45b4194] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 19、移除 0。完整清單：../state/generations/20261115T061413_e45b4194/CHECKPOINT.json；TX public profile read-only inspection=PASS_READONLY；TX public resource indices read-only export=PASS_READONLY_NO_ENCODER_DECODER；TX chain attempt001=FAILED；TX chain attempt002=FAILED；TX chain attempt003=FAILED；TX chain attempt004=FAILED；TX chain attempt005=STOPPED_BY_REQUEST；TX chain attempt006=FAILED；其餘 11 筆見本世代 checkpoint
+
+2026-11-15T06:14:14.786644+08:00 [20261115T061414_259ee1ae] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061414_259ee1ae/CHECKPOINT.json
+
+2026-11-15T06:14:45.276682+08:00 [20261115T061445_d318daa6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061445_d318daa6/CHECKPOINT.json
+
+2026-11-15T06:14:45.962150+08:00 [20261115T061445_dc811f18] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061445_dc811f18/CHECKPOINT.json
+
+2026-11-15T06:14:47.152427+08:00 [20261115T061447_a8e0b5fa] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061447_a8e0b5fa/CHECKPOINT.json
+
+2026-11-15T06:15:31.288299+08:00 [20261115T061531_6b82069f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061531_6b82069f/CHECKPOINT.json
+
+2026-11-15T06:15:31.981583+08:00 [20261115T061531_50139214] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061531_50139214/CHECKPOINT.json
+
+2026-11-15T06:15:33.133716+08:00 [20261115T061533_6476364b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061533_6476364b/CHECKPOINT.json
+
+2026-11-15T06:16:10.610331+08:00 [20261115T061610_855378b9] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061610_855378b9/CHECKPOINT.json
+
+2026-11-15T06:16:11.313541+08:00 [20261115T061611_188d80dc] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061611_188d80dc/CHECKPOINT.json
+
+2026-11-15T06:16:12.475719+08:00 [20261115T061612_edc6d9b2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061612_edc6d9b2/CHECKPOINT.json
+
+2026-11-15T06:16:41.901059+08:00 [20261115T061641_aa223545] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061641_aa223545/CHECKPOINT.json
+
+2026-11-15T06:16:42.599817+08:00 [20261115T061642_e38246d3] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061642_e38246d3/CHECKPOINT.json
+
+2026-11-15T06:16:43.932405+08:00 [20261115T061643_aee285c0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061643_aee285c0/CHECKPOINT.json
+
+2026-11-15T06:17:13.460486+08:00 [20261115T061713_fd0f674c] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061713_fd0f674c/CHECKPOINT.json
+
+2026-11-15T06:17:14.129893+08:00 [20261115T061714_6f2be8d1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T061714_6f2be8d1/CHECKPOINT.json
+
+2026-11-15T06:20:01.344298+08:00 [20261115T062001_ed08808d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062001_ed08808d/CHECKPOINT.json
+
+2026-11-15T06:21:11.904050+08:00 [20261115T062111_61ec1567] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062111_61ec1567/CHECKPOINT.json
+
+2026-11-15T06:21:12.821481+08:00 [20261115T062112_12812ed0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062112_12812ed0/CHECKPOINT.json
+
+2026-11-15T06:24:31.011617+08:00 [20261115T062431_e43a80d4] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062431_e43a80d4/CHECKPOINT.json
+
+2026-11-15T06:25:00.986362+08:00 [20261115T062500_ecb804fe] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062500_ecb804fe/CHECKPOINT.json
+
+2026-11-15T06:25:01.874016+08:00 [20261115T062501_819da2d1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062501_819da2d1/CHECKPOINT.json
+
+2026-11-15T06:26:11.551085+08:00 [20261115T062611_5b9020f7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062611_5b9020f7/CHECKPOINT.json
+
+2026-11-15T06:27:15.007256+08:00 [20261115T062715_bf1328d1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062715_bf1328d1/CHECKPOINT.json
+
+2026-11-15T06:27:15.696953+08:00 [20261115T062715_04c1245e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062715_04c1245e/CHECKPOINT.json
+
+2026-11-15T06:29:59.011390+08:00 [20261115T062959_004155db] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：candidate TX frontend兩個不同canonical grids已驗；接續fault/stop、完整IFFT/FIR與同SDK整合、SoC/firmware/physical，Video/RF/RD待驗。；驗證索引 1038 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T062959_004155db/CHECKPOINT.json
+
+2026-11-15T06:32:58.947719+08:00 [20261115T063258_32dc9844] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：TX grid frontend正向/7項fault與模型合作式stop已驗；019完整兩slot IFFT/CP/FIR模擬進行中，接續數值、同SDK整合與physical資格。；驗證索引 1048 筆，新增/變更 10、移除 0。完整清單：../state/generations/20261115T063258_32dc9844/CHECKPOINT.json；TX chain attempt011=PASS；TX chain attempt012=PASS；TX chain attempt013=PASS；TX chain attempt014=PASS；TX chain attempt015=PASS；TX chain attempt016=STOPPED_BY_REQUEST；TX chain attempt017=PASS；TX chain attempt018=PASS；其餘 2 筆見本世代 checkpoint
+
+2026-11-15T06:41:43.461997+08:00 [20261115T064143_91990cb0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：TX grid frontend正向/7項fault與模型合作式stop已驗；019完整兩slot IFFT/CP/FIR模擬進行中，接續數值、同SDK整合與physical資格。；驗證索引 1048 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T064143_91990cb0/CHECKPOINT.json
+
+2026-11-15T06:41:44.186706+08:00 [20261115T064144_8b5e7a2d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：TX grid frontend正向/7項fault與模型合作式stop已驗；019完整兩slot IFFT/CP/FIR模擬進行中，接續數值、同SDK整合與physical資格。；驗證索引 1048 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T064144_8b5e7a2d/CHECKPOINT.json
+
+2026-11-15T06:43:55.724030+08:00 [20261115T064355_fabf4271] ACTIVE：完整TX019達兩框資料總數但P3 status FAILED；修補候選frame admission遵守前框DAC完成/idle，核對CP observer後新root重驗，整體SISO ISAC仍ACTIVE。；驗證索引 1053 筆，新增/變更 5、移除 0。完整清單：../state/generations/20261115T064355_fabf4271/CHECKPOINT.json；TX chain attempt019=FAILED；P3 admission diagnosis=OBSERVED_SECOND_GRID_COMMIT_BEFORE_FIRST_DAC_COMPLETION_VIOLATES_PINNED_P3_CONTRACT；TX profile contract=PASS_FIXED_PROFILE_PARTITION_TAIL_AND_SOURCE_BINDING_AUDIT；IFFT prefix diagnostic=PREFIX_DIAGNOSTIC_WITHIN_PREDECLARED_BOUND；FIR prefix diagnostic=PREFIX_DIAGNOSTIC_EXACT
+
+2026-11-15T06:45:54.025047+08:00 [20261115T064554_5403b0b7] ACTIVE：完整TX019達兩框資料總數但P3 status FAILED；修補候選frame admission遵守前框DAC完成/idle，核對CP observer後新root重驗，整體SISO ISAC仍ACTIVE。；驗證索引 1053 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T064554_5403b0b7/CHECKPOINT.json
+
+2026-11-15T06:46:07.114054+08:00 [20261115T064607_e119ac71] ACTIVE：完整TX019達兩框資料總數但P3 status FAILED；修補候選frame admission遵守前框DAC完成/idle，核對CP observer後新root重驗，整體SISO ISAC仍ACTIVE。；驗證索引 1053 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T064607_e119ac71/CHECKPOINT.json
+
+2026-11-15T06:46:07.824370+08:00 [20261115T064607_ff86587c] ACTIVE：完整TX019達兩框資料總數但P3 status FAILED；修補候選frame admission遵守前框DAC完成/idle，核對CP observer後新root重驗，整體SISO ISAC仍ACTIVE。；驗證索引 1053 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T064607_ff86587c/CHECKPOINT.json
+
+2026-11-15T06:46:19.744599+08:00 [20261115T064619_3742e695] ACTIVE：完整TX019達兩框資料總數但P3 status FAILED；修補候選frame admission遵守前框DAC完成/idle，核對CP observer後新root重驗，整體SISO ISAC仍ACTIVE。；驗證索引 1053 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T064619_3742e695/CHECKPOINT.json
+
+2026-11-15T06:46:41.297615+08:00 [20261115T064641_7b2df3ee] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1054 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261115T064641_7b2df3ee/CHECKPOINT.json；P3 grid admission six model cases=PASS
+
+2026-11-15T06:50:07.439135+08:00 [20261115T065007_b024328c] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1057 筆，新增/變更 3、移除 0。完整清單：../state/generations/20261115T065007_b024328c/CHECKPOINT.json；FAILED019_CADENCE_DIAGNOSTIC=FAILED_RUN_DATA_CADENCE_DIAGNOSTIC_NOT_P3_QUALIFIED；CONTINUOUS_CREDIT_FEASIBILITY_001=PASS_SAVED_MODEL_TWO_CREDIT_LEDGER_FEASIBILITY_ONLY；NEXT_SDK_TX_SOURCE_INDEX=READ_ONLY_NEXT_PRIMARY_TX72_INTEGRATION_SOURCE_INDEX
+
+2026-11-15T06:58:16.333977+08:00 [20261115T065816_a1f5e5ca] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1057 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T065816_a1f5e5ca/CHECKPOINT.json
+
+2026-11-15T06:58:17.033504+08:00 [20261115T065817_5146243f] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1057 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T065817_5146243f/CHECKPOINT.json
+
+2026-11-15T06:58:46.204843+08:00 [20261115T065846_9670b2e4] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1057 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T065846_9670b2e4/CHECKPOINT.json
+
+2026-11-15T06:58:54.851989+08:00 [20261115T065854_b69301b1] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1057 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T065854_b69301b1/CHECKPOINT.json
+
+2026-11-15T06:58:55.522373+08:00 [20261115T065855_5f9c7020] ACTIVE：完整TX019 FAILED後已補獨立P3 admission且六單元PASS；020重新驗證兩框原IFFT/CP/FIR與實際P3，待數值與同SDK TX7.2x主線合流。；驗證索引 1057 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T065855_5f9c7020/CHECKPOINT.json
+
+2026-11-15T07:01:21.677484+08:00 [20261115T070121_3afdd218] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。；驗證索引 1066 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261115T070121_3afdd218/CHECKPOINT.json；TX chain attempt020=PASS；TX saved numeric analysis=PASS；TX Host full regression145=PASS；Host network tests145=PASS；TX full digital-chain final audit=PASS_TWO_SLOT_TX_IFFT_CP_FIR_MODELS_ONLY；TX_MODEL_CADENCE_001=MEASURED_TWO_SLOT_DAC_MODEL_CADENCE；QA_BEFORE_GENERAL_REGRESSION=SEALED_COMPLETED_PHASE_EVIDENCE_BEFORE_HOST_REGRESSION；TX72_BOUNDARY_SOURCE_AUDIT_001=PASS_SOURCE_AUDIT_TX72_MSS_TRANSFER_AND_UDP_BOUNDARIES_RUNTIME_PENDING；其餘 1 筆見本世代 checkpoint

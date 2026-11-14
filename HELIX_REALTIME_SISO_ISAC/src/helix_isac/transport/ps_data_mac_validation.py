@@ -142,9 +142,14 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         if stopped:raise InterruptedError('native model group stop')
         if reason or any(row['returncode'] for row in commands[-len(handles):]):raise RuntimeError('native model group '+str(reason))
     try:
-        owner.archive(source);(root/'work').mkdir();archive=root/'source_archive';vhdl=[];sv=[];libraries=[];include=[]
+        owner.archive(source);(root/'work').mkdir();archive=root/'source_archive';vhdl=[];sv=[];libraries=[];include=[];vhdl_groups=[];sv_groups=[]
         for name in ['xvhdl','xvlog','xelab','xsim']:pins.extend([descriptor(tool/'bin'/name),descriptor(tool/'bin/unwrapped/lnx64.o'/name)])
-        if mode=='lbm-sample-units':
+        if mode=='tx-admission-units':
+            sv=[archive/'src/helix_isac/transport/rtl/helix_p3_grid_admission.sv',archive/'tests/rtl/tx_admission_tb.sv'];top='tx_admission_tb'
+        elif mode=='tx-chain':
+            from .tx_chain_model import prepare as prepare_tx_chain
+            vhdl,sv,libraries,vhdl_groups,sv_groups=prepare_tx_chain(root,pins,inputs,case_index);top='tx_chain_tb'
+        elif mode=='lbm-sample-units':
             from .lbm_sample_model import prepare_units as prepare_formatter
             prepare_formatter(root,inputs)
             sv=[archive/'src/helix_isac/transport/rtl/lbm_sample_formatter.sv',archive/'tests/rtl/lbm_sample_formatter_tb.sv'];top='lbm_sample_formatter_tb'
@@ -288,15 +293,26 @@ def run(root,*,entry,started_ns,mode,case_index=0):
             from .lbm_rtl_model import add_ip
             add_ip(root,pins,sv,vhdl,libraries)
             if mode=='lbm-samples':sv.extend(archive/'src/helix_isac/transport/rtl'/name for name in ['lbm_sample_formatter.sv','helix_lbm_sample_path.sv'])
-        inputs.extend(descriptor(path) for path in vhdl+sv)
+        inputs.extend(descriptor(path) for path in vhdl+sv+[p for _,group in vhdl_groups+sv_groups for p in group])
         atomic_json(root/'INPUT.json',dict(source_sha256=source,mode=mode,top=top,compile_inputs=inputs,pins=pins,libraries=list(dict.fromkeys(libraries))))
+        for lib,group in vhdl_groups:command('vhdl_compile_'+lib,[str(tool/'bin/xvhdl'),'--2008','--work',lib,*map(str,group)])
+        for lib,group in sv_groups:command('rtl_compile_'+lib,[str(tool/'bin/xvlog'),'--sv','--work',lib,*map(str,group)])
         if vhdl:command('vhdl_compile',[str(tool/'bin/xvhdl'),'--2008',*map(str,vhdl)])
         command('rtl_compile',[str(tool/'bin/xvlog'),'--sv',*include,*map(str,sv)])
         extra=[]
         for lib in dict.fromkeys(libraries):extra.extend(['-L',lib])
-        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode in ['full','native','legacy','fault','fault-extra','fault-units','admission','dma','legacy-event','mixed','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] else []),'--snapshot','ps_data_sim'])
+        command('elaborate',[str(tool/'bin/xelab'),'--relax','--debug','typical','--mt','2',*extra,'work.'+top,*(['work.glbl'] if mode in ['tx-chain','full','native','legacy','fault','fault-extra','fault-units','admission','dma','legacy-event','mixed','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] else []),'--snapshot','ps_data_sim'])
         inputs.append(descriptor(root/'work/xsim.dir/ps_data_sim/xsimk'))
-        atomic_bytes(root/'run.tcl',b'run all\nquit\n');inputs.append(descriptor(root/'run.tcl'))
+        if mode=='tx-chain':
+            from .synthesis import tcl_prologue
+            # XSim uses the same Tcl stop contract, without Vivado set_param.
+            body=tcl_prologue(root,owner.epoch).split('\n',1)[1]
+            body+='for {set step 0} {$step < 400} {incr step} {\n helix_phase tx_chunk_$step\n run 10us\n'
+            body+=' if {[file exists {'+str(root/'work/TX_SIM_FAILED.txt')+'}]} {helix_phase simulation_failed;quit}\n'
+            body+=' if {[file exists {'+str(root/'work/TX_SIM_DONE.txt')+'}]} {helix_phase complete;quit}\n}\nerror "bounded TX observation exhausted"\n'
+            atomic_bytes(root/'run.tcl',body.encode())
+        else:atomic_bytes(root/'run.tcl',b'run all\nquit\n')
+        inputs.append(descriptor(root/'run.tcl'))
         simulation=[str(tool/'bin/xsim'),'ps_data_sim','--tclbatch',str(root/'run.tcl')]
         if mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples']:
             actor=fault_actor if mode in ['fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] else archive/'tests'/('ps_legacy_native_checks.py' if mode=='legacy' else 'ps_data_native_checks.py');inputs.append(descriptor(actor));pins.append(descriptor(Path(sys.executable).resolve()))
@@ -305,7 +321,13 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         else:command('simulate',simulation)
         marker='RESULT PASS '+top
         assert marker in (root/'simulate/stdout').read_text()
-        if mode=='bulk-units':
+        if mode=='tx-admission-units':
+            qa=load(root/'work/TX_ADMISSION_FINAL.json');assert len(qa)==6 and all(value==1 for value in qa.values())
+            atomic_json(root/'QA.json',dict(status='PASS_SIX_P3_GRID_ADMISSION_MODEL_CASES',cases=qa,hardware_accessed=False,physical_or_rf_qualified=False))
+        elif mode=='tx-chain':
+            from .tx_chain_model import analyze as analyze_tx_chain
+            analyze_tx_chain(root)
+        elif mode=='bulk-units':
             from .ps_bulk_validation import analyze_bulk
             analyze_bulk(root,pins,inputs)
         elif mode=='platform-status-units':
@@ -396,13 +418,13 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         atomic_json(root/'RECEIPT.json',dict(schema='HELIX_PS_DATA_MAC_MODEL_V1',status=status,failure=failure,mode=mode,source_count=len(source),
             source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,
             input=descriptor(root/'INPUT.json') if (root/'INPUT.json').exists() else None,commands=commands,pins=pins,compile_inputs=inputs,case_index=case_index,
-            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int(mode not in ['ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] and (mode in ['ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] or mode in ['full','native','legacy','dma','legacy-event','mixed'] or mode in ['platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] and case_index==0 or mode=='fault' and case_index==0 or mode=='fault-extra' and case_index==13 or mode=='admission' and case_index==19) and any(row['name']=='simulate' for row in commands)),
+            qa=descriptor(root/'QA.json') if (root/'QA.json').exists() else None,new_fft_runs=int(mode=='tx-chain' and case_index==0 and any(row['name']=='simulate' for row in commands))+int(mode not in ['ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] and (mode in ['ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] or mode in ['full','native','legacy','dma','legacy-event','mixed'] or mode in ['platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] and case_index==0 or mode=='fault' and case_index==0 or mode=='fault-extra' and case_index==13 or mode=='admission' and case_index==19) and any(row['name']=='simulate' for row in commands)),
             actual_c_dispatcher_used=mode in ['native','legacy','fault','fault-extra','admission','dma','legacy-event','mixed','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] and ((root/'NATIVE_QA.json').exists() or mode in ['lbm-rtl','lbm-samples'] and (root/'DMA0_RTL_C_QA.json').exists() or mode=='dma0-rtl' and (root/'DMA0_RTL_C_QA.json').exists() or mode=='ssb-fault' and (root/'BULK_FAULT_C_QA.json').exists()),c_actor_invoked=any(row['name']=='c_actor' for row in commands),
             new_ip_generation_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,original_p3_opened=False,
             hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure:
-            publication='lbm_samples_validation_001' if mode in ['lbm-sample-units','lbm-samples'] else 'lbm_rtl_validation_001' if mode=='lbm-rtl' else 'dma0_rtl_validation_001' if mode=='dma0-rtl' else 'ssb_fault_validation_001' if mode=='ssb-fault' else 'ssb_burst_validation_001' if mode=='ssb-burst' else 'ssb_session_validation_001' if mode=='ssb-full' else 'ps_bulk_full_validation_001' if mode=='bulk-full' else 'ps_bulk_validation_001' if mode=='bulk-units' else 'fault_scheduler_validation_001' if mode=='fault-scheduler' else 'platform_guard_validation_001' if mode in ['platform-status-units','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] else 'mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001'
-            name=f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units','platform-status-units','bulk-units','lbm-sample-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
+            publication='tx_chain_validation_001' if mode in ['tx-chain','tx-admission-units'] else 'lbm_samples_validation_001' if mode in ['lbm-sample-units','lbm-samples'] else 'lbm_rtl_validation_001' if mode=='lbm-rtl' else 'dma0_rtl_validation_001' if mode=='dma0-rtl' else 'ssb_fault_validation_001' if mode=='ssb-fault' else 'ssb_burst_validation_001' if mode=='ssb-burst' else 'ssb_session_validation_001' if mode=='ssb-full' else 'ps_bulk_full_validation_001' if mode=='bulk-full' else 'ps_bulk_validation_001' if mode=='bulk-units' else 'fault_scheduler_validation_001' if mode=='fault-scheduler' else 'platform_guard_validation_001' if mode in ['platform-status-units','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] else 'mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001'
+            name=f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units','platform-status-units','bulk-units','lbm-sample-units','tx-chain','tx-admission-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
             atomic_json(PROJECT/'results'/publication/name,dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)
         from ..cli import save_current

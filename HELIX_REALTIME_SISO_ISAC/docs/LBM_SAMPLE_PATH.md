@@ -41,3 +41,5 @@ formatter 有兩個向量的 queue；無 VALID 時不產生資料，缺少有效
 `lbm_samples_001` 的 RTL/C 完成但 analyzer 把 32-byte SDK HRT 封套也算進 UDP payload，正式 FAILED 保留；正確 wire payload 為封套後的 64 bytes。`lbm_samples_002` 正式 PASS，但舊收據的 C actor 分類欄位漏列新 mode；實際 actor command／terminal／SDK 與 loader mappings 另有證據，後續僅修正該 metadata predicate，execution AST 保持。詳見 `DISPATCHER_METADATA_REVIEW.json`，不改寫舊收據。
 
 formatter 的兩向量預取會使 raw accepted prefix 最多比兩個已輸出 frame 多 64 bytes；raw prefix 與有效 output／payload TLAST 分開核對，預取不是額外已完成 frame。partial profile 的 downstream grid 支持仍 UNKNOWN。
+
+固定145RB/QPSK 的 grid／原 IFFT／P3 FIR 獨立模型進度見 [TX_REFERENCE_CHAIN.md](TX_REFERENCE_CHAIN.md)。該階段使用兩份不同 saved canonical grids，另處理 HLS 尾端與 P3 每框 admission；它尚未與本文件的同次 SDK/HSC/MAC 執行合流，也不取代既定 TX7.2x 完整 grid 主線。

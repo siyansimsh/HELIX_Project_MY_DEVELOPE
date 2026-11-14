@@ -2073,3 +2073,8 @@ IP003獨立3cores與262144byte store；RTL003/004/005/006 canonical4032/16400/fu
 Formatter units002十positive/九negative正式PASS；units001 marker錯誤FAILED保留。Integration001 HRT封套analyzer FAILED、002/003/004對應canonical1008/partial1004/padded4100三例PASS，各兩logical frame逐byte、SDK/HSC/loader/next reply同次核對。002原收據C actor分類false-negative保留，actual actor command/terminal/mappings與metadata-only AST修正另記。
 `results/lbm_samples_validation_001/RUN_INDEX.json`、`SOURCE_CONTRACT.json`、`DISPATCHER_METADATA_REVIEW.json`、`NEXT_TX_SOURCE_INDEX.json`；Host1441047與 `results/LBM_SAMPLES_FINAL_AUDIT_001.json`。
 [格式、契約與限制](LBM_SAMPLE_PATH.md)。尚未完整grid/OFDM/upsample/physical/RF。
+
+## TX canonical grid, original IFFT and P3 FIR model 001
+
+`results/tx_chain_validation_001`：固定profile frontend009兩不同canonical grids、018不同synthetic tails/unused X通，010～015/017七fault通。019完整總數齊但P3 status正式FAILED保持；獨立admission六unit與完整020兩框正式PASS，`tx_chain_analysis_001` IFFT57344個樣本RMS約4.724e-5、其餘各stage exact至FIR/DAC495104樣本。框內連續、框間22410模型cycles；原HLS尾X、SSB差異、CP probe及P3契約衝突均保留。Saved019兩credit ledger僅Python可行性證據。
+Host1451047/1047與 `results/TX_CHAIN_FINAL_AUDIT_001.json` 正式PASS，來源908／owned0；`RUN_INDEX.json` 保留8FAILED／2STOPPED及其執行身份。[來源、分母與限制](TX_REFERENCE_CHAIN.md)。下一主線優先TX7.2x完整grid的同次SDK/HSC/MAC整合，再完成continuous owner／physical／RF。

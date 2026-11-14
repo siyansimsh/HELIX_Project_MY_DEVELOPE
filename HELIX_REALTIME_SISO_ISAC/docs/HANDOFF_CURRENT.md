@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T05:27:18.308319+08:00；狀態：**ACTIVE**；generation：`20261115T052718_ba8b12ee`。
+更新：2026-11-15T07:01:21.677484+08:00；狀態：**ACTIVE**；generation：`20261115T070121_3afdd218`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：同SDK/HSC/MAC/LBM的I/Q formatter三例已驗；接續完整grid/OFDM/upsample、SoC/firmware/physical，Live Video/RF/RD待驗。
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC：兩slot TX grid→原IFFT/CP→P3 FIR的完整離線數值鏈已通；接續同次SDK/HSC/MAC TX合流與SoC/firmware/physical，RF影片/RD待驗。
 
 已完成：
 
@@ -478,6 +478,15 @@
 - 同HSC/SDK0/SDK1與fresh MAC/CSR/candidate LBM四例通：4032/16400/262144載入與兩loop bytes一致，KEEP/TLAST保持；cancel RTL accepted9216但IOC completed8192、gates0/loop0，原upload保留。參考FIFO僅8192bytes，獨立候選262144bytes，READY/VALID同步LOAD/reset遮罩與同步START；原mem/mux/sync僅rename copies。IP003與RTL003-006通，IP001/002與RTL001/002 FAILED保持。Host1431038/895source，無新FFT/CBTB CRC/A53/synth/板卡/RF；raw256尚未接完整modulator，下一樣本/PAYLOAD契約及SoC/physical，目標ACTIVE。
 - 同HSC/SDK0/1與fresh candidate LBM raw path，以本機commit 0dba18b9ed34f54e9091e8f0359115407970ad63保存19檔，無push。895source/Host1431038/1006索引870SHA；4032/16400/262144兩loop與cancel accepted9216 vs IOC8192通，參考8192byte store保留、候選262144。下一完整sample generator/modulator與SoC/firmware/physical/RF，目標ACTIVE。
 - LBM signed I/Q formatter：來源契約分離32byte儲存向量與logical elements；unit十種長度/九負向通，同SDK0/SDK1/HSC/fresh MAC/FIFO三例4032/1008、4032/1004、16416/4100各兩frame逐byte一致，next待loader與每例3FCS通。unit001 marker及integration001 HRT envelope analyzer FAILED保留；case0收據漏列C actor metadata，由實際command/terminal/mappings與execution AST未變核對，不改原收據。Host1441047/902source；無新FFT/CRC/native/A53/IPgen/synth/板卡/RF。完整grid/OFDM/upsample/SoC/firmware/physical仍待，goal ACTIVE。
+- 同SDK/HSC/MAC/LBM的I/Q formatter三例，以本機commit 192ebc53ee17d66e1311a9d7ec54fbcdff029457保存16檔、無push。902source/Host1441047/1019索引883SHA；unit10positive/9negative與4032/1008、4032/1004、16416/4100各兩frame逐byte通。舊FAILED與C actor metadata更正分開保存。下一完整grid/OFDM/upsample與SoC/firmware/physical/RF，目標ACTIVE。
+- TX下游來源展開完成：P3 actual final upsampler與2022.2 cached models固定，OFDM archived wrapper僅補unused sendPacketIn binding。兩個唯讀MATLAB queries取得21867/580/905 indices；舊SSB對本次grid有576element差異，001 preflight拒絕。002 TBcompile失敗保持，003新root在驗原CP400的完整兩slot鏈；未上板/RF。
+- TX chain005接齊actual-final P3 buffer/event/upsampler及獨立AW/W，004跨語言probe失敗另存；005已編譯並以被動VHDLprobe輸出未封存grid/OFDM/DAC資料。數值trace尚未判定，固定IFFT/CP/FIR oracle與DAC I0Q0I1Q1 layout已先保存。無新RF/板卡/原DCPopen。
+- TX candidate frontend009通過2不同canonical grids共24360words exact、PDSCH21868與SSB1008pairs/2frames，010 early-LAST fail-closed/0完整grid通。原HLS尾X與第二prefix錯位保存，005正常SIGINT rc0/STOPPED/owned0；006fail-fast、007STRB guard假設、008超前SSBprefetch FAILED保持。完整IFFT/CP/FIR數值規則已存但尚未PASS，本階段Host回歸待跑，無新RF/板卡/P3open。
+- TX frontend011–015、017格式/取消測試PASS；018不同synthetic tail markers與unused X lanes兩框24360words exact。016為確認live後的Tcl正常stop，PDSCH admission前/owned0。019完整兩slot DSP仍RUNNING，尚無PASS；來源906保持，無板卡/RF/P3open。
+- 019正常終止FAILED/owned0：第二grid在首框DAC完成前commit，原P3監測器禁止這種重疊；CP observer誤用external READY另需修正。未修改原P3/IP、無板卡/RF。
+- P3 admission元件六單元正式PASS，source908。原P3 sources不改；020完整兩框以新gate與CP observer修正執行中，handle88731；019 FAILED保持，無RF/板卡。
+- 019保存DAC資料247552words逐cycle連續，但P3 status仍FAILED；同一有序flow的兩credit Python ledger正向與6定向破壞已分析，尚非continuous RTL/RF。020既有handle88731持續，下一TX7.2x主線10份sources已pin。
+- TX020完整兩不同saved slots device model與saved numeric通：grid24360/OFDM30944/DAC247552words、IFFT57344樣本RMS4.7237052e-05，其餘stage exact。7fault PASS、standby Tcl stop與8FAILED/2STOPPED分開保存；Host1451047、source908、owned0。下一同SDK完整TX，無RF/板卡/P3open。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1500,6 +1509,53 @@
 - Host144 full1047 regression：PASS；`results/HOST_NETWORK_TESTS_144.json`
 - Formatter SDK joint exact run index：PASS_SCOPE_INDEX；`results/lbm_samples_validation_001/RUN_INDEX.json`
 - LBM I/Q sample path immutable-evidence audit：PASS_MODELS_ONLY；`results/LBM_SAMPLES_FINAL_AUDIT_001.json`
+- TX public profile read-only inspection：PASS_READONLY；`results/tx_chain_validation_001/profile_inspection/RECEIPT.json`
+- TX public resource indices read-only export：PASS_READONLY_NO_ENCODER_DECODER；`results/tx_chain_validation_001/profile_resources/RECEIPT.json`
+- TX chain attempt001：FAILED；`results/tx_chain_001/RECEIPT.json`
+- TX chain attempt002：FAILED；`results/tx_chain_002/RECEIPT.json`
+- TX chain attempt003：FAILED；`results/tx_chain_003/RECEIPT.json`
+- TX chain attempt004：FAILED；`results/tx_chain_004/RECEIPT.json`
+- TX chain attempt005：STOPPED_BY_REQUEST；`results/tx_chain_005/RECEIPT.json`
+- TX chain attempt006：FAILED；`results/tx_chain_006/RECEIPT.json`
+- TX chain attempt007：FAILED；`results/tx_chain_007/RECEIPT.json`
+- TX chain attempt008：FAILED；`results/tx_chain_008/RECEIPT.json`
+- TX chain attempt009：PASS；`results/tx_chain_009/RECEIPT.json`
+- TX chain attempt010：PASS；`results/tx_chain_010/RECEIPT.json`
+- INPUT_BINDING_FAILURE_001：LEGACY_SSB_AND_SELECTED_CANONICAL_GRID_ARE_DIFFERENT_INPUTS；`results/tx_chain_validation_001/INPUT_BINDING_FAILURE_001.json`
+- GRID_BOUNDARY_DIAGNOSIS_001：OBSERVED_REFERENCE_LAST_LANE_UNKNOWN_AND_NEXT_PREFIX_MISMATCH_NOT_RF_ROOT_CAUSE；`results/tx_chain_validation_001/GRID_BOUNDARY_DIAGNOSIS_001.json`
+- TX005_INTERRUPT_REQUEST：NORMAL_SIGINT_REQUESTED_AFTER_DISQUALIFYING_GRID_PREFIX；`results/tx_chain_validation_001/TX005_INTERRUPT_REQUEST.json`
+- TX005_INTERRUPT_TERMINAL：OWNED_XSIM_NORMAL_INTERRUPT_CONFIRMED_TERMINAL；`results/tx_chain_validation_001/TX005_INTERRUPT_TERMINAL.json`
+- NUMERIC_CONTRACT_001：DECLARED_BEFORE_FIRST_COMPLETE_TX_NUMERIC_OBSERVATION；`results/tx_chain_validation_001/NUMERIC_CONTRACT_001.json`
+- FIR_CONVOLUTION_CONTRACT_001：DECLARED_BEFORE_READING_NUMERIC_TRACE；`results/tx_chain_validation_001/FIR_CONVOLUTION_CONTRACT_001.json`
+- DAC_LAYOUT_CONTRACT_001：SOURCE_BOUND_BEFORE_NUMERIC_TRACE_COMPARISON；`results/tx_chain_validation_001/DAC_LAYOUT_CONTRACT_001.json`
+- TX chain attempt011：PASS；`results/tx_chain_011/RECEIPT.json`
+- TX chain attempt012：PASS；`results/tx_chain_012/RECEIPT.json`
+- TX chain attempt013：PASS；`results/tx_chain_013/RECEIPT.json`
+- TX chain attempt014：PASS；`results/tx_chain_014/RECEIPT.json`
+- TX chain attempt015：PASS；`results/tx_chain_015/RECEIPT.json`
+- TX chain attempt016：STOPPED_BY_REQUEST；`results/tx_chain_016/RECEIPT.json`
+- TX chain attempt017：PASS；`results/tx_chain_017/RECEIPT.json`
+- TX chain attempt018：PASS；`results/tx_chain_018/RECEIPT.json`
+- FRONTEND_MATRIX：PASS_FIVE_FRONTEND_NEGATIVE_CASES；`results/tx_chain_validation_001/FRONTEND_MATRIX.json`
+- COOPERATIVE_STOP_QA：PASS_CONFIRMED_LIVE_XSIM_CHUNK_STOP_BEFORE_PDSCH_ADMISSION；`results/tx_chain_validation_001/COOPERATIVE_STOP_QA.json`
+- TX chain attempt019：FAILED；`results/tx_chain_019/RECEIPT.json`
+- P3 admission diagnosis：OBSERVED_SECOND_GRID_COMMIT_BEFORE_FIRST_DAC_COMPLETION_VIOLATES_PINNED_P3_CONTRACT；`results/tx_chain_validation_001/P3_ADMISSION_DIAGNOSIS_001.json`
+- TX profile contract：PASS_FIXED_PROFILE_PARTITION_TAIL_AND_SOURCE_BINDING_AUDIT；`results/tx_chain_validation_001/PROFILE_CONTRACT_AUDIT_001.json`
+- IFFT prefix diagnostic：PREFIX_DIAGNOSTIC_WITHIN_PREDECLARED_BOUND；`results/tx_chain_validation_001/ifft_prefix_diagnostic_002/QA.json`
+- FIR prefix diagnostic：PREFIX_DIAGNOSTIC_EXACT；`results/tx_chain_validation_001/fir_prefix_diagnostic_001/QA.json`
+- P3 grid admission six model cases：PASS；`results/tx_admission_units_001/RECEIPT.json`
+- FAILED019_CADENCE_DIAGNOSTIC：FAILED_RUN_DATA_CADENCE_DIAGNOSTIC_NOT_P3_QUALIFIED；`results/tx_chain_validation_001/FAILED019_CADENCE_DIAGNOSTIC.json`
+- CONTINUOUS_CREDIT_FEASIBILITY_001：PASS_SAVED_MODEL_TWO_CREDIT_LEDGER_FEASIBILITY_ONLY；`results/tx_chain_validation_001/CONTINUOUS_CREDIT_FEASIBILITY_001.json`
+- NEXT_SDK_TX_SOURCE_INDEX：READ_ONLY_NEXT_PRIMARY_TX72_INTEGRATION_SOURCE_INDEX；`results/tx_chain_validation_001/NEXT_SDK_TX_SOURCE_INDEX.json`
+- TX chain attempt020：PASS；`results/tx_chain_020/RECEIPT.json`
+- TX saved numeric analysis：PASS；`results/tx_chain_analysis_001/RECEIPT.json`
+- TX Host full regression145：PASS；`results/tx_chain_validation_001/full/RECEIPT.json`
+- Host network tests145：PASS；`results/HOST_NETWORK_TESTS_145.json`
+- TX full digital-chain final audit：PASS_TWO_SLOT_TX_IFFT_CP_FIR_MODELS_ONLY；`results/TX_CHAIN_FINAL_AUDIT_001.json`
+- TX_MODEL_CADENCE_001：MEASURED_TWO_SLOT_DAC_MODEL_CADENCE；`results/tx_chain_validation_001/TX_MODEL_CADENCE_001.json`
+- QA_BEFORE_GENERAL_REGRESSION：SEALED_COMPLETED_PHASE_EVIDENCE_BEFORE_HOST_REGRESSION；`results/tx_chain_validation_001/QA_BEFORE_GENERAL_REGRESSION.json`
+- TX72_BOUNDARY_SOURCE_AUDIT_001：PASS_SOURCE_AUDIT_TX72_MSS_TRANSFER_AND_UDP_BOUNDARIES_RUNTIME_PENDING；`results/tx_chain_validation_001/TX72_BOUNDARY_SOURCE_AUDIT_001.json`
+- ifft_prefix_diagnostic_001：FAILED_PREFIX_ANALYSIS_GEOMETRY；`results/tx_chain_validation_001/ifft_prefix_diagnostic_001/QA.json`
 
 未完成與限制：
 
@@ -1565,7 +1621,7 @@
 - Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
 - 同SDK/HSC/FIFO的I/Q formatter三例已驗；完整txBuildGrid/OFDM/upsample、profile AXIL/firmware、實體GPIO/coordinator/SoC/physical/RF仍待。
 
-下一個安全動作：依NEXT_TX_SOURCE_INDEX展開pinned txBuildGrid子IP與OFDM_MOD/TxUpsample來源，核配置/TKEEP/TSTRB/TLAST/trigger/timer/normalization及30k/full-grid分母，再把canonical1008元素接下游作同SDK/HSC離線聯跑；partial profile不得直接當PHY有效。其後補GPIO/coordinator/SoC/firmware與physical CDC/clock-reset/PNR；原P3額度0，不上板/RF。
+下一個安全動作：保存白名單本機commit與恢復收據，接續同次SDK/HSC/MAC TX模型整合。優先既定SPLIT7.2x完整grid→P3 buffer→原IFFT/CP/FIR，先核對mount與實際routing/ownership；HLS/PDSCH為獨立候選支線。以新root驗證同次資料身份；不重跑既有PASS或P3 DCP，無板卡/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
