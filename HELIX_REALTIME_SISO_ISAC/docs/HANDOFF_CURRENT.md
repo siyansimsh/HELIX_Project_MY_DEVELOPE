@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-14T09:38:31.697861+08:00；狀態：**ACTIVE**；generation：`20261114T093831_8a88c46b`。
+更新：2026-11-14T10:12:07.690638+08:00；狀態：**ACTIVE**；generation：`20261114T101207_041a7919`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體
+目前目標：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體
 
 已完成：
 
@@ -397,6 +397,10 @@
 - 新transaction_observed001移除保存control request/AXM response，native input replay=null。Fresh Ethernet/HRC經原RX MAC/full lifetime/shared router產生actualHRE96，C只取同次捕獲bytes與明確actual length，HDS/HCT經actual mailbox/AXT1/FCG+原VHDL或RXR frontend取得同筆target completion，再commit/readback HRT並經原MAC event/retire/ACK；所有link使用case/job、capture seq、HRC identity、AXM tag/view與HRA echo，不做時間近鄰配對。
 - 五case12freshHRC/11actualHRE/10actualAXM/8正常control+1SLVERR錯誤回覆=9FCS：8連續FCG ID/CP/bins/seal/readback與RXR ID/version，actualVHDL跨case3writes/3reads；錯peer0HRE/target，96HRE但fakeDMA95於backend前拒；actualRRESP2形成完整errorreply退休一次後fault；另CPwrite已完成但最後payloadbit錯被HWE擋於88B後，0wire/無fakeIOC/pendingfailed一次且不重送write。多筆24readbacks先於當筆TXhooks，MACevent先於fakeIOC，ACK時pending0/TXidle/完成count尚前綴。
 - C/A53 compiledinputs保持無重編或舊15/units/synthesis/DCP/FFT/NRCRC重跑；舊nonjoint analyzer relocation AST相同。RX/TX DMA/cache仍fake，AXM目標1FCG/2RXR，3仍ISQ未接；Hostmodel12attempts wall25.186～1862.187ms（含reject/short、fileIPC/fsync/停clocks）不是production25ms資格。Host111722/722/682source前後相同、1052registry終止，80shared/6歷史/3protected/license/P3/native/14generatedposthash保持；fullRF/video/sensing目標ACTIVE，下一步正式PSdecode/clockbridge/ISQ1target與realBSP/IRQ/firmware。
+- Fresh RX/HRE/HDS/actualAXM/HWE/MAC本機commit 3e5726a05515eb513c28cace696cc9dbc3e4fd87 已保存16個reviewed child檔案，無push；刷新HEAD/精簡狀態，完整RF/video/sensing目標ACTIVE。
+- 新增PS control fabric與三clock actual AXM/HWE/ISQ1 fixture：relative page0/1 decode、AW/W獨立與一筆actor、XPM request/response/IRQ、PS cycle timeout及paired target reset。Current00616cases PASS，case0 AXM bind/tag1/window3 ISQ ID read/release與HWE777 bind；case3 20組交錯lane寫讀，錯page/unaligned不碰target，zero/partial strobe及actual SLVERR分開。尚無上游128-bit轉換/實體base或正式SoC mount，新fabric未接回完整RX/MAC閉環。
+- 初次001抓到PS停鐘短reset未清舊channel，修正PS reset-release/VALID gating；002/003 TB同delta取樣race改negedge並加逐clock held-response monitor。晚到B/R只drain一次不覆蓋已回error；write已完成但B被reset打斷保留effect1且不重送。00414cases/00516cases舊PASS與synth001 tool0但parserFAIL/CDCcritical1保持，006來源暫存後16cases通過。
+- 本機BD/XPR同為xczu48dr-fsvg1517-2-e，PS128-bit/25MI/分開clocknets、無AXM/HWE配置；新OOC002同part137LUT/572FF/0blackbox/CDC6Info0Critical0Warning，但reset recovery lifetime_started→ctrl_warm_reset/PRE WNS-0.153ns/1endpoint仍FAIL，未加例外。Host112729/729/source688前後一致、1081registry終止、protected/shared/history/license/DCP保持。無新RF/板卡/部署/P3open/FFT/NRCRC；全目標ACTIVE。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1090,6 +1094,15 @@
 - Host111722of722 current682source prepost：PASS；`results/HOST_NETWORK_TESTS_111.json`
 - Current682source same-transaction archive：PINNED；`results/transaction_observed_validation_001/CURRENT_SOURCE_ARCHIVE.json`
 - Same-transaction final source history and scope audit：PASS_FRESH_SAME_TRANSACTION_HRE_HDS_AXM_HWE_MAC_PHYSICAL_UNQUALIFIED；`results/TRANSACTION_OBSERVED_FINAL_AUDIT_001.json`
+- PS reference BD address clock schema; no physical allocation：PINNED；`results/ps_control_fabric_006/REFERENCE_SCHEMA.json`
+- PS fabric current sixteen-case execution：PASS；`results/ps_control_fabric_006/RECEIPT.json`
+- PS fabric actual AXM HWE ISQ1 and late reset counts：PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS；`results/ps_control_fabric_006/PS_CONTROL_QA.json`
+- PS fabric reference-part OOC synthesis：PASS；`results/ps_control_fabric_synth_002/RECEIPT.json`
+- PS fabric CDC info6 and raw negative recovery review：RESOURCE_AND_CDC_OBSERVED_TIMING_NOT_MET；`results/ps_control_fabric_validation_001/SYNTHESIS_REVIEW.json`
+- PS fabric failed and passed attempts preserved：PINNED；`results/ps_control_fabric_validation_001/DEVELOPMENT_ATTEMPTS.json`
+- Host112729of729 current688source prepost：PASS；`results/HOST_NETWORK_TESTS_112.json`
+- Current688source PS fabric archive：PINNED；`results/ps_control_fabric_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PS fabric final history source and physical-scope audit：PASS_PS_FABRIC_LOGIC_AND_RESOURCES_RESET_RECOVERY_UNRESOLVED；`results/PS_CONTROL_FABRIC_FINAL_AUDIT_001.json`
 
 未完成與限制：
 
@@ -1148,8 +1161,9 @@
 - AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII parser/C事件已在模型同次整合，歷史BSP與A53 partial已綁，physicalMMIO/base/currentBOOT/完整firmware/bootstrap仍未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。
 - 舊SM41crossings已逐一分類36Gray/4reset/1CDC10，新SMregistered RX-enable與ownership RX/TX已模擬；限定review保留36Gray及101級間timed、5scalarfirst-stage exceptions，Critical0/setup0/WNS+2.962、8Gray warnings未waive。這不是physical clock/reset/CDC/PNR或外部IO資格；USER reference undriven保持，side-info等待模式未新驗，reference source bit31-only不證明deployed firmware。
 - 原五lifetime cases110wire/505callbacks/5writes及guard units保持；後續domain-local reset、OOC與限定model timing已完成，新cold兩profiles68wire/202callbacks已驗。1052registry已終止、Host111722/722、682source，原FAIL/partial保留。實體IRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
+- 新PS fabric16cases/局部OOC已驗，reset recovery -0.153ns未結案；正式128-bit上游/SoC mount/同次RX MAC閉環/realBSP與physical/25ms/RF資格仍缺。
 
-下一個安全動作：唯讀核對本機generated BD/XSA address/clock schema（參考架構，非BOOT身份），建立AXM/HWE PS-facing decode與clock bridge並接正式ISQ1 target；整合明確mapped bases的realBSP singleactor入口、persistent buffers、deferred IRQ含idle fault、data-abort與startup/main/linker，再驗長時容量/Host25ms及整板PNR。原P3開檔額度0；新板卡/部署/RF/接線須當次明確授權。
+下一個安全動作：先追查新fabric lifetime_started→ctrl_warm_reset/PRE recovery的INIT/monotonic/reset cone，以可審閱RTL或精確約束處理，不做blanket cut；把新PS入口接回同次actual RX/HDS/AXM/HWE/MAC鏈，補128-bit AXI4轉換/正式map與ISQ1 target island，再接realBSP singleactor/static buffers/deferred IRQ/abort/startup/main/linker。原P3開檔額度0；新板卡/部署/RF/接線須當次明確授權。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

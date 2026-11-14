@@ -104,3 +104,5 @@ runtime Camera HTTP upload → canonical encoder → immutable TX ledger → nat
 [Reset lifetime 與 domain release 修正版](docs/LEGACY_RESET_LIFETIME.md)新增五 MAC/C 案例110wire／505callbacks／5VHDLwrites，暖 reset 保留故障且不錯記 TERM 成功。初版 fence OOC 暴露跨 domain Critical；新版本各 domain 非同步失效、兩目的 clock edges 後解除，另有34check unit及來源保留。Host101646/646／622sources；綜合／physical CDC、實際 DMA／BSP／IRQ 與RF資格仍以CURRENT_STATUS及新收據為準。
 
 [Lifetime限定時序／歷史BSP](docs/LEGACY_LIFETIME_TIMING.md)已將新candidate model44failing endpoints收斂為0，WNS+2.633ns；36Graybits／105接收級間及2同clock UDP reset路徑仍timed，前後EDIF僅timestamp不同。歷史A53 BSP1109files與11個object編譯綁定完成，非已連結firmware。Host103657/657/current627source；SM reset INIT1的RF停鐘cold profile、actual DMA/IRQ/cache/ownership、physical/25ms/RF仍未qualified。
+
+PS控制入口新增[aperture／clock bridge](docs/PS_CONTROL_FABRIC.md)：16-case AXM/HWE/ISQ register fixture通過；局部OOC 137LUT/572FF/0blackbox、CDC6Info，但reset recovery -0.153ns未結案。正式SoC mount／128-bit上游轉換、realBSP/IRQ/firmware與continuous RF仍待完成。

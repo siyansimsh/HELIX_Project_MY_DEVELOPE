@@ -1669,3 +1669,19 @@ Six fresh full-wrapper cases,PS64bytes/3FCS,event-beforeIOC,three stopped-domain
 | [Host111722of722 current682source prepost](../results/HOST_NETWORK_TESTS_111.json) | PASS | 252 | `dea7f08c99ffcf9255b9b81fca0c62b9676fd4b736edc4d5d8321017a5bbf825` |
 | [Current682source same-transaction archive](../results/transaction_observed_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 517571 | `69b8cb8dc8241fdfef17676bf608a6750d352148fa4206988936e80c1c88962e` |
 | [Same-transaction final source history and scope audit](../results/TRANSACTION_OBSERVED_FINAL_AUDIT_001.json) | PASS_FRESH_SAME_TRANSACTION_HRE_HDS_AXM_HWE_MAC_PHYSICAL_UNQUALIFIED | 108950 | `135d9e5d779eb88474e33da32e7d7f3c9c6e9ada0dd162756cefae40ff987da9` |
+
+## PS aperture decode and clock bridge
+
+Current00616cases, actual AXM/HWE/ISQ1 fixture; OOC002137LUT572FF0blackbox/CDC6Info. Reset recovery -0.153ns remains FAIL; no timing exception or physical qualification. [Details](PS_CONTROL_FABRIC.md).
+
+| Evidence | Status | Bytes | SHA-256 |
+|---|---|---:|---|
+| [PS reference BD address clock schema; no physical allocation](../results/ps_control_fabric_006/REFERENCE_SCHEMA.json) | PINNED | 7414 | `045dadac8fa612f6389e34f2a919a938fd93b69a1fa32989276ca7392af18a00` |
+| [PS fabric current sixteen-case execution](../results/ps_control_fabric_006/RECEIPT.json) | PASS | 12041 | `50a198e1baa0320d8273681f2abdfa0fed9ffdefaed8a07dd16eb70bde0531cc` |
+| [PS fabric actual AXM HWE ISQ1 and late reset counts](../results/ps_control_fabric_006/PS_CONTROL_QA.json) | PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS | 10272 | `ca9dd2a218f8c6839cdd4cbd71fa2d51cd775c4136d13acf4d8477648de73293` |
+| [PS fabric reference-part OOC synthesis](../results/ps_control_fabric_synth_002/RECEIPT.json) | PASS | 4587 | `9c273d93a1066b59ee1c519db6d01a67f2e53889774313c6d301905817c51ecb` |
+| [PS fabric CDC info6 and raw negative recovery review](../results/ps_control_fabric_validation_001/SYNTHESIS_REVIEW.json) | RESOURCE_AND_CDC_OBSERVED_TIMING_NOT_MET | 1382 | `ab6801c085687956dabb442c89e4f9680c488be3c1d7d430da44eeadb3cdc745` |
+| [PS fabric failed and passed attempts preserved](../results/ps_control_fabric_validation_001/DEVELOPMENT_ATTEMPTS.json) | PINNED | 12568 | `a678f2356b2698598f493cabebf1b9b6aa09efecdfa74ca030fed2f874aaa848` |
+| [Host112729of729 current688source prepost](../results/HOST_NETWORK_TESTS_112.json) | PASS | 252 | `0a4e2cd9b4d7fa4bc0ed692cc962466a35e944b58287a68edebe2e105535b724` |
+| [Current688source PS fabric archive](../results/ps_control_fabric_validation_001/CURRENT_SOURCE_ARCHIVE.json) | PINNED | 520060 | `206dcf8a45fce356491bfcde5a95e39c830312e27744cbe1669fce238a11940d` |
+| [PS fabric final history source and physical-scope audit](../results/PS_CONTROL_FABRIC_FINAL_AUDIT_001.json) | PASS_PS_FABRIC_LOGIC_AND_RESOURCES_RESET_RECOVERY_UNRESOLVED | 109454 | `38e27e6aef5ed970eca388fa7ac6fd9b942bcf3076d8f931c76a651c5828bb93` |

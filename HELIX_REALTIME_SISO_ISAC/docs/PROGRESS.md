@@ -1941,3 +1941,57 @@
 2026-11-14T09:28:12.868435+08:00 [20261114T092812_4ab1227a] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：HWE已接full legacy lifetime assembly且新scoped model timing通過；接續同次actual HRE/HDS/AXM與MMIO/IRQ/韌體；驗證索引 683 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T092812_4ab1227a/CHECKPOINT.json
 
 2026-11-14T09:38:31.697861+08:00 [20261114T093831_8a88c46b] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 7、移除 0。完整清單：../state/generations/20261114T093831_8a88c46b/CHECKPOINT.json；Fresh joint RX HRE HDS AXM HWE MAC execution=PASS；Fresh12HRC11HRE10AXM eightcontrol plusone errorreply=PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK；Actual target completions and same payload wire identities=PASS_SAME_TRANSACTION_RX_HRE_HDS_ACTUAL_AXM_HWE_MAC；Current C A53 retained and all compiled inputs unchanged=CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT；Host111722of722 current682source prepost=PASS；Current682source same-transaction archive=PINNED；Same-transaction final source history and scope audit=PASS_FRESH_SAME_TRANSACTION_HRE_HDS_AXM_HWE_MAC_PHYSICAL_UNQUALIFIED
+
+2026-11-14T09:40:37.007445+08:00 [20261114T094037_9d5a62db] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T094037_9d5a62db/CHECKPOINT.json
+
+2026-11-14T09:40:37.250973+08:00 [20261114T094037_e62dd1ff] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T094037_e62dd1ff/CHECKPOINT.json
+
+2026-11-14T09:58:30.569608+08:00 [20261114T095830_12b46f36] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T095830_12b46f36/CHECKPOINT.json
+
+2026-11-14T09:59:04.589128+08:00 [20261114T095904_940257ab] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T095904_940257ab/CHECKPOINT.json
+
+2026-11-14T09:59:05.060221+08:00 [20261114T095905_3a6bee1f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T095905_3a6bee1f/CHECKPOINT.json
+
+2026-11-14T09:59:53.449283+08:00 [20261114T095953_eace9b7d] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T095953_eace9b7d/CHECKPOINT.json
+
+2026-11-14T10:00:07.508092+08:00 [20261114T100007_468dfdbe] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100007_468dfdbe/CHECKPOINT.json
+
+2026-11-14T10:00:08.092762+08:00 [20261114T100008_01310841] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100008_01310841/CHECKPOINT.json
+
+2026-11-14T10:00:38.553419+08:00 [20261114T100038_68640909] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100038_68640909/CHECKPOINT.json
+
+2026-11-14T10:00:56.825399+08:00 [20261114T100056_0088cae6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100056_0088cae6/CHECKPOINT.json
+
+2026-11-14T10:00:57.306226+08:00 [20261114T100057_bdc09576] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100057_bdc09576/CHECKPOINT.json
+
+2026-11-14T10:01:16.358228+08:00 [20261114T100116_d816f892] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100116_d816f892/CHECKPOINT.json
+
+2026-11-14T10:01:33.617163+08:00 [20261114T100133_dade0ff2] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100133_dade0ff2/CHECKPOINT.json
+
+2026-11-14T10:01:34.074733+08:00 [20261114T100134_b7fa28c6] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100134_b7fa28c6/CHECKPOINT.json
+
+2026-11-14T10:02:31.571444+08:00 [20261114T100231_809bb3b0] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100231_809bb3b0/CHECKPOINT.json
+
+2026-11-14T10:02:50.666568+08:00 [20261114T100250_a59ce141] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100250_a59ce141/CHECKPOINT.json
+
+2026-11-14T10:02:51.124833+08:00 [20261114T100251_92f1aa37] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100251_92f1aa37/CHECKPOINT.json
+
+2026-11-14T10:03:04.645741+08:00 [20261114T100304_b791165e] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100304_b791165e/CHECKPOINT.json
+
+2026-11-14T10:03:46.878454+08:00 [20261114T100346_27c43d88] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100346_27c43d88/CHECKPOINT.json
+
+2026-11-14T10:03:47.336024+08:00 [20261114T100347_9f97658f] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100347_9f97658f/CHECKPOINT.json
+
+2026-11-14T10:05:17.120952+08:00 [20261114T100517_db943298] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100517_db943298/CHECKPOINT.json
+
+2026-11-14T10:05:32.151316+08:00 [20261114T100532_6e2bacb1] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100532_6e2bacb1/CHECKPOINT.json
+
+2026-11-14T10:05:32.649328+08:00 [20261114T100532_62fccacf] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100532_62fccacf/CHECKPOINT.json
+
+2026-11-14T10:05:59.927737+08:00 [20261114T100559_e02c2f16] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100559_e02c2f16/CHECKPOINT.json
+
+2026-11-14T10:07:02.394753+08:00 [20261114T100702_ef400782] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100702_ef400782/CHECKPOINT.json
+
+2026-11-14T10:07:02.847742+08:00 [20261114T100702_69f3c5a7] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：同次actual RX/HRE/HDS/AXM/HWE/MAC閉環已通；接續正式PS decode/clock bridge/ISQ1 target與realBSP/IRQ/韌體；驗證索引 690 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261114T100702_69f3c5a7/CHECKPOINT.json
+
+2026-11-14T10:12:07.690638+08:00 [20261114T101207_041a7919] ACTIVE：Exact4.900GHz/30kHz continuous SISO ISAC持續開發：PS decode/CDC fabric16cases與局部OOC已驗；接續reset recovery、正式SoC/同次RX MAC閉環與realBSP/IRQ/韌體；驗證索引 699 筆，新增/變更 9、移除 0。完整清單：../state/generations/20261114T101207_041a7919/CHECKPOINT.json；PS reference BD address clock schema; no physical allocation=PINNED；PS fabric current sixteen-case execution=PASS；PS fabric actual AXM HWE ISQ1 and late reset counts=PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS；PS fabric reference-part OOC synthesis=PASS；PS fabric CDC info6 and raw negative recovery review=RESOURCE_AND_CDC_OBSERVED_TIMING_NOT_MET；PS fabric failed and passed attempts preserved=PINNED；Host112729of729 current688source prepost=PASS；Current688source PS fabric archive=PINNED；其餘 1 筆見本世代 checkpoint
