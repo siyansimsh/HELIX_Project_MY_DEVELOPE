@@ -29,4 +29,4 @@ SDK1 的 SSB／sample prefix 是輔助路徑，未冒充 primary grid 的 SSB �
 
 SD-FEC checkout 與額外授權的 P3 唯讀 query003 已成功，原始失敗 context 的唯一根因仍 UNKNOWN。兩個 MAC aliases 尚未直接對應；原 P3 DCP 開檔額度剩 0。
 
-下一步先完成本階段最終封存與白名單本機 commit，再實作獨立 continuous owner：真實接收時保留 credit、nonce／epoch／序號、逐框 CP／DAC 完成、CDC 狀態及 fault／cancel／reset。其後才可進一步處理 SoC／BSP／完整 firmware／timing，以及需當次授權的板卡與 RF 驗證。
+本階段已以本機 commit `f0a67da6d` 保存。後續 [TCC1 continuous owner](TX_CONTINUOUS_OWNER.md) 已實作 RF-domain credit／nonce／epoch／序號及逐框 CP／DAC 完成與 fault／cancel／reset，通過元件及保存模型刺激；尚未與本文件的同 SDK 完整鏈合流。新 core 的 4.069 ns OOC synthesis timing 尚未通過（WNS −3.478 ns），須先優化，再補 CDC／SoC／BSP／完整 firmware、實板與 RF 驗證。

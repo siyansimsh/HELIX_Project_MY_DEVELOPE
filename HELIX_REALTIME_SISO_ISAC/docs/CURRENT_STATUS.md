@@ -1,35 +1,35 @@
 # HELIX 目前狀態
 
-更新：2026-11-15T09:11:51.464940+08:00；狀態：**ACTIVE**。
-版本：`feature/20261113-realtime-siso-isac` / `0aa8a98fdc7b79213bea7e6f9e9e5172f9e4b3c0`。
-Checkpoint：`20261115T091151_6d6598fa`；source pins：918。
+更新：2026-11-15T09:36:18.326296+08:00；狀態：**ACTIVE**。
+版本：`feature/20261113-realtime-siso-isac` / `f0a67da6d357ed4c0a62eb04d5a08a362b4b5a9c`。
+Checkpoint：`20261115T093618_9e35210d`；source pins：924。
 
-同SDK/HSC/MAC→原P3/IFFT/CP/FIR005有限兩框與同批數值、Host1481060/1060已通，918來源在工作樹。接續階段封存/本機commit與無間隙continuous owner，SoC/firmware/實板仍待。
+TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。
 
 ## 已完成的驗收門檻
 
-- Exact4.900GHz/30kHz SISO ISAC仍ACTIVE；工作樹918來源的同SDK/HSC/MAC→原P3/IFFT/CP/FIR005有限兩框模型、同批數值與Host148已通。尚非continuous或實板資格。
-- 完整005：24UDP→兩不同grids24360words→OFDM30944words→FIR/DAC247552words；兩LAST正確、drop0、原P3 qualified completion兩次，實際handler讀回1111/2222。
-- 同次原handler20commands/12reads/10writes/1delay/36journal；SDK library的PID/start/inode/mappings核對一致。模型MMIO/cache/IOC不是已部署firmware。
-- 同批57344 IFFT樣本相對RMS4.7237052e-05<0.001；其餘7個數值stage exact，無gain/phase/alignment fit。分析未重跑XSim/MATLAB/CRC。
-- Host1481060/1060、source918前後一致、程序全部terminal/owned0；194份預先封存檔、80shared sources、3protected dirty與6歷史descriptors核對保持。
-- 005每框內123776DAC words逐cycle連續；框間last→next-first相隔77700模型cycles，中間77699cycles無valid，因此不宣告gapless continuous。
-- SD-FEC checkout與P3 query003成功，TX inventory前後相同；兩MAC aliases仍UNKNOWN，原始失敗唯一根因UNKNOWN，P3開檔額度0。BOOT UNKNOWN。
-- 四個DSP FAILED roots保持；wrapper/RTL字元/模擬等待額度/prefix設定順序已修正。分析入口兩guard與0755修正另有review，完整DUT/actor/數值方法未變。
+- Exact4.900GHz/30kHz SISO ISAC仍ACTIVE。新TCC1 RF-domain owner source924功能驗證已通，尚未接回同SDK完整DSP；4.069ns synthesis timing未通，不具實板資格。
+- TCC1 units003通35cases，含單burst20個短尺寸frames跨16、partial占credit、同cycle完成/接收、fatal優先、cancel/reset與MAX64/epoch飽和；原P3 monitor與舊finite gate未放寬。
+- Saved004七variants通：原DSP模型的24360grid/30944CP/247552連續DAC words及六種錯誤變異；只執行新owner，非新IFFT/CP/FIR/SDK或Saved RF。原019 FAILED保持。
+- Fault sequence僅取第一個出錯stage；缺commit/CP LAST不增加qualified counters，額外DAC不啟動未admission框；同cycle fatal不釋出第三credit。早期PASS依原範圍保留。
+- OOC001 blackboxes0、3094LUT/1063FF，實際INIT全0含epoch64bits；23initializer warnings保留。4.069ns WNS−3.478ns/739setup endpoints，尚未timing closure，無PNR/physical CDC資格。
+- Host1491067/1067、source924前後一致；221份preHost封存、8015pins final audit通，所有追蹤程序terminal/owned0。新案例不含MATLAB/encoder/decoder/CRC或RF。
+- 先前同SDK/HSC/MAC→原P3/IFFT/CP/FIR005有限兩框、同批numeric與Host148保持；80shared sources、3protected dirty、6歷史descriptors及原lic/DCP/BSP保持。
+- SD-FEC checkout與P3 query003成功，兩MAC aliases及原舊context唯一根因UNKNOWN；P3開檔額度0、BOOT UNKNOWN。新board/RF/deployment各0。
 
 ## 前五個 blockers
 
-1. 無間隙continuous RTL owner尚未實作；目前admission等DAC idle、原monitor只允許一個未完成grid並要求框後idle。須補真實credit/nonce/epoch/序號/CDC與fault/cancel/reset，長時burst/25ms未驗。
-2. 本階段source918與收據已核對，最終全面封存、白名單本機commit及commit後恢復收據尚待；Git HEAD0aa8a98fd僅前一階段，005完整DSP目前在工作樹。
-3. 正式profile AXIL/CDC/GPIO/coordinator、SoC/base/reset/IRQ、BSP與完整firmware未閉合；模型callbacks及靜態primary路徑不能證明實板MMIO或switch/BOOT身份。
-4. Physical clock/reset/CDC/I-O/PNR/timing與DMA/cache/MMU/GIC未驗；兩MAC aliases仍UNKNOWN，只能使用已保存query/.gen追查，原DCP開檔額度0。
-5. 完整TX/RX同批live閉環、真camera/phone、長時RF影片及相干Range-Doppler尚未驗；新板卡/部署/RF/接線需當次明確授權，目前沒有新硬體操作。
+1. TCC1 4.069ns OOC synthesis WNS−3.478ns、739個setup failing endpoints；最差completed_reg[4]/C→fault_sequence_reg[0]/R，data path7.430ns。先優化RF控制熱路徑，不能放寬clock或用false path隱藏。
+2. TCC1僅RF-domain控制與輸出；coherent command/status CDC、stale snapshot、固定profile新版ARM與可審核register backend尚未接上，不能直接接非同步AXI bits。
+3. 新owner未與同SDK/HSC/MAC→原IFFT/CP/FIR合流；需多框同批資料/數值與Host依actual credit送整grid。Ingress fence/cancel不是RF_STOP，25ms/長時throughput未驗。
+4. SoC/base/reset/IRQ、BSP/完整firmware、DMA/cache/MMU/GIC、physical I/O/PNR/timing及BOOT身份未閉合。兩MAC aliases UNKNOWN、原DCP開檔額度0。
+5. 完整TX/RX同批live閉環、真camera/phone、長時RF影片及相干Range-Doppler仍未驗；新板卡/部署/RF/接線須當次明確授權。
 
 ## 下一個安全動作
 
-先依CURRENT_STATUS_AUDIT_001完成同SDK完整DSP階段最終封存、白名單本機commit與恢復收據，再實作獨立continuous RTL owner，保留原P3 monitor與所有失敗結果。補真實credit/epoch/逐框CP與DAC完成/CDC/fault負向測試後，才以新root驗連續模型。無P3重開、板卡、部署或RF。
+依tx_continuous_ooc_001/TIMING.rpt與924來源定位completed→fault_sequence熱路徑，優先將兩credit容量/合法stage判定移出64-bit全鏈運算或預計算，保留first-fault/qualified counters與35cases/七saved variants。用新root驗新版RTL及4.069ns OOC，不以false path/慢clock放寬；再補CDC與同SDK完整continuous。無P3重開、板卡、部署或RF。
 
 Resume 先讀本文件，再執行 `scripts/helix-isac resume-check`。
-完整狀態：[本世代 checkpoint](../state/generations/20261115T091151_6d6598fa/CHECKPOINT.json)。
+完整狀態：[本世代 checkpoint](../state/generations/20261115T093618_9e35210d/CHECKPOINT.json)。
 追查特定實驗才讀 [實驗索引](EXPERIMENT_INDEX.md)、[完整交接](HANDOFF_CURRENT.md) 或 [PROGRESS](PROGRESS.md)。
 新板卡／部署／RF／接線操作須當次明確授權；Host／XSim／DCP 證據不授予實板資格。

@@ -34,6 +34,8 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 
 正式連續 RF 提案尚未 ready，沒有可執行 RF 入口或 claim。本輪不以「完整本機權限」擴大 RF 授權。
 
+2026-11-15：[TCC1 RF-domain continuous owner](TX_CONTINUOUS_OWNER.md) 已實作實際首 word 保留兩 credit、wide nonce／epoch／sequence、ordered grid／CP／DAC 與 burst valid-hole／cancel／reset 契約；35 個元件情境及七個保存原 DSP 模型刺激情境通過。這尚未接回同 SDK 全鏈或 coherent command/status CDC。首次 OOC mapping 成功但 4.069 ns synthesis timing 的 WNS −3.478 ns，仍須優化；未解除本文的 native／25ms／實板 gates。
+
 [RX_METADATA.md](RX_METADATA.md)已保存14份來源pins與RXM1 pure Host候選：最多4-grid重組，packet／grid換序、duplicate、partial及未觀察grid分開，RF tick／phase assertions不自動授予qualification。1,000個synthetic grids僅驗Host bounded reassembly；[RXM1隔離producer](RXM1_RTL.md)已完成24個SV情境、13grids／156包與43 BRAM resource mapping；後續[reference RX72邊界](RX72_BOUNDARY.md)已核對原FFT／wrapper輸出與vendor FIFO models；下一步仍需實板clock-reset／metadata-preserving transport與整合CDC／timing，不能把synthetic-input reference模擬當成實板accepted-grid資格。
 
 新增transport進度：參見[RXM1_TRANSPORT](RXM1_TRANSPORT.md)。保存的reference RTL packets通過新frame CDC與原UDP/IP/Ethernet serializers，16情境／144 frames的checksum與bytes核對、5 RAM blocks／兩個INIT0 FDPE OOC mapping通過；實際SDK4個loopback cases確認連續多grid仍需新datagram owner。這尚未接完整producer／實際top、RX status bootstrap或實體socket；MTU／CDC／routed timing／RF時間及phase資格維持未完成。

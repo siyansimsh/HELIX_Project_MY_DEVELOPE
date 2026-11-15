@@ -3445,3 +3445,55 @@
 2026-11-15T09:09:13.884915+08:00 [20261115T090913_110a927d] ACTIVE：同SDK/HSC/MAC→原P3/IFFT/CP/FIR005有限兩框與同批數值、Host1481060/1060已通，918來源在工作樹。接續階段封存/本機commit與無間隙continuous owner，SoC/firmware/實板仍待。；驗證索引 1138 筆，新增/變更 8、移除 0。完整清單：../state/generations/20261115T090913_110a927d/CHECKPOINT.json；Same SDK TX DSP finite two-frame model=PASS；Same SDK TX DSP QA=PASS_SAME_SDK_HSC_MAC_PRIMARY_TX72_ORIGINAL_IFFT_CP_P3_FIR_MODEL；Same SDK TX DSP saved numeric=PASS；Same SDK TX DSP numeric QA=PASS_SAVED_TX_IFFT_CP_FIR_EXACT_STAGES_CORE_BOUNDED；Host148 current918 full1060=PASS；Host148 owned execution=PASS；Current same SDK DSP status audit=PASS_CURRENT_918_SAME_SDK_TX_DSP_NUMERIC_HOST148_MODEL_ONLY；Same SDK finite DAC cadence=PASS_SAVED_FINITE_TWO_FRAME_CADENCE_NOT_GAPLESS
 
 2026-11-15T09:11:51.464940+08:00 [20261115T091151_6d6598fa] ACTIVE：同SDK/HSC/MAC→原P3/IFFT/CP/FIR005有限兩框與同批數值、Host1481060/1060已通，918來源在工作樹。接續階段封存/本機commit與無間隙continuous owner，SoC/firmware/實板仍待。；驗證索引 1140 筆，新增/變更 2、移除 0。完整清單：../state/generations/20261115T091151_6d6598fa/CHECKPOINT.json；TX72_DSP_FINAL_AUDIT_001=PASS_SAME_SDK_TX_DSP_TWO_FRAMES_NUMERIC_HOST148_MODEL_ONLY；RUN_INDEX=PINNED
+
+2026-11-15T09:11:54.740914+08:00 [20261115T091154_e657c59a] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T091154_e657c59a/CHECKPOINT.json
+
+2026-11-15T09:18:06.263046+08:00 [20261115T091806_07cf4978] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T091806_07cf4978/CHECKPOINT.json
+
+2026-11-15T09:18:35.841917+08:00 [20261115T091835_637b6a8f] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T091835_637b6a8f/CHECKPOINT.json
+
+2026-11-15T09:18:36.571866+08:00 [20261115T091836_09cbf254] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T091836_09cbf254/CHECKPOINT.json
+
+2026-11-15T09:20:42.967199+08:00 [20261115T092042_44fc38a7] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092042_44fc38a7/CHECKPOINT.json
+
+2026-11-15T09:20:55.481616+08:00 [20261115T092055_01f7a25c] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092055_01f7a25c/CHECKPOINT.json
+
+2026-11-15T09:20:56.276804+08:00 [20261115T092056_9189da65] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092056_9189da65/CHECKPOINT.json
+
+2026-11-15T09:21:33.559323+08:00 [20261115T092133_ef21c1bb] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092133_ef21c1bb/CHECKPOINT.json
+
+2026-11-15T09:21:48.694989+08:00 [20261115T092148_2d5d5b11] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092148_2d5d5b11/CHECKPOINT.json
+
+2026-11-15T09:21:49.417476+08:00 [20261115T092149_8582382f] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092149_8582382f/CHECKPOINT.json
+
+2026-11-15T09:22:58.901190+08:00 [20261115T092258_c9eed2a4] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092258_c9eed2a4/CHECKPOINT.json
+
+2026-11-15T09:23:12.710269+08:00 [20261115T092312_800a9ff8] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092312_800a9ff8/CHECKPOINT.json
+
+2026-11-15T09:23:13.451245+08:00 [20261115T092313_c747415c] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092313_c747415c/CHECKPOINT.json
+
+2026-11-15T09:23:27.331390+08:00 [20261115T092327_0e33a541] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092327_0e33a541/CHECKPOINT.json
+
+2026-11-15T09:23:41.135320+08:00 [20261115T092341_a24f4bba] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092341_a24f4bba/CHECKPOINT.json
+
+2026-11-15T09:23:41.875912+08:00 [20261115T092341_14288281] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092341_14288281/CHECKPOINT.json
+
+2026-11-15T09:26:29.914580+08:00 [20261115T092629_1298b3e8] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092629_1298b3e8/CHECKPOINT.json
+
+2026-11-15T09:26:43.282396+08:00 [20261115T092643_1df26173] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092643_1df26173/CHECKPOINT.json
+
+2026-11-15T09:26:44.046334+08:00 [20261115T092644_de0e740b] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092644_de0e740b/CHECKPOINT.json
+
+2026-11-15T09:28:47.238828+08:00 [20261115T092847_b8a29170] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092847_b8a29170/CHECKPOINT.json
+
+2026-11-15T09:29:01.313252+08:00 [20261115T092901_4e192bd6] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092901_4e192bd6/CHECKPOINT.json
+
+2026-11-15T09:29:02.110748+08:00 [20261115T092902_d36e3a7d] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092902_d36e3a7d/CHECKPOINT.json
+
+2026-11-15T09:29:43.623888+08:00 [20261115T092943_006762a6] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T092943_006762a6/CHECKPOINT.json
+
+2026-11-15T09:30:42.758375+08:00 [20261115T093042_0bec17bf] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T093042_0bec17bf/CHECKPOINT.json
+
+2026-11-15T09:30:43.577233+08:00 [20261115T093043_d7ac0582] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T093043_d7ac0582/CHECKPOINT.json
+
+2026-11-15T09:36:18.326296+08:00 [20261115T093618_9e35210d] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 22、移除 0。完整清單：../state/generations/20261115T093618_9e35210d/CHECKPOINT.json；TCC1 final evidence audit=PASS_EVIDENCE_AUDIT_FUNCTIONAL_COMPONENT_TIMING_OPEN；TCC1 run index=PINNED；Host149 current924 full1067=PASS；Host149 owned execution=PASS；TCC1 tx_continuous_units attempt001=PASS；TCC1 tx_continuous_units attempt002=PASS；TCC1 tx_continuous_units attempt003=PASS；TCC1 tx_continuous_saved attempt001=FAILED；其餘 14 筆見本世代 checkpoint

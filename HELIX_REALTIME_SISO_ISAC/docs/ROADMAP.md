@@ -127,3 +127,5 @@ HSC／HBM 已完成 Native32、A53 objects 與兩個完整 RTL session 模型；
 [同SDK的TX7.2x入口](TX72_SDK_INGRESS.md)已通：原C handlers／SM AXI與同一MAC的24個UDP分包，形成兩不同完整grids共24360words，逐byte與LAST相符、drop0。候選reserved status bits定0後，六個fresh legacy execution contexts（五組模擬＋一組OOC mapping）補上現版來源資格；Host146六項失敗保留，Host1471060/1060、source915通過。下一步接同次SDK/HSC/MAC→P3/IFFT/CP/FIR；目前仍未合流、非無間隙continuous或physical/RF資格。
 
 2026-11-15：[同SDK完整TX DSP](TX72_SDK_DSP.md) 已完成上述合流，source918、005兩框247552DAC words、原handler讀回1111/2222，同批numeric及Host1481060/1060通過；四個DSP FAILED roots保持。下一步改為獨立continuous RTL owner，必須補credit/epoch/逐框CP與DAC完成/CDC/fault，框間目前仍有77699模型cycles無valid。SoC/firmware/physical與真camera/RF影片/相干RD仍待。
+
+2026-11-15：[TCC1 continuous owner](TX_CONTINUOUS_OWNER.md) 已通元件35cases／單burst20frames及保存模型七variants（default兩框247552DAC words）；原P3 reference與失敗結果保持。OOC001 blackbox0、3094LUT/1063FF，但4.069ns WNS−3.478ns，尚未timing closure。先優化已觀察到的控制路徑，再補command/status CDC、新ARM/backend、同SDK完整鏈與Host依credit送grid；physical/RF資格不變。

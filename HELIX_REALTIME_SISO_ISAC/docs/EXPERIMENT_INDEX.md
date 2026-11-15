@@ -2100,3 +2100,5 @@ Host1451047/1047與 `results/TX_CHAIN_FINAL_AUDIT_001.json` 正式PASS，來源9
 `tx72_dsp_005`：同 SDK／HSC／MAC → 原 P3／IFFT／CP／FIR 有限兩框模型 PASS，24360 grid words／247552 DAC words，原 handler 讀回 `0xd3011111`／`0xd3012222`。同批 saved numeric 與 Host148 1060／1060 PASS；source918。四個先前 FAILED roots 保留。框間 77699 模型 cycles 無 DAC valid，未取得無間隙 continuous 或實板資格。
 
 方法、失敗原因與範圍見 [TX72_SDK_DSP.md](TX72_SDK_DSP.md)；[模型](../results/tx72_dsp_005/RECEIPT.json)、[數值](../results/tx72_dsp_numeric_001/RECEIPT.json)、[Host148](../results/HOST_NETWORK_TESTS_148.json)、[cadence](../results/tx72_dsp_validation_001/SAVED_CADENCE_005.json)、[狀態稽核](../results/tx72_dsp_validation_001/CURRENT_STATUS_AUDIT_001.json)。沒有新 board／RF／deployment／P3 open。
+
+2026-11-15 TCC1：[units003](../results/tx_continuous_units_003/RECEIPT.json) 35cases PASS；[saved004](../results/tx_continuous_saved_004/RECEIPT.json) 七個保存原DSP模型刺激情境 PASS；[OOC001](../results/tx_continuous_ooc_001/RECEIPT.json) mapping完成，4.069ns synthesis WNS−3.478ns（timing未通）。[方法與限制](TX_CONTINUOUS_OWNER.md)。saved001的32-bit delay timeout FAILED及原PASS/兩項diagnostic修正歷史均保留，非Saved RF、新fullSDK/DSP或實板qualification。
