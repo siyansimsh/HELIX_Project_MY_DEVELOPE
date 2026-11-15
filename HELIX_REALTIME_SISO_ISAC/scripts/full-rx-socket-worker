@@ -22,7 +22,7 @@ try:
         for pending in owner.peek():
             e=pending.event;assert e.status=='COMPLETE' and e.raw is not None
             path=root/'loopback_received'/f'PHASE_{window["phase"]}_SEQ_{e.sequence}.bin';atomic_bytes(path,e.raw)
-            event_path=path.with_suffix('.json');atomic_json(event_path,dict(identifier=pending.identifier,status=e.status,sequence=e.sequence,binding=asdict(binding),raw=descriptor(path)))
+            event_path=path.with_suffix('.json');atomic_json(event_path,dict(identifier=pending.identifier,status=e.status,sequence=e.sequence,binding=asdict(binding),context=asdict(e.context) if e.context else None,received_mask=e.received_mask,raw=descriptor(path)))
             events.append(dict(sequence=e.sequence,raw=descriptor(path),receipt=descriptor(event_path)));total+=1
         ids=[x.identifier for x in owner.peek()]
         barrier=root/'loopback_received'/f'PHASE_{window["phase"]}_ACK.json';atomic_json(barrier,dict(identifiers=ids,receipts=[x['receipt'] for x in events]));owner.acknowledge(ids)

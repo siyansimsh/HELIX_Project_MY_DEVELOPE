@@ -3,7 +3,7 @@ from pathlib import Path
 import os,sys,time
 
 project=Path(__file__).resolve().parents[1];sys.path.insert(0,str(project/'src'))
-from helix_isac.storage import atomic_bytes,atomic_json,descriptor,checked
+from helix_isac.storage import atomic_bytes,atomic_json,descriptor,checked,load
 from helix_isac.transport.rxr1_control import Reply
 from helix_isac.transport.tx_register_control import TxRegisterOwner
 
@@ -57,7 +57,15 @@ def main(root):
         path=root/f'HOST_BANK_{label}.hex';atomic_bytes(path,(''.join(f'{w:08x}\n'for w in value.words)).encode());banks.append(descriptor(path));return value
     try:
         owner.configure();bank('bootstrap',owner.open());bank('arm',owner.arm())
-        exchange(2,3,0,0,now()+5000000);bank('two_cp',owner.snapshot());bank('end',owner.end(2))
+        exchange(2,3,0,0,now()+5000000);bank('two_cp',owner.snapshot())
+        prepared_start=len(transcript);reserved=owner.prepare_end(2);prepared=records[-1]
+        prepare_rows=transcript[prepared_start:]
+        assert reserved==4 and len(prepare_rows)==16
+        assert not any((r['window'],r['kind'],r['offset'],r['value'])==(1,2,64,1)for r in prepare_rows)
+        end_start=len(transcript);bank('end',owner.end(2));end_rows=transcript[end_start:]
+        assert(end_rows[0]['window'],end_rows[0]['kind'],end_rows[0]['offset'],end_rows[0]['value'])==(1,2,64,1)
+        prepared_attempt=load(checked(prepared))
+        assert owner.attempt['deadline_us']==prepared_attempt['deadline_us']
         exchange(2,3,1,0,now()+5000000);final=bank('final',owner.snapshot())
         assert final.stages==(2,2,2,2,2,2)and final.flags&8 and owner.first_error is None
         for pin in records:checked(pin)
@@ -66,6 +74,8 @@ def main(root):
             nonce=owner.nonce,epoch=owner.epoch,bus_epoch=owner.bus_epoch,last_cookie=owner.last_cookie,
             first_error=owner.first_error,terminal_attempts=terminals,barriers=records,banks=banks,
             transcript=descriptor(root/'HOST_TX_TRANSCRIPT.json'),transport_messages_power_loss_durable=False,owner_barriers_durable=True,
+            prepared_end=dict(barrier=prepared,staging_transactions=len(prepare_rows),submit_first_transaction=end_start+1,
+                no_submit_during_prepare=True,original_deadline_preserved=True,rf_effect_not_claimed_by_prepare=True),
             backend=descriptor(project/'src/helix_isac/transport/tx_register_control.py'),
             host_actor=descriptor(Path(__file__)),operation_timeout_us=owner.timeout_us,
             full_sdk_or_dsp_continuous_qualified=False,hardware_accessed=False,rf_operations=0))

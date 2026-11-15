@@ -83,16 +83,38 @@ def run(root,*,entry,started_ns,retain_prefix=None,wire=False,control_handlers=F
                 atomic_json(root/'HANDLER_BODY_REVIEW.json',dict(functions=rows,generated=descriptor(generated),udp_header=dict(original=descriptor(header),copy=descriptor(overlay/'udp_driver.h')),function_body_text_unchanged=True,seams=['MMIO callbacks','staged reply capture','delay callback','printf log suppression'],physical_or_firmware_qualified=False))
                 units=[archive/'tests/native/tx72_binding_host.c' if path==archive/'tests/native/dma0_binding_host.c' else path for path in units]
                 units.append(generated)
+            trace_review=None
+            if control_handlers:
+                # Retained loader libraries pin the common fixture verbatim.
+                # Derive only this TX library's logging depth in its new root.
+                base=archive/'tests/native/dma0_binding_host.c';original_fixture=base.read_text();extended=original_fixture
+                fixture_edits=[('struct event events[4096];','struct event events[65536];'),
+                               ('if(active->used<4096)','if(active->used<65536)')]
+                for before,after in fixture_edits:
+                    assert extended.count(before)==1;extended=extended.replace(before,after)
+                query='\nuint32_t hjd_event_capacity(void){return 65536U;}\n';extended+=query
+                restored=extended[:-len(query)]
+                for before,after in reversed(fixture_edits):
+                    assert restored.count(after)==1;restored=restored.replace(after,before)
+                assert restored==original_fixture
+                derived=root/'HOST_DMA0_TRACE_FIXTURE.c';atomic_bytes(derived,extended.encode())
+                diff=root/'HOST_DMA0_TRACE_FIXTURE.diff';atomic_bytes(diff,''.join(difflib.unified_diff(original_fixture.splitlines(True),extended.splitlines(True),fromfile=str(base),tofile=str(derived))).encode())
+                trace_review=root/'HOST_DMA0_TRACE_FIXTURE_REVIEW.json'
+                atomic_json(trace_review,dict(original=descriptor(base),derived=descriptor(derived),diff=descriptor(diff),
+                    exact_restoration_verified=True,only_event_depth_and_capacity_query_changed=True,
+                    default_fixture_unchanged=True,source_capacity=4096,derived_capacity=65536,physical_or_firmware_qualified=False))
             inputs=[descriptor(p) for p in [*units,subset,*native.glob('*.h'),native/'control_transaction.c',archive/'tests/test_dma0_binding.py']];pins.extend(inputs)
             if control_handlers:inputs.extend(descriptor(path) for path in [archive/'tests/native/dma0_binding_host.c',archive/'tests/native/tx72_control_shim.h',archive/'tests/test_tx72_handlers.py',root/'HANDLER_BODY_REVIEW.json']);pins.extend(inputs[-4:])
+            if control_handlers:inputs.extend(descriptor(path)for path in [derived,diff,trace_review]);pins.extend(inputs[-3:])
             vendor=root/'SDK_SUBMISSION.o';execute('native_sdk_compile',[str(gcc),'-std=c11','-O1','-g','-Wall','-Wextra','-fPIC','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(overlay),'-c',str(subset),'-o',str(vendor)]);pins.append(descriptor(vendor))
-            lib=root/('tx72_binding.so' if control_handlers else 'dma0_binding.so');execute('native_compile',[str(gcc),'-std=c11','-O1','-g','-Wall','-Wextra','-Werror','-Wconversion','-fPIC','-shared','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(overlay),'-I',str(original),'-I',str(native),*(['-I',str(archive/'tests/native')] if control_handlers else []),*map(str,units),str(vendor),'-Wl,-z,defs','-o',str(lib)]);binary=descriptor(lib);pins.append(binary)
+            fixture_limits=dict(tx_handler_events=4096,dma_device_events=65536) if control_handlers else None
+            lib=root/('tx72_binding.so' if control_handlers else 'dma0_binding.so');execute('native_compile',[str(gcc),'-std=c11','-O1','-g','-Wall','-Wextra','-Werror','-Wconversion','-fPIC','-shared','-fsanitize=undefined','-fno-sanitize-recover=all','-I',str(overlay),'-I',str(original),'-I',str(native),*(['-I',str(archive/'tests/native'),'-I',str(root),'-DHJT_EXTENDED_DMA0_FIXTURE'] if control_handlers else []),*map(str,units),str(vendor),'-Wl,-z,defs','-o',str(lib)]);binary=descriptor(lib);pins.append(binary)
             dynamic=execute('native_dynamic',[str(readelf_host),'-d',str(lib)]);assert all(n not in dynamic for n in ['ssb_session.so','ps_fault_scheduler.so','ps_mixed_supervisor.so'])
             canonical=load(checked(load(PROJECT/'results/ssb_session_validation_001/ACCEPTED_NATIVE.json')['input']))['canonical_binary'];replay=descriptor(PROJECT/'results/control_transaction_001/CONTROL_TRANSACTION_NATIVE_QA.json');pins.extend([canonical,replay])
-            atomic_json(root/'NATIVE_INPUT.json',dict(binary=binary,compile_inputs=inputs,control_replay=replay,canonical_binary=canonical,host_overlay=descriptor(root/'HOST_OVERLAY.json'),source_sha256=source,wire_sources_included=wire,controlled_tx_handlers=control_handlers,handler_body_review=descriptor(root/'HANDLER_BODY_REVIEW.json') if control_handlers else None,actual_backend_and_sdk_submit_bodies=True,csr_wire_cache_loader_registers_are_models=True,physical_allocation_or_mmio=False))
+            atomic_json(root/'NATIVE_INPUT.json',dict(binary=binary,compile_inputs=inputs,control_replay=replay,canonical_binary=canonical,host_overlay=descriptor(root/'HOST_OVERLAY.json'),source_sha256=source,wire_sources_included=wire,controlled_tx_handlers=control_handlers,handler_body_review=descriptor(root/'HANDLER_BODY_REVIEW.json') if control_handlers else None,fixture_trace_limits=fixture_limits,fixture_trace_review=descriptor(trace_review)if trace_review else None,actual_backend_and_sdk_submit_bodies=True,csr_wire_cache_loader_registers_are_models=True,physical_allocation_or_mmio=False))
             env=dict(os.environ,HELIX_DMA0_BINDING_TEST_ROOT=str(root),PYTHONPATH=os.pathsep.join([str(archive/'src'),str(archive/'tests'),str(REPO)]))
             if control_handlers:env['HELIX_TX72_BINDING_TEST_ROOT']=str(root)
-            execute('native_tests',[str(python),'-m','unittest','-v','test_dma0_binding.Dma0BindingTests',*(['test_tx72_handlers.Tx72HandlerTests'] if control_handlers else [])],cwd=archive/'tests',env=env);match=re.search(r'Ran (\d+) tests',(root/'native_tests/stderr').read_text());assert match and int(match[1])==(21 if control_handlers else 12);passed=int(match[1])
+            execute('native_tests',[str(python),'-m','unittest','-v','test_dma0_binding.Dma0BindingTests',*(['test_tx72_handlers.Tx72HandlerTests'] if control_handlers else [])],cwd=archive/'tests',env=env);match=re.search(r'Ran (\d+) tests',(root/'native_tests/stderr').read_text());assert match and int(match[1])==(24 if control_handlers else 12);passed=int(match[1])
             if not wire:
                 for i,name in enumerate(['dma0_binding','dma_quarantine_xaxidma']):
                     unit=native/(name+'.c');obj=root/(name+'.o');dep=root/(name+'.d')

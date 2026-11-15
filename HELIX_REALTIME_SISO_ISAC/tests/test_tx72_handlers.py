@@ -15,6 +15,7 @@ class Tx72HandlerTests(unittest.TestCase):
     def setUpClass(cls):
         value=os.environ.get('HELIX_TX72_BINDING_TEST_ROOT')
         path=Path(value) if value else Path(checked(load(PROJECT/'results/tx72_sdk_validation_001/ACCEPTED_NATIVE.json')['input'])).parent
+        cls.native_root=path
         cls.original=os.environ.get('HELIX_DMA0_BINDING_TEST_ROOT')
         os.environ['HELIX_DMA0_BINDING_TEST_ROOT']=str(path)
         dma0checks.Dma0BindingTests.setUpClass();cls.lib=dma0checks.Dma0BindingTests.lib
@@ -82,5 +83,38 @@ class Tx72HandlerTests(unittest.TestCase):
     def test_callback_rebind_is_refused_during_active_sdk_lifetime(self):
         self.assertLess(self.lib.hjt_configure(*self.callbacks,None),0)
         self.assertEqual(self.lib.hjd_info(self.f,20),0)
+    def test_full_control_trace_budget_preserves_more_than_128_entries(self):
+        self.assertEqual(self.lib.hjt_info(9),4096)
+        self.registers[SM+16]=12180
+        for _ in range(1024):self.assertEqual(self.call(b'readReg 0xb000a010\n'),(0,12180,1))
+        for _ in range(73):self.assertEqual(self.call(b'writeReg 0xb000a014 8\n'),(0,0,0))
+        self.assertEqual(self.lib.hjt_info(8),2121)
+        self.assertEqual(self.lib.hjt_info(2),0);self.assertEqual(self.lib.hjt_info(10),0)
+        self.assertEqual(self.events()[0],[1,SM+16,12180]);self.assertEqual(self.events()[-1],[2,SM+20,8])
+    def test_trace_pressure_refuses_whole_read_before_any_callback(self):
+        capacity=self.lib.hjt_info(9)
+        for _ in range(capacity-1):self.assertEqual(self.call(b'writeReg 0xb000a014 8\n'),(0,0,0))
+        before=list(self.calls)
+        self.assertEqual(self.call(b'readReg 0xb000a010\n'),(-1,0xdeadbeef,0x76543210))
+        self.assertEqual(self.calls,before);self.assertEqual(self.lib.hjt_info(8),capacity-1)
+        self.assertEqual(self.lib.hjt_info(2),1);self.assertEqual(self.lib.hjt_info(10),1)
+        self.assertEqual(self.call(b'writeReg 0xb000a014 8\n'),(-1,0xdeadbeef,0x76543210))
+        self.assertEqual(self.calls,before)
+    def test_device_trace_budget_preserves_prefix_and_reports_capacity_overflow(self):
+        review=load(checked(load(self.native_root/'NATIVE_INPUT.json')['fixture_trace_review']))
+        self.assertTrue(review['exact_restoration_verified']);self.assertTrue(review['default_fixture_unchanged'])
+        self.assertEqual(checked(review['original']).read_bytes(),(PROJECT/'tests/native/dma0_binding_host.c').read_bytes())
+        checked(review['derived']);checked(review['diff'])
+        self.lib.hjd_event_capacity.argtypes=[];self.lib.hjd_event_capacity.restype=C.c_uint32
+        capacity=self.lib.hjd_event_capacity();self.assertEqual(capacity,65536)
+        # Host cache callback records only; no physical cache instruction.
+        self.lib.Xil_DCacheFlushRange.argtypes=[C.c_ssize_t,C.c_ssize_t];self.lib.Xil_DCacheFlushRange.restype=None
+        first=[self.lib.hjd_event(self.f,0,i)for i in range(4)]
+        used=self.lib.hjd_info(self.f,19)
+        for _ in range(capacity-used):self.lib.Xil_DCacheFlushRange(0x100000,64)
+        self.assertEqual(self.lib.hjd_info(self.f,19),capacity);self.assertEqual(self.lib.hjd_info(self.f,20),0)
+        self.lib.Xil_DCacheFlushRange(0x100000,64)
+        self.assertEqual(self.lib.hjd_info(self.f,19),capacity);self.assertEqual(self.lib.hjd_info(self.f,20),1)
+        self.assertEqual([self.lib.hjd_event(self.f,0,i)for i in range(4)],first)
 
 if __name__=='__main__':unittest.main()

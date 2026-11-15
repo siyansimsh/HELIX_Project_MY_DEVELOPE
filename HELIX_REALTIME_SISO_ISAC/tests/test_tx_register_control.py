@@ -63,6 +63,7 @@ class HostFixture:
     def owner(self,**kw):return TxRegisterOwner(self.callback('profile'),self.callback('command'),self.sink,nonce=0x1122334400000099,clock=self.clock,**kw)
     def cancel_count(self):return sum(r['lane']=='command'and r['kind']=='W'and r['offset']==CANCEL for r in self.rows)
     def releases(self):return sum(r['lane']=='command'and r['kind']=='W'and(r['offset'],r['value'])==(ACTION,2)for r in self.rows)
+    def submits(self):return sum(r['lane']=='command'and r['kind']=='W'and(r['offset'],r['value'])==(ACTION,1)for r in self.rows)
 
 
 class TxRegisterHostTests(unittest.TestCase):
@@ -157,6 +158,20 @@ class TxRegisterHostTests(unittest.TestCase):
         f.persist_inject=persist
         with self.assertRaisesRegex(ControlError,'TX_REENTRY'):o.configure()
         self.assertEqual(o.first_error,'TX_REENTRY');self.assertEqual(f.cancel_count(),1)
+    def test_empty_callback_exception_is_sticky_and_cannot_restart_io(self):
+        for index,error in enumerate([AssertionError(),ControlError('')]):
+            with self.subTest(error=type(error).__name__):
+                f,o=self.fixture(str(index))
+                def inject(row):
+                    if row['lane']=='profile':raise error
+                f.inject=inject
+                with self.assertRaisesRegex(ControlError,type(error).__name__):o.configure()
+                self.assertEqual(o.first_error,type(error).__name__)
+                self.assertEqual(o.attempt['error'],type(error).__name__)
+                self.assertEqual(f.cancel_count(),1)
+                before=len(f.rows)
+                with self.assertRaisesRegex(ControlError,type(error).__name__):o.configure()
+                self.assertEqual(len(f.rows),before)
     def test_sink_failure_at_validated_bank_prevents_release(self):
         f,o=self.fixture();o.configure();o.open();before=f.releases()
         def persist(a):
@@ -184,6 +199,119 @@ class TxRegisterHostTests(unittest.TestCase):
         o.last_time=100
         with self.assertRaisesRegex(ControlError,'TX_CLOCK_REGRESSED'):o.configure()
         self.assertEqual(o.first_error,'TX_CLOCK_REGRESSED');self.assertEqual(f.rows,[])
+    def armed_fixture(self,name='prepared'):
+        f,o=self.fixture(name);o.configure();o.open();o.arm();return f,o
+    def test_prepared_end_stages_only_then_submits_first_and_keeps_original_deadline(self):
+        f,o=self.armed_fixture();before=f.submits();start=len(f.rows)
+        self.assertEqual(o.prepare_end(2),3)
+        self.assertEqual(len(f.rows)-start,16);self.assertEqual(f.mask,4095)
+        self.assertEqual(f.submits(),before);self.assertEqual(o.last_cookie,2);self.assertFalse(o.ended)
+        self.assertEqual(o.attempt['disposition'],'END_STAGED_NOT_SUBMITTED')
+        deadline=o.attempt['deadline_us'];f.time+=500;o.timeout_us*=2
+        start=len(f.rows);b=o.end(2)
+        self.assertEqual((f.rows[start]['kind'],f.rows[start]['offset'],f.rows[start]['value']),('W',ACTION,1))
+        self.assertEqual(len(f.rows)-start,55);self.assertEqual(o.attempt['deadline_us'],deadline)
+        self.assertEqual(b.operation,2);self.assertEqual(b.cookie,3);self.assertTrue(o.ended)
+        self.assertIsNone(o._prepared_end);self.assertEqual(f.cancel_count(),0);self.assertEqual(f.mask,0)
+    def test_prepared_end_expiry_cannot_renew_budget_or_submit(self):
+        f,o=self.armed_fixture();o.prepare_end(2);deadline=o.deadline;before=f.submits();start=len(f.rows)
+        f.time=deadline;o.timeout_us*=2
+        with self.assertRaisesRegex(ControlError,'TX_DEADLINE'):o.end(2)
+        self.assertEqual(o.attempt['deadline_us'],deadline);self.assertEqual(f.submits(),before)
+        self.assertEqual(len(f.rows)-start,1);self.assertEqual(f.cancel_count(),1);self.assertEqual(o.last_cookie,2)
+        self.assertIsNone(o._prepared_end);start=len(f.rows)
+        with self.assertRaisesRegex(ControlError,'TX_DEADLINE'):o.end(2)
+        self.assertEqual(len(f.rows),start)
+    def test_prepared_end_other_operations_poison_lifetime_without_overwriting_stage(self):
+        for name in ['snapshot','prepare','configure','open','arm','fence']:
+            with self.subTest(operation=name):
+                f,o=self.armed_fixture(name);o.prepare_end(2);before=f.submits();start=len(f.rows)
+                call=(lambda:o.prepare_end(2))if name=='prepare'else getattr(o,name)
+                with self.assertRaisesRegex(ControlError,'TX_END_PENDING'):call()
+                self.assertEqual(len(f.rows)-start,1);self.assertEqual(f.submits(),before)
+                self.assertEqual(f.cancel_count(),1);self.assertIsNone(o._prepared_end)
+    def test_prepared_end_owner_identity_or_sequence_change_prevents_submit(self):
+        changes=[('nonce',123),('epoch',2),('last_cookie',7),('bus_epoch',2),('ordinal',9),('opened',False),('configured',False)]
+        for name,value in changes:
+            with self.subTest(field=name):
+                f,o=self.armed_fixture(name);o.prepare_end(2);before=f.submits();setattr(o,name,value)
+                with self.assertRaisesRegex(ControlError,'TX_END_PREPARED_BINDING'):o.end(2)
+                self.assertEqual(f.submits(),before);self.assertEqual(f.cancel_count(),1);self.assertIsNone(o._prepared_end)
+        f,o=self.armed_fixture('sequence');o.prepare_end(2);before=f.submits()
+        with self.assertRaisesRegex(ControlError,'TX_END_PREPARED_BINDING'):o.end(3)
+        self.assertEqual(f.submits(),before);self.assertEqual(f.cancel_count(),1)
+    def test_prepared_end_partial_staging_and_incomplete_mask_never_submit(self):
+        for index in range(13):
+            with self.subTest(staging_failure=index):
+                f,o=self.armed_fixture(str(index));before=f.submits()
+                def inject(r,index=index):
+                    if r['lane']=='command'and r['kind']=='W'and r['offset']==STAGE+4*index and index<12:
+                        return Reply('W',r['offset'],2,0)
+                    if index==12 and r['kind']=='R'and r['offset']==MASKS and f.mask==4095:
+                        return Reply('R',MASKS,0,4094)
+                f.inject=inject
+                with self.assertRaises(ControlError):o.prepare_end(2)
+                self.assertEqual(f.submits(),before);self.assertEqual(f.cancel_count(),1)
+                self.assertEqual(o.last_cookie,2);self.assertIsNone(o._prepared_end)
+    def test_prepared_end_stop_reentry_and_sink_failure_do_not_submit(self):
+        for mode in ['stop','prepare_reentry','commit_reentry','sink']:
+            with self.subTest(mode=mode):
+                f,o=self.armed_fixture(mode);before=f.submits()
+                if mode=='prepare_reentry':
+                    f.persist_inject=lambda a:o.end(2)if a['operation']=='PREPARE_END'and a['phase']=='terminal'else None
+                    with self.assertRaisesRegex(ControlError,'TX_REENTRY'):o.prepare_end(2)
+                else:
+                    o.prepare_end(2)
+                    if mode=='stop':o.stop=lambda:True
+                    elif mode=='commit_reentry':
+                        f.persist_inject=lambda a:o.snapshot()if a['operation']=='END'and a['phase']=='before_submit'else None
+                    else:
+                        def persist(a):
+                            if a['operation']=='END'and a['phase']=='before_submit':raise OSError('prepared submit barrier failure')
+                        f.persist_inject=persist
+                    with self.assertRaises(ControlError):o.end(2)
+                self.assertEqual(f.submits(),before);self.assertEqual(f.cancel_count(),1);self.assertIsNone(o._prepared_end)
+    def test_prepared_end_changed_durable_barrier_prevents_submit(self):
+        f,o=self.armed_fixture();o.prepare_end(2);before=f.submits()
+        Path(o.barrier['path']).write_bytes(b'{}')
+        with self.assertRaises(ControlError):o.end(2)
+        self.assertEqual(f.submits(),before);self.assertEqual(f.cancel_count(),1);self.assertIsNone(o._prepared_end)
+    def test_prepared_end_stale_or_faulted_bank_keeps_all_words_and_never_releases(self):
+        for field,value in [(6,2),(22,32),(38,0),(40,0)]:
+            with self.subTest(field=field):
+                f,o=self.armed_fixture(str(field));o.prepare_end(2);before=f.releases()
+                def mutate(w,field=field,value=value):w[field]=value;return w
+                f.mutate=mutate
+                with self.assertRaises(ControlError):o.end(2)
+                self.assertEqual(len(o.attempt['bank_words']),44);self.assertEqual(f.releases(),before)
+                self.assertEqual(f.cancel_count(),1);self.assertIsNone(o._prepared_end)
+    def test_prepared_end_expiry_during_bank_does_not_release_or_refresh_deadline(self):
+        f,o=self.armed_fixture();o.prepare_end(2);deadline=o.deadline;before=f.releases()
+        def inject(r):
+            if r['lane']=='command'and r['kind']=='R'and r['offset']==BANK+20:f.time=deadline+10
+        f.inject=inject
+        with self.assertRaisesRegex(ControlError,'TX_DEADLINE'):o.end(2)
+        self.assertEqual(o.attempt['deadline_us'],deadline);self.assertEqual(len(o.attempt['bank_words']),6)
+        self.assertEqual(f.releases(),before);self.assertEqual(f.cancel_count(),1)
+    def test_prepared_end_failed_submit_burns_cookie_without_retry(self):
+        f,o=self.armed_fixture();o.prepare_end(2);before=f.submits()
+        f.inject=lambda r:Reply('W',ACTION,2,0)if(r['lane'],r['kind'],r['offset'],r['value'])==('command','W',ACTION,1)else None
+        with self.assertRaisesRegex(ControlError,'TX_AXI_RESPONSE_2'):o.end(2)
+        self.assertEqual(o.last_cookie,3);self.assertEqual(f.submits(),before+1);self.assertEqual(f.cancel_count(),1)
+        start=len(f.rows)
+        with self.assertRaisesRegex(ControlError,'TX_AXI_RESPONSE_2'):o.end(2)
+        self.assertEqual(len(f.rows),start)
+    def test_prepared_end_sequence_words_validation_and_counter_exhaustion(self):
+        f,o=self.armed_fixture('high');o.prepare_end((1<<32)+9)
+        self.assertEqual(f.stage[6:8],[9,1]);self.assertEqual(f.stage[11],2)
+        for index,value in enumerate([True,-1,MAX64+1]):
+            f,o=self.armed_fixture('invalid'+str(index));before=f.submits()
+            with self.assertRaisesRegex(ControlError,'TX_END_STATE'):o.prepare_end(value)
+            self.assertEqual(f.submits(),before);self.assertEqual(f.cancel_count(),1)
+        for name,value in [('ordinal',MAX64-1),('last_cookie',MAX64)]:
+            f,o=self.armed_fixture(name);setattr(o,name,value);before=f.submits()
+            with self.assertRaisesRegex(ControlError,'TX_(ORDINAL|COOKIE)_EXHAUSTED'):o.prepare_end(2)
+            self.assertEqual(f.submits(),before);self.assertEqual(f.cancel_count(),1);self.assertIsNone(o._prepared_end)
 
 
 class TxRegisterEvidenceTests(unittest.TestCase):
@@ -200,6 +328,9 @@ class TxRegisterEvidenceTests(unittest.TestCase):
             self.assertEqual(checked(pin).read_bytes(),(PROJECT/'src/helix_isac/transport/rtl'/name).read_bytes())
         host=load(checked(self.q['host_qa']));self.assertEqual(checked(host['backend']).read_bytes(),(PROJECT/'src/helix_isac/transport/tx_register_control.py').read_bytes())
         self.assertTrue(host['owner_barriers_durable']);self.assertFalse(host['transport_messages_power_loss_durable'])
+        self.assertTrue(self.q['prepared_end_staging_and_submit_verified'])
+        self.assertEqual(host['prepared_end']['staging_transactions'],16)
+        self.assertTrue(host['prepared_end']['original_deadline_preserved'])
     def test_original_matrix_and_host_have_separate_exact_denominators(self):
         self.assertEqual((self.q['profile_cases'],self.q['profile_banks']),(16,14));self.assertEqual(len(self.q['frontend_cases']),10)
         self.assertEqual((self.q['original_tx_slave_writes'],self.q['original_tx_slave_reads']),(36,77))

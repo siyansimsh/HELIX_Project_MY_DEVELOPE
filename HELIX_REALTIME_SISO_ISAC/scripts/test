@@ -12,6 +12,7 @@ args = p.parse_args()
 suite = unittest.defaultTestLoader.discover(str(root / 'tests'), pattern='test_*.py')
 if args.network:
     suite.addTests(unittest.defaultTestLoader.loadTestsFromName('network_checks'))
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromName('network_rx_context_checks'))
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 if args.receipt:
     from helix_isac.storage import atomic_json

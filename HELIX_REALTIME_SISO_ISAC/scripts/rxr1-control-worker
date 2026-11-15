@@ -46,7 +46,8 @@ def sink(record,blobs):
 def event_sink(pending,binding):
     event=pending.event;bucket=root/'received'/f'{binding.prepare_cookie}_{pending.identifier}'
     record=dict(identifier=pending.identifier,status=event.status,sequence=event.sequence,binding=asdict(binding),
-        reason=event.reason,missing_packets=event.missing_packets,raw=None,partial=[])
+        reason=event.reason,missing_packets=event.missing_packets,context=asdict(event.context) if event.context else None,
+        received_mask=event.received_mask,raw=None,partial=[])
     if event.raw is not None:
         path=bucket/'RAW.bin';atomic_bytes(path,event.raw);record['raw']=descriptor(path)
     for index,data in event.partial_packets:

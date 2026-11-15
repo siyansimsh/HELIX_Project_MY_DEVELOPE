@@ -74,9 +74,16 @@ def analyze(root):
     counts=load(work/'TX_REGISTER_HOST_COUNTS.json');assert counts==dict(writes=4,reads=12,faults=0,profile_ready=1,frontend_faults=0,submitted=5,bank_valid=0,bus_epoch=1)
     extra=load(work/'TX_REGISTER_EXTRA_COUNTS.json');assert extra==dict(writes=4,reads=12)
     host=load(root/'HOST_TX_QA.json');assert host['status']=='PASS_ACTUAL_HOST_TCR1_AXI_TCC1'and host['first_error']is None
-    assert len(host['banks'])==5 and len(host['terminal_attempts'])==6
+    assert len(host['banks'])==5 and len(host['terminal_attempts'])==7
     for pin in host['terminal_attempts']:
         attempt=load(checked(pin));assert attempt['status']=='PASS'and attempt['phase']=='terminal'
+    prepared=host['prepared_end'];prepared_attempt=load(checked(prepared['barrier']))
+    assert(prepared_attempt['operation'],prepared_attempt['disposition'])==('PREPARE_END','END_STAGED_NOT_SUBMITTED')
+    assert len(prepared_attempt['io'])==prepared['staging_transactions']==16
+    assert prepared['no_submit_during_prepare']and prepared['original_deadline_preserved']and prepared['rf_effect_not_claimed_by_prepare']
+    end_attempt=next(load(checked(pin))for pin in host['terminal_attempts']if load(checked(pin))['operation']=='END')
+    assert end_attempt['deadline_us']==prepared_attempt['deadline_us']
+    assert(end_attempt['io'][0]['kind'],end_attempt['io'][0]['offset'],end_attempt['io'][0]['value'])==('W',64,1)
     banks=[Bank(tuple(int(s,16)for s in checked(pin).read_text().splitlines()))for pin in host['banks']]
     for b,op,cookie in zip(banks,[4,1,4,2,4],range(1,6)):
         b.verify(cookie=cookie,nonce=host['nonce'],epoch=0 if cookie==1 else 1,operation=op,transport_fault=False,profile=tx_profile_model.TOKEN if op in [1,2]else None,context_epoch=1)
@@ -88,6 +95,7 @@ def analyze(root):
         original_tx_slave_writes=sum(c['writes']for c in profile['cases'])+counts['writes']+extra['writes'],
         original_tx_slave_reads=sum(c['reads']for c in profile['cases'])+counts['reads']+extra['reads'],
         actual_host_backend=True,actual_axi_frontend=True,actual_original_slaves=True,actual_tcc1=True,
+        prepared_end_staging_and_submit_verified=True,
         fixture_transport='immutable local files to real AXI BFM; software association is not device-echoed address',
         deadline_scope='Host operation allows 10s for fsync/file IPC; no 25ms qualification',
         historical_bank_cannot_prove_current_epoch=True,full_sdk_or_dsp_continuous_qualified=False,
