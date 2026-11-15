@@ -2114,3 +2114,7 @@ Host1451047/1047與 `results/TX_CHAIN_FINAL_AUDIT_001.json` 正式PASS，來源9
 2026-11-15 TCC1 reset：[cdc005](../results/tx_continuous_cdc_005/QA.json)26instances／35banks／16probes、[舊29banks比較](../results/tx_continuous_reset_validation_001/LEGACY_BANK_COMPARISON_001.json)byte一致；[OOC003](../results/tx_continuous_cdc_ooc_003/QA.json)與[review003](../results/tx_continuous_cdc_review_003/QA.json)通，新mapped PRE為LUT1直接反相ctrl_resetn，LUTAR-1消失，scoped模型WNS+.014ns。詳[方法與限制](TX_CONTINUOUS_RESET.md)／[preset前後比較](../results/tx_continuous_reset_validation_001/RESET_PRESET_COMPARISON_001.json)。無原P3重開／板卡／RF，實體reset/PNR資格未完成。
 
 [Host1531097/1097](../results/HOST_NETWORK_TESTS_153.json)及[reset final audit](../results/TX_CONTINUOUS_RESET_FINAL_AUDIT_001.json)通：source935、4572pins／2492terminal／owned0，current publications改放reset validation root；舊CDC publication與原收據保持。
+
+2026-11-15 TGP1：[component001](../results/tx_profile_001/RECEIPT.json)與[product002](../results/tx_profile_002/RECEIPT.json)均PASS，後者執行可重用profiled owner＋原TX兩slaves／vendor converter／TCC1，16cases／14banks、28原writes／53reads；[比較](../results/tx_profile_validation_001/COMPOSITION_COMPARISON_002.json)byte一致。詳[來源與限制](TX_PROFILE_BINDING.md)／[preHost154](../results/tx_profile_validation_001/QA_BEFORE_GENERAL_REGRESSION_154.json)；沒有新FFT／synthesis／P3 open／板卡／RF。
+
+[Host1541105/1105](../results/HOST_NETWORK_TESTS_154.json)及[TGP1 final audit](../results/TX_PROFILE_FINAL_AUDIT_001.json)通：source941、3932pins／2506terminal／owned0。前一版component939／focused940保留，新product與完整Host皆941；尚無新composition OOC/timing資格。

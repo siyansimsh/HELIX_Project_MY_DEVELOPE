@@ -40,3 +40,5 @@ CDC的1768個握手data warnings原樣保留，沒有waiver或blanket clock grou
 下一步核對既有FCG1/profile freeze與symbolic AXI frontend／Host backend，將TCC1命令與profile身份接到實際候選控制路徑，再接同SDK/HSC/MAC→原IFFT/CP/FIR continuous多框與同批numeric。SoC／BSP／firmware／DMA、PNR／整板timing、真camera/phone、長時RF影片與相干Range-Doppler未完成；本輪無板卡／RF／部署／原P3開檔。
 
 Host153 **1097／1097**，935份來源執行前後一致；[final audit](../results/TX_CONTINUOUS_RESET_FINAL_AUDIT_001.json)核對4572pins、2492個registry全terminal／owned0，2329份preHost pins封存。既有共享來源、歷史、license、BSP與原DCP保持。
+
+後續[TGP1 TX profile綁定](TX_PROFILE_BINDING.md)已核對實際TX recipe與原OFDM／upsample slaves，新增可重用profiled owner，16cases／14banks通；RX FCG1值未用作TX證據。新composition尚無OOC／timing資格，先前+.014ns只屬本文件已驗證的版本；TCC1 register frontend／Host backend與fullSDK continuous仍待。

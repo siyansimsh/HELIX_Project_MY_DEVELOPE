@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T11:05:39.971771+08:00；狀態：**ACTIVE**；generation：`20261115T110539_6771746e`。
+更新：2026-11-15T11:27:33.565983+08:00；狀態：**ACTIVE**；generation：`20261115T112733_64931b3b`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：TCC1 direct reset preset修正通26instances/35banks/16probes，舊29banks byte一致；新OOC/review消除LUTAR-1、scoped模型WNS+.014ns，Host1531097通。接續profile frontend/backend與同SDK完整continuous；physical/影片/RD待。
+目前目標：TGP1實際TX readback/seal已綁可重用TCC1組成：16cases/14banks、原28writes/53reads、Host1541105/source941通。接續TCC1 AXI frontend/Host backend/fullSDK continuous；新composition timing/physical/影片/RD待。
 
 已完成：
 
@@ -504,6 +504,8 @@
 - TCC1 mapped CDC全部1776端點分類，1768資料bit4.069ns上限/8first-stage例外/14級間、模型整體WNS+.014ns；Host1521091與source935通。review001/002 FAILED保留，新analysis001重驗已完成工具輸出PASS、無重跑；reset LUTAR-1/I-O/physical仍待。
 - TCC1 scoped模型CDC審查以本機commit ef33d071509850af101e3b3895cc84eced91e507保存15檔、無push；source935/Host1521091與1776端點覆蓋封存。下一步修reset LUTAR-1再frontend/fullSDK continuous，physical/影片/RD未完成，目標ACTIVE。
 - TCC1 direct reset preset通26instances/35banks/16reset probes、舊29bank bytes一致；新OOC003/review003確認FDPE PRE只有單輸入LUT1反相ctrl_resetn，LUTAR-1消失。模型1776跨域端點完整/整體WNS+.014ns，Host1531097/source935通；physical reset/continuous全鏈仍待。
+- TCC1 reset preset修正以本機commit 94927a632672eb2baa53b6435253536cd395d0a0保存18檔、無push；source935/Host1531097、26instances/35banks/16probes與mapped LUTAR-1消除封存。接續profile frontend/backend/fullSDK continuous，physical/影片/RD未完成，目標ACTIVE。
+- TGP1沿原TX四個設定/實際slaves readback/seal綁可重用TCC1組成，16cases/14banks/28原writes/53reads通；RX FCG1與舊P3 ARM未混用。Component001與product002 bytes一致，Host1541105/source941通，新composition尚無OOC/timing/fullSDK continuous/physical資格。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1737,16 +1739,29 @@
 - results/tx_continuous_cdc_ooc_003/QA.json：MAPPED_TCC1_COHERENT_CONTROL_OOC_REVIEW_REQUIRED；`results/tx_continuous_cdc_ooc_003/QA.json`
 - results/tx_continuous_cdc_review_003/RECEIPT.json：PASS；`results/tx_continuous_cdc_review_003/RECEIPT.json`
 - results/tx_continuous_cdc_review_003/QA.json：PASS_ALL_MAPPED_CROSSINGS_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED；`results/tx_continuous_cdc_review_003/QA.json`
+- results/TX_PROFILE_FINAL_AUDIT_001.json：PASS_TX_ORIGINAL_READBACK_PROFILED_TCC1_COMPOSITION_HOST154；`results/TX_PROFILE_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_154.json：PASS；`results/HOST_NETWORK_TESTS_154.json`
+- results/tx_profile_validation_001/full154/RECEIPT.json：PASS；`results/tx_profile_validation_001/full154/RECEIPT.json`
+- results/tx_profile_validation_001/RUN_INDEX.json：PINNED；`results/tx_profile_validation_001/RUN_INDEX.json`
+- results/tx_profile_validation_001/PROFILE_SOURCE_AUDIT_001.json：PINNED_TX_DIGITAL_PROFILE_NOT_RX_FCG1；`results/tx_profile_validation_001/PROFILE_SOURCE_AUDIT_001.json`
+- results/tx_profile_validation_001/TEST_ONLY_SOURCE_EXTENSION_001.json：ONLY_TEST_FILE_ADDED_AFTER_TERMINAL_RTL_PASS；`results/tx_profile_validation_001/TEST_ONLY_SOURCE_EXTENSION_001.json`
+- results/tx_profile_validation_001/COMPONENT_TO_PRODUCT_002.json：NEW_REUSABLE_COMPOSITION_REQUIRES_FRESH_EXECUTION；`results/tx_profile_validation_001/COMPONENT_TO_PRODUCT_002.json`
+- results/tx_profile_validation_001/COMPOSITION_COMPARISON_002.json：PASS_IDENTICAL16_CASES14_BANKS_REUSABLE_COMPOSITION；`results/tx_profile_validation_001/COMPOSITION_COMPARISON_002.json`
+- results/tx_profile_validation_001/QA_BEFORE_GENERAL_REGRESSION_154.json：SEALED_BEFORE_HOST154；`results/tx_profile_validation_001/QA_BEFORE_GENERAL_REGRESSION_154.json`
+- results/tx_profile_001/RECEIPT.json：PASS；`results/tx_profile_001/RECEIPT.json`
+- results/tx_profile_001/QA.json：PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPONENT；`results/tx_profile_001/QA.json`
+- results/tx_profile_002/RECEIPT.json：PASS；`results/tx_profile_002/RECEIPT.json`
+- results/tx_profile_002/QA.json：PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPOSITION；`results/tx_profile_002/QA.json`
 
 未完成與限制：
 
-- TCC1固定profile AXI frontend/Host backend與實際PHY/config bank尚未接上；目前RF profile_valid/version仍是constructed token契約。先核對既有FCG1/profile freeze與symbolic control來源，完成coherent staging/submit/frozen44word read/release及profile identity綁定。
-- 新continuous owner尚未與同SDK/HSC/MAC→原IFFT/CP/FIR全鏈合流；需依actual credit送完整grid、綁交易/ownership，驗多框同批numeric/cadence。25ms/長時throughput未驗，cancel/reset ACK非RF_STOP。
-- 僅模型RF/整體WNS+.014ns，實際clock/reset/I-O/PNR/實體CDC未合格。LUTAR-1結構警告已解除，但外部reset pulse/recovery/removal與CTRL停鐘期間立即RF停止均無資格，1768握手warnings保留。
-- SoC/base/reset/IRQ、BSP/完整firmware、DMA/cache/MMU/GIC未閉合；BOOT身份UNKNOWN、兩MAC aliases UNKNOWN，沿保存query/.gen追查，原P3開檔額度0。
+- TCC1仍是抽象CTRL command埠；需AXI frontend與Host backend的coherent staging/submit/frozen44word read/release、fresh context/cookie與durable barriers。TGP1只完成配置窗口與RF profile綁定。
+- 新profiled owner未與同SDK/HSC/MAC→原IFFT/CP/FIR完整continuous合流；需替換legacy ARM/owner、接實際credit/事件/交易ownership，多框同批numeric/cadence。25ms/長時throughput與RF_STOP未驗。
+- 新composition無OOC/mappedCDC/timing；舊+.014ns不能沿用。需正式clock/reset/I-O/PNR與實體reset pulse/recovery/removal/CDC資格，保留警告與原始timing。
+- SoC/base/reset/IRQ、BSP/完整firmware、DMA/cache/MMU/GIC未閉合；BOOT與兩MAC aliases UNKNOWN，沿保存query/.gen追查，原P3開檔額度0。
 - 完整TX/RX同批live閉環、真camera/phone、長時RF影片與相干Range-Doppler未驗；整合/physical gates後仍須當次明確授權的板卡/部署/RF/接線驗證。
 
-下一個安全動作：核對既有FCG1/profile freeze與symbolic AXI frontend/backend來源，確認TCC1對profile identity的實際候選接點，實作coherent staging/submit/frozen44word read/release的控制前後端，再接同SDK完整continuous。新root與source pins，保留本輪原收據；原P3額度0，無板卡/部署/RF。
+下一個安全動作：以已驗TGP1/profiled owner為基礎，實作TCC1 AXI frontend與Host backend：完整request staging/submit、frozen44word read與matching release、fresh epoch/cookie/fault及durable barriers。接同次原slaves配置/TCC1控制，再fullSDK continuous與新composition OOC/CDC/timing；原P3額度0，無板卡/部署/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

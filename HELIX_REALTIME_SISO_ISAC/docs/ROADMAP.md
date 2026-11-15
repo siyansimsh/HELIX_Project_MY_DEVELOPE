@@ -137,3 +137,5 @@ HSC／HBM 已完成 Native32、A53 objects 與兩個完整 RTL session 模型；
 2026-11-15：[TCC1 mapped CDC review](TX_CONTINUOUS_CDC_REVIEW.md)完成1776端點，1768資料bit均4.069ns受檢、8first-stage例外、14級間受檢；模型整體WNS+.014ns、警告不waive，無新synthesis。review002工具已完成但parser FAILED保持，新analysis001保存資料重驗PASS；未重跑Vivado。新見reset_event LUTAR-1與外部I/O缺約束，下一步先修reset結構，再frontend/backend/fullSDK continuous；physical/RF仍待。
 
 2026-11-15：[TCC1 reset preset](TX_CONTINUOUS_RESET.md)改direct CTRL reset事件與同步cold/warm判斷；26instances／35banks／16probes、舊29banks byte一致，新OOC003/review003確認FDPE PRE只由LUT1反相ctrl_resetn，LUTAR-1消失。1776 mapped跨域端點仍完整，模型整體WNS+.014ns。接續profile frontend/backend與同SDK完整continuous；實體reset/PNR/I-O/RF資格仍待。
+
+2026-11-15：[TGP1 TX profile](TX_PROFILE_BINDING.md)沿同SDK005 recipe核對TX四個實際原slave設定，通過readback/seal後供TCC1 profile身份；新可重用profiled owner通16cases／14banks、28原writes／53reads。RX FCG1與舊P3 ARM未混用。新composition無OOC/timing資格，接續TCC1 register frontend/Host backend及fullSDK continuous、數值與cadence；physical/RF仍待。
