@@ -19,10 +19,18 @@
 
 Host 單元含超過 JavaScript 精確整數範圍的 Context 值，只驗證 Python JSON 保存的精確性；尚未驗證瀏覽器中的大整數處理或科學資料時間軸。此處也沒有新增 RF、CRC 評估、板卡、部署或接線操作。
 
-被動 input 觀測候選與原版／候選雙實例 bench 保存在 `results/rx_input_time_probe_preparation_002/PREPARATION.json`，預計比較4個完整 grids、48720個 output words，並觀察6次 trigger／first-input。這仍是未編譯候選，原始 VHDL 與正式完整 RX wrapper 尚未套用。
+被動 input 觀測候選與原版／候選雙實例 bench 保存在 `results/rx_input_time_probe_preparation_002/PREPARATION.json`。`rx_input_time_probe_validation_001` 已實際編譯／XSim／Host PASS：4個完整 grids、48720個 output words逐byte相同，6次trigger／first-input及invalid trigger後延後valid均核對。原始VHDL與正式完整RX wrapper尚未套用；已觀察到原core缺少I/Q共同valid fence，時間／phase資格仍為false。
 
-後續使用同目錄的 `run_probe_validation_002.py <fresh results root>`；只有 owned0 才能啟動。`RUNNER_PREPARATION_002.json` 僅證明168個來源綁定、mocked Tcl 控制流程與隔離停止 predicate；`ADMISSION_GUARD_CHECK_002.json` 只執行唯讀 admission 模式，沒有驗證正向子程序生命週期或 XSim。001保留，002修正模擬子目錄停止請求的狀態分類。兩個被動觀測埠不會自行產生有效 RF tick、phase 或 source-SOF token，也沒有修正原始 I/Q valid 約束缺口。
+`RUNNER_PREPARATION_002.json` 與 `ADMISSION_GUARD_CHECK_002.json` 保留準備當時的範圍；正向編譯、模擬與子程序生命週期另由新validation root證明。001保留，002修正模擬子目錄停止請求的狀態分類。兩個被動觀測埠不會自行產生有效RF tick、phase或source-SOF token，也沒有修正原始I/Q valid約束缺口。
 
-所有來源SOF的Context佇列隔離候選在`results/rx_input_context_queue_preparation_001/`（`PREPARATION.json`與`CONTRACT.md`）。512-bit metadata以早於output SOF的first-input token傳遞，capture沒有選取的grid仍須退列。12個宣告單元情境與runner已備妥，但尚未編譯／執行，也未接入真實VHDL／RXM1；FIFO本身不能證明core一對一、pipeline flush或真實clock/phase。
+所有來源SOF的Context佇列隔離候選在`results/rx_input_context_queue_preparation_001/`。`rx_input_context_queue_validation_001` 已實際PASS：12個單元情境、37次retirements，涵蓋24來源／23選取、滿載交換、overflow／underflow、abort、counter耗盡及reset遮罩舊RAM。512-bit metadata為人工opaque模式；尚未接真實VHDL／RXM1。所有來源SOF均須退列，FIFO本身仍不能證明core一對一、pipeline flush或真實clock/phase。
 
-reset來源審查與四項動態觀測的準備在`results/rx_input_reset_probe_preparation_001/`。GlobalStart未直接接fifo/FFT reset，b0 reset分支未指派FIFO read；這些是來源事實，不能據此宣稱已觀察到資料損壞。新6-port候選逐byte反向可還原原檔，尚未compile/sim。raw input-present與真正FFT acceptance分開；先觀察read期間的GS/RF reset及release，再決定恢復與token lifetime策略。
+`rx_input_reset_probe_validation_001` 的四項raw reset觀測亦已PASS。GS0期間retained read與raw FFT input-present各65個edges，FIFO reset為0；RF reset後首個release有1個raw present edge，GS仍0時有9個，先在IDLE清read再reset的fixture則為0。raw input-present不等於FFT acceptance、資料損壞或安全恢復資格。current BD的GS為常數1，因此GS切換情境屬隔離壓力測試；fixture的雙reset bootstrap未授予production恢復資格。
+
+`rx_fft_window_probe_validation_001` 已實際PASS：8個被動ports、4個連續grids、56個symbols、57344個FFT input pairs及48720個輸出words。Host依完整且唯一的Re/Im bytes查回原始input pair，核對direct／CP FIFO來源與未修改reference輸出。第一筆FFT來源相對第一筆CP輸入的model-cycle偏移為704、704、792、796；不能套固定clock偏移填tick。這是該模型的sample provenance，尚未建立真ADC／decimation／sample-clock epoch或物理window／phase資格。
+
+四組均在955-source下完成，25個origin皆為真正WAIT_RETURNED=0、結束owned0；詳見[隔離觀測驗收](../results/rx_fft_window_probe_preparation_001/RX_OBSERVATION_ACCEPTANCE_001.json)。下一步須在隔離candidate處理I/Q fence、reset read／FFT pipeline flush與core一對一，再把正確window來源Context接到所有來源SOF、且在capture selection之前退列。原IP、DCP、BOOT與歷史收據保持原位；正式完整RX的時間／phase欄位目前仍為0。
+
+新增的 `rx72_guarded_core.vhd`／`rx72_guarded_core_wrp.vhd` 已在957-source下通過隔離回歸：4個正常grids／56symbols／57344個FFT input pairs／48720個輸出words保持原版bytes，並驗證I-only／Q-only valid當edge fence與sticky fault、真FIFO read期間GS／RF reset後無殘留raw input。reset另明確清read、FFT-shift／後段valid與LAST；fault當下遮罩輸出VALID。lane fault只由明確RF reset清除，未建立整個session的恢復資格。原先955份來源hash全部未變，舊完整RX top仍未改接此candidate。
+
+新 `observed_window_source` 在原b0 data register之前標記第一symbol的第一筆direct FFT來源，測試用實際input pair bytes核對該事件；它本身沒有產生ADC tick。7個origin WAIT_RETURNED=0與owned0見 [guarded core驗收](../results/rx_guarded_core_validation_001/TERMINAL_AUDIT_001.json)。同一健康模型的SOF皆早於下一個window-source，延遲分別9910／9910／10930／10931個model cycles，供後續one-pending關聯fence設計使用；尚未實作missing-SOF fence，也沒有core一對一、完整metadata flush、真sample-clock／phase或physical timing資格。

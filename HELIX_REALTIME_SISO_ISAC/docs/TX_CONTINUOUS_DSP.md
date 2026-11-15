@@ -32,7 +32,15 @@ SDK007 已保存的同批觀測顯示，兩個 canonical grids 共 194880 bytes 
 
 準備時的 absolute deadline 涵蓋 staging、期間的資料傳送與提交後的 bank/release，提交不能重設這份預算。沒有背景 timer；呼叫方與正式 supervisor 仍須負責等待期間的 deadline/stop。提交後仍須讀完並保存 44-word bank、驗證命令身分與 profile，再使用匹配 cookie release；逾時、錯誤或 stale bank 不會重試或 release。
 
-Host 行為檢查 26/26 與完整 Host/localhost 回歸 1138/1138 通過。`tx_register_010` 以實際 AXI/BFM 驗證 27 instances、410 transactions、5 Host banks；新增 PREPARE_END terminal 後共有 7 個 terminal attempts，原五次命令提交數不變。收據保存在 `results/tx_prepared_end_host_units_001`、`results/tx_prepared_end_host_full_001` 與 `results/tx_register_010`。這些門檻尚不證明完整 SDK 修正成功、production 25 ms、實體 RF 或長時間串流。
+Host 行為檢查 26/26 與當時完整 Host/localhost 回歸 1138/1138 通過。加入 RX Context 保存後，目前955-source的整合回歸為1143/1143，見 `results/end_rx_context_host_full_001/RECEIPT.json`。`tx_register_010` 以實際 AXI/BFM 驗證 27 instances、410 transactions、5 Host banks；新增 PREPARE_END terminal 後共有 7 個 terminal attempts，原五次命令提交數不變。原收據保存在 `results/tx_prepared_end_host_units_001`、`results/tx_prepared_end_host_full_001` 與 `results/tx_register_010`；Host／AXI門檻的資格維持各自範圍。
+
+## SDK008 有限兩框同批驗收
+
+`results/tx_continuous_dsp_008/RECEIPT.json` 已取得完整 PASS。CONFIGURE22、OPEN100、ARM73、PREPARE_END16、END55、FINAL SNAPSHOT71筆控制交易分別經原 SDK／MAC wire／native 接點核對。END首筆為SUBMIT、先於此的最後一框實際admission已完成，原absolute deadline保持不變。FINAL bank的六級計數全為2，finished成立，fault／bridge fault皆0，釋放後MASK為0。7個工具／actor及runner共8個origin均為真正 `WAIT_RETURNED=0`，結束owned0；955份來源前後一致。
+
+同批24360個canonical grid words、30944個OFDM words及247552個DAC words已核對；247551個相鄰DAC間隔全為一個RF model cycle。保存traces再以原封不動的數值oracle核對28個IFFT symbols：EVM為 `4.7237052251129965e-5`，其餘七個檢查階段逐值一致，沒有fit／alignment search或新的XSim。完整身份與收據見 [有限模型驗收節點](../results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_ACCEPTANCE_001.json)。
+
+初次saved numeric runner在載入oracle時因缺repository的 `tools` import path失敗，尚未進入數值比較；`tx_continuous_dsp_numeric_008` 的FAILED收據保留。新 `run_sdk008_numeric_002.py` 只補明確的repository search path，結果保存在新root `tx_continuous_dsp_numeric_008_002`，原runner／oracle／traces不改。這項數值PASS沒有重跑SDK008，也不改寫SDK007的FAILED結果。
 
 此兩框 case 是一般 END staging/提交 API 的整合案例。持續串流仍須驗證長時供料、網路 flow control、MAC 錯誤 fence，以及接近真正收尾時如何選定並提交最終 sequence，不能以預先固定 END(2) 取代長時目標。
 
@@ -44,4 +52,4 @@ Host 行為檢查 26/26 與完整 Host/localhost 回歸 1138/1138 通過。`tx_r
 
 完整 IFFT frequency input/output、scaled、CP、FIR input/output、grid、DAC、stage events、原 C handler journal、實際控制 wire frames 與 durable owner barriers 都分別保存。XGMII trace 只略過 frame 外的完整 idle words，frame 中非法 idle controls 仍保留供獨立 decoder 拒絕。
 
-第一個兩框候選是整合與故障觀測的起點。還須同批數值驗證、多框/負向案例、長時吞吐量、正式 control transport/supervisor、OOC/CDC/timing、firmware/DMA 與 physical gates；影片與相干 Range-Doppler 也仍待完成。板卡、部署、RF 與接線操作需當次明確授權；原 P3 DCP 開檔額度為 0。
+SDK008已閉合有限兩框模型的控制、同批數值與cadence門檻。多框/負向案例、長時吞吐量、MAC error fault fence、正式 control transport/supervisor、OOC/CDC/timing、firmware/DMA 與 physical gates仍待；影片與相干 Range-Doppler也未完成。板卡、部署、RF 與接線操作需當次明確授權；原 P3 DCP 開檔額度為 0。
