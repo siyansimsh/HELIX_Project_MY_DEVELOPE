@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T11:27:33.565983+08:00；狀態：**ACTIVE**；generation：`20261115T112733_64931b3b`。
+更新：2026-11-15T12:07:11.130012+08:00；狀態：**ACTIVE**；generation：`20261115T120711_77f5fd47`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：TGP1實際TX readback/seal已綁可重用TCC1組成：16cases/14banks、原28writes/53reads、Host1541105/source941通。接續TCC1 AXI frontend/Host backend/fullSDK continuous；新composition timing/physical/影片/RD待。
+目前目標：TCR1 AXI/Host backend已接原TX設定與TCC1：27instances、profile14/Host5banks、410實際Host交易，Host1551123/source948通。接續同SDK完整continuous與新composition timing，physical/影片/RD仍待。
 
 已完成：
 
@@ -506,6 +506,8 @@
 - TCC1 direct reset preset通26instances/35banks/16reset probes、舊29bank bytes一致；新OOC003/review003確認FDPE PRE只有單輸入LUT1反相ctrl_resetn，LUTAR-1消失。模型1776跨域端點完整/整體WNS+.014ns，Host1531097/source935通；physical reset/continuous全鏈仍待。
 - TCC1 reset preset修正以本機commit 94927a632672eb2baa53b6435253536cd395d0a0保存18檔、無push；source935/Host1531097、26instances/35banks/16probes與mapped LUTAR-1消除封存。接續profile frontend/backend/fullSDK continuous，physical/影片/RD未完成，目標ACTIVE。
 - TGP1沿原TX四個設定/實際slaves readback/seal綁可重用TCC1組成，16cases/14banks/28原writes/53reads通；RX FCG1與舊P3 ARM未混用。Component001與product002 bytes一致，Host1541105/source941通，新composition尚無OOC/timing/fullSDK continuous/physical資格。
+- TGP1 TX profile binding以本機commit 85a20d60a876b2a91f7a947a52a3aa1c1f305a49保存17檔、無push；source941/Host1541105、16cases/14banks封存。下一步TCC1 AXI frontend/Host backend/fullSDK continuous與新composition timing；physical/影片/RD未完成，目標ACTIVE。
+- TCR1/Host元件與原TGP1/TCC1已驗27instances、14profile/5Host banks與410交易；36原writes/77reads。Host1551123/source948通，failed history保持。完整SDK continuous/physical/25ms/RF_STOP/影片/RD未完成。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1752,16 +1754,40 @@
 - results/tx_profile_001/QA.json：PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPONENT；`results/tx_profile_001/QA.json`
 - results/tx_profile_002/RECEIPT.json：PASS；`results/tx_profile_002/RECEIPT.json`
 - results/tx_profile_002/QA.json：PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPOSITION；`results/tx_profile_002/QA.json`
+- results/TX_REGISTER_FINAL_AUDIT_001.json：PASS_HOST_TCR1_AXI_ORIGINAL_TX_TCC1_HOST155；`results/TX_REGISTER_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_155.json：PASS；`results/HOST_NETWORK_TESTS_155.json`
+- results/tx_register_validation_001/full155/RECEIPT.json：PASS；`results/tx_register_validation_001/full155/RECEIPT.json`
+- results/tx_register_validation_001/RUN_INDEX.json：PINNED；`results/tx_register_validation_001/RUN_INDEX.json`
+- results/tx_register_validation_001/QA_BEFORE_GENERAL_REGRESSION_155.json：SEALED_BEFORE_HOST155；`results/tx_register_validation_001/QA_BEFORE_GENERAL_REGRESSION_155.json`
+- results/tx_register_validation_001/focused155/RECEIPT.json：FAILED；`results/tx_register_validation_001/focused155/RECEIPT.json`
+- results/tx_register_validation_001/focused155b/RECEIPT.json：PASS；`results/tx_register_validation_001/focused155b/RECEIPT.json`
+- results/tx_register_validation_001/focused155c/RECEIPT.json：PASS；`results/tx_register_validation_001/focused155c/RECEIPT.json`
+- results/tx_register_validation_001/NEXT_CONTINUOUS_SOURCE_BINDING.json：READ_ONLY_INTEGRATION_AUDIT_NOT_EXECUTED；`results/tx_register_validation_001/NEXT_CONTINUOUS_SOURCE_BINDING.json`
+- results/tx_register_validation_001/FILE_IPC_LATENCY_DIAGNOSTIC_007.json：OBSERVED_LOCAL_FILE_METADATA_NOT_RF_TIMING；`results/tx_register_validation_001/FILE_IPC_LATENCY_DIAGNOSTIC_007.json`
+- results/tx_register_001/RECEIPT.json：FAILED；`results/tx_register_001/RECEIPT.json`
+- results/tx_register_002/RECEIPT.json：FAILED；`results/tx_register_002/RECEIPT.json`
+- results/tx_register_003/RECEIPT.json：PASS；`results/tx_register_003/RECEIPT.json`
+- results/tx_register_003/QA.json：PASS_HOST_TCR1_AXI_ORIGINAL_PROFILE_TCC1_COMPOSITION；`results/tx_register_003/QA.json`
+- results/tx_register_003/HOST_TX_QA.json：PASS_ACTUAL_HOST_TCR1_AXI_TCC1；`results/tx_register_003/HOST_TX_QA.json`
+- results/tx_register_004/RECEIPT.json：STOPPED_BY_REQUEST；`results/tx_register_004/RECEIPT.json`
+- results/tx_register_005/RECEIPT.json：FAILED；`results/tx_register_005/RECEIPT.json`
+- results/tx_register_006/RECEIPT.json：PASS；`results/tx_register_006/RECEIPT.json`
+- results/tx_register_006/QA.json：PASS_HOST_TCR1_AXI_ORIGINAL_PROFILE_TCC1_COMPOSITION；`results/tx_register_006/QA.json`
+- results/tx_register_006/HOST_TX_QA.json：PASS_ACTUAL_HOST_TCR1_AXI_TCC1；`results/tx_register_006/HOST_TX_QA.json`
+- results/tx_register_007/RECEIPT.json：FAILED；`results/tx_register_007/RECEIPT.json`
+- results/tx_register_008/RECEIPT.json：PASS；`results/tx_register_008/RECEIPT.json`
+- results/tx_register_008/QA.json：PASS_HOST_TCR1_AXI_ORIGINAL_PROFILE_TCC1_COMPOSITION；`results/tx_register_008/QA.json`
+- results/tx_register_008/HOST_TX_QA.json：PASS_ACTUAL_HOST_TCR1_AXI_TCC1；`results/tx_register_008/HOST_TX_QA.json`
 
 未完成與限制：
 
-- TCC1仍是抽象CTRL command埠；需AXI frontend與Host backend的coherent staging/submit/frozen44word read/release、fresh context/cookie與durable barriers。TGP1只完成配置窗口與RF profile綁定。
-- 新profiled owner未與同SDK/HSC/MAC→原IFFT/CP/FIR完整continuous合流；需替換legacy ARM/owner、接實際credit/事件/交易ownership，多框同批numeric/cadence。25ms/長時throughput與RF_STOP未驗。
-- 新composition無OOC/mappedCDC/timing；舊+.014ns不能沿用。需正式clock/reset/I-O/PNR與實體reset pulse/recovery/removal/CDC資格，保留警告與原始timing。
+- 新TCR1/profiled TCC1需與同SDK/HSC/MAC→原IFFT/CP/FIR完整continuous合流；替換legacy ARM/owner，接實際credit/事件/交易ownership，多框同批numeric/cadence與長時throughput待。
+- Host backend目前經file IPC/AXI BFM驗元件；需接正式control transport/SoC window與既有supervisor，明確fresh context/nonce/stop/timeout ownership；10秒模擬budget不能授予25ms或RF_STOP。
+- 新composition無OOC/mappedCDC/timing；舊+.014ns不能沿用。需clock/reset/I-O/PNR及physical reset pulse/recovery/removal/CDC資格，保留警告與原始timing。
 - SoC/base/reset/IRQ、BSP/完整firmware、DMA/cache/MMU/GIC未閉合；BOOT與兩MAC aliases UNKNOWN，沿保存query/.gen追查，原P3開檔額度0。
-- 完整TX/RX同批live閉環、真camera/phone、長時RF影片與相干Range-Doppler未驗；整合/physical gates後仍須當次明確授權的板卡/部署/RF/接線驗證。
+- 完整TX/RX同批live閉環、真camera/phone、長時RF影片及相干Range-Doppler未驗；整合/physical gates後仍須當次明確授權的板卡/部署/RF/接線驗證。
 
-下一個安全動作：以已驗TGP1/profiled owner為基礎，實作TCC1 AXI frontend與Host backend：完整request staging/submit、frozen44word read與matching release、fresh epoch/cookie/fault及durable barriers。接同次原slaves配置/TCC1控制，再fullSDK continuous與新composition OOC/CDC/timing；原P3額度0，無板卡/部署/RF。
+下一個安全動作：沿已保存同SDK005有限DSP來源，將TCR1/TGP1/TCC1接進同SDK/HSC/MAC→原IFFT/CP/FIR的完整continuous候選；先核對legacy ARM/owner替換、actual credit/事件及同批多框numeric/cadence，另接正式control transport/supervisor，再新composition OOC/CDC/timing。無板卡/RF/部署；原P3額度0。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

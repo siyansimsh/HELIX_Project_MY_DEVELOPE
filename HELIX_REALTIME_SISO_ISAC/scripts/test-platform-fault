@@ -7,7 +7,7 @@ import sys,argparse
 project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
 from helix_isac.transport.ps_data_mac_validation import run
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
-p.add_argument('--mode',choices=['units','case','extra','admission-units','admission','dma-units','dma','legacy-event-units','legacy-event','mixed','platform-status-units','platform-guard','fault-scheduler','bulk-units','bulk-ooc','bulk-full','ssb-native','ssb-full','ssb-burst-client','ssb-burst','ssb-fault','dma0-native','dma0-wire-lib','dma0-rtl','lbm-native','lbm-ip','lbm-rtl','lbm-sample-units','lbm-samples','tx-chain','tx-chain-analysis','tx-admission-units','tx72-native','tx72-ingress','tx72-dsp','tx72-dsp-analysis','tx-continuous-units','tx-continuous-ooc','tx-continuous-cdc','tx-continuous-cdc-ooc','tx-profile'],default='units');p.add_argument('--case',type=int,choices=range(20),default=0)
+p.add_argument('--mode',choices=['units','case','extra','admission-units','admission','dma-units','dma','legacy-event-units','legacy-event','mixed','platform-status-units','platform-guard','fault-scheduler','bulk-units','bulk-ooc','bulk-full','ssb-native','ssb-full','ssb-burst-client','ssb-burst','ssb-fault','dma0-native','dma0-wire-lib','dma0-rtl','lbm-native','lbm-ip','lbm-rtl','lbm-sample-units','lbm-samples','tx-chain','tx-chain-analysis','tx-admission-units','tx72-native','tx72-ingress','tx72-dsp','tx72-dsp-analysis','tx-continuous-units','tx-continuous-ooc','tx-continuous-cdc','tx-continuous-cdc-ooc','tx-profile','tx-register'],default='units');p.add_argument('--case',type=int,choices=range(20),default=0)
 p.add_argument('--retain-prefix',type=Path)
 p.add_argument('--saved-tx-receipt',type=Path)
 a=p.parse_args()
@@ -30,9 +30,9 @@ if a.mode=='ssb-fault' and a.case not in range(7):p.error('ssb-fault mode accept
 if a.mode in ['tx-continuous-ooc','tx-continuous-cdc-ooc']:
     from helix_isac.transport.tx_continuous_synthesis import run as run_continuous_ooc
     run_continuous_ooc(a.root,entry=Path(__file__),started_ns=started_ns,control=a.mode=='tx-continuous-cdc-ooc')
-elif a.mode=='tx-profile':
-    if a.case!=0:p.error('tx-profile accepts case0')
-    run(a.root,entry=Path(__file__),started_ns=started_ns,mode='tx-profile',case_index=0)
+elif a.mode in ['tx-profile','tx-register']:
+    if a.case!=0:p.error(a.mode+' accepts case0')
+    run(a.root,entry=Path(__file__),started_ns=started_ns,mode=a.mode,case_index=0)
 elif a.mode=='tx72-native':
     from helix_isac.transport.dma0_binding_validation import run as run_tx72
     run_tx72(a.root,entry=Path(__file__),started_ns=started_ns,wire=True,control_handlers=True)

@@ -52,4 +52,4 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 
 後續[reset preset修正](TX_CONTINUOUS_RESET.md)已解除上述LUTAR-1結構警告，26instances／35banks／16reset probes與新OOC/review通、舊29bank bytes保持。事件可在CTRL停鐘時保留，fault level仍需CTRL edge才更新；不授予停鐘期間的立即RF_STOP、實體pulse-width或reset timing資格。Profile binding/fullSDK continuous與原physical gates保持待完成。
 
-[TGP1 profile binding](TX_PROFILE_BINDING.md)已將實際TX OFDM／upsample readback及seal接進可重用TCC1組成，16情境／14banks通。Profile token只代表固定數位register內容，無carrier/BOOT/phase資格；原P3 ARM被拒絕。下一步TCC1 register frontend/Host backend與同SDK完整continuous；新composition不能沿用舊+.014ns或宣稱完整DSP/RF已合格。
+[TGP1 profile binding](TX_PROFILE_BINDING.md)已將實際TX OFDM／upsample readback及seal接進可重用TCC1組成，16情境／14banks通。Profile token只代表固定數位register內容，無carrier/BOOT/phase資格；原P3 ARM被拒絕。[TCR1 AXI/Host backend](TX_REGISTER_CONTROL.md)已由actual Host/file/AXI/原slaves/TCC1驗證27instances、14profile/5Host banks與410交易，Host1551123/1123；下一步同SDK完整continuous與正式control transport/supervisor；新composition不能沿用舊+.014ns或宣稱完整DSP/RF已合格。

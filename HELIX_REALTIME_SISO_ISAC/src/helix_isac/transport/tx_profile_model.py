@@ -30,7 +30,7 @@ def prepare(root,pins,inputs):
     return hdl,sv,libs
 
 
-def analyze(root):
+def analyze(root,*,output_root=None):
     work=root/'work';cases=load(work/'TX_PROFILE_CASES.json');banks=load(work/'TX_PROFILE_BANKS.json')
     assert len(cases)==16 and [r['case']for r in cases]==list(range(16))
     expected_faults=[16,4,2,8,1,128,64,32,32,16,0,1,8,1,4,0]
@@ -53,4 +53,4 @@ def analyze(root):
     assert lookup['normal_arm']['disposition']=='ARM_APPLIED'and lookup['normal_end']['disposition']=='END_APPLIED'
     normal=Bank(tuple(int(s,16)for s in checked(lookup['normal_final']['bank']).read_text().splitlines()));assert normal.stages==(2,2,2,2,2,2)
     for label in ['locked_profile_fault','rf_reset_profile_fault','ctrl_reset_profile_fault','postseal_profile_fault']:assert lookup[label]['disposition']=='FAULT_SNAPSHOT'and lookup[label]['bridge_faults']&4
-    atomic_json(root/'QA.json',dict(status='PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPOSITION',input=descriptor(root/'TX_PROFILE_INPUT.json'),cases=cases,banks=result,profile_token=TOKEN,instances=16,actual_original_tx_slaves=True,actual_vendor_converter=True,actual_tcc1_owner=True,actual_composed_top=True,profile_token_constructed=False,token_scope='fixed TX digital register contents only, not BOOT/carrier/sample-time/phase identity',full_sdk_or_dsp_continuous_qualified=False,physical_or_rf_qualified=False,hardware_accessed=False,rf_operations=0,new_fft_runs=0))
+    atomic_json((output_root or root)/'QA.json',dict(status='PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPOSITION',input=descriptor(root/'TX_PROFILE_INPUT.json'),cases=cases,banks=result,profile_token=TOKEN,instances=16,actual_original_tx_slaves=True,actual_vendor_converter=True,actual_tcc1_owner=True,actual_composed_top=True,profile_token_constructed=False,token_scope='fixed TX digital register contents only, not BOOT/carrier/sample-time/phase identity',full_sdk_or_dsp_continuous_qualified=False,physical_or_rf_qualified=False,hardware_accessed=False,rf_operations=0,new_fft_runs=0))

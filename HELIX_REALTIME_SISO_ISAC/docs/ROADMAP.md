@@ -1,6 +1,8 @@
 # Roadmap 與驗收狀態
 
-目前 [原C／完整FFT／RXR1／單MAC同次閉環](PS_DATA_NATIVE.md)已完成8個fresh HRC/HRE/C/HRT、11,437 PS callbacks／137 targets／一grid／24FCS，三路完成8／4／12正確；C控制與FFT資料重疊。下一步完整legacy engines、aggregate faults/IRQ、新top OOC/CDC、正式SoC map/reset/USER政策、realBSP／完整韌體及physical PNR；實體DMA、continuous RF／長時／25ms仍未驗收。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
+最新：[TCR1 AXI／Host控制](TX_REGISTER_CONTROL.md)完成actual Host→file IPC→AXI→原TX設定/TCC1，27instances、14profile/5Host banks與410交易；Host1551123/1123、source948。下一步同SDK/HSC/MAC→原IFFT/CP/FIR的完整continuous合流、正式control transport/supervisor及新composition OOC/CDC/timing；25ms、firmware/DMA、實板影片/RD仍待。以[精簡現況](CURRENT_STATUS.md)為準，下列保留各階段歷史。
+
+先前 [原C／完整FFT／RXR1／單MAC同次閉環](PS_DATA_NATIVE.md)已完成8個fresh HRC/HRE/C/HRT、11,437 PS callbacks／137 targets／一grid／24FCS，三路完成8／4／12正確；C控制與FFT資料重疊。下一步完整legacy engines、aggregate faults/IRQ、新top OOC/CDC、正式SoC map/reset/USER政策、realBSP／完整韌體及physical PNR；實體DMA、continuous RF／長時／25ms仍未驗收。現況以 [CURRENT_STATUS](CURRENT_STATUS.md)為準；下列為歷史階段收據。
 
 先前 [Lifetime observed assembly](LIFETIME_OBSERVED_ASSEMBLY.md)已完成新gate/scoped model WNS+1.292與六wrapper案例；當時saved HRE/AXM缺口由上述階段補上。
 

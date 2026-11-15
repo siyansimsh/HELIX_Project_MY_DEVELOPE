@@ -3645,3 +3645,57 @@
 2026-11-15T11:20:38.651125+08:00 [20261115T112038_5775cd7f] ACTIVE：TCC1 direct reset preset修正通26instances/35banks/16probes，舊29banks byte一致；新OOC/review消除LUTAR-1、scoped模型WNS+.014ns，Host1531097通。接續profile frontend/backend與同SDK完整continuous；physical/影片/RD待。；驗證索引 1230 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T112038_5775cd7f/CHECKPOINT.json
 
 2026-11-15T11:27:33.565983+08:00 [20261115T112733_64931b3b] ACTIVE：TGP1實際TX readback/seal已綁可重用TCC1組成：16cases/14banks、原28writes/53reads、Host1541105/source941通。接續TCC1 AXI frontend/Host backend/fullSDK continuous；新composition timing/physical/影片/RD待。；驗證索引 1243 筆，新增/變更 13、移除 0。完整清單：../state/generations/20261115T112733_64931b3b/CHECKPOINT.json；results/TX_PROFILE_FINAL_AUDIT_001.json=PASS_TX_ORIGINAL_READBACK_PROFILED_TCC1_COMPOSITION_HOST154；results/HOST_NETWORK_TESTS_154.json=PASS；results/tx_profile_validation_001/full154/RECEIPT.json=PASS；results/tx_profile_validation_001/RUN_INDEX.json=PINNED；results/tx_profile_validation_001/PROFILE_SOURCE_AUDIT_001.json=PINNED_TX_DIGITAL_PROFILE_NOT_RX_FCG1；results/tx_profile_validation_001/TEST_ONLY_SOURCE_EXTENSION_001.json=ONLY_TEST_FILE_ADDED_AFTER_TERMINAL_RTL_PASS；results/tx_profile_validation_001/COMPONENT_TO_PRODUCT_002.json=NEW_REUSABLE_COMPOSITION_REQUIRES_FRESH_EXECUTION；results/tx_profile_validation_001/COMPOSITION_COMPARISON_002.json=PASS_IDENTICAL16_CASES14_BANKS_REUSABLE_COMPOSITION；其餘 5 筆見本世代 checkpoint
+
+2026-11-15T11:27:34.403003+08:00 [20261115T112734_40a392b8] ACTIVE：TGP1實際TX readback/seal已綁可重用TCC1組成：16cases/14banks、原28writes/53reads、Host1541105/source941通。接續TCC1 AXI frontend/Host backend/fullSDK continuous；新composition timing/physical/影片/RD待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T112734_40a392b8/CHECKPOINT.json
+
+2026-11-15T11:47:36.365487+08:00 [20261115T114736_4b57ad30] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114736_4b57ad30/CHECKPOINT.json
+
+2026-11-15T11:47:37.228334+08:00 [20261115T114737_c944cc97] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114737_c944cc97/CHECKPOINT.json
+
+2026-11-15T11:47:51.667506+08:00 [20261115T114751_43c93a86] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114751_43c93a86/CHECKPOINT.json
+
+2026-11-15T11:47:52.472409+08:00 [20261115T114752_87123d60] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114752_87123d60/CHECKPOINT.json
+
+2026-11-15T11:48:05.204004+08:00 [20261115T114805_660ce4af] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114805_660ce4af/CHECKPOINT.json
+
+2026-11-15T11:48:19.671809+08:00 [20261115T114819_04223497] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114819_04223497/CHECKPOINT.json
+
+2026-11-15T11:48:20.468007+08:00 [20261115T114820_ac9573e3] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114820_ac9573e3/CHECKPOINT.json
+
+2026-11-15T11:48:35.228032+08:00 [20261115T114835_1e5febe7] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114835_1e5febe7/CHECKPOINT.json
+
+2026-11-15T11:49:53.752979+08:00 [20261115T114953_2575c7b2] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114953_2575c7b2/CHECKPOINT.json
+
+2026-11-15T11:49:54.512229+08:00 [20261115T114954_ec06c237] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T114954_ec06c237/CHECKPOINT.json
+
+2026-11-15T11:51:03.819958+08:00 [20261115T115103_fa3b7fbe] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T115103_fa3b7fbe/CHECKPOINT.json
+
+2026-11-15T11:57:38.622387+08:00 [20261115T115738_bbb6efd3] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T115738_bbb6efd3/CHECKPOINT.json
+
+2026-11-15T11:57:39.369529+08:00 [20261115T115739_eef9b4a3] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T115739_eef9b4a3/CHECKPOINT.json
+
+2026-11-15T11:57:48.883533+08:00 [20261115T115748_5c560d8e] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T115748_5c560d8e/CHECKPOINT.json
+
+2026-11-15T11:58:28.057423+08:00 [20261115T115828_831c4aac] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T115828_831c4aac/CHECKPOINT.json
+
+2026-11-15T11:58:30.059810+08:00 [20261115T115830_9fdf1855] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T115830_9fdf1855/CHECKPOINT.json
+
+2026-11-15T11:59:43.611592+08:00 [20261115T115943_f588330a] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T115943_f588330a/CHECKPOINT.json
+
+2026-11-15T12:00:20.414781+08:00 [20261115T120020_990f09d4] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120020_990f09d4/CHECKPOINT.json
+
+2026-11-15T12:00:22.741257+08:00 [20261115T120022_b37346d2] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120022_b37346d2/CHECKPOINT.json
+
+2026-11-15T12:01:20.781125+08:00 [20261115T120120_b2356b88] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120120_b2356b88/CHECKPOINT.json
+
+2026-11-15T12:02:11.218635+08:00 [20261115T120211_92dcfd50] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120211_92dcfd50/CHECKPOINT.json
+
+2026-11-15T12:02:11.975144+08:00 [20261115T120211_e40cbe6c] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120211_e40cbe6c/CHECKPOINT.json
+
+2026-11-15T12:04:00.981862+08:00 [20261115T120400_c0ba0313] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120400_c0ba0313/CHECKPOINT.json
+
+2026-11-15T12:04:31.143737+08:00 [20261115T120431_56a7a5e6] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120431_56a7a5e6/CHECKPOINT.json
+
+2026-11-15T12:04:32.012887+08:00 [20261115T120432_32d85437] ACTIVE：TCR1 coherent staging/submit/frozen44word/release與Host backend開發中；Host fault14通，接續actual AXI/原TX slaves/TCC1驗證。完整continuous/影片/RD仍待。；驗證索引 1243 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T120432_32d85437/CHECKPOINT.json
+
+2026-11-15T12:07:11.130012+08:00 [20261115T120711_77f5fd47] ACTIVE：TCR1 AXI/Host backend已接原TX設定與TCC1：27instances、profile14/Host5banks、410實際Host交易，Host1551123/source948通。接續同SDK完整continuous與新composition timing，physical/影片/RD仍待。；驗證索引 1267 筆，新增/變更 24、移除 0。完整清單：../state/generations/20261115T120711_77f5fd47/CHECKPOINT.json；results/TX_REGISTER_FINAL_AUDIT_001.json=PASS_HOST_TCR1_AXI_ORIGINAL_TX_TCC1_HOST155；results/HOST_NETWORK_TESTS_155.json=PASS；results/tx_register_validation_001/full155/RECEIPT.json=PASS；results/tx_register_validation_001/RUN_INDEX.json=PINNED；results/tx_register_validation_001/QA_BEFORE_GENERAL_REGRESSION_155.json=SEALED_BEFORE_HOST155；results/tx_register_validation_001/focused155/RECEIPT.json=FAILED；results/tx_register_validation_001/focused155b/RECEIPT.json=PASS；results/tx_register_validation_001/focused155c/RECEIPT.json=PASS；其餘 16 筆見本世代 checkpoint
