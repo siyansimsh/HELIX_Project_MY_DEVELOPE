@@ -81,11 +81,11 @@ module rx72_context_mac_path_candidate #(
  wire [31:0] source_faults=base_source_faults | (context_faults!=0 ? 32'h10000000:32'd0);
  wire [511:0] frozen_context;
  wire [31:0] context_latched_faults,context_upstream_faults,context_pending_cycles;
- rx_window_context_guard association(
+ rx_window_context_held association(
   .clk(rf_clk),.resetn(axis_resetn),.rf_resetn(rf_resetn),.global_start(global_start),
   .source_window(window_source),.source_active(core_input_active),.output_active(tap_active),
   .all_source_sof(event_fire && event_sof),.input_context(source_context),.upstream_faults(base_source_faults),
-  .enqueue_accepted(context_enqueue),.retire_accepted(context_retire),.source_context(frozen_context),
+  .enqueue_accepted(context_enqueue),.retire_accepted(context_retire),.held_context(frozen_context),
   .source_token_ordinal(context_token_ordinal),.source_faults(context_faults),
   .faults(context_latched_faults),.upstream_faults_latched(context_upstream_faults),
   .observed_windows(context_windows),.observed_source_starts(context_source_starts),
