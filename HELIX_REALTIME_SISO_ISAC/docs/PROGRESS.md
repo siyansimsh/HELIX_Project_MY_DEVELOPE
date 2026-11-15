@@ -3497,3 +3497,45 @@
 2026-11-15T09:30:43.577233+08:00 [20261115T093043_d7ac0582] ACTIVE：同SDK完整TX DSP005、同批數值與Host1481060/1060及source918已本機commit保存。接續實作無間隙continuous RTL owner/credit/epoch與負向模型驗證，SoC/firmware/physical/RF仍待。；驗證索引 1140 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T093043_d7ac0582/CHECKPOINT.json
 
 2026-11-15T09:36:18.326296+08:00 [20261115T093618_9e35210d] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 22、移除 0。完整清單：../state/generations/20261115T093618_9e35210d/CHECKPOINT.json；TCC1 final evidence audit=PASS_EVIDENCE_AUDIT_FUNCTIONAL_COMPONENT_TIMING_OPEN；TCC1 run index=PINNED；Host149 current924 full1067=PASS；Host149 owned execution=PASS；TCC1 tx_continuous_units attempt001=PASS；TCC1 tx_continuous_units attempt002=PASS；TCC1 tx_continuous_units attempt003=PASS；TCC1 tx_continuous_saved attempt001=FAILED；其餘 14 筆見本世代 checkpoint
+
+2026-11-15T09:36:19.231171+08:00 [20261115T093619_774dc468] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T093619_774dc468/CHECKPOINT.json
+
+2026-11-15T09:43:11.102731+08:00 [20261115T094311_fbc58b24] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094311_fbc58b24/CHECKPOINT.json
+
+2026-11-15T09:43:24.974783+08:00 [20261115T094324_e5134deb] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094324_e5134deb/CHECKPOINT.json
+
+2026-11-15T09:43:25.704834+08:00 [20261115T094325_387bab01] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094325_387bab01/CHECKPOINT.json
+
+2026-11-15T09:44:05.235958+08:00 [20261115T094405_98edb92b] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094405_98edb92b/CHECKPOINT.json
+
+2026-11-15T09:44:12.583920+08:00 [20261115T094412_e3cea6a6] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094412_e3cea6a6/CHECKPOINT.json
+
+2026-11-15T09:44:13.355761+08:00 [20261115T094413_1ed57e9a] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094413_1ed57e9a/CHECKPOINT.json
+
+2026-11-15T09:44:47.202657+08:00 [20261115T094447_1dda0348] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094447_1dda0348/CHECKPOINT.json
+
+2026-11-15T09:45:00.435438+08:00 [20261115T094500_c3c9f3ab] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094500_c3c9f3ab/CHECKPOINT.json
+
+2026-11-15T09:45:01.185688+08:00 [20261115T094501_7e286ed1] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094501_7e286ed1/CHECKPOINT.json
+
+2026-11-15T09:45:35.950339+08:00 [20261115T094535_9f4a2fb6] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094535_9f4a2fb6/CHECKPOINT.json
+
+2026-11-15T09:45:50.639397+08:00 [20261115T094550_ca2ee049] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094550_ca2ee049/CHECKPOINT.json
+
+2026-11-15T09:45:51.361500+08:00 [20261115T094551_1fc64845] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094551_1fc64845/CHECKPOINT.json
+
+2026-11-15T09:46:38.788840+08:00 [20261115T094638_ea6fbec6] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094638_ea6fbec6/CHECKPOINT.json
+
+2026-11-15T09:46:54.366017+08:00 [20261115T094654_74b9507d] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094654_74b9507d/CHECKPOINT.json
+
+2026-11-15T09:46:55.104296+08:00 [20261115T094655_32af30ef] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094655_32af30ef/CHECKPOINT.json
+
+2026-11-15T09:47:34.103747+08:00 [20261115T094734_851f5f94] ACTIVE：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。；驗證索引 1162 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094734_851f5f94/CHECKPOINT.json
+
+2026-11-15T09:47:57.555700+08:00 [20261115T094757_969c1625] ACTIVE：TCC1小容量ledger版已通35units/七saved variants及31-port新舊lockstep（644＋724899edges）；新版OOC002量測中，4.069ns門檻不變，尚無physical資格。；驗證索引 1169 筆，新增/變更 7、移除 0。完整清單：../state/generations/20261115T094757_969c1625/CHECKPOINT.json；results/tx_continuous_units_004/RECEIPT.json=PASS；results/tx_continuous_lockstep_units_001/RECEIPT.json=FAILED；results/tx_continuous_lockstep_units_002/RECEIPT.json=PASS；results/tx_continuous_saved_005/RECEIPT.json=PASS；results/tx_continuous_lockstep_saved_001/RECEIPT.json=PASS；results/tx_continuous_timing_001/INVARIANT_MAP_001.json=ALGEBRAIC_STAGE_DIFFERENCES_WITH_EXECUTED_LOCKSTEP_NOT_FORMAL_EQUIVALENCE；results/tx_continuous_timing_001/LOCKSTEP_DECLARATION_FAILURE_001.json=FAILED_GENERATED_COMPARATOR_DECLARATION_ORDER_NO_SIMULATION
+
+2026-11-15T09:48:23.759560+08:00 [20261115T094823_dd273916] ACTIVE：TCC1小容量ledger版已通35units/七saved variants及31-port新舊lockstep（644＋724899edges）；新版OOC002量測中，4.069ns門檻不變，尚無physical資格。；驗證索引 1169 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094823_dd273916/CHECKPOINT.json
+
+2026-11-15T09:48:24.488271+08:00 [20261115T094824_39395f47] ACTIVE：TCC1小容量ledger版已通35units/七saved variants及31-port新舊lockstep（644＋724899edges）；新版OOC002量測中，4.069ns門檻不變，尚無physical資格。；驗證索引 1169 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094824_39395f47/CHECKPOINT.json
+
+2026-11-15T09:54:39.592888+08:00 [20261115T095439_0133c600] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 12、移除 0。完整清單：../state/generations/20261115T095439_0133c600/CHECKPOINT.json；results/TX_CONTINUOUS_TIMING_FINAL_AUDIT_001.json=PASS_CURRENT_TCC1_SYNTH_TIMING_AND_31_PORT_LOCKSTEP_HOST150；results/tx_continuous_timing_001/RUN_INDEX.json=PINNED；results/tx_continuous_timing_001/TIMING_COMPARISON_001.json=PASS_SAME_4P069NS_OOC_SYNTH_TIMING_WITH_LOCKSTEP_SCOPE；results/tx_continuous_timing_001/QA_BEFORE_GENERAL_REGRESSION_150.json=SEALED_CURRENT_TCC1_TIMING_AND_LOCKSTEP_BEFORE_HOST150；results/HOST_NETWORK_TESTS_150.json=PASS；results/tx_continuous_timing_001/full150/RECEIPT.json=PASS；results/tx_continuous_units_004/QA.json=PASS_TCC1_35_RF_DOMAIN_OWNER_UNIT_CASES；results/tx_continuous_lockstep_units_002/QA.json=PASS_TCC1_ALL_PORT_LOCKSTEP_35_UNITS；其餘 4 筆見本世代 checkpoint

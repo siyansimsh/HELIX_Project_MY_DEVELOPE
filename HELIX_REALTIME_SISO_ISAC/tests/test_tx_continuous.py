@@ -78,5 +78,21 @@ class ContinuousOwnerTests(unittest.TestCase):
         self.assertFalse(q['place_route_run']);self.assertFalse(q['physical_or_rf_qualified'])
         self.assertFalse(q['coherent_cdc_qualified']);self.assertFalse(r['original_p3_opened'])
 
+    def test_optimized_owner_preserves_all_31_ports_in_lockstep(self):
+        for name in ['ACCEPTED_LOCKSTEP_UNITS.json','ACCEPTED_LOCKSTEP_SAVED.json']:
+            binding=load(PROJECT/'results/tx_continuous_timing_001'/name)
+            r=load(checked(binding['receipt']));q=load(checked(r['qa']))
+            self.assertEqual(r['status'],'PASS');self.assertEqual(q['compared_outputs'],31)
+            self.assertGreater(q['compared_edges'],100)
+            setup=load(checked(q['lockstep']));self.assertFalse(setup['any_cases_skipped'])
+            self.assertEqual(setup['output_count'],31)
+            before=checked(setup['reference']).read_text()
+            renamed=checked(setup['renamed_reference']).read_text()
+            self.assertEqual(renamed.replace('module helix_tx_continuous_owner_before_timing #(',
+                                            'module helix_tx_continuous_owner #(',1),before)
+            pins=[pin for pin in r['compile_inputs']if pin['path'].endswith('/rtl/helix_tx_continuous_owner.sv')]
+            self.assertEqual(len(pins),1)
+            self.assertEqual(checked(pins[0]).read_bytes(),(PROJECT/'src/helix_isac/transport/rtl/helix_tx_continuous_owner.sv').read_bytes())
+
 
 if __name__=='__main__':unittest.main()

@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T09:36:18.326296+08:00；狀態：**ACTIVE**；generation：`20261115T093618_9e35210d`。
+更新：2026-11-15T09:54:39.592888+08:00；狀態：**ACTIVE**；generation：`20261115T095439_0133c600`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：TCC1 RF-domain continuous owner已通35units/20frames、七保存模型variants與Host1491067/1067，source924；OOC mapping成功但4.069ns WNS−3.478ns，先優化timing，再接CDC/同SDK完整鏈。
+目前目標：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。
 
 已完成：
 
@@ -496,6 +496,8 @@
 - 同SDK完整TX DSP階段最終audit通過9208個pins；source918、Host1481060及四個FAILED roots保存，準備精確白名單本機commit。
 - 同SDK完整TX DSP階段以本機commit f0a67da6d357ed4c0a62eb04d5a08a362b4b5a9c保存16檔，9208pins final audit與Host1481060通，無push；continuous/firmware/physical/RF尚未合格。
 - TCC1實作actual-first-word兩credit、wide nonce/epoch/sequence、ordered grid/CP/DAC、fatal/cancel/reset；35units及七saved-model variants與Host1491067通。OOC blackbox0但4.069ns WNS−3.478ns，timing仍OPEN；保存原失敗與修正前PASS範圍，非fullSDK continuous/physical。
+- TCC1本機commit bf31efc4cd592be3e1bc0b62458fe3663afdae77保存17檔、無push；35units/七saved-model variants/Host1491067與source924封存。OOC WNS−3.478ns維持OPEN，接續RF控制路徑timing優化，目標ACTIVE。
+- TCC1 timing優化保留64-bit身份/契約，35units/七saved-model variants及644＋724899edges的31-port新舊lockstep通；同4.069ns synthesis WNS−3.478→+0.307ns、Host1501068通。原負timing與fixture FAILED、原publication preimages保存，非PNR/fullSDK continuous/physical。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1661,16 +1663,35 @@
 - Current TCC1 QA tx_continuous_units_003：PASS_TCC1_35_RF_DOMAIN_OWNER_UNIT_CASES；`results/tx_continuous_units_003/QA.json`
 - Current TCC1 QA tx_continuous_saved_004：PASS_TCC1_DEFAULT_LENGTH_SAVED_MODEL_SEVEN_VARIANTS；`results/tx_continuous_saved_004/QA.json`
 - Current TCC1 QA tx_continuous_ooc_001：MAPPED_TCC1_RF_CORE_OOC_SYNTH_ONLY；`results/tx_continuous_ooc_001/QA.json`
+- results/tx_continuous_units_004/RECEIPT.json：PASS；`results/tx_continuous_units_004/RECEIPT.json`
+- results/tx_continuous_lockstep_units_001/RECEIPT.json：FAILED；`results/tx_continuous_lockstep_units_001/RECEIPT.json`
+- results/tx_continuous_lockstep_units_002/RECEIPT.json：PASS；`results/tx_continuous_lockstep_units_002/RECEIPT.json`
+- results/tx_continuous_saved_005/RECEIPT.json：PASS；`results/tx_continuous_saved_005/RECEIPT.json`
+- results/tx_continuous_lockstep_saved_001/RECEIPT.json：PASS；`results/tx_continuous_lockstep_saved_001/RECEIPT.json`
+- results/tx_continuous_timing_001/INVARIANT_MAP_001.json：ALGEBRAIC_STAGE_DIFFERENCES_WITH_EXECUTED_LOCKSTEP_NOT_FORMAL_EQUIVALENCE；`results/tx_continuous_timing_001/INVARIANT_MAP_001.json`
+- results/tx_continuous_timing_001/LOCKSTEP_DECLARATION_FAILURE_001.json：FAILED_GENERATED_COMPARATOR_DECLARATION_ORDER_NO_SIMULATION；`results/tx_continuous_timing_001/LOCKSTEP_DECLARATION_FAILURE_001.json`
+- results/TX_CONTINUOUS_TIMING_FINAL_AUDIT_001.json：PASS_CURRENT_TCC1_SYNTH_TIMING_AND_31_PORT_LOCKSTEP_HOST150；`results/TX_CONTINUOUS_TIMING_FINAL_AUDIT_001.json`
+- results/tx_continuous_timing_001/RUN_INDEX.json：PINNED；`results/tx_continuous_timing_001/RUN_INDEX.json`
+- results/tx_continuous_timing_001/TIMING_COMPARISON_001.json：PASS_SAME_4P069NS_OOC_SYNTH_TIMING_WITH_LOCKSTEP_SCOPE；`results/tx_continuous_timing_001/TIMING_COMPARISON_001.json`
+- results/tx_continuous_timing_001/QA_BEFORE_GENERAL_REGRESSION_150.json：SEALED_CURRENT_TCC1_TIMING_AND_LOCKSTEP_BEFORE_HOST150；`results/tx_continuous_timing_001/QA_BEFORE_GENERAL_REGRESSION_150.json`
+- results/HOST_NETWORK_TESTS_150.json：PASS；`results/HOST_NETWORK_TESTS_150.json`
+- results/tx_continuous_timing_001/full150/RECEIPT.json：PASS；`results/tx_continuous_timing_001/full150/RECEIPT.json`
+- results/tx_continuous_units_004/QA.json：PASS_TCC1_35_RF_DOMAIN_OWNER_UNIT_CASES；`results/tx_continuous_units_004/QA.json`
+- results/tx_continuous_lockstep_units_002/QA.json：PASS_TCC1_ALL_PORT_LOCKSTEP_35_UNITS；`results/tx_continuous_lockstep_units_002/QA.json`
+- results/tx_continuous_saved_005/QA.json：PASS_TCC1_DEFAULT_LENGTH_SAVED_MODEL_SEVEN_VARIANTS；`results/tx_continuous_saved_005/QA.json`
+- results/tx_continuous_lockstep_saved_001/QA.json：PASS_TCC1_ALL_PORT_LOCKSTEP_SAVED_MODEL；`results/tx_continuous_lockstep_saved_001/QA.json`
+- results/tx_continuous_ooc_002/RECEIPT.json：PASS；`results/tx_continuous_ooc_002/RECEIPT.json`
+- results/tx_continuous_ooc_002/QA.json：MAPPED_TCC1_RF_CORE_OOC_SYNTH_ONLY；`results/tx_continuous_ooc_002/QA.json`
 
 未完成與限制：
 
-- TCC1 4.069ns OOC synthesis WNS−3.478ns、739個setup failing endpoints；最差completed_reg[4]/C→fault_sequence_reg[0]/R，data path7.430ns。先優化RF控制熱路徑，不能放寬clock或用false path隱藏。
-- TCC1僅RF-domain控制與輸出；coherent command/status CDC、stale snapshot、固定profile新版ARM與可審核register backend尚未接上，不能直接接非同步AXI bits。
-- 新owner未與同SDK/HSC/MAC→原IFFT/CP/FIR合流；需多框同批資料/數值與Host依actual credit送整grid。Ingress fence/cancel不是RF_STOP，25ms/長時throughput未驗。
-- SoC/base/reset/IRQ、BSP/完整firmware、DMA/cache/MMU/GIC、physical I/O/PNR/timing及BOOT身份未閉合。兩MAC aliases UNKNOWN、原DCP開檔額度0。
-- 完整TX/RX同批live閉環、真camera/phone、長時RF影片及相干Range-Doppler仍未驗；新板卡/部署/RF/接線須當次明確授權。
+- TCC1的coherent command/status CDC、frozen status與stale snapshot/epoch處理尚未接上。現有arm/end/cancel控制埠屬RF domain，不能直接接非同步AXI bits；先核對可重用snapshot/command實作及完整fault/aborted欄位。
+- 新owner未與同SDK/HSC/MAC→原IFFT/CP/FIR合流；需固定profile新版ARM/backend、Host依actual credit送整grid、多框同批資料/數值。Ingress fence/cancel不是RF_STOP，25ms/長時throughput未驗。
+- SoC/base/reset/IRQ、BSP/完整firmware與DMA/cache/MMU/GIC尚未閉合；模型register map不等於實板MMIO，當前BOOT身份UNKNOWN。
+- 本RF core僅4.069ns OOC synthesis timing通，PNR/實際clock/reset/CDC/I-O及整板timing未驗。兩MAC aliases UNKNOWN，只能沿保存query/.gen追查，原DCP開檔額度0。
+- 完整TX/RX同批live閉環、真camera/phone、長時RF影片與相干Range-Doppler未驗；新板卡/部署/RF/接線須當次明確授權。
 
-下一個安全動作：依tx_continuous_ooc_001/TIMING.rpt與924來源定位completed→fault_sequence熱路徑，優先將兩credit容量/合法stage判定移出64-bit全鏈運算或預計算，保留first-fault/qualified counters與35cases/七saved variants。用新root驗新版RTL及4.069ns OOC，不以false path/慢clock放寬；再補CDC與同SDK完整continuous。無P3重開、板卡、部署或RF。
+下一個安全動作：核對已qualified TCC1控制/狀態埠與既有snapshot/command CDC來源，實作coherent request/ACK及frozen bank，完整保留nonce/epoch/各stage64-bit counters/fault與aborted context；驗停鐘、reset、stale cookie/epoch、cancel，不把ACK當RF_STOP。再補固定profile ARM/backend與同SDK完整continuous，新root、保留原收據。無P3重開/板卡/部署/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

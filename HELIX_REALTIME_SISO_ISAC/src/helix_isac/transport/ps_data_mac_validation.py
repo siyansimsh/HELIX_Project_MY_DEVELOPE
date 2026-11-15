@@ -150,11 +150,16 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         owner.archive(source);(root/'work').mkdir();archive=root/'source_archive';vhdl=[];sv=[];libraries=[];include=[];vhdl_groups=[];sv_groups=[]
         for name in ['xvhdl','xvlog','xelab','xsim']:pins.extend([descriptor(tool/'bin'/name),descriptor(tool/'bin/unwrapped/lnx64.o'/name)])
         if mode=='tx-continuous-units':
-            top='tx_continuous_saved_tb' if case_index==1 else 'tx_continuous_tb'
+            saved_continuous=case_index in [1,3]
+            top='tx_continuous_saved_tb' if saved_continuous else 'tx_continuous_tb'
             sv=[archive/'src/helix_isac/transport/rtl/helix_tx_continuous_owner.sv',archive/'tests/rtl'/(top+'.sv')]
-            if case_index==1:
+            if saved_continuous:
                 from .tx_continuous_model import prepare_saved as prepare_continuous_saved
                 prepare_continuous_saved(root,pins,inputs);include.extend(['-i',str(root/'work')])
+            if case_index in [2,3]:
+                from .tx_continuous_model import prepare_lockstep
+                top,reference,fixture=prepare_lockstep(root,pins,inputs,saved=saved_continuous)
+                sv=[sv[0],reference,fixture]
         elif mode=='tx-admission-units':
             sv=[archive/'src/helix_isac/transport/rtl/helix_p3_grid_admission.sv',archive/'tests/rtl/tx_admission_tb.sv'];top='tx_admission_tb'
         elif mode=='tx-chain':
@@ -343,8 +348,9 @@ def run(root,*,entry,started_ns,mode,case_index=0):
         marker='RESULT PASS '+top
         assert marker in (root/'simulate/stdout').read_text()
         if mode=='tx-continuous-units':
-            from .tx_continuous_model import analyze_units as analyze_continuous_units,analyze_saved as analyze_continuous_saved
-            (analyze_continuous_saved if case_index==1 else analyze_continuous_units)(root)
+            from .tx_continuous_model import analyze_units as analyze_continuous_units,analyze_saved as analyze_continuous_saved,analyze_lockstep
+            if case_index in [2,3]:analyze_lockstep(root,saved=case_index==3)
+            else:(analyze_continuous_saved if case_index==1 else analyze_continuous_units)(root)
         elif mode=='tx-admission-units':
             qa=load(root/'work/TX_ADMISSION_FINAL.json');assert len(qa)==6 and all(value==1 for value in qa.values())
             atomic_json(root/'QA.json',dict(status='PASS_SIX_P3_GRID_ADMISSION_MODEL_CASES',cases=qa,hardware_accessed=False,physical_or_rf_qualified=False))
@@ -453,8 +459,8 @@ def run(root,*,entry,started_ns,mode,case_index=0):
             new_ip_generation_runs=0,new_synthesis_runs=0,new_cb_tb_crc_evaluations=0,original_p3_opened=False,
             hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
         if not failure:
-            publication='tx_continuous_validation_001' if mode=='tx-continuous-units' else 'tx72_dsp_validation_001' if mode=='tx72-dsp' else 'tx72_sdk_validation_001' if mode=='tx72-ingress' else 'tx_chain_validation_001' if mode in ['tx-chain','tx-admission-units'] else 'lbm_samples_validation_001' if mode in ['lbm-sample-units','lbm-samples','tx72-ingress','tx72-dsp'] else 'lbm_rtl_validation_001' if mode=='lbm-rtl' else 'dma0_rtl_validation_001' if mode=='dma0-rtl' else 'ssb_fault_validation_001' if mode=='ssb-fault' else 'ssb_burst_validation_001' if mode=='ssb-burst' else 'ssb_session_validation_001' if mode=='ssb-full' else 'ps_bulk_full_validation_001' if mode=='bulk-full' else 'ps_bulk_validation_001' if mode=='bulk-units' else 'fault_scheduler_validation_001' if mode=='fault-scheduler' else 'platform_guard_validation_001' if mode in ['platform-status-units','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples','tx72-ingress','tx72-dsp'] else 'mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001'
-            name='ACCEPTED_SAVED.json' if mode=='tx-continuous-units' and case_index==1 else f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples','tx72-ingress','tx72-dsp'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units','platform-status-units','bulk-units','lbm-sample-units','tx-chain','tx-admission-units','tx-continuous-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
+            publication='tx_continuous_timing_001' if mode=='tx-continuous-units' and case_index in [2,3] else 'tx_continuous_validation_001' if mode=='tx-continuous-units' else 'tx72_dsp_validation_001' if mode=='tx72-dsp' else 'tx72_sdk_validation_001' if mode=='tx72-ingress' else 'tx_chain_validation_001' if mode in ['tx-chain','tx-admission-units'] else 'lbm_samples_validation_001' if mode in ['lbm-sample-units','lbm-samples','tx72-ingress','tx72-dsp'] else 'lbm_rtl_validation_001' if mode=='lbm-rtl' else 'dma0_rtl_validation_001' if mode=='dma0-rtl' else 'ssb_fault_validation_001' if mode=='ssb-fault' else 'ssb_burst_validation_001' if mode=='ssb-burst' else 'ssb_session_validation_001' if mode=='ssb-full' else 'ps_bulk_full_validation_001' if mode=='bulk-full' else 'ps_bulk_validation_001' if mode=='bulk-units' else 'fault_scheduler_validation_001' if mode=='fault-scheduler' else 'platform_guard_validation_001' if mode in ['platform-status-units','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples','tx72-ingress','tx72-dsp'] else 'mixed_supervisor_validation_001' if mode=='mixed' else 'legacy_completion_validation_001' if mode in ['legacy-event-units','legacy-event'] else 'ps_dma_bridge_validation_001' if mode in ['dma-units','dma'] else 'frame_admission_validation_001' if mode in ['admission-units','admission'] else 'platform_protocol_validation_001' if mode=='fault-extra' else 'ps_fault_validation_001' if mode in ['fault','fault-units'] else 'ps_legacy_stream_validation_001' if mode=='legacy' else 'ps_data_native_validation_001'
+            name=('ACCEPTED_LOCKSTEP_SAVED.json' if case_index==3 else 'ACCEPTED_LOCKSTEP_UNITS.json') if mode=='tx-continuous-units' and case_index in [2,3] else 'ACCEPTED_SAVED.json' if mode=='tx-continuous-units' and case_index==1 else f'ACCEPTED_CASE_{case_index}.json' if mode in ['fault','fault-extra','admission','platform-guard','fault-scheduler','bulk-full','ssb-full','ssb-burst','ssb-fault','dma0-rtl','lbm-rtl','lbm-samples','tx72-ingress','tx72-dsp'] else 'ACCEPTED_UNITS.json' if mode in ['fault-units','admission-units','dma-units','legacy-event-units','platform-status-units','bulk-units','lbm-sample-units','tx-chain','tx-admission-units','tx-continuous-units'] else 'ACCEPTED_OWNER.json' if mode=='owner' else 'ACCEPTED_PROBE.json' if mode=='probe' else 'ACCEPTED_MIXED.json' if mode=='mixed' else 'ACCEPTED_LWE.json' if mode=='legacy-event' else 'ACCEPTED_DMA.json' if mode=='dma' else 'ACCEPTED_MODEL.json'
             atomic_json(PROJECT/'results'/publication/name,dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)
         from ..cli import save_current

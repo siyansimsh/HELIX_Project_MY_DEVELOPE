@@ -1,6 +1,7 @@
 """TCC1 component validation; no physical MMIO or full-chain qualification."""
 from ..storage import PROJECT,load,checked,descriptor,atomic_json,atomic_bytes
 import json
+import re
 
 
 def analyze_units(root):
@@ -91,3 +92,65 @@ def analyze_saved(root):
         new_ifft_cp_fir_runs=0,original_p3_failed_result_unchanged=True,
         full_same_sdk_continuous_qualified=False,coherent_cdc_qualified=False,
         physical_or_rf_qualified=False,hardware_accessed=False,rf_operations=0))
+
+
+def prepare_lockstep(root,pins,inputs,*,saved):
+    """Compare all ports to the sealed pre-optimization RTL on the same clocks."""
+    baseline=PROJECT/'results/tx_continuous_timing_001/BASELINE.json'
+    before=load(baseline)['reference_owner'];old=checked(before).read_text()
+    old_name='helix_tx_continuous_owner';new_name=old_name+'_before_timing'
+    anchor='module '+old_name+' #('
+    assert old.count(anchor)==1
+    renamed=old.replace(anchor,'module '+new_name+' #(',1)
+    assert renamed.replace('module '+new_name+' #(',anchor,1)==old
+    reference=root/'timing_reference_owner.sv';atomic_bytes(reference,renamed.encode())
+    outputs={1:['s_ready','m_valid','m_last','permit','busy','armed','collecting','finished',
+                 'aborted_partial','begin_event','start_event','complete_event'],
+             2:['credits'],8:['m_keep'],32:['faults','first_fault'],
+             64:['m_data','nonce','epoch','begun','committed','released','cp_completed','started','completed',
+                 'fault_epoch','fault_sequence','aborted_nonce','aborted_epoch','aborted_first','aborted_last']}
+    names=[name for group in outputs.values()for name in group];assert len(names)==31
+    incoming=['clk','resetn','arm_valid','arm_key','arm_nonce','arm_epoch','end_valid','end_sequence',
+              'cancel','s_data','s_keep','s_valid','s_last','m_ready','grid_commit','grid_release',
+              'frame_fault','starvation','cp_valid','cp_ready','cp_last','out_valid','out_ready']
+    declarations='\n'.join('wire '+(''if width==1 else f'[{width-1}:0] ')+','.join('g_'+n for n in group)+';'for width,group in outputs.items())
+    ports=','.join('.'+n+'('+n+')'for n in incoming)+','+','.join('.'+n+'(g_'+n+')'for n in names)
+    params=''if saved else '#(.GRID_WORDS(4),.CP_WORDS(3),.DAC_WORDS(6),.COLLECT_TIMEOUT_CYCLES(20))'
+    both='{'+','.join(names)+'}';gold='{'+','.join('g_'+n for n in names)+'}'
+    diagnose='\n'.join(f'if({n}!==g_{n})$display("LOCKSTEP_DIFF {n} new%h old%h",{n},g_{n});'for n in names)
+    additions=declarations+'\n'+new_name+' '+params+' golden('+ports+');\n'
+    additions+='integer lockstep_edges=0;\nalways @(posedge clk)begin #1;\n'
+    additions+='if('+both+'!=='+gold+')begin\n'+diagnose+'\n$fatal(1,"TCC1 all-port lockstep mismatch");end\nlockstep_edges=lockstep_edges+1;end\n'
+    additions+='task lockstep_finish;integer lf;begin\nlf=$fopen("TCC1_LOCKSTEP_FINAL.json","w");\n'
+    additions+='$fdisplay(lf,"{\\"compared_edges\\":%0d,\\"outputs\\":31}",lockstep_edges);$fclose(lf);end endtask\n'
+    top='tx_continuous_saved_tb'if saved else 'tx_continuous_tb'
+    template=root/'source_archive/tests/rtl'/(top+'.sv');text=template.read_text()
+    assert text.count('module '+top+';')==1
+    assert text.count('dut(.*);')==1
+    text=text.replace('dut(.*);','dut(.*);\n'+additions,1)
+    text,nforce=re.subn(r'force dut\.(\w+)=([^;]+);',lambda m:m[0]+'force golden.'+m[1]+'='+m[2]+';',text)
+    text,nrelease=re.subn(r'release dut\.(\w+);',lambda m:m[0]+'release golden.'+m[1]+';',text)
+    assert nforce==nrelease==(0 if saved else 7)
+    marker='$display("RESULT PASS '+top
+    assert text.count(marker)==1;text=text.replace(marker,'lockstep_finish();'+marker,1)
+    new_top=top.removesuffix('_tb')+'_lockstep_tb'
+    assert text.count(top)==2;text=text.replace(top,new_top)
+    fixture=root/(new_top+'.sv');atomic_bytes(fixture,text.encode())
+    atomic_json(root/'LOCKSTEP_INPUT.json',dict(status='PINNED_PREOPTIMIZATION_ALL_PORT_COMPARISON',
+        baseline=descriptor(baseline),reference=before,renamed_reference=descriptor(reference),
+        reference_renames_only_module=True,template=descriptor(template),fixture=descriptor(fixture),
+        output_widths=outputs,output_count=31,compared_at='every rising edge after NBA, same clocks/inputs',
+        mirrored_constructed_forces=nforce,any_cases_skipped=False,hardware_accessed=False))
+    pins.extend([descriptor(baseline),before])
+    inputs.extend(descriptor(path)for path in [reference,fixture,root/'LOCKSTEP_INPUT.json'])
+    return new_top,reference,fixture
+
+
+def analyze_lockstep(root,*,saved):
+    (analyze_saved if saved else analyze_units)(root)
+    qa=load(root/'QA.json');result=load(root/'work/TCC1_LOCKSTEP_FINAL.json')
+    assert result['outputs']==31 and result['compared_edges']>(500000 if saved else 100)
+    qa.update(status='PASS_TCC1_ALL_PORT_LOCKSTEP_'+('SAVED_MODEL'if saved else '35_UNITS'),
+              lockstep=descriptor(root/'LOCKSTEP_INPUT.json'),lockstep_result=descriptor(root/'work/TCC1_LOCKSTEP_FINAL.json'),
+              compared_edges=result['compared_edges'],compared_outputs=31,reference_timing_owner_unchanged=True)
+    atomic_json(root/'QA.json',qa)

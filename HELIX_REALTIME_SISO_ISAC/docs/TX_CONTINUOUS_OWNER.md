@@ -42,4 +42,6 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-platform-fault \
   --mode tx-continuous-ooc --root HELIX_REALTIME_SISO_ISAC/results/NEW_OOC_ROOT
 ```
 
-下一步先依上述實際 timing path 優化 RF-domain 控制路徑，保留 credit／fault／sequence 契約及正負向測試，重新量測新版 OOC；不得用 false paths 或較慢模型時鐘放寬門檻。其後補 coherent command／status CDC、固定 profile 的新版 ARM 與可審核 register backend，再把新 owner 接回同 SDK／MAC／原 IFFT／CP／FIR，驗多框資料與數值、Host 依實際 credit 送整 grid。原始 UDP datagram 已上 wire 後不能靠任意 backpressure 保證不丟失。完整 firmware／SoC／timing、實板與 RF 影片／相干 RD 仍待完成。
+後續 [timing 優化](TX_CONTINUOUS_TIMING.md) 已將即時判定改用小容量 stage ledger，完整 64-bit 身分保留；units004／saved005 及新舊 31-port lockstep 通過。同一 4.069 ns 條件下 OOC002 WNS +0.307 ns、setup failing endpoints 0。上文 OOC001 負 timing 保留為歷史；新版仍沒有 place/route、整板 timing 或 physical CDC 資格。
+
+下一步補 coherent command／status CDC、固定 profile 的新版 ARM 與可審核 register backend，再把新 owner 接回同 SDK／MAC／原 IFFT／CP／FIR，驗多框資料與數值、Host 依實際 credit 送整 grid。原始 UDP datagram 已上 wire 後不能靠任意 backpressure 保證不丟失。完整 firmware／SoC／timing、實板與 RF 影片／相干 RD 仍待完成。
