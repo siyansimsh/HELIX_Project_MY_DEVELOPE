@@ -50,3 +50,5 @@ ordered CANCEL 與 out-of-band channel poison 分開：前者確認 ingress fenc
 ## 下一個整合門檻
 
 先審查實際 mailbox CDC 結構、held-data 時限與 scoped constraints；再接固定 profile 的 AXI frontend／Host backend 與同 SDK／HSC／MAC／原 IFFT／CP／FIR continuous 多框同批驗證。現有兩框 DSP 基準與本元件仍分開，grid identity／buffer ownership 也需實際合流。SoC／BSP／firmware、DMA/cache/IRQ、PNR／I/O／整板 timing、真 camera／phone、長時 RF 影片與相干 Range-Doppler 仍未合格。
+
+後續[scoped模型審查](TX_CONTINUOUS_CDC_REVIEW.md)已完成全部1776跨域端點分類，1768資料bit及14級間路徑保持受檢，8條first-stage例外精確核對，模型整體WNS+.014ns。Warning原樣保留，非physical資格；新方法學發現reset_event的LUTAR-1非同步preset結構警告，先修此項再接frontend/backend。review001/002 FAILED與新保存資料analysis001 PASS分開，沒有重跑已完成Vivado。

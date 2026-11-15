@@ -28,6 +28,7 @@ ENTRIES={'scripts/review-ps-mount-cdc','scripts/test-ps-island-integrated','scri
 ENTRIES.add('scripts/generate-copied-converters')
 ENTRIES.add('scripts/test-ps-data-mac')
 ENTRIES.add('scripts/test-platform-fault')
+ENTRIES.add('scripts/review-tx-continuous-cdc')
 
 
 def requested_stop(root: Path, epoch: int) -> bool:

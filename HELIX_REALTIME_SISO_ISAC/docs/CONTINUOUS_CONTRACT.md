@@ -47,3 +47,5 @@ physical方案尚未選定「每 grid triggerRX」或「單 transfer 多 grid」
 後續 [TCC1 timing優化](TX_CONTINUOUS_TIMING.md)已通同一4.069ns OOC synthesis timing（WNS+0.307ns），並以新舊31-port lockstep驗證35units及七保存DSP模型情境；Host1501068/1068。此項解除本RF core的synthesis timing缺口，尚未接coherent CDC或同SDK完整continuous，原native/25ms/BOOT/physical gates保持。
 
 [TCC1 coherent control](TX_CONTINUOUS_CDC.md)後續已接實際owner，20instances／29banks通過；44-word RF frozen bank以兩704-bit XPM lanes完整回傳，ARM效果與profile確認後才准入，錯epoch／停鐘／reset與cancel保留錯誤。取消ACK時DAC model仍有valid的案例已保存。wrapper僅RF/CTRL內部synthesis timing為正，跨域scoped constraints／PNR與同SDK完整continuous仍待，不授予RF_STOP／25ms／實板資格。
+
+[TCC1 mapped CDC review](TX_CONTINUOUS_CDC_REVIEW.md)補上1776個已映射跨域端點的精確模型規則，1768資料bit保持4.069ns上限、14級間路徑仍受檢，模型整體WNS+.014ns；1768警告保留。方法學另見reset_event的LUTAR-1警告，外部I/O與實體reset/clock/PNR未合格；下一步先修lifetime latch，原native/25ms/BOOT/RF_STOP gates不變。
