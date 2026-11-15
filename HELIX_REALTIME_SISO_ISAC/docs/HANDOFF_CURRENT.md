@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T07:53:29.664533+08:00；狀態：**ACTIVE**；generation：`20261115T075329_6cf31bcf`。
+更新：2026-11-15T09:11:51.464940+08:00；狀態：**ACTIVE**；generation：`20261115T091151_6d6598fa`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：TX72同SDK原handler/SM AXI/MAC兩完整grid ingress005與六個新版legacy contexts已通；Host1471060與source915已封存。接續同SDK完整P3/IFFT/CP/FIR，再補continuous owner/SoC/firmware/physical與RF影片/RD。
+目前目標：同SDK/HSC/MAC→原P3/IFFT/CP/FIR005有限兩框與同批數值、Host1481060/1060已通，918來源在工作樹。接續階段封存/本機commit與無間隙continuous owner，SoC/firmware/實板仍待。
 
 已完成：
 
@@ -491,6 +491,9 @@
 - TX72 native004原12 SDK/HSC＋9新真實handler callback tests正式PASS，三個原函式本體獨立封存且來源唯一匹配。新binary不替換舊SDK指標；001–003生成/編譯FAILED保持，源911、owned0、無板卡/RF。
 - TX72 ingress005已通同SDK/HSC原handler/SM AXI與同MAC的兩完整grid逐byte驗證；Host146已執行1056項但6個current-source身份檢查失敗，現版legacy整合資格待補。
 - TX72原handler native21及同SDK/HSC/MAC兩完整grid005模型通；reserved-status修正後六fresh contexts與Host1471060/1060、source915最終audit通。舊Host146六失敗、native/ingress七失敗、兩筆preflight stale inputs與原始資料保留；非full SDK DSP/continuous/physical。
+- TX72原handler/同SDK/MAC兩完整grid入口與六個fresh legacy contexts以本機commit 0aa8a98fdc7b79213bea7e6f9e9e5172f9e4b3c0保存25檔、無push。Source915/Host1471060，舊失敗與preimages保持；完整同SDK DSP/continuous/SoC/firmware/physical/RF影片/RD仍未完成，目標ACTIVE。
+- 同SDK/HSC/MAC完整TX DSP005兩不同grids24360words→247552DAC words、原handler狀態1111/2222與同批數值/Host1481060通；框間77700模型cycles，僅有限依序發框，continuous/firmware/physical/RF未合格。
+- 同SDK完整TX DSP階段最終audit通過9208個pins；source918、Host1481060及四個FAILED roots保存，準備精確白名單本機commit。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1603,72 +1606,47 @@
 - Current legacy QA control：PASS_SAME_RUN_MAC_ASCII_AND_C_ROUTER_FAULT；`results/legacy_sm_requalification_001/control_001/LEGACY_CONTROL_QA.json`
 - Current legacy QA return：PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；`results/legacy_sm_requalification_001/return_001/LEGACY_RETURN_QA.json`
 - Current legacy QA faults：PASS_SAME_RUN_RETURN_FAULT_CANCEL_AND_RX_STALL；`results/legacy_sm_requalification_001/faults_001/LEGACY_RETURN_FAULT_QA.json`
+- Same SDK full TX DSP attempt1：FAILED；`results/tx72_dsp_001/RECEIPT.json`
+- Same SDK full TX DSP attempt2：FAILED；`results/tx72_dsp_002/RECEIPT.json`
+- Same SDK DSP actual loader wait failure：FAILED；`results/tx72_dsp_003/RECEIPT.json`
+- EXPORT_REVIEW_001：PASS_EXACT_EXPORT_SOURCE_RESTORATION_AND_DEFAULT_INGRESS_HOOK_IDENTITY；`results/tx72_dsp_validation_001/EXPORT_REVIEW_001.json`
+- EXPORT_REVIEW_002：PASS_EXACT_EXPORT_SOURCE_RESTORATION_AND_DEFAULT_INGRESS_HOOK_IDENTITY；`results/tx72_dsp_validation_001/EXPORT_REVIEW_002.json`
+- WRAPPER_NAME_FAILURE_001：FAILED_EXPORTED_VHDL_ARCHITECTURE_BOUND_TO_OLD_ENTITY；`results/tx72_dsp_validation_001/WRAPPER_NAME_FAILURE_001.json`
+- CLOCK_LEXICAL_FAILURE_001：FAILED_GENERATED_ENDBLOCK_AND_ALWAYS_WITHOUT_SEPARATOR；`results/tx72_dsp_validation_001/CLOCK_LEXICAL_FAILURE_001.json`
+- LOADER_WAIT_FAILURE_001：FAILED_FULL_MODEL_LOADER_OPERATION91_HOST_WALL_WAIT180S；`results/tx72_dsp_validation_001/LOADER_WAIT_FAILURE_001.json`
+- FULL_MODEL_BUDGET_REVIEW_001：BOUNDED_FULL_MODEL_WALL_AND_GLOBAL_SIMULATION_WINDOW_ONLY；`results/tx72_dsp_validation_001/FULL_MODEL_BUDGET_REVIEW_001.json`
+- COOPERATIVE_CLEANUP_001：REQUEST_EXISTING_TCL_GATE_AFTER_C_TIMEOUT_FATAL_RESUMED；`results/tx72_dsp_validation_001/COOPERATIVE_CLEANUP_001.json`
+- Same SDK DSP prefix-order failure：FAILED；`results/tx72_dsp_004/RECEIPT.json`
+- PREFIX_ORDER_FAILURE_001：FAILED_DSP_HOOK_PRECEDED_REQUIRED_THREE_FRAME_SSB_PREFIX_GATE；`results/tx72_dsp_validation_001/PREFIX_ORDER_FAILURE_001.json`
+- PREARM_GATE_QA_001：PASS_FIXED_PROFILE_NINE_REJECTIONS_AND_PREFIX_BEFORE_DSP_HOOK；`results/tx72_dsp_validation_001/PREARM_GATE_QA_001.json`
+- PROFILE_INPUT_ATTESTATION_001：PASS_EXACT_SAVED_FIXED_PROFILE_INPUTS_MATCH_STANDALONE020；`results/tx72_dsp_validation_001/PROFILE_INPUT_ATTESTATION_001.json`
+- CONTINUOUS_OWNER_SOURCE_PLAN_001：SOURCE_AUDIT_PLAN_ONLY_CONTINUOUS_RTL_NOT_IMPLEMENTED；`results/tx72_dsp_validation_001/CONTINUOUS_OWNER_SOURCE_PLAN_001.json`
+- EXPORT_REVIEW_005：PASS_EXACT_EXPORT_SOURCE_RESTORATION_AND_DEFAULT_INGRESS_HOOK_IDENTITY；`results/tx72_dsp_validation_001/EXPORT_REVIEW_005.json`
+- LOADER_WAIT_MEASUREMENT_005：MATCHING_LOADER_RPC645_COMPLETED_IN_SAME_FULL_MODEL_RUN；`results/tx72_dsp_validation_001/LOADER_WAIT_MEASUREMENT_005.json`
+- PREFIX_GATE_QA_005：PASS_SAME_RUN_UNCHANGED_PREFIX_BEFORE_DSP_CONFIGURATION_ONLY；`results/tx72_dsp_validation_001/PREFIX_GATE_QA_005.json`
+- CONTROL_SETUP_QA_005：PASS_SAME_RUN_ACTUAL_HANDLER_MODEL_REGISTER_SETUP_ONLY；`results/tx72_dsp_validation_001/CONTROL_SETUP_QA_005.json`
+- FIRST_GRID_ACCEPTED_005：PASS_FIRST_CANONICAL_GRID_ACCEPTED_BY_SAME_RUN_MAC_P3_INPUT_ONLY；`results/tx72_dsp_validation_001/FIRST_GRID_ACCEPTED_005.json`
+- Same SDK first frame P3 model completion005：PASS_FIRST_FRAME_ORIGINAL_P3_RF_DOMAIN_MODEL_COMPLETION_ONLY；`results/tx72_dsp_validation_001/FIRST_FRAME_RF_QA_005.json`
+- Same SDK TX DSP finite two-frame model：PASS；`results/tx72_dsp_005/RECEIPT.json`
+- Same SDK TX DSP QA：PASS_SAME_SDK_HSC_MAC_PRIMARY_TX72_ORIGINAL_IFFT_CP_P3_FIR_MODEL；`results/tx72_dsp_005/QA.json`
+- Same SDK TX DSP saved numeric：PASS；`results/tx72_dsp_numeric_001/RECEIPT.json`
+- Same SDK TX DSP numeric QA：PASS_SAVED_TX_IFFT_CP_FIR_EXACT_STAGES_CORE_BOUNDED；`results/tx72_dsp_numeric_001/analysis/QA.json`
+- Host148 current918 full1060：PASS；`results/HOST_NETWORK_TESTS_148.json`
+- Host148 owned execution：PASS；`results/tx72_dsp_validation_001/full148/RECEIPT.json`
+- Current same SDK DSP status audit：PASS_CURRENT_918_SAME_SDK_TX_DSP_NUMERIC_HOST148_MODEL_ONLY；`results/tx72_dsp_validation_001/CURRENT_STATUS_AUDIT_001.json`
+- Same SDK finite DAC cadence：PASS_SAVED_FINITE_TWO_FRAME_CADENCE_NOT_GAPLESS；`results/tx72_dsp_validation_001/SAVED_CADENCE_005.json`
+- TX72_DSP_FINAL_AUDIT_001：PASS_SAME_SDK_TX_DSP_TWO_FRAMES_NUMERIC_HOST148_MODEL_ONLY；`results/TX72_DSP_FINAL_AUDIT_001.json`
+- RUN_INDEX：PINNED；`results/tx72_dsp_validation_001/RUN_INDEX.json`
 
 未完成與限制：
 
-- 有限Host service／HTTPS已接通；實體手機／平板的遠端可達性、CA trust與實際鏡頭尚未現場驗證。Chrome假裝置與單一leaf SPKI QA不等於裝置信任安裝
-- 有界payload／產品barrier／rolling compact proof已接通，但長期RAM／storage／穩態live video未驗證。新6frames／7575 JPEG bytes／36.826598741s含首張暖機，與舊不同資料不作公平效能比較；完整power-loss資格未驗證
-- RuntimeCoordinator／原native仍最多12 TB（static14 measured）／25ms；ISQ1 symbolic frontend／C++ adapter已隔離驗證，實板base map／SDK transport／top-reset整合未合格，未接原native executable。沒有continuous RF資格；Camera／compact export budgets維持
-- 原單TB runtime6 decoded／5 onload的frame16確切未顯示原因仍UNKNOWN，不能由新service6／6或callback修正追溯宣告根因已修復
-- MATLAB process／profile重用，不代表nrDLSCH／nrDLSCHDecoder跨TB物件重用；需先量測再保留DSP等價回歸
-- Native只有literal loopback entry；physical Board Lease／本次RF授權／BOOT-session-recovery／NIC-MTU／E1-readback gates待實作驗證
-- 完整FCG1/FFT/RXR1/owner/TX-RX MAC既有model OOC/scoped review保留。P3 actual clock/net已盤點且MAC TX/logic共用txoutclk，RX為另一rxoutclk；不能因port名不同加CDC，也不能把等period視為相干。新candidate物理overlay/SDK/base/ADC binding/reset/CDC及整板PNR未完成。Observer仍WIP未編譯，不列驗收。
-- Saved rolling退休產品明示不可用；Runtime僅在原≤12 TB範圍保留compact raw／TB／DMRS／JPEG，channel MAT退休後不可用。未提供長期完整prefix archive或跨slot power-loss resume。72-job舊測試缺完整同Host window，rate為METHOD_NOT_COVERED；採樣hot files／bytes不是長期peak資格
-- ISQ1只有RF-clock取樣的TX soft-reset epoch及fabric cycles；reset須被有效clock edge觀察，停鐘期間完整reset可能不可見。instance nonce不是BOOT identity；未接RX grid／packet sequence、drop／overflow、RF sample ticks與sync/CFO/CPE/NCO phase epoch，整合CDC／routed timing待做。XSim20 frames只有握手事件，非I/Q datapath
-- C++ callback必須自行遵守absolute deadline，reader不能搶先中斷blocking callback；單thread／actor，不保證thread-safe。實際word／transport-batch是否滿足25ms與持續goodput未測；candidate fsync不是完整power-loss／cross-process resume資格；既有真實CLI stop只有standby，mid-word stop為model；本register單元無新增CLI stop測量
-- ISQ1 metadata cookie不隨TX soft reset清除；symbolic frontend現已提供coherent frozen last-cookie／core ACK nonce，實板binding與address map／transport尚未整合或合格。不能由Host clock或舊檔名猜測，也不授權RF或恢復舊TX狀態
-- Register adapter Trace保留backend raw／mask／batch replies，Reader receipt另有delivered mask；整合caller須合併保存，尚無durable實體transport receipt或blocking SDK callback deadline資格。AXI reset policy仍需核對實體reset tree
-- RXS1 actual PREPARE／START banks與RXR1 actual Host→AXI frontend已建立nonce／epoch／first sequence／retained faults binding；bounded socket owner及durable control/event/failure sinks已隔離驗證。仍未接physical SDK／BoardLease／base map、原native與Dashboard；原SDK只改MSS不支援連續多grid。實體endpoint／MTU／buffer／checksum、tick anchor及sync／phase待核對，不猜Host ordinal
-- 新socket owner在poll／feed前expire並保留待durable ACK events；assembler最多4 grids／389760 payload、pending最多8 events，加總retained payload上限1169280，不是RSS／暫時copy或端到端peak資格。Whole-grid未觀察range不等於12個實測UDP loss或CRC FAIL；實體掉包位置、timestamp與CFO reference scale未核定
-- Reference SOF／whole-grid LAST與paired acceptance／I0,I1,Q0,Q1 marker已由未改的full FFT核對；FCG1已接實際register readback／seal，layout profile不授予RF／phase資格。Physical controlled buffer wr_en／rx_init gating與ADC→FFT保存邊界仍待platform整合；clock net名字不證明async，model OOC不授予實體timing。
-- RXM1已完成capture banks可在後續fault／quiet reset下按舊identity drain；wire geometry COMPLETE不表示campaign healthy。RXS1 retained status／matching bootstrap／out-of-band cancel已component驗證，實體register／reset tree／last-aborted診斷tuple／partial RAM readback未整合或合格；實際phase-event observer亦未完成
-- IP generation 001 曾將14份生成檔寫入子專案外 legacy .tmp/...gen；preimage UNKNOWN，保留post hashes且未刪除／猜測還原，詳見 rx72_vendor_fifos_001/GENERATED_PATH_DEVIATION.json。002已用import_ip與generation root guard修正。
-- 舊behavioral FIFO depth512／1024 registered read與XCI vendor256／2048 FWFT不等價；同ordered stimulus的24／24 output grids內容不同。兩份PASS分層保存，不推論RF根因／delay／sample loss。後續canonical ideal OFDM probe的core relative RMS0.06131%／grid EVM0.187575%及一TB CRC/JPEG另有獨立證據，非完整fixed-point bit-exact proof或舊model追溯等價。
-- RXM1 max UDP payload8320／IPv4 total8348／Ethernet withoutFCS8362；Host快照乙太MTU1500，實際fronthaul介面UNKNOWN，未改NIC。Legacy packet_fragmentation重建TLAST，cached REG_CONFIG1實際負向觀察輸出beat較輸入多；不推論deployed或RF根因。
-- transport001／002 fixture宣告順序compile FAILED；003初版CDC8情境通過但legacy negative fixture錯誤等待相同word count導致deadline FAILED。004修正fixture並加入停鐘短reset events，10fault＋2legacy＋4clock共16情境完整PASS；各失敗及未開始情境原位保留，沒有CRC evaluation。
-- Registered fault levels已使model-clock code-only OOC的CDC-10 Critical3→0，未以新instance exceptions隱藏；scoped OOC核對33 receiving FF／14條single-bit first-stage exceptions／5組仍timed bounded buses，原reference FIFO未改。仍有CDC-6×1與CDC-15×2260未waive；model clocks、synthesis WNS+0.687ns／WHS+0.048ns及skew皆unplaced估計，819 input／122 output bits無I/O delay。6 INIT0 FDPE／4200LUT／11669FF／47.5BRAM只是OOC mapping，不授予physical clock/reset／CDC／routed timing／RF資格
-- UDP reference helper的新V2 binding將compiled_reference_files更名reference_compile_order，實際compile inputs由runner receipt記錄；舊V1 SDK binding的該欄位是candidate SV順序，實際SDK只編譯其compile_inputs列出的CPP/header，舊收據不改寫。
-- RXS1_001因fixture過早hold egress導致STOP timeout FAILED；002修正後21情境PASS；003新增cancel共22情境PASS。Socket001為builtin module identity preflight FAILED／0child，002／003前版9-case PASS，004現版9-case PASS。047為前版326、048現版328回歸；各版收據不改寫，不把前版或失敗版當現版資格
-- RXR1_001階層elaboration FAILED；002保存28-word prefix後bridge deadline；003完整bank後release deadline；004 actual AXI通過／24 emitted packets但0完整Host grids，保存2 partial＋13 stale events，完整send spacing未保存，不推論RF原因；005才以有界12包relay完成3 raw／36包，relay不保留RTL spacing，不授予production25ms／NIC／RF timing資格。Failure evidence與first error保留；sink retention／完整power-loss資格仍待外層整合
-- Dedicated fault-level001/002為assertion mask截斷的fixture FAILED；003/004只5個partial labels，counter edge-watcher未完成。004原診斷顯示fault32/40、counter MAX64及idle LAST X，raw保留、內部edge wait未喚起原因未定。005改local-clock observer及拒絕X後6情境PASS；不把舊失敗追補成PASS或推論RF原因。Host050因歷史source pin current-path比較而ERROR，051已改核對sealed archive並359全PASS
-- Full path003／fault001及RXS1_005／RXR1_008已通過，369 Host tests PASS；physical ADC／RFDC top、SDK／base map、端點／MTU、MAC FCS／ARP／PHY、完整CDC／routed timing、RF sample tick／phase lineage與TX association未合格。RXS1 RF_QUIET只代表selected path；未admit上游grid仍可運作，不能當ADCquiet。
-- RXR1_007保留FAILED：正常3raw36包已保存，200ms simulation deadline發生於START staging；current mailbox覆寫未回覆request443，後續cancel未確認。008改atomic獨立序號request FIFO與1s simulation-only deadline，明確證明COMMAND START已送達，再核對cancel／復鐘零admission；不變更production25ms/native gates。
-- 前版runner_lifecycle_004只做三入口preflight與Python fixture，沒有compiler／FFT／CRC；當時full003／fault001與其DUT版本同一，後續FCG1及目前configured OOC／review各有獨立source archives，不能把舊wrapper／entry身份追補成current execution。
-- Actual checkpoint metadata lost-update：134025 generation255筆新索引／WIP被134112舊snapshot蓋回252；原收據都在。現版已改None欄位於flock內讀latest，threaded two-writer與live-worker metadata256筆保存PASS；只保留未明確覆寫的欄位，不聲稱任意兩個explicit overwrite會自動merge。
-- Lifecycle QA001因READY早於registry完整發布，4cases後FAILED，50秒觀察timeout不等於退出；tool後以60秒deadline rc2終止，稍後terminal另記closure。舊outer operator有1筆exit code未觀察，以origin PID missing witness保留null；002前版7cases、003首版8cases、004現版atomic metadata8cases分開，舊版本不追補current PASS。
-- Full004與scoped review003已完成model-clock resource／constraint證據，但248inputs／366outputs無I/O delay，HD.CLK_SRC與physical clock/reset未綁定，沒有place／route。WNS+0.449ns／WHS+0.033ns不等於實板timing；Critical0保留CDC-6×1／CDC-15×12且XPMbundles以獨立timing path覆蓋，不宣稱full physical CDC合格。
-- Reference clock audit為historical model ctrl10.6ns；本輪FCG1以10ns control／4.069010416ns RF／6.4ns UDP完成actual vendor converter／seal／full FFT XSim，仍是model clocks。原SDK base map／actual clock-reset／endpoint MTU／BOOT／ADC整合UNKNOWN，不能由generated clock annotation或fixture nonce授予實板身份。
-- Synthesis兩入口已接owned preflight／persistent gate與cooperative Tcl phases；monolithic synth_design只能自然完成目前階段再停，45秒未確認保持UNKNOWN，不force kill。其餘未使用legacy scripts尚未全部遷移。Full001/002為Tcl前置FAILED，003有8duplicate-XPM warnings，004單library為0；review002是封存期間修改test造成source guard FAILED／0tool，prefix與原收據保留。
-- Review003的entry archive早於default component六事件guard恢復；review模式在guard之前已early-exit，actualconstraint／DCP證據保持，current component004另實際驗證6INIT0／14bit／1024-source defaults，不追溯改寫舊entry身份。新FIFO synthesis targets都在guarded fresh roots；原14個legacy generated post hashes未變，preimages仍UNKNOWN。
-- Configured OOC001及同DCP review003已取得mapping／完整bus timing-constant coverage，但268inputs／381outputs無I/O delay，HD.CLK_SRC／physical clocks-reset／placement／routing仍未完成。Config reset同步deassert、data_release_request上游CDC與ADC boundary待actual platform設計，catalog clock annotations不作身份。
-- 002與idle001 outer分別保留CONFIGURED_FAULT_BANK／CONFIGURED_IDLE_START_FABRICATED分析FAILED；actual XSim PASS markers與terminals未改。兩個新saved analysis只修method，沒有重跑XSim；idle START_ACK與FATAL共存並由Host拒絕。Aborted-epoch register未匯出，不用current epoch3補造。 此項只指歷史002/idle001；新configured_mac001已直接匯出last_aborted_epoch2，未補寫舊收據。
-- 原full FFT/VHDL reference、shared sources與nativebinary保持；目前原生12TB／25ms、實板SDK endpoint／MTU、持續RFCamera video與相干fan RD仍未完成，Host／XSim不能視為最終驗收。
-- Configured review001／002都是constraint-analysis method FAILED，未輸出reviewed DCP；partial witnesses與工具rc1保存。003才完整核對actual source、aliases與constant drivers；26single-bit／10bus rules限此OOC hierarchy，不可直接套進actual platform或視為full physical CDC qualification。
-- Mapped startup45output INIT0與10FDPE僅證明本次DCP；8項Synth8-11014警告保留，沒有用警告文字代替mapped INIT。Control100MHz／RF245.76MHz／UDP156.25MHz為model requested values，actual platform／deployed BOOT／clock-reset identities仍UNKNOWN。
-- P3 routed DCP額外一次唯讀query003完成，TX7292rows前後相同，21clock／36430boundary pins／889MAC C-pins已保存；TX資料clk_out1、RX資料clk_out2、MAC TX/logic與RX兩domain已核對。MAC原TXready/RXlast兩aliases未直接對上，需保存TSV/source/.gen離線追查，不推斷斷線。額度剩餘0，不再open；新overlay/SDK/base/reset/CDC/PNR及目前BOOT仍未合格。
-- 新完整MAC top已完成一次mapping與同DCP scoped review，26cuts/10buses/1949actual source bits及1254MAC-owner C pins已核對；原synthesis outer與review001的post-DCP query method failures保留，不能改寫為原tool PASS。模型clock停止watchdog不前進，native12TB/25ms與full-queue/wall-time限制不變，physical ARP/PHY/SDK/overlay未合格。
-- Host namespace原快照enp131s0/enp2s0/wlp132s0 MTU1500、tailscale1280、lo65536；長RXM1 IPv4需8348。Actualfronthaul未選定、TEST-NET immutable endpoint尚未實際binding，NIC/route未改。新MAC model有lane0/4，但RXidle/PTPoff/samewidth64，不授予width adaptation/32bit/PTP/PHY或physical transport資格。
-- Host060為歷史checkpoint current-source比較FAIL；061修正時誤指fixture未保存的副本，ERROR保留。062改用完整seal中同SHA舊檔並核對save/resume AST，targeted及全427通過；原checkpoint lifecycle8-case執行身份不追補成新model或RF資格。
-- MAC owner scoped review002 Critical0但CDC-6 warning1與CDC-15 warning2260保留；2272 actual source/destination timing paths與35 scoped receiving FF僅適用此OOC hierarchy。ModelWNS+.694/WHS+.047，328inputs/397outputs無IOdelay、physical clock/reset/placement/routing未做，不可直接套P3實板或宣告full CDC qualification。
-- Review001錯用RF budget於UDP bundle、保留1248partial witnesses；timeout-bank001是fixture宣告compile FAILED／0simulation。新model1048576-cycle deadlines不是production25ms資格；timeout-bank兩cases是held-idle XGMII、0RX grid、無原MAC/FFT/FCS，不推論實際RF loss/clock原因。
-- configured_mac001執行entry與後續saved-idle oracle filename相容性修正分開封存，DUT/fixture compile inputs未變，原6case模擬未重跑；compatibility只有2個保存trace分析。Host065462與066463及兩audit按source時間點保留，不能把current entry SHA回填為歷史execution。
-- .gen/license舊失敗與query002 Tcl FAILED歷史保留。當前explicit-license主機context成功checkout/open，追加query003亦rc0；原舊context唯一根因UNKNOWN。舊plan授權false是歷史，新admission明確記錄額外一次已用完。
-- FCG1/RXR1/full FFT/原MAC已由同次Host設定且完成一個saved canonical TB的ideal OFDM→actual wire→localhost→fresh MATLAB CB/TB/JPEG數值包絡驗證；仍缺device nonce/frozen FCG1 bank/physical SDK/base map/兩window同實板身份。File callbacks10s與marker120s是simulation budgets，不授予production25ms；data hold/cancel ACK非RF stop。原TX RTL／DAC-ADC-RF／live多frame decoder與continuous video尚未由這一次ideal digital path證明。
-- Ideal OFDM full path只涵蓋一個既有QPSK490 TB與model clocks；沒有原TX RTL／同步CFO通道／RF時域、長期多frame、phase coherence或fan RD資格。原OFDM outer FAILED及crc旗標語義錯誤均保留，DSP實際完成次數以獨立correction為準；saved analysis不算新CRC。
-- Actual同次RX/HRE→HDS→AXM→HWE/MAC閉環已通，12/11/10/9含8正常control+1errorreply；saved request/AXM已移除。PS128bit vendor入口已接同次完整鏈2348callbacks/9FCS；production三target已掛回PS128完整控制鏈，仍需RXR payload/fullFFT共享MAC與正式SoCmap、realBSP DMA/cache/MMIO/IRQ與startup/main/linker，physical/25ms/RF_STOP/BOOT未驗收。
-- Control envelope OOC的6output initializer warnings及158input/269output bits無I/O delay未waive；source initializer/reset assumption不等於physical powerup/reset資格。單clock模型無actual P3 binding，capture seq不是RF tick/BOOT identity；RX實收長度/cache與TX owner/supervisor portable入口已驗；v2 event CSR與HDS前置順序已接，完整legacy lifetime assembly已掛HWE，同次actual HRE/AXM已接，production實體DMA/MMIO map仍未接上，C dispatcher只single actor，外層須保護ISR/buffer ownership。
-- Reply candidate只支援一個明確peer/lifetime；public DMA input無USER欄位，stream USER負向只屬unit，portable RX/TX ownership與fault supervisor已驗，MAC completion CSR與HDS poll/retire/ACK及full-lifetime同次HRE/HDS/AXM model已驗，實際DMA IRQ／整板map未整合，control_faults亦須外層接session cancel。reply component的MAC外接；full-lifetime wrapper已包含原MAC，P3同clock/reset/XGMII feedback已取得實際clock/net，但新candidate接線與兩個原MAC aliases仍待完成；OOC173input/551output無I/O delay與38warnings未waive，原QA primitive2037不得當utilization總數1874。
-- AXT1/AXM/HCT/shared router與RF/ARP legacy candidate已分階段XSim/OOC，normal22/fault28每批1553RFwords exact；原ASCII parser/C事件已在模型同次整合，歷史BSP與A53 partial已綁，physicalMMIO/base/currentBOOT/完整firmware/bootstrap仍未接。原top readiness source不改；P3兩個MACaliases仍未unique，不做routedECO猜接。新SM已逐endpoint核並修Critical CDC-10，限定review setup0；physical clock/reset/CDC/PNR仍待完成。HRC10000/IPv4IHL5/HRC1 classifier為固定契約，VLAN/options由legacy保留原語意。C通知介面只能poison單actor，不preempt blockinghook，不是RF_STOP；write完成無reply不得重送。
-- 舊SM41crossings已逐一分類36Gray/4reset/1CDC10，新SMregistered RX-enable與ownership RX/TX已模擬；限定review保留36Gray及101級間timed、5scalarfirst-stage exceptions，Critical0/setup0/WNS+2.962、8Gray warnings未waive。這不是physical clock/reset/CDC/PNR或外部IO資格；USER reference undriven保持，side-info等待模式未新驗，reference source bit31-only不證明deployed firmware。
-- 原五lifetime cases110wire/505callbacks/5writes及guard units保持；後續domain-local reset、OOC與限定model timing已完成，新cold兩profiles68wire/202callbacks已驗。1052registry已終止、Host111722/722、682source，原FAIL/partial保留。實體IRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
-- PS39 production三target完整控制鏈11507callbacks/52FCS/ISQ全32word返程已驗；新mount資源9493LUT21828FF47.5BRAM，但10bus-skew3003ns fallback/17CDC warnings/1197in380out無IOdelay使model/physical timing未閉合。RXR payload/fullFFT/sharedMAC、正式SoC/base/reset/IRQ、BSP/firmware/25ms/RF仍未完成。
-- FCG copied-IP generation曾重寫gen_directory，9outputs落child根目錄而非results。原位/封存SHA已保留並精確ignore；23generated post hashes核對，preimages UNKNOWN。後續需驗證Vivado實際output location控制，不把JSON初始值當結果。
-- 新mount review001：Vivado正常完成，Python預期CDC warning集合過窄而FAILED；CDC-6 Gray-pointer與12個CDC-15需逐項判讀。現存16bundle6.4ns與2932timed path證據不等於整輪驗收或physical資格。
-- 後續scoped mount review已將fallback改為16x6.4ns且完整source-bit分類；13個FIFO CDC warnings保留並model topology review通過。三copied IP雙欄output containment實際生成已驗，舊偏離/preimages限制保持；原review FAILED與Host118新test FAIL均不改寫。
-- Gate16units／6fulltop admission cases已通：PS127/128與RF8192/8200/alignment/lateUSER，badconsumer0；並非所有protocol producer/active-grid/timeout覆蓋，formal CSR/GIC/SoC/BSP/OOC/CDC/PNR/physical仍未完成。
-- 同SDK/HSC/FIFO的I/Q formatter三例已驗；完整txBuildGrid/OFDM/upsample、profile AXIL/firmware、實體GPIO/coordinator/SoC/physical/RF仍待。
+- 無間隙continuous RTL owner尚未實作；目前admission等DAC idle、原monitor只允許一個未完成grid並要求框後idle。須補真實credit/nonce/epoch/序號/CDC與fault/cancel/reset，長時burst/25ms未驗。
+- 本階段source918與收據已核對，最終全面封存、白名單本機commit及commit後恢復收據尚待；Git HEAD0aa8a98fd僅前一階段，005完整DSP目前在工作樹。
+- 正式profile AXIL/CDC/GPIO/coordinator、SoC/base/reset/IRQ、BSP與完整firmware未閉合；模型callbacks及靜態primary路徑不能證明實板MMIO或switch/BOOT身份。
+- Physical clock/reset/CDC/I-O/PNR/timing與DMA/cache/MMU/GIC未驗；兩MAC aliases仍UNKNOWN，只能使用已保存query/.gen追查，原DCP開檔額度0。
+- 完整TX/RX同批live閉環、真camera/phone、長時RF影片及相干Range-Doppler尚未驗；新板卡/部署/RF/接線需當次明確授權，目前沒有新硬體操作。
 
-下一個安全動作：完成白名單本機commit與恢復收據後，直接接同SDK/HSC/MAC→P3 admission/buffer→原IFFT/CP/FIR完整模型。核對原start/complete/status事件與4069ps時鐘，DAC運行時不可因RPC空檔停鐘；用新root、保留原P3 fault門檻。無P3重開、板卡/部署/RF。
+下一個安全動作：先依CURRENT_STATUS_AUDIT_001完成同SDK完整DSP階段最終封存、白名單本機commit與恢復收據，再實作獨立continuous RTL owner，保留原P3 monitor與所有失敗結果。補真實credit/epoch/逐框CP與DAC完成/CDC/fault負向測試後，才以新root驗連續模型。無P3重開、板卡、部署或RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

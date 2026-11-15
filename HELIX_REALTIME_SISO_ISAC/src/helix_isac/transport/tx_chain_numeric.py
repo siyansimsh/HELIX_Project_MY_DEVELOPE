@@ -7,7 +7,7 @@ from helix_isac.transport.fft_numeric import read_complex_pairs,signed_words,err
 
 def analyze(root,out,contract,fir_contract,dac_contract):
     root=Path(root);out=Path(out);assert not out.exists();out.mkdir()
-    r=load(root/'RECEIPT.json');assert r['status']=='PASS' and r['mode']=='tx-chain'
+    r=load(root/'RECEIPT.json');assert r['status']=='PASS' and r['mode'] in ['tx-chain','tx72-dsp']
     cfg=load(root/'TX_INPUT.json');assert cfg['case']==0;q=load(root/'QA.json');d=load(checked(dac_contract));n=load(checked(contract));f=load(checked(fir_contract))
     assert any(pin['path']==d['wrapper']['path'] and pin['sha256']==d['wrapper']['sha256'] for pin in r['pins'])
     assert descriptor(root/'work/FIR_UPSAMPLE_X8.mif')['sha256']==f['mif']['sha256']
@@ -61,7 +61,7 @@ def analyze(root,out,contract,fir_contract,dac_contract):
     return descriptor(out/'QA.json')
 
 
-def run_saved(root,parent_receipt,*,entry,started_ns):
+def run_saved(root,parent_receipt,*,entry,started_ns,expected_mode='tx-chain'):
     from helix_isac.storage import PROJECT
     from helix_isac.checkpoint import source_identity
     from helix_isac.runner import admit,requested_stop
@@ -70,7 +70,7 @@ def run_saved(root,parent_receipt,*,entry,started_ns):
         owner.archive(source);owner.check_stop();owner.progress('SAVED_TX_NUMERIC_ANALYSIS')
         parent=Path(parent_receipt).resolve(strict=True)
         assert parent.name=='RECEIPT.json' and parent.parent.is_relative_to(PROJECT/'results')
-        pins.append(descriptor(parent));r=load(checked(pins[-1]));assert r['status']=='PASS' and r['mode']=='tx-chain' and r['case_index']==0
+        pins.append(descriptor(parent));r=load(checked(pins[-1]));assert r['status']=='PASS' and r['mode']==expected_mode and expected_mode in ['tx-chain','tx72-dsp'] and r['case_index']==0
         stage=PROJECT/'results/tx_chain_validation_001';contracts=[descriptor(stage/name) for name in ['NUMERIC_CONTRACT_001.json','FIR_CONVOLUTION_CONTRACT_001.json','DAC_LAYOUT_CONTRACT_001.json']];pins.extend(contracts)
         qa=analyze(parent.parent,root/'analysis',*contracts)
         for pin in pins:checked(pin)
@@ -79,8 +79,10 @@ def run_saved(root,parent_receipt,*,entry,started_ns):
         failure=f'{type(error).__name__}: {error}';stopped=isinstance(error,(InterruptedError,SystemExit)) and requested_stop(root,owner.epoch)
     finally:
         status='STOPPED_BY_REQUEST' if stopped else 'FAILED' if failure else 'PASS'
-        atomic_json(root/'RECEIPT.json',dict(schema='HELIX_SAVED_TX_NUMERIC_V1',status=status,failure=failure,mode='tx-chain-analysis',source_count=len(source),source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,pins=pins,qa=qa or (descriptor(root/'analysis/QA.json') if (root/'analysis/QA.json').exists() else None),new_xsim_runs=0,new_tx_ifft_runs=0,floating_oracle_ifft_symbols=28 if qa else None,new_matlab_runs=0,new_encoder_runs=0,new_decoder_runs=0,new_crc_evaluations=0,original_p3_opened=False,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
-        if not failure:atomic_json(PROJECT/'results/tx_chain_validation_001/ACCEPTED_NUMERIC.json',dict(receipt=descriptor(root/'RECEIPT.json'),qa=qa))
+        atomic_json(root/'RECEIPT.json',dict(schema='HELIX_SAVED_TX_NUMERIC_V1',status=status,failure=failure,mode='tx72-dsp-analysis' if expected_mode=='tx72-dsp' else 'tx-chain-analysis',source_count=len(source),source_archive=descriptor(root/'SOURCE_ARCHIVE.json') if (root/'SOURCE_ARCHIVE.json').exists() else None,pins=pins,qa=qa or (descriptor(root/'analysis/QA.json') if (root/'analysis/QA.json').exists() else None),new_xsim_runs=0,new_tx_ifft_runs=0,floating_oracle_ifft_symbols=28 if qa else None,new_matlab_runs=0,new_encoder_runs=0,new_decoder_runs=0,new_crc_evaluations=0,original_p3_opened=False,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
+        if not failure:
+            publication='tx72_dsp_validation_001' if r['mode']=='tx72-dsp' else 'tx_chain_validation_001'
+            atomic_json(PROJECT/'results'/publication/'ACCEPTED_NUMERIC.json',dict(receipt=descriptor(root/'RECEIPT.json'),qa=qa))
         owner.finish(status,failure)
         from helix_isac.cli import save_current
         save_current()

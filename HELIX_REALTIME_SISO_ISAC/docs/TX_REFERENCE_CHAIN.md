@@ -85,4 +85,4 @@ HELIX_REALTIME_SISO_ISAC/scripts/test-platform-fault \
 
 所有原失敗 root 保留。下一步的同 SDK/HSC/MAC TX 合流，優先使用既定 SPLIT7.2x 完整 grid→P3 buffer→原 IFFT／CP／FIR 路徑，另核對 routing 與 ownership；此 HLS／PDSCH 候選支線不取代使用者指定的 TX7.2x 主線。後續仍有更多 waveform／burst／fault phases、完整 SoC／firmware，以及 clock/reset／CDC／PNR；新板卡／部署／RF／接線仍需當次明確授權。原 P3 重開額度為0，BOOT身份UNKNOWN。
 
-後續 [TX7.2x 同 SDK 入口](TX72_SDK_INGRESS.md)已完成原 handler 的實際 SM AXI 控制，以及同 MAC 的兩完整 saved grids 逐 byte 驗證。它使用與本文件 `tx_chain_020` 相同的兩份不同 canonical grids，但兩者仍是不同執行：尚未完成同次 SDK/HSC/MAC→P3／IFFT／CP／FIR 的完整測試。
+後續 [TX7.2x 同 SDK 入口](TX72_SDK_INGRESS.md)已完成原 handler 的實際 SM AXI 控制，以及同 MAC 的兩完整 saved grids 逐 byte 驗證。2026-11-15 的 [同 SDK 完整 TX DSP](TX72_SDK_DSP.md) 再以同樣兩份不同 canonical grids 完成同次 SDK/HSC/MAC→P3／IFFT／CP／FIR：005 完整模型、同批 numeric 與 Host148 1060／1060 通過。這是有限依序兩框；框間 77699 個無 DAC valid 的模型 cycles，無間隙 continuous 及 physical/RF 資格仍待完成。

@@ -47,6 +47,11 @@ class Tx72Bridge(SampleBridge):
             time.sleep(.0005)
 
 class Tx72Actor(LbmActor):
+    expected_handler_counts=(8,5,5,1)
+    def configure_tx(self,cfg):
+        pass
+    def after_grid(self,slot):
+        pass
     def command(self,raw,expected=None):
         assert self.arm()==0;ticket=self.info(8)[0]
         self.wire_inputs.append(self.send(raw));received,_=self.received(ticket);assert received==raw
@@ -93,6 +98,7 @@ class Tx72Actor(LbmActor):
         cfg=load(self.root/'TX72_INPUT.json');base=cfg['sm_base']
         self.command(f'readReg {base}\n'.encode(),0)
         assert self.bridge.access(97,case,len(self.data))[1]==0
+        self.configure_tx(cfg)
         self.command(f'writeReg {base+16} 12180\n'.encode())
         self.command(f'writeReg {base+20} 8\n'.encode())
         self.command(f'readReg {base+16}\n'.encode(),12180)
@@ -104,11 +110,12 @@ class Tx72Actor(LbmActor):
             grid=checked(pin).read_bytes()
             for offset in range(0,len(grid),8192):rf_inputs.append(self.rf_send(grid[offset:offset+8192]))
             assert self.bridge.access(123,0,(slot+1)*12180)[1]==0
+            self.after_grid(slot)
         self.command(f'readReg {base}\n'.encode(),0x40000001)
         assert self.bridge.access(123,1,24360)[1]==0
         handler_info=[self.lib.hjt_info(i) for i in range(9)]
         journal=[[self.lib.hjt_event(i,j) for j in range(3)] for i in range(handler_info[8])]
-        assert handler_info[2]==0 and handler_info[3:7]==[8,5,5,1]
+        assert handler_info[2]==0 and handler_info[3:7]==list(self.expected_handler_counts)
         path=checked(load(checked(self.loader_input))['binary']);inode=path.stat().st_ino
         maps=[line for line in Path('/proc/self/maps').read_text().splitlines() if line.split()[-1]==str(path) and int(line.split()[4])==inode];assert maps
         runtime=self.root/'LOADER_RUNTIME_LIBRARY.json';atomic_json(runtime,dict(binary=descriptor(path),inode=inode,mappings=maps,pid=os.getpid(),process_identity=process_identity(os.getpid())))

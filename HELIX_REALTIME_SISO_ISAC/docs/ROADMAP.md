@@ -125,3 +125,5 @@ HSC／HBM 已完成 Native32、A53 objects 與兩個完整 RTL session 模型；
 [TX數位鏈](TX_REFERENCE_CHAIN.md)已驗固定profile grid frontend兩不同canonical grids、7fault與獨立admission六units。019違反原P3單框契約FAILED保持；完整020與saved numeric正式PASS，IFFT57344樣本RMS約4.724e-5，其餘stage exact至FIR/DAC495104樣本。框間22410模型cycles，尚非無間隙continuous owner；saved019兩credit ledger僅離線可行性證據。Host1451047/1047與TX final audit通、source908／owned0；下一優先既定TX7.2x完整grid→P3 buffer→原IFFT/FIR的同SDK/HSC/MAC整合，再完成continuous owner、SoC/firmware、clock/reset/CDC/PNR與conducted/OTA。
 
 [同SDK的TX7.2x入口](TX72_SDK_INGRESS.md)已通：原C handlers／SM AXI與同一MAC的24個UDP分包，形成兩不同完整grids共24360words，逐byte與LAST相符、drop0。候選reserved status bits定0後，六個fresh legacy execution contexts（五組模擬＋一組OOC mapping）補上現版來源資格；Host146六項失敗保留，Host1471060/1060、source915通過。下一步接同次SDK/HSC/MAC→P3/IFFT/CP/FIR；目前仍未合流、非無間隙continuous或physical/RF資格。
+
+2026-11-15：[同SDK完整TX DSP](TX72_SDK_DSP.md) 已完成上述合流，source918、005兩框247552DAC words、原handler讀回1111/2222，同批numeric及Host1481060/1060通過；四個DSP FAILED roots保持。下一步改為獨立continuous RTL owner，必須補credit/epoch/逐框CP與DAC完成/CDC/fault，框間目前仍有77699模型cycles無valid。SoC/firmware/physical與真camera/RF影片/相干RD仍待。

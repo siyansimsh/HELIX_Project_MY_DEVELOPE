@@ -2095,3 +2095,8 @@ Host1451047/1047與 `results/TX_CHAIN_FINAL_AUDIT_001.json` 正式PASS，來源9
 | [Original Host146 failure retained](../results/HOST_NETWORK_TESTS_146.json) | FAIL | 1028 | `cf217e6d93682ed4eddeccf63476e6ea844a46bf82952cd9106a93ed22f38949` |
 | [Current Host1471060](../results/HOST_NETWORK_TESTS_147.json) | PASS | 253 | `98dc6516aba9fd1500b607288ad9b233e50d008f0673e5f3966f21dd29dd6884` |
 | [Two failed preflight pins exact preimages](../results/tx72_sdk_validation_001/CONFIG_BINDING_FAILURE_002.json) | EXACT_PREIMAGES_VERIFIED_FOR_TWO_FAILED_PREFLIGHT_INPUT_PINS | 2535 | `e4a9bc01f3d42dd45bdbceb10a4e6b35a0b9843ab6acb746d809eba30a191bfa` |
+# 2026-11-15 同 SDK 完整 TX7.2x DSP
+
+`tx72_dsp_005`：同 SDK／HSC／MAC → 原 P3／IFFT／CP／FIR 有限兩框模型 PASS，24360 grid words／247552 DAC words，原 handler 讀回 `0xd3011111`／`0xd3012222`。同批 saved numeric 與 Host148 1060／1060 PASS；source918。四個先前 FAILED roots 保留。框間 77699 模型 cycles 無 DAC valid，未取得無間隙 continuous 或實板資格。
+
+方法、失敗原因與範圍見 [TX72_SDK_DSP.md](TX72_SDK_DSP.md)；[模型](../results/tx72_dsp_005/RECEIPT.json)、[數值](../results/tx72_dsp_numeric_001/RECEIPT.json)、[Host148](../results/HOST_NETWORK_TESTS_148.json)、[cadence](../results/tx72_dsp_validation_001/SAVED_CADENCE_005.json)、[狀態稽核](../results/tx72_dsp_validation_001/CURRENT_STATUS_AUDIT_001.json)。沒有新 board／RF／deployment／P3 open。

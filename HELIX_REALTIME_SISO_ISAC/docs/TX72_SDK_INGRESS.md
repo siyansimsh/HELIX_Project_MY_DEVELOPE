@@ -42,6 +42,8 @@ Native004 通過原 12 項 SDK/HSC 與新增 9 項 handler 測試。當次 ingre
 
 ## 下一步
 
-以新的 result root，將同一次 SDK/HSC/MAC 的完整 grid 主線接到 P3 admission／buffer，再接原 IFFT／CP／FIR。須接入真正的 commit／release／start／complete/status 事件、保持原 P3 fault 判定與時鐘運作；兩個各自 PASS 不等於完整合流已驗收。
+2026-11-15：上述合流已由 [同 SDK 完整 TX DSP](TX72_SDK_DSP.md) 的 `tx72_dsp_005` 完成：兩份不同 grids、24 UDP 分包、247552 DAC words、原 handler 讀回 1111／2222，並通過同批數值及 Host148 1060／1060。此新執行有自己的來源封存，未改寫本文件的 ingress-only 收據。
+
+下一步補無間隙 continuous owner。005 每框內 DAC valid 連續，框間仍有 77699 個無 valid 的模型 cycles；原 P3 monitor／admission 的單框語義保留，須以新 contract 實作 credit／epoch／完成事件，而不是放寬原 fault gate。
 
 無間隙 continuous owner／epoch／credit、完整 SoC／BSP／firmware、實體 DMA/cache/MMU/GIC、physical reset/CDC/timing、真 camera/phone、RF 影片與相干 Range-Doppler 仍待完成。P3 原 routed DCP 開檔額度為 0；本階段沒有重新開啟、部署、板卡或 RF 操作。
