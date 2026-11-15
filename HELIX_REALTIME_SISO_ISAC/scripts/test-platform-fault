@@ -7,14 +7,15 @@ import sys,argparse
 project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
 from helix_isac.transport.ps_data_mac_validation import run
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
-p.add_argument('--mode',choices=['units','case','extra','admission-units','admission','dma-units','dma','legacy-event-units','legacy-event','mixed','platform-status-units','platform-guard','fault-scheduler','bulk-units','bulk-ooc','bulk-full','ssb-native','ssb-full','ssb-burst-client','ssb-burst','ssb-fault','dma0-native','dma0-wire-lib','dma0-rtl','lbm-native','lbm-ip','lbm-rtl','lbm-sample-units','lbm-samples','tx-chain','tx-chain-analysis','tx-admission-units','tx72-native','tx72-ingress','tx72-dsp','tx72-dsp-analysis','tx-continuous-units','tx-continuous-ooc'],default='units');p.add_argument('--case',type=int,choices=range(20),default=0)
+p.add_argument('--mode',choices=['units','case','extra','admission-units','admission','dma-units','dma','legacy-event-units','legacy-event','mixed','platform-status-units','platform-guard','fault-scheduler','bulk-units','bulk-ooc','bulk-full','ssb-native','ssb-full','ssb-burst-client','ssb-burst','ssb-fault','dma0-native','dma0-wire-lib','dma0-rtl','lbm-native','lbm-ip','lbm-rtl','lbm-sample-units','lbm-samples','tx-chain','tx-chain-analysis','tx-admission-units','tx72-native','tx72-ingress','tx72-dsp','tx72-dsp-analysis','tx-continuous-units','tx-continuous-ooc','tx-continuous-cdc','tx-continuous-cdc-ooc'],default='units');p.add_argument('--case',type=int,choices=range(20),default=0)
 p.add_argument('--retain-prefix',type=Path)
 p.add_argument('--saved-tx-receipt',type=Path)
 a=p.parse_args()
 if a.mode in ['tx-chain-analysis','tx72-dsp-analysis'] and not a.saved_tx_receipt:p.error('saved-tx-receipt required for TX saved analysis')
 if a.saved_tx_receipt and a.mode not in ['tx-chain-analysis','tx72-dsp-analysis']:p.error('saved-tx-receipt only accepts TX saved analysis')
 if a.mode=='tx-continuous-units' and a.case not in [0,1,2,3]:p.error('tx-continuous-units accepts case0..3')
-if a.mode=='tx-continuous-ooc' and a.case!=0:p.error('tx-continuous-ooc accepts case0')
+if a.mode=='tx-continuous-cdc' and a.case!=0:p.error('tx-continuous-cdc accepts case0')
+if a.mode in ['tx-continuous-ooc','tx-continuous-cdc-ooc'] and a.case!=0:p.error('tx-continuous-ooc accepts case0')
 if a.mode=='tx-chain' and a.case not in range(11):p.error('tx-chain accepts0..10')
 if a.retain_prefix and a.mode!='dma0-native':p.error('retain-prefix only accepts dma0-native')
 if a.mode=='case' and a.case>6:p.error('case mode accepts0..6')
@@ -26,9 +27,9 @@ if a.mode in ['ssb-full','ssb-burst'] and a.case not in [0,1]:p.error('ssb-full 
 if a.mode=='lbm-rtl' and a.case not in range(4):p.error('lbm-rtl accepts0..3')
 if a.mode=='dma0-rtl' and a.case not in range(3):p.error('dma0-rtl accepts0..2')
 if a.mode=='ssb-fault' and a.case not in range(7):p.error('ssb-fault mode accepts0..6')
-if a.mode=='tx-continuous-ooc':
+if a.mode in ['tx-continuous-ooc','tx-continuous-cdc-ooc']:
     from helix_isac.transport.tx_continuous_synthesis import run as run_continuous_ooc
-    run_continuous_ooc(a.root,entry=Path(__file__),started_ns=started_ns)
+    run_continuous_ooc(a.root,entry=Path(__file__),started_ns=started_ns,control=a.mode=='tx-continuous-cdc-ooc')
 elif a.mode=='tx72-native':
     from helix_isac.transport.dma0_binding_validation import run as run_tx72
     run_tx72(a.root,entry=Path(__file__),started_ns=started_ns,wire=True,control_handlers=True)
@@ -55,4 +56,4 @@ elif a.mode=='bulk-ooc':
     run_bulk_ooc(a.root,entry=Path(__file__),started_ns=started_ns)
 else:
     if a.mode=='tx72-dsp' and a.case!=0:p.error('tx72-dsp accepts only case0')
-    run(a.root,entry=Path(__file__),started_ns=started_ns,mode='tx-continuous-units' if a.mode=='tx-continuous-units' else 'tx72-dsp' if a.mode=='tx72-dsp' else 'tx72-ingress' if a.mode=='tx72-ingress' else 'tx-admission-units' if a.mode=='tx-admission-units' else 'tx-chain' if a.mode=='tx-chain' else 'lbm-samples' if a.mode=='lbm-samples' else 'lbm-sample-units' if a.mode=='lbm-sample-units' else 'lbm-rtl' if a.mode=='lbm-rtl' else 'dma0-rtl' if a.mode=='dma0-rtl' else 'ssb-fault' if a.mode=='ssb-fault' else 'ssb-burst' if a.mode=='ssb-burst' else 'ssb-full' if a.mode=='ssb-full' else 'bulk-full' if a.mode=='bulk-full' else 'bulk-units' if a.mode=='bulk-units' else 'fault-scheduler' if a.mode=='fault-scheduler' else 'platform-guard' if a.mode=='platform-guard' else 'platform-status-units' if a.mode=='platform-status-units' else 'mixed' if a.mode=='mixed' else 'legacy-event-units' if a.mode=='legacy-event-units' else 'legacy-event' if a.mode=='legacy-event' else 'dma-units' if a.mode=='dma-units' else 'dma' if a.mode=='dma' else 'admission' if a.mode=='admission' else 'admission-units' if a.mode=='admission-units' else 'fault-units' if a.mode=='units' else 'fault-extra' if a.mode=='extra' else 'fault',case_index=a.case)
+    run(a.root,entry=Path(__file__),started_ns=started_ns,mode='tx-continuous-cdc' if a.mode=='tx-continuous-cdc' else 'tx-continuous-units' if a.mode=='tx-continuous-units' else 'tx72-dsp' if a.mode=='tx72-dsp' else 'tx72-ingress' if a.mode=='tx72-ingress' else 'tx-admission-units' if a.mode=='tx-admission-units' else 'tx-chain' if a.mode=='tx-chain' else 'lbm-samples' if a.mode=='lbm-samples' else 'lbm-sample-units' if a.mode=='lbm-sample-units' else 'lbm-rtl' if a.mode=='lbm-rtl' else 'dma0-rtl' if a.mode=='dma0-rtl' else 'ssb-fault' if a.mode=='ssb-fault' else 'ssb-burst' if a.mode=='ssb-burst' else 'ssb-full' if a.mode=='ssb-full' else 'bulk-full' if a.mode=='bulk-full' else 'bulk-units' if a.mode=='bulk-units' else 'fault-scheduler' if a.mode=='fault-scheduler' else 'platform-guard' if a.mode=='platform-guard' else 'platform-status-units' if a.mode=='platform-status-units' else 'mixed' if a.mode=='mixed' else 'legacy-event-units' if a.mode=='legacy-event-units' else 'legacy-event' if a.mode=='legacy-event' else 'dma-units' if a.mode=='dma-units' else 'dma' if a.mode=='dma' else 'admission' if a.mode=='admission' else 'admission-units' if a.mode=='admission-units' else 'fault-units' if a.mode=='units' else 'fault-extra' if a.mode=='extra' else 'fault',case_index=a.case)

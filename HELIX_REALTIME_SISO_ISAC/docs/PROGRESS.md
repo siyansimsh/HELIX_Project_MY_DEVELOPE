@@ -3539,3 +3539,43 @@
 2026-11-15T09:48:24.488271+08:00 [20261115T094824_39395f47] ACTIVE：TCC1小容量ledger版已通35units/七saved variants及31-port新舊lockstep（644＋724899edges）；新版OOC002量測中，4.069ns門檻不變，尚無physical資格。；驗證索引 1169 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T094824_39395f47/CHECKPOINT.json
 
 2026-11-15T09:54:39.592888+08:00 [20261115T095439_0133c600] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 12、移除 0。完整清單：../state/generations/20261115T095439_0133c600/CHECKPOINT.json；results/TX_CONTINUOUS_TIMING_FINAL_AUDIT_001.json=PASS_CURRENT_TCC1_SYNTH_TIMING_AND_31_PORT_LOCKSTEP_HOST150；results/tx_continuous_timing_001/RUN_INDEX.json=PINNED；results/tx_continuous_timing_001/TIMING_COMPARISON_001.json=PASS_SAME_4P069NS_OOC_SYNTH_TIMING_WITH_LOCKSTEP_SCOPE；results/tx_continuous_timing_001/QA_BEFORE_GENERAL_REGRESSION_150.json=SEALED_CURRENT_TCC1_TIMING_AND_LOCKSTEP_BEFORE_HOST150；results/HOST_NETWORK_TESTS_150.json=PASS；results/tx_continuous_timing_001/full150/RECEIPT.json=PASS；results/tx_continuous_units_004/QA.json=PASS_TCC1_35_RF_DOMAIN_OWNER_UNIT_CASES；results/tx_continuous_lockstep_units_002/QA.json=PASS_TCC1_ALL_PORT_LOCKSTEP_35_UNITS；其餘 4 筆見本世代 checkpoint
+
+2026-11-15T09:54:40.427412+08:00 [20261115T095440_46b73826] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T095440_46b73826/CHECKPOINT.json
+
+2026-11-15T10:09:22.432550+08:00 [20261115T100922_7ec29afc] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T100922_7ec29afc/CHECKPOINT.json
+
+2026-11-15T10:09:35.788867+08:00 [20261115T100935_e6701e73] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T100935_e6701e73/CHECKPOINT.json
+
+2026-11-15T10:09:36.549592+08:00 [20261115T100936_e7850ec2] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T100936_e7850ec2/CHECKPOINT.json
+
+2026-11-15T10:12:34.156292+08:00 [20261115T101234_d41f0bae] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101234_d41f0bae/CHECKPOINT.json
+
+2026-11-15T10:12:50.135824+08:00 [20261115T101250_84e02d38] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101250_84e02d38/CHECKPOINT.json
+
+2026-11-15T10:12:50.880497+08:00 [20261115T101250_b0ce5de5] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101250_b0ce5de5/CHECKPOINT.json
+
+2026-11-15T10:14:59.512706+08:00 [20261115T101459_c566d3bb] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101459_c566d3bb/CHECKPOINT.json
+
+2026-11-15T10:15:13.300523+08:00 [20261115T101513_0521299d] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101513_0521299d/CHECKPOINT.json
+
+2026-11-15T10:15:14.025189+08:00 [20261115T101514_8dab4ee7] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101514_8dab4ee7/CHECKPOINT.json
+
+2026-11-15T10:19:03.035746+08:00 [20261115T101903_7f193d42] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101903_7f193d42/CHECKPOINT.json
+
+2026-11-15T10:19:57.148620+08:00 [20261115T101957_681395f6] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101957_681395f6/CHECKPOINT.json
+
+2026-11-15T10:19:57.873184+08:00 [20261115T101957_eaa71f80] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T101957_eaa71f80/CHECKPOINT.json
+
+2026-11-15T10:25:25.763969+08:00 [20261115T102525_110c7ef6] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T102525_110c7ef6/CHECKPOINT.json
+
+2026-11-15T10:25:39.022333+08:00 [20261115T102539_1fc98591] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T102539_1fc98591/CHECKPOINT.json
+
+2026-11-15T10:25:39.757703+08:00 [20261115T102539_4be31535] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T102539_4be31535/CHECKPOINT.json
+
+2026-11-15T10:27:04.348310+08:00 [20261115T102704_2dae74c7] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T102704_2dae74c7/CHECKPOINT.json
+
+2026-11-15T10:28:00.456628+08:00 [20261115T102800_73d05774] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T102800_73d05774/CHECKPOINT.json
+
+2026-11-15T10:28:01.167171+08:00 [20261115T102801_a03f1924] ACTIVE：TCC1小容量ledger版通35units/七saved variants、31-port新舊lockstep、Host1501068；同4.069ns OOC WNS+0.307ns。接續coherent command/status CDC與同SDK完整continuous，physical/影片/RD仍待。；驗證索引 1181 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261115T102801_a03f1924/CHECKPOINT.json
+
+2026-11-15T10:34:26.266753+08:00 [20261115T103426_e1239749] ACTIVE：TCC1 coherent command/status元件20instances/29banks、Host1511079通；wrapper RF/CTRL內部WNS+.014/+8.439ns，跨域約束待審。接續scoped CDC/profile frontend與同SDK完整continuous；physical/影片/RD仍待。；驗證索引 1201 筆，新增/變更 20、移除 0。完整清單：../state/generations/20261115T103426_e1239749/CHECKPOINT.json；results/TX_CONTINUOUS_CDC_FINAL_AUDIT_001.json=PASS_COMPONENT_FUNCTION_HOST151_INTERNAL_TIMING_ONLY；results/HOST_NETWORK_TESTS_151.json=PASS；results/tx_continuous_cdc_validation_001/full151/RECEIPT.json=PASS；results/tx_continuous_cdc_validation_001/RUN_INDEX.json=PINNED；results/tx_continuous_cdc_validation_001/OOC_COMPARISON_002.json=RF_INTERNAL_TIMING_RECOVERED_ASYNC_REVIEW_OPEN；results/tx_continuous_cdc_validation_001/FIRST_SIMULATION_FAILURE_001.json=FAILED_VENDOR_ASSERTIONS_AND_TESTBENCH_MASK_WIDTH；results/tx_continuous_cdc_validation_001/SCALAR_PORT_DIAGNOSIS_002.json=FAILED_VENDOR_SVA_DESPITE_PASSING_FUNCTIONAL_AND_PROCEDURAL_CHECKS；results/tx_continuous_cdc_validation_001/SCALAR_BINDING_COMPARISON_003.json=PASS_IDENTICAL_TRANSACTIONS_AND_TRACES_WITH_VENDOR_ASSERTIONS_ENABLED；其餘 12 筆見本世代 checkpoint
