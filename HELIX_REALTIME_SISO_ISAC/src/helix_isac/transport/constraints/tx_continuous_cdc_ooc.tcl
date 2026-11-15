@@ -94,6 +94,18 @@ report_bus_skew -file BUS_SKEW.rpt
 report_exceptions -file EFFECTIVE_EXCEPTIONS.rpt
 report_exceptions -ignored -file IGNORED_EXCEPTIONS.rpt
 report_timing -user_ignored -max_paths 20 -file IGNORED_FIRST_STAGE_PATHS.rpt
+set latch [one mailbox/reset_event_reg]
+set preset [get_pins -of_objects $latch -filter {REF_PIN_NAME == PRE}]
+if {[llength $preset] != 1} {error "Expected reset-event preset pin"}
+set driver_pins [get_pins -of_objects [get_nets -of_objects $preset] -filter {DIRECTION == OUT}]
+if {[llength $driver_pins] != 1} {error "Expected single reset-event preset driver"}
+set driver [get_cells -of_objects $driver_pins]
+set input_pins [get_pins -of_objects $driver -filter {DIRECTION == IN}]
+set starts [all_fanin -flat -startpoints_only -to $input_pins]
+set f [open RESET_PRESET.tsv w]
+puts $f "latch\tlatch_ref\tclock\tpreset_pin\tdriver\tdriver_ref\tdriver_init\tinput_count\tsource_count\tsource_class\tsource_name"
+puts $f [join [list $latch [get_property REF_NAME $latch] [clock_of $latch] $preset $driver [get_property REF_NAME $driver] [get_property -quiet INIT $driver] [llength $input_pins] [llength $starts] [get_property CLASS $starts] [get_property NAME $starts]] "\t"]
+close $f
 report_methodology -file METHODOLOGY.rpt
 check_timing -verbose -file CHECK_TIMING.rpt
 write_xdc -force APPLIED_CONSTRAINTS.xdc

@@ -1,6 +1,6 @@
 `timescale 1ps/1ps
 module tx_continuous_cdc_tb;
- localparam N=20;localparam [63:0] PROFILE=64'h3344556600000001;
+ localparam N=26;localparam [63:0] PROFILE=64'h3344556600000001;
  reg ctrl_clk=0,ctrl_running=1;reg [N-1:0] rf_clk=0,rf_running={N{1'b1}};
  initial begin #830;forever begin #5000;if(ctrl_running)ctrl_clk=~ctrl_clk;end end
  integer ri;
@@ -17,7 +17,12 @@ module tx_continuous_cdc_tb;
  reg [N-1:0][63:0] s_data=0;
  reg [N-1:0][63:0] expected_cookie=0,expected_nonce=0,expected_epoch=0,expected_sequence=0,expected_profile=0;
  reg [N-1:0][7:0] expected_op=0;
+ wire [N-1:0] seen_up,reset_pending,mailbox_busy;wire [N-1:0][63:0] retained_cookie;
+ wire [N-1:0][1:0] retained_lanes;
  genvar g;generate for(g=0;g<N;g=g+1)begin:ports
+  assign seen_up[g]=dut.mailbox.ever_up;assign reset_pending[g]=dut.mailbox.reset_event;
+  assign mailbox_busy[g]=dut.mailbox.busy;assign retained_cookie[g]=dut.mailbox.last_cookie;
+  assign retained_lanes[g]=dut.mailbox.lanes;
   tx_continuous_control #(.GRID_WORDS(4),.CP_WORDS(3),.DAC_WORDS(g==17?1024:6),.COLLECT_TIMEOUT_CYCLES(2000))dut(
    .rf_clk(rf_clk[g]),.rf_resetn(rf_resetn[g]),.ctrl_clk(ctrl_clk),.ctrl_resetn(ctrl_resetn[g]),
    .profile_valid(profile_valid[g]),.profile_version(profile_version[g]),
@@ -45,11 +50,16 @@ module tx_continuous_cdc_tb;
    check(ports[0].dut.mailbox.rf_received==3,"independent source completion requires both ACK high");
   previous_response_send=ports[0].dut.rf_response_send;
  end
- integer log_file,fd,i,j;reg [1407:0] held;reg [63:0] epoch0;
+ integer log_file,probe_file,probe_count=0,fd,i,j;reg [1407:0] held;reg [63:0] epoch0;
  task check(input bit ok,input string why);begin if(!ok)$fatal(1,"TCC1 CDC %s",why);end endtask
  task rf_tick(input integer n);begin @(posedge rf_clk[n]);@(negedge rf_clk[n]);end endtask
  task ready(input integer n);integer t;begin
   t=0;while(!command_ready[n])begin @(negedge ctrl_clk);t=t+1;if(t>1000)$fatal(1,"ready deadline instance%0d",n);end
+ end endtask
+ task reset_probe(input integer n,input string label);begin
+  $fdisplay(probe_file,"{\"label\":\"%s\",\"instance\":%0d,\"ever_up\":%0d,\"reset_pending\":%0d,\"command_fault\":%0d,\"command_ready\":%0d,\"bank_valid\":%0d,\"last_cookie\":%0d,\"mailbox_busy\":%0d,\"lanes\":%0d}",
+   label,n,seen_up[n],reset_pending[n],command_fault[n],command_ready[n],bank_valid[n],retained_cookie[n],mailbox_busy[n],retained_lanes[n]);
+  probe_count=probe_count+1;
  end endtask
  task send(input integer n,input [7:0] op,input [63:0] cookie,ep,seq,input [31:0] key,input [63:0] prof);begin
   ready(n);@(negedge ctrl_clk);
@@ -86,9 +96,11 @@ module tx_continuous_cdc_tb;
  task stop_rf(input integer n);begin @(negedge rf_clk[n]);rf_running[n]=0;end endtask
  initial begin
   log_file=$fopen("TCC1_CDC_BANKS.jsonl","w");
+  probe_file=$fopen("TCC1_RESET_PROBES.jsonl","w");
   for(i=0;i<N;i=i+1)begin command_nonce[i]=64'h1122334400000000+i;profile_version[i]=PROFILE;end
   #200000;check(bank_valid==0&&command_fault==0,"known cold control state");
   rf_resetn={N{1'b1}};ctrl_resetn={N{1'b1}};
+  ctrl_resetn[24]=0;ctrl_resetn[25]=0;
   send(0,4,64'h100000001,0,0,0,0);response(0);epoch0=bank_words[0][6*32+:64];check(epoch0==1,"actual core bootstrap epoch");
   save_bank(0,"bootstrap",0);release_bank(0,64'h100000001);
   send(0,1,64'h100000002,epoch0,0,32'h54434331,PROFILE);response(0);
@@ -169,7 +181,41 @@ module tx_continuous_cdc_tb;
   check(ports[19].dut.armed&&!s_ready[19]&&ports[19].dut.begun==0,"raw ARM cannot admit preposted input before validation");
   rf_tick(19);check(s_ready[19],"validated RF effect opens input");rf_tick(19);s_valid[19]=0;
   response(19);check(ports[19].dut.begun==1,"exactly one preposted word admitted after validation");save_bank(19,"activation_preposted_input",0);
-  fd=$fopen("TCC1_CDC_FINAL.json","w");$fdisplay(fd,"{\"instances\":20,\"normal_frames\":2,\"cookie_replay_rejected\":1,\"partial_lane_not_published\":1,\"stopped_rf_no_fake_ack\":1,\"stopped_ctrl_no_fake_ack\":1}");$fclose(fd);$fclose(log_file);
+  @(negedge ctrl_clk);#500;ctrl_resetn[20]=0;#100;ctrl_resetn[20]=1;#1;
+  check(reset_pending[20]&&!command_fault[20]&&!command_ready[20],"short warm pulse captured before next CTRL edge");reset_probe(20,"warm_short_captured");
+  repeat(20)@(negedge ctrl_clk);check(command_fault[20]&&!bank_valid[20],"warm event poisons an idle lifetime");reset_probe(20,"warm_short_poisoned");
+  ctrl_resetn[20]=0;#100;ctrl_resetn[20]=1;command_cookie[20]=200;command_epoch[20]=1;command_op[20]=1;command_key[20]=32'h54434331;command_profile[20]=PROFILE;
+  command_valid[20]=1;@(negedge ctrl_clk);command_valid[20]=0;
+  check(retained_cookie[20]==0&&!bank_valid[20]&&command_fault[20],"poisoned lifetime rejects a fresh command");reset_probe(20,"poison_rejects_new_command");
+  send(21,4,210,0,0,0,0);response(21);save_bank(21,"reset_held_initial",0);held=bank_words[21];
+  @(negedge ctrl_clk);ctrl_running=0;#500;ctrl_resetn[21]=0;#100;ctrl_resetn[21]=1;#1;
+  check(reset_pending[21]&&!command_fault[21]&&bank_words[21]===held,"stopped CTRL captures warm pulse without dropping held bank");reset_probe(21,"held_bank_captured");
+  ctrl_running=1;repeat(20)@(negedge ctrl_clk);check(command_fault[21]&&bank_words[21]===held,"warm reset retains frozen bank after CTRL resumes");reset_probe(21,"held_bank_poisoned");save_bank(21,"warm_reset_held_bank",0);
+  release_bank(21,210);check(!bank_valid[21]&&command_fault[21]&&!command_ready[21],"matching release cannot clear lifetime poison");reset_probe(21,"release_keeps_poison");
+  stop_rf(22);send(22,1,220,1,0,32'h54434331,PROFILE);
+  @(negedge ctrl_clk);ctrl_running=0;#500;ctrl_resetn[22]=0;#100;ctrl_resetn[22]=1;#1;
+  check(reset_pending[22]&&!command_fault[22]&&!bank_valid[22],"queued ARM reset captured while both clocks stopped");reset_probe(22,"queued_arm_captured");
+  ctrl_running=1;repeat(20)@(negedge ctrl_clk);check(command_fault[22]&&!bank_valid[22],"queued ARM reset poison before RF resume");reset_probe(22,"queued_arm_poisoned");
+  rf_running[22]=1;response(22);check(!bank_words[22][3*32+1]&&!bank_words[22][3*32+8],"retained reset poison precedes queued ARM");save_bank(22,"short_reset_queued_arm",0);
+  force ports[23].dut.mailbox.response_hi.src_sendd_ff=0;
+  send(23,4,230,0,0,0,0);repeat(100)@(negedge ctrl_clk);
+  check(retained_lanes[23]==1&&!bank_valid[23],"partial response pending before reset");reset_probe(23,"partial_lane_held");
+  @(negedge ctrl_clk);ctrl_running=0;#500;ctrl_resetn[23]=0;#100;ctrl_resetn[23]=1;#1;
+  check(reset_pending[23]&&!command_fault[23]&&retained_lanes[23]==1,"reset cannot discard first response lane");reset_probe(23,"partial_lane_reset_captured");
+  ctrl_running=1;repeat(20)@(negedge ctrl_clk);check(command_fault[23]&&retained_lanes[23]==1&&!bank_valid[23],"poison is independent of partial response assembly");reset_probe(23,"partial_lane_poisoned");
+  release ports[23].dut.mailbox.response_hi.src_sendd_ff;response(23);save_bank(23,"reset_partial_lane",0);
+  check(!seen_up[24]&&!command_fault[24]&&reset_pending[24],"initial reset is not a warm reset");reset_probe(24,"cold_held");
+  @(negedge ctrl_clk);ctrl_running=0;#500;ctrl_resetn[24]=1;#100;ctrl_resetn[24]=0;#100;ctrl_resetn[24]=1;#1;
+  check(!seen_up[24]&&reset_pending[24]&&!command_fault[24],"cold pulse while CTRL stopped is pending without poison");reset_probe(24,"cold_event_before_first_clock");
+  ctrl_running=1;@(negedge ctrl_clk);check(seen_up[24]&&!reset_pending[24]&&!command_fault[24]&&command_ready[24],"first released CTRL edge clears only cold event");reset_probe(24,"cold_start_cleared");
+  send(24,4,240,0,0,0,0);response(24);save_bank(24,"cold_clock_resume",0);release_bank(24,240);
+  send(24,1,241,1,0,32'h54434331,PROFILE);response(24);check(bank_words[24][3*32+8]&&!command_fault[24],"cold resumed control can ARM actual core");save_bank(24,"cold_resume_arm",0);
+  @(negedge ctrl_clk);ctrl_resetn[25]=1;@(posedge ctrl_clk);#1;check(seen_up[25]&&!reset_pending[25],"first cold startup edge completed");
+  #100;ctrl_resetn[25]=0;#100;ctrl_resetn[25]=1;#1;
+  check(reset_pending[25]&&!command_fault[25],"pulse immediately after first CTRL edge is warm");reset_probe(25,"first_edge_then_warm");
+  repeat(20)@(negedge ctrl_clk);check(command_fault[25]&&!command_ready[25]&&!bank_valid[25],"first-edge warm pulse cannot be ignored as cold reset");reset_probe(25,"first_edge_warm_poisoned");
+  check(probe_count==16,"all reset observations were exported");
+  fd=$fopen("TCC1_CDC_FINAL.json","w");$fdisplay(fd,"{\"instances\":26,\"normal_frames\":2,\"cookie_replay_rejected\":1,\"partial_lane_not_published\":1,\"stopped_rf_no_fake_ack\":1,\"stopped_ctrl_no_fake_ack\":1,\"reset_probes\":16}");$fclose(fd);$fclose(log_file);$fclose(probe_file);
   $display("RESULT PASS tx_continuous_cdc_tb");$finish;
  end
  initial begin #(64'd2000000000);$fatal(1,"TCC1 CDC bounded timeout");end

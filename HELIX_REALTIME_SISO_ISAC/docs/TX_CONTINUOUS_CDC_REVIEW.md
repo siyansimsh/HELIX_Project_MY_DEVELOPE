@@ -53,3 +53,5 @@ RF內部 +0.014ns 餘裕仍很小。Reset結構、實際clock/reset map、I/O、
 接續先修非同步reset latch的結構警告，重驗功能／OOC／scoped規則，再接固定profile AXI frontend／Host backend與同SDK完整continuous。SoC／BSP／firmware／DMA、真camera／phone、長時RF影片及相干Range-Doppler仍未完成；本輪無新RF／部署／接線授權。
 
 最終Host152 **1091／1091**，935份來源執行前後一致；[final audit](../results/TX_CONTINUOUS_CDC_SCOPED_FINAL_AUDIT_001.json)核對5198pins、2481個registry均terminal／owned0，2973份preHost pins封存，原共享來源／歷史／license／BSP／原DCP未改。
+
+後續[reset preset修正](TX_CONTINUOUS_RESET.md)已以cdc005的26instances／35banks／16reset probes與新OOC003／review003驗證：PRE僅LUT1反相ctrl_resetn，LUTAR-1消失；原29份bank逐byte一致，scoped模型整體WNS仍+.014ns。原警告／failed receipts不回寫，實體reset/I-O/PNR資格仍待；下一步profile frontend/backend及同SDK完整continuous。

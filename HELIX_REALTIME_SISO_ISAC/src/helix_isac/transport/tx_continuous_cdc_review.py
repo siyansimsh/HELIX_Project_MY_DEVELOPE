@@ -16,7 +16,7 @@ def candidate(receipt):
         raise ValueError('mapped TCC1 control wrapper required')
     dcp=next(row for row in qa['outputs']if row['path'].endswith('/candidate_synth.dcp'))
     path=checked(dcp)
-    if path.parent!=PROJECT/'results/tx_continuous_cdc_ooc_002':
+    if path.parent not in [PROJECT/'results'/name for name in ['tx_continuous_cdc_ooc_002','tx_continuous_cdc_ooc_003']]:
         raise ValueError('only the pinned new TCC1 candidate is allowed')
     with zipfile.ZipFile(path)as z:
         if ET.fromstring(z.read('dcp.xml')).find('Top').get('Name')!='tx_continuous_control':
@@ -82,7 +82,14 @@ def validate_coverage(bounds,drivers,bits,cuts,stages,before,after):
     return dict(bundle_count=3,timed_data_bits=1768,first_stage_cuts=8,timed_receiving_stage_paths=14,raw_crossing_endpoints=1776,reviewed_timed_crossing_endpoints=1768)
 
 
-def analyze(root):
+def validate_reset_preset(row,methodology):
+    expected=dict(latch='mailbox/reset_event_reg',latch_ref='FDPE',clock='ctrl_model',preset_pin='mailbox/reset_event_reg/PRE',driver_ref='LUT1',driver_init="2'h1",input_count='1',source_count='1',source_class='port',source_name='ctrl_resetn')
+    if any(row[k]!=v for k,v in expected.items()):raise ValueError('reset-event preset is not a single-input direct ctrl_resetn inversion')
+    if re.search(r'^\| LUTAR-1\s+\|',methodology,re.M):raise ValueError('LUT-driven async-reset warning remains')
+    return dict(status='PASS_DIRECT_CTRL_RESET_PRESET_MODEL_STRUCTURE',row=row,glitch_observed=False,physical_reset_timing_qualified=False)
+
+
+def analyze(root,*,baseline_metrics=None,require_direct_reset=False):
     root=Path(root);rows=lambda n:list(csv.DictReader((root/n).open(),delimiter='\t'))
     coverage=validate_coverage(*(rows(n)for n in ['BUNDLE_BOUNDS.tsv','BUNDLE_DRIVERS.tsv','SOURCE_BIT_PATHS.tsv','SYNC_CUTS.tsv','RECEIVING_STAGE_PATHS.tsv','CROSS_CLOCK_PATHS.tsv','CROSS_CLOCK_REVIEWED.tsv']))
     if (root/'PRIMITIVES.tsv').read_bytes()!=(root/'PRIMITIVES_AFTER.tsv').read_bytes():raise ValueError('primitive/init/ASYNC_REG mapping changed')
@@ -95,10 +102,17 @@ def analyze(root):
     if re.search(r'^\s*(?:create_waiver|set_clock_groups)\s',xdc,re.M):raise ValueError('unexpected waiver or blanket clock group')
     if [len(re.findall(r'^'+name+r'\s',xdc,re.M))for name in ['set_false_path','set_max_delay','set_bus_skew']]!=[8,3,3]:raise ValueError('scoped rule count differs')
     metrics=load(root/'REVIEW_METRICS.json')
-    if metrics!=dict(rf_internal_wns_ns=0.014,ctrl_internal_wns_ns=8.439,model_all_clock_wns_ns=0.014):raise ValueError('model timing changed or failing')
+    if baseline_metrics is None:baseline_metrics=dict(wns_ns=0.014,ctrl_wns_ns=8.439)
+    if any(not math.isfinite(v)or v<0 for v in metrics.values()):raise ValueError('nonfinite or failing model timing')
+    if metrics['rf_internal_wns_ns']!=baseline_metrics['wns_ns']or metrics['ctrl_internal_wns_ns']!=baseline_metrics['ctrl_wns_ns']:raise ValueError('internal timing changed from pinned input OOC')
     bus=(root/'BUS_SKEW.rpt').read_text()
     if 'VIOLATED' in bus or len(re.findall(r'^Requirement:\s*4\.069ns',bus,re.M))!=3:raise ValueError('bus skew budget missing or failing')
-    return dict(status='PASS_ALL_MAPPED_CROSSINGS_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED',**coverage,metrics=metrics,model_bundle_budget_ns=4.069,cdc_warnings_retained=1768,cdc_critical=0,new_waivers=0,blanket_clock_groups_added=False,primitive_type_init_and_async_mapping_unchanged=True,model_internal_timing_met=True,physical_cdc_or_timing_qualified=False,full_sdk_continuous_qualified=False,hardware_accessed=False)
+    reset=None
+    if require_direct_reset:
+        values=rows('RESET_PRESET.tsv')
+        if len(values)!=1:raise ValueError('one mapped reset-event latch required')
+        reset=validate_reset_preset(values[0],(root/'METHODOLOGY.rpt').read_text())
+    return dict(status='PASS_ALL_MAPPED_CROSSINGS_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED',**coverage,metrics=metrics,model_bundle_budget_ns=4.069,cdc_warnings_retained=1768,cdc_critical=0,new_waivers=0,blanket_clock_groups_added=False,primitive_type_init_and_async_mapping_unchanged=True,model_internal_timing_met=True,reset_preset=reset,physical_cdc_or_timing_qualified=False,full_sdk_continuous_qualified=False,hardware_accessed=False)
 
 
 def run(root,*,entry,started_ns,receipt,apply_policy=False):
@@ -124,7 +138,7 @@ def run(root,*,entry,started_ns,receipt,apply_policy=False):
         result=execute(owner,body,inputs)
         if result['status']!='TOOL_COMPLETED':raise RuntimeError(result['failure']or result['status'])
         rows=lambda name:list(csv.DictReader((root/name).open(),delimiter='\t'))
-        qa=analyze(root)if apply_policy else dict(status='INVENTORIED_NEW_TCC1_MAPPING_CONSTRAINTS_NOT_APPLIED',bundles=rows('BUNDLES.tsv'),cross_clock_endpoint_count=len(rows('CROSS_CLOCK_PATHS.tsv')),driver_rows=len(rows('BUNDLE_DRIVERS.tsv')))
+        qa=analyze(root,baseline_metrics=qa['metrics'],require_direct_reset=Path(dcp['path']).parent.name=='tx_continuous_cdc_ooc_003')if apply_policy else dict(status='INVENTORIED_NEW_TCC1_MAPPING_CONSTRAINTS_NOT_APPLIED',bundles=rows('BUNDLES.tsv'),cross_clock_endpoint_count=len(rows('CROSS_CLOCK_PATHS.tsv')),driver_rows=len(rows('BUNDLE_DRIVERS.tsv')))
         qa.update(original_dcp=dcp,outputs=[descriptor(f)for f in sorted(root.iterdir())if f.suffix in ['.tsv','.rpt','.xdc','.dcp','.json']and f.name not in ['INPUT.json']],new_timing_exceptions=apply_policy,physical_cdc_or_timing_qualified=False,hardware_accessed=False,resynthesized=False,place_route_run=False,io_delays_defined=False)
         atomic_json(root/'QA.json',qa)
         assert source_identity()==source
@@ -134,6 +148,8 @@ def run(root,*,entry,started_ns,receipt,apply_policy=False):
     finally:
         status='STOPPED_BY_REQUEST'if stopped else'FAILED'if failure else'PASS'
         atomic_json(root/'RECEIPT.json',dict(schema='HELIX_TCC1_CDC_REVIEW_V1',status=status,failure=failure,source_archive=descriptor(root/'SOURCE_ARCHIVE.json')if(root/'SOURCE_ARCHIVE.json').exists()else None,input=descriptor(root/'INPUT.json')if(root/'INPUT.json').exists()else None,tool_execution=result,compile_inputs=inputs,qa=descriptor(root/'QA.json')if(root/'QA.json').exists()else None,source_count=len(source),source_pre_post=source_identity()==source,owned_processes_after=owner.others(),original_p3_opened=False,new_synthesis_runs=0,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0))
+        if status=='PASS'and apply_policy and qa.get('reset_preset'):
+            atomic_json(PROJECT/'results/tx_continuous_reset_validation_001/ACCEPTED_CDC_REVIEW.json',dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()

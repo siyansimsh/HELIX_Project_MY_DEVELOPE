@@ -1,11 +1,11 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-15T10:51:02.947370+08:00；狀態：**ACTIVE**；generation：`20261115T105102_ee610e6b`。
+更新：2026-11-15T11:05:39.971771+08:00；狀態：**ACTIVE**；generation：`20261115T110539_6771746e`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
 
-目前目標：TCC1全部1776mapped跨域端點完成scoped模型審查，1768資料bit/8first-stage例外/14級間、模型WNS+.014ns；Host1521091通。新見reset_event LUTAR-1，先修reset再frontend/fullSDK continuous；physical/影片/RD待。
+目前目標：TCC1 direct reset preset修正通26instances/35banks/16probes，舊29banks byte一致；新OOC/review消除LUTAR-1、scoped模型WNS+.014ns，Host1531097通。接續profile frontend/backend與同SDK完整continuous；physical/影片/RD待。
 
 已完成：
 
@@ -502,6 +502,8 @@
 - TCC1實際owner＋vendor XPM coherent control通20instances/29banks與Host1511079；ARM驗效果後准入、frozen44word bank/stale context/reset/停鐘/cancel通。wrapper RF內部−.192→+.014ns、CTRL+8.439ns；raw all-clock−.281ns/1768warnings待審。原FAILED與scalar binding對照保存，非fullSDK continuous/physical/RF。
 - TCC1 coherent control以本機commit 3c144efb697702a9e8b4b5c080b45c76cf09d347保存17檔、無push；source930/Host1511079、20instances/29banks及wrapper內部timing封存，跨域scoped review/fullSDK continuous/physical/影片/RD仍待，目標ACTIVE。
 - TCC1 mapped CDC全部1776端點分類，1768資料bit4.069ns上限/8first-stage例外/14級間、模型整體WNS+.014ns；Host1521091與source935通。review001/002 FAILED保留，新analysis001重驗已完成工具輸出PASS、無重跑；reset LUTAR-1/I-O/physical仍待。
+- TCC1 scoped模型CDC審查以本機commit ef33d071509850af101e3b3895cc84eced91e507保存15檔、無push；source935/Host1521091與1776端點覆蓋封存。下一步修reset LUTAR-1再frontend/fullSDK continuous，physical/影片/RD未完成，目標ACTIVE。
+- TCC1 direct reset preset通26instances/35banks/16reset probes、舊29bank bytes一致；新OOC003/review003確認FDPE PRE只有單輸入LUT1反相ctrl_resetn，LUTAR-1消失。模型1776跨域端點完整/整體WNS+.014ns，Host1531097/source935通；physical reset/continuous全鏈仍待。
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -1721,16 +1723,30 @@
 - results/tx_continuous_cdc_review_002/RECEIPT.json：FAILED；`results/tx_continuous_cdc_review_002/RECEIPT.json`
 - results/tx_continuous_cdc_analysis_001/RECEIPT.json：PASS；`results/tx_continuous_cdc_analysis_001/RECEIPT.json`
 - results/tx_continuous_cdc_analysis_001/QA.json：PASS_ALL_MAPPED_CROSSINGS_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED；`results/tx_continuous_cdc_analysis_001/QA.json`
+- results/TX_CONTINUOUS_RESET_FINAL_AUDIT_001.json：PASS_DIRECT_PRESET_FUNCTION_AND_MAPPED_MODEL_HOST153；`results/TX_CONTINUOUS_RESET_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_153.json：PASS；`results/HOST_NETWORK_TESTS_153.json`
+- results/tx_continuous_reset_validation_001/full153/RECEIPT.json：PASS；`results/tx_continuous_reset_validation_001/full153/RECEIPT.json`
+- results/tx_continuous_reset_validation_001/RUN_INDEX.json：PINNED；`results/tx_continuous_reset_validation_001/RUN_INDEX.json`
+- results/tx_continuous_reset_validation_001/RESET_DESIGN_001.json：IMPLEMENTED_AWAITING_CURRENT_VALIDATION；`results/tx_continuous_reset_validation_001/RESET_DESIGN_001.json`
+- results/tx_continuous_reset_validation_001/LEGACY_BANK_COMPARISON_001.json：PASS_ALL29_PRIOR_FROZEN_BANKS_BYTE_IDENTICAL；`results/tx_continuous_reset_validation_001/LEGACY_BANK_COMPARISON_001.json`
+- results/tx_continuous_reset_validation_001/RESET_PRESET_COMPARISON_001.json：PASS_LUTAR1_REMOVED_DIRECT_PRESET_MAPPED；`results/tx_continuous_reset_validation_001/RESET_PRESET_COMPARISON_001.json`
+- results/tx_continuous_reset_validation_001/QA_BEFORE_GENERAL_REGRESSION_153.json：SEALED_BEFORE_HOST153；`results/tx_continuous_reset_validation_001/QA_BEFORE_GENERAL_REGRESSION_153.json`
+- results/tx_continuous_cdc_005/RECEIPT.json：PASS；`results/tx_continuous_cdc_005/RECEIPT.json`
+- results/tx_continuous_cdc_005/QA.json：PASS_TCC1_ACTUAL_RF_OWNER_COHERENT_CONTROL_COMPONENT；`results/tx_continuous_cdc_005/QA.json`
+- results/tx_continuous_cdc_ooc_003/RECEIPT.json：PASS；`results/tx_continuous_cdc_ooc_003/RECEIPT.json`
+- results/tx_continuous_cdc_ooc_003/QA.json：MAPPED_TCC1_COHERENT_CONTROL_OOC_REVIEW_REQUIRED；`results/tx_continuous_cdc_ooc_003/QA.json`
+- results/tx_continuous_cdc_review_003/RECEIPT.json：PASS；`results/tx_continuous_cdc_review_003/RECEIPT.json`
+- results/tx_continuous_cdc_review_003/QA.json：PASS_ALL_MAPPED_CROSSINGS_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED；`results/tx_continuous_cdc_review_003/QA.json`
 
 未完成與限制：
 
-- reset_event的LUTAR-1結構警告待修：非同步preset由多輸入LUT驅動。先核對cold/warm reset及停CTRL clock語義，改direct reset-event latch而保留held bank/ownership poison，再fresh simulation/OOC/scoped review；尚無實體glitch證據。
-- RF內部/模型整體僅+.014ns餘裕，尚無正式clock/reset/I-O/PNR/實體CDC資格。1768warnings已完成模型握手/有界資料審查，但不能移植此policy到新top或當實板安全證明。
-- 固定profile AXI frontend/Host backend及實際PHY bank尚未接上；新continuous owner仍未與同SDK/HSC/MAC→IFFT/CP/FIR全鏈合流，需actual credit/交易/ownership、多框同批numeric/cadence。25ms/長時throughput未驗，ACK非RF_STOP。
-- SoC/base/reset/IRQ、BSP/完整firmware、DMA/cache/MMU/GIC未閉合；BOOT身份UNKNOWN、兩MAC aliases UNKNOWN，只沿保存query/.gen追查，原P3開檔額度0。
+- TCC1固定profile AXI frontend/Host backend與實際PHY/config bank尚未接上；目前RF profile_valid/version仍是constructed token契約。先核對既有FCG1/profile freeze與symbolic control來源，完成coherent staging/submit/frozen44word read/release及profile identity綁定。
+- 新continuous owner尚未與同SDK/HSC/MAC→原IFFT/CP/FIR全鏈合流；需依actual credit送完整grid、綁交易/ownership，驗多框同批numeric/cadence。25ms/長時throughput未驗，cancel/reset ACK非RF_STOP。
+- 僅模型RF/整體WNS+.014ns，實際clock/reset/I-O/PNR/實體CDC未合格。LUTAR-1結構警告已解除，但外部reset pulse/recovery/removal與CTRL停鐘期間立即RF停止均無資格，1768握手warnings保留。
+- SoC/base/reset/IRQ、BSP/完整firmware、DMA/cache/MMU/GIC未閉合；BOOT身份UNKNOWN、兩MAC aliases UNKNOWN，沿保存query/.gen追查，原P3開檔額度0。
 - 完整TX/RX同批live閉環、真camera/phone、長時RF影片與相干Range-Doppler未驗；整合/physical gates後仍須當次明確授權的板卡/部署/RF/接線驗證。
 
-下一個安全動作：先修TCC1 command port的reset_event非同步preset結構，保持cold/warm reset、停CTRL clock、在途命令/held bank及retained fault語義；以新root驗實際RTL/vendor XPM、OOC與mapped CDC，保留本輪原收據。再profile frontend/backend與同SDK完整continuous。無原P3重開/板卡/部署/RF。
+下一個安全動作：核對既有FCG1/profile freeze與symbolic AXI frontend/backend來源，確認TCC1對profile identity的實際候選接點，實作coherent staging/submit/frozen44word read/release的控制前後端，再接同SDK完整continuous。新root與source pins，保留本輪原收據；原P3額度0，無板卡/部署/RF。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

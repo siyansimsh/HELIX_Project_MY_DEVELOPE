@@ -135,3 +135,5 @@ HSC／HBM 已完成 Native32、A53 objects 與兩個完整 RTL session 模型；
 2026-11-15：[TCC1 coherent control](TX_CONTINUOUS_CDC.md)完成實際owner＋vendor XPM的20instances／29banks，ARM效果確認後才開准入，雙704-bit frozen response／stale context／停鐘／reset／cancel已驗。wrapper OOC002 RF內部WNS+0.014ns、CTRL+8.439ns、blackbox0；raw all-clock−0.281ns與1768個CDC warnings仍待scoped review，非whole-wrapper timing／physical資格。下一步CDC約束審查、固定profile frontend/backend與同SDK完整continuous，ACK非RF_STOP。
 
 2026-11-15：[TCC1 mapped CDC review](TX_CONTINUOUS_CDC_REVIEW.md)完成1776端點，1768資料bit均4.069ns受檢、8first-stage例外、14級間受檢；模型整體WNS+.014ns、警告不waive，無新synthesis。review002工具已完成但parser FAILED保持，新analysis001保存資料重驗PASS；未重跑Vivado。新見reset_event LUTAR-1與外部I/O缺約束，下一步先修reset結構，再frontend/backend/fullSDK continuous；physical/RF仍待。
+
+2026-11-15：[TCC1 reset preset](TX_CONTINUOUS_RESET.md)改direct CTRL reset事件與同步cold/warm判斷；26instances／35banks／16probes、舊29banks byte一致，新OOC003/review003確認FDPE PRE只由LUT1反相ctrl_resetn，LUTAR-1消失。1776 mapped跨域端點仍完整，模型整體WNS+.014ns。接續profile frontend/backend與同SDK完整continuous；實體reset/PNR/I-O/RF資格仍待。

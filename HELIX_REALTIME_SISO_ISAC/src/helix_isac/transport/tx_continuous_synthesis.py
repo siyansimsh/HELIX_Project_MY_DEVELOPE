@@ -14,11 +14,11 @@ def run(root,*,entry,started_ns,control=False):
     try:
         owner.archive(source)
         rtl=root/'source_archive/src/helix_isac/transport/rtl/helix_tx_continuous_owner.sv'
-        publication_dir='tx_continuous_cdc_validation_001'if control else 'tx_continuous_validation_001'
+        publication_dir='tx_continuous_reset_validation_001'if control else 'tx_continuous_validation_001'
         publication=load(PROJECT/'results'/publication_dir/'ACCEPTED_UNITS.json')
         unit=load(checked(publication['receipt']));qa=load(checked(publication['qa']))
         assert unit['status']=='PASS'
-        assert (qa['instances']==20 and len(qa['banks'])==29)if control else len(qa['cases'])==35
+        assert (qa['instances']==26 and len(qa['banks'])==35 and len(qa['reset_probes'])==16)if control else len(qa['cases'])==35
         compiled=[p for p in unit['compile_inputs']if p['path'].endswith('/rtl/helix_tx_continuous_owner.sv')]
         assert len(compiled)==1 and checked(compiled[0]).read_bytes()==rtl.read_bytes()
         pins.extend([publication['receipt'],publication['qa']])
@@ -117,7 +117,7 @@ exit 0
             source_pre_post=source_identity()==source,new_synthesis_runs=int(invoked),new_ip_generation_runs=0,
             original_p3_opened=False,hardware_accessed=False,rf_operations=0,board_commands=0,deployment_operations=0,
             owned_processes_after=owner.others()))
-        if status=='PASS':atomic_json(PROJECT/'results'/('tx_continuous_cdc_validation_001'if control else 'tx_continuous_validation_001')/'ACCEPTED_OOC.json',dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
+        if status=='PASS':atomic_json(PROJECT/'results'/('tx_continuous_reset_validation_001'if control else 'tx_continuous_validation_001')/'ACCEPTED_OOC.json',dict(receipt=descriptor(root/'RECEIPT.json'),qa=descriptor(root/'QA.json')))
         owner.finish(status,failure)
         from ..cli import save_current
         save_current()

@@ -8,7 +8,7 @@ import sys
 project=Path(__file__).resolve().parents[1];sys.path[:0]=[str(project/'src'),str(project.parent)]
 from helix_isac.transport.tx_continuous_cdc_review import run,run_saved
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True)
-p.add_argument('--receipt',type=Path,default=project/'results/tx_continuous_cdc_ooc_002/RECEIPT.json')
+p.add_argument('--receipt',type=Path,default=project/'results/tx_continuous_cdc_ooc_003/RECEIPT.json')
 p.add_argument('--apply-policy',action='store_true',help='apply scoped model constraints to a copy; save a new derived checkpoint')
 p.add_argument('--saved-review',type=Path,help='analyze the sealed completed review002 tool outputs without rerunning Vivado')
 a=p.parse_args()

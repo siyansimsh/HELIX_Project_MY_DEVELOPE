@@ -18,8 +18,14 @@ module tx_continuous_command_port(
  reg [359:0] request_hold=0;
  reg [63:0] last_cookie=0,expected_cookie=0,expected_nonce=0,expected_epoch=0;
  reg [7:0] expected_op=0;
- wire unexpected_reset=ever_up&&!ctrl_resetn;
- always @(posedge ctrl_clk or posedge unexpected_reset)if(unexpected_reset)reset_event<=1;
+ // Only ctrl_resetn drives the asynchronous preset. ever_up belongs on the
+ // synchronous cold-start clear/poison decision, never on the preset cone.
+ // Cold reset is cleared on the first released CTRL edge. A warm pulse is
+ // retained even while CTRL is stopped and can never clear itself afterward.
+ always @(posedge ctrl_clk or negedge ctrl_resetn)
+  if(!ctrl_resetn)reset_event<=1;
+  else if(!ever_up)reset_event<=0;
+ wire unexpected_reset=ever_up&&(!ctrl_resetn||reset_event);
  wire request_received;
  wire [1:0] ctrl_response,rf_received;
  wire [703:0] lane_words[0:1];
@@ -51,7 +57,7 @@ module tx_continuous_command_port(
  assign rf_response_busy=|rf_received;
  reg error;integer i;
  always @(posedge ctrl_clk)begin
-  error=reset_event||unexpected_reset||cancel_valid;
+  error=unexpected_reset||cancel_valid;
   if(ctrl_resetn)ever_up<=1;
   if(command_valid&&ctrl_resetn)begin
    if(!command_ready||release_valid||command_cookie==0||command_cookie<=last_cookie||
