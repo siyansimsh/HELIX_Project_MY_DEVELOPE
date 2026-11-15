@@ -43,6 +43,7 @@ Port (  clk : in std_logic;
         observed_trigger_accept : out std_logic;
         observed_first_input : out std_logic;
         observed_window_source : out std_logic;
+        observed_input_active : out std_logic;
         observed_fft_input_present : out std_logic;
         observed_fft_input_reset : out std_logic;
         observed_fft_fifo_select : out std_logic;
@@ -611,5 +612,9 @@ observed_window_source <= '1' when
     b0_state = st2_PROCESS_SYMBOLS and b0_countOFDMsyms = 0 and
     b0_countSym = to_integer(unsigned(b0_cp(b0_cp'high downto SSR-1)))
     else '0';
+
+-- Raw FSM activity must remain visible until the reset edge. Masking this
+-- with rstn would hide an interrupted input before its window token exists.
+observed_input_active <= '1' when b0_state = st2_PROCESS_SYMBOLS else '0';
 
 end Behavioral;

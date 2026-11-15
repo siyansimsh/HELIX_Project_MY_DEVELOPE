@@ -113,7 +113,9 @@ def socket_factory():
 def event_sink(pending, binding):
     event = pending.event
     record = dict(identifier=pending.identifier, status=event.status, sequence=event.sequence,
-                  binding=asdict(binding), reason=event.reason, raw=None)
+                  binding=asdict(binding), reason=event.reason,
+                  context=asdict(event.context) if event.context else None,
+                  received_mask=event.received_mask, raw=None)
     if event.raw is not None:
         path = root/'received'/f'{binding.start_cookie}_{pending.identifier}.bin'
         atomic_bytes(path, event.raw)

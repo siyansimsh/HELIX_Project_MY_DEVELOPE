@@ -51,6 +51,7 @@ Port (
     observed_input_fault : out std_logic;
     observed_core_resetn : out std_logic;
     observed_window_source : out std_logic;
+    observed_input_active : out std_logic;
         observed_trigger_accept : out std_logic;
         observed_first_input : out std_logic;
         observed_fft_input_present : out std_logic;
@@ -186,6 +187,7 @@ Port (  clk : in std_logic;
         fifoErrorOut : out std_logic;
         triggerOut : out std_logic;
         observed_window_source : out std_logic;
+        observed_input_active : out std_logic;
         observed_trigger_accept : out std_logic;
         observed_first_input : out std_logic;
         observed_fft_input_present : out std_logic;
@@ -342,6 +344,7 @@ Port map(   clk => aclk,
             observed_trigger_accept => observed_trigger_accept,
             observed_first_input => observed_first_input,
             observed_window_source => observed_window_source,
+            observed_input_active => observed_input_active,
             observed_fft_input_present => observed_fft_input_present,
             observed_fft_input_reset => observed_fft_input_reset,
             observed_fft_fifo_select => observed_fft_fifo_select,

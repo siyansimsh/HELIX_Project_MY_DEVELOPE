@@ -34,3 +34,9 @@ Host 單元含超過 JavaScript 精確整數範圍的 Context 值，只驗證 Py
 新增的 `rx72_guarded_core.vhd`／`rx72_guarded_core_wrp.vhd` 已在957-source下通過隔離回歸：4個正常grids／56symbols／57344個FFT input pairs／48720個輸出words保持原版bytes，並驗證I-only／Q-only valid當edge fence與sticky fault、真FIFO read期間GS／RF reset後無殘留raw input。reset另明確清read、FFT-shift／後段valid與LAST；fault當下遮罩輸出VALID。lane fault只由明確RF reset清除，未建立整個session的恢復資格。原先955份來源hash全部未變，舊完整RX top仍未改接此candidate。
 
 新 `observed_window_source` 在原b0 data register之前標記第一symbol的第一筆direct FFT來源，測試用實際input pair bytes核對該事件；它本身沒有產生ADC tick。7個origin WAIT_RETURNED=0與owned0見 [guarded core驗收](../results/rx_guarded_core_validation_001/TERMINAL_AUDIT_001.json)。同一健康模型的SOF皆早於下一個window-source，延遲分別9910／9910／10930／10931個model cycles，供後續one-pending關聯fence設計使用；尚未實作missing-SOF fence，也沒有core一對一、完整metadata flush、真sample-clock／phase或physical timing資格。
+
+## 後續版本與完整 MAC 整合
+
+上述 prepared／pending 敘述保留各輪當時的證據範圍。960-source 的 `rx_window_context_guard` 與 `rx72_context_path_candidate` 已完成20項guard單元、24來源／23選取grid／276個實際RTL封包／23個Host Context，以及5項capture fault整合。全部17個origin wait回傳0，錯誤情境輸出封包為0，詳見[聯合驗收](../results/rx_context_integration_preparation_001/INTEGRATED_ACCEPTANCE_001.json)。這輪沒有包含新Context的完整FCG1／MAC組合，時間仍是testbench assertion。
+
+接續966-source新增隔離的完整設定／MAC候選，並讓 `configured-control-worker` 也在事件JSON保存Context與received mask。其測試結果獨立記錄，不能將960-source的PASS直接套用；設計、入口與目前限制見 [完整Context／MAC整合](RX_CONFIGURED_CONTEXT_MAC.md)。當前執行狀態以 [CURRENT_STATUS](CURRENT_STATUS.md) 及該次收據為準。
