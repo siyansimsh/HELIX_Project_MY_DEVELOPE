@@ -1,5 +1,7 @@
 # 完整 FCG1／FFT／Context／MAC 候選
 
+最新 admission 控制路徑候選與 968-source routed 基準，見 [RX_EVENT_ADMISSION.md](RX_EVENT_ADMISSION.md)。本文下列結果保留各自來源身份；執行中作業與當前門檻以 CURRENT_STATUS 及終態收據為準。
+
 966-source新增四個隔離RTL候選，原有完整RX與MAC tops保持原位。`rx72_configured_context_mac_candidate` 重用原 `fft_config_bridge`，在真正AXI clock converter、設定讀回與SEAL之後，才允許釋放資料reset；RF、UDP、control模型時脈分別為4.069010416、6.4與10 ns。
 
 資料路徑為 guarded VHDL FFT → all-source grid tap → window Context關聯 → RXR1/RXS1 → datagram CDC → Ethernet serializer → frame owner →原始MAC。`rx72_context_mac_path_candidate` 重用960-source候選的核心／tap／guard，I與Q valid分別輸入。`rxr1_context_mac_path_candidate` 將512-bit frozen Context拆成既有metadata欄位，STOP仍等待最後RX MAC TERM，不能以serializer完成取代。

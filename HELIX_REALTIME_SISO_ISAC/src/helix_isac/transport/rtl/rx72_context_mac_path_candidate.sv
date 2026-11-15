@@ -81,7 +81,9 @@ module rx72_context_mac_path_candidate #(
  wire [31:0] source_faults=base_source_faults | (context_faults!=0 ? 32'h10000000:32'd0);
  wire [511:0] frozen_context;
  wire [31:0] context_latched_faults,context_upstream_faults,context_pending_cycles;
- rx_window_context_held association(
+ wire context_event_admission_fault;
+ rx_window_context_admission association(
+  .event_sof(event_sof),.event_admission_fault(context_event_admission_fault),
   .clk(rf_clk),.resetn(axis_resetn),.rf_resetn(rf_resetn),.global_start(global_start),
   .source_window(window_source),.source_active(core_input_active),.output_active(tap_active),
   .all_source_sof(event_fire && event_sof),.input_context(source_context),.upstream_faults(base_source_faults),
@@ -90,7 +92,11 @@ module rx72_context_mac_path_candidate #(
   .faults(context_latched_faults),.upstream_faults_latched(context_upstream_faults),
   .observed_windows(context_windows),.observed_source_starts(context_source_starts),
   .pending(context_pending),.pending_cycles(context_pending_cycles));
- rxr1_context_mac_path_candidate #(.DEST_MAC(DEST_MAC),.SOURCE_MAC(SOURCE_MAC),.SOURCE_IP(SOURCE_IP),.DEST_IP(DEST_IP),.UDP_PORT(UDP_PORT),
+ // event_fire implies tap_source_faults==0 by the tap equation, and
+ // core_input_fault==0 because guarded-core output valid is reset-masked.
+ // Configuration/network faults remain independent same-edge admission fences.
+ wire source_admission_fault=context_event_admission_fault || configuration_faults!=0 || network_fatal_rf;
+ rxr1_admission_context_mac_path_candidate #(.DEST_MAC(DEST_MAC),.SOURCE_MAC(SOURCE_MAC),.SOURCE_IP(SOURCE_IP),.DEST_IP(DEST_IP),.UDP_PORT(UDP_PORT),
   .OWNER_BITS(OWNER_BITS),.FRAME_DEADLINE_CYCLES(FRAME_DEADLINE_CYCLES),.WIRE_DEADLINE_CYCLES(WIRE_DEADLINE_CYCLES)) network(
   .serializer_faults(egress_faults),.*);
 endmodule
