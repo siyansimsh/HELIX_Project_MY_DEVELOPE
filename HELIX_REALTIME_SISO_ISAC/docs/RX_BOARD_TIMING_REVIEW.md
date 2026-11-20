@@ -365,3 +365,13 @@ CDC 由 2,313→2,321，critical 25→26。新增四筆 CDC-3、兩筆 CDC-7、�
 公共放行 Q 到 64 個硬 DAC 腳的本地 setup／hold 最差 +0.481／+0.907 ns，到 48 條 grid 分支為 +1.901／+0.397 ns。12,957 個非同步控制腳的 recovery／removal 最差 +0.184／+0.543 ns，另有九個 OFDM 同步 R 腳的 setup 仍負，最差 −0.040 ns。遠端停止邊緣到 64 個硬腳的 slow.max 為 3.206–4.193 ns，七個腳超過一個名目 DAC 週期 4.069 ns。該估計採 routed 連線及器件內部反相後的 CLR↑→Q↓ 原生弧，外部 CLR↓ 缺直接 SDF 註記。遠端停止與 DAC 邊緣的相位未限定，任意相位的下一拍取樣保證仍待建立。[遠端停止模型與逐腳證據](../results/ps_board_006_remote_assert_routed/REMOTE_ASSERTION.json)
 
 006 作為下一輪離線整合基線。保留 68 的資料通路時序與 311 的隔離行為作對照。精簡包收錄 006 真正編譯的 RTL、有效 XDC、同批資料收據、候選 diff 和完整時脈路徑，完整包另含各階段的歷史實驗。[同階段選版表](../results/ps_board_068_descriptor_selection_006/SAME_STAGE.tsv) · [精簡審查包](../results/ps_board_068_descriptor_review_001/FOCUSED_REVIEW_006.zip) · [完整證據包](../results/ps_board_068_descriptor_review_001/DESCRIPTOR_BOARD_REVIEW.zip)
+
+### 007 格尾預判的原生比較
+
+007 將下一個寫入地址是否為格尾，改由兩個 BRAM write enable 更新的一個暫存位表示。未實寫時維持原地址與格尾狀態。對 1、2、4、12,180、16,384 字格長，與 006 逐拍對照共 257,302 個時脈邊緣。36 個冷啟動、14 個故障、六個滿載交接的事件均一致。原生 PFS、manager 與 READY 回授的同批 027 聯測也一致，24,360 筆實寫帳本、descriptor 帳本與兩格各 97,440 B raw 全部逐位元組相同。復鐘後 275 個觀察邊緣維持零新寫入、grid、DAC 與完成。[逐拍 BRAM 對照](../results/ps_board_068_descriptor_007_bank_002/QA.json) · [027 帳本與 Host 輸入](../results/ps_board_068_descriptor_007_session_001/QA.json)
+
+在 006 routed 中由原計數位限制的同一組 35 腳，007 的 native max/min 都已找不到原計數位的直達路徑。從新格尾 FF 出發的最差 setup +1.871 ns，新 FF 的 D 為 +1.738／+0.112 ns。從所有起點查詢，35 腳的最差起點全部改為公共放行 FF。35 腳 setup 全部退步，中位 −0.127 ns，最小裕量由 +0.924 降到 +0.620 ns，hold 最小由 +0.101 至 +0.107 ns。完整 107 個固定腳的 setup 也全部退步。兩個 bank 在 Vivado Timing Optimization 由各 22 顆 RAMB36E2 重映射為各 32 顆 RAMB36E2、另各一顆 RAMB18E2，增添映射差異。這一版停在 native，006 繼續作 routed 基線。[原生 35／107 腳配對](../results/ps_board_068_descriptor_007_native_001/QA.json) · [007 最差路徑](../results/ps_board_068_descriptor_007_native_001/work/tail_007_worst_max.rpt)
+
+008 只將預判旗標送到 owner，恢復 RAM 內部收據、格式檢查與 grid_commit 的原計數比較。與 006 的五種格長逐拍對照同樣通過。原生合成的 35 個目標中 34 個 setup 退步、一個改善，中位差 −0.127 ns，setup／hold 最差 +0.920／+0.110 ns。107 個固定腳 setup 全部退步，66 顆 BRAM 的映射差異也保留。35 腳最差仍同源於公共放行 FF，代表路徑 12 層邏輯，延遲 3.045 ns 含 2.445 ns 估計連線。007／008 都沒有進入整板 opt 或 routing。[008 對照收據](../results/ps_board_068_descriptor_008_bank_001/RECEIPT.json) · [008 原生比較](../results/ps_board_068_descriptor_008_native_001/QA.json)
+
+公開放行 FF 在 007 的最差路徑經 full turnover 准入、實際 bank_write、grid_commit 與 current_mask 至首故障 CE。006 的正式 mount 中，grid_commit 要求實際寫入，寫入需要 core_permit，而 core_permit 要求 armed 與無既有 fault。下一個適合實作的候選是在 mounted owner 中因式分解無法與未 armed 或已有 fault 同時發生的 commit 條件，保留通用 owner 的異常檢查，以及當拍的 DMA 接受、故障、release／CP／DAC 裁決。先做逐拍互斥與滿載檢查，再看全組 native 起點。原 18 個 recovery 與其他整板資料群維持各自驗收。[公共放行到交易故障的本機分析](../results/rx_time_tx_bram_preparation_001/BOARD_068_DESCRIPTOR_TAIL_008/OWNER_PATH_REVIEW.md)
