@@ -317,3 +317,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-21 05:52　012 完整繞線
 
 012 的 276,079 條可繞網全通。全板 85 setup、18 recovery，hold／removal／pulse 各零，WNS／TNS −3.302／−61.308 ns。首故障、word 23 D、當拍 stop D 均有正 setup／hold。ADC→DAC 保有 46／2,392 個負 setup，BRAM→OFDM 只剩 bit 23 的 −0.111 ns。既有五個 manager CLR recovery 及其他 13 個 recovery 保留。公共放行到 OFDM 的同步 reset 由 9 增至 14 個負端點，AGC 仍有 6 個負端點。012 作目前離線開發基線，下一步優先查共同 OFDM reset 分支、ADC 實際來源及獨立的 manager reset／CDC。[完整 routed QA](../results/ps_board_068_descriptor_routing_review_012/QA.json) · [以同拍功能和物理時序選版](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 06:20　012 的四個 OFDM reset 出口
+
+一次定向繞線使 64 個同步 R 的負 setup 由 14 變為 0，最差 setup／hold +0.338／+0.667 ns。其他 3,467 個公共網路出口的實際 PIP 路徑相同。全板完整繞線，71 setup、18 recovery、0 hold／removal／pulse，WNS／TNS −3.302／−58.722 ns。已核對所有剩餘 89 個負端點逐筆相同。以新副本續作離線開發，下一組資料路徑是 ADC→DAC decoder 4 與 decoder 0。[完整端點收據](../results/ps_board_012_ofdm_reset_final_001/QA.json) · [實體放行與 ADC 範圍](RX_BOARD_TIMING_REVIEW.md)

@@ -457,3 +457,19 @@ ADC→DAC 是同一 MMCM 的兩個輸出，名目週期均 4.069 ns，保留同�
 012 routed 實際重用率為 cells／nets／pins 98.78%／97.65%／95.03%。對 193 的十個指定腳有九個保住完整 PIP，P17 為 5→9 個 PIP、交集 2。006／012 routed 均有 157 筆 DRC Warning，僅一條 RTSTAT-10 的網路清單換項；四個指定 DRC 規則均為零。有效 XDC 全部相同，012 placed→routed 的 2,321 筆 CDC 逐項相同。006 routed→012 有三個相同目的腳的 CDC-12 代表來源替換，Critical 都為 26。選 012 作下一輪離線 routed 開發基線，依據同版物理寫入與首故障驗收、BRAM 與停止路徑量測、hold 收斂，以及逐項隔離出的公共放行／AGC 退步。18 個 recovery、mailbox 與 manager CDC、真實復鐘相位維持待驗。[繞線終態](../results/ps_board_068_descriptor_routing_review_012/RECEIPT.json) · [基線選擇與來源](../results/rx_time_tx_bram_preparation_001/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_012/ROUTED_SELECTION.json)
 
 下一個物理候選已圈定 OFDM B3 資料暫存器的 64 個同步 R 腳，各保留 Q 兩邊緣和 max/min。012 該組 hold 最差 +0.667 ns，006 為 +0.658 ns。先查這組在 Q 與實際目的站點間的共同分支和扇出，再決定受控 post-place 調整，並用硬 DAC、grid 和解除 CLR 的實際覆蓋驗收。[64 腳與 256 筆固定比較](../results/rx_time_tx_bram_preparation_001/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_012/NEXT_OFDM_RESET_SCOPE.json)
+
+### 012 公共放行網路的四個 OFDM reset 出口
+
+006 與 012 均從唯一的 FDCE/Q 連到整個公共放行網。006 的來源位於 `SLICE_X63Y163/SLICEM.GFF2`，012 為 `SLICE_X62Y162/SLICEL.EFF`。實際匯出並連通 006 的 12,183 個 PIP、3,451 個實體出口及 012 的 12,256 個 PIP、3,471 個實體出口。兩版 64 個 B3 I/Q 同步 R 腳的 slice 出口逐腳相同。012 的 14 個負 setup 腳比 006 多 254–2,127 ps 的 slow.max 連線延遲，中位增加 452 ps。[兩版圖與接腳收據](../results/ps_board_012_ofdm_reset_tree_002/QA.json) · [64 路實際逐腳比較](../results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_TREE_002/BRANCH_COMPARISON.json)
+
+14 腳對應 `X105Y107/SRST1`、`X106Y102/SRST2`、`X106Y111/SRST1`、`X106Y111/SRST2`，各有 3、4、4、3 個邏輯負載，全部是本輪負 setup 的 FDRE R。三個出口共用一段僅供應這三個出口的末端分支；另一個出口有獨立四個末端 PIP。以每腳真實 net delay 和 STA setup／hold 取交集，四組 router 目標為 213–3,945、215–3,947、222–3,961、226–3,963 ps，max 值預留 10 ps 報告數值裕量。用原 routed 副本做一次限定繞線，驗收原 256 筆 setup／hold、其他 3,467 個實體出口的完整路徑、全板 STA、DRC、XDC 和 CDC。[定向繞線輸入與範圍](../results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_PIN_ROUTE_001/WINDOWS.tsv)
+
+初次匯出已取得完整 012 PIP 及 13,961 個邏輯接腳。比較 Tcl 活物件集合時觸發 500 元素顯示上限，後段 012 延遲與 006 未執行。補查以命名索引比對，保留已輸出的 012 圖，只補 012 四角 net delay 和原先未讀的 006 參考。[原始收據](../results/ps_board_012_ofdm_reset_tree_001/RECEIPT.json) · [補查終態](../results/ps_board_012_ofdm_reset_tree_002/RECEIPT.json)
+
+四個出口在一次定向實驗中全部成功繞線。64 個 B3 同步 R 腳在兩個 Q 邊緣的 256 筆實測中，負 setup 從 14 降為 0，最差 −0.249→+0.338 ns，hold 最差 +0.667 ns。僅四個目標出口改變，每個實體接收站點保留。公共放行網移除 28 個舊 PIP、加入 8 個，其他 3,467 個出口的完整 PIP 順序逐一相同。整板仍是 276,079 網全通、0 路由錯誤，預定六個 DRC 規則皆為 0。有效 XDC 逐條同序，CDC 2,321 筆逐列相同，含 26 個既有 Critical。[定向實體結果](../results/ps_board_012_ofdm_reset_pin_route_review_001/QA.json) · [兩方向完整前後時脈報告](../results/ps_board_012_ofdm_reset_pin_route_001/work/AFTER_rise_max.rpt)
+
+原 Vivado 完成四個指定目的端並正常退出，保存候選 DCP 與全部報告。外層收據程式把 `#` 開頭的 Tcl 原始碼回顯內 `Unbound pin` 誤判為實際錯誤，Host 彙整因此未啟動。補收檢查原始輸出、真正終態及檔案身分，以原報告完成 QA。[原始收據](../results/ps_board_012_ofdm_reset_pin_route_001/RECEIPT.json) · [唯讀補收](../results/ps_board_012_ofdm_reset_pin_route_review_001/RECEIPT.json)
+
+唯讀重開保存候選 `2c8d93d3…` 後，依全部時脈群和 TNS 對帳，正式 setup／recovery 是 **71／18**，WNS／TNS −3.302／−58.722 ns，hold／removal／pulse 違例均為零。14 個退出端點全是四個目標出口的 B3 同步 R。其他 89 個負端點的起點、裕量、時序需求、資料延遲與邏輯層數逐筆一致，無新違例。選此副本續作離線開發基線。[正式終態](../results/ps_board_012_ofdm_reset_final_001/QA.json) · [實際 DCP 與選擇](../results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_FINAL_001/SELECTED.json)
+
+ADC→DAC 的 46 筆保留，decoder 0 佔 23 筆，decoder 4 佔 12 筆，後者有 9 筆重用 `m_axis_tdata[292]` 邏輯，代表路徑的資料連線為 3.726 ns、邏輯為 0.384 ns。下一個候選先核對 decoder 4 的共同資料分支、同一 BRAM 的 decoder 0 競爭路徑，以及已通過的 combiner 兩輸入，使用原相關時脈的 STA。[實際 46 腳及固定驗收範圍](../results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_FINAL_001/NEXT_ADC_DATA_SCOPE.json)
