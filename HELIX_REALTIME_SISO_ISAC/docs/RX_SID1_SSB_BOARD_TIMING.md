@@ -51,4 +51,10 @@ RFDC→AGC 的 64 點由全數通過改為 17 點負裕量，最差 −0.182 ns�
 
 兩版的實際生成頂層均將兩個 32-bit lane 經 ADC 域的 combiner 接至 DAC 域的 controlled buffer。上游 TREADY 固定為 1，第一級 FIFO 真正接受需同時滿足 TVALID、寫入允許與 FIFO ready。兩個 wrapper 的時脈標籤相同，頂層接線與正式 STA 都辨認出不同的來源與目的時脈。[生成接線與 FIFO 來源](../results/ps_board_033_fft_window_cross_boundary_003/REPORT.md)
 
+候選的 259 個 ADC→DAC 違例中，256 個的實際最差路徑經過相同的 combiner valid 輸出、FIFO 輸入 LUT 與記憶體寫入閘。固定同一起迄腳時，combiner→FIFO 輸入 LUT 的單段連線由 0.096 增至 0.884 ns。原版 driver 與三個負載同在 SLICE_X75Y153；候選 driver 在 SLICE_X62Y342，三個負載都在 SLICE_X61Y374。兩個其他 valid 負載往各自終點的最差 setup 仍有 +1.136／+1.122 ns。[兩版全部直接負載與固定端點](../results/ps_board_033_rx_buffer_placement_scope_001/REPORT.md)
+
 以原生 combiner、受控緩衝區與兩級 FIFO 在同相理想資料時脈下測試。低門檻送入 88 個 words，寫入 32 個，依 frame 狀態略過 56 個。滿載連續交付 66,048 個，FIFO 實收 65,540 個，拒收 508 個。跨所有案例，上游交付 66,216 個，真實寫入 65,652 個，最終輸出 65,620 個，重置清除 32 個待送 words。每一筆輸出的資料與 TLAST 都和實際接受的輸入逐筆比對。這組數字來自帶序號的合成測試，實體時脈與 RF 仍待量測。[原生 XSim 及原始輸出](../results/ps_board_033_rx_buffer_native_review_001/REPORT.md)
+
+## 本輪整板版本的兩格聯合驗收
+
+數位聯測實際編譯本輪整板 FFT 子 DCP 對應的全部 8 份 RTL。FCG1／FFT／RXR／SSB／TX／MAC 收回兩格各 97,440 bytes，與兩份先前保存的聯測逐位元組相符。RX 有 24 個 RXR1 datagram、29 個 Ethernet FCS；TX 有 247,552 個連續 DAC words。最後一個 RXR 封包於 cycle 589,452 結束，停止完成於 589,854。這次驗收使用保存的 ADC 刺激；實際 ADC 取樣時間、相位與 PHY payload CRC 仍待實測。[聯合 XSim 收據與逐格結果](../results/ps_generated_joint_xsim_025/REPORT.md)
