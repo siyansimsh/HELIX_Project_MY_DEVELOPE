@@ -36,3 +36,11 @@
 與原 FFT 的整板 opt 比較，setup 違例從 1,939 降至 396，TNS −597.257→−159.908 ns，WNS 維持 −1.893 ns。固定 940 個 RXR 端點，經 SSB input_fault 與 FFT bit 28 的負裕量為 939→0，經 OFDM window 與同一 bit 的負裕量為 926→181。不限路徑的 181 個負裕量最差 −0.195 ns。SID1 的 52 個 reset 關係、21 個時脈與 28 個 critical CDC 相同。這些數值來自放置前 STA。[三版比較與最差路徑分解](../results/ps_board_033_fft_window_board_review_001/REPORT.md)
 
 原兩格聯合測試的 8 份 FFT 源碼有 7 份與原生 FFT 相同。差異在 `rx72_grid_tap.sv` 的 64 位元計數到頂檢查。另取該次實際回收的兩格 97,440 B 資料，在舊模擬、原生基準與候選 FFT 的完整 mount 同拍比對 146,211 次，涵蓋資料與起始／末尾到頂 fault 512。此處的回放從 FFT 邊界注入保存資料。[三版來源與逐字回放](../results/ps_board_033_fft_archived_grid_001/REPORT.md)
+
+## 雙輸入 FFT 的實體結果
+
+候選 DCP `8ade424aaddf2c402242fd7926f32212025709d05e3eba821bf59e4dc7efd704` 完成 274,215／274,215 條網路繞線。與上述同一 SID1／SSB 基準相比，固定 940 點經 SSB fault 的最差裕量為 −0.349→+0.142 ns，經 OFDM window 為 +0.027→+0.193 ns。固定點不限來源的違例 940→192，候選的這 192 點都從 OFDM counter bit 6 啟動。全 ADC 時脈域的 333 個違例分別來自 bit 6（290）、AXIS decoder（26）及 RFDC（17）。[固定端點三階段比較](../results/ps_board_033_fft_window_transition_001/REPORT.md) · [已繞線網表及各時脈報告](../results/ps_board_033_fft_window_routed_001/REPORT.md)
+
+全板 setup／recovery 違例 1,205→791，WNS −3.278→−2.874 ns，TNS −221.611→−256.458 ns。ADC→DAC 時脈之間的違例 24→259，TNS −1.136→−82.592 ns，終點均在 RX controlled buffer。候選 hold／pulse-width 違例均為 0，critical CDC 維持相同的 28 筆。SID1 固定 156 點最差 +0.108 ns，本地 8 個 CLR recovery／removal +3.202／+0.242 ns。SSB words 無負裕量，最差 +2.612 ns。[原始時序](../results/ps_board_033_fft_window_routed_001/TIMING_ROUTE.rpt) · [跨域 BRAM 違例](../results/ps_board_033_fft_window_routed_001/ADC_DAC_SETUP_POST_ROUTE.tsv)
+
+RFDC→AGC 的 64 點由全數通過改為 17 點負裕量，最差 −0.182 ns。歷史 −0.825 ns 的同一端點由原版 +0.596 降至候選 −0.099 ns。四組 AGC DSP 都改變放置位置，64 條最差路徑的實際資料連線延遲中位差為 +0.301 ns，邏輯 +0.002 ns，clock skew −0.089 ns。原 FFT 繞線版保留作為對照，雙輸入 FFT 候選供後續收斂比較。兩份 DCP 都尚有 setup 違例。[放置估值與位置](../results/ps_board_033_fft_window_rfdc_placed_001/REPORT.md) · [繞線後 RFDC 與 DSP 資料](../results/ps_board_033_fft_window_rfdc_routed_001/REPORT.md)
