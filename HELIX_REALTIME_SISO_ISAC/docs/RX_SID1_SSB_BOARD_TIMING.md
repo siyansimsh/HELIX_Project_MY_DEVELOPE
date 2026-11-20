@@ -71,4 +71,6 @@ RFDC→AGC 的 64 點由全數通過改為 17 點負裕量，最差 −0.182 ns�
 
 在給定的 43 個時序組別中，兩次局部重繞都只有 ADC→DAC 組的數字改變。固定 256 個共用 BRAM 寫入端點後，最差啟動來源全數由 decoder 5 切換到 decoder 0，各點相對原候選僅增加 0.097 至 0.098 ns，240 個仍有負裕量。剩下一個 hold 違例是 combiner 的 aresetn_q_reg 至 buffer 的 wr_en_reg。兩版 critical CDC 都是同一組 28 筆，SID1 本地 8 個 CLR 的 recovery／removal 仍為 +3.202／+0.242 ns。[逐端點起點與裕量](../results/ps_board_033_rx_valid_source_change_001/REPORT.md)
 
-後續以具有 0 個 hold 違例的雙輸入 FFT 版本作比較基準，保存移位版本供定位 decoder 0 和本地寫入允許的 min／max 路徑。部署門檻仍待整板時序及實體驗收。
+在同一個 BRAM WEA[2] 腳上，原候選的 decoder 5／0 setup 裕量分別是 −0.645／−0.638 ns，原本只差 0.007 ns。移位後分別是 −0.457／−0.547 ns，兩路仍然超時。固定 aresetn_q_reg 到 wr_en_reg，原候選的 hold 為 +0.196 ns，原位置重繞後為 −0.163 ns，移位後為 −0.084 ns。三版的 clock skew 都是 +0.756 ns，資料連線延遲依序為 1.043、0.684、0.771 ns。移位後這對腳的 setup 仍有 +2.545 ns。[三份網表、42 筆同起迄腳量測](../results/ps_board_033_rx_valid_fixed_pins_001/REPORT.md)
+
+移位版的兩路 decoder 在 FIFO 輸入閘後共用三段資料連線，延遲分別為 0.354、0.345、0.895 ns。送入 wr_en_reg/D 的 hold 路徑最後一段則是單負載的 wr_en_i_1_n_0，延遲 0.030 ns。後續以具有 0 個 hold 違例的雙輸入 FFT 版本作比較基準，同時驗收兩路 decoder 的 setup 與本地寫入允許的 hold。部署門檻仍待整板時序及實體驗收。[decoder 0 到 BRAM](../results/ps_board_033_rx_valid_fixed_pins_001/work/move/decoder0_via_gate_max.rpt) · [本地 reset 到寫入允許](../results/ps_board_033_rx_valid_fixed_pins_001/work/move/write_enable_direct_min.rpt)
