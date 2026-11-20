@@ -313,3 +313,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-21 05:18　012 整板放置
 
 012 結合實際 bank 寫入與首故障同拍發布。使用相同 193 實體參考的單次 placement，相對 006 placed，setup／recovery 由 94／18 降至 87／18，hold 89→54，pulse 均為 0。WNS 仍為 −3.302 ns，TNS 從 −58.511 改善至 −55.989 ns。ADC→DAC 的 2,392 個 setup 與 2,387 個 hold 裕量逐腳一致。原生 TX 合成網表另以公開 TGP／TCC AXI 和實際 RAM WEA 驗證，錯誤 TLAST 的當拍四片寫入及停止皆成立，快照讀回 0，下一個命令讀回 4。同階段新增的 mailbox 首級 hold 為 −2.871 ns，列入獨立 CDC／時序追查。[全數端點](../results/ps_board_068_descriptor_place_pairs_012/QA.json) · [實際合成網表驗收](../results/ps_board_068_descriptor_012_mapped_fault_002/QA.json) · [詳細比較](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 05:52　012 完整繞線
+
+012 的 276,079 條可繞網全通。全板 85 setup、18 recovery，hold／removal／pulse 各零，WNS／TNS −3.302／−61.308 ns。首故障、word 23 D、當拍 stop D 均有正 setup／hold。ADC→DAC 保有 46／2,392 個負 setup，BRAM→OFDM 只剩 bit 23 的 −0.111 ns。既有五個 manager CLR recovery 及其他 13 個 recovery 保留。公共放行到 OFDM 的同步 reset 由 9 增至 14 個負端點，AGC 仍有 6 個負端點。012 作目前離線開發基線，下一步優先查共同 OFDM reset 分支、ADC 實際來源及獨立的 manager reset／CDC。[完整 routed QA](../results/ps_board_068_descriptor_routing_review_012/QA.json) · [以同拍功能和物理時序選版](RX_BOARD_TIMING_REVIEW.md)
