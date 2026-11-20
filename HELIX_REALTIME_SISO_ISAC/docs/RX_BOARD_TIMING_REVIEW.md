@@ -389,3 +389,15 @@ CDC 由 2,313→2,321，critical 25→26。新增四筆 CDC-3、兩筆 CDC-7、�
 以相同 010 記憶體 RTL 配對 006 與 009 控制，兩份 DCP 皆為 44 顆 RAMB36E2，各 bank／資料片的寬度、串接位置與原語數一致，編譯輸入只差 009 的五份控制／接線檔。兩份的 35／107 個腳全部同名可計時。35 腳的最差 setup 由 +0.932 降至 +0.730 ns，35 腳均退步，中位 −0.371 ns；最差 hold 都為 +0.096 ns。107 腳仍有 96 個 setup 退步。固定這項映射差異後，009 的 setup 退步仍在。34 個最差起點仍是 `rf_ever`，其中代表路徑經 profile 資格、入口 valid、`bank_write`、`retire_frame`，最後到 `completed_reg[12]/CE`。010 只完成 RAM RTL 驗證及以兩套控制配對的原生合成。整板保持 006。[固定記憶體映射的完整配對](../results/ps_board_068_descriptor_010_compare_001/QA.json)
 
 下一輪使用 010 的相同記憶體分割作原生對照，追查 `stalled_write.retire_dac` 與 `accepted_write.retire_dac` 在真實末拍何時不同。要保留滿載同拍退休／首字、END、故障當拍 veto、descriptor 身分及停鐘語意。先用實際 BRAM WE 和末拍 trace 分離本來可退休的事件與新寫入造成的否決條件，再評估可在接受事件之前完成的資格判斷，不改動公開 DAC 放行或 XDC。
+
+### 011 實際寫入與同拍退休
+
+用 010 的實際兩個四片 bank、原 006 owner，以及縮短為 4／4／8 字的 grid／CP／DAC，直接驅動並觀察九個 DAC 末拍。滿載的健康第三格首字實寫，舊格退休；同一位置的錯誤首字被擋住，WE=00，舊格仍退休。部分格已開始時，早 TLAST、缺 TLAST 和錯誤 KEEP 分別在 WE=10 時寫入原地址並觸發 F_GRID，舊格退休被否決，abort 保留 nonce、epoch 及格 1–2。合法 END、錯誤 END、正常部分格末字及 CP／DAC 同拍收尾也各有對照。錯誤 KEEP 由可調 KEEP 的縮短測台注入，正式 mount 的輸入 KEEP 固定 FF。[原退休裁決的九組實測](../results/ps_board_068_descriptor_011_baseline_trace_001/QA.json)
+
+011 以原本無新寫入時的退休資格為準，由真實 WE 與入站格式／格尾錯誤共同否決。通用 owner 保留預設裁決。對 bounded ledger 的 9,792 組狀態與事件組合驗證，前提為待提交與待 DAC 帳本加上部分格等於 in-flight、grid release 有待提交格、合法末字有正在收集的格，以及 head validity 與非空帳本一致。45 組允許退休，另有 45 組由實寫格式判斷否決。實際 RTL 在 active RF 正緣檢查這些前提及新舊 retirement mux 相等。縮短測台的 354 個邊緣與九組觀測逐列相同。[011 來源與有限帳本證明](../results/rx_time_tx_bram_preparation_001/BOARD_068_DESCRIPTOR_RETIRE_011/FACTORED.json) · [對照結果](../results/ps_board_068_descriptor_011_factored_trace_001/QA.json)
+
+011 的正式尺寸冷啟動、故障、滿載交接與同批 027 皆通過。兩格 24,360 次實寫、兩次退休、descriptor 帳本與兩份各 97,440 B raw 逐位元組相同。復鐘後 275 緣維持零新增 RAM 寫入、grid、DAC 或完成。滿載與 027 的測台將四片 RAM 重組為原觀測字，原本觀察的 TLAST、地址及資料以相同方式比對。[011 同批 027 帳本](../results/ps_board_068_descriptor_011_session_001/QA.json) · [011 滿載交接](../results/ps_board_068_descriptor_011_turnover_001/QA.json)
+
+011 與 010 的 006 控制組有同樣 44 顆 RAMB36E2、bank／片寬／串接順序、介面與有效 XDC。原 35 個目標和 107 個固定腳全部配對。22 個完成 CE 的 setup 全部改善，最差 +1.101→+1.137 ns；11 個首故障 CE 全部退步，最差 +0.932→+0.886 ns；其餘兩個 fault D 最差 +1.145→+1.131 ns。35 腳整體中位 +0.036 ns，最差 hold 維持 +0.096 ns。107 腳 setup 83 改善、24 退步，最差 hold 維持 +0.077 ns。全原生 DAC 時脈最差 +0.886／+0.061 ns。011 的 35 腳最差來源都在 `rf_ever`。最差到 `first_fault_reg[0]/CE`，量得 11 層邏輯、0.778 ns 邏輯與 2.301 ns 尚未放置的連線估計。011 保留為同拍退休對照，整板基線維持 006。[同映射的原生配對](../results/ps_board_068_descriptor_011_native_001/QA.json) · [首故障路徑](../results/ps_board_068_descriptor_011_native_001/work/commit_011_all_max.rpt)
+
+下一個局部候選將分析可在寫入結果到達前平行取樣的 first-fault payload 與兩個結果，明確保留 `core_fault_on_sample` 到 `rf_fault_on_edge` 的同拍停止及 fault mask sticky。讀回需要與既有 `first_fault` 的同拍可見性、空閒保持、reset 時 in-flight abort、epoch 用盡與既有 fault 的優先順序一致。現有命令快照以第 23 個 32-bit word 讀取 `first_fault`，因此須逐緣比對該 word、epoch 與 abort。若工具重映射首故障 CE，以完整新接收腳及原 22 個完成腳共同驗收。
