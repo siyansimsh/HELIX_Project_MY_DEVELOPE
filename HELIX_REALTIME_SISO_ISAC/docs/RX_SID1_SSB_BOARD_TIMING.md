@@ -261,3 +261,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-20 ADC→DAC 及 AGC 同版收斂
 
 目前選用 `84a5a4fc…`，完整繞通 274,314／274,314 條，55 setup、13 recovery，hold 與 pulse 零違例。固定的 117 個子 DCP 沿用 83 版，兩個 decoder 各經 I0、I1 的 256 個 BRAM 控制腳均有正 setup／hold。ADC→DAC 全群 2,392 個 setup 端點最差 +0.003 ns，RFDC→AGC 尚有 3／64 個負端點。兩個 RF CLR 共 10 筆、UDP 152 筆、SID1 52 筆均與 83 版相符，最差全板 hold／pulse 為 +0.009／+0.129 ns。另一份 ARM 預比較版針對 epoch 的 7 個殘餘 setup 均合格，全板 237／0／0，DAC 及 ADC→DAC 均退步。[完整審查與選版](RX_BOARD_TIMING_REVIEW.md) · [68 個逐端點與完整時脈](../results/ps_board_083_joint_review_001/QA.json) · [整板候選對照](../results/ps_board_083_timing_decision_001/CANDIDATES.tsv)
+
+### 2026-11-20 19:48 原生序號候選與停鐘完整性
+
+採用版仍為 68／0／0（WNS −2.650、TNS −34.987 ns）。從此 DCP 更換一個 TX 子件後，整板為 274／0／0（WNS −2.650、TNS −115.858 ns），261 setup、13 recovery。相同 108 個 TX 腳 40→107 個 setup 違例，同源 ADC→DAC 0→126／2,392；RF、UDP、SID1 三組時序逐項相同。已確認 END 檢查與實際首字接受相隔一拍時，必須使用當時真正的序號裁決。另一個 stream manager 候選在合成後通過停鐘 reset、資料身分及 027 兩格比對，整板 opt 確認仍有可達 RF recovery／removal 及回送 ACK 時序。[三版決策](../results/ps_board_068_sequence_decision_001/DECISION.json) · [完整審查](RX_BOARD_TIMING_REVIEW.md) · [stream manager 整板 opt](../results/ps_board_068_stream_opt_001/QA.json)
