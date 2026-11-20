@@ -86,3 +86,36 @@ RFDC→AGC 的 64 點由全數通過改為 17 點負裕量，最差 −0.182 ns�
 ## 同版兩格的 Host 解碼
 
 Host MATLAB 直接讀取原生 FFT 聯測 `_025` 產生的兩格接收資料，每格 97,440 bytes。6 個 CB 與 2 個 TB 的 CRC 餘數均為 0。完成解碼後，以每格的完整 2,688-byte TB 核對 TX 身分，重建影格 1（1,305 bytes）與 11（1,186 bytes），JPEG 均逐位元組吻合。這批 ADC 刺激來自保存資料。實板接收、取樣時間與相位仍待量測。[本次解碼與影格收據](../results/ps_generated_joint_xsim_025_decode_001/REPORT.md)
+
+MATLAB 從上述兩個同一批次的原始檔擷取 DMRS。每格 580 個 pilot 的接收值與原始 grid 完全相同。以公開參考序列回算 CFR，兩格最大絕對誤差為 2.48 × 10⁻¹⁶ 與 1.24 × 10⁻¹⁶。每份 CFR 都可用 acquisition ID 與 raw SHA 找回對應的 JPEG。跨格相位及實際取樣時間仍待量測。[同批 CFR、影格與 raw 身分](../results/ps_generated_joint_xsim_025_cfr_001/REPORT.md)
+
+## 零 hold 基準的三項固定目標
+
+| 目標 | 歷史結果 | 本輪 774 個 setup 違例的整板結果 |
+|---|---|---|
+| SID1 遠端與本地 reset | route_024 的兩條遠端 recovery 最差 −3.402 ns | 兩個遠端首級 D 的 4.069 ns max 限制最差 +3.616 ns，這兩個跨域 min 檢查在約束中為 ignored。本地兩級間 hold 最差 +0.066 ns，8 個本地 CLR 的 recovery／removal 最差 +3.202／+0.242 ns。 |
+| SSB words counter | 1,694 個違例，最差 −0.578 ns | 從現有 words 暫存器起算，0 個負裕量，最差 +2.612 ns。 |
+| RFDC→AGC | 64 個違例，最差 −0.825 ns，終點為 `data_out_0_I_reg[6]/D` | 同一終點 −0.099 ns，改善 0.726 ns。其邏輯延遲 2.045→2.012 ns、連線 2.369→1.809 ns、clock skew −0.447→−0.313 ns。64 個固定端點仍有 17 個超時，最差 −0.182 ns。 |
+
+歷史數值取自 route_024。現值來自 `73cd4d8b…` 這份完整繞線。RFDC 同一端點的資料延遲改善主要來自連線縮短 0.560 ns。[歷史固定腳](../results/ps_board_024_route_026_acceptance_001/QA.json) · [SID1 完整 52 筆關係](../results/ps_board_033_rx_wr_en_hold_001/work/candidate/SESSION_RESET_RELATIONS.tsv) · [SSB 詳細報告](../results/ps_board_033_rx_wr_en_hold_001/work/candidate/SSB_WORDS_OPT.rpt) · [64 個 RFDC 詳細路徑](../results/ps_board_033_rx_wr_en_hold_001/work/candidate/RFDC_AGC_DETAIL.rpt)
+
+## BRAM 寫入允許分流的取捨
+
+保留 `73cd4d8b…` 作為下一輪整板比較基準。分流候選 `2c7522b7bdbea27b160a91997aabbfc2c6fa64f2a201cef4ea215e2f1f05dbcd` 的 274,217 條網路全部繞通，兩路 decoder 共 512 條固定 setup 路徑全數改善。全板仍有 7 個時序組別的違例數增加或 TNS 變差，UDP 同域從 0 增至 235 個 setup 違例。這 235 個都從 RX reset 同步器最後一級到 SID1 aggregate。156 個固定的 PS reset 來源配對中亦有 63 個超時，終點均包含在這 235 個之中。[分支與來源配對](../results/ps_board_033_rx_we_partition_review_001/REPORT.md) · [逐時脈 WNS、TNS 與違例數](../results/ps_board_033_rx_we_partition_review_001/CLOCK_GROUPS.tsv)
+
+| 繞線後量測 | 零 hold 基準 | BRAM 分流候選 |
+|---|---:|---:|
+| 全板 setup／recovery 違例 | 774 | 587 |
+| 全板 WNS／TNS（ns） | −2.874／−230.944 | −3.881／−199.497 |
+| ADC→DAC、ADC 同域、UDP 同域 setup 違例 | 242／333／0 | 70／83／235 |
+| 每個 decoder 的 256 個 BRAM 腳，decoder 0／5 違例 | 239／197 | 36／67 |
+| 全板 hold、pulse-width 違例 | 0／0 | 0／0 |
+| SID1 固定 156 點違例／最差（ns） | 0／+0.108 | 63／−0.359 |
+| SSB words 違例／最差（ns） | 0／+2.612 | 0／+2.612 |
+| RFDC→AGC 固定 64 點違例／最差（ns） | 17／−0.182 | 17／−0.186 |
+
+這次新增一個相同真值表的 LUT4，原有 314,697 個 primitive 的種類與位置全部核對相同。原本 66 個負載分成 30 個異地 BRAM 分支與 36 個留在原驅動的負載。實際 ECO 繞線觸發壅塞提示，共有 18／43 個時序組別的報告改變。兩版仍是相同的 28 筆 critical CDC，SID1 的 8 個本地 CLR recovery／removal 同為 +3.202／+0.242 ns。[實際網表與逐負載等價](../results/ps_board_033_rx_we_fanout_readback_001/REPORT.md)
+
+Vivado 2022.2 的自動強制複製選項在 post-route 回報 `4-265`。第一次明確分流 32／34 時，一個 BRAM 分支無法從新 LUT 繞回原驅動所在的 slice。30／36 版本保留該處兩個負載並完成增量繞線。報告腳本漏定義 `record`，在 DCP 與正式 STA 寫出後中斷。唯讀回查該份 DCP 補齊接點與 primitive 清單，66 個負載、512 條 setup 與 14 條固定腳均逐欄重現。[自動複製錯誤](../results/ps_board_033_rx_we_fanout_001/physical/stderr) · [32／34 繞線輸出](../results/ps_board_033_rx_we_fanout_002/physical/stdout) · [原執行收據](../results/ps_board_033_rx_we_fanout_003/RECEIPT.json) · [唯讀回查收據](../results/ps_board_033_rx_we_fanout_readback_001/RECEIPT.json)
+
+對兩版固定同一組起迄腳後，RX reset 到 `consumed_reg[4]/CE` 的 setup 從 +0.133 降至 −0.428 ns。連線由 4.981 增至 5.569 ns，邏輯由 1.033 降至 1.007 ns，clock skew 維持 −0.145 ns。兩個 reset 合併前的單負載 `Op2[0]` 一段增加 0.775 ns。全板最差的 watchdog bit 6 到 RF release CLR[0] 從 −2.559 降至 −3.881 ns，連線增加 1.318 ns，邏輯只增加 0.004 ns，clock skew 維持 +3.607 ns。其中 `watchdog_faults[6]` 這一段從 0.092 增至 0.861 ns。這兩條路徑的退步都可由固定腳的連線差異解釋。[兩版固定腳與影響分母](../results/ps_board_033_rx_udp_fixed_001/REPORT.md) · [逐段連線與位置](../results/ps_board_033_rx_udp_fixed_001/QA.json)
