@@ -51,10 +51,24 @@ RFDC→AGC 的 64 點由全數通過改為 17 點負裕量，最差 −0.182 ns�
 
 兩版的實際生成頂層均將兩個 32-bit lane 經 ADC 域的 combiner 接至 DAC 域的 controlled buffer。上游 TREADY 固定為 1，第一級 FIFO 真正接受需同時滿足 TVALID、寫入允許與 FIFO ready。兩個 wrapper 的時脈標籤相同，頂層接線與正式 STA 都辨認出不同的來源與目的時脈。[生成接線與 FIFO 來源](../results/ps_board_033_fft_window_cross_boundary_003/REPORT.md)
 
-候選的 259 個 ADC→DAC 違例中，256 個的實際最差路徑經過相同的 combiner valid 輸出、FIFO 輸入 LUT 與記憶體寫入閘。固定同一起迄腳時，combiner→FIFO 輸入 LUT 的單段連線由 0.096 增至 0.884 ns。原版 driver 與三個負載同在 SLICE_X75Y153；候選 driver 在 SLICE_X62Y342，三個負載都在 SLICE_X61Y374。兩個其他 valid 負載往各自終點的最差 setup 仍有 +1.136／+1.122 ns。[兩版全部直接負載與固定端點](../results/ps_board_033_rx_buffer_placement_scope_001/REPORT.md)
+候選的 259 個 ADC→DAC 違例中，256 個的實際最差路徑經過相同的 combiner valid 輸出、FIFO 輸入 LUT 與記憶體寫入閘。固定同一起迄腳時，combiner→FIFO 輸入 LUT 的單段連線由 0.096 增至 0.884 ns。原版 driver 與三個負載同在 SLICE_X75Y153。候選 driver 在 SLICE_X62Y342，三個負載都在 SLICE_X61Y374。兩個其他 valid 負載往各自終點的最差 setup 仍有 +1.136／+1.122 ns。[兩版全部直接負載與固定端點](../results/ps_board_033_rx_buffer_placement_scope_001/REPORT.md)
 
 以原生 combiner、受控緩衝區與兩級 FIFO 在同相理想資料時脈下測試。低門檻送入 88 個 words，寫入 32 個，依 frame 狀態略過 56 個。滿載連續交付 66,048 個，FIFO 實收 65,540 個，拒收 508 個。跨所有案例，上游交付 66,216 個，真實寫入 65,652 個，最終輸出 65,620 個，重置清除 32 個待送 words。每一筆輸出的資料與 TLAST 都和實際接受的輸入逐筆比對。這組數字來自帶序號的合成測試，實體時脈與 RF 仍待量測。[原生 XSim 及原始輸出](../results/ps_board_033_rx_buffer_native_review_001/REPORT.md)
 
 ## 本輪整板版本的兩格聯合驗收
 
-數位聯測實際編譯本輪整板 FFT 子 DCP 對應的全部 8 份 RTL。FCG1／FFT／RXR／SSB／TX／MAC 收回兩格各 97,440 bytes，與兩份先前保存的聯測逐位元組相符。RX 有 24 個 RXR1 datagram、29 個 Ethernet FCS；TX 有 247,552 個連續 DAC words。最後一個 RXR 封包於 cycle 589,452 結束，停止完成於 589,854。這次驗收使用保存的 ADC 刺激；實際 ADC 取樣時間、相位與 PHY payload CRC 仍待實測。[聯合 XSim 收據與逐格結果](../results/ps_generated_joint_xsim_025/REPORT.md)
+數位聯測實際編譯本輪整板 FFT 子 DCP 對應的全部 8 份 RTL。FCG1／FFT／RXR／SSB／TX／MAC 收回兩格各 97,440 bytes，與兩份先前保存的聯測逐位元組相符。RX 有 24 個 RXR1 datagram、29 個 Ethernet FCS，TX 有 247,552 個連續 DAC words。最後一個 RXR 封包於 cycle 589,452 結束，停止完成於 589,854。這次驗收使用保存的 ADC 刺激。實際 ADC 取樣時間、相位與 PHY payload CRC 仍待實測。[聯合 XSim 收據與逐格結果](../results/ps_generated_joint_xsim_025/REPORT.md)
+
+## 單一 LUT 移位的整板結果
+
+從同一份雙輸入 FFT routed DCP 建立兩個副本。對照組保留原位，實驗組將 combiner 輸出 LUT 從 SLICE_X62Y342 移至三個負載所在的 SLICE_X61Y374。兩組均重繞 M08、M09 兩路 valid、合併 valid 與 combiner 本地 aresetn_q。314,697 個 primitive 中，對照組移動 0 個，實驗組移動 1 個。兩組均繞通 274,215 條網路。[整板與局部路徑收據](../results/ps_board_033_rx_valid_local_review_001/REPORT.md)
+
+| 同版比較 | 全板 setup 違例 | 全板 WNS／TNS（ns） | ADC→DAC setup 違例 | 全板 hold 違例／最差（ns） |
+|---|---:|---:|---:|---:|
+| 雙輸入 FFT 基準 | 791 | −2.874／−256.458 | 259 | 0／+0.009 |
+| 原位置重繞 | 791 | −2.874／−259.109 | 259 | 3／−0.163 |
+| 移動一顆 LUT | 775 | −2.874／−231.913 | 243 | 1／−0.084 |
+
+在給定的 43 個時序組別中，兩次局部重繞都只有 ADC→DAC 組的數字改變。固定 256 個共用 BRAM 寫入端點後，最差啟動來源全數由 decoder 5 切換到 decoder 0，各點相對原候選僅增加 0.097 至 0.098 ns，240 個仍有負裕量。剩下一個 hold 違例是 combiner 的 aresetn_q_reg 至 buffer 的 wr_en_reg。兩版 critical CDC 都是同一組 28 筆，SID1 本地 8 個 CLR 的 recovery／removal 仍為 +3.202／+0.242 ns。[逐端點起點與裕量](../results/ps_board_033_rx_valid_source_change_001/REPORT.md)
+
+後續以具有 0 個 hold 違例的雙輸入 FFT 版本作比較基準，保存移位版本供定位 decoder 0 和本地寫入允許的 min／max 路徑。部署門檻仍待整板時序及實體驗收。
