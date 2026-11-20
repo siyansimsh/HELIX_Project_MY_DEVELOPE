@@ -44,3 +44,11 @@
 全板 setup／recovery 違例 1,205→791，WNS −3.278→−2.874 ns，TNS −221.611→−256.458 ns。ADC→DAC 時脈之間的違例 24→259，TNS −1.136→−82.592 ns，終點均在 RX controlled buffer。候選 hold／pulse-width 違例均為 0，critical CDC 維持相同的 28 筆。SID1 固定 156 點最差 +0.108 ns，本地 8 個 CLR recovery／removal +3.202／+0.242 ns。SSB words 無負裕量，最差 +2.612 ns。[原始時序](../results/ps_board_033_fft_window_routed_001/TIMING_ROUTE.rpt) · [跨域 BRAM 違例](../results/ps_board_033_fft_window_routed_001/ADC_DAC_SETUP_POST_ROUTE.tsv)
 
 RFDC→AGC 的 64 點由全數通過改為 17 點負裕量，最差 −0.182 ns。歷史 −0.825 ns 的同一端點由原版 +0.596 降至候選 −0.099 ns。四組 AGC DSP 都改變放置位置，64 條最差路徑的實際資料連線延遲中位差為 +0.301 ns，邏輯 +0.002 ns，clock skew −0.089 ns。原 FFT 繞線版保留作為對照，雙輸入 FFT 候選供後續收斂比較。兩份 DCP 都尚有 setup 違例。[放置估值與位置](../results/ps_board_033_fft_window_rfdc_placed_001/REPORT.md) · [繞線後 RFDC 與 DSP 資料](../results/ps_board_033_fft_window_rfdc_routed_001/REPORT.md)
+
+## 跨時脈 RX 緩衝區
+
+在兩版的 opt、placed、routed 網表上固定 267 個 BRAM 腳，比對所有曾違例的端點。兩版 opt 的最差裕量均為 +1.298 ns。候選放置後全數通過，最差 +0.196 ns，繞線後 259 個負裕量，最差 −0.645 ns。固定候選最差的來源與終點腳，原版至候選的邏輯延遲為 0.494→0.616 ns，實際連線延遲為 2.052→3.522 ns，clock skew 為 −0.510→−0.003 ns。獨立固定的 290 個 OFDM counter bit 6 違例都經過 FFT fault bit 28。[六份網表的固定端點比較](../results/ps_board_033_fft_window_cross_001/REPORT.md)
+
+兩版的實際生成頂層均將兩個 32-bit lane 經 ADC 域的 combiner 接至 DAC 域的 controlled buffer。上游 TREADY 固定為 1，第一級 FIFO 真正接受需同時滿足 TVALID、寫入允許與 FIFO ready。兩個 wrapper 的時脈標籤相同，頂層接線與正式 STA 都辨認出不同的來源與目的時脈。[生成接線與 FIFO 來源](../results/ps_board_033_fft_window_cross_boundary_003/REPORT.md)
+
+以原生 combiner、受控緩衝區與兩級 FIFO 在同相理想資料時脈下測試。低門檻送入 88 個 words，寫入 32 個，依 frame 狀態略過 56 個。滿載連續交付 66,048 個，FIFO 實收 65,540 個，拒收 508 個。跨所有案例，上游交付 66,216 個，真實寫入 65,652 個，最終輸出 65,620 個，重置清除 32 個待送 words。每一筆輸出的資料與 TLAST 都和實際接受的輸入逐筆比對。這組數字來自帶序號的合成測試，實體時脈與 RF 仍待量測。[原生 XSim 及原始輸出](../results/ps_board_033_rx_buffer_native_review_001/REPORT.md)
