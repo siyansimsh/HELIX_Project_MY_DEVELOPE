@@ -265,3 +265,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-20 19:48 原生序號候選與停鐘完整性
 
 採用版仍為 68／0／0（WNS −2.650、TNS −34.987 ns）。從此 DCP 更換一個 TX 子件後，整板為 274／0／0（WNS −2.650、TNS −115.858 ns），261 setup、13 recovery。相同 108 個 TX 腳 40→107 個 setup 違例，同源 ADC→DAC 0→126／2,392；RF、UDP、SID1 三組時序逐項相同。已確認 END 檢查與實際首字接受相隔一拍時，必須使用當時真正的序號裁決。另一個 stream manager 候選在合成後通過停鐘 reset、資料身分及 027 兩格比對，整板 opt 確認仍有可達 RF recovery／removal 及回送 ACK 時序。[三版決策](../results/ps_board_068_sequence_decision_001/DECISION.json) · [完整審查](RX_BOARD_TIMING_REVIEW.md) · [stream manager 整板 opt](../results/ps_board_068_stream_opt_001/QA.json)
+
+### 2026-11-20 20:56 兩個獨立子件的整板選版
+
+時序參考維持 68／0／0，WNS −2.650、TNS −34.987 ns。TX 交易裁決版為 164／0／0，WNS −2.650、TNS −63.985 ns。固定 108 個 TX 腳中 102 個由 profile guard 經雙 bank 入口 valid 限制；單獨查其餘來源，仍有 95 個負腳。stream manager 停鐘隔離版為 311／0／0，WNS −3.302、TNS −80.684 ns。候選的舊格混入在 16 個短 reset 案均為 0，兩格 027 raw 逐 byte 相同。整板實際 11 個 FF 與五個 CLR 的 16,384 組功能比對一致，本地解除 recovery／removal 最小 +1.113／+1.340 ns；遠端來源與首級 CDC 仍按原 XDC 列管。此版 ADC→DAC 169／2,392，先保留為資料正確性候選。兩個 PFS RF CLR 的本地 10 筆、UDP 的 152 筆與 SID1 的 52 筆在兩個新 routed DCP 均已逐列核對。[四版時序與審查包](../results/ps_board_068_transaction_portfolio_001/README.md) · [完整路徑與下一個架構實驗](RX_BOARD_TIMING_REVIEW.md)
