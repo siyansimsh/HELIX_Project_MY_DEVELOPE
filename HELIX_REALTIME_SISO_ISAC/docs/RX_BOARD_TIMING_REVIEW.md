@@ -473,3 +473,19 @@ ADC→DAC 是同一 MMCM 的兩個輸出，名目週期均 4.069 ns，保留同�
 唯讀重開保存候選 `2c8d93d3…` 後，依全部時脈群和 TNS 對帳，正式 setup／recovery 是 **71／18**，WNS／TNS −3.302／−58.722 ns，hold／removal／pulse 違例均為零。14 個退出端點全是四個目標出口的 B3 同步 R。其他 89 個負端點的起點、裕量、時序需求、資料延遲與邏輯層數逐筆一致，無新違例。選此副本續作離線開發基線。[正式終態](../results/ps_board_012_ofdm_reset_final_001/QA.json) · [實際 DCP 與選擇](../results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_FINAL_001/SELECTED.json)
 
 ADC→DAC 的 46 筆保留，decoder 0 佔 23 筆，decoder 4 佔 12 筆，後者有 9 筆重用 `m_axis_tdata[292]` 邏輯，代表路徑的資料連線為 3.726 ns、邏輯為 0.384 ns。下一個候選先核對 decoder 4 的共同資料分支、同一 BRAM 的 decoder 0 競爭路徑，以及已通過的 combiner 兩輸入，使用原相關時脈的 STA。[實際 46 腳及固定驗收範圍](../results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_FINAL_001/NEXT_ADC_DATA_SCOPE.json)
+
+### 012 四網 ADC→DAC 資料分支
+
+以四出口版的實際 routed 圖及完整時脈報告分群。35 個由 decoder 0／4 限制的負 setup 分布在 `m_axis_tdata[292]`、`[293]`、`[302]`、`[312]` 四個 MUXF8 輸出，各有 9、3、8、15 個目標腳。各實體網是 32 負載，最末 MUXF8→BRAM 連線的 slow.max 報告介於 2.086–2.531 ns。decoder 0／4 共有八顆實體 BRAM，各路徑使用不同 DIN 腳；在這批 BRAM 上獨立查詢兩個起點，各取得 896 個 max 和 896 個 min。ADC 與 DAC 仍由同一 MMCM 的 CLKOUT1／CLKOUT0 提供，兩者名目週期都是 4.069 ns，使用原相關時脈 STA。[MUXF8 與實體 BRAM 對帳](../results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_DATA_FOUR_BRANCH_001/BASELINE_MUX_SEGMENTS.json) · [首輪量測時脈](../results/ps_board_012_adc_data_four_branch_001/work/CLOCKS.tsv)
+
+用每腳全板 hold、setup 和角落 net delay 建立實體窗口，四網分別以共同窗口定向路由。第一輪原 35 個腳全轉正。兩個其他 `[312]` 負載在同一 PIP 路徑上仍量得不同的慢角延遲，BRAM 37／49 的 DINADIN[20] 分別增加 42／24 ps，setup 從 +0.019／+0.012 變為 −0.023／−0.011 ns。這顯示同一接收腳的 PIP 序列須和實際延遲一起核對。第一輪 ADC setup 為 13／2,392，2,387 筆 hold 全部通過；combiner 兩輸入的 2,048 筆逐列相同。[35 腳、兩個負端點與實體證據](../results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_DATA_FOUR_BRANCH_001/PARTIAL_REVIEW.json)
+
+Vivado 已在第一輪保存 DCP、實體圖、XDC、CDC 和正式 STA。從 Tcl 啟動系統 Python 3.10 時繼承了 Vivado 的 Python 3.8.3 `PYTHONHOME`，全板端點彙整因此未執行。原 DCP 和報告保留，兩腳修補使用該候選副本，彙整子程序明確去除繼承的 Python 環境。[首輪工具收據](../results/ps_board_012_adc_data_four_branch_001/RECEIPT.json)
+
+兩腳修補依實測取共同 393–2,012 ps 窗口，setup 的路由目標保留 50 ps 餘量，以涵蓋首輪量到的 42 ps 位移。BRAM 37／49 的 setup 變為 +0.334／+1.064 ns，hold 為 +0.535／+0.160 ns。相對四出口版，只有標定的 37 個資料腳的 PIP 路徑改變，其餘 91 個負載仍走原路。當中 61 腳的 slow.max 連線延遲仍有變動，因此保留完整 2,392 setup／2,387 hold 的 STA 順序對帳。[兩腳測量與定向窗口](../results/ps_board_012_adc_data_collateral_001/work/REPAIR_WINDOWS.tsv)
+
+修補版的最終 STA 對帳為全板 36 setup、18 recovery，hold／removal／pulse 各零，WNS／TNS −3.302／−53.056 ns。全部 54 個剩餘端點的起點、裕量、需求、資料延遲及邏輯層數逐欄相同，無新違例。ADC→DAC 負 setup 46→11，最差 −0.418→−0.166 ns；全組 hold 最差 +0.084 ns。BRAM 分流 66 個接腳、combiner 2,048 筆、有效 XDC 及 CDC 2,321 筆均一致。276,079 條可繞網全通，六個指定 DRC 規則為零。[完整 routed 負端點](../results/ps_board_012_adc_data_collateral_001/work/FAILURES.tsv) · [四網與競爭源比較](../results/ps_board_012_adc_fixed_competitors_001/QA.json)
+
+修補的工具程序正常完成，Host 比對發現競爭源的接收腳集縮成四網 128 個直接負載，與前測 896 腳不等。第三個程序沿用已保存的候選 DCP，逐腳查同一份 896 腳的 decoder 0、4 max/min，並從第二份收據補齊總結，沒有重跑兩次定向繞線。[修補原收據](../results/ps_board_012_adc_data_collateral_001/RECEIPT.json) · [固定競爭端點收據](../results/ps_board_012_adc_fixed_competitors_001/RECEIPT.json)
+
+兩組各核對固定 896 個接收腳。原 35 個目標由 decoder 0 發起的最差 setup／hold 為 +0.117／+0.503 ns，decoder 4 為 +0.135／+0.440 ns。選取 `0c8604b9…` 作新的離線 routed 基線。ADC→DAC 尚餘八個 DIN 端點，其中六個由 decoder 8 經 `m_axis_tdata[294]` 驅動，另為 decoder 2／6 各一個。其餘三個由 `ctrl_reg_synch_reg[37]` 到 BRAM 21 的 ENARDEN／WEA，已保留實際接點和固定 combiner 範圍，後續分開驗收。[基線選擇](../results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_FIXED_COMPETITORS_001/SELECTED.json) · [剩餘 11 條實際路徑](../results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_FIXED_COMPETITORS_001/NEXT_ADC_REMAINING_SCOPE.json)

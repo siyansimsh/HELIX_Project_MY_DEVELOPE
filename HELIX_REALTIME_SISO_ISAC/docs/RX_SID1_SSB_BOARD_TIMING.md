@@ -321,3 +321,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-21 06:20　012 的四個 OFDM reset 出口
 
 一次定向繞線使 64 個同步 R 的負 setup 由 14 變為 0，最差 setup／hold +0.338／+0.667 ns。其他 3,467 個公共網路出口的實際 PIP 路徑相同。全板完整繞線，71 setup、18 recovery、0 hold／removal／pulse，WNS／TNS −3.302／−58.722 ns。已核對所有剩餘 89 個負端點逐筆相同。以新副本續作離線開發，下一組資料路徑是 ADC→DAC decoder 4 與 decoder 0。[完整端點收據](../results/ps_board_012_ofdm_reset_final_001/QA.json) · [實體放行與 ADC 範圍](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 06:45　ADC→DAC 四網與兩腳修補
+
+四個 MUXF8 到 BRAM 的 35 個原負 setup 已全數轉正，並修補同網兩個延遲增加的接腳。ADC→DAC setup 違例 46→11／2,392，最差 −0.418→−0.166 ns；2,387 筆 hold 全正，最差 +0.084 ns。兩個來源各 896 個固定接收腳完成前後 max/min 對帳。全板為 36 setup、18 recovery、0 hold／removal／pulse，WNS／TNS −3.302／−53.056 ns，其餘 54 條負端點逐列相同。四網修補版續作離線基線。[完整候選收據](../results/ps_board_012_adc_fixed_competitors_001/QA.json) · [剩餘真實路徑與物理取捨](RX_BOARD_TIMING_REVIEW.md)
