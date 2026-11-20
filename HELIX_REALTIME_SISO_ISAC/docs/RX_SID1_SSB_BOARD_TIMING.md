@@ -309,3 +309,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 18 個負 recovery 保留原腳與原弧，包括 stream manager 遠端保持到 5 個 restart CLR（最差 −1.995 ns），以及 SID1、HPM1、PFS 的既有 13 個。全板 WNS −3.302 ns 落在 manager 的 `write_epoch_ready→ready_sync[0]/D` setup。本地公共 Q 在 DAC 時脈放行時，64 個硬 DAC 腳的 setup／hold 最小 +0.481／+0.907 ns，48 條 grid 分支、37 個接收端為 +1.901／+0.397 ns。其 12,957 個非同步控制端點 recovery／removal 均正；B3 資料暫存器另有 9 個同步 R 的 setup 最差 −0.040 ns。[全板違例逐腳表](../results/ps_board_068_descriptor_routing_review_006/work/descriptor/FAILURES.tsv) · [本地解除與遠端停止分項](../results/ps_board_006_remote_assert_routed/REMOTE_ASSERTION.json)
 
 停鐘時，遠端 release Q 經反相 CLR 清除公共 FDCE。原生內部 CLR↑→Q↓ 模型配合 routed 連線，在 slow.max 得到到達硬 DAC 的 3.206–4.193 ns、grid 的 1.583–2.556 ns。7／64 個硬腳的傳播時間超過名目週期 4.069 ns。外部 CLR↓ 缺 SDF 註記，且遠端停止相對接收時脈相位未知；這些數字無法判定實際多接受一字。006 仍有 136 個 setup／recovery 違例，維持 Host／離線驗證階段。[7 個硬腳與時序證據](../results/ps_board_006_remote_assert_routed/NOMINAL_PERIOD_COMPARISON.json)
+
+### 2026-11-21 05:18　012 整板放置
+
+012 結合實際 bank 寫入與首故障同拍發布。使用相同 193 實體參考的單次 placement，相對 006 placed，setup／recovery 由 94／18 降至 87／18，hold 89→54，pulse 均為 0。WNS 仍為 −3.302 ns，TNS 從 −58.511 改善至 −55.989 ns。ADC→DAC 的 2,392 個 setup 與 2,387 個 hold 裕量逐腳一致。原生 TX 合成網表另以公開 TGP／TCC AXI 和實際 RAM WEA 驗證，錯誤 TLAST 的當拍四片寫入及停止皆成立，快照讀回 0，下一個命令讀回 4。同階段新增的 mailbox 首級 hold 為 −2.871 ns，列入獨立 CDC／時序追查。[全數端點](../results/ps_board_068_descriptor_place_pairs_012/QA.json) · [實際合成網表驗收](../results/ps_board_068_descriptor_012_mapped_fault_002/QA.json) · [詳細比較](RX_BOARD_TIMING_REVIEW.md)
