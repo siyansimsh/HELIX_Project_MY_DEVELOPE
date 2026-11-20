@@ -1,6 +1,6 @@
 # SID1、SSB 與 RXR 的整板時序基準
 
-目前比較基準是包含 SID1 遠端 reset、SSB words 預解碼與原生 FFT 的零 hold 整板 `73cd4d8b…`。最新三版比較記錄在文末。[現用基準](../results/ps_board_033_rx_wr_en_hold_001/REPORT.md) · [三版繞線](../results/ps_board_033_rx_we_pin_route_001/REPORT.md)
+整板比較基準 `73cd4d8b…` 包含 SID1 遠端 reset、SSB words 預解碼與原生 FFT，hold 違例為 0。下文依序記錄 BRAM 寫入使能分流、RX 與 PS reset，以及各版固定端點的整板時序。[整板基準](../results/ps_board_033_rx_wr_en_hold_001/REPORT.md) · [BRAM 分流的三版比較](../results/ps_board_033_rx_we_route_contrast_002/REPORT.md)
 
 以下從 2026-11-20 首份 Vivado 2022.2 整板繞線開始記錄。該份 DCP SHA-256 為 `6c65f581f15e656fc88d3609c0bf4794a17230cd2078ee64e5178aa355da123d`。DCP、原始 timing reports 和量測收據均位於本機 `/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/`。[首份整板 DCP](../results/ps_board_033_sid1_reset_ssb_routed_001/design_1_board_routed.dcp) · [首份整板量測](../results/ps_board_033_sid1_reset_ssb_routed_001/REPORT.md)
 
@@ -129,3 +129,37 @@ Vivado 2022.2 的自動強制複製選項在 post-route 回報 `4-265`。第一�
 兩種分流繞線使用同一新增 LUT、同一組 66 個負載與相同放置。整板 ECO 使兩個 decoder 的 512 條固定 BRAM 路徑全數改善，限定 34 腳則讓 512 條全數退步。針對 decoder 0 至 BRAM 21 的 WEA[2]，基準、整板 ECO、34 腳版的連線延遲分別為 3.431、3.161、3.584 ns。整板 ECO 的最差路徑經過 combiner 的 `s_axis_tvalid[1]`，另外兩版的最差路徑經過 `s_axis_tvalid[0]`。後續可對兩個輸入分別指定 through pin 至同一 BRAM 端點，比較各支路實際改善的位置。[逐腳比較](../results/ps_board_033_rx_we_route_contrast_002/REPORT.md) · [逐段連線與接點](../results/ps_board_033_rx_we_route_contrast_002/DATA_NETS.tsv)
 
 逐腳比較工具第一次啟動時，封存指令使用相對腳本路徑，切換至結果工作目錄後無法載入。以絕對路徑重新執行一次 Python 比對即完成，沿用三版已封存的 STA。[首次執行收據](../results/ps_board_033_rx_we_route_contrast_001/RECEIPT.json) · [完成收據](../results/ps_board_033_rx_we_route_contrast_002/RECEIPT.json)
+
+## 分別固定 combiner 的兩個輸入
+
+三份衍生 DCP 的 24／24 條查詢均量到時序。每份各查 decoder 0、5 到 BRAM 21 的 WEA[2]，分別指定經過 combiner 的 I0、I1，並同時查 setup 與 hold。整板 ECO 在四條固定 setup 上比零 hold 基準改善 0.174 至 0.467 ns。到 I0 為止的連線分別縮短 0.370、0.365 ns，I1 分別縮短 0.058、0.165 ns。經過 combiner 後的四段連線總和只從 1.780 變為 1.775 ns。限定 34 腳版的四個前段均與基準相同，後段則都增至 1.933 ns，四條 setup 裕量各減少 0.216 ns。[24 條固定路徑](../results/ps_board_033_rx_combiner_branch_001/REPORT.md) · [逐段連線與物理腳](../results/ps_board_033_rx_combiner_branch_001/ARCS.tsv)
+
+造成新增 UDP setup 違例的 RX reset 單負載線，兩端都位於 `SLICE_X44Y341`。驅動端皆為 CFF2/Q，合併 LUT 的邏輯 I1 在基準映至 G6LUT/A2，在整板 ECO 映至 G6LUT/A3。Vivado 在兩版分別列出 41／31 個 PIP，這條線的延遲分別為 2.131／2.906 ns。下一個單線對照沿用 ECO 的 LUT 腳位，以免把腳位交換與連線改變混在同一量測。若要把一版的固定路由套到另一版，需先核對其負載的 LUT 腳位。[實體腳與路由差異](../results/ps_board_033_rx_combiner_branch_001/ROUTE_DIFF.tsv) · [固定腳的延遲](../results/ps_board_033_rx_udp_fixed_001/QA.json) · [AMD UG903，Vivado 2022.2 Fixed Routing](https://docs.amd.com/r/2022.2-English/ug903-vivado-using-constraints/Fixed-Routing)
+
+## RX reset 單線的 UDP setup 與 DAC hold
+
+在 BRAM 整板 ECO 副本只重繞上述單負載線，保留 LUT2 的邏輯輸入、`INIT=4'h8` 及實體腳 I0/A4、I1/A3。Vivado 最短延遲繞線把這一段的 setup 連線延遲從 2.906 降到 0.498 ns。235 個固定 RX reset setup 端點從全數超時變成全數通過，最差為 +1.980 ns。全板 setup／recovery 587→523，UDP 同域 235→171。餘下 171 個全部從 PS reset 起算，其中 63 個落在原來針對該來源查詢的 156 個固定端點。兩個 decoder 的 512 筆 BRAM 路徑均與原 ECO 逐欄相同。[單線與整板量測](../results/ps_board_033_rx_merge_route_001/REPORT.md) · [171 個實際起迄腳](../results/ps_board_033_rx_merge_route_001/work/candidate/UDP_SETUP_POST_ROUTE.tsv)
+
+同一條線也通往 DAC 時脈域的 `vt_single_sync_rx_rst/dff_reg[0]/D`。最短繞線使這個端點的 hold 降至 −1.124 ns，為全板唯一負 hold。該線在此 min 路徑佔 0.329 ns，在 UDP 最差 setup 路徑佔 0.498 ns。依這兩份 STA 的其餘延遲與偏斜，min 路徑的該段至少需 1.453 ns，max 路徑該段至多可用 2.478 ns。這是兩種檢查各自的預算，實際滿足情形須由重繞後的 STA 查核。[DAC hold 與整板正式 STA](../results/ps_board_033_rx_merge_route_001/work/candidate/TIMING_ROUTE.rpt) · [固定 RX reset 至 UDP](../results/ps_board_033_rx_merge_route_001/work/candidate/rx_reset_max.rpt)
+
+對原 ECO 的另一份副本設定單腳繞線目標 1,503 至 2,428 ps，實得 DAC hold 的連線延遲 1.543 ns、UDP setup 的連線延遲 2.330 ns。保留原時序約束時，固定 DAC 首級 hold 為 +0.090 ns，全部 275 個固定 RX reset 端點皆通過 setup，最差 +0.148 ns。整板 523 個 setup／recovery 違例、WNS −3.881 ns、TNS −185.557 ns，hold／pulse 違例為 0／0。原 ECO 的 512 筆固定 BRAM 路徑逐欄相同，28 筆 critical CDC 身分相同。兩個 reset 來源對同一批 275 個端點的 550 條 setup 皆有正式 STA，剩餘 171 個 UDP 違例全部由 PS reset 起算。[單腳延遲目標及結果](../results/ps_board_033_rx_merge_bounds_001/REPORT.md) · [550 筆完整配對](../results/ps_board_033_rx_merge_bounds_001/work/candidate/RESET_MATRIX.tsv)
+
+## PS reset 在合併 LUT 上的單一負載
+
+對同一批 275 個端點強制路徑通過 I0/A4，重現 171／171 個違例及各自的原始裕量。第一次執行時，腳本對已放置的 LUT 重設相同的 `LOCK_PINS`，Vivado 回報 `12-3346`，在重繞前中止。第二次從相同的 RX 平衡版 DCP 讀回原有的 `I0:A4 I1:A3`，只對 PS 的 877 個負載中的 I0 執行單腳繞線。[首次實際錯誤](../results/ps_board_033_ps_merge_branch_001/work/candidate/APPLICATION.txt) · [繼承的物理腳位](../results/ps_board_033_ps_merge_branch_002/work/candidate/INHERITED_LOCK_PINS.txt)
+
+新 DCP 的 SHA-256 為 `8d8c3ced7b6262fdf448e86b9542d01b20054098973dfb3b42221055b83b7625`，274,217 條網路全部繞通。單腳 router 估計 1,271／2,448 ps，並回報兩個繞線目標警告。正式 STA 量得該段在 DAC hold 與 UDP setup 的延遲分別為 1.584／2.394 ns。RX、PS 兩個來源各到 275 個 UDP 端點，最差 setup 分別 +0.148／+0.098 ns，DAC 同步器首級的 hold 分別 +0.090／+0.108 ns。UDP 同域原有 171 個 setup 違例已清除，所有 130,294 個同域端點的最差 setup 為 +0.098 ns。PS 網路原 253 條末端路由序列有 252 條逐節點相同，877 個負載與來源的 878 筆實體腳映射全數相符。[550 筆固定配對與正式 STA](../results/ps_board_033_ps_merge_branch_002/REPORT.md) · [實體路由檢查](../results/ps_board_033_ps_merge_branch_002/QA.json)
+
+整板 setup／recovery 違例降至 352，WNS −3.881 ns、TNS −161.464 ns。Hold 與 pulse-width 違例均為 0，最差分別 +0.009 與 +0.129 ns。相對 523 個違例的 RX 平衡版，43 個組別中只有 UDP 同域及 UDP→DAC 兩組改變，兩組的 setup 皆改善。ADC 同域與 ADC→DAC 分別仍有 83、70 個違例。512 筆 BRAM 固定 setup、14 筆指定腳及 28 筆 critical CDC 身分均相符。SID1 的 8 個本地 CLR 在 recovery／removal 仍有 +3.202／+0.242 ns，兩個遠端第一級 D 的 max 裕量最差 +3.616 ns，本地兩級間 hold 最差 +0.066 ns。[完整時序與 CDC](../results/ps_board_033_ps_merge_branch_002/QA.json) · [52 筆 SID1 reset 關係](../results/ps_board_033_ps_merge_branch_002/work/candidate/SESSION_RESET_RELATIONS.tsv)
+
+SSB words 原有的 1,694 個違例降為 0，最差 +2.612 ns。歷史 RFDC→AGC 的同一個 `data_out_0_I_reg[6]/D` 由 −0.825 改善至 −0.136 ns。比較兩次整板 STA，連線縮短 0.521 ns、邏輯縮短 0.035 ns、clock skew 改善 0.134 ns。64 個固定端點中仍有 17 個負裕量，最差 −0.186 ns。774／0 基準至 352／0 候選共有 6 個組別的 setup 違例數增加或 TNS 變差。逐版表列出全部 43 組，包含 17 個具名路徑群組的 launch 與 capture clock，316 筆檢查均已與原始 QA 逐欄核對。[逐版時序組別](../results/ps_board_033_routed_targets_001/CLOCK_GROUPS.tsv) · [RFDC 延遲分解](../results/ps_board_033_routed_targets_001/REPORT.md)
+
+## Watchdog 到 RF release 的最差 recovery
+
+同一份 352／0 整板候選的最差路徑，從 watchdog bit 6 到兩個 RF release CLR，recovery −3.881 ns、removal +0.963 ns。固定目前的時脈條件及端點，recovery 允許的資料延遲至多 3.292 ns，removal 需要的資料延遲至少 3.900 ns。Bit 5 的對應上限、下限為 3.342、3.946 ns。這四對 max／min 各走過相同的資料網路及腳位，兩種檢查的界線相距 0.604 至 0.608 ns。[四個端點配對與資料延遲](../results/ps_board_033_watchdog_windows_001/WINDOWS.tsv)
+
+從已繞線網表讀回 bits 5、6 的 FDRE 與前級 LUT，兩者皆為 INIT=0、R 接 GND，Q=1 時全部可達的 LUT 輸入組合均使 D=1。一次正常組態期間，已置位的位元會保持為 1。這兩個 Q 到兩個 RF CLR 的 32 種邊緣與 max／min 組合中，8 種有正式 STA，均是下降到下降。另有 RF 本地來源實際控制這兩個 CLR，4 筆 recovery／removal 的最差裕量為 +0.231／+0.850 ns。[映射真值表與 32 組檢查](../results/ps_board_033_watchdog_windows_001/REPORT.md) · [本地 RF 解除路徑](../results/ps_board_033_watchdog_windows_001/work/LOCAL.tsv)
+
+在同一候選的 Vivado 記憶體副本，僅暫時排除 bit 6 降到兩個指定 RF CLR 的 recovery，WNS −3.881→−3.600 ns，TNS −161.464→−160.902 ns。再加入 bit 5 的兩條已證下降沿後，兩項數值相同。兩階段的整板違例數均為 352，兩個 CLR 仍由 bit 1 提供 −3.600 ns recovery，bit 4 的同端點 recovery 為 −3.403 ns。32 組邊緣中的四條 removal、本地 RF reset 的 4 筆與 SID1 的 52 筆逐欄相同，完整 CDC 身分新增 0、移除 0。此試驗只改變一個時序組別的分析結果，正式 DCP 仍使用原約束與 −3.881 ns WNS。[兩階段結果與整板 STA](../results/ps_board_033_watchdog_recovery_scope_001/REPORT.md) · [7 個映射位元對兩個 CLR 的 max／min](../results/ps_board_033_watchdog_recovery_scope_001/both/WATCHDOG_TO_CLR.tsv)
+
+就總負裕量而言，352／0 版最大的一組是 `clk_pl_0` 到 `txoutclk_out[0]`，64／333 個端點違例，WNS −1.413 ns、TNS −75.768 ns。報告所列的最差路徑從 UDP AXI `slv_reg0[0]` 到 UDP 同步器第一級 D。完整 CDC 報告中，`slv_reg0`、`slv_reg1` 的 bits 0–31 逐位通到對應的第一級 D，共 64 筆 CDC-3 Info。IP 參考 RTL 將兩個暫存器接到 local IP 與 gateway IP。仍須逐腳核對 64 個 CDC 接點與 64 個時序違例的身分、第二級裕量，以及設定字在封包中的取用時機。[43 組時序](../results/ps_board_033_routed_targets_001/CLOCK_GROUPS.tsv) · [整板最差路徑](../results/ps_board_033_ps_merge_branch_002/work/candidate/TIMING_ROUTE.rpt) · [CDC 明細](../results/ps_board_033_ps_merge_branch_002/work/candidate/CDC_ROUTE.rpt) · [暫存器映射](../../fpga/IP_REPO/udp_stack_1_0/hdl/udp_stack_64b_v1_0_S00_AXI.v) · [兩組同步器](../../fpga/IP_REPO/udp_stack_1_0/hdl/udp_stack_64b_top.v)
