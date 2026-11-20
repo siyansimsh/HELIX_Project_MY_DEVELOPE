@@ -339,3 +339,29 @@ CDC 由 2,313→2,321，critical 25→26。新增四筆 CDC-3、兩筆 CDC-7、�
 完整 006 原生 TX 網表以真正的 TGP／TCC AXI 和原 OFDM、UPS AXI-Lite slaves 執行 profile 寫讀、seal、bootstrap、ARM 與 END。原生 cfg converter 的 42 埠空模組綁回原生成件後，其餘原語均保持原貌。從物理 RAM 的 WEA／EN 觀察 24,360 次實寫，對照 452 個合成 FF。兩組 descriptor 的有效身分位元合計比對 94,952,448 次，實際兩個 DAC 尾拍在第 123,776／247,552 筆觸發，valid 由 11→10→00，completed 由 0→1→2。測台供給 PFS 允許／停止、已標記的 DAC 字與 CP。另一實例在第 17 字後停鐘並維持非零 DAC 輸入：101 ps 的資料、valid 仍為高；UNISIM 模型的三個 FF 在 100／200／300 ps 清除，復鐘後 275 緣均無新寫入或交付。此時間觀察採用無 SDF 的原語模型。[真正 AXI 與完整網表逐事件收據](../results/ps_board_068_descriptor_mapped_session_006_002/QA.json)
 
 005 與 006 的有效 XDC 輸出分別是 985 與 947 條。39 條 ASYNC_REG 在 006 被序列化成一個 list；展開後原指令順序相同，兩份 DCP 的 39 個 FDRE 唯一命中，逐一確認時脈與 ASYNC_REG=true。兩份原生報告的 465 個 exception 先後、優先權與狀態相同，435 個有效、24 個既有部分覆寫、6 個既有無效。005→006 的 CDC 2,321 筆逐項一致。[編譯後同步單元](../results/ps_board_068_descriptor_006_xdc_semantics/QA.json) · [原生例外與優先權](../results/ps_board_068_descriptor_006_xdc_semantics/NATIVE_EXCEPTION_COMPARISON.json)
+
+### 006 整板放置與繞線判準
+
+006 放置為 112 個 setup／recovery、89 個 hold、零 pulse，WNS／TNS −3.302／−58.511 ns，WHS／THS −2.995／−11.727 ns。其 placed DCP 的 SHA-256 為 `6712c27fd2d32a9529d180da9ba79497d760eb67845b02edaef5a5b15c947a9d`。Vivado 的增量 RuntimeOptimized 覆蓋命令列 ExtraTimingOpt，002、004、006 均如此。匯入前的匹配率是 cells 99.08%、nets 99.62%；實際重用是 cells 98.81%、nets 98.15%、pins 96.44%。十個指定分支的 PIP 各自完全等於 193 donor。原彙整程式將未計時 UDP 路徑的空值轉成十進位數時中止；以既有報告補收，保留全部 152 筆，80 筆有時序、72 筆由既有例外涵蓋，Vivado 放置與查詢各只執行一次。[終態與補收](../results/ps_board_068_descriptor_006_placed_recovery_002/QA.json)
+
+與 004 相比，共 234 個曾違例的腳，106 個持續、33 個恢復、95 個新生。新生的九個 setup 包括六個 RAM 讀到 OFDM（七層 RAM cascade 加兩層 LUT）、兩個公共放行至寫入控制、以及一個 UDP command_fault 至 DAC peer_sync 首級。最差 RAM→OFDM 為 −0.106 ns，其中邏輯 2.589 ns、連線 1.251 ns；兩個寫入控制最差 −0.015 ns，連線 2.768 ns。新生 hold 86 個，已恢復的 33 個也都是 hold。兩個來源的本地 public D setup／hold 最差 +0.079／−0.002 ns，全核對的 107 個 TX 固定腳為 +0.053／+0.042 ns。ADC→DAC 2,392 個 setup、2,387 個 hold 的起訖與裕量逐列相同，AGC 仍有 21／64 負腳，原 18 個 recovery 也逐腳相同。[全板違例配對](../results/ps_board_068_descriptor_place_pairs_006/INTERPRETATION.md) · [九個新增 setup 的實際路徑](../results/ps_board_068_descriptor_place_pairs_006/NEW_MAX_BUDGET.json)
+
+公共放行 Q 到 64 個硬資料腳的雙向 setup／hold 為 +1.112／+0.857 ns，48 條 grid 分支為 +1.879／+0.355 ns。遠端非同步停止另從 remote Q 下降起算，經公共 FDCE CLR 到硬 DAC 的 fast.min 為 1.460–1.675 ns、slow.max 為 2.985–3.350 ns。四個代表網路在放置後仍標為 CONFLICTS，外部低有效 CLR 的下降沿缺直接 SDF IOPATH；報告保存實際反相、原生內部弧與條件。九個新 setup 及本地 D hold 具有可辨別的連線延遲，且同一完整網表已有必要的停鐘與交易功能收益。據此採用單次完整 route 直接量測這些腳、89 個 hold 和所有既有 reset。[停鐘非同步傳播](../results/ps_board_006_remote_assert_place/REMOTE_ASSERTION.json)
+
+### 006 完整繞線與選版
+
+006 以實際 bank 寫入建立格身分，保留 311 的停鐘隔離，通過局部故障、滿載交接與兩格資料核對後執行一次整板 route。Vivado 增量流程實際採用 RuntimeOptimized，命令列指定 NoTimingRelaxation。275,993 條可繞網全數完成，路由錯誤為零。routed DCP SHA-256 為 `237593621c84afb53e42946d811c24730ca777acb0cf0cc935143816a0811319`。原 Host 比對器讀到 193 歷史表缺少 family 欄時中止。保留原收據，按 mode 與目的腳確認兩版各 242 筆唯一對應，再從同一批 Vivado 輸出補收。[單次繞線原始收據](../results/ps_board_068_descriptor_routing_review_006/RECEIPT.json) · [補收與完整時序](../results/ps_board_068_descriptor_006_routed_recovery/QA.json)
+
+| Routed 整板 | Setup | Recovery | WNS／TNS（ns） | Hold／removal／pulse 違例 |
+|---|---:|---:|---:|---:|
+| 68 時序參考 | 55 | 13 | −2.650／−34.987 | 0／0／0 |
+| 193 保留 311 manager 的實體參考 | 175 | 18 | −3.302／−68.045 | 0／0／0 |
+| 006 實際寫入身分與公共放行 | 118 | 18 | −3.302／−62.403 | 0／0／0 |
+
+006 的 placed 89 個 hold 端點和原弧均通過，最差 +0.030 ns，全板最差 hold +0.003 ns。相對 193 有 111 個同目的腳、同時脈組仍違例，82 個轉正、25 個新生。原 18 個 recovery 仍負，最差 −1.995 ns。全板 WNS 位於 stream manager 的 write_epoch_ready→ready_sync[0]/D。ADC→DAC 保留 2,392 個 setup 查詢，47 個負、最差 −0.478 ns。RFDC→AGC 有 6／64 個負、最差 −0.063 ns。10 個實體觀測腳的 8 條不同網中，6 條 PIP 集合完全相同。網表 cells／nets 匹配率 99.08%／99.62%，實際 cells／nets／pins 重用率 98.81%／97.67%／95.03%。006 的 placed 與 routed CDC 的 2,321 筆逐項相同。對 193 同有 26 筆 Critical，3 筆新增、3 筆移除，涉及 RFDC clock-valid 首級來源及兩筆 watchdog 代表起點。[同階段三版逐腳對帳](../results/ps_board_006_routed_comparison_001/ROUTED_COMPARISON.md)
+
+12 個 profile 來源仍經 core_permit 可達 107 個動態 TX 固定腳。指定來源的 1,284 組 setup／hold 全部通過，最差 +0.439／+0.444 ns。開放所有起點時，34 個固定腳均由 write_count_reg[12] 經 bank_final_slot 限制，另有同一起點達到 rf_owner_fault/D。最差路徑為 −0.246 ns，十層邏輯用 1.040 ns、連線用 3.161 ns。下一個局部候選應由實際已接受寫入的計數預判格尾，在停等時保持。需與 006 兩個 bank 的實際寫入腳、TLAST、fault、END、滿載同拍退休及同批兩格的身分逐拍對帳，再比較 34 個既有端點。五個 RAM cascade→OFDM 資料腳仍有 setup，最差 −0.279 ns，另保留獨立的 RAM 讀出延遲預算。[受限起點與固定腳](../results/ps_board_006_routed_profile_check_001/QA.json) · [最差 TX 完整時脈報告](../results/ps_board_006_routed_comparison_001/tx_write_count.rpt)
+
+公共放行 Q 到 64 個硬 DAC 腳的本地 setup／hold 最差 +0.481／+0.907 ns，到 48 條 grid 分支為 +1.901／+0.397 ns。12,957 個非同步控制腳的 recovery／removal 最差 +0.184／+0.543 ns，另有九個 OFDM 同步 R 腳的 setup 仍負，最差 −0.040 ns。遠端停止邊緣到 64 個硬腳的 slow.max 為 3.206–4.193 ns，七個腳超過一個名目 DAC 週期 4.069 ns。該估計採 routed 連線及器件內部反相後的 CLR↑→Q↓ 原生弧，外部 CLR↓ 缺直接 SDF 註記。遠端停止與 DAC 邊緣的相位未限定，任意相位的下一拍取樣保證仍待建立。[遠端停止模型與逐腳證據](../results/ps_board_006_remote_assert_routed/REMOTE_ASSERTION.json)
+
+006 作為下一輪離線整合基線。保留 68 的資料通路時序與 311 的隔離行為作對照。精簡包收錄 006 真正編譯的 RTL、有效 XDC、同批資料收據、候選 diff 和完整時脈路徑，完整包另含各階段的歷史實驗。[同階段選版表](../results/ps_board_068_descriptor_selection_006/SAME_STAGE.tsv) · [精簡審查包](../results/ps_board_068_descriptor_review_001/FOCUSED_REVIEW_006.zip) · [完整證據包](../results/ps_board_068_descriptor_review_001/DESCRIPTOR_BOARD_REVIEW.zip)
