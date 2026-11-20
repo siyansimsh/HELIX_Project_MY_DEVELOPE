@@ -257,3 +257,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-20 原生 TX 格首整板
 
 採用 `afbc4011…` 版。原生 117 個子 DCP 中只換 TX owner，整板負端點 182→83，含 70 setup、13 recovery；hold／pulse 違例均為 0。WNS −2.650 ns，TNS −80.970→−35.709 ns。固定的 108 個 TX 腳已有 68 個轉正，其餘 40 個均由 epoch[38] 限制。兩個 RF CLR 的 10 筆本地時序、UDP 的 152 筆與 SID1 的 52 筆逐欄保持，SSB words 負端點 0，最差 +2.612 ns。ADC→DAC 仍有同源同步路徑 12 個。RFDC→AGC 負端點 10→6，最差移至 I[9]、−0.147 ns。[整板實作與選版](RX_BOARD_TIMING_REVIEW.md) · [83 個負端點](../results/ps_board_033_grid_route_review_001/ENDPOINTS.tsv) · [同批 027 的格首與完成事件](../results/ps_board_033_grid_owner_trace_001/QA.json)
+
+### 2026-11-20 ADC→DAC 及 AGC 同版收斂
+
+目前選用 `84a5a4fc…`，完整繞通 274,314／274,314 條，55 setup、13 recovery，hold 與 pulse 零違例。固定的 117 個子 DCP 沿用 83 版，兩個 decoder 各經 I0、I1 的 256 個 BRAM 控制腳均有正 setup／hold。ADC→DAC 全群 2,392 個 setup 端點最差 +0.003 ns，RFDC→AGC 尚有 3／64 個負端點。兩個 RF CLR 共 10 筆、UDP 152 筆、SID1 52 筆均與 83 版相符，最差全板 hold／pulse 為 +0.009／+0.129 ns。另一份 ARM 預比較版針對 epoch 的 7 個殘餘 setup 均合格，全板 237／0／0，DAC 及 ADC→DAC 均退步。[完整審查與選版](RX_BOARD_TIMING_REVIEW.md) · [68 個逐端點與完整時脈](../results/ps_board_083_joint_review_001/QA.json) · [整板候選對照](../results/ps_board_083_timing_decision_001/CANDIDATES.tsv)

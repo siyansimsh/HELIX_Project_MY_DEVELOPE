@@ -1,6 +1,6 @@
 # UDP、RF reset 與整板資料路徑審查
 
-目前採用 **83／0／0** 的原生 TX 格首整板，WNS −2.650 ns、TNS −35.709 ns。117 個子 DCP 中只替換 TX owner，兩個 RF CLR 的真實解除、UDP 握手與 SID1 reset 在此版均已核對。[最新審查包](../results/ps_board_033_routed_review_pack_002/HELIX_BOARD_TIMING_REVIEW.zip)
+目前採用 **68／0／0** 的原生 TX 格首整板，WNS −2.650 ns、TNS −34.987 ns，DCP SHA-256 為 `84a5a4fcfe3e0cf23fa23d1b99e60dbc07b21a119da0d7beb516b061c0379109`。同源 ADC→DAC 的 2,392 個 setup 端點全數通過。另一份 ARM 預比較整板量得 237／0／0，保留作架構對照。[選版依據與逐時脈組資料](../results/ps_board_083_timing_decision_001/DECISION.json) · [可攜審查包](../results/ps_board_083_timing_decision_001/HELIX_BOARD_TIMING_REVIEW.zip)
 
 本次使用 Vivado 2022.2、ZCU208 的完整實作和保存的數位刺激。實驗起點是已繞線的 347／0／0 版，UDP 整字握手版是 191／0／0。下表按 setup 加 recovery、hold 加 removal、pulse 的順序列計數。各候選的輸入 DCP 及完整 SHA 見個別 QA。
 
@@ -13,7 +13,9 @@
 | 191 上改接既有 emergency 記錄 | 189／2／0 | −2.650／−85.554 | 新增 2 個 removal 違例，最差 −2.630 ns |
 | 117 個子 DCP 重新連結，獨立 RF 停止保持 | 189／0／0 | −2.650／−82.433 | 兩個遠端 recovery 移除，兩個真實本地解除及級間 max／min 合格 |
 | 獨立 RF 停止保持，加上已核對的 AGC 三段路由 | 182／0／0 | −2.650／−80.970 | 169 setup、13 recovery，僅 ADC 同域比 189 版少 7 個 |
-| 182 版上替換原生 TX 格首子 DCP | **83／0／0** | **−2.650／−35.709** | DAC 同域 110→42，ADC 同域 37→6；兩個 CLR 的 10 筆 max／min 相同 |
+| 182 版上替換原生 TX 格首子 DCP | 83／0／0 | −2.650／−35.709 | DAC 同域 110→42，ADC 同域 37→6；兩個 CLR 的 10 筆 max／min 相同 |
+| 83 版合併四個 RX 負載與兩個 AGC 負載 | **68／0／0** | **−2.650／−34.987** | ADC→DAC 12→0、ADC 同域 6→3，實際路由與各獨立試驗相符 |
+| 83 版替換原生 ARM 比較 TX 子 DCP | 237／0／0 | −2.650／−94.612 | epoch 目標改善，`begun` 限制 106 個固定腳 |
 
 182 版以 189 版 routed DCP 為輸入。先確認三段起始 PIP 集合、兩個 DSP 競爭輸入的 setup／hold 與獨立實驗完全一致，才重繞該三段。新 PIP 又與先前 184 版逐一相同。41 個時脈組中只有 ADC 同域的端點數由 44 降至 37。RFDC→AGC 由 17 降至 10（最差 −0.048 ns）。全部 2,313 筆 CDC、25 筆 critical、有效 XDC 順序與 scope、原 UDP、SID1、RF 本地十項均相同。整板 595,657 個 setup 端點有 182 個失敗，590,166 個 hold 及 183,747 個 pulse 端點均通過，最差 hold／pulse 為 +0.009／+0.129 ns。DCP SHA-256 為 `4e4f2b8179080c964cd8c30f83f6db408dacb74449b98f761f24ae1c3513ef0f`。[完整實體收據](../results/ps_board_033_rf_agc_joint_001/QA.json) · [182 個端點](../results/ps_board_033_rf_agc_joint_001/ENDPOINTS.tsv) · [可攜審查包](../results/ps_board_033_routed_review_pack_001/HELIX_BOARD_TIMING_REVIEW.zip)
 
@@ -136,3 +138,52 @@ DAC completion CE 分流後，DAC 同域由 110 降至 85 個負端點，TNS −
 AGC 三條原有實體路徑已在 83 版直接讀回。A[6]、A[8] 各有 5、10 個 PIP 被替換，共同輸出原來 7 個 PIP，現在 5 個。兩個固定輸入經 P[22] 到 I[14] 的 setup／hold 分別為 +0.004／+1.306、+0.028／+1.298 ns。六個負輸出 I[5]、I[7]、I[8]、I[9]、I[12]、I[14] 的逐一完整路徑全部經 **A[13]**。最差經 P[17] 到 I[9]，−0.147 ns，邏輯 2.049 ns、連線 1.816 ns，該端點的最差 hold +0.978 ns。下一個 AGC 候選可直接處理 A[13] 及 P[17] 分支，並以六個終點的 setup／hold、原 A[6]／A[8] 固定路徑和全部 64 個端點驗收。[三組 PIP 與六個輸出逐腳比較](../results/ps_board_033_grid_agc_compare_001/QA.json) · [I[9] 完整時脈路徑](../results/ps_board_033_grid_agc_compare_001/work/I9_max.rpt)
 
 最新審查包包含 196 份逐檔檢查 SHA-256 的本機來源，附選版說明、實際編譯 RTL、候選 diff、有效 XDC、CDC 差異與完整路徑。根目錄的 `decision.json` 可直接定位剩餘三組資料路徑和首級約束的驗收條件。[整板時序審查包](../results/ps_board_033_routed_review_pack_002/HELIX_BOARD_TIMING_REVIEW.zip) · [封包 SHA 與檔案數](../results/ps_board_033_routed_review_pack_002/QA.json)
+
+### 83 端點版上的兩項實體對照
+
+ADC 與 DAC 來自同一顆 MMCM，兩者週期為 4.069 ns。本輪保留兩者的 setup 與 hold，對 combiner I1 及三個 BRAM DIN 分別以當前路徑缺額設定最大延遲，以最快實體延遲及當前 hold 裕量設定最小延遲。布局、BRAM 的 30／36 負載分流及串流 RTL 沿用原版。每份報告均覆蓋 decoder 0、5 經 I0、I1 到同一組 256 個控制腳的 max／min，共 2,048 筆，另追蹤三個 DIN 的 max／min。[四個實際預算](../results/ps_board_083_rx_branches_001/work/BUDGETS.tsv) · [BRAM 路徑與全板比較](../results/ps_board_083_rx_branches_001/QA.json)
+
+| 與 83 版同階段的完整繞線 | setup／hold／pulse 違例 | WNS／TNS（ns） | 變動的時脈組 |
+|---|---:|---:|---|
+| 83 版原路由 | 83／0／0 | −2.650／−35.709 | 比較基準 |
+| I1 與三個 BRAM 資料腳 | 71／0／0 | −2.650／−35.094 | ADC→DAC 12→0，2,392 個 setup 最差 +0.003 ns |
+| AGC A[13] 與 P[17] 到 I[9] LUT 的兩段 | 80／0／0 | −2.650／−35.601 | ADC 同域 6→3，最差 −0.147→−0.103 ns |
+
+兩個獨立實驗各繞通全部 274,314 條網路，各僅一個時脈組變動，有效 XDC 與完整 CDC 列一致。RX 的 256 腳控制集合各分支均合格，兩個 decoder 經 I1 的合計最差 +0.027 ns，三個固定 DIN 最差 +0.236 ns。這次沿用既有功能驗收中的真實 FIFO 接受計數。原測試在滿載時上游交付 66,048 words，其中 65,540 實際寫入、508 拒收。[兩個 decoder 的完整路徑](../results/ps_board_083_rx_branches_001/work/after/COMBINER.tsv) · [固定資料腳](../results/ps_board_083_rx_branches_001/work/after/DATA.tsv) · [同一原生緩衝及滿載、reset 驗收](../results/ps_board_033_rx_buffer_native_review_001/REPORT.md)
+
+AGC 的舊 A[6]、A[8] 與共同 P[22] 的 PIP 全部保持。對 A[13] 及 P[17] 分別改變 4／20 與 7／12 個舊／新 PIP。A[6] 與 A[8] 經 P[22] 到 I[14] 的固定 setup／hold 仍是 +0.004／+1.306 及 +0.028／+1.298 ns。第一次 driver 查詢在繞線前中止。第二次以實際共用 net segments 與完整時序路徑確認兩個接腳。[實際 DSP 與 LUT 接線](../results/ps_board_083_agc_a13_002/work/P17_CONNECTION.tsv) · [64 個輸出與三條固定路徑](../results/ps_board_083_agc_a13_002/QA.json)
+
+### TX owner 的 ARM 比對與實際 mailbox
+
+在產生原生子 DCP 的兩份 RTL 中，mailbox 已先保存完整指令，再發出 ARM 脈衝。候選在前一個 RF 邊緣註冊非零 epoch、完整 epoch 相符、key 及非零 nonce 的判斷，收到脈衝時仍檢查當拍的 reset、busy、armed、fault 與序號狀態。直接呼叫 owner 的預設參數保留當拍判斷。32 案兩側對照涵蓋錯誤高位 epoch、錯誤 key、零 nonce 與不同 reset 邊緣。原生子 DCP 的 1,036 個腳、2 個 RAMB18、64 個 RAMB36 與內含 XDC 相符，子網表量得 epoch[38] 對 108 個固定腳的可達數縮到 7 個。[實際 RTL 差異](../results/rx_time_tx_bram_preparation_001/BOARD_083_ARM_FIELDS_001/CANDIDATE.diff) · [32 案功能對照](../results/ps_board_083_arm_fields_003/QA.json) · [子網表報告](../results/ps_board_083_arm_native_001/QA.json)
+
+使用保存的 027 兩格、實際 ARM 101／END 102／狀態查詢 103 與相同的背壓重播。上游交付、buffer 實收、輸出各 24,360 筆，另有 2,435 拍背壓。30,944 個 CP 與 247,552 個 DAC 轉移後，在原時間計數 848399 與 972175 完成 sequence 1、2，同屬 epoch 1。最後一次狀態回讀 completed=2。兩格 Host CRC 與影像仍引用同批 027 的原始解碼收據。[ARM／END 與兩格對照](../results/ps_board_083_arm_trace_002/QA.json) · [原始 Host 解碼](../results/ps_generated_joint_xsim_027_decode_001/REPORT.md)
+
+### 另一個 UDP→DAC reset 接點
+
+stream manager 的 FIFO reset 來自 peripheral reset 與已在 UDP 域同步的 GPIO 控制。兩者經 LUT2（INIT=0x8）後進入 DAC 域的兩個 FDRE，兩級均 INIT=1、CE=1、R=0。此接點有自己的 CDC-10。從實際載入的兩份子 DCP 匯出功能網表，分別拉低兩個 LUT 輸入及兩者同時拉低，每種各覆蓋 0、1、2、3 個目的時脈邊緣，另測兩來源交錯解除。脈衝內若有零個邊緣，兩級保持 11，真正的 FIFO reset 接腳全程保持 1；若有一個邊緣，原始來源解除時仍是 10，下一個邊緣才把低值送到 FIFO；有兩個邊緣時兩級都已變成 0。首份 testbench 在 FDRE 模型的 100 ps 輸出延遲前讀值，最後收據改在 201 ps 讀取。此試驗沒有送出封包。若系統須接收整段停鐘期間的事件，後續設計要保存待處理 reset，待兩域實際清除 FIFO 後才重開格交付，再以未完成的格與舊身分驗收。[已匯出的實際網表收據](../results/ps_board_083_stream_reset_001/RECEIPT.json) · [12 案及交錯解除](../results/ps_board_083_stream_reset_002/QA.json)
+
+### AGC 的同拍架構候選
+
+舊 024 候選把 bypass 實作成 Q8 單位增益，保留一拍輸出。已核對 022 實際合成來源、024 測試輸入、033 保存的 wrapper／AGC／AXI／divider 與 83 版載入的 AGC DCP。既有真實 divider 測過四個 lane、兩種模式各 65,536 個 16-bit 符號及 37 次 gain 變動。四顆 DSP48E2 已映射 PREG=1。對 64 個輸出逐腳反查，四個 lane 的 reset→RSTP 與 CLK→輸出可取得 STA；sample 端的邏輯 fanout 可達 DSP_OUTPUT 的 ALU_OUT，但 opt 及 1,682／1,682 條網路完整繞通的獨立設計，均未從 sample 或真正的 sequential launch 取得對應 DSP 資料捕捉的 max／min。先前以 clock 集合取得的「registered」代表路徑實際起於 aresetn。此候選保留功能與映射證據，整板選版仍依真正受計時的 RFDC 輸出。下一次架構對照須取得實際輸入到資料暫存器的 setup／hold，並同時核對 gain/bypass 對應的同拍取樣。[原功能收據](../results/ps_board_024_agc_preg_003/QA.json) · [四個 lane 的實際起迄點](../results/ps_board_083_agc_dsp_arcs_001/work/MODEL.tsv) · [獨立 routed 網表與覆蓋](../results/ps_board_083_agc_dsp_routed_001/QA.json)
+
+### 選用 68 端點版及 237 端點 ARM 候選的取捨
+
+從 71 版實際讀回四個 RX 分支的 PIP，均與獨立 RX 補正後相同。AGC 兩分支的原 PIP、fast／slow 延遲、hold 下限也符合先前試驗，才進行兩段重繞。最後六個 PIP 集合與各自選中的參考逐一相同。全板 595,660 個 setup／recovery 端點有 68 個違例，590,169 個 hold／removal 與 183,748 個 pulse 全合格。68 個分為 DAC 同域 42、ADC 同域 3、其他跨域 setup 10、recovery 13。有效 XDC 的 987 項依序相同，2,313 個 CDC 判定逐欄相符，含 25 個 critical。真實 RF launch recovery／removal +3.435／+0.074 ns、cold guard +3.310／+0.124 ns、第一級至第二級 setup／hold +3.676／+0.096 ns。[逐網比對](../results/ps_board_083_joint_branches_001/work/REPLAY.tsv) · [全部 68 個端點與種類](../results/ps_board_083_joint_review_001/ENDPOINTS.tsv) · [真實解除腳](../results/ps_board_083_joint_review_001/work/LOCAL_RF.tsv)
+
+ARM 預比較改動同一份原生 TX child，其餘 116 個子 DCP 均依 SHA 核對。與 83 版比較，網表匹配 cells／nets 99.61／99.90%，placed 實際沿用 cells／nets／pins 99.55／99.19／99.36%，routed 實際沿用 99.55／99.15／98.11%。83 版與候選的 placed 結果為 182／0／0 與 150／9／0，routed 結果為 83／0／0 與 237／0／0。候選原來 9 個 hold 已修復，正式 TNS 從 −35.709 變為 −94.612 ns。兩份保留的實作都沿用原 XDC。ARM 版有兩筆 CDC-12 的代表來源從 watchdog sticky 改列 armed，目的端仍為 ordinary-sample 與 UDP release 的第一級 CLR，critical 總數 25。[placed 沿用報告](../results/ps_board_083_arm_board_001/work/placed_REUSE.rpt) · [routed 沿用報告](../results/ps_board_083_arm_board_001/work/routed_REUSE.rpt) · [全部時脈組與 CDC 差異](../results/ps_board_083_arm_board_review_001/QA.json)
+
+| 完整繞線的固定目標 | 83 原版 | 採用的 68 版 | ARM 237 版 |
+|---|---:|---:|---:|
+| DAC 同域負端點／TNS（ns） | 42／−1.532 | 42／−1.532 | 108／−50.956 |
+| ADC 同域負端點／TNS（ns） | 6／−0.239 | 3／−0.132 | 6／−0.239 |
+| ADC→DAC 負端點／TNS（ns） | 12／−0.614 | 0／0.000 | 100／−8.632 |
+| 固定 108 個 TX 腳中的 setup 負端點 | 40 | 40 | 106 |
+
+ARM 版的 epoch[38] 到固定腳只剩 7 條最差 +1.401 ns，預比較 FF 到全部 108 腳最差 +1.263 ns。現在 99 個負端點由 `begun[14]`、7 個由 `begun[41]` 起動。最差到 `first_fault[10]/CE`，−0.723 ns，18 個邏輯級，邏輯 1.388 ns、連線 3.198 ns。實際路徑跨過 buffer 的 valid、grid_commit 與 owner 的 fault 決策。路由器在第 33 次迭代列出 TX owner 的 D[174]、D[176] 及四個擁塞 tile。這些是該次路由的觀測，個別擁塞 net 對最差路徑的貢獻仍需按網路核對。[最差 TX 展開路徑](../results/ps_board_083_arm_board_001/work/TX_worst_max.rpt) · [逐腳跨版本對照](../results/ps_board_083_timing_decision_001/PAIRED_108.tsv) · [實際擁塞名單](../results/ps_board_083_arm_board_001/work/iter_33_CongestedCLBsAndNets.txt)
+
+下一個 TX 架構對照以 68 版作實體參考，檢查 `begun != MAX64` 經 `flow`、真正的 `take` 與 `grid_commit` 回到同拍 fault／completion 的長路徑。可在 `begun` 真正更新時同步記住已達序號上限的狀態，以 reset、MAX64−1 與 MAX64 證明一致性；同時追蹤 epoch 比較，防止重新露出 40 個原始端點。驗收須同拍核對滿兩格 credit 歸還與新首 word、故障與完成競合、nonce／epoch／sequence 及停鐘 reset。實體上仍以 108 固定腳、ADC→DAC 的 2,392 個端點、全板 TNS 與 hold 三者共同決定是否納入。兩個完整繞線的原始程序在附加 Python 統計步驟中止，這裡的分類來自同 SHA 的唯讀 DCP 與既有正式 STA。[實際 owner RTL](../results/ps_board_033_grid_native_001/work/source/RTL/helix_tx_continuous_owner.sv) · [審查包與 SHA](../results/ps_board_083_timing_decision_001/QA.json)
+
+ARM 版 ADC→DAC 的 100 個正式違例有 97 個 decoder 5 控制端點（72 WEA、25 ENARDEN）及 3 個 decoder 3 資料端點。固定查相同 256 腳時，decoder 0 經 I0／I1 分別有 19／62 個負值，decoder 5 有 1／97 個；同一目的端經不同起點與輸入的數字不可相加。68 版在這四個集合各為 0／256。stream manager 兩個 LUT 輸入的實際來源同為 UDP 時脈，目的為 DAC，68 版首級 I0 的 setup／hold −2.603／+0.196 ns，I1 為 −2.432／+0.175 ns；本地級間為 +3.676／+0.096 ns。[ARM 的兩個 decoder 逐腳表](../results/ps_board_083_arm_board_review_001/work/COMBINER.tsv) · [68 版的六筆 reset 路徑](../results/ps_board_083_joint_review_001/work/STREAM_CDC.tsv)
+
+ARM 版六段候選網路的起始 PIP 均等於 83 版原路由；ADC→DAC 改變的其餘連線仍使初始負端點由 12 增到 100。即使把兩項 ADC 實體改善完整移植、消除其所有負端點，單是 TX 的 106 個固定負腳就已超過採用版全板的 68 個，因此本輪停止在 ARM 版疊加路由。[六段 PIP 與當前延遲](../results/ps_board_083_arm_board_review_001/work/PHYSICAL_BRANCHES.tsv) · [交付封包的 158 份來源與 SHA-256](../results/ps_board_083_timing_decision_001/QA.json)
