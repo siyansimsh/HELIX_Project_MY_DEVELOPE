@@ -1,6 +1,8 @@
 # SID1、SSB 與 RXR 的整板時序基準
 
-這份紀錄對應 2026-11-20 的 Vivado 2022.2 整板繞線。DCP SHA-256 為 `6c65f581f15e656fc88d3609c0bf4794a17230cd2078ee64e5178aa355da123d`。DCP、原始 timing reports 和量測收據均位於本機 `/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/`。[實際整板 DCP](../results/ps_board_033_sid1_reset_ssb_routed_001/design_1_board_routed.dcp) · [整板量測](../results/ps_board_033_sid1_reset_ssb_routed_001/REPORT.md)
+目前比較基準是包含 SID1 遠端 reset、SSB words 預解碼與原生 FFT 的零 hold 整板 `73cd4d8b…`。最新三版比較記錄在文末。[現用基準](../results/ps_board_033_rx_wr_en_hold_001/REPORT.md) · [三版繞線](../results/ps_board_033_rx_we_pin_route_001/REPORT.md)
+
+以下從 2026-11-20 首份 Vivado 2022.2 整板繞線開始記錄。該份 DCP SHA-256 為 `6c65f581f15e656fc88d3609c0bf4794a17230cd2078ee64e5178aa355da123d`。DCP、原始 timing reports 和量測收據均位於本機 `/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/`。[首份整板 DCP](../results/ps_board_033_sid1_reset_ssb_routed_001/design_1_board_routed.dcp) · [首份整板量測](../results/ps_board_033_sid1_reset_ssb_routed_001/REPORT.md)
 
 | 已連結的子 DCP | SHA-256 |
 |---|---|
@@ -119,3 +121,11 @@ MATLAB 從上述兩個同一批次的原始檔擷取 DMRS。每格 580 個 pilot
 Vivado 2022.2 的自動強制複製選項在 post-route 回報 `4-265`。第一次明確分流 32／34 時，一個 BRAM 分支無法從新 LUT 繞回原驅動所在的 slice。30／36 版本保留該處兩個負載並完成增量繞線。報告腳本漏定義 `record`，在 DCP 與正式 STA 寫出後中斷。唯讀回查該份 DCP 補齊接點與 primitive 清單，66 個負載、512 條 setup 與 14 條固定腳均逐欄重現。[自動複製錯誤](../results/ps_board_033_rx_we_fanout_001/physical/stderr) · [32／34 繞線輸出](../results/ps_board_033_rx_we_fanout_002/physical/stdout) · [原執行收據](../results/ps_board_033_rx_we_fanout_003/RECEIPT.json) · [唯讀回查收據](../results/ps_board_033_rx_we_fanout_readback_001/RECEIPT.json)
 
 對兩版固定同一組起迄腳後，RX reset 到 `consumed_reg[4]/CE` 的 setup 從 +0.133 降至 −0.428 ns。連線由 4.981 增至 5.569 ns，邏輯由 1.033 降至 1.007 ns，clock skew 維持 −0.145 ns。兩個 reset 合併前的單負載 `Op2[0]` 一段增加 0.775 ns。全板最差的 watchdog bit 6 到 RF release CLR[0] 從 −2.559 降至 −3.881 ns，連線增加 1.318 ns，邏輯只增加 0.004 ns，clock skew 維持 +3.607 ns。其中 `watchdog_faults[6]` 這一段從 0.092 增至 0.861 ns。這兩條路徑的退步都可由固定腳的連線差異解釋。[兩版固定腳與影響分母](../results/ps_board_033_rx_udp_fixed_001/REPORT.md) · [逐段連線與位置](../results/ps_board_033_rx_udp_fixed_001/QA.json)
+
+## 同一份分流放置結果，只繞 34 個輸入腳
+
+第二個繞線對照沿用 30／36 的已放置 DCP，指定新 LUT 的 4 個輸入與下游 30 個 BRAM 分支。274,217 條網路全部繞通，DCP SHA-256 為 `dc074959007877bd69c5ec0904be36bd73a9f62fcb15903fa53b3583e71588d5`。與零 hold 基準逐欄比較，391／391 筆 UDP／SID1 及 12／12 筆指定 reset／watchdog max、min 記錄一致。43 個時序組別中只有 ADC→DAC 改變。整板為 787 個 setup／recovery 違例，WNS −2.874、TNS −300.696 ns，hold 與 pulse 違例均為 0。[限定 34 腳的整板收據與報告](../results/ps_board_033_rx_we_pin_route_001/REPORT.md)
+
+兩種分流繞線使用同一新增 LUT、同一組 66 個負載與相同放置。整板 ECO 使兩個 decoder 的 512 條固定 BRAM 路徑全數改善，限定 34 腳則讓 512 條全數退步。針對 decoder 0 至 BRAM 21 的 WEA[2]，基準、整板 ECO、34 腳版的連線延遲分別為 3.431、3.161、3.584 ns。整板 ECO 的最差路徑經過 combiner 的 `s_axis_tvalid[1]`，另外兩版的最差路徑經過 `s_axis_tvalid[0]`。後續可對兩個輸入分別指定 through pin 至同一 BRAM 端點，比較各支路實際改善的位置。[逐腳比較](../results/ps_board_033_rx_we_route_contrast_002/REPORT.md) · [逐段連線與接點](../results/ps_board_033_rx_we_route_contrast_002/DATA_NETS.tsv)
+
+逐腳比較工具第一次啟動時，封存指令使用相對腳本路徑，切換至結果工作目錄後無法載入。以絕對路徑重新執行一次 Python 比對即完成，沿用三版已封存的 STA。[首次執行收據](../results/ps_board_033_rx_we_route_contrast_001/RECEIPT.json) · [完成收據](../results/ps_board_033_rx_we_route_contrast_002/RECEIPT.json)
