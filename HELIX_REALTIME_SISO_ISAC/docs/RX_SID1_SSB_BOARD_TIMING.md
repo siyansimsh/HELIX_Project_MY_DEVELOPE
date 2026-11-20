@@ -163,3 +163,39 @@ SSB words 原有的 1,694 個違例降為 0，最差 +2.612 ns。歷史 RFDC→A
 在同一候選的 Vivado 記憶體副本，僅暫時排除 bit 6 降到兩個指定 RF CLR 的 recovery，WNS −3.881→−3.600 ns，TNS −161.464→−160.902 ns。再加入 bit 5 的兩條已證下降沿後，兩項數值相同。兩階段的整板違例數均為 352，兩個 CLR 仍由 bit 1 提供 −3.600 ns recovery，bit 4 的同端點 recovery 為 −3.403 ns。32 組邊緣中的四條 removal、本地 RF reset 的 4 筆與 SID1 的 52 筆逐欄相同，完整 CDC 身分新增 0、移除 0。此試驗只改變一個時序組別的分析結果，正式 DCP 仍使用原約束與 −3.881 ns WNS。[兩階段結果與整板 STA](../results/ps_board_033_watchdog_recovery_scope_001/REPORT.md) · [7 個映射位元對兩個 CLR 的 max／min](../results/ps_board_033_watchdog_recovery_scope_001/both/WATCHDOG_TO_CLR.tsv)
 
 就總負裕量而言，352／0 版最大的一組是 `clk_pl_0` 到 `txoutclk_out[0]`，64／333 個端點違例，WNS −1.413 ns、TNS −75.768 ns。報告所列的最差路徑從 UDP AXI `slv_reg0[0]` 到 UDP 同步器第一級 D。完整 CDC 報告中，`slv_reg0`、`slv_reg1` 的 bits 0–31 逐位通到對應的第一級 D，共 64 筆 CDC-3 Info。IP 參考 RTL 將兩個暫存器接到 local IP 與 gateway IP。仍須逐腳核對 64 個 CDC 接點與 64 個時序違例的身分、第二級裕量，以及設定字在封包中的取用時機。[43 組時序](../results/ps_board_033_routed_targets_001/CLOCK_GROUPS.tsv) · [整板最差路徑](../results/ps_board_033_ps_merge_branch_002/work/candidate/TIMING_ROUTE.rpt) · [CDC 明細](../results/ps_board_033_ps_merge_branch_002/work/candidate/CDC_ROUTE.rpt) · [暫存器映射](../../fpga/IP_REPO/udp_stack_1_0/hdl/udp_stack_64b_v1_0_S00_AXI.v) · [兩組同步器](../../fpga/IP_REPO/udp_stack_1_0/hdl/udp_stack_64b_top.v)
+
+## UDP 位址同步與封包取樣
+
+在同一份 352／0 整板，將跨域所有負 setup 與兩個設定字各 32 個指定位元獨立查詢。64／64 筆的起迄腳、時脈、裕量、時序需求、邏輯級數與資料延遲逐欄相符。每一對暫存器均有 `ASYNC_REG` 且設於同一個 SLICE，第一級 Q 只驅動該位元第二級 D。第一次讀取下游清單時超出 Python CSV 欄位長度上限，後續使用該次完成的 Vivado 輸出核對全部 256 筆 setup 與 hold。[64 個位元與兩級時序](../results/ps_board_033_udp_address_cdc_002/BITS.tsv) · [原始收據與報告讀取修正](../results/ps_board_033_udp_address_cdc_002/REPORT.md)
+
+| 設定字 | 第一級最差 setup／hold（ns） | 第二級最差 setup／hold（ns） |
+|---|---:|---:|
+| Local IP | −1.413／+0.021 | +5.290／+0.068 |
+| Gateway | −1.400／+0.012 | +5.306／+0.066 |
+
+整板實際連結的 UDP 子 DCP SHA-256 為 `913617488a0634078b9a6f35d9500052fbd8b345ae2470106109915878f756a4`。該子 IP 的合成記錄及模擬的 12 份相關 RTL 均有檔案身分。NET1 已綁定 local IP 時，在保留 AXI clock 的條件下暫停模擬的 UDP clock，以 byte strobe 改寫 gateway。AXI 成功讀回新值時 UDP 端仍保有舊值，恢復 UDP clock 後第二個邊緣才見新值。封包標頭在第 635 拍取用原 local IP 與 peer，ARP 在第 649 拍接受同一目的 IP 的查詢。[生成 RTL 與封包檢查](../results/ps_board_033_udp_address_packets_002/QA.json) · [逐拍記錄](../results/ps_board_033_udp_address_packets_002/work/ADDRESS_EVENTS.tsv)
+
+實際模擬輸出的 ARP request 將下一跳從 192.0.2.1 改為 203.0.113.129，IPv4 封包的目的位址仍是原 peer。6 個 XGMII frame 中 5 個完整位元組串與基準相同，改變的 1 個僅有 ARP target 與 FCS 不同。6／6 FCS 及 3／3 組 IPv4、UDP checksum 均通過，兩個各自的傳送完成事件都在對應 frame 結束之後。改 gateway 時 NET1 維持 ready，原有的 local IP 變更測項則觸發 `IP_CHANGED`，恢復位址後 fault 仍保留。首次 XSim 在執行測項前發生 Tcl 啟動例外，主機使用同一已編譯快照完成驗收。[封包與收據](../results/ps_board_033_udp_address_packets_002/REPORT.md) · [首次例外](../results/ps_board_033_udp_address_packets_001/simulate/stdout)
+
+現有 bare-metal 原始碼在 `UDP10G_init` 寫入 local IP 與 gateway 後才初始化 DMA，返回後才建立 UDP 任務。`configUDPServer` 只設定 IFG 與封包長度。本次模擬把 gateway 更新安排在封包之前。實際執行映像的寫入者身分，以及跨域位元正改變時封包能看到哪個完整設定字，仍需分別驗證。[UDP 初始化與設定](../../arm_baremetal_app/udp_driver.c) · [任務啟動順序](../../arm_baremetal_app/main.c)
+
+使用 Vivado 的 bus skew 報告，在已繞線副本的記憶體內對兩個字各指定 32 個 AXI 暫存器時脈腳及 32 個對應的 UDP 首級 D。Local IP 的最大字內偏斜為 1.105 ns（bits 0、16），gateway 為 1.113 ns（bits 4、21），兩者均在 slow corner。量測以 UDP 週期 6.400 ns 作比較，餘量分別為 5.295、5.287 ns。256 筆固定 setup／hold 與整組 64 筆負 setup 在量測前後逐欄相同。在任意取樣相位下，封包能否取得整個設定字，仍須核對設定更新與封包取樣是否可能重疊。[全部 64 筆偏斜](../results/ps_board_033_udp_word_skew_002/SKEW_BITS.tsv) · [原始報告與收據](../results/ps_board_033_udp_word_skew_002/REPORT.md) · [AMD 對偏斜與參照腳的定義](https://docs.amd.com/r/2022.2-English/ug906-vivado-design-analysis/Bus-Skew-Report-Per-Constraint-Section)
+
+本次封包的 gateway 從 `0xc0000201` 寫為 `0xcb007181`，兩值相異的位元遮罩為 `0x0b007380`。偏斜最大的 bits 4、21 在這次寫入中都維持 0。ARP 接受查詢比 UDP 端看見新 gateway 晚 34 拍。因此這次驗收涵蓋 gateway 已穩定時的封包。要驗收寫入與 ARP 查詢重疊，測試向量需同時翻轉 bits 4、21，並在同一筆 ARP 握手與輸出封包比對位址。[實際寫入與取樣週期](../results/ps_board_033_udp_address_packets_002/work/ADDRESS_EVENTS.tsv) · [每個端點的參照位元](../results/ps_board_033_udp_word_skew_002/SKEW_BITS.tsv)
+
+## RFDC→AGC 單一 DSP 輸入的整板結果
+
+在 352 個 setup／recovery 違例的候選中，RFDC→AGC 的 17 個負端點有 16 個屬於 `data_out_0_I`。指定 RFADC 的 `DATA_ADC0[8]` 經 `DSP48E2_X18Y76` 的 A[8]，16／16 條最差路徑重現原裕量，該段資料連線為 1.542 ns。首次試驗在繞線前因 Tcl 腳位集合比對中止。隨後核對單一驅動腳名稱、同一條 net、BEL 腳與 STA 中的 DSP 位置，僅重繞該 DSP 輸入。新 DCP 為 `e147e55b41428403de8454d52a2013064eda7c111dc928751601b20dc6fa844e`，274,217 條可繞線網路全數繞通。[首次中止](../results/ps_board_033_rfdc_agc_branch_001/RECEIPT.json) · [實體腳與 STA 核對](../results/ps_board_033_rfdc_agc_branch_002/work/candidate/IDENTITY.txt) · [本次整板收據](../results/ps_board_033_rfdc_agc_branch_002/REPORT.md)
+
+| 指標 | 352 版 | 單腳繞線版 |
+|---|---:|---:|
+| 整板 setup／recovery 違例 | 352 | 347 |
+| 整板 WNS／TNS（ns） | −3.881／−161.464 | −3.881／−159.891 |
+| 整板 hold／pulse-width 違例 | 0／0 | 0／0 |
+| RFDC→AGC 負端點／64 | 17 | 12 |
+| RFDC→AGC 最差 setup（ns） | −0.186 | −0.078 |
+| 歷史 −0.825 ns 的同一端點 I[6]（ns） | −0.136 | −0.029 |
+
+43 個時序組別僅 ADC 同域的數值變動，該組 setup 違例 83→78，WNS −0.186→−0.083 ns。對歷史追蹤端點 I[6]，最差資料路徑的連線延遲 1.848→1.741 ns，邏輯 2.010 ns、clock skew −0.313 ns。新舊最差路徑進入 DSP 的腳位分別為 A[6]、A[8]。全板 WNS 仍來自 watchdog bit 6 到 RF release CLR 的 recovery。SID1 的 52 筆 reset 關係、兩種 reset 到 UDP 的 550 筆，以及 512 筆固定 BRAM 時序逐欄相同。SSB words 為 0 個違例、最差 +2.612 ns。兩版各 2,376 筆 CDC 明細含 28 筆 critical，來源、目的、時脈與嚴重度全數相符。[全板 STA](../results/ps_board_033_rfdc_agc_branch_002/work/candidate/TIMING_ROUTE.rpt) · [時序組別與固定檢查](../results/ps_board_033_rfdc_agc_branch_002/QA.json) · [完整 CDC 與四份 XDC 核對](../results/ps_board_033_rfdc_agc_comparison_002/QA.json)
+
+新候選中 I0 的 16 個端點最差路徑都經 A[6]。其中 11 個端點在 A[6] 和 A[8] 都有負裕量，另 5 個在兩者皆通過。最差的 I0 bit 14 在這兩條路徑為 −0.078 與 −0.076 ns，A[6] 路徑上的 DSP P[22] 至輸出 LUT I0 單負載連線為 0.293 ns。餘下第 12 個負端點為 Q0 bit 9，經另一個 DSP 的 A[5]，裕量 −0.040 ns。[16 個端點的成對裕量](../results/ps_board_033_rfdc_agc_comparison_002/PAIRS.tsv) · [64 個完整時序路徑](../results/ps_board_033_rfdc_agc_branch_002/work/candidate/RFDC_AGC_DETAIL.rpt)
