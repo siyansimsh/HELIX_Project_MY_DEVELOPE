@@ -275,3 +275,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 311 的原生 stream manager 與新 TX owner 已在同一次 XSim 接回實際 M01 串流界面。停鐘時舊 TX FIFO 寫入 18 筆，其中 4 筆已寫入 TX bank，舊 RX FIFO 寫入 17 筆。復鐘後中止記在 epoch 1，epoch 2 的 24,360 筆從 UDP、FIFO、實際 bank 到 grid 輸出逐筆吻合，RX 兩格 raw 與 027 完全相同。滿載、最後 DAC 字與下一格首字同拍時，24 種 END／故障組合的寫入、credit、完成與中止身分均符合預期。[聯合收據](../results/ps_board_068_bank_joint_boundary_005/QA.json) · [24 組實際裁決](../results/ps_board_068_bank_joint_coincidence_001/work/COINCIDENCE.tsv)
 
 保留 68 作 routed 時序參考，311 作停鐘隔離的功能參考。新 TX 原生 OOC 固定 108 腳有 107 個 setup 違例，最差 −0.557 ns，hold 最小 +0.077 ns。12 個 profile 來源經真正的 bank valid 仍限制 105 個不同目的腳，其中 11 個非 rf_ever 來源也涵蓋同一組 105 腳。此次選擇在局部架構階段繼續，聯合候選的整板時序代價仍未知。[同階段比較與審查包](../results/ps_board_068_bank_joint_review_001/README.md) · [完整審查](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 雙 bank 描述器及 193 個違例的實體參考
+
+第二版 TX 描述器與 311 manager 通過同批兩格、停鐘及故障同拍測試。原生 107 個動態固定腳最差 setup +0.320 ns，另一個 CE 接常數，實際 D 腳也通過。另在合成後的 44 顆 RAMB36 檢查 48,720 個字，全深度逐字相符。311 網表的兩段實體改線使 ADC→DAC 從 169 降至 51／2,392，全板從 311 降至 193，保留原 XDC 和全部 hold／pulse 檢查。[原生 TX 驗證](../results/ps_board_068_descriptor_map_001/QA.json) · [193 routed 審查](../results/BOARD_311_SHARED_BRANCH_QUERY_001/QA.json) · [時序審查與候選比較](RX_BOARD_TIMING_REVIEW.md)
