@@ -199,3 +199,29 @@ SSB words 原有的 1,694 個違例降為 0，最差 +2.612 ns。歷史 RFDC→A
 43 個時序組別僅 ADC 同域的數值變動，該組 setup 違例 83→78，WNS −0.186→−0.083 ns。對歷史追蹤端點 I[6]，最差資料路徑的連線延遲 1.848→1.741 ns，邏輯 2.010 ns、clock skew −0.313 ns。新舊最差路徑進入 DSP 的腳位分別為 A[6]、A[8]。全板 WNS 仍來自 watchdog bit 6 到 RF release CLR 的 recovery。SID1 的 52 筆 reset 關係、兩種 reset 到 UDP 的 550 筆，以及 512 筆固定 BRAM 時序逐欄相同。SSB words 為 0 個違例、最差 +2.612 ns。兩版各 2,376 筆 CDC 明細含 28 筆 critical，來源、目的、時脈與嚴重度全數相符。[全板 STA](../results/ps_board_033_rfdc_agc_branch_002/work/candidate/TIMING_ROUTE.rpt) · [時序組別與固定檢查](../results/ps_board_033_rfdc_agc_branch_002/QA.json) · [完整 CDC 與四份 XDC 核對](../results/ps_board_033_rfdc_agc_comparison_002/QA.json)
 
 新候選中 I0 的 16 個端點最差路徑都經 A[6]。其中 11 個端點在 A[6] 和 A[8] 都有負裕量，另 5 個在兩者皆通過。最差的 I0 bit 14 在這兩條路徑為 −0.078 與 −0.076 ns，A[6] 路徑上的 DSP P[22] 至輸出 LUT I0 單負載連線為 0.293 ns。餘下第 12 個負端點為 Q0 bit 9，經另一個 DSP 的 A[5]，裕量 −0.040 ns。[16 個端點的成對裕量](../results/ps_board_033_rfdc_agc_comparison_002/PAIRS.tsv) · [64 個完整時序路徑](../results/ps_board_033_rfdc_agc_branch_002/work/candidate/RFDC_AGC_DETAIL.rpt)
+
+對 I0 bit 14 固定 DSP 的 A[6]／A[8]、P[22] 及輸出 LUT I0 後，兩條 setup 分別為 −0.078／−0.076 ns，輸出段連線均為 0.293 ns。經同一 LUT 輸入的最差 hold 為 +0.460 ns。以 Vivado 支援的 1 至 215 ps 重新指定該單腳，路由器回報 308 ps，最後使用相同 PIP，43 個時序組及 2,376 筆 CDC 明細相同。保留 347／0 的版本。[固定腳位與整板繞線收據](../results/ps_board_033_agc_output_002/REPORT.md)
+
+## UDP 位址整字更新
+
+一筆 AXI 寫入使用 strobe 0x5 同時翻轉 gateway 的 bits 4 與 21。對應已連結 UDP 子 IP 的原生 MAC 與 ARP RTL，在兩種 1.113 ns 單位元延遲模型中，各送出一個 FCS 正確、位址混合的 ARP request。原生零偏斜對照在指定相位送出完整的舊值或新值。[逐邊緣和線上封包](../results/ps_board_033_udp_arp_overlap_001/REPORT.md)
+
+候選在 split-MAC 模式下，對 local IP 與 gateway 各自使用 32 位元的請求／確認握手。接收時脈停止時，來源有一個已提交字與一個等待字；第三次寫入會等待空位。AXI 保留逐 byte 寫入及讀回。warm reset 後，已送出的字先完成，尚在等待的值由零取代。XSim 核對了 10 筆 gateway、2 筆 local IP 的發布順序。[AXI 與停鐘 reset 測試](../results/ps_board_033_udp_word_axi_001/REPORT.md)
+
+重做同一個在途封包的六種測試，含兩種相位及兩個指定 bit 的偏斜。目的端在復鐘後第四個上升緣一次發布整個字。ARP 在該邊緣接受舊值，在下一個邊緣接受新值。36 個 frame 與各自對照逐 byte 相同，12 個 owner 完成均晚於所屬 frame 的 TERM。[封包、FCS 與握手時序](../results/ps_board_033_udp_coherent_packets_001/REPORT.md)
+
+以原 XCI 重新產生並綜合 UDP 子 IP。第一次建置的私有 IP repo 缺少 eth_10g 定義，加入原專案的 eth_10g:1.0 套件後綜合完成。新舊子 DCP 的 901 個外部接腳相符，增加 21 個 LUT 與 89 個 FF。GT channel／common 與 BRAM 數相同。OOC 沒有整板時脈，跨域資料與控制路徑須於整板核對。[子 IP 綜合結果](../results/ps_board_033_udp_coherent_ooc_002/REPORT.md)
+
+原有模式 0 與 1 各完成 64 筆 AXI 寫入與 68 筆讀回，覆蓋四個暫存器和全部 16 種 WSTRB。逐拍比對含停鐘與 warm reset。第一次驗收因預設的 AXI 模擬長度而中止，後續直接核對該次已封存的刺激、交易和輸出。[舊模式相容性](../results/ps_board_033_udp_legacy_modes_review_001/REPORT.md)
+
+第一次整板連結使用較早的 SID1 快照。其 FFT 子 DCP 和頂層均與 347／0 繞線版不同，且首次報表缺少部分 pre-place 約束。後續用 347／0 的邏輯來源和相同約束重做，從 Vivado 連結日誌核實 117 個子 DCP，除 UDP 外的 116 個 SHA 全部相同，黑盒數為 0。[較早快照與約束核對](../results/ps_board_033_udp_coherent_opt_scope_001/REPORT.md) · [當前 117 個子 DCP](../results/ps_board_033_udp_coherent_opt_002/LOADED_CHILDREN.json)
+
+| 佈局前同版比較 | 原 UDP | 整字握手 UDP |
+|---|---:|---:|
+| 全板 setup／recovery 違例 | 396 | 332 |
+| WNS／TNS（ns） | −1.893／−159.908 | −1.893／−136.435 |
+| 全板 hold 違例 | 331,935 | 331,953 |
+| `clk_pl_0` → UDP 的 setup 違例 | 64 | 0 |
+| critical CDC | 28 | 28 |
+
+兩個字各有 19.200 ns 的資料最大延遲與 bus-skew 約束，64 筆資料最大延遲最差裕量 +18.963 ns。SID1 的 52 筆檢查與 RFDC→AGC 的 64 筆逐欄相同，SSB words 零違例、最差 +3.095 ns。43 個時脈組中有 3 個改變。4 筆 critical CDC 的報告來源變動，對應目的腳相同。347／0 仍是已量測的繞線基準。[整板佈局前結果](../results/ps_board_033_udp_coherent_opt_002/REPORT.md) · [43 個時脈組](../results/ps_board_033_udp_coherent_opt_002/GROUPS.json)
