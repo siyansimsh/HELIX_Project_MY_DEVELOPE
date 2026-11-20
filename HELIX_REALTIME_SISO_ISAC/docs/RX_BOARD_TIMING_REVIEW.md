@@ -375,3 +375,17 @@ CDC 由 2,313→2,321，critical 25→26。新增四筆 CDC-3、兩筆 CDC-7、�
 008 只將預判旗標送到 owner，恢復 RAM 內部收據、格式檢查與 grid_commit 的原計數比較。與 006 的五種格長逐拍對照同樣通過。原生合成的 35 個目標中 34 個 setup 退步、一個改善，中位差 −0.127 ns，setup／hold 最差 +0.920／+0.110 ns。107 個固定腳 setup 全部退步，66 顆 BRAM 的映射差異也保留。35 腳最差仍同源於公共放行 FF，代表路徑 12 層邏輯，延遲 3.045 ns 含 2.445 ns 估計連線。007／008 都沒有進入整板 opt 或 routing。[008 對照收據](../results/ps_board_068_descriptor_008_bank_001/RECEIPT.json) · [008 原生比較](../results/ps_board_068_descriptor_008_native_001/QA.json)
 
 公開放行 FF 在 007 的最差路徑經 full turnover 准入、實際 bank_write、grid_commit 與 current_mask 至首故障 CE。006 的正式 mount 中，grid_commit 要求實際寫入，寫入需要 core_permit，而 core_permit 要求 armed 與無既有 fault。下一個適合實作的候選是在 mounted owner 中因式分解無法與未 armed 或已有 fault 同時發生的 commit 條件，保留通用 owner 的異常檢查，以及當拍的 DMA 接受、故障、release／CP／DAC 裁決。先做逐拍互斥與滿載檢查，再看全組 native 起點。原 18 個 recovery 與其他整板資料群維持各自驗收。[公共放行到交易故障的本機分析](../results/rx_time_tx_bram_preparation_001/BOARD_068_DESCRIPTOR_TAIL_008/OWNER_PATH_REVIEW.md)
+
+### 009 格提交條件與 010 記憶體比較
+
+006 的實際接線滿足 `grid_commit → bank_write → buffer permit → (armed && faults==0)`。從實際 RTL 等式與 mount 接線對 256 個二值組合核對，inactive 分支與 `grid_commit` 同拍成立的案例為零。009 將此條件做成預設為零的參數，只在正式 mount 啟用，並在時脈邊緣檢查 permit。通用 owner 各在未 armed 與已有 fault 時仍可偵測獨立 commit；分組測試確認兩種模式在未 armed 時都以 `F_ORDER` 捕捉 release、CP 與 DAC。[來源證明](../results/rx_time_tx_bram_preparation_001/BOARD_068_DESCRIPTOR_COMMIT_009/SOURCES.json) · [獨立故障驗證](../results/ps_board_068_descriptor_009_probe_001/QA.json)
+
+009 的 36 個冷啟動、14 個故障、六個滿載交接與 027 聯測均逐事件吻合 006。24,360 筆實寫、兩筆完成及描述器帳本一致，兩格各 97,440 B raw 逐位元組吻合已完成 Host 解碼的輸入。復鐘後 275 緣無新增 RAM 寫入、grid、DAC 或完成。[同批比較](../results/ps_board_068_descriptor_009_session_001/QA.json)
+
+009 在原生合成中移除了 006／007 的格提交組合分支，原計數位對 35 個目標的 max/min 均無直達路徑。35 腳完整 setup 最差由 +0.924 降到 +0.725 ns，34 腳退步，中位差 −0.371 ns；最差 hold 由 +0.101 降到 +0.096 ns。34 個腳的最差來源變成 `rf_ever`。切點確認 `rf_ever` 及公共放行仍各經 `bank_write` 到全部 35 腳，最差 setup 分別 +0.725／+0.737 ns。107 個固定腳有 96 個 setup 退步。原始切點查詢曾只以別名查 net，後續以實際連接腳展開 segments 才取得 driver，使用相同已完成的 DCP。009 留在原生階段。[35／107 腳時序](../results/ps_board_068_descriptor_009_native_001/QA.json) · [網表切點補查](../results/ps_board_068_descriptor_009_native_cut_review_002/QA.json)
+
+007、008、009 都先推成每 bank 22 顆 RAMB36E2，經 Vivado timing optimization 後改成每 bank 32 顆 RAMB36E2 加一顆 RAMB18E2。010 將 006 實際使用的 36、18、9、2 位切片明確寫進兩個 bank，共用原寫入／讀出地址和邊緣。五種格長共 257,302 緣通過逐拍讀寫、完整 64 位資料與 TLAST 對照。[010 RAM RTL 驗證](../results/ps_board_068_descriptor_010_ram_lanes_001/QA.json)
+
+以相同 010 記憶體 RTL 配對 006 與 009 控制，兩份 DCP 皆為 44 顆 RAMB36E2，各 bank／資料片的寬度、串接位置與原語數一致，編譯輸入只差 009 的五份控制／接線檔。兩份的 35／107 個腳全部同名可計時。35 腳的最差 setup 由 +0.932 降至 +0.730 ns，35 腳均退步，中位 −0.371 ns；最差 hold 都為 +0.096 ns。107 腳仍有 96 個 setup 退步。固定這項映射差異後，009 的 setup 退步仍在。34 個最差起點仍是 `rf_ever`，其中代表路徑經 profile 資格、入口 valid、`bank_write`、`retire_frame`，最後到 `completed_reg[12]/CE`。010 只完成 RAM RTL 驗證及以兩套控制配對的原生合成。整板保持 006。[固定記憶體映射的完整配對](../results/ps_board_068_descriptor_010_compare_001/QA.json)
+
+下一輪使用 010 的相同記憶體分割作原生對照，追查 `stalled_write.retire_dac` 與 `accepted_write.retire_dac` 在真實末拍何時不同。要保留滿載同拍退休／首字、END、故障當拍 veto、descriptor 身分及停鐘語意。先用實際 BRAM WE 和末拍 trace 分離本來可退休的事件與新寫入造成的否決條件，再評估可在接受事件之前完成的資格判斷，不改動公開 DAC 放行或 XDC。
