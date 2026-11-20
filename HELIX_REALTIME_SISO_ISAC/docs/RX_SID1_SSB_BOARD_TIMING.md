@@ -28,3 +28,11 @@
 ## 已繞線版本的數位資料驗收
 
 選入已繞線版本的 RXR 和 SSB 已通過含 FCG1、FFT、MAC 的兩格 XSim。每格 97,440 B 的回收 payload 與參考逐 byte 一致。24 個 RXR datagram、29 個乙太網路 FCS、247,552 個連續 TX DAC words 通過，最後 TERM 早於 STOP bank 402 拍。SID1 正向完成事件及四個停鐘 fault 案例分開驗收。以上來自保存的 ADC 刺激與數位模擬；即時 RF 收發、PHY payload CRC、影像播放與實測慢時間仍須實板證據。[所選 RXR／SSB 的兩格 XSim](../results/ps_generated_joint_xsim_023/REPORT.md) · [SID1 原生模型](../results/ps_board_033_sid1_reset_native_joined_001/REPORT.md) · [停鐘與 reset](../results/ps_board_033_sid1_packetizer_fault_003/REPORT.md)
+
+## FFT 同拍處理 SSB fault 與 OFDM window
+
+原生 FFT 子 DCP `c6d755672f3560d0b3758c56d1996d4116d46e7d4a4597717f689620ef0f6132` 使用兩份變更的 RTL。已核對八份原生編譯來源，整板另 116 個子 DCP 皆與基準相同。局部測試含兩格 24,360 個 FFT word 與 132,469 次同拍比對，驗收 enqueue、SOF、TLAST、token、reset、最後期限替換與逾時。局部 opt 的 SSB fault、window 到 FFT fault bit 28 延遲分別為 0.773→0.150、0.366→0.125 ns，local reset 到該位則為 0.538→0.922 ns。[同拍功能與局部時序](../results/ps_board_033_fft_window_ooc_001/REPORT.md) · [原生子 DCP 與編譯記錄](../results/ps_board_033_fft_window_native_001/QA.json)
+
+與原 FFT 的整板 opt 比較，setup 違例從 1,939 降至 396，TNS −597.257→−159.908 ns，WNS 維持 −1.893 ns。固定 940 個 RXR 端點，經 SSB input_fault 與 FFT bit 28 的負裕量為 939→0，經 OFDM window 與同一 bit 的負裕量為 926→181。不限路徑的 181 個負裕量最差 −0.195 ns。SID1 的 52 個 reset 關係、21 個時脈與 28 個 critical CDC 相同。這些數值來自放置前 STA。[三版比較與最差路徑分解](../results/ps_board_033_fft_window_board_review_001/REPORT.md)
+
+原兩格聯合測試的 8 份 FFT 源碼有 7 份與原生 FFT 相同。差異在 `rx72_grid_tap.sv` 的 64 位元計數到頂檢查。另取該次實際回收的兩格 97,440 B 資料，在舊模擬、原生基準與候選 FFT 的完整 mount 同拍比對 146,211 次，涵蓋資料與起始／末尾到頂 fault 512。此處的回放從 FFT 邊界注入保存資料。[三版來源與逐字回放](../results/ps_board_033_fft_archived_grid_001/REPORT.md)
