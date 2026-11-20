@@ -269,3 +269,9 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-20 20:56 兩個獨立子件的整板選版
 
 時序參考維持 68／0／0，WNS −2.650、TNS −34.987 ns。TX 交易裁決版為 164／0／0，WNS −2.650、TNS −63.985 ns。固定 108 個 TX 腳中 102 個由 profile guard 經雙 bank 入口 valid 限制；單獨查其餘來源，仍有 95 個負腳。stream manager 停鐘隔離版為 311／0／0，WNS −3.302、TNS −80.684 ns。候選的舊格混入在 16 個短 reset 案均為 0，兩格 027 raw 逐 byte 相同。整板實際 11 個 FF 與五個 CLR 的 16,384 組功能比對一致，本地解除 recovery／removal 最小 +1.113／+1.340 ns；遠端來源與首級 CDC 仍按原 XDC 列管。此版 ADC→DAC 169／2,392，先保留為資料正確性候選。兩個 PFS RF CLR 的本地 10 筆、UDP 的 152 筆與 SID1 的 52 筆在兩個新 routed DCP 均已逐列核對。[四版時序與審查包](../results/ps_board_068_transaction_portfolio_001/README.md) · [完整路徑與下一個架構實驗](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 雙 bank 與停鐘隔離的局部聯合驗證
+
+311 的原生 stream manager 與新 TX owner 已在同一次 XSim 接回實際 M01 串流界面。停鐘時舊 TX FIFO 寫入 18 筆，其中 4 筆已寫入 TX bank，舊 RX FIFO 寫入 17 筆。復鐘後中止記在 epoch 1，epoch 2 的 24,360 筆從 UDP、FIFO、實際 bank 到 grid 輸出逐筆吻合，RX 兩格 raw 與 027 完全相同。滿載、最後 DAC 字與下一格首字同拍時，24 種 END／故障組合的寫入、credit、完成與中止身分均符合預期。[聯合收據](../results/ps_board_068_bank_joint_boundary_005/QA.json) · [24 組實際裁決](../results/ps_board_068_bank_joint_coincidence_001/work/COINCIDENCE.tsv)
+
+保留 68 作 routed 時序參考，311 作停鐘隔離的功能參考。新 TX 原生 OOC 固定 108 腳有 107 個 setup 違例，最差 −0.557 ns，hold 最小 +0.077 ns。12 個 profile 來源經真正的 bank valid 仍限制 105 個不同目的腳，其中 11 個非 rf_ever 來源也涵蓋同一組 105 腳。此次選擇在局部架構階段繼續，聯合候選的整板時序代價仍未知。[同階段比較與審查包](../results/ps_board_068_bank_joint_review_001/README.md) · [完整審查](RX_BOARD_TIMING_REVIEW.md)
