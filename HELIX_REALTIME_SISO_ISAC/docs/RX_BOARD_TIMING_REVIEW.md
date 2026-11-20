@@ -1,6 +1,6 @@
 # UDP、RF reset 與整板資料路徑審查
 
-目前採用 **182／0／0** 完整繞線版，WNS −2.650 ns、TNS −80.970 ns。兩個 RF CLR 的真實解除、UDP 整字握手與 AGC 聯合路由已在同一份 DCP 驗收。
+目前採用 **83／0／0** 的原生 TX 格首整板，WNS −2.650 ns、TNS −35.709 ns。117 個子 DCP 中只替換 TX owner，兩個 RF CLR 的真實解除、UDP 握手與 SID1 reset 在此版均已核對。[最新審查包](../results/ps_board_033_routed_review_pack_002/HELIX_BOARD_TIMING_REVIEW.zip)
 
 本次使用 Vivado 2022.2、ZCU208 的完整實作和保存的數位刺激。實驗起點是已繞線的 347／0／0 版，UDP 整字握手版是 191／0／0。下表按 setup 加 recovery、hold 加 removal、pulse 的順序列計數。各候選的輸入 DCP 及完整 SHA 見個別 QA。
 
@@ -12,7 +12,8 @@
 | 191 的 placed DCP 上分流 DAC completion CE | 210／0／0 | −3.267／−61.114 | 64 個 CE 分成 16／48，保留作局部比較 |
 | 191 上改接既有 emergency 記錄 | 189／2／0 | −2.650／−85.554 | 新增 2 個 removal 違例，最差 −2.630 ns |
 | 117 個子 DCP 重新連結，獨立 RF 停止保持 | 189／0／0 | −2.650／−82.433 | 兩個遠端 recovery 移除，兩個真實本地解除及級間 max／min 合格 |
-| 獨立 RF 停止保持，加上已核對的 AGC 三段路由 | **182／0／0** | **−2.650／−80.970** | 169 setup、13 recovery，僅 ADC 同域比 189 版少 7 個 |
+| 獨立 RF 停止保持，加上已核對的 AGC 三段路由 | 182／0／0 | −2.650／−80.970 | 169 setup、13 recovery，僅 ADC 同域比 189 版少 7 個 |
+| 182 版上替換原生 TX 格首子 DCP | **83／0／0** | **−2.650／−35.709** | DAC 同域 110→42，ADC 同域 37→6；兩個 CLR 的 10 筆 max／min 相同 |
 
 182 版以 189 版 routed DCP 為輸入。先確認三段起始 PIP 集合、兩個 DSP 競爭輸入的 setup／hold 與獨立實驗完全一致，才重繞該三段。新 PIP 又與先前 184 版逐一相同。41 個時脈組中只有 ADC 同域的端點數由 44 降至 37。RFDC→AGC 由 17 降至 10（最差 −0.048 ns）。全部 2,313 筆 CDC、25 筆 critical、有效 XDC 順序與 scope、原 UDP、SID1、RF 本地十項均相同。整板 595,657 個 setup 端點有 182 個失敗，590,166 個 hold 及 183,747 個 pulse 端點均通過，最差 hold／pulse 為 +0.009／+0.129 ns。DCP SHA-256 為 `4e4f2b8179080c964cd8c30f83f6db408dacb74449b98f761f24ae1c3513ef0f`。[完整實體收據](../results/ps_board_033_rf_agc_joint_001/QA.json) · [182 個端點](../results/ps_board_033_rf_agc_joint_001/ENDPOINTS.tsv) · [可攜審查包](../results/ps_board_033_routed_review_pack_001/HELIX_BOARD_TIMING_REVIEW.zip)
 
@@ -96,10 +97,42 @@ DAC completion CE 分流後，DAC 同域由 110 降至 85 個負端點，TNS −
 
 `helix_tx_owner_mount` 內的雙 bank 緩衝在 `m_valid && m_ready` 且 `read_count==0` 時發出 `grid_release`。owner 在同一拍判斷 release、CP、DAC 完成與 first fault。候選在同步 BRAM 載入輸出字、選擇 bank 的同一拍記錄它是否為格首。背壓期間與資料一起保持，只有該字實際被接收時才發出 release。reset 清除標記與 valid，既有 published／sticky fault 邏輯隔離殘留資料。[實際編譯的雙 bank RTL](../results/ps_generated_board_synth_025/RTL/tx_continuous_grid_buffer.sv) · [同一版 owner 對完成與 fault 的判斷](../results/ps_generated_board_synth_025/RTL/helix_tx_continuous_owner.sv) · [候選差異](../results/rx_time_tx_bram_preparation_001/BOARD_033_GRID_HEAD_001/CANDIDATE.diff)
 
-實際子 DCP 的 SHA `1b2d8949…` 可追至 025 的原生合成。033 保存的雙 bank RTL 與 025 真正編譯的輸入均為 `637f82f2…`。這組 RTL 的 16 案 XSim 在 718,132 個雙側時脈邊緣核對 10 個輸出，包含兩個整格滿載、背壓、TLAST 錯誤、部分格逾時、reset 後清除與故障注入。格長 12,180 的六格測得 73,080 個輸入與輸出、6 次 commit、6 次 release。獨立合成中，`grid_release` 的 14 個 `read_count` 起點已換成一個格首 FF，兩版均為 44 個 RAMB primitive。4.069 ns OOC 下輸出 setup +3.170→+3.706 ns，hold +0.155→+0.141 ns。這些值適用於獨立模組。[原始合成記錄](../results/ps_generated_board_synth_025/INPUT/HELIX/HELIX.runs/design_1_helix_tx_owner_0_0_synth_1/runme.log) · [16 案、兩份網表與同腳完整 STA](../results/ps_board_033_grid_head_001/QA.json)
+實際子 DCP 的 SHA `1b2d8949…` 可追至 025 的原生合成。033 保存的雙 bank RTL 與 025 真正編譯的輸入均為 `637f82f2…`。工作樹通用版的同名檔 SHA 為 `a290f49d…`。這次候選以 025 的實際輸入製作，候選 diff 的基準檔及重新連結的子 DCP 皆已保存 SHA。這組 RTL 的 16 案 XSim 在 718,132 個雙側時脈邊緣核對 10 個輸出，包含兩個整格滿載、背壓、TLAST 錯誤、部分格逾時、reset 後清除與故障注入。格長 12,180 的六格測得 73,080 個輸入與輸出、6 次 commit、6 次 release。獨立合成中，`grid_release` 的 14 個 `read_count` 起點已換成一個格首 FF，兩版均為 44 個 RAMB primitive。4.069 ns OOC 下輸出 setup +3.170→+3.706 ns，hold +0.155→+0.141 ns。這些值適用於獨立模組。[原始合成記錄](../results/ps_generated_board_synth_025/INPUT/HELIX/HELIX.runs/design_1_helix_tx_owner_0_0_synth_1/runme.log) · [16 案、兩份網表與同腳完整 STA](../results/ps_board_033_grid_head_001/QA.json)
 
 整板比較時需固定 108 個 owner 終點，對帳 `read_count`、`begun`、新格首及同一批完成 CE／fault 腳的 max、min、群內 TNS 與負端點。ADC→DAC 分開追蹤 decoder 0／5 經 I0／I1 的 256 個 EN／WE，及 decoder 3 的資料腳。對 191 版最差 I1，decoder 0 的 3.582 ns 資料延遲中連線占 3.128 ns，decoder 5 的 3.634 ns 中連線占 3.100 ns，兩者來源與目的的時脈相移皆為 0.305 ns。這提供了先保留同步 STA、共同評估 I1 兩側連線與控制負載的依據。[decoder 0 完整時脈路徑](../results/ps_board_033_191_census_001/work/decoder0_I1_max.rpt) · [decoder 5 完整時脈路徑](../results/ps_board_033_191_census_001/work/decoder5_I1_max.rpt) · [RX 兩條 lane 與實際 FIFO 接受點](../results/ps_board_033_rx_buffer_native_review_001/REPORT.md)
 
 已把格首候選放回產生實際 TX 子 DCP 的 module-reference 配方。新子 DCP `2c7e5d35…` 與原版的 1,036 個接腳與方向、2 個 RAMB18E2、64 個 RAMB36E2、唯一待整板連結的 FFT converter 及子 DCP 內的 XDC 位元組都相同。在實際 owner 階層，`grid_release` 的 14 個計數器起點確實換成一個格首 FF。首次查詢將 net 物件傳給需要 pin 的 Tcl 參數。已對保存的兩份子 DCP 直接查 leaf driver 並取得完整結果。[原生 TX 子 DCP 與核對結果](../results/ps_board_033_grid_native_review_001/QA.json) · [實際候選起點](../results/ps_board_033_grid_native_review_001/work/candidate_starts.tsv)
 
 189 版整板最差端點現為 ADC packetizer 的 `latched_fault_reg` 到 UDP `issue_fault_udp_reg[0]/D`。實際 setup 要求 0.003 ns、WNS −2.650 ns、邏輯級 0、資料 0.279 ns。CDC 報告辨識為兩級 ASYNC_REG 的 CDC-3。ADC 與 UDP 的 clock-interaction 為 `No Common Clock`。前述 ADC／DAC 仍同源。packetizer 可在 reset 清除 fault，UDP 的兩級則受 session reset 控制。下一個模型核對應以故障保持、兩種 reset 先後與目的端觀察為主，量兩級間 max／min，再決定第一級是否適用單一精準的資料延遲約束。這個假說未寫入 XDC。[來源 VHDL](../results/ps_generated_board_synth_033/INPUT/fpga/IP_REPO/packetizer_sid1_1_0/src/packetizer_top_sid1.vhd) · [目的端兩級 RTL](../results/ps_generated_board_synth_033/SID1_RTL/sid1_udp_board_aggregate.sv) · [逐端點報告](../results/ps_board_033_rf_terminal_clean_001_census_001/ENDPOINTS.tsv) · [時脈互動](../results/ps_board_033_udp_coherent_impl_001/work/routed/CLOCK_INTERACTION.rpt)
+
+### 獨立 ADC 與 UDP reset 及同批 TX owner 對照
+
+在 182 版中，ADC fault FF 的 Q 直接進入 UDP 的第一級 D，第一級 Q 唯一負載是第二級 D。兩級都映射為 INIT0 的 ASYNC_REG。首級正式 max／min 是 −2.650／+1.187 ns，資料延遲 0.279／0.108 ns，兩個時脈無共同來源。本地級間 setup／hold 為 +6.167／+0.025 ns。較早在 1,205 個負端點版本對首級試套 4.069 ns 資料限制，首級 max 改為 +3.842 ns，首級 min 被工具列為 ignored。本地兩級均保留計時。[182 版四條展開路徑及真實負載](../results/ps_board_033_packet_fault_cdc_001/QA.json) · [舊版約束試套](../results/ps_board_033_routed_packetizer_fault_bound_001/REPORT.md)
+
+實際整板生成的 Verilog 把 RX 軟 reset 同時接到 packetizer 的 `aresetn` 和 SID1 的 `adc_resetn`。UDP session 另由 legacy reset 與 PFS MAC reset 控制。先前原生停鐘測試的四案使用協調 reset。本輪另用實際載入的 SID1 子 DCP `e10ccc6d…` 對應的九份 RTL、原生 packetizer 及 wrapper，分別驅動這三個腳。每案都確認有一次錯誤描述器被 UDP 及 ADC 接受，停住 UDP 時脈，並在復鐘時持續提出另一筆有效描述器。[生成 Verilog 接點與編譯身分](../results/ps_board_033_packet_fault_reset_split_001/QA.json) · [先前四案與協調 reset](../results/ps_board_033_sid1_packetizer_fault_003/REPORT.md)
+
+只重置 ADC 1 或 8 個上升緣時，來源 fault 降為 0。復鐘第 1 個 UDP 邊緣記住來源中止，第 2 個關閉原視窗，最終 flags 為 `0x90`。只重置 legacy UDP 或 PFS MAC 8 個 ADC 邊緣時，來源 fault 保持為 1，舊視窗在復鐘第 1 個邊緣失效，第 14 個觀察到同步故障，最終 flags 為 `0xc0`。四案各觀察 80 個 UDP 上升緣，新描述器在 UDP 與 ADC 端實際接受均為 0，資料及完成均為 0，協調重置後可重新開啟。[逐案輸出](../results/ps_board_033_packet_fault_reset_split_001/simulate/stdout)
+
+027 的兩格成功波形也單獨送入舊版與格首候選的真實 TX owner 和雙 bank。兩邊每拍比較資料、TLAST、格提交、釋出、CP、DAC、fault、nonce 與 epoch；共 317,946 個邊緣。24,360 個格資料先後均被接受，另施加 2,435 拍輸出背壓。30,944 個 CP、247,552 個 DAC 轉移仍產生兩次完成，對應原波形第 848,399、972,175 拍，seq 1、2，epoch 1。此處重播的是保存的數位轉移，027 原始接收的 Host CRC 及 JPEG 收據仍各自對應原始 raw。[候選 owner 同拍對照](../results/ps_board_033_grid_owner_trace_001/QA.json) · [原批 raw 的 CRC 與 JPEG](../results/ps_generated_joint_xsim_027_decode_001/QA.json)
+
+格首與 RF 停止合併後，也將新版雙 bank 放入同一個原生 RF epoch 測試。六個部分格各接受 2 個字，六個已發布格各接受 12,180 個字。12 筆 abort 的 nonce、原 epoch、首末 sequence、partial 與 182 版逐欄相符，復鐘後舊格輸出及完成均為 0。[格首與 RF 聯合測試](../results/ps_board_033_grid_rf_epoch_001/QA.json)
+
+### 83 個負端點的整板與選版依據
+
+格首版的 routed DCP SHA-256 為 `afbc4011e858f4a4f867acac63cfcabb2dd574894fa3d286007fbd4a4a013259`。117 個載入的子 DCP 有 116 個 SHA 與 182 版相同。274,314／274,314 條可繞網路全部繞通，四項指定 DRC 的違例為 0。cells／nets 網表匹配為 99.98／99.99%。placed 的 cells／nets／pins 實際重用為 99.98／99.96／99.89%，routed 為 99.98／99.51／96.89%。66 個 BRAM 負載的驅動、LOC、BEL 都與已驗收的 RF 版相同。595,660 個 setup／recovery 端點有 83 個違例，590,169 個 hold／removal 與 183,748 個 pulse 端點全數合格，最小裕量分別是 +0.009／+0.129 ns。[整板與載入身分](../results/ps_board_033_grid_owner_board_001/QA.json) · [實際放置重用](../results/ps_board_033_grid_owner_board_001/work/placed_REUSE.rpt) · [實際繞線重用](../results/ps_board_033_grid_owner_board_001/work/routed_REUSE.rpt) · [66 個 BRAM 腳](../results/ps_board_033_grid_owner_board_001/work/ACTUAL_66.tsv)
+
+兩個 RF CLR 的 10 筆 max／min、UDP 整字的 152 筆關係、SID1 reset 的 52 筆都與 182 版逐欄一致。SSB words 負端點仍為 0，最差 +2.612 ns。987 個有效 XDC 項目的順序、命令與 scope 全部相同。CDC 有三對 CDC-12 更換代表起點，目的腳與規則相同。PFS→DAC 第一個 CLR 由 watchdog sticky bit 3 改列 armed，ordinary-sample 與 UDP release 則由 armed 改列 sticky bit 3。[SID1](../results/ps_board_033_grid_owner_board_001/work/SESSION_RESET_RELATIONS.tsv) · [SSB words](../results/ps_board_033_grid_owner_board_001/work/SSB_WORDS_OPT.rpt) · [CDC 與約束逐列](../results/ps_board_033_grid_owner_board_001/QA.json)
+
+採用此版的主要依據是 DAC 同域 110→42、TNS −45.269→−1.532 ns，以及 ADC 同域 37→6、TNS −1.066→−0.239 ns。ADC→DAC 仍是 12，WNS −0.186、TNS −0.614 ns。也有三組收緊，UDP→DAC 的 TNS 由 −9.065 變為 −9.102 ns，PL1→UDP recovery 由 −2.869 變為 −3.182 ns，UDP→PL1 recovery 由 −1.192 變為 −1.298 ns。RFDC→AGC 的負端點 10→6，最差由 −0.048 變為 −0.147 ns，落在 I[9]。182 版的三段 AGC 繞線仍作為獨立比較參考。[全部 41 個時脈組](../results/ps_board_033_grid_owner_board_001/GROUPS.json) · [64 個 RFDC 輸出端點](../results/ps_board_033_grid_owner_board_001/work/RFDC_AGC.tsv)
+
+固定的 108 個 TX 完成／fault 腳在 182 版全由 `read_count[12]` 限制。新格首與原先的 `begun[9]` 對每一腳均有正裕量，setup 最差 +0.522／+0.153 ns，hold 為 +0.206／+0.774 ns。40 個仍負的固定端點現由同一個 `epoch[38]` 起動。最差是到 `fault_sequence_select[1]/D`，slack −0.129 ns，共 13 個邏輯級，資料延遲 4.096 ns 中邏輯 1.525、連線 2.571 ns。下一個 TX 實驗應在實際 owner 的 arm／epoch 比對和首次 fault 決策處切分，先核對 arm 與 reset 同拍、nonce／epoch 過期、已滿兩格同拍歸還 credit、故障與完成同拍時對外通報的 sequence，再以此 108 腳驗收。[固定來源與逐腳 max／min](../results/ps_board_033_grid_owner_board_001/work/TX_FIXED.tsv) · [最差路徑與時脈展開](../results/ps_board_033_grid_owner_board_001/work/TX_worst_max.rpt) · [實際 owner RTL](../results/ps_generated_board_synth_025/RTL/helix_tx_continuous_owner.sv)
+
+83 個端點已逐一與展開的 STA 比對。12 個出現負裕量的時脈／檢查群各自和正式 TNS 在報告捨入誤差內相符。70 個 setup 分成 DAC 同域 42（40 個 owner、2 個 FIFO BRAM 資料）、ADC 同域 6（全部為 AGC）、ADC→DAC 12、其他跨域 10。另 13 個 recovery 涵蓋 ADC raw release 2、ctrl reset event 1、startup fault PRE 1、request event PRE 1、target release 4、UDP／ordinary release 4。固定 108 腳的負 slack 逐腳加總 −45.251→−1.503 ns，108 個當前 hold 最差 +0.076 ns。14／41 個時脈組有數值或分母變動。[83 個起訖點、共同家族與完整時脈](../results/ps_board_033_grid_route_review_001/QA.json) · [108 腳配對表](../results/ps_board_033_grid_route_review_001/DAC108_PAIRED.tsv) · [每個負端點](../results/ps_board_033_grid_route_review_001/ENDPOINTS.tsv)
+
+本版 ADC／DAC 仍由同一 MMCME4_ADV 輸出，相對波形及時序要求相同。decoder 0／5 經 I0 到同一組 256 個 EN／WE，最差 setup +0.186／+0.301 ns，hold +0.576／+0.487 ns。經 I1 的 setup −0.038／−0.089 ns，負端點分別 4／9，hold +0.685／+0.704 ns。正式 ADC→DAC 的 12 個由 9 個 decoder 5 控制腳及 3 個 decoder 3 資料腳構成。保持這兩類的同步計時，下一個實體比較應針對共用 I1 控制負載，在同 256 腳量 max／min，同時監看 I0 和三個資料腳。[兩支路原始表](../results/ps_board_033_grid_route_review_001/work/COMBINER.tsv) · [實際生成時脈](../results/ps_board_033_grid_route_review_001/work/CLOCK_PROPERTIES.tsv) · [逐項 CDC 變動](../results/ps_board_033_grid_route_review_001/CDC_DIFF.tsv)
+
+在 83 版的獨立 Vivado 記憶體工作階段，沿用四案獨立 reset、四案協調 reset 的結果，只對 ADC fault FF 到 UDP 第一級 D 試套一個來源週期 4.069 ns 的 datapath-only 限制。該腳 max 改為 +3.815 ns，遠端首級 min 從 +1.187 ns 變為 user-ignored，整板 hold 分母 590,169→590,168。第二級 D 的 setup／hold 仍為 +6.167／+0.025 ns。只有 ADC→UDP 一個時脈組改變，CDC-3 增加 datapath-only 註記。2,313 筆 CDC、25 筆 critical 均相同。診斷值是 82／0／0、WNS −2.603、TNS −33.058 ns，新最差是 reset_block 的 peripheral reset 到 stream_manager 的 `vt_single_sync_rx_rst/dff_reg[0]/D`。正式 DCP 仍使用原有效 XDC，計 83／0／0。若將精準首級預算納入原生實作，須在 link／place／route 按同一腳複核實際 coverage 與本地 hold。[首級與本地 max／min、全板對比](../results/ps_board_033_packet_fault_model_001/QA.json) · [試套後的完整首級時脈](../results/ps_board_033_packet_fault_model_001/work/after/FIRST_D_MAX.rpt)
+
+AGC 三條原有實體路徑已在 83 版直接讀回。A[6]、A[8] 各有 5、10 個 PIP 被替換，共同輸出原來 7 個 PIP，現在 5 個。兩個固定輸入經 P[22] 到 I[14] 的 setup／hold 分別為 +0.004／+1.306、+0.028／+1.298 ns。六個負輸出 I[5]、I[7]、I[8]、I[9]、I[12]、I[14] 的逐一完整路徑全部經 **A[13]**。最差經 P[17] 到 I[9]，−0.147 ns，邏輯 2.049 ns、連線 1.816 ns，該端點的最差 hold +0.978 ns。下一個 AGC 候選可直接處理 A[13] 及 P[17] 分支，並以六個終點的 setup／hold、原 A[6]／A[8] 固定路徑和全部 64 個端點驗收。[三組 PIP 與六個輸出逐腳比較](../results/ps_board_033_grid_agc_compare_001/QA.json) · [I[9] 完整時脈路徑](../results/ps_board_033_grid_agc_compare_001/work/I9_max.rpt)
+
+最新審查包包含 196 份逐檔檢查 SHA-256 的本機來源，附選版說明、實際編譯 RTL、候選 diff、有效 XDC、CDC 差異與完整路徑。根目錄的 `decision.json` 可直接定位剩餘三組資料路徑和首級約束的驗收條件。[整板時序審查包](../results/ps_board_033_routed_review_pack_002/HELIX_BOARD_TIMING_REVIEW.zip) · [封包 SHA 與檔案數](../results/ps_board_033_routed_review_pack_002/QA.json)

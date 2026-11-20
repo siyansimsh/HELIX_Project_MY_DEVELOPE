@@ -253,3 +253,7 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-20 兩個 RF CLR 與 AGC 的同版整板結果
 
 目前採用 `4e4f2b81…`，182／0／0，WNS −2.650、TNS −80.970 ns。相對 191 版，117 個原生子 DCP 中只有 PFS 更換，繞通 274,317 條網路。兩級 RF CLR 的 launch recovery／removal 是 +3.435／+0.074 ns，cold guard 是 +3.310／+0.124 ns。實際 TX owner 與雙 bank 的 12 種停鐘情境在原版與候選各自驗得 epoch 1→2、abort 保留原格身分、零殘留輸出。AGC 兩輸入與共用輸出在這個 RF 結構上重現已量測的路由，只有 ADC 同域減少 7 個違例。[目前審查與精確來源](RX_BOARD_TIMING_REVIEW.md) · [完整負端點](../results/ps_board_033_rf_agc_joint_001/ENDPOINTS.tsv) · [可攜審查包](../results/ps_board_033_routed_review_pack_001/HELIX_BOARD_TIMING_REVIEW.zip)
+
+### 2026-11-20 原生 TX 格首整板
+
+採用 `afbc4011…` 版。原生 117 個子 DCP 中只換 TX owner，整板負端點 182→83，含 70 setup、13 recovery；hold／pulse 違例均為 0。WNS −2.650 ns，TNS −80.970→−35.709 ns。固定的 108 個 TX 腳已有 68 個轉正，其餘 40 個均由 epoch[38] 限制。兩個 RF CLR 的 10 筆本地時序、UDP 的 152 筆與 SID1 的 52 筆逐欄保持，SSB words 負端點 0，最差 +2.612 ns。ADC→DAC 仍有同源同步路徑 12 個。RFDC→AGC 負端點 10→6，最差移至 I[9]、−0.147 ns。[整板實作與選版](RX_BOARD_TIMING_REVIEW.md) · [83 個負端點](../results/ps_board_033_grid_route_review_001/ENDPOINTS.tsv) · [同批 027 的格首與完成事件](../results/ps_board_033_grid_owner_trace_001/QA.json)
