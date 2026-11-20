@@ -1,0 +1,105 @@
+# UDP、RF reset 與整板資料路徑審查
+
+目前採用 **182／0／0** 完整繞線版，WNS −2.650 ns、TNS −80.970 ns。兩個 RF CLR 的真實解除、UDP 整字握手與 AGC 聯合路由已在同一份 DCP 驗收。
+
+本次使用 Vivado 2022.2、ZCU208 的完整實作和保存的數位刺激。實驗起點是已繞線的 347／0／0 版，UDP 整字握手版是 191／0／0。下表按 setup 加 recovery、hold 加 removal、pulse 的順序列計數。各候選的輸入 DCP 及完整 SHA 見個別 QA。
+
+| 完整繞線 | setup／hold／pulse 違例 | WNS／TNS（ns） | 可用的證據 |
+|---|---:|---:|---|
+| 347 比較基準 | 347／0／0 | −3.881／−159.891 | 原 BRAM 分流、reset 分支及已知 RFDC 參考 |
+| UDP 整字握手 | 191／0／0 | −3.241／−92.050 | 117 個子 DCP、全板與同版 UDP 數位接收 |
+| 191 上聯合重繞 AGC A[6]、A[8]、共同輸出 | 184／0／0 | −3.241／−90.588 | RFDC 負端點 17→10，保留作資料路徑參考 |
+| 191 的 placed DCP 上分流 DAC completion CE | 210／0／0 | −3.267／−61.114 | 64 個 CE 分成 16／48，保留作局部比較 |
+| 191 上改接既有 emergency 記錄 | 189／2／0 | −2.650／−85.554 | 新增 2 個 removal 違例，最差 −2.630 ns |
+| 117 個子 DCP 重新連結，獨立 RF 停止保持 | 189／0／0 | −2.650／−82.433 | 兩個遠端 recovery 移除，兩個真實本地解除及級間 max／min 合格 |
+| 獨立 RF 停止保持，加上已核對的 AGC 三段路由 | **182／0／0** | **−2.650／−80.970** | 169 setup、13 recovery，僅 ADC 同域比 189 版少 7 個 |
+
+182 版以 189 版 routed DCP 為輸入。先確認三段起始 PIP 集合、兩個 DSP 競爭輸入的 setup／hold 與獨立實驗完全一致，才重繞該三段。新 PIP 又與先前 184 版逐一相同。41 個時脈組中只有 ADC 同域的端點數由 44 降至 37。RFDC→AGC 由 17 降至 10（最差 −0.048 ns）。全部 2,313 筆 CDC、25 筆 critical、有效 XDC 順序與 scope、原 UDP、SID1、RF 本地十項均相同。整板 595,657 個 setup 端點有 182 個失敗，590,166 個 hold 及 183,747 個 pulse 端點均通過，最差 hold／pulse 為 +0.009／+0.129 ns。DCP SHA-256 為 `4e4f2b8179080c964cd8c30f83f6db408dacb74449b98f761f24ae1c3513ef0f`。[完整實體收據](../results/ps_board_033_rf_agc_joint_001/QA.json) · [182 個端點](../results/ps_board_033_rf_agc_joint_001/ENDPOINTS.tsv) · [可攜審查包](../results/ps_board_033_routed_review_pack_001/HELIX_BOARD_TIMING_REVIEW.zip)
+
+| 182 版的正式分類 | 負端點 | 實際來源與終點 |
+|---|---:|---|
+| DAC 同域 setup | 110 | TX `read_count[12]` 到 completion／fault 108 個，FIFO BRAM 讀出 2 個 |
+| ADC 同域 setup | 37 | 本地 data release 21 個、RFDC→AGC 10 個、issued-sequence 6 個 |
+| ADC→DAC setup | 12 | decoder 5 到 BRAM 控制 9 個、decoder 3 到 BRAM 資料 3 個 |
+| 其餘跨時脈 setup | 10 | UDP→DAC 4 個、UDP→ADC 4 個、UDP→PS0 1 個、ADC→UDP 1 個 |
+| recovery | 13 | 各時脈組的 PRE／CLR，來源與時脈已分列 |
+
+[依檢查種類、時脈及起迄分組](../results/ps_board_033_rf_agc_joint_001/FAMILIES.tsv) · [完整展開路徑](../results/ps_board_033_rf_agc_joint_001/work/FAILURES.rpt)
+
+## UDP 驗收
+
+Vivado 載入 117 個子 DCP，較 347 版只有 UDP 不同。新 UDP 子 DCP 為 `f4b175b0…`，雙輸入 FFT 為 `c6d75567…`，頂層為 `81ca3af5…`。191 版繞線 DCP 為 `2747e5db…`，274,320／274,320 條可繞網路完成，黑盒與 routing error 都是 0。[實際載入清單](../results/ps_board_033_udp_coherent_opt_002/LOADED_CHILDREN.json) · [UDP 實際編譯檔](../results/ps_generated_joint_xsim_027/UDP_BINDING.json) · [FFT 實際編譯檔](../results/ps_generated_joint_xsim_027/FFT_BINDING.json)
+
+增量比對命中 99.91% 元件與 99.96% 網路。放置後實際沿用 99.91% 元件、99.84% 網路。繞線後實際沿用 99.91% 元件、99.67% 網路及 98.99% 接腳。舊 BRAM LUT4 真值表及 30／36 負載均已重建。有效 XDC 未帶入原先 3 組 LOC／BEL 與 2 筆指向同一 LUT 的 LOCK_PINS，實際 placed 元件仍位在原位置、原 BEL，reset 的 I0、I1 仍實際接 A4、A3。RX reset 支路保有全部 42 個 PIP。PS reset 網路的 877 個負載相同，1,011 個 PIP 共用，各有 9 個不同。[最終沿用](../results/ps_board_033_udp_coherent_impl_001/work/routed/REUSE.rpt) · [四個元件實際放置](../results/ps_board_033_191_dac_postplace_001/work/ORIGINAL_PHYSICAL_REFERENCES.tsv) · [同腳實體比較](../results/ps_board_033_191_fixed_physical_001/QA.json)
+
+AXI 端保留送出的整個字，req 穿過 3 個目的時脈同步級。當第三級已為 1、目的端舊 req 仍為 0 時，下一個上升緣才一次寫入目的暫存器。最早取樣是在第一個可能接到 req 的上升緣之後再過 3 個完整目的週期，即 3 × 6.400 = 19.200 ns。內部 ACK 取自目的 req 暫存器，經 3 個來源時脈級回傳。送出端等待 ACK 上升、再下降才釋放該字。停鐘會延後取樣。ARP 的六個相位／偏斜案例在復鐘後第四及第五個邊緣分別核對發布前後的完整字。[實作 RTL](../src/helix_isac/transport/rtl/isac_udp_address_word_cdc.v) · [實際 XPM 版本與量測](../results/ps_board_033_191_acceptance_001/QA.json) · [ARP／FCS](../results/ps_board_033_udp_coherent_packets_001/REPORT.md)
+
+64 筆資料 max-delay 都有計時，最差裕量 +18.494 ns。IP、gateway 各 32 個接點，實際 skew 為 0.791、0.630 ns。64 筆跨非同步時脈的資料 min 由 datapath-only 約束排除。req／ack 四個跨入第一級的非同步路徑，其 max、min 在 XPM 範圍內排除。八個同步級間連接各有 setup 與 hold。整個 PS0→UDP setup 群由 64／333 失敗改善為 0／333，WNS 由 −1.413 變為 +9.568 ns。[逐路徑 max／min](../results/ps_board_033_191_acceptance_001/UDP_TIMED_AND_IGNORED.tsv) · [IP skew](../results/ps_board_033_udp_coherent_impl_001/work/routed/BUS_SKEW_ip.rpt) · [gateway skew](../results/ps_board_033_udp_coherent_impl_001/work/routed/BUS_SKEW_gateway.rpt)
+
+正式 CDC 明細由 2,376 變 2,316。移除舊式逐位同步的 64 筆 CDC-3，新增兩個字各自 req／ack 的 4 筆 CDC-3。另有 4 筆 CDC-12 更換代表起點，規則、時脈及目的腳相同，critical 共 28 筆。兩個 XPM 各帶入一筆資料 max-delay、bus-skew 及供應商 CDC-15 waiver，另有四個限定第一同步級的 false path。其他時序命令依 scope 與原順序核對一致。XDC 比對只正規化 waiver 產生時間及 scope 語法。[逐項 CDC 差異](../results/ps_board_033_191_acceptance_001/CDC_DIFF.tsv) · [逐項有效 XDC 差異](../results/ps_board_033_191_acceptance_001/EFFECTIVE_XDC_DIFF.tsv) · [原 DCP 內 XDC 身分](../results/ps_board_033_191_acceptance_001/XDC_MEMBERS.tsv)
+
+027 的 16／16 個步驟均有終態收據。24 個 RXR datagram 組成兩格各 97,440 B，29 個 Ethernet FCS 正確，247,552 個 DAC words 完成比對。同批 raw 由 Host MATLAB 驗得 6／6 CB CRC、2／2 TB CRC 通過，完整 TB 配對到 JPEG 影格 1 與 11，逐 byte 驗得 1,305 與 1,186 B。027 使用保存的 ADC 刺激及較早 PFS 測試包裝，當前 shared-S02 RF reset 另用實際產生的 PFS 包裝驗證。[027 收據](../results/ps_generated_joint_xsim_027/RECEIPT.json) · [同批 Host 解碼](../results/ps_generated_joint_xsim_027_decode_001/REPORT.md)
+
+## 兩個 RF release CLR
+
+191 版的兩個 FDCE 共用同一個 active-high CLR，INIT=0、CE=1、兩級均為 ASYNC_REG。第一級 D=1，第二級 D 接第一級 Q。對 12 個實際 LUT、47 個輸入及 30 個不同來源，按各 LUT 的映射 INIT 建立完整布林函數，再分別固定每個來源為 0 與 1。每種可敏化極性均有一組在原 LUT 真值表重算的見證。以下生命期從 PL 配置 GSR 解除到下次配置 GSR 為止。[逐腳與生命期表](../results/ps_board_033_191_rf_model_001/SOURCE_LIFETIME.tsv) · [布林見證](../results/ps_board_033_191_rf_model_001/COFACTOR_WITNESSES.json) · [兩級 D／CE／CLR](../results/ps_board_033_191_census_001/work/ROOTS.tsv)
+
+| 實際來源 | Q 上升對 CLR 的作用 | 生命期及 STA 處理 |
+|---|---|---|
+| watchdog sticky bits 0–6 | 推向停止 | 依次為 monitor reset、PS reset、request、stale ARM、ARM drop、timeout、heartbeat count overflow。七個 FDRE 都是 INIT0、R=0，各自已證明 Q=1 時 D=1。CE 只影響何時設起 |
+| watchdog armed、兩個 ever-up、TX ctrl／RF owner fault | 可推向停止 | 五個 FDRE 的保持性逐顆驗證。armed 透過已 armed 後關閉 GPIO 輸出的路徑起作用。owner_permit 是 GPIO enable、watchdog permit 與首個 heartbeat 的組合。它沒有獨立暫存器 Q 直接進入這兩個 CLR |
+| watchdog request、provider、兩個 reset event、三個 raw event | 推向停止 | 兩個 FDPE 的 D=Q。其餘五個有 C=CE=0。皆從 INIT0 由 PRE 記住事件 |
+| XPM RF launch 與本地 cold guard 第二級 | 推向解除 | 本地 launch 可重新封鎖，cold guard 在真實 RF 邊緣首次升起。原版 setup／removal 分別為 +0.037／+0.868 與 +0.161／+0.843 ns。第一級至第二級 D 的 setup／hold 為 +3.676／+0.096 ns |
+| PS8 硬體腳、monitor reset 產生器 | 視輸入而定 | O[63]、O[64] 與 FPD ATB IRQ[21] 為正向。O[95] 對應 pl_resetn0，與 monitor resetn 都是反向。TN[31]、TN[32] 反向，TN[63]、TN[64] 在不同輸入組合有兩種極性。PS8 子 DCP 中四個 TN 各經 LUT1 反相才進入 GPIO T。對外部可變來源保留雙向分析 |
+
+硬體真值表的可敏化條件允許其餘來源獨立變化。對 GPIO 與 reset 的具體順序，另以原生 parent 驗證停鐘脈衝、復鐘及首次歸因。未將未觀察的 PS 軟體行為當成不可達證明。[映射 INIT、CE、reset 與各來源](../results/ps_board_033_191_census_001/work/LEAVES.tsv) · [PS8 EDIF 輸出綁定](../results/ps_board_033_191_rf_model_001/PS8_NETLIST_BINDING.json) · [實際 shared-S02 parent](../results/ps_generated_board_synth_033/SHARED_RTL/ps_pl_emergency_route_shared_s02.sv)
+
+bit 1 在 route_028、bit 4 在 route_029 都只做過記憶體內診斷。前者收據記錄正式例外新增 0，後者記錄未寫回 checkpoint。正式 pre-place 腳本當時納入 bits 0、2、3。191 版重新驗證 bits 1、4、5、6 後，只試套各自 Q 下降到兩個 CLR 下降的 setup 例外，每個物件都要求精確命中。480 個邊緣／模式組合中，只有這 8 項從 timed 轉為 user-ignored。其餘 472 筆含全部 240 筆 min 逐欄相同。兩級內的 D 仍有計時。全板仍是 191／0／0，WNS −3.190 ns 移至 provider event。外部來源與本地解除仍各自保留。既有 bit 6 的固定分析上限 3.292 ns、下限 3.900 ns，沒有可同時達到兩個角落的單一資料延遲值。[舊 bit 1](../results/ps_board_028_watchdog_bit1_pfs_001/QA.json) · [舊 bit 4](../results/ps_board_029_bit4_rf_scope_001/REPORT.md) · [bit 6 窗口](../results/ps_board_033_watchdog_windows_001/REPORT.md) · [實際命中腳](../results/ps_board_033_191_rf_scope_001/work/EXACT_MATCHES.tsv) · [例外覆蓋](../results/ps_board_033_191_rf_scope_001/work/COVERAGE.rpt)
+
+RF 試套收據的 CDC 等同性檢查只比較了欄名。重新比對完整列值後，2,316 筆總數、28 個 critical 與其目的腳相同，其中 ordinary-sample、UDP release 的 2 筆 CDC-12 由 bit 3 改列 bit 4。以下逐項檔案為更正結果。[完整欄位更正](../results/ps_board_033_191_acceptance_001/RF_MODEL_CDC_DIFF.tsv)
+
+歷史 DAC XPM 候選處理 DAC 端 owner permit。PFS cold guard→D 候選改動冷啟動條件的位置。此次兩個候選都保留 RF launch XPM、原 cold guard 和最後兩級，差異在 warm stop 的保持位置。共用既有 monitor sticky 記錄的候選，在原生 PFS 包裝的 12 案與基準逐筆相符。對兩個 CLR 的 64 組真值於子網表和整板 ECO 都相同，274,318 條可繞網路全通。它將真實 RF launch recovery 改善至 +1.996 ns，cold guard 至 +2.045 ns。monitor 端 FDPE 的最差 removal 為 −2.630 ns，固定其餘項的資料延遲上限為 1.890 ns、下限為 3.947 ns。保留原 removal 判定，淘汰這個版本。第一次子網表檢查把 STA 的 C 起點誤當 Q。已在保存的子 DCP 以實際驅動 Q 重驗。第一版 ECO 完成正式 STA 後，可選的試套腳本因變數被覆寫而終止。上表採用已完成的原約束 STA。[兩個實際 RTL 的差異](../results/rx_time_tx_bram_preparation_001/BOARD_033_191_RF_RETAINED_001/CANDIDATE.diff) · [原生停鐘功能](../results/ps_board_033_191_rf_retained_001/candidate_sim/stdout) · [完整 removal 報告](../results/ps_board_033_191_rf_retained_route_001/work/raw_clr_min.rpt) · [整板 STA](../results/ps_board_033_191_rf_retained_route_001/work/TIMING.rpt)
+
+### 原生 117 個子 DCP 的 RF 修正
+
+原生 PFS 子 DCP `5333c76a…` 只在 RF 停止分支增加一個 INIT0 FDPE。原 emergency 同時驅動新 FF 的 PRE 和既有監控記錄的 PRE。新 FF 的 C、CE、D 都接地，可在所有時脈停止時設起，Q 會保持至下次 PL 配置。兩個最終 FDCE 都保留在 SLICE_X53Y217。RF launch、cold guard、三個 raw sticky 與新增事件共六個輸入，兩個 CLR 的 64 種組合均已在實際子設計及 routed 網表重算。[實際差異](../results/rx_time_tx_bram_preparation_001/BOARD_033_RF_TERMINAL_001/CANDIDATE.diff) · [映射、極性與驅動來源](../results/ps_board_033_rf_terminal_clean_001/work/TERMINAL_routed.tsv) · [實際位置與時脈](../results/ps_board_033_rf_terminal_clean_001_census_001/work/STOP_SITES.tsv)
+
+手動加入單一 FF 的 ECO 遺留兩條未完整繞線的常數網路。改用獨立目錄重新連結原生 117 個子 DCP，其餘 116 個 SHA 完全相同。此版完整繞通 274,317／274,317 條，黑盒 0，四項指定 DRC 違例 0。網表匹配 cells／nets 均 99.99%。placed 實際沿用 cells／nets／pins 為 99.99／99.98／99.97%，routed 為 99.99／99.65／98.12%。189 個負端點已對帳成 176 setup、13 recovery。UDP 64 條 max-delay 最差仍為 +18.494 ns，兩字 skew 仍為 0.791／0.630 ns，SID1 的 52 筆逐欄一致，SSB words 仍是 0／+2.612 ns。[局部 ECO 的原始路由狀態](../results/ps_board_033_rf_terminal_001/work/ROUTE.rpt) · [117 個實際載入](../results/ps_board_033_rf_terminal_clean_001/LOADED_CHILDREN.json) · [原生 routed 驗收](../results/ps_board_033_rf_terminal_clean_001/QA.json) · [重用明細](../results/ps_board_033_rf_terminal_clean_001/work/routed_REUSE.rpt)
+
+兩個 CLR 各自的 launch recovery／removal 為 +3.435／+0.074 ns，cold guard 為 +3.310／+0.124 ns，兩個本地級之間 D 的 setup／hold 為 +3.676／+0.096 ns。原生繞線 SDF 在 fast 與 slow corner 都列出 terminal PRE 最小高脈寬 275 ps。從該 PRE 已有效設起算，到兩個 CLR 的時序模型傳播為 415–870 ps，到第二級 Q 為 501–1,044 ps。上游最後一個 emergency LUT 輸出至 PRE 的 routed interconnect 另為 152–323 ps。外部物理來源能提供的脈寬仍待量測。[真實解除十項 max／min](../results/ps_board_033_rf_terminal_clean_001/work/LOCAL_RF.tsv) · [SDF 各段、corner、脈寬](../results/ps_board_033_rf_terminal_sdf_001/QA.json) · [實際停止網路](../results/ps_board_033_rf_terminal_clean_001_census_001/work/STOP_INTERCONNECT.tsv)
+
+原本 5 個來源到兩個 RF CLR 的 10 個 setup 限定已失去結構路徑，逐一確認 fan-out、max、min 均無直達。舊 RF owner 約束的 8 個目的縮成仍連通的 6 個，新增的 XDC 文字是縮小後的原命令。有效 XDC 差集為刪 5、加 1 條 `set_false_path`。另 9 條內容及 scope 相同的 XPM 命令改變列序。依實際 `report_exceptions` 還原優先關係，兩版都列出相同的 24 組部分覆寫與 6 筆原有 invalid endpoint。CDC 2,316→2,313，critical 28→25。3 個遠端來源到 RF 第一級 CLR 的 CDC-12 移除，另外 3 個 CDC-12 的代表來源更換，目的腳各自相同。UDP、XPM、其他 fan-in 的 removal 及真正本地解除繼續受檢。[retired 10 對](../results/ps_board_033_rf_terminal_clean_001/work/RETIRED_SCOPES.tsv) · [XDC 逐命令](../results/ps_board_033_route_comparison_001/udp_rf/EFFECTIVE_XDC.tsv) · [覆寫關係與 9 條重排](../results/ps_board_033_rf_constraint_review_001/QA.json) · [CDC 逐列](../results/ps_board_033_route_comparison_001/udp_rf/CDC.tsv)
+
+整板相較 191 版的 43 個時脈組，189 版有 41 組，8 組的報告有差異。PS1→UDP recovery TNS 由 −6.177 改善至 −2.869 ns，仍有 4 個端點。相反方向 UDP→PS1 的 TNS 由 −1.020 變為 −1.192 ns，仍是 2 個端點。274,317 條全通的 189 版 DCP 為 `536c89bf…`。在這個版本上，decoder 0／5 經 I0、I1 的 max／min 分母仍各 256，最差值與 191 版一致。DAC 108 個 owner 端點的兩個固定起點也逐對核過，最差 `read_count[12]`／`begun[9]` 維持 −0.568／−0.079 ns。[時脈組變動](../results/ps_board_033_route_comparison_001/udp_rf/GROUPS.tsv) · [189 個端點、同一組 BRAM 與 DAC 路徑](../results/ps_board_033_rf_terminal_clean_001_census_001/QA.json)
+
+在原生 PFS、實際 DAC stop boundary 上接回同版 TX owner 和雙 bank，對照原版及 RF 保持版各 12 案。每版有 6 格在第 2 個字停止，6 格在完整 12,180 個字已發布、輸出受背壓時停止。每版共 73,092 個字由真正的 buffer 握手接受。恢復 DAC 時脈後，owner epoch 各由 1 轉為 2 一次，abort 保留各自的舊 nonce、epoch 1 與格序號 1，只有部分格設 partial。舊資料輸出、完成事件與 stale rearm 均為 0。首次擴充測試停在部分格的複合期望式。第二份將滿格與部分格拆開，逐一輸出具寬度的 bank、committed、valid 實值，再核對兩版相同的外部行為。[兩版各 12 案與身分](../results/ps_board_033_rf_epoch_002/QA.json) · [故障前與復鐘後的實值](../results/ps_board_033_rf_epoch_002/candidate_sim/stdout)
+
+## 剩餘資料路徑
+
+191 個端點中有 176 個 setup、15 個 recovery，已依 13 個 clock pair／path group 對帳。DAC 同域 110 個，其中 108 個的最差起點從 `begun[9]` 轉為 `read_count[12]`，另 2 個為 FIFO BRAM 讀出。固定這兩個起點分別對同一批終點量測，`begun[9]` 每個 setup 改善 0.303–0.431 ns，`read_count[12]` 每個退步 0.175–0.304 ns。ADC 同域 44 個分為本地 data-release 21 個、RFDC→AGC 17 個、issued-sequence 6 個。SSB words 的目標仍為 0 個違例，最差 +2.612 ns。[全部 191 個端點](../results/ps_board_033_191_acceptance_001/ALL_191.tsv) · [每個起點及共同終點群](../results/ps_board_033_191_acceptance_001/FAMILIES.tsv) · [444 筆固定對比較](../results/ps_board_033_191_fixed_physical_001/EXACT_PAIRS.tsv)
+
+ADC 與 DAC 同由 MTS 的 MMCME4_ADV CLKOUT1、CLKOUT0 產生，主時脈相同，週期 4.069 ns、上升相位 0.000 ns、下降緣 2.034 ns。維持同步 STA。兩個 decoder 均經 combiner I0、I1 測至相同 256 個 BRAM EN／WE 腳。decoder 0／5 經 I0 的最差 setup 為 +0.186／+0.301 ns。經 I1 為 −0.038／−0.089 ns，各有 4／9 個負端點。四種路徑的最差 hold 依序至少 +0.487 ns。全組正式負端點為 12，其中 9 個由 decoder 5 到控制腳、3 個由 decoder 3 到資料腳。下一個受控候選應處理 I1 的共用路徑，同時追蹤這兩類終點及 I0。[實際生成時脈](../results/ps_board_033_191_census_001/work/CLOCK_PROPERTIES.tsv) · [相同 BRAM 比較](../results/ps_board_033_191_census_001/work/COMBINER.tsv) · [完整時脈展開](../results/ps_board_033_191_census_001/work/decoder5_I1_max.rpt)
+
+目前沿用串流與 FIFO 邊界。若需在 valid／ready 路徑加暫存級，每筆 pending 資料應保存 data、valid、TLAST、格與 epoch 身分、fault。只有在目的 FIFO 的寫入握手才計入 accepted。必須核對滿載的拒收、缺格的身分與 fault、reset 清除的 pending／FIFO 數、已輸出順序及每格唯一完成事件。既有實測分母為上游交付 66,216、FIFO 接受 65,652、輸出 65,620、reset 清除 32。[既有受控緩衝邊界](RX_SID1_SSB_BOARD_TIMING.md)
+
+DAC 的 108 條路徑共有 `grid_release`，105 條經一段 0.383 ns 的共用連線，64 條終於相同 completion CE。post-place 對這 64 個 CE 的同步 LUT 做單點受控分流，逐個驗證 LUT 真值與輸入，實際分成 16／48。放置階段全板 283／48 改為 283／5。繞線後雖然目標的 read_count、begun 固定 setup 最差為 −0.083、−0.104 ns，整板仍由 191 增為 210，WNS 亦退步。下一步優先檢討真正的 buffer acceptance 與 completion／fault 提交邊界，使一次交易的格身分、完成及錯誤決策一起登錄。[post-place 候選](../results/ps_board_033_191_dac_postplace_001/QA.json) · [代表完整路徑](../results/ps_board_033_191_fixed_physical_001/work/candidate/DAC_FIXED_max.rpt)
+
+AGC 三段聯合候選將 A[6] 的延遲預算縮短 92 ps，使它接近已量測的 A[8] 輸入。兩者與共同 P[22]→LUT 一起解繞、設限、重繞。兩條輸入的實際 PIP 改變，共同輸出的 7 個 PIP 保持相同。固定 setup 由 −0.073／+0.018 改為 +0.061／+0.100 ns，hold 由 +1.354／+1.316 變為 +1.285／+1.274 ns。43 個時脈組只有 ADC 同域有變動，44→37 個違例。全板 CDC 逐列相同。若需處理餘下 10 個 RFDC 負端點，先按 DSP 輸入與共同暫存終點重分群，保留此組已量測的輸入路由。[四筆 setup／hold 與全板比較](../results/ps_board_033_191_agc_three_001/QA.json) · [43 個時脈組](../results/ps_board_033_191_agc_three_001/GROUPS.json)
+
+### DAC 與 AGC 候選如何取捨
+
+DAC completion CE 分流後，DAC 同域由 110 降至 85 個負端點，TNS −45.269→−10.228 ns。ADC→DAC 卻由 12 增至 57，TNS −0.614→−3.686 ns，ADC 同域由 44 降至 43。共有 11 個時脈組的數字變動，CDC、有效 XDC 及 SID1 的 52 筆關係相同。AGC 三段版的 184 個負端點已對帳為 169 setup、15 recovery，I[6] 在 191／184 兩版由 −0.118 改善至 −0.014 ns。其餘 42 個時脈組逐項相同。[DAC 逐組與約束](../results/ps_board_033_route_comparison_001/udp_dac/QA.json) · [AGC 逐組與約束](../results/ps_board_033_route_comparison_001/udp_agc/QA.json) · [184 個端點與完整時脈路徑](../results/ps_board_033_191_agc_three_001_census_001/QA.json)
+
+共用 monitor sticky 的 RF 候選保留了 28 個 critical 中的 25 個，3 筆 CDC-12 消失、出現 1 筆 CDC-10，加總為 26。另有 24 筆 CDC-3 更換明細，原報告與新報告的起點、終點及說明逐列保存。此版有 2 個負 removal，已淘汰。[CDC 逐項差異](../results/ps_board_033_route_comparison_001/udp_retained/CDC.tsv) · [四個變動時脈組](../results/ps_board_033_route_comparison_001/udp_retained/GROUPS.tsv)
+
+### 在實際讀出邊緣記住格首
+
+`helix_tx_owner_mount` 內的雙 bank 緩衝在 `m_valid && m_ready` 且 `read_count==0` 時發出 `grid_release`。owner 在同一拍判斷 release、CP、DAC 完成與 first fault。候選在同步 BRAM 載入輸出字、選擇 bank 的同一拍記錄它是否為格首。背壓期間與資料一起保持，只有該字實際被接收時才發出 release。reset 清除標記與 valid，既有 published／sticky fault 邏輯隔離殘留資料。[實際編譯的雙 bank RTL](../results/ps_generated_board_synth_025/RTL/tx_continuous_grid_buffer.sv) · [同一版 owner 對完成與 fault 的判斷](../results/ps_generated_board_synth_025/RTL/helix_tx_continuous_owner.sv) · [候選差異](../results/rx_time_tx_bram_preparation_001/BOARD_033_GRID_HEAD_001/CANDIDATE.diff)
+
+實際子 DCP 的 SHA `1b2d8949…` 可追至 025 的原生合成。033 保存的雙 bank RTL 與 025 真正編譯的輸入均為 `637f82f2…`。這組 RTL 的 16 案 XSim 在 718,132 個雙側時脈邊緣核對 10 個輸出，包含兩個整格滿載、背壓、TLAST 錯誤、部分格逾時、reset 後清除與故障注入。格長 12,180 的六格測得 73,080 個輸入與輸出、6 次 commit、6 次 release。獨立合成中，`grid_release` 的 14 個 `read_count` 起點已換成一個格首 FF，兩版均為 44 個 RAMB primitive。4.069 ns OOC 下輸出 setup +3.170→+3.706 ns，hold +0.155→+0.141 ns。這些值適用於獨立模組。[原始合成記錄](../results/ps_generated_board_synth_025/INPUT/HELIX/HELIX.runs/design_1_helix_tx_owner_0_0_synth_1/runme.log) · [16 案、兩份網表與同腳完整 STA](../results/ps_board_033_grid_head_001/QA.json)
+
+整板比較時需固定 108 個 owner 終點，對帳 `read_count`、`begun`、新格首及同一批完成 CE／fault 腳的 max、min、群內 TNS 與負端點。ADC→DAC 分開追蹤 decoder 0／5 經 I0／I1 的 256 個 EN／WE，及 decoder 3 的資料腳。對 191 版最差 I1，decoder 0 的 3.582 ns 資料延遲中連線占 3.128 ns，decoder 5 的 3.634 ns 中連線占 3.100 ns，兩者來源與目的的時脈相移皆為 0.305 ns。這提供了先保留同步 STA、共同評估 I1 兩側連線與控制負載的依據。[decoder 0 完整時脈路徑](../results/ps_board_033_191_census_001/work/decoder0_I1_max.rpt) · [decoder 5 完整時脈路徑](../results/ps_board_033_191_census_001/work/decoder5_I1_max.rpt) · [RX 兩條 lane 與實際 FIFO 接受點](../results/ps_board_033_rx_buffer_native_review_001/REPORT.md)
+
+已把格首候選放回產生實際 TX 子 DCP 的 module-reference 配方。新子 DCP `2c7e5d35…` 與原版的 1,036 個接腳與方向、2 個 RAMB18E2、64 個 RAMB36E2、唯一待整板連結的 FFT converter 及子 DCP 內的 XDC 位元組都相同。在實際 owner 階層，`grid_release` 的 14 個計數器起點確實換成一個格首 FF。首次查詢將 net 物件傳給需要 pin 的 Tcl 參數。已對保存的兩份子 DCP 直接查 leaf driver 並取得完整結果。[原生 TX 子 DCP 與核對結果](../results/ps_board_033_grid_native_review_001/QA.json) · [實際候選起點](../results/ps_board_033_grid_native_review_001/work/candidate_starts.tsv)
+
+189 版整板最差端點現為 ADC packetizer 的 `latched_fault_reg` 到 UDP `issue_fault_udp_reg[0]/D`。實際 setup 要求 0.003 ns、WNS −2.650 ns、邏輯級 0、資料 0.279 ns。CDC 報告辨識為兩級 ASYNC_REG 的 CDC-3。ADC 與 UDP 的 clock-interaction 為 `No Common Clock`。前述 ADC／DAC 仍同源。packetizer 可在 reset 清除 fault，UDP 的兩級則受 session reset 控制。下一個模型核對應以故障保持、兩種 reset 先後與目的端觀察為主，量兩級間 max／min，再決定第一級是否適用單一精準的資料延遲約束。這個假說未寫入 XDC。[來源 VHDL](../results/ps_generated_board_synth_033/INPUT/fpga/IP_REPO/packetizer_sid1_1_0/src/packetizer_top_sid1.vhd) · [目的端兩級 RTL](../results/ps_generated_board_synth_033/SID1_RTL/sid1_udp_board_aggregate.sv) · [逐端點報告](../results/ps_board_033_rf_terminal_clean_001_census_001/ENDPOINTS.tsv) · [時脈互動](../results/ps_board_033_udp_coherent_impl_001/work/routed/CLOCK_INTERACTION.rpt)

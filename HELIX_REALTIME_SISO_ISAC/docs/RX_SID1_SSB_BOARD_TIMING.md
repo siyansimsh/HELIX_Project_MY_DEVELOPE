@@ -225,3 +225,31 @@ SSB words 原有的 1,694 個違例降為 0，最差 +2.612 ns。歷史 RFDC→A
 | critical CDC | 28 | 28 |
 
 兩個字各有 19.200 ns 的資料最大延遲與 bus-skew 約束，64 筆資料最大延遲最差裕量 +18.963 ns。SID1 的 52 筆檢查與 RFDC→AGC 的 64 筆逐欄相同，SSB words 零違例、最差 +3.095 ns。43 個時脈組中有 3 個改變。4 筆 critical CDC 的報告來源變動，對應目的腳相同。347／0 仍是已量測的繞線基準。[整板佈局前結果](../results/ps_board_033_udp_coherent_opt_002/REPORT.md) · [43 個時脈組](../results/ps_board_033_udp_coherent_opt_002/GROUPS.json)
+
+## UDP 整字握手的完整繞線
+
+將原有 BRAM 寫入 LUT4 的真值表與 30／36 負載分流重建在候選網表，66 個負載在兩個實際繞線檔均由預期驅動供應。以 347／0 的實體 DCP 作參考，Vivado 比對到 99.91% 元件、99.96% 網路。預設增量門檻會因參考檔記錄的 −3.910 ns 跳過沿用，實作改用明確的增量參考。路由器在高沿用模式採用 Default，記錄的最佳化目標為 −3.910 ns。正式 STA 使用原來的時脈和跨域約束。[實際匹配報告](../results/ps_board_033_udp_coherent_reuse_002/work/REUSE.rpt) · [路由記錄](../results/ps_board_033_udp_coherent_impl_001/routed/stdout)
+
+| 完整繞線 | 原 UDP | 整字握手 UDP |
+|---|---:|---:|
+| setup／recovery 違例 | 347 | 191 |
+| WNS／TNS（ns） | −3.881／−159.891 | −3.241／−92.050 |
+| hold／pulse 違例 | 0／0 | 0／0 |
+| 設定域至 UDP，333 個 setup 端點 | 64 個違例 | 0 個違例 |
+| SID1 本地 recovery／removal（ns） | +3.202／+0.242 | +3.202／+0.242 |
+| SSB words 負端點／最差 ns | 0／+2.612 | 0／+2.612 |
+| RFDC→AGC 負端點／64／最差 ns | 12／64／−0.078 | 17／64／−0.151 |
+| DAC 同域違例／WNS／TNS（ns） | 110／−0.428／−29.419 | 110／−0.568／−45.269 |
+| critical CDC | 28 | 28 |
+
+候選 `2747e5db…` 的 274,320 條可繞網路全數繞通，黑盒 0。64 筆字資料的最大延遲最差裕量 +18.494 ns，IP 與 gateway 的實際 bus skew 分別為 0.791 與 0.630 ns，各有 32 個端點、預算均為 19.200 ns。SID1 的 52 筆逐欄相同。全板最差 recovery 現在來自 watchdog bit 4 到 RF release 的兩個 CLR。43 個時脈組中 16 個報告有變動，4 筆 critical CDC 換了報告來源，目的腳相同。[完整繞線與固定腳](../results/ps_board_033_udp_coherent_impl_001/REPORT.md) · [全部時脈組](../results/ps_board_033_udp_coherent_impl_001/ROUTED_GROUPS.json)
+
+RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −0.029 ns，在新繞線為 −0.118 ns。後兩版的邏輯延遲均為 2.010 ns、clock skew 均為 −0.313 ns，連線延遲從 1.741 增至 1.830 ns。兩份 DCP 都保留供後續比較。[347／0 原始路徑](../results/ps_board_033_rfdc_agc_branch_002/work/candidate/RFDC_AGC_DETAIL.rpt) · [191／0 原始路徑](../results/ps_board_033_udp_coherent_impl_001/work/routed/RFDC_AGC_DETAIL.rpt)
+
+### 2026-11-20 UDP 同批驗收與 RF reset 分類
+
+在 191／0／0 版核對了全部 191 個端點、兩個 RF CLR 的 30 個來源、兩個 decoder 的 256 個共同 BRAM 腳及 347／191 的實際 XDC／實體沿用。027 收回兩格各 97,440 B，Host 解碼得到 6／6 CB、2／2 TB CRC 與兩張完整匹配的 JPEG。AGC 同時調整兩個競爭輸入與共同輸出，全板改為 184／0／0，WNS −3.241、TNS −90.588 ns。DAC CE 的 post-place 分流與 RF 共用 sticky 記錄分別保留為有局部改善及有 removal 違例的比較版。[本輪審查、實際 RTL、有效 XDC 與完整時脈路徑](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-20 兩個 RF CLR 與 AGC 的同版整板結果
+
+目前採用 `4e4f2b81…`，182／0／0，WNS −2.650、TNS −80.970 ns。相對 191 版，117 個原生子 DCP 中只有 PFS 更換，繞通 274,317 條網路。兩級 RF CLR 的 launch recovery／removal 是 +3.435／+0.074 ns，cold guard 是 +3.310／+0.124 ns。實際 TX owner 與雙 bank 的 12 種停鐘情境在原版與候選各自驗得 epoch 1→2、abort 保留原格身分、零殘留輸出。AGC 兩輸入與共用輸出在這個 RF 結構上重現已量測的路由，只有 ADC 同域減少 7 個違例。[目前審查與精確來源](RX_BOARD_TIMING_REVIEW.md) · [完整負端點](../results/ps_board_033_rf_agc_joint_001/ENDPOINTS.tsv) · [可攜審查包](../results/ps_board_033_routed_review_pack_001/HELIX_BOARD_TIMING_REVIEW.zip)
