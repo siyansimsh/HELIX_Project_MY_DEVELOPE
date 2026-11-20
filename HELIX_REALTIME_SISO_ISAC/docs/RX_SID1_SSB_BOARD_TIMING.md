@@ -1,0 +1,30 @@
+# SID1、SSB 與 RXR 的整板時序基準
+
+這份紀錄對應 2026-11-20 的 Vivado 2022.2 整板繞線。DCP SHA-256 為 `6c65f581f15e656fc88d3609c0bf4794a17230cd2078ee64e5178aa355da123d`。DCP、原始 timing reports 和量測收據均位於本機 `/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/`。[實際整板 DCP](../results/ps_board_033_sid1_reset_ssb_routed_001/design_1_board_routed.dcp) · [整板量測](../results/ps_board_033_sid1_reset_ssb_routed_001/REPORT.md)
+
+| 已連結的子 DCP | SHA-256 |
+|---|---|
+| SID1 遠端 reset | `e10ccc6d84a6cefe364ba1af0822714344da222a1d8fb7ef0b91cd8ceb8fa935` |
+| SSB 預解碼與 reset | `384742a9035206cf558b4939cfb093764295887653522edd3f90495faae63166` |
+| RXR | `81ed0176ff30b2d134ff1d84f7846836bf8e0307d97085c2370d1ab5fb34565e` |
+| FFT | `95296a342c40a7fa53e2d2297623c7198819d4672e8c2222e47d0539cbd4eab1` |
+
+274,252 條網路全部繞通，21 個時脈、44 個 timing groups。SID1 的 156 個固定 setup 端點、SSB words 與 RFDC→AGC 的 64 個固定端點，最差裕量分別為 +0.398、+2.933、+0.400 ns。SID1 的 8 個本地 CLR recovery／removal 最差 +3.586／+0.140 ns。整板仍有 1,205 個 setup／recovery 違例，WNS −3.278 ns、TNS −221.611 ns，hold／pulse-width 違例均為 0。這份 DCP 的驗收層級為離線整板實作。[實際 117 個連結](../results/ps_board_033_sid1_reset_ssb_opt_review_001/QA.json) · [逐時脈結果、CDC 與路徑](../results/ps_board_033_sid1_reset_ssb_routed_001/QA.json)
+
+## ADC 違例的共同路徑
+
+固定同一個 TLAST 起點與 940 個 RXR 終點時，歷史 route_031 有 7 個負裕量，現版放置時為 0、繞線後為 940。最差為 −0.349 ns。14 個代表路徑中，SSB `input_fault` 到 FFT `source_faults[28]` 的共同路段由放置到繞線均增加 0.191 ns，邏輯延遲增加 0.208 ns，連線延遲減少 0.017 ns。[固定 940 個端點](../results/ps_board_033_tlast_routed_scope_001/REPORT.md) · [三個實體區段](../results/ps_board_033_tlast_segments_001/REPORT.md)
+
+在 DCP 副本暫時遮蔽單一 TLAST setup 分支後，932 個終點改由 `held_keep[3]` 起算，全部以相同裕量經過上述 SSB→FFT 共用路段。暫時遮蔽所有經過這個共用路段的 setup 路徑後，2 個終點仍由獨立 OFDM counter bit 11 起算，最差 −0.138 ns。這項量測用來決定應同時查哪些起點，正式 DCP 中仍檢查這些功能路徑。[單一起點的替代路徑](../results/ps_board_033_tlast_alternatives_001/REPORT.md) · [全 ADC 起點的替代路徑](../results/ps_board_033_fft_shared_alternatives_001/REPORT.md)
+
+## FFT 候選的驗收條件
+
+只簡化 SSB lane skew 時，實際相關的 lane 0 輸入延遲增加 0.012 ns。FFT 的一般組合邏輯候選只縮短目標 0.027 ns，admission 卻增加 0.423 ns。使用單顆 LUT3 處理最後一級後，SSB 共用 fault 的 OOC 延遲由 0.773 降至 0.053 ns，admission 也由 0.323 降至 0.112 ns。另一方面，FFT sc[3] 與 RF reset 到 bit 28 分別增加 0.208 及 0.414 ns。單 LUT 候選的原生子 DCP SHA-256 為 `130d184324953dce785e9d84712231969dd1307a901784fe930fb15e48e9020d`。[SSB 局部比較](../results/ps_board_033_tlast_ssb_skew_ooc_001/REPORT.md) · [FFT 邏輯比較](../results/ps_board_033_fft_fault28_ooc_003/REPORT.md) · [單 LUT 功能與時序](../results/ps_board_033_fft_fault28_lut_ooc_001/REPORT.md) · [原生子 DCP](../results/ps_board_033_fft_fault28_native_001/REPORT.md)
+
+把這顆 FFT 與原來 116 個子 DCP 重新連結後，940 個固定終點中，穿過 SSB input_fault 與 FFT bit 28 的違例由 939 降至 0，最差 +0.137 ns。開放全部同域起點與路徑後，940 點全數違例，最差 −0.931 ns。全板同階段 opt 的 setup 違例由 1,939 增至 2,140，TNS 由 −597.257 降至 −1,317.339 ns；增加的 201 個違例均在 ADC 域。單 LUT 候選停在 opt，實作基準保留前述已繞線 DCP。[同階段整板與替代路徑](../results/ps_board_033_fft_fault28_board_opt_001/REPORT.md)
+
+逐點指定 FFT `window_source → source_faults[28]` 後，原網表經這個分支已有 926 個負裕量，但它在這 940 點上從未成為最差路徑。候選網表則有 940/940 個最差結果直接重現於此分支。OFDM counter bits 3、11 的違例走另一條路，後續須分開驗收。[window、reset、held_keep、FCG1 及兩個 counter 的精確比較](../results/ps_board_033_fft_window_scope_review_001/REPORT.md)
+
+## 已繞線版本的數位資料驗收
+
+選入已繞線版本的 RXR 和 SSB 已通過含 FCG1、FFT、MAC 的兩格 XSim。每格 97,440 B 的回收 payload 與參考逐 byte 一致。24 個 RXR datagram、29 個乙太網路 FCS、247,552 個連續 TX DAC words 通過，最後 TERM 早於 STOP bank 402 拍。SID1 正向完成事件及四個停鐘 fault 案例分開驗收。以上來自保存的 ADC 刺激與數位模擬；即時 RF 收發、PHY payload CRC、影像播放與實測慢時間仍須實板證據。[所選 RXR／SSB 的兩格 XSim](../results/ps_generated_joint_xsim_023/REPORT.md) · [SID1 原生模型](../results/ps_board_033_sid1_reset_native_joined_001/REPORT.md) · [停鐘與 reset](../results/ps_board_033_sid1_packetizer_fault_003/REPORT.md)
