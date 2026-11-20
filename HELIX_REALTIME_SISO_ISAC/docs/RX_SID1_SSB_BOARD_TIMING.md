@@ -279,3 +279,9 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-21 雙 bank 描述器及 193 個違例的實體參考
 
 第二版 TX 描述器與 311 manager 通過同批兩格、停鐘及故障同拍測試。原生 107 個動態固定腳最差 setup +0.320 ns，另一個 CE 接常數，實際 D 腳也通過。另在合成後的 44 顆 RAMB36 檢查 48,720 個字，全深度逐字相符。311 網表的兩段實體改線使 ADC→DAC 從 169 降至 51／2,392，全板從 311 降至 193，保留原 XDC 和全部 hold／pulse 檢查。[原生 TX 驗證](../results/ps_board_068_descriptor_map_001/QA.json) · [193 routed 審查](../results/BOARD_311_SHARED_BRANCH_QUERY_001/QA.json) · [時序審查與候選比較](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 以同拍停止驗收雙 bank 聯合版
+
+002 與 311 manager 的聯合網表 placement 完成，94 setup、18 recovery、60 hold、零 pulse。107 個 TX 動態固定腳的 setup／hold 均通過；另有 56 個 DAC 同域 hold。閉環以 CP fault 中斷正在讀取的 bank 時，下一拍仍交付一個 grid 字與一個 DAC 字，002 因此停止完整 route。[整板放置](../results/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_001/QA.json) · [實際資料及故障窗口](../results/ps_board_068_descriptor_fault_fence_002/QA.json)
+
+003 改在 fault 採樣同拍鎖住原 RF retained FF。193 參考 routed 的中央停止線通往 64 個硬 RFDC 資料腳，source／FABRIC_CLK 和庫模型算得下一拍可用 4.438～4.492 ns，省略未知反相 arc 的已知段仍 64／64 超過窗口。004 保留中央停止，並以同一 FF 就地隔離資料、握手和 axis_resetn。004 的原生合成固定 107 個腳最小 +0.600／+0.077 ns，實際停止 Q 對 64／64 個 DAC 資料腳有直接組合路徑。66 顆原語的 48,720 個字進出吻合。003／004 各自以真實 PFS、311 manager 與 TX mount 在同一 epoch 完成 027 兩格，RX-only 短停後有 17 個舊字被隔離，終端 ATB 復鐘後 275 個 DAC 邊緣零新增 grid／DAC／完成。[193 真實取樣窗口](../results/ps_board_193_tx_capture_aperture_001/APERTURE_CLASSIFICATION.json) · [004 真 PFS 數位聯測](../results/ps_board_068_descriptor_004_pfs_session_002/QA.json) · [004 原生映射](../results/ps_board_068_descriptor_native_004/QA.json) · [原生 RAM 實測](../results/ps_board_068_descriptor_ram_004/QA.json)
