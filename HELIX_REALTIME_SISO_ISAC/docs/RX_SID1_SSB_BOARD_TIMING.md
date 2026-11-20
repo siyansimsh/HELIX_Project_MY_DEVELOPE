@@ -74,3 +74,15 @@ RFDC→AGC 的 64 點由全數通過改為 17 點負裕量，最差 −0.182 ns�
 在同一個 BRAM WEA[2] 腳上，原候選的 decoder 5／0 setup 裕量分別是 −0.645／−0.638 ns，原本只差 0.007 ns。移位後分別是 −0.457／−0.547 ns，兩路仍然超時。固定 aresetn_q_reg 到 wr_en_reg，原候選的 hold 為 +0.196 ns，原位置重繞後為 −0.163 ns，移位後為 −0.084 ns。三版的 clock skew 都是 +0.756 ns，資料連線延遲依序為 1.043、0.684、0.771 ns。移位後這對腳的 setup 仍有 +2.545 ns。[三份網表、42 筆同起迄腳量測](../results/ps_board_033_rx_valid_fixed_pins_001/REPORT.md)
 
 移位版的兩路 decoder 在 FIFO 輸入閘後共用三段資料連線，延遲分別為 0.354、0.345、0.895 ns。送入 wr_en_reg/D 的 hold 路徑最後一段則是單負載的 wr_en_i_1_n_0，延遲 0.030 ns。後續以具有 0 個 hold 違例的雙輸入 FFT 版本作比較基準，同時驗收兩路 decoder 的 setup 與本地寫入允許的 hold。部署門檻仍待整板時序及實體驗收。[decoder 0 到 BRAM](../results/ps_board_033_rx_valid_fixed_pins_001/work/move/decoder0_via_gate_max.rpt) · [本地 reset 到寫入允許](../results/ps_board_033_rx_valid_fixed_pins_001/work/move/write_enable_direct_min.rpt)
+
+## 本地寫入允許的 hold 與 BRAM setup
+
+從上一個 775 setup／1 hold 違例的副本起步，只將 `wr_en_i_1` 移至相鄰 slice，固定 `wr_en_reg`、LUT 邏輯與其七個接腳。本地 reset 到寫入允許的 hold 由 −0.084 增至 +0.411 ns，setup 由 +2.545 降至 +1.650 ns。繞通 274,216／274,216 條網路，整板 setup 違例為 774，WNS／TNS 為 −2.874／−230.944 ns。全板 hold 與 pulse-width 違例都是 0，最差分別為 +0.009 與 +0.129 ns。此版 DCP 的 SHA-256 為 `73cd4d8b5537a9eb5e8cd5e79a82308b1ebbca2ef64ec2791d5a10a29596d9c8`。[固定腳、整板報告與收據](../results/ps_board_033_rx_wr_en_hold_001/REPORT.md)
+
+本輪 43 個時序組別只有 ADC→DAC 組改變，該組仍有 242 個 setup 違例。SID1 的 156 點皆通過，最差 +0.108 ns，8 個本地 CLR 的 recovery／removal 最差 +3.202／+0.242 ns。SSB words 路徑有 0 個負裕量，最差 +2.612 ns。RFDC→AGC 仍有 17／64 點超時，最差 −0.182 ns。21 個時脈及 28 筆 critical CDC 身分相同。全板最差 recovery 從 watchdog `sticky_faults_reg[5]` 到兩個 RF release CLR。[逐時脈與固定端點](../results/ps_board_033_rx_wr_en_hold_001/QA.json) · [全板正式 STA](../results/ps_board_033_rx_wr_en_hold_001/work/candidate/TIMING_ROUTE.rpt)
+
+在 hold 調整前固定 64 個 BRAM site 的 256 個腳，分別從 decoder 0 與 5 量測。512 條路徑中，每一對在 FIFO 輸入閘後都使用同一組網路與負載，逐段延遲也相同。兩個來源各有 240／199 個負裕量，199 點兩者皆超時。共用寫入允許 net 的扇出為 66，至不同下游 LUT 的延遲為 0.245 至 0.792 ns。最後 32 條 net 各扇出 8，至 BRAM 的延遲為 0.203 至 0.946 ns。修正 hold 後，這 256 點的最差 setup 各改善 0.004 至 0.005 ns，仍有 239 個負裕量。[256 對來源與負載](../results/ps_board_033_rx_bram_suffix_001/REPORT.md)
+
+## 同版兩格的 Host 解碼
+
+Host MATLAB 直接讀取原生 FFT 聯測 `_025` 產生的兩格接收資料，每格 97,440 bytes。6 個 CB 與 2 個 TB 的 CRC 餘數均為 0。完成解碼後，以每格的完整 2,688-byte TB 核對 TX 身分，重建影格 1（1,305 bytes）與 11（1,186 bytes），JPEG 均逐位元組吻合。這批 ADC 刺激來自保存資料。實板接收、取樣時間與相位仍待量測。[本次解碼與影格收據](../results/ps_generated_joint_xsim_025_decode_001/REPORT.md)
