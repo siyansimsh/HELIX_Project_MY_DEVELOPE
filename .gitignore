@@ -138,3 +138,15 @@ __pycache__/
 /tools/helix_mp4_file_demo/deps/
 /tools/helix_mp4_file_demo/*.deb
 /research/HELIX_TX_TIMESTAMP_QUALIFICATION_20261105_001/udp_tx_timestamp_loopback
+
+# Generated Vivado checkpoints, reports, ILA captures and NumPy dumps in research trees.
+/research/**/*.dcp
+/research/**/*.rpt
+/research/**/*.ila
+/research/**/*.npz
+# Generated/vendor VHDL copies only; hand-written research .vhd (src/, rtl/, tb/, candidate_*/) stays trackable.
+/research/**/*.gen/**/*.vhd
+/research/**/ip_generated/**/*.vhd
+/research/**/generated/**/*.vhd
+/research/**/ip/**/*.vhd
+/research/**/*_rfs.vhd
