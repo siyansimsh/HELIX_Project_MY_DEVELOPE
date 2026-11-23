@@ -107,6 +107,12 @@ def create_server(pipeline, bind, port, credentials, *, cert=None, key=None, all
                 return
             if route == '/api/status' and self.auth('viewer'):
                 self.answer(pipeline.snapshot())
+            elif route == '/api/sensing/rd' and self.auth('viewer'):
+                result = pipeline.range_doppler(urlsplit(self.path).query)
+                if result is None:
+                    self.answer(dict(error='sensing window expired or changed'), 409)
+                else:
+                    self.answer(result)
             elif route == '/api/rx.jpg' and self.auth('viewer'):
                 with pipeline.lock:
                     data, frame = pipeline.frame_bytes, pipeline.frame
@@ -116,7 +122,7 @@ def create_server(pipeline, bind, port, credentials, *, cert=None, key=None, all
                     self.answer(dict(error='received frame identity changed'), 409)
                 else:
                     self.send(data, 'image/jpeg')
-            elif route not in ('/api/status', '/api/rx.jpg'):
+            elif route not in ('/api/status', '/api/rx.jpg', '/api/sensing/rd'):
                 self.answer(dict(error='not found'), 404)
 
         def do_POST(self):

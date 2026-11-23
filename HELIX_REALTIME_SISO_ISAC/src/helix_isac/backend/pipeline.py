@@ -10,9 +10,10 @@ import threading
 import time
 import numpy as np
 from ..capture.replay import SavedObservation
-from ..capture.contracts import HOST_MODES, SAVED_RF, SYNTHETIC_UDP
+from ..capture.contracts import DASHBOARD_MODES, SAVED_RF
 from ..communication.camera import CameraIngress
 from ..communication.frames import binding_digest
+from ..sensing.sliding_range_doppler import SlidingRangeDoppler
 from ..storage import atomic_json
 from ..transport.queues import LatestQueue
 
@@ -24,8 +25,8 @@ class Event:
 
 
 class Pipeline:
-    def __init__(self, root: Path, session_id: str, *, stale_s=3.0, mode=SAVED_RF):
-        if mode not in HOST_MODES:
+    def __init__(self, root: Path, session_id: str, *, stale_s=3.0, mode=SAVED_RF, sensing_review=None):
+        if mode not in DASHBOARD_MODES:
             raise ValueError('pipeline requires an explicit supported Host source kind')
         self.mode = mode
         self.root, self.session_id, self.stale_ns = root, session_id, int(stale_s * 1e9)
@@ -40,6 +41,11 @@ class Pipeline:
         self.frame = self.rf_view = None
         self.sensing = dict(status='UNQUALIFIED', doppler_hz=None,
                             reasons=['RF slow-time sampling and phase epoch unavailable'])
+        self.sensing_review = sensing_review
+        self.rd = SlidingRangeDoppler() if sensing_review else None
+        self.rd_map = None
+        self.rd_updates = 0
+        self.rd_updated_ns = None
         self.frame_bytes = None
         self.input_count = self.display_count = 0
         self.unique_inputs = set()
@@ -137,6 +143,38 @@ class Pipeline:
 
     def _sensing(self, event):
         obs = event.observation
+        if self.rd is not None:
+            sample = self.sensing_review.sample(obs)
+            if sample is None:
+                self.rd.reset()
+                outcome = dict(status='UNQUALIFIED', doppler_hz=None, reasons=['no reviewed RF time for this acquisition'])
+            else:
+                outcome = self.rd.push(sample, self.sensing_review.qualification)
+                if outcome is None:
+                    if self.rd.retained_samples == self.rd.window_samples:
+                        return
+                    outcome = dict(status='COLLECTING', doppler_hz=None, reasons=[
+                        f'{self.rd.retained_samples}/{self.rd.window_samples} reviewed RF observations'])
+            with self.lock:
+                self.rd_map = None
+                if outcome['status'] in ('QUALIFIED', 'SYNTHETIC'):
+                    self.rd_updates += 1
+                    previous_update = self.rd_updated_ns
+                    self.rd_updated_ns = time.monotonic_ns()
+                    interval = (self.rd_updated_ns - previous_update) if previous_update is not None else 0
+                    self.rd_map = dict(outcome, window_id=self.rd_updates,
+                                       review_sha256=self.sensing_review.identity['sha256'])
+                    keys = ('window_id', 'status', 'source_kind', 'review_sha256', 'window_samples',
+                            'hop_samples', 'window_first_sequence', 'window_last_sequence',
+                            'observation_aperture_s', 'doppler_bin_hz', 'range_bin_m')
+                    self.sensing = {key: self.rd_map[key] for key in keys}
+                    self.sensing.update(reasons=[], host_update_count=self.rd_updates,
+                                        host_update_hz=1e9/interval if interval > 0 else None)
+                else:
+                    self.rd_updated_ns = None
+                    self.sensing = dict(outcome, source_kind=obs.source_kind, acquisition_id=obs.acquisition_id,
+                                        raw_sha256=obs.raw_sha256)
+            return
         with self.lock:
             self.sensing = dict(status='UNQUALIFIED', source_kind=obs.source_kind,
                                 acquisition_id=obs.acquisition_id, raw_sha256=obs.raw_sha256,
@@ -144,6 +182,17 @@ class Pipeline:
                                 doppler_hz=None, range_doppler=None,
                                 reasons=['one OFDM pilot symbol per grid', 'RF sample ticks and grid sequence unavailable',
                                          'sync/CFO/CPE/NCO phase epoch unqualified'])
+
+    def _current_rd(self, now):
+        # Call under the pipeline lock so status and payload refer to one window.
+        if self.rd_map is not None and now - self.rd_updated_ns <= self.stale_ns:
+            return self.rd_map
+        return None
+
+    def range_doppler(self, window_id):
+        with self.lock:
+            result = self._current_rd(time.monotonic_ns())
+            return result if result is not None and str(result['window_id']) == window_id else None
 
     def browser_display(self, value: dict):
         with self.lock:
@@ -185,10 +234,13 @@ class Pipeline:
             state = 'WAITING' if self.frame is None else (
                 'STALE' if now - self.frame['available_host_ns'] > self.stale_ns else self.mode)
             seconds = max((now - self.started_ns) / 1e9, 1e-9)
+            sensing = self.sensing
+            if self.rd_map is not None and self._current_rd(now) is None:
+                sensing = dict(status='STALE', reasons=['reviewed RF signal window is stale'], doppler_hz=None)
             return dict(schema='HELIX_REALTIME_STATUS_V1', session_id=self.session_id,
                 status='FAULT' if self.errors else ('STOPPING' if self.stop_event.is_set() else 'RUNNING'),
                 mode=self.mode, hardware_accessed=False, rf_operations=0,
-                video_status=state, frame=self.frame, visualization=self.rf_view, sensing=self.sensing,
+                video_status=state, frame=self.frame, visualization=self.rf_view, sensing=sensing,
                 camera=camera_state, errors=list(self.errors), events=list(self.events),
                 runtime=dict(self.runtime_status) if self.runtime_status else None,
                 display_events=list(self.display_events),

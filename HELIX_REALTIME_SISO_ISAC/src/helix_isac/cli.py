@@ -15,6 +15,7 @@ from . import checkpoint
 from .backend.pipeline import Pipeline
 from .backend.server import create_server, make_credentials
 from .capture.replay import import_single, read_manifest
+from .sensing.reviewed_slow_time import ReviewedSlowTime
 from .storage import PROJECT, REPO, atomic_json, descriptor, load,checked
 from .processes import process_identity, observed_state, tracked_processes, publish_terminal, registry_records, host_admission_error
 
@@ -42,7 +43,9 @@ def serve(config_path: Path):
     if config['mode'] != mode:
         raise ValueError('session mode does not match validated manifest')
     credentials = make_credentials(root)
-    pipeline = Pipeline(root, config['session_id'], stale_s=config['stale_s'], mode=mode)
+    review = config.get('sensing_review')
+    pipeline = Pipeline(root, config['session_id'], stale_s=config['stale_s'], mode=mode,
+                        sensing_review=ReviewedSlowTime(review, mode) if review else None)
     server = create_server(pipeline, config['bind'], config['port'], credentials,
                            cert=config.get('cert'), key=config.get('key'), allowed_hosts=config['allowed_hosts'])
     identity = process_identity(os.getpid())
@@ -96,13 +99,16 @@ def start(args):
     if not 0.05 <= args.interval <= 60 or not 0.1 <= args.stale <= 3600:
         raise ValueError('interval/stale outside bounded limits')
     mode = read_manifest(args.manifest)[0].source_kind
+    sensing_review = descriptor(args.sensing_review) if args.sensing_review else None
+    if sensing_review:
+        ReviewedSlowTime(sensing_review, mode)
     root.mkdir(parents=True, exist_ok=False)
     config = dict(schema='HELIX_REALTIME_SESSION_V1', root=str(root), session_id='ISAC_' + uuid.uuid4().hex[:16],
                   manifest=str(args.manifest.resolve()), manifest_identity=descriptor(args.manifest),
                   bind=args.bind, port=args.port, interval_s=args.interval, stale_s=args.stale,
                   repeat=args.repeat, cert=str(args.cert.resolve()) if args.cert else None,
                   key=str(args.key.resolve()) if args.key else None, allowed_hosts=args.allowed_host or [],
-                  source_sha256=checkpoint.source_identity(), mode=mode)
+                  source_sha256=checkpoint.source_identity(), mode=mode, sensing_review=sensing_review)
     atomic_json(root / 'CONFIG.json', config)
     with (root / 'server.log').open('xb') as log:
         child = subprocess.Popen([sys.executable, str(PROJECT / 'scripts/helix-isac'), '_serve',
@@ -255,8 +261,14 @@ def main():
     p = sub.add_parser('import-saved')
     p.add_argument('--result', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
+    p = sub.add_parser('import-r0-replay', help='import completed R0 model and decode evidence')
+    p.add_argument('--model-receipt', type=Path, required=True)
+    p.add_argument('--decode-receipt', type=Path, required=True)
+    p.add_argument('--dmrs-export', type=Path, required=True)
+    p.add_argument('--output', type=Path, required=True)
     p = sub.add_parser('start')
     p.add_argument('--manifest', type=Path, required=True)
+    p.add_argument('--sensing-review', type=Path, help='pinned phase and RF time review bound to exact RX inputs')
     p.add_argument('--root', type=Path, required=True)
     p.add_argument('--bind', default='127.0.0.1')
     p.add_argument('--port', type=int, default=8767)
@@ -302,6 +314,11 @@ def main():
             manifest = import_single(args.result, args.output)
             result = dict(status='SAVED_RF_REPLAY_VALIDATED', manifest=descriptor(args.output),
                           entries=len(manifest['entries']), rf_operations=0)
+        elif args.command == 'import-r0-replay':
+            from .capture.r0_replay import import_r0_replay
+            count = import_r0_replay(args.model_receipt, args.decode_receipt, args.dmrs_export, args.output)
+            result = dict(status='R0_ADC_MODEL_REPLAY_VALIDATED', manifest=descriptor(args.output),
+                          entries=count, rf_operations=0)
         elif args.command == 'start':
             CURRENT.parent.mkdir(parents=True, exist_ok=True)
             with (CURRENT.parent / '.operation.lock').open('a') as operation:

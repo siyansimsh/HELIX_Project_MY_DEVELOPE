@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HELIX ISAC · Host 展示</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">H</span><div><strong>HELIX</strong><small>單節點 ISAC · Host 展示</small></div></div>
+    <div id="source-badge" class="badge">載入資料來源…</div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><div class="eyebrow">DATA PROVENANCE</div><h1 id="mode-title">正在核對接收資料</h1>
+      <p id="batch-note">接收影像與感測來源會在此顯示。</p></div>
+      <div class="identity"><span>觀測／批次識別</span><strong id="batch-id">—</strong><small id="identity-hash">—</small></div>
+    </section>
+    <div class="panels">
+      <section class="panel video-panel">
+        <div class="panel-heading"><div><div class="eyebrow">01 · COMMUNICATION</div><h2>RX 還原畫面</h2></div><span id="media-chip" class="chip">來源確認中</span></div>
+        <div class="media-box">
+          <video id="received-video" controls muted autoplay playsinline loop hidden preload="auto"></video>
+          <img id="received-image" alt="Host 收到的 JPEG 影格" hidden>
+          <p id="media-loading" class="media-loading">正在載入影像…</p>
+        </div>
+        <p class="source-note" id="video-source">—</p>
+        <div class="metrics">
+          <div><span id="frame-count-title">RX 完整影格</span><strong id="frame-count">—</strong><small id="frame-count-note">—</small></div>
+          <div><span>實際顯示 fps</span><strong id="fps">—</strong><small id="fps-note">—</small></div>
+          <div><span>距上次影格更新</span><strong id="frame-age">—</strong><small id="frame-age-note">—</small></div>
+        </div>
+        <div class="notice" id="video-notice">—</div>
+      </section>
+      <section class="panel sensing-panel">
+        <div class="panel-heading"><div><div class="eyebrow">02 · SENSING</div><h2 id="sensing-title">DMRS 感測</h2></div><span id="sensing-chip" class="chip">來源確認中</span></div>
+        <div id="waterfall-section" hidden>
+          <div class="chart-label"><strong>滾動 Doppler 瀑布圖</strong><span>時間 → · Doppler Hz ↑</span></div>
+          <canvas id="waterfall" width="760" height="390" aria-label="合成 Doppler 瀑布圖"></canvas>
+          <div class="axis-note" id="waterfall-note">—</div>
+        </div>
+        <div id="cfr-section" hidden>
+          <div class="chart-label"><strong>單次 acquisition 複數 CFR</strong><span id="cfr-index">—</span></div>
+          <canvas id="cfr-amplitude" width="760" height="230" aria-label="複數 CFR 相對振幅"></canvas>
+          <canvas id="cfr-phase" width="760" height="180" aria-label="複數 CFR 相位"></canvas>
+          <div class="axis-note" id="cfr-note">—</div>
+        </div>
+        <p class="source-note" id="sensing-source">—</p>
+        <div class="metrics sensing-metrics">
+          <div><span>可用 Doppler</span><strong id="doppler">—</strong><small id="doppler-note">—</small></div>
+          <div><span>感測缺口</span><strong id="sensing-gaps">—</strong><small id="gap-note">—</small></div>
+          <div><span>距上次感測更新</span><strong id="sensor-age">—</strong><small id="sensor-age-note">—</small></div>
+        </div>
+        <div class="notice" id="sensing-notice">—</div>
+      </section>
+    </div>
+    <footer><span>本機 Host 原型 · 非實板 RF 發射控制頁</span><span id="connection-state">等待本機服務…</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

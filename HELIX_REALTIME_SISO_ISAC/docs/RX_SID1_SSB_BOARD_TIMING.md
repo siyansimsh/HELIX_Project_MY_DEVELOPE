@@ -325,3 +325,172 @@ RFDC 歷史追蹤點 I[6] 的 slack 從 −0.825 ns 改善到 347／0 版的 −
 ### 2026-11-21 06:45　ADC→DAC 四網與兩腳修補
 
 四個 MUXF8 到 BRAM 的 35 個原負 setup 已全數轉正，並修補同網兩個延遲增加的接腳。ADC→DAC setup 違例 46→11／2,392，最差 −0.418→−0.166 ns；2,387 筆 hold 全正，最差 +0.084 ns。兩個來源各 896 個固定接收腳完成前後 max/min 對帳。全板為 36 setup、18 recovery、0 hold／removal／pulse，WNS／TNS −3.302／−53.056 ns，其餘 54 條負端點逐列相同。四網修補版續作離線基線。[完整候選收據](../results/ps_board_012_adc_fixed_competitors_001/QA.json) · [剩餘真實路徑與物理取捨](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 07:03　ADC→DAC 八個 DIN
+
+三網把八個 DIN setup 轉正後，再修補 BRAM 52 的 −0.014 ns hold。八腳最差 setup／hold +0.319／+0.264 ns。全板為 28 setup、18 recovery，hold／removal／pulse 違例為零，WNS／TNS −3.302／−52.549 ns。其他 46 個負端點逐列相同，三個 BRAM 21 寫控制端點依原相關時脈獨立驗收。[正式終態](../results/ps_board_012_adc_last_din_hold_001/QA.json) · [分群與候選細節](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 07:17　ADC→DAC 全組通過
+
+BRAM 21 對終端四腳直接重繞出現新增違例，最後保留原終端並修補共用輸入。ADC→DAC 的 2,392 個 setup、2,387 個 hold 全部通過，最差 +0.003／+0.084 ns。整板 25 setup、18 recovery，WNS／TNS −3.302／−52.435 ns，hold／removal／pulse 各零，剩餘 43 項逐條相同。新 manager 的 12 個停鐘 XSim 案及子 DCP CDC-11 改善已核對，兩個 PRE recovery 仍為 −0.465 ns，待獨立處理。[整板離線基線](../results/rx_time_tx_bram_preparation_001/BOARD_012_BRAM21_SPLIT_INPUT_001/SELECTED.json) · [完整上游及 reset 證據](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 07:36　AGC 同拍候選與 manager 解除分類
+
+原整板基線仍為 25 setup、18 recovery、零 hold／removal／pulse。定向 AGC 候選讓 6 個負端點變為 7 個，未選用。新的同拍輸入暫存已通過 133,697 拍與原生子 DCP 的 369 個腳及 XDC 驗收，並固定原 CFO 的 896 個實際接收腳。Manager 的 24 個重新停鐘相位案例保持資料隔離，原生本地 PRE recovery／removal +3.522／+0.213 ns，跨域原弧仍有 recovery −0.538 ns 與 CDC-10。[完整路徑、子件與下一輪門檻](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 07:57　AGC 單子件整板 post-opt
+
+實際 117 子件僅 AGC SHA 更換。RFDC 精確 64 位 setup／hold 最差 +3.051／+0.002 ns，固定 CFO 的 6,936 setup 與 6,936 hold 全過，最差 +0.051／+0.060 ns。整板同階段 230 個 setup／recovery 不變。保留 43 違例的原 routed 基線，候選已進入單次放置與同批 027 前端重播。[完整時序與下一門檻](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 08:19　AGC 放置終態與 manager opt
+
+AGC 放置後，RFDC 64 位到新取樣器的最差 setup／hold 為 +1.725／+0.724 ns，後段 CFO 6,936 個固定 setup 中有 6,764 個退至負裕量，涉及 593 腳。全板為 630 setup／recovery、4 hold、0 pulse，WNS／TNS −3.302／−428.370 ns。本候選停於放置；選定 012 routed 維持 25 setup、18 recovery、零 hold／removal／pulse。獨立 manager post-opt 已確認本地 PRE +3.361／+0.074 ns、遠端 −0.733／−0.624 ns，移除兩筆 CDC-7、增加一筆 CDC-10；續查放置後實際兩支路互相遮蔽及解除順序。027 重播與 TX 兩個 bank 的唯讀時序查詢沿用現存程序。[放置、實體分群與續跑收據](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 08:32　manager 放置與 TX 雙 bank
+
+Manager 完成放置，37 setup／recovery、2 removal、零 pulse。兩個 PRE 的本地 recovery／removal 為 +3.354／+0.215 ns，兩個遠端 UDP 形式 removal 各為 −2.725 ns。已啟動單獨的兩角 routed 量測。選定版雙 bank 皆逐位量過，只有 bank 0 bit 23 的 setup 為負（−0.111 ns）。兩段定向重繞回到同一組 PIP，bit 23 的 setup／hold 維持 −0.111／+0.720 ns。[完整量測與後續實體範圍](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 08:42　manager routed 與 TX 專用 LUT
+
+Guarded-PRE 候選的 276,079 條網路全通，244 setup／recovery，hold／removal／pulse 均零。兩個本地 PRE 為 +1.081／+1.436 ns，遠端形式檢查 −1.918／+0.066 ns。SDF 保留兩個 PRE 的 275 ps high／low 檢查；正常交接和新的非同步斷言需依不同邊緣順序核對。固定 ADC→DAC 的 203 個 setup 退步，因此採用版仍為 43。TX 找到八個附近空 BEL，開始只移動 bank 0 LUT3 的獨立候選。[routed 報告、兩角證據與保護檢查](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 09:11　027 終收與 TX 讀出暫存
+
+AGC 027 兩格各 97,440 B 與已驗 Host 輸入逐 byte 相同，對應 6 個 CB、2 個 TB、JPEG 影格 1、11。TX per-bank 讀出暫存通過 16 個既有及逐拍測試，掛載雙格的 24,360 次寫入逐筆相同，兩次 release 晚 2／1 拍。原生及整板 post-opt 的 130 個 BRAM→capture 關係皆為正。整板 post-opt setup／recovery 仍是 230，兩段 setup 有正裕量，OFDM 短路徑 hold 待放置確認。選定 routed 基線仍是 43。生成 OFDM／UPS 重播與單子件增量放置已啟動。[時序、資料及 CDC 對帳](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 09:29　TX 生成重播與 manager 外部斷言
+
+012 TX 候選的生成 OFDM／UPS 終收，24,360 grid、30,944 CP 與 247,552 DAC 字逐筆一致。Manager 從 peripheral／GPIO 的 UDP FF 實際 C 腳至目的 PRE 斷言的 slow corner 最遲分別為 7.804／7.640 ns；同時起動的低間隙上限為 5.861／5.697 ns。從已穩定停止狀態起，僅在斷言相對 guard fall 的 ±一個穩定 RF 週期條件下，保守窗最多涵蓋 3 個乾淨 RF 緣。FIFO resetn／write epoch ready 的模型下限為 10／11 緣，復鐘時脈與實際相位仍待確認。[實際數位收據及兩角斷言分析](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 09:46　TX routed 與 ADC→DAC 群組
+
+TX-only 候選的兩級資料路徑全正，bit 23 最差競爭路徑 setup／hold 由 −0.111／+0.248 ns 改為 +1.964／+0.359 ns。整板 32 setup、18 recovery、零 hold／removal／pulse，WNS／TNS −3.302／−53.188 ns。ADC→DAC 新有 12／2,392 個 setup 負端點，最差 −0.262 ns，9 個集中於 decoder 9 至 FIFO 0 的 `DINADIN[27]`。採用版保留 43 個違例的原 012。本輪已啟動實際起點及競爭路徑的兩版唯讀配對。[完整終態、約束與固定資料範圍](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 09:59　ADC→DAC 實體比對終收
+
+固定起點比較確認 decoder 0／5 經 combiner I0／I1 的同組 256 個負載均有正 setup／hold。新負資料腳的三條網在兩版的 driver、全部負載、site nodes 與 BEL 相同，但 PIP 路線明顯不同。最差 `dina[27]` 路線只有 61 個 PIP 共用，路由差異能解釋主要的時序退步。下一步查候選的 routing resource 占用，再決定局部繞線範圍。HPM1 的獨立 post-opt 已終收，暖重置與新 release CLR 仍待處理。[實體比對、完整比較與重置證據](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 10:19　採用 38 違例的 012 離線基線
+
+已清掉 50 版的全部 12 個新 ADC→DAC setup，剩餘 38 筆負端點逐欄一致。2,392 個 setup 和 2,387 個 hold 全為正，最差 +0.006／+0.123 ns。TX兩級、CDC、UDP、66 個 BRAM 和 reset 守門對帳後，以 `a1973ffd…` 作下一輪離線整板基線。WNS／TNS −3.302／−51.893 ns，20 setup、18 recovery，hold／removal／pulse 為零。[採用與完整範圍](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 10:27　同步首級與 HPM1 分支終收
+
+採用 38 版的 12 個 CDC-3 各有單一遠端起點，第一級只接一個同域第二級 D，最差本地級間 +3.633／+0.025 ns。ADC 與 DAC 由 MTS MMCM 產生，UDP 6.400 ns 由 GTYE4 TXOUTCLK 產生。保留現有檢查，下一輪依來源生命期評估模型。獨立 HPM1 已移除暖重置 CDC-7，兩個啟動 CLR 的 recovery／removal 仍負。[完整 CDC 範圍與獨立 HPM1 結果](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 10:47　CDC 來源生命期與復鐘順序
+
+12 個來源中的 6 個映射後置位即保持。三個單腳資料限制僅試算出 35 個違例，原 38 版及其時序約束仍採用。RX fragmenter 的 6.400 ns active 可在停 RF 時完全未取樣，受測八案的 epoch 隔離保持。TX／RXR 的局部 XSim 在 request 停鐘前已進第一級時，能以實際延遲看到 request 在復鐘第 4 緣、取消 fault 第 5 緣。下一步核對完整 owner／PFS 實際否決和交易承認。[來源映射、試算與六個復鐘情境](RX_BOARD_TIMING_REVIEW.md)
+
+
+### 2026-11-21 11:10　TX／RXR 寫入邊界與 START 來源授權
+
+38 版 TX 的 10 個取消案在受測復鐘順序均為零寫入、零 commit。RXR 原版在取消前已取樣兩或三緣的案例寫入 1／2 字，各消耗 1 個 sequence，未完成格或送出封包。新 RXR 原型在 7 個來源授權前或同拍取消例中零寫入，正控制完成 12,180 字、1 格與 12 個 FIFO 交付封包。候選尚在 XSim，下一門檻為授權後取消、連續兩次 START 的排空，再做原生 CDC／時序與同批 027 驗收。[完整路徑、逐案收據與候選範圍](RX_BOARD_TIMING_REVIEW.md)
+
+
+### 2026-11-21 11:23　RXR 原生子件與 027 兩格
+
+來源授權原型通過同 epoch 兩次開窗。已授權部分格在來源取消後多寫 4 字，留下 abort 身分，無完整格或封包。原生子件只改 1／17 份來源，名目時脈下仍 33 個 setup 違例。兩條新 XPM 的 OOC 資料上限為預設值，需整板核對。保存的 027 兩格經新 RXR 邊界後，各 97,440 bytes 與同批 Host 輸入相同。選定 routed 基線仍為 38，開始準備單子件整板 post-opt 與接近 LAST 的取消案例。[完整收據](RX_BOARD_TIMING_REVIEW.md)
+
+
+### 2026-11-21 11:35　RXR LAST 競速與整板 post-opt
+
+已授權 RXR 格在來源取消時若剩 1／4 字，兩案都於 RF 否決前完成，並以原 epoch／sequence 交付一格 12 包；剩 5 字的案例 abort、零封包。整板僅替換 RXR 子 DCP。post-opt 230→231 個 setup／recovery，其中 ADC 同域 205→206，WNS −1.095 ns 相同。190 個 TX 與 4,783 個 ADC→DAC 比較項逐列相同。兩條新 XPM 資料上限 19.200／4.069 ns，新增四筆 info CDC-3，critical 26 相同。採用版仍為 routed 38。先解決來源取消和完整格發布的裁決，再決定放置。[量測方法、資料與約束](RX_BOARD_TIMING_REVIEW.md)
+
+
+### 2026-11-21 12:08　RXR 整格裁決、PFS 排空與 ADC 擷取時序
+
+整格發布由 CTRL／UDP 裁決。LAST 前 1／4／5 字取消及同拍仲裁均零封包，已核准的格可在純 CTRL 取消後排空。PFS 排空改等實際核准包數，原生掛載的 AXI、序列器與兩格 027 已核對，24 個 UDP checksum 正確。早期組合 FIFO 壽命版本 post-opt 231→1,761，淨增全在 ADC 同域。新版窄化 reset 界線並保留相同排空規則，已完成 11 個局部情境、原生子件與三個掛載案例，續收名目及整板時序。採用版仍是 38。[量測報告與收據](RX_BOARD_TIMING_REVIEW.md)
+
+
+### 2026-11-21 12:20　實際 AXI 同拍修正與 ADC 端點對帳
+
+在 AXI 合法 CANCEL decode 與發布同緣時，舊前端送 12 包，修正版為零。最新子件的名目 CTRL 授權 setup／hold 為 +4.226／+0.072 ns，掛載四案與 027 兩格通過。兩個 private bank 先滿載才解除 UDP 停鐘的台架在 28,707 週期排完 24 包。前一個窄化 reset 版 post-opt 為 687，與 START-only 的 231 相比共有 106、消失 125、新增 581，全部是同一 ADC peripheral reset 到 RXR。後續用實際接受的 SOF／LAST 記錄縮短 metadata、fence 與排空記帳路徑。維持 38 routed 作採用基線。[完整驗證與審查包](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 12:48　RXR 實際 SOF／LAST 記錄
+
+AXI 同拍取消、首字後立即 reset、LAST 與 route fault 同拍、滿載雙 bank 的 XSim，以及 027 兩格 raw 核對均完成。整板單換 RXR 的 1／117 個子 DCP，post-opt 687→43，WNS／TNS −1.095／−17.623 ns。清除 644 項，43 項均已存在於 687 版。190 筆固定 TX、4,783 筆 ADC→DAC、UDP／RF reset 守門、CDC 及有效 XDC 相符。以採用的 38 routed 為參考，已啟動增量放置。[同緣測試、固定範圍及端點對帳](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 13:12　RXR 放置終態與逐腳分群
+
+同階段重開 placed DCP，setup／recovery 42→301、hold／removal 18→329、pulse 零。新增 265 個 setup 在 ADC 同域，主要是序號與保留欄位。329 個新 hold 中，112 個由排空 `capture_ahead_rf` 出發，55 個是 metadata 暫存直達 bank。66 腳分流相符，固定 ADC→DAC 全正，457 個 RXR 跨域資料 max 皆在預算內。候選停在 placement，採用 routed 38 版。狹化序號／reservation 控制與寬暫存級後再做相同階段比較。[重用、完整時序、CDC 與逐腳差異](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 13:40　RXR 序號、水位與 reservation
+
+拆開 SOF 嘗試、同拍 BRAM 實寫及序號提交，metadata 直接存入空 bank，排空使用單一凍結水位。9 個擷取、8 個排空與同版 027 掛載通過。另單改 fence 保留欄位取樣，四案逐拍相符，名目 reservation setup +0.778→+3.437 ns。兩份整板 post-opt 的 43 項均逐腳一致，相對原 43 版 TNS −17.623→−16.957 ns，CDC 和有效 XDC 相同。合併版已用 routed 38 作增量放置參考。[功能、時序和逐腳收據](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 14:02　RXR 放置終態與序號回覆候選
+
+合併版重開 placed DCP 為 1,000 setup／recovery、241 hold／removal、零 pulse。Reservation nonce／epoch 的 setup 目標均已改善為正裕量。相比前一 RXR placed，903 個新增 setup 中有 897 從新序號計數器出發，720 個終點為回覆 FF。固定 ADC→DAC 新增三個 reset 控制腳 hold。採用 routed 38，合併版停在 placement。序號回覆候選的同拍 SNAPSHOT、027、AXI 和原生驗證皆通過。名目回覆 setup +0.905→+1.329 ns，捕獲字序 +0.779→+0.979 ns。新整板篩選執行中。[收據及完整時脈報告](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 14:13　序號回覆版整板 post-opt
+
+實載 117 子件且僅更換 RXR。43 項逐腳相同，TNS −17.551 ns，回覆、首序號、擷取字序的目標 max 皆為正。固定 TX／ADC→DAC／UDP／reset、CDC 及 XDC 相符。用 routed 38 啟動獨立增量放置，檢查上輪 897 個新序號來源及三個 ADC→DAC reset hold 的實際結果。[時序、逐腳對帳及放置計畫](RX_BOARD_TIMING_REVIEW.md)
+
+### 2026-11-21 14:30　序號回覆版放置與完整繞線啟動
+
+重開 placed DCP 的 setup／recovery 1,000→38，TNS −401.879→−49.972 ns。11 組 RXR setup 均正，ADC→DAC 2,394／2,389 個 max／min 全正，66 腳分流一致。270 個 hold 中最差為 UDP command fault 到 RF 同步首級，繞線後查完整 max／min 及同域第二級。一次完整離線繞線已啟動，維持原 XDC 和採用的 routed 38。[比較、實體重用及繞線計畫](RX_BOARD_TIMING_REVIEW.md)
+
+2026-11-21 14:44 台灣時間，序號回覆候選已完整繞線，278,217 條可繞線的網皆通。整板 71 setup／recovery、1 hold、0 pulse，WNS／TNS −3.302／−53.058 ns。相對採用版少兩個 DAC FIFO setup，多 35 個 ADC 同域 setup 與一條同域 epoch hold。固定 ADC→DAC、TX 及 ADC→DAC reset 的 max/min 皆通過。原 UDP 兩字 skew 0.791／0.630 ns，四條新 RXR 資料握手 457 個 max 均有正裕量。以 routed 量到的 2.909／4.297 ns 執行 12 組停鐘取消重播，零完整格准許及零封包。採用版仍為 38；候選剩餘兩個 FFT fault 共用群與既有 recovery／CDC 待收斂。[整板報告](RX_BOARD_TIMING_REVIEW.md) · [繞線](../results/ps_board_012_38_rxr_sequence_readback_routed_001/QA.json) · [取消重播](../results/ps_board_012_38_rxr_sequence_readback_routed_cancel_phase_001/QA.json)
+
+單腳 epoch 繞線把整板唯一 hold −0.001 ns 修至 +0.196 ns，最終為 53 setup／18 recovery、0 hold／pulse。全板 max 與固定守門逐腳核對後，採用版仍是 routed 38。獨立寫址的原生名目 setup +0.901→+1.747 ns，WEA 仍受同拍 fault 裁決。027 兩格及 AXI 同拍取消已驗，現進入單子件整板 post-opt。[單腳修正](../results/ps_board_012_38_rxr_sequence_readback_epoch_hold_001/QA.json) · [名目比較](../results/ps_board_012_38_rxr_write_address_stage_nominal_001/QA.json) · [掛載 027](../results/ps_board_012_38_rxr_write_address_stage_mount_001/QA.json)
+
+寫址候選整板 post-opt 43→25 個 setup／recovery，WNS −1.095 ns，TNS −17.551→−16.868 ns。寫址正裕量 +1.576 ns，CDC、有效 XDC 及固定資料／reset 守門相同。已啟動單獨增量放置與 post-opt 逐腳對帳。[整板篩選](../results/ps_board_012_38_rxr_write_address_stage_board_opt_001/QA.json)
+
+寫址候選正式重開 placed 為 37 setup／recovery、26 hold／removal、0 pulse。WNS／TNS −3.302／−50.964 ns，5 個寫址 hold 最差 −0.180 ns，寫址 setup +1.186 ns。固定 ADC→DAC、66 腳、TX、UDP／reset 通過，CDC／有效 XDC 相同。已啟動一次完整繞線核對實際寫址及擷取時序。[放置與繞線門檻](RX_BOARD_TIMING_REVIEW.md)
+
+寫址候選完整 routed 為 136 setup／18 recovery、0 hold／pulse，WNS／TNS −3.302／−56.377 ns。寫址實際 setup／hold +1.175／+0.067 ns，原 13 個寫址負腳全清。99 個新增 setup 由 START 保存身分的暫存器指向回覆／保留 CE，另有一腳 ADC→DAC −0.017 ns。候選保留實際寫址收益和功能收據。採用版仍為 38，下一步先查 START 裁決到廣域回覆 enable 的結構，避免重複同一繞線。[實際分群與比較](RX_BOARD_TIMING_REVIEW.md)
+
+待回覆衝突隔離候選的整板 post-opt 保留 99 個 CE，200 個原 `held_start` 直接扇入已移除。其他來源 setup 仍正，但 ADC reset→擷取字序／bank 新出現 28／4 個 setup，整板 25→57，停在 post-opt。新 producer 候選已逐拍驗證同拍實寫和 bank 退休重用，進入原生合成。[整板比較與功能結果](RX_BOARD_TIMING_REVIEW.md)
+
+接受事件索引轉送在整板 post-opt 把 28 個擷取字序違例清除。整板 57→29，WNS／TNS −1.095／−17.014 ns。Bank 控制剩 4 個，最差 −0.051 ns。99 腳全部可由其他來源計時，既有資料與 reset 守門相同。027 兩格完全一致、AXI 同拍取消零包。已啟動增量放置與 29 腳逐筆比對。[原生、逐拍與整板證據](RX_BOARD_TIMING_REVIEW.md)
+
+索引轉送候選正式 placed 為 46 setup／recovery、103 hold／removal、0 pulse，WNS／TNS −3.302／−48.445 ns。99 個 CE 全部計時且正裕量，擷取字序與寫入使能通過。八個 bank 控制負腳共用 FFT 起點，最差 −0.240 ns。ADC→DAC、TX、66 個 BRAM 分流、UDP 與既有 reset 保護通過，CDC／有效 XDC 明細相同。已啟動一次繞線，另固定十二組 bank 起迄腳的 max/min。採用版仍為 routed 38。[正式放置資料與繞線守門](RX_BOARD_TIMING_REVIEW.md)
+
+索引轉送候選正式 routed 為 33 setup、18 recovery、0 hold／pulse，WNS／TNS −3.302／−53.116 ns。99 個 CE 仍全正，原四個 peripheral reset 配對轉正。九個 FFT→bank、四個 BRAM→serializer 和兩個寫入資料 CE 為相對 routed 38 的新增 setup。12 個本版 routed 延遲的復鐘取消案例均無授權發布及封包。採用版仍為 routed 38，下一輪局部處理實寫事件與 bank 狀態的共用邏輯。[終態、51 腳對帳與復鐘回歸](RX_BOARD_TIMING_REVIEW.md)
+
+登錄 bank 事件的候選通過原生逐拍、027 兩格及 AXI 同拍取消。整板只換 RXR 子件，post-opt 的 setup／recovery 29→25，WNS／TNS −1.095／−16.874 ns。FFT→首字、LAST、release 事件腳為正。原固定 99 腳、ADC→DAC／TX／UDP／reset 守門相同。已沿用 routed 51 啟動增量放置。[單子件、OOC 取捨與 post-opt 守門](RX_BOARD_TIMING_REVIEW.md)
+
+登錄 bank 事件版正式 placed 為 42 setup／recovery、32 hold／removal、0 pulse。Bank 事件、實寫使能、99 個 CE 與固定資料／reset 守門通過，原 `held_start` 無直達扇入。Serializer 仍有六個 setup 與兩個 hold 端點。本版已啟動一次增量繞線；另將 RAMB 讀出串接深度 8→2 的 serializer 候選獨立做整板 post-opt。[同階段比較、放置守門與兩條工作線](RX_BOARD_TIMING_REVIEW.md)
+
+Bank 事件單獨版正式 routed 為 31 setup、18 recovery、0 hold／pulse，原九個 bank 違例縮至首字事件腳 −0.001 ns。12 個復鐘取消皆無授權發布及封包。合併兩項 producer 改動後通過逐拍與 027，整板 post-opt 25，serializer setup +1.809 ns。三個 CDC-12 代表來源更換，正唯讀核對實際 CLR 扇入。[繞線、功能及 CDC 差異](RX_BOARD_TIMING_REVIEW.md)
+
+聯合版三個 CDC-12 的完整 CLR 扇入、LUT 與暫存器映射、六筆 max/min 及有效 XDC 都與參考相同。確認為代表來源換列，已沿用 routed 49 啟動增量放置。[CLR 回讀與放置計畫](RX_BOARD_TIMING_REVIEW.md)
+
+聯合版 placed 為 35 setup／recovery、74 hold／removal、0 pulse。Serializer setup 全轉正，最差 +0.542 ns。實際三個 CLR 映射相同且已計時裕量無退步，正在增量繞線。另以 routed 49 完成 PFS 四個 CLR 的 28 條不可達邊緣記憶體試算，原約束與計入的真實解除均保留。[放置、繞線計畫與 PFS 證據](RX_BOARD_TIMING_REVIEW.md)
+
+聯合版完成繞線，58 setup、18 recovery、0 hold／pulse。七個原 BRAM→serializer 負端點移除，兩顆串接，輸出 setup／hold +0.068／+0.074 ns。ADC→DAC 六個 decoder 8 負腳、23 個 RXR context→fence CE 及兩個讀使能退步，仍沿用 routed 38。實際 routed 三個 CDC-12 扇入與 XDC 同一，完成 12 案本版延遲停鐘取消，零發布／零封包。PFS 四腳末段 min/max 無共同窗口，其中 request PRE recovery −0.174 ns。RXR quiet 等值拆分五案逐拍相同，已進入單一 fence 修改的原生子件合成。[分群、邊緣與復鐘證據](RX_BOARD_TIMING_REVIEW.md)
+
+Quiet 單一 fence 通過同批 027 與 AXI 取消。117 子件 post-opt 僅一個 DCP 改變，全板 setup／recovery 仍為 25，23 個 CE 最差 setup +1.247→+2.001 ns，hold 保持正值 +0.329 ns；固定 ADC→DAC／TX／UDP／reset、CDC 與 XDC 相同。已沿用同一 routed 49 donor 開始增量放置。另在兩個 routed 版本將 decoder 8 的六個負腳成對量測，setup 退步落在共享 `dina[58]` 末段，使用同一 MMCM 的同步 STA。[整板配對與放置守門](RX_BOARD_TIMING_REVIEW.md)
+
+Quiet placed 36 setup／recovery、83 hold／removal、0 pulse。同階段 23 個 CE 最差 setup +0.165→+1.078 ns，99 CE、66 BRAM 分流與固定資料／reset 通過，CDC／XDC 相同。已啟動一次受控 route。獨立 PFS UDP 停鐘保持通過原生 14 案及 027 交易，整板 post-opt 的四個舊 CLR 路徑結構斷開、兩個 PRE 原有精確例外和 removal 保留，四筆 critical CDC-12 移除。PFS 以採用 routed 38 檢查放置，兩條工作各有獨立結果目錄。[兩條實體試驗與功能證據](RX_BOARD_TIMING_REVIEW.md)
+
+Quiet 完整繞線為 89 setup、18 recovery、0 hold／pulse。23 個 context CE、serializer 與固定 ADC→DAC 通過。相對前版新增 58 個 setup 中有 54 個是 FFT→回覆 CE。以本版真實 fence 和量測延遲重播 12 案，零授權、零封包。新回覆暫存器候選的原生名目測試移除 68 個源至 CE 直達路徑，對應 D 與控制腳仍為正。027 兩格及 AXI 同拍取消通過。已啟動只改 RXR 子件的整板 post-opt。[逐腳、逐拍及整板比較](RX_BOARD_TIMING_REVIEW.md)
+
+獨立 PFS 候選完成繞線，23 setup、14 recovery、零 hold／pulse。四個 ordinary／UDP CLR recovery 及對應 critical CDC-12 已消除，真正 UDP 本地解除為 +4.626／+0.676 ns。採用版 38 至候選的七個新增負端點皆為 RFDC→AGC setup。11 個保留來源 Q 的兩角比較顯示，至四個 CLR 暫存 Q 的條件延遲上界均下降。兩個既有 PRE 和 64 個固定 AGC 腳進入唯讀 max/min 配對。[正式繞線、脈寬及剩餘分群](RX_BOARD_TIMING_REVIEW.md)
+
+回覆暫存器候選在實際整板單 RXR 子件 post-opt 消除 68 條 FFT→回覆 CE 路徑，CE 全源 setup +0.578→+3.254 ns。對應 D 的 68 個既有 post-opt hold 負腳相同。全板 setup／recovery 仍為 25，固定 ADC→DAC、TX、UDP／reset、CDC 及 XDC 相同。已沿用 Quiet 的 routed 49 donor 啟動增量放置。PFS 獨立配對完成，原兩個 PRE 的 RF removal 仍為正，真實 CTRL recovery 留在原檢查，AGC 64 腳的 setup 負腳 5→10。[整板與兩個 PRE 回讀](RX_BOARD_TIMING_REVIEW.md)
+
+兩個剩餘 PFS PRE 的 CTRL recovery 已完成實際 LUT 邊緣分類。CTRL 狀態在配置生命期內只置位，原兩個負 recovery 均要求該 Q 下降。僅在記憶體限縮兩條 setup 檢查，全板 37→35，其他 398 筆邊緣、removal、hold、pulse 與逐項 CDC 均相同。另一個兩 PRE-only 候選通過 20 案、原生級間及 027 的 24,360 次實寫，現進入獨立整板 post-opt。RXR 增量放置完成重用準備與 Vivado place，正在從同一 placed DCP 回讀守門。[兩條實作支線](RX_BOARD_TIMING_REVIEW.md)
+
+PFS PRE-only 整板在 opt 前命中既有第 5 位 startup 8.000 ns CDC 資料界線。啟動時脈接地已改變該弧的時序定義，方案留在子件與 027 層級。精確兩條 CTRL 下降例外的記憶體結果保留 8.000 ns 邊界，供後續獨立時序審查。[原約束及候選決策](RX_BOARD_TIMING_REVIEW.md)
+
+回覆暫存器候選已完成同 donor 的 placed 比較。68 CE／68 D／四控制腳 max/min 皆正，FFT 直達回覆 CE 仍為零。全板 setup／recovery 36→38，hold／removal 83→64，pulse 仍零。66 個 BRAM 位置、固定 4,783 個 ADC→DAC 檢查、190 個 TX 檢查與 CDC／XDC 守門相合。已用同一份 placed DCP 啟動一次完整繞線。AGC 15 組雙版配對已確認 I 路 A[16]／A[1] 的共同段上限分別為 1,366／1,364 ps。[配對、物理守門與繞線計畫](RX_BOARD_TIMING_REVIEW.md)
+
+回覆暫存器候選 routed 46 完成，28 setup、18 recovery、零 hold／pulse。Quiet 107 的 68 個回覆 CE 負端點全數退出。68 個 CE、68 個 D、四個控制腳、serializer、兩組 ADC→DAC 與固定 TX 均通過。固定 99 CE 全源有四個 cookie setup 負腳。全板新端點已分成 FFT 停止裁決、grant 擷取／退休、cookie 使能及一個 AGC 腳。Quiet 的 2,329 筆 CDC 與有效 XDC 相同。本版 DCP 注入 2,976／4,369 ps 的 12 案復鐘取消回歸均為零 grant／封包。採用版維持 routed 38。PFS 候選上的 A[1] 原路由移用因同網一個 LUT 實體腳不同而退出，已依實際 1.358 ns 全腳上限進行單支路試驗。[繞線分群、復鐘回歸及 A1 實體結果](RX_BOARD_TIMING_REVIEW.md)
+
+2026-11-21 晚間離線續跑。A[1] 已實際改線，最差 setup 改善至 −0.012 ns，未達支路門檻。PFS 全板獨立候選 35 個 setup／recovery、零 hold／pulse，CDC 與有效 XDC 無逐項差異。RXR 同拍封包計數候選 10 案等價及 027 兩格掛載通過，已進入子模組名目時序量測。採用版為 routed 38。[晚間量測與收據](RX_BOARD_TIMING_REVIEW.md)
+
+RXR 計數的 117 子件 post-opt 對照完成，實際只換 RXR。目標 `observed_sent`→cookie CE setup 改善 0.291 ns，62 個本地 D 回授有負 hold。固定六份守門、CDC、有效 XDC 相同，已啟動增量放置。四段 grant 比較在原生時序退步，停在該階段。[兩個候選終態與放置門檻](RX_BOARD_TIMING_REVIEW.md)
+
+計數候選 placed 的 62 個本地負 hold 轉正，固定 ADC→DAC、TX 和 66 個 BRAM 守門通過。逐腳確認新五筆 setup 均從 FFT expected_symbol[2] 起算，該候選停在放置。兩路完整 payload 判定另在整板 post-opt 保留三筆 grant 各 +0.699 ns 改善，正在對帳三筆 CLR 代表來源。 [逐腳對帳與候選終態](RX_BOARD_TIMING_REVIEW.md) · [grant 審查包](RXR_GRANT_TIMING_REVIEW.md)
+
+111 放置的三個 grant setup 改善至 +1.471／+1.530／+1.553 ns。FFT 到擷取控制的全源 setup 為 −0.029 ns，回覆 D 有三個本地負 hold。全板放置為 40 setup／recovery、105 hold／removal、0 pulse，候選先留在放置。112 的 64 個私有資料 CE 已在整板 post-opt 移除 FFT 的 max/min 路徑，六個控制腳保留，正在同 donor 放置。AGC 候選在保存的 027 ADC 刺激驗證多一拍與實際 feedback 的影響。[放置對照及後續守門](RX_BOARD_TIMING_REVIEW.md)
+
+112 同 donor 放置回讀及逐腳對帳完成，兩個 FFT→資料 CE setup 移除，三個實際 FFT 控制 setup 仍為負。採用 012 routed 的 SID1 兩個 ADC raw CLR 確認來自兩條可達的 UDP 解除。新 SID1 來源保持候選通過 114 次重置、16 個原生封包及 587 個介面腳，已啟動整板 post-opt。AGC 027 已見實際 I/Q 差異，候選兩格完成後以其自身 raw 做 Host CRC 與 JPEG 驗收。[逐腳時序、原生掛載及資料證據](RX_BOARD_TIMING_REVIEW.md)
+
+113 以 107 routed46 作功能比較基準，合併 payload 驗證、退休封包計數與私有寫入資料取樣。逐拍案例和 027 同批兩格通過，已啟動整板 post-opt。112 的 64 個板級資料 D 最差 setup／hold +2.221／+0.137 ns，CE 全接 VCC。SID1 獨立 post-opt 的遠端 PRE 仍為 −0.742／−0.625 ns，保留其功能成果與實體限制。[整合來源及兩個比較層級](RX_BOARD_TIMING_REVIEW.md)
+
+113 只換 RXR，SID1 與 PFS 子 DCP 仍沿用 107。113 post-opt 的 reset／RF 本地／UDP 固定表相同，三個 CDC-12 的代表來源變化與 111 相同。PFS 獨立局部解除版的四個 recovery 與四個 critical CDC-12 維持獨立成果。現行啟動監督保留以 clock pin 發起的 8.000 ns datapath-only 邊界。PRE-only 把同一時序起點的 C 固定到地，無法以現模型直接保留此保證。採用 PRE-only 前須另有可計時的真實 launch arc 與同版的高脈寬／停止傳播證據。CTRL owner 兩個不可達下降沿的舊試算保留，等同一版的目標命中、映射 INIT／CE／reset 及完整 max/min／CDC 前後對照才可審核正式採用。[113 實際 CDC 差異](../results/ps_board_012_113_rxr_combined_board_readback_001/CDC_DELTA.json) · [PFS 診斷對照](../results/ps_board_012_37_pfs_surviving_pre_scope_trial_001/QA.json)
+
+107／113 routed 的三個 CDC-12 CLR 已用兩份實際 DCP 逐腳回讀。Ordinary、UDP 與 DAC 三圖分別為 158／188／187 列，真值、拓撲、全部起點及前後兩個代表來源均保留。三筆 CDC 差異可歸為同一硬體的報表代表變化。Ordinary／UDP 的真實最差 recovery 由 −0.359／−0.578 變成 −0.428／−0.647 ns，限制來源由 `provider_event` 轉為 watchdog sticky bit 0。兩腳 removal 仍是 armed 的 +0.092／+0.110 ns。DAC CLR 的未計時代表路徑資料延遲也有變動，原例外及全部有效 XDC 保持。三個 CDC-12 的既有資格仍待處理。此結果支持將 PFS 的局部解除成果留作後續整合候選，保留真實解除與兩角實體檢查。[routed CLR 圖、原始 max/min 與 XDC](../results/ps_board_012_113_rxr_combined_routed_cdc_001/QA.json)

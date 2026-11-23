@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HELIX 單張 JPEG 與同次 DMRS</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#101923;color:#e8f1f8;margin:0;padding:20px}h1{font-size:22px;margin:0 0 8px}.meta{font-size:13px;color:#aabccb;overflow-wrap:anywhere;margin-bottom:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:#1b2936;border:1px solid #365063;border-radius:10px;padding:14px;min-height:350px}h2{font-size:17px;margin:0 0 10px}.view{height:300px;display:flex;align-items:center;justify-content:center;background:#0b1119;border-radius:5px}img{max-width:100%;max-height:300px;object-fit:contain}canvas{width:100%;height:300px}.note{font-size:13px;color:#b6c8d4;overflow-wrap:anywhere;margin-top:8px}.tag{color:#90d7ed;font-weight:600}#error{color:#ff9e9e}@media(max-width:850px){.row{grid-template-columns:1fr}}
+</style>
+<h1>HELIX 單次 acquisition</h1><div class="meta" id="identity">等待 Host／decoder READY…</div>
+<div class="row"><section class="panel"><h2>RX JPEG</h2><div class="view"><img id="photo" alt="等待本次 RX JPEG"><span id="waiting">等待本次完整 raw grid 與 CRC PASS</span></div><div class="note" id="video">RX 完整影格：0；Doppler 更新率：N/A</div></section>
+<section class="panel"><h2>同一份 raw 的複數 DMRS CFR</h2><div class="view"><canvas id="cfr" width="720" height="300"></canvas></div><div class="note" id="sensing">等待 symbol 2、580 個 pilot；實測 Doppler：N/A</div></section></div>
+<p class="note" id="error"></p>
+<script>
+const photo=document.getElementById('photo'), graph=document.getElementById('cfr'), ctx=graph.getContext('2d');
+let shown=false, plotted=false;
+async function tick(){
+ try {
+  const s=await (await fetch('/api/status',{cache:'no-store'})).json();
+  document.getElementById('identity').innerHTML=`<span class="tag">${s.source_label}</span>　狀態：${s.state}　acquisition ID：${s.acquisition_id}　raw SHA-256：${s.raw_sha256||'待取得'}`;
+  if(s.error) document.getElementById('error').textContent=s.error;
+  if(s.frame && !shown){
+   photo.onload=async()=>{
+    document.getElementById('waiting').style.display='none';
+    document.getElementById('video').textContent=`RX 完整影格：1；frame_id=${s.frame.frame_id}；RX JPEG SHA-256：${s.frame.jpeg.sha256}；單張不計 fps`;
+    await fetch(`/api/rendered?frame_id=${s.frame.frame_id}&sha256=${s.frame.jpeg.sha256}`,{cache:'no-store'});
+   };
+   photo.src='/api/frame.jpg?sha256='+s.frame.jpeg.sha256; shown=true;
+  }
+  if(s.cfr_available && !plotted){const d=await (await fetch('/api/cfr',{cache:'no-store'})).json();draw(d);plotted=true;}
+ }catch(e){document.getElementById('error').textContent=String(e)}
+}
+function draw(d){
+ const a=d.amplitude_db_relative,p=d.phase_rad,x0=60,w=graph.width-82;
+ ctx.fillStyle='#0b1119';ctx.fillRect(0,0,graph.width,graph.height);
+ function trace(values,y0,h,lo,hi,color){
+  ctx.strokeStyle='#6a8798';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y0+h);ctx.lineTo(x0+w,y0+h);ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.beginPath();values.forEach((v,i)=>{const x=x0+i*w/(values.length-1),y=y0+h-(v-lo)*h/Math.max(hi-lo,1e-6);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ }
+ const lo=Math.min(...a),hi=Math.max(...a);
+ trace(a,22,101,lo-0.5,hi+0.5,'#54dfae');trace(p,160,101,-Math.PI,Math.PI,'#e9b872');
+ ctx.fillStyle='#cbdce4';ctx.font='12px system-ui';
+ ctx.fillText('振幅 dB',5,16);ctx.fillText(`${hi.toFixed(1)}`,5,28);ctx.fillText(`${lo.toFixed(1)}`,5,126);
+ ctx.fillText('相位 rad',5,153);ctx.fillText('+π',18,167);ctx.fillText('−π',18,264);
+ ctx.fillText('pilot / subcarrier index',x0+w-150,286);
+ document.getElementById('sensing').textContent=`symbol ${d.symbol_zero_based}；${d.pilot_count} 個複數 CFR；acquisition ID：${d.acquisition_id}；raw SHA-256：${d.raw_sha256}；RF pilot 時基：N/A；實測 Doppler：N/A`;
+}
+tick();setInterval(tick,250);
+</script></html>

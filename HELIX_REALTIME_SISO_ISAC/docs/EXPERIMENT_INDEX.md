@@ -2122,3 +2122,1446 @@ Host1451047/1047與 `results/TX_CHAIN_FINAL_AUDIT_001.json` 正式PASS，來源9
 2026-11-15 TCR1：[current008](../results/tx_register_008/RECEIPT.json)與[QA](../results/tx_register_008/QA.json)通，27instances=16profile/10frontend/1Host；14profile/5Host banks、410 Host交易、原slaves36W77R。原子可見的暫存IPC訊息與durable owner/bank barriers分開；產品25ms不變且未驗。[run index](../results/tx_register_validation_001/RUN_INDEX.json)保留001/002編譯FAILED、003/006 PASS、004工具中斷STOPPED，以及005/007 budget FAILED；後兩者分別保存24/44word prefix與單次cancel。
 
 [Host1551123/1123](../results/HOST_NETWORK_TESTS_155.json)、[preHost155](../results/tx_register_validation_001/QA_BEFORE_GENERAL_REGRESSION_155.json)與[final audit](../results/TX_REGISTER_FINAL_AUDIT_001.json)綁source948；vh fixture也入source identity。詳[協定](TX_REGISTER_CONTROL.md)及[下一階段來源核對](../results/tx_register_validation_001/NEXT_CONTINUOUS_INTEGRATION.md)。新composition無OOC/CDC/timing/physical或完整SDK continuous資格，無新FFT/synthesis/P3開檔/板卡/RF/部署。
+
+2026-11-15 continuous DSP006：[OPEN milestone](../results/tx_continuous_journal_validation_001/MILESTONE_OPEN_006_001.json)完整44word身份、44個MAC/FCS回應、owner176bytes及100IO/release一致，模型RF epoch1/cookie1/計數器0；目前ARM進行中，numeric/cadence/physical仍未qualified。原journal第76命令故障已越過；951-source固定，無板卡/RF。
+
+2026-11-15 連續TX006等待期間：[RX Context保存草稿](../results/rx_context_retention_preparation_001/PREPARATION.json)兩檔diff未套用/未測；[TX/RX時間契約核對](../results/continuity_timing_source_audit_001/TX_RX_INPUT_TIME_CONTRACT_003.json)保存RX8phases/368632個adjacent pairs皆8 model cycles、TX首CP400與RX176（其餘144）及獨立fixture差異。不是joint/physical qualification；來源951保持，原exec93673仍live。
+
+2026-11-15 continuous DSP006：[ARM milestone](../results/tx_continuous_journal_validation_001/MILESTONE_ARM_006_001.json)完整44word、44個實際MAC/FCS回應、owner176bytes及73IO/release一致；cookie2、frontend nonce、模型RF epoch1、profile/零計數器/fault0核對。僅模型ARM，兩框numeric/cadence與physical仍待；同一原exec93673繼續。
+
+2026-11-15 [006第二框等待失敗](../results/tx_continuous_dsp_validation_001/RUN006_GRID_WAIT_TIMEOUT_001.json)：operation123/serial24017等待24360words，180秒wall逾時；保存22312grid、15472CP、78086DAC，78085個DAC adjacent pairs皆step1。無END/TCC fault收據，剩2048words不能當packet loss；journal364/4096、device6228/65536無exhaustion。三WAIT_RETURNED齊、owned0；原收據FAILED不重寫，完整numeric未執行。
+
+2026-11-15 [直接控制DSP診斷002](../results/tx_continuous_dsp_validation_001/DIRECT_PROBE_ADMISSION_002.json)compile/elab通且執行中：唯讀重用006 compiled libraries、相同兩canonical grids、直接AXI、ready-respecting輸入，新增buffer狀態觀測；無SDK/MAC/UDP資格。001因診斷model-time常數32bit警告合作式停止，原helper/template/receipt保留；[64bit修正diff](../results/tx_continuous_dsp_validation_001/DIRECT_PROBE_CORRECTION_002.diff)只供002。source951固定，原exec93062。
+
+2026-11-15 [direct完整DSP audit002](../results/tx_continuous_dsp_validation_001/DIRECT_FULL_DSP_FINAL_AUDIT_002.json)通：24360grid/30944CP/247552DAC、247551相鄰cycles皆1、最終四banks核對；[numeric002](../results/tx_continuous_direct_numeric_002/RECEIPT.json)28symbol IFFT相對RMS4.7237e-5，其餘7stage exact，原數值body4877bytes未改。numeric001因缺repo import path未做算術，原收據保留；002只修入口path，無新XSim。[006發送綁定](../results/tx_continuous_dsp_validation_001/RUN006_RF_INPUT_BINDING_001.json)驗24frames/FCS/194880bytes/Native注入回應，但不證MAC接收，006仍FAILED/2048words UNKNOWN。來源951，direct/numeric皆WAIT_RETURNED/owned0；無板卡/RF。
+
+2026-11-15 [MAC ingress診斷002](../results/tx_continuous_dsp_validation_001/MAC_INGRESS_ADMISSION_002.json)compile/elab通、runner/sim/C actor live：唯讀重用原compiled graph，TCC控制direct AXI，保留SDK/HSC/SM/MAC資料路徑與原刺激，新增MAC RX overflow/bad-FCS/admission queue/RF ready被動紀錄。001在工具啟動前因誤複製歷史STOP marker停止；[輸入複製修正](../results/tx_continuous_dsp_validation_001/MAC_INGRESS_PREPARATION_STOP_001.json)保留原收據，002只複製INPUT/BINARIES。未修改原951 source/FIFO/ready，原exec67869；本輪無板卡/RF。
+
+2026-11-15 [MAC ingress002失敗定位](../results/tx_continuous_dsp_validation_001/MAC_INGRESS_FAILURE_ANALYSIS_002.json)：24個正確canonical frames只有22送達，RX FIFO overflow2、bad FCS/frame0、後段reject0/queue空。枚舉276個整包刪除組合，僅indices16/17（每包8192B）吻合全部22312words；與006接收bytes完全相同。第一框123776DAC後F_HOLE32，stages2/1/1/1/1/1，END未開始；不是先前END延遲預測。五WAIT_RETURNED/owned0、source951及原libraries不變。下一步雙bank候選；未修復或實板資格。
+
+- 2026-11-15 雙bank buffer：`results/tx_grid_buffer_units_003/RECEIPT.json` / `QA.json`，16項XSim單元PASS；001模式準備失敗、002測試reset注入旗標失敗均保留。滿容量12180×2，六框73080words及30460同時收送cycles，不含MAC/CDC/實板資格。
+- 相同24包MAC A/B：`results/tx_continuous_mac_grid_001/DIAGNOSTIC_INPUT.json`，啟動時953 sources，尚在執行、TCC1直接AXI；`results/tx_grid_buffer_validation_001/MAC_GRID_ADMISSION_001.json`保存三個實際.so mappings與新buffer編譯身份，`MAC_GRID_WAIT_001.json`保存本次live核對。數值方法綁定`MAC_SAVED_NUMERIC_METHOD_BINDING_001.json`，4877-byte計算本文完全保留，尚未執行新numeric。
+
+- MAC A/B001已完成：`results/tx_grid_buffer_validation_001/MAC_GRID_FINAL_AUDIT_001.json`，五個WAIT_RETURNED/owned0/source953；24/24、24360grid/30944CP/247552DAC、overflow0/F_HOLE0/stall0，與舊22/22312/overflow2/F_HOLE32比較。`results/tx_continuous_mac_numeric_001/RECEIPT.json`已PASS，IFFT RMS4.7237e-5與7stage exact；TCC1仍direct AXI，完整SDK與physical未qualified。
+
+- 最新Host158：`results/HOST_NETWORK_TESTS_158.json` 1127/1127、無skip/error/failure，受控收據`results/tx_grid_buffer_validation_001/full158/RECEIPT.json`。僅full SDK binding dictionary更新；`METADATA_SCOPED_QUALIFICATION_001.json`保存unit/MAC RTL輸入SHA不變。
+- 已啟動完整SDK/MAC控制與DSP：`results/tx_continuous_dsp_007`，啟動綁定`results/tx_grid_buffer_validation_001/FULL_SDK_007_PREPARATION_001.json`；尚未完成，不能當PASS。
+
+- 完整SDK007 live核對：`results/tx_grid_buffer_validation_001/FULL_SDK_007_LIVE_ADMISSION_001.json`記錄封存import鏈、三個實際.so mappings、新buffer展開；`FULL_SDK_007_WAIT_001.json`核對同一kernel身分與CPU ticks增加，執行中、非PASS。
+- RX Context候選準備002：`results/rx_context_retention_preparation_002/PREPARATION.json`；原兩worker diff未套用，新增4項actual sink/controller ACK單元及1項完整worker的23-grid localhost測試程式，僅AST檢查，new_tests_run=0，須待唯一SDK007終止且owned0才執行。
+
+- SDK007 CONFIGURE窄門檻：`results/tx_grid_buffer_validation_001/FULL_SDK_007_CONFIGURE_MILESTONE_001.json`，22筆17R/5W，incoming send serial/native op62/實際TGP MMIO/17回覆FCS逐筆閉合。`FULL_SDK_007_INITIAL_READS_002.json`保留前5讀；初版因後續重讀health地址而無法唯一配對，唯讀分析fail-closed紀錄在`FULL_SDK_007_INITIAL_READ_AUDIT_FAILURE_001.json`，非設計或模型失敗。
+- RX Context準備003：`results/rx_context_retention_preparation_003/PREPARATION.json`，承接002並保留每輪socket接收資料與ACK收據，已備妥single-job/PID-gated受控runner與特定缺Context負控制；new_tests_run=0、未套用，須待SDK007終止才執行。
+
+- SDK007 OPEN INFO prefix：`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_INFO_MILESTONE_001.json`，16 words/64B、24筆23R/1W、mask65535，完整incoming/native TCR128/129/outgoing MAC核對。屬介面lifetime資訊；44-word bank/release與整輪仍待。
+- RX input-time準備：`results/rx_input_time_preparation_001/PREPARATION.json`保存original/candidate/diff及exact reverse（原core/wrapper未改）；新增兩個被動輸出但未編譯。`INPUT_TO_CONTEXT_MAP.json`定義從accepted trigger/first valid input、全部source SOF、selected producer Context到Host ACK的缺口，無假設固定pipeline延遲、clock或phase資格。
+
+- OPEN INFO欄位更正：`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_INFO_CORRECTED_001.json`保留原收據，將誤標摘要鍵actual_native_tgp_mmio_checked改為actual_native_tcr_mmio_checked；逐筆actual_tcr_mmio/128/129證據與資格範圍不變，未重跑。
+- SDK007持續等待：`FULL_SDK_007_WAIT_004.json`記錄OPEN完整staging、唯一SUBMIT native前端回覆0、同一kernel身分/CPU增量與C actor/sim/runner live；尚未44-word bank/release或整輪完成。
+
+- SDK007 OPEN bank前綴被動觀測：`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_BANK_PREFIX_001.json` 的10 words已保存；`.../FULL_SDK_007_OPEN_BANK_PREFIX_002.json`增至18/44，原前綴byte相同。以唯一BANK0命令/actor send serial/native TCR128/完整MAC回覆FCS綁定；無填零、未嘗試完整Bank decode、未發新model access，OPEN/release仍待。
+
+- SDK007 OPEN前綴增量：`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_BANK_PREFIX_003.json`已保存24/44 words，先前18-word prefix byte不變；`FULL_SDK_007_WAIT_006.json`核對同一kernel CPU增量、runner/sim/C actor live與持續前進的native request。沒有完整Bank decode/release/OPEN PASS或新model access。
+
+- SDK007完整OPEN：`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_MILESTONE_001.json` PASS_OPEN_ONLY，100筆80R/20W、source953，44-word fresh bootstrap cookie1/epoch1/nonce0、stages全0/fault0/bridge0、profile正確，release後mask0；同批incoming/native TCR/outgoing MAC全部核對。44-word原始讀回與獨立bank檢查另保存在OPEN_BANK_WORDS_001/OPEN_BANK_VALIDATION_001；目前轉ARM，整輪與physical未qualified。
+
+- SDK007 ARM前綴：`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_BANK_PREFIX_001.json`保存5/44 words，依當次SUBMIT來源序號144與BANK0來源序號147隔離OPEN重複地址，逐字native TCR/MAC/FCS核對，未做完整Bank解碼。`audit_sdk007_arm_complete_001.py`已備妥mixed TGP/TCR完整ARM與release核對，尚未執行；主source953不變。
+
+- SDK007完整ARM與終止分析：`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_MILESTONE_001.json`核對73筆57R/16W、44-word ARM_APPLIED與release/mask0。`FULL_SDK_007_GRID_MILESTONE_001.json`及`...VERIFICATION_002.json`保存兩grid共194880B exact；重查001因兩筆相同descriptor誤判失敗，原紀錄/修正diff保留。
+- SDK007整輪FAILED：`results/tx_continuous_dsp_007/RECEIPT.json`、`RUNNER_RECEIPT.json`均FAILED，8個origin WAIT_RETURNED、owned0。`results/tx_grid_buffer_validation_001/FULL_SDK_007_TERMINAL_FACTS_001.json`與`FULL_SDK_007_END_FAILURE_ANALYSIS_001.json`證明247552 DAC/247551間隔全部step1、六級2後F_HOLE32；END12-word staging及native MASK4095已完成，但Host MASK callback未完成且無END SUBMIT。僅模型觀測；未執行PASS-only numeric，未修正/重跑/上板/RF。下一步是保留deadline與身分的準備式END及Host/AXI驗證。
+
+- 準備式END候選：`results/tx_prepared_end_preparation_001/CANDIDATE_001.json`保存相對SDK007的5檔Python diff/封存，HDL與F_HOLE/clock未改。`HOST_AXI_ACCEPTANCE_001.json`核對Host26/26、`tx_register_010`的27instances/410transactions/5banks/7terminal、完整Host1138/1138（零failure/error/skip），所有origin wait/owned0與同一953-map。只具Host/AXI資格，完整SDK successor、long-stream與physical仍待。
+
+- RX Context保存：current units/socket只接受指定缺context負控制；候選單元001的[]/()預期錯誤保留，`rx_context_retention_preparation_004`只修正測試。`rx_context_candidate_units_002` 4/4、`rx_context_candidate_socket_001`的23 grids/276 datagrams raw/Context/ACK通過，兩worker與4單元/1 socket已納入主程式回歸。
+- 整合955-map：`results/tx_prepared_end_rx_context_integration_001/INTEGRATED_ACCEPTANCE_001.json`核對`end_rx_context_host_full_001` 1143/1143、零failure/error/skip與AXI010不變輸入的scoped reuse；物理/time/phase資格false。SDK008在新root執行中；`FULL_SDK_008_LIVE_ADMISSION_002.json`核對5個compile/elab waits、封存entry/PYTHONPATH、3.so mappings與實際unwrapped xsim身分，初版xsimk名稱選取失敗原件保留。`FULL_SDK_008_WAIT_001.json`保存同一活程序與CPU增量；尚非完整SDK PASS。
+
+- SDK008 CONFIGURE：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_CONFIGURE_MILESTONE_001.json`核對22筆17R/5W的當次native TGP、來源C命令與MAC/FCS，僅CONFIGURE資格。跨run唯讀工具`audit_saved_sdk_operation_001.py`以native暫存器序列與ingress emission區間綁定；`ORDERED_AUDITOR_REFERENCE_CHECK_001.json`證明007 CONFIGURE/OPEN/ARM共195筆身分逐項等於舊收據，007整輪FAILED不變。`ORDERED_AUDITOR_SCOPE_001.json`標明PREPARE_END/END/SNAPSHOT尚未用實際交易驗證；SDK008 OPEN持續同一exec33702，source955不變。
+
+- SDK008 OPEN INFO：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_OPEN_INFO_MILESTONE_002.json`核對16words/64B與24筆23R/1W，generation1/bus_epoch1僅interface lifetime；bank/release仍待。`ORDERED_AUDITOR_INFO_REFERENCE_CHECK_002.json`確認新prefix方法的007歷史24筆等於完整OPEN舊核對前綴，007仍FAILED。
+- RX input probe準備002：`results/rx_input_time_probe_preparation_002/PREPARATION.json`保存4個完整grid/48720words原版-候選雙路bench、全部wrapper port比對與fresh compile recipe；`SOURCE_CONTRACT_AUDIT_001.json`確認無valid trigger會先接受但不前進sample count，wrapper忽略Q valid且input ready恒1，現有10項time/phase metadata仍0。只做source/結構檢查，runner/Tcl/compile/simulation尚待，new_tests_run=0；原始VHDL與當前955-map不改。
+
+### 2026-11-15 RX input probe runner 準備與 SDK008 同批分析入口
+
+- `results/rx_input_time_probe_preparation_002/RUNNER_PREPARATION_002.json`：168 input pins／9 個 mocked Tcl 流程／4 個 Python 停止 predicate；`ADMISSION_GUARD_CHECK_002.json` 保存 SDK008 存活時的唯讀拒絕結果。沒有啟動 compiler／XSim，positive worker lifecycle 尚未驗證。
+- `results/rx_input_time_probe_preparation_002/RUNNER_CORRECTION_002.json`：保留001，002修正 tool-stage STOP 被 Python 誤分類為 FAILED 的缺口；未執行的準備程式問題，不是模型失敗。
+- `results/tx_prepared_end_rx_context_integration_001/SDK008_NUMERIC_PREPARATION_001.json`：新 SDK008 saved-numeric 入口，不改原 oracle 方程式／門檻；必須完整 parent PASS、origin waits=0、owned0、同一source及6項完整operation audit，現在未執行。
+- `results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_004.json`：同一 exec33702／三個 identity 存活，native request 至14016、90個READ frame；計數不是 bank／OPEN／END 資格。source955不變，無新板卡／RF／部署。
+
+- SDK008 OPEN完整門檻：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_OPEN_MILESTONE_001.json`，100IO（80R20W）、native ingress/MMIO/MAC/FCS逐筆閉合，44-word bank與MASK0 release驗證；僅OPEN，ARM／END／numeric仍待。
+
+### 2026-11-15 All-source input Context queue 候選（未編譯）
+
+`results/rx_input_context_queue_preparation_001/PREPARATION.json`：新RTL／12個宣告情境的bench／COMMAND_PLAN；512-bit opaque metadata、預設深度4，所有來源SOF retire而非只退列selected grids。候選禁止空queue同edge bypass，full exchange允許；overflow/underflow/counter/abort/upstream/order同edge fence，reset用count遮罩舊RAM。沒有測試PASS或真RF時間聲明。
+
+`RUNNER_PREPARATION_001.json`：owned0/fresh root/identity-gated runner備妥，當前SDK008存在時唯讀admission拒絕，未啟動compiler/XSim。`RUNNER_SCOPE_CORRECTION_002.json`更正stop helpers整份byte-equal的過廣文字；predicate相同，只有錯誤訊息更名。正向生命週期未驗證。
+
+`CONTRACT.md`明載queue不能單獨偵測pending tokens時整個FFT SOF消失；core一對一、input lane fence、pipeline flush、epoch/timeout來源及完整RXM1綁定仍待。未修改正式VHDL／RX wrapper／955-source map。
+
+### 2026-11-15 RX reset 邊界來源審查與被動觀測準備
+
+`results/rx_input_reset_probe_preparation_001/RESET_CONTRACT_SOURCE_AUDIT_001.json`：現有core的GlobalStart只重設CP/座標state，fifo/FFT reset接`not rstn or b0_force_rst`；b0 reset分支未指派FIFO read。這是來源觀察，尚無動態資料損壞或RF根因證據。原4-grid probe的16／80-input-pair abort未覆蓋counter1068起的FIFO read階段。
+
+`EXPORT_PREPARATION.json`保存6個被動埠的exact-reverse候選；`PREPARATION.json`保存4個reset characterization情境與原版／候選逐edge比較bench。`RUNNER_PREPARATION_001.json`為173 input pins／同源停止predicate／唯讀admission拒絕，正向生命週期與compile/sim皆未驗證。raw FFT input-present不當成FFT acceptance，完整grid、恢復、clock/phase及實板資格false。
+
+待SDK008 terminal/owned0後，先完成原4-grid被動觀測驗證，再以`run_reset_probe_validation_001.py`在fresh root觀察GS-low、RF reset、釋放首edge與已清read後reset；以實際trace決定後續control/reset候選及all-source token整合。
+
+- RX來源enable/reset核對：`results/rx_generated_reset_wiring_audit_001/SOURCE_WIRING_AUDIT_001.json`，current BD/.gen的GlobalStart常數1、真正reset經soft_reset與Stream Manager；saved routed reset265／clock9484 segments含對應alias。routed GS值／BD↔DCP完整等價／BOOT未知。唯讀方法001狀態selector失敗與002修正保留，無新DCP開檔或Vivado。
+
+- SDK008 ARM完整門檻：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_ARM_MILESTONE_001.json`，73IO（57R16W）、ARM_APPLIED、44-word bank healthy、fault/bridge0及release MASK0；native/MMIO／輸入命令／MAC回覆逐筆閉合。僅ARM；新prepared-END與實際資料、END/FINAL仍待。
+
+- SDK008 PREPARE_END完整staging門檻：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_PREPARE_END_MILESTONE_001.json`，16IO（4R12W）、12words／MASK4095，END_STAGED_NOT_SUBMITTED，無SUBMIT或END效果；original deadline=50010 model-us，不是實板deadline資格。原auditor的PREPARE_END分支首次以本批actual native/wire執行核對；END／SNAPSHOT分支仍待actual terminal PASS。
+
+- SDK008兩grid admission：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_GRID_ADMISSION_001.json`，actual native123兩回覆12180/24360、sealed `SDK008_GRID_UPLOAD_001.tsv`共24360words/194880B、LAST12179/24359、逐byte等於canonical；不含DAC cadence／numeric／END或packet-error-counter資格。
+- SDK008 END首筆提交：`FULL_SDK_008_END_SUBMIT_OBSERVATION_001.json`（同上目錄），final actual admission native24909→END首筆129/64/1 native24933，staged request與deadline50010相同；輸入命令／FCS／XGMII injection／native回覆閉合，不做timestamp pairing。僅前綴觀察，非END_APPLIED、bank/release或FINAL資格。
+
+- SDK008 END完整門檻：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_END_MILESTONE_001.json`，55IO（51R4W）、END_APPLIED／44-word bank healthy／fault與bridge0／release MASK0；final admission→首筆SUBMIT與原deadline皆核對。bank捕捉stages[2,2,2,0,1,0]是套用當下中途狀態，不能取代FINAL全2。新END分支已以actual本批native/wire執行，SNAPSHOT與同批numeric仍待。
+
+- SDK008有限drain/cadence：`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_DRAIN_CADENCE_001.json`，actual native126/1/247552與回覆、core.finished assertion及flush、其後SNAPSHOT intent皆閉合；封存grid24360／CP30944／DAC247552，247551個相鄰RF-model cycle間隔全1。`SDK008_DRAIN_SNAPSHOT_001/`保留完整原bytes，沒有missing-word fill。僅有限兩frame，不涵蓋FINAL／整輪SDK／numeric／MAC error probes／長時或實板。
+
+### 2026-11-16 RX window Context與完整FCG1／MAC整合
+
+- `results/rx_context_integration_preparation_001/INTEGRATED_ACCEPTANCE_001.json`：source960，20-case guard、24來源／23選取grid／276RTL封包／23Host Context，以及5項capture fault皆PASS；錯誤情境0封包，共17個origin WAIT_RETURNED0。舊的prepared/pending索引保留當時範圍，當前以此驗收及CURRENT_STATUS為準。
+- `results/rx_context_mac_preparation_001/DERIVATION.json`：新增4個隔離MAC RTL candidates及2個fixtures，configured Host worker補保存Context／received mask；source960→966，除該worker外原960個hash不變。
+- `results/rx_context_mac_validation_001/TERMINAL_AUDIT_001.json`：source966完整FCG1／guarded FFT／Context／serializer／owner／原始MAC／Host PASS。兩健康grid、24RX封包、26實際FCS、兩筆Host Context、9banks及兩次STOP TERM fence；第三grid於1044selected words因post-SEAL設定fault中止，封包數維持24。9個origin WAIT_RETURNED0、owned0，時間為TB assertion，無新RF／板卡／原P3開檔。
+- `results/recovery_commit_preparation_003/COMMIT_RECEIPT.json`：14個白名單路徑已本機commit，source966前後相同、index/commit blobs等於已審查bytes、foreign3不改，remote operations0。Git tree不代替runtime／BOOT身份。
+
+### 2026-11-16 完整Context／MAC的OOC、CDC與held資料候選
+
+- `rx_context_mac_synthesis_001`／`rx_context_mac_cdc_review_001`：source966資源／371MAC／1025Context接點與1951／2374 CDC witnesses通過，Critical0；setup WNS−1.665ns／2839違例，`TIMING_FINDING_001.json`保留實際22level metadata-mask→meta_ok→RAM CE路徑。
+- `rx_context_held_units_001`／`rx_context_held_mac_validation_001`／`rx_context_held_mac_fault_validation_001`：source968 held-Context變體，20unit／完整健康24RX packets、26FCS、2Host Context／5個完整FCG1-FFT-MAC capture faults皆PASS，19個origin WAIT_RETURNED0、owned0。每個fault finite case結束後的trace寫入警告另存`TRACE_LIFETIME_FINAL_CLASSIFICATION_001.json`，不納入延伸時間資格；沒有重跑完成情境。
+- `rx_context_held_mac_synthesis_001`／`rx_context_held_mac_cdc_review_001`：source968新資源與scoped CDC覆蓋PASS，各2origin WAIT_RETURNED0；setup改善到−1.172ns但仍2794違例，18levels／4.823ns，修正未完成timing closure。時脈未放寬，沒有false-cut該RF路徑。
+- `recovery_commit_preparation_004/COMMIT_RECEIPT.json`：4個白名單路徑本機commit f30bf724e，source968及foreign3不變，remote0。新版本仍未建立physical clock／phase、PNR、長時串流或live RF資格。
+
+### 2026-11-16 standalone routed 基準與 admission cofactor 候選
+
+- `rx_context_model_clock_001`／`rx_context_model_pnr_001`：source968 保留35,043個clock leaf sinks與原logic/type/INIT，完成opt/place/phys-opt/route。`SAVED_RESULT_AUDIT_002.json` 核對43,867/43,867 routable nets、routing errors0、hold0違例；final RF setup WNS−0.265ns／TNS−15.838ns／148違例。兩個vendor FIFO LUT與一項no-routable-loads DRC warning保留，非DRC clean或平台驗收。
+- `rx_context_model_route_witness_001/TERMINAL_AUDIT_001.json`：source968 routed實際1,951來源／2,208目的端；1,965條直接timed paths及243常數目的端、14 aliases；166個裁切FF皆INIT0/GND（RF160、AXI-lite AW/AR各3）。兩個origin WAIT_RETURNED0、owned0，原P3零新增開檔。準備001因漏計額外6個常零FF而在Vivado前中止，方法002補完整裁切證據並更正預期計數。
+- `rx_context_admission_preparation_001/DERIVATION.json`：新增六個隔離admission模組、完整Context/MAC top改用event=true cofactor，原診斷與狀態更新保留，latency新增0cycle、clock constraints不改。`docs/RX_EVENT_ADMISSION.md` 記錄成立條件、證據與限制。
+- `rx_context_admission_units_001`：source975 fixture declaration-order編譯失敗，未模擬。`rx_context_admission_preparation_002` 只修測試宣告與埠初始化，保留失敗輸入；`rx_context_admission_units_002/TERMINAL_AUDIT_001.json` 核對23cases PASS，原20情境／31retirements保留，guard/fence/producer各4,096狀態矩陣，四個origin WAIT_RETURNED0、owned0。非完整FFT/MAC或timing資格。
+- `rx_context_admission_mac_preparation_001`：source975完整FCG1／guarded FFT／Context／MAC／Host新回歸，沿用原packet/FCS/Host QA，另加actual event前提與接收資格斷言。執行root為 `rx_context_admission_mac_validation_001`；終態結果以收據及 CURRENT_STATUS 為準。
+- `rx_context_admission_preparation_002/INTEGRATED_ACCEPTANCE_001.json`：source975相同SHA map的23-case單元／完整健康MAC-Host／五項完整fault模型皆PASS，共19個origin WAIT_RETURNED0。健康24RX packets／26FCS／2Host Context／9banks／兩次STOP TERM；五fault皆零輸出、最後word capture12179／abort seq1。健康fixture的11482 request輪詢及344關檔後trace warnings另分類；新fault fixture有11個trace寫入gate、五個關檔marker、invalid descriptor warnings0。不是timing、長時、physical或RF驗收。新OOC root為 `rx_context_admission_mac_synthesis_001`，後續終態以收據與CURRENT_STATUS為準。
+- `rx_context_admission_preparation_002/PROFILE_WORD_SAMPLE_AUDIT_001.json`：固定原任務1740 active subcarriers與實際SSR2 packing；870 words/symbol ×2 complex samples/word=1740，14 symbols/grid=12180 words=24360 complex samples=97440 bytes。兩筆本次Host raw大小／SHA核對，模型名義RF245.76MHz／valid1-of-8／NFFT2048關係為30kHz；未新增physical sample clock／RF或numeric decode資格。
+- `rx_context_admission_mac_synthesis_001`／`rx_context_admission_mac_cdc_review_001`：source975新OOC及scoped CDC各2個origin WAIT_RETURNED0／owned0，0blackboxes／371MAC／1025Context／680Context FF／77RAM，26單bit/10bus、1951來源及1965 paths+409 constants涵蓋2374 pre-opt目的端，Critical0。新 `TIMING_FINDING_001.json` 為未佈局RF WNS−0.570ns／TNS−906.102ns／2681違例，hold0.033ns／0違例；與同階段968的−1.172ns相比改善0.602ns，constraint bytes相同。最差cfg fault→fence prepared共18levels／4.621ns，非新routed結果或closure。
+- `rx_context_admission_model_clock_001`／`rx_context_admission_model_pnr_001`：975-source clock model保留35047原sinks（RF24589／UDP6932／CTRL3526）與logic/type/INIT，新增3個CE固定1 BUFGCE＋VCC。完整opt/place/phys-opt/route保存四組DCP/reports；`SAVED_RESULT_AUDIT_001.json` 核對43891/43891 nets routed/errors0、setup WNS+0.009ns/TNS0/0違例、hold WHS+0.010ns/0違例、pulse0違例，內部unconstrained endpoints等檢查0。兩項vendor FIFO LUT與一項no-routable-loads DRC warning仍保留；928 inputs/871 outputs未設I/O delay，不當整板資格。
+- `rx_context_admission_model_route_witness_001`：975-source routed query只開新DCP副本，1951來源／1965 direct paths＋243 constants覆蓋2208目的端、14aliases；166個裁切FF以本版INIT0/GND證明。`rx_context_admission_model_route_witness_preparation_001/STANDALONE_MODEL_ACCEPTANCE_001.json` 彙整相同source bundle `ecdc2f8e44c3…` 的功能／映射／內部timing／scoped CDC門檻，共29 origin WAIT_RETURNED0，owned0。原P3零新增開檔，無新板卡／RF／部署；實際clock/reset/I-O、physical CDC、長時與live video/RD仍待。
+- `recovery_commit_preparation_005/COMMIT_RECEIPT.json`：十個白名單RTL／bench／docs路徑本機commit `55986566a1a10bcdd167a4c09c017062978c5842`，來源975／bundle及foreign3不變，index與commit blobs等於審查bytes，remote0。Git tree不當runtime／BOOT identity。
+- `platform_mac_binding_audit_001/SOURCE_BOUNDARY_AUDIT_001.json`：核對pinned source與保存P3 input SHA。P3 MAC TX/logic434 FF、RX455 FF分屬兩個net sets；reference source `clk/rst=phy_tx_clk/phy_tx_rst`，RX用`phy_rx_clk/rst`，沒有額外TX/logic CDC需求。原MAC已將bad-frame/FCS及RX FIFO status帶到logic domain，但reference stack五個RX status留空、TX underflow未接；目前xgmii模型RX亦綁udp_clk，健康Host控制仍為file→AXI BFM。已看.gen metadata/.xci，不當HDL等價或BOOT；兩個routed handshake aliases維持UNKNOWN。此審查沒有新RTL／Vivado／原P3開檔／板卡／RF操作，下一步為隔離實際MAC與原生控制入口整合。
+
+- 2026-11-16 RX ADC／phase source audit：19來源、22連線／22段行號，source991與共存003凍結；[來源審查](../results/rx_input_provenance_audit_001/SUMMARY.md)、[machine record](../results/rx_input_provenance_audit_001/SOURCE_PROVENANCE_AUDIT_001.json)、[共存scope勘誤](../results/rx_input_provenance_audit_001/SCOPE_ERRATUM_001.json)。SOURCE ONLY，非功能／實體資格；無新模型、DCP、板卡或RF。
+
+- 2026-11-16 RFDC applied-event source research：官方2022.2 commit5330a64c、4個Git blob／6種EventSource／.gen12個停用ADC2 NCO ports；[來源研究](../results/rfdc_applied_event_research_001/SUMMARY.md)、[machine record](../results/rfdc_applied_event_research_001/RFDC_APPLIED_EVENT_SOURCE_001.json)。SOURCE ONLY，非linked BSP／applied-sample資格；無新測試、DCP、板卡或RF。
+
+- 2026-11-16 actual saved TX→原RX FFT元件程式準備：[目前入口002](../results/tx_rx_saved_baseband_preparation_001/README.md)、[準備收據](../results/tx_rx_saved_baseband_preparation_001/PREPARATION_002.json)、[實際admission拒絕](../results/tx_rx_saved_baseband_preparation_001/ADMISSION_CHECK_001.json)。尚未compile／執行；先等共存003與同批numeric PASS。source991凍結，constructed sync，無板卡／RF。
+
+- 2026-11-16 共存003控制交易進展：[CONFIGURE／OPEN actor終態與ARM intent](../results/rx_context_combined_phase_observation_001/PHASE_OBSERVATION_001.json)。原3actors仍live、source991凍結；非parent terminal／最終MAC binding／whole functional／numeric或實板資格。
+
+- 2026-11-16 共存003 ARM actor模型交易通過：[同一執行的控制交易觀察002](../results/rx_context_combined_phase_observation_002/PHASE_OBSERVATION_002.json)。source991未變、原3程序仍live；整體functional／同批numeric／實板資格未完成。
+
+- 2026-11-16 共存003實際終止：[XSim exception失敗審查](../results/rx_context_combined_failure_audit_003/FAILURE_AUDIT_003.json)，[同來源診斷004準備](../results/rx_context_combined_execution_preparation_004/PREPARATION.json)。003來源991不變、owned0、資料未開始；004全新root執行中，根因未解。[先前快照trace路徑勘誤](../results/rx_context_combined_phase_observation_002/TRACE_PATH_CORRECTION_001.json)。
+
+- 2026-11-16 RFDC宣告域釐清：[來源／choice／clock／rate審查](../results/rfdc_sample_rate_declaration_audit_001/DECLARED_RATE_AUDIT_001.json)，[說明](../results/rfdc_sample_rate_declaration_audit_001/SUMMARY.md)。僅來源與算術，未驗證physical sample anchor或clock lock；原004仍執行、無新增模型。
+
+- 2026-11-16 saved TX→RX準備003：[嚴格綁定004的準備](../results/tx_rx_saved_baseband_preparation_001/PREPARATION_003.json)，[變更與限制](../results/tx_rx_saved_baseband_preparation_001/README_003.md)。僅準備／唯讀admission，未編譯或啟動新模型；原004仍執行，functional與numeric門檻不變。
+
+- 2026-11-16 完整RX前端依賴盤點：[90 HDL／11 XCI與產物身分](../results/rx_frontend_compile_closure_audit_001/FRONTEND_CLOSURE_001.json)，[範圍與缺口](../results/rx_frontend_compile_closure_audit_001/SUMMARY.md)。僅來源審查，未生成／編譯／模擬此路徑；原004繼續執行，未推論其失敗原因或實板功能。
+
+- 2026-11-16 完整RX前端IP生成準備：[準備003](../results/rx_frontend_ip_generation_preparation_001/PREPARATION_003.json)，[入口與限制](../results/rx_frontend_ip_generation_preparation_001/README_003.md)，[原唯讀admission tool return](../results/rx_frontend_ip_generation_preparation_001/ADMISSION_CHECK_002_TOOL_RETURN.json)。11配置／7係數、8份zu28dr→目標zu48dr差異已記錄；未生成／編譯／模擬，原004仍執行。
+
+- 2026-11-16 共存004 RX控制進展：[PREPARE／START保存banks與TCC intent](../results/rx_context_combined_rx_start_observation_004/RX_START_OBSERVATION_005.json)。原session63527／3程序持續，91 HRT、source991未變；資料未開始，最終binding／functional／numeric仍待。
+
+- 2026-11-16 P3保存表格alias補充掃描：[全部36430 rows／81 cells](../results/p3_saved_alias_scan_001/SAVED_ALIAS_SCAN_001.json)。兩原始alias均無命中，promoted pins未證等價，仍UNKNOWN；未讀／開啟DCP、無新Vivado或模型。
+
+- 2026-11-16 共存004 TCC控制進展：[CONFIGURE actor終態與OPEN intent](../results/rx_context_combined_control_phase_observation_004/CONTROL_PHASE_004.json)。22 IO／同一nonce、source991未變、原session63527持續；未提升為最終binding／整體functional／numeric或實板資格。
+
+- 2026-11-16 完整RX前端串流／控制與RAM語意：[15來源／51行號與原RTL空拍反例](../results/rx_frontend_stream_semantics_audit_001/SUMMARY.md)。來源反例待真正RTL重現；三節拍probe僅準備，source991與原共存004持續，未啟動新模型或板卡操作。
+
+- 2026-11-16 共存004真正FAILED／owned0：[XSim第一失敗點、8來源WAIT與舊鏈不准入](../results/rx_context_combined_failure_audit_004/SUMMARY.md)。run5us／131340us／serial32765、OPEN、來源991未變，非期限；根因UNKNOWN，未重跑或做numeric。
+
+- 2026-11-16 最小原native_file_probe診斷：[traced001啟動segfault與untraced002執行中](../results/xsim_file_probe_reproduction_preparation_001/SUMMARY.md)。原probe逐byte相同、source991凍結；原session72615，尚無70000筆終態或完整共存根因結論。
+
+- 2026-11-16 [原probe70000／5真WAIT0終態](../results/xsim_file_probe_reproduction_preparation_001/TERMINAL_SUMMARY_002.md)；[同004 kernel前綴診斷執行中](../results/xsim_full_prefix_replay_preparation_001/SUMMARY.md)。32765原請求／267刺激／8snapshot、原reply另有啟動前SHA；時序不同且無即時SDK，未解完整根因。
+
+- 2026-11-16 [獨立前端IP生成準備004](../results/rx_frontend_ip_generation_preparation_001/README_004.md)：11XCI／7COE與validator不變，輸入有效但owned2拒絕；未啟動Vivado。只分開無資料依賴的工作排序，舊SDK／numeric與003入口門檻不變，source991及原session5751持續。
+
+- 2026-11-16 [原packet_sync unit產品准入002](../results/rx_frontend_stream_semantics_audit_001/UNIT_READINESS_002.md)：原RTL／RAM配置／bench不變，改綁standalone生成receipt與2真WAIT0；產品尚缺、無compile plan／模型。原source991及session5751持續，完整SDK／numeric門檻不變。
+
+- 2026-11-16 [完整kernel前綴終態／151資料差異](../results/xsim_full_prefix_replay_preparation_001/TERMINAL_SUMMARY_001.md)；[standalone IP生成001 part-lock失敗](../results/rx_frontend_ip_generation_preparation_001/GENERATION_FAILURE_AUDIT_001.json)。前者2WAIT0非完整資格；後者2WAIT1／owned0，原zu28dr→目標zu48dr，原來源未改，無RF／板卡。
+
+- 2026-11-16 [11IP產物003配置身分真PASS／2WAIT0](../results/rx_frontend_ip_generation_preparation_001/TERMINAL_SUMMARY_003.md)；[原packet_sync單元實際產品已綁](../results/rx_frontend_stream_semantics_audit_001/UNIT_READINESS_003.md)。7COE引用SHA／所有ports及參數相同，未編譯／未證數值或實板；前兩個生成FAILED與原SDK未知例外保留。
+
+- 2026-11-16 [packet_sync原始FAILED與隔離lock-hold三節拍PASS](../results/rx_frontend_stream_semantics_audit_001/PACKET_SYNC_AB_SUMMARY_001.md)：要求各10，原[10,1,1]、候選[10,10,10]；同RAM／bench，候選6真WAIT0。[原完整前端編譯PASS](../results/rx_frontend_compilation_preparation_001/TERMINAL_SUMMARY_001.md)：90entries／88unique、11配置IP wrapper、18真WAIT0，owned0。僅單元／compile資格，未完整elab／動態／數值或實板。
+
+- 2026-11-16 [四區塊BD候選elaboration完成／3真WAIT0](../results/rx_frontend_link_preparation_001/TERMINAL_SUMMARY_002.md)：25generic／221ports、原packet_sync及7FIR／divider／RAM，source991／owned0。AGC64→CFO32等價、divisor17→24 warning與VHDL unisim事前pin缺口保留；未動態／數值／實板。唯讀sealer001錯誤16-bit斷言保留，002核對17bits，未重跑模型。
+
+- 2026-11-16 [前端真AXI／連續合成輸入補零A/B](../results/rx_frontend_control_stream_preparation_001/DYNAMIC_AB_SUMMARY_001.md)：原001因divisor高位Z保留FAILED；候選003兩傳輸補零、5真WAIT0／owned0，11對AXI／8192時計輸入／51觀察。三輪trace逐byte相同。ADC ready未知、PSS／payload0，僅旁通有限模型；SDK未知例外與CRC／RF門檻保留。
+
+- 2026-11-16 [單次run all三取消情境／15真WAIT0](../results/xsim_runall_cancel_preparation_001/SUMMARY_001.md)；[100s watchdog之1us短測試／4WAIT0](../results/xsim_model_time_guard_preparation_001/GUARD_ACCEPTANCE_001.json)。[完整005新變體](../results/rx_context_combined_execution_preparation_005/README.md)已啟動、5compile WAIT0／3真live，未完整驗收；原FAILED與RF門檻保留。
+
+- 2026-11-16 [005專屬functional／numeric／saved RX入口](../results/rx_context_combined_execution_preparation_005/CONTINUATION_005.md)：綁本輪INPUT／source991／9真WAIT0／functional證書；數學與HDL規則不變。[實際准入檢查](../results/rx_context_combined_execution_preparation_005/CONTINUATION_ADMISSION_AUDIT_005.json)於父程序live3時全拒絕，沒有新分析或RX模型。
+
+- 2026-11-16 [005 DAC→完整RX前端來源邊界](../results/tx_dac_frontend_boundary_audit_001/SUMMARY.md)：綁實際compile plan／INPUT／kernel；valid-only DAC trace缺invalid/startup/drain見證，候選I/Q重排64-bit basis可逆。saved OFDM元件的構造marker不授予PSS／連續ADC資格；source991不變，原005繼續執行，未讀live traces或新增模型。
+
+- 2026-11-16 [005 canonical TX的PSS輸入來源](../results/tx_pss_input_authority_audit_001/SUMMARY.md)：兩份Camera→encoder DONE／ACK／grid provenance重核，未比較PSS樣本；[保存輸入語意入口](../results/tx_pss_input_authority_audit_001/CONTINUATION_001.md)尚未執行，實際准入因父005未終態／owned3拒絕。MATLAB方法未驗，無新模型／MATLAB／RF。
+
+- 2026-11-16 [逐clock DAC見證器候選](../results/dac_all_clock_witness_preparation_001/SUMMARY.md)：176-bit完整4-state／pre-edge取樣／RLE與固定3案單元刺激；尚未編譯、執行或接入005。實際准入因原005 live3／未終態拒絕，受追蹤runner待owned0後建立；負向原模型必須保留FAILED。
+
+- 2026-11-16 [005控制階段追蹤](../results/rx_context_combined_control_progress_005_001/SUMMARY.md)與[資料啟動觀察](../results/rx_context_combined_control_progress_005_001/DATA_PHASE_001.md)：原owner四子操作terminal PASS、ARM bank44 words；構造RX input開始，DSP僅stat。原005仍live3／未終態，未新增完整functional／numeric／RF資格。
+
+- 2026-11-16 [005有限RX分母與END前綴](../results/rx_context_combined_wait_audit_005_002/SUMMARY.md)：構造RX15360／selected12180／owner12到位；END仍在同nonce／epoch／cookie的bank讀取。原005仍live3，未新增完整functional／numeric／RF資格，DSP內容未讀。
+
+- 2026-11-16 [005 END子操作與最終snapshot前綴](../results/rx_context_combined_control_progress_005_002/SUMMARY.md)：END原owner terminal PASS／bank44 words一致；最終snapshot同nonce／epoch／cookie持續讀取。原005仍live3／未終態，未新增完整functional／numeric／RF資格。
+
+- 2026-11-16 [005真正FAILED／owned0及最後Context驗收矛盾](../results/rx_context_combined_failure_audit_005/SUMMARY.md)：原8來源WAIT為6零／2非零；交接當拍ordinal與終態!pending條件矛盾，尚未修正重驗。原失敗保留，成功後續鏈實際拒絕，沒有新模型／numeric／板卡／RF／DCP操作。
+
+- 2026-11-16 [Context事件觀察器五案](../results/rx_context_event_witness_preparation_001/SUMMARY.md)：原錯條件重現，正向PASS，ordinal／payload／X負向原樣FAILED；20真WAIT為12零／8非零。[新完整006準備](../results/rx_context_combined_execution_preparation_006/SUMMARY.md)綁定source993、尚未執行，005不改標。
+
+- 2026-11-16 [完整006原session61523已啟動](../results/rx_context_combined_execution_preparation_006/SUMMARY.md)：source993、5編譯／展開真WAIT0、3實際程序。[成功後續入口](../results/rx_context_combined_execution_preparation_006/CONTINUATION_006.md)已綁同INPUT／kernel並實際拒絕live親代；無新functional／numeric資格。
+
+- 2026-11-16 [006保存RX／PSS後續準備](../results/rx_context_combined_execution_preparation_006/RX_PSS_CONTINUATION_006.md)：同006 source993／INPUT／functional與numeric綁定，RX固定crop／HDL／analyzer不變，PSS僅身份標籤更新；兩入口實際拒絕live親代，無新模型／MATLAB或結果root。原session61523 verified wait持續，非完整通過。
+
+- 2026-11-16 [逐clock DAC source993受追蹤單元準備](../results/dac_all_clock_witness_execution_preparation_002/SUMMARY.md)：原observer／bench／刺激／checker逐byte不變，runner與meta已備、三案入口實際拒絕live006，沒有編譯或接入。[原006等待窗](../results/rx_context_combined_execution_preparation_006/VERIFIED_WAIT_WINDOW_006_002.json)同handle61523完成回呼7436→9690、HRT26→35；RX輸入0，非完整功能通過。
+
+- 2026-11-16 [006 CONFIGURE子操作與17筆直接讀回綁定](../results/rx_context_combined_control_progress_006_001/SUMMARY.md)：原owner terminal PASS，ordinal3..19／命令offset/value／completed_native_serial一致。OPEN僅同nonce intent，原006仍live3、RX輸入0，不新增完整functional／numeric資格。
+
+- 2026-11-16 [006 OPEN bootstrap前綴與觀察器契約修正](../results/rx_context_combined_control_progress_006_002/SUMMARY.md)：core nonce0與word38/39 request echo分開；observer001失敗與原方法保留，002依pinned契約修正。原006仍live3、OPEN未完成，無模型重啟或新functional／numeric資格。
+
+- 2026-11-16 [006 OPEN原owner子操作完成](../results/rx_context_combined_control_progress_006_003/SUMMARY.md)：44-word bank／80筆C readReg逐筆綁定ordinal20..99與同serial；matching release後STATE33／MASKS0／LIFETIME0有實際C讀回。原006仍live3、ARM僅intent、RX輸入0，不新增完整functional／numeric資格。
+
+- 2026-11-16 [006 ARM原owner子操作完成](../results/rx_context_combined_control_progress_006_004/SUMMARY.md)：bank44／57筆C讀回ordinal100..156與同serial直接綁定；matching release後STATE33／MASKS0／LIFETIME0一致。原006仍live3、後續PREPARE_END只屬暫存，不新增完整functional／numeric或RF資格。
+
+- 2026-11-16 [006構造RX有限計數到位](../results/rx_context_combined_data_progress_006_001/FINITE_RX_COUNTS_001.json)：input15360／selected12180／RX owner12／done1，fault／unknown0；TX trace只stat、不讀內容或當word驗收。原006仍live3，TX drain／END／snapshot／STOP與整輪分析待，不新增functional／numeric或RF資格。
+
+- 2026-11-16 [006 END與模型DAC drain](../results/rx_context_combined_control_progress_006_005/END_AND_DRAIN_AUDIT_001.json)：END bank44／51筆實際C讀回一致；native55094後原呼叫55095確認247552 DAC words。END frozen bank較早且未finished，不回填為排空；final SNAPSHOT／STOP／整輪分析仍待，無新增完整驗收或RF資格。
+
+- 2026-11-16 [006 final SNAPSHOT與有限epoch結束](../results/rx_context_combined_control_progress_006_006/SNAPSHOT_AND_EPOCH_CLOSE_AUDIT_001.json)：bank44／55實際C讀回／cookie4 release逐筆綁定，六stage皆2；下一native63079／op134確認RX有限計數與TX/RX同拍重疊。parent仍live3，RX STOP／整輪分析／functional／numeric待，不新增完整或RF驗收。
+
+- 2026-11-16 [source993第006輪與同批資料驗收](../results/combined_chain_acceptance_006_001/SUMMARY.md)：原006正常PASS／9WAIT0／owned0；同批TX numeric及SSB/PSS輸入PASS，137 native／271 ASCII／420 MAC TX／12RXM1。
+- 同批保存TX CP→裸RX FFT：[新分析終態資格](../results/combined_chain_acceptance_006_001/SAVED_RX_COMPONENT_ANALYSIS_ACCEPTANCE_001.json)；[輸出埠契約差異稽核](../results/tx_rx_saved_baseband_reanalysis_preparation_001/EXPORT_CONTRACT_AUDIT_001.json)。原import與錯套wrapper marker的FAILED均保留；原數學門檻／crop112／scale8192不變，未重跑模型。
+- [逐clock DAC記錄器三案meta](../results/dac_all_clock_witness_execution_preparation_002/THREE_UNIT_ACCEPTANCE_002.json)：13真WAIT為9零／4非零，兩負向模型維持FAILED；176-bit四態／valid0／gap／覆寫前取樣及prefix核對，尚未接入SDK/DSP。
+
+- 2026-11-16 [source995第007輪逐clock DAC量測準備](../results/rx_context_combined_execution_preparation_007/SUMMARY.md)：同SDK/DSP top被動接入、reader保存literal12及五拒絕案通過；實際compile argv封存DSP與ready常數1已核對。新模型未執行；完整capture分析待正常9WAIT0／owned0。原006與所有FAILED不改，無板卡／RF／DCP。
+
+- 2026-11-16 [007保存DAC全clock分析入口](../results/dac_clock_capture_analysis_preparation_007/SUMMARY.md)：只綁同007 input／kernel／source995，要求正常9WAIT0／owned0才讀取閉合RLE；實際拒絕live3／無終態，尚未執行完整checker。原session29638 verified wait回呼6899→7361，原kernel存活、fault／unknown0；未重啟模型，無板卡／RF／DCP。
+
+- 2026-11-16 [007強化後續入口](../results/rx_context_combined_execution_preparation_007/CONTINUATION_007.md)：同parent9WAIT0＋獨立capture1WAIT0才准functional，再同批numeric004；數學bytes不變。三實際CLI拒絕live，repr彙整錯誤保留並核對原回覆。
+- [RFDC DAC邊界稽核](../results/rfdc_dac_boundary_audit_001/SUMMARY.md)：既有P3匯出64 data bits同index／ready連線，valid net空保留未觀察；reference BD與PG269 v2.6不提升為P3版本或實板波形。核心不用TVALID的文件規則要求保留逐clock資料；無新DCP／板卡／RF。
+
+- 2026-11-16 [保存P3 AGC→CFO及ADC低32-bit映射](../results/rx_agc_cfo_saved_mapping_audit_001/SUMMARY.md)：64對完整net set／兩端alias／跨lane唯一對應，m20/m21→AGC另64同index alias；補齊候選低32選取的routed接線證據，不提升為generic、完整BD/BOOT或啟用數值資格。原007仍live／OPEN prefix，無新DCP或模型。
+
+- 2026-11-16 [FILTER已編譯來源的clock使用](../results/rx_frontend_clock_usage_audit_001/SUMMARY.md)：資料用s00_axis_aclk；m00等10個clock/reset ports僅宣告，P3空查詢保留，非實體clock資格。同root保存原007 OPEN44與owner terminal PASS；parent仍執行。
+- 2026-11-16 [啟用AGC符號邊界預測與三案fixture](../results/rx_enabled_agc_gain_preparation_001/README.md)：signed12 clamp0x800→-2048來源預測；真AXI/divider診斷未編譯、未執行，無已確認動態根因。
+
+- 2026-11-16 [啟用AGC診斷執行入口](../results/rx_enabled_agc_gain_preparation_001/EXECUTION_001.md)：430封存library seeds／1579pins，真AXI/divider/gain三案與被動握手版fixture002；5工具＋worker預期6真WAIT，未編譯／未模擬。實際check-admission因原007 live3與驗收未終態而拒絕；原007維持同session，保存callback進展與C-bound bank前綴。
+
+- 2026-11-16 [同批逐clock DAC→ADC digital replay adapter](../results/dac_adc_replay_preparation_001/README.md)：新Host單元PASS：封存literal12edges／5rows、64basis及4拒絕；保留X/Z、valid0及model gaps，未重跑HDL。原007實際compile來源已綁，saved轉換入口因live3拒絕，尚未讀007成長trace或驗收完整前端。
+
+- 2026-11-16 [完整前端LOW來源配置](../results/rx_full_frontend_replay_preparation_001/README.md)：BW1、AGC0x80000320、CFO1、filter1、SSB10447/30945；RX CP400與舊bare CP176/crop112分開。source契約，不是實際套用資格。
+- 2026-11-16 [逐clock driver literal HDL單元入口](../results/rx_full_frontend_replay_preparation_001/DRIVER_UNIT_EXECUTION_001.md)：driver002＋原observer重捕要求12edge/5row/last69ps與原capture逐byte相同；5真WAIT待，實際admission因原007 live3拒絕，未編譯新HDL。
+
+- 2026-11-16 [保存P3的SSB→router→FFT與receive gate](../results/rx_ssb_fft_boundary_audit_001/ROUTED_PATH_EXPLANATION_001.md)：兩段data各64精確net/alias，GPIO6→sync有證據；gate3/5、FFT valid1/2嚴格alias，其餘空/optimized查詢保留，不推斷斷線。原直接比較0/64的原因是中間有router，非RTL FAIL。
+- 2026-11-16 [vendor route控制與marker整合契約](../results/rx_ssb_fft_boundary_audit_001/VENDOR_ROUTE_INTEGRATION_001.md)：SPLIT7.2x十個MI words、CTRL RMW、89 active source properties已綁，未執行；需實際vendor router與paired-valid新整合，不能以直連/static cut取代。SSB與FFT export皆改寫兩個I最低位，數值契約分開。
+
+- 2026-11-16 [原007同批功能／全clock DAC／TX numeric驗收](../results/combined_chain_acceptance_007_001/ACCEPTANCE_001.json)：9原WAIT0＋capture1＋numeric1，source995不變／owned0；137原生與271 ASCII、1 grid分12包／97440B。13265318拍／247552 valid words逐值cycle exact，IFFT EVM4.7237e-5／其餘7stage exact；保留gap/XZ，非完整前端／RF。
+- 2026-11-16 [隔離vendor router生成準備](../results/rx_vendor_router_generation_preparation_001/README.md)：89來源屬性、24 clock/reset角色與48dr part已綁；尚未啟動Vivado，需新root實際生成／驗證。
+
+- 2026-11-16 [前端四項實際執行稽核](../results/rx_frontend_component_execution_audit_001/EXECUTION_AUDIT_001.json)：007 digital replay與driver literal重捕通過；原AGC低振幅啟用的signed clamp反號已實測，原FAILED及非零WAIT保留。vendor router生成完成／Vivado WAIT0，但wrapper介面驗證失敗，待保存產品重析；無DCP／板卡／RF。
+
+- 2026-11-16 [AGC候選與vendor router元件驗收](../results/rx_frontend_component_acceptance_002/ACCEPTANCE_002.json)：AGC八案／1024列、6WAIT0；router003含384入／出、48W／38R、220握手、回壓／半包reset，4WAIT0。原AGC／生成介面／router001與002 FAILED均保留；source995／owned0，尚非GPIO enable／完整前端／RF。
+
+- 2026-11-16 [同007完整ADC／PSS／router／CP400前端重播](../results/rx_full_frontend_integration_preparation_001/README.md)：三私有libraries完整compile／link；原001 time0 delay溢位、002 RF gap內router B timeout均FAILED保留。003僅有界BFM等待修正，source328真配置已完成，原CLI9762／actual kernel持續，未取得完整功能／數值／RF資格。
+
+- 2026-11-16 [同full003觀察FFT輸入→選取匯出之數值方法](../results/rx_full_frontend_numeric_preparation_001/README.md)：5 literal與8拒絕Host單元PASS；實際FFT輸入含SSB量化、固定slice/fftshift/marker，EVM0.01事前門檻，不fit/crop。未觀察raw27bit core，沒有core bit-exact／FIFO exact宣稱；native NumPy2 engines另綁，原模型live1令sealer拒絕，未讀成長trace／未建分析root。
+
+- 2026-11-17 [CP400／保存P3 config-RF clock-reset邊界](../results/cp400_sdk_boundary_audit_001/README.md)：四組三端完整net sets相等；FFT config100MHz／data RF與兩reset nets分離，只用保存匯出、DCP opens0。CP400與原Host/guard CP176不一致。 [Host隔離候選](../results/cp400_host_owner_preparation_001/README.md) 26項／49子案例PASS，CLI73263原exit0；保留25ms、readback、durable barrier及poison，無source改動。原full003仍live；新native config crossing／RTL guard未執行，非實板控制資格。
+
+- 2026-11-17 [CP400 native config RTL／13情境準備](../results/cp400_native_config_preparation_001/README_FIXTURE_002.md)：原guard FSM／release保留，新增CP400參數、native reset retained observer及第二個實際vendor converter；45 guard／每converter42 named ports完整靜態核對。2 control/native clock alias基準＋11獨立停鐘fault壓力案例，ID12刻意中止seal不算完成；cold build共5真工具待執行。CLI admission實際拒絕owned1／原full003仍live，無PLAN／result root，source995不變；未compile／simulate／physical qualification。
+
+- 2026-11-17 [CP400五層控制island／Host composition](../results/cp400_stack_integration_preparation_001/README.md)：CP_WORD與native clock/reset明確傳過五層，修正內嵌FFT config的RF clock/reset別名；AXIS data仍RF，原event bridge不改。所有RTL僅候選、未compile。重用原CP400 owner的configured controller通過12原合約＋10新案＝22項／8子案例，CLI17441原exit0；含late seal、journal failure、舊readback／fault、one-shot cancel與quiet不重寫，全部synthetic callbacks/socket。source995不變，原full003仍live，不授予SDK/AXI／RF資格。
+
+- 2026-11-17 [同full003 payload／canonical decode準備](../results/rx_full_frontend_payload_preparation_001/README_DECODE_002.md)：保存007的24360 accepted TX words與凍結encoder jobs0/1完全一致，frame1/11及兩不同TB已核對。post-CRC identity方法14項Host測試PASS，但CRC flags均synthetic、實際CB/TB評估0。新入口僅讓MATLAB讀本輪觀察raw及public PHY/PTRS，再由Python做CRC後完整TB／同grid JPEG bytes核對，不按ordinal／近時配對、不冒用saved RF或synthetic UDP來源。CLI admission因原full003 live／numeric未完成而拒絕，無解碼PLAN／result root，source995不變。
+
+- 2026-11-17 [LOW空拍／原packet_sync來源風險與新恢復入口](../results/rx_full_frontend_low_stream_audit_001/RESUME_GATE_002.md)：LOW ping-pong無連續valid，原packet空拍回鎖；3 filter／6 packet抽象states預測continuation／LAST不可達，compiled原版VDB001→003相同，尚非本輪動態故障觀測。FFT不使用輸入LAST，舊functional未獨立驗SSB slot；新增補充stream方法12 literal Host PASS，保留legacy15474 words而非crop2。原full003保持live，終態先驗2個SSB完整slots，才用numeric sealer003／payload sealer002；三入口實際拒絕live／缺stream收據，無新HDL／Matlab／CRC。
+
+- 2026-11-17 [full004單一packet_sync lock-hold候選](../results/rx_full_frontend_lock_hold_preparation_001/README.md)：沿用全部13265318拍／時間／X-Z、AGC/CFO/FILTER/SSB PSS/router/FFT/control/reset及AXI持續clock；只替換既有qualified短slot候選，加被動lock／valid／slotCounter與完整15474-word slot驗收。5工具／590 closed library seeds／7345 pins僅準備，原003 PSS_EVENTS與CONTROL需同批逐byte不變。准入要求原003真終態且實際marker機會下first-word-only無LAST；若無PSS需先查偵測。CLI實際拒絕live／缺原輪與stream收據，004 watch為NOT_STARTED，source995不變。
+
+- 2026-11-17 [full003模擬時間預算觀測](../results/rx_full_frontend_performance_audit_001/PERFORMANCE_AUDIT_001.json)：只讀已封存STATE與mtime；六小時估約529萬拍，第一筆valid DAC在838萬拍、估9.5小時，全源估15小時。屬Host預算不足的實測推估，尚非RTL或CRC失敗。原輪仍live、未改執行中plan／timeout、未停止重啟；CRC評估0、無新模型／DCP／板卡／RF。
+
+- 2026-11-17 [Host模擬預算收尾與同前綴效能比較](../results/rx_full_frontend_runtime_preparation_001/ORIGINAL_CLOSURE_001.json)：原full003由既有runner SIGTERM、3真WAIT／owned0、未到有效DAC、CRC0，原FAILED保存且補充非RTL失敗分類；未flush的0B CONTROL為不可用證據。兩版本使用同100k拍／原時鐘／assertions與被動各級資料觀測。首次-O參數解析FAILED保存；本機help要求--O2/--O3，新roots002依序比較，尚無全源或CRC資格。
+
+- 2026-11-17 [前綴compiler比較實際PASS](../results/rx_full_frontend_prefix_runtime_comparison_001/QA.json)：A/B各4真WAIT0＋比較1真WAIT0，100k RF／1388461 AXI／38控制與8輸出逐byte一致；typical406.753s、O3/off394.044s，僅Host觀測、無valid DAC或CRC資格。[full005原packet_sync reference](../results/rx_full_frontend_reference_preparation_005/PLAN_005.json)採optimized與事前24h預算，完整13M原clock／時間／X-Z、被動SSB lock/slot觀測；fixture／elab實際WAIT0，CLI11723／kernel2927855 live。原003未完成／004未啟動，source995不變，無DCP／板卡／RF。
+
+- 2026-11-17 [CP400實際Host UDP／C-service觀察](../results/cp400_rpc_composition_preparation_001/README.md)：組合首輪真WAIT1／FAILED保存，正常READY0/1；5–12ms durable callbacks使原25ms在CP寫入前拒絕，2案嘗試／0目標注入／4未啟動。16交錯primitive中位atomic4.99ms／append2.27ms，非新sink資格。新獨立raw RPC取消判別3案真WAIT0：AXI2／ACKlost後CANCEL0；健康RPC retained-fault後CANCEL1但RF stop UNKNOWN。沒有重跑正常案或放寬deadline，source995／同full005保持，無新HDL／編譯／DCP／板卡RF。
+
+- 2026-11-17 [有界不可覆寫收據／Host恢復與原25ms組合](../results/cp400_durable_pool_preparation_001/README.md)：空白檔名冷同步，實際record＋blob bytes於deadline內fdatasync；8項unit真WAIT0、4 worker exit31/32/33/0保存。新同UDP/C-service六案全執行、五fault達預期、46 canonical收據／view閉檔恢復核對。正常仍READY0/1，已CP400/bins/SEAL三寫、STATE讀逾時；同25ms視窗durable14.038ms／已完成IO10.113ms，無proof／release／RX bootstrap。原atomic FAILED保留，非power-loss／SDK／RF資格，source995／同full005 live不變。
+
+- 2026-11-17 [原生C Host endpoint／CP400成本](../results/cp400_native_rpc_preparation_001/README.md)：Host compiler真WAIT0，同pinned handler的5 literal golden＋5 endpoint WAIT0；新6組合案＋6 endpoint WAIT0、5fault與50收據核對。相同17筆config prefix IO10.113ms→0.464ms；正常仍READY0/1，接受config proof後RX INFO1/16／mask1逾時，25ms內durable22.882ms。release改為明確proof-derived synthetic callback，非獨立data reset／guard；RF stop UNKNOWN。所有原FAILED／未完成結果保留，source995／同full005仍live，無HDL／DCP／板卡RF。
+
+- 2026-11-17 [原收據同步profiling](../results/cp400_durable_profile_preparation_001/README.md)：50 callback以pin身份核對，fdatasync約84.6%；16個opaque Host byte影像分檔／arena各一sync、比值0.963未達門檻，無arena重寫、非RF四態。[journal當前proof綁定候選](../results/cp400_proof_binding_preparation_001/README.md)：實際舊ready/release/failure仍None的缺口已保存；新28callback＋6nativeHost真WAIT0，9journal（5非空／4正確None）精確綁當前proof，其餘方法AST不變。正常仍0/1，最新OPEN INFO0/mask0；只results候選，source995與full005保持，未改25ms／barriers／原plans，無HDL／DCP／板卡RF。
+
+- 2026-11-17 [CP400明示兩階段啟動候選](../results/cp400_staged_startup_preparation_001/README.md)：原單次25ms結果保留；新API兩個各25ms／正常總50ms，同actor／sequence／lifetime、phase1保持reset、phase2重驗。36 callback真WAIT0；實際本機UDP/C正常僅一次，phase1成功，phase2 VERIFY與OPEN16/16完成但terminal journal晚8µs而拒絕，READY0/1。另5故障觀察完成，6endpoint真WAIT0、57收據恢復；擬定PASS／stale state_after READY不等於owner接受。原始收據不改，無重試，source995／full005保持，無HDL／DCP／板卡RF。
+
+- 2026-11-17 [terminal接受狀態候選](../results/cp400_terminal_acceptance_preparation_001/README.md)：42 callback真WAIT0，只修_run的pending／最後檢查後accepted／FAILED state_after；未重跑native正常、不承接別candidate時限。[容量比較](../results/cp400_receipt_capacity_preparation_001/README.md)：57筆最大JSON5434B；16對128KiB/16KiB同record/blob、各一sync，耗時比1.202未達門檻，不採用縮槽。[MAC兩alias後續](../results/mac_boundary_alias_followup_001/README.md)：完整保存36430列、MAC332pins兩alias仍0hit；source鏈已追到，.gen50頂層ports未含內部訊號、RX parser hierarchy存在但boundary未選入，不猜替代pin。原P3不重開，995/full005保持，無HDL／板卡RF。
+
+- 2026-11-17 [full005同批封閉後分析接續](../results/rx_full_frontend_postprocess_preparation_005/README.md)：將原003方法以string context重綁005，oracle／matcher bytes不變、三adapter正規化string後AST一致。26個closure/linkage units真WAIT0，實際live下parent／numeric／payload均拒絕且不讀成長trace。真終態完整EOF才能stream診斷；functional＋兩完整SSB slots PASS後才numeric，同批numeric PASS才public-only canonical decode／CRC／TB與JPEG身份。每次一stage，已用root／FAILED不重跑；003原未完成gate保持，實際numeric／CRC仍0。source995/full005保持，無新HDL／MATLAB／DCP／板卡RF。
+
+- 2026-11-17 [data hold獨立讀回缺口與候選](../results/data_hold_readback_preparation_001/README.md)：檢查stack的release仍外部port，FCG1無release_sync[2]讀回；提出未實作於RTL／韌體的DHC1。25 Host protocol cases含16 partial位置＋3現有controller組合模型真WAIT0：ready proof不能覆蓋未釋放reset；ACK lost只保存snapshot／unconfirmed hold。另實際呼叫未改C policy64次，全部拒新offset，無backend bus。所有snapshot／寄存器仍models、無native正常新嘗試，舊／staged各0/1保持；source995/full005不改，無HDL／compile／DCP／板卡RF。
+
+- 2026-11-17 [DHC明確opt-in的C policy候選](../results/dhc_rpc_profile_preparation_001/README.md)：GCC strict/UBSan compile與checks兩真WAIT0，13項通過；122880直接C policy calls，24576位置legacy精確同原版、opt-in僅新增31accesses。157 HRC／146 modeled register callbacks；ACK effect後status6/effects1，下一hold status8/effects0、backend0，無RF stop確認。原handler／HCT未切換、無新native正常init。[full005 idle事件成本](../results/rx_full005_event_runtime_audit_001/README.md)：25closed intervals，密集100k中位371.886s；原RLE時間逐checkpoint吻合，model-time比例非wall完成率，active DSP未量測，24h／原plan保持。分析001誤設首筆0，實際328；失敗與002修正保留，無HDL重跑。source995/full005不改，無DCP／板卡RF。
+
+- 2026-11-17 [DHC快照核心／AXI-Lite leaf靜態候選](../results/dhc_snapshot_core_preparation_001/README.md)：原廠XPM request129／response512，RF實際輸入快照、ACK前不可變CTRL bank、logical CSR24 reads／7 writes。核心／leaf／十案例TB三次static parse/type/elaboration真WAIT0，候選零diagnostics，XPM兩警告逐run保留；十個動態案例執行0。未接CTRL router／真guard／獨立fencing／HCT／韌體；HRC poison後hold backend0與RF stop UNKNOWN保持。source995/full005同kernel保持，無新HDL simulation／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [DHC CTRL router／native guard003靜態候選](../results/dhc_fcg_router_preparation_001/README.md)：window1在CTRL分流FCG與DHC，50-port router靜態通過。實際HDL decoder常數求值與16384次固定C policy呼叫全offset相同；legacy7讀3寫／DHC24讀7寫。native guard改direct-preset／qualified warm flags，003明訂4bit FSM IDs，45ports／12值／CP400不變；正式static真WAIT為[0,0,1,0]，002零errors但各版29 signedness warnings導致資格失敗，003 candidate diagnostics0，baseline警告保留。preparation v1替換歧義失敗另存v2，未啟新static child。動態0、原十三案plan不授003資格，須新plan與cold-release停鐘案例；真guard／HCT／獨立fencing仍待接。source995/full005同kernel保持，無HDL simulation／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [HRC first-fault獨立hook候選](../results/hrc_first_fault_fence_preparation_001/README.md)：GCC strict／UBSan compile與十五項Host checks兩真WAIT0，166實際C HRC calls（新152／舊比較14）、118 register／20 independent fence callbacks均模型。ACK effect後reply loss保存raw64B，transaction87觸發獨立callback1；第88筆shared HOLD仍status8/effects0、backend0，RF stop UNKNOWN。先鎖first cause才呼叫callback，重入／失敗不重試，原wire/policy/init保留。HCT來源核對顯示legacy init會清新hook/profile，HRE與TX completion fault未傳hook；需明確constructor與跨層ownership。獨立GPIO／watchdog／bounded MMIO未接，C不能preempt掛住的backend／callback／停止CPU。source995/full005同kernel不改，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [HCT explicit fenced owner與跨層first-fault](../results/hct_fenced_owner_preparation_001/README.md)：六個實際C units strict／UBSan compile與十八項Host checks兩真WAIT0，40 HCT／20 TX completion／10 direct HRC；1991 mailbox callbacks／17 targets／27 fence callbacks為模型。新constructor一次選DHC profile／HRC hook，沿用原HCT FSM、HRE/HRT與AXM/AXP；外層先保存canonical cause再local poison HRC，跨層driver只觸發一次，保持pending/no-replay。release reply loss保留C raw24 words；backend external fault不捏造HRE/HRC身份，callback重入不換第一原因。預設legacy wire與原binary一致；used AXM不採用／不reset。原source995未切換，獨立driver／watchdog／PS/PL emergency／實體25ms與RF stop未qualified。full005同kernel／plan／24h保持，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [PS/PL sideband來源稽核、watchdog靜態與GPIO Host候選](../results/ps_pl_sideband_preparation_001/README.md)：BD／XCI／.gen XML／selector VHDL及本機gpiops3.10已追查；bits0–6既有使用、7–94只在來源未見消費者，實體分配0。現有PS fault依賴UDP edges，PFS1非stop command，clk_out3=614.4MHz／獨立clock未綁。watchdog static001參數inventory誤判由002嚴格完整比對修正，HDL未改、零診斷、一真WAIT0，原FAILED保留。GPIO adapter沿用原廠WritePin／headers／assert與byte-exact平台選擇body；平台值是編譯目標，非板卡身分。final fixture002四真WAIT0、11 Host checks／88個可見0→1、191 modeled reads／91 masked writes，處理重入／重綁拒絕與posted write loss，僅返回UNCONFIRMED、不retry。fixture001 PASS保留但初始pattern較弱。watchdog動態0、GPIO／bounded MMIO／HCT binding／PL emergency／RF_STOP未qualified；source995及full005同kernel／plan／24h不變，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [Watchdog／DHC／native003實際vendor靜態接線](../results/watchdog_dhc_native_preparation_001/README.md)：68ports／109 named逐一semantic核對；2 actual clock converters／10 AXI-Lite channels／12 XPM handshake，候選0診斷、11原廠warnings與獨立元件baseline完全一致且未抑制。未armed只inhibit，真fault才emergency；DHC接actual bridge data_resetn/profile/config_faults，watchdog不重設configuration AXI。static001–004為SourceManager生命週期／output Assignment AST／net initializer查核腳本失敗，完整保留；同一HDL/vendor bytes之005通過，5真WAIT[1,1,1,1,0]。原VHDL slave仍明確external native boundary，動態0。新mixed-language gate保留原13 native＋10 watchdog及DHC assertions；PS arm／heartbeat owner與fresh monitor-lifetime readback未實作，GPIO／獨立clock／bounded MMIO／實體emergency／RF mute未qualified。source995及full005同kernel／plan／24h保持，無HDL模擬／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [WDS1 coherent monitor status與public decoder候選](../results/watchdog_status_preparation_001/README.md)：新增20words／80B獨立狀態協定，actual watchdog同instance之permit／emergency／armed／low_seen／age／HB count，nonce／tag／sequence／monitor counter及retained fault notice。33ports／44 named／128+640-bit兩實際XPM靜態核對，候選0診斷、2 vendor warnings同baseline；實際monitor formatter函式4筆constant格式逐byte吻合，3筆經public decoder且layout-only sentinel拒絕，均獨立synthetic vectors而非實際trajectory。18 Host checks／80 partial lengths通過，兩真WAIT0，GPIO／MMIO／ACK0。保留frozen bank與matching ACK語意，snapshot transport fault回接retained request設計；動態0。未配置logical CSR offsets／physical base，AXI leaf／opt-in HRC／PS arm heartbeat owner未實作，也未接native island；source995／full005同kernel／plan／24h不變，無HDL模擬／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [WDS1 logical AXI／native routing與explicit HRC-HCT](../results/wds1_axi_rpc_preparation_001/README.md)：新window1 map30R／6W、stage matching-tag ACK，三路router＋status＋native003，72ports／150 named／2實際CC／14 XPM靜態PASS，候選0診斷／11 vendor warnings同baseline。六個實際C strict／UBSan、原18方法AST不變＋6 WDS＝24 Host checks PASS；131072 C policy calls對RTL全4096 offsets與previous binary一致，legacy／DHC不變，新profile只能constructor啟用。82 HCT／61 TX completion／10 direct HRC實際C calls；5115 mailbox／55 target／31 fence均models，ACK effect lost-return保留C raw24 words、無retry。3真WAIT0；shared router不能繞過pending交易，fence仍須獨立。PS arm heartbeat owner／HDL動態／原VHDL／實體25ms／GPIO／clock／RF_STOP未qualified。source995／full005同kernel／plan／24h不變，無HDL模擬／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [WDS ready CSR v2／單一owner參考協定](../results/ps_watchdog_owner_preparation_001/README.md)：來源查核發現bound／no-bank不代表CDC idle；新候選公開actual bind／request／ACK ready，CSR升0x20014、raw bank仍0x10014，logical policy與C binary不變。2實際converter／14 XPM靜態PASS，0候選診斷、11 vendor warnings同baseline。Python reference owner24 tests／57案PASS，4725 actual C HCT calls；114 GPIO writes／52 independent driver calls及watchdog／clock均models。20個partial位置與完整late80B不ACK，ACK effect lost-return保留C raw24，first-fault先停heartbeat且driver一次。2真WAIT0；非PS firmware／真25ms／實體GPIO／RF_STOP資格。source995與full005同kernel／原24h不變，無新C編譯／HDL模擬／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [可攜C watchdog owner／AArch64目標物件](../results/ps_watchdog_c_owner_preparation_001/README.md)：原六C＋owner strict／UBSan，27 tests／60案，加C解碼與actual received關聯7 tests／51案，共34 tests／111案、7939 actual C HCT／TX completion、105 direct C fence callbacks；217 GPIO／105 driver及clock為models。首錯先停HB、20partial／late80B不ACK、ACK effect lost-return保留raw24；Host fsync後由C byte-compare並ACK前再核對。fixture002修正requested→received kind轉送，舊27 PASS保留範圍，C binary未重編。Vitis GCC11.2.0將原六C＋owner＋ABI probe交叉編譯Cortex-A53 REL成功，實際ELF／14symbols核對，僅memcmp／memcpy／memset待runtime。6真WAIT0；非BSP/event-loop link、firmware image、實體GPIO／25ms／RF_STOP資格。source995／full005同kernel／24h不變，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [PS counter／GPIO／BSP binding候選](../results/ps_watchdog_bsp_binding_preparation_001/README.md)：查核實際FreeRTOS app、SD helper傳NULL bytes-written／不核f_write、XTime_GetTime在EL3可啟動counter等來源缺口；未操作SD或改舊app。新C counter直接MRS／ISB與overflow-safe換算，實際vendor GPIO masked write接arm／HB／獨立fault，原C owner不變。13 Host checks PASS：88映射／49換算／26 owner模型，1365 GPIO reads／439 writes／11922 counter reads／2444 CSR／88 store／24 poison／26 ACK均models，本輪actual HCT0，非durable或MMIO時限資格。首次cross缺BSP header FAILED保留，僅補既有歷史生成header後新root重試target，未重跑Host或改C；14單元AArch64 REL／19symbols／actual counter MRS/ISB核對，五runtime symbols待BSP link。8真WAIT[0,0,0,0,1,0,0,0]。source995／full005同kernel／24h不變；PS exchange／durable sink／event loop、原VHDL動態／實體clock／GPIO／RF_STOP未qualified，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [實際FatFS raw record store／readback候選](../results/ps_watchdog_fatfs_store_preparation_001/README.md)：原C owner／BSP與未改xilffs4.6，17 checks／27案＋1模型scope gate PASS。FA_CREATE_NEW、exact35568B／sync／close／external acknowledgment／讀回／EOF／fresh stat；所有正常步驟同原deadline，無retry／overwrite／隱藏cleanup。實際RAM FAT volume滿時f_write FR_OK但2048B，拒publication／ACK；實際檔案變更、I/O／sync／close／read錯誤、late、reentry／operator stop均核對。terminal晚到未ACTIVE；late80B在C狀態，expired failure檔UNAVAILABLE。1949 disk reads／1902 writes／125 sync及media／CSR／GPIO／clock為models，SD0／本輪HCT0。目標16單元AArch64 REL／21symbols、model確認關閉／無f_mkfs，11runtime symbols待實綁；9真WAIT0。SD CTRL_SYNC僅成功返回、LP64 DWORD8與原32bit註解差異記錄，實體media／BSP ABI／25ms未qualified。source995／full005同kernel／24h不變，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [PS本地／網路共用C actor與absolute HRC](../results/ps_control_actor_preparation_001/README.md)：local typed WDS直actual HRC→AXM，不造HRE／HRT completion；network原HCT／HRE／HRT共享HRC序號，pending須另外exact completion，錯completion不retry。新local absolute scope截實際backend deadline，開始到期前即拒backend；移除新增branch／fields／API可逐byte恢復原default，原24方法AST不變且131072 policy核對mismatch0。24回歸＋15 actor方法／22案＝39 checks驗收；7 local HRC／8 network HCT／5 completion、18 fence forwards，target13及AXM／clock／completion輸入為models。三method失敗保留：39/24准入、case目錄碰撞、session/transaction索引；binary不變，只補單一失敗case，24＋14 PASS不重跑。AArch64 REL18單元／32symbols、候選0診斷，FatFS物件重用、model確認關閉；9真WAIT[0,1,0,1,1,0,0,0,0]。HWO／BSP／FatFS僅target link，runtime join／FreeRTOS／實體MMIO／media／25ms未qualified。source995／full005同kernel／24h不變，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [共同PS C runtime同counter整合](../results/ps_runtime_join_preparation_001/README.md)：actual HWO／shared actor／absolute HRC／HCT／AXM／BSP／FatFS接成新caller-owned runtime，17檢查／39案PASS；3181 local HRC／8 network HCT／8明確completion、35首錯fence，239898 mailbox模型IO逐筆原deadline核對。pending未准入不消耗ordinal／tag／HB，晚completion只釋放metadata；20種partial、ACK失回應raw20＋AXT24、同clock第20字到期僅收到19字、倒退prefix5、write／sync／read錯誤、disk內stop／重入／terminal晚均保留首錯。獨立FAT12抽13個35568B檔，5份ACK前raw與4份terminal pending核對；diskio／GPIO／counter／target／media／TX completion仍為models。AArch64 REL20單元／41symbols，重用18單元物件；實測常駐138432B／align64，Host138304B分開。vendor FIL／FATFS AArch64 align64、Host32；原xTaskCreate1024是StackType_t項數而非byte。Host夾具macro與target probe Host-size兩method FAILED保留，7真WAIT[1,0,0,0,1,0,0]，runtime C不改／PASS案不重跑。FreeRTOS／11實際runtime symbols／MMIO／media／25ms仍待綁；source995／full005同kernel／24h不變，無HDL／Vivado／DCP／板卡RF。
+
+- 2026-11-17 [FreeRTOS單一控制任務候選](../results/ps_freertos_owner_task_preparation_001/README.md)：實際C task使用SDK10.4.6 headers／靜態task與兩個容量8值擁有queues，單owner接共同runtime。Host原19方法／24案＋STOP理由0新1／1＝選取20／25，兩binary身分分開、原案不重跑；002僅移除理由0代填錯誤碼，反向可byte-exact還原非零分支。2959 local HRC／8 network HCT／5 exact completion、223019 mailbox模型IO；健康租約下自動HB、idle原deadline、pending未准入、metadata-only晚completion、queue full／health replay／clock倒退／foreign task／ISR stop／部分bank保留首錯。未呼叫native為NOT_CALLED，ISR只交付事件；停HB於owner服務邊界，非搶占callback保證。AArch64 actual ARM_CA53 headers REL22／49symbols，owner176000B align64含32768B stack，Host175808B分開；.su僅候選frame，完整stack／實體待驗。actual kernel／scheduler／ISR未link或執行，7 RTOS API＋11 BSP／diskio／libc仍待綁；10真WAIT全0。source995／full005同kernel／24h不變，無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [實際FreeRTOS kernel與stack指標修正](../results/ps_freertos_kernel_preparation_001/README.md)：actual SDK10.4.6 tasks／queue／list綁7個RTOS APIs，AArch64 REL26／63symbols、typed owner176000B align64＋idle stack2048B／TCB136B，三者BSS178184B非總RAM。header-only FPU0不適用CA53 port，隔離新profile1；真kernel tasks.c缺省pointer32會截高位址，Target001三warning及unsafe物件保留。Host實際xTaskCreateStatic將高stack交capture-only port hook：old32實見截位，new uintptr完整保留；兩process各1task＋16筆160B queue值／full-empty-wrap，scheduler／ISR／context switch未執行。Target002 pointer8 static assert／ABI、vendor／candidate診斷0；owner PP逐byte相同／task ABI不變，原Host20/25不重跑。26真WAIT全0，舊PP重用。actual port／panic＋11 BSP／diskio／libc仍18 imports；GIC／TTC／EL／vectors／完整stack／callback／media／25ms未qualified，地址及driver版本不猜。full005首次active已有PSS／SSB prefix，完整slot／FFT／CRC未驗；只讀closed STATE／SYNC，source995／同kernel／24h不改。無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [full005封閉prefix因果與fresh006准入準備](../results/rx_full_frontend_prefix_causality_audit_001/SUMMARY.md)：核對source995 plan／actual kernel／original packet ce3313與compiled seed b6f901、checked copy／elaboration鏈及LOW applied條件。來源推導repack valid1後必0，原packet_sync遇空拍else lock=1；同run passive counter已見gap relock2、marker2僅2字／LAST0，與既有三節拍unit A/B相符，未重跑。封閉aborted prefix已1，凍結64-bit累積counter只有初始化0及兩處+1，13M拍不會wrap，原終端要求0已不可逆矛盾；run仍live不提前造terminal FAILED，保留全13265318拍EOF基準，未形成grid故CRC NOT_EVALUATED。fresh006非執行spec／fixture／analyzers／strict admission已備；實際live refusal核對，無PLAN006／root／新model。必須005真EOF、原來源重捕exact及獨立closed stream cause review才可seal；舊004與其full003 gate保留。006只用既有lock-hold，保留15474／15472差異未qualified、PSS／CONTROL exact與原完整門檻，不crop／fit／壓時間。source995／同kernel／24h不改；只讀closed STATE／SYNC，成長trace未讀／hash。無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [實際 ARM_CA53 port core／P3來源／GIC ABI](../results/ps_arm_port_core_preparation_001/README.md)：原真kernel REL26加未修改port C／ASM／vectors、同次generated GIC table與probe為REL31，6 port API與IRQ／context restore已定義。P3 XSA 57600c6b與舊HSI收據／MSS／HWH／headers同版SHA核對；GIC5.0／TTC3.16／EL3僅歷史來源，tick未選，不視作current BOOT或新候選map。首次缺task-return macro／vendor GNU asm嚴格C11失敗保留；新profile owned C11／vendor GNU11及明確unbound noreturn hook。第二次5 compiles＋link成功，checker錯讀GIC u32為UINTPTR失敗保留；新compiler offsetof證[3136,0,4,8,16,4,4]，review003重用封閉物件，port與舊Host PASS不重跑。12真WAIT含2方法FAILED、來源995／原full005同kernel／24h不變。owner body只移除3明列prototype後byte-exact，task／kernel ABI／pointer8／FPU1保留。27 imports包括真tick／GIC／IRQ／boot／例外／panic／media待綁；向量相對offset4096但最終alignment／stack含ASM context／25ms未驗。無scheduler／ISR／target執行、新HDL／Vivado／DCP／板卡SD／RF；RX numeric／CRC仍0。
+
+- 2026-11-17 [真GIC REL35與第二instance整合阻礙](../results/ps_gic_shared_owner_preparation_001/README.md)：同版GIC5.0四份未改C逐SHA對SDK，原REL31加為35，6 GIC imports已綁、21待綁、port ABI不變。原main source為scheduler後task init_drivers→UDP→第二static Intc CFG；非現行BOOT證據。真vendor C＋Host IO/IAR/EOI模型與ASan／UBSan，4 cases／7 dispatch／538 IO確認handler保留但callback無條件被改；稀疏case tick enable1 target0，dense case enable0 target0／priority重設，DMA reconnect不恢復tick。單owner只register控制保留tick、same-ready-instance CFG零MMIO。TTC0 irq68僅來源刺激不分配timer；直接dispatch觀察callback不冒充可送達IRQ，未將callback當真tick唯一失效條件。首次exception shim漏xparameters編譯FAILED保留；fresh002修正後14真WAIT0，合計15含1方法FAIL，所有diagnostics空，舊Host PASS不重跑。shared-owner新入口adapter尚待實作／驗收；legacy第二CFG與standalone例外初始化不可直接混入。source995／full005原kernel／24h不變、closed STATE／SYNC only、CRC0；無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [共享GIC owner候選／Host26／REL36](../results/ps_gic_owner_adapter_preparation_001/README.md)：新真C不呼叫CFG／standalone例外初始化，只接受已running的指定owner及既有GIC／tick。value-own deadline與最多4 routes，所有ownership／disabled／target先核對，再逐步Connect／priority／Enable及tick tuple／route讀回；首錯sticky、ISR／foreign task只latch並延後owner cleanup、僅一次fence並保存實際回傳，不假稱物理fenced。Host重用5 closed真vendor objects，新26 cases／2 vendor IRQ dispatch／2587模型IO／ASan／UBSan通過，舊4 case不重跑。新profile僅加INCLUDE_xTaskGetSchedulerState，真tasks重編；15 closed target components重用、REL36／288B align8，原ABI sections及owner PP逐byte一致、pointer8／FPU1保留。9真WAIT0、診斷空。尚未接application／實體clock／quiescence／fence，21平台imports與timer ownership／EL／boot／panic／media／含ASM stack／25ms待綁，bind後才發布state且來源持續quiescent。source995／原full005 kernel／24h保留、closed only、fresh006未啟動、RX numeric／CRC0。無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [真vendor tick／IRQ／TTC REL42來源候選](../results/ps_tick_port_preparation_001/README.md)：原REL36加未改portZynqUltrascale／同次generated TTC3.16 C／config／probe，4 imports及真GIC／timer instance已綁，18待綁。新離線profile明列TTC0 ch0／device0／FF110000／100MHz／IRQ68／nominal1k，非current BOOT／external ownership／實測頻率；deadline counter不改。software timers／runtime stats0，weak unused timer depth依generator false=0，strong idle provider保留。Host真TTC8 cases／43模型IO驗lookup、stopped init、interval100000／prescale16、options/start/IRQ、active拒CFG且零寫入、invalid sentinel、status callback與stop；非ARM tick執行。首次harness const callback ABI錯誤FAILED保留，fresh002只改qualifier並重用4 closed vendor objects；合17真WAIT含1方法FAIL，原ABI sections／owner PP byte exact，舊Host26不重跑。vendor Setup active時會Stop／retry，尚未有guard；下一步須exclusive ownership／持續quiescence／stopped fresh gate拒絕active／UNKNOWN，不以單點snapshot當ownership。原full005／source995／24h與closed only保留，fresh006／RX numeric／CRC未執行；無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [外層port／tick／CFG guard Host29／REL43](../results/ps_tick_startup_guard_preparation_001/README.md)：真port在tick前先init GIC、prestart critical也碰GIC mask，故新bind須在task／queue建立前持有exclusive lease，getter只讀例外已核對。新C外層public xPortStartScheduler包真vendor alias，tick／CFG／assert分別以編譯期接點guard，SDK source未修改；actual kernel relocation及三個object邊界核對。CFG error直接nonreturn，不把失敗交回vendor Stop／retry。29 fresh Host images、真9個driver objects與byte-exact2174B setup body（aa410d66），CPU／RTOS／port prelude／restore／lease／fence為模型；1141 IO／39真WAIT0／ASan／UBSan，含active／UNKNOWN／adopted、lease變動、deadline／CFG error／race／post mismatch／unexpected return／assert／ISR。首因sticky與一次fence原回傳，unavailable為INT32_MIN不造成功；無reset後門或自動release。REL43／guard136B，原ABI／owner PP byte-exact；保留1 vendor unused return warning，19 imports含必填ISR-safe nonreturn fatal待綁，新app與實體ownership／clock／fence／boot／stack／25ms未驗。source995／full005原kernel／24h／closed only及fresh006／RX numeric／CRC門檻保留；無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [nonreturn fatal／typed fence Host18＋guard7／REL45](../results/ps_nonreturn_fatal_preparation_001/README.md)：真C＋A53 mask／CPU／WFE halt已綁5 hooks，14 platform imports待綁。64-bit首成功atomic claim不覆寫，詳細資料另release發布、unpublished維持unknown；file ptr不解參考，reason0／driver signed line保留，直接hot callgraph無OS／owner／HRC／FatFS／lib，observer memcpy在外。guard002只換typed fatal metadata，其餘flow reverse-byte exact；attempt0／實際return INT32_MIN／pending／legacy UNKNOWN／矛盾metadata明分，upstream fence不重做。Host18 fresh cases含真GIC／TTC NULL assert、重入callback留ATTEMPTING、第二fatal首因不變；另7新guard真fatal整合／214模型IO，舊完整Host方法不重跑。37真WAIT0／ASan／UBSan，target23 components與9 Host objects重用，REL45／state96B／claim56B，原ABI保留；反組譯halt無RET，ARM未執行。新app順序與實際emergency／lease／boot／exception／stack／media／25ms待驗，不以CPU halt或callback0宣稱PL/RF stopped。source995／full005原kernel／24h／closed only保留，fresh006與RX numeric／CRC未啟動；無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [真SDK exception分派／首claim暫存器capture Host20／REL49](../results/ps_exception_services_preparation_002/README.md)：同P3歷史BSP standalone8.0 vectors／registration與同版SDK byte exact，重用真FreeRTOS vectors。固定ID1／4的checked install要求CPU0 EL3／DAIF masked／無ISR-task-scheduler／fatal bound／fresh default slots，IRQ／FIQ保留，泛用SDK registration仍unchecked且runtime ownership未qualified。首claim winner才擷取48B raw CurrentEL／ESR／ELR／FAR／SPSR並release發布，非EL3只CurrentEL，read-mask非FAR／SError PC有效性；capture前或callback重入不覆寫首因、不重做fence。Host20 ASan／UBSan含真SDK C分派、wrong context／foreign handler-data／二次安裝／先錯／兩種重入／IRQ-FIQ保留與tamper observation；CPU／RTOS getters／halt／fence皆模型，ARM未執行。root001 header遮蔽編譯FAILED原位保留；root002 exact SDK overlay且重用已閉Host fatal，33真WAIT0，合計35／1失敗。A53 capture實際反組譯無MSR；REL49三imports已綁、餘11，原ABI與舊fatal flow保留；C最大frame160非完整stack資格。新app DAIF→fatal→exception→guard→task／queue順序、boot／VBAR／memory／真lease-clock-fence／media／25ms待綁，CPU halt非PL／RF stop。source995／full005原kernel24h／closed only，fresh006與RX numeric／CRC未啟動；無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [EL3 boot／CRT／early vectors binary82／REL53排版](../results/ps_boot_handoff_preparation_002/README.md)：真SDK初始table多為spin，runtime restore才切VBAR；原boot提早unmask SError／CRT skip-BSS缺口已查。新private entry遮罩DAIF、CPU0全affinity／EL3檢查、SP_EL3及phase0後進SDK；derived boot換early VBAR而RVBAR reset表保留，EL3不提早開SError；CRT拒絕原skip-BSS分支且clear完才phase1。16×128B early slots在phase1前只park、之後直入同fatal，不讀寫未初始化fatal state；phase RAM／DDR／stack仍須有效，非RAM-error安全或實體fence。18 entry＋64 phase-slot模型讀actual machine words／relocs，不執行SDK boot／MMU／cache／CRT loop／C；real assembly／link／disassembly與原ABI exact，runtime VBAR-before-ERET來源核對。REL53／14imports含真main／libc init-fini／exit缺口，非可部署ELF；historical DDR排版跨度398336B／64KiB startup stack僅預算，typed task／idle stack保持，非最終image／memory ownership／capacity資格。root001 inactive-Xen undefined且無reloc的artifact FAILED保持；002明確console0、CRT active text byte exact、3objects重用，5真WAIT0／合計17且1方法失敗。app／真lease-clock-fence／CRT-libc-media／loader-BOOT-memory／完整ASM stack／25ms待驗，PWRCTL0非cold身分、CPU halt非PL／RF stop。source995／full005原24h與fresh006／CRC門檻保持，無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [實際LP64 libc／CRT與scalar newlib Host37818／REL60](../results/ps_libc_crt_preparation_001/README.md)：真GCC查詢／archive bytes核對，4個libc members＋compiler crti／crtn及未改body的官方newlib4.1 generic memset，5 imports已綁、餘9。archive memset實際含v0/q0及DC ZVA，為維持FPU1不選入；scalar target無SIMD／ZVA／helper，linked body exact，memcmp／memcpy GPR、原ABI保持。Host37818／30781404bytes含342 guard-page、unaligned／signed fill／zero return／176000B最大值，ASan／UBSan；非ARM執行。真init／fini與52B compiler prologue-epilogue保留，當前三arrays0callbacks，PAC／future ctor／exit cleanup／pollingUART未授予physical或25ms。初期空archive parser metadata問題保留；binding001 fortified宏衝突compile FAILED保持，002只在libc定義編譯關閉wrapper、上游unused-parameter warnings保留。002 PASS限Host／identity，其laid REL再留heap-stack導致476160B不可作single-layout資格；003重用raw53／scalar／Host結果，只重連與新check，heap8192／stack69632各一次、current398336B。26真WAIT含1compilerFAIL，另記layout資格更正，舊PASS不重跑。真main／signed exit／bounded truthful logging／lease-clock-fence／diskio-media／loader-BOOT-DDR／完整ASM stack／25ms待綁，CPU halt非PL／RF stop。source995／full005原24h／closed only及fresh006／CRC門檻保持；無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [真main bootstrap／signed exit Host29／REL63](../results/ps_application_boot_preparation_001/README.md)：CPU0全affinity／EL3／phase1／DAIF與fresh kernel檢查後，fatal→exception→guard→真image bind兩queues→owner task→vTaskStartScheduler；400B mandatory platform config保持undefined，非假profile。第一clock sample建原absolute deadline≤25ms不刷新，未涵蓋之前boot／ctor／fatal-bind時間。Source8 reason1/2/3的exit/_exit/_Exit保留signed status於claim.line，含0／INTMIN／MAX、first claim及pending fence，不做atexit／cleanup／重試，CPU halt非實體停止。Host29使用真tasks/queue/list、byte-exact owner bind-start fragments與真image wrappers／SDK exception／GIC-TTC/setup C；2queues／2kernel tasks／2stackinit、19非FOREIGN critical在模型lease後、278模型IO，owner task與context restore未執行。錯profile/context、clock倒退／overflow、各階段deadline、partial queue／task fail、scheduler return、reentry與signed exit均通。原first method漏include compilerFAILED保留，002只補路徑且重用Host fatal；47真WAIT含1失敗，ASan／UBSan，舊PASS不重跑。Target63／餘8含平台profile／logging／media，原ABI／scalar-FPU1／單次heap8192-stack69632／extent398784B保持；C frame96非完整stack容量。真profile／lease-clock-fence、owner runtime／logging-media／loader-BOOT-DDR／完整ASM stack／25ms待驗。source995／full005原24h／closed only及fresh006／CRC完整門檻保持，無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [RTOS canary／strong fatal hooks](../results/ps_kernel_fault_preparation_001/README.md)：真tasks.c四canary字分別破壞＋健康switch，Host19／compiled入口54，32真WAIT0；三weak SDK fallback body替換、CPU0EL3／DAIF先mask／16KiB emergency entry，首因與signed exit／typed fence保持。此Host屬舊FatFS width，非新profile task-runtime或ARM執行。
+- 2026-11-17 [明確FatFS32／完整local-state users重編REL66](../results/ps_fatfs_integer_preparation_001/README.md)：DWORD／FSIZE32、SDK LONG64保留，FatFS no-LONG-use admission；17 checks／39 Host RAM情境，獨立13份35568B raw、5份ACK前、3 ioctl output guards，ASan/UBSan。26新units與其餘40重用，舊embedded-state objects排除；target runtime138368／image175936、heap8192／原stack69632各一次、emergency16384。001 LONG衝突與002 SDK u32/u64 namespace compilerFAILED保留，003重用成功ff object，合計16真WAIT含2fail，最新13全0。未變ABI保持，餘7 imports，非firmware。來源audit綁9個function ranges：stock4.6 card-stable無界poll、同歷史P3 BSP sdps4.0 transfer最多要求5M次1µs sleep，CTRL_SYNC status-only及固定2010 RTC不合格；未接實體driver。新profile真kernel／task／image及平台／media／ARM／loader-BOOT-DDR／完整stack／25ms待驗，CPU halt非PL／RF停。source995、full005原24h／closed-only／fresh006與CRC完整門檻保持，無HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [新FatFS32真kernel prestart Host19](../results/ps_fatfs32_kernel_prestart_preparation_001/README.md)：bootstrap／typed image／byte-exact owner-prestart／fixture四units重新編譯，21 closed objects重用，舊state objects排除。25真WAIT全0、ASan/UBSan；19案語意與原profile完全一致、762模型IO，四canary字／健康switch／unsigned assert／signed exit／首因fence保持。新Host image175936B及app ABI與既有REL66 target exact，4份dependencies含DWORD32 profile；未重跑原profile或54入口模型。真owner task body／context restore／完整scheduler-runtime仍未執行，不能與另一路RAM runtime39合併成實機資格。媒體nested deadline／RTC-durability／platform lease-clock-fence／logging、ARM／BOOT-DDR／完整stack／25ms待驗。source995／full005原24h／closed-only／fresh006及完整CRC門檻保持，無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [full005真EOF／literal與stream獨立診斷](../results/rx_full_frontend_eof_postmortem_preparation_001/README.md)：原kernel16:40:31退出、14:35:07，3真WAIT0但model FAILED。bench未定寬905762327645被VRFC10-8884截signed32 -475771811，於905762329680ps先於FINAL_COUNTS／final SYNC Fatal；兩final artifacts保持UNAVAILABLE。獨立單邊緣真driver確認legacy比較0／64-bit比較1／相同完成時刻；無RX DUT／RF。原重捕61182290B／13265318拍／283895 spans與來源SHA exact，ADC row／lane／四態與247552 valid皆核對。閉合router2words／2markers／0LAST／slot0、SSB12列gap relock2／hold0、PSS2與CONTROL exact，原同步問題有獨立數位證據；不是RF唯一根因或CRC fail。分析首版把36328跨span邊界誤當總gap FAILED保存，002另計span內1、總36329，重用3個成功HDL步驟；5真WAIT含1fail。004／006 gate保持、006仍拒絕，原model不改PASS；另開fresh007規格引用完整closed證據，維持單一packet功能變更、bench64-bit診斷修正及完整source／control-PSS／slot／numeric／CRC門檻。source995／owned0，無DCP／板卡SD／RF。
+
+- 2026-11-17 [fresh007完整來源packet lock-hold＋EOF observer修正](../results/rx_full_frontend_lock_hold_preparation_007/README.md)：新規格引用005原FAILED與獨立完整重捕／closed geometry診斷，舊004／006 gate不改、006仍未seal／run。唯一DUT變更為已隔離candidate60a692ee的valid空拍lock hold；控制thread逐byte相同，來源13265318拍／原time四態／ADC全部edges／AGC-CFO-SSB-router-FFT及reset-clock保持。bench時間／分母明確64-bit，真EOF counters先寫再assert，宣告先於使用；新增compile warning gate攔VRFC10-8884。590 closed library seeds私有copy，只重編packet／SSB wrapper及fixture；4 prelaunch真WAIT0，O3 elaboration後實際kernel已綁定，原24h／1e12ps預算不改，未發新RF。PSS／CONTROL必須與005 byte exact，仍需2個完整15474 source slots、FFT15472配置／同grid numeric再CRC；不是功能PASS或RF資格。監看僅closed STATE／SYNC，不讀hash成長trace或mutable libs。PS REL66／bounded media／platform／task／ARM／25ms仍待，source995／DCP0／無板卡SD／RF。
+
+- 2026-11-17 [media原deadline guard／真SDK3 waits／REL67部分候選](../results/ps_media_deadline_preparation_001/README.md)：單一caller deadline／epoch／phase貫穿checked MMIO/sleep，範圍／對齊／drive／value及有限clock/IO budgets；不得刷新、回假成功、重試或cleanup。新增Source12／80B首因snapshot，pending flags1與returned flags3／真INTMIN分開，global首因成立後不做media IO，首因與fence不重覆；原fatal移除增量後byte exact、舊ABI／FatFS32／image175936／heap-stack保持。實際xilffs4.6 disk_status／disk_initialize與同歷史P3 BSP sdps4.0 transfer-done三body逐byte相同，僅MMIO/sleep shim；Host32／706模型IO及AArch64 proof編譯通過，SDK proof未連入REL67、raw-store未接、餘7仍未綁。case03 fixture原期待DEADLINE卻於999us拒睡1us為DELAY_WINDOW，FAILED/-6保留；002僅改分類／加preassert記錄，重用3objects＋3passed cases，45真WAIT含1fail／最新36全0。模型clock/IO／fence非物理時限／durability，80B sidecar未含完整nonce-lifetime-epoch；須補原raw-store身分、全SDK cache-DMA-SMC／RTC及真platform／task／ARM／25ms。source995／full007原24h／closed-only保持，未新增HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [實際raw-store／FatFS原期限與身分guard](../results/ps_raw_store_media_integration_preparation_001/README.md)：actual before/after與attestation沿原deadline、nonce／lifetime／file-token epoch；獨立Host48 runtime＋SDK32通過。RAM disk在實際FatFS內poll；10個media fatal分開API pending與actual returned，首因112B／view128B，保留不確定FIL與獨立fence模型。獨立FAT解析13檔逐token身分核對、5raw-before-ACK／4terminal-pending、1650windows／225922模型mailbox events。AArch6427單元重編、所有內嵌消費者重建，REL67／raw1024／runtime138368／image175936與單份heap-stack；SDK proof仍獨立，餘7未綁。保留4個真失敗：fixture重複assert status、錯owner_ready預期、SDK include選到Host替身、target兩ABI orphan sections重疊；新layout明確配置後僅relink。140真WAIT含4fail／最新Host35與target2全0，17產品Host objects與48runtime案例重用。boot前media bind、全SDK cache-DMA-SMC／RTC-durability／真platform-fence／task／ARM／25ms未驗；source995／full007原程序保持、無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [full007真正EOF後stream→numeric→同grid CRC方法](../results/rx_full_frontend_postprocess_preparation_007/README.md)：新_007_002入口先ownership再metadata，live/unknown零parent trace讀取；真WAIT／原actual kernel-leader終止／原plan-input-source995／driver EOF／最後CLOSED STATE-SYNC與完整RLE exact才可獨立stream，原functional FAILED亦保存geometry原因。每個stage封存前另核對closed kernel SHA、input archives、實際argv/cwd/process-root與原runner verification_error。stream獨立保留15474來源slot、四態／全部時間與ADC permutation、route、空拍lock及原PSS/CONTROL；FFT15472不crop/fit，functional＋stream PASS才同observed input/export numeric，之後才actual grid CRC/TB/payload/JPEG。凍結FFT oracle／payload matching逐byte相同，MATLAB不收expected TB；ordinal不充作TX身分。74基本＋12身分方法cases／4真WAIT0，前74不重跑；真closed005之2-word prefix及2gap relock仍FAILED。actual CLI execute-one於full007live拒絕，未來3roots/plans均未建，無新stream/numeric/CRC／HDL／Vivado／DCP／板卡RF。完整原full007／24h及PS Host80／REL67部分候選保持。
+
+- 2026-11-17 [actual boot／private owner image media guard binding](../results/ps_boot_media_binding_preparation_001/README.md)：新bridge以實際raw-store原now/context、self／active／D/N/L/E/phase及必填platform admission綁guard，checked I/O原D與實際結果轉送；bind不讀clock／I/O／RTOS／平台callback，無成功fallback。真app fatal→exceptions→tick guard→media→queues→task→scheduler；544B config v2／144B明確media schema、view48B保留bind結果，舊400B早拒、mandatory platform仍undefined。Host33真kernel前置＋61actual C-runtime/FatFS分兩執行檔共94case通過；15media fatal／6bind拒絕，actual f_write內model read/write、-7／returned INTMIN／postreturn晚保留原身分，13獨立FAT檔／5raw-before-ACK／4terminal-pending、1831windows／236924mailbox events。AArch64四單元重編→REL68，其餘ABI／image175936／單份heap-stack保持、新ABI明確配置；110真WAIT全0。完整SDK diskio-SDPS／cache-DMA-SMC／card-mount-dir／RTC-durability／真platform lease-clock-fence／同次boot-owner-task／ARM／BOOT-DDR-stack／25ms待驗，仍餘7。source995／full007原24h保持，無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [完整SDPS／diskio＋actual FatFS-owner暖機模型](../results/ps_full_diskio_preparation_001/README.md)：六個歷史SDPS4.0 C＋stock xilffs4.6 diskio本體保留，七prologues及public drive/count/buffer/LBA/SDSC/ioctl gates先於危險存取；MMIO/sleep/cache與新memory/RTC/sync沿原D/N/L/E，無固定時間或status-only sync成功。EL3／XCLOCKING-off分支，SMC/Versal未涵蓋。Host47真SDK polled/ADMA／64KiB／failure/late/reentry通過；另7個actual owner→raw-store→FatFS→完整SDK暖機模型通過，2379SD命令／11895memory／6238cache callbacks，13獨立FAT檔／5raw-before-ACK／4terminal-pending。共享counter為模型1us/64samples，非物理25ms。AArch64 REL75、其餘ABI／544B boot／單份heap-stack保持，餘5為boot config及memory/cache/RTC/sync providers未綁。85真WAIT含5fail，另runner檔名碰撞1／metadata newline checker1全部保留，已過SDK47／物件／blank image重用，未補造runner原整體receipt。cold reset只證25099us DELAY_WINDOW／1reset write，非cold init PASS。沙箱PID namespace切換後以host唯讀確認原kernel3277250仍live，未重啟；source995／原24h／86方法後處理gates保持。冷卡／mount-dir／實體providers／同次boot-owner-task／ARM-BOOT-DDR-stack／25ms待驗；無新HDL／Vivado／DCP／板卡SD／RF。
+
+- 2026-11-17 [冷卡SDK／FatFS／owner Host34](../results/ps_cold_card_preparation_001/README.md)：SDK冷卡26＋actual owner cold join7／額度停止1，無warm seed；SDHC/SDSC、ADMA32/64、default19/25MHz／1-4bit及mount-dir/create-new/sync/remount模型通過，2獨立2048B檔；owner13個35568B檔保留5raw-before-ACK／4terminal-pending。原64samples/us模型在elapsed1061us耗盡65536，CLOCK_BUDGET／原deadline1025000／observed1001061，reset1／card command0／ACK-GPIO0；另4samples/us同counter模型完整通過，額度及原期限未變，非物理25ms。44真WAIT含2方法fail保存：POSIX forced-header順序/signed mask編譯、constructor owner_ready期待修正，SDK/guard/owner/FatFS物件不變。REL75與餘5providers保持；HS/UHS/eMMC/recovery／實體counter及memory-cache-RTC-sync／同次boot-owner-task／ARM-BOOT-DDR-stack／lease-clock-fence／25ms未驗。source995／原full007-24h保持，無新HDL/Vivado/DCP/板卡SD/RF。
+
+- 2026-11-17 [實際memory/cache provider＋cold owner Host34／REL78](../results/ps_memory_cache_platform_preparation_001/README.md)：immutable ownership宣告／CPU0-EL3／N-L與第一錯誤／32bit-64KiB／完整64B cache-line footprint；無預設位址或成功stub。Host25＋actual cold owner7／錯pool-EL1拒絕2，13獨立raw檔保留5raw-before-ACK／4terminal-pending；Host linker wrap只記錄並forward actual provider，SDK cache指令仍模型。原BSP cache C＋CurrentEL實際編譯，反組譯CIVAC／DSB／DAIF／64B；REL78原ABI與單份heap-stack保持，餘boot config／RTC／sync三symbols。48真WAIT含1vendor GNU asm profile compile fail保存，strict provider已過物件重用；另runner生成syntax預檢1在target子程序前拒絕。actual ownership MMU-DDR pools／BOOT prestart bind尚未接入，counter64sample的1061us耗65536證據保留，物理ARM-cache-DMA／lease-clock-fence／同次boot-owner-task／25ms仍待驗；不以symbol下降宣稱平台合格。Source995／原full007-24h／EOF後15474-15472 numeric-CRC gate保持，無新HDL/Vivado/DCP/板卡SD/RF。
+
+- 2026-11-17 [唯讀RTC＋原SDK getter／Host44／REL81](../results/ps_rtc_provider_preparation_001/README.md)：1371B selected getter body exact、3白名單reads、原D/N/L/E及subread pending/returned/INTMIN；epoch明定Unix1970或SDK2000-day1，Gregorian／1980-2107／2秒量化、禁止固定日期／auto-init／setter／calibration。Host35含14日期向量／82register reads／22返回timestamp，獨立UTC oracle；cold owner7＋zero/read-error拒絕2，13個35568B檔mtime及5raw-before-ACK／4terminal-pending獨立核對。拒絕在首INTENT FILE_OPEN／epoch1，file_may_be_open保留、ACK-GPIO0，不cleanup/retry。58真WAIT全0。AArch64新增3單元至REL81，actual read-only load反組譯、原ABI／單份heap-stack保持，餘boot config／SD sync；實際RTC instance/epoch-UTC校準／MMU-DDR pools／BOOT prestart／ARM-task／lease-clock-fence／25ms未驗。Callback內不遞迴checked MMIO，sync仍須獨立完成證據，非status-only。4samples/us及1us/RTC read僅模型，64sample耗額度與CP400晚8us FAILED保留。Source995／原full007-24h與EOF後15474-15472 gates保持，無新HDL/Vivado/DCP/板卡SD/RTC/RF。
+
+- 2026-11-18 [SD sync／Host52／REL82](../results/ps_sd_sync_preparation_001/README.md)：private cold-init/data ledger＋原D/N/L/E/phase＋checked active copy op41；native CMD13/R1=0x0d1a、DAT0／controller／DSB與一次性純收據，callback內無MMIO。原stock CTRL_SYNC先disk_status，拔卡10ms等待會先耗guard額度，改由公開sync邊界直接受檢查；vendor與六SDK bodies不改。Host41＋cold owner11，13檔mtime／5raw-before-ACK／4terminal-pending；首INTENT FILE_SYNC/E1的R1錯誤及MMIO-7均保持file_may_be_open與ACK-GPIO0。117真WAIT，3編譯＋5分析失敗與41舊邊界案例保留；分析修正不重跑C。REL82僅餘boot config匯入，原ABI僅media版本3→4／新sync ABI，heap-stack不變。actual platform map／RTC epoch／prestart／ARM／cache flush耐久性／lease-clock-fence／25ms仍未驗。source995／原full007-24h與EOF後15474-15472 gates不變，無新HDL/Vivado/DCP/板卡SD/RTC/RF。
+
+- 2026-11-18 [BOOT memory-RTC prestart／Host45／REL82](../results/ps_boot_platform_binding_preparation_001/README.md)：第一個callback前凍結整份設定，fatal→exception→guard→memory→RTC→media→真kernel queues-task；同一init deadline，0/1/3與actual INTMIN／返回值分離，成功但晚回仍停止。外層app ABI3／config864B／view64B，memory224B@544／RTC96B@768；舊544/400／未對齊／身分錯誤先拒絕。45案例含5個實際provider後續probe與獨立UTC calendar，重入pending／rebind拒絕／caller改寫／25000us邊界；binders本身無RTC-media-cache I/O。55真WAIT，1次Host include順序編譯失敗保留並以新root修正，app-entry物件沿用。AArch64替換2單元、總數仍82，其他ABI／heap-stack逐byte或尺寸保持，實際boot config仍唯一匯入。Host architecture restore／pool-RTC宣告不代表實體；同次owner task body-runtime尚未串接，MMU-DDR／epoch-UTC／ARM／cache flush-fence／25ms未驗。SD sync Host52／source995／原full007-24h與EOF gates保留；無新HDL/Vivado/DCP/板卡SD/RTC/RF。
+
+- 2026-11-18 [統一BOOT64 ABI／cold owner11](../results/ps_unified_host_abi_preparation_001/README.md)：實際SDK ff.h對__aarch64__選FATFS.win／FIL.buf64B對齊，原Host32 runtime138272／store992不能與BOOT image175936／runtime138368混用。同probe經真AArch64與native64／32編譯，42Q資料含sizeof／align／offset逐byte匹配64版，32版與原stdout對上。重編15實際runtime單元＋FatFS，完整owner C亦編譯，native成功20／target資料probe1；11受影響cold案例通過，13檔mtime／5raw-before-ACK／4terminal-pending維持。35真WAIT含1次全域SDK u64型別注入與transport函式衝突，修正只注入fixture、舊root保留及7物件沿用。真link使用fresh fatfs64，舊parent fatfs_object明定未連結；可用29元件／完整owner物件身分保存。來源與SDK不改、REL82不變；未執行同次BOOT-owner-task scheduler，guard與counter需同時源／原deadline，實際config／MMU-DDR／RTC epoch／ARM／SD耐久性／fence／25ms仍未驗。source995／原full007-24h與EOF gates不變；無新HDL/Vivado/DCP/板卡SD/RTC/RF。
+
+- 2026-11-18 [同次BOOT真owner／Host5＋context3](../results/ps_same_boot_owner_host_preparation_001/README.md)：實際app-private image-kernel task/queue/list/scheduler C-full owner-runtime-FatFS64-完整SDPS及providers在同一程序執行；ucontext/ASan fibers與1MiB Host執行stack／idle-boundary tick均明示模型。真TCB優先序／timeout／ISR API／self-delete後不再執行通過，內部idle handle未觀察時保留未知。READY／health／STOP77/0／錯序health3案例，再PREPARE及25ms full PREPARE-ACTIVATE-Host合成HRE/HRC-pending拒絕-模型TX completion-STOP2案例；兩RAM批次10檔35568B與UTC mtime獨立核對，4raw-before-ACK／3terminal。BOOT及counter共用1000000模型時間，原init1025000與各D/N/L/E/token保持；pending不消耗ordinal/transaction/I-O或取代原network D。32真WAIT含5失敗保留；20ms ACTIVATE原期限失敗及一次forensic SIGABRT保留，另25ms原定上限新請求通過，不叫程式根因修復。改選target-ABI1024/64 bridge，排除舊清單992/32較弱zero-check。實際ARM/IRQ工作期/idle cleanup/目標32KiB stack/MMU-RTC/SD耐久性/fence/25ms未驗，控制及completion僅Host模型。Source995／REL82／原full007-24h及EOF gates不變；無新HDL/Vivado/DCP/板卡SD/RTC/RF。
+
+- 2026-11-18 [同次BOOT真owner故障Host12](../results/ps_same_boot_owner_fault_preparation_001/README.md)：同一app/private image/kernel/full owner/runtime/FatFS64/完整SDPS及providers C，新增health回呼拒絕、output full、input full競爭STOP、真FromISR API與模型ISR退出後切換、RAW write/SD CMD13 R1/RTC fatal、late/wrong/unobserved TX、expired health與closed-file attestation拒絕。9 stopped案例真self-delete，停止後三筆提交拒絕且snapshot/device probe逐byte不變；3 fatal未返回FatFS API、沒有owner stopped witness，保留file_may_be_open1。112B typed media獨立解析D/N/L/E/phase/returned actual -7/-10/-5，nonce11/lifetime123/epoch2與實際window相符，不做清理重試或宣稱關檔／實體fence。input-full第一原因未被STOP覆蓋，output-full不虛構未發佈結果，late TX只處理metadata release。22真WAIT含2次mask次數測試器assert失敗；BOOT/guard/fatal各mask一次之實際source及診斷已核對，舊失敗保留，4個先通過案例沿用。4次native編譯／target0；995與REL82、原full007-24h不變。工作期IRQ/tick/ARM-stack/真config/MMU/RTC epoch/SD耐久性/fence/25ms與完整Live video/連續RX/相干fan RD/13sensing未驗；沒有新HDL/Vivado/DCP/板卡SD-RTC/RF。
+
+- 2026-11-18 [SDK工作期真kernel tick／Host3](../results/ps_working_irq_preparation_001/README.md)：同次BOOT/private image/真FreeRTOS/full owner/runtime/FatFS64/完整SDPS及providers C，高優先序probe等真空queue2tick timeout。模型timer edge推進counter，實際SDK callback內以模型ISR nesting呼叫真xTaskIncrementTick，再由真kernel選TCB；unmasked冷卡constructor、RAW write兩層critical只留一個pending masked edge，以及scheduler suspend/resume真pending-tick處理通過。probe均在原SDK callback返回前執行並真self-delete，owner接續完成PREPARE/ACTIVATE/Host合成HRE-HRC/模型TX completion/STOP；原init1025000與operation-health D/N/L/E不變。21個35568B檔案、UTC mtime/token/ordinal/deadline獨立解析，9raw-before-ACK/6terminal pending。8真WAIT全0，3 native編譯/target0；新context取代原idle-only物件，boot64 ABI同target。完整target IRQ assembly/GIC dispatch/TTC ack/mask-yield路徑未執行，fixture的FreeRTOS_Tick_Handler仍空stub；Host模型不授予ARM-stack/實體latency/coalescing/25ms資格。fault12的9 stopped/3 fatal及不確定檔案、20ms/64samples-us/CP400late失敗保留。995/REL82/原full007-24h不變，完整Live video/連續RX/相干fan RD/13sensing未完成；無新HDL/Vivado/DCP/板卡SD-RTC/RF。
+
+- 2026-11-18 [實際BSP IRQ C／ISR fence缺口](../results/ps_bsp_irq_path_preparation_001/README.md)：真port.c tick、portZynqUltrascale TTC-clear／byte-exact vApplicationIRQHandler與owner在Host架構模型執行；原portASM路徑IAR→vApp→EOI→outermost yield，非standalone XScuGic_InterruptHandler。3正常完整流程21檔／9raw-before-ACK／6terminal核對；兩負向RPR／DAIF保留typed first fatal、TTC未清／tick0／EOI0。80B fatal獨立解析原deadline1025000與upstream_attempt0／actualINT32_MIN，guard因ISR nesting不fence，fatal因upstream標記也無emergency後援；安全fence門檻未過，修正尚未實作。17真WAIT含3失敗保留：Host巨集編譯、fatal ISR收尾、測試器錯估fence政策；5 native編譯／target0，3正常案例沿用。新Host fatal收尾明示abandon原nesting1，不假裝正常owner stop或EOI。995／REL82／原full007-24h不變，無新HDL/Vivado/DCP/板卡/RF。
+- 2026-11-18 [full007封閉metadata零abort反證](../results/ps_bsp_irq_path_preparation_001/RX_EARLY_GATE_CONTRADICTION_002.json)：原kernel live；closed8700000／DAC247552／PSS triggers2／SSB29391／markers2／LAST0／slot0／aborted prefix1／gap relocks0。已封存observer只初始化abort一次、之後兩處僅遞增，原零abort gate已矛盾；run仍非terminal，根因UNKNOWN，最終EOF／COUNTS／stream／numeric／CRC未完成。未讀growing trace/library，不改15474 gate／FFT15472或crop-fit取PASS，不停止／重跑原run。metadata auditor001的regex誤含比較==，原草稿保留，修正版002只比對assignment。
+
+- 2026-11-18 [fatal007一次性ISR後援候選](../results/ps_isr_fallback_preparation_001/README.md)：明確無上游或typed attempt0/actualINT32_MIN才至多一次configured ISR-safe emergency；returned/legacy-unknown/metadata不一致不重試。原56B claim與upstream收據保留，新48B view分存flags0/1/3及signed actual；returnedINT32_MIN與pending分開，callback重入不double fence或改first cause。Host9獨立＋同次BOOT4（nested-critical完整控制7檔，RPR/DAIF後援，callback重入）通過；原同次BSP/kernel/owner/runtime/FatFS/SDPS C及模型架構／裝置／control-completion。AArch64沿原Cortex-A53/general-regs/no-outline編譯，舊ABI exact、LL-SC無新atomic runtime helper，最大local static frame96B非總stack資格。fresh partial82只替換一C unit，所有舊ABI/global符號與heap8192/stack69632/non-overlap核對；唯一undefined仍真psapp_platform_boot_config_001。26真WAIT含1分析失敗保留：新ABI orphan放0導致重疊，新linker明確安排aligned72B section及ASSERT後fresh root重連通過；3native/1target編譯，原REL82/fatal006/失敗版面不覆寫。候選只修呼叫政策，實際fence尚未證；Host callback返回-77或重入pending不等於成功。source995凍結、未提升正式source tree／部署；ARM/IRQ/25ms/真config/MMU/RTC/SD耐久性/MAC未驗。原full007/24h與slot1/abort1門檻反證保留，完整Live video/連續RX/相干fan RD/13sensing未完成；無新HDL/Vivado/DCP/板卡/RF。
+
+- 2026-11-18 [active-heartbeat owner／ISR／media](../results/ps_active_fence_preparation_001/README.md)：新增5個Host案例，fatal007原13＋5＝18，既有AArch64 partial82不重建、身份不變。實際FreeRTOS owner idle/TIMER_HB→runtime/HWO→FatFS/SDPS與BSP IRQ C，Host model counter到期前2ms健康更新、再queued HEALTH喚醒；非直接呼叫heartbeat或注入假timer事件。RAW write/sync/read三IRQ含後援重入、media backend-7共4故障通過；entry→halt138368B runtime與128B純裝置probe exact，正常ACK3／HB2不前進，不偽造軟體HB disabled或stopped。IRQ injection→halt exact；media原guard回傳後只counter reads+1，時間樣本合法相等，其他bytes不變。無故障對照真自動HB在原deadline前完成10檔／4ACK，再明確STOP與kernel self-delete。共43份已發布檔案實例獨立FAT解析，case7 token9零長度目錄未採用；callback returned-77或重入pending均非實體成功。25真WAIT含5失敗保留（本輪21／4）；NETWORK觸發誤設、sub-tick排程、media比較邊界、equal-counter、control未用變數均另root，已通過案例重用。能力稽核指出普通GPIO狀態／外部pointer／void write／UDP-clock-dependent PS cause不足以證獨立ISR-safe物理fence；真config／MAC／MMU／RTC／SD耐久性／ARM／25ms未驗。995凍結，無新target／HDL／Vivado／DCP／板卡／RF；full007原kernel/24h仍live、slot1/abort1門檻反證保留，完整Live video／連續RX／相干fan RD／13 sensing未完成。
+
+- 2026-11-18 [獨立emergency GPIO provider002](../results/ps_emergency_gpio_preparation_001/README.md)：private96B value-owned metadata與原子first-claim，pure bind無MMIO／clock／OS，專用active-high pin與正常owner三pin分開；不假定fixture EMIO10／lease77／identity1,2,3是實板接點。request不讀owner／clock／HRC／FatFS／GPIO instance，只做預算address/mask的一次SDK primitive。001 Host25及target通過後，反組譯見request memcpy，002改逐欄volatile保存、重用未變unit/controller物件再驗25案例。原SDK WritePin12個bank/halfword邊界、invalid metadata/context/unbound/claim、caller修改／重入／24threads單次write共unit20；真同BOOT heartbeat RAW write/sync/read三IRQ、media backend-7、正常自動HB/STOP共5通過。返回只記-513 WRITE_RETURNED_UNCONFIRMED；primitive內fatal重入保留flags1/pending，第一cause／原期限與entry後正常I/O不前進。43發布檔案實例獨立FAT解析，零長度未發布token另列。兩版各25次不是50個現版獨立案例，原fatal007 Host18不同callback配置亦不混算。AArch64 general-regs／LL-SC／ABI exact；002 request無函式呼叫，bind/observe仍用memcpy/memset，max local frame48B非總stack。新partial83保留原63物件再加provider，共64 actual／83 logical，舊ABI/global exports／heap8192/stack69632／非重疊通過，新88B ABI明確配置；唯一undefined仍真platform boot-config factory，未提供或要求真factory選用provider。全71真WAIT0失敗、5native/2target編譯；原partial82及001皆保留。metadata數量標籤另以ACCEPTANCE_002更正、不覆寫原收據。真方向／lease／GPIO→PL route／lost-clock stop／bus/PL/RF／ARM／25ms未驗；LL/SC lock-free非時間上界，MMIO可停滯。source995凍結，無新HDL/Vivado/DCP/板卡/RF；full007原kernel/24h與slot1/abort1門檻反證保留，完整系統未完成。
+
+- 2026-11-18 [PL緊急停止候選與P3接點](../results/ps_pl_emergency_route_preparation_001/README.md)。保存P3的PS block及instance共190個EMIO rows，bits0–6有net，7–94空白，含fixture bit10。DAC64 data bits逐位對到upsampler，READY／MTS clock／dac_domain reset有證據，VALID net未觀察，舊TX reset觀察到fragmenter側。隔離候選保留專用GPIO sticky事件並直達RF／UDP reset release，IRQ走PS同步，保留原PFS1資料。原XPM靜態0錯誤，兩條診斷與基準一致。XSim6通過停鐘短pulse、cold pulse、owner fault、heartbeat timeout及legacy fault/reset快照。首次展開缺glbl失敗收據保留，新root重用編譯物件並補原廠glbl。7真WAIT／1失敗，1次隔離仿真。實板接點／DAC排空／類比停止與25ms待驗。995及原full007程序身分一致，原abort1門檻反證保留。
+
+- 2026-11-18 [Context緊急停止整合](../results/ps_context_emergency_preparation_001/README.md)。沿原Context MAC/VHDL/SM/CSR；header揀整包，RF需要第一heartbeat登錄並各域同步。前2RF封包排掉，原MAC控制HRE12 beats通過；第3包64B獨立payload入場，原TUSER實測Z，公開TUSER=0。已握手2×64bit，背壓時第三筆穩定。停UDP/RF/monitor脈衝，立即fence，PS先見IRQ，UDP復鐘PFS1 word13精確0x10000，raw0，隔離其他0x5578狀態，保留舊bank及原計數。後續0握手／完成。整合1＋相容6通過。24真WAIT／4模型失敗收據保留，實際6隔離仿真，底層封存library重用。active FFT、RFDC排空、實體GPIO/PL/DAC停止與25ms待驗；full007同一kernel仍live、abort1門檻反證保留。
+
+- 2026-11-18 [Context active FFT 緊急停止](../results/ps_context_fft_emergency_preparation_001/README.md)。Context停鐘停止已涵蓋原MAC與active FFT。首grid完整輸出12180字／12 RXM1／12 MAC TERM；第2 grid已選129字時停止，PS先收到IRQ；復鐘PFS1保留12 enqueued／12 completed、cause bit16，持續送入無新增握手、context或完成。 5個獨立結果／19次真WAIT，歷史失敗收據保留。full007原kernel仍live，10500000拍、abort1。真板、RFDC與類比待驗。
+
+- 2026-11-18 [BW_LOW DAC 停鐘及 READY 驗證](../results/tx_dac_emergency_preparation_001/README.md)。原MAC＋active FFT停鐘停止通過，PFS1保留12完成。TX原BW_LOW FIR遇READY低8拍仍前進；數位候選在READY缺口、停鐘GPIO及TX soft-reset均封閉，後兩案各有38原FIR殘留但新增握手0。 2個獨立結果／8次真WAIT，兩版回歸皆通過。full007原kernel仍live，10700000拍、abort1。真板、RFDC與類比待驗。
+
+- 2026-11-18 [完整 TX owner 最後 DAC 字前停止](../results/tx_owner_dac_stop_preparation_001/README.md)。原MAC＋active FFT停止保留12完成；BW_LOW DAC缺READY及停鐘隔離通過。完整TX owner＋OFDM＋FIR在247551／247552握手時停，故障前TCC1完成1，復鐘只記grid2中止，Host拒舊epoch，0新增入場／DAC握手／完成。 4個獨立結果／12次真WAIT，先前測試台失敗收據保留。full007原kernel仍live，11000000拍、abort1。真板、RFDC與類比待驗。
+
+- 2026-11-18 [Data-aided CFR 與合成RD](../results/data_aided_cfr_preparation_001/README.md)。995 TX numeric保留；封存TX frame1/11逐字核對，canonical data21867／DMRS580／PTRS905。合成CFR無雜訊NRMSE0.050%，固定symbol兩窗RD峰bin7／124.095Hz，混合symbol非等間隔拒絕。 MATLAB只啟動1次，原程序群收尾後續使用其已完成輸出。實體coherence／OTA與共用TX/RX故障待驗，joint原程序已記。
+
+- 2026-11-18 [TX/RX共同停鐘故障](../results/siso_joint_stop_preparation_001/README.md)。單一GPIO停鐘同時隔離TX／RX。TX 138725字exact、完成1，DAC先復鐘TCC1只中止grid2；RX第2 grid已選129字，第1 grid的PFS1保留12完成，0新增資料握手或完成。 四個原工具WAIT0，TCC1及PFS1逐字驗證，Host拒舊epoch。原full007仍live；實板與RF未驗。
+
+- 2026-11-18 [SSB完整長度與連續marker逐拍驗收](../results/rx_ssb_back_to_back_preparation_001/README.md)。封存full007已拆出首SSB15472字＋次15474字，RF reset不變／gap relock0。原lock-hold／BRAM三案：PSS123776／+8／+16拍得首段15472／15473／15474，LAST1／1／2，逐拍驗新marker優先。 005原逐拍仍判空拍回鎖，002缺欄位拒絕保留，15真WAIT。EOF reviewer實際拒絕live，原gate保留。
+
+- 2026-11-18 [SSB 重疊樣本與 CP400 FFT 逐字比對](../results/rx_ssb_overlap_preparation_001/README.md)。保留001宣告編譯、002舊wrapper、003啟動重置未通過；004 guarded wrapper五次WAIT0。3個SSB各15474字與LAST，4筆重用來源精確，43008 FFT核心輸入與36540選出字按序完全相同。原full007不改、router／CRC待驗。
+
+- 2026-11-18 [SSB雙lane／vendor router／CP400](../results/rx_ssb_router_preparation_001/README.md)。001宣告順序、002缺AXIS Switch庫均保留。003原廠route 165924入與165924出，3個完整SSB，FFT核心43008／網格36540字逐字同封存004。半筆保護／reset清32拍／8新字通過；Context／CRC待驗。
+
+- 2026-11-18 [SSB路由／FCG1／Context／原MAC同拍中止](../results/rx_ssb_context_preparation_001/README.md)。001 FCG1 CP176拒CP400保留。005／006來源精確但FFT無效；008查到4096非同步reset。007共用VALID，grid2 LAST同拍拒收、abort seq2；seq1 11＋1真TERM，12 FCS／97440B逐字，route reset後256供給0新採認，故障bank被Host拒絕。
+
+- 2026-11-18 [FFT去回程／Context／原MAC](../results/rx_fft_return_preparation_001/README.md)。001模擬完成而review命名遮蔽；002只對同次封存trace驗收。24360回程對、核心28672逐字，Q擋4拍、錯字拒收與64拍缺配對。grid2 LAST同拍中止，grid1 12 TERM／97440B，5真WAIT與1次XSim。
+
+- 2026-11-18 [FFT去回程、PFS1排空及停鐘急停](../results/rx_route_pfs_preparation_001/README.md)。001 CSR讀早保留，002讀回14字：一般12/12 cause0400，停鐘11/11 cause10000／先IRQ。真RAM commit目標12；兩期限對照通過。實際native HFS各28讀／各停1／0應用完成，隔離callbacks。
+
+- 2026-11-18 [PS EMIO 共用停止與 P3 接點](../results/ps_bd_stop_binding_preparation_001/README.md)。11 個 XSim 案例，4 個真 WAIT0。保存 pl_clk1 clock／reset 59／23 segments；PS IRQ0 兩線留給 DMA。[聯合001](../results/rx_tx_pfs_shared_stop_001/RECEIPT.json) 900 秒未達 fault window，[-15] 後無殘留。[聯合002 plan](../results/rx_tx_pfs_preparation_001/PREPARATION_002.json) 提前 TX、接候選 EMIO、使用新結果。
+
+- 2026-11-18 [連續三格SSB／雙向router／FFT／原MAC](../results/rx_ssb_continuous_mac_preparation_001/README.md)。001漏列BRAM展開失敗，002五真WAIT0。三完整15474；43008 core、36540回程逐字，3×97440B／36個Ethernet FCS，STOP bank僅在第36 TERM後。Host擷取方法46422字／4拒絕。
+
+- 2026-11-18 [full007真EOF／SSB與同格CRC](../results/rx_ssb_observed_replay_preparation_001/FULL007_RESULTS_001.md)。原13265318拍完成，缺首段SSB LAST維持FAILED；1136筆FIFO完整保留。獨立重放2×15474，28,672 core／24,360選頻逐字相同，24 FCS。獨立重放固定FFT EVM 0.0946%，marker錯0；同2格CRC皆失敗，6 CB／2 TB餘數皆非零，JPEG0。。聯合002 DAC133985／132496、RX 12／11 TERM。
+
+- 2026-11-18 [full007取樣窗與固定相位補償](../results/full007_timing_diagnostic_preparation_001/README.md)。原CRC0/2，時域28 symbols早112–113，FFT短CP尾737字；112.5樣本相位對照CRC2/2及JPEG1/11逐字。原packet_sync BRAM tap 10391取得較新56對，5真WAIT0。已啟動實際ADC雙tap。
+
+- 2026-11-18 [full007新 tap 下游驗收](../results/full007_late_tap_replay_preparation_001/README.md)。封存對照28672 FFT輸入、24360回程、24 FCS、兩格MAC重組逐byte；MATLAB封存判讀CRC2/2與0/2；新tap待雙tap終態。
+- 2026-11-18 [PFS1與EMIO候選資源](../results/ps_bd_stop_resource_preparation_001/README.md)。EMIO跨bank與舊95-pin enable；B0030000/4KiB與既有25個PS windows及control probe無重疊，候選IRQ1。BD與韌體待整合。
+
+- 2026-11-18 [PS EMIO啟動握手候選](../results/ps_emio_startup_handshake_preparation_001/README.md)。保存P3 95路輸入都接prog_empty；隔離PFS1 0x200，韌體Host14、A53 object、4次WAIT0。XSim plan已封存。
+
+- 2026-11-18 [新 tap 無補償解碼](../results/full007_late_tap_replay_preparation_001/FULL007_LATE_TAP_RESULTS_001.md)。雙tap/FFT-MAC/MATLAB實際WAIT 4/4/2。窗峰0–1、24 FCS、CRC2/2與JPEG1/11逐bytes。
+- 2026-11-18 [PS啟動回報與GPIO](../results/ps_emio_startup_handshake_preparation_001/README.md)。Host14+5、A53物件、實際0x200 AXI-Lite XSim2案，原95路GPIO_I保留。
+
+- 2026-11-18 [Full007原R0與單次ADC到MAC](../results/full007_r0_continuous_preparation_001/README.md)。兩次xelab SIGSEGV、一次下游配置逾時已封存。004用原AXI R0 10391，已通過前置兩工具及328拍封存，EOF/FFT/MAC/CRC待驗。
+
+- 2026-11-18 [PFS1 BD候選](../results/ps_pfs1_bd_mount_preparation_001/README.md)。19 AXI-Lite訊號、25舊地址、M25 B0030000/4KiB、IRQ1及EMIO_I；Host Tcl8案。新RTL XSim待執行。
+
+- 2026-11-18 [PFS1韌體位址與IRQ交接](../results/ps_pfs1_owner_binding_preparation_001/README.md)。Host7用封存HFS與PSE，IRQ先雙DMA stop才讀CSR，A53 mailbox stlr。實體transport/GIC待驗。
+
+- 2026-11-18 [Full007 原 R0 單次重放的第四輪封存](../results/full007_r0_continuous_preparation_001/DRAIN_DEADLINE_004.json)。463,094 個 ADC 邊緣、30,946 個 SSB 字及 28,672 個 FFT 輸入逐字相符。2,480 µs 測試期限只完成 16／24 個 MAC TERM，16 個 FCS 全通過，首格 97,440 B 與次格前 32,768 B 完全一致。[第五輪](../results/full007_r0_continuous_preparation_001/PLAN_005.json) 只延長 EOF 後時鐘與測試期限，同格 CRC 尚待第五輪合格終態。
+
+- 2026-11-18 [PFS1 實際來源 BD 掛接](../results/ps_pfs1_bd_mount_model_005/README.md)。Vivado 驗證 25 個舊位址與新增 `0xB0030000`／4 KiB、32-bit AXI-Lite、level-high IRQ1、原 DMA／GPIO。原與候選各 19 項相同的 critical BD warnings。Owner 仍是外接端點，實際 BSP／GIC 與整板時序待驗。
+
+- 2026-11-18 [PFS1 AXI 啟動與停止 XSim](../results/ps_pfs1_mount_axi_xsim_001/RECEIPT.json)。正常低 arm 啟動及停鐘 IRQ／snapshot、stale arm 拒絕、AXI SLVERR 鎖停三案通過。
+
+- 2026-11-18 [來源 BD 的 LDPC 授權環境](../results/ps_pfs1_bd_baseline_006/RECEIPT.json)。受限程序顯示 IP license not found，明確指定授權檔的主機程序顯示 Purchased 且通過強制 BD 檢查。同一來源 BD，未開 P3 DCP。
+
+- 2026-11-18 [PFS1 A53 BSP 與 raw reset](../results/ps_pfs1_bd_raw_reset_002/README.md)。Vivado XSA／Vitis A53 BSP 讀回 SPI136、DMA121／122 與 `0xB0030000`。隔離 BD 接入實際 UDP／MAC RX／ADC 三個 reset 根，加上標註低有效的 PHY reset 轉接。十個 owner 接點、完整 BSP firmware link、實際喚醒／有界 AXI 與整板時序待驗。
+
+- 2026-11-18 [R0 第五輪庫路徑診斷](../results/full007_r0_continuous_preparation_001/STALE_WORK_BINDING_005.json)。編譯讀第五輪 RTL，elaboration 的 `work` 卻指回第四輪，模擬在原 2,480 µs 結束。五份輸出 SHA 相同，包含 SSB、FFT 和 MAC。第六輪改用獨立 work 路徑及唯一頂層，已在主機以 1 ps 執行核對 2,580 µs 參數標記。[啟動收據](../results/full007_r0_binding_smoke_006/RECEIPT.json)
+
+- 2026-11-18 [PFS1 HRT／legacy／RXR1 三路 owner 聯合候選](../results/ps_pfs1_joint_owner_preparation_001/README.md)。沿用原 FFT、MAC 與連續 TX，使用真仲裁計數和既有 PFS1 AXI RTL。Vivado 分析與展開通過，聯合模擬已出現兩案的 HRT／legacy TERM 前綴，完整排空與急停驗收仍在執行。
+
+- 2026-11-18 [PFS1 中斷接入既有 FreeRTOS owner（Host 5 案）](../results/ps_pfs1_task_irq_host_003/RECEIPT.json)。SPI 136 先遮罩再喚醒 owner。涵蓋空佇列、滿佇列、保留首故障、待處理 TX metadata，以及 IRQ 介入後不發布成功結果。Host 模擬 MMIO 和例外進入。
+
+- 2026-11-18 [PFS1 A53 FreeRTOS kernel 與 IRQ 組合語言部分連結](../results/ps_pfs1_task_irq_target_001/RECEIPT.json)。以同一 XSA 的 BSP 編譯，確認 vendor IRQ dispatch、GIC 及既有 owner 符號。尚有向量表、例外與平台服務的未解析符號，實際 BOOT 的安裝與上板喚醒待驗。
+
+- 2026-11-18 [PFS1 與既有 A53 啟動候選重新連結](../results/ps_pfs1_task_irq_boot_relink_001/RECEIPT.json)。保留 fatal007、原 FreeRTOS 向量表、同步／SError 分派、tick guard 與 25 個 ABI sections。唯一未解析符號是原平台設定入口。實際 BOOT 安裝 IRQ 路由仍待接入。[韌體候選](../results/ps_pfs1_task_irq_preparation_001/README.md)
+
+- 2026-11-18 [三路 MAC／PFS1／連續 TX 與 RX 聯合 XSim](../results/ps_pfs1_joint_three_owner_xsim_001/RECEIPT.json)。正常排空與停鐘急停分別核對 12／11 筆 RXR1 TERM、14／13 個 FCS、134,053／132,562 筆 DAC 前綴，停止後新 DAC／TX grid／TX complete 皆為 0。兩案的 HRT 與 legacy 各一 frame 由模型注入。PFS1 快照與 TX 第 2 格 abort 通過；原始 ADC 到 payload CRC 仍由 R0 第六輪驗證。
+
+- 2026-11-18 [PFS1 BOOT 安裝路由](../results/ps_pfs1_boot_irq_preparation_001/README.md)。正常入口以原 guard lease 與 deadline、從同一 owner 在 READY 前安裝 SPI 136。[Host 八案](../results/ps_pfs1_boot_irq_host_003/RECEIPT.json) 包含三種失敗 READY、各一次 fence 與 IRQ 保持停用。[A53 部分連結](../results/ps_pfs1_boot_irq_target_002/RECEIPT.json) 保留 24 個既有 ABI，應用設定升為 v4／888 bytes。實體平台設定與有界 AXI 仍待實作。
+
+- 2026-11-18 [PFS1 停止後快照與 AXI 回應界線](../results/ps_pfs1_snapshot_preparation_001/README.md)。唯讀快照流程 Host9 與 A53 object 通過。原 CSR XSim 85 讀／4 寫，證明 AXI clock/reset 有效時的端點回應邊緣。XSA 核對 PS HPM1 FPD→S00→M25→PFS_AXI 與 `pl_clk0`。CPU 在互連或 clock 失效時的返回期限、有界 BSP transport 與同 BOOT 接入仍待驗。
+
+- 2026-11-18 [PFS1 同 BOOT owner 的停止後快照](../results/ps_pfs1_snapshot_owner_preparation_001/README.md)。Host10 在原 HWO fence 返回後讀取診斷，五案逐字重放封存兩種 bank，含前次 STOP reason 77 保留。A53 核對同一份新物件的呼叫鏈與 ABI，平台設定 v5／928B。有界 AXI 的實體 backend 和真正的 IRQ／fence 送達仍待驗。
+
+- 2026-11-18 [FPD ATB 到 PFS1 的獨立停止路徑](../results/ps_fpd_atb_fence_preparation_001/README.md)。隔離 BD／XSA 核對 PS level-high P2F 訊號至原 PFS1。XSim 注入時五個時鐘停住仍立即隔離，兩案在 DAC 先復鐘後新增樣本皆 0。真實暫存器設定、計時與 A53 例外尚待驗。
+
+- 2026-11-18 [Full007 第六輪原 R0 ADC 到 MAC](../results/full007_r0_continuous_006/RECEIPT.json)。463,094 ADC 邊緣、R0 10,391、30,946 SSB 字、28,672 FFT 輸入，MAC 24／24 FCS，兩格各 97,440 bytes。第 24 筆 TERM 在 UDP cycle 395114，STOP bank 在 395434 回傳。同批 [MATLAB 解碼收據](../results/full007_r0_continuous_006_decode_001/RECEIPT.json) 確認 2／2 TB 與 6／6 CB CRC、JPEG frame 1／11 與原來源逐 byte 相同。沒有擬合或相位補償。
+
+- 2026-11-18 [R0 ADC 模型重放 Dashboard 驗收](../results/full007_r0_dashboard_001/browser_002/RECEIPT.json)。桌面與 390 px Chrome 分別載入 frame 1／11，四次 onload 均核對同批 JPEG SHA。每格以原 RX grid 核對 580 個 DMRS CFR 值。Camera preview 上傳後保留原接收影格，CLI 正常停止。範圍為本機兩格重放，RF 操作 0 次。
+
+- 2026-11-18 [FPD ATB BOOT 設定與 HPM1 快照守門](../results/ps_fpd_atb_boot_001/README.md)。Host 四案通過。正常保留兩遍 bank 逐字讀回。FPD HPM0／1 pending 或 PS-local ISR 讀取失敗時，停止後 HPM1 讀取為零，原 STOP 77 保留。BOOT 預先有 pending 時零寫入並走既有 fatal fence。A53 部分連結保留向量與 24 個 ABI sections，v6／976 bytes，待真實平台配置與實板逾時驗證。[收據](../results/ps_fpd_atb_boot_001/run_006/RECEIPT.json)
+
+- 2026-11-18 [PS 本地 EMIO 64 故障隔離](../results/ps_emergency_gpio_boot_001/README.md)。v7 BOOT 與原 SDK 同步／SError 分派 Host 六案通過。例外模型只發出一次 PS GPIO masked high，無 HPM1 重試。A53 保留 24 個 ABI sections，EL3 Device 映射與生成 BSP 位址相符。XSim 驗證五時鐘停住時獨立 provider 保持隔離，DAC 先復鐘後新增字數為零。真實 PS 匯流排、例外交付及平台配置仍待驗證。
+
+- 2026-11-18 [A53 v8 PFS1／HPM1 transport](../results/ps_hpm1_transport_001/README.md)。同 owner Host6、transport 邊界 Host9。正常 50／50 CPU 完成，快照 28 字逐字；例外模型保留 15 筆 admitted、14 筆 completed，最後位址 0xB0030008。QEMU EL3 直接執行候選物件的讀寫，另有真實模擬 CPU translation fault 與 FAR／ELR。FPD ATB 實際計時、AXI 回應與整板期限仍待實板。
+
+- 2026-11-18 [原生 PS DMA HRT／legacy 接入三路 MAC](../results/ps_reply_pfs_integration_001/README.md)。兩案共四個原生回覆逐 bytes／IPv4／UDP checksum／FCS，HWE／LWE 各案各退休一筆。新 HRT payload mismatch 無額外 TERM，PFS1 首因 0x40。停三時鐘注入 ATB 時 IRQ 先於 bank，首因 0x00010000。兩份 bank 計數各 HRT 1、legacy 1、RXR1 0。active FFT／DAC 同跑、PS bridge cause 與實際 BD 接線待驗。
+
+- 2026-11-18 [原生 PS DMA 與 FFT／DAC 聯合仿真](../results/ps_reply_joint_active_001/README.md)。第一輪未滿足三路重疊。第二輪完成正常排空與停鐘急停，兩案 FFT 各 24,360 筆、wire FCS 各 14／13、DAC 精確前綴 134,094／132,603，stop fence 後新增 DAC 接收均為 0。原 reviewer JSON 失敗已在新根目錄用封存 trace 複核通過。
+
+- 2026-11-18 [HPM1 三個 CSR 頁候選](../results/ps_reply_joint_active_001/hpm1_bd/README.md)。AXM、HWE、LWE 實際 CSR 在 XSim 的 AW/W/AR 各九筆，保留頁 DECERR。停 UDP clock 的 PS 逾時確認復鐘後 PFS1 首因為 `0x00000800` 且無晚到 CSR 交易。隔離 XSA 保留 26 個既有區間，新第 27 區間為 `0xB0020000–0xB0023FFF`，PFS1／SPI 136／ATB 接點已核對。三個 CSR 資料路徑仍待掛接。
+
+- 2026-11-18 [Legacy ARP、回傳與 PS 仲裁仿真](../results/ps_reply_legacy_origin_xsim_002/RECEIPT.json)。兩案共 8 個 wire FCS，兩筆其他來源 TERM 不會退休已啟動的 PS ticket。兩案的 PS ticket 各正確退休一次。ARP 與 RF 回傳使用 Ethernet 刺激。
+
+- 2026-11-18 [HPM1 接入原 CP400 FCG1、RXS1、ISQ 與 PS 回覆](../results/ps_reply_joint_active_001/hpm1_datapath/README.md)。兩案各有 51 個 AXT1 完成 bank，共驗 8 個 Ethernet FCS。兩案均由 HPM1 啟動 FFT 配置、取回 RXS1 PREPARE 並完成 HWE／LWE 回覆退休。
+
+- 2026-11-18 [同一 MAC 的原 ARP 與 stream manager 回傳](../results/ps_hpm1_native_legacy_xsim_001/RECEIPT.json)。兩案各收一筆 ARP、從四個 64-bit RF word 產生一個 32-byte UDP payload；4＋4 wire FCS。原 HRT／legacy PS 仍走 HPM1，LWE 只退休各自票號。
+
+- 2026-11-18 [HPM1 啟停、完整一格與封存複核](../results/ps_hpm1_grid_stop_review_001/RECEIPT.json)。141 AXT1 bank，15,472 I/Q、12,180 FFT、12 RXR1、97,440 bytes、16 FCS。HRT 與 legacy PS 各在 FFT 輸出前進時完成。STOP 等第 12 個 RXR1 TERM 才回 bank。
+
+- 2026-11-18 [XSA 三頁與 v8 共用 A53 控制 owner](../results/ps_hpm1_a53_controls_001/RECEIPT.json)。Host 49／49 完成、八個新邊界與原 PFS1 九案通過，含原 C HWE／LWE bind。A53 真實 load/store backend 與候選 callback 已交叉編譯並部分連結，config 009 待綁。
+
+- 2026-11-18 [原 PHY/MAC 的 raw Ethernet AXI BD](../results/ps_mac_platform_mount_preparation_001/README.md)。隔離 `udp_stack_0` 1.1 接出原 MAC AXI、logic status 與 XGMII。第三版 Vivado wrapper、HWH、27 個 HPM1 區間和 PFS1 reset 通過。兩域各等四拍釋放 reset；[舊 UDP／raw MAC XSim](../results/ps_mac_raw_modes_xsim_002/QA.json) 各核對 1 筆 FCS，修正停鐘後多出的 RX good 脈衝。上層資料端待掛接。
+
+- 2026-11-18 [PBM1、原 ETH DMA、UDP／ADC／DAC reset](../results/ps_dma_pbm1_mount_preparation_001/README.md)。`0xB0040000` 新增 4 KiB，原 27 個 HPM1 區間保留。MAC logic metadata 156.25 MHz；三域 reset 11 筆 mismatch 降至 0。生成 PBM1 wrapper XSim 的 S2MM 4,032／19／96 B 與 MM2S 100 B 逐 byte 通過。上層 Ethernet／HWE／LWE／FFT 與實體 DMA 待驗。
+
+- 2026-11-18 [原 MAC、共用 RX router、UDP／ARP 與 PBM1](../results/ps_ethernet_router_mount_preparation_001/README.md)。生成 1.2 split mode 保留原 UDP CSR，10000 接 PBM1，10001 經整包接納，PFS1 讀實際三路 TERM 計數。生成 RTL 合併仿真 7 FCS、S2MM 19／96 B、RF 64 B，PS ticket 只在第 754 拍自身 TERM 後退休。原 0／1 模式回歸通過。正式 endpoint profile、HWE／LWE 與 FFT／RXR1 待掛接。
+
+- 2026-11-18 [NET1、HRC/HRE、HWE/LWE 正式接線](../results/ps_network_profile_mount_preparation_001/README.md)。NET1 `0xB0050000` 與既有 HWE/LWE 綁同 nonce，HPM1 保留 28 區間。XSim 6 FCS，HWE/LWE 各等自身 TERM 後 DONE 並各退休一次。Host 設定 8 案與 A53 部分連結通過。生成 wrapper OOC 0 blackbox。AXM、FFT/RXR1 實際接點與 A53 config 009 待接續。
+
+- 2026-11-18 [HPM1 AXM／FCG1 與原 OFDM 設定整合](../results/ps_fft_config_mount_preparation_001/README.md)。隔離 XSA 核對 29 個實體位址與四條 FFT 資料接線。生成 wrapper 與原 OFDM VHDL XSim 通過 9 筆 AXM、2 寫／83 讀、舊位址 3 次拒寫與 seal 後拒寫。六筆新 clock／reset 警告消除。RXS1／ISQ 實際端點、FFT/RXR1 資料流與整板時序待驗。
+
+- 2026-11-18 [RXS1／RXR1 接入 NET1 與原 MAC](../results/ps_rxr_mount_preparation_001/README.md)。隔離 XSA 保留 29 個 PS 區間、原 NET1／HWE／LWE 接線。生成 XSim 重放完整封存 FFT grid：134 AXM、12 RXR1 封包、97,440 bytes 逐 byte、總計 17 Ethernet FCS。第 12 個 RXR TERM 後才讀得 STOP；原 local IP 失配後 RXR1 維持關閉。實際 FFT 輸入／視窗、ISQ1、PFS reset 警告與整板時序待驗。
+
+- 2026-11-18 [原 OFDM 視窗與 CP400 原生時脈接入 RXR1](../results/ps_fft_event_mount_preparation_001/README.md)。CP176 與封存 LOW CP400 數值比對失敗保留。修正為 CP400 並接回原 PS 設定時脈後，生成 XSim 同次通過 140 AXM、實際原暫存器 2 寫／4 讀、15,474 對輸入／12,180 對 FFT 與 router 回程、97,440 bytes、17 FCS、最後 TERM 後 STOP。PS 短 reset 撤銷 seal。輸入為封存 SSB 介面樣本，ADC／packet_sync 整合及實板待驗。
+
+- 2026-11-18 [ADC／packet_sync 接入原 RX 平台](../results/ps_adc_ssb_mount_preparation_001/README.md)。隔離 XSA 核對 29 個位址、8 條新 AXIS 介面及 40 條生成訊號；生成橋接單元驗證兩時槽 I/Q 與補送。完整 ADC 重放的 XSim 展開崩潰、成功的隔離探針與各次收據都見該項。
+
+- 2026-11-18 [生成 RXR／PFS1 排空](../results/ps_rx_route_drain_mount_preparation_001/README.md)。隔離 XSA 與生成 HDL 通過，封存 SSB 介面重放驗證實際 MAC 最後 TERM 後才凍結 PFS。12 個 RXR1 封包、97,440 bytes、15 FCS、首因 `0x400`。
+
+- 2026-11-18 [ADC START 卡住的 RF 域見證](../results/ps_packet_sync_reset_preparation_001/FIRST_UNKNOWN.json)。第 329 拍 SSB qualifiers 為 X 並進入 RXR 黏滯錯誤。 [packet_sync reset 單元驗收](../results/ps_packet_sync_reset_unit_001/RECEIPT.json)
+
+- 2026-11-18 [生成 SSB 1.2 與 PFS 排空](../results/ps_packet_sync_reset_bd_review_002/QA.json)。活躍 `packet_sync.vhd` 為已驗證 reset 修正版，29 位址及 40 生成接點相符。`_010` 已越過第一拍與 RXR1 START，完整網格待最終收據。 [完整 ADC 進度](../results/ps_adc_ssb_mount_preparation_001/README.md)
+
+- 2026-11-18 [連續 TX 隔離 AXM 視窗](../results/ps_tx_platform_mount_preparation_001/README.md)。封存雙格 DSP 證據確認 ISQ1 的單格完成契約。五窗候選以 AXI target models 核對 10 筆讀寫與越界拒絕，原三窗回歸 6 筆通過。
+
+- 2026-11-18 [AXM v1.1 Host／A53 部分連結](../results/ps_tx_axm_v11_001/RECEIPT.json)。四組新舊版本配對經實際 mailbox RTL；合法配對共 10 筆目標交易，兩個交叉配對各零寫入。生成平台 config 009 尚未連結。
+
+- 2026-11-18 [RX ADC 與 TX DSP 同時執行的數值前綴](../results/ps_tx_platform_mount_preparation_001/ACTIVE_PREFIX_WITNESSES_001.json)。RX SSB 3,483 筆與 FFT input 3,490 對；TX OFDM 15,595 筆與連續 DAC 59,474 筆逐字對上封存參考。整輪結果以各自的終止收據為準。
+
+- 2026-11-18 [真 TGP1／TCC1 與原生 PS AXI 的 TX 雙格終止核對](../results/ps_tx_axm_dsp_002/QA.json)。數位模型通過 324 筆 AXM、PS 4 寫／12 讀、247,552 筆逐字相符且每拍連續的 DAC 握手，TCC1 六級終值全為 2。 [執行收據](../results/ps_tx_axm_dsp_002/RECEIPT.json)
+
+- 2026-11-18 [生成 AXM v1.1 五窗 XSA](../results/ps_tx_axm_v11_bd_review_001/QA.json)。同份 XSA 以精確新增介面描述再核對，原 29 個 PS 位址與 38 條新增 AXI 訊號通過。實際 TX owner 在獨立展開驗收通過，仍待接入生成平台。 [TX owner 展開](../results/ps_tx_owner_mount_elab_001/RECEIPT.json) [來源接點盤點](../results/ps_tx_platform_mount_preparation_001/TX_PLATFORM_BINDINGS_001.json)
+
+- 2026-11-18 [完整 ADC `_010` 第一格](../results/ps_packet_sync_reset_preparation_001/ACTIVE_RX_WIRE_GRIDS_010_001.json)。原 MAC 模型的 15 筆完整幀 FCS 通過，RXR1 第一格 12 包重組 97,440 B 與封存參考逐位元組相符。第二格與 STOP／PFS 終值待整輪收據。
+
+- 2026-11-18 [完整 ADC `_010` 終止輸出的唯讀複核](../results/ps_adc_ssb_xsim_watchdog_review_001/RECEIPT.json)。兩格、24 個 RXR1 封包及 27 FCS 相符。最後 TERM 401953 早於 STOP bank ready 402355。watchdog 在 25/32 字時終止，完整 STOP bank 與 PFS 健康標記待重驗。 [原 2.7 ms 終止收據](../results/ps_adc_ssb_xsim_010/RECEIPT.json) [3.4 ms 主機計畫](../results/ps_packet_sync_reset_preparation_001/ps_adc_ssb_xsim_012/PLAN.json)
+
+- 2026-11-18 [TX 原生 PS AXI 保護](../results/ps_tx_cfg_guard_xsim_002/RECEIPT.json)。實際 OFDM 與連續 UPS RTL 案共 4 筆合法寫、10 筆原生讀及 6 筆舊寫拒絕，涵蓋雙通道失序、讀背壓及 reset 清除。
+
+- 2026-11-18 [活躍 stream manager 雙格 `TLAST`](../results/ps_tx_stream_grid_xsim_001/RECEIPT.json)。跨域 FIFO 前的模型觀察確認舊最大 MSS 只標最後一格，12180 字 MSS 在第 12180／24360 字標格尾。兩種背壓下資料完整、有序。
+
+- 2026-11-18 [TX 原生設定保護 XSA](../results/ps_tx_cfg_guard_bd_001/QA.json)。兩個舊 PS 位址改指相應 guard，原 29 個實體區間值保留，實際 OFDM／UPS 的 34 條必要 AXI 線及共用 PS clock/reset 通過生成核對。兩個 owner 輸入為暫時的 PS-clock 頂層 AXI-Lite 介面。 [執行收據](../results/ps_tx_cfg_guard_bd_001/RECEIPT.json)
+
+- 2026-11-18 [連續 TX owner、AXM、OFDM、連續 UPS 與 RFDC 隔離 XSA](../results/ps_tx_owner_bd_review_001/RECEIPT.json)。同一 XSA 釐清 PFS 兩個新連接的 pin metadata 後通過複核。PS 保留 29 個位址。生成 HDL 核對 38 條 AXM、110 條原生設定、7 條頂層資料握手及 DAC 共用 reset。整合版數值仿真與整板 timing／CDC 待驗。 [生成 HDL 複核](../results/ps_tx_owner_active_wires_001/RECEIPT.json)
+
+- 2026-11-18 [活躍 stream manager 與實際跨域 FIFO 的雙格仿真](../results/ps_tx_real_ccd_xsim_002/RECEIPT.json)。AXI 設定讀回相符，封存兩格 24,360 字在 6,214 拍來源背壓下逐字跨入 DAC 時脈域，格尾位於 12,180／24,360。
+
+- 2026-11-18 [完整 ADC `_012` 第一格](../results/ps_packet_sync_reset_preparation_001/ACTIVE_RX_WIRE_GRIDS_012_001.json)。主機 3.4 ms watchdog 重驗中，首格 97,440 B、15 個完整 FCS 相符，第一格最後 TERM 為 316245。
+
+- 2026-11-18 [完整 ADC `_012` 已關閉收據](../results/ps_adc_ssb_xsim_012/QA.json)。463,094 ADC 邊緣、兩格各 97,440 B、24 個 RXR1 包及 29 個 MAC FCS 通過。最後 TERM 401953 之後 bank ready 402355，完整 STOP 凍結計數 24／24／24，原兩個控制回覆與 PFS 健康通過。 [執行收據](../results/ps_adc_ssb_xsim_012/RECEIPT.json)
+
+- 2026-11-18 [連續 TX／RX XSA 的 A53 BSP 核對](../results/ps_config009_bsp_review_002/RECEIPT.json)。核對 HPM1 控制與 PFS1／PBM1／NET1 四個實體區間、AXM1／HWE1／LWE1 三頁、AXM v1.1 五窗、PS-local GPIO／FPD SLCR 與 IRQ 136。Cortex-A53 靜態宣告通過交叉編譯。XSCT 的主 HWH 與無實體記憶體區間的子 HWH 已逐一核對。
+
+- 2026-11-18 [v8 A53 控制補入 AXM v1.1](../results/ps_config009_control_binding_review_001/RECEIPT.json)。依舊 runtime 的封存連結順序替換兩個 AXM 物件，並整合 NET1 守門與實際 `ps_config009_bind_axm`。保留 53 個 ELF section 的名稱及型別。Host 三案確認 v1.1 正常綁定、v1.0 錯配零寫入、closed owner 零存取，實板平台設定 `psapp_platform_boot_config_009` 仍為唯一未解析符號。 [A53 部分連結](../results/ps_config009_control_link_002/RECEIPT.json)
+
+- 2026-11-18 [生成 TX AXM v1.1、跨域 FIFO、原生設定與 DAC 完整雙格](../results/ps_tx_axm_dsp_review_001/QA.json)。同一仿真 324 AXM、兩筆舊位址 `DECERR`、原生 PS 4 寫／12 讀、24,360 grid、30,944 CP、247,552 筆逐字相符的連續 DAC 握手，TCC1 六級終值皆 2。原仿真 reviewer 環境錯誤後以同輪輸出新根複核。 [複核收據](../results/ps_tx_axm_dsp_review_001/RECEIPT.json)
+
+- 2026-11-18 [生成 TX／RX 同輪聯測 _004](../results/ps_generated_joint_xsim_004/INPUT.json)。共用 AXM v1.1、PFS1 與原 MAC。已編譯並建立 XSim 快照，ADC reset 首個週期 329 的 qualifier 相符。正常情境仿真執行中，完整驗收待收據。前三次 testbench 宣告順序失敗分別保存在 [`_001`](../results/ps_generated_joint_xsim_001/RECEIPT.json)、[`_002`](../results/ps_generated_joint_xsim_002/RECEIPT.json)、[`_003`](../results/ps_generated_joint_xsim_003/RECEIPT.json)。
+
+- 2026-11-18 [同一生成切片的 FPD ATB 急停計畫](../results/ps_generated_joint_preparation_001/ps_generated_joint_atb_xsim_001/PLAN.json)。生成 ATB 路徑、PFS1 CSR 和五個資料／watchdog 時鐘停住後依序恢復。[獨立測試台語法收據](../results/ps_generated_joint_preparation_001/ps_generated_joint_atb_xsim_001/syntax_check_001/RECEIPT.json) 回傳 0。行為仿真尚未執行。
+
+- 2026-11-18 [整板頂層與 ISQ1 盤點](../results/ps_generated_joint_preparation_001/BOARD_TOP_AUDIT_001.json)。生成 wrapper 有 21 個原 BD 實體候選訊號、59 個測試及觀測訊號。專案選舊 VHDL wrapper，4 個 XDC `get_ports` 名稱對不上新 wrapper。舊 ISQ1 要求單格未完成數至多 1，已驗 TX 的第 2 次 grid commit 早於第 1 格 DAC 完成。整板接線、實體管腳與時序仍待資格化。
+
+- 2026-11-18 [正常聯測第一格 RX](../results/ps_generated_joint_preparation_001/NORMAL_004_RX_GRID1_PREFIX.json)。15 個 FCS、12 個 RXR1 分片及 97,440 bytes 與封存資料相符。最後 TERM 316245，XSim 仍在跑全輪。
+
+- 2026-11-18 [隔離整板頂層複核](../results/ps_generated_joint_preparation_001/board_top_review_001/RECEIPT.json)。Vivado _004 通過 BD 驗證及 HDL 生成；同一閉合輸出依實際 XCI 路徑複核，保留 29 個 PS 位址，79 個生成介面皆綁定，外層 21 埠。TX owner 故障連至原 FPD ATB／PFS1 路徑。保留 BD 警告，整板合成、時序／CDC 及故障行為待驗。[GT 腳位](../results/ps_generated_joint_preparation_001/board_gt_sites_002/RECEIPT.json) · [舊 ISQ1 保留窗三案](../results/ps_generated_joint_preparation_001/reserved_isq_unit_002/RECEIPT.json)。
+
+- 2026-11-18 [正常聯測 _004 終態複核](../results/ps_generated_joint_preparation_001/NORMAL_004_TERMINAL_REVIEW_001.json)。已驗 26 個 MAC FCS、23 個 RXR1 分片、140 個 TX 封包及 189,840 筆 DAC 連續樣本。STOP CSR `0x10` 表示 pending，bank 無效。[串行排程的實測時間](../results/ps_generated_joint_preparation_001/NORMAL_004_SCHEDULE_FINDING_001.json)顯示 TX 設定於 2.694 ms 完成，晚於 RX 排空時鐘約 2.587 ms。[正常聯測 _005 語法](../results/ps_generated_joint_preparation_001/ps_generated_joint_xsim_005/syntax_check_001/RECEIPT.json) · [FPD ATB _002 語法](../results/ps_generated_joint_preparation_001/ps_generated_joint_atb_xsim_002/syntax_check_001/RECEIPT.json)。
+
+- 2026-11-18 [整板合成預檢 _002](../results/ps_generated_board_synth_preflight_002/RECEIPT.json)。封存的板級專案已在主機啟動 `synth_1`，結果根 `results/ps_generated_board_synth_002`。合成作業的 IP 狀態列顯示 LDPC 已購買，合成與各 IP 的完成狀態仍待此輪收據。
+
+- 2026-11-18 [整板 LDPC OOC 合成問題](../results/ps_generated_joint_preparation_001/BOARD_LDPC_AXIL_WIDTH_FINDING_001.json)。IP 狀態為 Purchased。Vivado 於 AXI-Lite 地址切片 [6:2] 報索引 6 越界。生成 XCI 與參考 XCI 都綁 6 位址位元。RX6 快照涵蓋 0x30–0x54，正在隔離副本驗證 7 位與 29 個位址區間。
+
+- 2026-11-18 [板級繞線報表解析](../results/ps_generated_joint_preparation_001/BOARD_ROUTE_REVIEW_FORMAT_CHECK_001.json) 已核對存檔報表的 nets、setup／hold／pulse 和未約束計數。整板繞線待合成閉合。[正常聯測與急停的封存佇列](../results/ps_generated_joint_preparation_001/normal_005_atb_002_queue_001/INPUT.json) 會在整板合成收據落盤後啟動正常 _005，通過後執行 FPD ATB _002。
+
+- 2026-11-18 [7 位 LDPC AXI-Lite 單元合成](../results/ps_generated_joint_preparation_001/ldpc_axil_ooc_002/RECEIPT.json)通過。隔離版 generated XCI／VHDL 已綁 7 位，PS 的 29 個位址區間完全相同。主機 Vivado 合成及 DCP 寫入成功。[修正整板 _003 佇列](../results/ps_generated_joint_preparation_001/ps_generated_board_synth_003_queue/INPUT.json)等待正常／急停聯測佇列終態。整板合成及繞線待驗。
+
+- 2026-11-18 [舊整板合成 _002 終態](../results/ps_generated_board_synth_002/RECEIPT.json)保留 FAILED。正常聯測 _005 接續啟動。[LDPC 7 位 XSim](../results/ps_generated_joint_preparation_001/ldpc_axil_register_xsim_002/RECEIPT.json)覆蓋 32 個對齊字位址、84 讀及 33 寫，高六個唯讀快照無位址 alias。隔離 [繞線輸入檢核](../results/ps_generated_joint_preparation_001/BOARD_ROUTE_SEED_ADMISSION_001.json)拒收失敗或未完成整板結果。
+
+- 2026-11-18 [R0 ADC 模型重放的 data-aided CFR](../results/r0_data_aided_cfr_001/RECEIPT.json)。兩個已存 CRC PASS grid 以完整 TB bytes 對到 TX frame 1／11，並逐字核對各自 TX trace。Symbol 2 只比較有差異且被 DMRS 包住的 391 個 data RE。正確配對 CFR NRMSE 20.16%／0.441%，交換 TX 參考 142.59%／141.41%。[DMRS 保留組複核](../results/r0_data_aided_cfr_001/PILOT_HOLDOUT_REVIEW.json) 首格 18.95–19.14%，第二格 1.54–1.83%。單一複數增益不足以消除首格誤差。無跨格 phase qualification、Doppler、實板、RF 或新 CRC。
+
+- 2026-11-18 [封存首格 CFR 的 FFT 定位](../results/r0_cfr_fft_localization_001/RECEIPT.json)逐字重建 57,344 個已觀測 FFT 輸入樣本。首格 symbol 2 的同符號殘差約 19.3%，浮點 FFT 與固定連續 post-CP 對照仍相同；MAC 與來源 FFT oracle 的本符號誤差小於 0.1%。[SSB 比對](../results/r0_cfr_fft_localization_001/SSB_SOURCE_MATCH.json)確認比較的兩個 symbol 2 I/Q 都逐字存在於原 SSB 輸出，與重疊復用的兩字無交集。SSB 之前的成因仍待驗。無新模型、CRC、板卡或 RF。
+
+- 2026-11-18 [R0 AGC 元件重放](../results/r0_adc_agc_diagnostic_003/RECEIPT.json)。同模型 ADC valid 247,552 beat 與原 TX DAC 完全一致。名義 symbol 2 窗口首格 Q8 23–62、2,695 次變動，第二格固定 31。首格開頭 39 個 16-bit 截位超界，兩個 symbol 2 視窗零超界。已核對原 R0 CFO 設定為 DIV1 bypass。[正常 _005 RX 前綴](../results/r0_adc_agc_diagnostic_003/NORMAL_005_RX_RUNNING_OBSERVATION.json)見 RUNNING、首 token 與 FFT_OUT，聯測仍執行。
+
+- 2026-11-18 [正常 _005 終態](../results/ps_generated_joint_preparation_001/NORMAL_005_TERMINAL_REVIEW_001.json) 的 32 字 START bank 有效，9,570 FFT/回程字與 3 FCS；舊測試提前停止。[_006 波形](../results/ps_generated_joint_preparation_001/ps_generated_joint_xsim_006/ADC_EDGE_IDENTITY_CHECK.json) 多 1.2ms 控制準備，沒有新增樣本。
+
+- 2026-11-18 [整板 _004 子 IP](../results/ps_generated_joint_preparation_001/BOARD_SYNTH_003_004_SUBCORE_REVIEW_001.json) 補齊兩份 XCI 後已進入合成。[AGC A/B](../results/r0_frontend_gain_ab_004/STATE.json) 正在比較同一前端原增益與固定 Q8=31。
+
+- 2026-11-18 [AGC 原增益基準首格](../results/r0_frontend_gain_ab_004/FIRST_BASELINE_SSB_IDENTITY.json) 的 symbol 2 有 1,096 筆 I/Q 逐字匹配 SSB 前寫入，原來源第 142772–151532 拍。第一次固定增益終態待驗。[_004 繞線種子檢核](../results/ps_generated_joint_preparation_001/BOARD_ROUTE_004_SEED_GATE_CHECK_001.json) 核對原 _003 失敗與 _004 未完成均不可進入繞線。[ATB _003 語法](../results/ps_generated_joint_preparation_001/ps_generated_joint_atb_xsim_003/syntax_check_001/RECEIPT.json)沿用正常 _006 排程。
+
+- 2026-11-18 [完整 7 位 LDPC OOC](../results/ldpc_packaged_ooc_preflight_001/RECEIPT.json)保留四個子 IP 的 41 檔產物，0 blackbox。[_005 板級腳本／XDC 預檢](../results/ps_generated_board_synth_preflight_005/RECEIPT.json)在腳本生成後讀取三份 XDC 皆正常。整板 _005 等正常 _006。
+
+- 2026-11-18 [混合 symbol 不等間隔 Doppler](../results/data_aided_nonuniform_rd_003/RECEIPT.json)。兩個合成窗恢復 range bins 7／23 及 +124.095／-248.190 Hz。重排後的共用 subcarrier 計算 p50 2.063ms、p95 3.160ms，合成 hop 4.029ms；範圍為本機純運算。
+
+- 2026-11-18 [正常 _006 TX 前置](../results/ps_generated_joint_preparation_001/NORMAL_006_TX_PREPARATION_OBSERVATION_001.json)完成於 ADC edge 4096，較 4097 提前 134.234377 µs。[後續佇列](../results/ps_generated_joint_preparation_001/post_board_005_queue_001/INPUT.json)驗收正常聯測與整板收據後接 ATB／route。
+
+- 2026-11-18 [合成感測滑動視窗](../results/streaming_doppler_window_001/RECEIPT.json)使用現有兩格佇列，丟格與 epoch 變更時停止出圖，重新收齊 16 格才恢復；兩個正常視窗逐點符合 batch。
+
+- 2026-11-18 [正常 _006 RX START](../results/ps_generated_joint_preparation_001/NORMAL_006_RX_START_OBSERVATION_001.json) 在 RF 第 73947 拍回報運行中、零錯誤，第 117738 拍完成讀回並退役。後續重疊與 STOP 待驗。[AGC 原增益基準](../results/r0_frontend_gain_ab_004/BASELINE_REPRODUCTION_001.json) 的 PSS／SSB 與封存逐位元相同，固定組執行中。
+
+- 2026-11-18 [固定增益首格同窗比較](../results/r0_frontend_gain_ab_004/FIXED_FRAME_01_WINDOW_OBSERVATION.json) 以 1,096 筆同一 ADC 拍與時戳比較 symbol index 2；CFR 殘差 19.29%→1.05%，兩組 DMRS 保留樣本同方向。[RXM1 時間來源核對](../results/streaming_doppler_window_001/MAINLINE_METADATA_ADMISSION_001.json) 解回 24 個 FCS／兩格並證明舊 tick 來自仿真計數，_005 計畫與 _006 均缺 RF timestamp／phase 來源。
+
+- 2026-11-19 [正常 _006 首個 RX token／TX MAC](../results/ps_generated_joint_preparation_001/NORMAL_006_TX_INGRESS_OBSERVATION_001.json) 記錄 ADC 第 218855 拍後 5 ns 開始 TX，前 10/140 個完整封包逐位元核對。DAC／RX FFT 重疊、兩格及 STOP 待驗。
+
+- 2026-11-19 [聯測 _006 重疊](../results/ps_generated_joint_preparation_001/NORMAL_006_OVERLAP_OBSERVATION_001.json) 已核對 631 個 FFT 事件及 13,745 筆連續 DAC 樣本。[packet-sync 時戳候選](../results/rf_window_provenance_001/WRITE_TIME_REPLAY_004.json) 重放 57,835 筆寫入和 28 個窗標記。[固定增益第二窗](../results/r0_frontend_gain_ab_004/FIXED_FRAME_11_WINDOW_OBSERVATION.json) 的 1,096 筆 I/Q 與基準逐位元相同。
+
+- 2026-11-19 [聯測 _006 RX 首格](../results/ps_generated_joint_preparation_001/NORMAL_006_RX_GRID_1_OBSERVATION_001.json) 自實際 XGMII 12 片／97,440 B 逐位元重組。[BRAM 到 AXIS](../results/packet_sync_axis_write_time_001/RECEIPT.json) 核對 30,946 筆來源標記，[重疊修復](../results/ssb_overlap_write_tags_001/RECEIPT.json) 保留 30,948 筆含重送資料的時戳。[固定增益雙終態](../results/r0_frontend_gain_ab_004/RECEIPT.json) 封存[重新擷取實際 FFT 刺激](../results/r0_fixed_gain_fft_mac_preparation_001/INPUT.json)，首格 10,401 筆 I/Q 改變、第二格全同。
+
+- 2026-11-19 [固定增益實際 MAC CFR／CRC 對照](../results/r0_fixed_gain_fft_mac_preparation_001/ACTUAL_MAC_GAIN_COMPARISON_001.json) 的首格殘差 19.29%→1.07%，兩組都獨立 CRC 2/2 且還原相同 TB／JPEG。[正常 _006 DAC 格間控制](../results/ps_generated_joint_preparation_001/NORMAL_006_DAC_FIRST_TRANSITION_001.json) 核對連續 137,188 拍，均吻合至首個 LAST／trigger 後。
+
+- 2026-11-19 [FFT／MAC 時戳](../results/fft_window_write_tags_001/RECEIPT.json) 逐筆比對 30,948 個標記，並在[原版 Host 接收器](../results/fft_window_write_tags_001/HOST_TAG_REPLAY_001.json) 恢復兩個模型寫入時戳。[聯測兩格 RX](../results/ps_generated_joint_preparation_001/NORMAL_006_RX_GRID_2_OBSERVATION_001.json) 逐位元相同，[TX END](../results/ps_generated_joint_preparation_001/NORMAL_006_TX_END_OBSERVATION_001.json) 已確認 140 封包與兩格輸入。
+
+- 2026-11-19 [正常 _006 完整聯測](../results/ps_generated_joint_xsim_006/RECEIPT.json) PASS。140 TX 封包、247,552 連續 DAC 樣本、16,538 重疊事件、兩格 RX 與最後 TERM 後 STOP 均核對。[整板 _005](../results/ps_generated_board_synth_005/SYNTH_PHASE.txt) 已進入 synth_1。
+
+- 2026-11-19 [整板 _005 實際 LDPC 子 IP](../results/ps_generated_joint_preparation_001/BOARD_005_LDPC_CHILD_COMPLETED_001.json) 產出 DCP，零錯誤。[ADC／DAC 及 reset 線圖核對](../results/ps_generated_joint_preparation_001/BOARD_005_RX_TAG_CLOCK_BOUNDARY_001.json) 對應兩個時鐘輸出及三個 RX reset。[時戳暫存器間時序](../results/packet_sync_write_time_phys_003/RECEIPT.json) 在 4.069 ns 為 setup +1.178 ns、hold +0.047 ns，理想化輸入埠 hold −0.080 ns。
+
+- 2026-11-19 [ADC 本地三 reset 世代](../results/rx_tag_lifetime_001/RECEIPT.json)、[停鐘恢復](../results/rx_tag_lifetime_clock_pause_001/RECEIPT.json) 及[無效時戳欄位](../results/rx_write_tag_context_002/RECEIPT.json) 均在隔離仿真通過。九個原版 FFT 視窗／SOF 關聯維持，板級 drain 和時脈待驗。
+
+- 2026-11-19 [RX 排空定向驗證](../results/rx_pipeline_drain_witness_001/RECEIPT.json)及[原版 router／FFT 重放](../results/rx_pipeline_drain_full_replay_002/RECEIPT.json)通過。30,948 對輸入、2 次觸發／LAST、兩格位元組一致及 24 FCS。188,249 個無握手週期仍有未退役資料。[初次測試台編譯失敗](../results/rx_pipeline_drain_full_replay_001/RECEIPT.json)保留。
+
+- 2026-11-19 [板級 RX 排空接線與新包裝](../results/rx_clock_drain_board_mount_005/RECEIPT.json)完成，六條接線、原 AXI Stream 與 PS 位址核對。[生成包裝 XSim](../results/rx_clock_drain_board_mount_005/generated_leaf_xsim/RECEIPT.json)通過 15,474 對 SSB、12,180 筆 FFT 回程及 reset。[舊包裝誤用](../results/rx_clock_drain_board_mount_004/RECEIPT.json)封存。時戳接入待做。
+
+- 2026-11-19 [SSB BRAM 寫入標記](../results/rx_board_write_tag_source_001/RECEIPT.json) 57,835 寫入和 30,946 AXI 標記完全吻合。[時戳路由修正與定向 XSim](../results/rx_board_write_tag_mounts_002/RECEIPT.json) 四格通過，一格發布、三格抑制。[板級 SSB v1.3 與時戳接線](../results/rx_board_write_tag_board_001/RECEIPT.json) 已生成，資格閘預設 0。
+
+- 2026-11-19 [同輪 BRAM→router→FFT→MAC 時戳](../results/rx_board_write_tag_full_replay_002/RECEIPT.json) 通過，兩格逐位元組吻合、24 FCS。[TX 緩衝逐拍等價](../results/tx_grid_bram_validation_001/RECEIPT.json)、[完整 TX owner BRAM 與零迴路](../results/tx_owner_bram_ooc_004/RECEIPT.json) 通過。[合併隔離板級來源](../results/rx_time_tx_bram_board_001/INPUT.json) 已備妥，整板待驗。
+
+- 2026-11-19 [合併整板預檢](../results/ps_generated_board_synth_preflight_006/RECEIPT.json) PASS，合併整板與正常聯測已啟動。正常 _007 [XSim 路徑隔離失敗](../results/ps_generated_joint_xsim_007/RECEIPT.json)。[正常 _006 來源綁定恢復](../results/rx_time_tx_bram_preparation_001/NORMAL_007_LIBRARY_RECOVERY/AUDIT.json) 核對 110 個描述項目，保留原收據。正常 _008 使用新的 XSim 工作庫。
+
+- 2026-11-19 [合併 ATB 編譯與接點](../results/rx_time_tx_bram_preparation_001/ATB_004/COMPILE_BINDING_RECEIPT.json)通過。正常 _008 已完成 TX 前置，ATB _004 進入波形模擬。[隔離繞線種子檢核](../results/rx_time_tx_bram_preparation_001/ROUTE_002_SEED_GATE_REVIEW.json)在合併整板未交付 DCP 時維持等待。
+
+- 2026-11-19 [合併整板 _006 合成](../results/ps_generated_board_synth_006/RECEIPT.json)通過，已啟動[補參考時鐘的隔離實作](../results/rx_time_tx_bram_preparation_001/ROUTE_002_CLOCKS/PLAN.json)。[RX 診斷保留](../results/rx_time_tx_bram_preparation_001/RX_PROBE_RETENTION_DELTA_001.json)與[局部時序](../results/rx_time_tx_bram_preparation_001/RX_PROBE_ROUTE_REPORT_REVIEW_001.json)已複核，3120／3120 網路繞線。診斷 XSim _001 和佈局 _001 的失敗收據已保存，佈局 _002 的原報表以唯讀方式複核。
+
+- 2026-11-19 [實作前參考時鐘傳播](../results/rx_time_tx_bram_preparation_001/BOARD_CLOCK_COVERAGE_002.json)：新副本 no_clock 52,167→8，餘 8 是 PS8 的 EMIO 時鐘腳位。已啟動 impl_1。
+
+- 2026-11-19 [整板剩餘約束](../results/rx_time_tx_bram_preparation_001/BOARD_ROUTE_RESIDUAL_CONSTRAINTS_002.json)確認八個 PS8 EMIO 無 PL 負載，兩條 register slice scope 警告對應空 XDC。[最佳化查核](../results/rx_time_tx_bram_preparation_001/BOARD_OPTIMIZATION_AUDIT_002.json)固定時鐘與 TX BRAM WEA 邏輯。[正常前段](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_008_TRACE_002/RECEIPT.json)與[ATB 前段](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_atb_xsim_004_TRACE_002/RECEIPT.json)均保留逐資料比對。
+
+- 2026-11-19 [整板實際繞線時序](../results/rx_time_tx_bram_preparation_001/BOARD_NATIVE_ROUTE_TIMING_002.json) WNS −7.255 ns。[正常首 RX 格](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_008_RX_001/RECEIPT.json) 97,440 B 與同輪 FFT 及原參考相符。[ATB _004 終態複核](../results/rx_time_tx_bram_preparation_001/ATB_004/STOP_FAILURE_AUDIT.json)保留復鐘斷言失敗，[watchdog CDC 修正版](../results/rx_time_tx_bram_preparation_001/WATCHDOG_CDC_001/ACCEPTANCE.json)通過兩個隔離停鐘案例。
+
+- 2026-11-19 [整板 _002 終態](../results/ps_generated_board_route_002/RECEIPT.json)全部可繞線網路完成，[bus skew](../results/ps_generated_board_route_002/BUS_SKEW_ROUTE.rpt) 101 條達標；[CDC](../results/ps_generated_board_route_002/CDC_ROUTE.rpt)有 908 條 Critical 報表項目，setup 仍為 −7.255 ns。
+
+- 2026-11-19 [正常 _008 終態](../results/ps_generated_joint_xsim_008/RECEIPT.json) 通過兩格 RX、247,552 連續 DAC 樣本與 STOP。[PFS CDC 五案](../results/ps_pfs_startup_cdc_xsim_synth_001/RECEIPT.json) 和[MAC CDC 十三案](../results/ps_mac_rx_status_cdc_synth_002/RECEIPT.json) 隔離通過。[整板 _007 生成接點](../results/ps_generated_board_synth_preflight_007/RECEIPT.json)已核對。[整板合成計畫](../results/rx_time_tx_bram_preparation_001/CDC_BOARD_001/SYNTHESIS_PLAN.json)與[正常 _009 計畫](../results/rx_time_tx_bram_preparation_001/CDC_BOARD_001/JOINT_NORMAL_PLAN.json)已執行。
+
+- 2026-11-19 [基線同域 setup 三組](../results/rx_time_tx_bram_preparation_001/BOARD_INTRA_CLOCK_TIMING_BASELINE_002.json) 合計 8,776。[PFS 8 ns 五條獨立繞線](../results/ps_pfs_startup_timing_001/QA.json)通過，[_003 掛鉤](../results/rx_time_tx_bram_preparation_001/ROUTE_003/HOOK_INPUTS.json)待 _007 合成。[HWE 暫存寫入](../results/ps_hwe_packet_stage_retime_003/QA.json)通過 16 案與 768 位元使能核對。[RX 序號比較](../results/ps_rx_ordinal_timing_002/QA.json)通過 8,867 次同拍比對，兩個邏輯各減少 8 個 CARRY8。
+
+- 2026-11-19 [TX 首故障同拍驗證](../results/ps_tx_fault_sequence_timing_001/QA.json) 31 輸出／724,899 拍，[隔離 RF 對照](../results/rx_time_tx_bram_preparation_001/TX_FAULT_SEQUENCE_TIMING_001/INTRA_RF_DELTA.json) 295→1。[PFS 生成子網表](../results/ps_pfs_synth_child_007_review_002/RECEIPT.json)通過，[_007 整板合成](../results/ps_generated_board_synth_007/RECEIPT.json)通過、[_003 繞線](../results/rx_time_tx_bram_preparation_001/ROUTE_003/PLAN.json)已啟動。[ATB _005 供料複核](../results/rx_time_tx_bram_preparation_001/ATB_005/SAVED_ADC_OFFERS.json) 288 組 exact，[_006 修正版](../results/rx_time_tx_bram_preparation_001/ATB_006/PLAN.json)已啟動。[_008 七份修正](../results/rx_time_tx_bram_preparation_001/TIMING_BOARD_001/PREFLIGHT_ACCEPTANCE.json)生成查核通過並啟動合成。
+
+- 2026-11-19 [七份 _008 合成與 _010 實際編譯](../results/rx_time_tx_bram_preparation_001/TIMING_JOINT_001/ACTUAL_COMPILE_AND_ELABORATION.json) SHA 一致，[_003 最佳化約束](../results/rx_time_tx_bram_preparation_001/BOARD_OPT_PFS_CONSTRAINTS_003.json)已從 DCP XDC 核對。[_009 前段](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_TRACE_001/RECEIPT.json) 18,238 DAC／1,550 FFT 重疊，仍在模擬。
+
+- 2026-11-19 [生成 MAC 子網表接收狀態 CDC](../results/ps_mac_synth_child_007_review_001/RECEIPT.json)、[整板 _003 最佳化 CDC 報表](../results/ps_board_003_opt_cdc_review_001/RECEIPT.json)、[整板 _003 佈局時脈域與最差接點](../results/ps_board_003_placed_review_001/RECEIPT.json)、[PFS 原始 reset 隔離接點與七個停鐘案例](../results/ps_pfs_raw_lifetime_cdc_001/RECEIPT.json)、[正常 _009 首格 RX 同輪 FFT 至 MAC 位元組驗證](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_RX_001/RECEIPT.json)。_003 佈局 setup −4.785 ns，繞線與復鐘收據待確認。PFS 修正版七案屬隔離測試。_009 驗證首格，未涵蓋全程 STOP。
+
+- 2026-11-19 [整板 _003 實際繞線與 PFS 五條首級路徑](../results/ps_generated_board_route_003/RECEIPT.json)、[整板 _003 繞線同時鐘域與 CDC 對照](../results/rx_time_tx_bram_preparation_001/BOARD_SAME_DOMAIN_AND_CDC_DELTA_003.json)、[整板 _003 七個剩餘時序接點](../results/rx_time_tx_bram_preparation_001/BOARD_ROUTED_BLOCKER_PATHS_003.json)、[RXR FIFO 與 TX READY 的實際佈局約束](../results/ps_board_rxr_tx_ready_bounds_001/RECEIPT.json)、[整板 _008 七份 RTL 合成](../results/ps_generated_board_synth_008/RECEIPT.json)、[整板 _009 PFS reset 來源預檢](../results/ps_generated_board_synth_preflight_009/RECEIPT.json)。已啟動 [_004 繞線](../results/rx_time_tx_bram_preparation_001/ROUTE_004/PLAN.json), [_009 合成](../results/rx_time_tx_bram_preparation_001/PFS_BOARD_RAW_LIFETIME_001/SYNTHESIS_PLAN.json)。整板仍有 setup 違例，持續收斂。
+
+- 2026-11-19 [正常 _009 進行中 MAC 兩格及 FFT 前段](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_WIRE_002/RECEIPT.json)。24 片完整，27 FCS，FFT 24,286／24,360 筆已保存。完整 FFT 及 STOP 等待終態。
+
+- 2026-11-19 [整板 _003 PFS recovery 的實際來源下降緣](../results/rx_time_tx_bram_preparation_001/BOARD_003_OWNER_FAULT_RECOVERY_EDGE_001.json)、[整板 _004 佈局前已套用精確跨域約束](../results/rx_time_tx_bram_preparation_001/BOARD_RXR_TX_PREPLACE_004.json)、[正常 _009 兩格 MAC 與同輪 FFT 全數比對](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_RX_002/RECEIPT.json)。_004 繞線收據及 _009 正常 STOP 仍待終態。
+
+- 2026-11-19 [正常 _009 完整資料及 STOP 驗收](../results/ps_generated_joint_xsim_009/RECEIPT.json)、[ATB _006 復鐘後 288 組 ADC 樣本與凍結驗收](../results/ps_generated_joint_atb_xsim_006/RECEIPT.json)、[整板 _003 實際 RF fault LUT 回授](../results/rx_time_tx_bram_preparation_001/BOARD_003_RF_OWNER_STICKY_MAPPED.json)、[整板 _003 RF 下降緣 recovery 精確範圍](../results/ps_board_003_rf_owner_recovery_review_001/RECEIPT.json)、[RXS1 狀態 bank 六案同拍與子合成使能檢查](../results/rx_time_tx_bram_preparation_001/RXS1_STATUS_TIMING_004/ACCEPTANCE.json)、[正常 _010 首格同輪 FFT 與 MAC 位元組比對](../results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_010_RX_001/RECEIPT.json)。CDC 路徑證據來自隔離網表。新合併實作與整板終態待驗。
+
+- 2026-11-19 [整板 _010 RXS1 來源預檢](../results/ps_generated_board_synth_preflight_010/RECEIPT.json)通過八份 RTL 與六份生成腳本。[整板合成計畫](../results/rx_time_tx_bram_preparation_001/RXS1_BOARD_TIMING_001/SYNTHESIS_PLAN.json)已啟動。
+
+- 2026-11-19 [整板 _004 最終繞線](../results/ps_generated_board_route_004/RECEIPT.json)、[整板 _004 同域、CDC 與兩組 bus skew](../results/rx_time_tx_bram_preparation_001/BOARD_SAME_DOMAIN_AND_BUS_SKEW_DELTA_004.json)、[整板 _004 五條剩餘 setup 路徑](../results/rx_time_tx_bram_preparation_001/BOARD_004_RESIDUAL_DOMAIN_PATHS.json)、[整板 _009 PFS reset 修正版合成](../results/ps_generated_board_synth_009/RECEIPT.json)、[_009 生成 PFS 非同步接點與 TX LUT 保持證據](../results/ps_board_009_tx_owner_cone_review_001/RECEIPT.json)、[整板 _005 佈局前八條 RF recovery 範圍](../results/rx_time_tx_bram_preparation_001/BOARD_RF_FALL_PREPLACE_005.json)、[正常 _010 完整聯測及 STOP](../results/ps_generated_joint_xsim_010/RECEIPT.json)、[TX 中止 256 位 D 路徑與逐拍比對](../results/ps_tx_abort_bank_timing_002/RECEIPT.json)、[FCG1 CP400 14 案及準備訊號映射](../results/ps_fcg1_ready_timing_002/RECEIPT.json)。_005 繞線與 _011 生成來源預檢持續。
+
+- 2026-11-19 [整板 _011 FCG1 與 TX 中止來源預檢](../results/ps_generated_board_synth_preflight_011/RECEIPT.json)通過九份 RTL 與七份生成腳本。[合成計畫](../results/rx_time_tx_bram_preparation_001/FCG1_TX_ABORT_BOARD_001/SYNTHESIS_PLAN.json)已啟動。
+
+- 2026-11-19 [整板 _010 合成與 top 報告](../results/ps_generated_board_synth_010/RECEIPT.json)、[_010 生成 RX 子模組 RXS1 使能與資料路徑](../results/ps_board_010_rxs1_child_review_001/RECEIPT.json)、[正常 _011 編譯／展開九份 RTL](../results/ps_generated_joint_xsim_011/BOARD_RTL_BINDING.json)、[ATB _007 編譯／展開九份 RTL](../results/ps_generated_joint_atb_xsim_007/BOARD_RTL_BINDING.json)。正常 _011／ATB _007 已進入模擬，_005 繞線及 _011 整板合成仍在進行。
+
+- 2026-11-19 [整板 _005 最終繞線、重置、CDC 與 bus skew](../results/rx_time_tx_bram_preparation_001/BOARD_SAME_DOMAIN_BUS_SKEW_RECOVERY_DELTA_005.json)、[整板 _005 原生報告與剩餘最差路徑](../results/rx_time_tx_bram_preparation_001/BOARD_005_NATIVE_ROUTING_REPORT_AUDIT.json)、[Stream Manager RX init 五案與映射後兩級 CDC](../results/rx_time_tx_bram_preparation_001/STREAM_MANAGER_RX_INIT_MAPPING_001/ISOLATED_ACCEPTANCE.json)。保留各輪模擬與合成收據，最差 setup、hold 及 scoped CDC 依各自報告解讀。
+
+- 2026-11-19 [FCG1 生成 profile_ready 依賴](../results/ps_board_011_fcg_child_review_001/RECEIPT.json)、[TX 生成中止資料暫存器 256 位](../results/ps_board_011_tx_child_review_001/RECEIPT.json)、[_011 整板合成與 top 報告](../results/ps_generated_board_synth_011/RECEIPT.json)、[_005 MAC lifetime recovery 與 removal 實際路徑](../results/rx_time_tx_bram_preparation_001/MAC_PFS_RETAINED_LIFETIME_001/ROUTED_LIFETIME_PATHS.json)、[MAC 沿用 PFS 保持失效訊號五案及隔離映射](../results/ps_mac_pfs_retained_lifetime_001/RECEIPT.json)。_006 使用 _011 seed、沿用 _005 時脈與約束並已啟動；MAC 尚待生成整板綁定。
+
+- 2026-11-19 [_006 起繞前重置與 CDC 範圍](../results/rx_time_tx_bram_preparation_001/BOARD_006_SCOPE_BEFORE_ROUTE.json)、[_014 生成板圖、wrapper 與 Stream Manager 原生子輸入](../results/ps_board_014_generation_verification_001/RECEIPT.json)。已啟動 _014 合成。歷程保留 [_012 原收據](../results/ps_generated_board_synth_preflight_012/RECEIPT.json)、[_013 原收據](../results/ps_generated_board_synth_preflight_013/RECEIPT.json)、[_014 原收據](../results/ps_generated_board_synth_preflight_014/RECEIPT.json)。
+
+- 2026-11-19 [_006 與 _005 相同約束的整板繞線比較](../results/rx_time_tx_bram_preparation_001/BOARD_006_FINAL_TIMING_COMPARISON.json)、[_006 三個主時脈剩餘同域 setup](../results/rx_time_tx_bram_preparation_001/BOARD_006_SAME_CLOCK_RESIDUAL_PATHS.json)、[_006 PFS 保持事件的兩條下降緣 recovery](../results/ps_board_006_provider_edge_review_001/RECEIPT.json)、[_011 板版 ATB _007 完整復鐘驗收](../results/ps_generated_joint_atb_xsim_007/RECEIPT.json)、[_011 正常與 ATB 的 DAC 前 70,308 筆比對](../results/rx_time_tx_bram_preparation_001/BOARD_011_JOINT_001/BOARD_011_DAC_PREFIX_MATCH.json)、[_014 正常 _012 編譯與展開](../results/ps_generated_joint_xsim_012/BOARD_RTL_BINDING.json)、[_014 ATB _008 編譯與展開](../results/ps_generated_joint_atb_xsim_008/BOARD_RTL_BINDING.json)、[RX producer 私有 BRAM 寫入暫存器隔離驗收](../results/ps_rx_producer_registered_bram_001/RECEIPT.json)。整板 _006 時序仍未達標。新版 _014 整板合成與行為聯測待終態。
+
+- 2026-11-19 [_011 板版正常收發與 STOP 終態](../results/ps_generated_joint_xsim_011/RECEIPT.json)、[_014 實際整板合成與頂層報告](../results/ps_generated_board_synth_014/RECEIPT.json)、[_014 PFS 原生子網表 raw 與 retained 扇入](../results/ps_board_014_pfs_child_review_001/RECEIPT.json)、[_014 MAC 原生子網表 retained 扇入與三級同步](../results/ps_board_014_mac_child_review_001/RECEIPT.json)、[_014 Stream Manager 原生子網表 RX 兩級與 TX 解碼](../results/ps_board_014_stream_child_review_001/RECEIPT.json)、[_015 生成日期誤判及 _016 BRAM 掛載](../results/rx_time_tx_bram_preparation_001/BOARD_016_RX_BRAM_001/GENERATION_DATE_AUDIT.json)、[_016 正常 _013 編譯與展開](../results/ps_generated_joint_xsim_013/BOARD_RTL_BINDING.json)、[_016 ATB _009 編譯與展開](../results/ps_generated_joint_atb_xsim_009/BOARD_RTL_BINDING.json)、[UDP/MAC HWE 四控制暫存字 19 案與隔離映射](../results/ps_hwe_control_stage_retime_001/RECEIPT.json)。[同約束 _014 繞線計畫](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/014/PLAN.json) 已啟動。_016 合成與兩版四輪行為驗收仍在執行。
+
+- 2026-11-19 [_014 原生佈局前時脈與範圍](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/014/PRE_PLACE_SCOPE.json)、[_014 DAC 與 _014／_016 ADC 模擬前段](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/BOARD_014_016_EXECUTION_PREFIX_001.json)、[TX fault epoch 逐拍與隔離繞線](../results/ps_tx_fault_epoch_timing_001/RECEIPT.json)、[_006 MTS B8、BUFGCE 與 MMCM 實際繞線](../results/ps_board_006_mts_clock_review_002/RECEIPT.json)、[Range–Doppler 滑動窗與兩格模型拒絕](../results/rd_sliding_window_001/RECEIPT.json)。[_014 MTS 專用路由獨立佈局計畫](../results/rx_time_tx_bram_preparation_001/BOARD_014_MTS_DEDICATED_001/PLAN.json)已啟動。整板 _014 繞線與 _016 合成仍在執行。
+
+- 2026-11-19 [_014 MTS 專用時鐘設定獨立佈局終態](../results/ps_board_014_mts_dedicated_place_001/RECEIPT.json)、[_014 停鐘復鐘 _008 終態](../results/ps_generated_joint_atb_xsim_008/RECEIPT.json)、[_014 ATB 全部 DAC 與同版正常及 _011 比對](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/BOARD_014_DAC_ATB_TERMINAL_PREFIX.json)。MTS 測試到佈局；正常 _012 比對為已寫出的前段。
+
+- 2026-11-19 [_014 最終繞線、CDC 差異及相同約束比較](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/014/FINAL_TIMING_COMPARISON.json)、[_016 整板合成終態](../results/ps_generated_board_synth_016/RECEIPT.json)、[_016 原生 RX BRAM 使能與位址](../results/ps_board_016_rx_child_review_003/RECEIPT.json)、[_016 原生佈局前時脈與範圍](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/PRE_PLACE_SCOPE.json)、[_006 MTS 兩條實際時鐘網路局部重繞](../results/ps_board_006_mts_dedicated_route_001/RECEIPT.json)、[_014 provider 兩條下降沿與獨立重置](../results/ps_board_014_provider_edge_review_001/RECEIPT.json)、[_014 watchdog 最差兩條下降沿與獨立重置](../results/ps_board_014_watchdog_fall_review_001/RECEIPT.json)、[_017 整板掛載僅變更 TX／UDP](../results/ps_generated_board_synth_017/TX_UDP_MOUNT.json)、[_017 正常聯測實際編譯與展開](../results/ps_generated_joint_xsim_014/BOARD_RTL_BINDING.json)、[_017 ATB 聯測實際編譯與展開](../results/ps_generated_joint_atb_xsim_010/BOARD_RTL_BINDING.json)。_016 同約束繞線與 _017 整板合成及聯測仍進行。
+
+## _014／_016 聯測與 PS8 到 PFS 重置時序
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_014 正常 FCG1／FFT／MAC 聯測與生命週期](../results/ps_generated_joint_xsim_012/RECEIPT.json) | PASS_COMBINED_NORMAL_WITH_BOARD_014_LIFETIME_AND_STREAM | 27225 | `4ffe2215b0185d63d6d7879954c5df868873d2ac1f7e747c6a936ae04c840271` |
+| [_016 RX 暫存寫入版 ATB 停機聯測](../results/ps_generated_joint_atb_xsim_009/RECEIPT.json) | PASS_COMBINED_ATB_WITH_BOARD_016_REGISTERED_RX_WRITE | 24891 | `d55d76e7e1dc1b16dac5ca27f7b7108e53607cf06e7e3c7079a570f06c8cdc41` |
+| [PFS 重置候選與原 RTL 的獨立 XSim 10/10](../results/ps_pfs_raw_reset_cdc_001/RECEIPT.json) | PASS_ISOLATED_PFS_RAW_RESET_XSIM | 7435 | `bea4539f87c68ba8956e5f4b8c6797ec04350b101ba82589781070168a76ddad` |
+| [_014 PS8 reset 上升緣至 PFS 的四條 recovery 路徑](../results/rx_time_tx_bram_preparation_001/PFS_RAW_RESET_CDC_001/RAW_RESET_RECOVERY_AUDIT.json) | VERIFIED_BOARD_014_PFS_RAW_RESET_RISING_RECOVERY_PATHS | 1425 | `81f9faf5d9f0b16cabe1308d73c0341aa1a3ad0736ada5f72ec1a4c60c52ca28` |
+
+## PFS 原生重置邊界、_016 時序與 _017 合成
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [PFS 獨立合成完成，首次網表檢查失敗並保留](../results/ps_pfs_raw_reset_cdc_ooc_001/RECEIPT.json) | FAILED | 4168 | `f55ab6ead222ae269bd2e9b2673dc62b97300eb74c9b0c223b1ae4fd759302f2` |
+| [PFS 本機網表初次複核身分檢查失敗並保留](../results/ps_pfs_raw_reset_cdc_ooc_review_002/RECEIPT.json) | FAILED | 2622 | `2a303ac2934ccbb9fec02eae5f18f8fe92d664996eae63c38a4951698ac7af89` |
+| [PFS 原生同步器三組與暖重置路徑的時序複核](../results/ps_pfs_raw_reset_cdc_ooc_review_003/RECEIPT.json) | PASS_PFS_RESET_RECOVERED_NATIVE_TOPOLOGY_AND_SCOPE | 4471 | `0294916236a72f28ba7caf28210efddc0216456b7448cfc19e08ac19c3209f3e` |
+| [PFS FDPE 暖重置保持原型 XSim 與 opt_design](../results/ps_pfs_warm_fault_storage_001/RECEIPT.json) | PASS_WARM_RESET_CLOCKLESS_PRESET_FEASIBILITY | 9164 | `9a27ac0c7de4f40e89030207eaafe3a9d83401baed82003eb1b750fa003d5325` |
+| [_016 與 _014 同約束原生繞線時序比較](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/NATIVE_TIMING_COMPARISON.json) | VERIFIED_BOARD_016_NATIVE_TIMING_WITH_SAME_CONSTRAINTS | 7327 | `89814e72cc593c8bf7a372933f833bf897d40c12b0d1c8e0e0874a38c33f9073` |
+| [_016 TX lifetime armed 上升緣兩個 removal 端點](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/NATIVE_ARMED_REMOVAL_AUDIT.json) | VERIFIED_BOARD_016_NATIVE_ARMED_BOTH_REMOVAL_ENDPOINTS | 1392 | `c473667895ec1f0ed2d5caaf3f67855537d43e59ea2706a8222f6af574ad4f31` |
+| [_017 RX BRAM、TX epoch 與 UDP 合成終態](../results/ps_generated_board_synth_017/RECEIPT.json) | PASS_BOARD_SYNTH_NETLIST_REPORTS | 11212 | `fc6c1db215e1f099482402fb51dc98185c660bcb6c9c1abfca87bbf0462a687d` |
+| [_016 正式繞線終態與 CDC 比較](../results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/FINAL_TIMING_COMPARISON.json) | VERIFIED_BOARD_016_FINAL_TIMING_WITH_SAME_CONSTRAINTS | 11428 | `dd5722c77d35fabc3a9481baa049c72ac6910687b56ea198e265d33c53403eec` |
+
+## PFS 歸因、_018 冷啟動回歸與 _019 修正
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_016 watchdog 第 3 位兩條不可達下降緣](../results/ps_board_016_watchdog_fall_review_001/RECEIPT.json) | VERIFIED_BOARD_016_WATCHDOG_FALL_ONLY_RETAINS_LIVE_CHECKS | 4496 | `64ba98d5129a8e536006bc7a716f419d66f4bfe264bf9d1af8a6e0fe796d81b7` |
+| [_016 正常聯測兩格逐位元組吻合](../results/ps_generated_joint_xsim_013/RECEIPT.json) | PASS_COMBINED_NORMAL_WITH_BOARD_016_REGISTERED_RX_WRITE | 27225 | `35b85689273df561cafa506e91535cae474f18a8aab23e294283eed13d4fa6ca` |
+| [_017 放置前 MTS 與兩組時序範圍核對](../results/rx_time_tx_bram_preparation_001/BOARD_017_IMPLEMENTATION_001/PRE_PLACE_AUDIT.json) | VERIFIED_BOARD_017_PRE_PLACE_MTS_AND_EXACT_RECOVERY | 3002 | `a0c6d546c8ca1e2fd4e6d74177ba863ec75e859a854f464cefccbac1a0f1510d` |
+| [_017 原生繞線時序與連通](../results/rx_time_tx_bram_preparation_001/BOARD_017_IMPLEMENTATION_001/NATIVE_TIMING_AUDIT.json) | VERIFIED_BOARD_017_NATIVE_ROUTE_TIMING | 5955 | `57b5fe191b6b258acf0fb324bfee6286ea60b643aa865689aa262a8a280c42f0` |
+| [_017 ATB 聯測通過](../results/ps_generated_joint_atb_xsim_010/RECEIPT.json) | PASS_COMBINED_ATB_WITH_BOARD_017_TX_UDP_AND_REGISTERED_RX_WRITE | 24902 | `0e9e4e4fdf63677747fca8f1f627b77dbfd0397899246504f12bfa14614a53b8` |
+| [舊監測器的 snapshot_valid 逐時比對失敗](../results/ps_pfs_reset_attribution_001/RECEIPT.json) | FAILED | 5747 | `31077337501230d74bca29f9a5b223bf00735bc67ec7877f3b42d6a3d66c87a8` |
+| [PFS 暖重置同步歸因與凍結前綴 15 案例](../results/ps_pfs_reset_attribution_002/RECEIPT.json) | PASS_PFS_WARM_RESET_ATTRIBUTION_OFFLINE | 9117 | `7d94648c0d86a1b49b63696e305a84da280a35a08573b116a8bd2f140effa937` |
+| [TX／FFT PS→RF 啟動同步 6 案例](../results/ps_native_arming_cdc_001/RECEIPT.json) | PASS_NATIVE_RF_ARMING_CDC_ISOLATED | 9006 | `29280a23fe3bce437cb20b506dd88eb3e83bdcd4f5a1e0b2a2d628643d26a681` |
+| [PFS UDP→RF 釋放與獨立 emergency 18 案例](../results/ps_pfs_rf_release_cdc_001/RECEIPT.json) | PASS_PFS_RF_RELEASE_ISOLATED | 9028 | `866804b4ddb19b2b511b144a283dfcdc814e8cd86508f1c394a00610934fed28` |
+| [_018 僅更動兩份重置 RTL](../results/ps_generated_board_synth_018/RESET_MOUNT.json) | VERIFIED_BOARD_018_RESET_RTL_MOUNT | 4471 | `2a0fa70e6959ca5e83f79d894ae9d1104d8653339eb8de070b00a3dd79c07fde` |
+| [_018 正常首輪模型 library 稽核失敗](../results/ps_generated_joint_xsim_015/RECEIPT.json) | FAILED | 15830 | `5c2fae1e5e6c15bcdc1a0a944fff9ea97a8f01564bf3b89fb513fd8aa7f5be66` |
+| [_018 ATB 首輪模型 library 稽核失敗](../results/ps_generated_joint_atb_xsim_011/RECEIPT.json) | FAILED | 16525 | `1c42f6442a77b4b63c776a78d10faf354cc6c8247bedd9c54e6ce92cdb6813e5` |
+| [_018 正常在 31.337403 微秒啟動錯誤](../results/ps_generated_joint_xsim_016/RECEIPT.json) | FAILED | 19029 | `e1b73914c1b5f86f4cd12fcbd70843dc36033888d6315add237d9cc6ac5f55e3` |
+| [_018 ATB 在 290 ns 啟動錯誤](../results/ps_generated_joint_atb_xsim_012/RECEIPT.json) | FAILED | 19764 | `371f53486550732be3a201e4dbb47ebdafef90249ecc4b698be1f280a6d35e39` |
+| [GSR 啟動與暖重置對照模擬](../results/ps_reset_gsr_guard_001/RECEIPT.json) | PASS_POWERUP_GSR_GUARD_DIFFERENTIAL_XSIM | 7396 | `dbc51af6c79741309028d379b082621889e45b20b85677a8382cc6090fbf528e` |
+| [修正後原 normal 聯測前 45 微秒健康](../results/ps_reset_gsr_joint_normal_001/RECEIPT.json) | PASS_GSR_REPAIR_NORMAL_STARTUP_PREFIX | 19319 | `0ea7618ce745b5efc019edae5d64305e54cb8a69e69bb77b340c3cccc2a8dd85` |
+| [修正後原 atb 聯測前 45 微秒健康](../results/ps_reset_gsr_joint_atb_001/RECEIPT.json) | PASS_GSR_REPAIR_ATB_STARTUP_PREFIX | 19656 | `ed02f85929d043ed11335343cfae64d7c625063213777af6cb304c15223a0895` |
+| [_019 全域重置守衛掛載與其餘來源一致性](../results/ps_generated_board_synth_019/RESET_MOUNT.json) | VERIFIED_BOARD_019_GSR_RESET_RTL_MOUNT | 4465 | `1c75a8e1b4d49da76f24b39a1359ba0cdc10ab05f367a243e68ecd2f2f93af89` |
+| [_019 正常聯測編譯、展開與 UNISIM 綁定](../results/ps_generated_joint_xsim_017/BOARD_RTL_BINDING.json) | VERIFIED_BOARD_019_GSR_RESET_RTL_COMPILE_AND_ELABORATION | 13673 | `911da03ee74763ac99f928e9a4f01e425487f9ed2c58fa6c662a4fa92307cfee` |
+| [_019 ATB聯測編譯、展開與 UNISIM 綁定](../results/ps_generated_joint_atb_xsim_013/BOARD_RTL_BINDING.json) | VERIFIED_BOARD_019_GSR_RESET_RTL_COMPILE_AND_ELABORATION | 13676 | `2dccef0dd74c41584f9b0ac2cfe51e56ec35082dc04dc406adcbff0f79cd72e1` |
+
+## _017 正式終態、重置與 SSB 窗口局部驗證、P3 接點
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_017 完整繞線報表與 MTS／時序範圍終態](../results/rx_time_tx_bram_preparation_001/BOARD_017_IMPLEMENTATION_001/FINAL_TIMING_AUDIT.json) | VERIFIED_BOARD_017_FINAL_ROUTE_AND_RETAINED_SCOPES | 2746 | `55e87a95ddc5c4a42a395339619d2e12475ced65acbe2153f5689edc4d5b7844` |
+| [_017 watchdog 第 1 位的兩條不可達下降緣](../results/ps_board_017_watchdog_fall_review_001/RECEIPT.json) | VERIFIED_BOARD_017_WATCHDOG_FALL_ONLY_RETAINS_LIVE_CHECKS | 4496 | `c47553b804af214c980632308a2c5aae2a8e7c7946863e2e2b81bc837d98b041` |
+| [_017 正常 TX／RX／FFT／MAC 聯測終態](../results/ps_generated_joint_xsim_014/RECEIPT.json) | PASS_COMBINED_NORMAL_WITH_BOARD_017_TX_UDP_AND_REGISTERED_RX_WRITE | 27236 | `fee5d1aa206535c0976e3b40857a3043b5183a6ea218c1234f9e86fe82f3d943` |
+| [watchdog 冷清除與暖重置停止獨立驗證](../results/ps_watchdog_warm_reset_001/RECEIPT.json) | PASS_WATCHDOG_WARM_RESET_CAPTURE_ISOLATED | 9068 | `6c7d1763566f95db53501e1a16be90b3db4197849af500cab3ba891a6173e650` |
+| [SSB 重疊計數預解碼逐週期等價與網表扇入](../results/ps_ssb_overlap_count_predecode_001/RECEIPT.json) | PASS_SSB_PREDECODE_CYCLE_EQUIVALENT_AND_MAPPED | 9293 | `3636ad606e94be3625f1d0fea38a07585ad2c945016db76b824535d51386e16e` |
+| [P3 MAC 相關的三組實際 net segments](../results/p3_mac_handshake_segments_001/QA.json) | VERIFIED_THREE_MAC_RELATED_NET_SETS_ORIGINAL_SCALARS_UNRESOLVED | 5703 | `efdb4393c0475fa18bb4d7da7415a64765417520c4fb86ec8b87be91559abd8c` |
+
+## _019 reset 綜合來源與 PFS／DAC 故障聯測
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_018 合成後退件，TX 子模組重用 FFT 本機快取](../results/ps_generated_board_synth_018/RECEIPT.json) | FAILED | 11218 | `a8ded02b7081f7d47a7c4bdc1d3b06975cdcc9a0f344cdec438a99dcc91cfa87` |
+| [_019 TX／FFT reset 子網表與本機快取來源核對](../results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_001/CACHE_PROVENANCE.json) | VERIFIED_BOARD_019_TX_FFT_LOCAL_CACHE_NETLIST_IDENTITY | 3330 | `42836185694718bf70c388064e05e43c24bf83b9b4d9ade88d19e9bfa410c625` |
+| [watchdog 聯測首次展開使用舊 PFS 模組名](../results/ps_watchdog_warm_reset_pfs_001/RECEIPT.json) | FAILED | 4194 | `35c94a4e52e7146c25a4d38566e10b26b60398902dd60783c2a99ac7a39b791a` |
+| [watchdog 候選接 _019 PFS／DAC 界線，四種停鐘停止事件](../results/ps_watchdog_warm_reset_pfs_002/RECEIPT.json) | PASS_WARM_WATCHDOG_WITH_BOARD_019_PFS_AND_DAC_STOP | 7591 | `8d806c773716e606d2c4298159ca373c372865fe57133eac6787ea61050c2403` |
+
+## _019 綜合終態複核與離線實作
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 原綜合收據的快取日誌審查退件](../results/ps_generated_board_synth_019/RECEIPT.json) | FAILED | 11218 | `4a2dc381202b102a35c611edec2a7f72684f0827a08301353f932eb8c5aa8330` |
+| [_019 整板綜合來源複核及三份實際載入 reset 子網表](../results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_001/SYNTHESIS_REVIEW.json) | VERIFIED_BOARD_019_SYNTHESIS_WITH_LOCAL_RESET_CACHE | 20487 | `a29990c9feebbab3636a3c99ce1991e99c9e95b0f45a34f2becc7aa960e28444` |
+| [_020 watchdog 和 SSB 候選與 _019 BD／綜合子模組對應](../results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/DELTA_BINDING.json) | VERIFIED_BOARD_020_WATCHDOG_SSB_DELTA_INPUTS | 6805 | `e5637e58ad1bc7e50d308f0b50ed299f739fa5da29667c3c30e148eb6cd14763` |
+| [_019 離線實作輸入複本與綜合種子](../results/ps_generated_board_route_019/IMPLEMENTATION_INPUT.json) | VERIFIED_LOCAL_SYNTH_NETLIST_SEED | 663 | `6e54cdc7f3d66b1c36d037f02b1705b9486c38f11f67adfe1aea665cd84a53e2` |
+
+## _019 佈局前 reset、程序中止與合成 Range–Doppler 網頁
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 佈局前 40 項 reset timing 核對](../results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_001/PRE_PLACE_AUDIT.json) | VERIFIED_BOARD_019_PRE_PLACE_RESET_SCOPES | 2885 | `8bcf3261fff433812a6075d97e60c387c53460dcb9bc936fab95cd056e8e2d9a` |
+| [_019 初次實作於 placement 遭 SIGTERM](../results/ps_generated_board_route_019/RECEIPT.json) | FAILED | 4324 | `e260e4a4424f477c9315016569070be5a3fe1e0925c9ec7cafb19bd69bad75ec` |
+| [_019 初次正常聯測遭 SIGTERM](../results/ps_generated_joint_xsim_017/RECEIPT.json) | FAILED | 19062 | `6f55ba9e1b68f67442b33f6cfd14c8bc946deeb018ac3adda3cfe116f50723cb` |
+| [_019 實作補跑目錄命名退件](../results/ps_generated_board_route_019_recovery_001/RECEIPT.json) | FAILED | 3043 | `85c452f9bf2610b73d26ceeb5004a62106462f4bf8fb4a51c029bd77acab142d` |
+| [_019 實作補跑採用原綜合種子](../results/ps_generated_board_route_020/IMPLEMENTATION_INPUT.json) | VERIFIED_LOCAL_SYNTH_NETLIST_SEED | 663 | `ad55309eaf823bfbcb5f297532f28d0f31089f34f4295827b468b698cacfbff7` |
+| [Range–Doppler 網頁候選補丁與 42 項回歸](../results/range_doppler_dashboard_preparation_001/PATCH_QA.json) | VERIFIED_ISOLATED_REVIEWED_CFR_DASHBOARD_PATCH | 5926 | `352cd889d397cf1fd0b1b78cee6d292ec045cd1accab1cb7530f94fb6f2ad54b` |
+| [Chrome 合成 RD 峰值、過期與錯誤 raw 身分](../results/range_doppler_dashboard_preparation_001/candidate/results/QA_RUN_003/QA.json) | PASS_SYNTHETIC_REVIEWED_CFR_DASHBOARD | 2023 | `f97b25f28dbab2f4c73b6fbb1bc12de0ada4d61af34e9ac2e9f9effbded00b74` |
+
+## _019 ATB 完整終態
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 ATB 聯測終態](../results/ps_generated_joint_atb_xsim_013/RECEIPT.json) | PASS_COMBINED_ATB_WITH_BOARD_019_GSR_RESET_CDC | 24885 | `bce576ef19a13dd77f8fbcc7909f47b13e761e14c4641fb7f987cf0a44d00cc5` |
+| [_019 ATB 與 _017 六份資料 SHA 對比](../results/rx_time_tx_bram_preparation_001/BOARD_019_JOINT_001/ATB_FINAL_AUDIT.json) | VERIFIED_BOARD_019_ATB_AND_SIX_BYTE_IDENTICAL_ARTIFACTS | 5078 | `9702e7304d54d3e7818700eeadc96ffba7e4ffbd0b02d5fd713a83b63c63d53a` |
+
+## _019 重現核對與 Range–Doppler 保存來源
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 補跑佈局前 14 份表格重現](../results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_RECOVERY_002/PRE_PLACE_REPEAT_QA.json) | VERIFIED_019_RECOVERY_PRE_PLACE_14_BYTE_IDENTICAL_REPORTS | 10035 | `b114a11668fcc66dc4b894649dc565cd815b26ca46ec955eb3049b9105e63456` |
+| [P3 與 R0 保存來源的實際 Chrome JPEG／RD 回歸](../results/range_doppler_dashboard_preparation_001/candidate/results/QA_SAVED_REPLAY_001/QA.json) | PASS_RD_DASHBOARD_P3_AND_R0_SAVED_SOURCE_BOUNDARIES | 5962 | `4021d94f4f55655a0e359e067908aedd327f98c6cae80e4026cb6f039758f51c` |
+| [P3／R0／板模 RXM1 時間與相位標記核對](../results/range_doppler_dashboard_preparation_001/SAVED_TIMING_QA.json) | VERIFIED_SAVED_REPLAY_WIRE_AND_RD_SOURCE_QUALIFICATION | 6238 | `89b2f618dc1e0b40254b535c97f5b593536ab16d2d81ed6ad5f72c1544076edf` |
+
+## _020 隔離來源與下一版的時序選擇
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_020 來源複本與兩項精確 RTL 差異](../results/ps_generated_board_synth_preflight_020/RECEIPT.json) | VERIFIED_BOARD_020_ISOLATED_SOURCE_CLONE | 5130 | `3c053be9e56c6d279ff2df1d29b2806a14fd9620cacf57d7ff53b8c31107f036` |
+| [_017 正式繞線報告解析，watchdog／SSB 對應違例](../results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/TIMING_REFERENCE_017.json) | VERIFIED_ROUTED_PATHS_FOR_BOARD_TIMING_DELTAS | 12647 | `7c5add28bc700d73c936e4124677bda34b50dd51dfe219e45dffb46ab00da6a6` |
+| [_020 綜合腳本與 native reset 快取查證的參考驗證](../results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/REFERENCE_FORM_QA.json) | VERIFIED_BOARD_020_SYNTHESIS_FORM_ON_ROUTED_017_REFERENCE | 9520 | `a59b0ef62cbaed1efad2004128d1c6b3d1463e7804917872e052ab11ba0901d4` |
+
+## A53 BSP 與 _019 靜態介面
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [config009 A53 與 _019 的靜態介面](../results/ps_config009_preparation_001/BOARD019_STATIC_BINDING_QA.json) | VERIFIED_A53_CONFIG009_STATIC_BINDING_TO_BOARD_019 | 7336 | `30daf5c802bef48d5133cd27e55449614aa757b13f6092c561aebbaa87519ed1` |
+
+## _019 整板繞線終態及修正選擇
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 route_020 整板繞線、post-route reset 與詳細報表](../results/ps_generated_board_route_020/RECEIPT.json) | PASS_BOARD_ROUTE_REPORTS | 8298 | `6650a818f65c628df3580903fe61a9372a30f7f353c077fc67116c9dfd315c3e` |
+| [_019 正式時序的候選路徑初篩](../results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/TIMING_SELECTION_019.json) | VERIFIED_ROUTED_PATHS_FOR_BOARD_TIMING_DELTAS | 6609 | `5d20618fb49c617b0303d77cda72553a1da0a95f83a62603980a8f3bf7d2aa69` |
+
+## _019 定向恢復檢查與 _020 綜合選擇
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 bit6／bit0 的確切下降緣與兩項 RTL 定向量測](../results/ps_board_019_sticky_fall_review_001/RECEIPT.json) | VERIFIED_019_BIT6_TX_AND_BIT0_PFS_MONOTONE_RECOVERY | 4463 | `1f4e1da7331709056eef1d28e7ebddc31220d21a4c061d9ea365cfb416ca4a7a` |
+| [_020 依四條實測負裕量選定暖重置 RTL](../results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/SYNTHESIS_PLAN.json) | ARMED_ISOLATED_WARM_RESET_SYNTHESIS | 235086 | `aec08b33c7fa74b216afde31a8b7f3680e01968bac1af963d2de827884396007` |
+
+
+## _019 剩餘 CDC 核對與 _020 實作準備
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_020 實作前後的四條 watchdog 下降緣核對](../results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_001/HOOK_INPUTS.json) | VERIFIED_020_HOOKS_AGAINST_ROUTED_019_SCOPE_TABLES | 98068 | `6ad233a44f604b0e396532d4d92cdf1a3c2e1ad94745aae92da3043b87a1150a` |
+| [_019 剩餘 CDC 與側資訊相位模擬的封存驗收](../results/ps_board_019_cdc_cached_review_001/RECEIPT.json) | VERIFIED_BOARD_019_CDC_AND_PULSE_FROM_COMPLETED_TOOLS | 2975 | `ddce6d3f3a27d3ccffd7544ef014576322598424870caed1bd94b662d5fccd7f` |
+| [_019 ctrl owner 與兩組同步器的繞線證據](../results/ps_board_019_cdc_cached_review_001/ROUTED_QA.json) | VERIFIED_019_RESIDUAL_CTRL_AND_STREAM_CDC_OBSERVATIONS | 14453 | `6276852679f318ae95366b702c45e100e85d111fa0b5660fbd0f213fe7df94d4` |
+| [_019 側資訊原同步器的 128 筆相位測試](../results/ps_board_019_cdc_cached_review_001/PULSE_QA.json) | VERIFIED_019_SIDE_INFORMATION_PULSE_LOSS_XSIM | 1874 | `bf592b7bea69a05bfde0c195e28e4dc451bd3dad80cead1ff05fbba81525c88f` |
+| [_019 側資訊 UDP 握手接點與標記核對](../results/rx_time_tx_bram_preparation_001/BOARD_019_SIDE_INFO_PULSE_001/UDP_ACCEPTANCE_BOUNDARY_QA.json) | VERIFIED_019_SIDE_INFORMATION_UDP_ACCEPTANCE_BOUNDARY | 4121 | `a7691c710399e59a84ebc0a63263a717cdf78cb162a6d4925d623d6ce0952b45` |
+
+Vivado 與 XSim 先完成查詢和模擬，Python 驗收程序因模組搜尋路徑退出。已用封存的工具輸出補做驗收。兩筆原始收據保存在 `results/ps_board_019_residual_cdc_review_001` 和 `results/ps_board_019_side_info_pulse_001`。
+
+
+## _019 正常聯測與側資訊消費驗證
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 正常整輪聯測終態](../results/ps_generated_joint_xsim_018/RECEIPT.json) | PASS_COMBINED_NORMAL_WITH_BOARD_019_GSR_RESET_CDC | 27481 | `ae940a2e4425d897edfe9633387e4b0d3e84ba7c164d5512f6e7432deb310b00` |
+| [_019 與 _017 正常聯測的 14 份輸出](../results/rx_time_tx_bram_preparation_001/BOARD_019_JOINT_RECOVERY_001/NORMAL_FINAL_AUDIT.json) | VERIFIED_BOARD_019_NORMAL_AND_14_BYTE_IDENTICAL_ARTIFACTS | 9856 | `46bf9c9daad4f06c7ce00ce61bc3ce0a4029790ded3bb81bc23679abc6b8fcae` |
+| [_019 側資訊逐筆完成事件與原分片器聯測](../results/ps_board_019_side_info_completion_001/RECEIPT.json) | VERIFIED_019_SIDE_INFO_SLOT_COMPLETION_WITH_ACTUAL_FRAGMENTER | 7783 | `296100a943ead0e538fcca257e7f48bc8b2cd70f6937459f718e85a1dbf3479c` |
+
+
+## _020 綜合補驗與實作啟動
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_019 原 ADC Packetizer 背壓與 TLAST](../results/ps_board_019_side_info_producer_002/RECEIPT.json) | VERIFIED_019_ORIGINAL_SIDE_INFO_PACKETIZER_HANDSHAKE | 9388 | `c13b1c939775345365e4380977fb2dd5f7755263d8542fd65449039cebfdbd5a` |
+| [_020 整板綜合的獨立快取補驗](../results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/SYNTHESIS_REVIEW.json) | VERIFIED_BOARD_020_SYNTHESIS_WITH_TIMESTAMP_NORMALIZED_CACHE | 21127 | `c22635738072666bbb5a680829ea17f79cd0410f5fc2abdd884fc57ef0ee81d3` |
+| [_020 子網表暖重置事件的保留電路](../results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/WATCHDOG_MAPPED_QA.json) | VERIFIED_020_MAPPED_RETAINED_WARM_RESET_EVENTS | 2738 | `b0969aa4d496e89437f0c36bb0afa6732c32dd075dc1007a7f7de46765fee1a0` |
+| [_020 實作計畫已用原綜合 DCP 啟動](../results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/PLAN.json) | ARMED_BOARD_020_OFFLINE_IMPLEMENTATION | 245640 | `05f729b5f6f99cf3d9b7a42a89a1605c3e1b72552a600b37071ce96188c944da` |
+
+`_020` 原綜合收據保留，Python 快取比對只差 EDIF written 時間。補驗重用原 Vivado DCP 與報表。原 ADC Packetizer 第一次 elaboration 缺 AXI infrastructure 模擬庫，已在新目錄補齊並驗收。
+
+
+## _020 放置及側資訊身分與仲裁驗證
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_020 放置前 watchdog 與 reset 檢查](../results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/PRE_PLACE_QA.json) | VERIFIED_020_PREPLACE_SCOPED_WATCHDOG_AND_RESETS | 2878 | `18236eb7959e9e08bc89710456d9bf926e846365f8f13e323fa69bdc4231334a` |
+| [_019 側資訊來源身分與封包雙時脈搬運](../results/ps_board_019_side_info_tagged_002/RECEIPT.json) | VERIFIED_019_SIDE_INFO_TAGGED_PACKETIZER_DUAL_CLOCK_CDC | 9337 | `817800a5ce4e6c0acf932e16f06fc22ffa169495e416466007f2da3efed7af93` |
+| [_020 原仲裁器、加寬仲裁器與 TLAST 鎖定對照](../results/ps_board_020_side_info_arbiter_compare_002/RECEIPT.json) | VERIFIED_020_ORIGINAL_AND_TAGGED_ARBITER_PACKET_ORDER_COMPARISON | 7905 | `73394c8adf08de292071eb1d8e7992d90980e5f65b3a0720a06b65ee547fef92` |
+
+保留第一次 tagged 測試的 XPM S-4、S-6、S-7 斷言收據。第二輪以 wrapper 檢查重置清空、FIFO 忙碌、溢位和空讀。仲裁對照使用原 2-bit、87-bit 原設定與 87-bit TLAST 鎖定。先前提早換流的模擬收據也保留。
+
+
+## _020 正式繞線、ADC 定向查詢與 UDP 有界封包
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_020 整板繞線與正式時序報表](../results/ps_generated_board_route_021/RECEIPT.json) | PASS_BOARD_ROUTE_REPORTS | 7768 | `56f1c2ef51071b14bed3cd295205b9712e177a07395ac0ae9e1ca2586579652f` |
+| [_020 ADC 828 個端點與重置 cone](../results/ps_board_020_routed_adc_review_001/RECEIPT.json) | VERIFIED_020_ROUTED_ADC_ENDPOINTS_AND_RESET_CONES | 4449 | `c909b245eb91a2c4013c59b3d8f0ffd6432e7f77bfb2a525bf4a52f1fa0838e7` |
+| [原 UDP 格式化 RTL 逐拍重放](../results/ps_board_020_udp_formatter_replay_001/RECEIPT.json) | VERIFIED_020_ACTUAL_UDP_DATAGRAM_CONTENT_FROM_ACCEPTED_ARBITER_REPLAY | 7796 | `bb6743a03af1de045e0141930daa1fd67149460cef4a16419e831af02b88c7eb` |
+| [有界側資訊封包與原 UDP 串接](../results/ps_board_020_side_info_commit_001/RECEIPT.json) | VERIFIED_020_BOUNDED_SIDE_INFO_ADMISSION_WITH_GENERATED_UDP | 7694 | `e1f4bdeda64d52624a7fe3b0b411f39349f176d356f027d9f2906adb03dcdc4e` |
+| [_020 drain 事先計數逐週期驗證](../results/ps_board_020_rx_drain_ahead_003/RECEIPT.json) | VERIFIED_020_DRAIN_COMMIT_LOOKAHEAD_CYCLE_EQUIVALENCE | 7640 | `4a15d1c2e135e15fb78f5c111179ce08972434bb20c1b135c7a17b78e9053ee6` |
+| [_020 FFT 視窗上限旗標逐週期驗證](../results/ps_board_020_rx_window_full_001/RECEIPT.json) | VERIFIED_020_WINDOW_LIMIT_PREDICATES_CYCLE_EQUIVALENCE | 7639 | `5ae87ebff35e6fbd6d1f167c9de1b4e7d2f679a20f912129528219a292905cd6` |
+| [_020 兩項候選的對照隔離綜合](../results/rx_time_tx_bram_preparation_001/BOARD_020_ADC_LOGIC_SPLIT_001/PLAN.json) | ARMED_ADC_LOGIC_SPLIT_OOC | 144692 | `65f0b48e456ac6046e90b013d33a4cdc27e8f040c4a81eca3f993ea02f623eb1` |
+
+保留原仲裁器直接串接格式器時的背壓檢查失敗。穩定重放使用已接受序列，封包緩衝與 TLAST 鎖定則以原 UDP RTL 直接串接。drain 前兩筆 XSim elaboration 缺全域重置模型與預設 timescale，原收據保留。
+
+
+## _020 ADC 隔離綜合與殘留順序檢查
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_020 隔離綜合層數與 F_ORDER 分支](../results/ps_board_020_adc_order_trace_001/RECEIPT.json) | VERIFIED_020_ADC_OOC_ORDER_PATH_AND_DRAIN_REDUCTION | 4431 | `1dfc662840e6f6ebd179579e6dda335f02c124557e34aecef54efddce5da45ec` |
+
+首輪四次 Vivado 綜合均完成。收據解析器將 Tcl 回顯的錯誤處理分支判成未綁定模型，原收據保留。後續追查另證實 F_COUNT 改用鎖存旗標後，F_ORDER 仍直接讀到觀測視窗暫存器。
+
+
+## _020 FFT 視窗順序旗標
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [原 RTL 逐拍比較與隔離綜合補驗](../results/ps_board_020_rx_window_order_review_001/QA.json) | VERIFIED_020_WINDOW_ORDER_SAME_EDGE_AND_OOC_PATH_SPLIT | 4908 | `97c1521aabcd3927149e2d789ec2ad32d5d20dbe838c94675d24b315fe581840` |
+
+保留[首輪收據](../results/ps_board_020_rx_window_order_001/RECEIPT.json)。前四個工具步驟結束碼為 0，末步因子程序使用相對 PYTHONPATH 而無法匯入。獨立補驗沿用原 XSim／Vivado 輸出與路徑報表。
+
+
+## _021 ADC 掛載與 watchdog 精確 recovery
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_020 watchdog bit2 與 TX control 下降緣補驗](../results/ps_board_020_sticky_recheck_review_001/QA.json) | VERIFIED_020_BIT2_AND_TX_CTRL_FALL_ONLY_RETURNS_EIGHT_LIVE_CHECK_PAIRS | 36117 | `f665a1b3afd0a017cdb8780b6a1dfb4872a34a0cde4c4e997964370a2d45750d` |
+| [_021 ADC 兩份 RTL 掛載與介面／約束比對](../results/ps_generated_board_synth_021/TIMING_DELTA_MOUNT.json) | VERIFIED_BOARD_020_GENERATED_BOARD_BINDINGS | 4842 | `64fd225ddd09ddbd599fe68f401a0abdba1a37830b7b245ce5d03a587a7d065d` |
+| [_021 收發聯測編譯與展開身分](../results/ps_generated_joint_xsim_019/BOARD_RTL_BINDING.json) | VERIFIED_BOARD_019_GSR_RESET_RTL_COMPILE_AND_ELABORATION | 14186 | `0c19ead3c36867252d68190e20ce105701e77e50b186025109b89ff1aa6aeeb6` |
+
+_020 精確例外僅在 routed 副本的記憶體設計中驗證。原始程式誤判 cone 欄位數，保留原收據且沿用原 Vivado 輸出補驗。掛載與聯測展開沿用既有驗收狀態名稱，精確輸入綁到 _021。
+
+
+## TX RF 解除邊緣與側資訊停鐘重置
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_020 TX RF owner 精確下降緣與可達解除重置](../results/ps_board_020_tx_rf_fall_001/RECEIPT.json) | VERIFIED_020_RF_OWNER_TX_FALL_ONLY_PRESERVES_LIVE_RF_RELEASE | 4376 | `9a38921b423353fb82159b5205c66918d8f44bce52d9427f50c96516bc2675ae` |
+| [_021 側資訊停鐘重置、健康 UDP 與協調重啟](../results/ps_board_021_side_source_lifetime_001/RECEIPT.json) | VERIFIED_021_SIDE_SOURCE_STOPPED_CLOCK_RESET_AND_UDP_CONTINUITY | 7795 | `9a2f365472821e9c1854bcfc6670e53a15a152f554bf7ea4a1477485d307c0ab` |
+
+額外兩條 TX RF owner 下降緣加入 _021 離線繞線條件。原本八條的精確範圍與 removal 仍有副本證據，TX 端另保留實際可達的 RF release 上升緣。UDP 測試使用 4-beat 上限與兩個時脈的 XSim 模型。
+
+
+## LOW 側資訊正式尺寸與 legacy 等待條件
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [LOW 全長側資訊與七種合法旗標組合](../results/ps_board_021_side_profile_001/RECEIPT.json) | VERIFIED_021_LOW_SIDE_INFORMATION_ALL_FLAGS_EXACT_LENGTH | 9209 | `34a5133b7d69882963545a56f936f4ad43bb2d945616c6193b0e08ac12cc321d` |
+| [原板級 slot_recv／side_info completion 多 MSS 依賴](../results/ps_board_021_side_legacy_trigger_001/RECEIPT.json) | VERIFIED_021_LEGACY_MULTI_MSS_COMPLETION_DEPENDENCY | 9397 | `9550d51e3dbecfe456b8271caec988c4df7d6471a15e7b41a2d59c695d9d76b4` |
+| [LOW 側資訊全長封包緩衝與雙域 reset 隔離綜合](../results/ps_board_021_side_profile_ooc_001/RECEIPT.json) | VERIFIED_021_SIDE_PROFILE_MAPPED_FRAME_STORAGE_AND_RESET_GUARDS | 4486 | `d1ce3a75b225a25a91ad4b0b6691bc707ef07757f7d071e567617502c674c671` |
+
+固定測試 n_re=145，CE 870 拍。健康流共 9 包，合法側資訊 7 包。錯長 CE 兩例均未到 UDP。原等待啟用時 97,440-byte 傳輸停在第一個 8,192-byte MSS；用原 firmware 設定的 wait-off 可走完 12 段。
+
+
+## _021 整板綜合驗收與繞線啟動
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_021 ADC 修正整板綜合與實際掛載](../results/ps_generated_board_synth_021/RECEIPT.json) | PASS_BOARD_SYNTH_NETLIST_REPORTS | 11216 | `34bba84c18647a500ce7aff10c1058333f94e3bebc5bdc2d521288b847780f8b` |
+| [_021 離線繞線已驗種子及啟動](../results/rx_time_tx_bram_preparation_001/BOARD_021_IMPLEMENTATION_001/PLAN.json) | STARTED_OFFLINE_ROUTE_FROM_VERIFIED_021_SEED | 266656 | `c489ef4b9c8ce3af49f6a51cd2a0121eb91052518f644855f80bc11881fc342e` |
+
+已核對兩個 ADC 子網表與主網表連結，9,673 筆本機複本資料與綜合種子。開始執行放置前 clock 查核。
+
+
+## _021 UDP 邊界與放置驗收
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_021 實際 S00 converter 與三路 UDP 完成事件](../results/ps_board_021_side_udp_boundary_002/RECEIPT.json) | VERIFIED_021_BOARD_UDP_BOUNDARY_ACCEPTED_TAGGED_COMPLETION | 9612 | `dc0f7b0a5d2091d7333f0ec7c82bccd2209251972b702e3157b259835d7c000a` |
+| [_021 獨立 MAC reset、ADC 停鐘與新槽 rearm](../results/ps_board_021_side_udp_reset_001/RECEIPT.json) | VERIFIED_021_INDEPENDENT_MAC_RESET_PRESERVES_HEALTHY_UDP_AND_REARMS_NEW_SIDE_SLOT | 9289 | `b714d8a1406de6784a147946e4e8b4b045fe3cb76fc104f338290ea047e7e5ed` |
+| [_021 協調重置後九項 UDP 回歸](../results/ps_board_021_side_udp_reset_regression_001/RECEIPT.json) | VERIFIED_021_BOARD_UDP_BOUNDARY_ACCEPTED_TAGGED_COMPLETION | 9576 | `abb3506154f290f13cf25756a140efb7912d2b2cc851ed011d7318d3ea060c30` |
+| [_021 放置及十一族精確 recovery 複核](../results/ps_board_021_preplace_review_001/QA.json) | VERIFIED_021_PLACED_RECOVERY_SCOPES_AND_LIVE_PEERS | 4578 | `19c817d90650f41bf7dbb52d4f17ef7c57d9c684ce60e355b3324a2102e662b9` |
+
+S00 第一次展開缺少 axis_subset_converter_v1_1_27，保留失敗收據；第二輪用既有庫通過。協調重置回歸的 side_wrapper 欄沿用前版，實際使用 coordinated_reset_rtl 與 rtl_compile/COMMAND.json 所列四份新 RTL。放置資料只驗證 exact scope 與保留路徑。
+
+
+## _021 側資訊描述子與原 fragmenter 因果鏈
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_021 RX 描述子至真正 fragmenter 與 UDP 完成](../results/ps_board_021_side_transfer_bind_review_001/QA.json) | VERIFIED_021_RX_TRANSFER_DESCRIPTOR_TO_ACCEPTED_UDP_SIDE_COMPLETION | 3904 | `615df12635043e216fd9ea78f3e78ab32c640f770da48eeff27f426e3dd921b7` |
+| [_021 未啟動、資料中止及側資訊取消](../results/ps_board_021_side_descriptor_failure_002/RECEIPT.json) | VERIFIED_021_DESCRIPTOR_START_TIMEOUT_RX_ABORT_AND_SIDE_CANCELLATION | 8135 | `b806306dc750c26adc6e40bf459151bd2015b4ece5c7792d6016f7848b78d83e` |
+
+原聯測來源把 VALID 綁在 READY，導致實際仲裁停在第一拍。修正測試來源後，原輸出證明 12 個 full raw fragments、1 個 data-only packet、2 個側資訊。保留 XSim 縮寫展開名稱而讓第一版審核失敗的收據。中止案例的 raw sink 維持 ready，原 fragmenter 在同步 reset 取樣邊緣另接受一拍，沒有側資訊發送。
+
+
+## _021 Stream Manager 描述子入口
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [原 AXI slave 七個既有暫存器與描述子比較](../results/ps_board_021_side_descriptor_axi_002/RECEIPT.json) | VERIFIED_021_STREAM_MANAGER_DESCRIPTOR_MAILBOX_ATOMIC_AND_LEGACY_EQUIVALENT | 8039 | `64417ff4648ae5cc5a5646d0bee258d8391eea9f4aaeca8de5e95ed9e786d0f9` |
+
+候選使用原 Stream Manager 內未使用的對齊本地 word 0x1c。兩份描述子由原 AXI 握手一次送出，三種拒絕條件有 SLVERR，reset 清除未完整表單。初次編譯宣告順序失敗後於新目錄修正。
+
+## _021 route_022 原生整板報表
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_021 route_022 原生整板時序報表](../results/ps_generated_board_route_022/INPUT/HELIX/HELIX.runs/impl_1/design_1_board_timing_summary_routed.rpt) | TIMING_FAILED_POST_ROUTE | 6816316 | `63226042b6c8791cd7e868cd698a4bea932e7e0fe5b4cbb09011c3ccad4f74f7` |
+| [_021 route_022 原生繞線狀態](../results/ps_generated_board_route_022/INPUT/HELIX/HELIX.runs/impl_1/design_1_board_route_status.rpt) | ALL_ROUTABLE_NETS_FULLY_ROUTED | 651 | `56e3096c0a237e5e5fab0fa2577d4d4b984ef7b0883e81bd7dfb761f9e42a4a1` |
+
+原生時序報表已完成。專案額外的 ADC 全路徑、reset 與 CDC 審核另循各自收據。
+
+[正式整板 QA](../results/ps_generated_board_route_022/QA.json)，`ROUTE_REPORTS_COMPLETE_TIMING_FAILED`，35304 bytes，SHA-256 `998b4933cfd055f1b451131e5bbbae2eef0f3f54184f110b13d15e233bb5da10`。
+
+## _021 同版聯測、AXI 描述子與時序候選
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_021 同版 TX／RX 整合 XSim](../results/ps_generated_joint_xsim_019/QA.json) | PASS_COMBINED_NORMAL_WITH_BOARD_021_ADC_AND_WATCHDOG | 7078 | `22d69e1fca6da5ac826f5f5cab60b746e5ac129abcf302c8b8d49b83e5b288ec` |
+| [_021 Stream Manager AXI 至 UDP 完成聯測](../results/ps_board_021_side_descriptor_joined_003/QA.json) | VERIFIED_021_STREAM_MANAGER_AXI_TO_ACCEPTED_UDP | 4067 | `afff0dbb431787028b92a3930b623c065e1f63be15dc8c1dcc8b667ff9f39565` |
+| [_021 watchdog bit 5 繞線副本的限定下降沿](../results/ps_board_021_watchdog_bit5_review_001/QA.json) | VERIFIED_021_WATCHDOG_BIT5_FALL_ONLY_CUT_RETAINS_LIVE_TX_RESET_CHECKS | 2177 | `22d547929b4913125827971071bf24a1292eda8a30f12c04d27144eafdc33886` |
+| [_021 ADC FFT event tap 飽和旗標逐拍比對](../results/ps_board_021_adc_tap_full_001/QA.json) | VERIFIED_021_ADC_TAP_SATURATION_FLAGS_PRESERVE_EXACT_EVENTS_AND_FAULTS | 1379 | `533f6a14fcc32f82599419646a494fdc800ba79425ea672816400812b01ad2d0` |
+
+AXI 第一個治具在完成脈衝更新前取累計值，第二個治具等待較晚的 UDP 序列化輸出才核對第一筆即時計數。修正版以原同步脈衝核對兩個已接受 credit，再核對完整封包。
+Watchdog 的初次 Python 審核預期舊三欄格式。以原 Vivado 四欄輸出重新驗證，沿用同一次開檔結果。
+
+## _022 Stream Manager 原 FIFO 聯測與路由準備
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_022 legacy／描述子 RX owner 與真實 fragmenter TLAST](../results/ps_board_022_stream_manager_rx_owner_001/QA.json) | VERIFIED_022_RX_OWNER_LEGACY_EXCLUSION_AND_DESCRIPTOR_TLAST | 2996 | `cf7a97c26b260c1a7f6e8290bc564853e3e26834d3d6bbc47a97ff2b5e7c3b1d` |
+| [_022 實際 Stream Manager 衍生頂層、原 FIFO CDC 到 UDP](../results/ps_board_022_stream_manager_full_001/QA.json) | VERIFIED_022_FULL_STREAM_MANAGER_AXI_CCD_TO_ACCEPTED_UDP | 2801 | `d84211b17c09cf89ce50ce501fb692bdc15c2fd0fe09cb90f1ef0e0c9c83099c` |
+| [_022 route_023 預置 bit5 限定約束](../results/rx_time_tx_bram_preparation_001/BOARD_022_IMPLEMENTATION_001/WATCHDOG_HOOK_INPUTS.json) | VERIFIED_STATIC_WATCHDOG_BIT5_SCOPE_OVERLAY | 127154 | `5874ad09d33eea760da602b9b9cdeb1ffff3625b431d83073109ddff5ef9e8a8` |
+
+整板原來的 M03 位址、UDP clock 和 legacy packetizer 位址均由 BD 與 HWH 交叉核對。描述子完成尚無 PS IRQ 分配。
+
+## _022 SID1 完成回報、A53 與 IP 綜合
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_022 SID1 完成 slot 的 AXI 讀回與 ACK](../results/ps_board_022_stream_manager_completion_001/QA.json) | VERIFIED_022_STREAM_MANAGER_PS_READBACK_AND_MATCHING_SLOT_ACK | 3093 | `e49d3d878180094034a70ce1250be99b73dd76fe560f0876cf2f179eacfdc009` |
+| [_022 SID1 CPU HPM1 guard 與 A53 部分連結](../results/ps_board_022_sid1_a53_001/QA.json) | VERIFIED_022_SID1_CPU_GUARD_COMPLETION_AND_A53_PARTIAL_LINK | 2693 | `df62a5ba079fe9f57f809b091fbc5d7efc90ab5cb0fa25b463e52892e15b344e` |
+| [_022 SID1 IP catalog 與生成的 BD wrapper](../results/ps_board_022_sid1_ip_review_001/QA.json) | VERIFIED_022_SID1_IP_CATALOG_AND_GENERATED_BD_PORTS | 7238 | `216ac8fa1be434981edd59520a436b5b2cec4c84f2845ef06a66c152ee1aa8b4` |
+| [_022 SID1 封裝的獨立綜合 netlist](../results/ps_board_022_sid1_ooc_review_001/QA.json) | VERIFIED_022_SID1_PACKAGED_OOC_NETLIST | 2881 | `61e7ae187c5a0e58a65e5b92da641f30e7634d4714f9a427a3dca6a64209eaf2` |
+
+[SID1 ABI](../results/rx_time_tx_bram_preparation_001/BOARD_022_STREAM_MANAGER_COMPLETION_001/ABI.md)。第一次 catalog 未外接時脈，第二次 Vivado 已生成 wrapper，審核修正 .sv 路徑後以原輸出核對。OOC 審核另核對產出和發布 DCP 副本的 SHA，沿用同一次 Vivado 綜合。
+
+## _022 整板綜合、SID1 M03 掛載與側資訊共用
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_022 整板綜合與 ADC tap 子 DCP](../results/ps_generated_board_synth_022/QA.json) | PASS_BOARD_SYNTH_NETLIST_REPORTS | 20795 | `a7e568aa69958dd95d191bbba8c31c9c548ac228f60d53b05e7c6ecb5affe1e1` |
+| [_022 SID1 整板副本 M03 與原 PS／資料網路](../results/ps_board_022_sid1_bd_replace_006/QA.json) | VERIFIED_022_SID1_ON_EXISTING_BOARD_M03_WITH_PRESERVED_LEGACY_BD_NETS | 5900 | `472816f3aee3fb4e4e0b1fcf2fbc5563e536d14e6aaa812d401893d6880c8a11` |
+| [_022 legacy UDP aggregate 與 SID1 completion credit 隔離](../results/ps_board_022_sid1_legacy_aggregate_001/QA.json) | VERIFIED_022_SID1_AND_LEGACY_UDP_AGGREGATE_CREDIT_ISOLATION | 1846 | `2eee53bb4db74fe6037d35a31daa9cfa0534bd6a442e56ce753e4b3ca350278c` |
+| [_022 共用 metadata FIFO 的 legacy R0／SID1 封包器](../results/ps_board_022_shared_packetizer_001/QA.json) | VERIFIED_022_SHARED_METADATA_PACKETIZER_LEGACY_AND_TAGGED_SID1 | 1303 | `9fbd202970f7aba4d3aa837acb865df5c31d6e1215333bb673add7299b2b5030` |
+| [_022 共用封包器七種 profile 與 CE 長度邊界](../results/ps_board_022_shared_packetizer_ce_001/QA.json) | VERIFIED_022_SHARED_PACKETIZER_ALL_TAGGED_PROFILES_AND_CE_BOUNDARIES | 2169 | `c516ef0cfafa732ae92fc1964a2a62c1630369fdf2d62807ed5ed9526c26f11e` |
+| [_022 route_023 放置前 bit 5 範圍](../results/ps_generated_board_route_023/WATCHDOG_BIT5_TX_FALL_PATHS_PRE_PLACE.tsv) | OBSERVED_PREPLACE_SCOPE_WITH_REMOVAL_AND_PEER_RETAINED | 3229 | `1de9c5c4818d121e1b0d496a1e40793412446b980af10f29895b97f69c31bcbc` |
+
+整板副本透過暫時 cell 名稱重建原端點，再還原 Stream Manager 例項名稱。保留先前各次 Vivado／Tcl 失敗收據。12 個新接點仍待接合。route_023 放置前報表保留 removal 和獨立 recovery，正式 routed slack 待出。
+
+## 完整 SID1 整板與 route_023 時序報表
+
+| 證據 | 結果 | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| [_022 共用封包器、UDP 與 SID1 同輪完成](../results/ps_board_022_sid1_joined_shared_001/QA.json) | VERIFIED_022_SHARED_PACKETIZER_BOARD_AGGREGATE_AND_SID1_COMPLETION | 2152 | `4fc1c092420785138b9778caa21d6c264c5de1811563d5a0c59149702febcdc0` |
+| [_022 SID1／共用封包器／UDP 完整整板 BD 接線](../results/ps_board_022_sid1_full_bd_005/QA.json) | VERIFIED_022_FULL_SID1_BOARD_BD_PACKETIZER_AND_UDP_ATTACH | 4099 | `38b75735754a41a11648760dbba4927cf61a947c7f00f0b3a8ed50de55c72fe5` |
+| [_023 完整 SID1 整板綜合與三個子網表](../results/ps_generated_board_synth_023/QA.json) | PASS_BOARD_SYNTH_NETLIST_REPORTS | 7455 | `4892ea8ced13cecb11f38d4218b82826639b0e55093df071215390f56606e17b` |
+| [_022 route_023 正式報表](../results/ps_generated_board_route_023/QA.json) | PASS_BOARD_ROUTE_REPORTS | 44794 | `f566a3a263f6f27854658c9f384ea48021600bdde23e871985513b99810916a1` |
+| [_022 route_023 ADC 時序違例全數盤點](../results/ps_board_022_route_023_adc_residual_001/QA.json) | MEASURED_022_ADC_FFT_COUNTER_PATH_REMOVAL_AND_LOCAL_RESET_RESIDUAL | 2501 | `14d9cc16af3f7d466e87098a6498e00966dffe35de0aff3a03ebc4223b92add6` |
+| [_022 watchdog bit 3 PFS reset 副本驗證](../results/ps_board_022_watchdog_bit3_pfs_001/QA.json) | VERIFIED_022_WATCHDOG_BIT3_PFS_FALL_ONLY_RETAINS_LIVE_RESET_CHECKS | 7351 | `478991b10f14ea1b43ad54076d0b2f11d0b48fdc6b520d1acf9e9cbf4e2c8c9c` |
+| [_023 ADC reset 錯誤路徑簡化候選 XSim](../results/ps_board_023_adc_fault_cofactor_001/QA.json) | VERIFIED_023_ADC_RESET_SIMPLIFICATION_SAME_EDGE_WRAPPER_BEHAVIOR | 1697 | `59d5d401e0b662354412464353666cdf98ce36c6d14e97e763cc35bcf313c5be` |
+| [_023 ADC soft_reset 候選 OOC 綜合與路徑量測](../results/ps_board_023_adc_fault_ooc_001/QA.json) | MEASURED_023_ADC_RESET_CANDIDATE_OOC_PATHS | 22952 | `a9c93ada68494b06ffa378314534d1c4c85c90dae02d4fdb95541800c74ba10d` |
+| [route_024 SID1 來源複製缺漏與子網表 SHA 核對](../results/rx_time_tx_bram_preparation_001/BOARD_023_ROUTE_SEED_REPAIR_001/SOURCE_CLOSURE_QA.json) | VERIFIED_023_SID1_ROUTE_SEED_SOURCE_OMISSION_AND_REPAIR_PLAN | 4295 | `0056ee86b4ca1fde2ff4adde0248a3e8f1d7e75f487937819c582930a110e170` |
+| [修正版 SID1 整板 clone 完整來源預檢](../results/ps_board_023_sid1_clone_preflight_001/QA.json) | VERIFIED_023_CORRECTED_SID1_ROUTE_CLONE_SOURCE_COMPLETE | 2256 | `58f2c0bb3b26e00e3e62b3090df277dd338d025902339fbdd14cb5460c33558f` |
+| [_023 SID1 整板 route_024 正式時序與 CDC 審查](../results/ps_board_023_route_024_review_001/QA.json) | MEASURED_023_FULL_SID1_BOARD_ROUTE_024_REPORTS | 15533 | `63321130a3df9a03cf1241caf311e6f34c3f250cdf7ef08d490906eaa2ae90b2` |
+| [_023 ADC queue abort 同拍 XSim 與 OOC](../results/ps_board_023_adc_queue_abort_001/QA.json) | MEASURED_023_ADC_QUEUE_ABORT_SAME_EDGE_AND_OOC | 23788 | `c5340b2576895b4bf41205523b316ff238aa550c6c80e6eab6630a8e1859308d` |
+| [_023 ADC running ready／valid 同拍 XSim 與 OOC](../results/ps_board_023_adc_running_qualifiers_001/QA.json) | MEASURED_023_ADC_RUNNING_QUALIFIERS_SAME_EDGE_AND_OOC | 24499 | `06815506a4c3309d79574186789d1b7d897cc9d497c2d2f27186e1dc71cb193f` |
+| [_023 ADC SSB counter 1,694 違例與預解碼來源身分](../results/ps_board_023_route_024_ssb_counter_001/QA.json) | VERIFIED_023_ROUTED_SSB_COUNTER_TARGET_AND_EXACT_PREDECODE_SOURCE_MATCH | 2829 | `9162cda9297c7ecc465dd191f32bab7cc87349b85f919bb8b831a330488ce258` |
+| [_023 SID1 ADC→UDP 來源 reset 停鐘與重新啟用](../results/ps_board_023_sid1_source_reset_cdc_001/QA.json) | VERIFIED_023_SID1_REMOTE_RESET_LIFETIME_XSIM | 1734 | `8260c3500beb52c5730d13b076675b32a3ee1af3f45f2da6a18da5cb47963bca` |
+| [_023 SID1 reset 候選共用封包器與 UDP 回歸](../results/ps_board_023_sid1_reset_joined_001/QA.json) | VERIFIED_023_SID1_REMOTE_RESET_SHARED_PACKETIZER_UDP_REGRESSION | 3483 | `e83176d7a257b6654836ac170d8ef6380c7f721e88b80cd9a0331b6232a434ab` |
+| [_023 SID1 XPM reset 例外與本地 recovery／removal 封存覆核](../results/ps_board_023_sid1_source_reset_scope_review_001/QA.json) | VERIFIED_023_SID1_XPM_RESET_SCOPE_RETAINS_LOCAL_RECOVERY | 9498 | `0c3309c751f69f5a343dbb53eef25207ced4f46b5f6e5663e7badf24b63a63a8` |
+| [_024 SSB 預解碼完整 wrapper 同拍與 OOC](../results/ps_board_024_ssb_predecode_wrapper_001/QA.json) | VERIFIED_024_SSB_PREDECODE_BOARD_WRAPPER_SAME_EDGE_AND_MAPPED | 2585 | `ef26f6e7c5a9e9d3f5781ff0b81e11563553196f9309a48a366cbd95083a66d5` |
+| [_024 SID1 reset 與 SSB 預解碼整板綜合封存覆核](../results/ps_generated_board_synth_024_review_001/QA.json) | PASS_BOARD_SYNTH_NETLIST_REPORTS | 11370 | `5e2bd89d09cf5fdc691933ec1a9f7e82960d88d86275b102e617c180c7c63d96` |
+| [route_026 來源完整的 SID1 clone](../results/ps_generated_board_route_026/SID1_CLONE_CLOSURE.json) | VERIFIED_026_COMPLETE_SID1_SOURCE_CLONE | 3259 | `fe1886ebf6af4b53b7d9c85dd4096aaffe083018260fba9f15d9cb7b2bec5d68` |
+| [route_024 同版基線目標路徑與 46 組時脈 / path group](../results/rx_time_tx_bram_preparation_001/BOARD_024_ROUTE_026_ACCEPTANCE_001/BASELINE.json) | MEASURED_ROUTE_024_TARGET_ACCEPTANCE_BASELINE | 29109 | `8dc3e56e6a593e0d2bdb20bab0216c9116054793909116e07a05905e14acda1c` |
+| [_024 AGC 一拍候選及 64-bit 既有 wrapper XSim](../results/ps_board_024_agc_preg_003/QA.json) | VERIFIED_024_AGC_PREG_CANDIDATE_ONE_CYCLE_REAL_DIVIDER_XSIM | 1707 | `d7ed500e38324657b8d85db5c2a1113009c80ecb19857858fd34a84bf778e6b4` |
+| [_024 AGC DSP 綜合映射封存覆核，STA 待驗](../results/ps_board_024_agc_preg_mapping_review_001/QA.json) | VERIFIED_024_AGC_DSP_SYNTH_MAPPING_STA_INCOMPLETE | 5105 | `d1ab80464b9b93db224abf29d7c397097847c6874a391ef5c0f1ccdb8fee6531` |
+| [route_026 正式整板繞線報表](../results/ps_generated_board_route_026/QA.json) | PASS_BOARD_ROUTE_REPORTS | 50321 | `a7254c3c9943bb5a6d069e34d36391b9ba532ddfa9ae5a4ed32cf1dfb2916650` |
+| [route_024→026 的 115 份生成 IP checkpoint 輸入比對](../results/ps_board_024_route_026_input_delta_001/QA.json) | VERIFIED_026_TWO_CHILD_DCP_DELTAS_WITH_SAME_AGC_RFDC | 3638 | `a60ad9c518e7af5ed6372d2dd73aa0908bde423e748145d55ea8c6114c16638c` |
+| [route_026 SSB 14→10,678 接點的精確 STA](../results/ps_board_024_route_026_exact_timing_001/QA.json) | MEASURED_024_ROUTE_026_EXACT_ADC_PATHS_READ_ONLY | 1222 | `2105a076b0e19a62ac88da9777058229dc8cfad39e9fcad8fed299bc9dedf47f` |
+| [route_024→026 的 46 組時脈路徑與三項目標核對](../results/ps_board_024_route_026_acceptance_001/QA.json) | MEASURED_024_SID1_SSB_TARGETS_AND_BOARD_CLOCK_SCOPE | 64219 | `3b5fdfe1a40492ebfc61809bcc08e0c9fda4db556632778778172a4c7d4233a3` |
+| [route_026 離線整板驗收報告](../results/ps_board_024_route_026_acceptance_001/REPORT.md) | REVIEWED_ROUTE_026_TARGETS_AND_REMAINING_TIMING | 3349 | `5ade3a71bf634186be96c9d4762bdcb92d91c51f14ebf6ccc95df91f10076ded` |
+| [route_026 watchdog bit 4 副本工具與初次覆核收據](../results/ps_board_026_watchdog_bit4_001/RECEIPT.json) | VIVADO_QUERY_SUCCEEDED_ARCHIVED_REVIEW_SCHEMA_MISMATCH | 4161 | `af1856bc430be33d95ceacbdc53ba664ec1357393fb64cc484029c89d696bac9` |
+| [route_026 watchdog bit 4 保存輸出重新覆核](../results/ps_board_026_watchdog_bit4_review_001/QA.json) | VERIFIED_026_WATCHDOG_BIT4_FALL_ONLY_CUT_RETAINS_LIVE_TX_RESET_CHECKS | 7838 | `a8484379e2743805e4a7b9f691dd721c8c0224f2ee7dbc11cf42f9ecdb255f4e` |
+| [route_026 ADC 剩餘接點與 OFDM 邏輯／連線延遲](../results/ps_board_026_adc_residual_001/QA.json) | MEASURED_026_ADC_RESIDUAL_ENDPOINTS_AND_OFDM_DELAY | 5131 | `e9f682d6e61c31860242365061198b06b443d9c0e4ff67a3436de48ef1da57c6` |
+| [route_024／026 ADC 同接點 STA、LDPC 扇出與分布](../results/ps_board_026_adc_reset_physical_001/QA.json) | MEASURED_MATCHED_ADC_TIMING_AND_LDPC_RESET_PLACEMENT | 12373 | `dfc6a7fcd03691ffc2b31d9df3505f2213e6443f41da3b9ad1b906b63bd91926` |
+| [ADC 兩項最差路徑佈局與連線報告](../results/ps_board_026_adc_reset_physical_001/REPORT.md) | REVIEWED_MATCHED_ADC_PHYSICAL_REPORT | 1833 | `98cc679c41a140d7e6a9b71451cddc32e3c20bd6cc12d39b5107706236d39e1e` |
+| [route_027 單一 watchdog bit 4 時序例外設定](../results/rx_time_tx_bram_preparation_001/BOARD_027_WATCHDOG_BIT4_IMPLEMENTATION_001/PLAN.json) | VERIFIED_STATIC_ROUTE_027_SAME_SYNTH_AND_BIT4_ONLY | 305270 | `95789125c047f47b4db81e53d0d8899ffa3b34a87ce4937c5642c63e00682e39` |
+| [route_027 綜合種子與複製來源](../results/ps_generated_board_route_027/IMPLEMENTATION_INPUT.json) | VERIFIED_ROUTE_027_LOCAL_SYNTH_SEED | 663 | `d5e6fd41dfe84896c08392e9c43b0b6408127df5df7a308838358c0a6c528020` |
+| [watchdog arm drop 首次 XSim 啟動錯誤收據](../results/ps_board_027_watchdog_arm_drop_001/RECEIPT.json) | XSim_STARTUP_TCL_EXCEPTION_FIRST_ATTEMPT | 5853 | `9109a98f2098a99de3c5b6b951139257685415e3dad9e9d230a4d5839d89337d` |
+| [route_027 同版 RTL arm drop DAC 停鐘、隔離與 warm reset](../results/ps_board_027_watchdog_arm_drop_002/QA.json) | VERIFIED_ROUTE_027_ARM_DROP_ASYNC_DAC_RESET_BOUNDARY_XSIM | 1826 | `8e56dd5839a48551fb27fb4056acaf3e1cd1fb0eeb01e9b76d739b06737bb1a9` |
+| [route_027 placement 前兩條 DAC reset 時序範圍](../results/ps_generated_board_route_027/WATCHDOG_BIT4_TX_FALL_PATHS_PRE_PLACE.tsv) | VERIFIED_PRE_PLACE_FALL_ONLY_RETAINS_REMOVAL_AND_PEER_RECOVERY | 3229 | `deb2090e59ad0f3a3dcbbeb445d5cfa4e6d26996c4710091273db6299ac05d5c` |
+| [route_027 placement 前 watchdog bit 4 映射真值證據](../results/ps_generated_board_route_027/WATCHDOG_BIT4_TX_FALL_CONE_PRE_PLACE.tsv) | VERIFIED_PRE_PLACE_MONOTONIC_WATCHDOG_BIT4 | 4082 | `629aedadc4b3f56c5e51b7eb6f89eab5e1b1e5aa3ba4b814c903eabb92ec3f96` |
+| [route_027 實際綜合網表及 115 份生成 IP checkpoint](../results/ps_board_route_026_027_input_identity_001/QA.json) | VERIFIED_027_SAME_115_CHILD_DCPS_AND_SINGLE_BIT4_SCOPE | 17752 | `d7a0917b135dbcbdb8bbf757f365372ae99628a403d1179b66e31cc9079e4cfe` |
+| [route_024／026 ADC 兩條同接點 Data nets 與壅塞名單](../results/ps_board_026_adc_congestion_crosscheck_001/QA.json) | MEASURED_024_026_ADC_EXACT_NET_CONGESTION_LIST_HITS | 12884 | `9ae2dd69417ed1a8387c164d33bba489fa419a67890311326cf25a2ffe078a88` |
+| [route_027 正式整板繞線報表](../results/ps_generated_board_route_027/QA.json) | PASS_BOARD_ROUTE_REPORTS | 61662 | `efe647e53089c60934c44d1e24f04f8c7d51d5c7d0b392ff1df9ed4a2198354d` |
+| [route_026／027 scope、時脈群與 CDC 比較](../results/ps_board_route_026_027_timing_comparison_001/QA.json) | MEASURED_ROUTE_027_SCOPE_AND_FULL_BOARD_COMPARISON | 64845 | `780339cf894710584bbcf39bd3344e8df5ed835fca765c1adc7202971183d7c8` |
+| [route_027 整板離線驗收報告](../results/ps_board_route_026_027_timing_comparison_001/REPORT.md) | REVIEWED_ROUTE_027_TARGETS_AND_REMAINING_TIMING | 1871 | `bd46f500a9e3490fc60238c371dc028fc4c49b4042ff7cb91d53ec9794b629cb` |
+| [route_027 armed_reg 原映射與兩種 Q 邊沿的 DAC reset STA](../results/ps_board_027_armed_edge_scope_001/QA.json) | MEASURED_ROUTE_027_ARMED_MAPPED_STORAGE_AND_EDGE_SCOPE | 5616 | `ee16cabb69c052746714e95ea27bae62f1bd9d59820037fe2d8507d88120777b` |
+| [route_027 armed_reg 唯讀副本工具收據](../results/ps_board_027_armed_edge_scope_001/RECEIPT.json) | MEASURED_ROUTE_027_ARMED_MAPPED_STORAGE_AND_EDGE_SCOPE | 4447 | `3509eb20cdfa2d7e604917f137f0fe5adbd876440489bcf2b5a7baa0e6f3a1de` |
+| [DAC 跨域 permit／emergency reset 六案 XSim 與前後 OOC](../results/ps_board_028_dac_permit_release_001/QA.json) | VERIFIED_DAC_PERMIT_AND_EMERGENCY_RELEASE_XSIM_OOC_SCOPE | 19613 | `05a80367f776e2e586a49b263e1a70e1ef7c914e98f7637938916f0deb727afa` |
+| [生成版 TX FIR 一整格比較的固定輸入](../results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_FIR_001/PLAN.json) | BOUND_ROUTE_027_GENERATED_TX_DSP_AND_ARCHIVED_FULL_GRID | 4337075 | `0182315d9ba35c4380edf1945d6698983995332a8b13fc59558fdfd7c0519ea9` |
+| [生成版 FIR 首次 360 秒上限收據](../results/ps_board_028_dac_permit_fir_001/RECEIPT.json) | FIR_SIMULATION_WALL_DEADLINE_WITHOUT_VERDICT | 5841 | `be7057c0bb9dce20fbec5403c7df905290896311e8810792194c10b5b87ef3c0` |
+| [生成版 FIR 全量重放加上進度輸出的固定計畫](../results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_FIR_002/PLAN.json) | BOUND_UNCHANGED_FIR_REPLAY_WITH_EXTENDED_TIMEOUT | 4337624 | `4e73b1cdf8e12883930f1380316eb5d3ab2d13f3d3d9f26fe563fab239aaca5a` |
+| [整板 synth_025 DAC reset 來源掛載](../results/ps_generated_board_synth_025/RTL_MOUNT.json) | VERIFIED_CLONE_DAC_RELEASE_RTL_MOUNT | 1205 | `d6d795b4cf8af91d4cf41643ecae4e75bfba2e70c745d5106e7af55610abf4ee` |
+| [整板 synth_025 TX owner 子綜合終態](../results/ps_generated_board_synth_025/CANDIDATE_TX_OWNER_RUN.tsv) | TX_OWNER_CHILD_SYNTH_COMPLETED | 64 | `3c681456b224041d45df6106181f9388deb0894eca6958d2a5c87f1194742fde` |
+| [synth_025 TX owner 綜合成功與覆核路徑錯誤收據](../results/ps_generated_board_synth_025/RECEIPT.json) | SYNTHESIS_COMPLETE_REVIEW_GENERATED_DIRECTORY_MISMATCH | 5726 | `57f6830d7bdae9e209deade2e1bb7fdd060994ebd42ce018ef9c6343380ea25d` |
+| [synth_025 保存網表完整覆核與 108 筆 DAC 接點](../results/ps_generated_board_synth_025_review_001/QA.json) | PASS_BOARD_SYNTH_NETLIST_REPORTS | 6500 | `f986fe3b3f672dd96af98e10da3eb02d88b0aad381b024eb940db38b373f1332` |
+| [synth_024／025 同時脈設定 DAC CDC 與 52 筆原接點](../results/ps_board_028_dac_cdc_baseline_001/QA.json) | MEASURED_DAC_SYNTH_CDC_MATCHED_CLOCKS_AND_RESET_SCOPE | 4445 | `aedf402c6c114309c835ca066a2745fdb6909ac3155cac3c06f6184df8668188` |
+| [FIR 第二次重放缺後續 CP，原版 triggerOut 差異](../results/ps_board_028_dac_permit_fir_002/RECEIPT.json) | FIR_TEST_WINDOW_MISSING_ARCHIVED_CONTINUATION_TRIGGER | 6065 | `6268262ce471ad4cb6aa41a857167280f0e6d4c4c9e7a4333545dad20894a55f` |
+| [FIR 補齊第二格同窗 8,195 個 CP 的固定重放](../results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_FIR_003/PLAN.json) | BOUND_PAIRED_FIR_FULL_OUTPUT_AND_REAL_CONTINUATION | 5583947 | `86b38bf390aa2fe162adffcaad8df196e2051b198ac3f9d3bb3a06d867e52718` |
+| [生成版 DAC reset 後全量 123,776 筆的原／新版重放](../results/ps_board_028_dac_permit_fir_003/QA.json) | VERIFIED_GENERATED_FIR_FULL_GRID_AFTER_DAC_PERMIT_RELEASE | 1019 | `3542cb4a364af49a1499780c65ec8b4b29645771f6a3039571212f5474652f14` |
+| [DAC reset 候選 XSim、綜合與同時脈 CDC 交接](../results/ps_generated_board_synth_025_review_001/REPORT.md) | REVIEWED_DAC_RESET_OFFLINE_ACCEPTANCE | 2127 | `26c36aa84655d11038c0a3aadf12f2e633193186a5c4c7f402f0046d8f55c7e8` |
+| [route_028 DAC reset 移轉與原 PFS 檢查固定計畫](../results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_IMPLEMENTATION_001/PLAN.json) | VERIFIED_ROUTE_028_OFFLINE_INPUTS_AND_SCOPED_DECK | 200786 | `5fb664c831b5c23ed1c1323ad2faeeb784a249ee617d456fd3449467b214085a` |
+| [route_028 實作 clone 的綜合種子](../results/ps_generated_board_route_028/IMPLEMENTATION_INPUT.json) | VERIFIED_ROUTE_028_CLONE_SYNTH_SEED | 663 | `944ea3435ad621dc7ceccb48fdaa3465902dd940d388c4f1d7b83ce711255864` |
+| [route_028 放置前 108 筆 DAC reset 精確範圍](../results/ps_generated_board_route_028/DAC_RELEASE_PRE_PLACE_SCOPE.tsv) | VERIFIED_ROUTE_028_PRE_PLACE_DAC_SCOPE | 20661 | `17bd4173b68293640881767ccd71e6b954ad1735db57f82ac1fd0ae913fc1514` |
+| [route_028 放置前保留 PFS 檢查 WATCHDOG_BIT_0_PFS_FALL](../results/ps_generated_board_route_028/WATCHDOG_BIT_0_PFS_FALL_PATHS_PRE_PLACE.tsv) | VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE | 3225 | `26739d3106e6d869b9e7c7b81d8db4e287944d14e21fe1199ddb086cdab40eb1` |
+| [route_028 放置前保留 PFS 檢查 WATCHDOG_BIT2_PFS_FALL](../results/ps_generated_board_route_028/WATCHDOG_BIT2_PFS_FALL_PATHS_PRE_PLACE.tsv) | VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE | 3225 | `149a56a433566beb7749541dae6560248ef1cbf4fd57914ecd750866ecdac9d9` |
+| [route_028 放置前保留 PFS 檢查 TX_CTRL_OWNER_PFS_FALL](../results/ps_generated_board_route_028/TX_CTRL_OWNER_PFS_FALL_PATHS_PRE_PLACE.tsv) | VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE | 3117 | `d038a8c228185b79022e4c8f6390c7158e99509f70f5d066978a1df5d1256b58` |
+| [route_028 放置前保留 PFS 檢查 WATCHDOG_BIT3_PFS_FALL](../results/ps_generated_board_route_028/WATCHDOG_BIT3_PFS_FALL_PATHS_PRE_PLACE.tsv) | VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE | 3225 | `0022be2b0a2a47ea97093160dbc633b8fa4bbb1b44cdc6c87c829beae30d7203` |
+| [新版 DAC reset 的完整 TX owner 停鐘重放計畫](../results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_OWNER_STOP_001/PLAN.json) | BOUND_ROUTE_028_BOUNDARY_TO_ARCHIVED_TWO_GRID_STOP | 304176 | `b2c48efb708d7468db74231ea29f16b44606e9f4ca6ea1421f9c39815dd578f4` |
+| [新版 DAC reset 完整雙格 owner 停鐘回歸](../results/ps_board_028_dac_owner_stop_001/QA.json) | VERIFIED_ROUTE_028_BOUNDARY_IN_ARCHIVED_TX_OWNER_STOP | 2867 | `bf7a99bc2221f574db0b758052f51151c64b29569c969692a0cd6e86459c14c4` |
+| [新版 DAC reset TCC1 bank 與 Host epoch 判定](../results/ps_board_028_dac_owner_stop_host_001/QA.json) | VERIFIED_STOP_BANKS_WITH_CURRENT_HOST_DECODER | 2044 | `74580164212dcde82e14bac12aea8c3ffed80ca0982553a42786e316b82a943f` |
+| [route_028 正式整板繞線收據](../results/ps_generated_board_route_028/RECEIPT.json) | PASS_BOARD_ROUTE_REPORTS | 7760 | `d38dc9ad7792658d28b226a35377aac61c18eddd8dc88928d579607e5effcd45` |
+| [route_028 正式整板時序與 108 筆 DAC 接點](../results/ps_generated_board_route_028/QA.json) | VERIFIED_ROUTE_028_REPORTS_SETUP_REMAINS_OPEN | 60501 | `def852609e7dd147b98452bda2f319b514cca7fafe01545f54bdec57ece791b4` |
+| [route_027／028 時序、DAC、PFS 與 CDC 比較](../results/ps_board_route_027_028_review_001/QA.json) | MEASURED_ROUTE_027_028_DAC_AND_FULL_BOARD_COMPARISON | 98245 | `361ef79f6f03b79c02cd3f6fea252c77618f95d6d32e42321783e8cb0efd2974` |
+| [route_028 整板離線驗收報告](../results/ps_board_route_027_028_review_001/REPORT.md) | REVIEWED_ROUTE_028_TARGETS_AND_REMAINING_TIMING | 5067 | `b5b486f9cbff6613926132df88ae490db364910f0b868707286e5cf2f952ede3` |
+| [route_028 bit 1 兩個 CLR 及 64 個 RFDC→AGC 同接點](../results/ps_board_028_watchdog_bit1_pfs_001/QA.json) | MEASURED_ROUTE_028_WATCHDOG_BIT1_MAPPED_STORAGE_AND_EDGE_SCOPE | 7958 | `2635e0abf12aa0e6ed43f1f57c3abc49727fba1921db1aa0748b036ed6448d2e` |
+| [route_028 唯讀副本接點覆核收據](../results/ps_board_028_watchdog_bit1_pfs_001/RECEIPT.json) | MEASURED_ROUTE_028_WATCHDOG_BIT1_MAPPED_STORAGE_AND_EDGE_SCOPE | 4468 | `29eafb7285b8132cab86982b0eb674f635b4f6176976480d3a184181633c2618` |
+| [route_027／028 UDP、ADC→DAC 逐端點與 bit 1 例外範圍](../results/ps_board_route_027_028_clock_regressions_001/QA.json) | MEASURED_027_028_REGRESSION_ENDPOINT_DELTAS_AND_BIT1_SCOPE | 164295 | `b5553d00c0b49af55a6b6a5b46b49f06fd099ca00a0cf2ef5c3a3c06756690de` |
+| [route_028 新增違例分析報告](../results/ps_board_route_027_028_clock_regressions_001/REPORT.md) | REVIEWED_CLOCK_ENDPOINT_REGRESSIONS_AND_BIT1_SCOPE | 2492 | `d9638c1c06674f64f922255f6b9cf1603409d1540d93e2a613baab2f8ff8ce09` |
+| [兩次 Vivado 已結束後的輸出補驗](../results/ps_board_route_027_028_clock_regressions_001/RECEIPT.json) | MEASURED_027_028_REGRESSION_ENDPOINT_DELTAS_AND_BIT1_SCOPE | 3565 | `141d5e83bbdc47c9d070403731c4c15d1ce10c9165ef1215452393590a82701b` |
+| [HWE 同拍 22 案與成對子模組綜合計畫](../results/rx_time_tx_bram_preparation_001/HWE_PACKET_RETIRE_CLEAR_001/PLAN.json) | BOUND_HWE_RETIRE_STORAGE_CANDIDATE | 147309 | `6522a39a3d4d4c4251bea8920b0a035c2e3df5cf4e53411935153035d5b20832` |
+| [HWE 同拍 22 案 XSim 實際終態](../results/ps_hwe_packet_retire_clear_001/simulate/TOOL_RESULT.json) | PASS_HWE_PACKET_RETIRE_CLEAR_EQUIVALENCE_22 | 1452 | `7749459e27d214d5fdb5ca44d7886f033e12007d635381c7049562eef544e0a5` |
+| [HWE 首次 XSim 通過與合成後暫存器假設失敗收據](../results/ps_hwe_packet_retire_clear_001/RECEIPT.json) | XSIM_PASS_SYNTH_POSTCHECK_EXPECTED_768_GOT_760 | 7406 | `351815eeba04b959b9b8bacfdf83632e11c7c382da3aff2e738c92e16ce3a4ed` |
+| [HWE 退役清零成對綜合與 22 案 XSim](../results/ps_hwe_packet_retire_clear_synth_002/QA.json) | MEASURED_HWE_RETIRE_CLEAR_PAIRED_SYNTH_AFTER_STORAGE_CENSUS | 6032 | `16695be80828bb9d7e245e0832250fe13cc2f846717922522cdfe11b9f17b0d1` |
+| [HWE 退役清零候選局部驗收報告](../results/ps_hwe_packet_retire_clear_synth_002/REPORT.md) | REVIEWED_HWE_RETIRE_R_REMOVED_CE_REMAINS | 1754 | `f7ec701c0c894f8cf6122bd3114b698a19009e6d825e274d1f197e5c44f7be13` |
+| [HWE 成對綜合補測正式收據](../results/ps_hwe_packet_retire_clear_synth_002/RECEIPT.json) | MEASURED_HWE_RETIRE_CLEAR_PAIRED_SYNTH_AFTER_STORAGE_CENSUS | 6460 | `93cd03acb7b186bcb21ea78e66dcbb5f2a823394742a634ec5c835d20b8918b0` |
+| [route_027 原始 Vivado 查詢與 Python 路徑錯誤收據](../results/ps_board_027_clock_regression_scope_001/RECEIPT.json) | VIVADO_QUERY_PASS_REVIEW_SCRIPT_RELATIVE_PATH | 4273 | `efcf0ac6dcd3527ffc522de6924aad4ca228038454edee06aa0272213e94ff1d` |
+| [route_028 原始 Vivado 查詢與 Python 路徑錯誤收據](../results/ps_board_028_clock_regression_scope_001/RECEIPT.json) | VIVADO_QUERY_PASS_REVIEW_SCRIPT_RELATIVE_PATH | 4273 | `9f7c94988398c0d00b65c170b19a55ab469e53f0657f81e31b39ccd50e129b83` |
+| [HWE 共用 bank 三版綜合與逐拍量測](../results/ps_hwe_shared_packet_bank_synth_003/QA.json) | MEASURED_HWE_SHARED_BANK_CYCLE_EQUIVALENCE_AND_SYNTH | 20254 | `4ccf6edd76d5f57c836504f624980f6503fa762fe37aee0ab08baf9612bf0baf` |
+| [HWE 共用 bank staging CE Tcl 接點覆核](../results/ps_hwe_shared_packet_bank_synth_003/STAGED_CE_AUDIT.json) | VERIFIED_HWE_STAGED_CE_ACTUAL_TCL_LISTS | 2314 | `678b36e02c62a56963509ba1f05f60ba19f2dc26e514054ce26bc9da5f46255e` |
+| [HWE 共用 bank 離線驗收報告](../results/ps_hwe_shared_packet_bank_synth_003/REPORT.md) | REVIEWED_HWE_SHARED_BANK_FUNCTION_AND_LOCAL_TIMING | 2312 | `8892e5019c509daa64122b375e7823fa9402c2676c2fa1cc2f3bc8541399c1d1` |
+| [HWE 共用 bank 綜合比較正式收據](../results/ps_hwe_shared_packet_bank_synth_003/RECEIPT.json) | MEASURED_HWE_SHARED_BANK_CYCLE_EQUIVALENCE_AND_SYNTH | 8347 | `66a45278e50a7ae3dd4e7e5bb01c61e887236b74368ea8f49b39f9ec0f2ab59a` |
+| [HWE 首次 28 案 XSim 通過、首次綜合名稱覆核失敗](../results/ps_hwe_shared_packet_bank_001/RECEIPT.json) | XSIM_PASS_SYNTH_SCOPE_NAMES_MISSING_PREFIX | 7384 | `2e8dafb8d52e40256c4c1f8c4d091897f0afcd89638416b3e4cfc2e49514327c` |
+| [HWE 第二次綜合保存原版 DCP、staging 索引未匹配](../results/ps_hwe_shared_packet_bank_synth_002/RECEIPT.json) | ORIGINAL_DCP_SAVED_STAGING_NAMES_UNMATCHED | 2942 | `3812a4ba589575d90a5288087ee1f3eb53c598eea99c8984ffcc9eec5a93be29` |
+| [synth_026 唯一 HWE 共用 bank 的 RTL 掛載](../results/ps_generated_board_synth_026/RTL_MOUNT.json) | VERIFIED_HWE_SHARED_BANK_CLONE_MOUNT | 1137 | `723b713235b2543b068eba6fc00507e061c6c4b5517927e84b6f9bb94eff8576` |
+| [synth_026 整板綜合正式收據](../results/ps_generated_board_synth_026/RECEIPT.json) | PASS_BOARD_SYNTH_NETLIST_REPORTS | 5949 | `8d41d816acab59626e646e113a277ca20b40769110316ff8832d40087141f42d` |
+| [synth_026 NET1 實際載入與 114 份其餘子網表核對](../results/ps_generated_board_synth_026/QA.json) | VERIFIED_HWE_ONLY_CHANGE_DAC_SCOPE_RETAINED | 6923 | `cb6c53827caf9c41bd20733bd850403fa63c8d2ad00a428ee8d307606b9632c6` |
+| [route_029 同約束實作計畫](../results/rx_time_tx_bram_preparation_001/BOARD_029_HWE_SHARED_IMPLEMENTATION_001/PLAN.json) | BOUND_ROUTE_029_SAME_CONSTRAINTS_EXTRA_TIMING_REPORTS | 205701 | `179af14ac2949cc67caa68d83271dd4cf5ea1137a8b747e22cfd60298a970bf5` |
+| [route_029 掛載合格綜合種子](../results/ps_generated_board_route_029/IMPLEMENTATION_INPUT.json) | VERIFIED_ROUTE_029_SYNTH_SEED | 663 | `b0b65479f7cbd126a1b4ef710974d3675c9eacdb477cde4fb7cb9d17ce286196` |
+| [同 synth_026 HWE 的封存 NET1/MAC 重放](../results/ps_board_029_shared_hwe_net1_mac_001/QA.json) | VERIFIED_SHARED_HWE_IN_GENERATED_NET1_MAC_FIXTURE | 2872 | `5b392fda253ed31b58847170d3a28e7e05bc61119f4d6d26f740a8bd43246534` |
+| [同版 HWE NET1/MAC 六個程序正式收據](../results/ps_board_029_shared_hwe_net1_mac_001/RECEIPT.json) | VERIFIED_SHARED_HWE_IN_GENERATED_NET1_MAC_FIXTURE | 11045 | `bcb499a088f0fa69269f37c7c9e12f7cd25609630b069f92833cc93bf07eadc6` |
+| [route_029 放置前 DAC 108 筆與 PFS 四組](../results/ps_board_029_pre_place_acceptance_001/QA.json) | VERIFIED_029_PREPLACE_DAC_AND_PFS_SCOPE_WITH_SAME_OVERLAYS | 4540 | `c73eebfb341d4919842461d4a7f8e3f521dbd77e3de2594f8d81c49a92420a42` |
+| [同版 HWE 與封存 FCG1／FFT／MAC 治具綁定](../results/ps_generated_joint_xsim_020/HWE_JOINT_BINDING.json) | VERIFIED_EXACT_SHARED_HWE_AND_FIXED_JOINT_FIXTURE_BINDINGS | 14061 | `1d011fa8956c2abeb736ff965029d2f19563e6af530cc9df5171dfac54b1b519` |
+| [整輪聯測只替換 HWE 的固定計畫](../results/rx_time_tx_bram_preparation_001/BOARD_029_HWE_JOINT_001/PLAN.json) | BOUND_ARCHIVED_BOARD_021_JOINT_WITH_SYNTH_026_HWE | 1008008 | `dc60c1b6ba500dbec1fdacecbf40a7d4e93e0090946073c22b080666faaf9e19` |
+| [HPM1 初次 XPM 在 PS 停鐘已解除的 FAIL](../results/ps_hpm1_startup_cdc_001/RECEIPT.json) | STOPPED_PS_XPM_INIT_RELEASE_MISMATCH | 5666 | `af6f478f066c6e7f19eb1b47a069773574ed291f22265d44c58afef9403b67dc` |
+| [HPM1 INIT0 五案與實際網表輸入錐](../results/ps_hpm1_startup_cdc_002/QA.json) | VERIFIED_HPM1_STARTUP_CDC_CANDIDATE_XSIM_AND_SYNTH | 3437 | `fe2f05cf0ad0a794aa3cf24c6f3512c3cb564a389bc1fd0fa6a108cddcd73266` |
+| [HPM1 原三頁 CSR／PFS 逾時回歸](../results/ps_hpm1_startup_cdc_aperture_001/QA.json) | VERIFIED_HPM1_LOCAL_STARTUP_IN_THREE_PAGE_AND_PFS_FIXTURE | 1645 | `2aaa2f5947ba423cf5e8ad529ade9fb0b61f81bb2cf3b22d909d115459db8e25` |
+| [HPM1 啟動 CDC 獨立驗收](../results/ps_hpm1_startup_cdc_002/REPORT.md) | REVIEWED_HPM1_LOCAL_STARTUP_EVIDENCE | 1699 | `b0b68cfdcc3843c1af0f3341b1828340c1df4cac668d932b4696fea42455cc91` |
+| [route_029 正式整板繞線收據](../results/ps_generated_board_route_029/RECEIPT.json) | PASS_BOARD_ROUTE_REPORTS | 7761 | `c945f515f0b3d53b5be53dd64c3cbc44d49d318654f8fd89651afdee66823b67` |
+| [route_029 44 組時脈、HWE 與 reset 路徑正式比對](../results/ps_board_route_028_029_acceptance_001/QA.json) | MEASURED_028_029_HWE_TARGET_AND_BOARD_TIMING | 162801 | `c1204979beecfbf47144bcea63b18dbbcab66c8b3c599bc04dc4cb219e2b5847` |
+| [route_029 正式整板驗收報告](../results/ps_board_route_028_029_acceptance_001/REPORT.md) | REVIEWED_HWE_GROUP_REMOVED_AND_BOARD_TRADEOFFS | 2800 | `0fad4496ba68698668b6b9660cf5da7da803ddf29ba106299cae436f34a4d32f` |
+| [HPM1 啟動 reset 實際 FDCE INIT0](../results/ps_hpm1_startup_cdc_002/MAPPED_INIT_AUDIT.json) | VERIFIED_HPM1_LOCAL_RELEASE_FDCE_INIT0_AND_ASYNC_REG | 886 | `4d277298ecff108b5d02cedf0a06c10f01c30ae53a94ee16014010f0191ee744` |
+| [route_029 bit 4 RF 與 AGC 原 64 個接點計畫](../results/rx_time_tx_bram_preparation_001/BOARD_029_BIT4_RF_AND_AGC_001/PLAN.json) | BOUND_LOCAL_BIT4_AND_MATCHED_AGC_MATRIX | 147385 | `ee9bf029d53eaae245abe77f4804efdd4f6389dbe709344350da3a8078399d9b` |
+| [route_029 兩個 PFS bit 4 recovery 與 64 個 AGC 同接點](../results/ps_board_029_bit4_rf_scope_001/QA.json) | MEASURED_029_PFS_BIT4_RF_SCOPE_AND_MATCHED_RFDC_AGC | 13116 | `8625530f8baf7961b79829e8f05a94018be6d120e67d623c2f9bccb15478e092` |
+| [route_029 bit 4 鎖定範圍與 AGC 離線報告](../results/ps_board_029_bit4_rf_scope_001/REPORT.md) | REVIEWED_029_BIT4_AND_MATCHED_AGC | 1213 | `d32341726bd6c3db01ece338e170597ad36e4e77c729dec25b2023cbd05cc073` |
+| [route_029 ADC 同域 574 個 PS reset 同源違例](../results/ps_board_029_bit4_rf_scope_001/ADC_RESET_GROUP.json) | MEASURED_029_ADC_RESET_SOURCE_574_ENDPOINTS | 1496 | `fe86a853a9a31a51984363c0d3552f4a2225e1c9f8c6b4a493d3a90caa0a81b5` |
+| [route_029 本機副本接點複查收據](../results/ps_board_029_bit4_rf_scope_001/RECEIPT.json) | MEASURED_029_PFS_BIT4_RF_SCOPE_AND_MATCHED_RFDC_AGC | 4408 | `fcc221f1aea506fd9fe19ce5cddc43ac6a1660a85d853145970e980eaf4fbb68` |
+
+- 2026-11-19 [route_028／029 ADC reset 574 同接點與 PFS 本地 recovery](../results/ps_board_route_028_029_matched_adc_reset_pfs_001/REPORT.md)。RXR 154→493 負 slack，邏輯延遲中位增加 0.201 ns；AGC 0→81，連線延遲中位增加 1.701 ns。PFS 本地 recovery −0.106 ns／removal +0.901 ns。
+- [RXR bank-context CE XSim／OOC](../results/ps_board_029_rxr_context_ce_001/REPORT.md)及[原 generated 子模組比較](../results/ps_board_029_rxr_context_parent_001/REPORT.md)。15 案同拍；同名 CE +0.297 ns，RAMB36 51→72。
+- [PFS RF 冷啟動 guard 的 26 案與 D／CLR 核對](../results/ps_board_029_pfs_rf_clock_guard_001/REPORT.md)。[首次 generated 查詢](../results/ps_board_029_pfs_rf_guard_native_001/RECEIPT.json)有 Tcl 階層定位錯誤，已保存。
+- [PFS 原 generated 子模組 guard→D 與 26 條來源／CLR 組合](../results/ps_board_029_pfs_rf_guard_native_003/REPORT.md)。原 armed→RF CLR 仍計時，不能把 OOC CDC 摘要變化當整板改善。
+- [route_029 HWE 完整兩格聯測](../results/ps_generated_joint_xsim_020/REPORT.md)已 PASS。兩個 97,440 B RX 格、247,552 DAC、57,835 BRAM 與六份 MAC／owner／次序 trace 同封存。
+- [synth_027 單一 PFS guard 的固定綜合計畫](../results/rx_time_tx_bram_preparation_001/BOARD_030_PFS_RF_GUARD_SYNTHESIS_001/PLAN.json)已啟動。綜合與放置前 STA 待終態。
+- [synth_027 單一 PFS guard 綜合結果](../results/ps_generated_board_synth_027/REPORT.md)已通過，只改 PFS 子 DCP，其餘 114 個相同。
+- [PFS 單一候選 opt 後放置前比較計畫](../results/rx_time_tx_bram_preparation_001/BOARD_030_PFS_RF_GUARD_PREPLACE_001/PLAN.json)已啟動。
+- [放置前首次缺 RF recovery 清單收據](../results/ps_board_030_pfs_guard_pre_place_001/RECEIPT.json)已保存，[修正版固定清單計畫](../results/rx_time_tx_bram_preparation_001/BOARD_030_PFS_RF_GUARD_PREPLACE_002/PLAN.json)已重跑。
+- [候選 opt 成功但狀態檢查誤停收據](../results/ps_board_030_pfs_guard_pre_place_002/RECEIPT.json)已保存，[候選 opt DCP 副本唯讀查詢](../results/rx_time_tx_bram_preparation_001/BOARD_030_PFS_RF_GUARD_PREPLACE_003/PLAN.json)沿用已完成基線。
+- [PFS 單一候選整板放置前比較完成](../results/ps_board_030_pfs_guard_pre_place_003/REPORT.md)。guard→D +3.628／−0.058 ns，setup 仍 2,145；Critical CDC 少三個報表列，原相應路徑仍受查核。
+- [PFS 單一候選放置後比較](../results/ps_board_030_pfs_guard_placed_001/REPORT.md)。guard→D hold +0.067 ns，armed→CLR 最差 −3.371 ns。
+- [RD 主線掛入與瀏覽器回歸](../results/rd_mainline_mount_002/REPORT.md)。63 項、兩個合成視窗及 P3／R0 三張封存影像通過。
+- [現行 RXM1 時間來源與 RD 核對](../results/rd_current_rxm1_metadata_001/REPORT.md)。synth_027 的資格線為 0，_020 的 24 個 RXM1 header flags 為 0，兩格 SHA 連到主線 R0 瀏覽器測試。
+- [route_030 PFS 單一候選繞線後實測](../results/ps_generated_board_route_030/REPORT.md)。guard D hold +0.166 ns；ADC 同域 648→819，156 條 UDP reset→SID1 同路徑全數退步。
+- [route_029／030 同起迄點 ADC 與 SID1 路徑](../results/ps_board_route_029_030_matched_adc_sid1_001/REPORT.md)。ADC FFT→RXR 0→654 負裕量，連線延遲中位增加 0.491 ns。SID1 同域 156 條仍違例，退步分散於 reset 後的取消與完成連線。
+- [route_029 SID1 發行／完成條件候選計畫](../results/rx_time_tx_bram_preparation_001/BOARD_029_SID1_ISSUE_COMPLETION_001/PLAN.json)。保留現行 reset，使用原整合治具重放。同拍條件驗算覆蓋 1,024 組布林輸入。
+- [候選首次受限環境 XSim 收據](../results/ps_board_029_sid1_issue_completion_001/RECEIPT.json)記錄模擬啟動 Tcl 例外。[相同 RTL 與治具的主機重試](../results/ps_board_029_sid1_issue_completion_002/REPORT.md)通過 16 個 datagram，12,272 筆選定 trace 逐行一致。
+- [synth_028 單一 SID1 子網表綜合](../results/ps_generated_board_synth_028/QA.json)核對實際載入與生成 RTL 來源，其餘 114 個子 DCP 的 SHA 相同。[route_029 原 opt 查詢](../results/ps_board_029_sid1_opt_001/QA.json)量到原 156 個端點及完整 issue 到 consume 路徑。
+- [候選首次 opt 停止的收據](../results/ps_board_031_sid1_opt_001/RECEIPT.json)記錄 XPR 相對路徑缺少 nominal_reference_clocks.xdc。[修正後計畫](../results/rx_time_tx_bram_preparation_001/BOARD_031_SID1_OPT_001/PLAN_candidate_002.json)使用同一份已封存約束檔。
+- [候選 opt 寫出 DCP 後的外層報告誤停](../results/ps_board_031_sid1_opt_002/RECEIPT.json)。[同 DCP 副本唯讀計畫](../results/rx_time_tx_bram_preparation_001/BOARD_031_SID1_OPT_001/PLAN_candidate_003.json)沿用已生成候選與已完成的基線量測。
+- [route_029 與 SID1 候選放置前配對](../results/ps_board_029_031_sid1_opt_compare_001/REPORT.md)。原 156 條全部少 3 級，裕量中位 +0.687 ns，原本地 recovery／removal 與 31 筆 Critical CDC 接點一致。
+- [SID1 單一候選 ExtraTimingOpt 放置計畫](../results/rx_time_tx_bram_preparation_001/BOARD_031_SID1_PLACED_001/PLAN.json)。比較原 156 條、SID1 reset、64 筆 RFDC→AGC、ADC 違例來源與全板時脈／CDC。
+- [候選 place 完成與基線 Tcl 中止收據](../results/ps_board_031_sid1_placed_001/RECEIPT.json)。補上 `rf_owner_cone::pin` 的來源後，[基線重查計畫](../results/rx_time_tx_bram_preparation_001/BOARD_031_SID1_PLACED_001/PLAN_BASELINE_002.json)沿用已完成的候選 placement 與報表。
+- [隔離的 SID1 跨域 session reset 候選](../results/ps_board_029_sid1_session_release_scope_002/REPORT.md)。4,664 筆逐邊緣、原 16 個 datagram 與局部綜合通過。兩個跨域 CLR 改為首級 D，第一級 setup 仍有 −0.277 ns。
+- [route_029 與 SID1 completion 候選放置配對](../results/ps_board_029_031_sid1_placed_compare_001/REPORT.md)。156 條維持正裕量，邏輯少 3 級，slack 中位 −0.093 ns。整板 setup／recovery 違例 160→50，ADC 73→36，RFDC→AGC 32→35。
+- [route_031 單一 SID1 completion 候選繞線計畫](../results/rx_time_tx_bram_preparation_001/BOARD_031_SID1_ROUTE_001/PLAN.json)。使用同一份 placed DCP 與原 `NoTimingRelaxation` 策略，固定原 156 條及相鄰路徑。
+- [synth_029 單一 SID1 session reset 整板綜合](../results/ps_generated_board_synth_029/QA.json)。114 個其餘子 DCP 的 SHA 一致。獨立於 route_031 的 [放置前同點查詢計畫](../results/rx_time_tx_bram_preparation_001/BOARD_032_SID1_SESSION_RESET_OPT_001/PLAN_candidate.json)維持同一批 XDC。
+- [SID1 session reset 整板 opt 逐點比較](../results/ps_board_029_032_sid1_session_reset_opt_compare_001/REPORT.md)。Critical CDC 31→29，兩個首級 D setup 仍為 −1.083／−0.463 ns。原本地 CLR 有 STA，原 156 條裕量中位少 0.042 ns。
+- [兩條 SID1 同步器首級 D 的資料延遲試驗](../results/ps_board_032_sid1_session_reset_data_bounds_001/REPORT.md)。4.069 ns 要求、兩條裕量 +3.832 ns，另 48 筆探測逐欄相同，本地 hold 仍待實際放置驗收。
+- [route_031 繞線比較與離線工作基線](../results/ps_generated_board_route_031/REPORT.md)。156 條固定 SID1 全轉正，整板 WNS −3.055 ns／TNS −218.474 ns；ADC 同域 648→794、ADC→DAC 40→75。全板時序仍未閉合。
+- [route_031 加單一 session reset 的整合 XSim](../results/ps_board_031_sid1_session_reset_rebase_joined_001/QA.json)。保留基線已用的 completion RTL，16 個 datagram、12,292 行 trace 一致。[綜合計畫](../results/rx_time_tx_bram_preparation_001/BOARD_032_SID1_SESSION_RESET_REBASE_001/PLAN_SYNTH.json)只掛入該 reset 檔。
+- [route_029](../results/rx_time_tx_bram_preparation_001/BOARD_031_MATCHED_ADC_REGRESSION_001/PLAN_029.json) 與 [route_031](../results/rx_time_tx_bram_preparation_001/BOARD_031_MATCHED_ADC_REGRESSION_001/PLAN_031.json) 固定 882 條 ADC／ADC→DAC 同起迄點查詢計畫。對照兩版最差起點清單所見的變化。
+- [882 條固定 ADC 路徑比較](../results/ps_board_029_031_adc_same_path_comparison_001/REPORT.md)。新 75 條 ADC→DAC 邏輯級數相同，連線中位 +1.115 ns；原 40 條同點全轉正。FFTC 和 RXR 序號群每個終點都換 region。
+- [synth_030 單一 session reset 從 route_031 綜合成功](../results/ps_generated_board_synth_030/QA.json)。114 個其他子 DCP 的 SHA 一致，整合回歸已對同一批 completion RTL。
+- [synth_030 同版 opt 與兩條資料延遲重驗計畫](../results/rx_time_tx_bram_preparation_001/BOARD_032_SID1_SESSION_RESET_REBASE_001/PLAN_OPT.json)。用同一份 DCP 量約束前後，逐欄核對其餘 48 筆及原 156 條 setup。
+- [route_031 同版 SID1 session reset opt 驗證](../results/ps_board_031_session_reset_rebased_opt_001/REPORT.md)。兩條首級 D 裕量 +3.832 ns，另 48 筆及 156 條同版報表維持。較 route_031 原 opt，Critical CDC 31→29。
+- [ADC→DAC 最後 25 條 net 的實體位置](../results/ps_board_029_031_adc_same_path_comparison_001/ADC_DAC_GEOMETRY.md)。兩版 752 個 leaf 身分相同，格距中位 67→157，原 75 條最後一段中位 +0.730 ns。[23 個 MUXF8 軟性放置](../results/rx_time_tx_bram_preparation_001/BOARD_031_ADC_DAC_MUX_PLACED_001/PLAN.json)已啟動。
+- [單一 SID1 session reset 的整板放置](../results/ps_board_032_session_reset_placed_001/REPORT.md)。兩首級 D 最差 +3.553 ns，本地同步級間 hold 最差 +0.049 ns，原 156 條全改善。整板 setup／recovery 端點 50→821，保留為放置證據。
+- [23 個 MUXF8 軟性放置實測](../results/ps_board_031_adc_dac_mux_placed_001/REPORT.md)。23 個最終在 X1Y4，75 條逐對裕量中位差 −0.029 ns，整板 setup／recovery 端點 50→2,225。保留原離線基線。
+- [舊 side-info 完成同步器相位掃描](../results/ps_board_031_adc_udp_status_cdc_sim_002/REPORT.md)。4.069 ns 輸入在 6,398 個相位中有 2,330 個漏取，12.800 ns 對照全捕捉。既有整合 fixture 將該輸入固定為 0。[初次隔離收據](../results/ps_board_031_adc_udp_status_cdc_sim_001/RECEIPT.json)保留 XSim 初始化錯誤。
+- [生成版 UDP 碎片化狀態機的 legacy 完成輸入](../results/ps_board_031_legacy_fragment_gate_sim_001/REPORT.md)。使用合成 TLAST 控制相位，漏取時停在 IDLE，捕捉與保持電平各讓兩個 grid 字完成一次。
+- [實際生成 packetizer 與 UDP 碎片化握手](../results/ps_board_032_legacy_tlast_boundary_004/REPORT.md)。12 個單拍全在 ADC 接受、3 個 UDP 漏取。背壓時過早 50.5495 ns 繼續，相鄰兩末拍合併為一次；共同 reset 後完成新 grid。前三次工具與 fixture 修正有獨立收據。
+- [由生成 S02→M00 資料握手產生完成](../results/ps_board_032_legacy_udp_completion_005/REPORT.md)。隔離候選通過 19 個 XSim 案例，12 單拍全結束、背壓等實際接收、相鄰末拍各取一次，S00／S01 四個 terminal 皆不觸發。共同 reset 已驗證。
+- [S02 與碎片化器各自 reset](../results/ps_board_032_legacy_udp_split_reset_001/REPORT.md)。S02 被 reset 時既有半包失去 TLAST，S00 16 拍送出窗 0 握手。單獨碎片化器 reset 保留舊完成並被下一格取用。
+- [SID1 frame FIFO 的未完成封包回退](../results/ps_board_032_legacy_frame_abort_001/REPORT.md)。以 8-beat 隔離 fixture 驗證局部 abort、已提交封包背壓、overflow 與共同 reset。
+- [Sticky fault 首級 D 的獨立時序量測](../results/ps_board_032_sticky_fault_bound_001/REPORT.md)。route_031 副本套一條 datapath-only，首 D −2.585→+3.858 ns，本地 hold +0.066 ns。12 個周邊探測與所有 2,376 條 CDC 接點身分一致。
+- [生成 S02 交界完整封包與完成生命期](../results/ps_board_032_legacy_s02_path_001/REPORT.md)。七種 legacy profile 最大案例 874 words，五種 reset／回饋／異常皆過。874-word M00 尾拍同原點比直通增加 5.6128 µs。OOC opt 2 RAMB36E2／1 RAMB18E2，UDP setup／hold +4.700／+0.060 ns。
+- [實際 Stream Manager、S00、S02 與生成 soft_reset](../results/ps_board_032_s02_stream_manager_owner_001/REPORT.md)。descriptor owner 結束時保留 legacy 完成，取消前的完成使用數為 0。原 16 datagram 的 12,292 行 trace 一致。1.1 Vivado 封裝保留 61 scalar pin 與五介面，新增 side_info_take。
+- [S02 隔離整板 BD 核對](../results/ps_board_033_legacy_s02_bd_review_001/QA.json)。Vivado 生成後逐項核對 S02 及 M00 的六個握手與資料訊號，54 個位址區段一致。ADC 域的 TLAST 送入原參數的跨時脈轉換器。UDP 域完成與 take 接上 Stream Manager 1.1。
+- [S02 整板 BD 原始執行收據](../results/ps_board_033_legacy_s02_bd_004/RECEIPT.json)。Vivado 退出碼為 0。外層稽核因 TX M05 轉換器重新編號而中止，後續用已封存生成結果逐項核對 TX 的接腳、時脈、RTL 與參數。[S02 整板綜合計畫](../results/rx_time_tx_bram_preparation_001/BOARD_033_LEGACY_S02_SYNTH_001/PLAN.json)
+- [synth_031 綜合與實際 S02 子 DCP](../results/ps_board_033_legacy_s02_synth_review_001/QA.json)。Vivado 綜合和報表階段均完成，S02 的 2 顆 RAMB36E2、1 顆 RAMB18E2 及 fault debug net 皆保留。外層審核在預設 100 筆連結訊息上限後缺少 TX M05 的直接讀取紀錄。25 個周邊 DCP 重生成，另 87 個的 SHA 一致。
+- [S02 放置前量測第一次收據](../results/ps_board_033_legacy_s02_opt_001/RECEIPT.json)。隔離專案缺少 XPR 相對位置的時脈 XDC，停在連結前。[補入同 SHA 時脈 XDC 的量測計畫](../results/rx_time_tx_bram_preparation_001/BOARD_033_LEGACY_S02_OPT_002/PLAN.json)逐項綁定 112 個非目標基線子 DCP，保留候選 Stream Manager、S02 轉換器、儲存路徑與重新編號的 TX M05 轉換器。
+- [S02 整板放置前報表](../results/ps_board_033_legacy_s02_opt_reports_001/QA.json)。使用已完成的 opt DCP 副本量測。實際連結核對 112 個基線子 DCP 與 4 個候選子 DCP。與基線同階段相比，整板 setup WNS −1.893 ns，違例端點 2,145→2,144。五組 S02 UDP 接點 setup／hold 探測最差為 +3.392／+0.072 ns。
+- [S02 新 CDC-10 的驅動與本地時序](../results/ps_board_033_s02_reset_observer_001/QA.json)。舊 raw TLAST 的 CDC-10 消失。新 reset observer 的兩個 CLR 由兩個 ADC 域 FF 經 AND LUT 驅動。三段本地 UDP 暫存器路徑均在 STA 範圍，放置前 setup／hold +5.956／−0.055 ns。21 個時脈的定義一致（完整報表含 83 個非空白行），Critical CDC 總數 31，端點明細載於 QA。
+- [分離 S02 reset 來源的隔離 XSim](../results/ps_board_033_s02_reset_split_xsim_001/QA.json)。256 組狀態轉換、32 次 4.069 ns 短脈衝與 cancel 後重啟驗證通過，原 guard 與候選共 4,682 個 UDP 邊緣一致。
+- [分離 S02 reset 的局部綜合與 opt](../results/ps_board_033_s02_reset_split_ooc_001/QA.json)。四個 CLR 由各自 ADC FF 直接驅動，局部 CDC 報表無 CDC-10。八筆本地 setup／hold 探測皆有 STA。下一階段在整板副本確認兩個實際訊號的接線。
+- [分離 S02 reset 的整板 BD 生成與接線核對](../results/ps_board_033_s02_split_reset_bd_003/QA.json)。用獨立 module reference 掛載 fabric reset 與 soft_reset 末級輸出。原 ADC 資料 reset、S02 AXI、M00 完成與位址圖逐項核對。先前的 [module reference 更新中止](../results/ps_board_033_s02_split_reset_bd_001/RECEIPT.json)和[同名重建使用舊腳位](../results/ps_board_033_s02_split_reset_bd_002/RECEIPT.json)均有封存。分離版尚待整板綜合與時序。
+
+- [分離版整板生成的 S02 與 Stream Manager 數位聯測](../results/ps_board_033_s02_split_reset_manager_xsim_002/QA.json)。沿用 BD 生成的 converter、S02 路徑、交換器與 reset，兩案 10/10、8/8 個資料字到達 M00。取消前舊完成使用 0 次，新完成使用 1 次。回饋與重新開放各 17.4055、48.0000 ns。[第一次啟動例外](../results/ps_board_033_s02_split_reset_manager_xsim_001/RECEIPT.json)後從同 SHA 的 XSim 模型執行。
+
+- [分離 S02 的整板綜合與生成接線聯測](../results/ps_board_033_s02_split_reset_synth_review_001/REPORT.md)。117 個子 DCP 各連結一個實例，包含 BD 目錄以外的 FFT converter。板頂腳位一致且黑盒 0。兩組 reset 在綜合時各經一個 LUT1，opt 後的直接驅動與 CDC 另行量測。
+
+- [S02 分離 reset 整板 opt](../results/ps_board_033_s02_split_reset_opt_001/QA.json)。116 個其他子 DCP 固定。四個 CLR 的反相已吸收到 FDCE。原 CDC-10 消失，同一 fabric FF 同步至 PFS 與 S02 的兩支 ADC→UDP 路徑變成 CDC-11，Critical 31→32。44 個時序群與 21 個時脈納入比對。
+- [分離 S02 的七種 profile 與超長 fault 的 AXI 讀回](../results/ps_board_033_s02_split_reset_profiles_002/QA.json)。ADC 與 M00 各比對 3,499 個 side words。1,026 字的超長包在 M00 送出 0 字，overflow 一次，取消後 fault 保留。四次數位 AXI 狀態讀回均為 0x53490000，整體 UDP reset 後正確收回兩字。[初次測試宣告順序錯誤](../results/ps_board_033_s02_split_reset_profiles_001/RECEIPT.json)。
+
+- [共用 PFS 末級的冷啟與暖 reset 數位比較](../results/ps_board_033_s02_shared_fabric_xsim_001/QA.json)。模擬 GSR 的 8 次取樣，直接取末級提早開放 6 拍，加上既有冷啟條件後為 0。暖 reset 4,711 拍一致，含 32 個短脈衝與兩次停鐘。[局部原版與共用版 OOC](../results/ps_board_033_s02_shared_fabric_ooc_001/QA.json)重現兩筆 CDC-11，改為一筆 ADC→UDP CDC-9，本地六條路徑均在 STA 範圍。[同階段完整報告](../results/ps_board_033_s02_split_reset_opt_001/REPORT.md)。
+
+- [共用版整板 BD](../results/ps_board_033_s02_shared_fabric_bd_001/QA.json) 核對 S02 與 PFS 新接點、原 ADC reset、全部 AXI 與 54 個位址區段。PFS 為 0x00B0030000/4K、watchdog 96 拍。[生成接線的七組 profile、兩組完成／reset XSim](../results/ps_board_033_s02_shared_board_xsim_001/QA.json) 在 ADC 與 M00 各比對 3,499 字，超長 1,026 字在 M00 送出 0 字。[synth_033 前置檢查](../results/ps_generated_board_synth_033/RECEIPT.json) 仍要求舊 PFS RTL 檔名，綜合尚未啟動。synth_034 改為逐一核對六個共用 RTL 輸入。
+
+- [共用版整板 synth_034](../results/ps_generated_board_synth_034/QA.json) 共 117 個實際連結，兩個替換實例為 PFS 與 S02，黑盒 0、板頂一致。兩組 CLR 各經 LUT1 通往實際 ADC FF。分離版與共用版在 synthesis 階段都將 PFS 目的端列為 CDC-9；分離版的兩筆 CDC-11 出現在 opt 階段，需同階段比對。[Host 對 S02 fault 的可見性](../results/ps_board_033_s02_shared_board_xsim_001/REPORT.md)。
+
+- [共用 reset 整板 opt](../results/ps_board_033_s02_shared_fabric_opt_001/REPORT.md) 在固定 115 個其他 DCP 後量得目標兩筆 CDC-11 變為單一 CDC-9，全板 Critical 32→30。21 個時脈、44 個時序群，setup WNS/TNS −1.893／−1474.740 ns。SSB 0、+3.095 ns，64 條 RFDC→AGC 0、+0.988 ns。frame reset 本地 recovery／removal +5.708／+0.075 ns，原生 SID1 ADC→UDP recovery −1.328 ns。
+
+- [共用 reset 與 route_031 放置結果](../results/ps_board_033_s02_shared_fabric_placed_001/REPORT.md)。六條本地 setup／hold 最差 +4.838／+0.078 ns。整板 setup 違例 50→1,005，ADC 36→770，RFDC→AGC 35→64。735 個新增 ADC 違例的 666 個來自同一 reset FF。保留 placed DCP 並逐對查兩份封存 DCP。
+
+- [666 對 ADC reset→RXR 放置時序](../results/ps_board_033_shared_adc_reset_diag_001/REPORT.md)。基線 0、新版 666 個違例。同一對的 slack 差中位 −0.281 ns、邏輯 +0.011 ns、估計資料連線 +0.124 ns、skew −0.125 ns。兩版 424 個直接 leaf load 的名稱完全相同。兩版各 666/666 對有完整報告。
+
+- [同版 ADC 和 FFT fault 通過指定交界的 STA](../results/ps_board_033_shared_adc_fft_fault_scope_001/REPORT.md)。經 SSB input_fault 的 reset 路徑 650/666 超時，FFT counter 直達相同端點最差 +0.102 ns。ADC 時間資格接常數 0，FFT 時間 context 的來源與編譯 DCP 已核對。
+- [保留預解碼的單一 reset 候選](../results/ps_board_033_predecode_reset_cofactor_001/REPORT.md)。8/15,474 字幀各比較 4,182／66,046 次。局部 opt 的 reset→input_fault 縮短 0.451 ns，FFT→write-tag fault 增加 0.210 ns，SSB counter 兩版同為 +3.256 ns。
+
+- [整板工程原生 SSB 子 synthesis](../results/ps_board_033_predecode_reset_child_001/QA.json)。Vivado 實際讀取三份候選 RTL 與原 context queue，其他 116 個子 DCP 的 SHA-256 維持一致。
+
+- [單一 SSB reset 整板 opt](../results/ps_board_033_predecode_reset_board_opt_001/REPORT.md)。同 666 對 reset 中位 +0.441 ns、FFT 中位 −0.039 ns。Setup 2,144→1,943 個端點，44 個時序群只變動 ADC 同域 setup，Critical CDC 的 30 個接點相同。
+
+- [單一 SSB reset 整板放置](../results/ps_board_033_predecode_reset_placed_001/REPORT.md)。目標 reset 違例 650→645、FFT 0→6，全板 setup 1,005→2,153。SSB counter 0、+3.170 ns，FCG1 release 成為 1,347 個 ADC 端點的最差起點。
+
+- [FCG1 release 的 1,347 對與放置資源比較](../results/ps_board_033_predecode_fcg_release_diag_001/REPORT.md)。同一對的估計連線、邏輯、skew 中位變化 +0.566／−0.027／−0.082 ns。原生 FCG1 網表與 12 個直接負載相同，最差分支改經 observed_window_source。
+
+- [FCG1 固定兩個 FFT 分支的 1,347 對時序](../results/ps_board_033_fcg_window_branch_001/REPORT.md)。window 分支最差 +0.501→−0.221 ns，core +0.212→+0.032 ns；本版 1,347 個最差皆經 window→source_faults[28]。
+
+- [Window-source 兩顆 LUT 的 12 個輸入](../results/ps_board_033_fcg_window_inputs_001/REPORT.md)。48 個整板／固定端點 setup、hold 查詢。第一顆六個輸入均負，第二顆僅與第一顆相接的 I5 為負。
+
+- [單 LUT 查詢標籤修正](../results/rx_time_tx_bram_preparation_001/BOARD_033_WINDOW_LUT_LOCAL_PLACE_002/CORRECTION.diff)。[首次執行](../results/ps_board_033_window_lut_local_place_001/RECEIPT.json)在移動前停止，修正版已在新目錄啟動。
+
+- [空 BEL 查詢修正](../results/rx_time_tx_bram_preparation_001/BOARD_033_WINDOW_LUT_LOCAL_PLACE_003/CORRECTION.diff)。[第二次執行](../results/ps_board_033_window_lut_local_place_002/RECEIPT.json)的 8,082 筆基準逐 byte 吻合，裝置佔用屬性回傳空值，移動尚未執行。
+
+- [站內 C_O 佔用衝突](../results/ps_board_033_window_lut_local_place_003/trial/stderr)。303,650 個 primitive 的完整位置清冊中，幾何範圍內有 14 個全空座標。[以全空 site 試驗](../results/rx_time_tx_bram_preparation_001/BOARD_033_WINDOW_LUT_LOCAL_PLACE_004/CORRECTION.diff)。
+
+- [單顆 window LUT 的移位與逐點量測](../results/ps_board_033_window_lut_local_place_004/work/MOVE.tsv)。FCG1 1,347 個端點全轉正。整板報告因 DAC 查詢缺共用函式中止，[新結果目錄](../results/ps_board_033_window_lut_local_place_report_001/INPUT.json)從該次已保存的 DCP 補報。
+
+- [單 LUT 整板結果及端點配對](../results/ps_board_033_window_lut_local_place_report_001/REPORT.md)。FCG1 的 1,347 條固定路徑全轉正，但全部端點仍由 ADC reset 違例，另增加 420 個。[兩版固定 1,767 個端點的分支查詢](../results/ps_board_033_window_valid_reset_paths_001/INPUT.json)已啟動。
+
+- [1,767 條 reset 路徑的競爭分支](../results/ps_board_033_window_valid_reset_paths_001/REPORT.md)。固定 SSB 分支的各端點前後裕量相同。valid 分支最差 −0.143→−0.549 ns，主因為 valid→I1 連線 0.071→0.710 ns。[共同下游的唯讀負載觀測](../results/ps_board_033_window_output_loads_001/INPUT.json)已在原放置啟動。
+
+- [原位 window 的 43 個輸出負載](../results/ps_board_033_window_output_loads_001/REPORT.md)。5 個負 setup 穿過 FFT fault，另 38 個最少 +1.005 ns。五條最差路徑最後六段同名 RXR 資料連線合計 1.303 ns，全部 43 個 hold 皆為正。
+
+- [現版 RXR 原生 bank CE 子綜合](../results/ps_board_033_rxr_context_ce_child_001/QA.json)。原 RXR DCP SHA 與 route_029 相同，17 個已編譯 RTL 僅換 producer。[本版 SSB 與 RXR 的兩格聯測](../results/ps_generated_joint_xsim_021/INPUT.json)已啟動。
+
+- [兩格聯測 _021 展開中止](../results/ps_generated_joint_xsim_021/REPORT.md)。舊除錯觀測名稱已定位；[_022 來源與模組綁定](../results/ps_generated_joint_xsim_022/RXR_SSB_BINDING.json) 通過，已進入資料模擬。[RXR 原生子綜合與同拍契約](../results/ps_board_033_rxr_context_ce_child_001/REPORT.md)。[整板單一 RXR 替換及固定路徑比較](../results/ps_board_033_rxr_context_ce_board_opt_001/INPUT.json)。
+
+- [RXR 原生 17 個來源的 SOF／fault／TLAST 比對](../results/ps_board_033_rxr_fault_sof_001/REPORT.md)。七種注入在原版和候選同值，兩格各寫入 12,180 words、兩次 commit；末拍 fault 只寫 12,179、commit 0。整板 opt 日誌 117 個實載子 DCP 已核對，僅 RXR 雜湊不同。
+
+- [單一 RXR bank CE 的固定整板 opt](../results/ps_board_033_rxr_context_ce_board_opt_001/REPORT.md)。其餘 116 個子 DCP 同 SHA；FCG1 206→527、FFT 194→527 個違例，指定 bank CE 多一級，整板 setup 1,943→2,019。RXR RAMB36 均 51，候選停在 opt。
+
+- [生成 SID1 IP 與九個原生 RTL 的封包回歸](../results/ps_board_033_sid1_reset_native_joined_001/REPORT.md)。16 個 datagram、12,292 筆 trace 和結束時間相同，tagged credits 2、legacy 0。[共用 reset 與 SSB 基線的單一 SID1 整板比較](../results/ps_board_033_sid1_reset_ssb_opt_001/INPUT.json)。
+
+- [SID1 遠端 reset 與現版 SSB 的整板 opt](../results/ps_board_033_sid1_reset_ssb_opt_review_001/REPORT.md)。實載 116 個其他子 DCP 不變，Critical CDC 30→28，兩首級 D +3.832 ns，八個本地 CLR 最差 +3.433／+0.041 ns；同步級間 hold −0.055 ns。[原工具收據的字串誤判](../results/ps_board_033_sid1_reset_ssb_opt_001/RECEIPT.json) 已獨立核對。
+
+- [SID1 遠端 reset／現版 SSB 的整板放置](../results/ps_board_033_sid1_reset_ssb_placed_001/REPORT.md)
+- [ADC packetizer→SID1 UDP 的停鐘與錯誤握手](../results/ps_board_033_sid1_packetizer_fault_003/REPORT.md)
+
+- [現版 SID1、SSB、原 RXR 的整板繞線與各時脈域](../results/ps_board_033_sid1_reset_ssb_routed_001/REPORT.md)
+
+- [packetizer sticky fault 的首級與本地同步級](../results/ps_board_033_routed_packetizer_fault_bound_001/REPORT.md)
+
+- [watchdog bit 5 邊緣與 PFS RF 本地 reset](../results/ps_board_033_routed_watchdog_bit5_pfs_001/REPORT.md)
+
+- [同一 SSB TLAST 與 940 個 ADC 終點的三版對照](../results/ps_board_033_tlast_routed_scope_001/REPORT.md)
+
+- [替代 RXR 的原 XSim trace 與兩格獨立驗收](../results/ps_generated_joint_xsim_022_report_review_001/REPORT.md)
+
+- [SSB lane skew 的同拍行為與 OOC 時序](../results/ps_board_033_tlast_ssb_skew_ooc_001/REPORT.md)
+
+- [14 個代表端點的 SSB、FFT、RXR 分段與實際雙 lane 同源接線](../results/ps_board_033_tlast_segments_001/REPORT.md)
+
+- [FFT 同拍 association fault 的八份原生來源、四態行為與 OOC 時序](../results/ps_board_033_fft_fault28_ooc_003/REPORT.md)
+
+- [在 940 個正式 routed 終點辨識到 932 個替代 SSB 起點](../results/ps_board_033_tlast_alternatives_001/REPORT.md)
+
+- [SSB 共用 fault 段及兩個獨立 OFDM 違例](../results/ps_board_033_fft_shared_alternatives_001/REPORT.md)
+
+- [單 LUT 的 FFT 快路徑、四態 XSim 與其他起點取捨](../results/ps_board_033_fft_fault28_lut_ooc_001/REPORT.md)
+
+- [FFT 原生子 DCP 與八份編譯來源](../results/ps_board_033_fft_fault28_native_001/REPORT.md)
+
+- [單一 FFT 上板級 opt：指定路徑修好，ADC 違例增加 201](../results/ps_board_033_fft_fault28_board_opt_001/REPORT.md)
+
+- [所選 RXR／SSB 的兩格數位 FCG1、FFT、MAC 聯測](../results/ps_generated_joint_xsim_023/REPORT.md)
+
+- [已繞線 SID1／SSB 基準、FFT 候選決策與兩格數位驗收](RX_SID1_SSB_BOARD_TIMING.md)
+
+- [OFDM window 與兩個獨立 counter 的 940 點同版對照](../results/ps_board_033_fft_window_scope_review_001/REPORT.md)
+
+- [FFT 同拍雙輸入分類、期限替換與 OOC 各路徑](../results/ps_board_033_fft_window_ooc_001/REPORT.md)
+
+- [雙輸入 FFT 原生子 DCP 與實際編譯來源](../results/ps_board_033_fft_window_native_001/QA.json)
+
+- [保存的兩格資料在三版 FFT 邊界及 64 位元計數到頂案例](../results/ps_board_033_fft_archived_grid_001/REPORT.md)
+
+- [雙輸入 FFT 固定整板 opt 的 117 份實際連結與各時脈](../results/ps_board_033_fft_window_board_opt_001/QA.json)
+
+- [三版 FFT 同 940 端點、邏輯、連線與扇出](../results/ps_board_033_fft_window_board_review_001/REPORT.md)
+
+- [聯合 XSim 第一次庫名稱核對，未進入模擬](../results/ps_generated_joint_xsim_024/RECEIPT.json)
+
+- [雙輸入 FFT 同條件 placement、固定 940 點與 64 個 RFDC 端點](../results/ps_board_033_fft_window_placed_001/REPORT.md)
+
+- [RFDC 固定 64 點的 DSP 位置與第一段資料連線](../results/ps_board_033_fft_window_rfdc_placed_001/REPORT.md)
+
+- [雙輸入 FFT 整板實際繞線與各時脈／接點](../results/ps_board_033_fft_window_routed_001/REPORT.md)
+
+- [同一批 940 點在 opt、placed、routed 的雙版核對](../results/ps_board_033_fft_window_transition_001/REPORT.md)
+
+- [實際繞線後 64 個 RFDC 端點、DSP 位置及資料延遲](../results/ps_board_033_fft_window_rfdc_routed_001/REPORT.md)
+
+- [同一批 ADC→DAC、OFDM 起迄腳在六份整板網表的比較](../results/ps_board_033_fft_window_cross_001/REPORT.md)
+
+- [原生 ADC combiner、DAC controlled buffer 及 FIFO 寫入接線](../results/ps_board_033_fft_window_cross_boundary_003/REPORT.md)
+
+- [原生 RX combiner 與 controlled buffer 的滿載、TLAST 與重置](../results/ps_board_033_rx_buffer_native_review_001/REPORT.md)
+
+- [固定整板原生 FFT 八份 RTL 的 FCG1／FFT／RXR／SSB／TX／MAC 兩格數位聯測](../results/ps_generated_joint_xsim_025/REPORT.md)
+
+- [兩份 routed DCP 的 combiner／FIFO 寫入閘全部負載與 256 個共用違例終點](../results/ps_board_033_rx_buffer_placement_scope_001/REPORT.md)
+
+- [單顆 combiner LUT 與原位置重繞的整板比較](../results/ps_board_033_rx_valid_local_review_001/REPORT.md)
+
+- [固定 256 個 BRAM 腳的 decoder 5／0 起點切換](../results/ps_board_033_rx_valid_source_change_001/REPORT.md)
+
+- [三份衍生 routed DCP 的 42 筆 decoder／BRAM 與本地 reset／寫入允許固定 min／max 路徑](../results/ps_board_033_rx_valid_fixed_pins_001/REPORT.md)
+
+- [本地寫入允許 hold 修正與整板 43 個時序組別](../results/ps_board_033_rx_wr_en_hold_001/REPORT.md)
+
+- [64 個 BRAM site 的 512 條兩來源路徑](../results/ps_board_033_rx_bram_suffix_001/REPORT.md)
+
+- [八份原生 FFT RTL 聯測輸出的 Host CRC 與 JPEG](../results/ps_generated_joint_xsim_025_decode_001/REPORT.md)
+
+- [兩格原生 FFT 聯測各 580 個 DMRS 與同批 JPEG](../results/ps_generated_joint_xsim_025_cfr_001/REPORT.md)
+
+- [Vivado 4-265 與扇出 66 的實際負載清單](../results/ps_board_033_rx_we_fanout_001/physical/stderr)
+
+- [32／34 寫入允許分流的單一未繞通實體連線](../results/ps_board_033_rx_we_fanout_002/physical/stdout)
+
+- [30／36 分流 ECO 已完成繞線，Tcl 收尾報告中斷](../results/ps_board_033_rx_we_fanout_003/RECEIPT.json)
+
+- [30／36 分流的繞線 DCP 唯讀回查與 66 負載真值核對](../results/ps_board_033_rx_we_fanout_readback_001/REPORT.md)
+
+- [兩版 512 條 BRAM 路徑與 43 組整板時序比較](../results/ps_board_033_rx_we_partition_review_001/REPORT.md)
+
+- [兩版衍生 DCP 的相同 RX／PS reset 與 watchdog 固定腳](../results/ps_board_033_rx_udp_fixed_001/REPORT.md)
+
+- [BRAM 分流限定 34 腳繞線與整板驗收](../results/ps_board_033_rx_we_pin_route_001/REPORT.md)
+
+- [三版 BRAM 路徑比較工具的相對路徑啟動失敗](../results/ps_board_033_rx_we_route_contrast_001/RECEIPT.json)
+
+- [三版 512 條 BRAM 同腳配對、逐段延遲與 reset 欄位核對](../results/ps_board_033_rx_we_route_contrast_002/REPORT.md)
+
+- [三份已繞線設計的 24 條 decoder／combiner 固定 setup 與 hold](../results/ps_board_033_rx_combiner_branch_001/REPORT.md)
+
+- [只重繞 RX reset 單負載線的 235 個 setup、DAC hold 與全板對照](../results/ps_board_033_rx_merge_route_001/REPORT.md)
+
+- [RX reset 單腳延遲範圍同時通過 UDP setup 與 DAC hold](../results/ps_board_033_rx_merge_bounds_001/REPORT.md)
+
+- [PS reset 固定路徑重現 171 筆，首次腳位鎖定在繞線前中止](../results/ps_board_033_ps_merge_branch_001/REPORT.md)
+
+- [PS reset 單負載繞線後 UDP 同域零 setup 違例，整板 352／0](../results/ps_board_033_ps_merge_branch_002/REPORT.md)
+
+- [Watchdog bits 5、6 映射及兩個 RF CLR 的 recovery 與 removal](../results/ps_board_033_watchdog_windows_001/REPORT.md)
+
+- [四版 43 個時序組別完整身分與固定 RFDC 延遲分解](../results/ps_board_033_routed_targets_001/REPORT.md)
+
+- [同版 watchdog bits 6、5 的限定 recovery 對整板影響](../results/ps_board_033_watchdog_recovery_scope_001/REPORT.md)
+
+- [UDP 位址與 gateway 全部 64 個整板違例及 256 個固定檢查](../results/ps_board_033_udp_address_cdc_002/REPORT.md)
+
+- [UDP 設定跨域生效、ARP 下一跳與六個 XGMII 封包](../results/ps_board_033_udp_address_packets_002/REPORT.md)
+
+- [UDP 兩個設定字的全部 64 個位元偏斜與原時序檢查](../results/ps_board_033_udp_word_skew_002/REPORT.md)
+
+- [RFDC 至 DSP 單腳重繞後的 347／0 整板時序](../results/ps_board_033_rfdc_agc_branch_002/REPORT.md)
+- [AGC 的 16 個成對裕量、逐筆 CDC 與四份 XDC](../results/ps_board_033_rfdc_agc_comparison_002/REPORT.md)
+
+- [UDP gateway 更新與已在途 ARP 的 5 個封包案例](../results/ps_board_033_udp_arp_overlap_001/REPORT.md)
+
+- [DSP P[22] 固定路徑與 1 至 215 ps 單腳重繞的整板結果](../results/ps_board_033_agc_output_002/REPORT.md)
+
+- [UDP 位址候選在 AXI 背壓、逐 byte 更新及 warm reset 的順序](../results/ps_board_033_udp_word_axi_001/REPORT.md)
+- [UDP 整字候選在 ARP 發布邊緣前後的六個封包案例](../results/ps_board_033_udp_coherent_packets_001/REPORT.md)
+
+- [含 GT 的 UDP 子 DCP 與兩個 32 位元握手網表](../results/ps_board_033_udp_coherent_ooc_002/REPORT.md)
+
+- [UDP 模式 0／1 的 64 筆寫入、68 筆讀回與原始模擬](../results/ps_board_033_udp_legacy_modes_review_001/REPORT.md)
+- [較早 SID1 快照的 UDP 連結](../results/ps_board_033_udp_coherent_opt_001/REPORT.md) · [補齊其 pre-place 約束](../results/ps_board_033_udp_coherent_opt_scope_001/REPORT.md)
+- [347／0 對應的雙輸入 FFT 頂層、117 個子 DCP 與 UDP 佈局前 STA](../results/ps_board_033_udp_coherent_opt_002/REPORT.md)
+- [同版兩格聯測首次編譯與受限環境啟動記錄](../results/ps_generated_joint_xsim_026/RECEIPT.json)
+- [BRAM 原有 66 個負載與預設增量門檻](../results/ps_board_033_udp_coherent_reuse_001/physical/stdout) · [明確指定 347／0 參考的 Vivado 匹配表](../results/ps_board_033_udp_coherent_reuse_002/work/REUSE.rpt)
+- [完整繞線 347→191、hold／pulse 0 與實際 UDP bus skew](../results/ps_board_033_udp_coherent_impl_001/REPORT.md) · [43 個時脈組](../results/ps_board_033_udp_coherent_impl_001/ROUTED_GROUPS.json)
+
+BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 Tcl 語法的實際失敗；成功版 _005 的圖拓撲與 HWH 一致。_023 子跑仍見舊 ILA XDC 對未實例化 debug module 的警告，_022 既存同款。route_023 之 PASS 是完整報表已產出；正式 timing FAIL。
+
+### 2026-11-20 原生 UDP 同批解碼、RF CLR 與整板資料路徑
+
+[本輪審查索引](RX_BOARD_TIMING_REVIEW.md) · [027 兩格聯測](../results/ps_generated_joint_xsim_027/RECEIPT.json) · [同批 CRC／JPEG](../results/ps_generated_joint_xsim_027_decode_001/REPORT.md) · [完整 CDC 與約束差異](../results/ps_board_033_191_acceptance_001/QA.json) · [30 個 RF 來源](../results/ps_board_033_191_rf_model_001/QA.json) · [8 項暫時 recovery 範圍](../results/ps_board_033_191_rf_scope_001/QA.json) · [兩版固定實體對](../results/ps_board_033_191_fixed_physical_001/QA.json) · [DAC post-place 分流](../results/ps_board_033_191_dac_postplace_001/QA.json) · [AGC 聯合重繞](../results/ps_board_033_191_agc_three_001/QA.json)
+
+[184 個實際端點](../results/ps_board_033_191_agc_three_001_census_001/QA.json) · [DAC 分流退步所在群組](../results/ps_board_033_route_comparison_001/udp_dac/GROUPS.tsv) · [格首候選的 16 案與獨立網表](../results/ps_board_033_grid_head_001/QA.json)
+
+[RF 重新連結與正式整板](../results/ps_board_033_rf_terminal_clean_001/QA.json) · [189 端點與物理停止路徑](../results/ps_board_033_rf_terminal_clean_001_census_001/QA.json) · [實際 owner epoch 與部分格／已發布格](../results/ps_board_033_rf_epoch_002/QA.json) · [SDF 停止路徑與脈寬](../results/ps_board_033_rf_terminal_sdf_001/QA.json) · [例外重排與既有優先關係](../results/ps_board_033_rf_constraint_review_001/QA.json) · [1036 腳 TX 原生候選](../results/ps_board_033_grid_native_review_001/QA.json)
+
+[同版 RF／AGC 182／0／0](../results/ps_board_033_rf_agc_joint_001/QA.json) · [可攜審查包與 SHA](../results/ps_board_033_routed_review_pack_001/QA.json) · [只替換 TX 子 DCP 的後續整板方案](../results/rx_time_tx_bram_preparation_001/BOARD_033_GRID_OWNER_BOARD_001/PLAN.json)
+
+### 2026-11-20 TX 格首整板與 ADC fault 的獨立 reset
+
+[117 個子 DCP、83 個正式負端點](../results/ps_board_033_grid_owner_board_001/QA.json) · [83 個端點與 108 腳配對](../results/ps_board_033_grid_route_review_001/QA.json) · [原 027 兩格真實 TX owner 對照](../results/ps_board_033_grid_owner_trace_001/QA.json) · [格首與 RF 停鐘 epoch](../results/ps_board_033_grid_rf_epoch_001/QA.json) · [ADC／UDP 獨立 reset](../results/ps_board_033_packet_fault_reset_split_001/QA.json)
+
+[選用 83 版的 AGC 三網 PIP、六個 A[13] 端點](../results/ps_board_033_grid_agc_compare_001/QA.json) · [ADC fault 首級 4.069 ns 的獨立試套](../results/ps_board_033_packet_fault_model_001/QA.json) · [最終審查包](../results/ps_board_033_routed_review_pack_002/HELIX_BOARD_TIMING_REVIEW.zip)
+
+### 2026-11-20 原生 ARM 整板與 ADC 資料路徑
+
+[32 案 ARM／reset 對照](../results/ps_board_083_arm_fields_003/QA.json) · [ARM、END、snapshot 與同批 027](../results/ps_board_083_arm_trace_002/QA.json) · [原生 TX 子 DCP 108 腳](../results/ps_board_083_arm_native_001/QA.json)
+
+[四個 RX 負載 71／0／0](../results/ps_board_083_rx_branches_001/QA.json) · [兩個 AGC 負載 80／0／0](../results/ps_board_083_agc_a13_002/QA.json) · [合併版 68／0／0 全部端點](../results/ps_board_083_joint_review_001/QA.json) · [ARM 版 237／0／0 與擁塞網路](../results/ps_board_083_arm_board_review_001/QA.json)
+
+[stream manager 兩來源到真實 FIFO reset](../results/ps_board_083_stream_reset_002/QA.json) · [AGC 的 OOC routed DSP 捕捉覆蓋](../results/ps_board_083_agc_dsp_routed_001/QA.json) · [最新選版與審查包](../results/ps_board_083_timing_decision_001/QA.json)
+
+### 2026-11-20 序號上限與停鐘後新描述器
+
+[原生三版完整繞線、110 份展開時脈與審查包](../results/ps_board_068_sequence_decision_001/QA.json) · [END／首字同拍的三個 mounted 案例](../results/ps_board_068_end_phase_003/QA.json) · [原 stream manager 的格身分反例](../results/ps_board_068_stream_descriptor_002/QA.json) · [修正後合成網表十二案](../results/ps_board_068_stream_mapped_001/QA.json) · [027 兩格實寫、讀回及 SHA](../results/ps_board_068_stream_grid_002/QA.json) · [獨立 117 子件整板 opt](../results/ps_board_068_stream_opt_001/QA.json)
+
+### 2026-11-20 TX 交易與 stream manager 本地解除
+
+[四個 routed 版本、逐腳差異與可攜審查包](../results/ps_board_068_transaction_portfolio_001/README.md) · [TX 其他 11 個來源的時序](../results/ps_board_164_profile_cone_002/QA.json) · [本地 guard 的 16 個再次 reset 案](../results/ps_board_068_stream_guard_retrigger_002/QA.json) · [五個實際 CLR 與 16,384 組映射核對](../results/ps_board_068_stream_guard_routed_proof_001/QA.json)
+
+### 2026-11-21 TX 寫入、311 停鐘與同源 BRAM 支路
+
+[局部聯合驗收與封存包](../results/ps_board_068_bank_joint_review_001/QA.json) · [兩格逐字、舊 epoch 與真實 TX FIFO／bank](../results/ps_board_068_bank_joint_boundary_005/QA.json) · [滿載退休與 END／故障同拍](../results/ps_board_068_bank_joint_coincidence_001/QA.json) · [12 個來源與 121 個 routed BRAM 腳](../results/ps_board_068_bank_joint_pair_001/QA.json) · [同腳分支](../results/ps_board_068_bank_joint_branch_001/QA.json)
+
+### 2026-11-21 RXR 回覆暫存器與 PFS 停止繞線
+
+[Quiet 整板 107](../results/ps_board_012_76_rxr_quiet_start_compare_routed_001/QA.json) · [本版延遲的 12 案復鐘取消](../results/ps_board_012_76_rxr_quiet_start_compare_routed_cancel_phase_001/QA.json) · [回覆暫存器七案](../results/ps_board_012_107_rxr_reply_bank_draft_xsim_001/QA.json) · [原生 max/min](../results/ps_board_012_107_rxr_reply_bank_draft_nominal_001/QA.json) · [同批 027 掛載](../results/ps_board_012_107_rxr_reply_bank_draft_mount_001/QA.json)
+
+[PFS 正式 routed 37](../results/ps_board_012_38_pfs_udp_terminal_routed_001/QA.json) · [37 個違例逐腳分群](../results/ps_board_012_38_pfs_udp_terminal_routed_001/REMAINING.json) · [雙角 SDF 與保留來源](../results/ps_board_012_38_pfs_udp_terminal_routed_001/APERTURE_DELTA.json) · [兩個 PRE 與 64 個 AGC 腳](../results/ps_board_012_38_pfs_udp_terminal_routed_followup_001/QA.json)
+
+[回覆暫存器 117 子件整板 post-opt 補驗](../results/ps_board_012_107_rxr_reply_bank_draft_board_opt_readback_001/QA.json) · [原 Vivado 執行及彙整失敗收據](../results/ps_board_012_107_rxr_reply_bank_draft_board_opt_001/RECEIPT.json)
+
+[兩個 PFS PRE 完整扇入與 400 邊緣](../results/ps_board_012_37_pfs_surviving_pre_census_001/QA.json) · [只限縮 CTRL 兩條下降邊緣](../results/ps_board_012_37_pfs_surviving_pre_scope_trial_001/QA.json) · [PRE-only 20 案 XSim](../results/ps_board_012_37_pfs_surviving_pre_xsim_001/QA.json) · [原生補驗](../results/ps_board_012_37_pfs_surviving_pre_native_readback_001/QA.json) · [同批 027 真實交易](../results/ps_board_012_37_pfs_surviving_pre_session_001/QA.json)
+
+[PFS PRE-only 整板啟動 8 ns 邊界](../results/ps_board_012_37_pfs_surviving_pre_board_opt_001/RECEIPT.json) · [AGC 兩版各 30 筆同路徑配對](../results/ps_board_012_37_agc_branch_pair_003/QA.json)
+
+[RXR 68 個回覆 CE、68 個 D 及同 donor placed 驗收](../results/ps_board_012_107_rxr_reply_bank_draft_placed_001/QA.json)
+
+[RXR routed 46](../results/ps_board_012_107_rxr_reply_bank_draft_routed_001/QA.json) · [剩餘 11 個新增端點分群](../results/ps_board_012_107_rxr_reply_bank_draft_routed_001/REMAINING.json) · [本版 12 案復鐘取消](../results/ps_board_012_107_rxr_reply_bank_draft_cancel_phase_001/QA.json) · [AGC A1 donor 與候選實體接腳](../results/ps_board_012_37_agc_a1_reference_restore_001/RECEIPT.json)

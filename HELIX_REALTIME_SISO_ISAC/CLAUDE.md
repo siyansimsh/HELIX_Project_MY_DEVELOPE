@@ -1,0 +1,63 @@
+# HELIX_REALTIME_SISO_ISAC — Claude Code 工作規則
+
+## 專案目標
+Real-Time SISO ISAC：連續 RF 串流＋即時影像＋即時 Range–Doppler，具 Checkpoint／Handoff／Pause／Resume。
+完整規格：docs/TASK.md。
+固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
+目前主目標：ISAC 整板 timing 驗證（PFS／mailbox error-cancel 與在途 grant 的順序）。
+
+## 新對話先讀（依序）
+1. docs/CURRENT_STATUS.md：精簡狀態、前五 blockers、下一個安全動作
+2. docs/TASK.md：任務規格與暫停／恢復程序
+3. state/CHECKPOINT.json：status_summary、unresolved、do_not_rerun、board、consumed_claims
+4. docs/HANDOFF_CURRENT.md：5000+ 行，追查特定實驗時用 grep 查
+Timing 細節以 docs/RX_BOARD_TIMING_REVIEW.md 為準。
+~/.codex/memories/MEMORY.md 是 Codex 的歷史規則與經驗，需要時用 grep 查，不必通讀。
+
+## 唯讀安全指令（在 repo 根目錄執行）
+PY=/home/lab609/.venv/bin/python3   # 系統 python3 與 repo .venv 都缺 numpy
+$PY HELIX_REALTIME_SISO_ISAC/scripts/helix-isac resume-check
+$PY HELIX_REALTIME_SISO_ISAC/scripts/helix-isac status
+git status / log / diff / show / ls-files（唯讀）
+ps / ss / lsof 只用來查看，不對任何程序採取動作
+
+## 不能碰（除非使用者當次明確授權）
+- Vivado／XSim／DCP 開檔（P3 DCP 額度為 0）、BOOT、bitstream、部署、接線、任何新 RF
+- do_not_rerun：11-11 的 47-chunk campaigns、11-12 的 single JPEG campaigns；p3_campaign 保持 STOP
+- 已消耗的 RECEIVE_CLAIM.json：results/isac_single_conducted_ready_20261112_00{2,3,4}
+- 歷史收據（含 FAILED）：不覆寫、不刪除；更正一律另存新檔
+- 自動產生的 docs/CURRENT_STATUS.md、HANDOFF_CURRENT.md、PROGRESS.md：不手改，不執行 recover-docs
+- git push、改寫歷史；禁用 git add -A／git add .（工作樹含 TB 級資料，只能白名單 add）
+- 共用 MATLAB worker 原檔、.lic 與 license 設定
+- 他人程序（例如 m114064552 的 run_rf_stream.py）及其埠、檔案
+- 11/11、11/12 已成功的實驗、收據與 bitstream
+- 暫存檔只能放在 session scratchpad（/tmp/claude-*）；repo 內不得建立暫存檔
+
+## 證據原則（沿用 Codex 慣例）
+- Host／XSim／OOC／DCP 的 PASS 不等於實板或 RF 資格；未觀察者保持 UNKNOWN
+- 新輸出寫入 results/ 的新目錄，不覆寫既有 root
+- 不以 git HEAD、同名檔或相近時間戳推斷部署身分或配對交易
+- 0xB000D030 永久不得作為 BOOT 身分判斷
+- Vivado license 錯誤歸類為 BLOCKED，不算設計 FAIL
+- 一律以繁體中文回覆
+
+## 範圍
+repo 根目錄其他資料夾（HELIX、HELIX_2022_license_run*、fpga、arm_baremetal_app、experiments、research 等）
+屬於歷史或其他用途，需要時才查。
+
+## 共用環境
+- 這台主機與 ZCU208 與學弟（帳號 m114064552）共用。他會跑自己的通訊系統（例如 run_rf_stream.py --wireless）
+  並使用 Vivado。除唯讀檢視（ps／ss）外，不得動他的程序、埠與檔案。
+- 啟動 Vivado／XSim 前，先用 ps 確認有沒有其他人的 Vivado 在跑，並把結果告訴使用者；
+  遇到 license 錯誤歸類為 BLOCKED，不重試、不改 license 設定。
+- 板卡專網 enp2s0（主機 192.168.5.1、板卡 192.168.5.128）平常是 NO-CARRIER，只有使用者在 lab 開板時才會連線。
+  本子專案尚未做過任何上板驗證。
+
+## 已知問題
+- state/CHECKPOINT.json 的 status_summary.headline（仍寫 347→191）與 unresolved（route_029、route_031 舊數字）
+  已過期；以 status_summary.blockers 與 docs/RX_BOARD_TIMING_REVIEW.md（20656f34…：16 setup／10 recovery，
+  WNS／TNS −2.052／−28.177 ns）為準，不手動修改。
+- results/（約 1 TB）與 state/generations/（約 19 GB）被 .gitignore 排除、沒有 git 備份，由使用者自行備份，不要動。
+
+## 維護
+工作告一段落時提議更新本檔，經使用者確認後才寫入。

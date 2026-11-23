@@ -20,13 +20,15 @@
 <div class="viewport received"><img id="rxImage" alt="等待已核對來源且通過 CRC 的接收 JPEG"><span id="rxEmpty">等待有效 RX 影格</span></div>
 <p id="frameIdentity" class="mono small">沒有 RX frame</p><p class="small">只顯示已驗證 RX TB 重組的 JPEG。來源與模式依上方標示，沒有新影格時顯示 STALE。</p></article></section>
 <section class="metric-strip" id="metrics"><div><small>LIVE FPS</small><strong>N/A</strong></div><div><small>LIVE GOODPUT</small><strong>N/A</strong></div>
-<div><small>RX GRID RATE</small><strong>N/A</strong></div><div><small>RD UPDATE</small><strong>0 Hz</strong></div></section>
+<div><small>RX GRID RATE</small><strong>N/A</strong></div><div><small>RD WORKER · HOST</small><strong id="rdRate">N/A</strong></div></section>
 <section class="plots"><article><div class="section-title"><h2>RX Grid Magnitude</h2><span id="power">—</span></div><canvas id="spectrum" aria-label="RX 頻域 resource grid 的相對功率"></canvas>
 <p class="axis">相對 grid 中心頻率 MHz；14 symbols 平均、每 6 subcarriers 聚合。非 ADC IQ。</p></article>
 <article><div class="section-title"><h2>Waterfall</h2><span>Host 資料事件順序</span></div><canvas id="waterfall" aria-label="接收 resource grid waterfall"></canvas>
 <p class="axis">橫軸：相對頻率；縱軸：Host 接收事件，最新在下；非 RF slow-time。</p></article>
 <article><div class="section-title"><h2>DMRS CFR Magnitude</h2><span>Symbol 2 · 580 pilots</span></div><canvas id="cfrMag" aria-label="DMRS CFR 幅度"></canvas><p class="axis">實際 subcarrier index / 相對幅度 dB</p></article>
 <article><div class="section-title"><h2>DMRS CFR Phase</h2><span>Wrapped radians</span></div><canvas id="cfrPhase" aria-label="DMRS CFR 相位"></canvas><p class="axis">實際 subcarrier index / rad；跨 grid phase 尚未合格</p></article></section>
-<section class="sensing"><div><span class="eyebrow">COHERENCE GATE</span><h2>Range–Doppler</h2><p id="rdReason">尚無有效相干 slow-time window</p></div><div class="rd-empty"><strong>N/A</strong><span>沒有實測 RD Map</span><small>RF sample ticks · grid sequence · sync / CFO / CPE / NCO epoch</small></div></section>
+<section class="sensing"><div><h2>Range–Doppler</h2><p id="rdReason" role="status">等待具相位資格的 RF 慢時間序列</p></div>
+<div><div class="rd-empty" id="rdEmpty"><strong>N/A</strong><span>沒有可顯示的相干視窗</span></div>
+<div id="rdPanel" hidden><canvas id="rdHeatmap" aria-label="距離與 Doppler 二維熱圖"></canvas><p id="rdAxes" class="axis"></p></div></div></section>
 <footer><p id="sourceIdentity" class="mono">Session／raw identity：等待</p><p id="transport">Packet loss：UNKNOWN · RF sequence：UNKNOWN</p><p class="small">Camera、Host、RF、Browser 時鐘分開保存；未同步時不計端到端延遲。</p></footer></main>
 <script src="/app.js" defer></script></body></html>

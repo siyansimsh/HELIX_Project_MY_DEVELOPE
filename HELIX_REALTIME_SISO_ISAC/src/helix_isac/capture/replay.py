@@ -7,7 +7,7 @@ import numpy as np
 from tools.helix_isac_demo.tb_delivery import deliver_packet
 from tools.helix_live_monitor.python.helix_monitor.canonical import CanonicalReaders
 from ..storage import atomic_json, checked, descriptor, load
-from .contracts import SAVED_RF, SYNTHETIC_UDP, source_mode, validate_phy
+from .contracts import R0_ADC_REPLAY, SAVED_RF, SYNTHETIC_UDP, source_mode, validate_phy
 from ..communication.frames import FrameDelivery
 
 
@@ -28,6 +28,22 @@ class SavedObservation:
     frame_sources: tuple = ()
     capture_time_ns: int | None = None
     frame_state: str = 'COMPLETE'
+
+
+def read_dmrs(grid, product_path: Path):
+    product = CanonicalReaders().mat(product_path)
+    cfr = product['pilotCfr'].ravel()
+    subcarriers = product['pilotSubcarrierZeroBased'].ravel().astype(int)
+    symbols = product['pilotSymbolZeroBased'].ravel()
+    reference = product['pilotReference'].ravel()
+    if not all(x.size == 580 for x in (cfr, subcarriers, symbols, reference)) or \
+       not np.all(symbols == 2) or not np.all(np.diff(subcarriers) > 0) or np.any(subcarriers < 0) or \
+       np.any(subcarriers >= 1740) or np.any(np.abs(reference) == 0):
+        raise ValueError('unexpected DMRS mapping')
+    if not np.all(np.isfinite(cfr)) or not np.allclose(cfr, grid[subcarriers, 2] / reference,
+                                                     atol=1e-12, rtol=1e-12):
+        raise ValueError('CFR values do not come from this raw grid')
+    return cfr, subcarriers
 
 
 def import_single(result_path: Path, output: Path) -> dict:
@@ -131,20 +147,7 @@ def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedOb
     if identity != (pilots['acquisition_id'], pilots['raw_sha256']) or \
        pilots['product_sha256'] != entry['dmrs']['sha256'] or pilots['pilot_count'] != 580:
         raise ValueError('CFR/source identity mismatch')
-    product = readers.mat(checked(entry['dmrs']))
-    cfr = product['pilotCfr'].ravel()
-    subcarriers = product['pilotSubcarrierZeroBased'].ravel().astype(int)
-    symbols = product['pilotSymbolZeroBased'].ravel()
-    reference = product['pilotReference'].ravel()
-    if cfr.size != 580 or subcarriers.size != 580 or not np.all(symbols == 2) or \
-       not np.all(np.diff(subcarriers) > 0) or np.any(subcarriers < 0) or \
-       np.any(subcarriers >= 1740) or np.any(np.abs(reference) == 0):
-        raise ValueError('unexpected DMRS mapping')
-    # Independently bind numeric CFR back to this raw, rather than trusting a label.
-    if not np.allclose(cfr, grid[subcarriers, 2] / reference, atol=1e-12, rtol=1e-12):
-        raise ValueError('CFR values do not come from this raw grid')
-    if not np.all(np.isfinite(cfr)):
-        raise ValueError('non-finite CFR')
+    cfr, subcarriers = read_dmrs(grid, checked(entry['dmrs']))
     crc = packet.get('crc_pass') is True and packet.get('nr_tb_crc_pass') is True and \
           packet.get('nr_tb_crc_remainder') == 0 and packet.get('code_block_crc_errors') == [0, 0, 0]
     jpeg = frame_id = frame_sha = tb_sha = capture_time = None
@@ -183,6 +186,9 @@ def read_manifest(path: Path) -> list[SavedObservation]:
         from ..communication.runtime_evidence import validate_index
         validate_index(manifest,Path(path).resolve().parent)
     mode = manifest.get('mode')
+    if manifest.get('schema') == 'HELIX_R0_ADC_REPLAY_V1' and mode == R0_ADC_REPLAY:
+        from .r0_replay import read_r0_replay
+        return read_r0_replay(manifest)
     if manifest.get('schema') == 'HELIX_REALTIME_REPLAY_V1' and mode == SAVED_RF:
         historical = load(checked(manifest['historical_result']))
         for entry in manifest['entries']:

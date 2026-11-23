@@ -1,7 +1,9 @@
 """Fixed mainline and explicit Host source kinds."""
 SAVED_RF = 'SAVED_RF_REPLAY'
 SYNTHETIC_UDP = 'SYNTHETIC_UDP_LOOPBACK'
+R0_ADC_REPLAY = 'R0_ADC_MODEL_REPLAY'
 HOST_MODES = frozenset((SAVED_RF, SYNTHETIC_UDP))
+DASHBOARD_MODES = HOST_MODES | {R0_ADC_REPLAY}
 
 
 def validate_phy(phy: dict):

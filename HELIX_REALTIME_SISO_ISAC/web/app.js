@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id);
 let viewerToken = '', cameraToken = '', paired = false, stream = null, frameId = 0;
 let lastFrame = '', busyCapture = false, currentImageUrl = null;
+let shownRdWindow = null;
+let rdRequest = null;
 const clientId = crypto.randomUUID(), sourceId = crypto.randomUUID();
 const encoder = document.createElement('canvas');
 async function api(path, role = 'viewer', options = {}) {
@@ -35,6 +37,62 @@ function chart(id, x, y, color, limits) {
     const yy=bottom-(bottom-top)*(value-low)/Math.max(high-low,1e-9);
     if(i===0)context.moveTo(xx,yy);else context.lineTo(xx,yy);
   });context.stroke();
+}
+function clearRangeDoppler(message) {
+  if (rdRequest) rdRequest.controller.abort();
+  rdRequest = null;
+  $('rdReason').textContent = message;
+  $('rdRate').textContent = 'N/A';
+  $('rdPanel').hidden = true;
+  $('rdEmpty').hidden = false;
+  shownRdWindow = null;
+  delete $('rdHeatmap').dataset.windowId;
+}
+async function showRangeDoppler(sensing) {
+  if (sensing.status !== 'QUALIFIED' && sensing.status !== 'SYNTHETIC') {
+    clearRangeDoppler(sensing.reasons.join(' / '));
+    return;
+  }
+  if (shownRdWindow === sensing.window_id) return;
+  if (rdRequest && rdRequest.windowId === sensing.window_id) return;
+  if (rdRequest) rdRequest.controller.abort();
+  const request = {windowId: sensing.window_id, controller: new AbortController()};
+  rdRequest = request;
+  let window;
+  try {
+    window = await (await api('/api/sensing/rd?' + sensing.window_id, 'viewer',
+      {signal: request.controller.signal})).json();
+  } catch {
+    if (rdRequest === request) clearRangeDoppler('相干視窗已更新，等待下一次讀取');
+    return;
+  }
+  if (rdRequest !== request) return;
+  rdRequest = null;
+  const canvas = $('rdHeatmap'), rows = window.power_db_relative.slice(0, 128);
+  canvas.width = window.doppler_hz.length;
+  canvas.height = rows.length;
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(canvas.width, canvas.height);
+  const peak = Math.max(...rows.flat());
+  rows.forEach((bins, range) => bins.forEach((db, doppler) => {
+    const fraction = Math.max(0, Math.min(1, (db - peak + 45) / 45));
+    const pixel = 4 * ((canvas.height - 1 - range) * canvas.width + doppler);
+    image.data.set([10 + 245 * fraction * fraction, 20 + 210 * fraction,
+                    40 + 90 * (1 - fraction), 255], pixel);
+  }));
+  context.putImageData(image, 0, 0);
+  canvas.dataset.windowId = String(window.window_id);
+  const low = window.doppler_hz[0], high = window.doppler_hz.at(-1);
+  $('rdAxes').textContent = 'Doppler ' + low.toFixed(1) + ' 至 ' + high.toFixed(1) +
+    ' Hz（左右） · 0 至 ' + window.range_m_uncalibrated[rows.length - 1].toFixed(1) +
+    ' m（由下往上，未校準） · 色階相對於峰值 −45 至 0 dB';
+  $('rdReason').textContent = (window.status === 'SYNTHETIC' ? '合成相干序列' : '具資格的保存 RF 序列') +
+    ' · ' + window.window_samples + ' 筆 · ' + (window.observation_aperture_s * 1000).toFixed(1) +
+    ' ms · Doppler bin ' + window.doppler_bin_hz.toFixed(2) + ' Hz';
+  $('rdPanel').hidden = false;
+  $('rdEmpty').hidden = true;
+  $('rdRate').textContent = sensing.host_update_hz ? sensing.host_update_hz.toFixed(2) + ' Hz' : 'N/A';
+  shownRdWindow = window.window_id;
 }
 function waterfall(rows) {
   if(!rows || !rows.length)return;
@@ -74,14 +132,19 @@ async function poll() {
       const state=await (await api('/api/status')).json();
       $('connection').textContent=state.runtime?state.runtime.phase:state.status;$('mode').textContent=state.mode+' · 本次 RF 0';
       const synthetic=state.mode==='SYNTHETIC_UDP_LOOPBACK';
-      $('videoTitle').textContent=synthetic?'HELIX Decoded Video · Synthetic UDP':'HELIX RF-Received Video · Saved Replay';
-      $('sourceBanner').textContent=synthetic?
+      const r0Replay=state.mode==='R0_ADC_MODEL_REPLAY';
+      $('videoTitle').textContent=r0Replay?'HELIX Decoded Video · R0 ADC Model Replay':
+        synthetic?'HELIX Decoded Video · Synthetic UDP':'HELIX RF-Received Video · Saved Replay';
+      $('sourceBanner').textContent=r0Replay?
+        'R0 ADC MODEL REPLAY：封存 ADC 經 R0、FFT 與 MAC 模型重放，顯示同批 CRC 通過的影像與 DMRS CFR。慢時間相位相干尚未驗證。':
+        synthetic?
         'SYNTHETIC UDP LOOPBACK：真實 Host UDP sockets，合成 peer/grid；影像來自 raw 的新鮮 CRC 解碼。這不是 RF 接收或實測 RD。':
         'SAVED RF REPLAY：重播已保存 RF 接收資料；本次沒有新 RF。Camera 影格尚未接上 RF TX，實測 RD 仍需 RF 時間與相位資格。';
-      $('videoState').textContent=state.video_status==='SYNTHETIC_UDP_LOOPBACK'?'SYNTHETIC':state.video_status;
+      $('videoState').textContent=state.video_status==='SYNTHETIC_UDP_LOOPBACK'?'SYNTHETIC':
+        state.video_status==='R0_ADC_MODEL_REPLAY'?'REPLAY':state.video_status;
       $('sourceIdentity').textContent='Session '+state.session_id+' · '+(state.visualization?state.visualization.acquisition_id:'等待 RX')+
         ' · raw SHA '+(state.visualization?state.visualization.raw_sha256:'N/A');
-      $('rdReason').textContent=state.sensing.reasons.join(' / ');
+      void showRangeDoppler(state.sensing);
       $('frameIdentity').textContent=state.frame?'Frame '+state.frame.frame_id+' · CRC PASS · JPEG SHA '+state.frame.jpeg_sha256:'沒有 RX frame';
       $('transport').textContent='Packet loss：UNKNOWN · RF sequence：UNKNOWN · Source events '+state.metrics.source_events+
         ' / Unique source captures '+state.metrics.unique_source_captures+' · Queue drops '+JSON.stringify(state.metrics.queue_drops);
@@ -94,7 +157,10 @@ async function poll() {
       }
       await showReceived(state.frame);
     }
-  }catch(error){$('connection').textContent=error.message;$('videoState').textContent='STALE / DISCONNECTED';}
+  }catch(error){
+    $('connection').textContent=error.message;$('videoState').textContent='STALE / DISCONNECTED';
+    clearRangeDoppler('與接收端的連線已中斷');
+  }
   setTimeout(poll,1000);
 }
 $('pair').onclick=()=>{

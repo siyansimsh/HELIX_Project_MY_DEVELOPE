@@ -49,7 +49,9 @@ Control port是抽象valid／ready／bank介面，沒有宣告實板base address
 
 錯nonce／cookie、busy command或wrong release均留lifetime fault，healthy-looking舊frozen bank不會因此改寫。Host binding必須另外提供明確的`command_fault`觀察；None不能當成false。Fault優先於stale cookie、epoch差異或表面完成。
 
-`cancel_valid`不等待command_ready，將control fault latch並撤銷ticket。RF端用兩級同步觀察retained fault，早於停鐘期間排隊的三級XPM START request在復鐘時被處理；實際case17核對`ever_running=0`、0 accepted tokens。已在cancel前被admit的完整prefix不會被撤回，正在capture的資料會透過source fault abort。Cancel不是普通pause，不能清fault後偷偷rearm；需要fresh instance及正式recovery。正常STOP／PREPARE則可在同instance恢復。
+`cancel_valid` 不等待 command_ready，將 control fault latch 並撤銷 ticket。當 START request 在 RF 停鐘期間排隊、尚未進入 RF 同步鏈時，case 17 核對復鐘後 `ever_running=0`、接受的 token 為 0。當 request 在停鐘前已部分取樣，38 版的 XSim 注入 4.328 ns fault 路徑延遲後，兩案分別寫入 RAM 1／2 字，各消耗一個 sequence，隨即 abort，送出封包為 0。START 來源授權原型已驗證 CTRL 授權前及同拍取消，實作採用仍待完整回歸與時序驗證。[原版及原型的逐案證據](RX_BOARD_TIMING_REVIEW.md#38-版-txrxr-的復鐘寫入與-start-授權)
+
+已在 cancel 前被接受的完整 prefix 依原契約保留，正在 capture 的資料經 source fault abort。Cancel 後需要 fresh instance 及正式 recovery。正常 STOP／PREPARE 可在同 instance 恢復。
 
 RF reset在prepared／running／stopping期間以async-preset latch保留，包括停鐘時完整短pulse；原producer epoch未看見的pulse也會使新fence fatal。這是component模型與resource mapping，尚無實體pulse width、metastability、完整CDC／routed timing資格。Control mailbox也沒有自己的AXI reset tree或實體frontend；Host關閉socket不等於FPGA停止，未來controller必須核對STOP／cancel結果，timeout仍保留UNKNOWN。
 

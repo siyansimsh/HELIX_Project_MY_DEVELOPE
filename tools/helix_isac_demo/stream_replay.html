@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HELIX 逐筆 RX JPEG 重播</title>
+  <style>
+    :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#08131f;color:#e7f4fb}
+    body{margin:0;padding:2rem;max-width:1250px;margin-inline:auto}
+    h1{margin:.2rem 0;font-size:2.1rem}h2{font-size:1.2rem}
+    .badge{display:inline-block;background:#133848;color:#81e7ed;border:1px solid #388b97;border-radius:999px;padding:.3rem .8rem}
+    .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:1.4rem;margin-top:1.5rem}
+    .panel{background:#102334;border:1px solid #24455c;border-radius:14px;padding:1.3rem}
+    .screen{background:#02090d;border:1px solid #335063;border-radius:10px;min-height:300px;display:grid;place-items:center;overflow:hidden}
+    .screen img{width:100%;max-height:65vh;object-fit:contain;image-rendering:auto}
+    .screen p{color:#9cb7c6}dl{display:grid;grid-template-columns:1fr auto;gap:.65rem 1rem}dt{color:#aac4d1}dd{margin:0;font-variant-numeric:tabular-nums}
+    code{overflow-wrap:anywhere;color:#91e5e8}small,.muted{color:#9bb3bf}pre{white-space:pre-wrap;background:#07121d;padding:1rem;border-radius:8px}
+    @media(max-width:750px){.grid{grid-template-columns:1fr}body{padding:1rem}}
+  </style>
+</head>
+<body>
+  <div class="badge">合成 RX7.2x raw grid · 持續 MATLAB Host 解碼 · 無 RF</div>
+  <h1>HELIX 逐筆 RX JPEG 重播</h1>
+  <p class="muted">左側影像 bytes 由本次重播的 raw grid 經 MATLAB 解碼、CB／TB CRC、P0 檢查及整張 JPEG SHA 檢查取得。畫面不使用已知 TX JPEG 作來源。</p>
+  <div class="grid">
+    <section class="panel">
+      <h2>RX 完整影格</h2>
+      <div class="screen"><p id="waiting">等待第一張完整影格…</p><img id="frame" alt="從 RX raw grid 解碼的 JPEG" hidden></div>
+      <p>最新 frame ID：<strong id="frame-id">—</strong> · SHA-256：<code id="sha">—</code></p>
+      <p class="muted" id="result">等待 grid…</p>
+    </section>
+    <section class="panel">
+      <h2>逐筆進度</h2>
+      <dl>
+        <dt>進入接收佇列的 grid</dt><dd id="inputs">0</dd>
+        <dt>已解碼並交付的 grid</dt><dd id="decoded">0</dd>
+        <dt>RX 完整影格</dt><dd id="frames">0</dd>
+        <dt>目前佇列／最大積壓</dt><dd id="queue">0／0</dd>
+        <dt>距最新影格更新</dt><dd id="age">—</dd>
+        <dt>最後 grid 狀態</dt><dd id="last-grid">等待</dd>
+      </dl>
+      <p class="muted">最後 grid 等待第一張影像的 HTTP 取得與瀏覽器 <code>img.onload</code>；完成後的收據會比對同一 Python monotonic 時鐘的事件次序。</p>
+      <h2>缺片／狀態</h2><pre id="gaps">無</pre>
+    </section>
+  </div>
+  <script>
+    let lastFrame = null;
+    const $ = id => document.getElementById(id);
+    async function poll(){
+      try{
+        const response=await fetch('/api/status',{cache:'no-store'});
+        if(!response.ok) throw new Error(`HTTP ${response.status}`);
+        const s=await response.json();
+        $('inputs').textContent=`${s.input_grid_count}/${s.planned_grid_count}`;
+        $('decoded').textContent=String(s.decoded_grid_count);
+        $('frames').textContent=String(s.rx_complete_frames);
+        $('queue').textContent=`${s.queue_depth}／${s.max_queue_depth}`;
+        $('age').textContent=s.latest_frame_age_s==null?'—':`${s.latest_frame_age_s.toFixed(1)} s`;
+        $('last-grid').textContent=s.last_grid_held_for_first_browser_get?'等待首張 HTTP 顯示':s.input_grid_count===s.planned_grid_count?'已送入':'進行中';
+        $('gaps').textContent=s.error||s.frame_gaps.map(g=>`${g.reason}：frame ${g.frame_id}`).join('\n')||s.status;
+        $('result').textContent=`${s.source}；${s.decoder}；${s.status}；未執行實板 RF`;
+        if(s.latest_frame_id!=null && s.latest_frame_id!==lastFrame){
+          lastFrame=s.latest_frame_id;
+          const image=$('frame');
+          image.onload=()=>{
+            $('waiting').hidden=true;
+            image.hidden=false;
+            if(image.complete && image.naturalWidth>0 && !image.hidden){
+              fetch(`/api/frame-rendered?frame_id=${lastFrame}`,{cache:'no-store'}).catch(()=>{});
+            }
+          };
+          image.src=`/api/frame.jpg?frame=${lastFrame}&v=${Date.now()}`;
+          $('frame-id').textContent=String(lastFrame);
+          $('sha').textContent=s.latest_frame_sha256;
+        }
+      }catch(error){$('result').textContent=`本機服務失敗：${error.message}`}
+    }
+    poll();setInterval(poll,250);
+  </script>
+</body>
+</html>
