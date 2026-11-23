@@ -1,5 +1,19 @@
 # HELIX P3 目前交接（2026-11-11）
 
+## 2026-11-11 最新主目標與正式影片入口
+
+**主目標已切換為正式 30 秒 MP4 端到端傳輸。固定順序：conducted 驗證 → 同一影片 OTA 穩定傳輸 → 教授 demo → sensing。**
+
+使用者已選定既有 47 塊湖景：30.058 秒、854×480、12 fps、有聲、121,772 bytes；SHA-256 `1929b0f358fbd05362425c64b69316e543b1b7490201462683941558b54ae19b`。不換片、不剪輯、不轉碼。
+
+正式入口為 [helix-p3-mp4](../research/HELIX_P3_MP4_30S_CONDUCTED_PREP_20261111_001/helix-p3-mp4)，狀態 **P3_FORMAL_30S_CONDUCTED_ENTRY_READY_NOT_RUN**。已完成 47 塊離線封裝／重組 SHA、47 個實際 native 設定路徑、17 項新入口測試；本輪無板卡存取／RF／新正式 campaign 或 RF claim。一次完整影片 47 acquisition／94 TX／47 RX；兩次 94／188／94，皆 0 retry／0 ILA。見[操作命令](../research/HELIX_P3_MP4_30S_CONDUCTED_PREP_20261111_001/OPERATOR_COMMANDS.md)及[最終收據](../research/HELIX_P3_MP4_30S_CONDUCTED_PREP_20261111_001/FINAL_RESULT.json)。
+
+已完成的短片與控制診斷封存於 `results/p3_diagnostic_20261111_001`：P3 真實 session `P3_20261111_2005`，6/6 完整接收與 CRC／TB SHA 通過。此成果只代表 7,708-byte 短片，不代表正式長片 conducted／OTA 通過。短片與 25 ms 診斷不再追加測試。既有 P3 BOOT 與 timestamp adapter 不變；`results/p3_comparison_20261111_003/p3_campaign` 永久保持 STOP，不補跑。
+
+下一步為正式影片的現場確認與另一次 RF 授權；本文件不構成 RF 授權。正式影片通過後才進入同片 OTA，不因準備完成而宣告穩定傳輸。
+
+## 以下為較早的歷史交接／規劃（狀態以上方最新紀錄為準）
+
 ## 目前狀態
 
 - **P3 live entry：`P3_LIVE_ENTRY_READY_NOT_RUN`。** 11/11 完成兩版本入口連結、封裝與離線檢查；沒有 BOOT 重建、SD 部署、板卡存取、狀態讀取、RF、ILA 或 decoder 執行。
