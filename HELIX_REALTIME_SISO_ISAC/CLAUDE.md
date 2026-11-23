@@ -4,7 +4,7 @@
 Real-Time SISO ISAC：連續 RF 串流＋即時影像＋即時 Range–Doppler，具 Checkpoint／Handoff／Pause／Resume。
 完整規格：docs/TASK.md。
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
-目前主目標：ISAC 整板 timing 驗證（PFS／mailbox error-cancel 與在途 grant 的順序）。
+PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過（1,632 案）；目前主目標是 CDC 第一級與 reset 跨時脈的約束收斂。
 
 ## 新對話先讀（依序）
 1. docs/CURRENT_STATUS.md：精簡狀態、前五 blockers、下一個安全動作
@@ -58,6 +58,13 @@ repo 根目錄其他資料夾（HELIX、HELIX_2022_license_run*、fpga、arm_bar
   已過期；以 status_summary.blockers 與 docs/RX_BOARD_TIMING_REVIEW.md（20656f34…：16 setup／10 recovery，
   WNS／TNS −2.052／−28.177 ns）為準，不手動修改。
 - results/（約 1 TB）與 state/generations/（約 19 GB）被 .gitignore 排除、沒有 git 備份，由使用者自行備份，不要動。
+
+## results/ 去重（2026-11-24）
+- results/ 內 Vivado 生成的 IP 函式庫與生成檔（*_rfs.*、*.gen/、.ip_user_files、.cache/ip、IP 輸出產物）已有 182,928 個重複副本改成唯讀 hardlink（6,814 個代表 inode，釋放約 413 GB）。這些檔案共用 inode：不得直接覆寫、chmod +w 或就地編輯，否則會同時改到所有副本。需要修改時，先刪除該路徑再寫新檔，或用還原腳本解除該目錄的連結。
+- xsim.dir/、DCP、bitstream、收據（json/md/tsv/txt）未去重；依賴鏈、blockers 相關目錄與當日修改的目錄也被排除（清單見 results/_cleanup_audit_20261124/exclusion_inputs/）。
+- 備份 results/ 一律用 rsync -H；不加 -H 時每個連結會展開成獨立檔案，備份體積不會縮小。
+- Manifest：results/_cleanup_audit_20261124/dedup_apply_002/manifest.tsv（雜湊見同層 MANIFESTS.sha256）
+- 還原：python3 -I -B results/_cleanup_audit_20261124/scripts/dedup_restore.py --manifest <上述 manifest> --out results/_cleanup_audit_20261124/restore_<NNN> [--prefix 頂層目錄,...]，說明見同目錄的 DEDUP_RESULT.md。
 
 ## 維護
 工作告一段落時提議更新本檔，經使用者確認後才寫入。
