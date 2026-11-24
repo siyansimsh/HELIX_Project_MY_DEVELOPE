@@ -34,9 +34,12 @@ module ps_control_fabric #(
   if(!ps_resetn)ps_reset_event<=1;else if(!startup_armed)ps_reset_event<=0;
  always @(posedge ps_clk or negedge ctrl_resetn)
   if(!ctrl_resetn)ctrl_reset_event<=1;else if(!startup_armed)ctrl_reset_event<=0;
+ // Qualify control-domain reset release in the PS clock domain.
+ wire ctrl_startup_ready;
+ legacy_domain_reset_release ctrl_startup_release(.clk(ps_clk),.permitn(ctrl_resetn),.resetn(ctrl_startup_ready));
  // Clear cold-start events before arming, even if PS starts after control.
  always @(posedge ps_clk)
-  if(!startup_armed && pair_resetn && !ps_reset_event && !ctrl_reset_event)startup_armed<=1;
+  if(!startup_armed && ps_resetn && ctrl_startup_ready && !ps_reset_event && !ctrl_reset_event)startup_armed<=1;
  wire warm_reset=startup_armed && (ps_reset_event || ctrl_reset_event);
  wire [1:0] ctrl_reset_events;
  xpm_cdc_array_single #(.WIDTH(2),.DEST_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.SRC_INPUT_REG(0)) reset_events_cdc(
