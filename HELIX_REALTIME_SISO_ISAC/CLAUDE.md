@@ -32,6 +32,7 @@ ps / ss / lsof 只用來查看，不對任何程序採取動作
 - 他人程序（例如 m114064552 的 run_rf_stream.py）及其埠、檔案
 - 11/11、11/12 已成功的實驗、收據與 bitstream
 - 暫存檔只能放在 session scratchpad（/tmp/claude-*）；repo 內不得建立暫存檔
+- 已授權的 Vivado／XSim 執行中，只要需要計畫外的網表修改（例如 IP 邊界補埠、接常數、改接負載），或同一個步驟連續失敗 3 次，就先停下來回報；不要自行改流程後重試
 
 ## 證據原則（沿用 Codex 慣例）
 - Host／XSim／OOC／DCP 的 PASS 不等於實板或 RF 資格；未觀察者保持 UNKNOWN
