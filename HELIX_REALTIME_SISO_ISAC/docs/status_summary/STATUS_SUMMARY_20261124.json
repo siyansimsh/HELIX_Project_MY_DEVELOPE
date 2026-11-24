@@ -11,7 +11,7 @@
   "mailbox／PFS 順序 XSim：campaign001、bounded001、regress_init0_001 與以 rtl_rebuild_004 實測飛行重跑的 rebuild004_001 各 816 案全部通過；本地 veto 後無 RAM 寫入或發布。"
  ],
  "blockers": [
-  "既有 19 筆 CDC Critical（CDC-1 axi_smc LUTRAM 1、CDC-10 12、CDC-11 4、CDC-12 2）與 20656f34 端點相同，正在逐筆審查（docs/CDC_CRITICAL_REVIEW_001.md），尚未 waiver。",
+  "CDC Critical：18 筆已 waiver（cdc_critical_waivers.xdc），連同 CDC-7 共 19 筆 Waived；剩 3 筆 CDC-10 待決——第 7 列 SID1 packetizer legacy 觸發有兩個暫存器起點（RTL 方案未套用），以及第 2、3 列 pfs_release_to_dac 在 CDC-12 waive 後改報的 CDC-10（是否追加 waiver）。",
   "新參考版本尚未產生 bitstream／BOOT；產生與部署須當次授權。",
   "A53 config_009 仍缺實際租約和 25 ms 實測。",
   "P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。",
@@ -45,6 +45,7 @@
   "Sticky fault 的 scoped 時序候選維持 CDC-3，尚待實際固定位同版的 reset 持有與整合時序。",
   "七種設定使用 CE870，觀察最大 874 words，固定 profile 外的合法最大值待確定。",
   "繞線基線 route_031 有 1,149 個 setup 違例、WNS −3.055 ns。離線候選移位前後 setup 2,153→2,573，WNS 均 −3.366 ns，由原生 SID1 ADC→UDP reset 主導。ADC 的 1,767 個同名端點已定位到競爭的 valid 分支。",
-  "Host 測試 test_runner 2 項失敗（test_saved_persistent_pause_gate_keeps_eight_cases_and_scoped_dependencies、test_saved_foreign_observer_remains_unknown_until_origin_wait_witness）：歷史 gate 釘選的是更早的 cli.py SHA（7f8feb8e…），HEAD 版亦不符，屬既有問題。另 3 項因減重缺檔的失敗已於 2026-11-24 還原 58 個檔後通過。"
+  "Host 測試 test_runner 2 項失敗（test_saved_persistent_pause_gate_keeps_eight_cases_and_scoped_dependencies、test_saved_foreign_observer_remains_unknown_until_origin_wait_witness）：歷史 gate 釘選的是更早的 cli.py SHA（7f8feb8e…），HEAD 版亦不符，屬既有問題。另 3 項因減重缺檔的失敗已於 2026-11-24 還原 58 個檔後通過。",
+  "packetizer_sid1（packetizer_top_sid1.vhd）與 Codex 修改的 stream manager 原始碼只存在 results/，未進 git；來源可由 SHA 追溯，修改前應先納入 git。"
  ]
 }

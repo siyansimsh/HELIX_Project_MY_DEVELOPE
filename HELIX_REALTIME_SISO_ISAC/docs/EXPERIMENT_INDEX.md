@@ -3609,6 +3609,7 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - `FAILED` rtl_rebuild_004_review_001：漏複製 sid1_setup.tcl，probe 未開 DCP。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_review_001/RECEIPT.json)
 - `COMPLETED_REVIEW_MEASUREMENTS` rtl_rebuild_004_review_002：final.dcp 只讀；probe 27／27 指令 OK，veto 兩角、核對與 guards readback 完成，固定表與 692 列身分和 20656f34 相同。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/RECEIPT.json) · [審查](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/REVIEW.json) · 說明：[RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md)
 - `COMPLETED_WEA_AND_WAIVER_REVIEW` rtl_rebuild_004_wea_waiver_001：final.dcp 只讀；28 個 WEA 是超出寫入寬度的未用 byte-enable、與 ENARDEN 同一 LUT 受 veto 控制；CDC-7 waiver 只豁免目標端點，沒有新增 Critical。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_wea_waiver_001/RECEIPT.json)
+- `COMPLETED_CDC_CRITICAL_REVIEW_DCP` rtl_rebuild_004_cdc_review_001：final.dcp 只讀；套 CDC-7＋18 筆 waiver 後 Waived 19 筆，Critical 剩 3 筆 CDC-10（第 7 列兩起點觸發錐，以及第 2、3 列在 CDC-12 waive 後改報）；第 15 列 recovery +2.467 ns；第 16／19／20 列 LUT 單調、來源 sticky。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_cdc_review_001/RECEIPT.json) · 說明：[CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)
 
 ### 磁碟整理（不屬於實驗，記錄供追溯）
 

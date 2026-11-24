@@ -71,6 +71,8 @@ def closure_xdc(work):
              '-filter {REF_PIN_NAME == CLR || REF_PIN_NAME == PRE}]\n')
     # CDC-7 waiver for the E-section endpoint (user decision 2026-11-24).
     text += '\n' + (Path(__file__).resolve().parent / 'cdc7_waiver.xdc').read_text()
+    # 18 waivers for the pre-existing CDC Critical rows (user decision 2026-11-24, CDC_CRITICAL_REVIEW_001).
+    text += '\n' + (Path(__file__).resolve().parent / 'cdc_critical_waivers.xdc').read_text()
     (work / 'closure.xdc').write_text(text)
 
 

@@ -1972,3 +1972,8 @@ final.dcp（sha256 `5f290515…`）是候選、尚未升格。readback 與 XSim 
 剩下的風險：WNS 只有 +0.001 ns；既有 19 筆 CDC Critical 尚未逐筆審查；所有證據停在 DCP／XSim 層級（無 SDF、無 metastability 模型、無上板）；「只重繞仍為負的首級」新流程尚未實跑；新參考尚未產生 bitstream／BOOT。
 
 下一步：19 筆既有 CDC Critical 逐筆審查（將建立 `docs/CDC_CRITICAL_REVIEW_001.md`）；之後才討論 bitstream、BOOT 與上板，均須當次授權。
+
+### 19 筆既有 CDC Critical 審查（2026-11-24，只讀已存報告）
+
+現行參考 final.dcp 剩下的 19 筆 CDC Critical（CDC-10 12、CDC-11 4、CDC-12 2、CDC-1 1）已逐筆審查，見 [CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)。18 筆建議 waiver（reset 釋放鏈前的組合邏輯、多時脈停止條件、sticky 故障旗標、Xilinx／第三方 IP 內部、診斷狀態，最壞都是停止或多報故障的安全方向）；第 7 列 SID1 packetizer 觸發需要先查證觸發錐，必要時改 RTL。尚未套用任何 waiver，等待使用者確認。
+- 2026-11-24 更新：18 筆 waiver 已寫入 `cdc_critical_waivers.xdc`，在唯讀開啟的 final.dcp 上連同 CDC-7 共 19 筆 Waived。Critical 剩 3 筆 CDC-10：第 7 列（觸發錐有 `slot_processed` 與 `descriptor_owned` 兩個起點，已提出 RTL 方案、未套用），以及第 2、3 列同一端點在 CDC-12 被 waive 後改報的 CDC-10（待決）。第 15 列 recovery／removal +2.467／+0.424 ns；第 16、19、20 列的 LUT 皆單調、來源皆 sticky；SD-FEC reset 保持 32 個 clk 週期，滿足 PG256 建議的 6 個週期。詳見 [CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md) 的「後續」一節。
