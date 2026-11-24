@@ -81,3 +81,14 @@ HPM1 `startup_armed` 在 ps_clk 域直接取樣 `pair_resetn = ps_resetn && ctrl
    - manager 實際掛載的是哪個 fifo_restart 版本。
    - CDC 報告中 clk_out1／clk_out2 段落標籤的問題。
 7. 用新版本的首級飛行時間，重跑 `tests/rtl/mailbox_pfs_hold` 矩陣（XSim）。
+
+## 後續結果（2026-11-24，rtl_rebuild_004）
+
+上面的分類已在從 RTL 完整重建的版本中套用並驗證，詳見 [RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md) 的「RTL 完整重建（rtl_rebuild_004）」：
+
+- 9 條首級：8 條 datapath-only 全部轉正；HPM1 startup_armed 改由 RTL 同步器處理，CDC-1 消失。
+- 10 筆 recovery：B／C／D／E 段套用後全部消失。
+- 7 筆同時脈域：未改 RTL 管線，post-route `phys_opt_design -directive AggressiveExplore` 後全部轉正（BRAM 20 四腳 +0.220～+0.247 ns，RXR +0.037／+0.126 ns，TXbuildGrid +0.168 ns）。post-route 不支援 `-force_replication_on_nets`，未使用。
+- veto→RAM 使能：已在 final.dcp 上量到兩角 max／min（第 3 節「已存檔中沒有」的缺口已補上）。
+- 第 1 節懷疑的 CDC 段落標籤不一致：新報告 2,313 筆的段落標籤全部與端點實際時脈一致，判定為舊報告標籤問題，結案。
+- 新出現：E 段套用後，`ctrl_reset_event/PRE` 由 CDC-15 改歸 CDC-7 Critical，待決。

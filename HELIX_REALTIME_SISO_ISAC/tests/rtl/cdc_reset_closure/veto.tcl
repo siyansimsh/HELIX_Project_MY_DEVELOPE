@@ -32,7 +32,8 @@ foreach corner {Slow Fast} {
         foreach {group pins} [list ram $ram publish $pub] {
             set n [llength $pins]
             set found [dict create]
-            foreach {kind extra} {timed {} user_ignored -user_ignored unconstrained -unconstrained} {
+            # Vivado 2022.2 get_timing_paths has no -unconstrained option (rtl_rebuild_004 failure).
+            foreach {kind extra} {timed {} user_ignored -user_ignored} {
                 foreach p [get_timing_paths -quiet -from $src -through $latchq -to [get_pins $pins] -delay_type $mode -max_paths $n -nworst 1 {*}$extra] {
                     set e [get_property ENDPOINT_PIN $p]
                     if {[dict exists $found $e]} continue
@@ -45,12 +46,16 @@ foreach corner {Slow Fast} {
     }
 }
 close $f
+# Full reports of the slow-corner worst max and fast-corner best min (timed, else user_ignored).
+foreach {corner other mode file} {Slow Fast max VETO_RAM_slow_max.rpt Fast Slow min VETO_RAM_fast_min.rpt} {
+    config_timing_corners -corner $corner -delay_type min_max
+    config_timing_corners -corner $other -delay_type none
+    set p [get_timing_paths -quiet -from $src -through $latchq -to [get_pins $ram] -delay_type $mode -max_paths 1]
+    if {![llength $p]} {set p [get_timing_paths -quiet -from $src -through $latchq -to [get_pins $ram] -delay_type $mode -max_paths 1 -user_ignored]}
+    if {[llength $p]} {report_timing -of_objects $p -input_pins -path_type full_clock_expanded -file $file}
+}
 config_timing_corners -corner Slow -delay_type min_max
 config_timing_corners -corner Fast -delay_type min_max
-set worst [get_timing_paths -quiet -from $src -through $latchq -to [get_pins $ram] -delay_type max -max_paths 1 -unconstrained]
-if {[llength $worst]} {report_timing -of_objects $worst -input_pins -path_type full_clock_expanded -file VETO_RAM_worst_max.rpt}
-set best [get_timing_paths -quiet -from $src -through $latchq -to [get_pins $ram] -delay_type min -max_paths 1 -unconstrained]
-if {[llength $best]} {report_timing -of_objects $best -input_pins -path_type full_clock_expanded -file VETO_RAM_best_min.rpt}
 config_timing_analysis -enable_preset_clear_arcs false
 
 # ---- Item 6a: polarity of section C (and E) ----

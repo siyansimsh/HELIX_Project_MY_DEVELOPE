@@ -2,6 +2,8 @@
 
 目前整合實繞參考為 `20656f34…`，16 setup／10 recovery、零 hold／removal／pulse。WNS／TNS −2.052／−28.177 ns。此版保留 117 子件與同源 027，納入 BRAM 21 的局部路由和三個已驗的同步首級資料預算。當前阻礙列在文末。[最新整合收據](../results/ps_board_113_integrated_three_first_stages_001/QA.json)
 
+> 2026-11-24 註：上段的整板違例數（16 setup／10 recovery，WNS／TNS −2.052／−28.177 ns）已被從 RTL 完整重建的候選 rtl_rebuild_004 取代（WNS +0.001 ns，違例 0），見文末「RTL 完整重建（rtl_rebuild_004）」。20656f34 仍是正式參考，候選尚未升格。
+
 **控制架構的採用決策。** 同一版採用 TX 設定封存資格、AXM 私有 context 與有效許可、RF 本地發布 veto，以及 manager 的遠端保持與本地 PRE mask。兩個 bank 的發布裁決以實際授權及本地 veto 為準。Profile 684 個舊目標、AXM 255 個現行全來源腳、clock-valid 181 個舊目標與固定 TX 在本版雙角通過。保留原 OFDM／FFT／FIFO 介面與非同步緊急停止。[控制決策矩陣](#控制架構整合決策) · [同源 027](../results/ps_board_113_control_integration_027_review_001/QA.json) · [實繞固定腳](../results/ps_board_113_integrated_final_fixed_guards_001/QA.json)
 
 **實體剩餘與取捨。** 16 個 setup 分成九個跨時脈控制、四個相關 ADC→DAC 的 BRAM 20 腳、兩個 RXR 及一個 TXbuildGrid。十個 recovery 來自 HPM1 五、SID1 二、PFS 二、manager 一。BRAM 21 的同源分支已轉正，BRAM 20 在限定重繞後仍由 decoder／combiner 的兩個競爭輸入限制。同版已用真實 AXI 設定、兩個 bank 及實繞停止延遲對帳在途授權。對已形成的 UDP reset 事件，只要 RF 第一緣在 DAC 本地封鎖前，仍可能完成一次合法動作。其餘停止來源與實體取樣界線見文末。[違例逐腳清單](../results/ps_board_113_integrated_three_first_stages_001/work/BOARD_FAIL.tsv) · [ADC 兩個分支](../results/ps_board_113_integrated_adc_bram_branch_001/QA.json)
@@ -1859,3 +1861,114 @@ MAC RX 與 terminal 的 RF／DAC 共四個原始 hold 報告選到 Slow min，�
 一般故障比一個 4.069 ns RF 週期多出 0.145 ns。用真實 PFS 的 ordinary cause→tripped→reset_launch 驅動同一個 TX mount 和原在途 grant，36 案中有 6 案的前兩個 RF 緣都早於 DAC 封鎖。當第一緣在來源 Q 後 45 ps，第二緣在 4.114 ns，亦早於慢角的 4.214 ns。空閒的下一個 bank 可再實寫兩字，先前已發布的 bank 可再交付兩字；有兩案在封鎖前以原 token 完成發布。其餘 18 案有一緣、12 案零緣。36 案的來源 Q 到達與測台基準一致，沒有重複計算模擬延遲，全組新 grant、本地停止後 WEA／發布、DAC 封鎖後 grid 交付皆零。復鐘契約採本地 veto、生效的實際接腳和原交易身分。一般故障與 raw UDP 各有自己的時間包絡。[36 案逐緣帳](../results/ps_board_113_integrated_ordinary_restart_window_001/QA.json)
 
 本輪採用決策為保留同版 profile 封存、AXM 私有 context、實寫收據、RF 發布 veto 及 manager 本地 PRE mask。兩個 TX 首級的遠端 setup 仍有效，profile／mailbox 分別為 −2.052／−2.029 ns。PFS 共同停止所能保護的範圍已列清。下一個與選版有關的問題是 mailbox 自身的 error／cancel 能否在 PFS 仍允許串流時改變授權。將其與同一筆已封存的 request／reply 在 RF 的先後配對，核對兩 bank 的本地 veto、BRAM 及發布腳。若在途許可跨過有效本地停止，修正該裁決；若只改變停止前的合法動作，再以明確的可容許傳播上界評估首級。兩條同步級間的本地 min／max 及原有其他控制／資料守門繼續驗收。[實際兩個首級](../results/ps_board_113_integrated_final_fixed_guards_001/QA.json) · [整板負腳](../results/ps_board_113_integrated_three_first_stages_001/work/BOARD_FAIL.tsv)
+
+## RTL 完整重建（rtl_rebuild_004）
+
+2026-11-24。本節以前的「20656f34…：16 setup／10 recovery，WNS／TNS −2.052／−28.177 ns」是重建前的參考狀態；整板違例數已被本節的 rtl_rebuild_004 候選取代，但 **20656f34 仍是正式參考版本**，final.dcp 目前只是候選、尚未升格。
+
+做法：只把 HPM1 IP 子 DCP 換成 src 版（`startup_armed` 加兩級同步器），其餘 116 個子件、Codex 的 link／opt 與 BRAM `helix_we_memory_copy` 複製原樣重做；以 20656f34 為參考跑 incremental place／route（TimingClosure），再做 post-route phys_opt。沒有補埠、接 GND 等計畫外網表修補。沒有 bitstream、BOOT、板卡或 RF。[建置收據](../results/ps_board_113_integrated_rtl_rebuild_004/RECEIPT.json) · [只讀補量與審查](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/REVIEW.json)
+
+| 版本 | WNS | TNS | setup | recovery | hold／removal | WHS／THS | pulse |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| 20656f34（參考） | −2.052 | −28.177 | 16 | 10 | 0 | 0／0 | +0.129 |
+| 重建 place 後 | −0.053 | −0.180 | 6 | 0 | 1 | −0.063 | +0.129 |
+| 重建 route 後 | +0.001 | 0 | 0 | 0 | 0 | 0／0 | +0.129 |
+| **final（phys_opt 版）** | **+0.001** | **0** | **0** | **0** | **0** | **0／0** | **+0.129** |
+
+route 初期的 WHS −1.738／THS −338.5 是 router 修 hold 前的中間值，route 完成時已清為 0；與新約束無關（datapath-only 只把 8 條首級的 hold 改為 ignored，false_path 只作用在 CLR／PRE）。280,153 條 net 全部繞通，六項 DRC 為 0。
+
+### 26 筆違例的處理與結果
+
+| 類別 | 20656f34 | 處理 | 結果 |
+| --- | --- | --- | --- |
+| 8 條 CDC-3 首級（TX profile／mailbox、manager ×2、RXR ×3、FCG1） | −2.052～−1.759 | 約束 A 段：datapath-only 4.069 ns | 全部轉正；最差 peer_sync +2.756、udp_fault_sync_outer +2.904 ns |
+| HPM1 startup_armed/D（CDC-1） | −0.723 | RTL：兩級同步器 | 路徑與 CDC-1 消失 |
+| HPM1 target_release CLR ×4、SID1 adc_raw_release CLR ×2 | −1.157／−1.929 | 約束 B 段：釋放鏈 false_path | 消失 |
+| PFS startup_fault_event／request_event PRE | −0.307／−0.163 | 約束 C 段：方向限定 | 消失；fall 方向 2 條 ignored，經 LUT4 7FFF 反相分支的 2 條仍計時且為正 |
+| manager rf_stop_latch/PRE | −1.974 | 約束 D 段；網表確認掛的是 pre_mask 版（`mask_pre_reg`） | 消失 |
+| HPM1 ctrl_reset_event/PRE | −0.833 | 約束 E 段（RTL 修正後才啟用） | 消失；但改歸 CDC-7，見下 |
+| BRAM 20 ENARDEN／WEA[2:0] | −0.067～−0.040 | 工具層：post-route phys_opt AggressiveExplore | +0.220～+0.247 |
+| RXR capturing／faults[2] | −0.030／−0.023 | 同上 | +0.037／+0.126 |
+| TXbuildGrid | −0.010 | 同上 | +0.168 |
+
+流程中原本「8 條首級無條件重繞」讓兩條通過的首級變成 −0.393／−0.331 ns，已改為只重繞 route 後仍為負者。
+
+### 固定表與實體 readback（和 20656f34 比較）
+
+- 10 張固定表的列數全同。終點、時脈與 requirement 全同；變動只有重繞後的最差起點（FIXED_TX 14 列、PROFILE_TIMING 497 列）。每張表的最差 slack 相同或更好，例如 FIXED_TX max +0.066→+0.095、PROFILE max +0.092→+0.109、AXM max +0.302→+0.319 ns。
+- ADC→DAC 2,309 列全部為正；BRAM66 映射與 ADC valid 的 21 個固定 PIP 相同；BANK_PINS 相同。
+- 692 列 bank 紀錄身分逐列相同；`bound_from_dac_q` max 3.753→3.728 ns，逐列差 −0.136～+0.062 ns。
+- UDP 位址字 skew 0.765／0.630 ns，和 20656f34 相同。
+
+### veto→RAM 使能（`ctrl_owner_fault` C → `ctrl_write_veto_latch` PRE→Q → 使能腳）
+
+單位 ps；量測時開啟 preset／clear arc。
+
+| 角 | 目標 | min 模式 | max 模式 |
+| --- | --- | ---: | ---: |
+| Fast | 44 ENARDEN | 1596–1900 | 2144–2557 |
+| Fast | 104 WEA | 1533–1899 | 2102–2554 |
+| Slow | 44 ENARDEN | 2143–2540 | 3328–3922 |
+| Slow | 104 WEA | 2075–2514 | 3240–3908 |
+| Fast／Slow | published_reg D | 1295–1331／1736–1792 | 2176–2232／3311–3392 |
+
+latch 的 C 接 GND、PRE 直接接 `ctrl_owner_fault_reg/Q`。176 個 RAM 使能腳中 28 個 WEA（8 個 WEA[1]、20 個 WEA[2]）沒有經過 latch 的路徑，原因待查；44 個 ENARDEN 全部有路徑。`published_reg` 的 CE／R 不在 latch 扇出內，只有 D。舊值 1.876／2.873 ns（clockless 早期版）已被 1.596／3.922 ns 取代。
+
+### XSim 回填
+
+用本版首級與 veto 飛行（PEER 630／1259、FLIGHT 84／243、VETO 1596／3922 ps，Fast min／Slow max，首級取 full pin-to-pin）重跑 mailbox_pfs_hold 816 案：**816／816 PASS**，本地 veto 後沒有 RAM 寫入或發布，最後一筆合法發布到停止緣仍為 4,069 ps。[收據](../results/ps_board_113_integrated_mailbox_pfs_hold_001/rebuild004_001/QA.json)
+
+### CDC 變化
+
+- CDC-1 由 2 筆降為 1 筆：HPM1 startup_armed 消失；剩下 `eth_dma_internal/axi_smc` LUTRAM，參考版本來就有，已是 False Path。
+- 新增 CDC-9：`ctrl_startup_release/release_pipe_reg[0]/CLR`（新同步器，正確識別）。
+- 新增 **CDC-7 Critical**：`helix_pfs1_0/.../udp_release/release_pipe_reg[1]/C → helix_hpm1_control_0/inst/bridge/ctrl_reset_event_reg/PRE`。參考版同一條是 CDC-15、無例外；套 E 段 false_path 後改歸「非同步 reset、未經同步」。
+- 其餘端點與規則全同；2,313 筆段落標籤與端點實際時脈全部一致（之前懷疑的標籤不一致結案）。
+
+### CDC-7 分析（待決）
+
+- **時脈域**：來源 `udp_release/release_pipe_reg[1]` 在 CTRL 域（txoutclk_out[0]，6.4 ns），其 Q 即 HPM1 的 `ctrl_resetn`；目的 `ctrl_reset_event` 是 ps_clk（clk_pl_0，10 ns）的 FDPE，PRE＝`!ctrl_resetn`，D＝`startup_armed ? Q : 0`。
+- **拉起（ctrl_resetn↓）**：非同步直接置 1，沒有 metastability 問題，也不會漏掉事件。
+- **釋放（ctrl_resetn↑）在 ps_clk 緣附近**：
+  - 已 armed：D＝Q＝1，釋放前後輸出都是 1，不會改變狀態。
+  - 冷啟動（未 armed）：D＝0，輸出可能在釋放後那一拍短暫不定，下一拍一定被 D＝0 清除。同一個釋放也進入新的兩級 `ctrl_startup_release`，`startup_armed` 最早在第 2 拍才可能置位，屆時 `ctrl_reset_event` 已確定為 0，所以不會誤判已有暖重置，也不會阻止 armed。
+- **遮蔽**：未 armed 時 `warm_reset = startup_armed && …` 恆為 0，`bridge_faults`、`irq_ps`、`combined_ps_causes[11]` 都不受影響。該事件往 CTRL 域另經 `reset_events_cdc`（3 級 XPM）；釋放期間 CTRL 側本來就看到 reset，不定值只會讓解除晚一拍。同時 `target_resetn` 由 `pair_resetn` 非同步拉低並需 4 個 ctrl_clk 才釋放，`m_*valid` 被 `target_resetn` 閘控，期間不會有 AXI 交易送到目標。
+- **最壞後果**：在冷啟動中，CTRL 側的暖重置指示晚一個 ps_clk 週期解除；不會造成錯誤的 reset 釋放、錯誤的 CSR 授權或寫入，也不會造成錯誤的 RF 發布。HPM1 只管 CSR 存取，RF 發布路徑在 TX owner／PFS；唯一往 PFS 的 `combined_ps_causes[11]` 在未 armed 時被遮蔽，且只會往「多報故障」的安全方向。
+- **建議**：採 **waiver**（`create_waiver -type CDC -id CDC-7`，從 `udp_release/release_pipe_reg[1]/C` 到 `ctrl_reset_event_reg/PRE`，理由寫上述遮蔽條件），保留 E 段 false_path。替代方案是改 RTL，讓這顆捕捉 FF 的 PRE 改用 `!ctrl_startup_ready`（非同步拉起、ps_clk 同步釋放），CDC-7 會變成 CDC-9；代價是要重跑 HPM1 XSim 回歸與一次完整重建，且捕捉時刻晚 2 拍，需要重新確認暖重置的語意。
+
+### 升格狀態
+
+final.dcp（sha256 `5f290515…`）是候選、尚未升格。readback 與 XSim 已通過；待 CDC-7 決定與 28 個 WEA 無 veto 路徑的原因確認後，再提出升格建議。
+
+### 28 個 WEA 查證與 CDC-7 waiver（2026-11-24，唯讀開 final.dcp）
+
+[收據](../results/ps_board_113_integrated_rtl_rebuild_004_wea_waiver_001/RECEIPT.json)；10 個 Tcl 步驟全部 OK，final.dcp 與參考版 SHA 前後不變，沒有寫回任何 DCP。
+
+- **28 個 WEA 沒有 veto 時序路徑的原因：超出該 RAM 寫入寬度的未用 byte-enable 位元。** 28 腳全部與同一顆 RAM 的 ENARDEN 由同一顆 LUT 驅動，輸入錐裡都有 `ctrl_write_veto_latch`，結構上受 veto 控制。RAMB36E2 只檢查設定寬度內的 WEA，所以這些腳沒有 setup 檢查：寫入寬度 18 的 12 顆不用 WEA[2]（12 腳），寬度 9 的 6 顆不用 WEA[1:2]（12 腳），寬度 2 的 2 顆不用 WEA[1:2]（4 腳），合計 WEA[1] 8、WEA[2] 20。WEA[3] 一律接 VCC。**沒有不受 veto 控制的寫入路徑**，上一節「原因待查」一句已由本段取代。
+- **CDC-7 waiver**：`tests/rtl/cdc_reset_closure/cdc7_waiver.xdc`（`create_waiver -type CDC -id CDC-7`，只限 `udp_release/release_pipe_reg[1]/C → ctrl_reset_event_reg/PRE`），同時保留 E 段 false_path。套用後 report_cdc 的 Critical 表不再含 CDC-7，`Waived Endpoints` 只有這一筆；`get_waivers` 只有 `CDC-7#1`。理由見上一節的 CDC-7 分析。
+- **其餘 Critical**：CDC-1 1、CDC-10 12、CDC-11 4、CDC-12 2，共 19 筆，端點與 20656f34 相同，沒有新增。20656f34 的 20 筆 Critical 中，HPM1 startup_armed 的 CDC-1 已由 RTL 修正移除。這 19 筆尚未逐筆審查。
+- 「升格狀態」一節的兩個前提（CDC-7 決定、WEA 原因）均已完成；升格建議另提，由使用者確認。
+
+### 升格紀錄（2026-11-24）
+
+使用者於 2026-11-24 確認：**rtl_rebuild_004 的 final.dcp 升格為現行參考版本**，20656f34 降為回退版本。本文件中所有「目前整合實繞參考為 20656f34…」的敘述，自本節起改以 final.dcp 為準；原文保留作為歷史紀錄。
+
+| 項目 | 內容 |
+| --- | --- |
+| 現行參考 | `results/ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp`，sha256 `5f29051512e6e29a0d17547aa63e28c9cd8212d36c8aeba7322e6811e1e5a4fb` |
+| 回退版本 | `results/ps_board_113_integrated_three_first_stages_001/work/qualified.dcp`，sha256 `20656f347d142431d7f695c360da0b26083eb7710e916c17e7183f93eecf5ac0` |
+| 搭配約束 | 20656f34 的 qualified.xdc，加上 closure.xdc（A–E 段、E2、CDC-7 waiver），兩者已在 final.dcp 中 |
+| 對應 RTL | src/ 現版；與 20656f34 相比只換 HPM1 子 DCP（startup_armed 兩級同步器） |
+
+通過的關卡：
+
+1. 來源可追溯：原版 fabric 的對照件與 Codex IP run 同為 147 LUT／573 FF，其餘照 Codex 的 link／opt／BRAM match 重做，無計畫外網表修補。
+2. timing：WNS +0.001 ns，setup／hold／recovery／removal 違例 0，pulse +0.129 ns；280,153 條 net 全繞通，六項 DRC 0。
+3. readback：10 張固定表終點、時脈、requirement 與 20656f34 相同，最差 slack 相同或更好；BRAM66、ADC valid 21 PIP、BANK_PINS 相同；692 列 bank 身分相同；UDP skew 相同；ADC→DAC 2,309 列全正。
+4. 行為：mailbox／PFS 順序 XSim 816／816，使用本版實測的首級與 veto 飛行。
+5. veto 涵蓋：44 個 ENARDEN 全受 veto 控制；28 個無時序路徑的 WEA 為未用 byte-enable。
+6. CDC：HPM1 CDC-1 消失，CDC-7 已 waiver，無新增 Critical；2,313 筆段落標籤與端點時脈一致。
+
+剩下的風險：WNS 只有 +0.001 ns；既有 19 筆 CDC Critical 尚未逐筆審查；所有證據停在 DCP／XSim 層級（無 SDF、無 metastability 模型、無上板）；「只重繞仍為負的首級」新流程尚未實跑；新參考尚未產生 bitstream／BOOT。
+
+下一步：19 筆既有 CDC Critical 逐筆審查（將建立 `docs/CDC_CRITICAL_REVIEW_001.md`）；之後才討論 bitstream、BOOT 與上板，均須當次授權。

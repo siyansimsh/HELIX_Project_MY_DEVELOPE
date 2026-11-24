@@ -1,5 +1,16 @@
 # HELIX 現行目標與下一步
 
+## 2026-11-24 主線：ISAC 整板 timing 收斂（Claude Code 接手）
+
+**目前主線是 `HELIX_REALTIME_SISO_ISAC` 的整板 timing；已收斂到候選版本，尚未升格、未上板。** 11-11 的 MP4 正式影片路線保留於下方，不在這條主線上推進。
+
+- 參考版本仍是 routed `20656f34…`（16 setup／10 recovery，WNS／TNS −2.052／−28.177 ns）。
+- 從 RTL 完整重建的候選 `rtl_rebuild_004` final.dcp：WNS +0.001 ns，setup／hold／recovery 違例 0。HPM1 `startup_armed` 加兩級同步器後 CDC-1 消失；約束 A–E 段與 post-route phys_opt 處理其餘違例。固定表、BRAM66、692 列 bank 紀錄與 20656f34 身分相同，mailbox／PFS 順序 XSim 816／816 通過。
+- 新出現 CDC-7（HPM1 `ctrl_reset_event/PRE`），分析建議 waiver，等待決定。
+- 下一步：CDC-7 決定 → final.dcp 升格審查（使用者確認）→ 之後才討論 bitstream 與上板；上板、部署、RF 仍須當次授權。
+
+細節見 [ISAC 整板 timing 審查](../HELIX_REALTIME_SISO_ISAC/docs/RX_BOARD_TIMING_REVIEW.md) 文末「RTL 完整重建（rtl_rebuild_004）」與 [決策紀錄](../HELIX_REALTIME_SISO_ISAC/docs/DECISIONS.md)。
+
 ## 2026-11-11 最新主目標與正式影片入口
 
 **主目標已切換為正式 30 秒 MP4 端到端傳輸。固定順序：conducted 驗證 → 同一影片 OTA 穩定傳輸 → 教授 demo → sensing。**

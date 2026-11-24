@@ -26,9 +26,9 @@ def active(record: dict) -> bool:
     return observed_state(record) == 'RUNNING'
 
 
-def save_current(status=None, *, completed=None, tests=None, next_action=None):
+def save_current(status=None, *, completed=None, tests=None, next_action=None, summary=None, unresolved=None):
     return checkpoint.save(status=status,completed=completed,tests=tests,
-        next_action=next_action,processes=tracked_processes())
+        next_action=next_action,processes=tracked_processes(),summary=summary,unresolved=unresolved)
 
 
 def serve(config_path: Path):
@@ -298,6 +298,8 @@ def main():
     p.add_argument('--completed', action='append')
     p.add_argument('--receipt', action='append', type=Path)
     p.add_argument('--next')
+    p.add_argument('--status-summary', type=Path,
+                   help='JSON file {headline, accepted_gates<=8, blockers<=5, unresolved?}; replaces status_summary (and unresolved if given)')
     p = sub.add_parser('_serve')
     p.add_argument('--config', type=Path, required=True)
     p = sub.add_parser('_serve-runtime')
@@ -386,7 +388,15 @@ def main():
             for path in args.receipt or []:
                 item = load(path)
                 tests.append(dict(name=path.stem, status=item.get('status', 'RECEIPT_SAVED'), **descriptor(path)))
-            result = save_current(completed=completed, tests=tests, next_action=args.next)
+            summary = unresolved = None
+            if args.status_summary:
+                given = load(args.status_summary)
+                unresolved = given.pop('unresolved', None)
+                if not isinstance(given.get('headline'), str):
+                    raise ValueError('status summary needs a headline string')
+                summary = given
+            result = save_current(completed=completed, tests=tests, next_action=args.next,
+                                  summary=summary, unresolved=unresolved)
             result = dict(status=result['status'], generation=result['generation'])
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if result.get('status') in ('REVIEW_REQUIRED', 'INTERRUPTED_OR_UNKNOWN'):

@@ -1,0 +1,50 @@
+{
+ "headline": "現行參考版本已升格為 rtl_rebuild_004 final.dcp（5f29051512e6…，2026-11-24）：WNS +0.001 ns，setup／hold／recovery 違例 0；HPM1 startup_armed 的 CDC-1 已消失，CDC-7 已 waiver。回退版本為 20656f34…。下一步為 19 筆既有 CDC Critical 逐筆審查。",
+ "accepted_gates": [
+  "獨立版 975 完整繞線，43,891 條網路，setup／hold／pulse 違例為 0，最差 setup／hold +0.009／+0.010 ns。",
+  "SD-FEC checkout 與 P3 唯讀查詢已成功。已核對 TX／RX、config clock/reset 及部分 MAC 接點。",
+  "A53 v8、AXM v1.1 與 NET1 已部分連結，已核對四個 HPM1 位址區間、IRQ 136、ATB／EMIO 與五份控制 RTL。",
+  "027 的 16／16 步完成，原生 UDP 與八份 FFT 從保存的 ADC 刺激回收兩格各 97,440 B、24 個 RXR datagram、29 個 FCS 及 247,552 個 DAC words。同批 Host 驗得 6／6 CB、2／2 TB CRC，JPEG 影格 1、11 逐 byte 相同。",
+  "191 版載入 117 個子 DCP，其餘 116 個 SHA 相同。UDP 64 資料 max 最差 +18.494 ns，兩字 skew 0.791／0.630 ns，分別低於 3 個目的時脈週期的 19.200 ns 預算。",
+  "rtl_rebuild_004：只換 HPM1 子 DCP（原版對照件與 Codex IP run 同為 147 LUT／573 FF），incremental 參考 20656f34，Cells／Nets 重用 99.99％；280,153 條 net 全繞通、六項 DRC 0、WNS +0.001 ns、違例 0。",
+  "rtl_rebuild_004 readback：10 張固定表的終點、時脈與 requirement 和 20656f34 相同，最差 slack 相同或更好；BRAM66 與 ADC valid 21 PIP 相同；692 列 bank 紀錄身分相同；UDP skew 0.765／0.630 ns 相同。",
+  "mailbox／PFS 順序 XSim：campaign001、bounded001、regress_init0_001 與以 rtl_rebuild_004 實測飛行重跑的 rebuild004_001 各 816 案全部通過；本地 veto 後無 RAM 寫入或發布。"
+ ],
+ "blockers": [
+  "既有 19 筆 CDC Critical（CDC-1 axi_smc LUTRAM 1、CDC-10 12、CDC-11 4、CDC-12 2）與 20656f34 端點相同，正在逐筆審查（docs/CDC_CRITICAL_REVIEW_001.md），尚未 waiver。",
+  "新參考版本尚未產生 bitstream／BOOT；產生與部署須當次授權。",
+  "A53 config_009 仍缺實際租約和 25 ms 實測。",
+  "P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。",
+  "上板、部署、接線及新 RF 須當次授權；本子專案尚未做過任何上板驗證，所有 timing 證據都是 DCP／XSim 層級。"
+ ],
+ "unresolved": [
+  "現行參考 rtl_rebuild_004 final.dcp（2026-11-24 升格）：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF／metastability 模型、無上板證據。CDC-7 已 waiver；28 個 WEA 為超出寫入寬度的未用 byte-enable，受 veto 控制。",
+  "v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 已在 rtl_rebuild_004 整板消失（新增 CDC-7 待決）。",
+  "P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。DCP 開檔額度 0。",
+  "RD 候選通過合成熱圖及 P3／R0 三張保存影像的 Chrome 回歸。36 個板模 RXM1 封包的時戳與相位 validity 皆 0。主線掛載、實測 RF 時戳／相位／慢時間與距離校準待驗。",
+  "上板、部署、接線及新 RF 須當次授權。現有 BOOT／實板時脈、A53 IRQ／FPD 界線仍無新實體量測。",
+  "整板 _005 實際 LDPC 子 IP 已產生 DCP，舊 XDC 失敗未重現。全 LDPC 資料流及整板 timing／CDC 仍待驗。",
+  "正常 _007 的 XSim 編譯誤寫 _006 工作庫。收據、結果輸出與兩份已依原 SHA 恢復的編譯綁定均核對。未封存快取不可直接重用。",
+  "10:32:11 原 _019 實作與正常 XSim 的 supervisor 同時寫出 supervisor_signal 15。原工具與子程序確定終止，不是設計違例的結果；信號發送者未知。實作補跑首個名稱格式遭程式拒絕；改採三位數目錄 route_020，仍是 synth_019。正常補跑 xsim_018。保留原始收據、原 ATB 程序。",
+  "_019 側資訊完成訊號直接取 ADC Packetizer 的 TLAST。UDP 的有效握手接點已定位。每個 transfer 或 MSS 等待的事件身分、提前到達、消費、背壓和 reset 邊界仍待離線試驗。",
+  "_019 ctrl owner 雖有 mapped monotonic 證據，四條 CLR 的時序範圍若要套用仍須核對 pre/post 與未受影響的 PRE 檢查。TX peer fault 的第一級路徑延遲和命令先後契約仍待收斂。",
+  "原 Packetizer 確認一個觸發可以產生多個診斷封包。標記需在 ADC 的同一筆請求封入封包，並在 UDP 實際接受才消費。跨 reset 的來源身分與 MSS 對應尚待整合。",
+  "當前 S02 原 async converter 和 xbar 的 TUSER 實際皆是 2 位元。ADC Packetizer 的軟重置與 UDP xbar 的 reset 是不同 net。87 位元內部掛載、完成事件來源配對、獨立 reset／停鐘和壞封包的有界回復需驗證。",
+  "route_028 ADC 同域 324 個違例均列 OFDM counter bit 10→RXR／drain，最差 −0.183 ns。舊 LDPC reset 1,064 個退出每端點最差違例表；RFDC→AGC 舊 64 端點同接點查詢全數通過。",
+  "側資訊有界緩衝測試使用 8 週期與 4 拍的治具界線，部署仍需真實 MSS、CDC 重置關係與同輪完整交易證據。",
+  "PFS bit 1 試套之後最差為 armed_reg→兩個 RF CLR −2.860 ns。獨立 RF 本地 recovery −0.034 ns 仍計時；試套未進入正式基線。",
+  "HWE 退役清零候選 XSim 22 案／7,824 拍通過。OOC reset→R 760→0、CE 760→768，CE slack +4.788→+4.783 ns。route_028 相關 529 個違例分成 244 R、285 CE。",
+  "HPM1 原 CDC-1 在 route_028 為 PFS UDP release→startup_armed D。獨立 INIT0 候選五案及三頁 PFS 回歸通過，保持原暖重置捕捉。",
+  "僅以 CE 邏輯候選分離 RXR bank context 寫入啟用。整板 reset→AGC 連線、PFS 本地 recovery 仍需各自閉合。",
+  "RXR CE 局部有改善，但 producer BRAM mapping 增 21 個 RAMB36。完整 PS reset→SSB/FFT→RXR 放置後結果未量測。",
+  "PFS guard 局部通過。獨立 launch 同步器末級 recovery 退步，ADC 與 UDP 群新增嚴重 TNS，候選保留為比較。",
+  "route_031 placed setup 50；SID1 reset 與軟性 Pblock 各為 821 與 2,225，均停在放置。reset 候選 ADC 583 個新端點含 420 FFT→RXR 和 107 reset→RXR。",
+  "兩條既有 ADC→UDP 首 D 為 reset placed 最差 −3.704/−3.597 ns。legacy TLAST 組合跨域漏取已在生成接收器重現。實際發生端接受、完成身分與 reset 待驗，sticky fault 獨立。",
+  "legacy 生成拓撲有 slot_recv 觸發回饋。UDP M00 的 TUSER=10 來源已核對，S02 資料橋與重置後末拍歸屬尚需同版模擬。sticky fault 待獨立核對。",
+  "S02 局部 frame FIFO 已通過小型 fixture，需掛生成橋與 xbar，查真正支援最大封包、正常跨格及取消生命期。候選尚未整板實作。",
+  "Sticky fault 的 scoped 時序候選維持 CDC-3，尚待實際固定位同版的 reset 持有與整合時序。",
+  "七種設定使用 CE870，觀察最大 874 words，固定 profile 外的合法最大值待確定。",
+  "繞線基線 route_031 有 1,149 個 setup 違例、WNS −3.055 ns。離線候選移位前後 setup 2,153→2,573，WNS 均 −3.366 ns，由原生 SID1 ADC→UDP reset 主導。ADC 的 1,767 個同名端點已定位到競爭的 valid 分支。",
+  "Host 測試 test_runner 2 項失敗（test_saved_persistent_pause_gate_keeps_eight_cases_and_scoped_dependencies、test_saved_foreign_observer_remains_unknown_until_origin_wait_witness）：歷史 gate 釘選的是更早的 cli.py SHA（7f8feb8e…），HEAD 版亦不符，屬既有問題。另 3 項因減重缺檔的失敗已於 2026-11-24 還原 58 個檔後通過。"
+ ]
+}

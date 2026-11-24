@@ -66,3 +66,12 @@
 2. 確認 `free -g` 可用記憶體大於 20 GB。
 3. 確認新目錄不存在，並記錄參考 DCP 的 sha256。
 4. resume-check 必須為 CONSISTENT。
+
+## 執行結果與流程修正（2026-11-24）
+
+- 依本計畫先在 20656f34 拷貝上做 ECO，連續 8 次失敗後停止，見 [CDC_RESET_CLOSURE_ATTEMPTS_001.md](CDC_RESET_CLOSURE_ATTEMPTS_001.md)；改走從 RTL 完整重建（`tests/rtl/rtl_rebuild/`），rtl_rebuild_004 完成 implementation，WNS +0.001 ns、違例 0。
+- 實際耗時：IP 綜合 0.4 分鐘×2、link＋opt 6.7、BRAM match 2.0、impl 28.2（place 4m31s、route 6m05s、phys_opt 1m01s）、補做的 probe／extras／guards 3.0／4.0／6.3 分鐘。峰值約 9.2 GB。上面「時間預估」一節的 2–3 小時已被實測取代。
+- **第 1／A 項流程修正**：不再無條件重繞 8 條首級。route_design 在 A 段約束下已讓 8 條達標，現在只重繞 route 後仍為負的首級（`tests/rtl/cdc_reset_closure/eco.tcl` 寫出 `FIRST_STAGE_REROUTE.tsv`）。理由見 [DECISIONS.md](DECISIONS.md)。
+- thread：Codex 的 `shared_scope.tcl` 會把 maxThreads 改回 2，自己的 tcl 必須在 source 之後重設；log 已確認為 4 CPU。
+- 第 3 項：post-route 不支援 `-force_replication_on_nets`，只有 AggressiveExplore 有效。
+- 第 8 項：HPM1 startup_armed 的 CDC-1 已消失；新增 CDC-7（ctrl_reset_event/PRE）待決。

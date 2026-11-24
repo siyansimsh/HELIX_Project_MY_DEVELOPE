@@ -69,6 +69,8 @@ def closure_xdc(work):
     text += ('\n############ E2. New HPM1 ctrl_startup_release chain (async assert, ps_clk release; same basis as B)\n'
              f'set_false_path -to [get_pins -of_objects [get_cells {{{BRIDGE}/ctrl_startup_release/release_pipe_reg[*]}}] '
              '-filter {REF_PIN_NAME == CLR || REF_PIN_NAME == PRE}]\n')
+    # CDC-7 waiver for the E-section endpoint (user decision 2026-11-24).
+    text += '\n' + (Path(__file__).resolve().parent / 'cdc7_waiver.xdc').read_text()
     (work / 'closure.xdc').write_text(text)
 
 

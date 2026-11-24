@@ -94,17 +94,28 @@ route_design
 report_incremental_reuse -file INCR_REUSE_ROUTED.rpt
 stamp routed_bridge
 
-# Item 1/A: re-route only the eight first-stage D pins under the new 4.069 ns datapath budgets.
+# Item 1/A: the eight first-stage D pins are routed under the new 4.069 ns datapath budgets by
+# route_design itself. Re-route only those still negative after route (2026-11-24 decision: the
+# unconditional re-route of all eight turned two passing pins negative in rtl_rebuild_004).
 set first {}
 foreach row [rows_in CDC_INPUT.tsv] {
     lassign [split $row "\t"] key launch sink
     if {$key in {ctrl_sync request_sync peer_sync dff ctrl_fault_sync ctrl_reset_sync udp_fault_sync_control udp_fault_sync_outer}} {lappend first [pin1 $sink]}
 }
 if {[llength $first]!=8} {error "Expected eight first-stage sinks, got [llength $first]"}
+set f [stream FIRST_STAGE_REROUTE.tsv {sink setup_slack action}]
 foreach d $first {
-    route_design -unroute -pins $d
-    route_design -delay -pins $d
+    set p [get_timing_paths -quiet -to $d -delay_type max -max_paths 1]
+    set s [expr {[llength $p] ? [get_property SLACK $p] : "none"}]
+    if {$s ne "none" && $s < 0} {
+        route_design -unroute -pins $d
+        route_design -delay -pins $d
+        emit $f $d $s rerouted
+    } else {
+        emit $f $d $s kept
+    }
 }
+close $f
 stamp rerouted_first
 report_route_status -file ECO_ROUTE.rpt
 receipt_adc_route::verify

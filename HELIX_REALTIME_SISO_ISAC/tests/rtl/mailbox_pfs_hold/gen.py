@@ -163,7 +163,11 @@ if __name__ == '__main__':
     tag = sys.argv[1]
     act = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
     act_off = {k: int(act.get(str(k), 3200)) for k in (1, 2, 3, 4)}
-    allc = cases(CORNERS_BOUNDED if tag.startswith('bounded') else CORNERS)
+    # 'rebuild*' tags use first-stage / veto flights measured on rtl_rebuild_004 final.dcp
+    # (written by the review step to rtl_rebuild_004_review_002/ITEM7_CORNERS.json).
+    rebuild = RESULT_ROOT.parent / 'ps_board_113_integrated_rtl_rebuild_004_review_002/ITEM7_CORNERS.json'
+    CORNERS_REBUILD = json.loads(rebuild.read_text())['corners'] if tag.startswith('rebuild') else None
+    allc = cases(CORNERS_BOUNDED if tag.startswith('bounded') else CORNERS_REBUILD if tag.startswith('rebuild') else CORNERS)
     if tag.startswith('smoke'):
         pick = [c for c in allc if c['RUN_RF'] and c['BANK'] == 0 and c['state'] == 's0' and c['corner'] == 'fast'
                 and c['phase_sel'] == 0 and c['HOLD_CTRL'] == 0]
@@ -173,5 +177,8 @@ if __name__ == '__main__':
     p = build(tag, allc, act_off)
     if tag.startswith('bounded'):
         p['corners'] = CORNERS_BOUNDED; p['corner_source'] = 'tx_first_hop_branches_001 bounded_after (diagnostic copy)'
+        write_json(RESULT_ROOT / tag / 'src/PLAN.json', p)
+    if tag.startswith('rebuild'):
+        p['corners'] = CORNERS_REBUILD; p['corner_source'] = desc(rebuild)
         write_json(RESULT_ROOT / tag / 'src/PLAN.json', p)
     print(tag, len(p['cases']), 'cases', len(p['groups']), 'groups')

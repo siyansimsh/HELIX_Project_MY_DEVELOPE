@@ -3565,3 +3565,53 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 [RXR 68 個回覆 CE、68 個 D 及同 donor placed 驗收](../results/ps_board_012_107_rxr_reply_bank_draft_placed_001/QA.json)
 
 [RXR routed 46](../results/ps_board_012_107_rxr_reply_bank_draft_routed_001/QA.json) · [剩餘 11 個新增端點分群](../results/ps_board_012_107_rxr_reply_bank_draft_routed_001/REMAINING.json) · [本版 12 案復鐘取消](../results/ps_board_012_107_rxr_reply_bank_draft_cancel_phase_001/QA.json) · [AGC A1 donor 與候選實體接腳](../results/ps_board_012_37_agc_a1_reference_restore_001/RECEIPT.json)
+
+## 2026-11-24 ISAC 整板 timing：mailbox 順序、約束審查、HPM1 修正與 RTL 重建
+
+以下皆無板卡存取、無新 RF、無 bitstream／BOOT。DCP 與 XSim 結果不代表實板資格。
+
+### mailbox 本地 veto 與在途 grant 的順序
+
+- `PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID`：mailbox_pfs_hold_001 的 campaign001／bounded001 各 816 案，本地 veto 後沒有 RAM 寫入或發布。[總收據](../results/ps_board_113_integrated_mailbox_pfs_hold_001/RECEIPT.json) · [campaign001](../results/ps_board_113_integrated_mailbox_pfs_hold_001/campaign001/QA.json) · [bounded001](../results/ps_board_113_integrated_mailbox_pfs_hold_001/bounded001/QA.json)
+- `PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID`：regress_init0_001，HPM1 RTL 修改後重跑 816 案，RESULTS.tsv 與 campaign001 雜湊相同。[QA](../results/ps_board_113_integrated_mailbox_pfs_hold_001/regress_init0_001/QA.json)
+- `PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID`：rebuild004_001，以 rtl_rebuild_004 實測的首級與 veto 飛行重跑 816 案全部通過。[QA](../results/ps_board_113_integrated_mailbox_pfs_hold_001/rebuild004_001/QA.json) · 說明：[MAILBOX_PFS_HOLD_ORDER_001.md](MAILBOX_PFS_HOLD_ORDER_001.md)
+
+### 約束離線審查
+
+- `MEASURED_REOPENED_TX_FIRST_HOP_FIXED_COHORTS`：tx_pair_readback_review_001，修正 Codex parser 命名空間後重審已存輸出，固定表與 CDC 端點相對 20656f34 沒有增減。[收據](../results/ps_board_113_integrated_tx_pair_readback_review_001/RECEIPT.json)
+- `DRAFTED_FROM_SAVED_TEXT_NOT_APPLIED`：constraint_offline_review_001，26 筆違例逐筆分類並產出 A–E 段約束草案。[收據](../results/ps_board_113_integrated_constraint_offline_review_001/RECEIPT.json) · 說明：[CONSTRAINT_OFFLINE_REVIEW_001.md](CONSTRAINT_OFFLINE_REVIEW_001.md)
+
+### HPM1 startup_armed 同步器
+
+- `PASS_HPM1_INIT0_SRC_REGRESSION`：ps_hpm1_init0_regression_001，五案啟動與三頁 CSR／PFS 回歸逐行等於封存版。[收據](../results/ps_hpm1_init0_regression_001/RECEIPT.json)
+- `PASS_SAME_HSC_HFS_HMS_FULL_SDK_TX_GUARDED_CONTEXT_RX_COEXISTENCE_MODEL`：ps_hpm1_init0_combined_001，ps_context_combined_tb 通過，只有兩個絕對週期隨 actor 啟動時間不同。[收據](../results/ps_hpm1_init0_combined_001/RECEIPT.json) · [比對註記](../results/ps_hpm1_init0_combined_001/COMPARISON_NOTE.json) · 說明：[HPM1_STARTUP_FIX_001.md](HPM1_STARTUP_FIX_001.md)
+
+### ECO 換模組（全部 FAILED，僅保留為紀錄，不作參考）
+
+說明與逐腳證據：[CDC_RESET_CLOSURE_ATTEMPTS_001.md](CDC_RESET_CLOSURE_ATTEMPTS_001.md)；參考版 SHA 每次前後相同。
+
+- `FAILED` cdc_reset_closure_001：只換 bridge，IP 綜合跨邊界最佳化使介面缺 302 埠。[收據](../results/ps_board_113_integrated_cdc_reset_closure_001/RECEIPT.json)
+- `FAILED` cdc_reset_closure_002：換整個 HPM1 IP，placer 插入的 3 個 BUFG 埠對不上。[收據](../results/ps_board_113_integrated_cdc_reset_closure_002/RECEIPT.json)
+- `FAILED` cdc_reset_closure_003：腳本沿用 read_checkpoint 前的 Tcl 物件，Vivado segfault。[收據](../results/ps_board_113_integrated_cdc_reset_closure_003/RECEIPT.json)
+- `FAILED` cdc_reset_closure_004：364 個負載跨子階層，connect_net 失敗。[收據](../results/ps_board_113_integrated_cdc_reset_closure_004/RECEIPT.json)
+- `FAILED` cdc_reset_closure_005：15 個被 opt 拆掉的邊界輸入空接，保護檢查停止。[收據](../results/ps_board_113_integrated_cdc_reset_closure_005/RECEIPT.json)
+- `FAILED` cdc_reset_closure_006：局部 place 時時脈放置器無法移動 LDPC BUFG。[收據](../results/ps_board_113_integrated_cdc_reset_closure_006/RECEIPT.json)
+- `FAILED` cdc_reset_closure_007：參考 WNS −2.966 低於 incremental 門檻退回完整 place，手動停止。[收據](../results/ps_board_113_integrated_cdc_reset_closure_007/RECEIPT.json)
+- `FAILED` cdc_reset_closure_008：`-force_incr` 後 incremental route 在 hold detour 處 segfault，依規則停止。[收據](../results/ps_board_113_integrated_cdc_reset_closure_008/RECEIPT.json)
+- 證據 cdc_reset_closure_evidence_001：唯讀探查 20656f34 的 15 腳與 BUFG 埠來源，附 SHA256SUMS。[目錄](../results/ps_board_113_integrated_cdc_reset_closure_evidence_001/SHA256SUMS)
+
+### 從 RTL 完整重建
+
+- `FAILED` rtl_rebuild_001：non-project 綜合的對照件 575 FF，與 Codex IP run 573 FF 不符，等效檢查停止。[收據](../results/ps_board_113_integrated_rtl_rebuild_001/RECEIPT.json)
+- `FAILED` rtl_rebuild_002：place 前的失敗路徑統計超過我設的 1,000 條上限（腳本問題）。[收據](../results/ps_board_113_integrated_rtl_rebuild_002/RECEIPT.json)
+- `FAILED` rtl_rebuild_003：參考版已帶入 ADC valid 固定繞線，Codex preserve 的前提檢查不成立。[收據](../results/ps_board_113_integrated_rtl_rebuild_003/RECEIPT.json)
+- **現行參考版本（2026-11-24 升格）**；收據狀態 `FAILED`（implementation 完成）rtl_rebuild_004：final.dcp WNS +0.001 ns、setup／hold／recovery 違例 0；impl 步驟最後在 veto.tcl 的 `-unconstrained` 失敗，第 3 次後停止。final.dcp 為候選、尚未升格。[收據](../results/ps_board_113_integrated_rtl_rebuild_004/RECEIPT.json)
+- `FAILED` rtl_rebuild_004_review_001：漏複製 sid1_setup.tcl，probe 未開 DCP。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_review_001/RECEIPT.json)
+- `COMPLETED_REVIEW_MEASUREMENTS` rtl_rebuild_004_review_002：final.dcp 只讀；probe 27／27 指令 OK，veto 兩角、核對與 guards readback 完成，固定表與 692 列身分和 20656f34 相同。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/RECEIPT.json) · [審查](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/REVIEW.json) · 說明：[RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md)
+- `COMPLETED_WEA_AND_WAIVER_REVIEW` rtl_rebuild_004_wea_waiver_001：final.dcp 只讀；28 個 WEA 是超出寫入寬度的未用 byte-enable、與 ENARDEN 同一 LUT 受 veto 控制；CDC-7 waiver 只豁免目標端點，沒有新增 Critical。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_wea_waiver_001/RECEIPT.json)
+
+### 磁碟整理（不屬於實驗，記錄供追溯）
+
+- results/ 去重：182,928 個 Vivado 生成檔副本改為唯讀 hardlink，約釋放 413 GB；DCP、bitstream、收據不處理。[結果](../results/_cleanup_audit_20261124/DEDUP_RESULT.md)
+- 子專案以外減重：可重建檔、重複備份與已壓縮原檔搬到 `/home/lab609/.helix_trash/20261124/`（54.5 GB），另 30,095 個檔改唯讀 hardlink；預計 2026-12-08 清空。[結果](../../results/_cleanup_audit_20261124_project/RESULT_20261124.md)
+- 還原 restore_tests_20261124：暫存區中被 Host 測試收據引用的 58 個檔（sd_fec_probe 9、axi_smc xci 35、ZCU111 FIFO 生成檔 14）已還原，SHA 全部相符；之後 Host 測試只剩 test_runner 2 項既有失敗。[還原紀錄](../../results/_cleanup_audit_20261124_project/restore_tests_20261124/RESTORE_RECORD.json)

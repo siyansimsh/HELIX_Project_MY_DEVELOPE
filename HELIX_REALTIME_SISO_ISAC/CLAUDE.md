@@ -4,7 +4,10 @@
 Real-Time SISO ISAC：連續 RF 串流＋即時影像＋即時 Range–Doppler，具 Checkpoint／Handoff／Pause／Resume。
 完整規格：docs/TASK.md。
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
-PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過（1,632 案）；目前主目標是 CDC 第一級與 reset 跨時脈的約束收斂。
+PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過；CDC 首級與 reset 跨時脈的約束收斂已完成。
+現行參考版本（2026-11-24 升格）：results/ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp（sha256 5f29051512e6…，
+WNS +0.001 ns、違例 0）；回退版本：results/ps_board_113_integrated_three_first_stages_001/work/qualified.dcp（20656f34…）。
+目前主目標：既有 19 筆 CDC Critical 逐筆審查（docs/CDC_CRITICAL_REVIEW_001.md）。
 
 ## 新對話先讀（依序）
 1. docs/CURRENT_STATUS.md：精簡狀態、前五 blockers、下一個安全動作
@@ -55,12 +58,14 @@ repo 根目錄其他資料夾（HELIX、HELIX_2022_license_run*、fpga、arm_bar
   本子專案尚未做過任何上板驗證。
 
 ## 已知問題
-- state/CHECKPOINT.json 的 status_summary.headline（仍寫 347→191）與 unresolved（route_029、route_031 舊數字）
-  已過期；以 status_summary.blockers 與 docs/RX_BOARD_TIMING_REVIEW.md（20656f34…：16 setup／10 recovery，
-  WNS／TNS −2.052／−28.177 ns）為準，不手動修改。
+- state/CHECKPOINT.json 的 status_summary 只能用 `helix-isac checkpoint --status-summary <JSON>` 更新（2026-11-24 新增），
+  不手動修改；目前內容來源為 docs/status_summary/STATUS_SUMMARY_20261124.json。timing 細節以 docs/RX_BOARD_TIMING_REVIEW.md
+  文末「RTL 完整重建（rtl_rebuild_004）」與「升格紀錄」為準。
+- Host 測試（scripts/test）目前只有 test_runner 2 項失敗：歷史 gate 釘選的是更早的 cli.py SHA，屬既有問題，列在 unresolved。
 - results/（約 1 TB）與 state/generations/（約 19 GB）被 .gitignore 排除、沒有 git 備份，由使用者自行備份，不要動。
 
 ## results/ 去重（2026-11-24）
+- 子專案以外的減重暫存區（/home/lab609/.helix_trash/20261124/）說明見根目錄 CLAUDE.md；其中 58 個被 Host 測試收據引用的檔案已於 2026-11-24 還原。
 - results/ 內 Vivado 生成的 IP 函式庫與生成檔（*_rfs.*、*.gen/、.ip_user_files、.cache/ip、IP 輸出產物）已有 182,928 個重複副本改成唯讀 hardlink（6,814 個代表 inode，釋放約 413 GB）。這些檔案共用 inode：不得直接覆寫、chmod +w 或就地編輯，否則會同時改到所有副本。需要修改時，先刪除該路徑再寫新檔，或用還原腳本解除該目錄的連結。
 - xsim.dir/、DCP、bitstream、收據（json/md/tsv/txt）未去重；依賴鏈、blockers 相關目錄與當日修改的目錄也被排除（清單見 results/_cleanup_audit_20261124/exclusion_inputs/）。
 - 備份 results/ 一律用 rsync -H；不加 -H 時每個連結會展開成獨立檔案，備份體積不會縮小。
@@ -69,3 +74,4 @@ repo 根目錄其他資料夾（HELIX、HELIX_2022_license_run*、fpga、arm_bar
 
 ## 維護
 工作告一段落時提議更新本檔，經使用者確認後才寫入。
+每完成一個工作單元，都要同步更新 docs（EXPERIMENT_INDEX、相關的 review 文件、DECISIONS；手動文件只追加，舊數字加註「已被 X 取代」），再提出 commit 白名單。

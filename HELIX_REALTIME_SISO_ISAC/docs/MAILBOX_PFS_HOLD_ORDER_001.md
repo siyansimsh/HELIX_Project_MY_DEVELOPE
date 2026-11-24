@@ -71,3 +71,19 @@ set_max_delay -datapath_only -from [get_cells {design_1_i/tx_blocks/helix_tx_own
 - veto 飛行 1.876／2.873 ns 量自較早的 clockless routed 版（f6c9874d…），不是 20656f34… 本版。20656f34… 本版只量過 DAC valid→44 ENARDEN 0.541–3.685 ns。
 - 除兩條首級與 veto 外，其他 net 都是零延遲；沒有 SDF，也沒有 metastability 模型。非同步 veto 落在 RF 緣孔徑內時，多顆 FF 可能取得不一致的狀態，這部分未建模。
 - 一般故障到 DAC 封鎖 2.060–4.214 ns 只用來統計 stop 緣後的視窗：campaign001 的視窗內有 237 個輸出字，因為 C3 成立，全部屬於 veto 前已合法發布的 bank。PFS 被固定為有效，所以 PFS 路徑本身沒有被覆蓋（先前 36 案已覆蓋）。
+
+## 後續：新版首級與 veto 飛行回填（2026-11-24，rebuild004_001）
+
+用從 RTL 完整重建的 rtl_rebuild_004 final.dcp 實測值重跑同一個 816 案矩陣，結果 **816／816 PASS**（`PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID`）。
+
+| 角 | PEER（mailbox 首級） | FLIGHT（profile 首級） | VETO_PS（C→44 ENARDEN） |
+| --- | ---: | ---: | ---: |
+| campaign001（舊） | 2287／4678 | 2348／4752 | 1876／2873 |
+| rebuild004_001（新） | 630／1259 | 84／243 | 1596／3922 |
+
+各格為 Fast min／Slow max（ps）。首級取 full pin-to-pin（與 bounded001 相同口徑），veto 取 extras 的 VETO_RAM.tsv。本文「限制」一節所說「veto 1.876／2.873 ns 量自較早的 clockless 版」已被上表新值取代。
+
+- 本地 veto 後無 RAM 寫入或發布；錯誤後無新的 CTRL grant。
+- 動作後仍合法發布的案 418→394、動作後寫入 2148→2088；最後一筆合法發布到停止緣的最小間隔維持 4,069 ps。
+- veto 落在 RF 緣前／後 300 ps 內的案數維持 72／108；veto 距前一個 RF 緣的最小值 226→114 ps，仍被涵蓋。
+- 收據：`results/ps_board_113_integrated_mailbox_pfs_hold_001/rebuild004_001/QA.json`；飛行來源 `results/ps_board_113_integrated_rtl_rebuild_004_review_002/ITEM7_CORNERS.json`。整板結果見 [RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md) 的「RTL 完整重建」。

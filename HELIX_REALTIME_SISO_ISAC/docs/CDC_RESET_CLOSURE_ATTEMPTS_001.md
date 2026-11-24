@@ -88,3 +88,19 @@ Codex 的 `shared_scope.tcl` 第 1 行是 `set_param general.maxThreads 2`。eco
 7. **thread**：在 source Codex 的 tcl 之後重新設定 `maxThreads`，place 用 6、其餘用 4。
 
 預估時間：IP 綜合 2 分鐘；link＋opt 約 5 分鐘；incremental place 約 6–10 分鐘；incremental route（TimingClosure）約 35–50 分鐘；局部重繞約 5 分鐘；phys_opt 15–30 分鐘；報告與 readback 30–40 分鐘。合計約 **2–2.5 小時**，峰值約 10 GB。
+
+## 後續：從 RTL 完整重建（2026-11-24）
+
+上面的重建計畫已獲授權並執行，腳本在 `tests/rtl/rtl_rebuild/`。ECO 的 8 份評估目錄仍保留為 FAILED，不作任何參考。
+
+| 次 | 結果 | 原因 |
+|---|---|---|
+| rtl_rebuild_001 | FAILED | 等效檢查：non-project 綜合的原版 fabric 為 575 FF，Codex IP run 為 573 FF（Codex 用 in-memory project，綜合時套 9 個 XPM XDC）。改為相同的 project 屬性後一致 |
+| rtl_rebuild_002 | FAILED | 我的腳本：place 前的失敗路徑統計超過 1,000 條上限而報錯；改成只輸出 summary |
+| rtl_rebuild_003 | FAILED | Codex 的 ADC valid `preserve` 要求 net 尚未固定，但 20656f34 參考已帶入相同的固定繞線；改成比對 FIXED_ROUTE 逐字相同（399 字元）後沿用 |
+| rtl_rebuild_004 | implementation 完成；impl 步驟最後在 veto.tcl 失敗（第 3 次），依規則停止 | final.dcp：WNS +0.001 ns，setup／hold／recovery 違例 0；veto.tcl 用了 2022.2 不支援的 `get_timing_paths -unconstrained` |
+
+- 這次沒有任何計畫外的網表修改：沒有補埠、沒有接 GND。唯一的網表 ECO 是 Codex 建置鏈原有的 `helix_we_memory_copy` LUT 複製（match_read.tcl），原樣重做。
+- incremental reuse（參考 20656f34，`-force_incr -directive TimingClosure`）：place 後 Cells 99.99％、Nets 99.99／99.97％；route 開始時完整重用 99.98％，最終 Nets 99.40％、Pins 95.78％。
+- 補做（rtl_rebuild_004_review_002，final.dcp 只讀）：probe 27／27 條指令 OK、veto／核對、guards readback 都完成；結果見 [RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md)。
+- final.dcp 目前是**候選、尚未升格**；它與 src/ RTL 對應（只換 HPM1 子 DCP），不同於本文前面的評估版本。
