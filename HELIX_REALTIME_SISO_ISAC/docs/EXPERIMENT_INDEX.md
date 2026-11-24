@@ -3615,6 +3615,10 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - `COMPLETED_REFERENCE_FREEZE_CHECK` rtl_rebuild_004_freeze_check_001：final.dcp 只讀；套 21 筆 waiver 後 Critical 只剩第 7 列；第 2／3 列推理核對成立；MTBF 1,676 個同步器（1,177 個 UNDEFINED）；methodology TIMING-7（rx／tx GT 時脈無共同節點）；check_timing 8 個 constant-clock PRE；自家例外全部命中。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_freeze_check_001/RECEIPT.json) · 說明：[CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)、[REFERENCE_FREEZE_5f290515.md](REFERENCE_FREEZE_5f290515.md)
 - 溯源 rtl_rebuild_004_provenance_002：117 個子 DCP 逐件比對產生者與原始碼 git 追蹤；67 Xilinx IP、21 個自家子件原始碼全在 git、26 個部分原始碼只在 results/、3 個無 IP run 腳本。`_provenance_001` 為第一次執行（只搜尋 HELIX.runs），保留。[結果](../results/ps_board_113_integrated_rtl_rebuild_004_provenance_002/PROVENANCE.json) · 說明：[SUBDCP_PROVENANCE_001.md](SUBDCP_PROVENANCE_001.md)
 
+- 原始碼納入 board/：29 個自家子件建置 final.dcp 時讀入的原始碼、BD、144 個 xci、XDC 與 TOP，共 750 個檔（MANIFEST 765 列，其中 422 列和 git 既有檔內容相同）；13 個和 src/ 同名但內容不同的檔，逐檔判斷見 SOURCE_IMPORT_001。[說明](SOURCE_IMPORT_001.md) · [清單](../board/MANIFEST.tsv)
+- `FAILED` board_equiv_001／rx_blocks_helix_fcg1_0（第 1 次、attempt_001、attempt_002）：舊版工具截斷 IP run 腳本，造成 `missing close-brace`；連續 3 次後停止。[第 1 次收據](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_helix_fcg1_0/RESULT.json)
+- `FAILED` board_equiv_001／rx_blocks_helix_fcg1_0／attempt_003（修正版工具第 1 次）：synth_design 找不到 `design_1_helix_fcg1_0_0`，因為 IP wrapper 是 HELIX.gen 的生成檔、不在 board/。29 個子件共需要 643 個生成檔（440.6 MB，其中 390.2 MB 和 Vivado 安裝目錄逐 byte 相同）；屬計畫外情況，已停止，等使用者決定。[收據](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_helix_fcg1_0/attempt_003/RESULT.json)
+
 ### 磁碟整理（不屬於實驗，記錄供追溯）
 
 - results/ 去重：182,928 個 Vivado 生成檔副本改為唯讀 hardlink，約釋放 413 GB；DCP、bitstream、收據不處理。[結果](../results/_cleanup_audit_20261124/DEDUP_RESULT.md)

@@ -142,6 +142,11 @@ def main():
         vivado(ROOT / 'impl', 'impl', 'impl.tcl', iw, 6 * 3600,
                (str(mw / 'BRAM_MATCHED.dcp'), str(REF), str(REFDIR / 'qualified.xdc'), str(iw / 'closure.xdc')),
                'PASS_CDC_RESET_CLOSURE_ECO', receipt)
+        # ---- veto upper-bound gate (option B, 2026-11-25): Slow max > 3922 ps fails the build ----
+        import veto_gate
+        receipt['veto_gate'] = veto_gate.check(iw / 'VETO_RAM.tsv'); write_json(ROOT / 'RECEIPT.json', receipt)
+        if receipt['veto_gate']['status'] != 'PASS':
+            raise RuntimeError(f"veto gate failed: {receipt['veto_gate']['reasons']}")
         # ---- measure ----
         ms = ROOT / 'measure' / 'work'; ms.mkdir(parents=True)
         for n in closure.PAIR_INPUTS:

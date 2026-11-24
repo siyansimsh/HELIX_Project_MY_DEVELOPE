@@ -54,3 +54,7 @@
 - 2026-11-25：第 2、3 列（`pfs_release_to_dac` CLR）在 CDC-12 waive 後改報的 2 筆 CDC-10 也以 waiver 處理。理由比其他列多一層：`owner_permit && !emergency` 的 LUT 可能短暫輸出 1（短暫解除，方向錯誤），但兩級同步器共用同一個 CLR，短於一拍的解除會在 1 到達輸出前被清除，下游還有兩緣的本地 guard；已在 final.dcp 網表核對成立（freeze_check_001）。
 - 2026-11-25：第 7 列的 RTL 修正方向同意，但不單獨執行；等原始碼納入 git 的計畫確認後，再與 veto 上界約束合併成一次重建。理由：stream manager 原始碼目前只在 results/，先改 RTL 會讓修改無法由 repo 重現。
 - 2026-11-25：建立 `REFERENCE_FREEZE_5f290515.md` 凍結現行參考的 DCP、約束、子件、腳本與收據 SHA，並明載 DCP 本身不含 waiver，正式重建與 CDC 檢查必須套用 cdc7_waiver.xdc 與 cdc_critical_waivers.xdc。理由：waiver 是在建置之後才加上的，只看 DCP 會誤判 CDC 狀態。
+- 2026-11-25：veto 上界採用 B（建置後關卡）：每次 route 後用 veto.tcl 量測，Slow／max 任一 ENARDEN 或 WEA 的資料延遲超過 3,922 ps 就判建置失敗；量測不完整（ENARDEN 不是 44、WEA 不是 104 個有路徑的端點）也判失敗。實作在 `tests/rtl/rtl_rebuild/veto_gate.py`，`run.py` 的 impl 之後呼叫，結果寫進收據的 `veto_gate`。理由：816 案 XSim 只涵蓋到 VETO_PS 3922；不開 preset／clear 弧，就不會影響全板分析。veto 越早到越安全，所以不設下界。A（set_max_delay）暫不採用。
+- 2026-11-25：src/ 與 board/ 同名但內容不同的 13 個 RTL 檔，目前以 board/（建置 final.dcp 實際使用的版本）為準；src/ 不改。逐檔判斷見 SOURCE_IMPORT_001.md：13 個都是 board 版比較新，都含程式碼修改；其中 3 個只擴充介面或傳遞參數，1 個是時序重構，其餘 9 個有功能修改。最後以哪一版為準由使用者決定。
+- 2026-11-25：board/ 先 commit，不等等效驗證。理由：先把建置 final.dcp 實際使用的原始碼保存進 git。等效驗證另有結論前，board/ 只代表「建置所用的原始碼」，不代表「只靠 git 就能重現子 DCP」：IP run 還依賴 HELIX.gen 的生成產物，等效驗證第 1 次因此失敗，是否收入生成產物待使用者決定。
+- 2026-11-25：另一對話的 A53 韌體差距盤點原樣收為 `docs/FIRMWARE_GAP_AUDIT_001.md`。status_summary 的 blockers 新增「沒有可開機的 v8 韌體」；盤點中的 R1（PFS1 watchdog `WATCHDOG_TIMEOUT_CYCLES=96`，125 MHz 下約 768 ns，軟體心跳可能趕不上，而且 F_TIMEOUT 是黏滯的）列為待確認風險。另一對話正在調查 R1；如果結論是要改，會併進合併重建。

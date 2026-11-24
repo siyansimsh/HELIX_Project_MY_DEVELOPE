@@ -1,0 +1,1603 @@
+--- src/helix_isac/transport/rtl/mac_rx_status_guard.sv
++++ board/rtl/design_1_helix_ethernet_axis_0_0/mac_rx_status_guard.sv
+@@ -1,53 +1,75 @@
+ `timescale 1ns/1ps
+-// MAC-exported event ports already belong to logic_clk. Count each port;
+-// simultaneous bad_frame/bad_fcs are not two unique failed Ethernet frames.
+-// Ignore only cold startup. Runtime reset/lifetime loss is sticky and never
+-// re-labels reset-induced status transitions as new valid RX error events.
++
++// Board MAC event inputs are already in clk. The two lifetime losses can
++// arrive with clk stopped. Their retained observations cross through three
++// stages before driving sequential accounting. Raw faults still reach the
++// platform's separate asynchronous fence.
+ module mac_rx_status_guard(
+- input wire clk,resetn,valid_lifetime,
+- input wire bad_frame,bad_fcs,overflow,fifo_bad,fifo_good,
+- output reg [63:0] bad_frame_count,bad_fcs_count,overflow_count,fifo_bad_count,good_count,
+- output reg [31:0] faults,output wire source_fault
++    input wire clk, resetn, valid_lifetime, retained_lifetime_valid,
++    input wire bad_frame, bad_fcs, overflow, fifo_bad, fifo_good,
++    output reg [63:0] bad_frame_count=0, bad_fcs_count=0, overflow_count=0,
++    output reg [63:0] fifo_bad_count=0, good_count=0,
++    output reg [31:0] faults=0,
++    output wire source_fault
+ );
+- localparam [63:0] MAX64=64'hffffffffffffffff;
+- localparam [31:0] F_BAD_FRAME=1,F_BAD_FCS=2,F_OVERFLOW=4,F_FIFO_BAD=8,
+-  F_EXHAUST=16,F_RESET=32,F_LIFETIME=64;
+- reg armed=0,reset_event=0;
+- reg [31:0] current_error;
+- wire valid_status_lifetime=armed && resetn && !reset_event && valid_lifetime &&
+-  (faults&(F_RESET|F_LIFETIME))==0;
+- initial begin
+-  bad_frame_count=0;bad_fcs_count=0;overflow_count=0;fifo_bad_count=0;good_count=0;faults=0;
+- end
+- always @(posedge clk or negedge resetn)
+-  if(!resetn)reset_event<=1;else if(!armed)reset_event<=0;
+- always @(posedge clk)
+-  if(!armed && resetn && valid_lifetime && !reset_event)armed<=1;
+- always @* begin
+-  current_error=0;
+-  if(armed)begin
+-   if(!resetn || reset_event)current_error=current_error|F_RESET;
+-   if(!valid_lifetime)current_error=current_error|F_LIFETIME;
+-   if(valid_status_lifetime)begin
+-    if(bad_frame)current_error=current_error|F_BAD_FRAME;
+-    if(bad_fcs)current_error=current_error|F_BAD_FCS;
+-    if(overflow)current_error=current_error|F_OVERFLOW;
+-    if(fifo_bad)current_error=current_error|F_FIFO_BAD;
+-    if((bad_frame && bad_frame_count==MAX64) || (bad_fcs && bad_fcs_count==MAX64) ||
+-       (overflow && overflow_count==MAX64) || (fifo_bad && fifo_bad_count==MAX64) ||
+-       (fifo_good && good_count==MAX64))current_error=current_error|F_EXHAUST;
+-   end
+-  end
+- end
+- assign source_fault=(faults|current_error)!=0;
+- always @(posedge clk)begin
+-  faults<=faults|current_error;
+-  if(valid_status_lifetime)begin
+-   if(bad_frame && bad_frame_count!=MAX64)bad_frame_count<=bad_frame_count+1'b1;
+-   if(bad_fcs && bad_fcs_count!=MAX64)bad_fcs_count<=bad_fcs_count+1'b1;
+-   if(overflow && overflow_count!=MAX64)overflow_count<=overflow_count+1'b1;
+-   if(fifo_bad && fifo_bad_count!=MAX64)fifo_bad_count<=fifo_bad_count+1'b1;
+-   if(fifo_good && good_count!=MAX64)good_count<=good_count+1'b1;
+-  end
+- end
++    localparam [63:0] MAX_COUNT = 64'hffffffffffffffff;
++    localparam [31:0] F_BAD_FRAME=1, F_BAD_FCS=2, F_OVERFLOW=4, F_FIFO_BAD=8,
++                      F_EXHAUST=16, F_RESET=32, F_LIFETIME=64;
++    reg armed=0, reset_event=1;
++    always @(posedge clk or negedge resetn)
++        if (!resetn) reset_event<=1;
++        else if (!armed) reset_event<=0;
++    // The PFS latch already retains the loss while this clock is stopped.
++    // Preserve the local cold-start sample before accepting a healthy lifetime.
++    reg lifetime_started=0;
++    always @(posedge clk)
++        if (!armed) lifetime_started <= retained_lifetime_valid;
++    wire lifetime_event = !retained_lifetime_valid || !lifetime_started;
++
++    (* ASYNC_REG="TRUE", SHREG_EXTRACT="NO" *) reg [2:0] reset_observed=3'b111;
++    (* ASYNC_REG="TRUE", SHREG_EXTRACT="NO" *) reg [2:0] lifetime_observed=3'b111;
++    wire qualified = !reset_observed[2] && !lifetime_observed[2];
++    always @(posedge clk) begin
++        reset_observed <= {reset_observed[1:0], reset_event};
++        lifetime_observed <= {lifetime_observed[1:0], lifetime_event};
++        if (qualified) armed<=1;
++    end
++
++    // Give a retained reset a full synchronization interval to invalidate a
++    // sample before commit. A fault can discard the pending tail. Committed
++    // telemetry is kept, and events in a healthy lifetime retain their order.
++    reg [4:0] captured=0, pending_1=0, pending_2=0, pending_3=0;
++    always @(posedge clk) begin
++        captured <= armed ? {fifo_good, fifo_bad, overflow, bad_fcs, bad_frame} : 5'b0;
++        pending_1 <= captured;
++        pending_2 <= pending_1;
++        pending_3 <= pending_2;
++    end
++    wire commit = armed && qualified;
++    wire [4:0] committed_events = commit ? pending_3 : 5'b0;
++    reg [31:0] current_error;
++    always @* begin
++        current_error=0;
++        if (armed && reset_observed[2]) current_error=current_error|F_RESET;
++        if (armed && lifetime_observed[2]) current_error=current_error|F_LIFETIME;
++        if (committed_events[0]) current_error=current_error|F_BAD_FRAME;
++        if (committed_events[1]) current_error=current_error|F_BAD_FCS;
++        if (committed_events[2]) current_error=current_error|F_OVERFLOW;
++        if (committed_events[3]) current_error=current_error|F_FIFO_BAD;
++        if ((committed_events[0] && bad_frame_count==MAX_COUNT) ||
++            (committed_events[1] && bad_fcs_count==MAX_COUNT) ||
++            (committed_events[2] && overflow_count==MAX_COUNT) ||
++            (committed_events[3] && fifo_bad_count==MAX_COUNT) ||
++            (committed_events[4] && good_count==MAX_COUNT)) current_error=current_error|F_EXHAUST;
++    end
++    assign source_fault = (faults|current_error)!=0 ||
++        (armed && (!resetn || !valid_lifetime || reset_event || lifetime_event));
++    always @(posedge clk) begin
++        faults <= faults|current_error;
++        if (committed_events[0] && bad_frame_count!=MAX_COUNT) bad_frame_count<=bad_frame_count+1'b1;
++        if (committed_events[1] && bad_fcs_count!=MAX_COUNT) bad_fcs_count<=bad_fcs_count+1'b1;
++        if (committed_events[2] && overflow_count!=MAX_COUNT) overflow_count<=overflow_count+1'b1;
++        if (committed_events[3] && fifo_bad_count!=MAX_COUNT) fifo_bad_count<=fifo_bad_count+1'b1;
++        if (committed_events[4] && good_count!=MAX_COUNT) good_count<=good_count+1'b1;
++    end
+ endmodule
+--- src/helix_isac/transport/rtl/rx72_grid_tap.sv
++++ board/rtl/design_1_helix_fft_event_write_tag_0_0/rx72_grid_tap.sv
+@@ -19,6 +19,9 @@
+   F_MARKER=32,F_LAST=64,F_FIFO=128,F_RESET=256,F_EXHAUST=512;
+  localparam [63:0] MAX64=64'hffffffffffffffff;
+  reg [11:0] expected_sc=1;reg [4:0] expected_symbol=1;
++ // The lifetime counters advance only on a qualified boundary beat.
++ // Cache the limit on that edge so the next beat uses a local flag.
++ reg observed_starts_full=0,observed_complete_full=0;
+  reg [31:0] current_error;
+  wire any_valid=re_valid || im_valid;
+  wire first=count_sc==1 && count_symbol==1;
+@@ -42,7 +45,7 @@
+        (active ? (count_sc!=expected_sc || count_symbol!=expected_symbol):!first))current_error=current_error | F_COORD;
+     if(marker!=first || re_data[0]!=marker || re_data[16]!=marker)current_error=current_error | F_MARKER;
+     if(re_last!=final_word || im_last!=final_word)current_error=current_error | F_LAST;
+-    if((first && observed_starts==MAX64) || (final_word && observed_complete==MAX64))current_error=current_error | F_EXHAUST;
++    if((first && observed_starts_full) || (final_word && observed_complete_full))current_error=current_error | F_EXHAUST;
+    end
+   end
+  end
+@@ -56,8 +59,16 @@
+   if(!resetn)begin active<=0;expected_sc<=1;expected_symbol<=1;end
+   else if(current_error!=0 || faults!=0)active<=0;
+   else if(event_fire)begin
+-   if(first)begin active<=1;observed_starts<=observed_starts+1'b1;end
+-   if(final_word)begin active<=0;expected_sc<=1;expected_symbol<=1;observed_complete<=observed_complete+1'b1;end
++   if(first)begin
++    active<=1;
++    observed_starts<=observed_starts+1'b1;
++    observed_starts_full<=observed_starts==MAX64-64'd1;
++   end
++   if(final_word)begin
++    active<=0;expected_sc<=1;expected_symbol<=1;
++    observed_complete<=observed_complete+1'b1;
++    observed_complete_full<=observed_complete==MAX64-64'd1;
++   end
+    else if(count_sc==870)begin expected_sc<=1;expected_symbol<=count_symbol+1'b1;end
+    else begin expected_sc<=count_sc+1'b1;expected_symbol<=count_symbol;end
+   end
+--- src/helix_isac/transport/rtl/rx_window_context_admission.sv
++++ board/rtl/design_1_helix_fft_event_write_tag_0_0/rx_window_context_admission.sv
+@@ -10,6 +10,8 @@
+  input wire source_window,source_active,output_active,all_source_sof,
+  // Raw source coordinate; event_fire is deliberately absent from this cone.
+  input wire event_sof,output wire event_admission_fault,
++ input wire offered_source_sof,
++ output reg reject_current_window,other_association_error,
+  input wire [511:0] input_context,
+  input wire [31:0] upstream_faults,
+  output wire enqueue_accepted,retire_accepted,
+@@ -26,6 +28,11 @@
+   F_UPSTREAM=16,F_ABORT=32,F_TIMEOUT=64;
+  reg [511:0] saved_context=0;
+  reg [63:0] saved_ordinal=0;
++ reg saved_order_ok=0;
++ reg observed_windows_full=0,observed_starts_full=0;
++ // Invariant across every accepted retirement: next_retire_ordinal is the
++ // retired count plus one, modulo 2^64. The existing MAX64 check blocks wrap.
++ reg [63:0] next_retire_ordinal=64'd1;
+  reg [31:0] current_error;
+  wire lifecycle_abort=(!resetn || !rf_resetn || !global_start) &&
+   (pending || source_active || output_active || source_window || all_source_sof);
+@@ -42,10 +49,10 @@
+    if(upstream_faults!=0)current_error=current_error|F_UPSTREAM;
+    if(source_window && pending && !all_source_sof)current_error=current_error|F_OVERLAP;
+    if(all_source_sof && !pending)current_error=current_error|F_UNDERFLOW;
+-   if((source_window && observed_windows==MAX64) ||
+-      (all_source_sof && observed_source_starts==MAX64))current_error=current_error|F_COUNT;
+-   if(all_source_sof && pending && observed_source_starts!=MAX64 &&
+-      saved_ordinal!=observed_source_starts+64'd1)current_error=current_error|F_ORDER;
++   if((source_window && observed_windows_full) ||
++      (all_source_sof && observed_starts_full))current_error=current_error|F_COUNT;
++   if(all_source_sof && pending && !observed_starts_full &&
++      !saved_order_ok)current_error=current_error|F_ORDER;
+    // A SOF on the final permitted edge retires the existing token. Idle or
+    // partial progress cannot extend its original cycle bound.
+    if(pending && !all_source_sof && pending_cycles==MAX_PENDING_CYCLES-1)
+@@ -64,10 +71,10 @@
+   if(resetn)begin
+    if(source_window && pending && !event_sof)admission_error=admission_error|F_OVERLAP;
+    if(event_sof && !pending)admission_error=admission_error|F_UNDERFLOW;
+-   if((source_window && observed_windows==MAX64) ||
+-      (event_sof && observed_source_starts==MAX64))admission_error=admission_error|F_COUNT;
+-   if(event_sof && pending && observed_source_starts!=MAX64 &&
+-      saved_ordinal!=observed_source_starts+64'd1)admission_error=admission_error|F_ORDER;
++   if((source_window && observed_windows_full) ||
++      (event_sof && observed_starts_full))admission_error=admission_error|F_COUNT;
++   if(event_sof && pending && !observed_starts_full &&
++      !saved_order_ok)admission_error=admission_error|F_ORDER;
+    // A SOF on the final permitted edge retires the existing token. Idle or
+    // partial progress cannot extend its original cycle bound.
+    if(pending && !event_sof && pending_cycles==MAX_PENDING_CYCLES-1)
+@@ -75,6 +82,30 @@
+   end
+  end
+  assign event_admission_fault=(faults|admission_error)!=0;
++ // Classify the current edge independently of the two late native inputs.
++ // The caller combines these terms with the actual window and upstream faults.
++ always @* begin
++  reject_current_window = 0;
++  other_association_error = (faults != 0);
++  if (!resetn || !rf_resetn || !global_start) begin
++   reject_current_window = 1;
++   // During local reset a tap fault cannot stand in for a qualified SOF.
++   if (pending || source_active || output_active || all_source_sof)
++    other_association_error = 1;
++  end
++  if (resetn) begin
++   // A rejected tap already asserts F_UPSTREAM on this edge. Otherwise
++   // offered_source_sof is the same event as all_source_sof.
++   if (observed_windows_full || (pending && !offered_source_sof))
++    reject_current_window = 1;
++   if (offered_source_sof &&
++       (!pending || observed_starts_full || (pending && !observed_starts_full && !saved_order_ok)))
++    other_association_error = 1;
++   if (pending && !offered_source_sof && pending_cycles == MAX_PENDING_CYCLES-1)
++    other_association_error = 1;
++  end
++ end
++
+  assign source_faults=faults|current_error;
+  assign enqueue_accepted=resetn && rf_resetn && global_start && source_window && source_faults==0;
+  assign retire_accepted=resetn && rf_resetn && global_start && all_source_sof && pending && source_faults==0;
+@@ -86,15 +117,26 @@
+  always @(posedge clk)begin
+   if(!resetn)begin
+    faults<=0;upstream_faults_latched<=0;observed_windows<=0;observed_source_starts<=0;
+-   pending<=0;pending_cycles<=0;saved_context<=0;saved_ordinal<=0;
++   observed_windows_full<=0;observed_starts_full<=0;saved_order_ok<=0;
++   pending<=0;pending_cycles<=0;saved_context<=0;saved_ordinal<=0;next_retire_ordinal<=64'd1;
+   end else begin
+    faults<=faults|current_error;
+    upstream_faults_latched<=upstream_faults_latched|upstream_faults;
+    if(enqueue_accepted)begin
+     saved_context<=input_context;saved_ordinal<=observed_windows+64'd1;
+     observed_windows<=observed_windows+64'd1;
++    // Compare the ordinals before increment. On a valid replacement the
++    // retiring token advances the expected ordinal on this same edge.
++    // Otherwise next_retire_ordinal equals observed_source_starts + 1.
++    saved_order_ok<=retire_accepted ? (observed_windows==saved_ordinal) :
++                                      (observed_windows==observed_source_starts);
++    observed_windows_full<=observed_windows==MAX64-64'd1;
++   end
++   if(retire_accepted)begin
++    observed_source_starts<=next_retire_ordinal;
++    observed_starts_full<=next_retire_ordinal==MAX64;
++    next_retire_ordinal<=saved_ordinal+64'd1;
+    end
+-   if(retire_accepted)observed_source_starts<=observed_source_starts+64'd1;
+    case({enqueue_accepted,retire_accepted})
+     2'b10,2'b11:begin pending<=1;pending_cycles<=0;end
+     2'b01:begin pending<=0;pending_cycles<=0;end
+--- src/helix_isac/transport/rtl/rxm1_datagram_cdc.sv
++++ board/rtl/design_1_helix_rxr_path_0_1/rxm1_datagram_cdc.sv
+@@ -8,6 +8,7 @@
+  input wire s_valid,s_last,s_user,output wire s_ready,
+  output wire [63:0] m_data,output wire [7:0] m_keep,
+  output wire m_valid,m_last,m_user,input wire m_ready,
++ output wire source_lifetime_open,source_reset_latched,
+  output reg [31:0] s_faults,m_faults,
+  output reg [63:0] s_committed,m_delivered
+ );
+@@ -41,6 +42,9 @@
+  always @(posedge s_clk)m_fault_sync<={m_fault_sync[0],m_fault_level};
+  always @(posedge m_clk)s_fault_sync<={s_fault_sync[0],s_fault_level};
+  wire admit=s_faults==0 && !s_reset && !s_reset_event && !m_fault_sync[1];
++ // Same retained lifetime used by FIFO input admission.
++ assign source_lifetime_open=admit;
++ assign source_reset_latched=s_reset_event;
+  assign s_ready=admit && fs_ready;
+  assign m_valid=!m_reset && fm_valid;
+  axis_async_fifo #(
+--- src/helix_isac/transport/rtl/rxs1_admission_capture_fence.sv
++++ board/rtl/design_1_helix_rxr_path_0_1/rxs1_admission_capture_fence.sv
+@@ -3,20 +3,22 @@
+ // may enter. STOP preserves the current grid and then drains complete banks.
+ module rxs1_admission_capture_fence (
+  input wire rf_clk,rf_resetn,axis_resetn,
+- input wire event_fire,event_sof,event_last,
++ input wire event_fire,event_sof,accepted_sof_rf,accepted_last_rf,recorded_sof_rf,
+  // Zero iff source_faults==0 on an actual event; diagnostics retain source_faults.
+  input wire source_admission_fault,
+  output wire selected_fire,
+- input wire producer_bound,input wire [63:0] producer_nonce,producer_epoch,producer_issued,
++ input wire producer_bound,input wire [63:0] producer_nonce,producer_epoch,producer_issued,producer_next,
++ input wire producer_full,
+  input wire producer_valid,producer_sent,
+  input wire [31:0] producer_faults,source_faults,cdc_source_faults,
+  input wire [63:0] source_committed,
+  input wire peer_fault,
+- input wire request_valid,input wire [199:0] request_words,
++ input wire request_valid,rf_delivery,rf_transport_stop,rf_grant_delivery,input wire [199:0] request_words,
++ input wire [199:0] transport_payload,grant_payload,
+  output reg response_send,input wire response_received,output reg [1023:0] response_words,
+  output reg [31:0] faults,
+  output reg running,prepared,in_grid,
+- output reg [63:0] observed_starts,observed_sent
++ output wire [63:0] observed_starts,output reg [63:0] observed_sent
+ );
+  localparam [63:0] MAX_GRIDS=64'hffffffffffffffff/64'd12;
+  localparam [7:0] PREPARE=1,START=2,STOP=3,SNAPSHOT=4;
+@@ -25,46 +27,104 @@
+  reg [63:0] command_cookie=0,last_command_cookie=0;
+  reg [63:0] reserved_cookie=0,reserved_epoch=0,reserved_nonce=0,reserved_first=0;
+  reg reset_event=0;
++ wire reservation_live=prepared || running || stopping;
++ // On an idle-to-owned transition this captures the same identity the
++ // command would reserve. A healthy STOP while already owned can only
++ // reserve the identity that is already held, as checked by common_error.
++ always @(posedge rf_clk)
++  if(!reservation_live)begin
++   reserved_epoch<=producer_epoch;
++   reserved_nonce<=producer_nonce;
++  end
+  wire sensitive_reset=!rf_resetn && (prepared || running || stopping || in_grid);
+  always @(posedge rf_clk or posedge sensitive_reset)if(sensitive_reset)reset_event<=1;
+  wire [63:0] requested_cookie=request_words[63:0];
+- wire [63:0] requested_nonce=request_words[127:64];
+- wire [63:0] requested_ticket=request_words[191:128];
+  wire [7:0] requested_op=request_words[199:192];
+- wire stop_now=request_valid && requested_op==STOP;
++ // The transport STOP is decoded before the START payload mux. A
++ // granted START cannot supply a STOP opcode.
++ wire stop_now=rf_transport_stop;
+  wire wants_event=rf_resetn && axis_resetn &&
+   ((running && (in_grid || event_sof) && !(stop_now && !in_grid)) || (stopping && in_grid));
+  wire wants_token=event_fire && wants_event;
+- reg [31:0] common_error;
++ reg [31:0] lifetime_error;
++ reg request_error;
++ // Payload validation stays adjacent to each RF-side receiver. A raw
++ // grant selects its complete payload verdict, like the existing data mux.
++ function automatic invalid_payload(input [199:0] words,
++  input [63:0] previous_cookie,bound_nonce,prepare_cookie);
++  reg [7:0] op;
++  reg [63:0] cookie,nonce,ticket;
++  begin
++   {op,ticket,nonce,cookie}=words;
++   invalid_payload=cookie==0 || cookie<=previous_cookie || nonce==0 ||
++                   nonce!=bound_nonce || op<PREPARE || op>SNAPSHOT;
++   case(op)
++    START: invalid_payload=invalid_payload || ticket!=prepare_cookie;
++    PREPARE,STOP,SNAPSHOT: invalid_payload=invalid_payload || ticket!=0;
++   endcase
++  end
++ endfunction
++ (* keep = "true" *) wire transport_payload_bad=invalid_payload(
++  transport_payload,last_command_cookie,producer_nonce,reserved_cookie);
++ (* keep = "true" *) wire grant_payload_bad=invalid_payload(
++  grant_payload,last_command_cookie,producer_nonce,reserved_cookie);
++ wire selected_payload_bad=rf_grant_delivery ? grant_payload_bad : transport_payload_bad;
+  always @* begin
+-  common_error=0;
+-  if(reset_event || sensitive_reset)common_error=common_error|4;
+-  if(producer_faults!=0 || cdc_source_faults!=0)common_error=common_error|8;
+-  if(peer_fault)common_error=common_error|16;
+-  if((prepared || running || stopping) && (producer_nonce!=reserved_nonce || producer_epoch!=reserved_epoch))common_error=common_error|32;
+-  if(producer_sent && observed_sent==MAX_GRIDS)common_error=common_error|2;
++  lifetime_error=0;
++  request_error=0;
++  if(reset_event || sensitive_reset)lifetime_error=lifetime_error|4;
++  if(producer_faults!=0 || cdc_source_faults!=0)lifetime_error=lifetime_error|8;
++  if(peer_fault)lifetime_error=lifetime_error|16;
++  if(reservation_live && (producer_nonce!=reserved_nonce || producer_epoch!=reserved_epoch))lifetime_error=lifetime_error|32;
++  if(producer_sent && observed_sent==MAX_GRIDS)lifetime_error=lifetime_error|2;
+   if(request_valid)begin
+-   if(pending || response_send || requested_cookie==0 || requested_cookie<=last_command_cookie ||
+-      !producer_bound || requested_nonce==0 || requested_nonce!=producer_nonce ||
+-      requested_op<PREPARE || requested_op>SNAPSHOT)common_error=common_error|1;
++   if(pending || response_send || !producer_bound || selected_payload_bad)request_error=1;
+    else case(requested_op)
+-    PREPARE:if(running || prepared || stopping || requested_ticket!=0)common_error=common_error|1;
+-    START:if(!prepared || running || stopping || requested_ticket!=reserved_cookie ||
+-      producer_epoch!=reserved_epoch || producer_issued==64'hffffffffffffffff || producer_issued+1'b1!=reserved_first)common_error=common_error|1;
+-    STOP:if(requested_ticket!=0)common_error=common_error|1;
+-    SNAPSHOT:if(requested_ticket!=0)common_error=common_error|1;
++    PREPARE:if(running || prepared || stopping)request_error=1;
++    START:if(!prepared || running || stopping ||
++      producer_epoch!=reserved_epoch || producer_full || producer_next!=reserved_first)request_error=1;
+    endcase
+   end
+  end
+  // Diagnostic error is bit-for-bit the original expression. Admission uses
+  // the event_fire=true cofactor, removing event_fire -> error -> selected_fire.
++ reg [63:0] start_count=0;
++ wire [63:0] start_ahead=start_count+1'b1;
++ // Include the previous edge's accepted SOF in status and limit checks
++ // while the registered event retires into the count.
++ assign observed_starts=recorded_sof_rf ? start_ahead : start_count;
+  wire start_exhausted=event_sof && observed_starts==MAX_GRIDS;
+- wire [31:0] current_error=common_error | (source_faults!=0 ? 32'd8:32'd0) |
++ wire [31:0] lifetime_and_source_error=lifetime_error | (source_faults!=0 ? 32'd8:32'd0) |
+   (wants_token && start_exhausted ? 32'd2:32'd0);
+- assign selected_fire=event_fire && wants_event && faults==0 && common_error==0 &&
++ // The serialized owner completes and releases the previous response
++ // before requesting another START. Treat any raw grant while busy as a
++ // fault immediately, even when its identity is bad.
++ wire grant_overlap=rf_grant_delivery && (pending || response_send);
++ wire [31:0] current_error=lifetime_and_source_error | {31'd0,(request_error || grant_overlap)};
++ // A response already in progress must not inspect a new command payload.
++ // Physical delivery is sufficient to detect a conflict.
++ reg [31:0] pending_error;
++ always @* begin
++  pending_error=lifetime_and_source_error;
++  if(rf_delivery)pending_error[0]=1;
++ end
++ assign selected_fire=event_fire && wants_event && faults==0 && lifetime_error==0 && !request_error && !grant_overlap &&
+   !source_admission_fault && !start_exhausted;
+- wire rf_quiet=!in_grid && !selected_fire && !producer_valid && observed_starts==observed_sent &&
+-  source_committed==observed_sent*64'd12 && producer_bound && producer_epoch!=0 && rf_resetn && axis_resetn;
++ // Healthy PREPARE and STOP are pending with running already low.
++ // When also outside a grid, neither can admit input on its snapshot edge.
++ // Compare both values first and select at the registered SOF event.
++ (* keep = "true" *) wire starts_match_before=start_count==observed_sent;
++ (* keep = "true" *) wire starts_match_after=start_ahead==observed_sent;
++ wire starts_match=recorded_sof_rf ? starts_match_after : starts_match_before;
++ // One retired grid corresponds to 12 committed packets. Store the
++ // packet count in units of four, with the low two bits implicit.
++ reg [61:0] sent_quads=0;
++ wire advance_sent=producer_sent && observed_sent!=MAX_GRIDS;
++ wire carry_16=sent_quads[15:0]>=16'hfffd;
++ wire carry_32=(&sent_quads[31:16]) && carry_16;
++ wire carry_48=(&sent_quads[47:32]) && carry_32;
++ wire rf_quiet=!running && !in_grid && !producer_valid && starts_match &&
++  source_committed=={sent_quads,2'b00} && producer_bound && producer_epoch!=0 && rf_resetn && axis_resetn;
+  function automatic [1023:0] bank(input [7:0] op,input [63:0] first_sequence,ticket,
+   input prep,run,fenced,input [31:0] error_mask);
+   reg [1023:0] value;reg [31:0] flags;
+@@ -81,37 +141,62 @@
+    bank=value;
+   end
+  endfunction
+- initial begin response_send=0;response_words=0;faults=0;running=0;prepared=0;in_grid=0;observed_starts=0;observed_sent=0;end
++ initial begin response_send=0;response_words=0;faults=0;running=0;prepared=0;in_grid=0;observed_sent=0;end
+  always @(posedge rf_clk)begin
+   faults<=faults|current_error;
+-  if(selected_fire)begin
+-   if(event_sof)begin in_grid<=1;observed_starts<=observed_starts+1'b1;end
+-   if(event_last)in_grid<=0;
++  if(accepted_sof_rf)in_grid<=1;
++  if(accepted_last_rf)in_grid<=0;
++  if(recorded_sof_rf)start_count<=start_ahead;
++  if(advance_sent)begin
++   observed_sent<=observed_sent+1'b1;
++   sent_quads[15:0]<=sent_quads[15:0]+16'd3;
++   if(carry_16)sent_quads[31:16]<=sent_quads[31:16]+1'b1;
++   if(carry_32)sent_quads[47:32]<=sent_quads[47:32]+1'b1;
++   if(carry_48)sent_quads[61:48]<=sent_quads[61:48]+1'b1;
+   end
+-  if(producer_sent && observed_sent!=MAX_GRIDS)observed_sent<=observed_sent+1'b1;
+   if(!rf_resetn || !axis_resetn || faults!=0 || current_error!=0)begin running<=0;in_grid<=0;end
+   if(response_send && response_received)response_send<=0;
+   if(request_valid && !pending && !response_send)begin
+    operation<=requested_op;command_cookie<=requested_cookie;last_command_cookie<=requested_cookie;pending<=1;
+    if(faults==0 && current_error==0)case(requested_op)
+     START:begin running<=1;prepared<=0;end
+-    STOP:begin running<=0;prepared<=0;stopping<=1;reserved_epoch<=producer_epoch;reserved_nonce<=producer_nonce;end
++    STOP:begin running<=0;prepared<=0;stopping<=1;end
+    endcase
+   end
+   if(pending && !response_send && !response_received)begin
+-   if(faults!=0 || current_error!=0)begin
+-    response_words<=bank(operation,reserved_first,reserved_cookie,0,0,0,faults|current_error);response_send<=1;pending<=0;running<=0;prepared<=0;stopping<=0;
++   // The draft bank is private until this edge raises SEND.
++   // Keep it stable throughout the CDC handshake.
++   if(faults!=0 || pending_error!=0)
++    response_words<=bank(operation,reserved_first,reserved_cookie,0,0,0,faults|pending_error);
++   else if(operation==PREPARE)
++    response_words<=bank(operation,producer_next,command_cookie,1,0,1,0);
++   else if(operation==STOP)
++    response_words<=bank(operation,reserved_first,reserved_cookie,0,0,1,0);
++   else
++    response_words<=bank(operation,reserved_first,reserved_cookie,prepared,running,0,0);
++   if(faults!=0 || pending_error!=0)begin
++    response_send<=1;pending<=0;running<=0;prepared<=0;stopping<=0;
+    end else if(operation==PREPARE && rf_quiet)begin
+-    if(producer_issued==64'hffffffffffffffff || observed_starts==MAX_GRIDS)faults<=faults|2;
++    if(producer_full || observed_starts==MAX_GRIDS)faults<=faults|2;
+     else begin
+-     reserved_cookie<=command_cookie;reserved_epoch<=producer_epoch;reserved_nonce<=producer_nonce;reserved_first<=producer_issued+1'b1;prepared<=1;
+-     response_words<=bank(operation,producer_issued+1'b1,command_cookie,1,0,1,0);response_send<=1;pending<=0;
++     reserved_cookie<=command_cookie;reserved_first<=producer_next;prepared<=1;
++     response_send<=1;pending<=0;
+     end
+    end else if(operation==STOP && rf_quiet)begin
+-    response_words<=bank(operation,reserved_first,reserved_cookie,0,0,1,0);response_send<=1;pending<=0;stopping<=0;
++    response_send<=1;pending<=0;stopping<=0;
+    end else if(operation==START || operation==SNAPSHOT)begin
+-    response_words<=bank(operation,reserved_first,reserved_cookie,prepared,running,0,0);response_send<=1;pending<=0;
++    response_send<=1;pending<=0;
+    end
+   end
+  end
++ // synthesis translate_off
++ always @(posedge rf_clk)
++  if(pending && (operation==PREPARE || operation==STOP) && faults==0 && current_error==0)
++   assert (!running && (!rf_quiet || !selected_fire)) else $fatal(1,"Invalid RXR quiescence phase");
++ always @(posedge rf_clk)
++  if(!producer_full &&
++    ((pending && operation==PREPARE && rf_quiet && faults==0 && current_error==0) ||
++     (request_valid && requested_op==START && prepared && !running && !stopping)))
++    assert (producer_next==producer_issued+64'd1) else $fatal(1,"Idle next sequence is not the active identity");
++ // synthesis translate_on
+ endmodule
+--- src/helix_isac/transport/rtl/rxs1_register_frontend.sv
++++ board/rtl/design_1_helix_rxr_path_0_1/rxs1_register_frontend.sv
+@@ -47,7 +47,8 @@
+  assign ticket_cookie=ticket_stage;assign release_cookie=cookie_stage;
+  // Cancellation bypasses mailbox readiness and all staging. Any frontend
+  // error poisons the session, including a malformed read concurrent with START.
+- assign cancel_valid=cancelled || live_faults!=0 || read_bad;
++ wire accept_cancel=fire && aw_hold==12'h030 && strb_hold==4'hf && w_hold==32'd1;
++ assign cancel_valid=accept_cancel || cancelled || live_faults!=0 || read_bad;
+  always @(posedge axi_clk)begin
+   new_faults=0;
+   if(!axi_resetn)begin
+@@ -69,7 +70,7 @@
+     else if(aw_hold[1:0]!=0)begin s_bresp<=2;new_faults=new_faults|F_DECODE;end
+     else if(strb_hold!=15)begin s_bresp<=2;new_faults=new_faults|F_STROBE;end
+     else if(aw_hold==12'h030)begin
+-     if(w_hold!=1)begin s_bresp<=2;new_faults=new_faults|F_COMMAND;end
++     if(!accept_cancel)begin s_bresp<=2;new_faults=new_faults|F_COMMAND;end
+      else begin cancelled<=1;new_faults=new_faults|F_CANCEL;end
+     end else if(aw_hold>=12'h010 && aw_hold<=12'h024)begin
+      if(live_faults!=0 || (info_held && aw_hold>=12'h018) || (pending && aw_hold>=12'h018))begin s_bresp<=2;new_faults=new_faults|F_COMMAND;end
+--- src/helix_isac/transport/rtl/rxs1_status_port.sv
++++ board/rtl/design_1_helix_rxr_path_0_1/rxs1_status_port.sv
+@@ -11,7 +11,8 @@
+  output reg bank_valid,command_fault,output reg [1023:0] bank_words,
+  output wire rf_request,input wire rf_response_send,input wire [1023:0] rf_response_words,
+  output wire [199:0] rf_request_words,output wire rf_response_received,
+- output wire rf_peer_fault,
++ output wire [199:0] transport_payload,grant_payload,
++ output wire rf_peer_fault,rf_delivery,rf_transport_stop,rf_grant_delivery,
+  input wire [31:0] udp_cdc_faults,input wire [63:0] udp_delivered,egress_completed,
+  input wire udp_valid,egress_idle,
+  output reg [31:0] udp_faults
+@@ -30,11 +31,58 @@
+  reg udp_fault_level=0;
+  (* ASYNC_REG="TRUE" *) reg [1:0] ctrl_fault_sync=0,udp_fault_sync=0;
+  always @(posedge rf_clk)begin ctrl_fault_sync<={ctrl_fault_sync[0],command_fault};udp_fault_sync<={udp_fault_sync[0],udp_fault_level};end
+- assign rf_peer_fault=ctrl_fault_sync[1] || udp_fault_sync[1];
+- assign command_ready=!busy && !bank_valid && !request_send && !request_received && !ctrl_response && !command_fault && !cancel_valid;
++ // The RF endpoint first acknowledges receipt of the pending START identity.
++ // The CTRL owner then resolves publication against cancel on one CTRL edge.
++ // Keep the original prepared ticket and normal fence validation on final delivery.
++ wire transport_rf_request;
++ wire [199:0] transport_rf_words;
++ reg probe_send=0, grant_send=0, received_probe=0;
++ reg [199:0] held_start=0;
++ reg protocol_fault_rf=0;
++ wire probe_received, probe_ctrl_request, grant_received, grant_rf_request;
++ wire [63:0] probe_ctrl_cookie;
++ wire [199:0] grant_rf_words;
++ wire is_transport_start=transport_rf_words[199:192]==8'd2;
++ wire grant_mismatch=grant_rf_request && (!received_probe || grant_rf_words!=held_start);
++ wire probe_source_can_authorize=probe_ctrl_request && !command_fault && !cancel_valid &&
++     !command_valid && !release_valid && !ctrl_response && busy && expected_op==8'd2 &&
++     probe_ctrl_cookie==expected_cookie && !grant_send && !grant_received;
++ wire transport_command=transport_rf_request && !is_transport_start;
++ assign rf_grant_delivery=grant_rf_request;
++ assign rf_delivery=transport_command || rf_grant_delivery;
++ assign rf_transport_stop=transport_command && transport_rf_words[199:192]==8'd3;
++ assign rf_request=transport_command ||
++     (grant_rf_request && !grant_mismatch && !rf_peer_fault);
++ assign rf_request_words=grant_rf_request ? grant_rf_words : transport_rf_words;
++ assign transport_payload=transport_rf_words;
++ assign grant_payload=grant_rf_words;
++
++ xpm_cdc_handshake #(.DEST_EXT_HSK(0),.DEST_SYNC_FF(3),.SRC_SYNC_FF(3),
++   .INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.WIDTH(64)) start_probe (
++  .src_clk(rf_clk),.src_in(held_start[63:0]),.src_send(probe_send),.src_rcv(probe_received),
++  .dest_clk(ctrl_clk),.dest_out(probe_ctrl_cookie),.dest_req(probe_ctrl_request),.dest_ack(1'b0));
++ xpm_cdc_handshake #(.DEST_EXT_HSK(0),.DEST_SYNC_FF(3),.SRC_SYNC_FF(3),
++   .INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.WIDTH(200)) start_grant (
++  .src_clk(ctrl_clk),.src_in(request_hold),.src_send(grant_send),.src_rcv(grant_received),
++  .dest_clk(rf_clk),.dest_out(grant_rf_words),.dest_req(grant_rf_request),.dest_ack(1'b0));
++
++ always @(posedge rf_clk) begin
++  if(probe_send && probe_received)probe_send<=0;
++  if(grant_rf_request || rf_peer_fault)received_probe<=0;
++  if(grant_mismatch && !rf_peer_fault)protocol_fault_rf<=1;
++  if(transport_rf_request && is_transport_start && !rf_peer_fault)begin
++   if(received_probe || probe_send || probe_received)protocol_fault_rf<=1;
++   else begin
++    held_start<=transport_rf_words;received_probe<=1;probe_send<=1;
++   end
++  end
++ end
++
++ assign rf_peer_fault=ctrl_fault_sync[1] || udp_fault_sync[1] || protocol_fault_rf;
++ assign command_ready=!busy && !bank_valid && !request_send && !request_received && !ctrl_response && !command_fault && !cancel_valid && !grant_send && !grant_received;
+  xpm_cdc_handshake #(.DEST_EXT_HSK(0),.DEST_SYNC_FF(3),.SRC_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.WIDTH(200)) commands (
+   .src_clk(ctrl_clk),.src_in(request_hold),.src_send(request_send),.src_rcv(request_received),
+-  .dest_clk(rf_clk),.dest_out(rf_request_words),.dest_req(rf_request),.dest_ack(1'b0));
++  .dest_clk(rf_clk),.dest_out(transport_rf_words),.dest_req(transport_rf_request),.dest_ack(1'b0));
+  xpm_cdc_handshake #(.DEST_EXT_HSK(0),.DEST_SYNC_FF(3),.SRC_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.WIDTH(1024)) rf_bank (
+   .src_clk(rf_clk),.src_in(rf_response_words),.src_send(rf_response_send),.src_rcv(rf_response_received),
+   .dest_clk(udp_clk),.dest_out(udp_request_words),.dest_req(udp_request),.dest_ack(1'b0));
+@@ -59,20 +107,23 @@
+   udp_faults<=udp_faults|udp_error;
+   // Same source edge as the vector; no combinational reduction at RF sync D.
+   udp_fault_level<=udp_fault_level || (udp_faults|udp_error)!=0;
+-  if(udp_pending && !udp_response_send && !udp_response_received &&
+-     (udp_faults!=0 || udp_error!=0 || udp_cdc_faults!=0 || udp_resetn && (!fenced || udp_quiet)))begin
++  // Sample the private bank while its CDC handshake is idle. Only an
++  // eligible result raises SEND, and that edge still captures these fields.
++  if(udp_pending && !udp_response_send && !udp_response_received)begin
+    assembled=udp_pending_words;assembled[20*32+:64]=udp_delivered;assembled[22*32+:64]=egress_completed;
+    assembled[27*32+:32]=udp_cdc_faults;assembled[28*32+:32]=assembled[28*32+:32]|udp_faults|udp_error;
+    if(udp_faults!=0 || udp_error!=0 || udp_cdc_faults!=0)begin
+     assembled[3*32+:32]=(assembled[3*32+:32]|32'd576)&~32'd48;
+    end else if(fenced && udp_quiet)assembled[3*32+5]=1;
+-   udp_response_words<=assembled;udp_response_send<=1;udp_pending<=0;
++   udp_response_words<=assembled;
++   if(udp_faults!=0 || udp_error!=0 || udp_cdc_faults!=0 || udp_resetn && (!fenced || udp_quiet))begin
++    udp_response_send<=1;udp_pending<=0;
++   end
+   end
+  end
+  always @(posedge ctrl_clk)begin
+-  // Out-of-band abort never waits for the command mailbox. This retained level
+-  // reaches RF through two stages, before a queued three-stage START request
+-  // can be observed when that clock resumes. Recovery needs a fresh instance.
++  // Retain cancel without waiting for either mailbox. CTRL arbitrates START
++  // authorization on the probe-return sampling edge. Recovery needs a fresh instance.
+   if(cancel_valid)begin command_fault<=1;ticket_healthy<=0;end
+   if(command_valid)begin
+    if(!command_ready || release_valid || command_cookie==0 || command_cookie<=last_cookie || command_op<1 || command_op>4 ||
+@@ -84,6 +135,9 @@
+    end
+   end
+   if(request_send && request_received)request_send<=0;
++  if(grant_send && grant_received)grant_send<=0;
++  if(probe_source_can_authorize)grant_send<=1;
++  else if(probe_ctrl_request && !cancel_valid)command_fault<=1;
+   if(ctrl_response)begin
+    if(!busy || bank_valid || ctrl_words[8*32+:64]!=expected_cookie || ctrl_words[4*32+:64]!=expected_nonce || ctrl_words[29*32+:8]!=expected_op)command_fault<=1;
+    else begin
+--- src/helix_isac/transport/rtl/helix_tx_continuous_owner.sv
++++ board/rtl/helix_tx_owner_0/helix_tx_continuous_owner.sv
+@@ -4,7 +4,10 @@
+ // Control inputs must already belong to clk. CDC/register binding is separate.
+ module helix_tx_continuous_owner #(
+  parameter integer GRID_WORDS=12180, CP_WORDS=15472, DAC_WORDS=123776,
+- parameter integer COLLECT_TIMEOUT_CYCLES=1048576
++ parameter integer COLLECT_TIMEOUT_CYCLES=1048576,
++ parameter bit COMMIT_FROM_STREAM_LAST=1'b0,
++ parameter bit MOUNTED_RETIRE_VETO=1'b0,
++ parameter bit MOUNTED_FIRST_FAULT_SAMPLING=1'b0
+ )(
+  input wire clk,resetn,
+  input wire arm_valid,input wire [31:0] arm_key,
+@@ -14,17 +17,22 @@
+  input wire s_valid,s_last,output wire s_ready,
+  output wire [63:0] m_data,output wire [7:0] m_keep,
+  output wire m_valid,m_last,input wire m_ready,
++ input wire bank_write,bank_final_slot,bank_commit_receipt,seal_valid,
+  input wire grid_commit,grid_release,frame_fault,starvation,
+  input wire cp_valid,cp_ready,cp_last,out_valid,out_ready,
+  output wire permit,busy,output wire [1:0] credits,
+  output reg armed=0,collecting=0,finished=0,
+  output reg [63:0] nonce=0,epoch=0,
+- output reg [63:0] begun=0,committed=0,released=0,cp_completed=0,started=0,completed=0,
+- output reg [31:0] faults=0,first_fault=0,
+- output reg [63:0] fault_epoch=0,fault_sequence=0,
+- output reg [63:0] aborted_nonce=0,aborted_epoch=0,aborted_first=0,aborted_last=0,
++ output wire [63:0] committed,
++ output reg [63:0] begun=0,released=0,cp_completed=0,started=0,completed=0,
++ output reg [31:0] faults=0,
++ output wire [31:0] first_fault,
++ output wire [63:0] fault_epoch,
++ output wire [63:0] fault_sequence,
++ output wire [63:0] aborted_nonce,aborted_epoch,aborted_first,aborted_last,
+  output reg aborted_partial=0,
+- output reg begin_event=0,start_event=0,complete_event=0
++ output reg begin_event=0,start_event=0,complete_event=0,
++ output wire core_fault_on_sample
+ );
+  localparam [63:0] MAX64=64'hffffffffffffffff;
+  localparam [31:0] ARM_KEY=32'h54434331;
+@@ -41,167 +49,464 @@
+  reg [63:0] final_sequence=0;
+  // These bounded ledgers are the stage differences, not truncated sequence
+  // numbers. The full 64-bit counters remain the externally observed identity.
+- reg [1:0] in_flight=0,commit_wait=0,cp_wait=0,dac_wait=0,cp_ready_frames=0;
++ reg [1:0] in_flight=0,cp_wait=0,dac_wait=0,cp_ready_frames=0;
+  reg dac_active=0;
++ // Count the previously registered, authorized publication. Expose it in the exact
++ // publication cycle using the two consecutive full sequence values.
++ reg [63:0] committed_base=0, committed_successor=1;
++ reg [1:0] committed_wait_base=0;
++ reg owner_allows_commit=0;
++ reg [1:0] sealed_wait=0;
++ always @(posedge clk)
++  if(!resetn) sealed_wait<=0;
++  else sealed_wait<=sealed_wait + seal_valid - grid_commit;
++ wire confirmed_commit = bank_commit_receipt && owner_allows_commit;
++ assign committed = confirmed_commit ? committed_successor : committed_base;
++ wire [1:0] commit_wait = committed_wait_base + confirmed_commit;
++ always @(posedge clk) begin
++  owner_allows_commit <= grid_commit && resetn && armed && !faults && committed!=MAX64;
++  if(!resetn) begin
++   committed_base<=0;
++   committed_successor<=1;
++  end else if(confirmed_commit) begin
++   committed_base<=committed_successor;
++   committed_successor<=committed_successor+1'b1;
++  end
++ end
++ // The first physical write allocates the record. The RAM bank may finish
++ // draining long before its DAC frame retires, so only retirement frees it.
++ reg [1:0] descriptor_valid=0;
++ reg descriptor_write_slot=0,descriptor_retire_slot=0;
++ reg [63:0] descriptor_nonce[0:1],descriptor_epoch[0:1],descriptor_sequence[0:1];
++ wire head_valid=descriptor_valid[descriptor_retire_slot];
++ wire [63:0] head_sequence=descriptor_sequence[descriptor_retire_slot];
++ wire [63:0] head_epoch=descriptor_epoch[descriptor_retire_slot];
++ wire [63:0] head_nonce=descriptor_nonce[descriptor_retire_slot];
++ wire [63:0] newest_sequence=descriptor_sequence[!descriptor_write_slot];
++ wire [63:0] assigned_sequence=begun+64'd1;
++ wire allocate_descriptor=resetn && armed && faults==0 && bank_write && !collecting;
++
++
++ reg cp_at_last=0,dac_at_last=0;
+  wire cp_take=cp_valid&&cp_ready;
+- wire cp_end=cp_take&&cp_words==CP_WORDS-1&&cp_last;
+- wire dac_end=out_valid&&out_ready&&dac_words==DAC_WORDS-1;
++ wire cp_end=cp_take&&cp_at_last&&cp_last;
++ wire dac_end=out_valid&&out_ready&&dac_at_last;
+  wire done_ok=dac_end&&(cp_ready_frames!=0||cp_end)&&dac_wait!=0;
+  // Returning a credit predicts only a genuinely healthy final edge. If a
+  // different stage faults on that same edge, the old frame does not retire,
+  // so a third first word must not have been accepted speculatively.
+- wire cp_edge_ok=!cp_take || ((cp_wait!=0||grid_release)&&cp_last==(cp_words==CP_WORDS-1));
++ wire cp_edge_ok=!cp_take || ((cp_wait!=0||grid_release)&&cp_last==cp_at_last);
+  wire release_edge_ok=!grid_release||commit_wait!=0;
++ // In the mounted buffer, grid_commit implies s_valid && s_last.
++ // The first-word guard below already rejects this case.
+  wire retire_candidate=resetn&&armed&&!faults&&!cancel&&!frame_fault&&!starvation&&!arm_valid&&
+-  done_ok&&!collecting&&!finished&&!need_idle&&!grid_commit&&release_edge_ok&&cp_edge_ok&&
++  done_ok&&!collecting&&!finished&&!need_idle&&(COMMIT_FROM_STREAM_LAST||!grid_commit)&&release_edge_ok&&cp_edge_ok&&
+   (!s_valid||(s_keep==8'hff&&!s_last))&&dac_active;
+- wire can_begin=in_flight<2 || retire_candidate;
++ wire can_begin=!descriptor_valid[descriptor_write_slot] || (head_valid && retire_candidate);
+  assign permit=resetn&&armed&&!faults&&!cancel&&!frame_fault&&!starvation&&!arm_valid&&!finished&&!need_idle;
+  wire flow=permit&&(collecting||(!end_seen&&!end_valid&&can_begin&&begun!=MAX64));
+  assign m_data=s_data;assign m_keep=s_keep;assign m_last=s_last;
+  assign m_valid=s_valid&&flow;assign s_ready=m_ready&&flow;
+- wire take=s_valid&&s_ready;
++ wire take=bank_write;
+  wire begin_take=take&&!collecting;
+  assign credits=in_flight>=2 ? 0 : 2-in_flight;
+  assign busy=in_flight!=0||collecting||(burst_started&&!finished);
+ 
+- // Blocking temporaries describe all same-edge events before sticky faults
+- // are latched. In particular, a completing DAC frame may return a credit on
+- // the same edge that accepts the first word of the next grid.
+- reg [31:0] f;
+- reg [63:0] nb,nc,nr,np,ns,nd,which;
+- reg good_commit,good_end;
+- reg v_begin,v_commit,v_release,v_cp,v_start,v_done;
+- reg [2:0] qb,qc,qp,qd,qr,qa;
+- wire [2:0] known_frames={1'b0,in_flight}+{2'b0,begin_take};
+- // Fault identity follows the first offending stage on this edge. Later
+- // unrelated activity cannot rewrite it. Zero means no admitted frame can
+- // be assigned (for example an invalid ARM or output after final END).
+- task raise_fault(input [31:0] mask,input [63:0] sequence_number);begin
+-  if(f==0)which=sequence_number;
+-  f=f|mask;
+- end endtask
++ localparam [2:0] SEQ_NONE=0,SEQ_BEGUN=1,SEQ_NEW_GRID=2,SEQ_RELEASE=3,SEQ_CP=4,SEQ_DAC=5;
++ reg [2:0] fault_sequence_select=SEQ_NONE;
++ reg fault_sequence_publish=0;
++ reg [63:0] fault_sequence_held=0;
++ reg [63:0] sampled_begun=0,sampled_new_grid=0,sampled_release=0,sampled_cp=0,sampled_dac=0;
++ reg [63:0] selected_sequence;
++ // The owner and its snapshot consumer share clk. Sample operands in
++ // parallel with the narrow priority decision. On the publication edge
++ // the selected sample is visible immediately, then transferred to the
++ // retained register before the next snapshot can see it.
++ always @(posedge clk)begin
++  sampled_begun<=head_valid ? newest_sequence : begun;
++  sampled_new_grid<=assigned_sequence;
++  sampled_release<=released+64'd1;
++  sampled_cp<=cp_completed+64'd1;
++  sampled_dac<=head_valid ? head_sequence : completed+64'd1;
++  if(fault_sequence_publish)fault_sequence_held<=selected_sequence;
++ end
++ always @* begin
++  case(fault_sequence_select)
++   SEQ_BEGUN: selected_sequence=sampled_begun;
++   SEQ_NEW_GRID: selected_sequence=sampled_new_grid;
++   SEQ_RELEASE: selected_sequence=sampled_release;
++   SEQ_CP: selected_sequence=sampled_cp;
++   SEQ_DAC: selected_sequence=sampled_dac;
++   default: selected_sequence=0;
++  endcase
++ end
++ assign fault_sequence=fault_sequence_publish ? selected_sequence : fault_sequence_held;
++ // Capture the abort identity on the existing fault/reset edge. At the
++ // next edge the published identity is retained, including back-to-back
++ // publications. The wide hold enables depend only on the registered event.
++ reg abort_publish=0,abort_new_grid=0;
++ reg [63:0] sampled_abort_nonce=0,sampled_abort_epoch=0;
++ // The sequence pulse identifies precisely the old fault-epoch update edge.
++ // Use the same pre-edge epoch sample as the abort bank and retain it
++ // after publication so the full word is visible during the original cycle.
++ reg [63:0] fault_epoch_held=0;
++ always @(posedge clk)
++  if(fault_sequence_publish)fault_epoch_held<=sampled_abort_epoch;
++ assign fault_epoch=fault_sequence_publish ? sampled_abort_epoch : fault_epoch_held;
++ reg [63:0] aborted_nonce_held=0,aborted_epoch_held=0,aborted_first_held=0,aborted_last_held=0;
++ wire [63:0] abort_last_sample=abort_new_grid ? sampled_new_grid : sampled_begun;
++ always @(posedge clk)begin
++  sampled_abort_nonce<=head_valid ? head_nonce : nonce;
++  sampled_abort_epoch<=head_valid ? head_epoch : epoch;
++  if(abort_publish)begin
++   aborted_nonce_held<=sampled_abort_nonce;aborted_epoch_held<=sampled_abort_epoch;
++   aborted_first_held<=sampled_dac;aborted_last_held<=abort_last_sample;
++  end
++ end
++ assign aborted_nonce=abort_publish ? sampled_abort_nonce : aborted_nonce_held;
++ assign aborted_epoch=abort_publish ? sampled_abort_epoch : aborted_epoch_held;
++ assign aborted_first=abort_publish ? sampled_dac : aborted_first_held;
++ assign aborted_last=abort_publish ? abort_last_sample : aborted_last_held;
++ // Bound x+admit-retire without propagating a carry from either event.
++ function automatic within_two(input [1:0] count, input admit, input retire);
++  case (count)
++   2'd0: within_two = !retire || admit;
++   2'd1: within_two = 1'b1;
++   2'd2: within_two = !admit || retire;
++   default: within_two = retire && !admit;
++  endcase
++ endfunction
++
++ function automatic ledger_fits(
++  input [1:0] inflight, waiting_commit, waiting_sealed, waiting_cp, waiting_dac, ready_cp,
++  input active, begins, commits, releases, cp_ends, starts, retires);
++  reg [3:0] gap;
++  reg whole_or_partial, balanced_cp, active_in_queue, active_in_range;
++  begin
++   // The two possible populations differ by at most one partially written grid.
++   // Four-bit subtraction covers all pre-edge gaps -6..3 without aliasing.
++   gap = {2'b00,inflight} - {2'b00,waiting_commit} - {2'b00,waiting_sealed} - {2'b00,waiting_dac};
++   case ({begins,commits})
++    2'b10: whole_or_partial = gap==4'hf || gap==4'd0;
++    2'b01: whole_or_partial = gap==4'd1 || gap==4'd2;
++    default: whole_or_partial = gap==4'd0 || gap==4'd1;
++   endcase
++   // A release, CP completion, or retirement cancels on both sides.
++   balanced_cp = {1'b0,waiting_cp}+{1'b0,ready_cp}=={1'b0,waiting_dac};
++   active_in_queue = {1'b0,active}<waiting_dac ||
++    ({1'b0,active}==waiting_dac && (!starts || releases)) ||
++    (active && waiting_dac==0 && !starts && releases);
++   active_in_range = active ? (!starts || retires) : (!retires || starts);
++   ledger_fits = whole_or_partial && balanced_cp && active_in_queue && active_in_range &&
++    within_two(inflight,begins,retires) && within_two(waiting_commit+waiting_sealed,commits,releases) &&
++    within_two(waiting_cp,releases,cp_ends) && within_two(waiting_dac,releases,retires) &&
++    within_two(ready_cp,cp_ends,retires);
++  end
++ endfunction
++
++ // Evaluate both outcomes before the bank's actual acceptance decision arrives.
++ // Each row contains the terminal-edge grant, first cause and sticky mask.
++ typedef struct packed {
++  logic [31:0] mask;
++  logic [2:0] cause;
++  logic begin_grid, commit_grid, release_grid, finish_cp, start_dac, retire_dac;
++  logic abort_grid, partial_grid;
++ } decision_t;
++
++ function automatic [34:0] add_fault(input [34:0] previous,
++                                    input [31:0] mask, input [2:0] cause);
++  add_fault = {previous[34:3] | mask, previous[34:3]!=0 ? previous[2:0] : cause};
++ endfunction
++
++ wire cp_final = cp_at_last;
++ wire dac_final = dac_at_last;
++ wire at_grid_last = collect_words==GRID_WORDS-1;
++ wire valid_tail = s_last && at_grid_last && s_keep==8'hff;
++ wire good_end = end_valid && !end_seen && end_sequence==begun && (begun==0 || in_flight!=0);
++ wire invalid_arm = armed || busy || faults!=0 || exhausted || epoch==0 ||
++                    arm_key!=ARM_KEY || arm_nonce==0 || arm_epoch!=epoch;
++
++ decision_t outcomes[0:1];
++ for(genvar row=0;row<2;row=row+1)begin: decision_for_bank_outcome
++  localparam logic writes=(row==1);
++  always_comb begin : evaluate
++  decision_t e;
++  logic [34:0] fault;
++  logic [2:0] frames;
++  logic final_word, proposed_retirement;
++  begin
++   e='0;
++   fault='0;
++   final_word=writes && valid_tail;
++   proposed_retirement=0;
++   if(arm_valid && invalid_arm)fault=add_fault(fault,F_ARM,SEQ_NONE);
++   if(armed && faults==0)begin
++    e.begin_grid=writes && !collecting;
++    frames={1'b0,in_flight}+{2'b00,e.begin_grid};
++    if(cancel)fault=add_fault(fault,F_CANCEL,in_flight!=0 ? SEQ_DAC : SEQ_NONE);
++    if(frame_fault)fault=add_fault(fault,F_BUFFER,SEQ_NONE);
++    if(starvation)fault=add_fault(fault,F_STARVE,in_flight!=0 ? SEQ_DAC : SEQ_NONE);
++    if(end_valid && !good_end)fault=add_fault(fault,F_END,SEQ_NONE);
++    if(s_valid && !collecting && !end_seen && !finished && begun==MAX64)
++     fault=add_fault(fault,F_EXHAUST,SEQ_NONE);
++    if(collecting && collect_age>=COLLECT_TIMEOUT_CYCLES-1)fault=add_fault(fault,F_TIMEOUT,SEQ_BEGUN);
++    if(writes && (s_keep!=8'hff || s_last!=at_grid_last))
++     fault=add_fault(fault,F_GRID,e.begin_grid ? SEQ_NEW_GRID : SEQ_BEGUN);
++    if(final_word && committed==MAX64)fault=add_fault(fault,F_EXHAUST,SEQ_NONE);
++    e.commit_grid=final_word && committed!=MAX64 && bank_final_slot;
++    if(writes && s_keep==8'hff && s_last && bank_final_slot!=at_grid_last)
++     fault=add_fault(fault,F_ORDER,final_word ? (e.begin_grid ? SEQ_NEW_GRID : SEQ_BEGUN) : SEQ_NONE);
++    if(grid_release)begin
++     if(commit_wait==0)
++      fault=add_fault(fault,F_ORDER,{1'b0,dac_wait}<frames ? SEQ_RELEASE : SEQ_NONE);
++     else e.release_grid=1;
++    end
++    if(cp_take)begin
++     if((cp_wait==0 && !e.release_grid) || cp_last!=cp_final)
++      fault=add_fault(fault,F_CP,{1'b0,cp_ready_frames}<frames ? SEQ_CP : SEQ_NONE);
++     if(cp_final && cp_completed==MAX64)fault=add_fault(fault,F_EXHAUST,SEQ_NONE);
++     e.finish_cp=cp_final && cp_completed!=MAX64 && cp_last && (cp_wait!=0 || e.release_grid);
++    end
++    if(out_valid)begin
++     if(!out_ready || finished || need_idle || (dac_wait==0 && !e.release_grid))
++      fault=add_fault(fault,F_DAC,frames!=0 ? SEQ_DAC : SEQ_NONE);
++     if(dac_words==0)begin
++      if(dac_active)fault=add_fault(fault,F_ORDER,SEQ_NONE);
++      if(started==MAX64)fault=add_fault(fault,F_EXHAUST,SEQ_NONE);
++      e.start_dac=started!=MAX64 && out_ready && !finished && !need_idle &&
++                  (dac_wait!=0 || e.release_grid) && !dac_active;
++     end
++     if(dac_final)begin
++      if(cp_ready_frames==0 && !e.finish_cp)fault=add_fault(fault,F_DAC,frames!=0 ? SEQ_DAC : SEQ_NONE);
++      if(completed==MAX64)fault=add_fault(fault,F_EXHAUST,SEQ_NONE);
++      else proposed_retirement=1;
++     end
++    end else if(burst_started && !finished && !need_idle)
++     fault=add_fault(fault,F_HOLE,frames!=0 ? SEQ_DAC : SEQ_NONE);
++    if(need_idle)begin
++     if(out_valid)fault=add_fault(fault,F_DAC,frames!=0 ? SEQ_DAC : SEQ_NONE);
++     else if(in_flight!=0 || commit_wait!=0 || cp_wait!=0 || dac_wait!=0 ||
++             cp_ready_frames!=0 || dac_active || collecting)fault=add_fault(fault,F_ORDER,SEQ_NONE);
++    end
++    if(!ledger_fits(in_flight,commit_wait,sealed_wait,cp_wait,dac_wait,cp_ready_frames,dac_active,
++        e.begin_grid,e.commit_grid,e.release_grid,e.finish_cp,e.start_dac,
++        proposed_retirement && fault[34:3]==0))
++     fault=add_fault(fault,F_ORDER,SEQ_NONE);
++    if(proposed_retirement && fault[34:3]==0 && !head_valid)
++     fault=add_fault(fault,F_ORDER,SEQ_NONE);
++    e.retire_dac=proposed_retirement && fault[34:3]==0;
++   end else if(grid_release || cp_take || out_valid)
++    fault=add_fault(fault,F_ORDER,SEQ_NONE);
++   e.mask=fault[34:3];
++   e.cause=fault[2:0];
++   e.abort_grid=e.mask!=0 && faults==0 && (in_flight!=0 || e.begin_grid);
++   e.partial_grid=!final_word && (collecting || e.begin_grid);
++   outcomes[row]=e;
++  end
++  end
++ end
++ wire decision_t stalled_write=outcomes[0];
++ wire decision_t accepted_write=outcomes[1];
++ // On this mount, a physical write can only veto an otherwise
++ // eligible old DAC frame. Keep the independent-input owner behavior.
++ wire ingress_retire_veto=s_keep!=8'hff || s_last!=at_grid_last ||
++    (valid_tail && committed==MAX64) ||
++    (s_keep==8'hff && s_last && bank_final_slot!=at_grid_last);
++ wire retire_frame=MOUNTED_RETIRE_VETO ?
++    (stalled_write.retire_dac && !(take && ingress_retire_veto)) :
++    (take ? accepted_write.retire_dac : stalled_write.retire_dac);
++ wire [31:0] current_mask=take ? accepted_write.mask : stalled_write.mask;
++ wire report_fault=take ? (accepted_write.mask!=0) : (stalled_write.mask!=0);
++ // This qualifies the existing mount RF sticky flip-flop on the same clock
++ // that records the cause. Asynchronous stop consumers see only its Q.
++ assign core_fault_on_sample=resetn && report_fault;
++
++ // Compute both source payloads before bank_write arrives. Publish the
++ // corresponding registered value after the same edge that sets faults.
++ generate if(MOUNTED_FIRST_FAULT_SAMPLING) begin: first_fault_capture
++  reg [31:0] saved_first=0;
++  reg [31:0] stalled_fault_sample=0, accepted_fault_sample=0;
++  reg stalled_fault_present=0, accepted_fault_present=0;
++  reg sampled_take=0, first_fault_eligible=0;
++  wire [31:0] published_fault=sampled_take ? accepted_fault_sample : stalled_fault_sample;
++  wire publish_first=first_fault_eligible &&
++      (sampled_take ? accepted_fault_present : stalled_fault_present);
++  reg [31:0] visible_first;
++  always_comb begin
++   visible_first=saved_first;
++   if(publish_first) visible_first=published_fault;
++  end
++  assign first_fault=visible_first;
++  always @(posedge clk) begin
++   stalled_fault_sample<=stalled_write.mask;
++   accepted_fault_sample<=accepted_write.mask;
++   stalled_fault_present<=stalled_write.mask!=0;
++   accepted_fault_present<=accepted_write.mask!=0;
++   sampled_take<=take;
++   if(!resetn) first_fault_eligible<=0;
++   else first_fault_eligible<=faults==0;
++   if(publish_first) saved_first<=published_fault;
++   if(!resetn && !in_reset) begin
++    if(in_flight!=0) saved_first<=faults ? first_fault : (epoch==MAX64 ? F_EXHAUST:F_RESET);
++    else if(epoch==MAX64) saved_first<=F_EXHAUST;
++   end
++  end
++ end else begin: first_fault_legacy
++  reg [31:0] saved_first=0;
++  assign first_fault=saved_first;
++  always @(posedge clk) begin
++   if(!resetn) begin
++    if(!in_reset)begin
++     if(epoch==MAX64) saved_first<=F_EXHAUST;
++     if(in_flight!=0) saved_first<=faults ? first_fault : (epoch==MAX64 ? F_EXHAUST:F_RESET);
++    end
++   end else if(report_fault && faults==0) saved_first<=current_mask;
++  end
++ end endgenerate
++
++ wire report_abort=take ? accepted_write.abort_grid : stalled_write.abort_grid;
++ wire [2:0] first_cause=take ? accepted_write.cause : stalled_write.cause;
++ wire v_release=take ? accepted_write.release_grid : stalled_write.release_grid;
++ wire v_cp=take ? accepted_write.finish_cp : stalled_write.finish_cp;
++ wire v_start=take ? accepted_write.start_dac : stalled_write.start_dac;
++
++
++ for(genvar slot=0;slot<2;slot++)begin: outstanding_grid
++  wire allocate=allocate_descriptor && (descriptor_write_slot==(slot!=0));
++  wire retire=retire_frame && (descriptor_retire_slot==(slot!=0));
++  always @(posedge clk)begin
++   if(!resetn)descriptor_valid[slot]<=0;
++   else if(allocate)descriptor_valid[slot]<=1;
++   else if(retire)descriptor_valid[slot]<=0;
++   if(allocate)begin
++    descriptor_nonce[slot]<=nonce;
++    descriptor_epoch[slot]<=epoch;
++    descriptor_sequence[slot]<=assigned_sequence;
++   end
++  end
++ end
++ always @(posedge clk)begin
++  if(!resetn)begin descriptor_write_slot<=0;descriptor_retire_slot<=0;end
++  else begin
++   if(allocate_descriptor)descriptor_write_slot<=!descriptor_write_slot;
++   if(retire_frame)descriptor_retire_slot<=!descriptor_retire_slot;
++  end
++ end
++
++
++ wire [63:0] prospective_completion = completed==MAX64 ? completed :
++                                       (head_valid ? head_sequence : completed+64'd1);
+  always @(posedge clk)begin
+-  begin_event<=0;start_event<=0;complete_event<=0;
++  begin_event<=0;start_event<=0;complete_event<=0;fault_sequence_publish<=0;abort_publish<=0;
+   if(!resetn)begin
+    if(!in_reset)begin
+     if(epoch==MAX64)begin
+-     exhausted<=1;first_fault<=F_EXHAUST;fault_epoch<=epoch;fault_sequence<=0;
++     exhausted<=1;fault_sequence_select<=SEQ_NONE;fault_sequence_publish<=1;
+     end
+     else epoch<=epoch+1'b1;
+     if(in_flight!=0)begin
+-     aborted_nonce<=nonce;aborted_epoch<=epoch;aborted_first<=completed+1'b1;aborted_last<=begun;
+-     aborted_partial<=collecting;fault_epoch<=epoch;fault_sequence<=completed+1'b1;
+-     first_fault<=faults ? first_fault:(epoch==MAX64 ? F_EXHAUST:F_RESET);
++     abort_publish<=1;abort_new_grid<=0;
++     aborted_partial<=collecting;fault_sequence_select<=SEQ_DAC;fault_sequence_publish<=1;
+     end
+    end
+    in_reset<=1;armed<=0;collecting<=0;finished<=0;end_seen<=0;
+    burst_started<=0;need_idle<=0;final_sequence<=0;
+-   begun<=0;committed<=0;released<=0;cp_completed<=0;started<=0;completed<=0;
+-   collect_words<=0;collect_age<=0;cp_words<=0;dac_words<=0;
+-   in_flight<=0;commit_wait<=0;cp_wait<=0;dac_wait<=0;cp_ready_frames<=0;dac_active<=0;
++   begun<=0;released<=0;cp_completed<=0;started<=0;completed<=0;
++   collect_words<=0;collect_age<=0;cp_words<=0;dac_words<=0;cp_at_last<=0;dac_at_last<=0;
++   in_flight<=0;committed_wait_base<=0;cp_wait<=0;dac_wait<=0;cp_ready_frames<=0;dac_active<=0;
+    faults<=exhausted||(!in_reset&&epoch==MAX64) ? F_EXHAUST:0;
+   end else begin
+    in_reset<=0;
+-   f=0;which=0;v_begin=0;v_commit=0;v_release=0;v_cp=0;v_start=0;v_done=0;
+-   nb=begun;nc=committed;nr=released;np=cp_completed;ns=started;nd=completed;
+-   good_commit=take&&s_last&&collect_words==GRID_WORDS-1&&s_keep==8'hff;
+-   good_end=end_valid&&!end_seen&&end_sequence==begun&&(begun==0||in_flight!=0);
+-   if(arm_valid)begin
+-    if(armed||busy||faults||exhausted||epoch==0||arm_key!=ARM_KEY||arm_nonce==0||arm_epoch!=epoch)
+-     raise_fault(F_ARM,0);
+-    else begin armed<=1;nonce<=arm_nonce;end
+-   end
+-   if(armed&&!faults)begin
+-    if(cancel)raise_fault(F_CANCEL,in_flight!=0 ? completed+1'b1:0);
+-    if(frame_fault)raise_fault(F_BUFFER,0);
+-    if(starvation)raise_fault(F_STARVE,in_flight!=0 ? completed+1'b1:0);
+-    if(end_valid)begin
+-     if(!good_end)raise_fault(F_END,0);
+-     else begin end_seen<=1;final_sequence<=end_sequence;end
+-    end
+-    if(s_valid&&!collecting&&!end_seen&&!finished&&begun==MAX64)raise_fault(F_EXHAUST,0);
+-    if(collecting)begin
+-     if(collect_age>=COLLECT_TIMEOUT_CYCLES-1)raise_fault(F_TIMEOUT,begun);
+-     else collect_age<=collect_age+1'b1;
+-    end
++   committed_wait_base<=commit_wait;
++   if(arm_valid && !invalid_arm)begin armed<=1;nonce<=arm_nonce;end
++   if(armed && !faults)begin
++    if(good_end)begin end_seen<=1;final_sequence<=end_sequence;end
++    if(collecting && collect_age<COLLECT_TIMEOUT_CYCLES-1)collect_age<=collect_age+1'b1;
+     if(take)begin
+-     if(!collecting)begin nb=begun+1'b1;collect_age<=0;begin_event<=1;v_begin=1;end
+-     if(s_keep!=8'hff||s_last!=(collect_words==GRID_WORDS-1))raise_fault(F_GRID,nb);
+-     if(good_commit)begin
+-      if(committed==MAX64)raise_fault(F_EXHAUST,0);
+-      else if(grid_commit)begin nc=committed+1'b1;v_commit=1;end
+-      collecting<=0;collect_words<=0;collect_age<=0;
+-     end
++     if(!collecting)begin begun<=assigned_sequence;collect_age<=0;begin_event<=1;end
++     if(valid_tail)begin collecting<=0;collect_words<=0;collect_age<=0;end
+      else begin collecting<=1;collect_words<=collect_words+1'b1;end
+     end
+-    if(grid_commit!=good_commit)raise_fault(F_ORDER,good_commit ? nb:0);
+-    if(grid_release)begin
+-     if(commit_wait==0&&!v_commit)raise_fault(F_ORDER,{1'b0,dac_wait}<known_frames ? released+1'b1:0);
+-     else begin nr=released+1'b1;v_release=1;end
+-    end
++    if(v_release)released<=released+1'b1;
+     if(cp_take)begin
+-     if((cp_wait==0&&!v_release)||cp_last!=(cp_words==CP_WORDS-1))raise_fault(F_CP,{1'b0,cp_ready_frames}<known_frames ? cp_completed+1'b1:0);
+-     if(cp_words==CP_WORDS-1)begin
+-      if(cp_completed==MAX64)raise_fault(F_EXHAUST,0);
+-      else if(cp_last&&(cp_wait!=0||v_release))begin np=cp_completed+1'b1;v_cp=1;end
+-      cp_words<=0;
+-     end
++     cp_at_last<=cp_words==CP_WORDS-2;
++     if(cp_final)cp_words<=0;
+      else cp_words<=cp_words+1'b1;
++     if(v_cp)cp_completed<=cp_completed+1'b1;
+     end
+     if(out_valid)begin
+-     if(!out_ready||finished||need_idle||(dac_wait==0&&!v_release))raise_fault(F_DAC,known_frames!=0 ? completed+1'b1:0);
+-     if(dac_words==0)begin
+-      if(dac_active)raise_fault(F_ORDER,0);
+-      if(started==MAX64)raise_fault(F_EXHAUST,0);
+-      else if(out_ready&&!finished&&!need_idle&&(dac_wait!=0||v_release)&&!dac_active)begin
+-       ns=started+1'b1;burst_started<=1;start_event<=1;v_start=1;
+-      end
+-     end
+-     if(dac_words==DAC_WORDS-1)begin
+-      if(cp_ready_frames==0&&!v_cp)raise_fault(F_DAC,known_frames!=0 ? completed+1'b1:0);
+-      if(completed==MAX64)raise_fault(F_EXHAUST,0);else begin nd=completed+1'b1;v_done=1;end
++     dac_at_last<=dac_words==DAC_WORDS-2;
++     if(v_start)begin started<=started+1'b1;burst_started<=1;start_event<=1;end
++     if(dac_final)begin
+       dac_words<=0;
+-      if((end_seen&&nd==final_sequence)||(good_end&&nd==end_sequence))need_idle<=1;
++      if((end_seen && prospective_completion==final_sequence) ||
++         (good_end && prospective_completion==end_sequence))need_idle<=1;
+      end else dac_words<=dac_words+1'b1;
+-    end else if(burst_started&&!finished&&!need_idle)raise_fault(F_HOLE,known_frames!=0 ? completed+1'b1:0);
+-    if(need_idle)begin
+-     if(out_valid)raise_fault(F_DAC,known_frames!=0 ? completed+1'b1:0);
+-     else if(in_flight!=0||commit_wait!=0||cp_wait!=0||dac_wait!=0||cp_ready_frames!=0||dac_active||collecting)raise_fault(F_ORDER,0);
+-     else begin finished<=1;need_idle<=0;end
+-    end
+-    if(good_end&&begun==0&&!out_valid)finished<=1;
+-    // Same transition invariants as the wide stage ordering, evaluated on
+-    // small stage differences so no sequence increment feeds another chain.
+-    qb={1'b0,in_flight}+v_begin-((f==0)&&v_done);
+-    qc={1'b0,commit_wait}+v_commit-v_release;
+-    qp={1'b0,cp_wait}+v_release-v_cp;
+-    qd={1'b0,dac_wait}+v_release-((f==0)&&v_done);
+-    qr={1'b0,cp_ready_frames}+v_cp-((f==0)&&v_done);
+-    qa={2'b0,dac_active}+v_start-((f==0)&&v_done);
+-    if(qb>2||qc>2||qp>2||qd>2||qr>2||qa>1||qc+qd>qb||qb-(qc+qd)>1||qp+qr!=qd||qa>qd)
+-     raise_fault(F_ORDER,0);
+-    in_flight<=in_flight+v_begin-((f==0)&&v_done);
+-    commit_wait<=commit_wait+v_commit-v_release;
++    end
++    if(need_idle && !out_valid && in_flight==0 && commit_wait==0 && cp_wait==0 &&
++       dac_wait==0 && cp_ready_frames==0 && !dac_active && !collecting)begin
++     finished<=1;need_idle<=0;
++    end
++    if(good_end && begun==0 && !out_valid)finished<=1;
++    in_flight<=in_flight+begin_take-retire_frame;
++    committed_wait_base<=commit_wait-v_release;
+     cp_wait<=cp_wait+v_release-v_cp;
+-    dac_wait<=dac_wait+v_release-((f==0)&&v_done);
+-    cp_ready_frames<=cp_ready_frames+v_cp-((f==0)&&v_done);
+-    dac_active<=dac_active+v_start-((f==0)&&v_done);
+-    begun<=nb;committed<=nc;released<=nr;cp_completed<=np;started<=ns;
+-    // Never retire a frame on the edge that discovers any fault.
+-    if(f==0)begin completed<=nd;if(v_done)complete_event<=1;end
+-   end else if(grid_commit||grid_release||cp_take||out_valid)raise_fault(F_ORDER,0);
+-   if(f!=0)begin
+-    if(faults==0)begin first_fault<=f;fault_epoch<=epoch;fault_sequence<=which;end
+-    faults<=faults|f;
+-    if((in_flight!=0||v_begin)&&faults==0)begin
+-     aborted_nonce<=nonce;aborted_epoch<=epoch;aborted_first<=completed+1'b1;aborted_last<=nb;
+-     aborted_partial<=!good_commit&&(collecting||begin_take);
++    dac_wait<=dac_wait+v_release-retire_frame;
++    cp_ready_frames<=cp_ready_frames+v_cp-retire_frame;
++    dac_active<=dac_active+v_start-retire_frame;
++    // Nonblocking assignments consume the old slot even if the same RAM
++    // bank accepts the first word of its replacement on this rising edge.
++    if(retire_frame)begin completed<=head_sequence;complete_event<=1;end
++   end
++   if(report_fault)begin
++    if(faults==0)begin fault_sequence_select<=first_cause;fault_sequence_publish<=1;end
++    faults<=faults|current_mask;
++    if(report_abort)begin
++     abort_publish<=1;abort_new_grid<=begin_take;
++     aborted_partial<=take ? accepted_write.partial_grid : stalled_write.partial_grid;
+     end
+    end
++
+   end
+  end
+  // synthesis translate_off
++ reg [31:0] first_fault_reference=0;
++ always @(posedge clk) begin
++  if(!resetn) begin
++   if(!in_reset)begin
++    if(epoch==MAX64) first_fault_reference<=F_EXHAUST;
++    if(in_flight!=0)
++     first_fault_reference<=faults ? first_fault_reference : (epoch==MAX64 ? F_EXHAUST:F_RESET);
++   end
++  end else if(report_fault && faults==0) first_fault_reference<=current_mask;
++ end
++ // Check the settled value again before the next transaction can sample it.
++ always @(negedge clk) if(first_fault!==first_fault_reference)
++  $fatal(1,"Published first fault disagrees with the original clock-edge update");
++ always @(posedge clk) if(MOUNTED_RETIRE_VETO && resetn && armed && !faults) begin
++  if(({2'b00,in_flight} != {2'b00,commit_wait}+{2'b00,dac_wait}+{2'b00,sealed_wait}+{3'b000,collecting}) ||
++     (grid_release && commit_wait==0) || (valid_tail && !collecting) ||
++     (head_valid !== (in_flight!=0)))
++   $fatal(1,"Mounted retirement pre-edge ledger invariant broken");
++  if(retire_frame !== (take ? accepted_write.retire_dac : stalled_write.retire_dac))
++   $fatal(1,"Physical write veto disagrees with original retirement selection");
++ end
++ always @(posedge clk) if(resetn) begin
++  if(bank_write !== (s_valid && s_ready)) $fatal(1,"Owner and RAM write disagree");
++  if(seal_valid !== (bank_write && s_keep==8'hff && s_last && bank_final_slot))
++   $fatal(1,"Private seal differs from its qualified write");
++  if(grid_commit && (sealed_wait==0 || core_fault_on_sample || !permit))
++   $fatal(1,"Publication lacks a private seal or current owner permission");
++ end
++ always @(negedge clk)if(resetn && armed && !faults)begin
++  if((cp_words==CP_WORDS-1)!==cp_at_last || (dac_words==DAC_WORDS-1)!==dac_at_last)
++   $fatal(1,"Terminal position diverged from actual CP or DAC accepted count");
++  if(({1'b0,descriptor_valid[0]}+{1'b0,descriptor_valid[1]})!==in_flight)
++   $fatal(1,"Recorded descriptor occupancy differs from ownership");
++  if(in_flight!=0 && (!head_valid || head_sequence!==completed+64'd1 ||
++      head_nonce!==nonce || head_epoch!==epoch || newest_sequence!==begun))
++   $fatal(1,"Descriptors do not correspond to live full-width transaction identity");
++ end
+  // Independently check the inductive relation against full, untruncated
+  // sequences. This checker is not a replacement for the production guards.
+  always @(negedge clk)if(resetn&&armed&&!faults)begin
+--- src/helix_isac/transport/rtl/tx_continuous_control.sv
++++ board/rtl/helix_tx_owner_0/tx_continuous_control.sv
+@@ -3,7 +3,10 @@
+ // profile_valid/version must describe a frozen, already verified RF profile;
+ // this component does not invent an actual PHY/SoC profile register binding.
+ module tx_continuous_control #(
+- parameter integer GRID_WORDS=12180,CP_WORDS=15472,DAC_WORDS=123776,COLLECT_TIMEOUT_CYCLES=1048576
++ parameter integer GRID_WORDS=12180,CP_WORDS=15472,DAC_WORDS=123776,COLLECT_TIMEOUT_CYCLES=1048576,
++ parameter bit COMMIT_FROM_STREAM_LAST=1'b0,
++ parameter bit MOUNTED_RETIRE_VETO=1'b0,
++ parameter bit MOUNTED_FIRST_FAULT_SAMPLING=1'b0
+ )(
+  input wire rf_clk,rf_resetn,ctrl_clk,ctrl_resetn,
+  input wire profile_valid,input wire [63:0] profile_version,
+@@ -13,8 +16,11 @@
+  output wire bank_valid,command_fault,output wire [1407:0] bank_words,
+  input wire [63:0] s_data,input wire [7:0] s_keep,input wire s_valid,s_last,output wire s_ready,
+  output wire [63:0] m_data,output wire [7:0] m_keep,output wire m_valid,m_last,input wire m_ready,
++ input wire bank_write,bank_final_slot,bank_commit_receipt,seal_valid,seal_bank,
++ output wire publish_valid,publish_bank,
+  input wire grid_commit,grid_release,frame_fault,starvation,cp_valid,cp_ready,cp_last,out_valid,out_ready,
+- output wire permit,busy,output wire [1:0] credits
++ output wire permit,busy,runtime_fault,output wire [1:0] credits,
++ output wire core_fault_on_sample
+ );
+  wire rf_request,rf_response_received,rf_response_busy,rf_peer_fault;
+  wire [359:0] rf_request_words;
+@@ -31,9 +37,21 @@
+  wire [31:0] faults,first_fault;
+  wire [63:0] fault_epoch,fault_sequence,aborted_nonce,aborted_epoch,aborted_first,aborted_last;
+  reg [31:0] bridge_faults=0;
++ wire rf_publication_fault;
++ assign runtime_fault=(faults!=0)||(bridge_faults!=0)||rf_peer_fault||rf_publication_fault;
+  reg [63:0] bound_profile=0,seen_epoch=0;
+  reg end_issued=0,cancelled=0,applied=0,data_active=0;
+- wire cancel_core=cancel_pulse||cancelled||rf_peer_fault||bridge_faults!=0;
++ wire cancel_core=cancel_pulse||cancelled||rf_peer_fault||bridge_faults!=0||rf_publication_fault;
++ wire ctrl_accept=ctrl_resetn&&command_valid&&command_ready&&!release_valid;
++ wire bind_arm=ctrl_accept&&command_op==1&&command_key==32'h54434331&&command_sequence==0&&
++               command_nonce!=0&&command_epoch!=0&&command_profile!=0;
++ tx_grid_publication_bridge #(.WAIT_LIMIT(COLLECT_TIMEOUT_CYCLES)) publication(
++  .rf_clk(rf_clk),.rf_resetn(rf_resetn),.rf_live(permit),
++  .rf_publish_eligible(!core_fault_on_sample),.seal_valid(seal_valid),.seal_bank(seal_bank),
++  .rf_nonce(nonce),.rf_epoch(epoch),.rf_sequence(begun),.publish_valid(publish_valid),.publish_bank(publish_bank),
++  .published(grid_commit),.rf_publication_fault(rf_publication_fault),
++  .ctrl_clk(ctrl_clk),.ctrl_resetn(ctrl_resetn),.ctrl_cancel(cancel_valid||command_fault||(ctrl_accept&&command_op==3)),
++  .ctrl_bind(bind_arm),.ctrl_nonce(command_nonce),.ctrl_epoch(command_epoch));
+  // Profile version is checked in the RF command FSM, outside the core's
+  // single-cycle admission path. No data enters until the effect is verified.
+  wire arm_to_core=arm_pulse&&profile_valid&&!cancel_core;
+@@ -41,7 +59,10 @@
+  wire core_s_valid=s_valid&&data_active&&profile_valid;
+  assign s_ready=core_s_ready&&data_active&&profile_valid;
+  assign permit=core_permit&&data_active&&profile_valid;
+- helix_tx_continuous_owner #(.GRID_WORDS(GRID_WORDS),.CP_WORDS(CP_WORDS),.DAC_WORDS(DAC_WORDS),.COLLECT_TIMEOUT_CYCLES(COLLECT_TIMEOUT_CYCLES))core(
++ helix_tx_continuous_owner #(.GRID_WORDS(GRID_WORDS),.CP_WORDS(CP_WORDS),.DAC_WORDS(DAC_WORDS),.COLLECT_TIMEOUT_CYCLES(COLLECT_TIMEOUT_CYCLES),
++  .COMMIT_FROM_STREAM_LAST(COMMIT_FROM_STREAM_LAST),
++  .MOUNTED_RETIRE_VETO(MOUNTED_RETIRE_VETO),
++  .MOUNTED_FIRST_FAULT_SAMPLING(MOUNTED_FIRST_FAULT_SAMPLING))core(
+   .clk(rf_clk),.resetn(rf_resetn),.arm_valid(arm_to_core),.arm_key(requested_key),.arm_nonce(requested_nonce),.arm_epoch(requested_epoch),
+   .end_valid(end_pulse),.end_sequence(requested_sequence),.cancel(cancel_core),
+   .s_valid(core_s_valid),.s_ready(core_s_ready),.permit(core_permit),.*);
+@@ -64,6 +85,20 @@
+    v[40*32+:64]=profile_version;v[42*32+:64]=requested_epoch;snapshot=v;
+   end
+  endfunction
++ // synthesis translate_off
++ reg snapshot_due=0;
++ reg [31:0] expected_first_fault=0;
++ always @(posedge rf_clk) begin
++  snapshot_due<=MOUNTED_FIRST_FAULT_SAMPLING && phase==4 && !rf_response_send && !rf_response_busy;
++  if(MOUNTED_FIRST_FAULT_SAMPLING && phase==4 && !rf_response_send && !rf_response_busy)
++   expected_first_fault<=core.first_fault_reference;
++ end
++ always @(negedge rf_clk) if(snapshot_due) begin
++  if(rf_response_words[23*32+:32] !== expected_first_fault)
++   $fatal(1,"Captured command snapshot word 23 differs from the original first fault");
++  $display("FIRSTFAULT_SNAPSHOT word23=%08h expected=%08h",rf_response_words[23*32+:32],expected_first_fault);
++ end
++ // synthesis translate_on
+  always @(posedge rf_clk)begin
+   rf_command_ready<=phase==0&&!rf_response_send&&!rf_response_busy;
+   arm_pulse<=0;end_pulse<=0;cancel_pulse<=0;
+--- src/helix_isac/transport/rtl/tx_continuous_grid_buffer.sv
++++ board/rtl/helix_tx_owner_0/tx_continuous_grid_buffer.sv
+@@ -12,37 +12,95 @@
+  output wire [63:0] m_data,output wire m_valid,m_last,input wire m_ready,
+  output wire collecting,grid_commit,grid_release,
+  output reg frame_fault=0,output reg [2:0] fault_code=0,
++ output wire bank_write, bank_final_slot, bank_commit_receipt,
++ output wire seal_valid,seal_bank,
++ input wire publish_valid,publish_bank,
+  output wire [1:0] committed_banks
+ );
+  localparam integer COUNT_BITS=FRAME_WORDS<2?1:$clog2(FRAME_WORDS+1);
++ localparam integer ADDRESS_BITS=FRAME_WORDS<2?1:$clog2(FRAME_WORDS);
+  localparam integer AGE_BITS=COLLECT_TIMEOUT_CYCLES<2?1:$clog2(COLLECT_TIMEOUT_CYCLES+1);
+- (* ram_style="block" *) reg [64:0] bank0[0:FRAME_WORDS-1];
+- (* ram_style="block" *) reg [64:0] bank1[0:FRAME_WORDS-1];
+- reg [1:0] published=0;
++ reg [1:0] published=0,sealed=0;
+  reg write_bank=0,read_bank=0;
+  reg [COUNT_BITS-1:0] write_count=0,read_count=0;
++ reg [COUNT_BITS-1:0] reads_issued=0;
+  reg [AGE_BITS-1:0] collect_age=0;
+- reg [64:0] output_word=0;
++ wire [64:0] bank0_output,bank1_output;
++ // One reserved BRAM response and one published output form an elastic read pipeline.
++ reg response_valid=0,response_bank=0,response_is_head=0;
++ reg selected_output_bank=0,output_word_loaded=0;
++ wire [64:0] output_word=output_word_loaded ?
++     (selected_output_bank ? bank1_output : bank0_output) : 65'd0;
++ reg output_is_head=0;
+  reg output_valid=0;
+  wire take=s_valid&&s_ready;
++ wire [1:0] write_enable = {take && write_bank, take && !write_bank};
++ assign bank_write = |write_enable;
++ assign bank_final_slot = write_count==FRAME_WORDS-1;
++ // Use the actual BRAM write enables and record the legal terminal transfer on that edge.
++ reg committed_write=1'b0;
++ always @(posedge clk)
++  committed_write <= grid_commit;
++ assign bank_commit_receipt=committed_write;
+  wire send=m_valid&&m_ready;
+  wire late=write_count!=0&&collect_age>=COLLECT_TIMEOUT_CYCLES-1;
+  wire correct_last=s_last==(write_count==FRAME_WORDS-1);
+- assign s_ready=resetn&&permit&&!frame_fault&&!late&&!published[write_bank];
++ wire output_space=!output_valid||send;
++ wire capture_response=resetn&&!frame_fault&&output_space&&response_valid;
++ wire issue_read=resetn&&!frame_fault&&published[read_bank]&&(reads_issued!=FRAME_WORDS)&&
++                 (!response_valid||output_space);
++ wire [ADDRESS_BITS-1:0] memory_read_address=ADDRESS_BITS'(reads_issued);
++ wire [ADDRESS_BITS-1:0] memory_write_address=ADDRESS_BITS'(write_count);
++
++ // Preserve each bank's cascade lanes, and capture its response before the bank mux.
++ wire [64:0] write_word={s_last,s_data};
++ for(genvar lane=0;lane<4;lane++)begin: ram_lane
++  localparam integer LOW = lane==0 ? 0 : lane==1 ? 36 : lane==2 ? 54 : 63;
++  localparam integer WIDTH = lane==0 ? 36 : lane==1 ? 18 : lane==2 ? 9 : 2;
++  (* ram_style="block" *) reg [WIDTH-1:0] bank0[0:FRAME_WORDS-1];
++  (* ram_style="block" *) reg [WIDTH-1:0] bank1[0:FRAME_WORDS-1];
++  reg [WIDTH-1:0] bank0_word,bank1_word;
++  (* keep = "true" *) reg [WIDTH-1:0] bank0_captured,bank1_captured;
++  always @(posedge clk) begin
++   if(write_enable[0]) bank0[memory_write_address]<=write_word[LOW+:WIDTH];
++   if(issue_read&&!read_bank) bank0_word<=bank0[memory_read_address];
++   if(capture_response&&!response_bank) bank0_captured<=bank0_word;
++  end
++  always @(posedge clk) begin
++   if(write_enable[1]) bank1[memory_write_address]<=write_word[LOW+:WIDTH];
++   if(issue_read&&read_bank) bank1_word<=bank1[memory_read_address];
++   if(capture_response&&response_bank) bank1_captured<=bank1_word;
++  end
++  assign bank0_output[LOW+:WIDTH]=bank0_captured;
++  assign bank1_output[LOW+:WIDTH]=bank1_captured;
++ end
++ assign s_ready=resetn&&permit&&!frame_fault&&!late&&!published[write_bank]&&!sealed[write_bank];
+  assign m_valid=resetn&&!frame_fault&&output_valid;
+  assign m_data=output_word[63:0];
+  assign m_last=output_word[64];
+  assign collecting=write_count!=0;
+- assign grid_commit=take&&s_keep==8'hff&&s_last&&write_count==FRAME_WORDS-1;
+- assign grid_release=send&&read_count==0;
++ assign seal_valid=bank_write&&s_keep==8'hff&&s_last&&bank_final_slot;
++ assign seal_bank=write_bank;
++ assign grid_commit=resetn&&permit&&!frame_fault&&publish_valid&&sealed[publish_bank];
++ assign grid_release=send&&output_is_head;
+  assign committed_banks={1'b0,published[0]}+{1'b0,published[1]};
+ 
+  always @(posedge clk)begin
+   if(!resetn)begin
+-   published<=0;write_bank<=0;read_bank<=0;
+-   write_count<=0;read_count<=0;collect_age<=0;
+-   output_word<=0;output_valid<=0;frame_fault<=0;fault_code<=0;
++   published<=0;sealed<=0;write_bank<=0;read_bank<=0;
++   write_count<=0;read_count<=0;reads_issued<=0;collect_age<=0;
++   response_valid<=0;response_bank<=0;response_is_head<=0;
++   selected_output_bank<=0;output_word_loaded<=0;output_is_head<=0;output_valid<=0;frame_fault<=0;fault_code<=0;
+   end else if(!frame_fault)begin
++   if(capture_response||issue_read)response_valid<=issue_read;
++   if(issue_read)begin
++    response_bank<=read_bank;response_is_head<=reads_issued==0;
++    reads_issued<=reads_issued+1'b1;
++   end
++   if(output_space)output_valid<=response_valid;
++   if(capture_response)begin
++    selected_output_bank<=response_bank;output_word_loaded<=1;output_is_head<=response_is_head;
++   end
+    // A total collection bound also ages producer gaps and lost permit.
+    // Full committed banks do not start a new collection timeout.
+    if(write_count!=0)begin
+@@ -50,35 +108,31 @@
+     else collect_age<=collect_age+1'b1;
+    end
+    if(take)begin
+-    if(write_bank==0)bank0[write_count]<={s_last,s_data};
+-    else bank1[write_count]<={s_last,s_data};
+     if(s_keep!=8'hff)begin frame_fault<=1;fault_code<=5;write_count<=write_count+1'b1;end
+     else if(!correct_last)begin
+      frame_fault<=1;fault_code<=s_last?1:2;write_count<=write_count+1'b1;
+     end else if(s_last)begin
+-     published[write_bank]<=1;write_bank<=!write_bank;
++     sealed[write_bank]<=1;write_bank<=!write_bank;
+      write_count<=0;collect_age<=0;
+     end else begin
+      write_count<=write_count+1'b1;
+      if(write_count==0)collect_age<=0;
+     end
+    end
+-   // Synchronous bank read into an elastic register. Storage is not reset;
+-   // published flags fence every unwritten/stale RAM word after reset.
++   if(grid_commit)begin
++    sealed[publish_bank]<=0;published[publish_bank]<=1;
++   end
++   // Retirement belongs to the actual outgoing handshake. Until its LAST,
++   // publication owns both read slots and keeps the memory bank unwritable.
+    if(send)begin
+     if(output_word[64]!=(read_count==FRAME_WORDS-1))begin
+      frame_fault<=1;fault_code<=4;
+     end else if(output_word[64])begin
+      published[read_bank]<=0;read_bank<=!read_bank;
+-     read_count<=0;output_valid<=0;
++     read_count<=0;reads_issued<=0;
+     end else begin
+-     if(read_bank==0)output_word<=bank0[read_count+1'b1];
+-     else output_word<=bank1[read_count+1'b1];
+      read_count<=read_count+1'b1;
+     end
+-   end else if(!output_valid&&published[read_bank])begin
+-    if(read_bank==0)output_word<=bank0[0];else output_word<=bank1[0];
+-    read_count<=0;output_valid<=1;
+    end
+   end
+  end
+--- src/helix_isac/transport/rtl/tx_profile_guard.sv
++++ board/rtl/helix_tx_owner_0/tx_profile_guard.sv
+@@ -35,7 +35,7 @@
+   ctrl_sync<={ctrl_sync[1:0],ctrl_poison};
+  end
+  wire [31:0] retained=faults|((ctrl_sync[2]||(rf_ever&&(!cfg_rf_resetn||rf_event)))?F_RESET:32'd0);
+- assign profile_ready=sealed&&retained==0&&cfg_rf_resetn;
++ assign profile_ready=sealed&&(retained&~F_READBACK)==0&&cfg_rf_resetn;
+  assign profile_version=profile_ready?{observed[1],observed[0]}:64'd0;
+  function automatic [2:0] index_of(input [11:0] address);
+   case(address)12'h000:index_of=0;12'h004:index_of=1;12'h100:index_of=2;12'h104:index_of=3;default:index_of=7;endcase
+--- src/helix_isac/transport/rtl/tx_profiled_owner.sv
++++ board/rtl/helix_tx_owner_0/tx_profiled_owner.sv
+@@ -2,7 +2,10 @@
+ // Reusable composition: actual TX readback/seal supplies the RF owner profile.
+ // f_* must connect to the pinned original OFDM and upsample AXI slaves.
+ module tx_profiled_owner #(
+- parameter integer GRID_WORDS=12180,CP_WORDS=15472,DAC_WORDS=123776,COLLECT_TIMEOUT_CYCLES=1048576
++ parameter integer GRID_WORDS=12180,CP_WORDS=15472,DAC_WORDS=123776,COLLECT_TIMEOUT_CYCLES=1048576,
++ parameter bit COMMIT_FROM_STREAM_LAST=1'b0,
++ parameter bit MOUNTED_RETIRE_VETO=1'b0,
++ parameter bit MOUNTED_FIRST_FAULT_SAMPLING=1'b0
+ )(
+  input wire ctrl_clk,ctrl_resetn,rf_clk,rf_resetn,cfg_ctrl_resetn,cfg_rf_resetn,datapath_busy,
+  input wire [11:0] c_awaddr,c_araddr,input wire c_awvalid,c_wvalid,c_arvalid,
+@@ -19,10 +22,16 @@
+  output wire bank_valid,command_fault,output wire [1407:0] bank_words,
+  input wire [63:0] s_data,input wire [7:0] s_keep,input wire s_valid,s_last,output wire s_ready,
+  output wire [63:0] m_data,output wire [7:0] m_keep,output wire m_valid,m_last,input wire m_ready,
++ input wire bank_write,bank_final_slot,bank_commit_receipt,seal_valid,seal_bank,
++ output wire publish_valid,publish_bank,
+  input wire grid_commit,grid_release,frame_fault,starvation,cp_valid,cp_ready,cp_last,out_valid,out_ready,
+- output wire permit,busy,output wire [1:0] credits
++ output wire permit,busy,runtime_fault,output wire [1:0] credits,
++ output wire core_fault_on_sample
+ );
+  tx_profile_bridge profile(.tx_active(datapath_busy||busy||permit),.*);
+- tx_continuous_control #(.GRID_WORDS(GRID_WORDS),.CP_WORDS(CP_WORDS),.DAC_WORDS(DAC_WORDS),.COLLECT_TIMEOUT_CYCLES(COLLECT_TIMEOUT_CYCLES))owner(
++ tx_continuous_control #(.GRID_WORDS(GRID_WORDS),.CP_WORDS(CP_WORDS),.DAC_WORDS(DAC_WORDS),.COLLECT_TIMEOUT_CYCLES(COLLECT_TIMEOUT_CYCLES),
++  .COMMIT_FROM_STREAM_LAST(COMMIT_FROM_STREAM_LAST),
++  .MOUNTED_RETIRE_VETO(MOUNTED_RETIRE_VETO),
++  .MOUNTED_FIRST_FAULT_SAMPLING(MOUNTED_FIRST_FAULT_SAMPLING))owner(
+   .profile_valid(profile_ready),.*);
+ endmodule
+--- src/helix_isac/transport/rtl/tx_register_candidate.sv
++++ board/rtl/helix_tx_owner_0/tx_register_candidate.sv
+@@ -2,7 +2,10 @@
+ // Reusable composition: actual TX readback/seal supplies the RF owner profile.
+ // f_* must connect to the pinned original OFDM and upsample AXI slaves.
+ module tx_register_candidate #(
+- parameter integer GRID_WORDS=12180,CP_WORDS=15472,DAC_WORDS=123776,COLLECT_TIMEOUT_CYCLES=1048576
++ parameter integer GRID_WORDS=12180,CP_WORDS=15472,DAC_WORDS=123776,COLLECT_TIMEOUT_CYCLES=1048576,
++ parameter bit COMMIT_FROM_STREAM_LAST=1'b0,
++ parameter bit MOUNTED_RETIRE_VETO=1'b0,
++ parameter bit MOUNTED_FIRST_FAULT_SAMPLING=1'b0
+ )(
+  input wire ctrl_clk,ctrl_resetn,rf_clk,rf_resetn,cfg_ctrl_resetn,cfg_rf_resetn,datapath_busy,
+  input wire [11:0] c_awaddr,c_araddr,input wire c_awvalid,c_wvalid,c_arvalid,
+@@ -19,13 +22,19 @@
+  output wire bank_valid,command_fault,output wire [1407:0] bank_words,output wire [31:0] frontend_faults,
+  input wire [63:0] s_data,input wire [7:0] s_keep,input wire s_valid,s_last,output wire s_ready,
+  output wire [63:0] m_data,output wire [7:0] m_keep,output wire m_valid,m_last,input wire m_ready,
++ input wire bank_write,bank_final_slot,bank_commit_receipt,seal_valid,seal_bank,
++ output wire publish_valid,publish_bank,
+  input wire grid_commit,grid_release,frame_fault,starvation,cp_valid,cp_ready,cp_last,out_valid,out_ready,
+- output wire permit,busy,output wire [1:0] credits
++ output wire permit,busy,runtime_fault,output wire [1:0] credits,
++ output wire core_fault_on_sample
+ );
+  wire command_valid,cancel_valid,release_valid,command_ready;wire [7:0] command_op;wire [31:0] command_key;
+  wire [63:0] command_cookie,command_nonce,command_epoch,command_sequence,command_profile,release_cookie;
+  tx_register_frontend frontend(.s_awaddr(t_awaddr),.s_araddr(t_araddr),.s_awvalid(t_awvalid),.s_awready(t_awready),
+   .s_wdata(t_wdata),.s_wstrb(t_wstrb),.s_wvalid(t_wvalid),.s_wready(t_wready),.s_bresp(t_bresp),.s_bvalid(t_bvalid),.s_bready(t_bready),
+   .s_arvalid(t_arvalid),.s_arready(t_arready),.s_rdata(t_rdata),.s_rresp(t_rresp),.s_rvalid(t_rvalid),.s_rready(t_rready),.*);
+- tx_profiled_owner #(.GRID_WORDS(GRID_WORDS),.CP_WORDS(CP_WORDS),.DAC_WORDS(DAC_WORDS),.COLLECT_TIMEOUT_CYCLES(COLLECT_TIMEOUT_CYCLES))owner(.*);
++ tx_profiled_owner #(.GRID_WORDS(GRID_WORDS),.CP_WORDS(CP_WORDS),.DAC_WORDS(DAC_WORDS),.COLLECT_TIMEOUT_CYCLES(COLLECT_TIMEOUT_CYCLES),
++  .COMMIT_FROM_STREAM_LAST(COMMIT_FROM_STREAM_LAST),
++  .MOUNTED_RETIRE_VETO(MOUNTED_RETIRE_VETO),
++  .MOUNTED_FIRST_FAULT_SAMPLING(MOUNTED_FIRST_FAULT_SAMPLING))owner(.*);
+ endmodule

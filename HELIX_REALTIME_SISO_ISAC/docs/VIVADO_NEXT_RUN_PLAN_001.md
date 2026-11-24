@@ -97,6 +97,8 @@
 
 建議：B 立即納入合併重建；A 等唯讀評估完全板影響後再決定。
 
+> 決定（2026-11-25）：採用 B，已寫進建置腳本：`tests/rtl/rtl_rebuild/veto_gate.py`，由 `run.py` 在 impl 之後呼叫，量測不完整也判失敗。用 rtl_rebuild_004_review_002 的 VETO_RAM.tsv 測試，結果 PASS（最差 ENARDEN 3,922 ps）；另用兩份人工改過的輸入測試失敗情形：一份把某一列改成 3,923 ps，一份刪掉所有 ENARDEN 列，兩份都判 FAIL。A 暫不採用。合併重建計畫的其他更新（TIMING-7、大範圍例外、MTS）要等等效驗證通過、唯讀開 DCP 調查之後才寫。
+
 ## 提案：第 7 列 RTL 修正＋veto 約束的合併重建（2026-11-25，計畫，未執行）
 
 前提：[SUBDCP_PROVENANCE_001.md](SUBDCP_PROVENANCE_001.md) 的原始碼納入 git 計畫已經使用者確認並完成，而且 stream manager 子件的 git 版原始碼已通過 OOC 等效。

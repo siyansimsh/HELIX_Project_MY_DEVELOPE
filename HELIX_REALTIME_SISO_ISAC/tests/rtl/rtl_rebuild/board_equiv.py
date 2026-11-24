@@ -1,0 +1,178 @@
+"""Equivalence of the 29 in-house child DCPs rebuilt only from board/ (git) sources.
+
+Per child: a mirror tree is built under a new results root from board/ files only (placed at their
+recorded original paths relative to the repo), the producing script is rewritten to that mirror
+(IP cache disabled, cut after the write_checkpoint of the child DCP), run in project mode as
+recorded, and the result is compared with the child DCP linked into final.dcp: utilization,
+sorted cell (NAME, REF_NAME, INIT) and net lists, and write_verilog -mode funcsim with header/
+timestamp lines removed. Any mismatch is reported; sources are never edited to make it match.
+
+  python3 board_equiv.py [--only <instance-substring>] [--jobs 3]
+"""
+import concurrent.futures as cf
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mailbox_pfs_hold'))
+from common import RESULTS, SUB, Blocked, desc, now, run_step, sha256, write_json
+
+REPO = SUB.parent
+BOARD = SUB / 'board'
+ROOT = RESULTS / 'ps_board_113_integrated_board_equiv_001'
+COPY = RESULTS / 'ps_board_113_integrated_rtl_rebuild_004/opt/work/board'
+PROV = RESULTS / 'ps_board_113_integrated_rtl_rebuild_004_provenance_002/PROVENANCE.json'
+VIVADO = '/home/lab609/Xilinx/Vivado/2022.2/bin/vivado'
+
+COMPARE_TCL = r'''
+lassign $argv dcp tag
+open_checkpoint $dcp
+report_utilization -file ${tag}_UTIL.rpt
+set f [open ${tag}_CELLS.tsv w]
+foreach c [lsort [get_cells -hier -filter {IS_PRIMITIVE}]] {puts $f "$c\t[get_property REF_NAME $c]\t[get_property -quiet INIT $c]"}
+close $f
+set f [open ${tag}_NETS.txt w]
+foreach n [lsort [get_nets -hier]] {puts $f $n}
+close $f
+write_verilog -force -mode funcsim ${tag}_FUNCSIM.v
+close_design
+puts PASS_COMPARE_DUMP
+'''
+
+
+def child_rows():
+    rows = [l.split('\t') for l in (BOARD / 'MANIFEST.tsv').read_text().splitlines()[1:]]
+    by = {}
+    for child, role, bpath, h, orig, gitid in rows:
+        by.setdefault(child, []).append(dict(role=role, board=bpath, sha256=h, orig=orig))
+    return by
+
+
+def mirror_path(mroot, orig):
+    return mroot / Path(orig).relative_to(REPO)
+
+
+def rewrite(text, mroot, out_name, kind):
+    text = text.replace(str(REPO), str(mroot))
+    text = re.sub(r'set cacheID \[config_ip_cache[^\n]*\]', 'set cacheID ""', text)
+    text = re.sub(r'^(\s*)config_ip_cache -add', r'\1# config_ip_cache -add', text, flags=re.M)
+    if kind == 'udp':   # measurement-only open of the native child before the synthesis
+        text = re.sub(r'open_checkpoint native_udp_child\.dcp\ninventory native\nclose_project\n', '', text)
+    lines = text.splitlines()
+    hits = [i for i, l in enumerate(lines) if 'write_checkpoint' in l and out_name in l]
+    if not hits:   # e.g. synth_ip.tcl writes ${variant}_hpm1.dcp
+        hits = [i for i, l in enumerate(lines) if l.strip().startswith('write_checkpoint')]
+    last = max(hits)
+    # Keep the whole script so every brace stays balanced (a cut inside the IP run script's
+    # `if { $cacheID == "" } {` block failed three times); exit right after the child DCP is written.
+    return '\n'.join(lines[:last + 1] + ['puts PASS_BOARD_REPLAY_SYNTH', 'exit'] + lines[last + 1:]) + '\n'
+
+
+def normalize_funcsim(p):
+    keep = []
+    for l in Path(p).read_text(errors='replace').splitlines():
+        if l.startswith('//') or l.startswith('`timescale'):
+            continue   # tool/date/command header comments
+        keep.append(l)
+    return hashlib.sha256('\n'.join(keep).encode()).hexdigest(), len(keep)
+
+
+def util_numbers(p):
+    rows = {}
+    for l in Path(p).read_text(errors='replace').splitlines():
+        m = re.match(r'\|\s*([A-Za-z][^|]*?)\s*\|\s*(\d+)\s*\|', l)
+        if m:
+            rows.setdefault(m.group(1), int(m.group(2)))
+    return rows
+
+
+def run_child(inst, rc, rows, orig_dcp):
+    name = re.sub(r'[^A-Za-z0-9_]+', '_', inst.replace('design_1_i/', ''))
+    n = 1
+    while (ROOT / name / f'attempt_{n:03d}').exists():
+        n += 1
+    croot = ROOT / name / f'attempt_{n:03d}'   # never reuse or delete an earlier attempt
+    mroot = croot / 'mirror'
+    rec = dict(instance=inst, kind=rc['kind'], script=rc['script'], original_child=desc(orig_dcp))
+    try:
+        for r in rows:
+            dst = mirror_path(mroot, r['orig'])
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SUB / r['board'], dst)
+            if sha256(dst) != r['sha256']:
+                raise RuntimeError(f'mirror copy mismatch {dst}')
+        cwd = mirror_path(mroot, rc['cwd']); cwd.mkdir(parents=True, exist_ok=True)
+        stext = Path(rc['script']).read_text(errors='replace')
+        for blk in re.findall(r'ip_repo_paths\s+\{([^}]*)\}|ip_repo_paths\s+(\S+)', stext):
+            for d in ' '.join(blk).split():
+                if d.startswith(str(REPO)):
+                    mirror_path(mroot, d).mkdir(parents=True, exist_ok=True)
+        for d in re.findall(r'ip_output_repo\s+(\S+)', stext):
+            if d.startswith(str(REPO)):
+                mirror_path(mroot, d).mkdir(parents=True, exist_ok=True)
+        kind = 'udp' if 'UDP_COHERENT' in rc['script'] else rc['kind']
+        script_text = rewrite(Path(rc['script']).read_text(errors='replace'), mroot, rc['out'], kind)
+        rscript = croot / 'replay.tcl'; rscript.write_text(script_text)
+        argv = [a.replace(str(REPO), str(mroot)) for a in rc['argv']]
+        r = run_step(croot, 'replay', [VIVADO, '-mode', 'batch', '-nojournal', '-nolog', '-source', str(rscript)] + (['-tclargs'] + argv if argv else []), cwd, 3 * 3600)
+        out = cwd / rc['out']
+        text = (croot / 'replay/stdout').read_text(errors='replace')
+        if r['returncode'] != 0 or 'PASS_BOARD_REPLAY_SYNTH' not in text or not out.exists():
+            raise RuntimeError(f'replay synthesis failed rc={r["returncode"]}')
+        rec['replayed_child'] = desc(out)
+        cmp_dir = croot / 'compare'; cmp_dir.mkdir()
+        (cmp_dir / 'compare.tcl').write_text(COMPARE_TCL)
+        for tag, dcp in (('orig', orig_dcp), ('new', out)):
+            r = run_step(croot, f'dump_{tag}', [VIVADO, '-mode', 'batch', '-nojournal', '-nolog', '-source', 'compare.tcl', '-tclargs', str(dcp), tag], cmp_dir, 3600)
+            if r['returncode'] != 0 or 'PASS_COMPARE_DUMP' not in (croot / f'dump_{tag}/stdout').read_text(errors='replace'):
+                raise RuntimeError(f'dump {tag} failed')
+        u0, u1 = util_numbers(cmp_dir / 'orig_UTIL.rpt'), util_numbers(cmp_dir / 'new_UTIL.rpt')
+        c0, c1 = (cmp_dir / 'orig_CELLS.tsv').read_text(), (cmp_dir / 'new_CELLS.tsv').read_text()
+        n0, n1 = (cmp_dir / 'orig_NETS.txt').read_text(), (cmp_dir / 'new_NETS.txt').read_text()
+        f0, f1 = normalize_funcsim(cmp_dir / 'orig_FUNCSIM.v'), normalize_funcsim(cmp_dir / 'new_FUNCSIM.v')
+        rec['compare'] = dict(utilization_identical=u0 == u1, cells_identical=c0 == c1, nets_identical=n0 == n1,
+                              funcsim_identical=f0[0] == f1[0], cells=c0.count('\n'), nets=n0.count('\n'), funcsim_lines=f0[1],
+                              same_dcp_bytes=sha256(orig_dcp) == sha256(out),
+                              util_diff={k: (u0.get(k), u1.get(k)) for k in set(u0) | set(u1) if u0.get(k) != u1.get(k)})
+        rec['status'] = 'EQUIVALENT' if all(rec['compare'][k] for k in ('utilization_identical', 'cells_identical', 'nets_identical', 'funcsim_identical')) else 'MISMATCH'
+    except Blocked as e:
+        rec.update(status='BLOCKED', reason=str(e))
+    except Exception as e:  # noqa: BLE001
+        rec.update(status='FAILED', reason=f'{type(e).__name__}: {e}')
+    write_json(croot / 'RESULT.json', rec)
+    return rec
+
+
+def main():
+    only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
+    jobs = int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 3
+    recipes = json.loads((BOARD / 'RECIPES.json').read_text())
+    rows = child_rows()
+    prov = {r['instance']: r for r in json.loads(PROV.read_text())['rows']}
+    ROOT.mkdir(exist_ok=True)
+    def done(i):
+        d = ROOT / re.sub(r'[^A-Za-z0-9_]+', '_', i.replace('design_1_i/', ''))
+        return any(json.loads(r.read_text()).get('status') == 'EQUIVALENT' for r in d.glob('attempt_*/RESULT.json'))
+    todo = [(i, rc) for i, rc in sorted(recipes.items()) if (only is None or only in i) and not done(i)]
+    results = []
+    with cf.ThreadPoolExecutor(max_workers=jobs) as ex:
+        futs = {ex.submit(run_child, i, rc, rows[i], Path(prov[i]['child_dcp']['path'])): i for i, rc in todo}
+        for f in cf.as_completed(futs):
+            r = f.result(); results.append(r)
+            print(r['status'], r['instance'], r.get('reason', '')[:200], flush=True)
+    summary = {}
+    for d in sorted(ROOT.glob('*/attempt_*/RESULT.json')):
+        r = json.loads(d.read_text())
+        if summary.get(r['instance']) != 'EQUIVALENT':
+            summary[r['instance']] = r['status']
+    write_json(ROOT / 'SUMMARY.json', dict(generated=now(), board_manifest=desc(BOARD / 'MANIFEST.tsv'), statuses=summary,
+                                           counts={s: list(summary.values()).count(s) for s in set(summary.values())}))
+    print(json.dumps({s: list(summary.values()).count(s) for s in set(summary.values())}))
+
+
+if __name__ == '__main__':
+    main()

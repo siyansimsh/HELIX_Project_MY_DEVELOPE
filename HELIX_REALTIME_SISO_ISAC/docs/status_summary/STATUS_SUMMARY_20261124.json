@@ -1,5 +1,5 @@
 {
- "headline": "現行參考 rtl_rebuild_004 final.dcp（5f29051512e6…，2026-11-24 升格，凍結清單 REFERENCE_FREEZE_5f290515.md）：WNS +0.001 ns，setup／hold／recovery 違例 0。套用 CDC-7 與 20 筆 waiver（DCP 本身不含 waiver）後 CDC Critical 只剩第 7 列 SID1 packetizer 觸發。回退版本為 20656f34…。下一步：原始碼納入 git 與合併重建的決定。",
+ "headline": "現行參考 rtl_rebuild_004 final.dcp（5f29051512e6…，2026-11-24 升格，凍結清單 REFERENCE_FREEZE_5f290515.md）：WNS +0.001 ns，setup／hold／recovery 違例 0。套用 CDC-7 與 20 筆 waiver 後（DCP 本身不含 waiver），CDC Critical 只剩第 7 列。建置 final.dcp 所用的原始碼已收進 board/（750 檔）；veto 上界 B 關卡已寫進建置腳本。等效驗證停在第一個子件：IP run 需要 HELIX.gen 的生成產物（643 檔、440.6 MB），board/ 要不要收入，待使用者決定。沒有可開機的 v8 韌體。回退版本為 20656f34…。",
  "accepted_gates": [
   "獨立版 975 完整繞線，43,891 條網路，setup／hold／pulse 違例為 0，最差 setup／hold +0.009／+0.010 ns。",
   "SD-FEC checkout 與 P3 唯讀查詢已成功。已核對 TX／RX、config clock/reset 及部分 MAC 接點。",
@@ -12,12 +12,14 @@
  ],
  "blockers": [
   "CDC Critical 只剩第 7 列（SID1 packetizer legacy 觸發，觸發錐兩個暫存器起點）；RTL 方案已提出、未套用，排在原始碼納入 git 之後與 veto 約束合併重建。",
-  "29 個自家子 DCP 無法只靠 git 重現（26 個部分原始碼只在 results/、3 個無 IP run 腳本），117 個 xci 與 BD 也不在 git；納入 git 的計畫待使用者確認（SUBDCP_PROVENANCE_001.md）。",
+  "29 個自家子 DCP 尚未證明能只靠 git 重現：建置所用的原始碼、BD 與 144 個 xci 已收進 board/（SOURCE_IMPORT_001.md），但 IP run 還要 HELIX.gen 的生成產物（wrapper、IP xml、ipshared、子 IP；643 檔、440.6 MB，其中 390.2 MB 和 Vivado 安裝目錄逐 byte 相同），board/ 要不要收入待決定；等效驗證在第一個子件 helix_fcg1_0 就停下。",
   "rxoutclk_out[0] 與 txoutclk_out[0] 被當成相關時脈計時但無共同節點（methodology TIMING-7），跨越路徑的裕量無物理意義；需 set_clock_groups 與第 15 列 false_path 方案。",
+  "沒有可開機的 v8 韌體：現有的只是 AArch64 部分連結物件（ld -r），缺平台 bring-up 層、config_009 租約實作，以及和 final.dcp 對應的 XSA／BSP／BOOT；韌體原始碼大多不在 git（FIRMWARE_GAP_AUDIT_001.md）。",
   "A53 config_009 仍缺實際租約和 25 ms 實測；P3 MAC 握手、BOOT 與 BD↔P3 完整等價仍待證。",
   "新參考版本尚未產生 bitstream／BOOT；上板、部署、接線及新 RF 須當次授權，所有 timing 證據都是 DCP／XSim 層級。"
  ],
  "unresolved": [
+  "待確認風險 R1（FIRMWARE_GAP_AUDIT_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96，monitor_clk 接 pl_clk1（125 MHz），心跳期限約 768 ns，軟體翻轉 EMIO 32 可能趕不上；F_TIMEOUT 是黏滯的，一旦逾時 permit 就一直是 0，直到 PS reset。這是推論，尚未確認；另一對話調查中，如果要改，就併進合併重建。",
   "現行參考 rtl_rebuild_004 final.dcp：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF、無上板證據。CDC-7 已 waiver（解除時間是機率性的，report_synchronizer_mtbf 不涵蓋此 PRE 捕捉 FF 與 reset 型釋放鏈，未量化）；8 條首級中 5 條 MTBF 為 UNDEFINED（切換率為 0）。28 個 WEA 為未用 byte-enable，受 veto 控制。",
   "v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 已在 rtl_rebuild_004 整板消失（CDC-7 已 waiver）。",
   "P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。DCP 開檔額度 0。",
