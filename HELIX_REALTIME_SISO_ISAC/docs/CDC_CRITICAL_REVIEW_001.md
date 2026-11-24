@@ -161,3 +161,59 @@ PG256（Soft-Decision FEC Integrated Block v1.1，2022-10-19）「Resets」一�
 
 1. 第 2、3 列同一端點的 CDC-10：是否比照第 2、3 列的理由再加 2 筆 waiver（加上後 Critical 只剩第 7 列）。
 2. 第 7 列的 RTL 方案，以及先把 stream manager／packetizer_sid1 原始碼納入 git。
+
+## 後續二：外部審查收尾（2026-11-25，唯讀開一次 final.dcp）
+
+[收據](../results/ps_board_113_integrated_rtl_rebuild_004_freeze_check_001/RECEIPT.json)：先逐條試跑 9 種指令形式，全部 OK 後才整批執行 9 步，共 18 步全部 OK，約 4.7 分鐘；final.dcp 與參考目錄的 SHA 前後不變，沒有寫回 DCP。凍結清單見 [REFERENCE_FREEZE_5f290515.md](REFERENCE_FREEZE_5f290515.md)。
+
+### a. 21 筆 waiver
+
+使用者同意第 2、3 列改報的 2 筆 CDC-10 也加 waiver（`cdc_critical_waivers.xdc` 共 20 筆）。套用 CDC-7 與這 20 筆後：Waived **恰好 21 筆**（CDC-1 1、CDC-7 1、CDC-10 13、CDC-11 4、CDC-12 2），`get_waivers` 為 21；**Critical 只剩第 7 列**。
+
+### b. 第 2、3 列推理的核對：成立，waiver 保留
+
+使用者要求多寫一層理由：`owner_permit && !emergency` 的 LUT 理論上可能出現短暫的 1，也就是短暫解除封鎖，方向是錯的。在網表上核對如下：
+
+- **同步鏈**：`pfs_release_to_dac/arststages_ff_reg[0..1]`，2 級 FDCE，ASYNC_REG=1、INIT=1、時脈 clk_out1；**兩級的 CLR 都由同一顆 `pfs_release_to_dac_i_1`（LUT2 `4'h2`）驅動**。短於一拍的解除，最多讓第 0 級在某一緣抓到 1，但 CLR 重新拉起時會非同步清除兩級，這個 1 無法在下一緣到達第 1 級的輸出。
+- **guard 位置**：第 1 級的 Q 只接 `interface_reset/release_pipe[1]_i_1`（LUT6），這顆 LUT 驅動本地 guard `interface_reset/release_pipe_reg[0..1]`（2 級 ASYNC_REG）的 CLR，所以釋放之後還要再兩個 DAC 時脈緣。
+- **補充**：CLR 的輸入錐有 15 顆 LUT。起點除了 PFS watchdog（clk_pl_1）、`ctrl_owner_fault`、`rf_owner_fault`，還包括 PS8 的 EMIO GPIO 與 PSPLIRQ。上面的推理只依賴「CLR 共用、兩級、下游還有 guard」，不受輸入錐大小影響。
+- waiver 理由中的「待核對」已改為「已在 final.dcp 核對（freeze_check_001）」。
+
+### c. report_synchronizer_mtbf
+
+- 全設計 1,676 個同步器，Overall MTBF 2.27e+55 年；最低值 2.27e+55 年（一個 XPM FIFO reset 同步器，clk_pl_0→clk_out1）。
+- **1,177 個標為 UNDEFINED**，其中 832 個是因為資料切換率為 0（ZERO*）。沒有提供 switching activity 時，工具無法計算。
+- 8 條首級：manager `request_sync` 2.69e+60 年、FCG1 `ctrl_reset_sync` 9.73e+67 年；profile `ctrl_sync`、mailbox `peer_sync`、manager `vt_single_sync_rx_init`、RXR `ctrl_fault_sync` 與兩條 `udp_fault_sync` 皆為 UNDEFINED。
+- HPM1 新同步器 `ctrl_startup_release`、CDC-7 的 `ctrl_reset_event`：**不在報告中**。`report_synchronizer_mtbf` 只涵蓋 ASYNC_REG 資料同步鏈，所有 reset 型釋放鏈（`release_pipe`、`arststages`、`target_release`、`adc_raw_release`）都沒有列入。所以 CDC-7 寫為「未量化」。
+- 方案（未執行）：以 `set_switching_activity` 依實際切換率（例如控制訊號以每秒數次估計）提供 toggle rate 後重跑，才能得到 UNDEFINED 那幾條的數量級；reset 型釋放鏈需要另行手算。
+
+### d. report_methodology（只提方案）
+
+| 規則 | 數量 | 內容 | 分類與方案 |
+| --- | ---: | --- | --- |
+| TIMING-2、TIMING-4 | 1＋1 | MTS `clk_wiz_0/inst/clk_in1` 在內部腳上建立主時脈，並覆蓋上游 `pl_clk_122m88` | 既有（mts.xdc）。建議檢查 MTS 時脈約束，改為由上游時脈產生或刪除重複定義 |
+| **TIMING-7** | 2 | `rxoutclk_out[0]` 與 `txoutclk_out[0]` 被當成相關時脈計時，但沒有共同節點 | **需處理**。兩者實際是非同步（GT 回復時脈對 TX 時脈），跨越路徑的計時結果沒有物理意義，包括第 15 列的 recovery +2.467 ns。方案：確認所有 rx／tx 跨越都經過同步器後，以 `set_clock_groups -asynchronous` 宣告，並比照 B 段對第 15 列的 CLR 加 false_path |
+| TIMING-9 | 1 | 未知 CDC 邏輯 | 對應第 7 列，隨 RTL 方案處理 |
+| TIMING-18、check_timing no_output_delay | 2 | `GPIO_0_tri_o[0..1]` 沒有 output delay | 低風險的板級 GPIO。方案：加 `set_false_path -to` 這兩個埠，或補 output delay |
+| NTCN-11 | 1 | MTS `util_ds_buf` 的 `CLOCK_DEDICATED_ROUTE` 網路不是由全域時脈緩衝驅動 | 既有。確認 MTS sysref 的接法，或把該約束改為 `BACKBONE`／移除 |
+| XDCC-4、XDCC-8 | 2＋2 | `nominal_reference_clocks.xdc` 以相同名稱重新定義 `user_mgt_si570_sysclk` 等時脈 | Codex 的 overlay 刻意覆寫。方案：在 overlay 中改用 `-add` 或刪除原定義，避免重複 |
+| LUTAR-1 | 54 | LUT 驅動非同步 reset | 設計風格（多個 reset AND／OR），與已審查的 CDC-10 類別相同；資訊性 |
+| DPIR-2 | 1,920 | 非同步驅動檢查 | 資訊性，數量大，主要來自 IP 內部 |
+
+### e. check_timing（只提方案）
+
+- no_clock、constant_clock、pulse_width、no_input_delay、multiple_clock、generated_clocks、loops、latch_loops：全部 0。
+- **unconstrained_internal_endpoints 8 個**：都是「constant clock」的 PRE 腳——PFS `raw_lifetime` 的 `rf_event`／`rx_event`／`udp_event`、`rf_terminal_event`、`udp_terminal_event`、watchdog `monitor_reset_event`／`ps_reset_event`，以及 TX `ctrl_write_veto_latch`。這些是刻意的 C 接常數、只靠 PRE 捕捉的設計，PRE 釋放沒有 recovery 檢查是預期行為。其中 `ctrl_write_veto_latch` 與 VIVADO_NEXT_RUN_PLAN 的 veto 上界提案相關（PRE→Q 預設不計時）。
+- no_output_delay 2 個：同上 TIMING-18。
+
+### f. 例外約束覆蓋（只提方案）
+
+- 共 658 條例外：510 條 false path、148 條 datapath-only max delay。
+- **自家約束全部有命中**：qualified.xdc 與 closure 的 A–E、E2 都不在 ignored 清單中。
+- **沒有命中任何路徑的 158 條**：146 條是 XPM 自帶的 `set_false_path -to syncstages_ff_reg[0]`（對應的同步器輸入為常數或未使用）；其餘是 RFDC 的 scoped 約束（未使用的 ADC／DAC tile）、GT Wizard 的 `reset_synchronizer`、`cdc_to`，以及 RFDC 的 `s_axi_aclk` 對 DATA 腳。全部屬於 IP 自帶約束，不需處理。
+- **範圍大的例外**（需追查來源與設計意圖，非本輪新增）：Position 43 false path 1,381 個端點、359 datapath-only 6.4 ns 1,024 個、360／366／367 datapath-only 4.069 ns 各約 600 個、50 false path 858 個、67／68 各約 600–700 個。方案：唯讀對照 EFFECTIVE.xdc 找出原文，確認是否為 Codex 刻意的 bus／FIFO 整組約束。
+
+### 其他更正
+
+- **第 15 列**：先前寫「recovery +2.467 ns，維持不加 false_path」。這個結論被 TIMING-7 推翻：該路徑是 txoutclk→rxoutclk，兩個時脈沒有共同節點，裕量沒有物理意義。waiver 理由（四級 ASYNC_REG 非同步拉起、同步釋放）仍然成立，但建議改為比照 B 段加 false_path，並與上面的 `set_clock_groups` 一起處理。
+- **CDC-7**：「下一拍一定清除」已在 RX_BOARD_TIMING_REVIEW 與 DECISIONS 加註更正為機率性說法，數量級未量化（見 c）。

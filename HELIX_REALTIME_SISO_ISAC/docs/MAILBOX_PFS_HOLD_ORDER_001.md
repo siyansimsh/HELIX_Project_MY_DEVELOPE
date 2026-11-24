@@ -57,6 +57,7 @@ set_max_delay -datapath_only -from [get_cells {design_1_i/tx_blocks/helix_tx_own
 
 理由：
 - 兩條都是 CTRL（6.4 ns）→ DAC（4.069 ns）INIT0 ASYNC_REG 兩級同步器的首級，目前被當成同步路徑，只用 0.013 ns 需求計時，造成 −2.052／−2.029 兩個 setup 違例。
+  - 更正（2026-11-25）：級數寫錯。依 rtl_rebuild_004 的網表（`impl/work/final_FLOPS.tsv`）與 20656f34 的 `final_FLOPS.tsv`，profile `ctrl_sync` 是 **三級**（`ctrl_sync_reg[0..2]`），mailbox `peer_sync` 是 **兩級**（`peer_sync_reg[0..1]`），皆為 ASYNC_REG。本文矩陣只用到首級飛行時間，判定不受影響。
 - 改成一個目的週期的 datapath-only 上界後，量的是真正的飛行時間，也限制了 CTRL 停鐘時 RF 端 stop 的延遲。
 - 這兩條首級的順序不影響本輪的安全判定：兩組角都通過。
 
@@ -76,6 +77,8 @@ set_max_delay -datapath_only -from [get_cells {design_1_i/tx_blocks/helix_tx_own
 
 用從 RTL 完整重建的 rtl_rebuild_004 final.dcp 實測值重跑同一個 816 案矩陣，結果 **816／816 PASS**（`PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID`）。
 
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
+
 | 角 | PEER（mailbox 首級） | FLIGHT（profile 首級） | VETO_PS（C→44 ENARDEN） |
 | --- | ---: | ---: | ---: |
 | campaign001（舊） | 2287／4678 | 2348／4752 | 1876／2873 |
@@ -87,3 +90,4 @@ set_max_delay -datapath_only -from [get_cells {design_1_i/tx_blocks/helix_tx_own
 - 動作後仍合法發布的案 418→394、動作後寫入 2148→2088；最後一筆合法發布到停止緣的最小間隔維持 4,069 ps。
 - veto 落在 RF 緣前／後 300 ps 內的案數維持 72／108；veto 距前一個 RF 緣的最小值 226→114 ps，仍被涵蓋。
 - 收據：`results/ps_board_113_integrated_mailbox_pfs_hold_001/rebuild004_001/QA.json`；飛行來源 `results/ps_board_113_integrated_rtl_rebuild_004_review_002/ITEM7_CORNERS.json`。整板結果見 [RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md) 的「RTL 完整重建」。
+  - 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。

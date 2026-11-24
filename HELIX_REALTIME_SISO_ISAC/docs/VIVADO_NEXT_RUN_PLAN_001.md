@@ -70,8 +70,47 @@
 ## 執行結果與流程修正（2026-11-24）
 
 - 依本計畫先在 20656f34 拷貝上做 ECO，連續 8 次失敗後停止，見 [CDC_RESET_CLOSURE_ATTEMPTS_001.md](CDC_RESET_CLOSURE_ATTEMPTS_001.md)；改走從 RTL 完整重建（`tests/rtl/rtl_rebuild/`），rtl_rebuild_004 完成 implementation，WNS +0.001 ns、違例 0。
+  - 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
 - 實際耗時：IP 綜合 0.4 分鐘×2、link＋opt 6.7、BRAM match 2.0、impl 28.2（place 4m31s、route 6m05s、phys_opt 1m01s）、補做的 probe／extras／guards 3.0／4.0／6.3 分鐘。峰值約 9.2 GB。上面「時間預估」一節的 2–3 小時已被實測取代。
 - **第 1／A 項流程修正**：不再無條件重繞 8 條首級。route_design 在 A 段約束下已讓 8 條達標，現在只重繞 route 後仍為負的首級（`tests/rtl/cdc_reset_closure/eco.tcl` 寫出 `FIRST_STAGE_REROUTE.tsv`）。理由見 [DECISIONS.md](DECISIONS.md)。
 - thread：Codex 的 `shared_scope.tcl` 會把 maxThreads 改回 2，自己的 tcl 必須在 source 之後重設；log 已確認為 4 CPU。
 - 第 3 項：post-route 不支援 `-force_replication_on_nets`，只有 AggressiveExplore 有效。
 - 第 8 項：HPM1 startup_armed 的 CDC-1 已消失；新增 CDC-7（ctrl_reset_event/PRE）待決。
+
+## 提案：veto → RAM 使能上界約束（2026-11-25，草案，未套用）
+
+現行參考 final.dcp 上，`ctrl_owner_fault_reg/C` → `ctrl_write_veto_latch` PRE→Q → 44 ENARDEN 的 Slow 角最大資料延遲為 3.922 ns（WEA 3.908 ns），接近 RF 週期 4.069 ns。mailbox_pfs_hold rebuild004_001 的 816 案是用 VETO_PS 1596／3922 ps 驗證的，所以上界鎖在 **3.922 ns**：之後任何 build 只要超過這個值，就代表 XSim 沒有涵蓋，必須重跑。
+
+困難點：latch 的 C 接 GND，路徑要經過 PRE→Q 的非同步弧，而 Vivado 預設不計時 preset／clear 弧，所以單獨寫一條 `set_max_delay` 不會生效。兩種做法：
+
+- **A（約束）**：在 implementation 與報告的 tcl 中先執行 `config_timing_analysis -enable_preset_clear_arcs true`，再讀入：
+
+  ```tcl
+  set_max_delay -datapath_only 3.922 \
+    -from [get_cells design_1_i/tx_blocks/helix_tx_owner_0/inst/ctrl_owner_fault_reg] \
+    -through [get_pins design_1_i/tx_blocks/helix_tx_owner_0/inst/ctrl_write_veto_latch/Q] \
+    -to [get_pins -of_objects [get_cells -hier -filter {REF_NAME =~ RAMB* && NAME =~ */helix_tx_owner_0/inst/buffer/*}] -filter {REF_PIN_NAME == ENARDEN || REF_PIN_NAME =~ WEA*}]
+  ```
+
+  代價：開啟 preset／clear 弧會讓全板其他非同步路徑也開始計時，可能冒出大量新路徑，需要先在唯讀 DCP 上評估一次。
+- **B（建置後關卡，建議先用）**：不改全板分析設定，在每次 route 之後執行 veto.tcl 的量測（`VETO_RAM.tsv`），任一 Slow／max 的 ENARDEN 或 WEA 超過 3.922 ns，就讓建置腳本判定失敗。veto 越早到只會越早封鎖寫入，屬安全方向，所以不設下界。
+
+建議：B 立即納入合併重建；A 等唯讀評估完全板影響後再決定。
+
+## 提案：第 7 列 RTL 修正＋veto 約束的合併重建（2026-11-25，計畫，未執行）
+
+前提：[SUBDCP_PROVENANCE_001.md](SUBDCP_PROVENANCE_001.md) 的原始碼納入 git 計畫已經使用者確認並完成，而且 stream manager 子件的 git 版原始碼已通過 OOC 等效。
+
+1. **RTL**：在 git 版 `stream_manager_rx_owner.sv` 套用第 7 列的 diff（`legacy_slot_recv` 在 UDP 時脈域暫存一拍，見 [CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)）。
+2. **OOC 等效**：stream manager 子件以 project 模式綜合兩份——未修改版（必須與現有子 DCP utilization 逐項相同）與修改版（預期只多 1 個 FF）。
+3. **XSim 回歸**：
+   - stream manager 的 legacy／descriptor 測台；
+   - ps_context_combined_tb（比照 ps_hpm1_init0_combined_001，約 3.5 小時）；
+   - 同源 027 兩格 SID1 聯測。
+4. **完整重建**：沿用 `tests/rtl/rtl_rebuild/` 流程，只換 stream manager 子 DCP（HPM1 維持現版），incremental 參考現行 final.dcp（`5f290515…`）；XDC＝qualified.xdc＋closure.xdc（A–E、E2、CDC-7＋20 筆 waiver）。首級只重繞 route 後仍為負者。
+5. **報告與關卡**：timing summary、report_cdc（預期 Critical 0）、DRC、route status、report_methodology、check_timing、例外覆蓋、MTBF；guards readback（10 表、BRAM66、692 列）並與 5f290515 比較；veto 兩角量測與 B 關卡；mailbox_pfs_hold XSim 816 案（新飛行）。
+6. **預估時間**：OOC 2 分鐘；XSim 回歸約 25 分鐘（不含 combined）；027 聯測依 Codex 紀錄另計；link＋opt 7 分鐘、match 2 分鐘、impl 約 30 分鐘；readback 與審查約 20 分鐘；mailbox XSim 約 23 分鐘。合計約 2 小時，含 combined 約 5.5 小時。
+7. **WNS 變負時的處理**：
+   - 先看違例端點是否在修改範圍（stream manager／packetizer）內。
+   - 流程內的 post-route phys_opt（AggressiveExplore）之後仍為負：只對違例腳做一次 `route_design -unroute -pins` 加 `-delay` 重繞。
+   - 仍為負：不採用，現行參考維持 5f290515，回報違例清單與 RTL 選項；不放寬任何約束、不新增例外。

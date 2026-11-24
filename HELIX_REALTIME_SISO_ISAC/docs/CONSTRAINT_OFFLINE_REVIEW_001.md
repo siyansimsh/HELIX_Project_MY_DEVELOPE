@@ -86,6 +86,8 @@ HPM1 `startup_armed` 在 ps_clk 域直接取樣 `pair_resetn = ps_resetn && ctrl
 
 上面的分類已在從 RTL 完整重建的版本中套用並驗證，詳見 [RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md) 的「RTL 完整重建（rtl_rebuild_004）」：
 
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
+
 - 9 條首級：8 條 datapath-only 全部轉正；HPM1 startup_armed 改由 RTL 同步器處理，CDC-1 消失。
 - 10 筆 recovery：B／C／D／E 段套用後全部消失。
 - 7 筆同時脈域：未改 RTL 管線，post-route `phys_opt_design -directive AggressiveExplore` 後全部轉正（BRAM 20 四腳 +0.220～+0.247 ns，RXR +0.037／+0.126 ns，TXbuildGrid +0.168 ns）。post-route 不支援 `-force_replication_on_nets`，未使用。

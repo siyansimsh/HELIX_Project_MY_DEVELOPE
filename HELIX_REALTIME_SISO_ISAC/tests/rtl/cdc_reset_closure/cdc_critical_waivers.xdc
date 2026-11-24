@@ -91,3 +91,15 @@ create_waiver -type CDC -id {CDC-10} -user "helix_isac" -tags "CDC_CRITICAL_REVI
   -description "PFS CSR fault flag OR-ed before ps_faults_cdc; worst case: one extra PS fault cause (stop direction)" \
   -from [get_pins {design_1_i/helix_pfs1_0/inst/csr/faults_reg[3]/C}] \
   -to [get_pins {design_1_i/helix_pfs1_0/inst/stop_boundary/fabric_fence/ps_faults_cdc/syncstages_ff_reg[0][15]/D}]
+
+# Rows 2/3 re-reported as CDC-10 after their CDC-12 waiver (user-approved 2026-11-25, reasoning checked on final.dcp, freeze_check_001).
+# row 2 (CDC-10 after CDC-12 waiver): clk_pl_1 -> clk_out1_design_1_clk_wiz_0_0
+create_waiver -type CDC -id {CDC-10} -user "helix_isac" -tags "CDC_CRITICAL_REVIEW_001_ROW2_CDC10" \
+  -description "rows 2/3 re-reported as CDC-10 after the CDC-12 waiver: src_arst = owner_permit && !emergency is a LUT before xpm_cdc_async_rst. A glitch could transiently read 1 (a momentary unblock, the wrong direction), but it only releases the CLR of a reset synchronizer; a release shorter than one dest_clk cycle is re-cleared before a 1 can propagate to the synchronizer output, and the two-edge local guard (legacy_domain_reset_release interface_reset) still follows. Checked on final.dcp 2026-11-25 (freeze_check_001): one LUT2 drives the CLR of both arststages, 2-stage ASYNC_REG chain, output feeds only the interface_reset guard CLR LUT (see docs/CDC_CRITICAL_REVIEW_001.md). Worst case otherwise: one extra DAC block (stop direction)" \
+  -from [get_pins {design_1_i/helix_pfs1_0/inst/stop_boundary/watchdog/armed_reg/C}] \
+  -to [get_pins {design_1_i/tx_blocks/helix_tx_owner_0/inst/boundary/pfs_release_to_dac/arststages_ff_reg[0]/CLR}]
+# row 3 (CDC-10 after CDC-12 waiver): txoutclk_out[0] -> clk_out1_design_1_clk_wiz_0_0
+create_waiver -type CDC -id {CDC-10} -user "helix_isac" -tags "CDC_CRITICAL_REVIEW_001_ROW3_CDC10" \
+  -description "rows 2/3 re-reported as CDC-10 after the CDC-12 waiver: src_arst = owner_permit && !emergency is a LUT before xpm_cdc_async_rst. A glitch could transiently read 1 (a momentary unblock, the wrong direction), but it only releases the CLR of a reset synchronizer; a release shorter than one dest_clk cycle is re-cleared before a 1 can propagate to the synchronizer output, and the two-edge local guard (legacy_domain_reset_release interface_reset) still follows. Checked on final.dcp 2026-11-25 (freeze_check_001): one LUT2 drives the CLR of both arststages, 2-stage ASYNC_REG chain, output feeds only the interface_reset guard CLR LUT (see docs/CDC_CRITICAL_REVIEW_001.md). Worst case otherwise: one extra DAC block (stop direction)" \
+  -from [get_pins {design_1_i/tx_blocks/helix_tx_owner_0/inst/ctrl_owner_fault_reg/C}] \
+  -to [get_pins {design_1_i/tx_blocks/helix_tx_owner_0/inst/boundary/pfs_release_to_dac/arststages_ff_reg[0]/CLR}]

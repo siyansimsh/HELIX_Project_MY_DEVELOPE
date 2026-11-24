@@ -6,10 +6,13 @@
 
 - 參考版本仍是 routed `20656f34…`（16 setup／10 recovery，WNS／TNS −2.052／−28.177 ns）。
 - 從 RTL 完整重建的候選 `rtl_rebuild_004` final.dcp：WNS +0.001 ns，setup／hold／recovery 違例 0。HPM1 `startup_armed` 加兩級同步器後 CDC-1 消失；約束 A–E 段與 post-route phys_opt 處理其餘違例。固定表、BRAM66、692 列 bank 紀錄與 20656f34 身分相同，mailbox／PFS 順序 XSim 816／816 通過。
+  - 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
 - 新出現 CDC-7（HPM1 `ctrl_reset_event/PRE`），分析建議 waiver，等待決定。
 - 下一步：CDC-7 決定 → final.dcp 升格審查（使用者確認）→ 之後才討論 bitstream 與上板；上板、部署、RF 仍須當次授權。
 
 細節見 [ISAC 整板 timing 審查](../HELIX_REALTIME_SISO_ISAC/docs/RX_BOARD_TIMING_REVIEW.md) 文末「RTL 完整重建（rtl_rebuild_004）」與 [決策紀錄](../HELIX_REALTIME_SISO_ISAC/docs/DECISIONS.md)。
+
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
 
 ## 2026-11-11 最新主目標與正式影片入口
 

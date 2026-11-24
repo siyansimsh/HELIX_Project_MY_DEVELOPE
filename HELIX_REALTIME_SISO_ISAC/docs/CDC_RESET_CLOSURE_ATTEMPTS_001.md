@@ -8,6 +8,8 @@
 
 這一系列嘗試都是在 20656f34 的拷貝上，於 HPM1 IP 邊界做網表修補，再拿來評估的版本，和 `src/` 的 RTL 並不完全對應。修補內容包括：在 IP 上補 3 個 BUFG feed-through 埠，以及把 15 個輸入腳接 GND。**以後即使這條路線跑完了，產出的 DCP 也不得作為新的參考版本，也不得用來產生 bitstream。** 正式版本必須從 RTL 完整重建，見最後一節。
 
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
+
 ## 八次嘗試
 
 | 次 | 停在哪一步 | 原因 |
@@ -75,6 +77,8 @@ Codex 的 `shared_scope.tcl` 第 1 行是 `set_param general.maxThreads 2`。eco
 
 ## 從 RTL 完整重建的計畫（待授權）
 
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
+
 1. **HPM1 IP**：在新目錄複製 Codex `ps_generated_board_synth_026` 的 HPM1 IP run，把 fabric 換成 src 版本，以相同的 OOC 設定重新產生子 DCP。其餘 116 個子 DCP 只讀沿用。
 2. **link_design＋opt_design**：沿用 `ps_board_113_control_integration_board_opt_001/work/link.tcl` 的讀檔順序與 XDC，再加上 `qualified.xdc`、`closure.xdc`（A–E、E2）。XPM 範圍約束會在 link 時自動套用，不需要手動補。
    - 這樣可以避開這次的兩個問題：opt 會在新的 netlist 上自行處理跨邊界常數，所以不必接 GND；placer 會自行插入 BUFG，所以不必補埠。
@@ -90,6 +94,8 @@ Codex 的 `shared_scope.tcl` 第 1 行是 `set_param general.maxThreads 2`。eco
 預估時間：IP 綜合 2 分鐘；link＋opt 約 5 分鐘；incremental place 約 6–10 分鐘；incremental route（TimingClosure）約 35–50 分鐘；局部重繞約 5 分鐘；phys_opt 15–30 分鐘；報告與 readback 30–40 分鐘。合計約 **2–2.5 小時**，峰值約 10 GB。
 
 ## 後續：從 RTL 完整重建（2026-11-24）
+
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
 
 上面的重建計畫已獲授權並執行，腳本在 `tests/rtl/rtl_rebuild/`。ECO 的 8 份評估目錄仍保留為 FAILED，不作任何參考。
 

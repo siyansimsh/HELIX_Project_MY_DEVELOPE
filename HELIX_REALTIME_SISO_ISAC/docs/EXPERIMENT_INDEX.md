@@ -3602,6 +3602,8 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 
 ### 從 RTL 完整重建
 
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
+
 - `FAILED` rtl_rebuild_001：non-project 綜合的對照件 575 FF，與 Codex IP run 573 FF 不符，等效檢查停止。[收據](../results/ps_board_113_integrated_rtl_rebuild_001/RECEIPT.json)
 - `FAILED` rtl_rebuild_002：place 前的失敗路徑統計超過我設的 1,000 條上限（腳本問題）。[收據](../results/ps_board_113_integrated_rtl_rebuild_002/RECEIPT.json)
 - `FAILED` rtl_rebuild_003：參考版已帶入 ADC valid 固定繞線，Codex preserve 的前提檢查不成立。[收據](../results/ps_board_113_integrated_rtl_rebuild_003/RECEIPT.json)
@@ -3610,6 +3612,8 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - `COMPLETED_REVIEW_MEASUREMENTS` rtl_rebuild_004_review_002：final.dcp 只讀；probe 27／27 指令 OK，veto 兩角、核對與 guards readback 完成，固定表與 692 列身分和 20656f34 相同。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/RECEIPT.json) · [審查](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/REVIEW.json) · 說明：[RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md)
 - `COMPLETED_WEA_AND_WAIVER_REVIEW` rtl_rebuild_004_wea_waiver_001：final.dcp 只讀；28 個 WEA 是超出寫入寬度的未用 byte-enable、與 ENARDEN 同一 LUT 受 veto 控制；CDC-7 waiver 只豁免目標端點，沒有新增 Critical。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_wea_waiver_001/RECEIPT.json)
 - `COMPLETED_CDC_CRITICAL_REVIEW_DCP` rtl_rebuild_004_cdc_review_001：final.dcp 只讀；套 CDC-7＋18 筆 waiver 後 Waived 19 筆，Critical 剩 3 筆 CDC-10（第 7 列兩起點觸發錐，以及第 2、3 列在 CDC-12 waive 後改報）；第 15 列 recovery +2.467 ns；第 16／19／20 列 LUT 單調、來源 sticky。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_cdc_review_001/RECEIPT.json) · 說明：[CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)
+- `COMPLETED_REFERENCE_FREEZE_CHECK` rtl_rebuild_004_freeze_check_001：final.dcp 只讀；套 21 筆 waiver 後 Critical 只剩第 7 列；第 2／3 列推理核對成立；MTBF 1,676 個同步器（1,177 個 UNDEFINED）；methodology TIMING-7（rx／tx GT 時脈無共同節點）；check_timing 8 個 constant-clock PRE；自家例外全部命中。[收據](../results/ps_board_113_integrated_rtl_rebuild_004_freeze_check_001/RECEIPT.json) · 說明：[CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)、[REFERENCE_FREEZE_5f290515.md](REFERENCE_FREEZE_5f290515.md)
+- 溯源 rtl_rebuild_004_provenance_002：117 個子 DCP 逐件比對產生者與原始碼 git 追蹤；67 Xilinx IP、21 個自家子件原始碼全在 git、26 個部分原始碼只在 results/、3 個無 IP run 腳本。`_provenance_001` 為第一次執行（只搜尋 HELIX.runs），保留。[結果](../results/ps_board_113_integrated_rtl_rebuild_004_provenance_002/PROVENANCE.json) · 說明：[SUBDCP_PROVENANCE_001.md](SUBDCP_PROVENANCE_001.md)
 
 ### 磁碟整理（不屬於實驗，記錄供追溯）
 

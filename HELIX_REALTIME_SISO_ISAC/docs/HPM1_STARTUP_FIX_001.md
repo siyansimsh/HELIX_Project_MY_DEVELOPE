@@ -61,8 +61,10 @@
 ## 後續：整板確認（2026-11-24，rtl_rebuild_004）
 
 - 從 RTL 完整重建的整板 `report_cdc` 中，`helix_hpm1_control_0/inst/bridge/startup_armed_reg/D` 的 CDC-1 **已經消失**；整板 CDC-1 由 2 筆降為 1 筆，剩下的是 Xilinx `eth_dma_internal/axi_smc` 內 LUTRAM，參考版本來就有。
+  - 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
 - 新同步器 `ctrl_startup_release/release_pipe_reg[0]/CLR` 被 report_cdc 歸為 CDC-9（ASYNC_REG 同步的非同步 reset）。
 - 原 `ctrl_reset_event/PRE` 的 CDC-15 在套用 E 段 false_path 後改歸為 **CDC-7 Critical**；分析與處理方案見 [RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md) 的「RTL 完整重建（rtl_rebuild_004）」一節，等待使用者決定。
+  - 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
 - IP 綜合等效：原版 fabric 的對照件與 Codex IP run 同為 147 LUT／573 FF；src 版 575 FF，多出的 2 個就是新同步器。
 - 收據：`results/ps_board_113_integrated_rtl_rebuild_004/RECEIPT.json`、`results/ps_board_113_integrated_rtl_rebuild_004_review_002/REVIEW.json`。
 - 2026-11-24 更新：CDC-7 已依使用者決定以 waiver 處理（`tests/rtl/cdc_reset_closure/cdc7_waiver.xdc`），不改 RTL；在 final.dcp 上套用後 report_cdc 只豁免這一個端點，沒有新增 Critical。見 [RX_BOARD_TIMING_REVIEW.md](RX_BOARD_TIMING_REVIEW.md) 的「28 個 WEA 查證與 CDC-7 waiver」。

@@ -7,6 +7,8 @@
 #  - at cold start the flop is masked: warm_reset = startup_armed && ..., startup_armed needs the
 #    two-stage ctrl_startup_release, and target_resetn keeps all target AXI valids low;
 #  - worst case is the warm-reset indication releasing one ps_clk cycle later.
+#    (2026-11-25: probabilistic, not guaranteed; the synchronizer lowers the chance that metastability
+#    propagates. Not quantified: report_synchronizer_mtbf does not cover this PRE capture FF.)
 # Applied together with closure section E (set_false_path -setup -to .../ctrl_reset_event_reg/PRE).
 create_waiver -type CDC -id {CDC-7} -user "helix_isac" -tags "HPM1_CTRL_RESET_EVENT" \
   -description "HPM1 ctrl_reset_event async capture: assertion async; armed D=Q=1; cold start masked by startup_armed and target_resetn; worst case warm-reset indication one ps_clk late (decided 2026-11-24)" \

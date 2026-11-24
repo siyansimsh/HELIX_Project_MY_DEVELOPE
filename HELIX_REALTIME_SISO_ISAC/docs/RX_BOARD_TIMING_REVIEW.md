@@ -3,6 +3,7 @@
 目前整合實繞參考為 `20656f34…`，16 setup／10 recovery、零 hold／removal／pulse。WNS／TNS −2.052／−28.177 ns。此版保留 117 子件與同源 027，納入 BRAM 21 的局部路由和三個已驗的同步首級資料預算。當前阻礙列在文末。[最新整合收據](../results/ps_board_113_integrated_three_first_stages_001/QA.json)
 
 > 2026-11-24 註：上段的整板違例數（16 setup／10 recovery，WNS／TNS −2.052／−28.177 ns）已被從 RTL 完整重建的候選 rtl_rebuild_004 取代（WNS +0.001 ns，違例 0），見文末「RTL 完整重建（rtl_rebuild_004）」。20656f34 仍是正式參考，候選尚未升格。
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
 
 **控制架構的採用決策。** 同一版採用 TX 設定封存資格、AXM 私有 context 與有效許可、RF 本地發布 veto，以及 manager 的遠端保持與本地 PRE mask。兩個 bank 的發布裁決以實際授權及本地 veto 為準。Profile 684 個舊目標、AXM 255 個現行全來源腳、clock-valid 181 個舊目標與固定 TX 在本版雙角通過。保留原 OFDM／FFT／FIFO 介面與非同步緊急停止。[控制決策矩陣](#控制架構整合決策) · [同源 027](../results/ps_board_113_control_integration_027_review_001/QA.json) · [實繞固定腳](../results/ps_board_113_integrated_final_fixed_guards_001/QA.json)
 
@@ -1864,6 +1865,8 @@ MAC RX 與 terminal 的 RF／DAC 共四個原始 hold 報告選到 Slow min，�
 
 ## RTL 完整重建（rtl_rebuild_004）
 
+> 註（2026-11-25）：「從 RTL 完整重建」實際上只重新綜合了 HPM1 子 DCP；其餘 116 個子 DCP 沿用 Codex 的既有產物（link／opt／BRAM match 照原流程重做），見 SUBDCP_PROVENANCE_001.md。
+
 2026-11-24。本節以前的「20656f34…：16 setup／10 recovery，WNS／TNS −2.052／−28.177 ns」是重建前的參考狀態；整板違例數已被本節的 rtl_rebuild_004 候選取代，但 **20656f34 仍是正式參考版本**，final.dcp 目前只是候選、尚未升格。
 
 做法：只把 HPM1 IP 子 DCP 換成 src 版（`startup_armed` 加兩級同步器），其餘 116 個子件、Codex 的 link／opt 與 BRAM `helix_we_memory_copy` 複製原樣重做；以 20656f34 為參考跑 incremental place／route（TimingClosure），再做 post-route phys_opt。沒有補埠、接 GND 等計畫外網表修補。沒有 bitstream、BOOT、板卡或 RF。[建置收據](../results/ps_board_113_integrated_rtl_rebuild_004/RECEIPT.json) · [只讀補量與審查](../results/ps_board_113_integrated_rtl_rebuild_004_review_002/REVIEW.json)
@@ -1932,8 +1935,10 @@ latch 的 C 接 GND、PRE 直接接 `ctrl_owner_fault_reg/Q`。176 個 RAM 使�
 - **釋放（ctrl_resetn↑）在 ps_clk 緣附近**：
   - 已 armed：D＝Q＝1，釋放前後輸出都是 1，不會改變狀態。
   - 冷啟動（未 armed）：D＝0，輸出可能在釋放後那一拍短暫不定，下一拍一定被 D＝0 清除。同一個釋放也進入新的兩級 `ctrl_startup_release`，`startup_armed` 最早在第 2 拍才可能置位，屆時 `ctrl_reset_event` 已確定為 0，所以不會誤判已有暖重置，也不會阻止 armed。
+    - 更正（2026-11-25）：「下一拍一定清除」「晚一拍解除」是確定性的說法，不準確。同步器只能降低 metastability 傳播的機率，不保證在特定拍內解除；解除時間是機率分布，『晚一拍』只是最可能的情形。數量級未量化：final.dcp 的 report_synchronizer_mtbf 只涵蓋 ASYNC_REG 資料同步鏈，`ctrl_reset_event` 這顆 PRE 捕捉 FF 與 `ctrl_startup_release` 這類 reset 型釋放鏈都不在報告中（freeze_check_001）。安全論證不受影響：不定值只出現在 startup_armed 置位之前，被遮蔽的範圍不依賴解除拍數。
 - **遮蔽**：未 armed 時 `warm_reset = startup_armed && …` 恆為 0，`bridge_faults`、`irq_ps`、`combined_ps_causes[11]` 都不受影響。該事件往 CTRL 域另經 `reset_events_cdc`（3 級 XPM）；釋放期間 CTRL 側本來就看到 reset，不定值只會讓解除晚一拍。同時 `target_resetn` 由 `pair_resetn` 非同步拉低並需 4 個 ctrl_clk 才釋放，`m_*valid` 被 `target_resetn` 閘控，期間不會有 AXI 交易送到目標。
 - **最壞後果**：在冷啟動中，CTRL 側的暖重置指示晚一個 ps_clk 週期解除；不會造成錯誤的 reset 釋放、錯誤的 CSR 授權或寫入，也不會造成錯誤的 RF 發布。HPM1 只管 CSR 存取，RF 發布路徑在 TX owner／PFS；唯一往 PFS 的 `combined_ps_causes[11]` 在未 armed 時被遮蔽，且只會往「多報故障」的安全方向。
+  - 更正（2026-11-25）：「下一拍一定清除」「晚一拍解除」是確定性的說法，不準確。同步器只能降低 metastability 傳播的機率，不保證在特定拍內解除；解除時間是機率分布，『晚一拍』只是最可能的情形。數量級未量化：final.dcp 的 report_synchronizer_mtbf 只涵蓋 ASYNC_REG 資料同步鏈，`ctrl_reset_event` 這顆 PRE 捕捉 FF 與 `ctrl_startup_release` 這類 reset 型釋放鏈都不在報告中（freeze_check_001）。安全論證不受影響：不定值只出現在 startup_armed 置位之前，被遮蔽的範圍不依賴解除拍數。
 - **建議**：採 **waiver**（`create_waiver -type CDC -id CDC-7`，從 `udp_release/release_pipe_reg[1]/C` 到 `ctrl_reset_event_reg/PRE`，理由寫上述遮蔽條件），保留 E 段 false_path。替代方案是改 RTL，讓這顆捕捉 FF 的 PRE 改用 `!ctrl_startup_ready`（非同步拉起、ps_clk 同步釋放），CDC-7 會變成 CDC-9；代價是要重跑 HPM1 XSim 回歸與一次完整重建，且捕捉時刻晚 2 拍，需要重新確認暖重置的語意。
 
 ### 升格狀態
@@ -1977,3 +1982,4 @@ final.dcp（sha256 `5f290515…`）是候選、尚未升格。readback 與 XSim 
 
 現行參考 final.dcp 剩下的 19 筆 CDC Critical（CDC-10 12、CDC-11 4、CDC-12 2、CDC-1 1）已逐筆審查，見 [CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)。18 筆建議 waiver（reset 釋放鏈前的組合邏輯、多時脈停止條件、sticky 故障旗標、Xilinx／第三方 IP 內部、診斷狀態，最壞都是停止或多報故障的安全方向）；第 7 列 SID1 packetizer 觸發需要先查證觸發錐，必要時改 RTL。尚未套用任何 waiver，等待使用者確認。
 - 2026-11-24 更新：18 筆 waiver 已寫入 `cdc_critical_waivers.xdc`，在唯讀開啟的 final.dcp 上連同 CDC-7 共 19 筆 Waived。Critical 剩 3 筆 CDC-10：第 7 列（觸發錐有 `slot_processed` 與 `descriptor_owned` 兩個起點，已提出 RTL 方案、未套用），以及第 2、3 列同一端點在 CDC-12 被 waive 後改報的 CDC-10（待決）。第 15 列 recovery／removal +2.467／+0.424 ns；第 16、19、20 列的 LUT 皆單調、來源皆 sticky；SD-FEC reset 保持 32 個 clk 週期，滿足 PG256 建議的 6 個週期。詳見 [CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md) 的「後續」一節。
+- 2026-11-25 更新：第 2、3 列改報的 CDC-10 也加了 waiver，在唯讀開啟的 final.dcp 上 Waived 21 筆、Critical 只剩第 7 列；第 2、3 列「短暫解除會被同步器清除、下游還有 guard」的推理已在網表核對成立。report_methodology 的 TIMING-7 顯示 rxoutclk／txoutclk 沒有共同節點，第 15 列先前的 recovery 裕量因此沒有物理意義。凍結清單見 [REFERENCE_FREEZE_5f290515.md](REFERENCE_FREEZE_5f290515.md)，子件溯源見 [SUBDCP_PROVENANCE_001.md](SUBDCP_PROVENANCE_001.md)。
