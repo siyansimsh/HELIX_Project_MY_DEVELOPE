@@ -2,6 +2,7 @@
 #include "tools.h"
 #include "xparameters.h"
 #include "xgpiops.h"
+#include "a1_config.h"
 
 XGpioPs Gpio;
 XGpioPs_Config *ConfigGPIO;
@@ -41,6 +42,9 @@ int config_gpio() {
 	XGpioPs_CfgInitialize(&Gpio, ConfigGPIO, XPAR_PSU_GPIO_0_BASEADDR);
 
 	for(int i=0;i<95;i++){
+		/* A1 (R2, R11): EMIO 31/32/63/64 belong to the watchdog/emergency owner only. */
+		if (i == A1_EMIO_ARM || i == A1_EMIO_HEARTBEAT || i == A1_EMIO_OWNER_FAULT || i == A1_EMIO_PROVIDER)
+			continue;
 		enable_gpio(i+GPIO_BANK_OFFSET);
 	}
 

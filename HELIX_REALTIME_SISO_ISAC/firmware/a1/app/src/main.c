@@ -11,6 +11,9 @@
 #include "udp_driver.h"
 #include "tools.h"
 #include "tx_dma_driver.h"
+#include "a1_platform.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
 #define DEBUG
 
@@ -98,8 +101,18 @@ int init_drivers()
 
 void main_thread(void *p)
 {
+	/* A1: exception handlers and FPD ATB first; LMK setup already uses the PL SPI mux (R10). */
+	if (a1_platform_early()) {
+		vTaskSuspend(NULL);
+	}
+
 	//initialize modules (DMA, UDP, RF-IP...)
     init_drivers();
+
+	/* A1: watchdog outputs, PFS1 report, PFS IRQ and the owner task, before the command task exists. */
+	if (a1_platform_boot()) {
+		vTaskSuspend(NULL);
+	}
 
     //create UDP clien task
     create_udp_task();

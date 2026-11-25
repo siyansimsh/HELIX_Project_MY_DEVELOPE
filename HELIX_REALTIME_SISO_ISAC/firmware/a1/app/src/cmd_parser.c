@@ -1,6 +1,8 @@
 #include "cmd_parser.h"
 #include "tools.h"
 #include "gpio_driver.h"
+#include "udp_driver.h"
+#include "a1_pfs1.h"
 
 convData_t cmdArrgs[MAX_CMD_VALS]; /* array of argument of typedef  convData_t */
 convData_t data_cmdArrgs[MAX_CMD_VALS]; /* array of argument of typedef  convData_t */
@@ -20,6 +22,11 @@ extern int changeRXsplit(convData_t* cmdArrgs);
 extern int enableRX(convData_t* cmdArrgs);
 extern void configUDPServer(convData_t* cmdArrgs);
 void initPlatform();
+extern int a1_cmd_wdArm(convData_t* cmdArrgs);
+extern int a1_cmd_wdStat(convData_t* cmdArrgs);
+#ifdef A1_TEST_COMMANDS
+extern int a1_cmd_wdPauseTest(convData_t* cmdArrgs);
+#endif
 
 CMDSTRUCT cmdtab[] = {
 	{"initPlatform","","",*initPlatform},
@@ -35,9 +42,13 @@ CMDSTRUCT cmdtab[] = {
 	{"changeTXsplit","<Type>", "u", *changeTXsplit},
 	{"changeRXsplit","<Type>", "u", *changeRXsplit},
 	{"enableRX","<Type>", "u", *enableRX},
-	{"configUDPServer","<Type>", "uu", *configUDPServer}
-
-
+	{"configUDPServer","<Type>", "uu", *configUDPServer},
+	{"wdArm","", "", *a1_cmd_wdArm},
+	{"wdStat","<index>", "u", *a1_cmd_wdStat},
+#ifdef A1_TEST_COMMANDS
+	{"wdPauseTest","<ms>", "u", *a1_cmd_wdPauseTest},
+#endif
+	{"","","",NULL} /* A1: sentinel; the lookup loop stops on an empty name */
 };
 
 
@@ -61,6 +72,10 @@ int writeReg(convData_t* cmdArrgs){
 	u64 address=cmdArrgs[0].l;
 	int32_t value=cmdArrgs[1].i;
 
+	if (!a1_reg_access_allowed(address, 1)) {
+		printf("A1: writeReg 0x%llx refused\n", (unsigned long long)address);
+		return ERROR_EXECUTE;
+	}
 	printf("Address:%x Value:%u\n",address,value);
 	Xil_Out32(address, (u32)value);
 
@@ -69,6 +84,11 @@ int writeReg(convData_t* cmdArrgs){
 
 int readReg(convData_t* cmdArrgs){
 	u64 address=cmdArrgs[0].l;
+	if (!a1_reg_access_allowed(address, 0)) {
+		printf("A1: readReg 0x%llx refused\n", (unsigned long long)address);
+		sendUDPcmd(UDP_CMD_FAILED);
+		return ERROR_EXECUTE;
+	}
 	u32 value=Xil_In32(address);
 	printf("Address:%x Value:%u\n",address,value);
 	sendUDPcmd(value);
@@ -159,6 +179,7 @@ int cmdParse(char *strPtr) {
 				cmdIdx =
 				i; /* record command id, index location of the received command in
 				cmdtab */
+				break; /* A1: first match wins */
 			}
 		}
 		/* check if a command is found */

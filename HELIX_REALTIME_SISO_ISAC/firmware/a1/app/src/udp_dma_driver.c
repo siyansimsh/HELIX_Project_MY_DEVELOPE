@@ -46,7 +46,8 @@ static void DisableIntrSystem(INTC *IntcInstancePtr,
 
 
 static XAxiDma AxiDma;		/* Instance of the XAxiDma */
-static INTC Intc;	/* Instance of the Interrupt Controller */
+static INTC Intc;	/* Unused since A1: interrupts go through the FreeRTOS port instance */
+extern XScuGic xInterruptController;
 
 volatile u32 TxDone;
 volatile u32 RxDone;
@@ -348,18 +349,11 @@ static int SetupIntrSystem(INTC *IntcInstancePtr,
 {
 	int Status;
 
-	XScuGic_Config *IntcConfig;
-
-	IntcConfig = XScuGic_LookupConfig(INTC_DEVICE_ID);
-	if (NULL == IntcConfig) {
-		return XST_FAILURE;
-	}
-
-	Status = XScuGic_CfgInitialize(IntcInstancePtr, IntcConfig,
-				       IntcConfig->CpuBaseAddress);
-	if (Status != XST_SUCCESS) {
-		return XST_FAILURE;
-	}
+	/* A1: use the GIC instance initialised by the FreeRTOS port. Calling XScuGic_CfgInitialize on a
+	 * second instance runs XScuGic_Stop and DistributorInit, which disables every SPI, including the
+	 * FreeRTOS tick (TTC0) needed by the watchdog owner task. */
+	(void)IntcInstancePtr;
+	IntcInstancePtr = &xInterruptController;
 
 
 	XScuGic_SetPriorityTriggerType(IntcInstancePtr, TxIntrId, 0xA0, 0x3);
@@ -384,14 +378,7 @@ static int SetupIntrSystem(INTC *IntcInstancePtr,
 	XScuGic_Enable(IntcInstancePtr, TxIntrId);
 	XScuGic_Enable(IntcInstancePtr, RxIntrId);
 
-	/* Enable interrupts from the hardware */
-
-	Xil_ExceptionInit();
-	Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_INT,
-				     (Xil_ExceptionHandler)INTC_HANDLER,
-				     (void *)IntcInstancePtr);
-
-	Xil_ExceptionEnable();
+	/* A1: the FreeRTOS port owns the IRQ vector and has already enabled exceptions. */
 
 	return XST_SUCCESS;
 }
@@ -401,7 +388,8 @@ static void DisableIntrSystem(INTC *IntcInstancePtr,
 			      u16 TxIntrId, u16 RxIntrId)
 {
 
-	XScuGic_Disconnect(IntcInstancePtr, TxIntrId);
-	XScuGic_Disconnect(IntcInstancePtr, RxIntrId);
+	(void)IntcInstancePtr;
+	XScuGic_Disconnect(&xInterruptController, TxIntrId);
+	XScuGic_Disconnect(&xInterruptController, RxIntrId);
 
 }

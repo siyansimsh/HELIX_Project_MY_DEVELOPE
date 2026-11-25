@@ -8,6 +8,17 @@
 #include "xil_io.h"
 #include "xtime_l.h"
 #include "xaxis_switch.h"
+#include "a1_wd_owner.h"
+
+/* A1 (R12): TX commands need the watchdog owner running, armed, with the first heartbeat seen and no fault. */
+static int a1_tx_refused(const char *what)
+{
+	if (a1_wd_tx_permitted())
+		return 0;
+	printf("A1: %s refused: watchdog not running (state %u)\n", what, a1_wd_get_state());
+	sendUDPcmd(UDP_CMD_FAILED);
+	return 1;
+}
 
 #define DDR_ADDR	 	XPAR_PSU_DDR_0_S_AXI_BASEADDR
 #define TX_BUFFER_BASE 	DDR_ADDR +0x20000
@@ -16,6 +27,8 @@ static XAxis_Switch AxisSwitch;
 
 int changeTXsplit(convData_t* cmdArrgs){
 	u8 splitNumber=cmdArrgs[0].u;
+	if (a1_tx_refused("changeTXsplit"))
+		return XST_FAILURE;
 	/* Disable register update */
 	XAxisScr_RegUpdateDisable(&AxisSwitch);
 	switch(splitNumber){
@@ -134,6 +147,9 @@ int loadSSB(convData_t* cmdArrgs){
 
 	u32 nSamples=cmdArrgs[0].u;
 
+	if (a1_tx_refused("loadSSB"))
+		return XST_FAILURE;
+
 	if(nSamples%16){
 		printf("Error with alignment\n");
 		sendUDPcmd(UDP_CMD_FAILED); //error
@@ -177,6 +193,9 @@ int loadSSB(convData_t* cmdArrgs){
 }
 
 void triggerTX(convData_t* cmdArrgs){
+
+	if (a1_tx_refused("triggerTX"))
+		return;
 
 	//Send an ACK message to confirm the TX was triggered
 	sendUDPcmd(UDP_CMD_ACK);
