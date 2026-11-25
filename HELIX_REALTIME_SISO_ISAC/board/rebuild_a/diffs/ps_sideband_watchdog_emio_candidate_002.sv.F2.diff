@@ -1,0 +1,60 @@
+--- board/rtl/helix_pfs1_0/ps_sideband_watchdog_emio_candidate_002.sv
++++ rebuild_a/board/rtl/helix_pfs1_0/ps_sideband_watchdog_emio_candidate_002.sv
+@@ -3,7 +3,10 @@
+ // Explicitly choose TIMEOUT_CYCLES in each future qualified integration.
+ // Unarmed is an inhibit, NOT a sticky fault into the DHC emergency input.
+ module ps_sideband_watchdog_emio_candidate_002 #(
+- parameter [31:0] TIMEOUT_CYCLES=0
++ parameter [31:0] TIMEOUT_CYCLES=0,
++ // F2 cold-start qualification: both resets must stay released for QUAL_CYCLES consecutive
++ // monitor_clk edges before a later assertion is a warm reset. 2^18 pl_clk1 cycles ~= 2.10 ms.
++ parameter [31:0] QUAL_CYCLES=32'd262144
+ )(
+  input wire monitor_clk,cfg_monitor_resetn,ps_resetn,
+  input wire fault_request_async,arm_level_async,heartbeat_toggle_async,arm_source_enabled_async,
+@@ -11,17 +14,41 @@
+  output reg armed=0,arm_low_seen=0,
+  output wire [31:0] faults,
+  output reg [31:0] age_cycles=0,
+- output reg [63:0] heartbeat_count=0
++ output reg [63:0] heartbeat_count=0,
++ // F2: sticky, set when a reset was seen after a release but before qualification completed.
++ output wire pre_qual_reset_seen
+ );
+  localparam [31:0] F_MONITOR_RESET=32'd1,F_PS_RESET=32'd2,F_REQUEST=32'd4,
+   F_STALE_ARM=32'd8,F_ARM_DROP=32'd16,F_TIMEOUT=32'd32,F_COUNT=32'd64;
+  initial if(TIMEOUT_CYCLES<32'd8)$fatal(1,"watchdog requires explicit TIMEOUT_CYCLES >=8");
+- // The startup witness initializes with the same GSR as the warm captures.
++ initial if(QUAL_CYCLES<32'd2)$fatal(1,"watchdog requires QUAL_CYCLES >=2");
++ // F2: the raw PS reset is released into monitor_clk by the existing asynchronous-assert,
++ // two-edge-release cell. Any raw low, even a sub-cycle glitch, clears it immediately.
++ wire ps_released_monitor;
++ legacy_domain_reset_release ps_qual_release(.clk(monitor_clk),.permitn(ps_resetn),.resetn(ps_released_monitor));
++ wire qual_inputs_up=cfg_monitor_resetn && ps_released_monitor;
++ localparam integer QW=$clog2(QUAL_CYCLES+1);
++ reg [QW-1:0] qual_count=0;
++ reg qual_done=0,qual_seen_up=0,pre_qual_seen=0;
++ assign pre_qual_reset_seen=pre_qual_seen;
++ always @(posedge monitor_clk)
++  if(!qual_done)begin
++   if(!qual_inputs_up)begin
++    qual_count<=0;
++    if(qual_seen_up)pre_qual_seen<=1'b1;
++   end else begin
++    qual_seen_up<=1'b1;
++    if(qual_count==QUAL_CYCLES-1)qual_done<=1'b1;
++    else qual_count<=qual_count+1'b1;
++   end
++  end
++ // The startup witness initializes with the same GSR as the warm captures. F2 only gates
++ // when it may first be set; the raw asynchronous capture below is unchanged.
+  wire monitor_ever_up,ps_ever_up;
+  FDRE #(.INIT(1'b0)) monitor_ever_up_reg (
+-    .C(monitor_clk),.R(1'b0),.CE(cfg_monitor_resetn),.D(1'b1),.Q(monitor_ever_up));
++    .C(monitor_clk),.R(1'b0),.CE(qual_done&&cfg_monitor_resetn),.D(1'b1),.Q(monitor_ever_up));
+  FDRE #(.INIT(1'b0)) ps_ever_up_reg (
+-    .C(monitor_clk),.R(1'b0),.CE(cfg_monitor_resetn&&ps_resetn),.D(1'b1),.Q(ps_ever_up));
++    .C(monitor_clk),.R(1'b0),.CE(qual_done&&cfg_monitor_resetn&&ps_resetn),.D(1'b1),.Q(ps_ever_up));
+  wire monitor_reset_now=monitor_ever_up && !cfg_monitor_resetn;
+  wire ps_reset_now=ps_ever_up && !ps_resetn;
+  wire monitor_reset_event,ps_reset_event;

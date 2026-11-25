@@ -1,0 +1,74 @@
+--- board/rtl/helix_pfs1_0/ps_pl_emergency_route_shared_s02.sv
++++ rebuild_a/board/rtl/helix_pfs1_0/ps_pl_emergency_route_shared_s02.sv
+@@ -6,7 +6,9 @@
+ module ps_pl_emergency_route_shared_s02 #(
+     parameter [31:0] WATCHDOG_TIMEOUT_CYCLES = 0,
+     parameter integer ARM_EMIO = -1, HEARTBEAT_EMIO = -1,
+-    parameter integer OWNER_FAULT_EMIO = -1, PROVIDER_EMIO = -1
++    parameter integer OWNER_FAULT_EMIO = -1, PROVIDER_EMIO = -1,
++    // F2 cold-start qualification, passed to the watchdog (monitor_clk) and fence tap (udp_clk).
++    parameter integer QUAL_CYCLES = 262144
+ )(
+     input wire monitor_clk, cfg_monitor_resetn, ps_resetn,
+     input wire [94:0] emio_gpio_o, emio_gpio_t,
+@@ -25,7 +27,9 @@
+     output wire [447:0] snapshot_ps,
+     output wire s02_fabric_ready_udp, raw_lifetime_valid, retained_lifetime_valid,
+     output wire [31:0] raw_reset_faults,
+-    output wire [4:0] startup_status_ps
++    output wire [4:0] startup_status_ps,
++    // F2: sticky diagnostic, a reset was seen during a qualification window (PS-synchronized).
++    output wire pre_qual_reset_ps
+ );
+     // Neither a monitor edge nor a reset release is required to record this
+     // request. Only FPGA configuration initializes the retained flag to zero.
+@@ -63,8 +67,10 @@
+     wire [31:0] watchdog_age;
+     wire [63:0] watchdog_heartbeat_count;
+ 
++    wire watchdog_pre_qual_reset_seen, raw_pre_qual_reset_seen;
+     ps_sideband_watchdog_emio_candidate_002 #(
+-        .TIMEOUT_CYCLES(WATCHDOG_TIMEOUT_CYCLES)
++        .TIMEOUT_CYCLES(WATCHDOG_TIMEOUT_CYCLES),
++        .QUAL_CYCLES(QUAL_CYCLES)
+     ) watchdog (
+         .monitor_clk(monitor_clk),
+         .cfg_monitor_resetn(cfg_monitor_resetn),
+@@ -79,7 +85,8 @@
+         .arm_low_seen(watchdog_arm_low_seen),
+         .faults(watchdog_faults),
+         .age_cycles(watchdog_age),
+-        .heartbeat_count(watchdog_heartbeat_count)
++        .heartbeat_count(watchdog_heartbeat_count),
++        .pre_qual_reset_seen(watchdog_pre_qual_reset_seen)
+     );
+ 
+     // A sticky single-bit witness avoids decoding a changing Gray-unrelated
+@@ -116,7 +123,7 @@
+     assign startup_status_ps = {fault_irq_ps, startup_sync2[3],
+                                  startup_sync2[2] && !startup_sync2[4], startup_sync2[1:0]};
+ 
+-    platform_fault_fence_shared_s02 fabric_fence (
++    platform_fault_fence_shared_s02 #(.QUAL_CYCLES(QUAL_CYCLES)) fabric_fence (
+         .udp_clk(udp_clk), .rf_clk(rf_clk), .ps_clk(ps_clk),
+         .udp_resetn(udp_resetn), .mac_rx_resetn(mac_rx_resetn),
+         .cfg_rf_resetn(cfg_rf_resetn),
+@@ -128,6 +135,17 @@
+         .fault_irq_ps(fabric_fault_irq_ps), .first_causes(first_causes),
+         .snapshot_valid_ps(snapshot_valid_ps), .snapshot_ps(snapshot_ps),
+         .s02_fabric_ready_udp(s02_fabric_ready_udp), .raw_lifetime_valid(raw_lifetime_valid), .retained_lifetime_valid(retained_lifetime_valid),
+-        .raw_reset_faults(raw_reset_faults)
++        .raw_reset_faults(raw_reset_faults),
++        .raw_pre_qual_reset_seen(raw_pre_qual_reset_seen)
+     );
++    // F2: each sticky witness is a single launch register; synchronize separately, OR in PS.
++    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *) reg [1:0] pre_qual_sync0 = 0;
++    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *) reg [1:0] pre_qual_sync1 = 0;
++    (* ASYNC_REG = "TRUE", SHREG_EXTRACT = "NO" *) reg [1:0] pre_qual_sync2 = 0;
++    always @(posedge ps_clk) begin
++        pre_qual_sync0 <= {raw_pre_qual_reset_seen, watchdog_pre_qual_reset_seen};
++        pre_qual_sync1 <= pre_qual_sync0;
++        pre_qual_sync2 <= pre_qual_sync1;
++    end
++    assign pre_qual_reset_ps = |pre_qual_sync2;
+ endmodule

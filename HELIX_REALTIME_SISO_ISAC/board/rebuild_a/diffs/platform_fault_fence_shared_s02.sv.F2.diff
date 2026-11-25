@@ -1,0 +1,77 @@
+--- board/rtl/helix_pfs1_0/platform_fault_fence_shared_s02.sv
++++ rebuild_a/board/rtl/helix_pfs1_0/platform_fault_fence_shared_s02.sv
+@@ -2,7 +2,10 @@
+ // One configuration lifetime. No software reset clears a fault or snapshot.
+ // Raw reset pulses are retained even when UDP is stopped; source fault levels
+ // must already be sticky in their named domain. Snapshot is AFTER fencing.
+-module platform_fault_fence_shared_s02(
++module platform_fault_fence_shared_s02 #(
++ // F2: UDP-clock cold qualification of the raw reset tap. 2^18 udp_clk cycles ~= 1.68 ms.
++ parameter integer QUAL_CYCLES=262144
++)(
+  input wire udp_clk,rf_clk,ps_clk,udp_resetn,mac_rx_resetn,cfg_rf_resetn,
+  input wire retained_ps_emergency,emergency_event,
+  input wire [31:0] udp_causes,rf_causes,ps_causes,
+@@ -10,12 +13,14 @@
+  output wire run_udp_resetn,run_rf_resetn,fault_irq_ps,
+  output reg [31:0] first_causes=0,
+  output reg snapshot_valid_ps=0,output reg [447:0] snapshot_ps=0,
+- output wire s02_fabric_ready_udp, raw_lifetime_valid, retained_lifetime_valid,output wire [31:0] raw_reset_faults
++ output wire s02_fabric_ready_udp, raw_lifetime_valid, retained_lifetime_valid,output wire [31:0] raw_reset_faults,
++ output wire raw_pre_qual_reset_seen
+ );
+  wire armed,raw_fatal;
+  assign retained_lifetime_valid = armed && !raw_fatal;
+- pfs_udp_reset_lifetime_tap raw_lifetime(.clk(udp_clk),.udp_resetn(udp_resetn),.rx_resetn(mac_rx_resetn),.rf_resetn(cfg_rf_resetn),
+-  .armed(armed),.faults(raw_reset_faults),.fatal(raw_fatal),.valid(raw_lifetime_valid),.fabric_observed(),.fabric_ready(s02_fabric_ready_udp));
++ pfs_udp_reset_lifetime_tap #(.QUAL_CYCLES(QUAL_CYCLES)) raw_lifetime(.clk(udp_clk),.udp_resetn(udp_resetn),.rx_resetn(mac_rx_resetn),.rf_resetn(cfg_rf_resetn),
++  .armed(armed),.faults(raw_reset_faults),.fatal(raw_fatal),.valid(raw_lifetime_valid),.fabric_observed(),.fabric_ready(s02_fabric_ready_udp),
++  .pre_qual_reset_seen(raw_pre_qual_reset_seen));
+  wire [31:0] rf_causes_udp,ps_causes_udp;
+  xpm_cdc_array_single #(.WIDTH(32),.DEST_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.SRC_INPUT_REG(0)) rf_faults_cdc(
+   .src_clk(rf_clk),.src_in(rf_causes),.dest_clk(udp_clk),.dest_out(rf_causes_udp));
+@@ -132,11 +137,15 @@
+ 
+ // Each raw reset can close the warm lifetime while UDP is stopped. Cold
+ // arming samples only the locally synchronized releases.
+-module pfs_udp_reset_lifetime_tap(
++module pfs_udp_reset_lifetime_tap #(
++    parameter integer QUAL_CYCLES=262144
++)(
+     input wire clk, udp_resetn, rx_resetn, rf_resetn,
+     output reg armed=0,
+     output wire [31:0] faults,
+-    output wire fatal, valid, fabric_observed, fabric_ready
++    output wire fatal, valid, fabric_observed, fabric_ready,
++    // F2: sticky, a cold release dropped again before qualification completed.
++    output wire pre_qual_reset_seen
+ );
+     wire udp_cold_up, rx_cold_up, rf_cold_up;
+     // XPM initializes deasserted. Require two local edges before arming.
+@@ -169,8 +178,25 @@
+     (* DONT_TOUCH="TRUE" *) FDPE #(.INIT(1'b0)) rf_event_reg (
+         .Q(rf_event), .C(1'b0), .CE(1'b0), .D(1'b0), .PRE(rf_warm_reset));
+ 
++    // F2: all cold releases must hold for QUAL_CYCLES consecutive edges before arming, so the
++    // standard FSBL PL reset pulse (and the PHY/RF resets that follow it) is a cold start.
++    // Arming still gates reset_launch exactly as before; only its first time moves later.
++    localparam integer QW=$clog2(QUAL_CYCLES+1);
++    reg [QW-1:0] qual_count=0;
++    reg qual_seen_up=0, pre_qual_seen=0;
++    assign pre_qual_reset_seen=pre_qual_seen;
++    wire cold_all_up=cold_clock_seen[1] && udp_cold_up && rx_cold_up && rf_cold_up;
+     always @(posedge clk)
+-        if (cold_clock_seen[1] && udp_cold_up && rx_cold_up && rf_cold_up) armed<=1;
++        if (!armed) begin
++            if (!cold_all_up) begin
++                qual_count<=0;
++                if (qual_seen_up) pre_qual_seen<=1'b1;
++            end else begin
++                qual_seen_up<=1'b1;
++                if (qual_count==QUAL_CYCLES-1) armed<=1;
++                else qual_count<=qual_count+1'b1;
++            end
++        end
+     assign fabric_observed=rf_cold_up;
+     assign fabric_ready=rf_cold_up && cold_clock_seen[1];
+     assign faults={29'd0,rf_event,rx_event,udp_event};

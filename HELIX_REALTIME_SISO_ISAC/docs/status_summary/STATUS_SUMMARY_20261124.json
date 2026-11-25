@@ -12,7 +12,7 @@
  ],
  "blockers": [
   "CDC Critical 只剩第 7 列（SID1 packetizer legacy 觸發，觸發錐兩個暫存器起點）；RTL 方案已提出、未套用，排在原始碼納入 git 之後與 veto 約束合併重建。",
-  "重建 A（W-a＋S0-1 F2＋veto B）等待韌體對話交付 F2（預計 11/26 中午前）；PFS startup／raw lifetime 的既有回歸測的是 shared_s02 之前的候選版本，要確認 F2 的 XSim 是否以 final.dcp 的 PFS1 為對象。29 個自家子 DCP 已能只靠 git 重現（28 EQUIVALENT＋1 使用者接受）。",
+  "重建 A：F2 已併入 board/rebuild_a；子件綜合通過（PFS1 2,941、HPM1 594 FF，native.tcl 斷言都沒有觸發）；回歸 7 項和韌體對話結果逐行相同。網表常數檢查連續 3 次失敗而停下：第 3 次只差 UNISIM 模型的 100 ps clock-to-Q，W-a 與 F2 常數兩邊相同。待使用者決定是否接受，之後才開始整板重建。",
   "rxoutclk_out[0] 與 txoutclk_out[0] 被當成相關時脈計時但無共同節點（methodology TIMING-7），跨越路徑的裕量無物理意義；需 set_clock_groups 與第 15 列 false_path 方案。",
   "沒有可開機的 v8 韌體：現有的只是 AArch64 部分連結物件（ld -r），缺平台 bring-up 層、config_009 租約實作與 25 ms 實測，以及和 final.dcp 對應的 XSA／BSP／BOOT；韌體原始碼大多不在 git（FIRMWARE_GAP_AUDIT_001.md）。P3 MAC 握手、BOOT 與 BD↔P3 完整等價仍待證。",
   "新參考版本尚未產生 bitstream／BOOT；上板、部署、接線及新 RF 須當次授權，所有 timing 證據都是 DCP／XSim 層級。"
@@ -20,6 +20,7 @@
  "unresolved": [
   "R1 已確認，待合併重建修正（WATCHDOG_TIMEOUT_REVIEW_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96 是模擬佔位值，實際期限 768 ns，軟體心跳做不到；逾時後 emergency 拉低 run_udp_resetn／run_rf_resetn，Ethernet、控制、RF 一起停擺，只能重新載入 bitstream 恢復。已定案改為 12,500,000（W-a，約 100 ms；老師沒有規定 RF 停止時間的規格），併入合併重建；在那之前，現行參考 5f290515 不能武裝 watchdog，而不武裝時 DAC 一直被擋。",
   "S0-1（推論，XSim 確認中；LAB_CHECKLIST_STAGE0.md）：FSBL 載入 bitstream 後的 PL reset 脈衝（先高約 1 µs、再低約 1 µs）可能讓 PFS1 先看到一次啟動，再記下黏滯的 warm reset（local_faults bit0）與 F_PS_RESET，使 run_udp_resetn 一直為低，Ethernet 與控制路徑停在 reset（UART 正常、有 link，但 readReg 和 ARP 沒有回應）。PL 端修正在合併重建計畫裡預留一節，等 XSim 結果再決定是否併入。",
+  "final.dcp 的 tx_dac_emergency_boundary（4f7b842d…）沒有任何測試涵蓋：final 版在 owner_permit && !emergency 的 DAC 釋放路徑多了 xpm_cdc_async_rst（2 級）與一級暫存，舊測試平台寫死了舊版的 DAC 放開緣數，換成 final 版連原版都失敗（HANDOFF_F2.md 8.3／8.4）。F2 沒有改到 tx_dac，不影響重建 A；**上 TX 之前必須補測**（以 final 版 tx_dac 時序為準的 arm_drop 測試平台）。",
   "原團隊 14 個 DSP IP 自帶的 XDC 有 set_false_path -from vt_single_sync*/dff*（合計約 5,500 個端點，例如 TxUpsampleIFS 1,381、SSB_LBM 858），會把同步器最後一級接到目的域下游的同時脈路徑也拿掉時序檢查，可能藏著違例（DCP_SURVEY_001.md）；重建 A 之後第二次唯讀開 final.dcp（b02）量測，再在重建 B 決定是否收窄。",
   "pl_sysref（pl_sysref_clk_p）沒有任何輸入時序約束；目前 RFDC 沒有啟用 MTS、pl_clk_122m88 上沒有暫存器，所以影響有限。將來如果需要 ADC／DAC 之間有決定性相位，必須補 set_input_delay，並處理 clk_wiz 自建時脈造成的 TIMING-2／4（DCP_SURVEY_001.md）。",
   "現行參考 rtl_rebuild_004 final.dcp：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF、無上板證據。CDC-7 已 waiver（解除時間是機率性的，report_synchronizer_mtbf 不涵蓋此 PRE 捕捉 FF 與 reset 型釋放鏈，未量化）；8 條首級中 5 條 MTBF 為 UNDEFINED（切換率為 0）。28 個 WEA 為未用 byte-enable，受 veto 控制。",

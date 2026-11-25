@@ -1,0 +1,37 @@
+--- board/rtl/helix_hpm1_control_0/ps_control_fabric_three_pages.sv
++++ rebuild_a/board/rtl/helix_hpm1_control_0/ps_control_fabric_three_pages.sv
+@@ -3,7 +3,10 @@
+ // One outstanding transaction across both directions; AW and W are independent.
+ // Pages 0, 1 and 2 are AXM, HWE and LWE. All other pages return DECERR.
+ module ps_control_fabric_three_pages #(
+- parameter [31:0] MAX_PS_CYCLES=4096
++ parameter [31:0] MAX_PS_CYCLES=4096,
++ // F2: both releases must hold for STARTUP_QUAL_CYCLES consecutive ps_clk edges before arming,
++ // so a standard FSBL PL reset pulse is a cold start. 2^18 pl_clk0 cycles ~= 2.62 ms.
++ parameter integer STARTUP_QUAL_CYCLES=262144
+ )(
+  input wire ps_clk,ctrl_clk,ps_resetn,ctrl_resetn,
+  input wire [15:0] s_awaddr,input wire s_awvalid,output wire s_awready,
+@@ -37,9 +40,21 @@
+  // Qualify control-domain reset release in the PS clock domain.
+  wire ctrl_startup_ready;
+  legacy_domain_reset_release ctrl_startup_release(.clk(ps_clk),.permitn(ctrl_resetn),.resetn(ctrl_startup_ready));
++ // F2: count consecutive edges with both synchronized releases present. Only the two
++ // release-cell outputs feed the counter (no new sampling of the raw-PRE event registers);
++ // any raw reset also clears its release cell, so the count restarts.
++ localparam integer SQW=$clog2(STARTUP_QUAL_CYCLES+1);
++ reg [SQW-1:0] startup_qual=0;
++ wire startup_inputs_up=ps_bus_resetn && ctrl_startup_ready;
++ always @(posedge ps_clk)
++  if(!startup_armed)begin
++   if(!startup_inputs_up)startup_qual<=0;
++   else if(startup_qual!=STARTUP_QUAL_CYCLES)startup_qual<=startup_qual+1'b1;
++  end
+  // Clear cold-start events before arming, even if PS starts after control.
+  always @(posedge ps_clk)
+-  if(!startup_armed && ps_resetn && ctrl_startup_ready && !ps_reset_event && !ctrl_reset_event)startup_armed<=1;
++  if(!startup_armed && ps_resetn && ctrl_startup_ready && !ps_reset_event && !ctrl_reset_event &&
++     startup_qual==STARTUP_QUAL_CYCLES)startup_armed<=1;
+  wire warm_reset=startup_armed && (ps_reset_event || ctrl_reset_event);
+  wire [1:0] ctrl_reset_events;
+  xpm_cdc_array_single #(.WIDTH(2),.DEST_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.SRC_INPUT_REG(0)) reset_events_cdc(

@@ -86,7 +86,7 @@ def child(root, inst, rc, rows, ov):
         rec.update(status='FAILED', reason=f"replay rc={r['returncode']} (full_script={full}); see replay/stdout")
         return rec
     rec['child_dcp'] = be.desc(out)
-    d = croot / 'dump'; d.mkdir(); (d / 'dump.tcl').write_text(DUMP_TCL)
+    d = croot / 'dump_work'; d.mkdir(); (d / 'dump.tcl').write_text(DUMP_TCL)   # step dir 'dump' is created by run_step
     r = be.run_step(croot, 'dump', [be.VIVADO, '-mode', 'batch', '-nojournal', '-nolog', '-source', 'dump.tcl', '-tclargs', str(out), 'new'], d, 3600)
     if r['returncode'] != 0 or 'PASS_REBUILD_A_DUMP' not in (croot / 'dump/stdout').read_text(errors='replace'):
         rec.update(status='FAILED', reason='dump failed'); return rec
@@ -97,7 +97,7 @@ def child(root, inst, rc, rows, ov):
 
 
 def main():
-    root = Path(sys.argv[sys.argv.index('--root') + 1])
+    root = Path(sys.argv[sys.argv.index('--root') + 1]).resolve()
     recipes = json.loads((be.BOARD / 'RECIPES.json').read_text())
     rows = be.child_rows()
     ov = overlay()

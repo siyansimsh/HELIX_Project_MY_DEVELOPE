@@ -1,0 +1,27 @@
+--- board/rtl/helix_pfs1_0/ps_pfs1_bd_mount_shared_s02.v
++++ rebuild_a/board/rtl/helix_pfs1_0/ps_pfs1_bd_mount_shared_s02.v
+@@ -71,6 +71,8 @@
+     input wire pfs_rready
+ );
+     wire fault_irq_ps;
++    // F2: internal only; the module-reference ports and parameters are unchanged.
++    wire pre_qual_reset_ps;
+     // Category 15 follows the existing PS platform island's CSR-fault contract.
+     wire [31:0] combined_ps_causes = ps_causes | (pfs_local_faults != 0 ? 32'h00008000 : 32'd0);
+     ps_pl_emergency_route_shared_s02 #(
+@@ -88,12 +90,13 @@
+         .fault_irq_ps(fault_irq_ps), .first_causes(first_causes), .snapshot_valid_ps(snapshot_valid_ps),
+         .snapshot_ps(snapshot_ps), .s02_fabric_ready_udp(s02_fabric_ready_udp), .raw_lifetime_valid(raw_lifetime_valid), .retained_lifetime_valid(retained_lifetime_valid),
+         .raw_reset_faults(raw_reset_faults),
+-        .startup_status_ps(startup_status_ps)
++        .startup_status_ps(startup_status_ps),
++        .pre_qual_reset_ps(pre_qual_reset_ps)
+     );
+ 
+     platform_status_csr_emio_feedback_candidate_002 csr (
+         .clk(ps_clk), .resetn(pfs_axi_aresetn), .fault_irq_ps(fault_irq_ps), .snapshot_valid_ps(snapshot_valid_ps),
+-        .snapshot_ps(snapshot_ps), .startup_status_ps(startup_status_ps), .irq(pfs_irq), .local_faults(pfs_local_faults),
++        .snapshot_ps(snapshot_ps), .startup_status_ps(startup_status_ps), .pre_qual_reset_ps(pre_qual_reset_ps), .irq(pfs_irq), .local_faults(pfs_local_faults),
+         .s_awaddr(pfs_awaddr), .s_awvalid(pfs_awvalid), .s_awready(pfs_awready),
+         .s_wdata(pfs_wdata), .s_wstrb(pfs_wstrb), .s_wvalid(pfs_wvalid), .s_wready(pfs_wready),
+         .s_bresp(pfs_bresp), .s_bvalid(pfs_bvalid), .s_bready(pfs_bready),

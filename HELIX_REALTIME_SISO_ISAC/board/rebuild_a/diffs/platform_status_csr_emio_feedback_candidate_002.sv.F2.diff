@@ -1,0 +1,53 @@
+--- board/rtl/helix_pfs1_0/platform_status_csr_emio_feedback_candidate_002.sv
++++ rebuild_a/board/rtl/helix_pfs1_0/platform_status_csr_emio_feedback_candidate_002.sv
+@@ -2,10 +2,16 @@
+ // PS-domain logical CSR. IRQ may precede the immutable fenced snapshot.
+ // No reset/rearm/ACK command. The nonce binds one configuration lifetime;
+ // it is not deployed BOOT identity or a hardware DMA-quiescence assertion.
+-module platform_status_csr_emio_feedback_candidate_002(
++module platform_status_csr_emio_feedback_candidate_002 #(
++ // F2 cold-start qualification: resetn must stay released for QUAL_CYCLES consecutive clk
++ // edges before a later assertion counts as a warm reset. 2^18 pl_clk0 cycles ~= 2.62 ms.
++ parameter integer QUAL_CYCLES=262144
++)(
+  input wire clk,resetn,fault_irq_ps,snapshot_valid_ps,
+  input wire [447:0] snapshot_ps,
+  input wire [4:0] startup_status_ps,
++ // F2: sticky "reset seen during the qualification window" from the other domains (PS-synchronized).
++ input wire pre_qual_reset_ps,
+  output wire irq,output wire [31:0] local_faults,
+  input wire [11:0] s_awaddr,input wire s_awvalid,output wire s_awready,
+  input wire [31:0] s_wdata,input wire [3:0] s_wstrb,input wire s_wvalid,output wire s_wready,
+@@ -17,7 +23,22 @@
+  reg [63:0] nonce=0,staged=0;reg [1:0] masks=0;
+  reg [447:0] bank=0;reg [31:0] faults=0,errors;
+  reg [11:0] aw_hold=0;reg [31:0] w_hold=0;reg [3:0] strb_hold=0;
+- always @(posedge clk)if(resetn)armed<=1;
++ // F2: resetn is the synchronous proc_sys_reset output of this clock. A reset pulse before
++ // qualification restarts the count and is only recorded in pre_qual_reset_seen (0x200 bit5).
++ localparam integer QW=$clog2(QUAL_CYCLES+1);
++ reg [QW-1:0] qual_count=0;
++ reg seen_released=0,pre_qual_reset_seen=0;
++ always @(posedge clk)
++  if(!armed)begin
++   if(!resetn)begin
++    qual_count<=0;
++    if(seen_released)pre_qual_reset_seen<=1;
++   end else begin
++    seen_released<=1;
++    if(qual_count==QUAL_CYCLES-1)armed<=1;
++    else qual_count<=qual_count+1;
++   end
++  end
+  wire unexpected_reset=armed && !resetn;
+  always @(posedge clk or posedge unexpected_reset)if(unexpected_reset)warm_reset<=1;
+  assign local_faults=faults|(warm_reset?32'd1:0);
+@@ -59,7 +80,7 @@
+     else case(s_araddr)
+      12'h000:s_rdata<=32'h31534650;12'h004:s_rdata<=32'h10000;12'h008:s_rdata<=status;
+      12'h00c:s_rdata<=local_faults;12'h010:s_rdata<=nonce[31:0];12'h014:s_rdata<=nonce[63:32];
+-     12'h200:s_rdata<=32'h53470100 | {27'd0,(startup_status_ps[4] | irq),startup_status_ps[3:0]};
++     12'h200:s_rdata<=32'h53470100 | {26'd0,(pre_qual_reset_seen | pre_qual_reset_ps),(startup_status_ps[4] | irq),startup_status_ps[3:0]};
+      12'h018:s_rdata<={30'd0,masks};12'h01c:s_rdata<=14;
+     endcase
+    end
