@@ -217,3 +217,11 @@ PG256（Soft-Decision FEC Integrated Block v1.1，2022-10-19）「Resets」一�
 
 - **第 15 列**：先前寫「recovery +2.467 ns，維持不加 false_path」。這個結論被 TIMING-7 推翻：該路徑是 txoutclk→rxoutclk，兩個時脈沒有共同節點，裕量沒有物理意義。waiver 理由（四級 ASYNC_REG 非同步拉起、同步釋放）仍然成立，但建議改為比照 B 段加 false_path，並與上面的 `set_clock_groups` 一起處理。
 - **CDC-7**：「下一拍一定清除」已在 RX_BOARD_TIMING_REVIEW 與 DECISIONS 加註更正為機率性說法，數量級未量化（見 c）。
+
+## 補充：重建 A 的第 2 列重新報告（2026-11-25）
+
+rtl_rebuild_a_003 套用 21 筆 waiver 後，report_cdc 多出一筆 CDC-12 Critical：`watchdog/sticky_faults_reg[4]/C` → `pfs_release_to_dac/arststages_ff_reg[0]/CLR`（clk_pl_1 → clk_out1，Exception＝False Path）。依使用者指示只讀 RTL 確認兩點，不開 DCP：
+
+- **a. 單調性成立**：`sticky_faults<=sticky_faults|errors`，初值 0，沒有任何清除或 reset 項；bit 4 是 F_ARM_DROP，只會 0→1，只有 GSR 能清除。F2 的修改（`ps_sideband_watchdog_emio_candidate_002.sv.F2.diff` 只有兩段）只加了穩定期計數，以及 `monitor_ever_up`／`ps_ever_up` 的 CE 條件，沒有碰到 sticky 的更新。
+- **b. 5f290515 沒有這一筆的原因**：不是新結構。`sticky_faults_reg[4]` 在 5f290515 已經在同一個 CLR 的 fan-in 錐裡（freeze_check_001 `ROW23_CHECK.tsv` 列為起點）。report_cdc 對同一組時脈只列一個代表來源：5f290515 選的是 `watchdog/armed_reg`（第 2 列兩筆 waiver 就釘在這個來源），F2 改動 watchdog 的邏輯錐之後，改選了 `sticky_faults_reg[4]`。waived 數量也對得上：CDC-12 從 2 變 1、CDC-10 從 13 變 12，正好是第 2 列的兩筆不再匹配。
+- 兩點都成立，依使用者決定比照第 2、3 列加上 waiver（CDC-12 與後續會改報的 CDC-10 各一筆），寫在 `tests/rtl/rtl_rebuild/rebuild_a_cdc_waivers.xdc`，只用於重建 A 的關卡。

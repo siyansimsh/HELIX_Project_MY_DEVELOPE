@@ -1,18 +1,18 @@
 {
- "headline": "現行參考 rtl_rebuild_004 final.dcp（5f29051512e6…）：WNS +0.001 ns，違例 0；套用 21 筆 waiver 後 CDC Critical 只剩第 7 列。29 個自家子 DCP 已能只靠 git 重現（28＋1 接受）；重建 A 等待 F2。PFS1 watchdog 96 已確認是佔位值（768 ns），定案改為 12,500,000（W-a），併入重建 A。沒有可開機的 v8 韌體。回退版本為 20656f34…。Stage 0 預計 11/30（一）晚上進行，重建 A 目標在 11/27（五）晚上前完成，11/29（日）20:00 凍結 lab 產物。",
+ "headline": "現行參考為重建 A 的 final.dcp（c213540ad173…，2026-11-25 升格，凍結清單 REFERENCE_FREEZE_c213540a.md）：WNS +0.003 ns、違例 0，含 W-a（12,500,000）、S0-1 F2 與 veto B；9 項關卡全部 PASS，CDC Critical 只剩第 7 列。hwh 可能仍顯示 WATCHDOG 96，實際值以網表為準。回退版本 5f290515。下一步：Stage 0b 匯出與 lab（11/30）。",
  "accepted_gates": [
-  "獨立版 975 完整繞線，43,891 條網路，setup／hold／pulse 違例為 0，最差 setup／hold +0.009／+0.010 ns。",
   "SD-FEC checkout 與 P3 唯讀查詢已成功。已核對 TX／RX、config clock/reset 及部分 MAC 接點。",
   "A53 v8、AXM v1.1 與 NET1 已部分連結，已核對四個 HPM1 位址區間、IRQ 136、ATB／EMIO 與五份控制 RTL。",
   "027 的 16／16 步完成，原生 UDP 與八份 FFT 從保存的 ADC 刺激回收兩格各 97,440 B、24 個 RXR datagram、29 個 FCS 及 247,552 個 DAC words。同批 Host 驗得 6／6 CB、2／2 TB CRC，JPEG 影格 1、11 逐 byte 相同。",
   "191 版載入 117 個子 DCP，其餘 116 個 SHA 相同。UDP 64 資料 max 最差 +18.494 ns，兩字 skew 0.791／0.630 ns，分別低於 3 個目的時脈週期的 19.200 ns 預算。",
   "rtl_rebuild_004：只換 HPM1 子 DCP（原版對照件與 Codex IP run 同為 147 LUT／573 FF），incremental 參考 20656f34，Cells／Nets 重用 99.99％；280,153 條 net 全繞通、六項 DRC 0、WNS +0.001 ns、違例 0。",
   "rtl_rebuild_004 readback：10 張固定表的終點、時脈與 requirement 和 20656f34 相同，最差 slack 相同或更好；BRAM66 與 ADC valid 21 PIP 相同；692 列 bank 紀錄身分相同；UDP skew 0.765／0.630 ns 相同。",
-  "mailbox／PFS 順序 XSim：campaign001、bounded001、regress_init0_001 與以 rtl_rebuild_004 實測飛行重跑的 rebuild004_001 各 816 案全部通過；本地 veto 後無 RAM 寫入或發布。"
+  "mailbox／PFS 順序 XSim：campaign001、bounded001、regress_init0_001 與以 rtl_rebuild_004 實測飛行重跑的 rebuild004_001 各 816 案全部通過；本地 veto 後無 RAM 寫入或發布。",
+  "重建 A（c213540a）升格：子件綜合 2,941／594 FF；網表常數 W-a 12,500,003.85 週期；回歸 7 項逐行相同；impl WNS +0.003、違例 0；veto 3,912 ps；CDC 只剩第 7 列；readback、watchdog_windows 相同。"
  ],
  "blockers": [
   "CDC Critical 只剩第 7 列（SID1 packetizer legacy 觸發，觸發錐兩個暫存器起點）；RTL 方案已提出、未套用，排在原始碼納入 git 之後與 veto 約束合併重建。",
-  "重建 A（rtl_rebuild_a_003，final.dcp c213540a…）實作與 9 項關卡全部 PASS：WNS +0.003 ns、違例 0、veto 3,912 ps、CDC Critical 只剩第 7 列。尚未升格，升格建議待使用者確認；之後由韌體對話匯出 Stage 0b 的 bitstream／BOOT。",
+  "Stage 0b：韌體對話從 c213540a 匯出 bitstream／BOOT，11/29（日）20:00 凍結 lab 產物，11/30（一）晚上 lab；上板、部署與 RF 需要當次授權。重建 B（第 7 列、TIMING-7、第 15 列、GPIO）在 lab 之後。",
   "rxoutclk_out[0] 與 txoutclk_out[0] 被當成相關時脈計時但無共同節點（methodology TIMING-7），跨越路徑的裕量無物理意義；需 set_clock_groups 與第 15 列 false_path 方案。",
   "沒有可開機的 v8 韌體：現有的只是 AArch64 部分連結物件（ld -r），缺平台 bring-up 層、config_009 租約實作與 25 ms 實測，以及和 final.dcp 對應的 XSA／BSP／BOOT；韌體原始碼大多不在 git（FIRMWARE_GAP_AUDIT_001.md）。P3 MAC 握手、BOOT 與 BD↔P3 完整等價仍待證。",
   "新參考版本尚未產生 bitstream／BOOT；上板、部署、接線及新 RF 須當次授權，所有 timing 證據都是 DCP／XSim 層級。"

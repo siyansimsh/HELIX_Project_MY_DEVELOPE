@@ -1983,3 +1983,11 @@ final.dcp（sha256 `5f290515…`）是候選、尚未升格。readback 與 XSim 
 現行參考 final.dcp 剩下的 19 筆 CDC Critical（CDC-10 12、CDC-11 4、CDC-12 2、CDC-1 1）已逐筆審查，見 [CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md)。18 筆建議 waiver（reset 釋放鏈前的組合邏輯、多時脈停止條件、sticky 故障旗標、Xilinx／第三方 IP 內部、診斷狀態，最壞都是停止或多報故障的安全方向）；第 7 列 SID1 packetizer 觸發需要先查證觸發錐，必要時改 RTL。尚未套用任何 waiver，等待使用者確認。
 - 2026-11-24 更新：18 筆 waiver 已寫入 `cdc_critical_waivers.xdc`，在唯讀開啟的 final.dcp 上連同 CDC-7 共 19 筆 Waived。Critical 剩 3 筆 CDC-10：第 7 列（觸發錐有 `slot_processed` 與 `descriptor_owned` 兩個起點，已提出 RTL 方案、未套用），以及第 2、3 列同一端點在 CDC-12 被 waive 後改報的 CDC-10（待決）。第 15 列 recovery／removal +2.467／+0.424 ns；第 16、19、20 列的 LUT 皆單調、來源皆 sticky；SD-FEC reset 保持 32 個 clk 週期，滿足 PG256 建議的 6 個週期。詳見 [CDC_CRITICAL_REVIEW_001.md](CDC_CRITICAL_REVIEW_001.md) 的「後續」一節。
 - 2026-11-25 更新：第 2、3 列改報的 CDC-10 也加了 waiver，在唯讀開啟的 final.dcp 上 Waived 21 筆、Critical 只剩第 7 列；第 2、3 列「短暫解除會被同步器清除、下游還有 guard」的推理已在網表核對成立。report_methodology 的 TIMING-7 顯示 rxoutclk／txoutclk 沒有共同節點，第 15 列先前的 recovery 裕量因此沒有物理意義。凍結清單見 [REFERENCE_FREEZE_5f290515.md](REFERENCE_FREEZE_5f290515.md)，子件溯源見 [SUBDCP_PROVENANCE_001.md](SUBDCP_PROVENANCE_001.md)。
+
+## 升格紀錄：重建 A（2026-11-25）
+
+- 現行參考：`results/ps_board_113_integrated_rtl_rebuild_a_003/impl/work/final.dcp`（sha256 `c213540ad1737cffcf89255347884d56bac06f1eed46e58d56acb13fb643e4dc`），使用者 2026-11-25 同意。回退版本改為 5f290515（rtl_rebuild_004）。上面各節所寫的「現行參考 5f290515」已被本節取代，原文保留。
+- 內容：PFS1 watchdog W-a（12,500,000 cycles）、S0-1 的 F2 修正（PFS1、HPM1）、veto B 關卡；F2 兩個同步器第一級加上 datapath-only 8.000／6.400 ns，`ps_qual_release` CLR 設為 false path。
+- timing：WNS +0.003 ns、TNS 0、setup／hold 違例 0、WHS 0.000、WPWS +0.129。前一次 `rtl_rebuild_a_002` 未加 F2 約束，WNS −0.679 ns（`pre_qual_sync0_reg[1]`，requirement 0.400 ns），veto 4,015 ps，未採用。
+- veto（ctrl_owner_fault → RAM 使能，Slow max）：3,912 ps；PEER／FLIGHT 630／84、1259／243 和 5f290515 相同。
+- 凍結清單與全部 SHA：[REFERENCE_FREEZE_c213540a.md](REFERENCE_FREEZE_c213540a.md)。

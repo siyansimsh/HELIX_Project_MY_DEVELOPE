@@ -5,9 +5,10 @@ Real-Time SISO ISAC：連續 RF 串流＋即時影像＋即時 Range–Doppler�
 完整規格：docs/TASK.md。
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過；CDC 首級與 reset 跨時脈的約束收斂已完成。
-現行參考版本（2026-11-24 升格）：results/ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp（sha256 5f29051512e6…，
-WNS +0.001 ns、違例 0）；回退版本：results/ps_board_113_integrated_three_first_stages_001/work/qualified.dcp（20656f34…）。
-目前主目標：既有 19 筆 CDC Critical 逐筆審查（docs/CDC_CRITICAL_REVIEW_001.md）。
+現行參考版本（2026-11-25 升格，重建 A：W-a＋S0-1 F2＋veto B）：results/ps_board_113_integrated_rtl_rebuild_a_003/impl/work/final.dcp
+（sha256 c213540ad173…，WNS +0.003 ns、違例 0），凍結清單 docs/REFERENCE_FREEZE_c213540a.md；hwh 可能仍顯示 WATCHDOG 96，實際值以網表為準。
+回退版本：results/ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp（5f29051512e6…）。
+目前主目標：Stage 0b 匯出與 lab（11/30，韌體對話負責匯出 bitstream／BOOT）；之後是重建 B（docs/VIVADO_REBUILD_B_PLAN_001.md）。
 
 ## 新對話先讀（依序）
 1. docs/CURRENT_STATUS.md：精簡狀態、前五 blockers、下一個安全動作
