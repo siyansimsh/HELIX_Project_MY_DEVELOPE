@@ -20,6 +20,8 @@
  "unresolved": [
   "R1 已確認，待合併重建修正（WATCHDOG_TIMEOUT_REVIEW_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96 是模擬佔位值，實際期限 768 ns，軟體心跳做不到；逾時後 emergency 拉低 run_udp_resetn／run_rf_resetn，Ethernet、控制、RF 一起停擺，只能重新載入 bitstream 恢復。已定案改為 12,500,000（W-a，約 100 ms；老師沒有規定 RF 停止時間的規格），併入合併重建；在那之前，現行參考 5f290515 不能武裝 watchdog，而不武裝時 DAC 一直被擋。",
   "S0-1（推論，XSim 確認中；LAB_CHECKLIST_STAGE0.md）：FSBL 載入 bitstream 後的 PL reset 脈衝（先高約 1 µs、再低約 1 µs）可能讓 PFS1 先看到一次啟動，再記下黏滯的 warm reset（local_faults bit0）與 F_PS_RESET，使 run_udp_resetn 一直為低，Ethernet 與控制路徑停在 reset（UART 正常、有 link，但 readReg 和 ARP 沒有回應）。PL 端修正在合併重建計畫裡預留一節，等 XSim 結果再決定是否併入。",
+  "原團隊 14 個 DSP IP 自帶的 XDC 有 set_false_path -from vt_single_sync*/dff*（合計約 5,500 個端點，例如 TxUpsampleIFS 1,381、SSB_LBM 858），會把同步器最後一級接到目的域下游的同時脈路徑也拿掉時序檢查，可能藏著違例（DCP_SURVEY_001.md）；重建 A 之後第二次唯讀開 final.dcp（b02）量測，再在重建 B 決定是否收窄。",
+  "pl_sysref（pl_sysref_clk_p）沒有任何輸入時序約束；目前 RFDC 沒有啟用 MTS、pl_clk_122m88 上沒有暫存器，所以影響有限。將來如果需要 ADC／DAC 之間有決定性相位，必須補 set_input_delay，並處理 clk_wiz 自建時脈造成的 TIMING-2／4（DCP_SURVEY_001.md）。",
   "現行參考 rtl_rebuild_004 final.dcp：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF、無上板證據。CDC-7 已 waiver（解除時間是機率性的，report_synchronizer_mtbf 不涵蓋此 PRE 捕捉 FF 與 reset 型釋放鏈，未量化）；8 條首級中 5 條 MTBF 為 UNDEFINED（切換率為 0）。28 個 WEA 為未用 byte-enable，受 veto 控制。",
   "v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 已在 rtl_rebuild_004 整板消失（CDC-7 已 waiver）。",
   "P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。DCP 開檔額度 0。",

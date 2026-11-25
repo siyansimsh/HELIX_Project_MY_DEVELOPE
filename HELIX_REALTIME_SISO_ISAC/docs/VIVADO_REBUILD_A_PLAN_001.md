@@ -119,3 +119,37 @@ WNS 為負時：只對違例的腳做一次 `route_design -unroute -pins` 加 `-
 | 11/28（六） | 緩衝 |
 | 11/29（日）20:00 | 凍結 lab 產物（Stage 0b 的 bitstream／BOOT 由韌體對話匯出） |
 | 11/30（一）晚上 | Stage 0（lab） |
+
+## F2 整合規則（2026-11-25，依 HANDOFF_F2.md 第 6 節與使用者指示；與上文衝突時以本節為準）
+
+- **整合前提**：`results/pfs1_f2_candidate_001/HANDOFF_F2.md` 的「驗證對象版本核對」一節必須確認全部對上（orig/ 的基準檔與 board/MANIFEST 的 SHA 一致；startup 與 raw lifetime 已移植到 shared_s02＋F2 並重跑）。在那之前不把 F2 併入 board/。
+  - 主線先做的唯讀預核（2026-11-25）：`orig/` 的 7 個基準檔都和 board/MANIFEST 中 PFS1／HPM1 的原始碼 SHA 相同（wrapper a4f4b79f、fence 7ad381da、status_csr 21750dae、HPM1 fabric f168b30d、mount 2c4b96cb、route e1d5445d、watchdog 7558d194）；`wrapper/` 的 W-a wrapper 和 `board/rebuild_a/` 的覆蓋版逐 byte 相同（bd35dbe4…）。這只是預核，不取代韌體對話那一節。
+- **F2 檔案**：`rtl/` 的 6 個檔（PFS1 5 個、HPM1 的 `ps_control_fabric_three_pages.sv`）以覆蓋層方式加入 `board/rebuild_a/`，各自對應 MANIFEST 中的原路徑，SHA 記入 OVERLAY.tsv；`legacy_domain_reset_release.sv` 不變。BD 不需要為 F2 修改。
+- **native.tcl 的舊網表斷言**：PFS1 的綜合流程會 source `rf_owner_cone.tcl`、`truth.tcl`，對舊網表做斷言與 UDP 本地時序檢查。F2 版**觸發任何斷言就停下回報**，不改流程。
+- **W-a 常數的證明**：Vivado 2022.2 non-project 綜合的 log 不會印出 `Parameter … bound to:`，所以**不依賴 log**。改用 (a) 修改後子 DCP 的 funcsim 網表模擬（武裝後不送心跳，F_TIMEOUT 必須在第 12,499,999 拍之後才出現），以及 (b) 綜合後的網表查詢（例如比較常數相關 LUT 的 INIT，或讀出 age 比較邏輯的常數）。F2 的 `QUAL_CYCLES`／`STARTUP_QUAL_CYCLES`（262,144）也用同樣兩種方式證明。上文「綜合 log 必須出現 `TIMEOUT_CYCLES bound to`」那一條作廢。
+- **FF 數的預期值**：PFS1 **+72**（2,869 → 2,941）、HPM1 **+19**（575 → 594），以韌體對話 OOC 試綜合的結果為準。和這兩個數字不同就停下回報。上文「只有 W-a 時 FF 數不應改變」仍適用於單獨的 W-a 檢查。
+- **整板 CDC**：重建後在新的 routed DCP 上確認 F2 新增端點的分類。`pre_qual_sync0_reg[0..1]` 預期是 CDC-3 Info；`stop_boundary/watchdog/ps_qual_release/release_pipe_reg[*]`（來源是 PS 的 pl_resetn0）的分類要特別確認，預期和既有的 `ctrl_startup_release` 同類型。不能出現新的 Critical；第 2、3 列 waiver 的端點名稱不變；`watchdog/age_cycles_reg[*]` 仍是 32 個 FF。
+- **重建後由韌體對話接手**：它會用 PFS1 與 HPM1 子件的 funcsim 網表重跑 F2 的實際值版案例（G2 前），然後匯出 Stage 0b 的 bitstream／BOOT。
+
+## hwh 中 WATCHDOG_TIMEOUT_CYCLES 的附註（使用者指示，必須寫進重建 A 的凍結文件與 Stage 0b 的 lab 清單）
+
+> **W-a 的實際值以網表為準。** 重建 A 用文字替換改了 PFS1 wrapper，link 沿用舊專案的複本（BD 仍是 96）。從重建 A 的 DCP 匯出的 XSA／hwh 中，`helix_pfs1_0` 的 `WATCHDOG_TIMEOUT_CYCLES` 可能仍顯示 **96**；網表實際是 **12,500,000**（約 100 ms），已由 funcsim 網表模擬與網表查詢證明。韌體（config_009、stage0_probe）必須使用自己的常數 12,500,000，不得從 hwh 或 xparameters 讀這個值；看到 hwh 顯示 96 不代表重建失敗。
+
+- 凍結文件在重建 A 通過、使用者同意升格後撰寫，這段原文必須放在「版本身分」之後。
+- Stage 0b 的 lab 清單由韌體對話負責；這段原文交給它放進清單的附註（主線不改它的檔案）。
+
+## 工具與執行順序（2026-11-25 準備完成，都只做過 dry-run 或離線自我測試，沒有跑 Vivado／XSim）
+
+| 順序 | 工具（`tests/rtl/rtl_rebuild/`） | 內容 | 輸出／判定 |
+| --- | --- | --- | --- |
+| 0 | `rebuild_a_overlay.py --w-a` | W-a 覆蓋層（已完成，已 commit） | `board/rebuild_a/` |
+| 1 | `rebuild_a_overlay.py --add-f2 results/pfs1_f2_candidate_001` | F2 的 6 個檔進覆蓋層。HANDOFF_F2.md 沒有「驗證對象版本核對」一節就拒絕；orig/ 的基準檔必須等於 MANIFEST 中的 final.dcp 原始碼，rtl/ 必須等於交付的 SHA256SUMS。以 dry-run 測過：6 個檔都對到正確的原路徑，SHA 和 HANDOFF 表列相同 | `board/rebuild_a/`（新檔，不覆寫） |
+| 2 | `rebuild_a_children.py --root results/ps_board_113_integrated_rebuild_a_children_001` | PFS1、HPM1 用鏡像樹＋覆蓋層重新綜合。PFS1 的 native.tcl 完整跑完（舊網表斷言觸發就停）；輸出 utilization 與 funcsim 網表 | FF 必須是 PFS1 2,941、HPM1 594，`PASS_REBUILD_A_CHILDREN` |
+| 3 | `rebuild_a_netcheck.py --pfs1-funcsim … --hpm1-funcsim … --root results/ps_board_113_integrated_rebuild_a_netcheck_001` | 只看埠的 TB（`netcheck_tb.sv`）分別跑 RTL 與 funcsim 網表：run_udp／run_rf 放開時間、HPM1 第一次 ARREADY、permit、心跳停止後的 F_TIMEOUT、0x200／0x00C 讀值 | 兩邊逐項相同，而且 W-a 間隔在 12,500,000～12,500,010 個 monitor 週期內，`PASS_REBUILD_A_NETLIST_CONSTANTS` |
+| 4 | XSim 回歸 | udp terminal、arm_drop、mailbox_pfs_hold 816、HPM1 init0、FPD ATB fence；startup／raw lifetime 以韌體對話移植到 shared_s02＋F2 的收據為準；combined 和整板重建同時跑 | 各收據的 PASS 狀態 |
+| 5 | `rebuild_a.py --ready READY.json` | 執行前檢查（READY.json 列出的 2–4 項收據狀態全部正確；沒有其他 Vivado／XSim；記憶體 > 20 GB；新目錄不存在；resume-check CONSISTENT；final.dcp SHA 為 5f290515）→ opt（換 HPM1、PFS1，換之前核對原檔 SHA）→ match → impl（incremental 參考 final.dcp）→ veto B → guards 量測 | `results/ps_board_113_integrated_rtl_rebuild_a_001`，`COMPLETED_REBUILD_A_IMPLEMENTATION` |
+| 6 | `rebuild_a_gates.py` | 唯讀開新 DCP 一次：timing、CDC（21 筆 waiver）、methodology、check_timing、例外覆蓋、age_cycles 數量、F2 端點與 CDC 分類、watchdog_windows、第 2／3 列名稱；離線和 5f290515 比較 readback（10 張固定表、692 列 bank、BRAM66、ADC valid PIP）與 CDC Critical | `GATES.json`，`PASS_REBUILD_A_GATES` |
+
+- 第 1–4 步通過，而且第 5 步的執行前檢查也通過，就照使用者的有條件授權直接進第 5 步；完成後跑第 6 步，結果回報使用者，不自動升格。
+- 已用參考版本的資料自我測試過讀回比對：review_002 的量測和自己比，10 張固定表、692 列 bank 都判為相同；freeze_check 的 Critical 有 1 筆（第 7 列）。
+- 第 6 步的 watchdog_windows 比較的是「哪些邊緣有被計時」的樣式，和 `_001` 相同才算通過；裕量數值一併列出，供人工判讀。

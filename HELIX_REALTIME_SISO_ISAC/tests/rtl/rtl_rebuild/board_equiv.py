@@ -78,7 +78,7 @@ def mirror_path(mroot, orig):
     return mroot / Path(orig).relative_to(REPO)
 
 
-def rewrite(text, mroot, out_name, kind):
+def rewrite(text, mroot, out_name, kind, cut=True):
     text = text.replace(str(REPO), str(mroot))
     text = re.sub(r'set cacheID \[config_ip_cache[^\n]*\]', 'set cacheID ""', text)
     text = re.sub(r'^(\s*)config_ip_cache -add', r'\1# config_ip_cache -add', text, flags=re.M)
@@ -91,7 +91,8 @@ def rewrite(text, mroot, out_name, kind):
     last = max(hits)
     # Keep the whole script so every brace stays balanced (a cut inside the IP run script's
     # `if { $cacheID == "" } {` block failed three times); exit right after the child DCP is written.
-    return '\n'.join(lines[:last + 1] + ['puts PASS_BOARD_REPLAY_SYNTH', 'exit'] + lines[last + 1:]) + '\n'
+    tail = ['puts PASS_BOARD_REPLAY_SYNTH'] + (['exit'] if cut else [])   # cut=False: run the rest (e.g. native.tcl netlist assertions)
+    return '\n'.join(lines[:last + 1] + tail + lines[last + 1:]) + '\n'
 
 
 def normalize_funcsim(p):
