@@ -1,5 +1,5 @@
 {
- "headline": "現行參考 rtl_rebuild_004 final.dcp（5f29051512e6…）：WNS +0.001 ns，違例 0；套用 21 筆 waiver 後 CDC Critical 只剩第 7 列。等效驗證 13／29 EQUIVALENT，3 個加密 IP 子件因密文不同停下待決定。PFS1 watchdog 96 已確認是佔位值（768 ns），決定改為 12,500,000（W-a），併入合併重建。沒有可開機的 v8 韌體。回退版本為 20656f34…。",
+ "headline": "現行參考 rtl_rebuild_004 final.dcp（5f29051512e6…）：WNS +0.001 ns，違例 0；套用 21 筆 waiver 後 CDC Critical 只剩第 7 列。等效驗證 25／29 EQUIVALENT；IP cache 與子件相依兩項停下待決定。PFS1 watchdog 96 已確認是佔位值（768 ns），定案改為 12,500,000（W-a），併入合併重建。沒有可開機的 v8 韌體。回退版本為 20656f34…。 Stage 0 預計 11/30（一）晚上進行，合併重建目標在 11/27（五）前完成。",
  "accepted_gates": [
   "獨立版 975 完整繞線，43,891 條網路，setup／hold／pulse 違例為 0，最差 setup／hold +0.009／+0.010 ns。",
   "SD-FEC checkout 與 P3 唯讀查詢已成功。已核對 TX／RX、config clock/reset 及部分 MAC 接點。",
@@ -12,13 +12,14 @@
  ],
  "blockers": [
   "CDC Critical 只剩第 7 列（SID1 packetizer legacy 觸發，觸發錐兩個暫存器起點）；RTL 方案已提出、未套用，排在原始碼納入 git 之後與 veto 約束合併重建。",
-  "29 個自家子 DCP 只靠 git 重現的等效驗證：生成產物採 A（board/gen 408 檔；235 個 Vivado 函式庫檔只登記 SHA），13 個 EQUIVALENT；AGC、OFDM_demod、SSB_TOP 3 個 MISMATCH 都只有加密 IP 的密文不同（其他部分全部相同），依規則停下，比對方法待決定；另 13 個子件尚未執行。",
+  "29 個自家子 DCP 只靠 git 重現的等效驗證：25 個 EQUIVALENT（含加密 IP 的連線比對）。helix_tx_native_lifetime_0 只有名稱不同，原因是參考子 DCP 來自 IP cache；helix_tx_owner_0 需要子 IP converter 的 DCP（子件之間的相依）；ups_cfg_guard、udp_stack 沒有執行。依規則停下，待使用者決定。",
   "rxoutclk_out[0] 與 txoutclk_out[0] 被當成相關時脈計時但無共同節點（methodology TIMING-7），跨越路徑的裕量無物理意義；需 set_clock_groups 與第 15 列 false_path 方案。",
   "沒有可開機的 v8 韌體：現有的只是 AArch64 部分連結物件（ld -r），缺平台 bring-up 層、config_009 租約實作與 25 ms 實測，以及和 final.dcp 對應的 XSA／BSP／BOOT；韌體原始碼大多不在 git（FIRMWARE_GAP_AUDIT_001.md）。P3 MAC 握手、BOOT 與 BD↔P3 完整等價仍待證。",
   "新參考版本尚未產生 bitstream／BOOT；上板、部署、接線及新 RF 須當次授權，所有 timing 證據都是 DCP／XSim 層級。"
  ],
  "unresolved": [
-  "R1 已確認，待合併重建修正（WATCHDOG_TIMEOUT_REVIEW_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96 是模擬佔位值，實際期限 768 ns，軟體心跳做不到；逾時後 emergency 拉低 run_udp_resetn／run_rf_resetn，Ethernet、控制、RF 一起停擺，只能重新載入 bitstream 恢復。已決定改為 12,500,000（W-a，約 100 ms），併入合併重建；在那之前，現行參考 5f290515 不能武裝 watchdog，而不武裝時 DAC 一直被擋。",
+  "R1 已確認，待合併重建修正（WATCHDOG_TIMEOUT_REVIEW_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96 是模擬佔位值，實際期限 768 ns，軟體心跳做不到；逾時後 emergency 拉低 run_udp_resetn／run_rf_resetn，Ethernet、控制、RF 一起停擺，只能重新載入 bitstream 恢復。已定案改為 12,500,000（W-a，約 100 ms；老師沒有規定 RF 停止時間的規格），併入合併重建；在那之前，現行參考 5f290515 不能武裝 watchdog，而不武裝時 DAC 一直被擋。",
+  "S0-1（推論，XSim 確認中；LAB_CHECKLIST_STAGE0.md）：FSBL 載入 bitstream 後的 PL reset 脈衝（先高約 1 µs、再低約 1 µs）可能讓 PFS1 先看到一次啟動，再記下黏滯的 warm reset（local_faults bit0）與 F_PS_RESET，使 run_udp_resetn 一直為低，Ethernet 與控制路徑停在 reset（UART 正常、有 link，但 readReg 和 ARP 沒有回應）。PL 端修正在合併重建計畫裡預留一節，等 XSim 結果再決定是否併入。",
   "現行參考 rtl_rebuild_004 final.dcp：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF、無上板證據。CDC-7 已 waiver（解除時間是機率性的，report_synchronizer_mtbf 不涵蓋此 PRE 捕捉 FF 與 reset 型釋放鏈，未量化）；8 條首級中 5 條 MTBF 為 UNDEFINED（切換率為 0）。28 個 WEA 為未用 byte-enable，受 veto 控制。",
   "v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 已在 rtl_rebuild_004 整板消失（CDC-7 已 waiver）。",
   "P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。DCP 開檔額度 0。",

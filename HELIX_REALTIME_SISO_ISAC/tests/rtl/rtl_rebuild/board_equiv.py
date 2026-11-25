@@ -39,6 +39,21 @@ set f [open ${tag}_NETS.txt w]
 foreach n [lsort [get_nets -hier]] {puts $f $n}
 close $f
 write_verilog -force -mode funcsim ${tag}_FUNCSIM.v
+# Connectivity that survives IP encryption (2026-11-25): every leaf pin of every primitive and the
+# flat (top-of-hierarchical-group) net it is on, plus how many pins resolve to a net at all.
+set f [open ${tag}_CONN.tsv w]
+set npins 0; set nnet 0; set mode top
+if {[catch {get_nets -quiet -top_net_of_hierarchical_group -of_objects [lindex [get_pins -of_objects [lindex [get_cells -hier -filter {IS_PRIMITIVE}] 0]] 0]}]} {set mode segment}
+foreach c [lsort [get_cells -hier -filter {IS_PRIMITIVE}]] {
+    foreach p [lsort [get_pins -quiet -of_objects $c]] {
+        incr npins
+        if {$mode eq "top"} {set n [get_nets -quiet -top_net_of_hierarchical_group -of_objects $p]} else {set n [get_nets -quiet -of_objects $p]}
+        if {[llength $n]} {incr nnet}
+        puts $f "$p\t$n"
+    }
+}
+close $f
+set f [open ${tag}_CONN_STATS.txt w]; puts $f "mode=$mode pins=$npins pins_with_net=$nnet"; close $f
 close_design
 puts PASS_COMPARE_DUMP
 '''
@@ -80,12 +95,23 @@ def rewrite(text, mroot, out_name, kind):
 
 
 def normalize_funcsim(p):
-    keep = []
+    """(sha of plain lines, plain line count, encrypted-block structure). Plain = outside
+    `pragma protect` blocks, header comments and `timescale dropped. Encrypted blocks are re-keyed on
+    every write, so only their `pragma protect` header lines (tool, key owners, byte counts) compare."""
+    keep, enc, prot = [], [], False
     for l in Path(p).read_text(errors='replace').splitlines():
+        if '`pragma protect begin_protected' in l:
+            prot = True; enc.append([]); continue
+        if '`pragma protect end_protected' in l:
+            prot = False; continue
+        if prot:
+            if l.startswith('`pragma protect'):
+                enc[-1].append(re.sub(r'\s+', ' ', l))
+            continue
         if l.startswith('//') or l.startswith('`timescale'):
             continue   # tool/date/command header comments
         keep.append(l)
-    return hashlib.sha256('\n'.join(keep).encode()).hexdigest(), len(keep)
+    return hashlib.sha256('\n'.join(keep).encode()).hexdigest(), len(keep), enc
 
 
 def util_numbers(p):
@@ -97,7 +123,12 @@ def util_numbers(p):
     return rows
 
 
+STOP = __import__('threading').Event()   # set on the first non-EQUIVALENT child; checked before any start
+
+
 def run_child(inst, rc, rows, orig_dcp):
+    if STOP.is_set():
+        return dict(instance=inst, status='NOT_STARTED_STOP_RULE')
     name = re.sub(r'[^A-Za-z0-9_]+', '_', inst.replace('design_1_i/', ''))
     n = 1
     while (ROOT / name / f'attempt_{n:03d}').exists():
@@ -136,32 +167,82 @@ def run_child(inst, rc, rows, orig_dcp):
         if r['returncode'] != 0 or 'PASS_BOARD_REPLAY_SYNTH' not in text or not out.exists():
             raise RuntimeError(f'replay synthesis failed rc={r["returncode"]}')
         rec['replayed_child'] = desc(out)
-        cmp_dir = croot / 'compare'; cmp_dir.mkdir()
-        (cmp_dir / 'compare.tcl').write_text(COMPARE_TCL)
-        for tag, dcp in (('orig', orig_dcp), ('new', out)):
-            r = run_step(croot, f'dump_{tag}', [VIVADO, '-mode', 'batch', '-nojournal', '-nolog', '-source', 'compare.tcl', '-tclargs', str(dcp), tag], cmp_dir, 3600)
-            if r['returncode'] != 0 or 'PASS_COMPARE_DUMP' not in (croot / f'dump_{tag}/stdout').read_text(errors='replace'):
-                raise RuntimeError(f'dump {tag} failed')
-        u0, u1 = util_numbers(cmp_dir / 'orig_UTIL.rpt'), util_numbers(cmp_dir / 'new_UTIL.rpt')
-        c0, c1 = (cmp_dir / 'orig_CELLS.tsv').read_text(), (cmp_dir / 'new_CELLS.tsv').read_text()
-        n0, n1 = (cmp_dir / 'orig_NETS.txt').read_text(), (cmp_dir / 'new_NETS.txt').read_text()
-        f0, f1 = normalize_funcsim(cmp_dir / 'orig_FUNCSIM.v'), normalize_funcsim(cmp_dir / 'new_FUNCSIM.v')
-        rec['compare'] = dict(utilization_identical=u0 == u1, cells_identical=c0 == c1, nets_identical=n0 == n1,
-                              funcsim_identical=f0[0] == f1[0], cells=c0.count('\n'), nets=n0.count('\n'), funcsim_lines=f0[1],
-                              same_dcp_bytes=sha256(orig_dcp) == sha256(out),
-                              util_diff={k: (u0.get(k), u1.get(k)) for k in set(u0) | set(u1) if u0.get(k) != u1.get(k)})
-        rec['status'] = 'EQUIVALENT' if all(rec['compare'][k] for k in ('utilization_identical', 'cells_identical', 'nets_identical', 'funcsim_identical')) else 'MISMATCH'
+        compare(croot, croot / 'compare', orig_dcp, out, rec)
     except Blocked as e:
         rec.update(status='BLOCKED', reason=str(e))
     except LibraryMismatch as e:
         rec.update(status='STOPPED_VIVADO_LIBRARY_MISMATCH', reason=str(e))
     except Exception as e:  # noqa: BLE001
         rec.update(status='FAILED', reason=f'{type(e).__name__}: {e}')
+    if rec['status'] != 'EQUIVALENT':
+        STOP.set()   # set in the worker before it can pick up the next child
     write_json(croot / 'RESULT.json', rec)
     return rec
 
 
+def compare(croot, cmp_dir, orig_dcp, out, rec):
+    """Dump both DCPs and compare. EQUIVALENT needs identical utilization, cell (NAME/REF/INIT), net and
+    leaf-pin connectivity lists, identical funcsim outside encrypted blocks and identical encrypted-block
+    structure (headers, byte counts). Ciphertext itself is not comparable (re-keyed on every write)."""
+    cmp_dir.mkdir()
+    (cmp_dir / 'compare.tcl').write_text(COMPARE_TCL)
+    for tag, dcp in (('orig', orig_dcp), ('new', out)):
+        step = f'{cmp_dir.name}_dump_{tag}'
+        r = run_step(croot, step, [VIVADO, '-mode', 'batch', '-nojournal', '-nolog', '-source', 'compare.tcl', '-tclargs', str(dcp), tag], cmp_dir, 3 * 3600)
+        if r['returncode'] != 0 or 'PASS_COMPARE_DUMP' not in (croot / step / 'stdout').read_text(errors='replace'):
+            raise RuntimeError(f'dump {tag} failed')
+    u0, u1 = util_numbers(cmp_dir / 'orig_UTIL.rpt'), util_numbers(cmp_dir / 'new_UTIL.rpt')
+    c0, c1 = (cmp_dir / 'orig_CELLS.tsv').read_text(), (cmp_dir / 'new_CELLS.tsv').read_text()
+    n0, n1 = (cmp_dir / 'orig_NETS.txt').read_text(), (cmp_dir / 'new_NETS.txt').read_text()
+    k0, k1 = (cmp_dir / 'orig_CONN.tsv').read_text(), (cmp_dir / 'new_CONN.tsv').read_text()
+    f0, f1 = normalize_funcsim(cmp_dir / 'orig_FUNCSIM.v'), normalize_funcsim(cmp_dir / 'new_FUNCSIM.v')
+    rec['compare'] = dict(utilization_identical=u0 == u1, cells_identical=c0 == c1, nets_identical=n0 == n1,
+                          connectivity_identical=k0 == k1,
+                          connectivity_stats=dict(orig=(cmp_dir / 'orig_CONN_STATS.txt').read_text().strip(),
+                                                  new=(cmp_dir / 'new_CONN_STATS.txt').read_text().strip()),
+                          funcsim_plain_identical=f0[0] == f1[0], encrypted_structure_identical=f0[2] == f1[2],
+                          encrypted_blocks=len(f0[2]), funcsim_raw_identical=sha256(cmp_dir / 'orig_FUNCSIM.v') == sha256(cmp_dir / 'new_FUNCSIM.v'),
+                          cells=c0.count('\n'), nets=n0.count('\n'), pins=k0.count('\n'), funcsim_plain_lines=f0[1],
+                          same_dcp_bytes=sha256(orig_dcp) == sha256(out),
+                          util_diff={k: (u0.get(k), u1.get(k)) for k in set(u0) | set(u1) if u0.get(k) != u1.get(k)})
+    keys = ('utilization_identical', 'cells_identical', 'nets_identical', 'connectivity_identical',
+            'funcsim_plain_identical', 'encrypted_structure_identical')
+    rec['status'] = 'EQUIVALENT' if all(rec['compare'][k] for k in keys) else 'MISMATCH'
+
+
+def recompare(names):
+    """Re-run only the comparison (no synthesis) on the latest attempt of each named child; the result
+    goes to attempt_NNN/recompare_MMM/RESULT.json, the attempt's own RESULT.json is kept."""
+    prov = {r['instance']: r for r in json.loads(PROV.read_text())['rows']}
+    for name in names:
+        att = sorted((ROOT / name).glob('attempt_*'))[-1]
+        old = json.loads((att / 'RESULT.json').read_text())
+        m = 1
+        while (att / f'recompare_{m:03d}').exists():
+            m += 1
+        rdir = att / f'recompare_{m:03d}'
+        rec = dict(instance=old['instance'], kind=old['kind'], script=old['script'], recompare_of=desc(att / 'RESULT.json'),
+                   original_child=desc(Path(prov[old['instance']]['child_dcp']['path'])),
+                   replayed_child=desc(Path(old['replayed_child']['path'])))
+        if rec['replayed_child']['sha256'] != old['replayed_child']['sha256']:
+            raise SystemExit(f'{name}: replayed child changed since the attempt')
+        try:
+            compare(att, rdir, Path(rec['original_child']['path']), Path(old['replayed_child']['path']), rec)
+        except Exception as e:  # noqa: BLE001
+            rdir.mkdir(exist_ok=True)
+            rec.update(status='FAILED', reason=f'{type(e).__name__}: {e}')
+        write_json(rdir / 'RESULT.json', rec)
+        print(rec['status'], rec['instance'], json.dumps({k: v for k, v in rec.get('compare', {}).items() if k != 'util_diff'}), flush=True)
+        if rec['status'] != 'EQUIVALENT':
+            print('STOP: recompare not equivalent', flush=True)
+            return False
+    return True
+
+
 def main():
+    if '--recompare' in sys.argv:
+        names = sys.argv[sys.argv.index('--recompare') + 1].split(',')
+        sys.exit(0 if recompare(names) else 1)
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
     jobs = int(sys.argv[sys.argv.index('--jobs') + 1]) if '--jobs' in sys.argv else 3
     recipes = json.loads((BOARD / 'RECIPES.json').read_text())
@@ -170,7 +251,8 @@ def main():
     ROOT.mkdir(exist_ok=True)
     def done(i):
         d = ROOT / re.sub(r'[^A-Za-z0-9_]+', '_', i.replace('design_1_i/', ''))
-        return any(json.loads(r.read_text()).get('status') == 'EQUIVALENT' for r in d.glob('attempt_*/RESULT.json'))
+        return any(json.loads(r.read_text()).get('status') == 'EQUIVALENT'
+                   for r in list(d.glob('attempt_*/RESULT.json')) + list(d.glob('attempt_*/recompare_[0-9][0-9][0-9]/RESULT.json')))
     todo = [(i, rc) for i, rc in sorted(recipes.items()) if (only is None or only in i) and not done(i)]
     results = []
     ex = cf.ThreadPoolExecutor(max_workers=jobs)
@@ -179,8 +261,13 @@ def main():
     for f in cf.as_completed(futs):
         if f.cancelled():
             continue
-        r = f.result(); results.append(r)
+        r = f.result()
+        if r['status'] == 'NOT_STARTED_STOP_RULE':
+            continue
+        results.append(r)
         print(r['status'], r['instance'], r.get('reason', '')[:200], flush=True)
+        if r['status'] != 'EQUIVALENT':
+            STOP.set()
         if r['status'] != 'EQUIVALENT' and not stopped:
             # stop rule: any mismatch/failure -> start no further child (running ones finish)
             stopped = True
@@ -189,7 +276,7 @@ def main():
             print('STOP: not starting further children', flush=True)
     ex.shutdown(wait=True)
     summary = {}
-    for d in sorted(ROOT.glob('*/attempt_*/RESULT.json')):
+    for d in sorted(list(ROOT.glob('*/attempt_*/RESULT.json')) + list(ROOT.glob('*/attempt_*/recompare_[0-9][0-9][0-9]/RESULT.json'))):
         r = json.loads(d.read_text())
         if summary.get(r['instance']) != 'EQUIVALENT':
             summary[r['instance']] = r['status']

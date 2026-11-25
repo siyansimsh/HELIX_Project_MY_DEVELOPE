@@ -52,6 +52,8 @@
 
 附帶風險（推論）：`F_PS_RESET` 也是黏滯的。只要 `ps_ever_up` 成立後 pl_resetn0 再被拉低一次（例如 Vitis／XSCT 除錯流程重設 PL、重跑 psu_init），就會觸發 emergency，Ethernet 隨之停擺，只能重新載入 bitstream。冷開機時，FSBL 在 bitstream 完成、解除隔離後打一次 pl_resetn0 脈衝（Direct-RF FSBL `xfsbl_partition_load.c:1637`）。脈衝前的高電位只有幾個 APB 週期，比 proc_sys_reset 釋放 `cfg_monitor_resetn` 的延遲短，所以應該不會留下 F_PS_RESET；上板時讀 PFS1 0x200 就能確認。
 
+> **更正（2026-11-25，韌體對話，上一段原文保留，推論）**：上一段「應該不會留下 F_PS_RESET」的判斷被推翻（S0-1）。FSBL 載入 bitstream 後的 PL reset 脈衝是：pl_resetn0 先拉高約 1 µs → 拉低約 1 µs → 再拉高（Direct-RF FSBL `psu_init.c` 的 `psu_ps_pl_reset_config_data`，`mask_delay(1)` 即 `usleep(1)`）。proc_sys_reset 在外部 reset 解除後約 47–60 個時脈（pl_clk0 約 0.5 µs、pl_clk1 約 0.4 µs）就會釋放 peripheral reset，比第一段約 1 µs 的高電位短。所以 PFS1 很可能先「看到一次啟動」，再把後面的低脈衝記成 warm reset（CSR `local_faults` bit0）與 watchdog `F_PS_RESET`。兩者都是黏滯的，會讓 `run_udp_resetn` 一直維持低電位，Ethernet MAC 和控制路徑停在 reset。尚未確定的兩點：OEN 打開前 pl_resetn0 的電位，以及實際的釋放週期數。出處：`results/stage0_bitstream_001/LAB_CHECKLIST_STAGE0.md` 開頭「開始前必讀：預測的第一個風險（S0-1）」（檔案 SHA-256 開頭 `8ae4402a916dd14c`）。韌體對話正在用 XSim 確認。
+
 ### 1.3 96 的來源與原本的設計意圖
 
 | 證據 | 內容 |

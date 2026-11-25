@@ -3621,6 +3621,8 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - `EQUIVALENT` board_equiv_001／rx_blocks_helix_fcg1_0／attempt_004：生成產物採 A 之後，utilization、439 cell、1,121 net、funcsim 4,852 行都相同。[收據](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_helix_fcg1_0/attempt_004/RESULT.json)
 - `FAILED` board_equiv_001／helix_pfs1_0／attempt_001：native.tcl source 的 rf_owner_cone.tcl、truth.tcl 沒有收進 board/；補檔後 attempt_002 EQUIVALENT。[收據](../results/ps_board_113_integrated_board_equiv_001/helix_pfs1_0/attempt_001/RESULT.json)
 - `STOPPED` board_equiv_001 全部子件：13 EQUIVALENT、3 MISMATCH（AGC、OFDM_demod、SSB_TOP），13 個沒有執行。3 個 MISMATCH 都只有 funcsim 的加密 IP 密文不同；加密區塊以外的網表逐行相同，加密區塊的檔頭與長度也相同，utilization／cell／net 全部相同。依停止規則停下，等使用者決定。[摘要](../results/ps_board_113_integrated_board_equiv_001/SUMMARY.json) · [說明](SOURCE_IMPORT_001.md)
+- `EQUIVALENT` board_equiv_001 recompare_001（AGC、OFDM_demod、SSB_TOP，另以 fcg1 先試跑）：只重做比對、不重新綜合，加入 leaf pin 連線比對；23,675／260,343／656,121 個 pin 的連線相同，加密區塊以外的 funcsim 逐行相同，加密結構相同。加密 IP 內部的 net 可以查詢。[AGC](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_automatic_gain_contr_0/attempt_001/recompare_001/RESULT.json) · [OFDM](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_OFDM_demod_TOP_v3_wr_0/attempt_001/recompare_001/RESULT.json) · [SSB](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_SSB_TOP_v3_write_tag_0/attempt_001/recompare_001/RESULT.json)
+- `STOPPED` board_equiv_001 剩下的 13 個（最多同時 2 個）：9 個 EQUIVALENT；helix_tx_native_lifetime_0 MISMATCH，只有名稱不同，原因是參考子 DCP 來自 IP cache（fft 網表的 cache 副本，cache-ID df2b6314a5baa8c2）；helix_tx_owner_0 FAILED，缺子 IP converter 的 DCP（子件之間的相依）；2 個沒有執行。29 個中共 25 個 EQUIVALENT。[摘要](../results/ps_board_113_integrated_board_equiv_001/SUMMARY.json) · [說明](SOURCE_IMPORT_001.md)
 
 ### 磁碟整理（不屬於實驗，記錄供追溯）
 

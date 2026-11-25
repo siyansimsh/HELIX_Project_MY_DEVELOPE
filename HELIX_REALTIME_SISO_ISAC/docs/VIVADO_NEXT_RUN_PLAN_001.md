@@ -181,3 +181,27 @@
 ### 時間增量（估計）
 
 PFS1 OOC 兩份（未修改版與修改版）約 5 分鐘；wrapper 重新產生約 5 分鐘；watchdog 單元 XSim（小值加實值）約 10–20 分鐘；funcsim 網表 XSim 約 20–40 分鐘（100 ms 模擬時間，需要實測）；arm_drop 重跑依 `_002` 紀錄；watchdog_windows 約 10 分鐘。整板 impl 時間不變。新的參考 DCP 產生後，另寫凍結文件取代 5f290515。
+
+## 合併重建預留：S0-1 的 PL 端修正（待 XSim 確認，未決定）
+
+- 問題（推論）：FSBL 載入 bitstream 後的 PL reset 脈衝（pl_resetn0 先高約 1 µs、再低約 1 µs、再高）比 proc_sys_reset 的釋放延遲（約 0.4–0.5 µs）長。PFS1 可能先看到一次啟動，再把低脈衝記成黏滯的 warm reset（CSR `local_faults` bit0）與 watchdog `F_PS_RESET`，使 `run_udp_resetn` 一直為低，Ethernet 與控制路徑停在 reset。說明見 [WATCHDOG_TIMEOUT_REVIEW_001.md](WATCHDOG_TIMEOUT_REVIEW_001.md) 的更正註記，以及 `results/stage0_bitstream_001/LAB_CHECKLIST_STAGE0.md` 開頭一節。
+- 狀態：韌體對話正在用 XSim 確認。結果和修正方向由使用者告知後才寫入本節；在那之前，本節不列任何 RTL 或參數修改，也不影響上面各節的範圍。
+- 併入時要補的內容：修改點（PFS1 子件 RTL 或參數，經 board/ 的流程重新產生）、XSim 驗證（FSBL 實際的 PL reset 波形、冷開機與 warm reset 兩種情形）、與 W-a 同一次 PFS1 重新綜合的關係，以及對 CDC 第 2、3 列 waiver 端點的影響。
+
+## 時程：合併重建與 Stage 0（2026-11-25 排定）
+
+目標：Stage 0 在 **2026-11-30（一）晚上**進行。合併重建在 **11/27（五）**前完成，Stage 0 改用重建後的 bitstream。使用者原文寫「11/28（五）」，但 2026-11-28 是星期六，先以 11/27 排程，待確認。趕不上就用現有的 Stage 0 BOOT（5f290515），必要時再加上選項 C 的 FSBL 備案。
+
+| 日期 | 工作 | 需要使用者 | 機器時間（估） |
+| --- | --- | --- | --- |
+| 11/25（三） | ① 等效驗證剩下 4 個（tx_native_lifetime、tx_owner、ups_cfg_guard、udp_stack）；② 唯讀開 final.dcp 調查 TIMING-7、大範圍例外、MTS；③ 依調查結果補完合併重建計畫，送審 | IP cache 與子件相依兩項決定、白名單；③ 之後授權重建 | ① 約 1 小時；② 1–2 小時 |
+| 11/26（四） | 準備重建輸入：stream manager 第 7 列 RTL 修正；PFS1 W-a 的 BD、xci、wrapper 重新產生；約束（TIMING-7、第 15 列、GPIO 輸出、例外處理）。修改前後的 OOC 等效比對；XSim 回歸（stream manager、watchdog 邊界、arm_drop、mailbox 816）。晚上開始整板 link／opt／match／impl | **中午前**：S0-1 是否併入（需要韌體對話的 XSim 結果）；重建授權 | OOC 約 10 分鐘；XSim 約 1 小時；impl 約 1 小時 |
+| 11/27（五） | 審查：readback 10 表、BRAM66、CDC（21 筆 waiver）、veto B 關卡、watchdog_windows、網表常數檢查、combined XSim（約 3.5 小時，與審查並行）。WNS 為負時只依第 7 點處理一次。通過後由使用者決定是否升格，並寫凍結文件 | 升格決定；bitstream／XSA／BOOT 匯出授權 | 審查約 1 小時；匯出與 BOOT 約 1 小時 |
+| **11/27 晚上：是否改用重建版的判斷點** | 只有在重建通過、使用者同意升格、新的 BOOT 已核對時，Stage 0 才改用重建版；否則改用現有的 Stage 0 BOOT | 判斷 | — |
+| 11/28–29 | 緩衝：補文件、整理 lab 清單；失敗時準備選項 C 的 FSBL 備案 | — | — |
+| 11/30（一）晚上 | Stage 0（lab） | 寫 SD、上電等當次授權 | — |
+
+對 Stage 0 的實際影響：
+- Stage 0 用的是舊 app。它不會武裝 watchdog（ARM 一直是 0），所以 **W-a 不會改變 Stage 0 看到的行為**；第 7 列的修正也不在 Stage 0 的驗證範圍內。
+- 重建版對 Stage 0 真正有差的，只有 **S0-1 的 PL 端修正**，而且前提是它被併入並通過 XSim。如果 S0-1 沒有併入，重建版和現有 Stage 0 BOOT 在 S0-1 上的風險相同，兩者都可能需要選項 C 的 FSBL 備案。
+- 因此 11/26 中午 S0-1 的決定，就決定了「等重建版」是否值得。不併入 S0-1 的話，Stage 0 用現有 BOOT 並準備好選項 C，風險較低。

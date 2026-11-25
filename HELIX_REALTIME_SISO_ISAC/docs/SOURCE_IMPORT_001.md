@@ -111,3 +111,29 @@ board/ 放的是建置 final.dcp 實際使用的版本。完整逐檔 diff 見 [
 
 - 判斷：差異只在 Xilinx 加密 IP（例如 div_gen）的 `pragma protect` 區塊。Vivado 每次寫網表都會用新的 session key 重新加密，同一份內容的密文每次都不同，所以這是比對方法的限制，不是網表不同。加密 IP 的 primitive（AGC 有 1,134 個 div_gen 等 cell）在 cell 清單裡看得到，名稱、REF、INIT 都已逐一相同。**還沒證明的是加密區塊內部的連線關係。**
 - 依「不相符就停」的規則，已停止啟動新的子件，原始碼沒有修改。比對方法是否補強、是否接受，由使用者決定。
+
+#### 連線比對判定（2026-11-25，使用者同意的方法）
+
+- 比對方法：比對步驟新增一份清單，列出每個 primitive 的每個 leaf pin，以及它所在的 flat net（`get_nets -top_net_of_hierarchical_group`），排序後兩份 DCP 互相比對；funcsim 改成兩項：加密區塊以外的逐行比對，以及加密區塊的結構比對（`pragma protect` 檔頭與 byte 數）。判 EQUIVALENT 必須 utilization、cell、net、連線、未加密 funcsim、加密結構六項全部相同。
+- 這 3 個子件沿用原本已綜合的 DCP，只重做比對，不重新綜合。結果寫在各自 `attempt_001/recompare_001/RESULT.json`，原收據保留。
+- Vivado 允許查詢加密 IP 內部的 net：AGC 的 div_gen `i_synth` 階層有 10,643 個 pin，其中 10,091 個查得到 net。所以連線比對有涵蓋加密區塊內部，**不需要**改用「接受現有證據」的備案。
+
+| 子件 | leaf pin 數 | 有 net 的 pin | 連線 | 未加密 funcsim | 加密結構 | 判定 |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| automatic_gain_contr_0 | 23,675 | 22,552 | 相同 | 相同 | 相同（1 區塊） | EQUIVALENT |
+| OFDM_demod_TOP_v3_wr_0 | 260,343 | 252,409 | 相同 | 相同 | 相同（1 區塊） | EQUIVALENT |
+| SSB_TOP_v3_write_tag_0 | 656,121 | 638,968 | 相同 | 相同 | 相同（3 區塊） | EQUIVALENT |
+
+- 用同一方法對已通過的 helix_fcg1_0 先試跑一次（`attempt_004/recompare_001`），2,436 個 pin 相同，確認比對步驟本身沒有問題。
+- 還沒比對、也無法比對的：加密區塊的密文本身。Vivado 每次寫網表都會用新的 session key 重新加密，同一份內容的密文每次都不同。
+- 剩下的 13 個子件用同一套比對（含連線）執行；韌體對話同時在跑 XSim，所以最多同時 2 個。
+
+#### 剩下 13 個子件（2026-11-25，韌體對話同時在跑 XSim，最多同時 2 個）
+
+- EQUIVALENT 9 個（都含連線比對）：helix_fft_native_lifetime_0、helix_ssb_pair_write_tag_0、sid1_udp_aggregate_0、packetizer_RT_0、stream_manager_0、OFDM_MOD_0、TxUpsampleIFS_5G_IP_0、helix_ofdm_cfg_guard，以及 tx_owner 內的 converter（helix_fft_cfg_cc，axi_clock_converter）。
+- 依停止規則停下，有兩項待決定：
+  1. **helix_tx_native_lifetime_0：MISMATCH，原因是 IP cache。** utilization、20 個 cell、40 條 net、65 個 pin 的連線都相同；funcsim 的差異只有名稱：模組前綴 `design_1_helix_tx_native_lifetime_0_0_`、`ORIG_REF_NAME` 屬性，以及 `CHECK_LICENSE_TYPE` 字串（原版寫的是 `design_1_helix_fft_native_lifetime_0_0`）。把這三項正規化之後，338 行完全相同。原因：產生參考子 DCP 的那次 IP run（`ps_board_012_107_.../design_1_helix_tx_native_lifetime_0_0_synth_1/runme.log`）命中 IP cache（`Using cached IP synthesis design ... cache-ID = df2b6314a5baa8c2`）。tx 與 fft 兩個 native_lifetime 是同一個 module_ref、參數相同，所以參考子 DCP 實際上是 fft 那份已綜合網表的 cache 副本；重跑時關掉了 IP cache，改為重新綜合 tx 自己。
+  2. **helix_tx_owner_0：FAILED（子件之間的相依）。** `native_read.tcl` 用 read_ip 讀入 `helix_fft_cfg_cc.xci`（tx_owner 內的 converter），synth_design 需要它的 OOC 產物 `CLOCK_IP/helix_fft_cfg_cc/helix_fft_cfg_cc.dcp`（`[Runs 36-527] DCP does not exist`）。這個 DCP 正是 converter 子件的輸出；converter 只用 board/ 重跑已經 EQUIVALENT。原計畫沒有處理子件之間的相依關係。
+- 沒有執行：helix_ups_cfg_guard、udp_stack_0。
+- 統計：29 個中 25 個 EQUIVALENT、1 個 MISMATCH（IP cache）、1 個 FAILED（相依）、2 個沒有執行。
+- 工具修正（沒有重跑任何子件）：(1) 摘要的 glob 把 recompare 的步驟目錄也當成結果，造成 KeyError，已改成只認 `recompare_NNN/`，並重新產生 SUMMARY。(2) 停止規則有競態：converter 在停止的同一秒啟動，因為 thread pool 在主執行緒取消之前就拿了下一個工作。已改成 worker 在回傳前設定停止旗標，每個子件啟動前都先檢查。
