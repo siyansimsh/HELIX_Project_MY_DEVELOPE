@@ -45,11 +45,18 @@ puts PASS_COMPARE_DUMP
 
 
 def child_rows():
-    rows = [l.split('\t') for l in (BOARD / 'MANIFEST.tsv').read_text().splitlines()[1:]]
+    # MANIFEST: '#' note line (Vivado version), header, then rows; vivado_lib rows have no board file and
+    # are copied from the Vivado install (vivado_source) with their sha256 checked.
+    lines = [l for l in (BOARD / 'MANIFEST.tsv').read_text().splitlines() if not l.startswith('#')]
     by = {}
-    for child, role, bpath, h, orig, gitid in rows:
-        by.setdefault(child, []).append(dict(role=role, board=bpath, sha256=h, orig=orig))
+    for l in lines[1:]:
+        child, role, bpath, h, orig, gitid, vsrc = (l.split('\t') + [''] * 7)[:7]
+        by.setdefault(child, []).append(dict(role=role, board=bpath, sha256=h, orig=orig, vivado_source=vsrc))
     return by
+
+
+class LibraryMismatch(Exception):
+    pass
 
 
 def mirror_path(mroot, orig):
@@ -102,7 +109,12 @@ def run_child(inst, rc, rows, orig_dcp):
         for r in rows:
             dst = mirror_path(mroot, r['orig'])
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(SUB / r['board'], dst)
+            if r['role'] == 'vivado_lib':
+                if not r['vivado_source'] or sha256(r['vivado_source']) != r['sha256']:
+                    raise LibraryMismatch(f"Vivado library file differs from MANIFEST: {r['vivado_source']} ({r['orig']})")
+                shutil.copyfile(r['vivado_source'], dst)
+            else:
+                shutil.copyfile(SUB / r['board'], dst)
             if sha256(dst) != r['sha256']:
                 raise RuntimeError(f'mirror copy mismatch {dst}')
         cwd = mirror_path(mroot, rc['cwd']); cwd.mkdir(parents=True, exist_ok=True)
@@ -141,6 +153,8 @@ def run_child(inst, rc, rows, orig_dcp):
         rec['status'] = 'EQUIVALENT' if all(rec['compare'][k] for k in ('utilization_identical', 'cells_identical', 'nets_identical', 'funcsim_identical')) else 'MISMATCH'
     except Blocked as e:
         rec.update(status='BLOCKED', reason=str(e))
+    except LibraryMismatch as e:
+        rec.update(status='STOPPED_VIVADO_LIBRARY_MISMATCH', reason=str(e))
     except Exception as e:  # noqa: BLE001
         rec.update(status='FAILED', reason=f'{type(e).__name__}: {e}')
     write_json(croot / 'RESULT.json', rec)
@@ -159,11 +173,21 @@ def main():
         return any(json.loads(r.read_text()).get('status') == 'EQUIVALENT' for r in d.glob('attempt_*/RESULT.json'))
     todo = [(i, rc) for i, rc in sorted(recipes.items()) if (only is None or only in i) and not done(i)]
     results = []
-    with cf.ThreadPoolExecutor(max_workers=jobs) as ex:
-        futs = {ex.submit(run_child, i, rc, rows[i], Path(prov[i]['child_dcp']['path'])): i for i, rc in todo}
-        for f in cf.as_completed(futs):
-            r = f.result(); results.append(r)
-            print(r['status'], r['instance'], r.get('reason', '')[:200], flush=True)
+    ex = cf.ThreadPoolExecutor(max_workers=jobs)
+    futs = {ex.submit(run_child, i, rc, rows[i], Path(prov[i]['child_dcp']['path'])): i for i, rc in todo}
+    stopped = False
+    for f in cf.as_completed(futs):
+        if f.cancelled():
+            continue
+        r = f.result(); results.append(r)
+        print(r['status'], r['instance'], r.get('reason', '')[:200], flush=True)
+        if r['status'] != 'EQUIVALENT' and not stopped:
+            # stop rule: any mismatch/failure -> start no further child (running ones finish)
+            stopped = True
+            for g in futs:
+                g.cancel()
+            print('STOP: not starting further children', flush=True)
+    ex.shutdown(wait=True)
     summary = {}
     for d in sorted(ROOT.glob('*/attempt_*/RESULT.json')):
         r = json.loads(d.read_text())

@@ -3618,6 +3618,9 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - 原始碼納入 board/：29 個自家子件建置 final.dcp 時讀入的原始碼、BD、144 個 xci、XDC 與 TOP，共 750 個檔（MANIFEST 765 列，其中 422 列和 git 既有檔內容相同）；13 個和 src/ 同名但內容不同的檔，逐檔判斷見 SOURCE_IMPORT_001。[說明](SOURCE_IMPORT_001.md) · [清單](../board/MANIFEST.tsv)
 - `FAILED` board_equiv_001／rx_blocks_helix_fcg1_0（第 1 次、attempt_001、attempt_002）：舊版工具截斷 IP run 腳本，造成 `missing close-brace`；連續 3 次後停止。[第 1 次收據](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_helix_fcg1_0/RESULT.json)
 - `FAILED` board_equiv_001／rx_blocks_helix_fcg1_0／attempt_003（修正版工具第 1 次）：synth_design 找不到 `design_1_helix_fcg1_0_0`，因為 IP wrapper 是 HELIX.gen 的生成檔、不在 board/。29 個子件共需要 643 個生成檔（440.6 MB，其中 390.2 MB 和 Vivado 安裝目錄逐 byte 相同）；屬計畫外情況，已停止，等使用者決定。[收據](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_helix_fcg1_0/attempt_003/RESULT.json)
+- `EQUIVALENT` board_equiv_001／rx_blocks_helix_fcg1_0／attempt_004：生成產物採 A 之後，utilization、439 cell、1,121 net、funcsim 4,852 行都相同。[收據](../results/ps_board_113_integrated_board_equiv_001/rx_blocks_helix_fcg1_0/attempt_004/RESULT.json)
+- `FAILED` board_equiv_001／helix_pfs1_0／attempt_001：native.tcl source 的 rf_owner_cone.tcl、truth.tcl 沒有收進 board/；補檔後 attempt_002 EQUIVALENT。[收據](../results/ps_board_113_integrated_board_equiv_001/helix_pfs1_0/attempt_001/RESULT.json)
+- `STOPPED` board_equiv_001 全部子件：13 EQUIVALENT、3 MISMATCH（AGC、OFDM_demod、SSB_TOP），13 個沒有執行。3 個 MISMATCH 都只有 funcsim 的加密 IP 密文不同；加密區塊以外的網表逐行相同，加密區塊的檔頭與長度也相同，utilization／cell／net 全部相同。依停止規則停下，等使用者決定。[摘要](../results/ps_board_113_integrated_board_equiv_001/SUMMARY.json) · [說明](SOURCE_IMPORT_001.md)
 
 ### 磁碟整理（不屬於實驗，記錄供追溯）
 

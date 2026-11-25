@@ -72,6 +72,10 @@ board/ 放的是建置 final.dcp 實際使用的版本。完整逐檔 diff 見 [
 - src 版有大量 Host／XSim 驗證目錄（例如 `tx_register_*`、`tx_chain_*`、`tx_continuous_dsp_*`、`ssb_bulk_fault_*`）。board 版的驗證主要是各子件 native 流程的收據，以及整板的 mailbox_pfs_hold XSim 816 案。如果日後決定以 board 版為準，src 那一側的 Host／XSim 測試要改用 board 版重跑，才能確認介面變更沒有打斷既有測試。
 - 一個檔可能有不只兩個版本：例如 helix_tx_continuous_owner 在 results/ 內還有 20 個其他 SHA，是開發過程的中間版。本表只比較 src 版與 board 版。
 
+### 待辦（2026-11-25，使用者決定）
+
+- 13 個 src／board 不同的檔目前以 board 版為準，src 先不改。**待辦：之後統一成單一來源，並用 board 版重跑相關的 Host／XSim 測試。**
+
 ## 等效驗證（未完成，已依規則停止）
 
 工具：`tests/rtl/rtl_rebuild/board_equiv.py`。每個子件在新目錄 `results/ps_board_113_integrated_board_equiv_001/` 下，只用 board/ 的檔案、依原始路徑重建鏡像樹，再改寫產生腳本的路徑、關閉 IP cache、在寫出子 DCP 後結束。重跑的結果和 final.dcp 使用的子 DCP 比較四項：utilization、cell 清單（NAME、REF_NAME、INIT）、net 清單，以及去掉檔頭的 `write_verilog -mode funcsim`。
@@ -88,3 +92,22 @@ board/ 放的是建置 final.dcp 實際使用的版本。完整逐檔 diff 見 [
 - 原因：IP run 腳本用 `read_ip` 讀入 xci 時，實際的頂層 wrapper 是 Vivado 產生 BD 時寫在 `HELIX.gen/.../ip/<ip>/synth/<ip>.v` 的生成檔；IP 狀態檔 `<ip>.xml` 也在 `HELIX.gen`。board/ 依計畫只收原始碼、xci 與打包 IP 的 component.xml 檔案，沒有收 HELIX.gen 的生成產物，所以鏡像樹裡缺這兩類檔案。
 - 範圍：29 個子件的 IP run 都依賴這類生成檔。從 27 個 read_ip 的 xci 出發，連同巢狀子 IP（例如 AGC、SID1 內的 `ila_0.xci`）共 53 個 xci，需要 **643 個生成檔、440.6 MB**。其中 101 個（390.2 MB，例如 `blk_mem_gen_v8_4_vhsyn_rfs.vhd`、`fifo_generator_v13_2_vhsyn_rfs.vhd`）和 Vivado 2022.2 安裝目錄 `data/ip/xilinx/*/hdl/` 裡的同名檔逐 byte 相同；其餘 542 個約 50 MB，是 wrapper、IP 狀態 xml、ipshared 複本、子 IP xci 等。
 - 這是「board/ 是否收入生成產物」的計畫層級決定，不是工具錯誤，因此依規則停止，等使用者決定。原始碼沒有被修改。
+
+### 生成產物採 A 之後的重跑（2026-11-25）
+
+- 依使用者決定採 A：408 個非函式庫生成檔（42.8 MB）收進 `board/gen/`；235 個和 Vivado 2022.2 安裝目錄逐 byte 相同的函式庫檔（397.8 MB）只在 MANIFEST 以 `role=vivado_lib` 登記安裝來源路徑與 SHA。原估 101／542 的差異見 DECISIONS。MANIFEST 第一行註明需要 Vivado 2022.2，現在共 1,412 行。
+- PFS1 的 `native.tcl` 在檔頭 source 工作目錄裡的 `rf_owner_cone.tcl`、`truth.tcl`。原 recipe 沒列這兩個檔，第 1 次重跑因此失敗（`attempt_001`），補進 `board/bd/cwd/helix_pfs1_0/` 後第 2 次 EQUIVALENT。另外掃過全部 29 個腳本：stream_manager 的 `query.tcl`、tx_owner 的 `native_scope.tcl`、AGC 的 `BASE_CHILD.dcp`、udp 的 `native_udp_child.dcp`，都是在寫出子 DCP 之後才讀，重跑在那之前就結束，所以不需要。
+- 重跑結果：**13 個 EQUIVALENT、3 個 MISMATCH、13 個因停止規則沒有執行。**
+  - EQUIVALENT：fpd_atb_pfs_fault、helix_axm_window_0、helix_ethernet_axis_0、helix_hpm1_control_0、helix_network_control_0、helix_pbm1_dma_0、helix_pfs1_0、helix_rxr_path_0、legacy_s02_path_0、pfs_rx／tx_phy_reset_inverter、helix_fcg1_0、helix_fft_event_write_tag_0。
+  - MISMATCH：automatic_gain_contr_0、OFDM_demod_TOP_v3_wr_0、SSB_TOP_v3_write_tag_0。
+
+#### 3 個 MISMATCH 的性質
+
+| 子件 | utilization／cell（NAME、REF、INIT）／net | funcsim 加密區塊以外 | 加密區塊 |
+| --- | --- | --- | --- |
+| automatic_gain_contr_0 | 全部相同（2,885 cell、15,834 net） | 8,094 行逐行相同 | 1 個；工具、key 檔頭與 data_block 長度（725,216 bytes）相同，密文不同 |
+| OFDM_demod_TOP_v3_wr_0 | 全部相同（29,063 cell、106,717 net） | 256,324 行逐行相同 | 1 個；檔頭與長度（311,920 bytes）相同，密文不同 |
+| SSB_TOP_v3_write_tag_0 | 全部相同（27,686 cell、383,191 net） | 119,955 行逐行相同 | 3 個；檔頭與長度相同，密文不同 |
+
+- 判斷：差異只在 Xilinx 加密 IP（例如 div_gen）的 `pragma protect` 區塊。Vivado 每次寫網表都會用新的 session key 重新加密，同一份內容的密文每次都不同，所以這是比對方法的限制，不是網表不同。加密 IP 的 primitive（AGC 有 1,134 個 div_gen 等 cell）在 cell 清單裡看得到，名稱、REF、INIT 都已逐一相同。**還沒證明的是加密區塊內部的連線關係。**
+- 依「不相符就停」的規則，已停止啟動新的子件，原始碼沒有修改。比對方法是否補強、是否接受，由使用者決定。

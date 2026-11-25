@@ -41,7 +41,8 @@ BESPOKE = {
     'design_1_i/helix_pfs1_0': dict(
         script=PREP / 'BOARD_012_TX_BRAM_REGISTERED_READ_001/pfs_udp_terminal/native.tcl',
         cwd=RES / 'ps_board_012_49_pfs_udp_terminal_native_001/work', out='native_pfs.dcp',
-        argv_from=RES / 'ps_board_012_49_pfs_udp_terminal_native_001/native/COMMAND.json', rel=[]),
+        argv_from=RES / 'ps_board_012_49_pfs_udp_terminal_native_001/native/COMMAND.json',
+        rel=['rf_owner_cone.tcl', 'truth.tcl']),   # sourced at the top of native.tcl (added 2026-11-25)
     'design_1_i/rx_blocks/automatic_gain_contr_0': dict(
         script=RES / 'ps_board_012_agc_registered_boundaries_child_001/work/child.tcl',
         cwd=RES / 'ps_board_012_agc_registered_boundaries_child_001/work', out='design_1_automatic_gain_contr_0_0.dcp',
@@ -218,8 +219,158 @@ def board_files():
     return items
 
 
+VIVADO_VERSION = '2022.2'
+VIVADO_ROOT = Path('/home/lab609/Xilinx/Vivado/2022.2')
+MANIFEST_NOTE = (f'# requires Vivado {VIVADO_VERSION} ({VIVADO_ROOT}). role=vivado_lib rows are not in git: '
+                 'copy vivado_source and verify sha256 before use; stop on mismatch.')
+COLS = ('child', 'role', 'board_path', 'sha256', 'original_path', 'git_identical', 'vivado_source')
+
+
+def read_manifest():
+    lines = [l for l in (BOARD / 'MANIFEST.tsv').read_text().splitlines() if not l.startswith('#')]
+    head = lines[0].split('\t')
+    return [dict(zip(COLS, (l.split('\t') + [''] * len(COLS))[:len(COLS)])) for l in lines[1:]], head
+
+
+def write_manifest(rows):
+    with open(BOARD / 'MANIFEST.tsv', 'w') as f:
+        f.write(MANIFEST_NOTE + '\n' + '\t'.join(COLS) + '\n')
+        for m in rows:
+            f.write('\t'.join(m.get(k, '') for k in COLS) + '\n')
+
+
+def gen_files(xci_roots):
+    """HELIX.gen products read_ip needs: the IP state <ip>.xml and every file of its synthesis
+    file sets (wrapper, ipshared copies, nested sub-IP xci, recursively)."""
+    out, seen, todo = [], set(), [str(x) for x in xci_roots]
+    while todo:
+        x = Path(todo.pop())
+        if x in seen:
+            continue
+        seen.add(x)
+        g = Path(str(x).replace('/HELIX.srcs/', '/HELIX.gen/')).parent
+        xm = g / (x.stem + '.xml')
+        if not xm.is_file():
+            raise SystemExit(f'no generated IP state for {x}')
+        out.append(xm)
+        for fs in ET.parse(xm).getroot().iter(SPIRIT + 'fileSet'):
+            n = fs.find(SPIRIT + 'name').text
+            if 'synth' not in n.lower() or 'sim' in n.lower():
+                continue
+            for f in fs.findall(SPIRIT + 'file'):
+                p = Path(os.path.normpath(g / f.find(SPIRIT + 'name').text))
+                if not p.is_file():
+                    raise SystemExit(f'{xm}: listed synthesis file missing {p}')
+                out.append(p)
+                if p.suffix == '.xci':
+                    todo.append(str(p))
+    return out, len(seen)
+
+
+def add_gen(dry):
+    """Option A (2026-11-25): non-library generated products go to board/gen/<path under results>;
+    Xilinx library files byte-identical to the Vivado install are recorded only (vivado_lib)."""
+    existing, _ = read_manifest()
+    for m in existing:
+        if m['board_path'] and sha(SUB / m['board_path']) != m['sha256']:
+            raise SystemExit(f'board file changed: {m["board_path"]}')
+    if any(m['role'] in ('ip_gen', 'vivado_lib') for m in existing):
+        raise SystemExit('generated products already imported')
+    index = {}
+    for dp, _, fns in os.walk(VIVADO_ROOT / 'data/ip'):
+        for fn in fns:
+            index.setdefault(fn, []).append(Path(dp) / fn)
+    csha = {}
+    idx = {k: v for k, v in tracked().items() if not v.startswith('HELIX_REALTIME_SISO_ISAC/board/')}
+    rows, roots_total, xci_total = [], 0, 0
+    for inst, rc in sorted(recipes().items()):
+        roots = sorted({str(src) for role, src, rel in plan_child(inst, rc) if role == 'xci'})
+        roots_total += len(roots)
+        files, nx = gen_files(roots)
+        xci_total += nx
+        for p in sorted(set(files)):
+            h = sha(p)
+            src = ''
+            for c in index.get(p.name, []):
+                if c not in csha:
+                    csha[c] = sha(c)
+                if csha[c] == h:
+                    src = str(c)
+                    break
+            if src:
+                rows.append(dict(child=inst, role='vivado_lib', board_path='', sha256=h, original_path=str(p),
+                                 git_identical='', vivado_source=src))
+            else:
+                rel = p.relative_to(RES) if p.is_relative_to(RES) else Path('_repo') / p.relative_to(REPO)
+                rows.append(dict(child=inst, role='ip_gen', board_path=f'board/gen/{rel}', sha256=h, original_path=str(p),
+                                 git_identical=idx.get(blob(p), ''), vivado_source=''))
+    seen, conflicts = {}, []
+    for m in rows:
+        if m['board_path']:
+            if seen.get(m['board_path'], m['sha256']) != m['sha256']:
+                conflicts.append(m['board_path'])
+            seen[m['board_path']] = m['sha256']
+    libs = {m['original_path']: m for m in rows if m['role'] == 'vivado_lib'}
+    summary = dict(roots=roots_total, xci_visited=xci_total, rows=len(rows),
+                   ip_gen_unique=len(seen), ip_gen_bytes=sum(Path(m['original_path']).stat().st_size for m in
+                                                             {m['board_path']: m for m in rows if m['board_path']}.values()),
+                   vivado_lib_unique=len(libs), vivado_lib_bytes=sum(Path(p).stat().st_size for p in libs),
+                   conflicts=conflicts)
+    print(json.dumps(summary, indent=1))
+    if conflicts:
+        raise SystemExit('board/gen path conflicts; not copying')
+    if dry:
+        return
+    for p, m in seen.items():
+        dst = SUB / p
+        if dst.exists():
+            raise SystemExit(f'{dst} already exists')
+    for m in rows:
+        dst = SUB / m['board_path'] if m['board_path'] else None
+        if dst and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(m['original_path'], dst)
+        if dst:
+            assert sha(dst) == m['sha256']
+    write_manifest(existing + rows)
+    print('copied', len(seen))
+
+
+def add_missing(dry):
+    """Append rows that plan_child now yields but MANIFEST lacks (e.g. a recipe gained rel inputs)."""
+    existing, _ = read_manifest()
+    have = {(m['child'], m['board_path']) for m in existing}
+    idx = {k: v for k, v in tracked().items() if not v.startswith('HELIX_REALTIME_SISO_ISAC/board/')}
+    rows = []
+    for inst, rc in sorted(recipes().items()):
+        for role, src, rel in plan_child(inst, rc):
+            if (inst, f'board/{rel}') not in have:
+                rows.append(dict(child=inst, role=role, board_path=f'board/{rel}', sha256=sha(src), original_path=str(src),
+                                 git_identical=idx.get(blob(src), ''), vivado_source=''))
+    print(json.dumps([(m['child'], m['board_path'], m['sha256'][:12]) for m in rows], indent=1))
+    if dry:
+        return
+    for m in rows:
+        dst = SUB / m['board_path']
+        if dst.exists():
+            raise SystemExit(f'{dst} already exists')
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(m['original_path'], dst)
+        assert sha(dst) == m['sha256']
+    write_manifest(existing + rows)
+    rcs = json.loads((BOARD / 'RECIPES.json').read_text())
+    for inst, rc in recipes().items():
+        rcs[inst]['rel'] = rc['rel']
+    (BOARD / 'RECIPES.json').write_text(json.dumps(rcs, indent=1) + '\n')
+    print('added', len(rows))
+
+
 def main():
     dry = '--dry-run' in sys.argv
+    if '--add-gen' in sys.argv:
+        return add_gen(dry)
+    if '--add-missing' in sys.argv:
+        return add_missing(dry)
     rcs = recipes()
     idx = tracked()
     rows, seen = [], {}

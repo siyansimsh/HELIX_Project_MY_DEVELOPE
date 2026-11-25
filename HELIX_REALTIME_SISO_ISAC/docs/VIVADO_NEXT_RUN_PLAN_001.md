@@ -116,3 +116,68 @@
    - 先看違例端點是否在修改範圍（stream manager／packetizer）內。
    - 流程內的 post-route phys_opt（AggressiveExplore）之後仍為負：只對違例腳做一次 `route_design -unroute -pins` 加 `-delay` 重繞。
    - 仍為負：不採用，現行參考維持 5f290515，回報違例清單與 RTL 選項；不放寬任何約束、不新增例外。
+
+## 合併重建追加：PFS1 watchdog 改為 12,500,000 cycles（W-a，2026-11-25 決定，計畫，未執行）
+
+依據：[WATCHDOG_TIMEOUT_REVIEW_001.md](WATCHDOG_TIMEOUT_REVIEW_001.md)。決定與理由見 DECISIONS 2026-11-25。上面的合併重建原本只換 stream manager 子 DCP；加入這一項後，**PFS1 子 DCP 也要換**，所以 incremental 會有兩個子件改變。
+
+### 修改點：參數，不改 RTL
+
+`WATCHDOG_TIMEOUT_CYCLES` 的值一路傳下去：BD → xci → BD 產生的 wrapper → mount → route → watchdog，RTL 原始碼都沒有寫死這個值。
+
+| 位置 | 現值 | 新值 |
+| --- | --- | --- |
+| `board/bd/design/design_1.bd`：helix_pfs1_0 的 `WATCHDOG_TIMEOUT_CYCLES`（第 27666 行） | 96 | 12500000 |
+| `board/bd/design/ip/design_1_helix_pfs1_0_1/design_1_helix_pfs1_0_1.xci`：component_parameters 與 model_parameters | 96 | 12500000 |
+| BD 產生的 wrapper `design_1_helix_pfs1_0_1.v`：`CORE_GENERATION_INFO` 與 `.WATCHDOG_TIMEOUT_CYCLES(96)` 兩處 | 96 | 12500000 |
+
+- wrapper 是 PFS1 綜合流程的第 1 個 tclargs（`board/rtl/helix_pfs1_0/design_1_helix_pfs1_0_1.v`）。新 wrapper 應由 Vivado 依改過的 BD 重新產生（project 模式對 helix_pfs1_0 cell `generate_target`），再和舊 wrapper 做 diff：**只允許上表兩處不同**，其他差異一律停下回報。
+- 新的 BD、xci、wrapper 都另存為新檔放進 board/，不覆寫現有版本，並在 MANIFEST 加新列。之後匯出 XSA 時，BD 參數必須和網表一致。
+- watchdog 的計數器與比較是 32 位元，12,500,000 放得下（上限約 34 s）；RTL 只要求值 ≥ 8。
+
+### PFS1 子件的產生流程
+
+- PROVENANCE 把 PFS1 標為 `PRODUCED_BY_STAGE_NO_RUN_SCRIPT`，但流程已經依 `results/ps_board_012_49_pfs_udp_terminal_native_001/INPUT.json` 重建，寫在 `board/RECIPES.json` 的 `design_1_i/helix_pfs1_0`：
+  - 腳本：`native.tcl`，參數 `native` 加 7 個 RTL 檔。
+  - 工作目錄：該 stage 的 `work/`；輸出 `native_pfs.dcp`。
+  - 核對：INPUT.json 的 native 指令和 `native/COMMAND.json` 完全相同；7 個參數檔的路徑與 SHA 都和 INPUT.json 釘選的一致；該次產出的 `native_pfs.dcp` 和參考版本使用的 PFS1 子 DCP SHA 相同。這些都記在 `reconstructed_from`。
+- 前提：未修改版先在 board_equiv（只用 board/ 的檔案）重跑，必須 EQUIVALENT，才換新 wrapper 重跑。
+- 修改版的預期：只有 watchdog 的比較常數與相關 LUT 改變，FF 數不變。utilization 差異逐項列出；FF 數有變就停下回報。
+
+### 驗證項目（PFS1 部分）
+
+1. **watchdog 邊界 XSim**（單元，`ps_sideband_watchdog_emio_candidate_002`）：
+   - 小值覆寫：以 `TIMEOUT_CYCLES=16` 跑。武裝後在 age 剛好 = TIMEOUT−1 的那一拍送出心跳（同拍心跳優先，不應有 F_TIMEOUT），以及晚一拍送出（應在 age = TIMEOUT−1 那一拍設 F_TIMEOUT＝32）。兩個案例都要計入 3 級同步延遲。
+   - 實值：以 `TIMEOUT_CYCLES=12500000` 再跑一次「剛好趕上／剛好逾時」兩個案例。125 MHz 下各約 100 ms 的模擬時間，只模擬 watchdog 單元。
+2. **arm_drop XSim**：重跑 `ps_board_027_watchdog_arm_drop`（上次 `_002` 結果 `VERIFIED_ROUTE_027_ARM_DROP_ASYNC_DAC_RESET_BOUNDARY_XSIM`）。換成新 wrapper 與新常數後，ARM 掉落造成的 DAC 非同步 reset 邊界、停鐘與 warm reset 案例必須全部通過。
+3. **watchdog_windows**：重跑 `ps_board_033_watchdog_windows`。注意這一項是在 routed DCP 上量 watchdog bits 5／6 → 兩個 RF CLR 的 recovery／removal 窗口（STA），**不是 XSim**。在新的 routed DCP 上量，並和 `_001` 比較；窗口變差就逐筆列出。
+4. **網表常數檢查**（確認 12,500,000 真的進了網表）：
+   - (a) 修改版 PFS1 綜合 log 必須出現 `TIMEOUT_CYCLES bound to: 12500000`（以及上層的 `WATCHDOG_TIMEOUT_CYCLES`），不能出現 96。
+   - (b) 用修改版子 DCP 的 `write_verilog -mode funcsim` 網表跑一次 XSim：武裝後不送心跳，F_TIMEOUT 必須在第 12,499,999 個計數拍之後（加同步延遲）才出現，之前不能出現；這樣比對的是實際 LUT／FF，不是 RTL 參數。
+   - (c) 整板 routed DCP 上，`.../watchdog/age_cycles_reg[*]` 仍是 32 個 FF。
+5. **mailbox_pfs_hold XSim 816 案**：`local_owner_fault` 接 0，預期不受影響，仍要跑一次確認。
+6. **readback／CDC**：比照 review_002 的 10 張固定表、BRAM66、ADC valid PIP、UDP skew。report_cdc 套用 21 筆 waiver，第 2、3 列（`watchdog/armed_reg` → `pfs_release_to_dac`）的端點必須不變；WNS ≥ 0、違例 0。
+
+### 韌體 config_009 靜態檢查（草案）
+
+心跳最壞間隔必須小於 TIMEOUT 的 2/3。用整數運算，不用浮點：
+
+```c
+/* PFS1 watchdog: must match the BD/netlist value (WATCHDOG_TIMEOUT_REVIEW_001.md, W-a). */
+#define PFS1_WATCHDOG_TIMEOUT_CYCLES   12500000ULL
+#define PFS1_MONITOR_CLK_HZ            124998749ULL   /* pl_clk1 actual (PSU__CRL_APB__PL1_REF_CTRL__ACT_FREQMHZ) */
+/* worst gap = heartbeat_period + operation_budget + heartbeat_lateness + one tick */
+#define PSAPP_HB_WORST_GAP_US(c) ((uint64_t)(c)->heartbeat_period_us + (c)->operation_budget_us + \
+                                  (c)->heartbeat_lateness_us + 1000000ULL / configTICK_RATE_HZ)
+/* gap_us < (2/3) * TIMEOUT / f  <=>  3 * gap_us * f < 2 * TIMEOUT * 1e6 */
+#define PSAPP_HB_GAP_OK(gap_us) (3ULL * (gap_us) * PFS1_MONITOR_CLK_HZ < 2ULL * PFS1_WATCHDOG_TIMEOUT_CYCLES * 1000000ULL)
+```
+
+- config_009 的數值是編譯期常數時，用 `_Static_assert(PSAPP_HB_GAP_OK(...))` 擋在編譯期；同時在開機設定驗證中再檢查一次，不通過就進 fatal、不武裝。另外在 Host 模型測試加兩個案例：邊界通過、邊界失敗。
+- 現行 owner 設定：25,000＋25,000＋1,000＋10,000（tick 100 Hz）＝61,000 µs；2/3 × 100,000 µs ≈ 66,667 µs，**可以通過，但只剩約 5.7 ms 餘裕**。之後只要加長任何一項（例如 operation_budget），這條檢查就會失敗，屬預期行為。
+- 64 位元不會溢位：3 × 61,000 × 124,998,749 ≈ 2.3×10¹³。
+- 這是草案，不屬於這次 Vivado 重建。韌體端由另一個對話實作；上板前必須先有這條檢查。
+
+### 時間增量（估計）
+
+PFS1 OOC 兩份（未修改版與修改版）約 5 分鐘；wrapper 重新產生約 5 分鐘；watchdog 單元 XSim（小值加實值）約 10–20 分鐘；funcsim 網表 XSim 約 20–40 分鐘（100 ms 模擬時間，需要實測）；arm_drop 重跑依 `_002` 紀錄；watchdog_windows 約 10 分鐘。整板 impl 時間不變。新的參考 DCP 產生後，另寫凍結文件取代 5f290515。
