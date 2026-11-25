@@ -3642,6 +3642,7 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - `PASS_WD_WINDOWS_REF` rtl_rebuild_004_wd_windows_001：唯讀開 5f290515 一次，只量 watchdog_windows（bits 5／6 → 兩個 RF CLR 的 32 個邊緣）。結果全部沒有計時（timed 0、ignored 0），和 rtl_rebuild_a_003 的樣式相同；final.dcp 的 SHA 前後相同。[邊緣](../results/ps_board_113_integrated_rtl_rebuild_004_wd_windows_001/work/WD_EDGES.tsv)
 - rtl_rebuild_a_003_gates_001 重新判定（GATES_003.json，用既有輸出，原 GATES／GATES_002 保留）：readback 改用使用者核定的條件（列數相同、最差 slack 不變差、BRAM66／ADC PIP／bank 完全相同）→ PASS；watchdog_windows 改以 5f290515 為基準 → PASS；剩 CDC 待新 waiver。[GATES_003](../results/ps_board_113_integrated_rtl_rebuild_a_003_gates_001/GATES_003.json)
 - `PASS_REBUILD_A_GATES` rtl_rebuild_a_003_gates_002（加上 rebuild_a_cdc_waivers.xdc 的 2 筆 waiver，唯讀開新 DCP，SHA 不變）：9 項關卡全部 PASS。timing WNS +0.003、TNS 0、違例 0；CDC 的 Critical 只剩第 7 列，waived 數量和 5f290515 相同（CDC-12 2、CDC-10 13）；veto 3,912 ps；readback、watchdog_windows、F2 約束（8.000／6.400 ns，ps_qual_release CLR 為 False Path）、F2 端點（CDC-3 Info）、age_cycles 32 都 PASS。[GATES](../results/ps_board_113_integrated_rtl_rebuild_a_003_gates_002/GATES.json)
+- `PASS_TXDAC_FINAL_ARMDROP` txdac_final_armdrop_001（韌體對話，RTL XSim）：final.dcp 的 tx_dac（4f7b842d…）× watchdog 武裝後掉落，搭配 MANIFEST 版與 F2 版 PFS1（W-a 12,500,000）都通過；final 版第 5 個 DAC 緣才放開。補上 HANDOFF_F2 8.4 的覆蓋缺口。[收據](../results/txdac_final_armdrop_001/RECEIPT.json) · [說明](../results/txdac_final_armdrop_001/README.md)
 
 ### 磁碟整理（不屬於實驗，記錄供追溯）
 
