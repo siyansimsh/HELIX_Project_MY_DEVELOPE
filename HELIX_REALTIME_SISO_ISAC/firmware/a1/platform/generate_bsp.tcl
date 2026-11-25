@@ -11,6 +11,9 @@
 # A first attempt with "platform create" failed on exactly this CMake problem (log kept in HELIX_fw/logs).
 if {[llength $argv] != 3} { error "usage: generate_bsp.tcl <xsa> <out_dir> <cmake_compat_dir>" }
 lassign $argv xsa out compat
+# hsi::open_hw_design extracts the XSA (.bit, psu_init.*, drivers/) next to the XSA file and overwrites files there.
+# Only open a private copy, never an XSA inside a results/ directory.
+if {[string match "*/results/*" [file normalize $xsa]]} { error "copy the XSA to a private work directory first: $xsa" }
 if {[file exists $out]} { error "refuse to reuse output: $out" }
 proc run {xsa out compat} {
     hsi::open_hw_design $xsa

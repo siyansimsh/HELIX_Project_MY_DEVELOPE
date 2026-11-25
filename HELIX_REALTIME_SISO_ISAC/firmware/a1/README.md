@@ -14,6 +14,16 @@ That source built with the archive's own BSP reproduces the P3 application ELF 7
 identical .text/.rodata/.data and every other loadable section; the only difference in the loadable image is the
 20-byte `.note.gnu.build-id`, which hashes the debug information containing absolute paths.
 
+## Working rules
+
+- XSCT/hsi (`hsi::open_hw_design`, `platform create`) extracts the XSA next to the XSA file and overwrites files
+  there. Always copy the XSA to a private work directory (e.g. `/home/lab609/HELIX_fw/xsa/`) and open the copy;
+  never open an XSA inside `results/`. `platform/generate_bsp.tcl` refuses such paths. Background:
+  `results/stage0b_bitstream_001/INCIDENT_20261125_HSI_EXTRACT.md`.
+- Inputs from results/ are read only and checked by SHA before use; the PL bitstream for BOOT packaging is the
+  `boot/boot_inputs/` copy BOOT-B was built from.
+- No SD write, board access or RF from this branch's work without a separate authorization.
+
 ## Branch rules
 
 - Work only under `HELIX_REALTIME_SISO_ISAC/firmware/a1/` on branch `feature/a1-firmware`.
