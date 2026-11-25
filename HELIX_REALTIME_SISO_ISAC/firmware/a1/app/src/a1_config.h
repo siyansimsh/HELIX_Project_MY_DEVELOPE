@@ -19,7 +19,8 @@
 /* Design worst case (A1_PLAN.md section 2.3): period + ISR/printf blocking. */
 #define A1_HB_WORST_MS 20u
 /* R3: worst heartbeat gap below two thirds of the timeout (integer form). */
-_Static_assert(A1_HB_WORST_MS * 3u < A1_TIMEOUT_MS * 2u, "heartbeat worst gap must stay below 2/3 of TIMEOUT");
+#define A1_HB_BUDGET_OK(worst_ms, timeout_ms) ((worst_ms) * 3u < (timeout_ms) * 2u)
+_Static_assert(A1_HB_BUDGET_OK(A1_HB_WORST_MS, A1_TIMEOUT_MS), "heartbeat worst gap must stay below 2/3 of TIMEOUT");
 _Static_assert(A1_HB_PERIOD_MS < A1_HB_WORST_MS, "period must be below the worst-case budget");
 
 /* R1: deadline for 0x200 bit0 (arm_low_seen) before ARM; at least 10 ms. */
