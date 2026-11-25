@@ -27,7 +27,8 @@ rb = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(rb)
 from common import RESULTS, Blocked, desc, now, sha256, write_json  # noqa: E402
 import veto_gate  # noqa: E402
 
-ROOT = RESULTS / 'ps_board_113_integrated_rtl_rebuild_a_001'
+NN = sys.argv[sys.argv.index('--nn') + 1] if '--nn' in sys.argv else '001'
+ROOT = RESULTS / f'ps_board_113_integrated_rtl_rebuild_a_{NN}'
 FINAL = RESULTS / 'ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp'
 FINAL_SHA = '5f29051512e6e29a0d17547aa63e28c9cd8212d36c8aeba7322e6811e1e5a4fb'
 IPDIR = 'board/INPUT/HELIX/HELIX.gen/sources_1/bd/design_1/ip'
@@ -101,7 +102,7 @@ def main():
         shutil.copyfile(ow / 'CANDIDATE.dcp', mw / 'CANDIDATE.dcp')
         t = (rb.PLACED / 'match_read.tcl').read_text().replace('{ps_board_113_control_integration_placed_001}', '{match}')
         cut = ('    read_checkpoint -incremental -force_incr -directive TimingClosure REFERENCE.dcp\n'
-               '    report_incremental_reuse -file REUSE_READ.rpt\n    write_checkpoint REUSE_READY.dcp\n')
+               '    report_incremental_reuse -file REUSE.rpt\n    write_checkpoint REUSE_READY.dcp\n')   # as run.py (rebuild_a_001 had REUSE_READ.rpt: assertion failed)
         assert t.count(cut) == 1
         (mw / 'match_rebuild.tcl').write_text(t.replace(cut, ''))
         rb.vivado(ROOT / 'match', 'match', 'match_rebuild.tcl', mw, 3600, marker='UDP_INCREMENTAL_REFERENCE_PREFLIGHT_COMPLETE', receipt=receipt)
@@ -114,23 +115,31 @@ def main():
         shutil.copyfile(rb.closure.PAIR / 'CDC_INPUT.tsv', iw / 'CDC_INPUT.tsv')
         shutil.copyfile(rb.CLOSURE / 'veto.tcl', iw / 'veto.tcl')
         rb.closure.closure_xdc(iw)
+        # F2 synchronizer constraints (rebuild A only; cells absent from 5f290515), user 2026-11-25
+        f2x = (HERE / 'rebuild_a_f2_sync.xdc').read_text()
+        with open(iw / 'closure.xdc', 'a') as fx:
+            fx.write('\n############ F2 (rebuild A): rebuild_a_f2_sync.xdc\n' + f2x)
+        receipt['f2_sync_xdc'] = desc(HERE / 'rebuild_a_f2_sync.xdc')
         eco = (rb.CLOSURE / 'eco.tcl').read_text()
-        (iw / 'impl.tcl').write_text((HERE / 'impl_head.tcl').read_text() + '\n' + eco[eco.index('# Item 1/A: re-route only'):])
+        (iw / 'impl.tcl').write_text((HERE / 'impl_head.tcl').read_text() + '\n' + eco[eco.index('# Item 1/A:'):])   # current eco.tcl: re-route only first stages still negative
         receipt['impl_inputs'] = {p.name: desc(p) for p in sorted(iw.iterdir())}
         rb.vivado(ROOT / 'impl', 'impl', 'impl.tcl', iw, 6 * 3600,
                   (str(mw / 'BRAM_MATCHED.dcp'), str(FINAL), str(rb.REFDIR / 'qualified.xdc'), str(iw / 'closure.xdc')),
                   'PASS_CDC_RESET_CLOSURE_ECO', receipt)
         # ---- veto B gate ----
         receipt['veto_gate'] = veto_gate.check(iw / 'VETO_RAM.tsv'); write_json(ROOT / 'RECEIPT.json', receipt)
-        if receipt['veto_gate']['status'] != 'PASS':
+        if receipt['veto_gate']['status'] == 'FAIL':
             raise RuntimeError(f"veto gate failed: {receipt['veto_gate']['reasons']}")
+        # NEEDS_XSIM_COVERAGE: continue (guards measurement gives the PEER/FLIGHT corners for the 816-case re-run);
+        # the gates step passes veto only with a passing mailbox_pfs_hold receipt at the measured worst.
         # ---- measure ----
         ms = ROOT / 'measure' / 'work'; ms.mkdir(parents=True)
         for n in rb.closure.PAIR_INPUTS:
             shutil.copyfile(rb.closure.PAIR / n, ms / n)
         shutil.copyfile(iw / 'final.dcp', ms / 'candidate.dcp')
         rb.vivado(ROOT / 'measure', 'guards', 'guards.tcl', ms, 3 * 3600, marker='PASS_FINAL_FIXED_GUARD_MEASUREMENT', receipt=receipt)
-        receipt.update(status='COMPLETED_REBUILD_A_IMPLEMENTATION', final_dcp=desc(iw / 'final.dcp'))
+        receipt.update(status='COMPLETED_REBUILD_A_IMPLEMENTATION', final_dcp=desc(iw / 'final.dcp'),
+                       veto_pending_xsim=receipt['veto_gate']['status'] == 'NEEDS_XSIM_COVERAGE')
     except Blocked as e:
         receipt.update(status='BLOCKED', reason=str(e))
     except Exception as e:  # noqa: BLE001

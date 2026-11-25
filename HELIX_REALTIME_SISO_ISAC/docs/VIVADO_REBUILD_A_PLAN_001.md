@@ -167,3 +167,21 @@ WNS 為負時：只對違例的腳做一次 `route_design -unroute -pins` 加 `-
   - `_003`：所有時脈邊緣取樣的結果都相同；四個輸出埠事件一律晚 100 ps，等於 UNISIM 正反器模型的 clock-to-Q（`assign #100 Q`）。W-a 兩邊都是 12,500,003.8 個週期；F2 的穩定期在兩邊都讓 run_udp 在 1,680,748.1／.2 ns 放開、HPM1 在 4,302,220.1 ns armed。
   - 結論（待使用者確認）：常數已在網表中（W-a 與 F2 穩定期都一樣），差異只是模擬模型的固定延遲。建議把比對條件改成「容許 ≤ 100 ps 的固定偏移，或改以時脈週期為單位比對」，用 `_003` 已有的輸出離線重新判定，不必重跑。
 - 重建 A：**未開始**。等使用者決定是否接受上述判定。
+- 第 3 步：使用者接受改訂的判定條件，`rebuild_a_netcheck_003_judged_001` PASS（離線重新判定，不重跑）。
+- 第 5 步整板重建：`rtl_rebuild_a_001` 因工具錯誤停在 match 前（字串打錯）；`rtl_rebuild_a_002` 跑完 impl，但 **veto B FAIL**（最差 4,015 ps，10 個端點超過 3,922 ps），而且 **WNS −0.679 ns**（1 條：F2 新增的 pre_qual_sync0_reg[1]，udp→ps 同步器第一級沒有時序例外）。依規則停下，等使用者決定（2026-11-25）。
+  - 建議 1（約束）：在 closure.xdc 對 F2 的兩個同步器第一級（`stop_boundary/pre_qual_sync0_reg[0]/D`、`[1]/D`）加上 datapath-only 上限，做法比照 A 段既有首級的 4.069 ns；同時確認 `watchdog/ps_qual_release/release_pipe_reg[*]` 的 recovery 是否也需要處理。這是約束修改，不改網表。
+  - 建議 2（veto）：改約束重建後再量一次 veto。如果仍超過 3,922 ps，用新量到的 Slow 最大值重跑 mailbox_pfs_hold 816 案；通過的話，就把這次建置的 veto 上限更新為 XSim 實際涵蓋的值。或者改採 A 案，以約束限制 veto 延遲，但 A 案會開啟 preset／clear 弧，影響全板分析。
+
+## 使用者決定（2026-11-25，rtl_rebuild_a_002 之後）
+
+- **F2 同步器約束**（`tests/rtl/rtl_rebuild/rebuild_a_f2_sync.xdc`，只在重建 A 附加到 closure.xdc）：
+  - 開跑前先在 rtl_rebuild_a_002 的 DCP 上唯讀盤點 F2 新增的所有跨時脈點（`rtl_rebuild_a_002_f2sync_001/work/F2_SYNC.tsv`）：`pre_qual_sync0..2_reg[1:0]` 三級共 6 個 FF，ASYNC_REG 都是 1；watchdog 的 `ps_qual_release/release_pipe_reg[1:0]`（ASYNC_REG＝1，從 PS ps_resetn 非同步拉起）。
+  - `pre_qual_sync0_reg[0]/D`：來自 `watchdog/pre_qual_seen_reg`（clk_pl_1 → clk_pl_0），`set_max_delay -datapath_only 8.000`，取兩端較短的週期。重建前是 requirement 2.0、+0.719。
+  - `pre_qual_sync0_reg[1]/D`：來自 `fabric_fence/raw_lifetime/pre_qual_seen_reg`（txoutclk → clk_pl_0），`set_max_delay -datapath_only 6.400`。重建前是 requirement 0.4、−0.679。
+  - `ps_qual_release` 的 CLR／PRE：`set_false_path`，比照 closure E2 段的 `ctrl_startup_release`。
+  - CSR／fence／HPM1 的穩定期計數器只讀既有同步器的輸出，屬同一時脈域，不需要約束。
+  - 關卡新增 g09：確認兩個 D 端真的套上 Max Delay，並記錄 CLR 端的例外。
+- **veto 規則**（`veto_gate.py`）：最差值 ≤ XSim 已涵蓋的值（預設 3,922 ps）→ PASS；介於涵蓋值與 4,069 ps 之間 → `NEEDS_XSIM_COVERAGE`，必須用實測最差值重跑 mailbox_pfs_hold 816 案並全部通過，才能把這個 build 的上限調到 XSim 實際涵蓋的值（`veto_gate.confirm()`）；**超過 4,069 ps（一個 RF 週期），不論 XSim 結果一律 FAIL**；量測不完整也 FAIL。
+- 文件變更等 `_003` 結果出來後一起 commit。關卡順序：timing、veto、CDC、readback、ps_qual_release，不自動升格。
+- `rtl_rebuild_a_003`：WNS +0.003、違例 0、veto 3,912 ps PASS。關卡 3 項待決定：新的 CDC-12（sticky_faults_reg[4] → pfs_release_to_dac CLR）是否比照第 2／3 列 waive；readback 判定改成「列數相同、worst slack 不變差、BRAM66／ADC PIP／bank 相同」；watchdog_windows 改和 5f290515 比較（需要唯讀開 5f290515，可以和 a03／b02 那次合併）。
+- 關卡三項依使用者決定處理完成：新的 CDC-12 確認是第 2 列換了代表來源，比照第 2／3 列加上 waiver（`rebuild_a_cdc_waivers.xdc`）；readback 改用新條件；watchdog_windows 改以 5f290515 為基準（`rtl_rebuild_004_wd_windows_001`）。`rtl_rebuild_a_003_gates_002` 9 項全部 PASS（2026-11-25）。未升格，升格建議待使用者確認。
