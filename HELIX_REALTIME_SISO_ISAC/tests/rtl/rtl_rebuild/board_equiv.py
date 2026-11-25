@@ -123,6 +123,37 @@ def util_numbers(p):
     return rows
 
 
+def child_dir(inst):
+    return ROOT / re.sub(r'[^A-Za-z0-9_]+', '_', inst.replace('design_1_i/', ''))
+
+
+def verdict(inst):
+    """EQUIVALENT (attempt or recompare), ACCEPTED_EQUIVALENT (user acceptance record), else latest status."""
+    d = child_dir(inst)
+    res = sorted(list(d.glob('attempt_*/RESULT.json')) + list(d.glob('attempt_*/recompare_[0-9][0-9][0-9]/RESULT.json')))
+    for r in res:
+        if json.loads(r.read_text()).get('status') == 'EQUIVALENT':
+            return 'EQUIVALENT', r
+    for a in sorted(d.glob('attempt_*/ACCEPTANCE_[0-9][0-9][0-9].json')):
+        if json.loads(a.read_text()).get('decision') == 'ACCEPTED_EQUIVALENT':
+            return 'ACCEPTED_EQUIVALENT', a
+    return (json.loads(res[-1].read_text()).get('status') if res else None), (res[-1] if res else None)
+
+
+def dependency_product(dep):
+    """The dependency child's DCP replayed from board/ only; it must be EQUIVALENT."""
+    v, r = verdict(dep['child'])
+    if v != 'EQUIVALENT':
+        raise RuntimeError(f"dependency {dep['child']} is {v}, not EQUIVALENT")
+    rec = json.loads(r.read_text())
+    if 'replayed_child' not in rec:   # a recompare result: take the attempt's replay
+        rec = json.loads((r.parent.parent / 'RESULT.json').read_text())
+    path = Path(rec['replayed_child']['path'])
+    if sha256(path) != rec['replayed_child']['sha256']:
+        raise RuntimeError(f'dependency replay changed: {path}')
+    return path, rec['replayed_child']['sha256']
+
+
 STOP = __import__('threading').Event()   # set on the first non-EQUIVALENT child; checked before any start
 
 
@@ -148,6 +179,14 @@ def run_child(inst, rc, rows, orig_dcp):
                 shutil.copyfile(SUB / r['board'], dst)
             if sha256(dst) != r['sha256']:
                 raise RuntimeError(f'mirror copy mismatch {dst}')
+        for dep in rc.get('depends_on', []):
+            src, h = dependency_product(dep)
+            dst = mirror_path(mroot, dep['product']); dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            if sha256(dst) != h:
+                raise RuntimeError(f'dependency copy mismatch {dst}')
+            rec.setdefault('dependencies', []).append(dict(child=dep['child'], product=dep['product'], replayed_from=desc(src),
+                                                           reference_sha256=dep['reference_sha256']))
         cwd = mirror_path(mroot, rc['cwd']); cwd.mkdir(parents=True, exist_ok=True)
         stext = Path(rc['script']).read_text(errors='replace')
         for blk in re.findall(r'ip_repo_paths\s+\{([^}]*)\}|ip_repo_paths\s+(\S+)', stext):
@@ -250,10 +289,13 @@ def main():
     prov = {r['instance']: r for r in json.loads(PROV.read_text())['rows']}
     ROOT.mkdir(exist_ok=True)
     def done(i):
-        d = ROOT / re.sub(r'[^A-Za-z0-9_]+', '_', i.replace('design_1_i/', ''))
-        return any(json.loads(r.read_text()).get('status') == 'EQUIVALENT'
-                   for r in list(d.glob('attempt_*/RESULT.json')) + list(d.glob('attempt_*/recompare_[0-9][0-9][0-9]/RESULT.json')))
+        return verdict(i)[0] in ('EQUIVALENT', 'ACCEPTED_EQUIVALENT')
     todo = [(i, rc) for i, rc in sorted(recipes.items()) if (only is None or only in i) and not done(i)]
+    # dependencies first: a child whose depends_on children are not yet done waits for a later run
+    waiting = [i for i, rc in todo if any(not done(d['child']) for d in rc.get('depends_on', []))]
+    if waiting:
+        print('WAITING_FOR_DEPENDENCIES', waiting, flush=True)
+    todo = [(i, rc) for i, rc in todo if i not in waiting]
     results = []
     ex = cf.ThreadPoolExecutor(max_workers=jobs)
     futs = {ex.submit(run_child, i, rc, rows[i], Path(prov[i]['child_dcp']['path'])): i for i, rc in todo}
@@ -275,11 +317,7 @@ def main():
                 g.cancel()
             print('STOP: not starting further children', flush=True)
     ex.shutdown(wait=True)
-    summary = {}
-    for d in sorted(list(ROOT.glob('*/attempt_*/RESULT.json')) + list(ROOT.glob('*/attempt_*/recompare_[0-9][0-9][0-9]/RESULT.json'))):
-        r = json.loads(d.read_text())
-        if summary.get(r['instance']) != 'EQUIVALENT':
-            summary[r['instance']] = r['status']
+    summary = {i: verdict(i)[0] for i in sorted(recipes) if verdict(i)[0] is not None}
     write_json(ROOT / 'SUMMARY.json', dict(generated=now(), board_manifest=desc(BOARD / 'MANIFEST.tsv'), statuses=summary,
                                            counts={s: list(summary.values()).count(s) for s in set(summary.values())}))
     print(json.dumps({s: list(summary.values()).count(s) for s in set(summary.values())}))

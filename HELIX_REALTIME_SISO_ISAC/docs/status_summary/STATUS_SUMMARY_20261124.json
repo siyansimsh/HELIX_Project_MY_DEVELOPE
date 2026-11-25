@@ -1,5 +1,5 @@
 {
- "headline": "現行參考 rtl_rebuild_004 final.dcp（5f29051512e6…）：WNS +0.001 ns，違例 0；套用 21 筆 waiver 後 CDC Critical 只剩第 7 列。等效驗證 25／29 EQUIVALENT；IP cache 與子件相依兩項停下待決定。PFS1 watchdog 96 已確認是佔位值（768 ns），定案改為 12,500,000（W-a），併入合併重建。沒有可開機的 v8 韌體。回退版本為 20656f34…。 Stage 0 預計 11/30（一）晚上進行，合併重建目標在 11/27（五）前完成。",
+ "headline": "現行參考 rtl_rebuild_004 final.dcp（5f29051512e6…）：WNS +0.001 ns，違例 0；套用 21 筆 waiver 後 CDC Critical 只剩第 7 列。29 個自家子 DCP 已能只靠 git 重現（28＋1 接受）；重建 A 等待 F2。PFS1 watchdog 96 已確認是佔位值（768 ns），定案改為 12,500,000（W-a），併入重建 A。沒有可開機的 v8 韌體。回退版本為 20656f34…。Stage 0 預計 11/30（一）晚上進行，重建 A 目標在 11/27（五）晚上前完成，11/29（日）20:00 凍結 lab 產物。",
  "accepted_gates": [
   "獨立版 975 完整繞線，43,891 條網路，setup／hold／pulse 違例為 0，最差 setup／hold +0.009／+0.010 ns。",
   "SD-FEC checkout 與 P3 唯讀查詢已成功。已核對 TX／RX、config clock/reset 及部分 MAC 接點。",
@@ -12,7 +12,7 @@
  ],
  "blockers": [
   "CDC Critical 只剩第 7 列（SID1 packetizer legacy 觸發，觸發錐兩個暫存器起點）；RTL 方案已提出、未套用，排在原始碼納入 git 之後與 veto 約束合併重建。",
-  "29 個自家子 DCP 只靠 git 重現的等效驗證：25 個 EQUIVALENT（含加密 IP 的連線比對）。helix_tx_native_lifetime_0 只有名稱不同，原因是參考子 DCP 來自 IP cache；helix_tx_owner_0 需要子 IP converter 的 DCP（子件之間的相依）；ups_cfg_guard、udp_stack 沒有執行。依規則停下，待使用者決定。",
+  "重建 A（W-a＋S0-1 F2＋veto B）等待韌體對話交付 F2（預計 11/26 中午前）；PFS startup／raw lifetime 的既有回歸測的是 shared_s02 之前的候選版本，要確認 F2 的 XSim 是否以 final.dcp 的 PFS1 為對象。29 個自家子 DCP 已能只靠 git 重現（28 EQUIVALENT＋1 使用者接受）。",
   "rxoutclk_out[0] 與 txoutclk_out[0] 被當成相關時脈計時但無共同節點（methodology TIMING-7），跨越路徑的裕量無物理意義；需 set_clock_groups 與第 15 列 false_path 方案。",
   "沒有可開機的 v8 韌體：現有的只是 AArch64 部分連結物件（ld -r），缺平台 bring-up 層、config_009 租約實作與 25 ms 實測，以及和 final.dcp 對應的 XSA／BSP／BOOT；韌體原始碼大多不在 git（FIRMWARE_GAP_AUDIT_001.md）。P3 MAC 握手、BOOT 與 BD↔P3 完整等價仍待證。",
   "新參考版本尚未產生 bitstream／BOOT；上板、部署、接線及新 RF 須當次授權，所有 timing 證據都是 DCP／XSim 層級。"

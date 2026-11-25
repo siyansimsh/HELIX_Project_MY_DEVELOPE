@@ -4,13 +4,16 @@
 #     (objects only; nothing is applied), and the paths each one covers with their clocks
 #  c. TIMING-2/4: the MTS clk_wiz clk_in1 primary clock vs pl_clk_122m88
 # Phase 1 probes each command form once (required ones stop the batch on ERR); phase 2 runs the batch.
-lassign $argv dcp waiver7 waivers20 effective
+lassign $argv dcp waiver7 waivers20 effective only
+# only: optional comma list of batch step ids (e.g. a03,b02); empty runs the whole batch (survey_002, 2026-11-25)
+set ::only [split $only ,]
 set_param general.maxThreads 4
 open_checkpoint $dcp
 set log [open STEPS.tsv w]
 puts $log "phase\tid\tstatus\tdetail"
 proc step {phase id script} {
     global log
+    if {$phase eq "batch" && [llength $::only] && $id ni $::only} {return 0}
     set rc [catch {uplevel #0 $script} msg]
     regsub -all {[\t\n]} [string range $msg 0 300] { } msg
     puts $log "$phase\t$id\t[expr {$rc ? "ERR" : "OK"}]\t$msg"; flush $log
@@ -28,16 +31,16 @@ proc path_rows {f tag paths} {
         set ep [get_property ENDPOINT_PIN $p]
         set ec [get_cells -quiet -of_objects [get_pins -quiet $ep]]
         set nxt {}
-        if {[llength $ec] && [get_property -quiet IS_SEQUENTIAL $ec]} {
+        if {[llength $ec] == 1 && [get_property -quiet IS_SEQUENTIAL $ec] eq "1"} {
             # second stage: a register on the same clock with ASYNC_REG fed directly by Q
             foreach l [get_pins -quiet -leaf -filter {DIRECTION == IN} -of_objects [get_nets -quiet -of_objects [get_pins -quiet -of_objects $ec -filter {REF_PIN_NAME == Q}]]] {
                 set lc [get_cells -of_objects $l]
-                if {[get_property -quiet ASYNC_REG $lc]} {lappend nxt $lc}
+                if {[get_property -quiet ASYNC_REG $lc] eq "1"} {lappend nxt $lc}
             }
         }
         emit $f $tag [get_property STARTPOINT_PIN $p] $ep [get_property STARTPOINT_CLOCK $p] [get_property ENDPOINT_CLOCK $p] \
             [get_property SLACK $p] [get_property DATAPATH_DELAY $p] [get_property -quiet EXCEPTION $p] \
-            [expr {[llength $ec] ? [get_property REF_NAME $ec] : {}}] [expr {[llength $ec] ? [get_property -quiet ASYNC_REG $ec] : {}}] [llength $nxt]
+            [expr {[llength $ec] == 1 ? [get_property REF_NAME $ec] : {}}] [expr {[llength $ec] == 1 ? [get_property -quiet ASYNC_REG $ec] : {}}] [llength $nxt]
     }
 }
 # Exception recorder: parse the options of one exception command and evaluate its objects only.
@@ -71,7 +74,7 @@ proc rec_exc {cmd args} {
         dict set eps [get_property ENDPOINT_PIN $p] 1
         set sc [get_property STARTPOINT_CLOCK $p]; set ec [get_property ENDPOINT_CLOCK $p]
         dict incr pairs "$sc>$ec"
-        if {$sc ne "" && $sc eq $ec} {incr same; set d [get_property DATAPATH_DELAY $p]; if {$d > $maxdp} {set maxdp $d}}
+        if {$sc ne "" && $sc eq $ec} {incr same; set d [get_property DATAPATH_DELAY $p]; if {$d ne "" && $d > $maxdp} {set maxdp $d}}
         set s [get_property SLACK $p]
         if {$s ne "" && ($worst eq "" || $s < $worst)} {set worst $s}
     }
@@ -89,7 +92,7 @@ incr bad [step probe p01 {llength [list [clk1 $rx] [clk1 $tx] [clk1 pl_clk_122m8
 incr bad [step probe p02 {get_clocks -of_objects [get_pins $mts/clk_in1]}]
 incr bad [step probe p03 {llength [get_timing_paths -quiet -from [clk1 $rx] -to [clk1 $tx] -max_paths 5 -nworst 1]}]
 incr bad [step probe p04 {llength [get_timing_paths -quiet -from [clk1 $rx] -to [clk1 $tx] -max_paths 5 -nworst 1 -user_ignored]}]
-incr bad [step probe p05 {set f [open PROBE_PATHS.tsv w]; path_rows $f probe [get_timing_paths -quiet -from [clk1 $tx] -to [clk1 $rx] -max_paths 3 -nworst 1]; close $f}]
+incr bad [step probe p05 {set f [open PROBE_PATHS.tsv w]; path_rows $f probe [get_timing_paths -quiet -from [clk1 $tx] -to [clk1 $rx] -max_paths 50 -nworst 1]; path_rows $f probe_ign [get_timing_paths -quiet -from [clk1 $rx] -to [clk1 $tx] -max_paths 50 -nworst 1 -user_ignored]; close $f}]
 incr bad [step probe p06 {report_clock_interaction -delay_type min_max -file PROBE_CLKINT.rpt}]
 incr bad [step probe p07 {report_clocks -file PROBE_CLOCKS.rpt}]
 incr bad [step probe p08 {llength [all_registers -clock [clk1 pl_clk_122m88]]}]

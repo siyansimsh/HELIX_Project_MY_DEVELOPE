@@ -182,7 +182,8 @@ def plan_child(inst, rc):
         else:
             items.append(('other', q, f'bd/other/{name}/{q.name}'))
     for rel in rc['rel']:
-        if not re.search(r'(^|[\s/\[{])' + re.escape(rel) + r'(\s|$|\]|\})', script.read_text(errors='replace'), re.M):
+        if not re.search(r'(^|[\s/\[{])' + re.escape(rel) + r'(\s|$|\]|\}|/)'   # '/' added 2026-11-25: overlay/$name
+           , script.read_text(errors='replace'), re.M):
             continue   # not read by this script
         q = cwd / rel
         if q.is_file():

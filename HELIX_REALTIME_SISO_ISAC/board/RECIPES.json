@@ -313,7 +313,15 @@
   "rel": [
    "dont_touch.xdc"
   ],
-  "child_sha": "cd3c002d556b241676037c38a1e647160dc71f6ad3461b21456ffe5ba1d18ccf"
+  "child_sha": "cd3c002d556b241676037c38a1e647160dc71f6ad3461b21456ffe5ba1d18ccf",
+  "depends_on": [
+   {
+    "child": "design_1_i/tx_blocks/helix_tx_owner_0/inst/owner/owner/profile/converter",
+    "product": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_control_integration_native_001/work/source/CLOCK_IP/helix_fft_cfg_cc/helix_fft_cfg_cc.dcp",
+    "reference_sha256": "a359c3b631e973e874d4c2fbe32e9bd7b4725489163762e7dd5b206298b36dcb",
+    "note": "native_read.tcl read_ip helix_fft_cfg_cc.xci needs this OOC product; it is the converter child DCP (same SHA as the one linked into final.dcp). Replays use the converter DCP replayed from board/ only (must be EQUIVALENT first). Added 2026-11-25."
+   }
+  ]
  },
  "design_1_i/tx_blocks/helix_tx_owner_0/inst/owner/owner/profile/converter": {
   "kind": "ip_run",

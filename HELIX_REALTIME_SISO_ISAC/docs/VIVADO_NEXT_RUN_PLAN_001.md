@@ -205,3 +205,7 @@ PFS1 OOC 兩份（未修改版與修改版）約 5 分鐘；wrapper 重新產生
 - Stage 0 用的是舊 app。它不會武裝 watchdog（ARM 一直是 0），所以 **W-a 不會改變 Stage 0 看到的行為**；第 7 列的修正也不在 Stage 0 的驗證範圍內。
 - 重建版對 Stage 0 真正有差的，只有 **S0-1 的 PL 端修正**，而且前提是它被併入並通過 XSim。如果 S0-1 沒有併入，重建版和現有 Stage 0 BOOT 在 S0-1 上的風險相同，兩者都可能需要選項 C 的 FSBL 備案。
 - 因此 11/26 中午 S0-1 的決定，就決定了「等重建版」是否值得。不併入 S0-1 的話，Stage 0 用現有 BOOT 並準備好選項 C，風險較低。
+
+## 已拆成重建 A／B（2026-11-25）
+
+> 本檔「第 7 列 RTL 修正＋veto 約束的合併重建」「合併重建追加：W-a」「合併重建預留：S0-1」「時程」各節，已被 [VIVADO_REBUILD_A_PLAN_001.md](VIVADO_REBUILD_A_PLAN_001.md)（W-a＋S0-1 F2＋veto B，11/27 前完成）與 [VIVADO_REBUILD_B_PLAN_001.md](VIVADO_REBUILD_B_PLAN_001.md)（第 7 列、TIMING-7、第 15 列、GPIO，回 lab 之後）取代。上面的原文保留，但不再作為執行依據。日期也更正：11/27 是星期五，11/28（六）為緩衝，11/29（日）20:00 凍結 lab 產物。

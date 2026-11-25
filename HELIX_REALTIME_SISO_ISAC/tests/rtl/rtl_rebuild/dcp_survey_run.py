@@ -19,7 +19,10 @@ FINAL = IMPL / 'final.dcp'
 EFFECTIVE = IMPL / 'EFFECTIVE.xdc'
 WAIVER = HERE.parent / 'cdc_reset_closure/cdc7_waiver.xdc'
 WAIVERS20 = HERE.parent / 'cdc_reset_closure/cdc_critical_waivers.xdc'
-ROOT = RESULTS / 'ps_board_113_integrated_rtl_rebuild_004_dcp_survey_001'
+import sys
+NN = sys.argv[sys.argv.index('--nn') + 1] if '--nn' in sys.argv else '001'
+ONLY = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else ''
+ROOT = RESULTS / f'ps_board_113_integrated_rtl_rebuild_004_dcp_survey_{NN}'
 EQUIV = RESULTS / 'ps_board_113_integrated_board_equiv_001/SUMMARY.json'
 
 
@@ -30,7 +33,7 @@ def main():
     checks['board_equiv_counts'] = eq['counts']
     ok = (not checks['other_tool_processes'] and checks['mem_available_gib'] > 20 and not ROOT.exists()
           and checks['reference_sha256'] == rb.closure.REF_SHA and checks['resume_check'] == 'CONSISTENT'
-          and eq['counts'] == {'EQUIVALENT': 29})
+          and set(eq['counts']) <= {'EQUIVALENT', 'ACCEPTED_EQUIVALENT'} and sum(eq['counts'].values()) == 29)
     if not ok:
         print(json.dumps(checks, indent=1)); raise SystemExit('PRECHECK_FAILED: not starting Vivado')
     pre = {'ref': rb.tree_sha(rb.REFDIR), 'impl': rb.tree_sha(IMPL)}
@@ -45,7 +48,7 @@ def main():
         receipt['inputs'] = dict(cdc7=desc(WAIVER), critical20=desc(WAIVERS20), effective=desc(w / 'EFFECTIVE.xdc'),
                                  script=desc(w / 'dcp_survey.tcl'), board_equiv=desc(EQUIV))
         rb.vivado(ROOT, 'dcp_survey', 'dcp_survey.tcl', w, 4 * 3600,
-                  (str(FINAL), str(WAIVER), str(WAIVERS20), str(w / 'EFFECTIVE.xdc')), 'PASS_DCP_SURVEY', receipt)
+                  (str(FINAL), str(WAIVER), str(WAIVERS20), str(w / 'EFFECTIVE.xdc'), ONLY), 'PASS_DCP_SURVEY', receipt)
         steps = [l.split('\t') for l in (w / 'STEPS.tsv').read_text().splitlines()[1:]]
         receipt['tcl_steps'] = [dict(phase=s[0], id=s[1], status=s[2], detail=s[3] if len(s) > 3 else '') for s in steps]
         bad = [s for s in steps if s[2] != 'OK' and not (s[0] == 'probe' and s[1].startswith('o'))]

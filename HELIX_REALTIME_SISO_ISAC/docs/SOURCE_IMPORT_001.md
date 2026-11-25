@@ -137,3 +137,11 @@ board/ 放的是建置 final.dcp 實際使用的版本。完整逐檔 diff 見 [
 - 沒有執行：helix_ups_cfg_guard、udp_stack_0。
 - 統計：29 個中 25 個 EQUIVALENT、1 個 MISMATCH（IP cache）、1 個 FAILED（相依）、2 個沒有執行。
 - 工具修正（沒有重跑任何子件）：(1) 摘要的 glob 把 recompare 的步驟目錄也當成結果，造成 KeyError，已改成只認 `recompare_NNN/`，並重新產生 SUMMARY。(2) 停止規則有競態：converter 在停止的同一秒啟動，因為 thread pool 在主執行緒取消之前就拿了下一個工作。已改成 worker 在回傳前設定停止旗標，每個子件啟動前都先檢查。
+
+#### 完成（2026-11-25）
+
+- 使用者決定：helix_tx_native_lifetime_0 接受為相同，接受紀錄寫在 `tx_blocks_helix_tx_native_lifetime_0/attempt_001/ACCEPTANCE_001.json`，原本的 MISMATCH 收據保留；helix_tx_owner_0 依相依順序重跑。
+- `board/RECIPES.json`：tx_owner 加上 `depends_on`（converter 子件，產物 `CLOCK_IP/helix_fft_cfg_cc/helix_fft_cfg_cc.dcp`；它和 final.dcp 連結的 converter 子件是同一份檔，SHA a359c3b6…）。board_equiv 會先確認相依子件已經 EQUIVALENT，再把那份只靠 board/ 重跑出來的 DCP 複製到鏡像樹的原路徑並核對 SHA；相依還沒完成的子件會延後執行。
+- tx_owner（attempt_002）EQUIVALENT，helix_ups_cfg_guard EQUIVALENT。
+- udp_stack_0：第 1 次失敗。原因是匯入工具判斷腳本有沒有讀 rel 輸入時，不接受後面接 `/` 的寫法（`overlay/$name`），所以 `overlay/` 的兩個檔沒有收進來。修正後只多補這 2 個檔（`board/bd/cwd/udp_stack_0/overlay/`，dry-run 確認沒有影響其他子件），第 2 次 EQUIVALENT。
+- **結果：29 個子件中 28 個 EQUIVALENT、1 個 ACCEPTED_EQUIVALENT。** 建置 final.dcp 的 29 個自家子 DCP，都能只靠 git（board/，加上 Vivado 2022.2 安裝目錄裡的 235 個函式庫檔）重現。

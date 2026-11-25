@@ -64,3 +64,7 @@
 - 2026-11-25：S0-1（FSBL 的 PL reset 脈衝可能讓 PFS1 記下黏滯的 warm reset 與 F_PS_RESET，推論）列入 unresolved，並在合併重建計畫預留一節 PL 端修正。韌體對話以 XSim 確認後，由使用者決定是否併入。WATCHDOG_TIMEOUT_REVIEW_001.md 原文保留，另加更正註記。
 - 2026-11-25：watchdog 定案採 W-a（12,500,000 cycles，約 100 ms）。理由：指導老師沒有規定 RF 停止時間的規格；W-a 不必改軟體的週期設定，心跳最壞間隔約 61 ms，在 2/3 門檻（約 66.7 ms）之內。
 - 2026-11-25：Stage 0 預計 2026-11-30（一）晚上在 lab 進行。目標是在 11/27（五）前完成合併重建，Stage 0 改用重建後的 bitstream；趕不上就用現有的 Stage 0 BOOT（`results/stage0_bitstream_001/boot/BOOT.bin`，來自 5f290515），必要時再加上韌體對話提出的選項 C（FSBL 備案）。使用者原文寫「11/28（五）」，但 2026-11-28 是星期六，在使用者確認前先以 11/27（五）排程。
+- 2026-11-25：helix_tx_native_lifetime_0 接受為相同（使用者決定）。理由：參考子 DCP 來自 IP cache（fft_native_lifetime 的已綜合網表，同一個 module_ref、參數相同），重跑的結果在 utilization、cell、net、連線上都相同，funcsim 只差名稱。接受紀錄另存，原 MISMATCH 收據不改。
+- 2026-11-25：子件之間的相依記錄在 RECIPES.json 的 `depends_on`；相依產物一律使用只靠 board/ 重跑、而且已經 EQUIVALENT 的 DCP，不使用 results/ 裡的原檔。理由：整條鏈都只依賴 git。
+- 2026-11-25：合併重建拆成重建 A（W-a＋S0-1 F2＋veto B，11/27 晚上前完成）與重建 B（第 7 列、TIMING-7、第 15 列、GPIO，回 lab 之後）。理由：WNS 只有 +0.001 ns，而且對 Stage 0 有影響的只有 S0-1。重建 A 有條件預先授權（條件見 VIVADO_REBUILD_A_PLAN_001.md），不自動升格。日期以 11/27（五）完成、11/28（六）緩衝、11/29（日）20:00 凍結 lab 產物為準。
+- 2026-11-25：W-a 的 PFS1 wrapper 改用「兩處文字替換＋diff 只允許這兩行＋網表常數檢查」產生，不再寫「由 Vivado 依 BD 重新產生」。理由：module reference IP 不能脫離 BD 單獨 generate_target，而 board/ 沒有整個 BD 專案。重建 A 的 link 沿用舊的專案複本，所以從新 DCP 匯出的 hwh 可能仍顯示 96；韌體端必須用自己的常數，不能從 hwh 讀這個值。
