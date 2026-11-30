@@ -8,7 +8,8 @@ PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過；CDC 首級與 rese
 現行參考版本（2026-11-25 升格，重建 A：W-a＋S0-1 F2＋veto B）：results/ps_board_113_integrated_rtl_rebuild_a_003/impl/work/final.dcp
 （sha256 c213540ad173…，WNS +0.003 ns、違例 0），凍結清單 docs/REFERENCE_FREEZE_c213540a.md；hwh 可能仍顯示 WATCHDOG 96，實際值以網表為準。
 回退版本：results/ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp（5f29051512e6…）。
-目前主目標：Stage 0b 匯出與 lab（11/30，韌體對話負責匯出 bitstream／BOOT）；之後是重建 B（docs/VIVADO_REBUILD_B_PLAN_001.md）。
+目前主目標：11/30 lab 已完成（docs/LAB_20261130_SUMMARY.md；原卡已還原）。下一步依該總結的待辦進行，優先處理
+(a) NET1／LWE 整合進 app 與 (d) 上板前的 HW/SW 契約核對清單；重建 B（docs/VIVADO_REBUILD_B_PLAN_001.md）照原計畫排在之後。
 
 ## 新對話先讀（依序）
 1. docs/CURRENT_STATUS.md：精簡狀態、前五 blockers、下一個安全動作
@@ -57,11 +58,11 @@ repo 根目錄其他資料夾（HELIX、HELIX_2022_license_run*、fpga、arm_bar
 - 啟動 Vivado／XSim 前，先用 ps 確認有沒有其他人的 Vivado 在跑，並把結果告訴使用者；
   遇到 license 錯誤歸類為 BLOCKED，不重試、不改 license 設定。
 - 板卡專網 enp2s0（主機 192.168.5.1、板卡 192.168.5.128）平常是 NO-CARRIER，只有使用者在 lab 開板時才會連線。
-  本子專案尚未做過任何上板驗證。
+  本子專案第一次上板是 2026-11-30（docs/LAB_20261130_SUMMARY.md）；上板前先核對該總結列出的三個 HW/SW 契約缺口。
 
 ## 已知問題
 - state/CHECKPOINT.json 的 status_summary 只能用 `helix-isac checkpoint --status-summary <JSON>` 更新（2026-11-24 新增），
-  不手動修改；目前內容來源為 docs/status_summary/STATUS_SUMMARY_20261124.json。timing 細節以 docs/RX_BOARD_TIMING_REVIEW.md
+  不手動修改；目前內容來源為 docs/status_summary/STATUS_SUMMARY_20261130_LAB.json。timing 細節以 docs/RX_BOARD_TIMING_REVIEW.md
   文末「RTL 完整重建（rtl_rebuild_004）」與「升格紀錄」為準。
 - Host 測試（scripts/test）目前只有 test_runner 2 項失敗：歷史 gate 釘選的是更早的 cli.py SHA，屬既有問題，列在 unresolved。
 - results/（約 1 TB）與 state/generations/（約 19 GB）被 .gitignore 排除、沒有 git 備份，由使用者自行備份，不要動。

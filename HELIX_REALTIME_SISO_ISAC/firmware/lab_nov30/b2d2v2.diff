@@ -1,0 +1,179 @@
+diff -uN --strip-trailing-cr ../b2/src/main.c src/main.c
+--- ../b2/src/main.c	2026-07-04 08:49:46.000000000 +0800
++++ src/main.c	2026-11-30 21:20:27.550467981 +0800
+@@ -11,6 +11,7 @@
+ #include "udp_driver.h"
+ #include "tools.h"
+ #include "tx_dma_driver.h"
++#include "pfs1_cp.h"
+ 
+ #define DEBUG
+ 
+@@ -24,16 +25,20 @@
+ {
+ 	int status;
+ 
++	pfs1_cp("pre_LMK");
+ 	clockCFG_init(LMK_122_88MHZ);
++	pfs1_cp("post_LMK");
+ 	//clockCFG_init(LMK_110MHZ);
+ 
+ 	status = RFDC_driver_init();
++	pfs1_cp("post_RFDC");
+ 	if (status) {
+ 		printf("ERROR: Failed to run RFDC Driver initialization\n");
+ 		return XST_FAILURE;
+ 	}
+ 
+ 	status = conv_init();
++	pfs1_cp("post_conv");
+ 	if (status) {
+ 		printf("ERROR: Failed to run converters initialization\n");
+ 		return XST_FAILURE;
+@@ -46,18 +51,21 @@
+ 	}
+ 
+ 	status = config_gpio();
++	pfs1_cp("post_gpio");
+ 	if (status) {
+ 		printf("ERROR: Failed to run GPIO initialization\n");
+ 		return XST_FAILURE;
+ 	}
+ 
+ 	status = SdFs_init();
++	pfs1_cp("post_SD");
+ 	if (status) {
+ 		printf("ERROR: Failed to run SdFs initialization\n");
+ 		return XST_FAILURE;
+ 	}
+ 
+ 	status = DMA_TX_driver_init();
++	pfs1_cp("post_DMATX");
+ 	if (status) {
+ 		printf("ERROR: Failed to run DMA DAC initialization\n");
+ 		return XST_FAILURE;
+@@ -65,18 +73,21 @@
+ 
+ 
+ 	status = UDP10G_init();
++	pfs1_cp("post_UDP");
+ 	if (status) {
+ 		printf("ERROR: Failed to run UDP server initialization\n");
+ 		return XST_FAILURE;
+ 	}
+ 
+ 	status = tx_xbar_init();
++	pfs1_cp("post_txxbar");
+ 	if (status) {
+ 		printf("ERROR: Failed to run tx xbar\n");
+ 		return XST_FAILURE;
+ 	}
+ 
+ 	status = rx_xbar_init();
++	pfs1_cp("post_rxxbar");
+ 	if (status) {
+ 		printf("ERROR: Failed to run rx xbar\n");
+ 		return XST_FAILURE;
+@@ -100,6 +111,7 @@
+ {
+ 	//initialize modules (DMA, UDP, RF-IP...)
+     init_drivers();
++    pfs1_cp("init_done");
+ 
+     //create UDP clien task
+     create_udp_task();
+@@ -111,6 +123,7 @@
+ 
+ int main()
+ {
++	pfs1_cp("main");
+ 
+ 	xTaskCreate(main_thread,"main_thread",1024 , NULL,
+ 			2,
+diff -uN --strip-trailing-cr ../b2/src/pfs1_cp.c src/pfs1_cp.c
+--- ../b2/src/pfs1_cp.c	1970-01-01 08:00:00.000000000 +0800
++++ src/pfs1_cp.c	2026-11-30 21:24:04.921582268 +0800
+@@ -0,0 +1,72 @@
++/*
++ * B2d2 diagnostic (operator-authorized lab diagnostic, 2026-11-30): read-only checkpoint dump.
++ * Each call reads, in this order, and prints one UART line:
++ *   PFS1 CSR 0xB0030008 status, 0xB003000C local_faults, 0xB0030200 startup
++ *     (kit whitelist; no read side effect in platform_status_csr_emio_feedback_candidate_002.sv)
++ *   FPD_SLCR ERR_ATB_ISR 0xFD616000 (sticky, cleared only by writing 1; read has no effect)
++ *   GPIO DATA_4_RO 0xFF0A0070, DATA_5_RO 0xFF0A0074 (type ro, "Input Data (GPIO Bank4/5, EMIO)")
++ *   GPIO DATA_4 0xFF0A0050, DATA_5 0xFF0A0054 (rw storage, "Output Data (GPIO Bank4/5, EMIO)")
++ *   GPIO OEN_4 0xFF0A0308, OEN_5 0xFF0A0348 (rw storage, "Output enable (GPIO Bank4/5, EMIO)")
++ *     EMIO 63 = bank4 bit31, EMIO 64 = bank5 bit0 (PFS1 OWNER_FAULT_EMIO 63, PROVIDER_EMIO 64)
++ * When status bit2 (captured) is first seen as 1, the snapshot bank 0x100..0x134 is read and
++ * printed once (reading it before capture would set a sticky CSR error, so it is never done).
++ * The first checkpoint at which startup bit4 is 1 is remembered and printed with every line.
++ * No register is written anywhere in this file.
++ */
++#include <stdio.h>
++#include "xil_types.h"
++#include "xil_io.h"
++#include "pfs1_cp.h"
++
++#define PFS1_CSR_BASE        0xB0030000U
++#define PFS1_STATUS_CAPTURED 0x4U
++#define PFS1_STARTUP_FAULT   0x10U
++#define PFS1_NBANK           14            /* 0x100 .. 0x134 */
++#define FPD_SLCR_ERR_ATB_ISR 0xFD616000U
++#define GPIO_DATA_4_RO       0xFF0A0070U
++#define GPIO_DATA_5_RO       0xFF0A0074U
++#define GPIO_DATA_4          0xFF0A0050U
++#define GPIO_DATA_5          0xFF0A0054U
++#define GPIO_OEN_4           0xFF0A0308U
++#define GPIO_OEN_5           0xFF0A0348U
++
++static u32 cp_index = 0;
++static int bank_printed = 0;
++static const char *first_fault_cp = "none";
++
++void pfs1_cp(const char *name)
++{
++	u32 st, flt, su, atb, d4ro, d5ro, d4, d5, oen4, oen5;
++	int i;
++
++	st   = Xil_In32(PFS1_CSR_BASE + 0x008U);
++	flt  = Xil_In32(PFS1_CSR_BASE + 0x00CU);
++	su   = Xil_In32(PFS1_CSR_BASE + 0x200U);
++	atb  = Xil_In32(FPD_SLCR_ERR_ATB_ISR);
++	d4ro = Xil_In32(GPIO_DATA_4_RO);
++	d5ro = Xil_In32(GPIO_DATA_5_RO);
++	d4   = Xil_In32(GPIO_DATA_4);
++	d5   = Xil_In32(GPIO_DATA_5);
++	oen4 = Xil_In32(GPIO_OEN_4);
++	oen5 = Xil_In32(GPIO_OEN_5);
++
++	if ((su & PFS1_STARTUP_FAULT) && first_fault_cp[0] == 'n' && first_fault_cp[1] == 'o')
++		first_fault_cp = name;
++
++	printf("PFS1C %lu %s st=%08lx flt=%08lx su=%08lx atb=%08lx d4ro=%08lx d5ro=%08lx d4=%08lx d5=%08lx oen4=%08lx oen5=%08lx first_su4=%s\r\n",
++		(unsigned long)cp_index, name, (unsigned long)st, (unsigned long)flt,
++		(unsigned long)su, (unsigned long)atb, (unsigned long)d4ro,
++		(unsigned long)d5ro, (unsigned long)d4, (unsigned long)d5,
++		(unsigned long)oen4, (unsigned long)oen5, first_fault_cp);
++
++	/* captured never returns to 0; read the bank only after it was read as 1. */
++	if ((st & PFS1_STATUS_CAPTURED) && !bank_printed) {
++		bank_printed = 1;
++		printf("PFS1C bank at %s:", name);
++		for (i = 0; i < PFS1_NBANK; i++)
++			printf(" %03lx=%08lx", (unsigned long)(0x100U + 4U * (u32)i),
++				(unsigned long)Xil_In32(PFS1_CSR_BASE + 0x100U + 4U * (u32)i));
++		printf("\r\n");
++	}
++	cp_index++;
++}
+diff -uN --strip-trailing-cr ../b2/src/pfs1_cp.h src/pfs1_cp.h
+--- ../b2/src/pfs1_cp.h	1970-01-01 08:00:00.000000000 +0800
++++ src/pfs1_cp.h	2026-11-30 21:20:12.921619321 +0800
+@@ -0,0 +1,7 @@
++#ifndef __PFS1_CP_H_
++#define __PFS1_CP_H_
++
++/* B2d2: read-only boot checkpoint dump on UART. Nothing is ever written. */
++void pfs1_cp(const char *name);
++
++#endif

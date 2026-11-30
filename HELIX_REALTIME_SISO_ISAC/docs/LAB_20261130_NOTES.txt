@@ -1,0 +1,463 @@
+# nov30_physical_Jr85Dj2x NOTES（2026-11-30，時間為 Host 本地 +0800）
+# 19:48 以前的項目由操作者口述，Claude Code 轉錄；未由本目錄的檔案直接佐證者標「口述」。
+
+## 共用者同意與資源（第 0 段）
+- 19:24 口述：共用者 m114064552 口頭同意今晚不用板。預定結束時間：（待填）
+- 口述：其 PID 4183664 tools/run_rf_sense.py 仍持有 UDP socket 192.168.5.1:41900→192.168.5.128:6002（未關）；
+  19:48 ss 仍見 ESTAB（udp_ports.txt）。操作者另開 tcpdump（PID 2564919，19:41:37 起）監看 src port 41900，口述目前 0 封包。不碰其程序。
+- 19:48 快照（shared_processes.txt／board_tools.txt）：m114064552 有 Vivado GUI（PID 1680179，執行約 1 天 20 小時）與 xsimk 2422960；
+  全機無 hw_server、無 XSCT、無 rec.py；UDP 10000–10002 無人使用。Vivado 未見連板跡象（無 hw_server），記錄備查。
+- RF：口述 ADC／DAC 埠已接衰減器，無天線。
+- 19:48 enp2s0：NO-CARRIER／DOWN（板卡斷電中），MTU 9000，MAC 90:e2:ba:ed:09:e8（addr.txt、interface.txt）。
+
+## SD
+- SD：/dev/sda1，vfat，UUID 15FA-1B2F，LABEL HELIX_DIREC（口述；19:48 卡在板上，Host lsblk 看不到）。
+- 原卡備份：results/lab_20261130_001/sd_backup_orig（+ .sha256），口述 BACKUP_OK；原 BOOT.bin SHA 867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28。
+- 19:4x 本目錄 sd_backup／SD_BEFORE.sha256 由上述備份複製（cp -a），sha256sum -c 12 項全部 OK（sd_backup_verify.txt）；SD_BEFORE.sha256 與原 .sha256 逐 byte 相同。
+- 19:30 口述：操作者手動把 BOOT-A 寫入 SD，讀回 SHA 14bfee9a…72cba2 相符，已卸載、插回板子。
+  注意：這次寫入不是透過本目錄的 putimage 執行，所以 $L/A/sd_readback.json 不存在；寫入證據只有口述。
+  之後 putimage A B 會先以 images.py A --readback 驗卡上確為 A，可補足這一點。
+
+## A 第一次上電（未記錄 UART）
+- 19:38 口述：第一次上電，未執行 uart_timestamp logger。操作者用 root `screen /dev/ttyUSB1 115200`（PID 2563610，19:38:22 起）觀看，
+  UART 持續洗「DMA error 15」。enp2s0 LOWER_UP、192.168.5.1/24；ping 192.168.5.128 Unreachable；ip neigh FAILED。已斷電。
+- 參考（非判讀）：arm_baremetal_app/udp_dma_driver.c:135/171 在 XAxiDma_SimpleTransfer 失敗時印出 "DMA error %d"；
+  15 = XST_INVALID_PARAM（Vitis 2022.2 xstatus.h），即長度超出 [1:8M] 或未對齊（無 DRE）。BOOT-A 內含同一格式字串。
+- 本次上電不算 A 的正式觀察（沒有 UART 檔、沒有 runp 紀錄）。依 kit A 段「初始化 ERROR／異常即停」，重做 A 時若再出現同樣的洗版，應停止並存證。
+
+## 檢查結果
+- 19:4x kit SHA：KIT.sha256 15 項全部 OK（kit_verify.txt）。
+- 19:48 images.py：A match=true（14bfee9a…）、B match=true（7a840deb…）、A1 match=true（c51b5ad5…）。
+- TTY：/dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0（19:48 時指向 /dev/ttyUSB1）。
+  判斷依據：FT4232 介面 B（if01）即 ZCU208 的 PS UART0；19:38 操作者在 ttyUSB1 看到 app 的 printf 輸出。
+- lab609 不在 dialout 群組，ttyUSB 為 root:dialout 660；依 kit 不改群組或權限。
+
+## A 第二次冷啟（有 UART 記錄，A 的正式觀察）
+- 操作者 19:54 前冷開機（操作者親手）；logger 由操作者以 sudo -u lab609 -g dialout 執行，寫入 A/uart.tsv。19:56 確認舊 root screen（PID 2563610）已不在。
+- UART 在第一行 DMA error 之前的全部內容（wall 時間）：
+  19:54:30.050 Xilinx Zynq MP First Stage Boot Loader
+  19:54:30.066 Release 2022.2   Jul  4 2026  -  17:39:53
+  19:54:32.162 （空行 ×2；約 2.1 s 空檔，推測為 bitstream 載入，但沒有明確的交棒字串）
+  19:54:32.674 Set config from ID on LMK      PassTile 2 is active
+  19:54:32.770  ADC20 Status / DataPathClockStatus - 1 / Tile 0 is active
+  19:54:33.810 error while resetting tile (DAC) 1
+  19:54:33.810 ERROR: Failed to run converters initialization
+  19:54:33.810 DMA error 15（第一次）
+- 核對：FSBL 2022.2 有；bitstream 交棒無明確字串（UNKNOWN）；LMK Pass 有；ADC tile 2 active 有、ADC20 DataPathClockStatus=1；
+  「Tile 0 is active」有，但從上下文看不出是 DAC tile 0；GPIO initialized 無；Address 無；
+  初始化 ERROR 有：「error while resetting tile (DAC) 1」＋「ERROR: Failed to run converters initialization」。
+- DMA error 15（A 的觀察）：19:54:33.810 首次出現，緊接在 converters initialization 失敗之後；截至 19:57:00.859 共 121,015 行，
+  持續 147.0 s，約 823 行/s，已經把 115200 baud 的 UART 塞滿（約 11.5 kB/s）。首次之後沒有任何其他字串。
+  19:38 那次（無記錄）口述的現象相同。
+- 依 A 段「初始化 ERROR、RFdc Init Failure、異常即停」，以及操作者規則 3：**未執行** link_before、A6、A8。
+- 判定：**異常**（初始化失敗），不能記成「與 S0-1 假說一致」，G1 不能寫成通過。
+  S0-1 在這次上電無法評估，因為 app 沒有完成初始化，readReg 路徑的前提不成立。
+
+## A 收尾（約 20:01，操作者已 Ctrl-C logger 並親手斷電；enp2s0 NO-CARRIER）
+- A/link_after.txt：已記錄（RX/TX errors=0）。A/neighbours.txt：空（斷電後鄰居表無 .128）。link_before 未記錄（依規則 3 沒有跑 A6）。
+- uart_review --image A → A/timing.json：verdict MISSING_MARKERS（本來就沒有 GPIO init），附帶 error "not enough values to unpack"。
+  原因：uart.tsv 第 9 行 firmware 自己印了 tab（IsFIFOFlagsEnabled - 3 / IsFIFOFlagsAsserted - 0），以及最後一行是 Ctrl-C 截斷的 [partial]。
+  這是 kit 解析器的限制，原始 TSV 保留不動。uart.tsv 共 249,540 行，sha256 5a47f7fb1a92d8bc…3b1447b。
+
+## 離線唯讀調查（約 20:02–20:10；沒有碰板子、SD、學弟的東西）
+### 0. 更正：失敗的是 DAC tile 0，不是 tile 1
+- arm_baremetal_app/rfdc_driver.c:226 是 printf("error while resetting tile (DAC) %d\n", status)，印的是 XRFdc_Reset 的回傳值，不是 tile 編號。
+  conv_init() 的 DAC 迴圈只跑 i=0：先印「Tile 0 is active」（這就是 DAC tile 0），接著 XRFdc_Reset(DAC, 0) 回傳 1（XRFDC_FAILURE）。
+- Vitis 2022.2 rfdc_v8_1：XRFdc_Reset → RestartIPSM → XRFdc_WaitForRestartClr，會等 tile 走到 state 15，逾時就回傳 FAILURE。
+
+### 1. 歷史
+- 在 repo 與 /home/lab609/HELIX_fw 的 UART／log／campaign 檔（txt/log/tsv/json/md，共 78 個含開機訊息的檔案）中，
+  「resetting tile (DAC)」和「Failed to run converters initialization」在實板 log 裡從未出現過；
+  唯二命中是原始碼摘錄（research/exact4900_runtime_route_check_01/gpio_offline_audit/SOURCE_EXCERPTS.md、一個 upstream commit json）。
+- 對照組：results/p3_mp4_ota_vop425_bootstate_20261113_002（boot_sha256 867e2b05… = 原卡 BOOT）在 11/13 開機時，
+  同樣的「Tile 0 is active」之後正常印出 DAC00 Status（DataPathClockStatus - 1）和 Initializing GPIO Driver。
+  → 本子專案的 bitstream 是第一次上板，所以沒有「以前怎麼解決」可以參考。
+
+### 2. ELF／RFDC SW 與 HW 是否一致
+- BOOT-A（14bfee9a）與 BOOT-B（7a840deb）：FSBL 7e4b7197…、PMUFW c12ef52a…、ELF HELIX_freertos_directrf 75bc63fc… 三者完全相同；
+  只有 bitstream 不同（A = stage0_final_5f290515，B = stage0b_final_c213540a）。
+  這三個檔案也就是原卡 BOOT 867e2b05（P3 parent BOOT_HELIX_P3_GRID_PRELOAD_E81_001）用的那三個檔案；P3 換成新 bitstream，其他不變。
+- BOOT-A1（c51b5ad5）：FSBL／PMUFW 相同，bitstream = B 的 c213540a，app 換成 a1_app.elf da671507…（HELIX_fw/a1_ws/build_stage1_001）。
+  ELF 字串中同樣有 conv_init 的錯誤字串、「Initializing GPIO Driver」、「watchdog owner ready (not armed; use wdArm)」。
+  A1 的 init 順序沒有在原始碼層級核實。
+- RFDC IP 參數（hwh 中 usp_rf_data_converter_0 的 1638 個 PARAMETER）：P3、A、B 三份完全沒有差異。
+  DAC0_Enable=1、DAC_Slice00 true、PLL true、Refclk 245.760、Fs 3.93216 GSPS、Clock_Source 4；DAC1_Enable=0。
+  SW 只碰 DAC tile 0，和 HW 一致；沒有「SW 要 tile 1、HW 沒開」這種情形。A 與 B 的 design_1.hwh 逐 byte 相同（sha256 153c6a0a…）。
+- **唯一相關的差異：RFDC DAC0 的 s0_axis_aresetn 接到哪裡**
+  - P3（正常）：reset_block_rst_ps8_0_96M2/peripheral_aresetn（proc_sys_reset，開機後自動解除）
+  - A/B：tx_blocks_helix_tx_owner_0/dac_axis_resetn（同一個 net 也驅動 OFDM_MOD_0 和 TxUpsampleIFS_5G_IP_0 的 aresetn）
+  - board/rtl/helix_tx_owner_0/tx_dac_emergency_boundary_candidate_002.sv：axis_resetn = rf_dac_clock_valid，
+    只有在 owner_permit && !emergency && run_rf_resetn && raw resets && 無 violation 時才會解除。
+  - owner_permit、run_rf_resetn 來自 helix_pfs1_0；ps_pl_emergency_route_shared_s02.sv:91：
+    owner_permit = gpio_outputs_enabled && watchdog_permit && first_heartbeat_seen
+  - 舊 ELF 的 init_drivers() 順序是 clockCFG_init → RFDC_driver_init → conv_init → config_gpio → … → UDP10G_init。
+    EMIO GPIO 輸出、watchdog 武裝、heartbeat 都要等 conv_init 之後才會發生（舊 ELF 根本不會武裝 watchdog）。
+  - 推論（高信心，但沒有實測 DAC IPSM 狀態暫存器）：開機時 DAC0 的 AXIS reset 被 PFS1 的 owner gate 一直壓住，
+    tile 0 狀態機走不到 15，XRFdc_Reset 逾時失敗，init 中止，所以 GPIO／UDP 都沒有初始化。
+    這同時解釋了 Ethernet 沒有回應（ping Unreachable、neigh FAILED）。ADC tile 2 的 m2_axis_aresetn 仍接 proc_sys_reset，所以 ADC 正常。
+  - 之後的「DMA error 15」= XST_INVALID_PARAM，是 init 失敗後主迴圈對沒有初始化的 DMA 呼叫 SimpleTransfer 造成的連鎖症狀，不是根因。
+  - 注意：hwh 不一定反映最終網表（CLAUDE.md 有提醒 WATCHDOG 參數的情況），但這條連線在 A／B 兩份 hwh 中都存在，RTL 也這樣寫。
+
+### 3. kit 規則
+- COMBINED.md 開頭：「發現……UART 初始化錯誤，停止當前階段，存證後進 R。」
+- G1：「A 已完整觀察，一致或未重現，使用 A 的 UART、兩次無回覆或一次有效回覆與 link 證據。」這次 A 沒有 A6／A8，判定為異常，G1 不成立。
+- G 段：「任一未滿足，執行 R。」→ 依 kit，A 異常之後不能進入 B，應執行 R。
+
+### 4. 結論
+- B 很可能會在同一處失敗：ELF 相同、RFDC 設定相同、s0_axis_aresetn 的 gate 接法相同（hwh 逐 byte 相同），
+  而 F2／veto 的修改沒有改到 owner_permit 的開機條件。A1 用的是同一個 bitstream，只要 app 也是先 conv_init，就會有同樣風險。
+- 即使 S0-1 已經被 F2 修好，這個 owner-gate 死結仍然會讓 B3 拿不到回覆，結果無法用來判讀 S0-1。
+- 建議：(c) 今晚收工、執行 R 還原原卡。真正的修正是設計層級的取捨（ELF 改 init 順序／容忍 DAC reset 失敗，或 HW 讓 RFDC s0_axis_aresetn
+  不經過 owner gate），屬於之後的工作，需要另外決定。
+
+## 操作者決定（20:15:49 前後）：偏離 kit，路線 (1)
+- R 暫停，不還原。卡片插在 Host 上（sda1 UUID 15FA-1B2F，未掛載），卡上 BOOT.bin 仍為 A（未改）。
+- A 段記為「設計死結，無法觀察 S0-1」，跳過；G1 不成立（依 kit 原本應執行 R，這是操作者決定的偏離）。
+- 路線 (1)：修改 ELF（DAC tile 0 reset 失敗改為不致命）→ 打包 BOOT-B2（bitstream B＋同一份 FSBL／PMUFW＋新 ELF）→ 操作者看過 diff 後，才由操作者用 sudo 掛載、寫卡、卸載 → Stage 0b RX。
+- 20:15:49 起：Claude Code 進行步驟 1（追 ELF 來源並重建基準 ELF）。
+
+### 步驟 1（完成於 20:18:54）：ELF 75bc63fc 來源與基準重建
+- 來源：Vitis workspace 封存 /home/lab609/HELIX_fw/archive/HELIX_vitis_directrf_ws_noboot-20260819T214942Z-1-001.zip（sha256 9092f3f3…），
+  已解壓在 /home/lab609/HELIX_fw/directrf_ws_orig（唯讀）。app 原始碼 HELIX_freertos_directrf/src（扣掉 *.before_*，26 檔，SHA 與 A1 的 SOURCES_IMPORT.tsv 一致）。
+  封存內 Debug/HELIX_freertos_directrf.elf 本身的 sha256 就是 75bc63fc…。
+- 建置方式：Vitis 2022.2 aarch64-none-elf-gcc，旗標、include、lib、LIBS 取自封存的 Debug/makefile、src/subdir.mk、objects.mk
+  （-Wall -O0 -g3 -D __BAREMETAL__）。BSP = 封存內 export/.../freertos_domain 的 bspinclude 與 bsplib（舊 HELIX_directrf.xsa 產生、唯讀）。
+  沒有開任何 XSA，也沒有執行 XSCT／Vivado。（a1_ws/bsp 是從 stage0b XSA 產生的新 BSP，XPAR 差 73 行，B2 不使用它，以維持「其他行為不動」。）
+- 工作目錄 /home/lab609/HELIX_fw/b2_ws：Makefile、orig/src（唯讀）、orig/Debug（以 ../src 編譯，使 __FILE__ 與原建置相同）。
+- 結果：orig/Debug/HELIX_freertos_directrf.elf sha256 85706cec84d628a6…；size 386836/31800/110020（與 75bc63fc 相同）；
+  .text .rodata .data .init .fini .eh_frame .init_array .fini_array .mmu_tbl0-2 全部逐 byte 相同，只有 .note.gnu.build-id 不同；nm -S 完全相同。
+  （第一次以 src_orig/ 路徑建置時，xrfclk.c 的 __FILE__ 字串不同，造成 .rodata／.text 位移；改用 ../src 後消除。）
+
+### 步驟 2（完成於 20:21:46）：最小修改 → B2 ELF
+- 工作目錄 /home/lab609/HELIX_fw/b2_ws/b2/{src,Debug}；diff：/home/lab609/HELIX_fw/b2_ws/b2.diff（sha256 98d0094f40e27693…），只改 3 個檔案，保留 CRLF。
+  a. rfdc_driver.c conv_init：XRFdc_Reset(DAC, i) 失敗時，照原樣印 "error while resetting tile (DAC) %d"，加印 "DAC deferred (owner gate)"，
+     設 dac_deferred=1 並 continue（原本是 return XRFDC_FAILURE）。IsDACBlockEnabled 為 false 時仍為致命錯誤（沒有改）。之後回傳 SUCCESS，
+     init_drivers 會繼續 config_gpio → SdFs_init → DMA_TX_driver_init → UDP10G_init → tx_xbar_init → rx_xbar_init。
+  b. 開機後「自動」送資料到 DAC／TX DMA 的路徑：沒有。TX DMA（AxiDmaTX，tx_blocks_axi_dma_0 @0xB0010000）只由 Host 指令 loadSSB → loadLBM → SendPacketsDMA 使用；
+     triggerTX 只由 Host 指令寫 stream manager bit30。為避免 DAC 未啟動時卡住，在這兩個指令開頭加檢查：dac_deferred 為 1 時印
+     "loadSSB skipped: DAC deferred (owner gate)"／"triggerTX skipped: DAC deferred (owner gate)"，回 UDP_CMD_FAILED 並返回。dac_deferred=0 時行為完全不變。
+     （先前洗屏的 DMA error 15 來自 udp_dma_driver 的 UDP RX DMA，原因是 init 中止，UDP10G_init 沒有執行；不是 TX 路徑。）
+  c. 其他不動。DMA_TX_driver_init 的 TX DMA reset 接 proc_sys_reset（pl_clk0），不受 owner gate 影響。
+- RX／UDP 不受 owner gate 影響（hwh B）：owner_permit 只接 tx_blocks_helix_tx_owner_0；RX 用 run_rf_resetn（helix_rxr_path_0、rx_blocks_helix_fcg1_0），
+  UDP／MAC 用 run_udp_resetn。這兩者由 PFS1 fence 的開機 armed／raw_fatal 決定，不需要 GPIO、watchdog 或 heartbeat（也就是 S0-1／F2 本身要觀察的對象）。
+- 舊 BSP 與 stage0b BSP 的 XPAR 差異：舊 app 用到的周邊基底位址相同（PACKETIZER 0xB0015000、TX DMA 0xB0010000、ETH DMA 0xB0001000 等）；
+  RFDC 設定表只有未啟用的 ADC22/23、DAC02 不同。
+- 建置：b2/Debug/HELIX_freertos_directrf.elf sha256 5cb070f03bbd684095a93c8487cba0b06fa23614fbf3a1ea693a291d5f01560b；
+  size 387220/31800/110020（基準 386836）；警告 40 則（與基準相同），沒有錯誤；新增符號只有 dac_deferred。
+
+### 步驟 3（完成於 20:23:28）：打包 BOOT_B2
+- 建置目錄 /home/lab609/HELIX_fw/boot/b2_001（boot.bif、boot_inputs/ 唯讀、BOOTGEN.stdout/stderr、READ_B2.log）。
+  FSBL 7e4b7197…、PMUFW c12ef52a…、bitstream stage0b_final_c213540a（1e07dc07…）取自 results/stage0b_bitstream_001/boot/boot_inputs（BOOT-B 的來源），SHA 已驗；
+  app = HELIX_freertos_directrf_b2.5cb070f0….elf。BIF 格式與 BOOT-B 相同，只有 app 那一行不同。bootgen 2022.2 -arch zynqmp，rc=0。
+- 成品：results/lab_20261130_001/boot/BOOT_B2.bin（新檔、唯讀）sha256 2b48a38481e888cc36a884abdcc4413a3b563a107a64b606d25ec08ffe6cc333，35,106,632 bytes。
+  manifest：results/lab_20261130_001/boot/BOOT_B2_MANIFEST.json（status BUILT_NOT_DEPLOYED）。
+- 與 BOOT-B（7a840deb）比較：大小相同；app 分區（0x2112f00）之前的 byte 完全相同（boot header／PMUFW／FSBL／bitstream／分區表），
+  FSBL 分區 9995dae9…、PL 分區 df1b0047… 與 B 相同；app 分區 sha256 87e5b9f6… = B2 ELF PT_LOAD（426,056 bytes，與 75bc63fc 同大小）。
+- 沒有修改 kit（images.py、KIT.sha256、probe.py）。probe.py 的 --image 只用來限制操作（B：只能 read／rx，rx 7.2x 可記 UNKNOWN），不驗映像 SHA。
+
+## B2（操作者授權，20:27:50）
+- 操作者同意：(1) 建立 $L/B2 session 目錄；(2) probe 使用 --image B，**實際映像是 BOOT_B2（sha256 2b48a38481e888cc36a884abdcc4413a3b563a107a64b606d25ec08ffe6cc333）**，
+  與 B 相同 bitstream，--image B 只是借用 kit 的操作限制（read／rx）；(3) 用手動指令寫卡（kit putimage 不認得 B2）。
+- 授權範圍：B 段的 read 與 RX。禁止 TX、loadSSB、triggerTX、wd-arm、ARM。
+- 操作者已用 sudo 把卡掛載到 /mnt/sd（lab609 可寫）；卸載由操作者執行。
+- 20:28:43 寫卡**未執行**（checkcard 失敗，沒有任何寫入）。核心紀錄（journalctl -k）：
+  20:26:27 讀卡機以 sda 出現；20:26:40 掛載 sda1（FAT 報 "Volume was not properly unmounted"，表示 dirty flag 在這次掛載前就已設定）；
+  20:26:46 usb 1-9（USB2.0 HUB 214b:7260）與 1-9.1（讀卡機）斷線；20:27:24 重新列舉為 sdb，20:27:31 被桌面自動掛載到 /media/lab609/HELIX_DIREC1。
+  /mnt/sd 仍掛著已消失的 sda1（stale：ls 為空、df I/O error、FAT bread failed）。
+- 唯讀核對 /media/lab609/HELIX_DIREC1：BOOT.bin = 14bfee9a…（BOOT-A），檔案清單與 SD_BEFORE 相同（12 檔）。卡片內容沒有變。
+- /dev/ttyUSB* 與 /dev/serial/by-id 都已消失（19:48 時 ZCU208 FT4232 在 usb 0:9 上）。usb 1-9 現在是 hub＋讀卡機，ZCU208 的 USB-UART 目前沒有連上 Host。
+- 20:33:00–20:33:04 寫卡（操作者重新掛載 /dev/sdb1 → /mnt/sd，UUID 15FA-1B2F）：checkcard OK → images.py A --readback match=true（寫入前確為 A）→
+  cp BOOT_B2.bin → sync → 讀回 sha256 2b48a38481e888cc36a884abdcc4413a3b563a107a64b606d25ec08ffe6cc333 相符（B2/sd_readback.txt）。
+  另以 O_DIRECT 讀回：2b48a38481e888cc36a884abdcc4413a3b563a107a64b606d25ec08ffe6cc333。其餘 11 個檔案對 SD_BEFORE.sha256 全部 OK（B2/sd_other_files.txt）。卸載交給操作者。
+- UART：by-id if01-port0 → /dev/ttyUSB1（20:29 重新列舉）。
+
+### B2 開機與 B3（20:37–20:39）
+- 20:37:54 冷開機（操作者）。B2/uart.tsv 共 16 行，與預期完全一致：FSBL 2022.2 → LMK Pass → Tile 2 active → ADC20 DataPathClockStatus 1 →
+  Tile 0 is active → 20:37:58.566 "error while resetting tile (DAC) 1" → "DAC deferred (owner gate)" → GPIO Driver initialized → SD Driver initialized successfully；
+  之後保持安靜。沒有任何「不應出現」的字串（ERROR／DMA error／RFdc Init Failure／Initialization failed 等）。
+- 20:39:15 enp2s0 UP 192.168.5.1/24。B3：probe.py --session $L/B2 --image B（實際映像 B2）read pfs1_id → 送出 "readReg 0xB0030000  \n"，2 s timeout，verdict FAIL（NO_REPLY）。
+- 依 B 段規則收證據：UART 沒有 "Address" 行（firmware 沒收到或沒處理 readReg）；ip -s link：RX packets 51337612 → 51337612（板子連一個封包都沒送出，包括 ARP 回覆），
+  TX +3（ARP 請求與 readReg），errors 0；ip neigh 192.168.5.128：INCOMPLETE → FAILED。
+  （B2/link_before.txt、link_after_B3.txt、neighbours.txt、neighbours_after.txt、B3/wire.jsonl、B3/result.json）
+- 解讀（未判定）：ARM init 已完整跑完（UDP10G_init 之前的步驟都有印出，之後安靜），但 L2 完全沒有回應，符合 UDP／MAC 端 reset 沒有解除的樣子
+  （udp_stack_0 isac_mac_resetn ← PFS1 run_udp_resetn）。這是 S0-1 的特徵，但 B 含 F2 修正卻仍出現。依 kit：「A、B 差異包含其他 PL 變更，單組觀察不能獨立歸因 F2」，
+  且這次映像是 B2 而不是 B。LED 照片：待操作者拍攝。
+- 依 B 段「若 B3 無回覆……停止還原」：20:39:40 停止，沒有執行 B4 之後的步驟，也沒有重試。
+- LED（操作者 20:39 後拍攝，B2 上電中）：DONE、INT_B、PS LED 亮；PS_ERR_OUT、PS_ERR_STATUS、RESET 暗；PL LED DS54–DS61 全暗。
+  照片：B2/photos/B2_LED_closeup_2039.jpg（sha256 c76ecc4cd1484af6…）、B2/photos/B2_board_overview_2039.jpg（sha256 345ea1fe4f9d8fbe…），SHA256SUMS 同目錄。
+  原始檔在 session scratchpad images/1.jpg、2.jpg（可能被清除，以 B2/photos 為準）。
+- 操作者：接著停 UART、斷電；SD 暫不還原（卡上仍為 B2）；不使用 XSCT。之後進行離線唯讀調查。
+
+## 離線唯讀調查 2（約 20:44–20:49:08）：B2 的 B3 沒有回覆
+來源：B 的 RTL = board/rtl 加上 board/rebuild_a/rtl 覆蓋層（OVERLAY.tsv：W-a 與 F2）；BD 接線取自 stage0b XSA 的 design_1.hwh。
+1. run_udp_resetn／run_rf_resetn 的放開條件（platform_fault_fence_shared_s02.sv，rebuild A 版本）：
+   release_requestn = !reset_launch && !raw_fatal && !udp_terminal_stop，其中 reset_launch <= !armed || tripped。rf 另外要求 rf_launch_valid、rf_clock_seen、!rf_terminal_stop。
+   - armed（F2）：udp_resetn（= !udp_stack_0.phy_tx_rst）、mac_rx_resetn（= !phy_rx_rst）、cfg_rf_resetn（= rst_ps8_0_96M3，ext=pl_resetn0、時脈 MTS clk_out2、dcm_locked 未接）
+     三者都放開後，連續維持 2^18 個 udp_clk（約 1.68 ms）。
+   - raw_fatal：armed 之後，上述三個 reset 任一個再次拉起（FDPE 黏住）。
+   - tripped：armed 之後出現 emergency_seen、raw fault，或 udp_causes（helix_ethernet_axis_0）／rf_causes（fcg1）／ps_causes（hpm1）不為 0。
+   - udp_terminal_stop：retained_ps_emergency = provider_fault_seen（EMIO 64）|| watchdog emergency_fault（faults!=0，不論有沒有武裝）。
+     未武裝時可能出現的 watchdog fault：F_PS_RESET（qual 2^18 monitor clk 之後 pl_resetn0 又被拉起）、F_MONITOR_RESET、
+     F_REQUEST（EMIO 63/64、fpd_atb_pfs_fault.pfs_owner_fault）、F_STALE_ARM（gpio 輸出開啟後看到 ARM=1）。
+   - **不需要任何 PS 軟體寫入**（沒有 CSR enable、GPIO 或 ARM）。owner_permit 只接 tx_owner。
+   - 舊 ELF 的相關行為：config_gpio 把 EMIO 0–94 設成輸出、值 0（A1_PLAN 第 34 行）→ EMIO 31/32/63/64 為 0，不觸發 provider／owner／stale-arm；
+     不碰 EMIO 95（pl_resetn0）。所以 SW 端的前提已經滿足。
+2. S0-1 在 B 的修法（F2）：lifetime tap 與 watchdog 的 cold 啟動都要求 reset 連續放開 2^18 週期才算 armed／qual_done；
+   FSBL 的約 1 µs 高、1 µs 低脈衝會讓計數歸零，只記入 pre_qual_reset_seen（0x200 bit5），不算 warm reset。
+   推演：FSBL 冷開機序列本身（pl_resetn0 脈衝）在 B 的 RTL 下應該會被當成 cold，run_udp_resetn 應該會放開，前提是 armed 之後
+   phy_tx_rst、phy_rx_rst、96M3 都不再拉起，也沒有 causes 或 watchdog fault。
+   但 10G PHY 的 RX watchdog（eth_phy_10g_rx_watchdog：連續 15 個 125 µs 視窗沒有 sync header 或錯誤過多，約 1.9 ms）會要求 GT RX datapath reset，
+   這時 phy_rx_rst（= !gt_reset_rx_done）會再次拉起。如果發生在 armed 之後（例如 link 建立或重新訓練時），就會變成 raw_fatal，
+   run_udp_resetn 永久保持低電位。這是候選原因之一，無法離線確認。
+3. udp_stack_0 的設定：ELF 的 UDP10G_init 寫 S00_AXI 0x0 IP=192.168.5.128、0x4 GW=192.168.5.255、0x8 IFG、0xC PKT；MAC 固定為 02:00:00:00:00:00（RTL 常數）；
+   port 10000（PS）／10001（RF）也是 RTL 常數。AXI 端用 rst_ps8_0_96M（不受 PFS1 gate）。ISAC_RAW_MODE=2 時，IP/GW 經 isac_udp_address_word_cdc
+   （xpm_cdc_handshake）送到 phy_tx_clk 端，dest_out 不受 isac_mac_resetn 影響 → **reset 晚於 ELF 寫入放開時，設定不會被清掉**。
+   與 P3 比較：P3 沒有 helix_pfs1_0，udp_stack_0 也沒有 isac_mac_resetn（legacy 模式，MAC 只受 PHY reset 影響）；
+   B 的 MAC TX/RX（含 legacy UDP／ARP：legacy_udp_enabled = split_legacy && isac_tx_release）都被 run_udp_resetn 擋住。B3 連 ARP 都沒有回應，與此一致。
+4. enp2s0：ixgbe 10G，Port: Direct Attach Copper，10000 Mb/s，link detected → 接到板子的 SFP（PL 10G，udp_stack_0），不是 RJ45（PS GEM）。
+   Host 192.168.5.1/24；板子 192.168.5.128（ELF 預設），GW .255。Host 另有 enp131s0 192.168.50.227/24（實驗室網路，預設路由）。
+   照片中 RJ45 有插線，接到哪裡沒有在 Host 端確認，與本測試無關。
+5. 結論：**離線無法判斷**是哪一個條件擋住了 run_udp_resetn（從來沒有 armed，或 armed 後出現 raw_fatal／tripped／terminal stop）。
+   不是缺少 SW 寫入，所以不是單純改 ELF 就能「修好」；如果原因是 phy_rx_rst 在 armed 後被 RX watchdog 拉起，或 causes／watchdog fault，修正需要改 HW
+   （例如 qual 視窗、PHY reset 的 fatal 規則）。
+   建議下一步：做一個只讀的診斷 ELF（B2d）。在 init 結束後與之後每 1 秒，經 UART 印出 PFS1 CSR 0x00/0x04/0x08/0x0C/0x200，
+   status bit2（captured）=1 時再印 0x100–0x134（first_causes 與 raw_attribution_mask）。只讀 kit／A1 白名單中的位移
+   （CSR 讀到未知位址會記成錯誤），CSR 的 AXI 不受 PFS1 gate 影響，所以 Ethernet 不通也讀得到。
+   判讀：0x200 bit4=0 且 status irq=0 → 沒有 fault、fence 可能從來沒有 armed；bit4=1 → 看 snapshot 的 first_causes
+   （bit16 = emergency；低 3 bit 的 raw mask：1=udp/tx PHY、2=rx PHY、4=rf）；bit5 = pre_qual reset seen。
+
+## B2d 診斷（偏離 kit，操作者決定；授權：寫 ELF、打包、寫卡〔操作者掛載／卸載〕、上電觀察 UART、B3 read 一次）
+- 禁止：XSCT、寫入任何 CSR、RX、TX、wd-arm、commit。
+- 讀取位移確認（20:54:01）：PFS1 CSR（board/rebuild_a/rtl/helix_pfs1_0/platform_status_csr_emio_feedback_candidate_002.sv）
+  已知位移 0x00/04/08/0C/10/14/18/1C/200 的讀取沒有副作用；未知或未對齊的讀取會設 errors|=2（sticky fault → local_faults → irq → ps_causes → fence trip）。
+  0x100–0x137 只有在 captured=1 時才是已知位移。captured 只會從 0 變 1，所以「讀到 status bit2=1 之後才讀 bank」是安全的。
+  kit 白名單（protocol.py REG）包含 0x00–0x1C、0x200；0x100–0x134 不在 kit 白名單，在 A1_PLAN C3 的白名單（captured 後）。
+  udp_stack S00_AXI 只有 4 個設定暫存器（IP/GW/IFG/PKT），沒有 block lock、link、reset 計數 → 不讀。
+  其他 10G 相關模組（network_control、sid1_aggregate）在 run_udp_resetn domain，也不在白名單 → 不讀。RFDC state 在 kit 白名單，但不在本次授權範圍 → 不讀。
+- 修改（/home/lab609/HELIX_fw/b2_ws/b2d，diff vs B2：b2d.diff；vs 原始：b2d_vs_orig.diff）：新增 pfs1_diag.c/.h；main.c 在 init_drivers() 之後呼叫 pfs1_diag_start()
+  （立刻讀一次，再建立優先權 2 的 task，每 1 s 讀一次；前 20 次全印，之後只在數值改變時印）。格式：
+  "PFS1D n=<n> tick=<tick> id=.. ver=.. st=.. flt=.. su=.."，captured 時另印 "PFS1D bank 100=.. … 134=.."。
+  反組譯確認：新增函式只呼叫 Xil_In32／printf／puts／xTaskCreate／vTaskDelay／xTaskGetTickCount；store 只寫 stack、last_vals、sample_no；Xil_Out32 呼叫數 29（與 B2 相同）。
+- ELF：b2d/Debug/HELIX_freertos_directrf.elf sha256 6f9358f3b5deffd26382a56104282f9eb78d304c333f2dc9e0039210d2e7cc69（警告 40，與基準相同）；PT_LOAD 0x68048 bytes（與 B2 同大小）。
+- BOOT_B2d：results/lab_20261130_001/boot/BOOT_B2d.bin sha256 344d92579065dab3d5df1ecc2f0f2128de333223acbc78b9ae233c57eb62c788（manifest 同目錄）。
+  與 BOOT_B2 大小相同，app 分區（0x2112f00）之前 0 byte 不同；app 分區 sha256 ff43a096… = B2d ELF PT_LOAD。建置目錄 /home/lab609/HELIX_fw/boot/b2d_001。
+- 建立 session 目錄 $L/B2d。等操作者掛載卡片。
+- 21:02:41–21:03:01 寫卡（操作者掛載 /dev/sda1 → /mnt/sd，UUID 15FA-1B2F；寫卡前 enp2s0 NO-CARRIER、B2 logger 已停）：
+  checkcard OK → 卡上 BOOT.bin = 2b48a384…（B2）→ cp BOOT_B2d.bin → sync → 讀回 344d92579065dab3…c788 相符，O_DIRECT 讀回相同 →
+  其餘 11 個檔案對 SD_BEFORE.sha256 全部 OK（B2d/sd_before.txt、sd_readback.txt、sd_other_files.txt）。卸載交給操作者。
+
+### B2d 上電結果（偏離 kit，操作者決定）
+- 21:08:14 冷開機（操作者）。UART 到 "SD Driver initialized successfully" 為止與 B2 相同；21:08:18.039 印出
+  "PFS1D n=0 tick=165 id=31534650 ver=00010000 st=00000006 flt=00000000 su=53470130"，bank 0x100–0x130 = 0，0x134 = 00010000。
+- **n=1 之後沒有任何輸出**（到 21:11 共 18 行）。原因：舊 udp_dma_driver.c 的 SetupIntrSystem() 在 UDP10G_init 時自己 XScuGic_CfgInitialize，
+  並重新註冊 IRQ exception handler，FreeRTOS 的 TTC0 tick 因此停止（A1_PLAN 第 33 行與 C3 已記錄這點）。tick 停在 165，diag task 的 vTaskDelay 永遠不會到期。
+  這是舊韌體原本就有的行為，不是 B2d 的修改造成的；process_cmd 是忙碌輪詢，不依賴 tick，所以 UDP 指令處理與 B2 相同。
+  malloc-failed／stack-overflow hook 都會印訊息，UART 沒有出現 → 排除這兩者。
+- 逐位元解讀（platform_status_csr_emio_feedback_candidate_002.sv、ps_pl_emergency_route_shared_s02.sv、platform_fault_fence_shared_s02.sv，rebuild A）：
+  - st=0x6：bit0 bound=0、bit1 irq=1、bit2 captured=1、bit3（local_faults!=0）=0 → irq 來自 fault_irq_ps，不是 CSR 本身的 fault（flt=0，沒有 CSR warm reset）。
+  - su=0x53470130：低 6 bit = 0x30。bit5 = pre_qual_reset_seen（預期，FSBL 脈衝被 F2 當作 pre-qual 吸收，kit 也允許 0x53470121）；
+    bit4 = fault_irq_ps | irq = 1；bit3 = watchdog heartbeat_count[0] = 0；bit2 = first_heartbeat && !fault = 0；
+    **bit1 = watchdog armed = 0**（舊 ELF 不武裝，符合預期）；**bit0 = watchdog arm_low_seen = 0**（kit 預期 B4 時為 1）。
+    → 更正操作者的初步解讀：bit0 不是「fence 沒有 armed」，而是 watchdog 的 arm_low_seen。fence 的 armed 不在 CSR 上；
+      但 captured=1 且有 attribution，代表 fence **已經 armed**（tripped／attributed 都需要 armed）。
+    arm_low_seen=0 代表 config_gpio 開啟輸出（ARM=0）時，watchdog 已經有 fault 或 request 存在（arm_low_seen 只在 sticky_faults==0 且無 request 時才會設），
+    或是 fault 正好在開啟輸出的同一時刻出現。
+  - bank：snapshot_udp[447:384] = {first_causes, 29'd0, raw_attribution_mask}，0x100–0x12C = owner_enqueued/completed（全 0）。
+    0x130 = raw_attribution_mask = 0 → 沒有 raw PHY／rf reset fault（確認操作者的解讀）；
+    0x134 = first_causes = 0x00010000 → **bit16 = emergency 類別**（first_causes<=32'h00010000 when emergency_seen_udp）（確認操作者的解讀）。
+- emergency 的來源：retained_ps_emergency = provider_fault_seen（EMIO 64）|| watchdog emergency_fault（faults!=0，不論有沒有武裝）。
+  watchdog faults：F_MONITOR_RESET、F_PS_RESET（cfg_monitor_resetn = rst_ddr4_0_333M1〔pl_clk1、ext=pl_resetn0〕或 pl_resetn0，在 qual_done 之後又被拉起）、
+  F_REQUEST（owner_fault EMIO 63 || provider EMIO 64 || local_owner_fault || output_disabled_while_armed）。
+  local_owner_fault = fpd_atb_pfs_fault = **PS 的 ps_pl_irq_fpd_atb_error（FPD AXI timeout）** | tx_owner owner_fault。
+  **目前資料無法區分**：CSR 只露出 emergency 類別；watchdog_faults 在 hwh 上沒有接到任何可讀的埠。
+  RTL 推演：FSBL 的 pl_resetn0 脈衝（約 1 µs）在 qual 完成前 → 只會設 pre_qual（bit5=1 與此相符），**不應**記成 F_PS_RESET；
+  config_gpio 只做 RMW DIRM/OEN，不碰 EMIO 95（pl_resetn0），也不寫 DATA；FSBL 只寫 bank5 MSW → EMIO 64（bank5 bit0）應為 reset 值 0。
+  tx_owner：ctrl_owner_fault 需要 ctrl_resetn（=run_udp_resetn）為高，rf_owner_fault 的 reset/ready violation 需要 DAC 曾經啟用 → 都不太可能。
+  剩下的可能：FPD ATB 逾時（PS 對某個 PL slave 的 AXI 存取沒有回應；已確認 tx/rx xbar 控制埠在 pl_clk0/96M，不是它們）、
+  或 EMIO 63/64 在 config_gpio 時的實際值不是 0、或 FSBL 之後有其他 pl_resetn0 脈衝。這些都無法離線確認。
+- 21:11:52 B3：read pfs1_id → TimeoutError（NO_REPLY）；RX packets 51337612 不變，TX +2；neigh INCOMPLETE；UART 沒有 Address 行。與 B2 相同（B2d/B3/、link_*、neighbours_*）。
+- wd-stat 評估：kit 的 STATS（0 state、4 last_faults、5 fatal_reason、17 timeout_cycles、18 outputs_startup）是 **A1 韌體（a1_wd_owner）的軟體統計**，
+  由 wdStat 指令回傳，不是硬體暫存器；B2／B2d 的舊 ELF 沒有這些。HW 的 watchdog_faults 向量沒有接到 CSR 或任何可讀的埠 → **無法用唯讀方式取得**，
+  要拿到就需要改 HW（把 watchdog_faults 匯出到 CSR）。
+- 可行的唯讀替代（尚未做，需要授權）：B2d2 在 init 的各個檢查點（app 進入點／LMK 前、RFDC_driver_init、conv_init、config_gpio 前後、SdFs、DMA_TX、UDP10G_init 前後、xbar）
+  各讀一次相同的白名單位移（0x08、0x0C、0x200），用 su bit4 第一次變 1 的位置定位 emergency 的時間點：
+  app 一開始就已經 =1 → FSBL 期間（F_PS_RESET／monitor／FSBL 期間的 ATB）；正好在 config_gpio 之後 → EMIO 63/64；在某個 init 步驟之後 → 該步驟的 PL 存取（ATB）。
+  不依賴 tick（直接在 main_thread 內依序讀）。另外可考慮（不在 kit 白名單，需要另外核准）：PS GPIO DATA_RO 4/5（EMIO 63/64 的實際值）、FPD ATB 錯誤狀態。
+
+## B2d2 診斷（偏離 kit，操作者決定；授權：寫 ELF、打包、寫卡〔操作者掛載／卸載〕、上電觀察 UART、B3 read 一次；禁止 XSCT／寫入任何暫存器／RX／TX／wd-arm／commit）
+- 新增讀取的兩個 PS 暫存器，副作用的依據：
+  * 線上 UG1087（docs.amd.com）抓不到（頁面 404 或只有導覽頁），改用 Vivado 2022.2 內建的 Zynq UltraScale+ PS 暫存器資料庫：
+    /home/lab609/Xilinx/Vivado/2022.2/data/PS/8series/data/zynqconfig/ps7regs/sw_regs.xml 與 sw_param.xml（Vivado PS 設定精靈使用的 PSU 暫存器定義）。
+  * FPD_SLCR ERR_ATB_ISR 0xFD616000（sw_regs.xml 第 10576 行，uniqueid psu_FPD_SLCR_ERR_ATB_ISR）："Interrupt Status Register for intrN. This is a sticky register
+    that holds the value of the interrupt until cleared by a value of 1." → 只有寫 1 才會清除，讀取沒有副作用。欄位（sw_param.xml 75243–75260）：
+    bit2 afifs1「ATB between fpd main switch and AFI_FS1 (trans. going to PL through AFI FS1)」、bit1 afifs0（經 AFI FS0 到 PL）、bit0 fpds（到 fpd slaves switch）。
+  * GPIO DATA_4_RO 0xFF0A0070、DATA_5_RO 0xFF0A0074（sw_regs.xml 25730–25737）：type="ro"，"Input Data (GPIO Bank4/5, EMIO)"；
+    Xilinx gpiops 驅動 xgpiops_hw.h：XGPIOPS_DATA_RO_OFFSET 0x60「Data Register - Input, RO」，XGpioPs_Read() 用它讀取 → 讀取沒有副作用。
+  * **疑慮（用途，不是安全性）**：對 EMIO 來說，DATA_RO 讀到的是 PL→PS 的 emio_gpio_i；hwh B 中 emio_gpio_i 接到 tx_blocks_helix_tx_legacy_unavailable/dout，
+    **不是** PFS1 看到的 emio_gpio_o／emio_gpio_t。所以 DATA_RO 無法回答「EMIO 63/64 的實際輸出值」。依授權仍然讀取（無副作用），但解讀時不能當成輸出值。
+    能回答這個問題的是 DATA_4/DATA_5（0xFF0A0050/54，rw，"Output Data (GPIO Bank4/5, EMIO)"）與 OEN_4/OEN_5（0xFF0A0308/0348，rw，"Output enable"）；不在授權內，沒有讀。
+  * 存取權限：BOOT 分區的 app 以 el-3 執行（BOOT_READ.log），讀 FPD_SLCR 不會因為 secure 權限 abort。
+  * ATB 設定（離線）：sw_param.xml 中 FPD_SLCR ATB_PRESCALE reset 0x0000FFFF（bit16 enable=0：「When set to 0, timeouts will not be detected」）、ATB_RESP_EN reset 0；
+    psu_init.c（stage0b XSA 解出版）、封存的 zynqmp_fsbl／zynqmp_pmufw 原始碼都沒有寫 ATB_PRESCALE／ATB_RESP_EN／ERR_ATB_IER。
+    → 除非其他元件啟用，否則 FPD ATB 不會偵測 timeout，fpd_atb_irq 路徑的可能性很低；這次讀 ISR 可以實證。
+- 修改（/home/lab609/HELIX_fw/b2_ws/b2d2，以 B2 為基礎，不含 B2d 的週期 task；diff：b2d2.diff；vs 原始：b2d2_vs_orig.diff）：
+  新增 pfs1_cp.c/.h；main.c 在 12 個檢查點呼叫 pfs1_cp()：main（排程器啟動前）、pre_LMK、post_LMK、post_RFDC、post_conv（= config_gpio 前）、post_gpio、post_SD、
+  post_DMATX（= UDP10G_init 前）、post_UDP、post_txxbar、post_rxxbar、init_done。每個檢查點都印一行：
+  "PFS1C <i> <name> st= flt= su= atb= d4ro= d5ro= first_su4=<第一個 su bit4=1 的檢查點>"；captured 第一次為 1 時印一次 "PFS1C bank at <name>: 100=…134=…"。
+  反組譯：pfs1_cp 只呼叫 Xil_In32（7 處）、printf、puts；store 只寫 stack、first_fault_cp、bank_printed、cp_index；Xil_Out32 呼叫數 29（與 B2 相同）。
+- ELF：b2d2/Debug/HELIX_freertos_directrf.elf sha256 2e103e647950402919b5a2d9dc6d023e3b93a49bf8097dd834dec9036369802d（警告 40，與基準相同；PT_LOAD 0x68048 與 B2 同大小）。
+- BOOT_B2d2：results/lab_20261130_001/boot/BOOT_B2d2.bin sha256 0804af02928a9fcb24c691474b1a7e50f99c127e413a384d502f184307b0a0c4（manifest 同目錄）；
+  與 BOOT_B2 同大小，app 分區之前 0 byte 不同；app 分區 sha256 e451b419… = B2d2 ELF PT_LOAD。建置目錄 /home/lab609/HELIX_fw/boot/b2d2_001。
+- 21:21:25 建立 $L/B2d2；等操作者決定 GPIO 讀取，並掛載卡片。
+- 21:24:44 操作者選 (b)：授權加讀 GPIO DATA_4/5（0xFF0A0050/54，sw_regs.xml 25706–25713：rw，"Output Data (GPIO Bank4/5, EMIO)"）與 OEN_4/5（0xFF0A0308/0348，
+  sw_regs.xml 25886–25925：rw，"Output enable (GPIO Bank4/5, EMIO)"），DATA_RO 保留。這兩組都是一般儲存暫存器，讀取沒有副作用。EMIO 63 = bank4 bit31、EMIO 64 = bank5 bit0。
+  PFS1：provider = !t[64] && o[64]、owner_fault = !t[63] && o[63]；t = !OEN（OEN=1 表示輸出開啟），o = DATA。
+- 重建為 B2d2 v2（不覆寫第一版）：/home/lab609/HELIX_fw/b2_ws/b2d2v2（diff vs B2：b2d2v2.diff；vs 第一版：b2d2v2_vs_b2d2.diff，只改 pfs1_cp.c）。
+  反組譯：pfs1_cp 只呼叫 Xil_In32（11 處）、printf、puts；非 stack 的 store 只寫 first_fault_cp（0x5e258）、bank_printed（0x694fc）、cp_index（0x694f8）；
+  Xil_Out32 呼叫數 29（與 B2 相同）。警告 40；PT_LOAD 0x68048。
+- ELF sha256 e93df6f663473d6b079b30b3e1ba9bafc673d0e6b5c90c8f3603941ab1462d97。
+- BOOT：results/lab_20261130_001/boot/**BOOT_B2d2_v2.bin** sha256 3cea8587e2d6e515c3ce310c8c3dbfeba50853e1f8fb29430221be64f4d51361（manifest 同目錄）；
+  與 BOOT_B2 同大小，app 分區之前 0 byte 不同，app 分區 sha256 4fa97ed0… = ELF PT_LOAD。建置目錄 /home/lab609/HELIX_fw/boot/b2d2v2_001。
+  第一版 BOOT_B2d2.bin（0804af02…）沒有部署過，被 v2 取代，原檔保留。
+- 21:26:44–21:27:04 寫卡（操作者掛載 /dev/sda1 → /mnt/sd，UUID 15FA-1B2F；寫卡前 enp2s0 NO-CARRIER、沒有 logger 在跑）：checkcard OK → 卡上 BOOT.bin = 344d9257…（B2d）→
+  cp BOOT_B2d2_v2.bin → sync → 讀回 3cea8587…1361 相符，O_DIRECT 讀回相同 → 其餘 11 個檔案對 SD_BEFORE.sha256 全部 OK
+  （B2d2/sd_before.txt、sd_readback.txt、sd_other_files.txt）。卸載交給操作者。
+
+### B2d2 v2 上電結果（偏離 kit，操作者決定）
+- 21:30:49.874 FSBL 標頭（操作者冷開機）；21:30:51.970 第一個檢查點 "PFS1C 0 main"（距 FSBL 標頭 2.10 s，中間是 bitstream 載入、PL reset 脈衝、交棒、app crt0）。
+  12 個檢查點全部印出，B2d2/uart.tsv 共 29 行；沒有 ERROR:／DMA error／RFdc Init Failure／Initialization failed。
+- 每個檢查點：st=00000006、flt=00000000、su=53470130、atb=00000000、d4ro=0、d5ro=0、d4=00000000、d5=80000000；
+  oen4/oen5 在 main～post_conv = 00000000/80000000，post_gpio 之後 = ffffffff/ffffffff。first_su4=main。
+  bank（在 main 第一次讀到）：0x100–0x130 = 0，0x134 = 00010000（與 B2d 相同）。
+- 判讀（確認操作者的解讀，並更正一處用詞）：
+  * emergency 在 **app main 之前就已經鎖住**：main 時 su bit4=1、st captured=1、bank 已凍結（first_causes=emergency、raw mask=0）。
+    「FSBL 期間」應精確寫成「FSBL 開始到 app main 之間」，範圍包含 FSBL、bitstream 載入、PS-PL isolation removal、FSBL 的 pl_resetn0 脈衝、交棒，以及 app 的 crt0／BSP 啟動碼。
+  * **排除 ATB**：ERR_ATB_ISR 在 12 個檢查點都是 0（sticky，寫 1 才會清除，沒有人寫過）；加上 ATB_PRESCALE enable 的 reset 值為 0。
+  * **排除 EMIO 63/64**：main 時 oen4=0（bank4 全部輸入）、oen5 bit0=0 → t[63]=t[64]=1 → provider／owner_fault 的 gpio 項為 0；
+    FSBL 只寫 bank5 bit31（DIRM_5/OEN_5 寫 0x80000000、MASK_DATA_5_MSW），不會驅動 EMIO 64；config_gpio 之後 d4 bit31=0、d5 bit0=0。
+    （provider_event 是 posedge 鎖存；如果 FSBL 期間曾短暫驅動 EMIO 64 也會留下，但依 psu_init 的寫入值不會。）
+  * **排除 app init**：fault 在 main 就已存在，之後各步驟沒有任何變化。
+  * EMIO 95 = pl_resetn0：d5 bit31=1、oen5 bit31=1 → app 執行時 pl_resetn0 是釋放狀態（符合 FSBL 最後設為高）。
+  * su bit5=1（pre_qual reset seen）：qual 期間至少看過一次 reset 被拉起。
+  * **剩下的 emergency 來源**（無法用 CSR 再細分）：watchdog 的 F_PS_RESET／F_MONITOR_RESET（qual_done 之後 pl_resetn0 或 rst_ddr4_0_333M1 又被拉起），
+    或 F_REQUEST 中的 local_owner_fault 的另外兩項：tx_owner owner_fault（依 RTL 需要 DAC 曾經啟用或 ctrl_resetn 為高，可能性低），
+    或 ps_pl_irq_fpd_atb_error 在 isolation removal 時的暫態（ISR=0 代表沒有真正的 ATB 事件，但 PL 端是非同步 posedge 鎖存，暫態無法排除）。
+    最可能的機制（待明天離線確認）：pl_resetn0 在 PL 開始運作後，到 FSBL 脈衝之前，已經連續為高超過 qual 窗（2^18 pl_clk1 ≈ 2.1 ms），
+    qual 已經完成（ps_ever_up=1），之後 FSBL 的低脈衝就被當成 warm reset → F_PS_RESET。這表示 F2 對 FSBL 序列的假設（脈衝發生在 qual 完成前）在實板上不成立。
+- 21:33 B3：read pfs1_id → TimeoutError（NO_REPLY）；RX packets 51337612 不變；neigh INCOMPLETE；UART 沒有 Address 行（B2d2/B3/、link_*、neighbours_*）。
+
+## FSBL 路線 A 段：離線分析（偏離 kit，操作者決定；約 21:37–21:46:42；卡片留在板上〔內容為 B2d2_v2〕，R 暫緩）
+1. FSBL 7e4b7197 的來源 = 封存 workspace 的 zynqmp_fsbl/fsbl_a53.elf（sha256 相同；export/.../boot/fsbl.elf 也相同），原始碼在同一個目錄（2022.2 FSBL＋psu_init.c）。
+   動到 pl_resetn0（EMIO 95 = GPIO bank5 bit31；PS8 wrapper：assign pl_resetn0 = emio_gpio_o_temp[95]，也就是 DATA_5[31] 本身，與 OEN 無關）的地方：
+   - psu_init.c:19800 psu_ps_pl_reset_config_data()：MASK_DATA_5_MSW←0x80000000（EMIO 80–94 清 0，bit31 被遮罩不改）；DIRM_5←0x80000000；OEN_5←0x80000000；
+     DATA_5←0x80000000（高）；mask_delay(1)=usleep(1)；DATA_5←0（低）；usleep(1)；DATA_5←0x80000000（高）。usleep 是 CNTPCT 忙碌等待（約 100 counts/µs）→ 高、低各約數 µs。
+   - 唯一在 SD 冷開機會執行的呼叫：xfsbl_partition_load.c:1637，順序為 XFsbl_WriteToPcap → XFsbl_PLWaitForDone（輪詢 DONE＋PCAP reset）→ psu_ps_pl_isolation_removal_data()
+     （REQ_PWRUP_TRIG PL＋輪詢 PMU 完成，由 PMU ROM XpbrPwrUpPldHandler 處理，時間無法離線得知）→ psu_ps_pl_reset_config_data()。脈衝 1 次。
+   - xfsbl_handoff.c:733/772 的另外兩次只在 PS_ONLY_RESET 或 JTAG 開機時執行，SD 冷開機不會走到。xfsbl_bs.c:106 的 usleep 是 PCAP PROG（PL 組態 reset），不是 pl_resetn。
+   - psu_init() 在 bitstream 之前沒有寫 DATA_5 → 依程式碼，PL 開始運作時 DATA_5[31] 應該是 POR 值，脈衝前的高電位只有幾 µs（不超過 2.1 ms）。
+     這與實板結果矛盾，所以至少有一個前提在實板上不成立（見第 3 點）。
+   - FSBL 沒有開 DEBUG_GENERAL（UART 只有標頭），所以 DONE 到脈衝之間不會有 UART 列印的延遲。
+   - PMUFW（zynqmp_pmufw/pm_reset.c:1629 起）有用 GPIO5 EMIO92–95 操作 PL reset 的程式，只在收到 PM reset 請求時才執行；交棒時的 XFsbl_PmInit 會不會觸發，尚未確認。
+2. 各 domain 的 qual 窗（板上時脈，pl_clk0=99.999 MHz、pl_clk1=124.999 MHz、udp 156.25 MHz，N=2^18）：tap 1.68 ms、watchdog 2.10 ms、CSR 2.62 ms、HPM1 4.30 ms。
+   watchdog faults 判定：F_PS_RESET = ps_ever_up && !pl_resetn0；F_MONITOR_RESET = monitor_ever_up && !cfg_monitor_resetn（rst_ddr4_0_333M1，ext=pl_resetn0）。
+   一次 pl_resetn0 低脈衝（≥ proc_sys_reset 的濾波寬度）兩者都會設 → watchdog_faults=0x3。
+   su bit5 = CSR pre_qual_reset_seen | fabric/watchdog pre_qual：代表「FSBL 脈衝的低電位」被至少一個 domain 在 qual 完成前看到。
+3. XSim（操作者授權；ps 確認：m114064552 有 Vivado GUI 1680179 與自己的 xsimk 2422960，沒有 hw_server／XSCT；nice -n 10；不需 license）：
+   results/pfs1_f2_board_signature_20261130_001（RESULTS_board.tsv、XSIM_RECEIPT.json、run_sig.py、SHA256SUMS、logs/）。
+   使用 pfs1_f2_candidate_001 的 RTL tb_f2（rebuild A 的 F2 原始碼；先前已與網表逐欄相同），board 參數，RFMODE=late（FSBL 期間沒有 RF 時脈，與實板相同）：
+   - S0 標準序列 L0=0 → CLEAN，su=0x53470120
+   - S1 L0=1（脈衝前高 1.9 ms）→ CLEAN
+   - **S2 L0=1（脈衝前高 2.3 ms）→ FAULT：watchdog 0x3、CSR flt=0、raw=0、emergency=1、run_udp_resetn=0、st=0x6、su=0x53470130 → 與實板逐值相同**
+   - S3 L0=1（脈衝前高 2.8 ms）→ FAULT：flt=1、st=0xe、su=0x53470110（CSR 已經 armed，所以多了 CSR warm reset）
+   → 實板的 CSR 值等於「pl_resetn0 在 FSBL 低脈衝之前已經連續釋放 2.10–2.62 ms」。fault 是 F_PS_RESET＋F_MONITOR_RESET（0x3），bit5 來自 FSBL 脈衝的低電位被 CSR 在 qual 前看到。
+   **限制**：同樣的 CSR 值也可能來自 F_REQUEST（local_owner_fault 暫態，例如 isolation removal 時 PS→PL 線的暫態），CSR 無法區分；
+   而且依 FSBL 程式碼 L0 應為 0，「脈衝前已經高 2.1–2.6 ms」的來源還沒找到（候選：DATA_5 POR 值或 isolation clamp 行為與假設不同、PMU 處理期間的狀態、或交棒時另一次脈衝）。
+4. 最小 FSBL 修改方案（尚未實作，等操作者同意）：
+   F1「只放開、不打脈衝」：在 FSBL 專用的 psu_init.c 副本中，把 psu_ps_pl_reset_config_data() 的「DATA=1 → usleep(1) → DATA=0 → usleep(1)」刪掉，
+   只保留 MASK_DATA_5_MSW、DIRM_5、OEN_5 的寫入，以及最後的 DATA_5←0x80000000。
+   - 若實際 L0=0：PL 從組態完成到放開一直在 reset 中，語意與原本相同，只少了 1 µs 的高電位 blip（F2 原本就假設單次放開）。
+   - 若實際 L0=1：pl_resetn0 不再出現任何低邊緣 → 不會有 F_PS_RESET／F_MONITOR_RESET。但 PL 在組態後就沒有外部 reset 了；
+     pl_resetn0 的使用者只有 PFS1／HPM1 的 ps_resetn，以及 rst_ps8_0_96M／96M1／96M2／96M3／rst_ddr4_0_333M1 的 ext_reset_in；
+     proc_sys_reset 在組態後仍有內建的開機 reset（要等 slowest_sync_clk 開始跑才會計數），所以周邊仍會被 reset 一次。
+   - 副作用：psu_ps_pl_reset_config_data 也用在 PS_ONLY_RESET／JTAG 交棒路徑，F1 會讓這些路徑不再打 PL reset（SD 冷開機不受影響）；
+     A1 計畫「FSBL 沿用舊二進位」的前提不再成立；kit 預期的 startup 0x53470121 可能變成 0x53470101（bit5=0）。
+   - 如果根因其實是 F_REQUEST 暫態，F1 修不好；B2d2_v2 的 main 檢查點可以直接驗證（su bit4 是否仍為 1）。
+   F1d（建議與 F1 一起做，只讀 PS 暫存器）：在 FSBL 中記錄 CNTPCT 時間戳（DONE 後、isolation removal 後、reset_config 進入／離開）
+   與 DATA_5／DATA_5_RO／OEN_5 在 reset_config 進入時的值，等放開之後再用 xil_printf 印出，用來確認 L0 與實際時間間隔。不讀任何 PL 暫存器（96M 還在 reset 時讀 PFS1 CSR 會讓 AXI 卡住）。
+   建置方式：複製 zynqmp_fsbl（含 zynqmp_fsbl_bsp）到 HELIX_fw 新目錄，用 Vitis 2022.2 工具鏈 make（不需要 XSCT／XSA），先重建未修改版本並與 7e4b7197 逐段比對，再套用修改。
+
+## FSBL 路線 B 段：FSBL'（F1＋F1d）與 BOOT-B3（偏離 kit，操作者決定；22:15:19）
+- 建置目錄 /home/lab609/HELIX_fw/fsbl_ws：base/（封存 zynqmp_fsbl＋zynqmp_fsbl_bsp 的複本，未修改）、f1/（修改版）。
+  工具：Vitis 2022.2 aarch64-none-elf-gcc，原 Makefile（-Os -flto -ffat-lto-objects -DARMA53_64），BSP 函式庫沿用封存的預編版。沒有 XSCT、沒有開 XSA、沒有連板。
+- 未修改版重建：第一次 .rodata 不同，原因是 __DATE__/__TIME__（原版 "Jul  4 2026 17:39:53"）及連帶的字串合併位移；
+  設 SOURCE_DATE_EPOCH=1783186793（2026-07-04T17:39:53Z）後，.text/.rodata/.data/.sys_cfg_data/.init/.fini/.mmu_tbl0-2 與 7e4b7197 逐 byte 相同，
+  只有 .note.gnu.build-id 不同；nm -S 完全相同。base/fsbl_a53.elf sha256 4079c732aace088c…。
+- F1（psu_init.c，diff：fsbl_ws/f1_psu_init.diff）：psu_ps_pl_reset_config_data() 中「DATA_5=0x80000000 → mask_delay(1) → DATA_5=0 → mask_delay(1)」用 #if 0 移除；
+  保留 MASK_DATA_5_MSW、DIRM_5、OEN_5，以及最後的 DATA_5=0x80000000。反組譯確認：base 有 6 次 PSU_Mask_Write＋2 次 usleep，F1 只剩 MASK/DIRM/OEN/DATA(0x80000000)，沒有寫 0、沒有 usleep。
+- F1d（xfsbl_partition_load.c，diff：fsbl_ws/f1_partition_load.diff；新檔 fsbl_f1d.c/.h；合併版 fsbl_ws/f1_all.diff）：
+  mark0 = XFsbl_PLWaitForDone 回來（DONE）、mark1 = isolation removal 回來、sample GPIO DATA_5(0xFF0A0054)/OEN_5(0xFF0A0348)、mark2 = 進入 reset_config、mark3 = 放開後；
+  mark3 之後才 xil_printf。計數器 CNTPCT_EL0（99,999,001 Hz）。
+  反組譯（函式加 noinline）：fsbl_f1d_mark 只有 mrs cntpct_el0 與寫入 f1d_t／f1d_valid（0xfffd9280 起）；fsbl_f1d_sample_gpio 只有讀 0xff0a0054、0xff0a0348，寫入 f1d_data5／f1d_oen5；
+  fsbl_f1d_print（0xfffc29a8–0xfffc2a03）只有 stack 的 stp 與 xil_printf。新增符號只有 f1d_* 與 fsbl_f1d_*。沒有讀任何 PL 位址。
+- FSBL'：f1/fsbl_a53.elf sha256 ad5fead14b6621050a52bb2aac457ceb92330472c0f8431b4134991fa3c81918（text 93220，base 92980）。
+- BOOT-B3：results/lab_20261130_001/boot/BOOT_B3.bin sha256 df5321db6044d9e261309a5b2946133998ae9e68d2040be8d710ced16e126a3c（manifest 同目錄；建置目錄 /home/lab609/HELIX_fw/boot/b3_001）。
+  組成：PMUFW c12ef52a…、FSBL' ad5fead1…、bitstream B 1e07dc07…、B2d2_v2 ELF e93df6f6…。
+  與 BOOT_B2d2_v2 比對：大小相同；PMUFW 區段（0x2880 起 0x1fae0 bytes）相同；FSBL 區段（0x22360 起）不同（0x227b4–0x3a3e1）；0x3b600 之後（bitstream＋app）完全相同；
+  boot header 只有 0x918–0x967 不同 = bootgen 寫入的 FSBL 分區名稱字串（來自輸入檔名）與該筆 header checksum。
+- 建立 $L/B3。
+- 22:18:51–22:19:12 寫卡（偏離 kit，操作者決定；操作者掛載 /dev/sda1 → /mnt/sd，UUID 15FA-1B2F；寫卡前 enp2s0 NO-CARRIER、沒有 logger 在跑）：
+  checkcard OK → 卡上 BOOT.bin = 3cea8587…（B2d2_v2）→ cp BOOT_B3.bin → sync → 讀回 df5321db…6a3c 相符，O_DIRECT 讀回相同 →
+  其餘 11 個檔案對 SD_BEFORE.sha256 全部 OK（B3/sd_before.txt、sd_readback.txt、sd_other_files.txt）。卸載交給操作者。
+
+### BOOT-B3 上電結果（偏離 kit，操作者決定）
+- 22:20:59 FSBL 標頭（操作者冷開機）；B3/uart.tsv 30 行，沒有 ERROR:／DMA error／RFdc Init Failure。
+- F1D：valid=F，data5_in=0，oen5_in=0 → 進入 reset_config 時 DATA_5[31]=0（pl_resetn0 低，L0=0）。
+  done_to_iso=5,551,565 counts ≈ 55.5 ms（DONE → isolation removal 回來，PMU 處理時間遠比預期長），iso_to_rcin=46（0.46 µs），rcin_to_release=156（1.56 µs，F1 的 4 次寫入）。
+- PFS1C：main 時 st=00000000、flt=00000000、**su=53470100（bit4=0，emergency 消失；bit5=0）**；atb=0；first_su4=none；沒有 bank。
+  post_gpio 之後 su=53470101（arm_low_seen=1，符合 kit PRE 0x53470101），oen4/oen5=ffffffff，d4=0，d5=80000000。到 init_done 全程沒有 fault。
+  → F1（拿掉 FSBL 的高-低脈衝）在實板上消除了 PFS1 emergency。
+- 機制仍有未解之處：實測 L0=0，而 XSim 的 L0=0 標準序列（S0）是 CLEAN；L0=1 模型（S2）能重現舊的 CSR 值，但與 data5_in=0 不符。
+  若 isolation 期間 PL 看到的 pl_resetn0 是被箝位為高，isolation removal 時就會出現低邊緣，F1 也應該會 fault（實際沒有）→ 排除「isolation 期間箝位為高」。
+  所以舊序列在實板上觸發 fault 的實際波形與 XSim 模型不同，需明天離線分析（55.5 ms 的 isolation removal 期間 PL 的狀態、PMU ROM 行為、脈衝在 PL 端的實際寬度）。
+- 22:22:19 B3：read pfs1_id → TimeoutError（NO_REPLY），UART 沒有 Address 行。
+  但 **ip neigh 192.168.5.128 = lladdr 02:00:00:00:00:00 REACHABLE**（MAC 與 udp_stack RTL 常數相同），RX packets +1（ARP 回覆）→ run_udp_resetn 已放開，MAC／ARP 正常。
+  UDP 命令（192.168.5.1 → 192.168.5.128:10000，"readReg 0xB0030000  \n"）沒有傳到韌體，也沒有回覆。
+  （B3/B3/wire.jsonl、result.json、link_before.txt、link_after_B3.txt、neighbours_before.txt、neighbours.txt）
+- 依 kit B 段「B3 無回覆……停止」與操作者規則：停止，未執行 B4 之後的步驟。
+
+### 2026-11-30 22:45（Asia/Taipei） B3_read_retry_001（偏離 kit，操作者決定，Codex 接手）
+- 同一 B3 冷開機，沿用 UART。操作者確認 enp2s0 tcpdump 已開始後，僅補送一次 read pfs1_id。kit 的 --image B 是 probe 參數；實卡 B3 參照本次 SD 讀回及 /home/lab609/HELIX_fw/boot/b3_001/boot.bif，app 為 e93df6f6…，歷史基線 app 為 75bc63fc…。
+- 22:45:37.196408，Host 90:e2:ba:ed:09:e8 / 192.168.5.1:10000 → 02:00:00:00:00:00 / 192.168.5.128:10000，IPv4/IHL5 UDP，payload 22 bytes，72656164526567203078423030333030303020200a00。probe 發一次、約 2 s TimeoutError，result.json=FAIL。UART 前後均 30 行，無新增 Address。
+- enp2s0 已解析的 808 bytes、8 個 frame，SHA256 d4500c11c9819a07af492f627863b4637dee63bd2d18d2ec17622c6e490902ad。Host 出站 1 UDP、5 ICMP Echo Request、1 ARP Request；板卡入站 1 ARP Reply，22:45:42.316112；板卡來源 UDP、ICMP（含 unreachable）均 0。沒有可供解析的回覆 IP/port/payload。此為 Host 觀測範圍，無法定位板內最終到達階段。出站 UDP checksum 0x8c01 為 pseudo-header sum；網卡 tx-checksumming 與 tx-checksum-ip-generic 都是 on，線上最終 checksum 未量測。
+- 執行偏差：操作者指定三個 ping。我在 ping -n -I enp2s0 -c 3 -W 1 後加了 -w 5；此版 iputils 20211215 在指定 deadline 時等待滿足回覆數或到期，實際送 5（seq 1–5）、回覆 0，比授權數多 2。沒有追加任何網路探測。read 次數符合一次。原 22:22 B3 FAILED 收據保留。
+- 離線：在 board/bd/cwd/udp_stack_0/overlay/udp_stack_64b_top.v:506 的 mode 2 legacy PS port 是 10000。B3 與原始 75bc63fc 配套的 cmd_parser.c 同 SHA 186cbc94925f65b2a5b281a85fe3506373a722d63b381a2d6e4b34cc18d62187；readReg 接十六進位地址，MMIO 讀完才列印 Address。上一次 NOTES 的「沒有傳到韌體」應視為假說；兩次 timeout、UART 與本次封包均未量測 ARM ingress。
+- board/rtl/design_1_helix_ethernet_axis_0_0/sealed_control_frame_router.sv:85-94：第一拍 profile_ready 低時，這類 UDP/10000 會 drain，ARP 仍可通過；profile_ready 高時 HRC1 才進 native，這次 ASCII 進 legacy。board/rtl/design_1_helix_network_control_0_1/network_profile_csr.sv:42,80-85 的 NET1 要 staged tuple＋commit；helix_network_rxr_control_mount.v:181-185 再核對來源 MAC/IP/port 與目的 IP，經 PBM1/S2MM 到 ARM。反向四位元組回覆還受 sealed_legacy_wire_event_csr.sv:30-31,75-78 的 LWE bind、ticket、expected value、ACTIVE 約束。
+- 現用 b2d2v2/src/udp_driver.c:139-155 只設定 legacy IP/gateway/IFG/size、啟動 DMA；在該 app/src 未找到 NET1 bind 或 LWE 協定。run_rf_resetn 無直接接 Ethernet DMA，NET1/PBM1 使用 HPM1 target_resetn；S2MM IRQ122、MM2S IRQ121，B3 沿用第二個 GIC instance。本次未讀 NET1/LWE、DMA 或 IRQ 計數。最先有原始碼依據的阻擋點為 NET1；韌體整合有明確缺口，ELF 修正是否足夠仍 UNKNOWN，現有資料未指向必改 PL。ARP 往返已有 pcap 實證。維持 B3 停點，未做 B4／RF／wd-arm／CSR write／部署／SD 還原。
+- 收據：B3/b3_retry.pcap、B3/B3_read_retry_001/{wire.jsonl,result.json}、B3/retry_observation_001/{start.txt,end.txt,ping.txt,probe.stdout,exit.txt,uart_before.txt,uart_after.txt}、B3/uart.tsv。
+- 操作者提供 tcpdump 結束統計：enp2s0 以 host 192.168.5.128 or ether host 02:00:00:00:00:00 抓到 8 captured / 8 received by filter / 0 dropped by kernel；關檔後 SHA 與前述相符，8/8 個記錄的 caplen=原 frame 長度。另一個 udp and src port 41900 的 0/0/0 為獨立抓包，不併入 B3 重讀。
+
+## R（還原原卡）
+- 22:53:58 第一次執行 R：/mnt/sd 沒有掛載（findmnt 空、checkcard 失敗）→ 沒有任何寫入，R_sd_before.txt 等證據檔未產生。
+  核心紀錄：22:53:29 讀卡機以 sda 出現（sda1 vfat UUID 15FA-1B2F），之後沒有 FAT 掛載紀錄。等操作者重新掛載。
+- 操作者同意：對照組（原版 P3 bitstream）的 B3 改讀 udp_ip（0xB0000000，P3 中為 udp_stack_0）而不是 pfs1_id（0xB0030000 在 P3 hwh 中沒有對應 slave，讀取可能 DECERR 使 ARM abort）。
+- 22:55:03–22:55:25 執行 R（操作者重新掛載 /dev/sda1 → /mnt/sd，findmnt 確認，UUID 15FA-1B2F；enp2s0 NO-CARRIER）：
+  checkcard OK → sd_backup 對 SD_BEFORE 全 OK → 卡上 BOOT.bin = df5321db…（B3，R_sd_before.txt）→ cp sd_backup/BOOT.bin → sync →
+  O_DIRECT 讀回 867e2b05…a28 相符（R_direct_read.txt）→ 整張卡對 SD_BEFORE.sha256：12/12 OK（SD_RESTORED.txt），檔案清單與 SD_BEFORE 完全相同（沒有多出或少掉的檔案）。
+  **原卡已還原**。卸載交給操作者。建立 $L/R_control 供對照組使用。
+
+## 對照組：原版 BOOT 867e2b05（P3 bitstream＋75bc63fc）冷開機（偏離 kit，操作者決定）
+- 22:57:46 FSBL 標頭（操作者冷開機）；R_control/uart.tsv 17 行：LMK Pass → Tile 2 active → ADC20 DataPathClockStatus 1 → Tile 0 is active →
+  **DAC00 Status DataPathClockStatus 1**（P3 的 DAC0 s0_axis_aresetn 接 proc_sys_reset，沒有 owner gate）→ GPIO Driver initialized → SD Driver initialized successfully；沒有 ERROR。
+- 操作者手動 ping -n -I enp2s0 -c 3 -W 1 192.168.5.128：3 送 0 收（推測 udp_stack 沒有實作 ICMP；與 B3 的 ping 0 回覆同樣不能當成鏈路故障）。
+  操作者在 shell 輸入的 "read udp_ip" 是 bash 內建 read（等待 stdin，已 Ctrl-C），沒有送出任何封包。
+- 22:59:31 B3（改讀 udp_ip，操作者同意）：probe --session $L/R_control --image B --step B3 read udp_ip → **PASS，udp_ip = 3232236928 = 0xC0A80580 = 192.168.5.128**；
+  UART "Address:B0000000 Value:3232236928"；RX packets +1；neigh 02:00:00:00:00:00 STALE → DELAY。
+  → 同一張卡、同一條線、同一台 Host、同一個 probe，原版的 legacy UDP 命令路徑正常。B3 的不通來自 B bitstream 的 NET1/LWE 等 PL 契約，不是 Host、線材或 probe。
+
+## 收尾文件與 commit（23:07:10）
+- SUMMARY.md 已寫；git 副本 docs/LAB_20261130_SUMMARY.md、本檔副本 docs/LAB_20261130_NOTES.txt（複製時間 23:07:10，之後若再追加本檔，以 results/ 原檔為準）。
+- firmware/lab_nov30/：b2.diff、b2d2v2.diff、fsbl_f1_all.diff、README.md（SHA、重建方式、BOOT 與 HELIX_fw 產物登記；二進位不進 git）。
+- docs/EXPERIMENT_INDEX.md、docs/DECISIONS.md 各追加一行；HELIX_REALTIME_SISO_ISAC/CLAUDE.md 更新「目前主目標」、上板狀態句、status summary 來源。
+- docs/status_summary/STATUS_SUMMARY_20261130_LAB.json（新檔，原 20261130.json 不動）→ helix-isac checkpoint --status-summary：ACTIVE，generation 20261130T230653_56297ffc。
+  checkpoint 重新產生的 docs/CURRENT_STATUS.md、HANDOFF_CURRENT.md、PROGRESS.md 與 state/CHECKPOINT.json 依慣例不進 commit。
+- 白名單 commit 與 push（操作者授權，只推 feature/20261113-realtime-siso-isac）。

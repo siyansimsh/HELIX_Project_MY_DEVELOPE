@@ -1,0 +1,73 @@
+diff -u --strip-trailing-cr orig/src/rfdc_driver.c b2/src/rfdc_driver.c
+--- orig/src/rfdc_driver.c	2026-07-04 02:48:28.000000000 +0800
++++ b2/src/rfdc_driver.c	2026-11-30 20:21:11.261250907 +0800
+@@ -11,6 +11,7 @@
+ 
+ /************************** Variable Definitions ****************************/
+ static XRFdc RFdcInst;
++int dac_deferred = 0;
+ static XRFdc_MultiConverter_Sync_Config ADC_Sync_Config;
+ static XRFdc_MultiConverter_Sync_Config DAC_Sync_Config;
+ 
+@@ -224,7 +225,11 @@
+ 		status = XRFdc_Reset(&RFdcInst, XRFDC_DAC_TILE, i);
+ 		if (status != XRFDC_SUCCESS) {
+ 			printf("error while resetting tile (DAC) %d\n", status);
+-			return XRFDC_FAILURE;
++			/* B2: DAC0 s0_axis_aresetn is held by the PFS1 owner gate at boot.
++			 * Continue without the DAC so ADC, GPIO, UDP and RX DMA come up. */
++			printf("DAC deferred (owner gate)\n");
++			dac_deferred = 1;
++			continue;
+ 		}
+ 
+ 		status =XRFdc_GetBlockStatus(&RFdcInst, XRFDC_DAC_TILE, i, 0, &BlockStatus);
+diff -u --strip-trailing-cr orig/src/rfdc_driver.h b2/src/rfdc_driver.h
+--- orig/src/rfdc_driver.h	2026-07-04 02:48:28.000000000 +0800
++++ b2/src/rfdc_driver.h	2026-11-30 20:21:11.257250893 +0800
+@@ -9,6 +9,8 @@
+ #define ADC 0
+ 
+ int conv_init();
++/* B2: set when DAC tile reset failed at boot (owner gate); TX paths are skipped. */
++extern int dac_deferred;
+ int change_fifo_stat(int fifo_id, int tile_id, int stat);
+ int RFDC_driver_init();
+ int NCO_init();
+diff -u --strip-trailing-cr orig/src/tx_driver.c b2/src/tx_driver.c
+--- orig/src/tx_driver.c	2026-07-04 02:48:28.000000000 +0800
++++ b2/src/tx_driver.c	2026-11-30 20:21:11.261250907 +0800
+@@ -5,6 +5,7 @@
+ #include "sdfs_driver.h"
+ #include "cmd_parser.h"
+ #include "tx_dma_driver.h"
++#include "rfdc_driver.h"
+ #include "xil_io.h"
+ #include "xtime_l.h"
+ #include "xaxis_switch.h"
+@@ -134,6 +135,12 @@
+ 
+ 	u32 nSamples=cmdArrgs[0].u;
+ 
++	if (dac_deferred) {
++		printf("loadSSB skipped: DAC deferred (owner gate)\n");
++		sendUDPcmd(UDP_CMD_FAILED);
++		return XST_FAILURE;
++	}
++
+ 	if(nSamples%16){
+ 		printf("Error with alignment\n");
+ 		sendUDPcmd(UDP_CMD_FAILED); //error
+@@ -178,6 +185,12 @@
+ 
+ void triggerTX(convData_t* cmdArrgs){
+ 
++	if (dac_deferred) {
++		printf("triggerTX skipped: DAC deferred (owner gate)\n");
++		sendUDPcmd(UDP_CMD_FAILED);
++		return;
++	}
++
+ 	//Send an ACK message to confirm the TX was triggered
+ 	sendUDPcmd(UDP_CMD_ACK);
+ 

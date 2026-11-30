@@ -1,0 +1,106 @@
+--- base/psu_init.c	2026-07-04 10:37:14.000000000 +0800
++++ f1/psu_init.c	2026-11-30 22:13:14.558602705 +0800
+@@ -19851,6 +19851,9 @@
+     * Output Data (GPIO Bank5, EMIO)
+     * (OFFSET, MASK, VALUE)      (0XFF0A0054, 0xFFFFFFFFU ,0x80000000U)
+     */
++#if 0 /* HELIX F1 (2026-11-30, operator decision): release only, no high-low pulse.
++ * PFS1 F2 treats a pl_resetn0 low after its qualification window as a warm reset;
++ * the original sequence was: DATA_5=0x80000000, delay 1 us, DATA_5=0, delay 1 us. */
+ 	PSU_Mask_Write(GPIO_DATA_5_OFFSET, 0xFFFFFFFFU, 0x80000000U);
+ /*##################################################################### */
+ 
+@@ -19874,6 +19877,7 @@
+ /*##################################################################### */
+ 
+ 		mask_delay(1);
++#endif /* HELIX F1 */
+ 
+ /*##################################################################### */
+ 
+--- base/xfsbl_partition_load.c	2026-07-04 10:37:14.000000000 +0800
++++ f1/xfsbl_partition_load.c	2026-11-30 22:13:14.559602703 +0800
+@@ -63,6 +63,7 @@
+ #include "xfsbl_main.h"
+ #include "xfsbl_image_header.h"
+ #include "xfsbl_hooks.h"
++#include "fsbl_f1d.h"
+ #include "xfsbl_authentication.h"
+ #include "xfsbl_bs.h"
+ #include "psu_init.h"
+@@ -1626,15 +1627,21 @@
+ 		if (Status != XFSBL_SUCCESS) {
+ 			goto END;
+ 		}
++		fsbl_f1d_mark(0U);	/* HELIX F1d: DONE seen */
+ 
+ 		/**
+ 		 * PL is powered-up before its configuration, but will be in isolation.
+ 		 * Now since PL configuration is done, just remove the isolation
+ 		 */
+ 		psu_ps_pl_isolation_removal_data();
++		fsbl_f1d_mark(1U);	/* HELIX F1d: isolation removal returned */
++		fsbl_f1d_sample_gpio();	/* HELIX F1d: DATA_5/OEN_5 before reset config */
++		fsbl_f1d_mark(2U);	/* HELIX F1d: reset config entry */
+ 
+ 		/* Reset PL, if configured for */
+ 		(void)psu_ps_pl_reset_config_data();
++		fsbl_f1d_mark(3U);	/* HELIX F1d: pl_resetn0 released */
++		fsbl_f1d_print();	/* HELIX F1d: printed only after the release */
+ 
+ 		/* Update PMU_GLOBAL_GEN_STORE Register */
+ #ifdef XFSBL_SECURE
+--- /dev/null
++++ f1/fsbl_f1d.h
++#ifndef FSBL_F1D_H
++#define FSBL_F1D_H
++#include "xil_types.h"
++/* HELIX F1d (2026-11-30): read-only timing/GPIO record around the PL reset release.
++ * Reads only CNTPCT_EL0 and PS GPIO DATA_5 (0xFF0A0054) / OEN_5 (0xFF0A0348). No PL access, no writes. */
++void fsbl_f1d_mark(u32 idx);
++void fsbl_f1d_sample_gpio(void);
++void fsbl_f1d_print(void);
++#endif
+--- /dev/null
++++ f1/fsbl_f1d.c
++/* HELIX F1d (operator-authorized lab diagnostic, 2026-11-30). See fsbl_f1d.h.
++ * Marks: 0 = XFsbl_PLWaitForDone returned (DONE), 1 = isolation removal returned,
++ *        2 = entry of psu_ps_pl_reset_config_data, 3 = after it returned (pl_resetn0 released).
++ * Everything is printed after mark 3, so printing cannot delay the reset sequence. */
++#include "xil_types.h"
++#include "xil_io.h"
++#include "xil_printf.h"
++#include "xpseudo_asm.h"
++#include "xparameters.h"
++#include "fsbl_f1d.h"
++
++#define F1D_GPIO_DATA_5 0xFF0A0054U	/* Output Data (GPIO Bank5, EMIO); bit31 = pl_resetn0 */
++#define F1D_GPIO_OEN_5  0xFF0A0348U	/* Output enable (GPIO Bank5, EMIO) */
++#define F1D_MARKS 4U
++
++static u64 f1d_t[F1D_MARKS];
++static u32 f1d_valid;
++static u32 f1d_data5;
++static u32 f1d_oen5;
++
++void __attribute__((noinline)) fsbl_f1d_mark(u32 idx)
++{
++	if (idx < F1D_MARKS) {
++		f1d_t[idx] = mfcp(CNTPCT_EL0);
++		f1d_valid |= (1U << idx);
++	}
++}
++
++void __attribute__((noinline)) fsbl_f1d_sample_gpio(void)
++{
++	f1d_data5 = Xil_In32(F1D_GPIO_DATA_5);
++	f1d_oen5 = Xil_In32(F1D_GPIO_OEN_5);
++}
++
++void __attribute__((noinline)) fsbl_f1d_print(void)
++{
++	xil_printf("F1D valid=%x freq=%d data5_in=%x oen5_in=%x\r\n",
++		f1d_valid, (u32)XPAR_CPU_CORTEXA53_0_TIMESTAMP_CLK_FREQ, f1d_data5, f1d_oen5);
++	xil_printf("F1D done_to_iso=%d iso_to_rcin=%d rcin_to_release=%d counts\r\n",
++		(u32)(f1d_t[1] - f1d_t[0]), (u32)(f1d_t[2] - f1d_t[1]), (u32)(f1d_t[3] - f1d_t[2]));
++}

@@ -74,3 +74,4 @@
 
 - 2026-11-29：使用者確定 Q1 暫定 HFB_DAC_02 → HFB_ADC_02，現場核實；Q2 TX 10 dB／RX 無額外衰減；Q3 新短單頻序列先做 Host 離線；Q4 期望頻點峰值較噪聲 ≥20 dB；Q5 沿用 DAC，不改 VOP，不接天線／放大器。Host 候選 001 保留供審查；目前 LBM 實體頻點與停止契約不足，S1.10 記 TX 未做。11/29 最終凍結、實板操作與正式 checkpoint 均待當次授權。[依據](LAB_HOST_READINESS_20261129.md)
 - 2026-11-30：凍結 Host 候選 001（`results/lab_readiness_20261129_001`），11/30 lab 以 `runbooks/lab_nov30/` 與 kit 為準（使用者決定）。凍結前核對：READINESS.json、KIT.sha256 15 檔相符，validation_002 的 52 個來源釘選與工作樹一致。`results/lab_20261130_001` 的合併清單與 `a1_probe.py` 已被取代：`wd-arm` 送 `wdArm\n`，少了命令名稱後的空格，舊解析器不會執行；該目錄的 `BOOT_A1.bin` 仍有效。[說明](../results/lab_20261130_001/SUPERSEDED_BY_CODEX_KIT.md)
+- 2026-11-30：11/30 lab 在 BOOT-A 判為異常後偏離 kit（使用者決定）：不進 B、暫緩 R，改以 B2 ELF（DAC reset 失敗不致命）、唯讀診斷 ELF（B2d、B2d2 v2）與 FSBL'（F1：只放開 pl_resetn0、不打高-低脈衝；F1d：唯讀計時與 GPIO）上板，授權範圍只到 read／RX；結束時還原原卡並以原版冷開機做對照。F1 只是實證用的繞過，尚未決定要正式化 F1 或改 HW 修 watchdog 開機期；kit B 段「舊 ELF＋B bitstream 會回覆」的前提已證實不成立，待修正。[總結](../results/nov30_physical_Jr85Dj2x/SUMMARY.md)
