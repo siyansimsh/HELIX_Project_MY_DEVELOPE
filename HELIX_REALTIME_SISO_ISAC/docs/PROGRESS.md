@@ -5275,3 +5275,55 @@
 2026-11-22T23:53:39.921148+08:00 [20261122T235339_ca40a956] ACTIVE：整合 routed 20656f34… 已核對同一組 117 子件、027 及固定資料腳。16 setup、10 recovery，hold／removal／pulse 皆零。已取得 DAC 停止到 64 個 RFDC 資料腳的條件式取樣界線。；驗證索引 3472 筆，新增/變更 11、移除 0。完整清單：../state/generations/20261122T235339_ca40a956/CHECKPOINT.json；十一個跨域首級、24 級接點與兩個 BRAM 的相同來源對照=MEASURED_INTEGRATED_FIRST_STAGE_AND_PAIRED_ADC；完整 req／ACK／ready 時距的 936 個維持與復鐘案例=MEASURED_MANAGER_HANDOFF_WITH_FIRST_STAGE_DELAYS；實際 FIFO／descriptor 的 48 個實繞時距案例=VERIFIED_PRE_MASK_FIFO_DATA_UNDER_BRANCH_ENVELOPES；SID1 可程式化連線部分兩角的停止案例=MEASURED_INTEGRATED_SID1_PFS_TWO_ROUTED_CORNERS；BRAM 21 局部路由改善與 BRAM 20 殘留=MEASURED_TWO_ADC_BRAM_BRANCHES；同版三個首級預算與完整實繞 16 setup／10 recovery=VERIFIED_INTEGRATED_THREE_BOUNDED_FIRST_STAGES；DAC 診斷用計時弧反相屬性與預設模型對照=MEASURED_QUALIFIED_DAC_ASSERTION_TIMER_SCOPE；整合版十張固定表與十一條完整 Q→D=MEASURED_FINAL_FIXED_COHORTS_AND_TOTAL_CDC_WIRES；其餘 3 筆見本世代 checkpoint
 
 2026-11-23T00:44:50.890447+08:00 [20261123T004450_43ba8020] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3485 筆，新增/變更 13、移除 0。完整清單：../state/generations/20261123T004450_43ba8020/CHECKPOINT.json；實際 AXI 設定、健康雙 bank 與原生 PFS 的三案=MEASURED_SHARED_CTRL_RESET_WITH_INFLIGHT_MOUNTED_GRANT；舊 AXI 測台 XSim 核心錯誤（診斷）=FAILED；舊 AXI 握手驅動器分批仍失敗（診斷）=FAILED；修正 AXI 握手驅動器後的原失敗三案=MEASURED_SHARED_CTRL_RESET_WITH_INFLIGHT_MOUNTED_GRANT；共享 CTRL 與在途授權、兩角兩 bank 的 60 案=MEASURED_SHARED_CTRL_RESET_WITH_INFLIGHT_MOUNTED_GRANT；原始 UDP 事件到 UDP／RF 及 DAC 的實際兩角=MEASURED_COMMON_RAW_EVENT_TO_UDP_AND_DAC_BRANCHES；原始 UDP 停止分支兩角與首個 RF 緣 72 案=MEASURED_RAW_UDP_BRANCH_ORDER_AT_FIRST_RESUMED_RF_EDGE；兩個 CTRL sticky 實際 PRE、Q 及 D 的升降緣=MEASURED_RAW_EVENT_TO_ACTUAL_CTRL_STICKY_INPUTS；其餘 5 筆見本世代 checkpoint
+
+2026-11-24T03:33:50.200965+08:00 [20261124T033350_e7a40439] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3485 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261124T033350_e7a40439/CHECKPOINT.json
+
+2026-11-24T05:39:16.338139+08:00 [20261124T053916_d11fcbc4] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3488 筆，新增/變更 3、移除 0。完整清單：../state/generations/20261124T053916_d11fcbc4/CHECKPOINT.json；RECEIPT=MEASURED_MOUNTED_MAILBOX_ARBITRATION_ORDER；RECEIPT=MEASURED_MOUNTED_MAILBOX_ARBITRATION_ORDER；RECEIPT=PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID
+
+2026-11-24T09:53:24.240631+08:00 [20261124T095324_52394f54] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3492 筆，新增/變更 4、移除 0。完整清單：../state/generations/20261124T095324_52394f54/CHECKPOINT.json；RECEIPT=PASS_HPM1_INIT0_SRC_REGRESSION；RECEIPT=PASS_SAME_HSC_HFS_HMS_FULL_SDK_TX_GUARDED_CONTEXT_RX_COEXISTENCE_MODEL；COMPARISON_NOTE=RECEIPT_SAVED；QA=PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID
+
+2026-11-24T17:47:18.727300+08:00 [20261124T174718_76e17fe0] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3492 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261124T174718_76e17fe0/CHECKPOINT.json
+
+2026-11-24T19:18:28.020885+08:00 [20261124T191828_bd1ebde3] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3493 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261124T191828_bd1ebde3/CHECKPOINT.json；RECEIPT=FAILED
+
+2026-11-24T21:29:47.827518+08:00 [20261124T212947_79f9da15] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3494 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261124T212947_79f9da15/CHECKPOINT.json；RECEIPT=FAILED
+
+2026-11-24T21:30:36.849472+08:00 [20261124T213036_4902dfc6] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3495 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261124T213036_4902dfc6/CHECKPOINT.json；RECEIPT=FAILED
+
+2026-11-24T21:58:27.607592+08:00 [20261124T215827_d5d7688a] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3497 筆，新增/變更 2、移除 0。完整清單：../state/generations/20261124T215827_d5d7688a/CHECKPOINT.json；RECEIPT=COMPLETED_REVIEW_MEASUREMENTS；QA=PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID
+
+2026-11-24T22:32:51.144530+08:00 [20261124T223251_c8d0b4dc] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3498 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261124T223251_c8d0b4dc/CHECKPOINT.json；RECEIPT=COMPLETED_WEA_AND_WAIVER_REVIEW
+
+2026-11-24T23:01:43.696378+08:00 [20261124T230143_c587df9f] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3498 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261124T230143_c587df9f/CHECKPOINT.json
+
+2026-11-24T23:33:08.638106+08:00 [20261124T233308_fe8639df] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3499 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261124T233308_fe8639df/CHECKPOINT.json；RECEIPT=COMPLETED_CDC_CRITICAL_REVIEW_DCP
+
+2026-11-24T23:38:23.860039+08:00 [20261124T233823_252dea47] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3500 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261124T233823_252dea47/CHECKPOINT.json；PROVENANCE=RECEIPT_SAVED
+
+2026-11-25T00:26:41.766222+08:00 [20261125T002641_930b1492] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 1、移除 0。完整清單：../state/generations/20261125T002641_930b1492/CHECKPOINT.json；RECEIPT=COMPLETED_REFERENCE_FREEZE_CHECK
+
+2026-11-25T01:31:27.069812+08:00 [20261125T013127_77a29876] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T013127_77a29876/CHECKPOINT.json
+
+2026-11-25T10:17:14.765143+08:00 [20261125T101714_22b9f78d] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T101714_22b9f78d/CHECKPOINT.json
+
+2026-11-25T10:54:12.516452+08:00 [20261125T105412_25455106] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T105412_25455106/CHECKPOINT.json
+
+2026-11-25T13:17:47.705026+08:00 [20261125T131747_ca298c85] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T131747_ca298c85/CHECKPOINT.json
+
+2026-11-25T15:07:14.414053+08:00 [20261125T150714_87f8bb13] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T150714_87f8bb13/CHECKPOINT.json
+
+2026-11-25T17:45:01.216837+08:00 [20261125T174501_517f4319] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T174501_517f4319/CHECKPOINT.json
+
+2026-11-25T22:21:57.752351+08:00 [20261125T222157_c372a977] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T222157_c372a977/CHECKPOINT.json
+
+2026-11-25T22:28:11.544454+08:00 [20261125T222811_f42166da] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T222811_f42166da/CHECKPOINT.json
+
+2026-11-25T22:41:43.243811+08:00 [20261125T224143_d6b45eaf] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T224143_d6b45eaf/CHECKPOINT.json
+
+2026-11-25T23:01:17.212809+08:00 [20261125T230117_d315bc5f] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261125T230117_d315bc5f/CHECKPOINT.json
+
+2026-11-30T19:14:12.609984+08:00 [20261130T191412_7ebd31c4] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261130T191412_7ebd31c4/CHECKPOINT.json
+
+2026-11-30T23:06:53.772383+08:00 [20261130T230653_56297ffc] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261130T230653_56297ffc/CHECKPOINT.json
+
+2026-12-01T01:03:24.777029+08:00 [20261201T010324_6b3c044c] ACTIVE：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。；驗證索引 3501 筆，新增/變更 0、移除 0。完整清單：../state/generations/20261201T010324_6b3c044c/CHECKPOINT.json

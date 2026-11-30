@@ -1,0 +1,147 @@
+--- a/board/rebuild_a/rtl/helix_hpm1_control_0/ps_control_fabric_three_pages.sv
++++ b/board/rebuild_a/rtl/helix_hpm1_control_0/ps_control_fabric_three_pages.sv
+@@ -14,7 +14,7 @@
+  output reg [1:0] s_bresp,output wire s_bvalid,input wire s_bready,
+  input wire [15:0] s_araddr,input wire s_arvalid,output wire s_arready,
+  output reg [31:0] s_rdata,output reg [1:0] s_rresp,output wire s_rvalid,input wire s_rready,
+- output wire target_resetn,
++ output wire target_resetn, output reg [1:0] hpm_diag_ps=0,
+  output wire [35:0] m_awaddr,m_araddr,output wire [95:0] m_wdata,output wire [11:0] m_wstrb,
+  output wire [2:0] m_awvalid,input wire [2:0] m_awready,
+  output wire [2:0] m_wvalid,input wire [2:0] m_wready,
+@@ -67,6 +67,8 @@
+   if(!pair_resetn)target_release<=0;else target_release<={target_release[2:0],1'b1};
+  assign target_resetn=target_release[3];
+  assign bridge_faults={29'd0,response_fault,timeout_fault,warm_reset};
++ // PS-clock diagnostic copy of the retained qualification and bridge-fault state.
++ always @(posedge ps_clk) hpm_diag_ps <= {|bridge_faults,startup_armed};
+  wire event_irq_ps,timeout_ctrl;
+  xpm_cdc_single #(.DEST_SYNC_FF(3),.INIT_SYNC_FF(1),.SIM_ASSERT_CHK(1),.SRC_INPUT_REG(1)) irq_cdc(
+   .src_clk(ctrl_clk),.src_in(event_irq_ctrl),.dest_clk(ps_clk),.dest_out(event_irq_ps));
+--- a/board/rtl/helix_hpm1_control_0/ps_hpm1_control_bd_mount.v
++++ b/board/rtl/helix_hpm1_control_0/ps_hpm1_control_bd_mount.v
+@@ -18,6 +18,7 @@
+     (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 TARGET_RESET RST" *)
+     (* X_INTERFACE_PARAMETER = "XIL_INTERFACENAME TARGET_RESET, POLARITY ACTIVE_LOW" *)
+     output wire target_resetn,
++    output wire [1:0] hpm_diag_ps,
+     input wire event_irq_ctrl,
+     output wire irq_ps,
+     input wire [31:0] external_ps_causes,
+@@ -193,7 +194,7 @@
+         .ctrl_clk(ctrl_clk),
+         .ps_resetn(ps_resetn && ps_axi_aresetn),
+         .ctrl_resetn(ctrl_resetn),
+-        .target_resetn(target_resetn),
++        .target_resetn(target_resetn), .hpm_diag_ps(hpm_diag_ps),
+         .event_irq_ctrl(event_irq_ctrl),
+         .irq_ps(irq_ps),
+         .bridge_faults(bridge_faults),
+--- a/board/rtl/helix_hpm1_control_0/design_1_helix_hpm1_control_0_0.v
++++ b/board/rtl/helix_hpm1_control_0/design_1_helix_hpm1_control_0_0.v
+@@ -62,6 +62,7 @@
+   ctrl_clk,
+   ctrl_resetn,
+   target_resetn,
++  hpm_diag_ps,
+   event_irq_ctrl,
+   irq_ps,
+   external_ps_causes,
+@@ -162,6 +163,7 @@
+ (* X_INTERFACE_PARAMETER = "XIL_INTERFACENAME TARGET_RESET, POLARITY ACTIVE_LOW, INSERT_VIP 0" *)
+ (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 TARGET_RESET RST" *)
+ output wire target_resetn;
++output wire [1:0] hpm_diag_ps;
+ input wire event_irq_ctrl;
+ output wire irq_ps;
+ input wire [31 : 0] external_ps_causes;
+@@ -333,7 +335,7 @@
+     .ps_resetn(ps_resetn),
+     .ctrl_clk(ctrl_clk),
+     .ctrl_resetn(ctrl_resetn),
+-    .target_resetn(target_resetn),
++    .target_resetn(target_resetn), .hpm_diag_ps(hpm_diag_ps),
+     .event_irq_ctrl(event_irq_ctrl),
+     .irq_ps(irq_ps),
+     .external_ps_causes(external_ps_causes),
+--- a/board/rebuild_a/rtl/helix_pfs1_0/design_1_helix_pfs1_0_1.v
++++ b/board/rebuild_a/rtl/helix_pfs1_0/design_1_helix_pfs1_0_1.v
+@@ -80,6 +80,8 @@
+   provider_fault_seen,
+   watchdog_faults,
+   run_udp_resetn,
++  hpm_diag_ps,
++  hpm_target_resetn,
+   run_rf_resetn,
+   first_causes,
+   raw_reset_faults,
+@@ -158,6 +160,8 @@
+ (* X_INTERFACE_PARAMETER = "XIL_INTERFACENAME run_udp_resetn, POLARITY ACTIVE_LOW, INSERT_VIP 0" *)
+ (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 run_udp_resetn RST" *)
+ output wire run_udp_resetn;
++input wire [1:0] hpm_diag_ps;
++input wire hpm_target_resetn;
+ (* X_INTERFACE_PARAMETER = "XIL_INTERFACENAME run_rf_resetn, POLARITY ACTIVE_LOW, INSERT_VIP 0" *)
+ (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 run_rf_resetn RST" *)
+ output wire run_rf_resetn;
+@@ -240,7 +244,7 @@
+     .watchdog_emergency(watchdog_emergency),
+     .provider_fault_seen(provider_fault_seen),
+     .watchdog_faults(watchdog_faults),
+-    .run_udp_resetn(run_udp_resetn),
++    .run_udp_resetn(run_udp_resetn), .hpm_diag_ps(hpm_diag_ps), .hpm_target_resetn(hpm_target_resetn),
+     .run_rf_resetn(run_rf_resetn),
+     .first_causes(first_causes),
+     .raw_reset_faults(raw_reset_faults),
+--- a/board/rebuild_a/rtl/helix_pfs1_0/ps_pfs1_bd_mount_shared_s02.v
++++ b/board/rebuild_a/rtl/helix_pfs1_0/ps_pfs1_bd_mount_shared_s02.v
+@@ -22,6 +22,7 @@
+     output wire gpio_outputs_enabled, owner_permit, watchdog_emergency, provider_fault_seen,
+     output wire [31:0] watchdog_faults,
+     output wire run_udp_resetn, run_rf_resetn,
++    input wire [1:0] hpm_diag_ps, input wire hpm_target_resetn,
+     output wire [31:0] first_causes, raw_reset_faults, pfs_local_faults,
+     output wire s02_fabric_ready_udp, raw_lifetime_valid, retained_lifetime_valid, snapshot_valid_ps,
+     output wire [447:0] snapshot_ps,
+@@ -95,6 +96,7 @@
+     );
+ 
+     platform_status_csr_emio_feedback_candidate_002 csr (
++        .run_udp_resetn(run_udp_resetn), .hpm_target_resetn(hpm_target_resetn), .hpm_diag_ps(hpm_diag_ps),
+         .clk(ps_clk), .resetn(pfs_axi_aresetn), .fault_irq_ps(fault_irq_ps), .snapshot_valid_ps(snapshot_valid_ps),
+         .snapshot_ps(snapshot_ps), .startup_status_ps(startup_status_ps), .pre_qual_reset_ps(pre_qual_reset_ps), .irq(pfs_irq), .local_faults(pfs_local_faults),
+         .s_awaddr(pfs_awaddr), .s_awvalid(pfs_awvalid), .s_awready(pfs_awready),
+--- a/board/rebuild_a/rtl/helix_pfs1_0/platform_status_csr_emio_feedback_candidate_002.sv
++++ b/board/rebuild_a/rtl/helix_pfs1_0/platform_status_csr_emio_feedback_candidate_002.sv
+@@ -8,6 +8,7 @@
+  parameter integer QUAL_CYCLES=262144
+ )(
+  input wire clk,resetn,fault_irq_ps,snapshot_valid_ps,
++ input wire run_udp_resetn,hpm_target_resetn, input wire [1:0] hpm_diag_ps,
+  input wire [447:0] snapshot_ps,
+  input wire [4:0] startup_status_ps,
+  // F2: sticky "reset seen during the qualification window" from the other domains (PS-synchronized).
+@@ -48,8 +49,14 @@
+  assign s_wready=resetn && !w_have && !s_bvalid;
+  assign s_arready=resetn && !s_rvalid;
+  wire fire=resetn && aw_have && w_have && !s_bvalid;
++ // The two release levels are independent. Each source is the registered release output.
++ wire udp_up_ps, target_up_ps;
++ xpm_cdc_single #(.DEST_SYNC_FF(3), .INIT_SYNC_FF(1), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0))
++    udp_live_cdc (.src_clk(1'b0), .src_in(run_udp_resetn), .dest_clk(clk), .dest_out(udp_up_ps));
++ xpm_cdc_single #(.DEST_SYNC_FF(3), .INIT_SYNC_FF(1), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0))
++    target_live_cdc (.src_clk(1'b0), .src_in(hpm_target_resetn), .dest_clk(clk), .dest_out(target_up_ps));
+  wire bank_address=s_araddr>=12'h100 && s_araddr<12'h138;
+- wire read_known=s_araddr==0 || s_araddr==4 || s_araddr==8 || s_araddr==12 || s_araddr==16 || s_araddr==20 || s_araddr==24 || s_araddr==28 || s_araddr==12'h200 || bank_address && captured;
++ wire read_known=s_araddr==0 || s_araddr==4 || s_araddr==8 || s_araddr==12 || s_araddr==16 || s_araddr==20 || s_araddr==24 || s_araddr==28 || s_araddr==12'h200 || s_araddr==12'h204 || bank_address && captured;
+  wire read_bad=s_arvalid && s_arready && (s_araddr[1:0]!=0 || !read_known);
+  initial begin s_bresp=0;s_bvalid=0;s_rdata=0;s_rresp=0;s_rvalid=0;end
+  always @(posedge clk)begin
+@@ -80,6 +87,7 @@
+     else case(s_araddr)
+      12'h000:s_rdata<=32'h31534650;12'h004:s_rdata<=32'h10000;12'h008:s_rdata<=status;
+      12'h00c:s_rdata<=local_faults;12'h010:s_rdata<=nonce[31:0];12'h014:s_rdata<=nonce[63:32];
++     12'h204:s_rdata<=32'h52440100 | {27'd0,irq,hpm_diag_ps[1],target_up_ps,hpm_diag_ps[0],udp_up_ps};
+      12'h200:s_rdata<=32'h53470100 | {26'd0,(pre_qual_reset_seen | pre_qual_reset_ps),(startup_status_ps[4] | irq),startup_status_ps[3:0]};
+      12'h018:s_rdata<={30'd0,masks};12'h01c:s_rdata<=14;
+     endcase

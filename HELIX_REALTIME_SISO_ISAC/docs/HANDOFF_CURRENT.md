@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-11-23T00:44:50.890447+08:00；狀態：**ACTIVE**；generation：`20261123T004450_43ba8020`。
+更新：2026-12-01T01:03:24.777029+08:00；狀態：**ACTIVE**；generation：`20261201T010324_6b3c044c`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
@@ -1520,6 +1520,22 @@
 - 同一 routed 的五種暖停止起點均取得 UDP／RF release 與 DAC Q 雙角。raw UDP 到 DAC 為 1.910–3.896 ns，一般 reset_launch 為 2.060–4.214 ns。
 - 60 個兩 bank 在途案例及 72 個 raw UDP 實繞分支相位案例已收齊。一般故障 36 案中六案可容兩個 RF 緣。全組本地停止後零新寫入及發布。
 - 44 顆 TX BRAM 的 A 埠 enable 與兩個發布 FDRE 已按實際接腳核對。12 個慢角案例直接擾動私有內容，125–130 個停用 RF 緣均無再讀出。
+- Codex mailbox_verdict_baseline001／route001 各 96 案（PFS 耦合、停鐘）零本地停止後寫入或發布；baseline001 重跑 96 案逐行相同。
+- PFS 許可固定有效、RF 持續運轉，mailbox error／cancel 與在途 grant 共 1,632 案（量測首級角與 bounded 首級角各 816 案）零 veto 後寫入、發布或新 grant；XSim 層級，非實板資格。
+- HPM1 startup_armed 重設釋放同步修正（RTL，已授權）：ps_control_fabric.sv 與新加入 src 的 ps_control_fabric_three_pages.sv 改以 legacy_domain_reset_release（2 級 ASYNC_REG）同步 ctrl_resetn 後再置位 startup_armed，消除 CDC-1 直接取樣；XSim 回歸 A 五案啟動、B 三頁 CSR／PFS、C mailbox_pfs_hold 816/816、D ps_context_combined_tb 全部 PASS（docs/HPM1_STARTUP_FIX_001.md）。尚未 commit，待使用者確認白名單。
+- 下次 Vivado 執行計畫已寫入 docs/VIVADO_NEXT_RUN_PLAN_001.md（起點 20656f34 qualified.dcp 只讀、新目錄 results/ps_board_113_integrated_cdc_reset_closure_001/、預估 2–3 h、峰值約 10 GB、maxThreads 4）。
+- 已 commit HPM1 startup_armed 修正、回歸腳本、HPM1_STARTUP_FIX_001.md、VIVADO_NEXT_RUN_PLAN_001.md（新增第 8 項 CDC-1 清點）與根目錄 CLAUDE.md 減重暫存區段落。
+- 授權的 Vivado ECO 收斂（20656f34 拷貝上替換 HPM1 IP）連續 8 次 FAILED 後依規則停止；參考版 SHA 前後不變；評估版不得作參考或 bitstream（docs/CDC_RESET_CLOSURE_ATTEMPTS_001.md，證據 results/ps_board_113_integrated_cdc_reset_closure_evidence_001/）。CLAUDE.md 新增計畫外網表修改／3 次失敗即停規則。
+- RTL 完整重建 rtl_rebuild_004：implementation 完成，final.dcp WNS +0.001 ns、setup/hold/recovery 違例 0（20656f34 為 16 setup／10 recovery）；HPM1 startup_armed 的 CDC-1 消失，新增 CDC-7 ctrl_reset_event/PRE 待決。impl 步驟第 3 次失敗（veto.tcl 用了 2022.2 不支援的 -unconstrained）後依規則停止；veto.tcl 已修正。final.dcp 為候選，未升格。
+- eco.tcl 改為只重繞 route 後仍為負的首級（使用者 2026-11-24 同意拿掉無條件 8 條首級重繞）；review_001 因漏複製 sid1_setup.tcl 失敗（未開 DCP），已修正。
+- 補做完成（rtl_rebuild_004_review_002）：probe 27/27、veto 兩角、核對、guards readback 與 20656f34 身分相同；mailbox_pfs_hold rebuild004_001 816/816 PASS。cli.py 加 --status-summary（使用者同意）；CDC-7 採 waiver（cdc7_waiver.xdc）。Host 測試 1131 案：5 項失敗皆既有（2 項歷史 cli.py 釘選，3 項讀取已搬入 .helix_trash 的 .gen 檔）。
+- final.dcp（rtl_rebuild_004，5f29051512e6…）升格為現行參考，20656f34 為回退；CDC-7 waiver；28 WEA 為未用 byte-enable；還原 58 個被測試引用的暫存區檔案；docs 同步並 commit。
+- CDC_CRITICAL_REVIEW_001：18 筆 waiver 經使用者同意寫入 cdc_critical_waivers.xdc（closure 產生器自動附加，尚未在 DCP 驗證）；第 7 列來源為 packetizer_sid1（Codex 手寫 packetizer_top_sid1.vhd，僅存於 results，未進 git）；SD-FEC reset 保持 32 clk ≥ PG256 建議 6 週期。
+- CDC Critical 審查：18 筆 waiver（cdc_critical_waivers.xdc）在 final.dcp 驗證 Waived 19；剩 3 筆 CDC-10（第 7 列 RTL 方案未套用、第 2/3 列改報）。
+- 第 2/3 列改報的 CDC-10 追加 2 筆 waiver（待 DCP 核對）；文件加註重建範圍、mailbox 同步器級數更正；117 子 DCP 溯源稽核（SUBDCP_PROVENANCE_001.md）。
+- 外部審查收尾：第 2/3 列 CDC-10 waiver 核對成立（21 Waived，Critical 只剩第 7 列）；REFERENCE_FREEZE_5f290515；117 子 DCP 溯源；MTBF／methodology／check_timing／例外覆蓋。
+- 2026-11-30：使用者凍結 Host 候選 001（results/lab_readiness_20261129_001）；results/lab_20261130_001 的清單與 a1_probe.py 已被取代（SUPERSEDED_BY_CODEX_KIT.md）；commit 5f8ec2243
+- 2026-12-01 離線：HW/SW 契約 C1–C17、B4 app（a4714870）與 BOOT_B4（c806b2f7）建置未部署、網路控制路徑 XSim 5 模式 PASS、Codex 審查收錄
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -5008,11 +5024,38 @@
 - 私有殘值測台宣告順序錯誤（編譯診斷）：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_terminal_private_residue_001/RECEIPT.json`
 - 雙 bank 四 lane 的終止殘值測試 12 案：MEASURED_PRIVATE_RESIDUE_VISIBILITY_AFTER_TERMINAL_RAW_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_terminal_private_residue_002/RECEIPT.json`
 - 一般故障 4.214 ns 與第一、二個 RF 緣的 36 案：MEASURED_ORDINARY_PFS_FIRST_AND_SECOND_RF_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_ordinary_restart_window_001/RECEIPT.json`
+- RECEIPT：MEASURED_MOUNTED_MAILBOX_ARBITRATION_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_verdict_baseline001/RECEIPT.json`
+- RECEIPT：MEASURED_MOUNTED_MAILBOX_ARBITRATION_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_verdict_route001/RECEIPT.json`
+- RECEIPT：PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_pfs_hold_001/RECEIPT.json`
+- RECEIPT：PASS_HPM1_INIT0_SRC_REGRESSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_init0_regression_001/RECEIPT.json`
+- RECEIPT：PASS_SAME_HSC_HFS_HMS_FULL_SDK_TX_GUARDED_CONTEXT_RX_COEXISTENCE_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_init0_combined_001/RECEIPT.json`
+- COMPARISON_NOTE：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_init0_combined_001/COMPARISON_NOTE.json`
+- QA：PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_pfs_hold_001/regress_init0_001/QA.json`
+- RECEIPT：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_cdc_reset_closure_008/RECEIPT.json`
+- RECEIPT：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004/RECEIPT.json`
+- RECEIPT：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_review_001/RECEIPT.json`
+- RECEIPT：COMPLETED_REVIEW_MEASUREMENTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_review_002/RECEIPT.json`
+- QA：PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_pfs_hold_001/rebuild004_001/QA.json`
+- RECEIPT：COMPLETED_WEA_AND_WAIVER_REVIEW；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_wea_waiver_001/RECEIPT.json`
+- RECEIPT：COMPLETED_CDC_CRITICAL_REVIEW_DCP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_cdc_review_001/RECEIPT.json`
+- PROVENANCE：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_provenance_002/PROVENANCE.json`
+- RECEIPT：COMPLETED_REFERENCE_FREEZE_CHECK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_freeze_check_001/RECEIPT.json`
 
 未完成與限制：
 
-- route_029 setup/recovery 1,242 違例，WNS −3.259、TNS −256.681 ns，Critical CDC 31。bit4 試套僅到 −3.205／1,242；ADC 同域 648 中 574 同源 PS reset。完整 HWE 聯測仍在兩格資料段。
-- v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 有局部合格的 INIT0 候選，尚未整板掛載。
+- DAC owner gate（2026-11-30）：bitstream B 的 RFDC DAC0 s0_axis_aresetn 接 tx_owner dac_axis_resetn，要等 owner_permit（GPIO 輸出＋watchdog 武裝＋第一次 heartbeat）；舊 ELF 先 conv_init → XRFdc_Reset(DAC,0) 失敗。B2 ELF 只是改成 DAC deferred，DAC 仍未啟動；正式方案（ELF 順序或 HW 不經 owner gate）待定。
+- NET1/LWE：B4 app 已整合（2026-12-01）。XSim（results/net_contract_xsim_20261201_001）以 B 的 RTL 驗證 bind 順序、pcap readReg 到 S2MM、兩筆 LWE 回覆送出與 retire、無 cause；nobind 逐項重現 B3 實板（ARP 通、readReg 被丟）。AXI DMA／GIC／app 收送、實板 LWE DONE 延遲與 ATB est_us 未驗，上板前 UNKNOWN。
+- kit B 段「舊 ELF＋B bitstream 會回覆 B3」的前提已更正於 docs/LAB_B4_KIT_SUPPLEMENT.md 第 7 節（原 kit 不改）；G5「兩 tile running」在 B4 改為只看 ADC2。uart_review.py 遇到 tab 與截斷行會解析失敗；P3 上 0xB0030000 無 slave，對照組須改讀 udp_ip。
+- C17（2026-12-01 新增）：PFS1 tap armed 之後 phy_rx_rst 再出現一次（SFP link 掉線，10G RX watchdog 約 2 ms 內重置 GT RX）就鎖住 rx_event → raw_fatal，run_udp_resetn 永久拉低，只能重新上電；link 從頭沒起來則 tap 不 armed、target_resetn 底下的存取會停住。B4 只能偵測（PFS1 預檢），上板須先接好 SFP、session 中不動網卡。下一版 bitstream 與第 4 缺口 (b) 一起考慮。
+- legacy RF 目的 IP 是 legacy RX 最後學到的來源 IP（udp_stack_64b_top.v:514）；在任何命令被接受前觸發 RF，ARP 會打向 gateway 192.168.5.255，legacy UDP TX 卡住約 29 s（XSim rx8stall）。RX8 上游 packetizer_sid1／stream_manager_sid1／sid1_udp_aggregate 未模擬，僅靜態確認不接 NET1／FCG1。
+- R1 已確認，待合併重建修正（WATCHDOG_TIMEOUT_REVIEW_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96 是模擬佔位值，實際期限 768 ns，軟體心跳做不到；逾時後 emergency 拉低 run_udp_resetn／run_rf_resetn，Ethernet、控制、RF 一起停擺，只能重新載入 bitstream 恢復。已定案改為 12,500,000（W-a，約 100 ms；老師沒有規定 RF 停止時間的規格），併入合併重建；在那之前，現行參考 5f290515 不能武裝 watchdog，而不武裝時 DAC 一直被擋。
+- S0-1 實板（2026-11-30）：舊 FSBL 序列下，PFS1 在 app main 之前已鎖住 emergency（st=6、su=0x53470130、first_causes bit16、raw 0），XSim（results/pfs1_f2_board_signature_20261130_001 S2）以「低脈衝前 pl_resetn0 已高 2.10–2.62 ms」逐值重現；FSBL' F1（只放開、不打脈衝）上板後消失。但 F1D 實測 L0=0、DONE→isolation removal 55.5 ms，與 XSim 模型矛盾，機制未解；需決定 F1 正式化或改 HW 修 watchdog 開機期。 2026-12-01 Codex（docs/codex/F1_MECHANISM_REPORT_20261130.md）：整合 RTL 模型中，舊 FSBL 的短高脈衝讓 TX native 設定介面先啟用，低脈衝留下 TX profile F_RESET → watchdog F_REQUEST，逐值重現兩個映像；RX native 也受影響。實板最先動作的子來源仍未量。近期沿用 F1，HW 修正（TX＋RX cold qual）列入重建 C。
+- final.dcp 的 tx_dac_emergency_boundary（4f7b842d…）× watchdog 武裝後掉落已補測（韌體對話 results/txdac_final_armdrop_001，PASS_TXDAC_FINAL_ARMDROP，RECEIPT sha 580fda09…）：搭配 MANIFEST 版與 F2 版 PFS1、W-a 12,500,000，F_ARM_DROP 後三個釋放級非同步清除，DAC 停鐘時也封鎖；final 版從條件成立起第 5 個 DAC 緣才放開；本地故障恰好一緣後封鎖。預期值由 final 版 RTL 推導，不沿用舊測試平台的緣數。仍只是 RTL 層級 XSim，沒有網表或實板證據；上 TX 前另須實板驗證。
+- udp terminal TB（PORT_UDP，affected_cases.svh）的 case 11 依 96 週期逾時撰寫（只打 100 個 monitor 週期），套用 W-a 後 Fatal 屬預期；case 11 的預期值要改成 W-a 版本，這次不處理。
+- 原團隊 14 個 DSP IP 自帶的 XDC 有 set_false_path -from vt_single_sync*/dff*（合計約 5,500 個端點，例如 TxUpsampleIFS 1,381、SSB_LBM 858），會把同步器最後一級接到目的域下游的同時脈路徑也拿掉時序檢查，可能藏著違例（DCP_SURVEY_001.md）；重建 A 之後第二次唯讀開 final.dcp（b02）量測，再在重建 B 決定是否收窄。
+- pl_sysref（pl_sysref_clk_p）沒有任何輸入時序約束；目前 RFDC 沒有啟用 MTS、pl_clk_122m88 上沒有暫存器，所以影響有限。將來如果需要 ADC／DAC 之間有決定性相位，必須補 set_input_delay，並處理 clk_wiz 自建時脈造成的 TIMING-2／4（DCP_SURVEY_001.md）。
+- 現行參考 rtl_rebuild_004 final.dcp：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF、無上板證據。CDC-7 已 waiver（解除時間是機率性的，report_synchronizer_mtbf 不涵蓋此 PRE 捕捉 FF 與 reset 型釋放鏈，未量化）；8 條首級中 5 條 MTBF 為 UNDEFINED（切換率為 0）。28 個 WEA 為未用 byte-enable，受 veto 控制。
+- v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 已在 rtl_rebuild_004 整板消失（CDC-7 已 waiver）。
 - P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。DCP 開檔額度 0。
 - RD 候選通過合成熱圖及 P3／R0 三張保存影像的 Chrome 回歸。36 個板模 RXM1 封包的時戳與相位 validity 皆 0。主線掛載、實測 RF 時戳／相位／慢時間與距離校準待驗。
 - 上板、部署、接線及新 RF 須當次授權。現有 BOOT／實板時脈、A53 IRQ／FPD 界線仍無新實體量測。
@@ -5028,7 +5071,6 @@
 - PFS bit 1 試套之後最差為 armed_reg→兩個 RF CLR −2.860 ns。獨立 RF 本地 recovery −0.034 ns 仍計時；試套未進入正式基線。
 - HWE 退役清零候選 XSim 22 案／7,824 拍通過。OOC reset→R 760→0、CE 760→768，CE slack +4.788→+4.783 ns。route_028 相關 529 個違例分成 244 R、285 CE。
 - HPM1 原 CDC-1 在 route_028 為 PFS UDP release→startup_armed D。獨立 INIT0 候選五案及三頁 PFS 回歸通過，保持原暖重置捕捉。
-- route_029 PS reset 574 個違例分布 RXR493、AGC81，最差 RXR CE −0.221 ns。bit4 Q 確認單調，副本試套保留 removal 和本地 recovery −0.106 ns；未納入正式基線。
 - 僅以 CE 邏輯候選分離 RXR bank context 寫入啟用。整板 reset→AGC 連線、PFS 本地 recovery 仍需各自閉合。
 - RXR CE 局部有改善，但 producer BRAM mapping 增 21 個 RAMB36。完整 PS reset→SSB/FFT→RXR 放置後結果未量測。
 - PFS guard 局部通過。獨立 launch 同步器末級 recovery 退步，ADC 與 UDP 群新增嚴重 TNS，候選保留為比較。
@@ -5039,8 +5081,12 @@
 - Sticky fault 的 scoped 時序候選維持 CDC-3，尚待實際固定位同版的 reset 持有與整合時序。
 - 七種設定使用 CE870，觀察最大 874 words，固定 profile 外的合法最大值待確定。
 - 繞線基線 route_031 有 1,149 個 setup 違例、WNS −3.055 ns。離線候選移位前後 setup 2,153→2,573，WNS 均 −3.366 ns，由原生 SID1 ADC→UDP reset 主導。ADC 的 1,767 個同名端點已定位到競爭的 valid 分支。
+- Host 測試 test_runner 2 項失敗：測試本意是驗證歷史 gate 執行當時的 cli.py（同測試對 runner／checkpoint／processes 已改比對封存副本，cli.py 未跟進），configured_rx_synth_validation_001 的 CURRENT_SOURCE_ARCHIVE 封存中有 SHA 7f8feb8e… 的 cli.py；git 第一次 commit 時就已不符。未修改 expected SHA。
+- packetizer_sid1（packetizer_top_sid1.vhd）、Codex 修改的 stream manager 等 78 個原始碼檔只存在 results/，未進 git；來源可由 SHA 追溯（SUBDCP_PROVENANCE_001.md）。
+- 例外覆蓋：自家約束全部命中；158 條 IP 自帶約束沒命中任何路徑（可忽略）；數條 Codex 既有的大範圍例外（例如 1,381、1,024、約 600 個端點）來源與意圖待追查。
+- methodology 其他既有項目：MTS 時脈定義（TIMING-2／4、NTCN-11）、nominal_reference_clocks.xdc 重複定義時脈（XDCC-4／8）、GPIO_0_tri_o 無 output delay（TIMING-18），均只提方案未處理。
 
-下一個安全動作：先驗 PFS 許可仍有效時 mailbox 獨立 error／cancel 與在途 grant 的順序。以實際 AXI／XPM、bank 身分、首級雙角和發布 R／RAM 使能取樣時距回填。出現本地 veto 後錯誤發布即修正第一個裁決邊緣；通過後再評估兩個 TX 首級各自的資料上限。
+下一個安全動作：B4 上板（使用者決定時間，依 LAB_B4_KIT_SUPPLEMENT.md）；a03/b02 唯讀 DCP 調查後定稿重建 B 計畫
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

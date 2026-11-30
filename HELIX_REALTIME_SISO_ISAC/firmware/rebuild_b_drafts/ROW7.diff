@@ -1,0 +1,23 @@
+--- a/board/ip_repo/stream_manager_sid1_1_1/hdl/stream_manager_rx_owner.sv
++++ b/board/ip_repo/stream_manager_sid1_1_1/hdl/stream_manager_rx_owner.sv
+@@ -7,7 +7,7 @@
+     input wire clk, udp_resetn, fragmenter_resetn,
+     input wire legacy_trigger, legacy_wait_enabled,
+     input wire [31:0] legacy_mss, legacy_ifg, legacy_words,
+-    output wire legacy_slot_recv,
++    output reg legacy_slot_recv = 1'b0,
+     input wire descriptor_valid,
+     output wire descriptor_ready,
+     input wire [63:0] descriptor_slot,
+@@ -47,7 +47,10 @@
+     assign fragmenter_mss = descriptor_owned ? descriptor_mss : legacy_mss;
+     assign fragmenter_ifg = descriptor_owned ? descriptor_ifg : legacy_ifg;
+     assign fragmenter_words = descriptor_owned ? controller_words : legacy_words;
+-    assign legacy_slot_recv = fragmenter_done && !descriptor_owned;
++    always @(posedge clk) begin
++        if (!udp_resetn) legacy_slot_recv <= 1'b0;
++        else legacy_slot_recv <= fragmenter_done && !descriptor_owned;
++    end
+ 
+     always @(posedge clk) begin
+         if (!udp_resetn) begin
