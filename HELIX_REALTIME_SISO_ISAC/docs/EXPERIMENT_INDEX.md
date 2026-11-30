@@ -3649,3 +3649,5 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - results/ 去重：182,928 個 Vivado 生成檔副本改為唯讀 hardlink，約釋放 413 GB；DCP、bitstream、收據不處理。[結果](../results/_cleanup_audit_20261124/DEDUP_RESULT.md)
 - 子專案以外減重：可重建檔、重複備份與已壓縮原檔搬到 `/home/lab609/.helix_trash/20261124/`（54.5 GB），另 30,095 個檔改唯讀 hardlink；預計 2026-12-08 清空。[結果](../../results/_cleanup_audit_20261124_project/RESULT_20261124.md)
 - 還原 restore_tests_20261124：暫存區中被 Host 測試收據引用的 58 個檔（sd_fec_probe 9、axi_smc xci 35、ZCU111 FIFO 生成檔 14）已還原，SHA 全部相符；之後 Host 測試只剩 test_runner 2 項既有失敗。[還原紀錄](../../results/_cleanup_audit_20261124_project/restore_tests_20261124/RESTORE_RECORD.json)
+
+- 2026-11-29：Stage 0b／Stage 1 Host 候選 001。實際 C parser、Host ARM/RX、合成頻譜/UART 與 CLI 四組 26/26、51/51、30/30、59/59；S1.10 實體 TX BLOCKED。[技術交接](LAB_HOST_READINESS_20261129.md) · [Host 原始結果](../results/lab_readiness_20261129_001/validation_002/RESULT.json)。
