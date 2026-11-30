@@ -264,3 +264,9 @@ B4／A1 整合 NET1／LWE 時必須先決定以下其中一種做法：
 | 操作 | 上電前 SFP 已接、enp2s0 UP 而且有 carrier；session 期間不動網路介面 |
 | B3 | 實板：link 正常（ARP 通），沒有觸發 |
 | 下一版 bitstream | 和 (b) 合併考慮：PS 可讀的 tap armed／run_udp 狀態；評估 link 掉線是否應該當成永久 fatal |
+
+### C15 補充　原 HELIX 潛伏缺陷與 B4.1
+
+已封存原 app ELF `75bc63fc1965874aa740148d979590cd50e8f08ba7aa13c81b4c556ab75e721b` 中，recv_buf 指標值為 0x10000，落在 XRFdc_CustomStartUp 的指令區；tx_buf 由 BSS 起值 0 指向 _vector_table。兩個指標自身分別存於 0x5dca0／0x6cea0。原版與 B4 都有這項潛伏缺陷；先前交易是否實際改寫及後果須依各次實驗判讀。[原 ELF 證據](../results/codex_b4_review_002/independent/legacy_75bc.json) · [B4 部署撤回原因](../results/codex_b4_review_001/REVIEW.md)
+
+B4.1 app a8644781 的 DMA 緩衝區在 HP0 可達低位 DDR，64-byte 獨占對齊，RX 掛出前清理、IOC 後失效化，MM2S 送出前清理。共用 FreeRTOS GIC，121／122 是 level-high；命令 task 只在 DMA／IRQ 與 NET1／LWE 初始化成功後啟動。掛起的 RX 保留同一個緩衝區，terminal error 停止解析；每筆回覆等待 MM2S、LWE 完成及 retire。B4.1 的 ATB 在第一次有效 NET1 identity 之後、NET1 commit 之前啟用。A1 的順序另見上節。實板需逐筆核對 Address/Value、LWE ticket、雙向 IRQ 計數、tick 及 Host 封包。[map](../results/b41_codex_build_001/Release/HELIX_freertos_directrf.map) · [QEMU 交錯測試](../results/b41_codex_build_001/irq_model/attempt_001/RECEIPT.json) · [操作清單](LAB_B41_KIT_SUPPLEMENT.md)

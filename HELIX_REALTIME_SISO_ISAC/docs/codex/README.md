@@ -16,3 +16,15 @@
 - **B4**：報告沒有提出「要先換 PL 才能測 B4」的新依賴。
 
 使用者決定（2026-12-01）：重建 B 只做時序與 CDC（含第 7 列 RTL，`firmware/rebuild_b_drafts/ROW7.diff`）；cold qual 與 ready CSR 等功能修改歸到重建 C，等 B4 上板後再定。
+
+### 2026-12-01 追加（B4／B4.1 審查與重建 B）
+
+| 本目錄檔名 | 原檔 | sha256 |
+|---|---|---|
+| `B4_REVIEW_20261201.md` | `results/codex_b4_review_001/REVIEW.md`（B4 c806b2f7：不可上板） | f99c7a8b4801e8a9a4c2bb9c8f9ecfedcde786a443394afa00485e336c8d0bae |
+| `B41_REVIEW_20261201.md` | `results/codex_b4_review_002/REVIEW.md`（B4.1 97083f92：有條件可上板；建置者同一方，非獨立） | 5f53163600b6ff645796669ce0910b69871269c80ad7c8dfe0bbda66a4645bb2 |
+| `REBUILD_B_PLAN_REVIEW_20261201.md` | `results/codex_b4_review_002/REBUILD_B.md`（重建 B 定稿審查） | c59135a653a2c2a537d15f02051b09404e6c0ba8b8a44a8458d116f1ad849556 |
+| `REBUILD_B_SIGNOFF_20261201.md` | `results/codex_rebuild_b_signoff_001/REPORT.md`（B002 整板驗收，18/19） | 56ffe2f39b92451295d67a15dd97cc214fe33b4af9a4158becc29641ece82f90 |
+| `REBUILD_C_PLAN_20261201.md` | `results/codex_rebuild_c_plan_001/PLAN.md`（重建 C 設計與驗收計畫，起點 B002；尚未執行） | bc92bcc3ddaa597e90a379bd0ca27af050becd981b7e4a90dd5d85c16427d889 |
+
+B4.1 的獨立複審見 [../B41_REVIEW_CLAUDE_20261201.md](../B41_REVIEW_CLAUDE_20261201.md)（`results/claude_b41_review_001/REVIEW.md` 的原樣副本，證據在原目錄的 evidence/）。

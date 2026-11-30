@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-12-01T01:03:24.777029+08:00；狀態：**ACTIVE**；generation：`20261201T010324_6b3c044c`。
+更新：2026-12-01T04:07:20.098873+08:00；狀態：**ACTIVE**；generation：`20261201T040720_6e92c3ea`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
@@ -1536,6 +1536,7 @@
 - 外部審查收尾：第 2/3 列 CDC-10 waiver 核對成立（21 Waived，Critical 只剩第 7 列）；REFERENCE_FREEZE_5f290515；117 子 DCP 溯源；MTBF／methodology／check_timing／例外覆蓋。
 - 2026-11-30：使用者凍結 Host 候選 001（results/lab_readiness_20261129_001）；results/lab_20261130_001 的清單與 a1_probe.py 已被取代（SUPERSEDED_BY_CODEX_KIT.md）；commit 5f8ec2243
 - 2026-12-01 離線：HW/SW 契約 C1–C17、B4 app（a4714870）與 BOOT_B4（c806b2f7）建置未部署、網路控制路徑 XSim 5 模式 PASS、Codex 審查收錄
+- 2026-12-01 B4.1 獨立複審（有條件可上板，K1）、B002 候選（GPIO 新判準）、重建 C 計畫收錄
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -5044,7 +5045,9 @@
 未完成與限制：
 
 - DAC owner gate（2026-11-30）：bitstream B 的 RFDC DAC0 s0_axis_aresetn 接 tx_owner dac_axis_resetn，要等 owner_permit（GPIO 輸出＋watchdog 武裝＋第一次 heartbeat）；舊 ELF 先 conv_init → XRFdc_Reset(DAC,0) 失敗。B2 ELF 只是改成 DAC deferred，DAC 仍未啟動；正式方案（ELF 順序或 HW 不經 owner gate）待定。
-- NET1/LWE：B4 app 已整合（2026-12-01）。XSim（results/net_contract_xsim_20261201_001）以 B 的 RTL 驗證 bind 順序、pcap readReg 到 S2MM、兩筆 LWE 回覆送出與 retire、無 cause；nobind 逐項重現 B3 實板（ARP 通、readReg 被丟）。AXI DMA／GIC／app 收送、實板 LWE DONE 延遲與 ATB est_us 未驗，上板前 UNKNOWN。
+- NET1/LWE：B4.1 沿用 B4 的 bring-up 與逐筆 LWE 順序（RTL XSim 與反組譯已核對），send 失敗改為停止。實板 IRQ 電平、DMA／cache 一致性、LWE DONE 延遲、ATB est_us 仍 UNKNOWN；QEMU 的 GIC cfg 讀回不能分辨 level／edge，以機器碼為準，實板由 B41IRQ 行判別。
+- DSP vt_single_sync blanket false path（14 個 IP 自帶 XDC）在 A／B002 都蓋掉 5,194 筆同時脈紀錄，264 筆 datapath > 4.069 ns；SSB_LBM 佔 232 筆（最長 5.249 ns），可能與 Q3 LBM 異常有關（因果 UNKNOWN）。使用者決定：deferred、另開工作項目，**進入 TX 階段前必須處理**。
+- 重建 B 候選 B002（e45703227ee1…）：WNS +0.003、違例 0、九關相同；GPIO 關卡依使用者新判準（無例外涵蓋的輸出 0、例外恰為 C11/B12）為 PASS，原字面 FAIL（GATES.json 18/19）保留。不升格；重建 C 以 B002 為起點（TX＋RX native cold qual、PFS1 ready CSR、C17 觀測、methodology 警示、DSP 路徑）。
 - kit B 段「舊 ELF＋B bitstream 會回覆 B3」的前提已更正於 docs/LAB_B4_KIT_SUPPLEMENT.md 第 7 節（原 kit 不改）；G5「兩 tile running」在 B4 改為只看 ADC2。uart_review.py 遇到 tab 與截斷行會解析失敗；P3 上 0xB0030000 無 slave，對照組須改讀 udp_ip。
 - C17（2026-12-01 新增）：PFS1 tap armed 之後 phy_rx_rst 再出現一次（SFP link 掉線，10G RX watchdog 約 2 ms 內重置 GT RX）就鎖住 rx_event → raw_fatal，run_udp_resetn 永久拉低，只能重新上電；link 從頭沒起來則 tap 不 armed、target_resetn 底下的存取會停住。B4 只能偵測（PFS1 預檢），上板須先接好 SFP、session 中不動網卡。下一版 bitstream 與第 4 缺口 (b) 一起考慮。
 - legacy RF 目的 IP 是 legacy RX 最後學到的來源 IP（udp_stack_64b_top.v:514）；在任何命令被接受前觸發 RF，ARP 會打向 gateway 192.168.5.255，legacy UDP TX 卡住約 29 s（XSim rx8stall）。RX8 上游 packetizer_sid1／stream_manager_sid1／sid1_udp_aggregate 未模擬，僅靜態確認不接 NET1／FCG1。
@@ -5086,7 +5089,7 @@
 - 例外覆蓋：自家約束全部命中；158 條 IP 自帶約束沒命中任何路徑（可忽略）；數條 Codex 既有的大範圍例外（例如 1,381、1,024、約 600 個端點）來源與意圖待追查。
 - methodology 其他既有項目：MTS 時脈定義（TIMING-2／4、NTCN-11）、nominal_reference_clocks.xdc 重複定義時脈（XDCC-4／8）、GPIO_0_tri_o 無 output delay（TIMING-18），均只提方案未處理。
 
-下一個安全動作：B4 上板（使用者決定時間，依 LAB_B4_KIT_SUPPLEMENT.md）；a03/b02 唯讀 DCP 調查後定稿重建 B 計畫
+下一個安全動作：等待使用者安排 B4.1 上板（依 LAB_B41_KIT_SUPPLEMENT.md 含 K1）；重建 C 以 B002 為起點
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

@@ -1,0 +1,1322 @@
+--- /dev/null
++++ b/b41_irq.c
+@@ -0,0 +1,54 @@
++/* B4.1 (2026-12-01): see b41_irq.h. No XScuGic_CfgInitialize and no exception-vector change here:
++ * the FreeRTOS port owns the GIC and the IRQ vector (HW_SW_CONTRACT.md C15, same as A1). */
++#include <stdio.h>
++#include "xscugic.h"
++#include "b41_irq.h"
++
++int b41_dma_irq_setup(XScuGic *gic, u16 tx_id, u16 rx_id, Xil_InterruptHandler tx, Xil_InterruptHandler rx, void *ref)
++{
++	if (gic == NULL || gic->IsReady != XIL_COMPONENT_IS_READY)
++		return XST_FAILURE;
++	XScuGic_SetPriorityTriggerType(gic, tx_id, B41_MM2S_PRIO, B41_TRIG_LEVEL_HIGH);
++	XScuGic_SetPriorityTriggerType(gic, rx_id, B41_S2MM_PRIO, B41_TRIG_LEVEL_HIGH);
++	if (XScuGic_Connect(gic, tx_id, tx, ref) != XST_SUCCESS)
++		return XST_FAILURE;
++	if (XScuGic_Connect(gic, rx_id, rx, ref) != XST_SUCCESS) {
++		XScuGic_Disconnect(gic, tx_id);
++		return XST_FAILURE;
++	}
++	XScuGic_Enable(gic, tx_id);
++	XScuGic_Enable(gic, rx_id);
++	/* read back: both lines must now be level-sensitive and enabled, the tick must still be enabled */
++	if ((b41_irq_cfg(gic, tx_id) & 2U) || (b41_irq_cfg(gic, rx_id) & 2U) ||
++            !b41_irq_enabled(gic, tx_id) || !b41_irq_enabled(gic, rx_id) || !b41_irq_enabled(gic, B41_TICK_IRQ)) {
++        XScuGic_Disable(gic, tx_id);
++        XScuGic_Disable(gic, rx_id);
++        XScuGic_Disconnect(gic, tx_id);
++        XScuGic_Disconnect(gic, rx_id);
++        return XST_FAILURE;
++    }
++	return XST_SUCCESS;
++}
++
++u32 b41_irq_cfg(XScuGic *gic, u32 irq)
++{
++	return (XScuGic_DistReadReg(gic, XSCUGIC_INT_CFG_OFFSET_CALC(irq)) >> ((irq % 16U) * 2U)) & 3U;
++}
++
++u32 b41_irq_enabled(XScuGic *gic, u32 irq)
++{
++	return (XScuGic_DistReadReg(gic, XSCUGIC_EN_DIS_OFFSET_CALC(XSCUGIC_ENABLE_SET_OFFSET, irq)) >> (irq % 32U)) & 1U;
++}
++
++u32 b41_irq_priority(XScuGic *gic, u32 irq)
++{
++	return (XScuGic_DistReadReg(gic, XSCUGIC_PRIORITY_OFFSET_CALC(irq)) >> ((irq % 4U) * 8U)) & 0xFFU;
++}
++
++void b41_irq_report(XScuGic *gic, const char *tag)
++{
++	printf("B41IRQ %s 121 cfg=%lu en=%lu prio=%02lx 122 cfg=%lu en=%lu prio=%02lx 68 cfg=%lu en=%lu\r\n", tag,
++	       (unsigned long)b41_irq_cfg(gic, 121U), (unsigned long)b41_irq_enabled(gic, 121U), (unsigned long)b41_irq_priority(gic, 121U),
++	       (unsigned long)b41_irq_cfg(gic, 122U), (unsigned long)b41_irq_enabled(gic, 122U), (unsigned long)b41_irq_priority(gic, 122U),
++	       (unsigned long)b41_irq_cfg(gic, 68U), (unsigned long)b41_irq_enabled(gic, 68U));
++}
+--- /dev/null
++++ b/b41_irq.h
+@@ -0,0 +1,19 @@
++/* B4.1 (2026-12-01): ETH DMA interrupt registration on the single FreeRTOS GIC instance.
++ * Shared by the app (udp_dma_driver.c) and the QEMU tick test (tests/qemu_b41). */
++#ifndef B41_IRQ_H
++#define B41_IRQ_H
++#include "xscugic.h"
++
++#define B41_MM2S_IRQ        121U   /* HWH: eth_dma_internal mm2s_introut, level-high */
++#define B41_S2MM_IRQ        122U   /* HWH: eth_dma_internal s2mm_introut, level-high */
++#define B41_TICK_IRQ        68U    /* TTC0, FreeRTOS tick */
++#define B41_TRIG_LEVEL_HIGH 0x1U   /* GICD_ICFGR field: 0b01 level-sensitive, active high */
++#define B41_MM2S_PRIO       0xA0U  /* as A1 (A1_PLAN C3) */
++#define B41_S2MM_PRIO       0x00U  /* as A1; the ISRs never call the FreeRTOS API */
++
++int b41_dma_irq_setup(XScuGic *gic, u16 tx_id, u16 rx_id, Xil_InterruptHandler tx, Xil_InterruptHandler rx, void *ref);
++u32 b41_irq_cfg(XScuGic *gic, u32 irq);       /* 2-bit ICFGR field: 0 or 1 = level, 2 or 3 = edge */
++u32 b41_irq_enabled(XScuGic *gic, u32 irq);   /* ISENABLER bit */
++u32 b41_irq_priority(XScuGic *gic, u32 irq);  /* IPRIORITYR byte */
++void b41_irq_report(XScuGic *gic, const char *tag);
++#endif
+--- a/cmd_parser.c
++++ b/cmd_parser.c
+@@ -1,9 +1,14 @@
+ #include "cmd_parser.h"
+ #include "tools.h"
++#include "udp_driver.h"
++#include <errno.h>
++#include <limits.h>
++#include <strings.h>
++#include <unistd.h>
+ #include "gpio_driver.h"
+ 
+-convData_t cmdArrgs[MAX_CMD_VALS]; /* array of argument of typedef  convData_t */
+-convData_t data_cmdArrgs[MAX_CMD_VALS]; /* array of argument of typedef  convData_t */
++static convData_t cmdArrgs[MAX_CMD_VALS];
++
+ 
+ 
+ extern int setNCOfreq(convData_t* cmdArrgs);
+@@ -18,10 +23,10 @@
+ extern int changeTXsplit(convData_t* cmdArrgs);
+ extern int changeRXsplit(convData_t* cmdArrgs);
+ extern int enableRX(convData_t* cmdArrgs);
+-extern void configUDPServer(convData_t* cmdArrgs);
+-void initPlatform();
++extern int configUDPServer(convData_t* cmdArrgs);
++static int initPlatform(convData_t *args);
+ 
+-CMDSTRUCT cmdtab[] = {
++static const CMDSTRUCT cmdtab[] = {
+ 	{"initPlatform","","",*initPlatform},
+ 	{"setNCOfreq","<Type> <PDth>", "uuudi", *setNCOfreq},
+ 	{"setNyquistZone","<Type> <PDth> <Type> <PDth>", "uuuu", *setNyquistZone},
+@@ -43,7 +48,8 @@
+ 
+ /****Register Functions****/
+ 
+-void initPlatform(){
++static int initPlatform(convData_t *args){
++	(void)args;
+ 	char fw_version [4]="1.0";
+ 
+ 	set_gpio(LBM_START_PIN +GPIO_BANK_OFFSET,0);
+@@ -53,7 +59,9 @@
+ 	set_gpio(HARD_RESET_TX_GPIO_PIN+GPIO_BANK_OFFSET,0);
+ 	set_gpio(HARD_RESET_RX_GPIO_PIN+GPIO_BANK_OFFSET,0);
+ 
+-	sendUDPcmd(*(u32*)fw_version);
++	u32 version;
++	memcpy(&version, fw_version, sizeof(version));
++	return sendUDPcmd(version);
+ }
+ 
+ 
+@@ -71,123 +79,57 @@
+ 	u64 address=cmdArrgs[0].l;
+ 	u32 value=Xil_In32(address);
+ 	printf("Address:%x Value:%u\n",address,value);
+-	sendUDPcmd(value);
+-	return SUCCESS;
+-}
+-/************************** Function Definitions *****************************/
+-
+-
+-/*
+-*  Parse command arguments and detect if the number of argument is as as
+-* expected by the received command
+-*/
+-int cmdParseArg(char *strPtr, int cmdIdx) {
+-
+-	char argType[MAX_CMD_VALS]; /* local copy of cmdtab[cmdIdx].argType */
+-	char token[] = " ,\t\n\r";  /* token used by strtok to split string */
+-	strcpy(argType, cmdtab[cmdIdx].argType); /* local copy size is ensured to
+-	match within the parent function
+-	cmdParse */
+-
+-	/* Remove command name from strPtr and preserve arguments and \r\n or \n */
+-	strPtr = strtok(strPtr, token);
+-	strPtr = strtok(NULL, "");
+-
+-	//printf("Arguments: %s Length: %d\n", strPtr,strlen(strPtr));
+-
+-	/* Parse the arguments based on the expected data type from this functions
+-	* 'type_string' */
+-	for (int idx = 0; idx < strlen(argType); idx++) {
+-		/* Next characters following the last argument is expected to be \r\n or \n
+-		*/
+-		if (strPtr == NULL || ((*strPtr == '\r') || (*strPtr == '\n'))) {
+-			/* 0 indicates invalid number of arguments to the parent function */
+-			return 0;
+-			} else {
+-			if (argType[idx] == 'i')
+-				cmdArrgs[idx].i = strtol(strPtr, &strPtr, 0);
+-			if (argType[idx] == 'u')
+-				cmdArrgs[idx].u = strtoul(strPtr, &strPtr, 0);
+-			if (argType[idx] == 'd')
+-				cmdArrgs[idx].d = strtod(strPtr, &strPtr);
+-			if (argType[idx] == 'l')
+-				cmdArrgs[idx].l = strtoull(strPtr, &strPtr, 0);
+-			if (argType[idx] == 'b')  {
+-				strPtr = strtok(strPtr, token);
+-				strcpy(cmdArrgs[idx].b, strPtr);
+-				strPtr = strtok(NULL, "");
+-			}
+-		}
+-	}
+-		return 1;
++	return sendUDPcmd(value);
+ }
+ 
+-
+-int cmdParse(char *strPtr) {
+-	char token[] = " ,\t\n\r"; /* character used to split the string into substrings */
+-	char *cmdPtr;   /* Pointer to the command */
+-	int cmdIdx;     /* index of the received command in the array cmdtab */
+-	int foundCmd;   /* Set if a defined command is found */
+-	char strLocal[BUF_MAX_LEN]; /* local copy of input string */
+-	int validNumArg; /* set to 1 if the the number of arguents received match the
+-	expected number of argument for current command */
+-	void (*func)();  /* pointer to the  function to execute */
+-	int status = 0;
+-
+-	validNumArg = 0; /* initialize valid number of argument to zero */
+-	cmdIdx = 0;      /* initialize command index to 0 */
+-	foundCmd = 0;    /* initialize command index to 0 */
+-
+-	/* make local copy of strPtr */
+-	strcpy(strLocal, strPtr);
+-
+-	/* command extracted from the input string (local copy of the string is used
+-	* to preserve the input string strPtr) */
+-	cmdPtr = strtok(strLocal, " ");
+-
+-	/* check if the received command is valid and the number of arguments received
+-	* is as expected by the command */
+-	if (cmdPtr != NULL) {
+-		/* update txstrPtr with the received command name */
+-		//strcat(txstrPtr, cmdPtr);
+-
+-		for (int i = 0; *cmdtab[i].cmdString; i++) {
+-			/* check for valid command name */
+-			if (!strcasecmp(cmdPtr, cmdtab[i].cmdString)) {
+-				func = cmdtab[i].cmdFunc;
+-				foundCmd = 1; /* found a defined command */
+-				cmdIdx =
+-				i; /* record command id, index location of the received command in
+-				cmdtab */
+-			}
+-		}
+-		/* check if a command is found */
+-		if (foundCmd) {
+-			/* parse arguments and check for valid number of arguments */
+-			validNumArg = cmdParseArg(strPtr, cmdIdx);
+-
+-			/* check is a valid number of arguments is received */
+-			if (validNumArg) {
+-				/* execute command */
+-				(*func)(cmdArrgs);
+-				/* return status of command execution */
+-				if (status != SUCCESS) {
+-					return ERROR_EXECUTE;
+-				} else {
+-				return SUCCESS;
+-				}
+-			} else {
+-			/* return invalid number of arguments as a status */
+-			return ERROR_NUM_ARGS;
+-			}
+-		} else {
+-		/* command not found */
+-		return ERROR_CMD_UNDEF;
+-		}
+-	} else {
+-	return SUCCESS;
+-	}
++/* Commands are NUL-terminated inside the completed DMA packet by the transport contract. */
++static int parse_arg(char type, const char *token, convData_t *arg)
++{
++    char *end;
++    errno = 0;
++    switch (type) {
++    case 'i': {
++        long value = strtol(token, &end, 0);
++        if (value < INT_MIN || value > INT_MAX) return 0;
++        arg->i = (int)value;
++        break;
++    }
++    case 'u': {
++        unsigned long value = strtoul(token, &end, 0);
++        if (token[0] == '-' || value > UINT_MAX) return 0;
++        arg->u = (u32)value;
++        break;
++    }
++    case 'l':
++        if (token[0] == '-') return 0;
++        arg->l = strtoull(token, &end, 0);
++        break;
++    case 'd':
++        arg->d = strtod(token, &end);
++        break;
++    default:
++        return 0;
++    }
++    return errno == 0 && end != token && *end == 0;
+ }
+ 
+-
+-
++int cmdParse(char *packet)
++{
++    const char *delim = " ,\t\n\r";
++    char *next = NULL;
++    char *command = strtok_r(packet, delim, &next);
++    if (!command) return ERROR_CMD_UNDEF;
++    for (size_t i = 0; i < sizeof(cmdtab) / sizeof(cmdtab[0]); ++i) {
++        const CMDSTRUCT *entry = &cmdtab[i];
++        if (strcasecmp(command, entry->cmdString) != 0) continue;
++        memset(cmdArrgs, 0, sizeof(cmdArrgs));
++        for (size_t k = 0; entry->argType[k]; ++k) {
++            char *value = strtok_r(NULL, delim, &next);
++            if (!value || k >= MAX_CMD_VALS || !parse_arg(entry->argType[k], value, &cmdArrgs[k]))
++                return ERROR_NUM_ARGS;
++        }
++        if (strtok_r(NULL, delim, &next)) return ERROR_NUM_ARGS;
++        return entry->cmdFunc(cmdArrgs) == SUCCESS ? SUCCESS : ERROR_EXECUTE;
++    }
++    return ERROR_CMD_UNDEF;
++}
+--- a/cmd_parser.h
++++ b/cmd_parser.h
+@@ -42,7 +42,7 @@
+   char cmdString[CMD_STRING_LEN];
+   char cmdHelp[CMD_HELP_LEN];
+   char argType[MAX_CMD_VALS];
+-  void (*cmdFunc)();
++  int (*cmdFunc)(convData_t *);
+ } CMDSTRUCT;
+ 
+ 
+--- a/lscript.ld
++++ b/lscript.ld
+@@ -320,6 +320,16 @@
+    __el0_stack = .;
+ } > psu_ddr_0_MEM_0
+ 
++/* B4.1 (2026-12-01): DMA buffers (Ethernet S2MM/MM2S, loadSSB). Each buffer is 64-byte aligned and
++ * sized, and nothing else is placed here, so cache maintenance never touches unrelated data. */
++.dma_buffers (NOLOAD) : {
++   . = ALIGN(64);
++   __dma_buffers_start = .;
++   KEEP(*(.dma_buffers))
++   . = ALIGN(64);
++   __dma_buffers_end = .;
++} > psu_ddr_0_MEM_0
++
+ _end = .;
+ }
+ 
+--- a/main.c
++++ b/main.c
+@@ -13,6 +13,11 @@
+ #include "tx_dma_driver.h"
+ #include "pfs1_cp.h"
+ #include "net1_lwe.h"
++#include "FreeRTOS.h"
++#include "task.h"
++
++extern u8 b41_rx_dma[], b41_ssb_dma[];
++extern u32 b41_tx_dma[];
+ 
+ #define DEBUG
+ 
+@@ -27,7 +32,8 @@
+ 	int status;
+ 
+ 	pfs1_cp("pre_LMK");
+-	clockCFG_init(LMK_122_88MHZ);
++	status = clockCFG_init(LMK_122_88MHZ);
++	if (status != XST_SUCCESS) return status;
+ 	b4_lmk_done();	/* B4: start of the (a) wait */
+ 	pfs1_cp("post_LMK");
+ 	//clockCFG_init(LMK_110MHZ);
+@@ -112,15 +118,31 @@
+ void main_thread(void *p)
+ {
+ 	//initialize modules (DMA, UDP, RF-IP...)
+-    init_drivers();
++    int st = init_drivers();
+     pfs1_cp("init_done");
++    if (st != 0) {
++        /* B4.1: an init failure (DMA/IRQ included) never reaches NET1 or the command task */
++        printf("B41 STOP init_drivers=%d: no NET1 bind, no command task\r\n", st);
++        vTaskDelete(NULL);
++        return;
++    }
+ 
+     //B4: NET1 bind + ATB + LWE bind before the command task exists (HW_SW_CONTRACT.md)
+-    b4_net_bringup();
++    st = b4_net_bringup();
+     pfs1_cp("net_done");
++    if (st != 0) {
++        /* B4.1: a failed bring-up never starts the command task (no parsing of host commands) */
++        printf("B41 STOP net_bringup=%d: no command task\r\n", st);
++        vTaskDelete(NULL);
++        return;
++    }
+ 
+     //create UDP clien task
+-    create_udp_task();
++    if (create_udp_task() != XST_SUCCESS) {
++        printf("B41 STOP command task allocation\r\n");
++    } else {
++        printf("B41 tick=%lu command task start\r\n", (unsigned long)xTaskGetTickCount());
++    }
+ 
+ 	vTaskDelete(NULL);
+ 
+@@ -130,10 +152,12 @@
+ int main()
+ {
+ 	pfs1_cp("main");
++	printf("B41 app: dma rx=%p tx=%p ssb=%p\r\n", (void *)b41_rx_dma, (void *)b41_tx_dma, (void *)b41_ssb_dma);
+ 
+-	xTaskCreate(main_thread,"main_thread",1024 , NULL,
+-			2,
+-			NULL);
++	if (xTaskCreate(main_thread, "main_thread", 1024, NULL, 2, NULL) != pdPASS) {
++		printf("B41 STOP boot task allocation\r\n");
++		return XST_FAILURE;
++	}
+ 	vTaskStartScheduler();
+ 	while(1);
+ 	return 0;
+--- a/net1_lwe.c
++++ b/net1_lwe.c
+@@ -19,6 +19,8 @@
+ #include "ps_fpd_atb.h"
+ #include "udp_dma_driver.h"
+ #include "net1_lwe.h"
++#include "FreeRTOS.h"
++#include "task.h"
+ 
+ #define CNT_HZ        ((u64)XPAR_CPU_CORTEXA53_0_TIMESTAMP_CLK_FREQ)
+ #define UDP_IP_REG    0xB0000000U
+@@ -167,8 +169,11 @@
+ 	}
+ 
+ 	*tx_buf = value;
+-	if (send(tx_buf, 4) != XST_SUCCESS)
+-		printf("B4LWE send status fail\r\n");
++	if (send(tx_buf, 4) != XST_SUCCESS) {
++		/* B4.1: a failed MM2S is a failed reply; stop (LWE stays ACTIVE, no later reply is sent) */
++		++replies_failed;
++		return fail("lwe_send", st, 0);
++	}
+ 
+ 	t0 = now_us();
+ 	do {
+@@ -187,6 +192,7 @@
+ 	++next_ticket;
+ 	++next_tx;
+ 	++replies_ok;
+-	printf("B4LWE ok n=%lu v=%08lx\r\n", (unsigned long)replies_ok, (unsigned long)value);
++	printf("B4LWE ok n=%lu v=%08lx tick=%lu\r\n", (unsigned long)replies_ok, (unsigned long)value,
++	       (unsigned long)xTaskGetTickCount());
+ 	return 0;
+ }
+--- a/rx_driver.c
++++ b/rx_driver.c
+@@ -1,5 +1,6 @@
+ #include "rx_driver.h"
+ #include "tools.h"
++#include "sleep.h"
+ #include "udp_driver.h"
+ #include "gpio_driver.h"
+ #include "rfdc_driver.h"
+@@ -135,7 +136,7 @@
+ }
+ 
+ 
+-void triggerRX(convData_t* cmdArrgs){
++int triggerRX(convData_t* cmdArrgs){
+ 
+ 	u8 enable_ce=cmdArrgs[1].u;
+ 	u8 enable_energy=cmdArrgs[2].u;
+@@ -160,11 +161,12 @@
+ 	Xil_Out32(XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR+0xC,cmdArrgs[0].u/8);
+ 
+ 	//Send an ACK message to confirm the RX was triggered
+-	sendUDPcmd(UDP_CMD_ACK);
++	if (sendUDPcmd(UDP_CMD_ACK) != XST_SUCCESS) return XST_FAILURE;
+ 
+ 	//Xil_Out32(XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR,1<<31 | enable_packetizer<<29);
+ 	Xil_Out32(XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR,1<<31);
+ 
++	return XST_SUCCESS;
+ }
+ 
+ 
+--- a/rx_driver.h
++++ b/rx_driver.h
+@@ -1,7 +1,8 @@
+ #ifndef __RX_DRIVER_H_
+ #define __RX_DRIVER_H_
+ 
+-void triggerRX();
++#include "cmd_parser.h"
++int triggerRX(convData_t *args);
+ int rx_xbar_init();
+ #endif
+ 
+--- a/tx_driver.c
++++ b/tx_driver.c
+@@ -1,5 +1,6 @@
+ #include "tx_driver.h"
+ #include "tools.h"
++#include "sleep.h"
+ #include "udp_driver.h"
+ #include "gpio_driver.h"
+ #include "sdfs_driver.h"
+@@ -10,8 +11,10 @@
+ #include "xtime_l.h"
+ #include "xaxis_switch.h"
+ 
+-#define DDR_ADDR	 	XPAR_PSU_DDR_0_S_AXI_BASEADDR
+-#define TX_BUFFER_BASE 	DDR_ADDR +0x20000
++/* B4.1: loadSSB samples go to a dedicated DMA buffer (legacy DDR base + 0x20000 was inside .text).
++ * Same NOLOAD .dma_buffers section as the Ethernet buffers; FIFO_SIZE bytes, 64-byte aligned. */
++u8 b41_ssb_dma[FIFO_SIZE] __attribute__((aligned(64), section(".dma_buffers")));
++#define TX_BUFFER_BASE 	b41_ssb_dma
+ 
+ static XAxis_Switch AxisSwitch;
+ 
+@@ -114,7 +117,7 @@
+ 	set_gpio(LBM_LOAD_DATA_PIN + GPIO_BANK_OFFSET, 1);
+ 
+ 	/* Trigger DMA */
+-	ret = SendPacketsDMA(buf, size);
++	ret = SendPacketsDMA((int16_t *)buf, size);
+ 	if (ret) {
+ 		printf("Failed to send data\n");
+ 		return XST_FAILURE;
+@@ -154,13 +157,13 @@
+ 	}
+ 
+ 	//send ACK to Host
+-	sendUDPcmd(UDP_CMD_ACK);
++	if (sendUDPcmd(UDP_CMD_ACK) != XST_SUCCESS) return XST_FAILURE;
+ 
+ 	usleep(1000);
+ 
+ 	//************ESTA PARTE HAY QUE REVISARLA****************
+ 	//First we read samples from UDP port
+-	if((recvUDP((u8*)TX_BUFFER_BASE,nSamples))<0){
++	if(recvUDP((u8*)TX_BUFFER_BASE,nSamples) != XST_SUCCESS){
+ 		printf("Error while reading samples \n");
+ 		sendUDPcmd(UDP_CMD_FAILED);
+ 		return XST_FAILURE;
+@@ -183,16 +186,16 @@
+ 
+ }
+ 
+-void triggerTX(convData_t* cmdArrgs){
++int triggerTX(convData_t* cmdArrgs){
+ 
+ 	if (dac_deferred) {
+ 		printf("triggerTX skipped: DAC deferred (owner gate)\n");
+ 		sendUDPcmd(UDP_CMD_FAILED);
+-		return;
++		return XST_FAILURE;
+ 	}
+ 
+ 	//Send an ACK message to confirm the TX was triggered
+-	sendUDPcmd(UDP_CMD_ACK);
++	if (sendUDPcmd(UDP_CMD_ACK) != XST_SUCCESS) return XST_FAILURE;
+ 
+ 	Xil_Out32(XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR, 0);
+ 
+@@ -200,10 +203,11 @@
+ 
+ 	Xil_Out32(XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR+0x18,cmdArrgs[0].u/8);
+ 
+-	Xil_Out32(XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR,1<<30);
+-
+-
+-}
+-
+-
+-
++	Xil_Out32(XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR,1<<30);
++
++
++	return XST_SUCCESS;
++}
++
++
++
+--- a/tx_driver.h
++++ b/tx_driver.h
+@@ -6,7 +6,8 @@
+ 
+ #define FIFO_SIZE 64*1024*4
+ 
+-void triggerTX();
++#include "cmd_parser.h"
++int triggerTX(convData_t *args);
+ int tx_xbar_init();
+ int loadSSB(convData_t* cmdArrgs);
+ 
+--- a/udp_dma_driver.c
++++ b/udp_dma_driver.c
+@@ -1,407 +1,114 @@
+-/******************************************************************************
+-* Copyright (C) 2010 - 2022 Xilinx, Inc.  All rights reserved.
+-* Copyright (C) 2022 - 2023 Advanced Micro Devices, Inc.  All rights reserved.
+-* SPDX-License-Identifier: MIT
+-******************************************************************************/
+-
+-
+-#include "xaxidma.h"
+-#include "xparameters.h"
+-#include "xil_exception.h"
+-#include "xil_util.h"
+-#include "xscugic.h"
+-#include "tools.h"
+-/************************** Constant Definitions *****************************/
+-
+-/*
+- * Device hardware build related constants.
+- */
+-
+-#define DMA_DEV_ID		XPAR_AXIDMA_0_DEVICE_ID
+-
+-#define DDR_BASE_ADDR	XPAR_PSU_DDR_0_S_AXI_BASEADDR
+-#define MEM_BASE_ADDR		(DDR_BASE_ADDR + 0x1000000)
+-
+-#define RX_INTR_ID		XPAR_FABRIC_AXIDMA_0_S2MM_INTROUT_VEC_ID
+-#define TX_INTR_ID		XPAR_FABRIC_AXIDMA_0_MM2S_INTROUT_VEC_ID
+-
+-#define INTC_DEVICE_ID          XPAR_SCUGIC_SINGLE_DEVICE_ID
+-
+-#define INTC		XScuGic
+-#define INTC_HANDLER	XScuGic_InterruptHandler
+-#define RESET_TIMEOUT_COUNTER	10000
+-
+-#define MAX_PKT_LEN		0x100
+-
+-#define POLL_TIMEOUT_COUNTER    10U
+-#define NUMBER_OF_EVENTS	1
+-
+-
+-static void TxIntrHandler(void *Callback);
+-static void RxIntrHandler(void *Callback);
+-static int SetupIntrSystem(INTC *IntcInstancePtr,
+-			   XAxiDma *AxiDmaPtr, u16 TxIntrId, u16 RxIntrId);
+-static void DisableIntrSystem(INTC *IntcInstancePtr,
+-			      u16 TxIntrId, u16 RxIntrId);
+-
+-
+-static XAxiDma AxiDma;		/* Instance of the XAxiDma */
+-static INTC Intc;	/* Instance of the Interrupt Controller */
+-
+-volatile u32 TxDone;
+-volatile u32 RxDone;
+-volatile u32 Error;
+-volatile u8 RxBusy;
+-volatile u8 TxBusy;
+-
+-
+-int init_udp_dma_driver(void)
+-{
+-	int Status;
+-	XAxiDma_Config *Config;
+-
+-
+-	Config = XAxiDma_LookupConfig(DMA_DEV_ID);
+-	if (!Config) {
+-		printf("No config found for %d\r\n", DMA_DEV_ID);
+-
+-		return XST_FAILURE;
+-	}
+-
+-	/* Initialize DMA engine */
+-	Status = XAxiDma_CfgInitialize(&AxiDma, Config);
+-
+-	if (Status != XST_SUCCESS) {
+-		printf("Initialization failed %d\r\n", Status);
+-		return XST_FAILURE;
+-	}
+-
+-	if (XAxiDma_HasSg(&AxiDma)) {
+-		printf("Device configured as SG mode \r\n");
+-		return XST_FAILURE;
+-	}
+-
+-	/* Set up Interrupt system  */
+-
+-	Status = SetupIntrSystem(&Intc, &AxiDma, TX_INTR_ID, RX_INTR_ID);
+-	if (Status != XST_SUCCESS) {
+-
+-		printf("Failed intr setup\r\n");
+-		return XST_FAILURE;
+-	}
+-
+-
+-	/* Disable all interrupts before setup */
+-
+-	XAxiDma_IntrDisable(&AxiDma, XAXIDMA_IRQ_ALL_MASK,
+-			    XAXIDMA_DMA_TO_DEVICE);
+-
+-	XAxiDma_IntrDisable(&AxiDma, XAXIDMA_IRQ_ALL_MASK,
+-			    XAXIDMA_DEVICE_TO_DMA);
+-
+-	/* Enable all interrupts */
+-	XAxiDma_IntrEnable(&AxiDma, XAXIDMA_IRQ_ALL_MASK,
+-			   XAXIDMA_DMA_TO_DEVICE);
+-
+-
+-	XAxiDma_IntrEnable(&AxiDma, XAXIDMA_IRQ_ALL_MASK,
+-			   XAXIDMA_DEVICE_TO_DMA);
+-
+-	RxBusy=0;
+-	TxBusy=0;
+-
+-	return XST_SUCCESS;
+-
+-}
+-
+-uint8_t send(u32* TxBufferPtr, u16 len){
+-	/* Initialize flags before start transfer test  */
+-	int Status;
+-	TxDone = 0;
+-	Error = 0;
+-
+-	/* Flush the buffers before the DMA transfer, in case the Data Cache
+-	 * is enabled
+-	 */
+-	if(!TxBusy){
+-		Xil_DCacheFlushRange((UINTPTR)TxBufferPtr, len);
+-		//Xil_DCacheDisable();
+-
+-
+-		Status = XAxiDma_SimpleTransfer(&AxiDma, (UINTPTR) TxBufferPtr,
+-				len, XAXIDMA_DMA_TO_DEVICE);
+-
+-		if (Status != XST_SUCCESS) {
+-			printf("DMA error %d\r\n", Status);
+-			return XST_FAILURE;
+-		}
+-
+-		Status = Xil_WaitForEventSet(POLL_TIMEOUT_COUNTER, NUMBER_OF_EVENTS, &Error);
+-		if (Status == XST_SUCCESS && !TxDone) {
+-			printf("Transmit error %d\r\n", Status);
+-			return XST_FAILURE;
+-		}
+-	}
+-
+-	/*
+-	 * Wait for TX done or timeout
+-	 */
+-	Status = Xil_WaitForEventSet(POLL_TIMEOUT_COUNTER, NUMBER_OF_EVENTS, &TxDone);
+-	if (Status != XST_SUCCESS) {
+-		TxBusy=1;
+-		return XST_FAILURE;
+-
+-	}
+-	TxBusy=0;
+-	return XST_SUCCESS;
+-}
+-
+-uint8_t recv(u8* RxBufferPtr, u16 len){
+-
+-	int Status;
+-	/* Initialize flags before start transfer test  */
+-	Error = 0;
+-
+-	if(!RxBusy){
+-	//if(!XAxiDma_Busy(&AxiDma,XAXIDMA_DEVICE_TO_DMA)){
+-		Xil_DCacheFlushRange((UINTPTR)RxBufferPtr, len);
+-
+-		Status = XAxiDma_SimpleTransfer(&AxiDma, (UINTPTR) RxBufferPtr,len, XAXIDMA_DEVICE_TO_DMA);
+-		if (Status != XST_SUCCESS) {
+-			printf("DMA error %d\r\n", Status);
+-			return XST_FAILURE;
+-		}
+-
+-		Status = Xil_WaitForEventSet(POLL_TIMEOUT_COUNTER, NUMBER_OF_EVENTS, &Error);
+-		if (Status == XST_SUCCESS && !RxDone) {
+-			printf("Receive error %d\r\n", Status);
+-			return XST_FAILURE;
+-		}
+-	}
+-	/*
+-	 * Wait for RX done or timeout
+-	 */
+-	Status = Xil_WaitForEventSet(POLL_TIMEOUT_COUNTER, NUMBER_OF_EVENTS, &RxDone);
+-	if (Status != XST_SUCCESS) {
+-		RxBusy=1;
+-		return XST_FAILURE;
+-	}
+-
+-	RxDone = 0;
+-	RxBusy=0;
+-	return XST_SUCCESS;
+-}
+-
+-
+-
+-/*****************************************************************************/
+-/*
+-*
+-* This is the DMA TX Interrupt handler function.
+-*
+-* It gets the interrupt status from the hardware, acknowledges it, and if any
+-* error happens, it resets the hardware. Otherwise, if a completion interrupt
+-* is present, then sets the TxDone.flag
+-*
+-* @param	Callback is a pointer to TX channel of the DMA engine.
+-*
+-* @return	None.
+-*
+-* @note		None.
+-*
+-******************************************************************************/
+-static void TxIntrHandler(void *Callback)
+-{
+-
+-	u32 IrqStatus;
+-	int TimeOut;
+-	XAxiDma *AxiDmaInst = (XAxiDma *)Callback;
+-
+-	/* Read pending interrupts */
+-	IrqStatus = XAxiDma_IntrGetIrq(AxiDmaInst, XAXIDMA_DMA_TO_DEVICE);
+-
+-	/* Acknowledge pending interrupts */
+-
+-
+-	XAxiDma_IntrAckIrq(AxiDmaInst, IrqStatus, XAXIDMA_DMA_TO_DEVICE);
+-
+-	/*
+-	 * If no interrupt is asserted, we do not do anything
+-	 */
+-	if (!(IrqStatus & XAXIDMA_IRQ_ALL_MASK)) {
+-
+-		return;
+-	}
+-
+-	/*
+-	 * If error interrupt is asserted, raise error flag, reset the
+-	 * hardware to recover from the error, and return with no further
+-	 * processing.
+-	 */
+-	if ((IrqStatus & XAXIDMA_IRQ_ERROR_MASK)) {
+-
+-		Error = 1;
+-
+-		/*
+-		 * Reset should never fail for transmit channel
+-		 */
+-		XAxiDma_Reset(AxiDmaInst);
+-
+-		TimeOut = RESET_TIMEOUT_COUNTER;
+-
+-		while (TimeOut) {
+-			if (XAxiDma_ResetIsDone(AxiDmaInst)) {
+-				break;
+-			}
+-
+-			TimeOut -= 1;
+-		}
+-
+-		return;
+-	}
+-
+-	/*
+-	 * If Completion interrupt is asserted, then set the TxDone flag
+-	 */
+-	if ((IrqStatus & XAXIDMA_IRQ_IOC_MASK)) {
+-
+-		TxDone = 1;
+-	}
+-}
+-
+-/*****************************************************************************/
+-/*
+-*
+-* This is the DMA RX interrupt handler function
+-*
+-* It gets the interrupt status from the hardware, acknowledges it, and if any
+-* error happens, it resets the hardware. Otherwise, if a completion interrupt
+-* is present, then it sets the RxDone flag.
+-*
+-* @param	Callback is a pointer to RX channel of the DMA engine.
+-*
+-* @return	None.
+-*
+-* @note		None.
+-*
+-******************************************************************************/
+-static void RxIntrHandler(void *Callback)
+-{
+-	u32 IrqStatus;
+-	int TimeOut;
+-	XAxiDma *AxiDmaInst = (XAxiDma *)Callback;
+-
+-	/* Read pending interrupts */
+-	IrqStatus = XAxiDma_IntrGetIrq(AxiDmaInst, XAXIDMA_DEVICE_TO_DMA);
+-
+-	/* Acknowledge pending interrupts */
+-	XAxiDma_IntrAckIrq(AxiDmaInst, IrqStatus, XAXIDMA_DEVICE_TO_DMA);
+-
+-	/*
+-	 * If no interrupt is asserted, we do not do anything
+-	 */
+-	if (!(IrqStatus & XAXIDMA_IRQ_ALL_MASK)) {
+-		return;
+-	}
+-
+-	/*
+-	 * If error interrupt is asserted, raise error flag, reset the
+-	 * hardware to recover from the error, and return with no further
+-	 * processing.
+-	 */
+-	if ((IrqStatus & XAXIDMA_IRQ_ERROR_MASK)) {
+-
+-		Error = 1;
+-
+-		/* Reset could fail and hang
+-		 * NEED a way to handle this or do not call it??
+-		 */
+-		XAxiDma_Pause(AxiDmaInst);
+-		XAxiDma_Reset(AxiDmaInst);
+-
+-		TimeOut = RESET_TIMEOUT_COUNTER;
+-
+-		while (TimeOut) {
+-			if (XAxiDma_ResetIsDone(AxiDmaInst)) {
+-				break;
+-			}
+-
+-			TimeOut -= 1;
+-		}
+-
+-		return;
+-	}
+-
+-	/*
+-	 * If completion interrupt is asserted, then set RxDone flag
+-	 */
+-	if ((IrqStatus & XAXIDMA_IRQ_IOC_MASK)) {
+-
+-		RxDone = 1;
+-	}
+-}
+-
+-
+-
+-static int SetupIntrSystem(INTC *IntcInstancePtr,
+-			   XAxiDma *AxiDmaPtr, u16 TxIntrId, u16 RxIntrId)
+-{
+-	int Status;
+-
+-	XScuGic_Config *IntcConfig;
+-
+-	IntcConfig = XScuGic_LookupConfig(INTC_DEVICE_ID);
+-	if (NULL == IntcConfig) {
+-		return XST_FAILURE;
+-	}
+-
+-	Status = XScuGic_CfgInitialize(IntcInstancePtr, IntcConfig,
+-				       IntcConfig->CpuBaseAddress);
+-	if (Status != XST_SUCCESS) {
+-		return XST_FAILURE;
+-	}
+-
+-
+-	XScuGic_SetPriorityTriggerType(IntcInstancePtr, TxIntrId, 0xA0, 0x3);
+-
+-	//XScuGic_SetPriorityTriggerType(IntcInstancePtr, RxIntrId, 0xA0, 0x3);
+-	XScuGic_SetPriorityTriggerType(IntcInstancePtr, RxIntrId, 0x00, 0x3);
+-
+-	Status = XScuGic_Connect(IntcInstancePtr, TxIntrId,
+-				 (Xil_InterruptHandler)TxIntrHandler,
+-				 AxiDmaPtr);
+-	if (Status != XST_SUCCESS) {
+-		return Status;
+-	}
+-
+-	Status = XScuGic_Connect(IntcInstancePtr, RxIntrId,
+-				 (Xil_InterruptHandler)RxIntrHandler,
+-				 AxiDmaPtr);
+-	if (Status != XST_SUCCESS) {
+-		return Status;
+-	}
+-
+-	XScuGic_Enable(IntcInstancePtr, TxIntrId);
+-	XScuGic_Enable(IntcInstancePtr, RxIntrId);
+-
+-	/* Enable interrupts from the hardware */
+-
+-	Xil_ExceptionInit();
+-	Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_INT,
+-				     (Xil_ExceptionHandler)INTC_HANDLER,
+-				     (void *)IntcInstancePtr);
+-
+-	Xil_ExceptionEnable();
+-
+-	return XST_SUCCESS;
+-}
+-
+-
+-static void DisableIntrSystem(INTC *IntcInstancePtr,
+-			      u16 TxIntrId, u16 RxIntrId)
+-{
+-
+-	XScuGic_Disconnect(IntcInstancePtr, TxIntrId);
+-	XScuGic_Disconnect(IntcInstancePtr, RxIntrId);
+-
+-}
++/* SPDX-License-Identifier: MIT
++ * B4.1 simple-mode Ethernet DMA. One command task owns both channels.
++ * The ISRs acknowledge device status before GIC EOI. Any engine error is terminal.
++ */
++#include "xaxidma.h"
++#include "xparameters.h"
++#include "xil_cache.h"
++#include "xil_util.h"
++#include "b41_irq.h"
++#include "udp_dma_driver.h"
++#include "tools.h"
++
++#define TX_IRQ XPAR_FABRIC_AXIDMA_0_MM2S_INTROUT_VEC_ID
++#define RX_IRQ XPAR_FABRIC_AXIDMA_0_S2MM_INTROUT_VEC_ID
++static XAxiDma dma;
++extern XScuGic xInterruptController;
++static volatile u32 tx_done, rx_done, tx_ioc_count, rx_ioc_count, dma_failed;
++static u8 *pending_rx;
++static u32 pending_capacity;
++
++static void tx_irq(void *ref)
++{
++    XAxiDma *d = ref;
++    u32 irq = XAxiDma_IntrGetIrq(d, XAXIDMA_DMA_TO_DEVICE);
++    XAxiDma_IntrAckIrq(d, irq, XAXIDMA_DMA_TO_DEVICE);
++    if (irq & XAXIDMA_IRQ_ERROR_MASK) dma_failed = 1U;
++    else if (irq & XAXIDMA_IRQ_IOC_MASK) {
++        ++tx_ioc_count;
++        tx_done = 1U;
++    }
++}
++
++static void rx_irq(void *ref)
++{
++    XAxiDma *d = ref;
++    u32 irq = XAxiDma_IntrGetIrq(d, XAXIDMA_DEVICE_TO_DMA);
++    XAxiDma_IntrAckIrq(d, irq, XAXIDMA_DEVICE_TO_DMA);
++    if (irq & XAXIDMA_IRQ_ERROR_MASK) dma_failed = 1U;
++    else if (irq & XAXIDMA_IRQ_IOC_MASK) {
++        ++rx_ioc_count;
++        rx_done = 1U;
++    }
++}
++
++void b41_dma_counts(u32 *tx, u32 *rx)
++{
++    *tx = tx_ioc_count;
++    *rx = rx_ioc_count;
++}
++
++int init_udp_dma_driver(void)
++{
++    XAxiDma_Config *cfg = XAxiDma_LookupConfig(XPAR_AXIDMA_0_DEVICE_ID);
++    if (!cfg || XAxiDma_CfgInitialize(&dma, cfg) != XST_SUCCESS || XAxiDma_HasSg(&dma))
++        return XST_FAILURE;
++
++    XAxiDma_IntrDisable(&dma, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DMA_TO_DEVICE);
++    XAxiDma_IntrDisable(&dma, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DEVICE_TO_DMA);
++    XAxiDma_IntrAckIrq(&dma, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DMA_TO_DEVICE);
++    XAxiDma_IntrAckIrq(&dma, XAXIDMA_IRQ_ALL_MASK, XAXIDMA_DEVICE_TO_DMA);
++    int status = b41_dma_irq_setup(&xInterruptController, TX_IRQ, RX_IRQ, tx_irq, rx_irq, &dma);
++    b41_irq_report(&xInterruptController, status == XST_SUCCESS ? "setup_ok" : "setup_fail");
++    if (status != XST_SUCCESS) return status;
++    const u32 irq_mask = XAXIDMA_IRQ_IOC_MASK | XAXIDMA_IRQ_ERROR_MASK;
++    XAxiDma_IntrEnable(&dma, irq_mask, XAXIDMA_DMA_TO_DEVICE);
++    XAxiDma_IntrEnable(&dma, irq_mask, XAXIDMA_DEVICE_TO_DMA);
++    return XST_SUCCESS;
++}
++
++int send(u32 *buffer, u32 bytes)
++{
++    if (dma_failed) return XST_FAILURE;
++    tx_done = 0;
++    Xil_DCacheFlushRange((UINTPTR)buffer, bytes);
++    if (XAxiDma_SimpleTransfer(&dma, (UINTPTR)buffer, bytes, XAXIDMA_DMA_TO_DEVICE) != XST_SUCCESS ||
++        Xil_WaitForEventSet(1000U, 1U, &tx_done) != XST_SUCCESS || dma_failed) {
++        dma_failed = 1U;
++        return XST_FAILURE;
++    }
++    return XST_SUCCESS;
++}
++
++enum b41_receive_result b41_receive(u8 *buffer, u32 capacity, u32 *received)
++{
++    *received = 0;
++    if (dma_failed) return B41_RX_ERROR;
++    if (!pending_rx) {
++        rx_done = 0;
++        Xil_DCacheFlushRange((UINTPTR)buffer, capacity);
++        if (XAxiDma_SimpleTransfer(&dma, (UINTPTR)buffer, capacity, XAXIDMA_DEVICE_TO_DMA) != XST_SUCCESS) {
++            dma_failed = 1U;
++            return B41_RX_ERROR;
++        }
++        pending_rx = buffer;
++        pending_capacity = capacity;
++    }
++    if (buffer != pending_rx || capacity != pending_capacity) {
++        dma_failed = 1U;
++        return B41_RX_ERROR;
++    }
++    (void)Xil_WaitForEventSet(10U, 1U, &rx_done);
++    if (dma_failed) return B41_RX_ERROR;
++    if (!rx_done) return B41_RX_PENDING;
++    /* In direct register mode S2MM_LENGTH holds the actual count after IOC. */
++    u32 length = XAxiDma_ReadReg(dma.RegBase + XAXIDMA_RX_OFFSET, XAXIDMA_BUFFLEN_OFFSET);
++    if (length == 0 || length > capacity) {
++        dma_failed = 1U;
++        return B41_RX_ERROR;
++    }
++    Xil_DCacheInvalidateRange((UINTPTR)buffer, capacity);
++    pending_rx = NULL;
++    *received = length;
++    return B41_RX_OK;
++}
+--- a/udp_dma_driver.h
++++ b/udp_dma_driver.h
+@@ -1,9 +1,10 @@
+-#ifndef __UDP_DMA_DRIVER_H_
+-#define __UDP_DMA_DRIVER_H_
+-
+-void init_udp_dma_driver();
+-uint8_t recv(u32* RxBufferPtr, u16 len);
+-uint8_t send(u32* TxBufferPtr, u16 len);
+-
+-#endif
+-
++#ifndef HELIX_UDP_DMA_DRIVER_H
++#define HELIX_UDP_DMA_DRIVER_H
++#include "xil_types.h"
++
++enum b41_receive_result { B41_RX_OK, B41_RX_PENDING, B41_RX_ERROR };
++int init_udp_dma_driver(void);
++int send(u32 *buffer, u32 bytes);
++enum b41_receive_result b41_receive(u8 *buffer, u32 capacity, u32 *received);
++void b41_dma_counts(u32 *tx, u32 *rx);
++#endif
+--- a/udp_driver.c
++++ b/udp_driver.c
+@@ -4,6 +4,11 @@
+ #include "cmd_parser.h"
+ #include "tx_dma_driver.h"
+ #include "xtime_l.h"
++#include "FreeRTOS.h"
++#include "task.h"
++#include <string.h>
++#include <ctype.h>
++#include <stdio.h>
+ #include "net1_lwe.h"
+ 
+ 
+@@ -17,10 +22,15 @@
+ #define THREAD_STACKSIZE 1024
+ 
+ 
+-#define DDR_ADDR	XPAR_PSU_DDR_0_S_AXI_BASEADDR
+-//
+-u32 *tx_buf = (u32 *)DDR_ADDR ;
+-u32 *recv_buf = (u32 *)(DDR_ADDR +0x10000) ;
++/* B4.1: dedicated DMA buffers. The legacy pointers (DDR base 0 and 0x10000) pointed into the
++ * vector table and .text (also in the original 75bc63fc). Both buffers live in the NOLOAD section
++ * .dma_buffers (lscript.ld), 64-byte aligned and sized, so each owns whole cache lines. */
++#define B41_DMA_LINE   64U
++#define B41_RECV_BYTES 64U
++#define B41_TX_BYTES   64U
++u8 b41_rx_dma[B41_RECV_BYTES] __attribute__((aligned(B41_DMA_LINE), section(".dma_buffers")));
++u32 b41_tx_dma[B41_TX_BYTES / sizeof(u32)] __attribute__((aligned(B41_DMA_LINE), section(".dma_buffers")));
++
+ 
+ static unsigned int inet_aton (const char *c_ipaddr);
+ 
+@@ -72,21 +82,28 @@
+ 
+ }
+ 
+-int recvUDP(u8* RxBufferPtr, u32 len){
+-
+-	return recv(RxBufferPtr,len);
++int recvUDP(u8 *buffer, u32 bytes)
++{
++    u32 actual = 0;
++    TickType_t start = xTaskGetTickCount();
++    do {
++        enum b41_receive_result result = b41_receive(buffer, bytes, &actual);
++        if (result == B41_RX_ERROR) return XST_FAILURE;
++        if (result == B41_RX_OK) return actual == bytes ? XST_SUCCESS : XST_FAILURE;
++    } while ((TickType_t)(xTaskGetTickCount() - start) < pdMS_TO_TICKS(1000));
++    return XST_FAILURE;
+ }
+-
+ 
+ int sendUDPcmd(u32 value){
+ 
+ 	int status;
+ 
+ 	//B4: every legacy reply is registered in LWE before MM2S (HW_SW_CONTRACT.md C11)
+-	status=b4_lwe_send_reply(tx_buf,value);
++	status=b4_lwe_send_reply(b41_tx_dma,value);
+ 
+ 	if(status!=0){
+ 		printf("Packet transmission failed\n");
++		return XST_FAILURE;	/* B4.1: never report a failed reply as sent */
+ 	}
+ 
+ 	return XST_SUCCESS;
+@@ -94,44 +111,43 @@
+ 
+ 
+ 
+-/* thread spawned for each connection */
+-void process_request()
++static void process_request(void *arg)
+ {
+-	int RECV_BUF_SIZE = 64;
+-	int status=0;
+-
+-	while (1) {
+-		if(!recv(recv_buf, RECV_BUF_SIZE)){
+-			//printf("Packet Received \n");
+-
+-			status = cmdParse(recv_buf);
+-
+-			if(status)printf("Command ERROR: %d\n",status);
+-		}
+-
+-	}
+-
+-
++    u32 length, tx, rx;
++    (void)arg;
++    for (;;) {
++        enum b41_receive_result result = b41_receive(b41_rx_dma, sizeof(b41_rx_dma), &length);
++        if (result == B41_RX_PENDING) continue;
++        if (result != B41_RX_OK || !memchr(b41_rx_dma, 0, length)) {
++            printf("B41 STOP receive status=%u bytes=%lu\r\n", (unsigned)result, (unsigned long)length);
++            break;
++        }
++        int status = cmdParse((char *)b41_rx_dma);
++        if (status != SUCCESS || !b4_net_ready()) {
++            printf("B41 STOP command status=%d\r\n", status);
++            break;
++        }
++        b41_dma_counts(&tx, &rx);
++        printf("B41 IOC tx=%lu rx=%lu tick=%lu\r\n", (unsigned long)tx,
++               (unsigned long)rx, (unsigned long)xTaskGetTickCount());
++    }
++    vTaskDelete(NULL);
+ }
+ 
+-
+-void create_udp_task(){
+-
+-	xTaskCreate(process_request,"process_cmd",1024 , NULL,
+-			1,
+-			NULL);
+-//	sys_thread_new("process_cmd", process_request, 0,
+-//		THREAD_STACKSIZE,
+-//		2);
++int create_udp_task(void)
++{
++    return xTaskCreate(process_request, "process_cmd", 1024, NULL, 1, NULL) == pdPASS
++            ? XST_SUCCESS : XST_FAILURE;
+ }
+ 
+-void configUDPServer(convData_t* cmdArrgs){
++int configUDPServer(convData_t* cmdArrgs){
+ 
+ 	u32 ifg=cmdArrgs[0].u;
+ 	u32 pkt_size=cmdArrgs[1].u;
+ 
+ 	Xil_Out32(XPAR_UDP_STACK_0_S00_AXI_BASEADDR+0x8, ifg/8);
+ 	Xil_Out32(XPAR_UDP_STACK_0_S00_AXI_BASEADDR+0xC, pkt_size/8);
++	return XST_SUCCESS;
+ }
+ 
+ 
+@@ -152,9 +168,8 @@
+ 	unsigned int temp =Xil_In32(XPAR_UDP_STACK_0_S00_AXI_BASEADDR+0x8);
+ 	temp =Xil_In32(XPAR_UDP_STACK_0_S00_AXI_BASEADDR+0xC);
+ 
+-	init_udp_dma_driver();
+-
+-	return XST_SUCCESS;
++	/* B4.1: a DMA or IRQ setup failure stops the boot before the command task exists */
++	return init_udp_dma_driver();
+ }
+ 
+ 
+--- a/udp_driver.h
++++ b/udp_driver.h
+@@ -8,8 +8,8 @@
+ 
+ #define UDP_SERVER_AVAILABLE
+ 
+-void create_udp_task();
+-void configUDPServer(convData_t* cmdArrgs);
++int create_udp_task(void);
++int configUDPServer(convData_t* cmdArrgs);
+ int UDP10G_init();
+ int sendUDPcmd(u32 value);
+ int recvUDP(u8* RxBufferPtr, u32 len);
+--- a/xrfclk.c
++++ b/xrfclk.c
+@@ -1547,15 +1547,17 @@
+ 
+ int clockCFG_init(u32 ConfigId){
+ 
+-	XRFClk_Init(XPAR_AXI_GPIO_SPI_MUX_BASEADDR);
++	if (XRFClk_Init(XPAR_AXI_GPIO_SPI_MUX_BASEADDR) != XST_SUCCESS) return XST_FAILURE;
+ 
+ 	/* Set config with ID */
+ 	printf("\n\nSet config from ID on LMK");
+ 	if (XST_FAILURE ==
+ 	    XRFClk_SetConfigOnOneChipFromConfigId(RFCLK_LMK, ConfigId)) {
+-		printf("\nFailure in XRFClk_ResetChip(RFCLK_LMK)");
+-	} else
+-		printf("      Pass");
++		printf("\nFailure setting LMK configuration");
++		return XST_FAILURE;
++	}
++	printf("      Pass");
++	return XST_SUCCESS;
+ 
+ }
+ /** @} */

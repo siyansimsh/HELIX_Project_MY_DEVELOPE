@@ -1,5 +1,7 @@
 # BOOT-B4 上板補充（Host 候選 001 kit B 段的補充與更正）
 
+**撤回部署（2026-12-01）**　B4 的 DMA 緩衝區覆蓋程式碼，此映像不可上板。替代映像的審查門檻、寫卡與操作步驟見 [B4.1 現場清單](LAB_B41_KIT_SUPPLEMENT.md)。以下保留 B4 歷史記錄。
+
 日期：2026-12-01。狀態：**已建置，未部署**（BUILT_NOT_DEPLOYED）。
 本文件補充 `runbooks/lab_nov30/COMBINED.md` B 段，不修改原 kit。
 契約依據：`docs/HW_SW_CONTRACT.md`；11/30 結果：`docs/LAB_20261130_SUMMARY.md`。

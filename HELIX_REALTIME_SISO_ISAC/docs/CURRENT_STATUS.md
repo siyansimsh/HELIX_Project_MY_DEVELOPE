@@ -1,8 +1,8 @@
 # HELIX 目前狀態
 
-更新：2026-12-01T01:03:24.777029+08:00；狀態：**ACTIVE**。
-版本：`feature/20261113-realtime-siso-isac` / `fc6e0ddfcc51af682d8d4950c35adf502098816f`。
-Checkpoint：`20261201T010324_6b3c044c`；source pins：1031。
+更新：2026-12-01T04:07:20.098873+08:00；狀態：**ACTIVE**。
+版本：`feature/20261113-realtime-siso-isac` / `5f788f8ff0eb1b20e8d7b0f643ad2a47eca33303`。
+Checkpoint：`20261201T040720_6e92c3ea`；source pins：1037。
 
 同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。
 
@@ -19,17 +19,17 @@ Checkpoint：`20261201T010324_6b3c044c`；source pins：1031。
 
 ## 前五個 blockers
 
-1. CDC Critical 只剩第 7 列（SID1 packetizer legacy 觸發，觸發錐兩個暫存器起點）；RTL 方案已提出、未套用，排在原始碼納入 git 之後與 veto 約束合併重建。
-2. Stage 0b 上板未通過 B3（2026-11-30）：bitstream B 搭配舊 ELF 時，DAC owner gate、FSBL 脈衝 vs F2、NET1/LWE 三個契約缺口依序擋住。2026-12-01：B4（NET1/LWE 整合＋20 ms 等待＋ATB 延後＋PFS1 預檢）已建置並通過 XSim，上板驗證待授權；B4 只做 RX，DAC 仍被 owner gate 擋（watchdog 不武裝）。Stage …（詳見 checkpoint）
-3. rxoutclk_out[0] 與 txoutclk_out[0] 被當成相關時脈計時但無共同節點（methodology TIMING-7），跨越路徑的裕量無物理意義；需 set_clock_groups 與第 15 列 false_path 方案。
+1. CDC Critical 只剩第 7 列（現行參考 A）。重建 B 的候選 B002 已以 RTL（legacy_slot_recv 改在 UDP clk 暫存一拍）消除：B 的 packetizer 同步器 D 唯一 driver 為該 FF，CDC-3 Info，套三份 signoff waiver 後 Critical A1→B0；row7 差動 XSim、32 相位、027 兩格回歸皆 PASS。B002 未升格，A 仍保留第 …（詳見 checkpoint）
+2. Stage 0b 上板未通過 B3（2026-11-30）。2026-12-01：B4 撤回（DMA 緩衝區覆蓋程式碼）；B4.1（97083f92）改用專用 DMA 緩衝區、cache 維護、共用 FreeRTOS GIC、121/122 level-high、錯誤 fail-stop，經獨立複審有條件可上板，待使用者安排上板並當次授權。B4.1 只做控制讀取；DAC 仍被 owner gate 擋（watchdog 不武裝）。Sta…（詳見 checkpoint）
+3. TIMING-7（rxoutclk／txoutclk 無共同節點）在現行參考 A 仍在。候選 B002 以 set_clock_groups（rx｜tx＋txoutclkpcs）、兩條 12-bit gray bus skew、43 個同步 FF 的 ASYNC_REG 處理，TIMING-7／TIMING-18 皆 2→0；新增 PDRC-190×2、TIMING-28×3 方法學警示待處置。B002 未升格。
 4. 沒有可開機的 v8 韌體：現有的只是 AArch64 部分連結物件（ld -r），缺平台 bring-up 層、config_009 租約實作與 25 ms 實測，以及和 final.dcp 對應的 XSA／BSP／BOOT；韌體原始碼大多不在 git（FIRMWARE_GAP_AUDIT_001.md）。P3 MAC 握手、BOOT 與 BD↔P3 完整等價仍待證。
 5. 重建 A 的 bitstream B 已上板（2026-11-30），但只有 B2／B2d／B2d2 v2／B3 診斷映像的觀察；沒有 RX／TX 資料面證據。上板、部署、接線及新 RF 仍須當次授權。
 
 ## 下一個安全動作
 
-B4 上板（使用者決定時間，依 LAB_B4_KIT_SUPPLEMENT.md）；a03/b02 唯讀 DCP 調查後定稿重建 B 計畫
+等待使用者安排 B4.1 上板（依 LAB_B41_KIT_SUPPLEMENT.md 含 K1）；重建 C 以 B002 為起點
 
 Resume 先讀本文件，再執行 `scripts/helix-isac resume-check`。
-完整狀態：[本世代 checkpoint](../state/generations/20261201T010324_6b3c044c/CHECKPOINT.json)。
+完整狀態：[本世代 checkpoint](../state/generations/20261201T040720_6e92c3ea/CHECKPOINT.json)。
 追查特定實驗才讀 [實驗索引](EXPERIMENT_INDEX.md)、[完整交接](HANDOFF_CURRENT.md) 或 [PROGRESS](PROGRESS.md)。
 新板卡／部署／RF／接線操作須當次明確授權；Host／XSim／DCP 證據不授予實板資格。
