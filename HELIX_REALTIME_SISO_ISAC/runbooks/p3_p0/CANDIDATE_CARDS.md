@@ -31,15 +31,29 @@ if findmnt --mountpoint "$M"; then exit 1; fi
 
 ```bash
 RID=P31_LAB_S1_001
-B=results/p3_candidate_session_build_001
+B=results/p3_candidate_session_build_002
 "$PY" scripts/p3-session authorize --output "$L/S1_AUTH.json" --run-id "$RID" \
   --session-id "$RID" --operator "$USER" --max-seconds 60 --max-grids 1 \
   --card-readback "$L/put_K1.json"
 "$PY" scripts/p3-session run --run-dir "$L/S1" --build "$B" --authorization "$L/S1_AUTH.json" \
   --run-id "$RID" --grids 1 --max-seconds 60 --priming PER_GRID
+"$PY" scripts/p3-session decode --run-dir "$L/S1" --output "$L/S1_decode"
+"$PY" scripts/p3-session metrics --run-dir "$L/S1" --output "$L/S1_METRICS.json" --decode "$L/S1_decode"
 ```
 
-若 P3P 後於上述 build 建置，請使用收錄 P3P SHA 的新版 Host build，見下方交付紀錄。S1 失敗時依原 runbook 停止並保存 `P3_SESSION_RECEIPT.json`；原卡還原與後續 RF 各自依操作者授權執行。
+測 P3P 時改用新的 `RID` 與 `L`。上述 Host build 含 P31 和 P3P 兩個 SHA。S1 失敗時依原 runbook 停止並保存 `P3_SESSION_RECEIPT.json`；原卡還原與後續 RF 各自依操作者授權執行。
+
+### P3P 的新寄存器讀回
+
+只在 K1 確認為 P3P 的冷開機上做以下讀回。每次由同一個 Host 控制端操作；使用獨立讀回工具時，等 native session 釋放命令埠再接手。P31 的兩個 slave 僅解碼低四位，在 P31 存取新位移會落到舊暫存器。
+
+| 觀察時點 | 應記錄的值 |
+|---|---|
+| S1 啟動前、尚未上傳 | UPS 的 `0xB000C010`（要求播放次數）與 `0xB000C018`（RF 域採用值的回讀）預設皆為 0，代表每次上傳播放一框。 |
+| 同一 TX reset epoch 內 | `0xB000C014` 為 DONE32，差值按 32-bit 取模。與 native 紀錄的每次實際 TX 核對，包含 priming。若 session 的 reset 跨越讀回區間，另記起始點。 |
+| RX 收到開窗事件時 | `0xB0009010` bit 0 為 1 時，依序讀 `0xB0009014/18/1C` 得到 head 的 seq、tick low、tick high。先保存完整記錄，再向 `0xB0009020` 寫 1 取走此筆。`0xB0009024` 為此 ADC epoch 的遺失筆數。POP 回覆遺失時先讀 seq 確認，避免跳過兩筆。 |
+
+S1 的相容性回歸維持 N=0。目前 `scripts/p3-session run` 的 Guard 按單框計數。要做 N=3 的實板專項時，須用能處理一次 commit、三次 release 和三次 completion 的 Host 流程，將三框都計入當次 RF 上限。先等 applied N=3 再上傳一個 grid，核對同 epoch 的 DONE32 差值為 3，測試後恢復 N=0 並讀回。若只有單框工具，現場止於 S1；XSim 收據已保存三框接縫的逐拍檢查。
 
 ## 3. 還原與歸還
 
@@ -58,4 +72,4 @@ if findmnt --mountpoint "$M"; then exit 1; fi
 
 ## 離線交付紀錄
 
-P31 已登記。Host build 為 `results/p3_candidate_session_build_001`，沿用的 [P3 session 測試](../../results/p3_card_tests_001/native/P3_SESSION_TEST_RECEIPT.json) 共 14/14 PASS。以隔離的普通檔案系統副本實做 put、direct 讀回、restore 和再次 direct 讀回，完整 12 檔符合原清單。[P31 離線換卡收據](../../results/p3_card_tests_001/REGRESSION_P31.json) SHA-256 `52b41a6f77a5530b620c7196ed9751d918b0b64e00cb84d612093da2bed91d49`。實際 SD 卡、卸載與 BOOT 啟動須在 lab 留存紀錄。
+對應接手指令第 4 項。P31、P3P 已登記在 [images.json](images.json)。[Host build 002](../../results/p3_candidate_session_build_002/BUILD_RECEIPT.json) 接受這兩個候選的 SHA，[P3 session 離線基本回歸](../../results/p3_card_tests_001/native_final/P3_SESSION_TEST_RECEIPT.json) 共 14/14 PASS。在隔離的 Host 檔案系統副本，各執行 put、O_DIRECT 讀回、restore 與再次 O_DIRECT 讀回。兩者皆回到原卡的 12/12 個檔案。[兩個映像的離線換卡收據](../../results/p3_card_tests_001/REGRESSION_P31_P3P.json) SHA-256 `7b98df44dfc61f994b49240475ca8bc02dfb70621e92743bc3216702db9524a7`。實際 SD 卡、卸載、BOOT 冷開機及 RF 結果由 lab 另存。
