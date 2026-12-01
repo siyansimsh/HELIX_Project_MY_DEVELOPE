@@ -71,6 +71,17 @@ def build(root: Path) -> dict:
         raise ValueError('build root must be inside subproject results')
     root.mkdir(parents=True, exist_ok=False)
     generate_guard(root)
+    profiles = PROJECT/'runbooks/p3_p0/images.json'
+    releases = json.loads(profiles.read_text())
+    rows = []
+    for name, image in releases.items():
+        digest = image['sha256']
+        if name not in ('P31', 'P3P') or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
+            raise ValueError('invalid P3 image registry')
+        rows.append('    if (name == "'+name+'" && sha == "'+digest+'") return true;')
+    (root/'p3_boot_profiles.hpp').write_text(
+        'static bool qualified_image(const std::string& name, const std::string& sha) {\n'
+        +'\n'.join(rows)+'\n    return false;\n}\n')
     main = HERE/'p3_session_main.cpp'
     shim = HERE/'p3_offline_shim.c'
     results = (PROJECT/'results').resolve()
@@ -97,7 +108,7 @@ def build(root: Path) -> dict:
     ok = all(s['returncode'] == 0 for s in steps) and len(steps) == 3
     receipt = dict(schema='HELIX_P3_CONTINUOUS_BUILD_V1', status='PASS' if ok else 'FAIL', steps=steps,
                    adapter_compile_reference=descriptor(ADAPTER_COMPILE), radio_control_p3=descriptor(RADIO_CONTROL_P3),
-                   main=descriptor(main), shim_source=descriptor(shim),
+                   main=descriptor(main), shim_source=descriptor(shim), boot_registry=descriptor(profiles), boot_header=descriptor(root/'p3_boot_profiles.hpp'),
                    guard_source=descriptor(GUARD_SOURCE), guard_candidate=descriptor(root/'p3_continuous_guard.hpp'),
                    linked_objects=[descriptor(p) for p in LINKED_OBJECTS],
                    live_binary_reference='research/HELIX_P3_LIVE_ENTRY_TIMING_20261111_001/p3/acquisition_001/build/mp4_runner '

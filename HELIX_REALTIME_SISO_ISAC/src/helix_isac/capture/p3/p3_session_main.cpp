@@ -61,6 +61,7 @@ Json entry_plan(const fs::path& path) {
 }
 // ---- end verbatim block (budget/E1/observer checks belong to the one-chunk campaign) ----
 
+#include "p3_boot_profiles.hpp"
 constexpr const char* kP3Boot="867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28";
 constexpr double kRfAirtimeUsPerGrid=123776.0/245.76; // DAC beats per grid / RF AXIS clock (computed)
 
@@ -88,6 +89,7 @@ Json descriptor(const fs::path& path){
 
 struct Session {
     fs::path config_path,root,run;Json config;std::string mode,run_id,config_sha;
+    std::string session_boot=kP3Boot;
     std::string priming_policy;bool rx_flush=false,fragmenter_wait=false;
     int64_t started=mono(),deadline=0;unsigned max_grids=0,credit_window=0,credit_timeout_ms=0,job_timeout_ms=0;
     bool runtime_jobs=false,input_ended=false,requested_stop=false,rx_enabled=false;
@@ -139,12 +141,25 @@ struct Session {
         const fs::path auth_path=config.get<std::string>("authorization.path");
         campaign_a::check_hash(auth_path,config.get<std::string>("authorization.sha256"));
         const auto a=campaign_a::read_json(auth_path);
+        session_boot=a.get<std::string>("boot_sha256");
+        const bool original=session_boot==kP3Boot;
+        if(!original){
+            const auto k1_path=a.get<std::string>("card_readback.path");
+            campaign_a::check_hash(k1_path,a.get<std::string>("card_readback.sha256"));
+            const auto k1=campaign_a::read_json(k1_path);
+            require(qualified_image(k1.get<std::string>("image"),session_boot)
+                    &&k1.get<std::string>("boot_sha256")==session_boot&&k1.get<std::string>("status")=="PASS"
+                    &&k1.get<std::string>("uuid")=="15FA-1B2F"&&k1.get<std::string>("method")=="O_DIRECT"
+                    &&k1.get<std::string>("action")=="put"&&k1.get<unsigned>("verified_files")==12,"P3_K1_MISMATCH");
+        }
+        require(a.get<bool>(original?"confirmations.original_card_867e2b05_confirmed":"confirmations.k1_card_confirmed"),
+                "P3_CARD_CONFIRMATION");
         require(a.get<std::string>("schema")=="HELIX_P3_RF_AUTHORIZATION_V1"&&a.get<bool>("rf_authorized")&&
-                a.get<std::string>("boot_sha256")==kP3Boot&&a.get<std::string>("rf_environment")=="CONDUCTED"&&
+                a.get<std::string>("rf_environment")=="CONDUCTED"&&
                 a.get<int>("total_attenuation_db")==10&&!a.get<bool>("antenna_or_amplifier_connected")&&
                 a.get<int>("max_seconds")>=config.get<int>("max_seconds")&&a.get<unsigned>("max_grids")>=max_grids&&
                 a.get<std::string>("run_id")==run_id,"RF_AUTHORIZATION_MISMATCH");
-        for(const std::string k:{"original_card_867e2b05_confirmed","board_exclusive","uart_logger_running",
+        for(const std::string k:{"board_exclusive","uart_logger_running",
                                  "packet_capture_running","udp_ports_free","operator_present_for_rf_stop"})
             require(a.get<bool>("confirmations."+k),"OPERATOR_CONFIRMATION_MISSING:"+k);
         const auto session_id=a.get<std::string>("session_id");
@@ -248,8 +263,8 @@ int main(int argc,char** argv){
         host.put("provenance.tx.path",p.get<std::string>("measured_text.path"));
         host.put("provenance.tx.sha256",p.get<std::string>("measured_text.sha256"));
         cfg_owner=std::make_unique<RunnerConfig>(bracketed::config(host,S.run_id,argc,argv));auto& cfg=*cfg_owner;
-        cfg.boot_image_sha256=entry_boot(p);
-        require(cfg.boot_image_sha256==kP3Boot,"P3_BOOT_PIN");
+        require(entry_boot(p)==kP3Boot,"P3_BASELINE_PLAN");
+        cfg.boot_image_sha256=S.session_boot;
         cfg.network_interface=p.get<std::string>("network_interface");require(cfg.network_interface=="enp2s0","FIXED_NIC");
         cfg.dry_run=false;cfg.run_note="P3 continuous session P0; "+S.config.get<std::string>("mode");
         campaign_a::new_directory(S.root/"engine");
@@ -354,7 +369,7 @@ int main(int argc,char** argv){
     r.put("runtime_input_ended",S.input_ended);r.put("credits_accepted",S.credits);r.put("last_transaction_sha256",S.last_transaction_sha);
     r.put("initializations",1);r.put("rx_enabled_after",S.rx_enabled);r.put("session_seconds",(mono()-S.started)/1e9);
     r.put("policy.priming",S.priming_policy);r.put("policy.rx_flush_per_grid",S.rx_flush);r.put("policy.fragmenter_wait_per_grid",S.fragmenter_wait);
-    r.put("hardware_accessed",S.mode=="PHYSICAL_CONDUCTED");r.put("boot_sha256_pinned",kP3Boot);
+    r.put("hardware_accessed",S.mode=="PHYSICAL_CONDUCTED");r.put("boot_sha256_pinned",S.session_boot);r.put("historical_plan_boot_sha256",kP3Boot);
     r.add_child("stats",S.stats);
     Json samples;for(const auto& x:status_samples)samples.push_back({"",x});r.add_child("p3_status_samples_unflushed",samples);
     r.put("deviations_from_11_11","single initialization per session; P3 counters read modulo 16 (no two-TX cap); "

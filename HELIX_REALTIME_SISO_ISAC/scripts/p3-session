@@ -42,12 +42,27 @@ def authorize(a):
     if out.exists():
         raise SystemExit('authorization file already exists; each session needs a new one')
     print('P3 RF 授權（conducted、總衰減 10 dB、不接天線或放大器）。每項輸入 yes 才通過。')
+    prompts = dict(CONFIRMATIONS)
+    boot = P3_BOOT
+    identity = {}
+    if a.card_readback:
+        k1_path = results_path(a.card_readback)
+        k1 = load(k1_path)
+        release = load(project/'runbooks/p3_p0/images.json').get(k1.get('image'))
+        if (not release or k1.get('boot_sha256') != release['sha256'] or k1.get('status') != 'PASS'
+                or k1.get('method') != 'O_DIRECT' or k1.get('action') != 'put'
+                or k1.get('verified_files') != 12 or k1.get('uuid') != '15FA-1B2F'):
+            raise SystemExit('invalid card K1 receipt')
+        boot = release['sha256']
+        identity = dict(card_readback=descriptor(k1_path))
+        del prompts['original_card_867e2b05_confirmed']
+        prompts['k1_card_confirmed'] = f'此卡已完成 {k1["image"]} K1 讀回、sudo umount 與冷開機，本次中途沒有換卡'
     confirmations = {}
-    for key, text in CONFIRMATIONS.items():
+    for key, text in prompts.items():
         confirmations[key] = input(f'{text}？ (yes/no) ').strip() == 'yes'
     if not all(confirmations.values()):
         raise SystemExit('not all confirmations given; no authorization written')
-    atomic_json(out, dict(schema='HELIX_P3_RF_AUTHORIZATION_V1', rf_authorized=True, boot_sha256=P3_BOOT,
+    atomic_json(out, dict(schema='HELIX_P3_RF_AUTHORIZATION_V1', rf_authorized=True, boot_sha256=boot, **identity,
                           rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False,
                           run_id=a.run_id, session_id=a.session_id, operator=a.operator,
                           max_seconds=a.max_seconds, max_grids=a.max_grids, confirmations=confirmations))
@@ -157,6 +172,7 @@ sub = p.add_subparsers(dest='cmd', required=True)
 s = sub.add_parser('authorize'); s.add_argument('--output', required=True); s.add_argument('--run-id', required=True)
 s.add_argument('--session-id', required=True); s.add_argument('--operator', required=True)
 s.add_argument('--max-seconds', type=int, required=True); s.add_argument('--max-grids', type=int, required=True)
+s.add_argument('--card-readback', help='put_K1.json for a P31/P3P card')
 s.set_defaults(fn=authorize)
 s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
 s.add_argument('--authorization', required=True); s.add_argument('--run-id', required=True)
