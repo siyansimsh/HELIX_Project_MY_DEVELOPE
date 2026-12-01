@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""P3 continuous session operator entry (P0). P3 BOOT 867e2b05 and the SD card are never touched.
+
+  authorize  write a single-use HELIX_P3_RF_AUTHORIZATION_V1 (operator answers each confirmation)
+  run        physical conducted session (no shim); refuses if prerequisites are not met
+  decode     decode completed grids of a session with the existing MATLAB decoder
+  metrics    timing breakdown, grid rate, fps and goodput from a session (and optional decode)
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import statistics
+import subprocess
+import sys
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.storage import REPO, atomic_json, descriptor, load
+from helix_isac.capture.p3.session import write_config, plan_waveforms, grid_records
+
+P3_BOOT = '867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28'
+WORKER_CONFIG = REPO/'results/isac_conducted_web_20261112_003/WORKER_CONFIG.json'
+CONFIRMATIONS = {
+    'original_card_867e2b05_confirmed': 'SD 卡是 12/01 還原過的原卡（867e2b05，12/12），本次沒有寫卡',
+    'board_exclusive': '板卡只有本 session 使用（學弟沒有在用板卡、HW Manager 沒連）',
+    'uart_logger_running': 'UART logger 已在記錄',
+    'packet_capture_running': 'tcpdump 已在 enp2s0 記錄',
+    'udp_ports_free': 'ss -uanp 確認 UDP 10000–10002 沒有被占用',
+    'operator_present_for_rf_stop': '操作者在現場，可以隨時 STOP 或斷電',
+}
+
+
+def results_path(p):
+    p = Path(p).resolve()
+    if not p.is_relative_to((project/'results').resolve()):
+        raise SystemExit('path must be inside subproject results')
+    return p
+
+
+def authorize(a):
+    out = results_path(a.output)
+    if out.exists():
+        raise SystemExit('authorization file already exists; each session needs a new one')
+    print('P3 RF 授權（conducted、總衰減 10 dB、不接天線或放大器）。每項輸入 yes 才通過。')
+    confirmations = {}
+    for key, text in CONFIRMATIONS.items():
+        confirmations[key] = input(f'{text}？ (yes/no) ').strip() == 'yes'
+    if not all(confirmations.values()):
+        raise SystemExit('not all confirmations given; no authorization written')
+    atomic_json(out, dict(schema='HELIX_P3_RF_AUTHORIZATION_V1', rf_authorized=True, boot_sha256=P3_BOOT,
+                          rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False,
+                          run_id=a.run_id, session_id=a.session_id, operator=a.operator,
+                          max_seconds=a.max_seconds, max_grids=a.max_grids, confirmations=confirmations))
+    print('written', out)
+
+
+def preflight_host():
+    problems = []
+    if os.environ.get('LD_PRELOAD'):
+        problems.append('LD_PRELOAD is set')
+    link = Path('/sys/class/net/enp2s0')
+    if (link/'operstate').read_text().strip() != 'up':
+        problems.append('enp2s0 is not up')
+    if (link/'mtu').read_text().strip() != '9000':
+        problems.append('enp2s0 MTU is not 9000')
+    ss = subprocess.run(['ss', '-uanp'], capture_output=True, text=True).stdout
+    for port in (10000, 10001, 10002):
+        if f':{port} ' in ss:
+            problems.append(f'UDP port {port} is in use')
+    return problems
+
+
+def run(a):
+    run_dir = results_path(a.run_dir)
+    build = results_path(a.build)
+    receipt = load(build/'BUILD_RECEIPT.json')
+    if receipt['status'] != 'PASS':
+        raise SystemExit('build is not PASS')
+    problems = preflight_host()
+    if problems:
+        raise SystemExit('host preflight failed: ' + '; '.join(problems))
+    waves = [load(Path(p)) if p.endswith('.json') else descriptor(Path(p)) for p in a.waveform] if a.waveform else plan_waveforms()
+    config = write_config(run_dir, mode='PHYSICAL_CONDUCTED', run_id=a.run_id, max_seconds=a.max_seconds,
+                          max_grids=a.grids, waveforms=[waves[i % len(waves)] for i in range(a.grids)], repeat=1,
+                          policy=dict(priming=a.priming, rx_flush_per_grid=not a.no_rx_flush,
+                                      fragmenter_wait_per_grid=not a.no_fragmenter_wait),
+                          authorization=results_path(a.authorization))
+    print('config', config)
+    print('STOP: touch', run_dir/'STOP_REQUEST.json', 'or Ctrl-C; emergency: power off the board')
+    env = {k: v for k, v in os.environ.items() if k != 'LD_PRELOAD'}
+    proc = subprocess.run([receipt['binary']['path'], '--physical', str(config)], env=env)
+    out = run_dir/'p3_run/P3_SESSION_RECEIPT.json'
+    if out.exists():
+        r = load(out)
+        print({k: r.get(k) for k in ('status', 'first_error', 'cleanup_error', 'completed_grids', 'trigger_tx_calls',
+                                     'trigger_rx_calls', 'session_seconds', 'rx_enabled_after')})
+    sys.exit(proc.returncode)
+
+
+def decode(a):
+    from helix_isac.capture.p3.capture import decode_session
+    run_dir = results_path(a.run_dir)
+    profile = load(WORKER_CONFIG)['profiles'][0]
+    decode_session(run_dir/'p3_run/P3_SESSION_RECEIPT.json', results_path(a.output), profile, limit=a.limit)
+    print(json.dumps({k: v for k, v in load(Path(a.output)/'DECODE_RECEIPT.json').items()
+                      if k in ('status', 'jobs', 'frame_assembly', 'source_kind')}, indent=1))
+
+
+def metrics(a):
+    run_dir = results_path(a.run_dir)
+    receipt = load(run_dir/'p3_run/P3_SESSION_RECEIPT.json')
+    rows = grid_records(run_dir)
+    if not rows:
+        raise SystemExit('no grids')
+    t = lambda r, k: int(r['t'][k])
+    stages = [('Host 迴圈與輸入準備', 'loop_start_ns', 'tx_start_ns'),
+              ('TX：triggerTX＋12 datagram 送出', 'tx_start_ns', 'tx_sent_ns'),
+              ('fragmenter bit0 等待', 'tx_sent_ns', 'fragmenter_done_ns'),
+              ('RX：triggerRX 到收完 97,440 B', 'rx_trigger_ns', 'receive_complete_ns'),
+              ('UDP 接收（library receive 呼叫內）', 'receive_start_ns', 'receive_complete_ns'),
+              ('P3 output-complete 確認', 'receive_complete_ns', 'output_complete_ns'),
+              ('收據保存', 'output_complete_ns', 'saved_ns'),
+              ('每框 Host 交易合計', 'loop_start_ns', 'saved_ns')]
+    table = []
+    for name, x, y in stages:
+        vals = [(t(r, y) - t(r, x))/1e3 for r in rows if x in r['t'] and y in r['t']]
+        if vals:
+            table.append(dict(stage=name, median_us=statistics.median(vals), p95_us=sorted(vals)[int(0.95*(len(vals)-1))],
+                              max_us=max(vals), n=len(vals)))
+    first, last = t(rows[0], 'loop_start_ns'), t(rows[-1], 'saved_ns')
+    wall = (last - first)/1e9
+    airtime_us = float(rows[0]['rf_airtime_us_computed'])
+    out = dict(schema='HELIX_P3_SESSION_METRICS_V1', run=str(run_dir), mode=receipt['mode'], status=receipt['status'],
+               grids=len(rows), loop_wall_seconds=wall, grid_rate_per_s=len(rows)/wall if wall else None,
+               rf_airtime_us_per_grid_computed=airtime_us,
+               rf_airtime_duty=(len(rows)*airtime_us/1e6)/wall if wall else None,
+               preflight_ms=receipt.get('stats', {}).get('preflight_ms'), stages=table,
+               clocks='Host monotonic only; RF airtime is computed from 123,776 DAC beats at 245.76 MHz, not measured')
+    if a.decode:
+        d = load(results_path(a.decode)/'DECODE_RECEIPT.json')
+        jobs = d.get('completed_jobs', [])
+        crc = sum(1 for j in jobs if j['crc_pass'])
+        out['decode'] = dict(jobs=len(jobs), crc_pass=crc, frames_complete=d['frame_assembly']['frames_complete'],
+                             tb_goodput_bytes_per_s=crc*2688/wall if wall else None,
+                             fps_over_rf_loop=d['frame_assembly']['frames_complete']/wall if wall else None,
+                             note='decode runs after acquisition here; fps is frames per RF-loop wall time, not live display')
+    atomic_json(results_path(a.output), out)
+    for row in table:
+        print(f"{row['stage']:34s} median {row['median_us']:9.1f} us  p95 {row['p95_us']:9.1f}  max {row['max_us']:9.1f}")
+    print(f"grids {len(rows)}  wall {wall:.3f} s  grid rate {out['grid_rate_per_s']:.1f}/s  RF duty {out['rf_airtime_duty']:.4f}")
+    if 'decode' in out:
+        print(out['decode'])
+
+
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+sub = p.add_subparsers(dest='cmd', required=True)
+s = sub.add_parser('authorize'); s.add_argument('--output', required=True); s.add_argument('--run-id', required=True)
+s.add_argument('--session-id', required=True); s.add_argument('--operator', required=True)
+s.add_argument('--max-seconds', type=int, required=True); s.add_argument('--max-grids', type=int, required=True)
+s.set_defaults(fn=authorize)
+s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
+s.add_argument('--authorization', required=True); s.add_argument('--run-id', required=True)
+s.add_argument('--grids', type=int, required=True); s.add_argument('--max-seconds', type=int, required=True)
+s.add_argument('--priming', choices=['SESSION_ONCE', 'PER_GRID'], default='SESSION_ONCE')
+s.add_argument('--no-rx-flush', action='store_true'); s.add_argument('--no-fragmenter-wait', action='store_true')
+s.add_argument('--waveform', action='append', help='97,440-byte grid file (default: the three 11/11 grids)')
+s.set_defaults(fn=run)
+s = sub.add_parser('decode'); s.add_argument('--run-dir', required=True); s.add_argument('--output', required=True)
+s.add_argument('--limit', type=int, default=12); s.set_defaults(fn=decode)
+s = sub.add_parser('metrics'); s.add_argument('--run-dir', required=True); s.add_argument('--output', required=True)
+s.add_argument('--decode'); s.set_defaults(fn=metrics)
+a = p.parse_args()
+a.fn(a)

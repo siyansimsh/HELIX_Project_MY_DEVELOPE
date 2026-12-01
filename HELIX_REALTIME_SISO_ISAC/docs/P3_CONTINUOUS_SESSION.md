@@ -84,7 +84,18 @@ build：`results/p3_continuous_build_001`（binary e6845af4…，shim 6ee0c376�
 
 這是 Host 資料鏈的驗證，不是新的 RF 實驗。
 
-## 6. 未完成
+## 6. 上板工具與 runbook（U4，2026-12-02）
 
-- U2：Python 端的實體 runtime（camera → encoder → TX_i.json → session → rolling decoder → Dashboard）。
-- U4：conducted runbook 與時間拆解報表。
+- `scripts/p3-session`：
+  - `authorize`：互動式，產生單次使用的授權檔。
+  - `run`：實體模式，不使用 shim；enp2s0 未 UP、MTU 不是 9000、UDP 10000–10002 被占用或設了 LD_PRELOAD 時直接拒絕。
+  - `decode`：以既有 decoder 解碼，最多 12 框。
+  - `metrics`：每框 Host 交易拆解、grid rate、RF duty（airtime 為計算值），加上 fps 與 goodput。
+- runbook：[runbooks/p3_p0/RUNBOOK.md](../runbooks/p3_p0/RUNBOOK.md)。分段是 S1 單框 PER_GRID → S2 30 框 → S3 30 框 PER_GRID → S4 300 框（≤120 s）。
+- 離線檢查：
+  - metrics 可以處理 33 框的模擬板 session（只代表 Host 流程）。
+  - 實體 `run` 在 enp2s0 DOWN 時拒絕執行，不建立任何檔案。
+
+## 7. 未完成
+
+- U2：Python 端的實體 runtime（camera → encoder → TX_i.json → session → rolling decoder → Dashboard）。U1／U3／U4 已經足以做第一次上板：預先編好的 TX 波形、持續 TX/RX、事後解碼。
