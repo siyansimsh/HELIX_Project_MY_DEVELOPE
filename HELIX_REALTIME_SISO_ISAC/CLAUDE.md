@@ -5,11 +5,23 @@ Real-Time SISO ISAC：連續 RF 串流＋即時影像＋即時 Range–Doppler�
 完整規格：docs/TASK.md。
 固定主線：exact 4.900 GHz、BW_LOW、30 kHz SCS、1740 subcarriers、QPSK 490/1024、TX7.2x → RX7.2x → Host。
 PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過；CDC 首級與 reset 跨時脈的約束收斂已完成。
-現行參考版本（2026-11-25 升格，重建 A：W-a＋S0-1 F2＋veto B）：results/ps_board_113_integrated_rtl_rebuild_a_003/impl/work/final.dcp
-（sha256 c213540ad173…，WNS +0.003 ns、違例 0），凍結清單 docs/REFERENCE_FREEZE_c213540a.md；hwh 可能仍顯示 WATCHDOG 96，實際值以網表為準。
-回退版本：results/ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp（5f29051512e6…）。
-目前主目標：12/01 B4.1 lab 已完成（docs/LAB_20261201_B41_SUMMARY.md；控制讀取 18/18 PASS，原卡已還原）。下一步：以 XSim 定位 RX8 0 bytes
-（候選：legacy MSS／IFG 未寫入），再決定 B4.2；重建 C 依計畫排在之後。
+目前主目標（2026-12-02 起，選項 B）：回到 P3 基線加最小改動。現階段是 P0（只改 Host）：實體 P3 adapter、持續 session、
+camera→RF→decoder→Dashboard 串接、saved RF replay 離線驗證，以及 conducted 上板 runbook。
+依據：results/rebaseline_eval_001/REPORT.md；P3 協定依據：results/p3_init_contract_001/INIT_CONTRACT.md。
+
+## 路線與範圍守則（2026-12-02，使用者同意）
+- P3 基線：BOOT 867e2b05（e81 FSBL／PMUFW＋P3 TX 預載 PL aeba6f5a＋app 75bc63fc），來源 research/HELIX_P3_INTEGRATED_BUILD_20261110_001。
+  P0 不改 BOOT、不改 PL、不改韌體、不寫 SD；上板一律用原卡（867e2b05，12/01 restore 已逐檔核對 12/12）。
+- Host 協定以 11/11、11/12 的 P3 Host 實際行為為準（mp4_runner／campaign_a::acquire、P3 Guard、experiment_runner 的設定與讀回）。
+  任何偏離（例如持續 session、每框讀狀態取代兩框上限、per-grid RX flush）都要寫明理由並可切換回原行為。
+- B 線全部凍結，不刪不改：bitstream B（c213540a）、回退 5f290515、候選 B002、B4.x、A1.x、重建 B／C 計畫、TX native、
+  相關收據與 docs。不再為 B 線開 Vivado／XSim 或上板，除非使用者另行決定恢復。B 線成果帶回 P3 線前逐項評估（REPORT 第 3 節）。
+- P1（P3 RTL 最小改動：TX replay、完成計數加寬、RX 視窗計數）尚未授權；需使用者決定並另行授權 Vivado。
+- RF session 一律有界：當次授權、最長秒數與最大 grid 數寫在 session 設定、明確 RF stop（停止 triggerTX、enableRX 0、關 socket）、
+  全程收據（TX／RX／狀態／時間線）。conducted 配置沿用 P3（總外部衰減 10 dB），不接天線或放大器，除非另行授權。
+- 上板前用 ss／ps 確認 UDP 10000–10002 未被占用、學弟的程序沒有在用板卡；只看不動。
+- 歷史參考：bitstream B 的現行參考為 results/ps_board_113_integrated_rtl_rebuild_a_003/impl/work/final.dcp（c213540ad173…），
+  回退 5f29051512e6…；B4.1 lab 總結 docs/LAB_20261201_B41_SUMMARY.md。以上僅供查閱。
 
 ## 新對話先讀（依序）
 1. docs/CURRENT_STATUS.md：精簡狀態、前五 blockers、下一個安全動作
