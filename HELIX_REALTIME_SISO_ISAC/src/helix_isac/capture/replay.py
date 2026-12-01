@@ -99,9 +99,11 @@ def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedOb
     if entry.get('source_kind', mode) != mode:
         raise ValueError('declared source kind differs from archive provenance')
     provenance = dict(entry)
+    test_tb = None
     if mode == P3_SESSION:
-        from .p3.capture import validate_archive
-        validate_archive(manifest, entry)
+        from .p3.capture import P3_TEST_WAVEFORMS, validate_archive
+        binding = validate_archive(manifest, entry)
+        test_tb = P3_TEST_WAVEFORMS.get(binding.get('tx_sha256'))
     if mode == SYNTHETIC_UDP:
         from .native import canonical_capture_id
         stream = manifest['source_documents'].get('stream_plan')
@@ -159,15 +161,21 @@ def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedOb
     if crc:
         delivered = deliver_packet(archive_manifest.parent, summary.parent, index)
         tb_sha = delivered.decoded_tb_sha256
-        if delivery is None:
-            delivery = FrameDelivery()
-        assembled, frame_sources = delivery.accept(delivered.payload,
-            dict(acquisition_id=delivered.acquisition_id, raw_sha256=delivered.raw_sha256,
-                 decoded_tb_sha256=tb_sha, p0_file_id=delivered.p0_file_id,
-                 p0_chunk_index=delivered.p0_chunk_index, p0_total_chunks=delivered.p0_total_chunks,
-                 source_capture_id=entry.get('source_capture_id', delivered.acquisition_id)),
-            time.monotonic_ns())
-        frame_state = delivery.last_state
+        assembled = None
+        if test_tb is not None:
+            if (delivered.p0_chunk_index, tb_sha) != test_tb:
+                raise ValueError('received P3 test chunk identity mismatch')
+            frame_state = 'VERIFIED_P3_TEST_TB'
+        else:
+            if delivery is None:
+                delivery = FrameDelivery()
+            assembled, frame_sources = delivery.accept(delivered.payload,
+                dict(acquisition_id=delivered.acquisition_id, raw_sha256=delivered.raw_sha256,
+                     decoded_tb_sha256=tb_sha, p0_file_id=delivered.p0_file_id,
+                     p0_chunk_index=delivered.p0_chunk_index, p0_total_chunks=delivered.p0_total_chunks,
+                     source_capture_id=entry.get('source_capture_id', delivered.acquisition_id)),
+                time.monotonic_ns())
+            frame_state = delivery.last_state
         if assembled is not None:
             jpeg, frame_id, frame_sha = assembled.jpeg, assembled.frame_id, assembled.sha256
             capture_time = assembled.capture_time_ns

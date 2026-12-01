@@ -1,6 +1,6 @@
 # P3 持續 session — conducted 上板 runbook（P0）
 
-BOOT_P31 與 BOOT_P3P 的寫卡、K1 直接讀回、冷開機後 S1 和原卡還原見[候選映像操作清單](CANDIDATE_CARDS.md)。
+本次實驗請使用[分層上板清單](LAB_STAGED.md)，依序完成原卡 P0、P31、P3P N=0 的 S1／S2，再另行授權 P3P N=3。本文保留原 P0 操作及交易量測細節。
 
 
 這份 runbook 給操作者在 lab 使用。範圍只到操作層：P3 BOOT 867e2b05 與原卡都不動、不寫 SD，也不使用 Vivado、JTAG 或 XSCT。每一個 RF session 都需要當次授權（單次使用的授權檔），而且都有上限：最長秒數與最大框數。

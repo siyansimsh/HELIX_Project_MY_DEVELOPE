@@ -65,6 +65,18 @@ def validate_archive(manifest: dict, entry: dict):
     return match[0]
 
 
+# Frozen S1/S2 vectors from the three 11/11 CHUNK_i_PLAN.json files.
+# Keyed by the transmitted waveform hash, verified against decoded TBs after CRC.
+P3_TEST_WAVEFORMS = {
+    '87aedf1340a9c9c209146ae0b6130f414d6ad144c7b3798fcc317b19a1bb6793':
+        (0, 'ac479fdec39650a72f8fdafe51adc7f88a6db411121edcbb2249b7576e4bb9b4'),
+    '33aabb0f438ed2306fa65fd16f8a4c9a71009f1d9e74f1616abac50d35be09d4':
+        (1, 'aec55227dfc789e11ef6618ff6913bf0bf954b81633bf0701796a6ffd4d54d13'),
+    '762efa2b49735fa8ff24f0f308fdf6c5dfbd940acd6a598a279f8b33e3a4e2e5':
+        (2, 'aa58c8fe1694825e979032ea34c7ef77b3baecf927aa5650885f47dbb319734d'),
+}
+
+
 def sources(receipt_path: Path, expectations: dict | None = None, *, limit=12):
     """DecodeSource list for completed grids; expectations map ordinal -> (tb_sha, jpeg_descriptor, frame_id)."""
     from ...communication.decoder_core import DecodeSource
@@ -72,7 +84,13 @@ def sources(receipt_path: Path, expectations: dict | None = None, *, limit=12):
     out = []
     for g in grids[:limit]:
         tb, jpeg, frame = (expectations or {}).get(g['ordinal'], (None, None, None))
-        out.append(DecodeSource(capture_id(receipt, g['ordinal']), P3_SESSION, g['raw'], tb, jpeg, frame, 0))
+        chunk = 0
+        if g['tx_sha256'] in P3_TEST_WAVEFORMS:
+            chunk, expected = P3_TEST_WAVEFORMS[g['tx_sha256']]
+            if tb is not None and tb != expected:
+                raise ValueError('conflicting expected P3 test TB')
+            tb = expected
+        out.append(DecodeSource(capture_id(receipt, g['ordinal']), P3_SESSION, g['raw'], tb, jpeg, frame, chunk))
     return out
 
 

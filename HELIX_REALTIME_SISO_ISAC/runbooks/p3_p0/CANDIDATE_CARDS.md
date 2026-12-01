@@ -1,6 +1,6 @@
 # P3.1 與 P3+ 上板換卡
 
-P0 原卡採 [原 runbook](RUNBOOK.md)。這份清單供已獲當次寫卡授權的操作者使用。P31 更換 app；P3P 沿用 P31 app，加上有限 replay、32-bit 完成計數與 RX 開窗時間。每趟流程從原卡開始，完成後還原原卡；兩個映像各用一個全新的 Host 收據目錄。現行可用映像、路徑與完整 SHA 以 [images.json](images.json) 為準。工具遇到尚未登記的映像會停止。
+現場順序、逐段授權與驗收請見[分層上板清單](LAB_STAGED.md)。這份清單供已獲當次寫卡授權的操作者使用。P31 更換 app；P3P 沿用 P31 app，加上有限 replay、32-bit 完成計數與 RX 開窗時間。每趟流程從原卡開始，完成後還原原卡；兩個映像各用一個全新的 Host 收據目錄。現行可用映像、路徑與完整 SHA 以 [images.json](images.json) 為準。工具遇到尚未登記的映像會停止。
 
 ## 1. 寫入、K1 與冷開機
 
@@ -25,13 +25,13 @@ if findmnt --mountpoint "$M"; then exit 1; fi
 
 ## 2. 基本回歸及 session 身分
 
-依原 runbook 核對接線、10 dB conducted 衰減、乙太網與 UDP 埠。P31 先記錄冷開機與基本命令的連續回覆，再按 S1 做一框並保存完整 raw、CRC 和結束時的 RX 狀態。P3P 先用新開機的預設 replay=0 做同一單框回歸。多框 replay 依 P1 寄存器契約另排有界測試；舊 session 的 P3 Guard 按一筆 TX 對一個完成事件計數，正常 camera/session 流程使用單框語意。記錄 Host 收據、失敗當下的 UART、pcap 與已完成的 grid 數。
+依原 runbook 核對接線、10 dB conducted 衰減、乙太網與 UDP 埠。P31 先記錄冷開機與基本命令的連續回覆，再按 S1 做一框並保存完整 raw、CRC 和結束時的 RX 狀態。P31 及 P3P 預設 N=0 都須完成 S1 和 S2。另行授權的 N=3 使用 replay 模式，將三次播放計入 RF 上限。記錄 Host 收據、失敗當下的 UART、pcap 與已完成的 grid 數。
 
 若本次另獲 conducted 授權，`authorize` 與 `run` 使用同一個 run ID、秒數與 grid 上限。傳入這次 K1 收據，不沿用 P0 原卡的確認選項。使用包含本次映像 SHA 的 Host build。任何中途換卡或重啟都須重新確認 session。
 
 ```bash
 RID=P31_LAB_S1_001
-B=results/p3_candidate_session_build_002
+B=results/p3p_burst_build_002
 "$PY" scripts/p3-session authorize --output "$L/S1_AUTH.json" --run-id "$RID" \
   --session-id "$RID" --operator "$USER" --max-seconds 60 --max-grids 1 \
   --card-readback "$L/put_K1.json"
@@ -53,7 +53,7 @@ B=results/p3_candidate_session_build_002
 | 同一 TX reset epoch 內 | `0xB000C014` 為 DONE32，差值按 32-bit 取模。與 native 紀錄的每次實際 TX 核對，包含 priming。若 session 的 reset 跨越讀回區間，另記起始點。 |
 | RX 收到開窗事件時 | `0xB0009010` bit 0 為 1 時，依序讀 `0xB0009014/18/1C` 得到 head 的 seq、tick low、tick high。先保存完整記錄，再向 `0xB0009020` 寫 1 取走此筆。`0xB0009024` 為此 ADC epoch 的遺失筆數。POP 回覆遺失時先讀 seq 確認，避免跳過兩筆。 |
 
-S1 的相容性回歸維持 N=0。目前 `scripts/p3-session run` 的 Guard 按單框計數。要做 N=3 的實板專項時，須用能處理一次 commit、三次 release 和三次 completion 的 Host 流程，將三框都計入當次 RF 上限。先等 applied N=3 再上傳一個 grid，核對同 epoch 的 DONE32 差值為 3，測試後恢復 N=0 並讀回。若只有單框工具，現場止於 S1；XSim 收據已保存三框接縫的逐拍檢查。
+S1 與 S2 的相容性回歸均使用 N=0。兩者通過後才可另取 N=3 授權。`--replay-copies 3` 會等待 applied N=3、上傳一次並檢查同 epoch 的 DONE32 差值為 3，測試後恢復 N=0 並讀回。完整命令與逐窗收據見[分層上板清單](LAB_STAGED.md)。
 
 ## 3. 還原與歸還
 
