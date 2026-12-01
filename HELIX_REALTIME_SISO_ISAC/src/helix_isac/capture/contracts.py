@@ -2,7 +2,9 @@
 SAVED_RF = 'SAVED_RF_REPLAY'
 SYNTHETIC_UDP = 'SYNTHETIC_UDP_LOOPBACK'
 R0_ADC_REPLAY = 'R0_ADC_MODEL_REPLAY'
-HOST_MODES = frozenset((SAVED_RF, SYNTHETIC_UDP))
+# P3 continuous session grids (offline emulator or physical conducted; the receipt says which).
+P3_SESSION = 'P3_CONTINUOUS_SESSION'
+HOST_MODES = frozenset((SAVED_RF, SYNTHETIC_UDP, P3_SESSION))
 DASHBOARD_MODES = HOST_MODES | {R0_ADC_REPLAY}
 
 
@@ -20,4 +22,6 @@ def source_mode(provenance: str) -> str:
         return SAVED_RF
     if provenance == SYNTHETIC_UDP:
         return SYNTHETIC_UDP
+    if provenance == P3_SESSION:
+        return P3_SESSION
     raise ValueError('unsupported capture source kind')

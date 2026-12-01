@@ -7,7 +7,7 @@ import numpy as np
 from tools.helix_isac_demo.tb_delivery import deliver_packet
 from tools.helix_live_monitor.python.helix_monitor.canonical import CanonicalReaders
 from ..storage import atomic_json, checked, descriptor, load
-from .contracts import R0_ADC_REPLAY, SAVED_RF, SYNTHETIC_UDP, source_mode, validate_phy
+from .contracts import P3_SESSION, R0_ADC_REPLAY, SAVED_RF, SYNTHETIC_UDP, source_mode, validate_phy
 from ..communication.frames import FrameDelivery
 
 
@@ -99,6 +99,9 @@ def read_entry(entry: dict, *, delivery: FrameDelivery | None = None) -> SavedOb
     if entry.get('source_kind', mode) != mode:
         raise ValueError('declared source kind differs from archive provenance')
     provenance = dict(entry)
+    if mode == P3_SESSION:
+        from .p3.capture import validate_archive
+        validate_archive(manifest, entry)
     if mode == SYNTHETIC_UDP:
         from .native import canonical_capture_id
         stream = manifest['source_documents'].get('stream_plan')

@@ -15,7 +15,7 @@ import time
 import uuid
 from .decoder_core import validate_sources
 from .frames import FrameDelivery
-from ..capture.contracts import SAVED_RF
+from ..capture.contracts import P3_SESSION, SAVED_RF
 from ..capture.replay import read_entry
 from ..processes import process_identity,publish_terminal
 from ..storage import PROJECT,REPO,atomic_bytes,atomic_json,checked,descriptor,load,sha256,json_bytes
@@ -313,6 +313,7 @@ class FiniteDecoderSession:
         manifest=dict(schema='HELIX_REALTIME_REPLAY_V1' if self.mode==SAVED_RF else 'HELIX_DECODED_STREAM_V1',
             mode=self.mode,hardware_accessed=False,rf_operations=0,entries=self.entries)
         if self.mode==SAVED_RF:manifest['historical_result']=self.historical
+        elif self.mode==P3_SESSION:manifest.update(**self.documents)
         elif final_capture:
             manifest.update(capture_input=final_capture,**self.documents)
         else:manifest['capture_input']=self.documents['capture_input']

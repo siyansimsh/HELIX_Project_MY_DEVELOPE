@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""P0-U3 saved RF replay: the P3 continuous session (offline shim + emulator in replay mode)
+returns the 11/12 _004 conducted raw for every grid; the existing MATLAB decoder decodes
+each saved grid. Checks CB/TB CRC, delivered TB SHA and RX JPEG SHA against 11/12.
+No board, no RF. The 11/12 receipts are read only."""
+import argparse
+import struct
+import sys
+from pathlib import Path
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.capture.p3.session import write_config, run_offline, grid_records
+from helix_isac.capture.p3.capture import decode_session
+from helix_isac.storage import REPO, atomic_bytes, atomic_json, checked, descriptor, load, sha256
+
+RESULT_004 = REPO/'results/isac_single_conducted_ready_20261112_004/CONDUCTED_RESULT_001.json'
+RESULT_004_SHA = '94deb7ef589b52fc609c28da9004b06902eac37ae30053bd534b30cf400d6bef'
+TX_TEXT = REPO/'results/isac_p3_frame101_20261112_010/waveform_text/Waveform_0.txt'
+WORKER_CONFIG = REPO/'results/isac_conducted_web_20261112_003/WORKER_CONFIG.json'
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root', type=Path, required=True)
+p.add_argument('--build', type=Path, required=True)
+p.add_argument('--grids', type=int, default=3)
+args = p.parse_args()
+root = args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):
+    raise SystemExit('root must be inside subproject results')
+root.mkdir(parents=True, exist_ok=False)
+if sha256(RESULT_004) != RESULT_004_SHA:
+    raise SystemExit('11/12 result identity changed')
+historical = load(RESULT_004)
+raw_bytes = checked(historical['raw'], size=97440).read_bytes()
+results = []
+
+
+def check(name, condition, **detail):
+    results.append(dict(name=name, passed=bool(condition), **detail))
+    print(('PASS ' if condition else 'FAIL ') + name, flush=True)
+
+
+# TX input: the 11/12 measured grid (text -> int16 little-endian binary, derivation recorded).
+values = [int(x) for x in TX_TEXT.read_text().split()]
+if len(values) != 48720:
+    raise SystemExit('11/12 TX waveform length changed')
+tx_path = root/'inputs/frame101_Waveform_0.bin'
+atomic_bytes(tx_path, struct.pack('<48720h', *values))
+atomic_json(root/'inputs/DERIVATION.json', dict(source=descriptor(TX_TEXT), output=descriptor(tx_path),
+            rule='whitespace int16 text -> little-endian int16, same order'))
+tx = descriptor(tx_path)
+
+cfg = write_config(root/'session', mode='OFFLINE_SHIM', run_id='P3C_REPLAY_1112_004', max_seconds=120,
+                   max_grids=args.grids, waveforms=[tx], repeat=args.grids)
+out = run_offline(args.build, cfg, rx_source='replay', replay_raw=raw_bytes)
+rc = out.get('receipt', {})
+check('session_complete', out['returncode'] == 0 and rc.get('status') == 'COMPLETE' and
+      rc.get('completed_grids') == str(args.grids), status=rc.get('status'), first_error=rc.get('first_error'))
+rows = grid_records(root/'session')
+check('every_grid_is_the_1112_raw', len(rows) == args.grids and
+      all(r['raw']['sha256'] == historical['raw']['sha256'] for r in rows))
+
+profile = load(WORKER_CONFIG)['profiles'][0]
+jpeg = historical['frame']['rx_jpeg']
+expect = {i: (historical['host_decode']['delivered_tb_sha256'], jpeg, historical['frame']['frame_id'])
+          for i in range(args.grids)}
+decode = decode_session(root/'session/p3_run/P3_SESSION_RECEIPT.json', root/'decode', profile, expect)
+receipt = load(root/'decode/DECODE_RECEIPT.json')
+jobs = receipt.get('completed_jobs', [])
+tb = historical['host_decode']['delivered_tb_sha256']
+check('decoder_pass_one_initialization', receipt.get('status') == 'PASS' and receipt.get('decoder_initializations') == 1 and
+      receipt.get('source_kind') == 'P3_CONTINUOUS_SESSION' and receipt.get('reference_payload_used_for_decoding') is False,
+      status=receipt.get('status'))
+check('every_grid_crc_pass_and_tb_matches_1112', len(jobs) == args.grids and
+      all(j['crc_pass'] and j['tb_sha256'] == tb for j in jobs))
+entries = load(root/'decode/REPLAY_MANIFEST.json')['entries']
+frames = [e for e in entries if e.get('jpeg')]
+check('frame_101_jpeg_matches_1112_once', len(frames) == 1 and frames[0]['jpeg']['sha256'] == jpeg['sha256'] and
+      receipt['frame_assembly']['frames_complete'] == 1)
+check('replayed_same_frame_is_classified_stale_not_new', receipt['frame_assembly']['fragments_stale'] == args.grids - 1 and
+      all(j['frame_state'] == 'DUPLICATE_OR_STALE' for j in jobs[1:]))
+
+status = 'PASS' if all(x['passed'] for x in results) else 'FAIL'
+atomic_json(root/'P3_REPLAY_TEST_RECEIPT.json', dict(schema='HELIX_P3_REPLAY_TEST_RECEIPT_V1', status=status,
+            historical_result=descriptor(RESULT_004), build=descriptor(Path(args.build)/'BUILD_RECEIPT.json'),
+            session_receipt=descriptor(root/'session/p3_run/P3_SESSION_RECEIPT.json'),
+            decode_receipt=descriptor(root/'decode/DECODE_RECEIPT.json'), results=results,
+            scope='SAVED_RF_REPLAY_THROUGH_P3_SESSION_EMULATOR_NOT_NEW_RF', hardware_accessed=False, rf_operations=0))
+print(status)
+sys.exit(0 if status == 'PASS' else 1)

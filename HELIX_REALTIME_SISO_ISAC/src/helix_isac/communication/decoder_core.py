@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from ..storage import checked, descriptor, load, sha256
-from ..capture.contracts import HOST_MODES, SAVED_RF, SYNTHETIC_UDP, validate_phy
+from ..capture.contracts import HOST_MODES, P3_SESSION, SAVED_RF, SYNTHETIC_UDP, validate_phy
 from ..capture.replay import read_manifest
 from ..capture.native import validate_input
 
@@ -63,7 +63,12 @@ def validate_sources(sources, profile, documents, historical_result=None):
         raise ValueError('no physical/live decoder entry is enabled')
     if 'stream_plan' in documents and mode!=SYNTHETIC_UDP:
         raise ValueError('stream plan requires synthetic UDP source kind')
-    if mode == SYNTHETIC_UDP:
+    if mode == P3_SESSION:
+        from ..capture.p3.capture import validate_sources as validate_p3
+        if historical_result is not None or set(documents) != {'p3_session_receipt', 'p3_session_config'}:
+            raise ValueError('P3 session decode binds exactly its session receipt and config')
+        validate_p3(sources, documents)
+    elif mode == SYNTHETIC_UDP:
         if 'stream_plan' in documents:
             from ..capture.stream_plan import validate_plan
             if 'capture_input' in documents:raise ValueError('ambiguous decoder source context')

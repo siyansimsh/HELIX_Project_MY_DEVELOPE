@@ -67,8 +67,24 @@ receive_then_complete：triggerRX＋收 97,440 B（原 library 與完整性判�
 
 build：`results/p3_continuous_build_001`（binary e6845af4…，shim 6ee0c376…）。
 
-## 5. 未完成
+## 5. Saved RF replay（U3，2026-12-02）
 
-- U2：Python 端的實體 runtime（camera → encoder → TX_i.json → session → decoder → Dashboard）。
-- U3：saved RF replay（11/12 raw）。
+`scripts/test-p3-replay --root results/p3_replay_test_003 --build results/p3_continuous_build_001`：7/7 PASS。
+
+做法：
+- TX 送 11/12 的 measured 波形（frame 101，文字轉二進位，推導過程留在 inputs/DERIVATION.json）。
+- 模擬板以 replay 模式，對每次 RX 都回傳 11/12 _004 的 raw（9a68cc4f…）。
+- session 照實體路徑存檔，再由既有的 MATLAB decoder 以新來源類型 `P3_CONTINUOUS_SESSION` 解碼。這個類型要求 raw 必須逐一對到 session 某一框 Grid_i.json 的路徑與 SHA。
+
+結果：
+- 3 框的 CB／TB CRC 全部通過，TB 都是 2bcfa391…（等於 11/12）。
+- frame 101 組出一次 JPEG，c440320f…（等於 11/12）。
+- 後兩框因為 frame ID 重複，被 frame assembler 正確歸類為 DUPLICATE_OR_STALE，沒有當成新影格。
+- decoder 只初始化一次，沒有使用 reference payload。
+
+這是 Host 資料鏈的驗證，不是新的 RF 實驗。
+
+## 6. 未完成
+
+- U2：Python 端的實體 runtime（camera → encoder → TX_i.json → session → rolling decoder → Dashboard）。
 - U4：conducted runbook 與時間拆解報表。
