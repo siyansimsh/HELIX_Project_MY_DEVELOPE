@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Replay regression using the production binary and localhost shim only."""
+import argparse
+from pathlib import Path
+import sys
+
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.capture.p3.session import grid_records, plan_waveforms, run_offline, write_config
+from helix_isac.storage import atomic_json, descriptor, load
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--build', type=Path, required=True)
+p.add_argument('--root', type=Path, required=True)
+args = p.parse_args()
+root = args.root.resolve()
+if not root.is_relative_to(project/'results'):
+    raise ValueError('output must be under results')
+root.mkdir(parents=True, exist_ok=False)
+cases = {}
+for name,n,faults in [('three',3,{}),('hundred',100,{}),('lost',3,{'lose_stamp_seq':2}),
+                      ('missing_data',3,{'drop_grid_seq':2})]:
+    run = root/name
+    cfg = write_config(run,mode='OFFLINE_SHIM',run_id='P3P_'+name.upper(),max_seconds=45,
+                       max_grids=n,waveforms=plan_waveforms()[:1],replay_copies=n)
+    outcome = run_offline(args.build,cfg,faults=faults,timeout=75)
+    rec, model = outcome['receipt'],outcome['emulator']
+    assert model['error'] is None and not model['rx_enabled_after']
+    assert int(rec['trigger_tx_calls']) == len(model['tx']) == 1 and int(rec['primings'])==0
+    rows = grid_records(run)
+    if not faults:
+        assert outcome['returncode']==0 and rec['status']=='COMPLETE'
+        assert int(rec['stats']['done32_after'])-int(rec['stats']['done32_before'])==n
+        assert len(rows)==len(model['rx'])==int(rec['completed_grids'])==n
+        truth = model['synthetic_window_witness']
+        for i,row in enumerate(rows,1):
+            event=truth[str(i)]
+            assert int(row['stamp']['seq'])==i and int(row['stamp']['tick'])==event['tick']
+            assert row['raw']['sha256']==event['raw_sha256'] and int(row['stamp']['lost'])==0
+            assert row['tx_waveform']['sha256']==model['tx'][0]['sha256']
+        assert len({row['raw']['sha256'] for row in rows})==n
+    else:
+        assert outcome['returncode']!=0 and rec['status']=='FAULT_STOPPED'
+        reason='RX_STAMP_LOST' if name=='lost' else 'RX_INCOMPLETE'
+        assert reason in rec['first_error'],rec['first_error']
+    cases[name]=dict(copies=n,status=rec['status'],first_error=rec['first_error'],
+                     complete_grids=int(rec['completed_grids']),lost=model['lost_stamps'],
+                     native=descriptor(run/'p3_run/P3_SESSION_RECEIPT.json'),
+                     oracle=descriptor(run/'P3_EMULATOR_RECEIPT.json'))
+result=dict(status='PASS',scope='SYNTHETIC; localhost shim with independently marked raw windows; buffered emulator',
+            cases=cases,build=descriptor(args.build/'BUILD_RECEIPT.json'))
+atomic_json(root/'RECEIPT.json',result)
+print('PASS',[(k,v['status']) for k,v in cases.items()])

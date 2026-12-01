@@ -59,6 +59,10 @@ def generate_guard(root: Path) -> Path:
             raise ValueError('P3 guard transformation shape changed: ' + old[:40])
         candidate = candidate.replace(old, new)
     header = root/'p3_continuous_guard.hpp'
+    anchor = ' // Call on normal return'
+    if candidate.count(anchor) != 1:
+        raise ValueError('P3 guard interface changed')
+    candidate = candidate.replace(anchor, '#include "burst_guard.inc"\n'+anchor)
     header.write_text(candidate)
     (root/'GUARD.patch').write_text(''.join(difflib.unified_diff(
         original.splitlines(True), candidate.splitlines(True), fromfile=str(GUARD_SOURCE), tofile=str(header))))
@@ -93,7 +97,17 @@ def build(root: Path) -> dict:
     if base[i+1].rsplit('/', 1)[-1] != 'p3_application_adapter.cpp' or base[i+2] != '-o' or '-MMD' not in base:
         raise ValueError('11/11 compile command shape changed')
     flags = [x for x in base[1:i] if x not in ('-MMD', '-MF') and not x.endswith('.d')]
-    compile_main = ['g++', *flags, '-Wno-subobject-linkage', f'-DPROJECT_RESULTS="{results}"', '-I', str(root),
+    # Add two P3+ CSR writes to the pinned adapter; no data members or ABI change.
+    header = root/'p3p_radio_control.h'
+    anchor = '        void p3_write_arm(uint32_t value)'
+    adapter = RADIO_CONTROL_P3.read_text()
+    if adapter.count(anchor) != 1:
+        raise ValueError('P3 register adapter entry changed')
+    header.write_text(adapter.replace(anchor,
+        '        void replay_copies(uint32_t n) { cmdManager->writeReg(0xB000C010u,n); }\n'
+        '        void pop_rx_stamp() { cmdManager->writeReg(0xB0009020u,1); }\n'+anchor))
+    flags[flags.index(str(RADIO_CONTROL_P3))] = str(header)
+    compile_main = ['g++', *flags, '-Wno-subobject-linkage', f'-DPROJECT_RESULTS="{results}"', '-I', str(root), '-I', str(HERE),
                     '-c', str(main), '-o', str(root/'p3_session_main.o')]
     link = ['g++', str(root/'p3_session_main.o'), *map(str, LINKED_OBJECTS), '-lcrypto', '-ldl', '-pthread',
             '-Wl,-Map=' + str(root/'link.map'), '-o', str(binary)]
@@ -108,7 +122,7 @@ def build(root: Path) -> dict:
     ok = all(s['returncode'] == 0 for s in steps) and len(steps) == 3
     receipt = dict(schema='HELIX_P3_CONTINUOUS_BUILD_V1', status='PASS' if ok else 'FAIL', steps=steps,
                    adapter_compile_reference=descriptor(ADAPTER_COMPILE), radio_control_p3=descriptor(RADIO_CONTROL_P3),
-                   main=descriptor(main), shim_source=descriptor(shim), boot_registry=descriptor(profiles), boot_header=descriptor(root/'p3_boot_profiles.hpp'),
+                   burst_abi=1, burst_guard=descriptor(HERE/'burst_guard.inc'), burst_source=descriptor(HERE/'burst.hpp'), adapter_candidate=descriptor(header), main=descriptor(main), shim_source=descriptor(shim), boot_registry=descriptor(profiles), boot_header=descriptor(root/'p3_boot_profiles.hpp'),
                    guard_source=descriptor(GUARD_SOURCE), guard_candidate=descriptor(root/'p3_continuous_guard.hpp'),
                    linked_objects=[descriptor(p) for p in LINKED_OBJECTS],
                    live_binary_reference='research/HELIX_P3_LIVE_ENTRY_TIMING_20261111_001/p3/acquisition_001/build/mp4_runner '

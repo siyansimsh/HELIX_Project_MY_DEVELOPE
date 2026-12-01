@@ -57,6 +57,11 @@ def authorize(a):
         identity = dict(card_readback=descriptor(k1_path))
         del prompts['original_card_867e2b05_confirmed']
         prompts['k1_card_confirmed'] = f'此卡已完成 {k1["image"]} K1 讀回、sudo umount 與冷開機，本次中途沒有換卡'
+    if a.replay_copies and (not a.card_readback or k1['image'] != 'P3P' or
+                            a.max_grids != a.replay_copies or not 2 <= a.replay_copies <= 256):
+        raise SystemExit('replay requires P3P K1 and an exact finite copy budget')
+    if a.replay_copies:
+        prompts['finite_replay'] = f'本次授權一次上傳、連續播放 {a.replay_copies} 框'
     confirmations = {}
     for key, text in prompts.items():
         confirmations[key] = input(f'{text}？ (yes/no) ').strip() == 'yes'
@@ -65,7 +70,7 @@ def authorize(a):
     atomic_json(out, dict(schema='HELIX_P3_RF_AUTHORIZATION_V1', rf_authorized=True, boot_sha256=boot, **identity,
                           rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False,
                           run_id=a.run_id, session_id=a.session_id, operator=a.operator,
-                          max_seconds=a.max_seconds, max_grids=a.max_grids, confirmations=confirmations))
+                          max_seconds=a.max_seconds, max_grids=a.max_grids, replay_copies=a.replay_copies, confirmations=confirmations))
     print('written', out)
 
 
@@ -95,8 +100,11 @@ def run(a):
     if problems:
         raise SystemExit('host preflight failed: ' + '; '.join(problems))
     waves = [load(Path(p)) if p.endswith('.json') else descriptor(Path(p)) for p in a.waveform] if a.waveform else plan_waveforms()
+    if a.replay_copies and (receipt.get('burst_abi') != 1 or len(a.waveform or [])>1):
+        raise SystemExit('use a replay-capable build and a single TX waveform')
+    inputs = waves[:1] if a.replay_copies else [waves[i % len(waves)] for i in range(a.grids)]
     config = write_config(run_dir, mode='PHYSICAL_CONDUCTED', run_id=a.run_id, max_seconds=a.max_seconds,
-                          max_grids=a.grids, waveforms=[waves[i % len(waves)] for i in range(a.grids)], repeat=1,
+                          max_grids=a.grids, waveforms=inputs, repeat=1, replay_copies=a.replay_copies,
                           policy=dict(priming=a.priming, rx_flush_per_grid=not a.no_rx_flush,
                                       fragmenter_wait_per_grid=not a.no_fragmenter_wait),
                           authorization=results_path(a.authorization))
@@ -173,6 +181,7 @@ s = sub.add_parser('authorize'); s.add_argument('--output', required=True); s.ad
 s.add_argument('--session-id', required=True); s.add_argument('--operator', required=True)
 s.add_argument('--max-seconds', type=int, required=True); s.add_argument('--max-grids', type=int, required=True)
 s.add_argument('--card-readback', help='put_K1.json for a P31/P3P card')
+s.add_argument('--replay-copies', type=int, default=0)
 s.set_defaults(fn=authorize)
 s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
 s.add_argument('--authorization', required=True); s.add_argument('--run-id', required=True)
@@ -180,6 +189,7 @@ s.add_argument('--grids', type=int, required=True); s.add_argument('--max-second
 s.add_argument('--priming', choices=['SESSION_ONCE', 'PER_GRID'], default='SESSION_ONCE')
 s.add_argument('--no-rx-flush', action='store_true'); s.add_argument('--no-fragmenter-wait', action='store_true')
 s.add_argument('--waveform', action='append', help='97,440-byte grid file (default: the three 11/11 grids)')
+s.add_argument('--replay-copies', type=int, default=0)
 s.set_defaults(fn=run)
 s = sub.add_parser('camera', help='bounded browser Camera / rolling decoder / Dashboard')
 s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)

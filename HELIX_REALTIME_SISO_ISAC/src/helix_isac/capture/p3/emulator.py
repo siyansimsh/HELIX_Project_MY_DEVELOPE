@@ -67,6 +67,12 @@ class P3BoardEmulator:
             self.selector.register(s, selectors.EVENT_READ, name)
         self.registers = seed_registers()
         self.sm_control = 0; self.tx_done_bit = 0; self.rx_done_bit = 0
+        self.stamps = deque()
+        self.window_seq = 0
+        self.lost_stamps = 0
+        self.remaining_copies = 0
+        self.burst = False
+        self.rx_witness = {}
         self.armed = False; self.counters = [0, 0, 0, 0]  # commit, release, start, complete
         self.busy_until = None; self.rx_enabled = False; self.rx_queue = deque(); self.rx_pending = 0
         self.tx_buffer = None; self.tx_expected = 0; self.ssb_remaining = 0
@@ -87,7 +93,7 @@ class P3BoardEmulator:
         atomic_json(self.root/'P3_EMULATOR_RECEIPT.json', dict(
             schema='HELIX_P3_BOARD_EMULATOR_RECEIPT_V1', scope='OFFLINE_EMULATOR_NOT_RF',
             rx_source=self.rx_source, faults=self.faults, commands=dict(self.commands), tx=self.tx_rows,
-            rx=self.rx_rows, events=self.events[-2000:], error=self.error, rx_enabled_after=self.rx_enabled,
+            rx=self.rx_rows, synthetic_window_witness=self.rx_witness, lost_stamps=self.lost_stamps, events=self.events[-2000:], error=self.error, rx_enabled_after=self.rx_enabled,
             seed=dict(path=str(UART_SEED), sha256=UART_SEED_SHA), hardware_accessed=False, rf_operations=0))
         if self.thread.is_alive():
             raise RuntimeError('emulator thread failed to stop')
@@ -152,6 +158,10 @@ class P3BoardEmulator:
                 if v not in (0, ARM_KEY):
                     raise ValueError('invalid arm key')
                 self.armed = v == ARM_KEY; self.counters = [0, 0, 0, 0]
+            if a == 0xB000C010:
+                self.registers[0xB000C018] = v
+            if a == 0xB0009020 and v & 1 and self.stamps:
+                self.stamps.popleft()
             self.registers[a] = v
         elif command == 'readReg':
             a = int(args[0], 16)
@@ -160,6 +170,15 @@ class P3BoardEmulator:
                 return
             if a == SM:
                 self.reply((self.sm_control << 16) | (self.rx_done_bit << 1) | self.tx_done_bit)
+            elif a == 0xB000C014:
+                self.reply(self.counters[3])
+            elif a == 0xB0009010:
+                self.reply(int(bool(self.stamps)))
+            elif a in (0xB0009014, 0xB0009018, 0xB000901c):
+                seq, tick = self.stamps[0] if self.stamps else (0, 0)
+                self.reply({0xB0009014:seq, 0xB0009018:tick, 0xB000901c:tick >> 32}[a])
+            elif a == 0xB0009024:
+                self.reply(self.lost_stamps)
             elif a == P3_STATUS:
                 self.reply(self._status())
             else:
@@ -208,18 +227,39 @@ class P3BoardEmulator:
             payload = bytes(self.tx_buffer); self.tx_buffer = None
             self.tx_done_bit = 1
             self.counters[0] += 1; self.counters[1] += 1; self.counters[2] += 1
+            self.remaining_copies = max(1,self.registers.get(0xB000C010,0))
+            self.burst = self.remaining_copies > 1
             self.busy_until = (time.monotonic() + RF_AIRTIME_S, payload)
             self.tx_rows.append(dict(ordinal=self.commands['triggerTX'], sha256=hashlib.sha256(payload).hexdigest(),
                                      rx_enabled_at_trigger=self.rx_enabled))
 
     def _tick(self):
         if self.busy_until is not None and time.monotonic() >= self.busy_until[0]:
-            payload = self.busy_until[1]; self.busy_until = None
+            due, payload = self.busy_until
+            self.remaining_copies -= 1
+            self.busy_until = None
+            if self.remaining_copies:
+                self.counters[1] += 1
+                self.counters[2] += 1
+                self.busy_until = (due + RF_AIRTIME_S, payload)
             self.counters[3] += 1
             ordinal = self.commands['triggerTX']
             if self.rx_enabled and self.faults.get('missing_rx_window_at_tx') != ordinal:
                 raw = identity_rx(payload) if self.rx_source == 'identity' else self.replay_raw
-                self.rx_queue.append((ordinal, raw))
+                if self.burst:
+                    self.window_seq += 1
+                    seq = self.window_seq
+                    tick = (1 << 32) - 123776 + seq*123776
+                    # Independent simulated RF event: input carries an identifiable word
+                    # outside the DMRS symbol. Host sees only untagged IQ datagrams.
+                    raw = struct.pack('<I', seq) + raw[4:]
+                    self.rx_witness[seq] = dict(tick=tick,raw_sha256=hashlib.sha256(raw).hexdigest())
+                    if self.faults.get('lose_stamp_seq') == seq or len(self.stamps)>=257:
+                        self.lost_stamps += 1
+                    else:
+                        self.stamps.append((seq,tick))
+                if not (self.burst and self.faults.get('drop_grid_seq')==self.window_seq):
+                    self.rx_queue.append((ordinal, raw))
                 if self.faults.get('spurious_rx_window_at_tx') == ordinal:
                     self.rx_queue.append((-ordinal, bytes(GRID)))
             self._serve_rx()
