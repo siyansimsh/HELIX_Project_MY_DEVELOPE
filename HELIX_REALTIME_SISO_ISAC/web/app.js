@@ -130,12 +130,15 @@ async function poll() {
   try {
     if(paired) {
       const state=await (await api('/api/status')).json();
-      $('connection').textContent=state.runtime?state.runtime.phase:state.status;$('mode').textContent=state.mode+' · 本次 RF 0';
+      $('connection').textContent=state.runtime?state.runtime.phase:state.status;
+      const p3=state.mode==='P3_CONTINUOUS_SESSION';
+      const conducted=p3 && state.acquisition_mode==='PHYSICAL_CONDUCTED';
+      $('mode').textContent=p3 ? (conducted?'P3 · Conducted':'P3 · Offline shim') : state.mode+' · 本次 RF 0';
       const synthetic=state.mode==='SYNTHETIC_UDP_LOOPBACK';
       const r0Replay=state.mode==='R0_ADC_MODEL_REPLAY';
-      $('videoTitle').textContent=r0Replay?'HELIX Decoded Video · R0 ADC Model Replay':
+      $('videoTitle').textContent=p3 ? (conducted?'HELIX RF-Received Video · P3 conducted':'HELIX Decoded Video · P3 offline shim') : r0Replay?'HELIX Decoded Video · R0 ADC Model Replay':
         synthetic?'HELIX Decoded Video · Synthetic UDP':'HELIX RF-Received Video · Saved Replay';
-      $('sourceBanner').textContent=r0Replay?
+      $('sourceBanner').textContent=p3 ? (conducted?'P3 conducted session。畫面取自本次 RX grid 的 CRC 解碼。':'P3 離線模擬。畫面取自模擬接收 grid 的 CRC 解碼。') : r0Replay?
         'R0 ADC MODEL REPLAY：封存 ADC 經 R0、FFT 與 MAC 模型重放，顯示同批 CRC 通過的影像與 DMRS CFR。慢時間相位相干尚未驗證。':
         synthetic?
         'SYNTHETIC UDP LOOPBACK：真實 Host UDP sockets，合成 peer/grid；影像來自 raw 的新鮮 CRC 解碼。這不是 RF 接收或實測 RD。':

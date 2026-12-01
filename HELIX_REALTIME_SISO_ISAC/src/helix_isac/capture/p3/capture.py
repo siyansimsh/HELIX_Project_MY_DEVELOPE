@@ -49,7 +49,15 @@ def validate_sources(sources, documents: dict):
 
 
 def validate_archive(manifest: dict, entry: dict):
-    receipt, grids = session_grids(checked(manifest['source_documents']['p3_session_receipt']))
+    docs = manifest['source_documents']
+    if 'p3_camera_config' in docs:
+        from .jobs import live_grid
+        source, pins = live_grid(checked(docs['p3_camera_config']), manifest['p3_ordinal'])
+        if (source.capture_id != manifest['source_capture_id'] or source.capture_id != entry.get('source_capture_id')
+                or source.raw['sha256'] != entry['raw']['sha256'] or any(manifest.get(k) != v for k, v in pins.items())):
+            raise ValueError('P3 camera archive identity mismatch')
+        return pins
+    receipt, grids = session_grids(checked(docs['p3_session_receipt']))
     match = [g for g in grids if capture_id(receipt, g['ordinal']) == entry.get('source_capture_id')
              and g['raw']['sha256'] == entry['raw']['sha256']]
     if len(match) != 1 or manifest.get('source_capture_id') != entry.get('source_capture_id'):

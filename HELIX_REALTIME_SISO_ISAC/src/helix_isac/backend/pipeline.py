@@ -29,6 +29,7 @@ class Pipeline:
         if mode not in DASHBOARD_MODES:
             raise ValueError('pipeline requires an explicit supported Host source kind')
         self.mode = mode
+        self.acquisition_mode = None
         self.root, self.session_id, self.stale_ns = root, session_id, int(stale_s * 1e9)
         self.lock = threading.RLock()
         self.stop_event = threading.Event()
@@ -239,7 +240,7 @@ class Pipeline:
                 sensing = dict(status='STALE', reasons=['reviewed RF signal window is stale'], doppler_hz=None)
             return dict(schema='HELIX_REALTIME_STATUS_V1', session_id=self.session_id,
                 status='FAULT' if self.errors else ('STOPPING' if self.stop_event.is_set() else 'RUNNING'),
-                mode=self.mode, hardware_accessed=False, rf_operations=0,
+                mode=self.mode, acquisition_mode=self.acquisition_mode, hardware_accessed=False, rf_operations=0,
                 video_status=state, frame=self.frame, visualization=self.rf_view, sensing=sensing,
                 camera=camera_state, errors=list(self.errors), events=list(self.events),
                 runtime=dict(self.runtime_status) if self.runtime_status else None,

@@ -96,6 +96,16 @@ build：`results/p3_continuous_build_001`（binary e6845af4…，shim 6ee0c376�
   - metrics 可以處理 33 框的模擬板 session（只代表 Host 流程）。
   - 實體 `run` 在 enp2s0 DOWN 時拒絕執行，不建立任何檔案。
 
-## 7. 未完成
+## 7. U2 Camera、rolling decoder 與 Dashboard
 
-- U2：Python 端的實體 runtime（camera → encoder → TX_i.json → session → rolling decoder → Dashboard）。U1／U3／U4 已經足以做第一次上板：預先編好的 TX 波形、持續 TX/RX、事後解碼。
+對應接手指令第 3 項。啟動一次 encoder、decoder 與 session。瀏覽器連到命令顯示的 localhost 位址，使用該次 dashboard/CREDENTIALS.json 的 viewer 與 camera 權限配對，開啟相機。每個經驗證的 JPEG 產生一至多個 TB，Host 編碼產生 TX7.2x grid。每筆完成的 Grid_i 綁定該次 TX job、raw 路徑與 SHA，decoder 完成後發布 credit；Dashboard 取用通過 CRC 的接收影格，並顯示 acquisition mode。可用網頁 STOP 或 Ctrl-C 提前結束。
+
+```bash
+/home/lab609/.venv/bin/python3 scripts/p3-session camera --offline-shim \
+  --run-dir results/p3_camera_local_001 --build results/p3_continuous_build_001 \
+  --run-id P3CAM_LOCAL --frames 2 --grids 4 --max-seconds 120 --idle 45
+```
+
+實板入口使用同一個 camera 子命令，改指定該次 `--authorization`。目前 encoder 每次最多 12 TB，跨 TB 的完整 JPEG 須能放入剩餘容量。相機 HTTP 入口綁定 localhost；預期 FPS、實體相機取像、實板包遺失、conducted 及瀏覽器實際呈現時間待現場確認。
+
+[離線基本回歸](../results/p3_camera_test_001/final_result.json) 使用兩張不同的 HTTP JPEG fixture、實際 MATLAB encoder／decoder、P3 shim 與兩個 rolling slots。共 3/3 grid CRC PASS，組回 2/2 影格。Dashboard 最後影格 SHA 與第二張輸入相同。既有 [rolling regression](../results/p3_camera_test_001/basic2.log) 共 15/15 PASS。正式回歸收據 SHA-256 `8392a8156cd497cc3aa4ca2a0d636aa29bfe518c4402eb56145ccd129b4cba26`。

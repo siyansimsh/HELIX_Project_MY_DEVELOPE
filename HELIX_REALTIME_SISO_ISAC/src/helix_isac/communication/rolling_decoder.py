@@ -17,7 +17,7 @@ from .decoder_session import FiniteDecoderSession,DecoderBackpressure,DecoderSto
 from .decoder_core import DecodeSource,validate_sources
 from .frames import FrameDelivery
 from .worker_overlay import rolling_decoder_worker
-from ..capture.contracts import SAVED_RF,SYNTHETIC_UDP
+from ..capture.contracts import P3_SESSION,SAVED_RF,SYNTHETIC_UDP
 from ..capture.replay import read_manifest
 from ..durable_payloads import PayloadWriter
 from ..processes import process_identity,publish_terminal
@@ -42,12 +42,23 @@ class DerivedIndex:
 
 
 class RollingDecoderSession(FiniteDecoderSession):
-    def __init__(self,manifest,root,*,slots=2,admission_started_ns=None,runtime_session=None):
+    def __init__(self,manifest,root,*,slots=2,admission_started_ns=None,runtime_session=None,p3_config=None):
         entered=time.monotonic_ns()
         if admission_started_ns is not None and (type(admission_started_ns) is not int or not 0<admission_started_ns<=entered):raise ValueError('invalid stream admission epoch')
         if type(slots) is not int or not 2<=slots<=4:raise ValueError('rolling decoder needs 2..4 slots')
         self.runtime_context=None;self.bound_sources={};self.evidence=None;self.empty_proof=None
-        if runtime_session is not None:
+        if p3_config is not None:
+            if manifest is not None or runtime_session is not None:
+                raise ValueError('P3 decoder accepts one session')
+            from ..capture.p3.jobs import context
+            config = Path(p3_config).resolve(strict=True)
+            context(config)
+            worker = REPO/'results/isac_conducted_web_20261112_003/WORKER_CONFIG.json'
+            self.profile = load(worker)['profiles'][0]
+            self.documents = dict(p3_camera_config=descriptor(config), decoder_profile=descriptor(worker))
+            self.mode = P3_SESSION
+            self.source = self.historical = None
+        elif runtime_session is not None:
             if manifest is not None:raise ValueError('saved and runtime bindings cannot be mixed')
             from ..capture.runtime import validate_session
             pin=descriptor(Path(runtime_session).resolve(strict=True));self.runtime_context=validate_session(checked(pin))
@@ -101,6 +112,12 @@ class RollingDecoderSession(FiniteDecoderSession):
         return self.evidence.ack_pin(index) if self.evidence else super().credit_ack(index)
 
     def bind_source(self,index,source):
+        if self.mode == P3_SESSION:
+            from ..capture.p3.jobs import live_grid
+            bound, upstream = live_grid(checked(self.documents['p3_camera_config']), index)
+            if bound != source:
+                raise ValueError('P3 camera decoder source differs from the completed RX grid')
+            return upstream
         if self.mode==SAVED_RF:
             validate_sources([source],self.profile,self.documents,self.historical)
             if source!=self.source:raise ValueError('source differs from bound historical acquisition')

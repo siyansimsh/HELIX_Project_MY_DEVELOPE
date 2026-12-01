@@ -93,6 +93,10 @@ class CameraIngress:
     def connect_host_loopback(self):
         with self.lock:self.consumer='HOST_RUNTIME_ENCODER_SYNTHETIC_LOOPBACK_ONLY'
 
+    def connect_p3(self, mode):
+        with self.lock:
+            self.consumer = 'P3_CAMERA_' + mode
+
     def seal_host_input(self):
         with self.lock:
             self.host_input_sealed=True

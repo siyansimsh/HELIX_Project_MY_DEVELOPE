@@ -165,6 +165,24 @@ s.add_argument('--priming', choices=['SESSION_ONCE', 'PER_GRID'], default='SESSI
 s.add_argument('--no-rx-flush', action='store_true'); s.add_argument('--no-fragmenter-wait', action='store_true')
 s.add_argument('--waveform', action='append', help='97,440-byte grid file (default: the three 11/11 grids)')
 s.set_defaults(fn=run)
+s = sub.add_parser('camera', help='bounded browser Camera / rolling decoder / Dashboard')
+s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
+s.add_argument('--run-id', required=True); s.add_argument('--frames', type=int, required=True)
+s.add_argument('--grids', type=int, required=True); s.add_argument('--max-seconds', type=int, required=True)
+s.add_argument('--idle', type=int, default=30); s.add_argument('--port', type=int, default=0)
+s.add_argument('--profile-plan', type=Path, default=project/'results/camera_encode_001/plan/plan.json')
+mode = s.add_mutually_exclusive_group(required=True)
+mode.add_argument('--offline-shim', action='store_true'); mode.add_argument('--authorization')
+def camera(a):
+    from helix_isac.capture.p3.camera import camera_session
+    if a.authorization:
+        problems = preflight_host()
+        if problems:
+            raise SystemExit(', '.join(problems))
+    print(camera_session(results_path(a.run_dir), results_path(a.build), a.profile_plan.resolve(),
+                         run_id=a.run_id, frames=a.frames, grids=a.grids, seconds=a.max_seconds,
+                         idle=a.idle, port=a.port, authorization=results_path(a.authorization) if a.authorization else None))
+s.set_defaults(fn=camera)
 s = sub.add_parser('decode'); s.add_argument('--run-dir', required=True); s.add_argument('--output', required=True)
 s.add_argument('--limit', type=int, default=12); s.set_defaults(fn=decode)
 s = sub.add_parser('metrics'); s.add_argument('--run-dir', required=True); s.add_argument('--output', required=True)

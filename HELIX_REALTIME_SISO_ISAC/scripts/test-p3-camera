@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Feed two HTTP JPEG fixtures through the offline P3 camera runtime. No board sockets."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+import random
+import subprocess
+import sys
+import time
+from urllib.request import Request, urlopen
+
+from PIL import Image
+
+PROJECT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def verify(root, build):
+    root.mkdir(parents=True, exist_ok=False)
+    run = root/'camera'
+    cmd = [sys.executable, PROJECT/'scripts/p3-session', 'camera', '--offline-shim',
+           '--run-dir', run, '--build', build, '--run-id', 'P3CAM_TEST', '--frames', '2',
+           '--grids', '3', '--max-seconds', '90', '--idle', '30']
+    with (root/'session.log').open('x') as log:
+        proc = subprocess.Popen(cmd, cwd=PROJECT, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic()+260
+            while not (run/'READY.json').exists():
+                if proc.poll() is not None or time.monotonic() >= deadline:
+                    raise RuntimeError('camera session did not become ready')
+                time.sleep(.1)
+            origin = read(run/'READY.json')['dashboard']
+            token = read(run/'dashboard/CREDENTIALS.json')['camera']
+            inputs = []
+            for i, img in enumerate((Image.frombytes('RGB', (72,72), random.Random(42).randbytes(72*72*3)),
+                                     Image.new('RGB', (32,32), 'blue')), 1):
+                buf = io.BytesIO()
+                img.save(buf,'JPEG',quality=75)
+                data = buf.getvalue()
+                req = Request(origin+'/api/camera', data=data, headers={
+                    'Authorization':'Bearer '+token, 'Origin':origin, 'Content-Type':'image/jpeg',
+                    'X-Camera-Source':'offline-fixture','X-Frame-Id':str(i),
+                    'X-Camera-Unix-Ns':str(time.time_ns()),'X-Camera-Performance-Ms':'12.5'})
+                with urlopen(req,timeout=8) as response:
+                    if response.status != 200:
+                        raise ValueError('HTTP camera ingress failed')
+                inputs.append(hashlib.sha256(data).hexdigest())
+                time.sleep(.2)
+            if proc.wait(timeout=180):
+                raise RuntimeError('camera session failed')
+            r = read(run/'CAMERA_RECEIPT.json')
+            view = read(run/'dashboard/RECEIPT.json')
+            if ((r['grids'],r['crc_pass'],r['decoded_frames']) != (3,3,2) or view['errors']
+                    or view['acquisition_mode'] != 'OFFLINE_SHIM' or view['frame']['jpeg_sha256'] != inputs[-1]
+                    or sum(e['event']=='RX_FRAME_AVAILABLE' for e in view['events']) != 2):
+                raise ValueError('P3 camera receive or dashboard mismatch')
+            (root/'RECEIPT.json').write_text(json.dumps(dict(status='PASS',scope='HTTP JPEG fixtures and P3 offline shim',
+                                                           input_sha256=inputs,receipt=r),indent=2)+'\n')
+        finally:
+            if proc.poll() is None and run.is_dir():
+                (run/'STOP_REQUEST.json').touch()
+                proc.wait(145)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--root',type=Path,required=True)
+    p.add_argument('--build',type=Path,required=True)
+    args = p.parse_args()
+    verify(args.root.resolve(),args.build.resolve())

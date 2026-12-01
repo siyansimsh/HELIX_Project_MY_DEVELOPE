@@ -21,7 +21,7 @@ def plan_waveforms() -> list[dict]:
 
 
 def write_config(run: Path, *, mode, run_id, max_seconds, max_grids, policy=None, waveforms=None, repeat=1,
-                 runtime_timeout_ms=None, credits=None, authorization=None) -> Path:
+                 runtime_timeout_ms=None, credits=None, authorization=None, encoder_config=None) -> Path:
     run = Path(run).resolve()
     if not run.is_relative_to((PROJECT/'results').resolve()):
         raise ValueError('session run directory must be inside subproject results')
@@ -33,6 +33,8 @@ def write_config(run: Path, *, mode, run_id, max_seconds, max_grids, policy=None
         config['input'] = dict(kind='STATIC', waveforms=waveforms, repeat=repeat)
     else:
         config['input'] = dict(kind='RUNTIME_JOBS', timeout_ms=runtime_timeout_ms)
+    if encoder_config is not None:
+        config['encoder_config'] = descriptor(Path(encoder_config))
     if credits:
         config['credits'] = credits
     if mode == 'PHYSICAL_CONDUCTED':

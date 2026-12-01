@@ -66,7 +66,10 @@ def transaction_path(session,index):
 
 
 def validate_transaction(session_path,index):
-    s=validate_session(session_path)
+    return validate_transaction_for(validate_session(session_path),index)
+
+
+def validate_transaction_for(s,index):
     if type(index) is not int or not 0<=index<s['max_grids']:raise ValueError('runtime transaction ordinal rejected')
     previous='';previous_frame=-1;previous_chunk=-1;previous_job=-1;previous_total=0
     for ordinal in range(index+1):
@@ -109,8 +112,11 @@ def validate_grid(session_path,index):
 
 
 class RuntimeLedger:
+    def load_session(self, path):
+        return validate_session(path)
+
     def __init__(self,session_path):
-        self.path=Path(session_path).resolve(strict=True);self.session=validate_session(self.path)
+        self.path=Path(session_path).resolve(strict=True);self.session=self.load_session(self.path)
         self.run=Path(self.session['source_documents']['native_config']['path']).parent
         (self.run/'transactions').mkdir(exist_ok=False)
         self.count=0;self.previous='';self.ended=False
@@ -126,7 +132,7 @@ class RuntimeLedger:
             atomic_json(path,dict(schema='HELIX_RUNTIME_TRANSACTION_V1',ordinal=ordinal,
                 config_sha256=self.session['source_documents']['native_config']['sha256'],
                 previous_transaction_sha256=self.previous,encoded_job=descriptor(Path(job_path)),transaction=transaction))
-            validate_transaction(self.path,ordinal)
+            validate_transaction_for(self.session,ordinal)
             pin=descriptor(path)
             atomic_json(self.run/f'TX_{ordinal}.json',dict(schema='HELIX_NATIVE_TX_JOB_V1',ordinal=ordinal,
                 config_sha256=self.session['source_documents']['native_config']['sha256'],transaction=pin))
