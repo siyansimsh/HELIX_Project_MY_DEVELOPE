@@ -1,0 +1,74 @@
+# P3 持續 session（P0，只改 Host）
+
+目標：在 P3 BOOT 867e2b05 不變的前提下，把 11/11「一個 process 一個 chunk」改成「初始化一次、逐框 TX/RX」的持續 session。
+
+## 1. 與 11/11 的關係
+
+實體路徑盡量沿用 11/11 的 P3 live 實作，只替換迴圈。
+
+| 部分 | 來源 | 狀態 |
+|---|---|---|
+| preflight（helix 建構子／initPlatform、configure_platform、RFDC／PL／LDPC 讀回、load_SSB 與 LBM 讀回、stale queue、snapshot） | `campaign_a::Hardware::preflight`（mp4_runner.cpp → sealed_runner_base.inc → experiment_runner_10392.cpp） | 原樣 |
+| transmit、receive_and_preserve、NIC 計數、transport 報告 | 同上 | 原樣 |
+| priming 的 fragmenter 0→1 barrier | `TxFragmentationCompletionBarrier` | 原樣 |
+| P3 Guard | 由 11/11 的 `p3_contract.hpp`（e01eee47…）經 7 處受檢文字替換產生 | 計數改成 mod 16，TX 上限改由 session 設定 |
+| `entry_boot`／`entry_plan` | 抄自 11/11 的 `p3_main.cpp`，綁 P3 RUNNER_SPEC 與 BOOT 867e2b05 | 刪去只適用單一 chunk 的 budget、E1、observer 檢查 |
+| 編譯旗標 | 11/11 的 `HOST_ADAPTER_COMPILE_002.json`（預先 include `radio_control_p3.h`） | 只換來源、輸出路徑與自己的 include 目錄 |
+| 連結物件 | 11/11 binary 543625934574… 的同一組 object（udp_transport_observed.o、radio_control_10392.o、runtime_observer.o、rfdc_runtime_snapshot.o、helpers.o、libHELIX.a） | 原樣 |
+
+**偏離 11/11 的地方**（都寫在收據的 `deviations_from_11_11` 欄）：
+1. 每個 session 只初始化一次。
+2. 計數 mod 16，取代「兩筆上限」。
+3. 狀態讀值先存在記憶體，每框寫一次。原版是每讀一次就 fsync 一次。
+4. 不收集 E1 first-read status（11/11 衰減研究用的觀測）。
+5. 以下可用 policy 切換：
+   - `rx_flush_per_grid`（預設開）：每框前送 enableRX 0→1，清掉 controlled buffer 裡排隊的舊視窗。
+   - `fragmenter_wait_per_grid`（預設開）：TX 後輪詢 0xB000A000 bit0＝1。
+   - `priming`：`SESSION_ONCE`（預設）或 `PER_GRID`（每框重做 11/11 的 priming 順序）。
+
+## 2. 每框流程
+
+```
+[rx_flush] enableRX 0 → enableRX 1
+讀 0xB000A000（記錄 TX 前 bit0；前一框留下的 1，不要求為 0）
+Guard.before_tx：P3 狀態＝0xD3｜permit｜(done mod 16)×0x1111
+transmit：triggerTX 97440＋12 個 datagram（原 library）
+[fragmenter] 輪詢 bit0＝1（25 ms，100→1000 µs 退避）
+receive_then_complete：triggerRX＋收 97,440 B（原 library 與完整性判定）→ 等 P3 output-complete（mod 16）
+寫 Grid_i.json（時間線、狀態樣本、raw SHA），不完整就停，不重送
+```
+
+**fragmenter bit0 的語意**依實際部署的 fragmenter（v14 rx6_atomic 系列）：trigger 上升緣與 TX arst 時清 0，傳完設 1。11/11 的收據也吻合：C1 在 priming 前讀到 0x80000000。repo 的 `fpga/IP_REPO/stream_manager_1_0` 是較舊的版本，不會清 bit0，不能拿來判讀。
+
+## 3. 安全與界限
+
+- **實體模式**：
+  - 必須有單次使用的 `HELIX_P3_RF_AUTHORIZATION_V1`，內容包括 BOOT 867e2b05、CONDUCTED、總衰減 10 dB、不接天線或放大器、最長秒數與最大框數，以及六項現場確認。使用時會產生 `.consumed` 標記。
+  - 要取得 `results/P3_BOARD.lock`，不得以 root 執行，也不能在有 LD_PRELOAD 或 shim 的情況下執行。
+- **RF stop**：遇到 STOP_REQUEST、SIGINT／SIGTERM 或時間上限時，不再送 trigger，接著 enableRX 0、做 post snapshot、關 socket。
+- **離線模式**：跑同一個 binary，透過 LD_PRELOAD shim（`p3_offline_shim.c`）與模擬板（`emulator.py`）。
+  - shim 把板卡的三個埠對應到 127.0.0.1，回包時把來源改寫回 192.168.5.128，並用一份單筆路由表取代 `/proc/net/route`（離線時 enp2s0 是 DOWN）。
+  - 往其他非 loopback 位址送的封包一律拒絕。
+  - binary 必須偵測到 shim 才肯以離線模式執行。
+
+## 4. 離線驗證（2026-12-02）
+
+`scripts/test-p3-session --root results/p3_session_test_002 --build results/p3_continuous_build_001`：14/14 PASS。
+
+| 情境 | 結果 |
+|---|---|
+| 33 框持續（跨過 4-bit wrap 兩次） | COMPLETE；TX 34／RX 33；每框 RX raw 都等於自己那框 TX 經 identity 模型的結果；只初始化一次；結束時 RX 已 disable |
+| P3 fault bit、少一個 datagram、狀態回覆遺失、少一個 RX 視窗 | 都在故障那一框停止，沒有下一筆 TX，沒有重送 |
+| 多出一個假 RX 視窗 | 預設的 rx_flush 會清掉它；關掉 rx_flush 時，後續框的 raw 會錯位，而且看得出來 |
+| PER_GRID priming | 5 框，TX 10 次，全數正確 |
+| 實體模式遇到 shim 或沒有授權、離線模式沒有 shim | 都在接觸板卡之前停止 |
+
+模擬板的時間（每框約 2.5 ms）只反映 Host 流程，不代表 RF 或實板時序。
+
+build：`results/p3_continuous_build_001`（binary e6845af4…，shim 6ee0c376…）。
+
+## 5. 未完成
+
+- U2：Python 端的實體 runtime（camera → encoder → TX_i.json → session → decoder → Dashboard）。
+- U3：saved RF replay（11/12 raw）。
+- U4：conducted runbook 與時間拆解報表。

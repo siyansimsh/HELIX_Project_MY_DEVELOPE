@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""P3 continuous session (P0): same binary as the physical mode, run offline against
+the P3 board emulator through the LD_PRELOAD shim. Never contacts the board or RF."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.capture.p3.build import build
+from helix_isac.capture.p3.session import write_config, run_offline, plan_waveforms, grid_records
+from helix_isac.capture.models import identity_rx
+from helix_isac.storage import atomic_json, descriptor, load
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--root', type=Path, required=True, help='fresh directory inside subproject results')
+p.add_argument('--build', type=Path, help='reuse an existing PASS build directory')
+args = p.parse_args()
+root = args.root.resolve()
+if not root.is_relative_to((project/'results').resolve()):
+    raise SystemExit('root must be inside subproject results')
+root.mkdir(parents=True, exist_ok=False)
+build_dir = args.build.resolve() if args.build else root/'build'
+if not args.build:
+    build(build_dir)
+waves = plan_waveforms()
+results = []
+
+
+def check(name, condition, **detail):
+    results.append(dict(name=name, passed=bool(condition), **detail))
+    print(('PASS ' if condition else 'FAIL ') + name, flush=True)
+
+
+def session(name, *, grids, repeat=None, policy=None, faults=None, stop_after=None, rx_source='identity', replay_raw=None):
+    listed = waves if repeat else [waves[i % 3] for i in range(grids)]
+    cfg = write_config(root/name, mode='OFFLINE_SHIM', run_id='P3C_TEST_' + name.upper(), max_seconds=120,
+                       max_grids=grids, policy=policy, waveforms=listed, repeat=repeat or 1)
+    if stop_after is not None:
+        faults = dict(faults or {}, stop_after=stop_after)
+    out = run_offline(build_dir, cfg, rx_source=rx_source, replay_raw=replay_raw,
+                      faults={k: v for k, v in (faults or {}).items() if k != 'stop_after'})
+    return out, grid_records(root/name)
+
+
+def identity_ok(rows):
+    good = 0
+    for r in rows:
+        i = int(r['ordinal'])
+        expected = hashlib.sha256(identity_rx(Path(waves[i % 3]['path']).read_bytes())).hexdigest()
+        good += r.get('raw', {}).get('sha256') == expected
+    return good
+
+
+# 1. Normal continuous run beyond the 4-bit counter wrap (default policy).
+out, rows = session('wrap_33', grids=33, repeat=11)
+rc = out.get('receipt', {})
+check('continuous_33_grids_complete', out['returncode'] == 0 and rc.get('status') == 'COMPLETE' and
+      rc.get('completed_grids') == '33' and rc.get('trigger_tx_calls') == '34' and rc.get('trigger_rx_calls') == '33',
+      receipt=rc.get('status'))
+check('every_rx_raw_matches_its_own_tx', identity_ok(rows) == 33, matched=identity_ok(rows))
+check('single_initialization', out['emulator']['commands'].get('initPlatform') == 1 and
+      out['emulator']['commands'].get('loadSSB') == 1 and rc.get('initializations') == '1')
+check('rx_disabled_after', out['emulator']['rx_enabled_after'] is False and rc.get('rx_enabled_after') == 'false')
+
+# 2. P3 fault bit at the 5th trigger: stop, no further TX, RX disabled.
+out, rows = session('p3_fault', grids=9, faults=dict(p3_fault_at_tx=5))
+rc = out.get('receipt', {})
+check('p3_fault_stops_no_retry', rc.get('status') == 'FAULT_STOPPED' and 'P3_TX_FAULT' in rc.get('first_error', '') and
+      out['emulator']['commands'].get('triggerTX') == 5 and out['emulator']['rx_enabled_after'] is False,
+      first_error=rc.get('first_error'), tx=out['emulator']['commands'].get('triggerTX'))
+
+# 3. One datagram dropped: receive incomplete, stop before the next TX.
+out, rows = session('drop_datagram', grids=6, faults=dict(drop_datagram_at_tx=3))
+rc = out.get('receipt', {})
+check('partial_grid_stops_no_retry', rc.get('status') == 'FAULT_STOPPED' and out['emulator']['commands'].get('triggerTX') == 3
+      and not (root/'drop_datagram/p3_run/engine/raw/Packet_1.bin').exists(), first_error=rc.get('first_error'))
+
+# 4. Lost P3 status reply: the original 25 ms / reply rules stop the session.
+out, rows = session('lost_status', grids=6, faults=dict(lost_status_reply_at_tx=4))
+rc = out.get('receipt', {})
+check('lost_status_reply_stops', rc.get('status') == 'FAULT_STOPPED' and out['emulator']['commands'].get('triggerTX') == 4,
+      first_error=rc.get('first_error'))
+
+# 5. Spurious RX window: flushed with the default policy, desynchronizes without it.
+out, rows = session('spurious_flush_on', grids=6, faults=dict(spurious_rx_window_at_tx=3))
+check('spurious_window_flushed_by_default_policy', out['returncode'] == 0 and identity_ok(rows) == 6)
+out, rows = session('spurious_flush_off', grids=6, policy=dict(rx_flush_per_grid=False), faults=dict(spurious_rx_window_at_tx=3))
+check('spurious_window_without_flush_is_visible_as_wrong_raw', identity_ok(rows) < 6, matched=identity_ok(rows))
+
+# 6. Per-grid priming policy (11/11 order repeated per grid).
+out, rows = session('per_grid_priming', grids=5, policy=dict(priming='PER_GRID'))
+rc = out.get('receipt', {})
+check('per_grid_priming_complete', out['returncode'] == 0 and rc.get('primings') == '5' and
+      rc.get('trigger_tx_calls') == '10' and identity_ok(rows) == 5)
+
+# 7. Missing RX window: the RX call times out and stops (no retry).
+out, rows = session('missing_window', grids=5, faults=dict(missing_rx_window_at_tx=3))
+rc = out.get('receipt', {})
+check('missing_rx_window_stops', rc.get('status') == 'FAULT_STOPPED' and out['emulator']['commands'].get('triggerTX') == 3,
+      first_error=rc.get('first_error'))
+
+# 8. Physical mode refuses the shim, and refuses without a valid authorization.
+receipt = load(build_dir/'BUILD_RECEIPT.json')
+binary, shim = receipt['binary']['path'], receipt['shim']['path']
+cfg = write_config(root/'physical_with_shim', mode='OFFLINE_SHIM', run_id='P3C_TEST_PHYS_SHIM', max_seconds=5,
+                   max_grids=1, waveforms=waves[:1])
+data = json.loads(cfg.read_text()); data['mode'] = 'PHYSICAL_CONDUCTED'; cfg.write_text(json.dumps(data))
+r = subprocess.run([binary, '--physical', str(cfg)], env=dict(os.environ, LD_PRELOAD=shim,
+                   HELIX_P3_OFFLINE_SHIM_MAP='20000,20001,20002'), capture_output=True, text=True, timeout=30)
+check('physical_mode_refuses_preload', r.returncode == 1 and 'PHYSICAL_MODE_REFUSES_PRELOAD_OR_SHIM' in r.stderr,
+      stderr=r.stderr[-200:])
+r = subprocess.run([binary, '--physical', str(cfg)], capture_output=True, text=True, timeout=30,
+                   env={k: v for k, v in os.environ.items() if k != 'LD_PRELOAD'})
+check('physical_mode_without_authorization_stops_before_board', r.returncode == 1 and 'P3C_STOP_BEFORE_BOARD' in r.stderr,
+      stderr=r.stderr[-200:])
+r = subprocess.run([binary, '--offline-shim', str(root/'wrap_33/P3_SESSION_CONFIG.json')], capture_output=True, text=True,
+                   timeout=30, env={k: v for k, v in os.environ.items() if k != 'LD_PRELOAD'})
+check('offline_mode_requires_loaded_shim', r.returncode == 1 and 'OFFLINE_MODE_REQUIRES_LOADED_SHIM' in r.stderr
+      or 'refuse output reuse' in r.stderr, stderr=r.stderr[-200:])
+
+status = 'PASS' if all(x['passed'] for x in results) else 'FAIL'
+atomic_json(root/'P3_SESSION_TEST_RECEIPT.json', dict(schema='HELIX_P3_SESSION_TEST_RECEIPT_V1', status=status,
+            build=descriptor(build_dir/'BUILD_RECEIPT.json'), results=results, hardware_accessed=False, rf_operations=0,
+            scope='OFFLINE_EMULATOR_THROUGH_SHIM_SAME_BINARY_AS_PHYSICAL'))
+print(status)
+sys.exit(0 if status == 'PASS' else 1)
