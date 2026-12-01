@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "scope": "offline ELF, linker layout and BOOT partition comparison",
+  "parent_boot_sha256": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+  "parent_elf_sha256": "75bc63fc1965874aa740148d979590cd50e8f08ba7aa13c81b4c556ab75e721b",
+  "hashes": {
+    "HELIX_freertos_directrf.elf": "a5c1ee173f80dfc83de08c9a64bd94b3c8eb825f03762ce928cca0c7b2eae7ac",
+    "HELIX_freertos_directrf.map": "91c688fbab789dbfad5ea9a4988ba5a02f1df94f0b4e902e80d141b87a36e92d",
+    "BOOT_P31.bin": "41b34a93bce5edd433c085d367941c85281ee94ecb96266bc422f224b48ce2fc",
+    "p31.patch": "a4cd6f87caf4515be8328fab54cc0851254666a686f7a67cfc8f29f98f650def"
+  },
+  "stack_end": 536000,
+  "dma_intervals": {
+    "ssb_dma": [
+      536000,
+      798144
+    ],
+    "tx_buf": [
+      798144,
+      798208
+    ],
+    "recv_buf": [
+      798208,
+      798272
+    ]
+  },
+  "inputs": [
+    "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/artifacts/boot_inputs/fsbl_a53.7e4b7197732847052a8075e9524d96c5e3dd245d4064bae703603c5574ac02c5.elf",
+    "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/artifacts/boot_inputs/pmufw.c12ef52a8aeaa6fea4ff64d295f9ab7adcdbb9facfae244ac3f0cedb9d70f562.elf",
+    "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/artifacts/boot_inputs/HELIX_P3_GRID_PRELOAD_E81_001.aeba6f5abd671e9cfc153500db54b589602d6720a091f4a249cb044cfb2ead47.bit"
+  ],
+  "partitions": [
+    {
+      "bytes": 232784,
+      "sha256": "9995dae9d4b4077ee323dbfe19522565dce57a210c12ed7ec9823f315c15898c",
+      "equal_parent": true
+    },
+    {
+      "bytes": 34437356,
+      "sha256": "ef9ad0a834c88a0abb8ed90676812c004597d912613ef1d9d25b1ee30b9098a7",
+      "equal_parent": true
+    },
+    {
+      "bytes": 426056,
+      "sha256": "20c2709c8131ee6402ddc4eede630885a941edbdda6d2c5b017d63c4e6090113",
+      "equal_parent": false
+    }
+  ]
+}
