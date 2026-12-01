@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "scope": "routed timing, functional XSim and offline packaging",
+  "wns_ns": 0.004,
+  "whs_ns": 0.009,
+  "hashes": {
+    "BOOT_P3P.bin": "2d278e68ba8a82dd01f54ae84b0ceb178e89efa79e43052d7a128e61ddae0294",
+    "p3p.bit": "923706ed0fb0ea64ada76e320651eed7f60143d6d249b19f84343300940af5fe",
+    "p3p_routed.dcp": "6409d354b35a0ffe6a3e48ed9b4d9efe743263acb8358dd186121b78337d1e21",
+    "p3p.ltx": "0648ec42653dd6fbde5bcd8b589f2685e7e3506552fda2bfd172c1808a30febe",
+    "route_timing.rpt": "0470c34ede57a6b75eba2dd6348b02eb1a03eae0b14c81e44e7ccb381a88aa9d",
+    "HELIX_freertos_directrf.elf": "a5c1ee173f80dfc83de08c9a64bd94b3c8eb825f03762ce928cca0c7b2eae7ac",
+    "BOOT_P31.bin": "41b34a93bce5edd433c085d367941c85281ee94ecb96266bc422f224b48ce2fc"
+  },
+  "simulations": {
+    "tx": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/xsim_tx_002/RECEIPT.json",
+      "sha256": "50152cf38ce58e62b3761e15a161ed562cd8c1a4070cf3ad3f5f6a5cffc860bd",
+      "verdict": {
+        "status": "PASS",
+        "evidence": [
+          "P1_TX copies=0 commit=1 releases=1 grid=12180 cp=15472 dac=123776 first=21662 last=145437 holes=0 nonzero=123775 steady_iq=0 status=d3011111 done32=1",
+          "P1_TX copies=3 commit=1 releases=3 grid=36540 cp=46416 dac=371328 first=167676 last=539003 holes=0 nonzero=371328 steady_iq=123776 status=d3011333 done32=3",
+          "P1_TX_PASS"
+        ]
+      }
+    },
+    "rx": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/xsim_rx_001/RECEIPT.json",
+      "sha256": "025b34a594539951e869f573f6f4793e8a8701563de348fbbb2cf6a16fdd98b7",
+      "verdict": {
+        "status": "PASS",
+        "result": "P1_CSR_PASS register_decode=12bits legacy=ok byte_strobes=ok applied_echo=0x1202 done_read=0x10003 queued=257 lost=43 recovered_seq=301"
+      }
+    }
+  },
+  "inputs": {
+    "fsbl": "7e4b7197732847052a8075e9524d96c5e3dd245d4064bae703603c5574ac02c5",
+    "pmufw": "c12ef52a8aeaa6fea4ff64d295f9ab7adcdbb9facfae244ac3f0cedb9d70f562"
+  },
+  "partitions": [
+    {
+      "bytes": 232784,
+      "sha256": "9995dae9d4b4077ee323dbfe19522565dce57a210c12ed7ec9823f315c15898c",
+      "equal_p31": true
+    },
+    {
+      "bytes": 34437356,
+      "sha256": "627c1ccf43c194994ce2d4bfbdb199f73cadddcf85397d079c7c15f3d8504145",
+      "equal_p31": false
+    },
+    {
+      "bytes": 426056,
+      "sha256": "20c2709c8131ee6402ddc4eede630885a941edbdda6d2c5b017d63c4e6090113",
+      "equal_p31": true
+    }
+  ]
+}

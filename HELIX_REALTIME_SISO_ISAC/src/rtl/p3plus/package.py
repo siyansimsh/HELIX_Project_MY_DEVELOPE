@@ -18,7 +18,7 @@ def module(name, path):
     return mod
 
 
-def package(out, p31):
+def package(out, p31, tx_receipt=None, rx_receipt=None):
     helper = module('p31_build', PROJECT/'firmware/p31/build.py')
     bit_reader = module('bit_reader', PROJECT.parent/'research/HELIX_OFDM_LIVE_INPUT_REPLAY_001/validate_exported_artifacts.py')
     ref = p31/'BOOT_P31.bin'
@@ -37,9 +37,14 @@ def package(out, p31):
     fsbl, pmu, _ = map(Path,old['inputs'])
     for f in [fsbl, pmu]:
         helper.require(helper.sha(f) == f.name.split('.')[-2], 'software source identity')
-    for bench in ('xsim_tx_002', 'xsim_rx_001'):
-        helper.require(json.loads((out/bench/'RECEIPT.json').read_text())['status'] == 'PASS', bench)
-    timing = (out/'route_timing.rpt').read_text()
+    simulations = {}
+    for name, bench in [('tx', tx_receipt or out/'xsim_tx_002/RECEIPT.json'),
+                        ('rx', rx_receipt or out/'xsim_rx_001/RECEIPT.json')]:
+        verdict = json.loads(bench.read_text())
+        helper.require(verdict['status'] == 'PASS', str(bench))
+        simulations[name] = dict(path=str(bench), sha256=helper.sha(bench), verdict=verdict)
+    timing_report = out/'route_timing.rpt'
+    timing = timing_report.read_text()
     values = re.search(r'WNS\(ns\).*?\n\s*-+[^\n]*\n\s*(-?[\d.]+)\s+(-?[\d.]+)\s+\d+\s+\d+\s+(-?[\d.]+)',timing,re.S)
     helper.require(values is not None and min(float(values[1]),float(values[3]))>=0, 'routed WNS/WHS')
     bif = out/'boot.bif'
@@ -55,7 +60,9 @@ def package(out, p31):
     helper.require(after[0]==before[0] and after[2]==before[2] and after[1]==expected and after[1]!=before[1],
                    'partition mismatch')
     receipt = dict(status='PASS',scope='routed timing, functional XSim and offline packaging',wns_ns=float(values[1]),
-                   whs_ns=float(values[3]),hashes={f.name:helper.sha(f) for f in (result,bit,out/'p3p_routed.dcp',elf,ref)},
+                   whs_ns=float(values[3]),hashes={f.name:helper.sha(f) for f in
+                   (result,bit,out/'p3p_routed.dcp',out/'p3p.ltx',timing_report,elf,ref)},
+                   simulations=simulations, inputs=dict(fsbl=helper.sha(fsbl),pmufw=helper.sha(pmu)),
                    partitions=[dict(bytes=len(p),sha256=hashlib.sha256(p).hexdigest(),equal_p31=(p==before[i])) for i,p in enumerate(after)])
     (out/'BOOT_MANIFEST.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print(json.dumps(receipt,indent=2))
@@ -65,5 +72,7 @@ if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build',type=Path)
     parser.add_argument('p31',type=Path)
+    parser.add_argument('--tx-receipt',type=Path)
+    parser.add_argument('--rx-receipt',type=Path)
     a=parser.parse_args()
-    package(a.build.resolve(),a.p31.resolve())
+    package(a.build.resolve(),a.p31.resolve(),a.tx_receipt,a.rx_receipt)
