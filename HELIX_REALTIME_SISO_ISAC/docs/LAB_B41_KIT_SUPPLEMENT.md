@@ -86,3 +86,13 @@ test -f "$L/put.json" &&
 ```bash
 "$PY" -IB runbooks/lab_nov30/b41_card.py restore "$M" "$SD_UUID" "$L" && umount "$M"
 ```
+
+## 現場更正（2026-12-01 lab，只追加；上文不改）
+
+本次上板（[總結](LAB_20261201_B41_SUMMARY.md)）實際照下列方式執行，操作者決定並記入 NOTES：
+
+- **卸載要用 sudo**：第 1 節 K1 與第 4 節的 `umount "$M"`，現場改為 `sudo umount "$M"`。SD 由操作者以 sudo 掛載，`/etc/fstab` 沒有 `/mnt/sd`，lab609 無法卸載。照原文執行會讓「卸載須成功」誤判為 STOP。
+- **掛載指令**：`sudo mount -t vfat -o uid=1000,gid=1000 /dev/sda1 /mnt/sd`，掛載後 lab609 可寫。
+- **UART logger**：lab609 不在 dialout 群組，ttyUSB 是 root:dialout 660，所以 logger 以 `sudo -u lab609 -g dialout "$PY" -IB "$K/uart_timestamp.py" log …` 執行（與 11/30 相同）。
+- **FAT dirty 訊息**：卡片經板上開機、斷電後，再掛載時 kernel 會報「Volume was not properly unmounted」，這是已知狀況。內容完整性由 put 的 12 檔檢查、全卡備份、讀回比對與 K1 把關。
+- **§4 的讀回**：restore 的讀回與 put 相同，是在同一次掛載中讀取，可能來自 page cache。本次沒有做 O_DIRECT 讀回；若要與 K1 對稱，可在 restore 後、卸載前，比照 K1 以 `dd iflag=direct` 核對 `867e2b05…`。

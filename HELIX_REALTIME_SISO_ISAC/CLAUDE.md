@@ -8,8 +8,8 @@ PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過；CDC 首級與 rese
 現行參考版本（2026-11-25 升格，重建 A：W-a＋S0-1 F2＋veto B）：results/ps_board_113_integrated_rtl_rebuild_a_003/impl/work/final.dcp
 （sha256 c213540ad173…，WNS +0.003 ns、違例 0），凍結清單 docs/REFERENCE_FREEZE_c213540a.md；hwh 可能仍顯示 WATCHDOG 96，實際值以網表為準。
 回退版本：results/ps_board_113_integrated_rtl_rebuild_004/impl/work/final.dcp（5f29051512e6…）。
-目前主目標：11/30 lab 已完成（docs/LAB_20261130_SUMMARY.md；原卡已還原）。下一步依該總結的待辦進行，優先處理
-(a) NET1／LWE 整合進 app 與 (d) 上板前的 HW/SW 契約核對清單；重建 B（docs/VIVADO_REBUILD_B_PLAN_001.md）照原計畫排在之後。
+目前主目標：12/01 B4.1 lab 已完成（docs/LAB_20261201_B41_SUMMARY.md；控制讀取 18/18 PASS，原卡已還原）。下一步：以 XSim 定位 RX8 0 bytes
+（候選：legacy MSS／IFG 未寫入），再決定 B4.2；重建 C 依計畫排在之後。
 
 ## 新對話先讀（依序）
 1. docs/CURRENT_STATUS.md：精簡狀態、前五 blockers、下一個安全動作

@@ -1,0 +1,302 @@
+# B4.1 上板 session 紀錄（2026-12-01）
+
+依據：docs/LAB_B41_KIT_SUPPLEMENT.md（commit 809246b9d，sha256 66c5b411…）、results/codex_b4_review_002/REVIEW.md、docs/B41_REVIEW_CLAUDE_20261201.md（條件 K1–K4）。
+映像：BOOT_B41.bin 97083f926d833b6ddb7a535c61ee08c5ebc212f0e72654033b8d5da7a0b41f71（35,114,824 bytes），ELF a8644781…，map 65fbc0ad…
+
+## 預檢（17:51，唯讀）
+- 身分：BOOT／manifest（9e3e42b9…）／b41_card.py（2eb06c88…）／b41_read.py（86b68fd1…）與 commit 809246b9d 及複審紀錄相符；kit KIT.sha256 15/15 通過，READINESS.sha256 通過。
+- enp2s0：admin UP、NO-CARRIER、MAC 90:e2:ba:ed:09:e8、MTU 9000；IPv4 由 NM 設定檔「有線連線 1」（manual 192.168.5.1/24、autoconnect）在 carrier 出現後才套用，斷電時介面上沒有 IP，192.168.5.128 暫時經 enp131s0 預設路由。上電後須確認 IP 與路由。
+- enp2s0 計數基準（17:51）：RX 51,337,617 pkts／TX 51,408,239 pkts，errors／dropped 0。
+- UDP 10000–10002 空閒。學弟（uid 1001）有 UDP 192.168.5.1:41900 → 192.168.5.128:6002（ESTAB，程序因權限看不到）；Vivado GUI（無 hw_server／3121）；run_rf_sense.py（127.0.0.1:8085）。
+- 操作者告知（18:4x）：學弟今天不會再使用 41900 socket 與 HW Manager。抓包時仍留意 41900／6002。
+- 磁碟剩 2.2 TB；results/ 可寫。
+
+## 偏離 kit（操作者決定，2026-12-01）
+- K1 與 §4 的 `umount "$M"` 改為 `sudo umount "$M"`。理由：SD 由操作者以 sudo 掛載，/etc/fstab 沒有 /mnt/sd，lab609 無法卸載；照原文會讓「卸載須成功」誤判 STOP。收工後另行更正 kit（只追加）。
+- UART logger 照 11/30 做法以 `sudo -u lab609 -g dialout` 執行（lab609 不在 dialout，ttyUSB 為 root:dialout 660）。
+
+## 第 1 步（授權：建立 L）
+- 18:48:54 建立 L=results/b41_physical_UbKjA2C5。
+- UART：/dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0 → /dev/ttyUSB1（18:47 列舉；if00–if03 皆在）。學弟不在 dialout 群組。
+- SD：/dev/sda1，vfat，UUID 15FA-1B2F，LABEL HELIX_DIREC，59.6G，RM=1，未掛載；讀卡機 Generic Mass-Storage（usb 0:10.1）。與 11/30 原卡紀錄相符。enp2s0 carrier=0。
+
+## 第 2 步（授權：掛載 SD，由操作者執行）
+- 操作者 lsblk：sda1 vfat 15FA-1B2F HELIX_DIREC 59.6G RM=1，與第 1 步一致。
+- 18:50:26 操作者 `sudo mount -t vfat -o uid=1000,gid=1000 /dev/sda1 /mnt/sd`。findmnt：/dev/sda1 vfat 15FA-1B2F rw,relatime,uid=1000,gid=1000,fmask=0022,dmask=0022,errors=remount-ro；lab609 可寫。
+- **kernel 18:50:26：FAT-fs (sda1): Volume was not properly unmounted.** 11/30 20:26:40 也出現過同一訊息（當時的掛載前就已設定 dirty flag）。這次是 11/30 R（22:55）與對照組冷開機（22:57）之後第一次在 Host 掛載；dirty flag 從哪一步留下來的：UNKNOWN。
+- 18:51:46 唯讀核對：卡上 12 檔對 nov30 SD_BEFORE.sha256（0420a5c7…，即 b41_card.py 內建清單）12/12 成功，檔案數 12＝12，BOOT.bin＝原卡 867e2b05…。沒有任何寫入。
+- 未執行 fsck（需要卸載＋sudo，等操作者決定）。停在寫卡前。
+- 操作者判讀（18:5x）：dirty flag 來自板上原版 app。SD driver 初始化時掛載 FAT，斷電前從不卸載，每次上電再斷電都會留下旗標；11/30 與今天同因，非卡片損壞。決定不做 fsck（fsck.vfat -n 多半只回報 dirty bit，新資訊有限，且多一次卸載／掛載），改由 put 的 12 檔檢查、全卡備份、讀回比對與 K1 O_DIRECT 把關。
+  註（Claude）：xilffs／FatFs 是否會改 FAT 的 clean-shutdown 位元，沒有查證；旗標實際由哪一步設定，維持「操作者判讀、機制未驗證」。這不影響寫卡的把關。
+
+## 第 3 步（授權：寫卡 put＋K1＋sudo umount，由操作者執行）
+- 操作者授權選 A（不做 fsck）。
+- 19:11 put：「put: verified 12 files, BOOT 97083f92…」，產生 put.json。readback＝97083f92…；其餘 11 檔對 nov30 SD_BEFORE.sha256 11/11 相符，檔案集合相同。
+- sd_backup/：12 檔對 SD_BEFORE.sha256 12/12 成功；備份 BOOT.bin＝原卡 867e2b05…（§4 還原來源）。
+- 19:11 K1（偏離：sudo umount）：O_DIRECT 讀回 BOOT.bin＝97083f926d833b6ddb7a535c61ee08c5ebc212f0e72654033b8d5da7a0b41f71（boot_odirect.sha256），grep 通過，sudo umount 成功。
+- 19:12:25 核對：findmnt /mnt/sd rc=1（已卸載）；sda1 仍在、未掛載。kernel log 自 18:50 起除了掛載時那行 dirty 訊息外，沒有 FAT／I/O 錯誤。
+- 第 3 步 PASS。停在插卡與 logger 前，等操作者授權。
+
+## §1 後半段（授權：UART logger、抓包；尚未授權上電）
+- 操作者告知：SD 已插回板子，開機模式 SD，SFP 已接，衰減器已接，板子斷電。
+- 19:20:17：TTY if01 → /dev/ttyUSB1；enp2s0 admin UP、NO-CARRIER；UDP 10000–10002 空閒；學弟 41900→.128:6002 socket 仍在（操作者已告知今天不用）。uart.tsv、control.pcap 尚未存在。
+- 19:21 終端 1：`sudo -u lab609 -g dialout … uart_timestamp.py log --dev …if01-port0 --out $L/uart.tsv`，顯示 logging … @ 115200（PID 3163453，lab609/dialout）。uart.tsv 目前只有表頭。
+- 19:22 終端 2：`( set -C; sudo tcpdump -p -ni enp2s0 -s 0 -U -w - 'host 192.168.5.128 or ether host 02:00:00:00:00:00' > $L/control.pcap )`，listening on enp2s0（PID 3163691）。control.pcap 24 bytes（只有檔頭，0 封包）。
+- 終端 3 已設定 PY、L，尚未執行任何指令。
+- 19:23:52 確認：沒有其他 serial／hw_server／xsct 程序；UDP 10000–10002 空閒。
+- 19:23:59 上電前基準存於 link_before.txt：enp2s0 carrier 0、MTU 9000、promiscuity 0；RX 51,337,617／TX 51,408,239 pkts（與 17:51 相同），errors／dropped 0；neigh 空；.128 暫經 enp131s0。
+- 19:24 回覆操作者：可以上電。
+
+## 冷開機與 §2 核對（操作者上電；尚未做任何讀取）
+- 19:24:57.58 FSBL 第一行（uart.tsv 共 41 行文字）；19:24:59 kernel：enp2s0 NIC Link is Up 10 Gbps。
+- FSBL Release 2022.2（Jul 4 2026 17:39:53）。F1D valid=F freq=99999001 data5_in=0 oen5_in=0；done_to_iso=5541096 iso_to_rcin=45 rcin_to_release=156 counts。
+- PFS1C 0 main：st/flt/atb=0、su=53470100、first_su4=none，沒有 bank。
+- B41 app: dma rx=C4400 tx=C4440 ssb=84400。
+- LMK Pass；Tile 2 active；ADC20 DataPathClockStatus 1。Tile 0 active；「error while resetting tile (DAC) 1」後接「DAC deferred (owner gate)」，屬 kit 允許的預期。其他初始化沒有錯誤。
+- PFS1C 5 post_gpio 起 su=53470101（oen4/oen5=ffffffff），之後到 12 都維持；全程 st/flt/atb=0、first_su4=none，沒有 emergency。
+- B41IRQ setup_ok：121 cfg=1 en=1 prio=a0；122 cfg=1 en=1 prio=00；68 cfg=1 en=1（K3：cfg∈{0,1} 通過）。
+- B4NET wait_done lmk+1285ms（≥20 ms）；pfs1 st/flt=0 su=53470101；net1 id/ver=3154454e/00010000 st/flt=0 live=c0a80580；atb result=0 isr=0 est_us=1311；net1 bound st/flt/written=3/0/7f。
+- LWE id/ver=3145574c/00010000 初始 st/fatal=0/0；bound st=21 fatal=0；B4NET ready。
+- PFS1C 12 net_done：st/flt/atb=0、su=53470101、first_su4=none、沒有 bank。
+- 19:25:01.594 B41 tick=186 command task start。
+- 19:25:41 Host（link_after_power.txt）：carrier=1、LOWER_UP、MTU 9000、192.168.5.1/24（NM「有線連線 1」connected）；route 192.168.5.128 dev enp2s0 src 192.168.5.1；neigh 空（尚無 ARP）；carrier_changes=556（作為後續掉線比對基準）。RX 51,337,617（+0）、TX 51,408,286（+47，Host 自身的鏈路層流量，未匹配 .128 filter）；errors／dropped 0。
+- control.pcap 0 封包（學弟 41900→.128:6002 socket 仍在，沒有送出封包）。
+- **§2 全表 PASS。** 停在 §3 第 1 筆前，等操作者授權。
+
+## §3 逐筆讀取
+### 第 1 筆（B3，pfs1_id；操作者授權，終端 3 執行一次）
+- 命令：`"$PY" -IB runbooks/lab_nov30/b41_read.py --live "$L" 1`；輸出 {"index":1,"register":"pfs1_id","wire":"PASS","value":827541072}（=0x31534650）。
+  更正（Claude）：之前回覆中寫的十進位 827540048 有誤，正確為 827541072；判定以 hex 0x31534650 為準。
+- Host 時間：send_intent 19:26:48.007594，receive 19:26:48.008191（往返約 0.6 ms）。
+- pcap：19:26:48.007668 Host ARP who-has .128 → .007840 板子 reply 02:00:00:00:00:00；.007864 192.168.5.1:10000 → 192.168.5.128:10000 UDP 22 B「readReg 0xB0030000  \n\0」；.008097 192.168.5.128:10000 → 192.168.5.1:10000 UDP 4 B，payload 50 46 53 31（小端 0x31534650）。MAC 90:e2:ba:ed:09:e8 ↔ 02:00:00:00:00:00。
+- UART 19:26:48.0206：Address:B0030000 Value:827541072；B4LWE ok n=1 v=31534650 tick=10828；B41 IOC tx=1 rx=1 tick=10828。
+- 四方相符（UART／LWE／pcap／result.json）；LWE n=1、IOC tx=1 rx=1。
+- tick：command task start 186（19:25:01.594）→ 10828（19:26:48.021），106.4 s 前進 10642，約 100 Hz，間隔內持續前進。
+- 鏈路：carrier=1、carrier_changes=556（不變）；RX +2（ARP reply＋UDP reply）、TX +12；errors／dropped 0；neigh .128 → 02:00:00:00:00:00。
+- 證據：read_01/result.json、read_01/wire.jsonl。**第 1 筆 PASS**，累計 1。停在第 2 筆前。
+
+### B4 授權（第 2～10 筆）
+- 操作者授權第 2～10 筆。規則：一次一筆、間隔 ≥100 ms；每筆核對預期值、UART Address/Value、B4LWE n 遞增、IOC tx/rx 遞增、tick 前進，全過才給下一筆指令；第一個異常（timeout、錯值、計數不連續、tick 不動）即停，不重送。
+- 預期（kit protocol.py）：2 pfs1_id B0030000=0x31534650；3 version B0030004=0x10000；4 status B0030008=0；5 faults B003000C=0；6 nonce_lo B0030010=0；7 nonce_hi B0030014=0；8 masks B0030018=0；9 words B003001C=14；10 startup B0030200=0x53470101 或 0x53470121。
+- 核對工具：Claude 的唯讀腳本（scratchpad check_read.py，不在 repo），檢查 result.json、wire.jsonl、UART 計數與數值、pcap 請求／回覆數與小端值、carrier／carrier_changes。
+
+### 第 2 筆（pfs1_id）
+- 輸出 {"index":2,"register":"pfs1_id","wire":"PASS","value":827541072}。Host send 19:29:33.673959，receive 19:29:33.674318。
+- UART 19:29:33.693：Address:B0030000 Value:827541072；B4LWE ok n=2 v=31534650 tick=27395；B41 IOC tx=2 rx=2 tick=27395。
+- tick 10828 → 27395（165.67 s 前進 16567，100 Hz）。
+- pcap：19:29:33.674028 請求 22 B → .674240 回覆 4 B，payload 50465331（LE 0x31534650）；UDP 累計 2／2，無其他封包。19:29:39.116 Host 單播 ARP who-has .128（Linux NUD 對 STALE 項目的確認探測），板子 .116 立即回覆 02:00:00:00:00:00，屬正常。
+- carrier=1、carrier_changes=556 不變；errors／dropped 0。**第 2 筆 PASS**，累計 2。
+
+### 第 3 筆（pfs1_version）
+- 輸出 value=65536（0x10000），wire=PASS。Host send 19:30:33.043901，receive .044316。
+- UART 19:30:33.050：Address:B0030004 Value:65536；B4LWE ok n=3 v=00010000 tick=33332；B41 IOC tx=3 rx=3 tick=33332（IOC 行 .066）。
+- tick 27395 → 33332（約 59.4 s 前進 5937，100 Hz）。
+- pcap：請求 .043967 → 回覆 .044226，payload 00000100（LE 0x10000）；UDP 累計 3／3。19:30:38.508 再一次 Host 單播 ARP 確認探測與板子回覆（同第 2 筆的模式）。
+- carrier_changes=556 不變；errors／dropped 0。**第 3 筆 PASS**，累計 3。
+
+### 第 4 筆（pfs1_status）
+- 輸出 value=0，wire=PASS。Host send 19:31:03.073548，receive .073896。
+- UART 19:31:03.081：Address:B0030008 Value:0；B4LWE ok n=4 v=00000000 tick=36335；B41 IOC tx=4 rx=4 tick=36335。
+- tick 33332 → 36335（約 30.0 s 前進 3003，100 Hz）。
+- pcap：請求 .073615 → 回覆 .073816，payload 00000000；UDP 累計 4／4；本筆期間沒有新 ARP（核對時距回覆約 10 s）。
+- carrier_changes=556 不變；errors／dropped 0。**第 4 筆 PASS**，累計 4。
+
+### 第 5 筆（pfs1_faults）
+- 輸出 value=0，wire=PASS。Host send 19:31:30.469180，receive .469511。
+- UART 19:31:30.472：Address:B003000C Value:0；B4LWE ok n=5 v=00000000 tick=39074；B41 IOC tx=5 rx=5 tick=39074。
+- tick 36335 → 39074（約 27.4 s 前進 2739，100 Hz）。
+- pcap：請求 .469244 → 回覆 .469433，payload 00000000；UDP 累計 5／5；19:31:35.852 Host 單播 ARP 確認探測與板子回覆（同前）。
+- carrier_changes=556 不變；errors／dropped 0。**第 5 筆 PASS**，累計 5。
+
+### 第 6 筆（pfs1_nonce_lo）
+- 輸出 value=0，wire=PASS。Host send 19:31:54.875432，receive .875817。
+- UART 19:31:54.886：Address:B0030010 Value:0；B4LWE ok n=6 v=00000000 tick=41515；B41 IOC tx=6 rx=6 tick=41515。
+- tick 39074 → 41515（約 24.4 s 前進 2441，100 Hz）。
+- pcap：請求 .875507 → 回覆 .875727，payload 00000000；UDP 累計 6／6；沒有新 ARP。
+- carrier_changes=556 不變；errors／dropped 0。**第 6 筆 PASS**，累計 6。
+
+### 第 7 筆（pfs1_nonce_hi）
+- 輸出 value=0，wire=PASS。Host send 19:34:27.103526，receive .103867。
+- UART 19:34:27.119：Address:B0030014 Value:0；B4LWE ok n=7 v=00000000 tick=56738；B41 IOC tx=7 rx=7 tick=56738。
+- tick 41515 → 56738（152.2 s 前進 15223，100 Hz）。
+- pcap：請求 .103597 → 回覆 .103776，payload 00000000；UDP 累計 7／7；19:34:32.492 Host 單播 ARP 確認探測與板子回覆（同前）。
+- carrier_changes=556 不變；errors／dropped 0。**第 7 筆 PASS**，累計 7。
+
+### 第 8 筆（pfs1_masks）
+- 輸出 value=0，wire=PASS。Host send 19:34:55.590611，receive .591000。
+- UART 19:34:55.598：Address:B0030018 Value:0；B4LWE ok n=8 v=00000000 tick=59586；B41 IOC tx=8 rx=8 tick=59586。
+- tick 56738 → 59586（約 28.5 s 前進 2848，100 Hz）。
+- pcap：請求 .590674 → 回覆 .590923，payload 00000000；UDP 累計 8／8；沒有新 ARP。
+- carrier_changes=556 不變；errors／dropped 0。**第 8 筆 PASS**，累計 8。
+
+### 第 9 筆（pfs1_words）
+- 輸出 value=14，wire=PASS。Host send 19:35:26.569120，receive .569435。
+- UART 19:35:26.573：Address:B003001C Value:14；B4LWE ok n=9 v=0000000e tick=62684；B41 IOC tx=9 rx=9 tick=62684。
+- tick 59586 → 62684（約 31.0 s 前進 3098，100 Hz）。
+- pcap：請求 .569192 → 回覆 .569366，payload 0e000000（LE 14）；UDP 累計 9／9；19:35:31.884 Host 單播 ARP 確認探測與板子回覆（同前）。
+- carrier_changes=556 不變；errors／dropped 0。**第 9 筆 PASS**，累計 9。
+
+### 第 10 筆（pfs1_startup，B0030200）
+- 輸出 value=1397162241（0x53470101），wire=PASS。Host send 19:35:55.215805，receive .216330。
+- UART 19:35:55.227：Address:B0030200 Value:1397162241；B4LWE ok n=10 v=53470101 tick=65549；B41 IOC tx=10 rx=10 tick=65549。
+- tick 62684 → 65549（約 28.7 s 前進 2865，100 Hz）。
+- pcap：請求 .215872 → 回覆 .216055，payload 01014753（LE 0x53470101）；UDP 累計 10／10；沒有新 ARP。
+- carrier_changes=556 不變；errors／dropped 0。**第 10 筆 PASS**，累計 10。
+
+### B4 小結（19:36:05）
+- 第 2～10 筆全部 PASS；第 1～10 筆合計 10 次請求、10 次回覆，沒有 timeout、錯值、重送或重複封包。
+- LWE n 與 IOC tx/rx 由 1 逐筆遞增到 10；tick 10828 → 65549 嚴格遞增，換算全程 100 Hz。
+- UART 自 command task start 後只有 Address／B4LWE ok／B41 IOC 三種行，沒有其他輸出。
+- pcap 除了 10 組 UDP 外只有 Host 的 ARP 確認探測（6 組請求／回覆），沒有其他來源（學弟 41900 socket 沒有送出）。
+- enp2s0 carrier_changes=556 全程不變；RX 51,337,633、TX 51,408,334，errors／dropped 0。
+- 停在 B5a 前，等操作者授權。
+
+### B5a／B5b 授權
+- 操作者授權 B5a 第 11～16 筆，規則同 B4。B5a 全部通過時，接著授權 B5b 第 17、18 筆（DAC0 state B00C400C／status B00C4228），只記原值；操作者預期 DAC0 state 低四位 ≠ 15，可作為 C6 owner gate 的實板證據。18 筆完成後停下並總結。RX 不在授權範圍內。
+- 判定：11 udp_ip B0000000=0xC0A80580；12 udp_gw B0000004=0xC0A805FF；13 udp_ifg B0000008=512；14 udp_pkt B000000C=1024；15 ADC2 state B00DC00C 低四位=0xF；16 ADC2 status B00DC228 bit3=1；17、18 只記原值（各筆仍須成功回覆）。
+
+### 第 11 筆（udp_ip）
+- 輸出 value=3232236928（0xC0A80580），wire=PASS。pcap 請求 19:38:38.819792 → 回覆 .820049，payload 8005a8c0（LE 0xC0A80580）；UDP 累計 11／11；19:38:43.884 ARP 確認探測與回覆（同前）。
+- UART 19:38:38.836：Address:B0000000 Value:3232236928；B4LWE ok n=11 v=c0a80580 tick=81909；B41 IOC tx=11 rx=11 tick=81909。
+- tick 65549 → 81909（163.6 s 前進 16360，100 Hz）。carrier_changes=556；errors／dropped 0。**第 11 筆 PASS**，累計 11。
+
+### 第 12 筆（udp_gw）
+- 輸出 value=3232237055（0xC0A805FF），wire=PASS。pcap 請求 19:39:04.067739 → 回覆 .067921，payload ff05a8c0；UDP 累計 12／12；沒有新 ARP。
+- UART 19:39:04.083：Address:B0000004 Value:3232237055；B4LWE ok n=12 v=c0a805ff tick=84434；B41 IOC tx=12 rx=12 tick=84434。
+- tick 81909 → 84434（約 25.2 s 前進 2525，100 Hz）。carrier_changes=556；errors／dropped 0。**第 12 筆 PASS**，累計 12。
+
+### 第 13 筆（udp_ifg）
+- 輸出 value=512（0x200），wire=PASS。pcap 請求 19:39:36.349098 → 回覆 .349337，payload 00020000；UDP 累計 13／13；19:39:41.741 ARP 確認探測與回覆（同前）。
+- UART 19:39:36.353：Address:B0000008 Value:512；B4LWE ok n=13 v=00000200 tick=87662；B41 IOC tx=13 rx=13 tick=87662。
+- tick 84434 → 87662（約 32.3 s 前進 3228，100 Hz）。carrier_changes=556；errors／dropped 0。**第 13 筆 PASS**，累計 13。
+
+### 第 14 筆（udp_pkt）
+- 輸出 value=1024（0x400），wire=PASS。pcap 請求 19:40:03.180542 → 回覆 .180771，payload 00040000；UDP 累計 14／14；沒有新 ARP。
+- UART 19:40:03.184：Address:B000000C Value:1024；B4LWE ok n=14 v=00000400 tick=90345；B41 IOC tx=14 rx=14 tick=90345。
+- tick 87662 → 90345（約 26.8 s 前進 2683，100 Hz）。carrier_changes=556；errors／dropped 0。**第 14 筆 PASS**，累計 14。
+
+### 第 15 筆（rfdc_adc2_state，B00DC00C）
+- 輸出 value=15（0xF），wire=PASS；低四位＝0xF，判定通過（工具不檢查，由 Claude 判定）。pcap 請求 19:40:26.543732 → 回覆 .543942，payload 0f000000；UDP 累計 15／15；19:40:31.916 ARP 確認探測與回覆（同前）。
+- UART 19:40:26.560：Address:B00DC00C Value:15；B4LWE ok n=15 v=0000000f tick=92681；B41 IOC tx=15 rx=15 tick=92681。
+- tick 90345 → 92681（約 23.4 s 前進 2336，100 Hz）。carrier_changes=556；errors／dropped 0。**第 15 筆 PASS**，累計 15。
+
+### 第 16 筆（rfdc_adc2_status，B00DC228）
+- 輸出 value=4250735（0x0040DC6F），wire=PASS；bit3=1，判定通過（工具不檢查，由 Claude 判定）。pcap 請求 19:40:52.364657 → 回覆 .364799，payload 6fdc4000；UDP 累計 16／16；沒有新 ARP。
+- UART 19:40:52.383：Address:B00DC228 Value:4250735；B4LWE ok n=16 v=0040dc6f tick=95263；B41 IOC tx=16 rx=16 tick=95263。
+- tick 92681 → 95263（約 25.8 s 前進 2582，100 Hz）。carrier_changes=556；errors／dropped 0。**第 16 筆 PASS**，累計 16。
+- **B5a（11～16）全部 PASS**；依授權接著進行 B5b。
+
+### 第 17 筆（rfdc_dac0_state，B00C400C，只記原值）
+- 輸出 value=14（0xE），wire=PASS。低四位＝0xE（≠15），與操作者預期一致。pcap 請求 19:41:26.438051 → 回覆 .438248，payload 0e000000；UDP 累計 17／17；19:41:31.820 ARP 確認探測與回覆（同前）。
+- UART 19:41:26.445：Address:B00C400C Value:14；B4LWE ok n=17 v=0000000e tick=98671；B41 IOC tx=17 rx=17 tick=98671。
+- tick 95263 → 98671（約 34.1 s 前進 3408，100 Hz）。carrier_changes=556；errors／dropped 0。**第 17 筆 PASS**（回覆成功），累計 17。
+- 判讀（Claude，依 PG269 的 RFdc 啟動狀態編號，未在本 repo 文件中查到對照）：state 14 是「等待 AXI4-Stream reset 解除」，15 是完成。對照冷開機 UART「error while resetting tile (DAC) 1 / DAC deferred (owner gate)」，與 C6 owner gate 擋住 DAC0 的 stream reset（B3 不武裝、owner_permit 不成立）一致。這只是單次讀值，不能證明 owner gate 是唯一原因。
+
+### 第 18 筆（rfdc_dac0_status，B00C4228，只記原值）
+- 輸出 value=12647503（0x00C0FC4F），wire=PASS。原值記錄，不判讀各位元意義。pcap 請求 19:42:04.573606 → 回覆 .573785，payload 4ffcc000；UDP 累計 18／18；19:42:09.708 ARP 確認探測與回覆（同前）。
+- UART 19:42:04.587：Address:B00C4228 Value:12647503；B4LWE ok n=18 v=00c0fc4f tick=102484；B41 IOC tx=18 rx=18 tick=102484。
+- tick 98671 → 102484（約 38.1 s 前進 3813，100 Hz）。carrier_changes=556；errors／dropped 0。**第 18 筆 PASS**（回覆成功），累計 18。
+
+## §3 總結（19:42:17）
+- 18/18 PASS：B3 1、B4 2–10、B5a 11–16、B5b 17–18。沒有 timeout、錯值、重送、重複封包或來源錯誤；每筆都只有一個 22 B 請求、一個 4 B 回覆（.128:10000 → .1:10000）。
+- 四方相符：每筆 result.json、UART Address/Value、B4LWE v、pcap 小端 payload 一致。LWE n 與 IOC tx/rx 從 1 逐筆加到 18，沒有跳號。
+- tick：command task start 186 → 第 18 筆 102484，各間隔皆約 100 Hz，嚴格遞增。
+- 讀值：PFS1 ID 0x31534650、version 0x10000、status／faults／nonce lo/hi／masks 0、words 14、startup 0x53470101；udp ip/gw/ifg/pkt＝c0a80580／c0a805ff／512／1024；ADC2 state 0xF、status 0x0040DC6F（bit3=1）；DAC0 state 0xE、status 0x00C0FC4F。
+- UART 自 task start 後只有 54 行 Address／B4LWE／IOC，沒有任何錯誤或其他訊息；uart.tsv 共 95 行文字。
+- pcap 共 58 封包：36 UDP＋22 ARP（第 1 筆前的廣播 ARP 與回覆，加 10 組 Host 單播確認探測與回覆）。沒有其他來源；學弟的 41900→.128:6002 socket 全程沒有送出封包。
+- enp2s0：carrier_changes 556 全程不變；RX 51,337,646、TX 51,408,362，errors／dropped 0。
+- 範圍：只涵蓋這次冷開機、這組 18 筆控制讀取。沒有做 RX、TX、wd-arm、寫 CSR，也沒有讀 0xB0030204。K4 的實板項目中，IRQ level（121/122 cfg=1 實際觸發 IOC）、DMA／cache 一致性（18 筆收發內容正確）、tick 推進三項已有這次的實板觀察；C17 與阻塞 MMIO 沒有被觸發，仍為 UNKNOWN。
+- 停在 §4 前。logger、tcpdump 仍在執行，板子仍上電；收尾與還原需要操作者授權。
+
+## RX8（B61）唯讀評估（19:43–19:47，未送任何封包）
+- 操作者要求：§4 暫停，板子／logger／tcpdump 維持原狀；評估本次開機能否做一次 RX8（split 5、65536 B，kit B61）。RX 不在兩份獨立審查與 B4.1 kit 的範圍內（Codex REVIEW §4、kit §2 都寫禁止 RF RX）；若執行，屬操作者決定的範圍外延伸。
+- 命令流程（kit probe.capture，B4.1 rx_driver.c）：pre health 讀 status／faults／startup（3 筆 LWE 回覆）→ enableRX 1（只設 GPIO，不回覆，probe reply=False）→ changeRXsplit 5（設 AXIS switch，不回覆）→ triggerRX 65536 0 0 0 1（寫 packetizer=0、stream_manager 0／+0xC=8192，經 LWE 回 ACK=16，之後才寫 stream_manager bit31 開始）→ 收 8×8192 B 到 192.168.5.1:10001（2 s 內）→ post health 3 筆。LWE n 預期 19–21 pre、22 ACK、23–25 post。
+- 不回覆的命令不會打亂 LWE：sealed_lwe 的 accepted／serialized 接 legacy 回覆 egress 的封包計數（helix_network_rxr_control_mount.v:272-289），ticket 由韌體自己單調遞增（net1_lwe.c:47,159,192），與請求數無關；PBM1 一般命令不需軟體動作（C12）。
+- 資料目的地：XSim rx8 顯示 bind 後 readReg 被接受即學到 host IP，RF 送到 192.168.5.1:10001（README:28-31）。本次 18 筆 readReg 都已被接受，rx8stall 前提不成立。板子的 legacy RF egress 可能先對 192.168.5.1 發 ARP。probe 會自己 bind 192.168.5.1:10001；19:46:50 UDP 10000–10002 空閒，rmem_default 128 MB。主機防火牆未查（需 sudo）。
+- stream_manager_sid1 的 AXI 寫回應固定 OKAY（stream_manager_status_axi.v:333），寫入不會造成 abort；packetizer_sid1 原始碼未在 board/ip_repo 找到，寫入語意仍 UNKNOWN。
+- UNKNOWN 與最壞情況：packetizer／stream_manager legacy 寫入語意、sid1_udp_aggregate 的 adc_issue_fault（→ side_faults，可能進 udp_causes）、第 7 列 CDC（觸發毛刺可能多一次 start，屬資料面）、上游 s02_fabric_ready。最壞情況是 fence trip → run_udp_resetn 永久拉低 → 控制路徑失聯，或 0 bytes timeout；兩者都只需冷開機。DAC0 停在 state 14（AXIS reset 未解除）且不送 TX 命令，RX 不會讓板子發射。不會改變 ADC 輸入，ADC 端接的訊號由操作者負責。
+- 結論：可以做一次，但屬於審查範圍外，結果只記錄不升格。
+
+### B61 授權（操作者，19:5x）
+- ADC 輸入：只接衰減器，沒有訊號源。
+- 授權 B61 RX8（split 5、65536 B），只執行一次，不重送。
+- 實際映像是 B4.1（BOOT 97083f926d833b6ddb7a535c61ee08c5ebc212f0e72654033b8d5da7a0b41f71，卡上 O_DIRECT 讀回已核對）；指令中的 `--image B` 只是 kit probe 的參數別名，不代表 11/30 的 BOOT-B 映像。
+- 此次屬兩份獨立審查與 B4.1 kit 的範圍外，由操作者決定；結果只記錄、不升格。
+- 指令（終端 3）：`K="$PWD/results/lab_readiness_20261129_001/kit"`；`"$PY" -IB "$K/probe.py" --session "$L" --step B61 --image B --live rx --split 5`
+- 執行前基準：link_pre_B61.txt（carrier_changes 556，pcap 58 封包，uart.tsv 96 行，UDP 10000–10002 空閒）。
+
+### B61 結果（19:50:14–19:50:16，執行一次；範圍外，只記錄、不升格）
+- probe verdict **FAIL**：ack=16，received_bytes=0，datagrams=0，error TimeoutError（2 s data timeout）。raw.bin 0 bytes（sha256 e3b0c442…，空檔）。receipt：B61/capture/receipt.json（sha256 36279518…），事件：B61/wire.jsonl。
+- pre：status 0、faults 0、startup 0x53470101；post：同值。控制面在 RX 前後都健康，沒有 fence trip。
+- 命令序：19:50:14.536500 enableRX（14 B）、.536529 changeRXsplit（19 B），兩者不回覆；.586791 triggerRX（27 B）→ .587012 回 4 B，payload 10000000（ACK=16）。
+- UART：pre 三筆 LWE n=19–21；enableRX、changeRXsplit 各一行「B41 IOC tx=21 rx=22／rx=23」（只有 S2MM，沒有回覆，符合預期）；triggerRX「B4LWE ok n=22 v=00000010 tick=151485」「IOC tx=22 rx=24」；post 三筆 n=23–25、IOC tx=25 rx=27。沒有錯誤、DMA error 或例外。
+- pcap（58 → 76 封包）：只有 9 個 Host 請求、7 個板子 4 B 回覆，以及 19:50:19.69 Host 的 ARP 確認探測與回覆。板子（src 02:00:00:00:00:00）除了 10000 埠的回覆與 ARP reply 外，沒有送出任何封包：沒有 10001 資料，也沒有對 192.168.5.1 的 ARP。enp2s0 RX +8（7 回覆＋1 ARP reply），errors／dropped 0，carrier_changes 556 不變。
+- 判讀：RF 資料沒有離開板子的 MAC，資料面在 PL 上游停住；控制面與 fence 都沒有受影響。依 kit，split 5 必須 ACK=16 且 65536 bytes，所以判 FAIL（只有 split 4 才允許 ACK 正確、0 bytes、post 乾淨記 UNKNOWN）。停在哪一級（ADC → packetizer_sid1 → legacy_s02_adc_cdc → legacy_s02_path → sid1_udp_aggregate → three_stream_mac_owner）：UNKNOWN，這次沒有可區分的觀測。候選包括 s02_fabric_ready、RX soft reset 狀態、stream_manager_sid1／packetizer_sid1 的 legacy 寫入語意（HW_SW_CONTRACT 第 3 節的 UNKNOWN）。
+- 依授權只執行一次，不重送。triggerRX 之後 stream_manager 停在已寫 bit31 的狀態，之後是否會延遲送出資料：UNKNOWN，§4 前再看一次 pcap。
+- 執行後：link_post_B61.txt（pcap 76 封包，uart.tsv 118 行）。
+- 19:55:50 再看：pcap 仍 76、UART 沒有新行、carrier_changes 556；triggerRX 後約 5.5 分鐘內沒有延遲送出的資料。
+
+## B61 後唯讀定位：離線查詢（19:52–19:56，未送封包）
+- 操作者要求：§4 暫停，先離線找出讀取沒有副作用、未知位移也不鎖 fault 的狀態暫存器，列 ≤10 筆清單，等授權才讀。
+- 工具限制：kit protocol.py 的 readReg 只接受 REG 白名單位址，b41_read.py 只有固定 18 筆，兩者都不能讀新位址，也不得修改 kit。已另寫單筆讀取工具 diag_tool/b41_diag_read.py（sha256 7437fc37…），固定 6 個位址、一次一筆、2 s timeout、不重送、前一筆須 PASS；命令位元組與 kit encode 相同（dry-run 比對 read_01 的 raw 一致）。工具屬範圍外，由操作者決定是否使用。
+- 推論（不需讀取）：B4.1 的 cmdParse 失敗會讓命令 task 退出；B61 的 post 三筆讀取都有回覆，所以 enableRX、changeRXsplit（含 AXIS switch 設定）、triggerRX 都回傳 SUCCESS。
+- 可讀且有依據：
+  - stream_manager_sid1（0xB000A000，HPM1）：stream_manager_status_axi.v 的讀取一律回 OKAY（:398,406），讀取只把暫存器值放上 rdata（:419-450），沒有 pop 或清除；0x1C 的 read_value 是依 view_select 的組合邏輯（side_descriptor_completion_mailbox.sv:57-64）。triggerRX 已對同一 slave 寫入且 app 存活。
+    - +0x00 = {slv_reg0[31:16], control_i}；control_i[1] = RX fragmenter transfer_completed（packet_fragmentation_descriptor.v:131 設 1，reset 不清，屬黏住位準）。
+    - +0x04 mss_rx、+0x08 ifg_rx 是 legacy fragmenter 的 MSS／IFG（stream_manager_top_status.v:181、rx_owner:47-48）。B4.1 app 只寫 +0x00、+0x0C（RX）與 +0x18（TX），從未寫 +0x04／+0x08。
+    - +0x0C ts_rx = legacy words（triggerRX 寫 8192）。
+    - +0x1C 預設 view = {0x5349, 6'b0, fault[3:0], completion_pending, active, queued, phase[2:0]}。
+  - PS GPIO DATA_3（0xFF0A004C，LPD）：EMIO 0–31 的輸出值；HARD_RESET_RX = EMIO 1，ENABLE_RECV = EMIO 6（gpio_driver.h:16-25，GPIO_BANK_OFFSET 78）。
+- 排除：packetizer_sid1（PACKETIZER_AXI_LITE.vhd 只回讀寫入值，triggerRX 寫 0＝reset 值，無鑑別力）；sid1_udp_aggregate、legacy_s02_path（只有 AXIS，沒有 AXI-lite）；udp_stack（只有已讀過的 4 個設定暫存器，沒有計數器）；s02_fabric_ready（沒有可讀出口）；GPIO DATA_3_RO（EMIO 輸入，冷開機 PFS1C 顯示 d5ro=0 而 d5=0x80000000，不反映輸出）；AXIS switch（未從 RTL 證實讀取行為，且已由 task 存活推論設定成功）；HPM1 頁、LWE、NET1、PFS1 +0x204。
+- 新發現的候選原因（離線，待讀值確認）：sid1 版 legacy 路徑的 MSS／IFG 取自 +0x04／+0x08，B4.1（沿用原版 rx_driver）從未寫入，reset 後為 0。fragmenter 的 `mss_count >= mss-1` 在 mss=0 時會 wrap，行為 UNKNOWN，需 XSim 確認。
+
+### 診斷讀取授權（操作者）
+- 授權 6 筆診斷讀取，工具 diag_tool/b41_diag_read.py（sha256 7437fc37ce0c5ae4318204d5951499ddb8623b1e2b92eff049364ece192ba47b）。工具屬範圍外，由操作者決定；結果只記錄、不升格。
+- 規則：一次一筆；核對 JSON、UART、LWE n（從 26 起）、IOC（tx 從 26、rx 從 28 起）、pcap；前一筆通過才給下一筆；第一個異常即停，直接進 §4。
+- 核對工具：Claude 的唯讀腳本（scratchpad check_diag.py，不在 repo）。
+
+### 診斷第 1 筆（sm_ctrl_status，0xB000A000）
+- value=0x80000000，wire=PASS。Host send 19:58:44.990874，receive .991208，payload 00000080。
+- UART 19:58:45.006：Address:B000A000 Value:2147483648；B4LWE ok n=26 v=80000000 tick=202525；B41 IOC tx=26 rx=28。pcap req/rep 累計 28/26，沒有其他封包；carrier_changes 556。
+- 判讀：高 16 位 0x8000＝triggerRX 的 bit31 已寫入；control_i＝0，**bit1（RX transfer_completed）=0**：stream_manager 的 RX fragmenter 沒有完成這次 8192 words 的傳送（沒觸發、上游沒資料或下游頂住，三者此筆無法區分）。可排除「fragmenter 已送完、資料在下游遺失」這種情況。
+
+### 診斷第 2 筆（sm_mss_rx，0xB000A004）
+- value=0，wire=PASS。pcap 回覆 19:59:28.197595 payload 00000000；UART 19:59:28.204：Address:B000A004 Value:0；B4LWE ok n=27 v=00000000 tick=206846；IOC tx=27 rx=29。pcap req/rep 29/27，其他只有 Host ARP 確認；carrier_changes 556。
+- 判讀：legacy MSS＝0，與「app 從未寫 +0x04」一致，候選原因的前提成立；mss=0 時 fragmenter 的實際行為仍待 XSim。
+
+### 診斷第 3 筆（sm_ifg_rx，0xB000A008）
+- value=0，wire=PASS。pcap 回覆 20:00:16.111631 payload 00000000；UART 20:00:16.122：Address:B000A008 Value:0；B4LWE ok n=28 v=00000000 tick=211637；IOC tx=28 rx=30。pcap req/rep 30/28，其他只有 Host ARP 確認；carrier_changes 556。
+- 判讀：legacy IFG＝0，同樣從未寫入。
+
+### 診斷第 4 筆（sm_words_rx，0xB000A00C）
+- value=8192（0x2000），wire=PASS。pcap 回覆 20:00:53.225270 payload 00200000；UART 20:00:53.240：Address:B000A00C Value:8192；B4LWE ok n=29 v=00002000 tick=215349；IOC tx=29 rx=31。pcap req/rep 31/29，沒有其他封包；carrier_changes 556。
+- 判讀：triggerRX 寫入的長度已到位（65536/8＝8192 words）。
+
+### 診斷第 5 筆（sm_desc_status，0xB000A01C）
+- value=0x53490000，wire=PASS。pcap 回覆 20:01:22.191992 payload 00004953；UART 20:01:22.198：Address:B000A01C Value:1397293056；B4LWE ok n=30 v=53490000 tick=218245；IOC tx=30 rx=32。pcap req/rep 32/30，其他只有 Host ARP 確認；carrier_changes 556。
+- 判讀：mailbox 標記 0x5349 正確，fault=0、completion_pending=0、active=0、queued=0、phase=0。descriptor 路徑閒置，沒有占住 owner；這次讀值不支持「legacy 觸發被 descriptor 擋下」。（rx_owner 內的 suppress_legacy、descriptor_owned 本身不可讀。）
+
+### 診斷第 6 筆（gpio_data3，0xFF0A004C）
+- value=0x40，wire=PASS。pcap 回覆 20:01:49.930566 payload 40000000；UART 20:01:49.941：Address:FF0A004C Value:64；B4LWE ok n=31 v=00000040 tick=221019；IOC tx=31 rx=33。pcap req/rep 33/31，其他只有 Host ARP 確認；carrier_changes 556。
+- 判讀：EMIO 6（ENABLE_RECV）=1，EMIO 1（HARD_RESET_RX）=0，其他 EMIO 0–31 輸出皆 0（含 EMIO 31 watchdog ARM=0，與不武裝一致）。軟體端的 RX 致能與 soft reset 放開都已生效（這是 PS 輸出值，PL 端實際電位不可讀）。
+
+### 診斷小結（20:02）
+- 6/6 wire=PASS；LWE n 26→31、IOC tx 26→31／rx 28→33 連續；控制面與鏈路全程正常（carrier_changes 556）。
+- 已確認：triggerRX 的 bit31 與長度 8192 已寫入；ENABLE_RECV=1、HARD_RESET_RX=0；descriptor mailbox 閒置（無 fault／queued／active）；**RX fragmenter 沒有完成（control_i[1]=0）**；**legacy MSS＝0、IFG＝0（從未寫入）**。
+- 離線補充：packet_fragmentation_descriptor.v:135-143，mss 是 32 位元輸入；mss=0 時 `mss-1`、`mss-2` 會 wrap 成接近 2^32，MSS 切段永遠不成立，tlast 只在整個 8192 words 結尾才拉高，等於嘗試送出一個約 64 KB 的單一 frame。下游 sid1_commit_axis_fifo 預設 DEPTH=4096（實際實例參數未查），若為整包暫存再放行，可能頂住 fragmenter，與 bit1=0 相容。**這是待 XSim 驗證的假設，不是結論**；上游沒有資料（ADC→packetizer→CDC、rx_arst_in、s02_fabric_ready）仍未排除。
+- 下一步建議（離線）：XSim 用 stream_manager_sid1 → legacy_s02 → sid1_udp_aggregate，比較 mss/ifg＝0 與非 0（例如 1024 words／原版 IFG）時 fragmenter 是否完成、是否有 8×8192 B 輸出；同時確認原版 HELIX（P3）stream_manager 的 +0x04／+0x08 是否本來就不用。
+- 停在 §4 前，等操作者授權。
+
+## §4 停止與還原（操作者授權全部步驟，含 restore 與 sudo umount；照順序逐步執行）
+- 收工文件與 commit 白名單須先給操作者確認，再 commit。
+- 操作者 Ctrl-C 停 logger 與 tcpdump。tcpdump：96 packets captured、96 received by filter、0 dropped by kernel（capture 沒有掉包）。
+- 20:04:52 確認兩個程序都已結束。uart.tsv 136 行（135 行文字，最後一行 20:01:49.941 B41 IOC tx=31 rx=33），sha256 69ccde02…；control.pcap 96 封包，sha256 b659bdbf…。
+- link_after.txt：carrier=1、carrier_changes=556（全程不變）；RX 51,337,664、TX 51,408,429，errors／dropped 0；neigh .128 STALE；UDP 10000–10002 空閒。
+- 下一步：操作者斷電。
+- 操作者已斷電（enp2s0 carrier=0），SD 取出插入讀卡機。20:05:46 kernel 列舉 sda／sda1；20:06:14 核對 sda1 vfat UUID 15FA-1B2F LABEL HELIX_DIREC 59.6G RM=1，未掛載，/mnt/sd 空。與上電前同一張卡。
+- 20:06:54 操作者 `sudo mount -t vfat -o uid=1000,gid=1000 /dev/sda1 /mnt/sd`；findmnt：/dev/sda1 vfat 15FA-1B2F rw，lab609 可寫。kernel 同時記錄「FAT-fs (sda1): Volume was not properly unmounted」。
+  對照：19:11 Host 以 sudo umount 正常卸載後，這張卡只經過板子這次開機（B4.1 app 印出 SD Driver initialized successfully）與斷電，就又出現 dirty 訊息。這支持操作者「板上 app 掛載 SD、斷電前不卸載而留下旗標」的判讀；確切是哪一層寫入旗標仍未查證。
+- `"$PY" -IB runbooks/lab_nov30/b41_card.py restore "$M" "$SD_UUID" "$L" && sudo umount "$M"`：「restore: verified 12 files, BOOT 867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28」，sudo umount 成功；findmnt /mnt/sd rc=1。
+- 20:08:19 核對 restore.json：readback＝867e2b05…；12 檔對 nov30 SD_BEFORE.sha256 12/12 相符、檔案集合相同。kernel 自 20:06 起除 dirty 訊息外沒有 FAT／I/O 錯誤。
+- 注意：restore 的讀回與 put 相同，是在同一次掛載中讀取，可能來自 page cache；這次沒有做 O_DIRECT 讀回（kit §4 沒有要求）。
+- **原卡已還原並卸載。** 交接：卡片仍在讀卡機，由操作者處理。

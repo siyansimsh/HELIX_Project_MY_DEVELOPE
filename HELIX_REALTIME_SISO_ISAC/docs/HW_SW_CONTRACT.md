@@ -270,3 +270,16 @@ B4／A1 整合 NET1／LWE 時必須先決定以下其中一種做法：
 已封存原 app ELF `75bc63fc1965874aa740148d979590cd50e8f08ba7aa13c81b4c556ab75e721b` 中，recv_buf 指標值為 0x10000，落在 XRFdc_CustomStartUp 的指令區；tx_buf 由 BSS 起值 0 指向 _vector_table。兩個指標自身分別存於 0x5dca0／0x6cea0。原版與 B4 都有這項潛伏缺陷；先前交易是否實際改寫及後果須依各次實驗判讀。[原 ELF 證據](../results/codex_b4_review_002/independent/legacy_75bc.json) · [B4 部署撤回原因](../results/codex_b4_review_001/REVIEW.md)
 
 B4.1 app a8644781 的 DMA 緩衝區在 HP0 可達低位 DDR，64-byte 獨占對齊，RX 掛出前清理、IOC 後失效化，MM2S 送出前清理。共用 FreeRTOS GIC，121／122 是 level-high；命令 task 只在 DMA／IRQ 與 NET1／LWE 初始化成功後啟動。掛起的 RX 保留同一個緩衝區，terminal error 停止解析；每筆回覆等待 MM2S、LWE 完成及 retire。B4.1 的 ATB 在第一次有效 NET1 identity 之後、NET1 commit 之前啟用。A1 的順序另見上節。實板需逐筆核對 Address/Value、LWE ticket、雙向 IRQ 計數、tick 及 Host 封包。[map](../results/b41_codex_build_001/Release/HELIX_freertos_directrf.map) · [QEMU 交錯測試](../results/b41_codex_build_001/irq_model/attempt_001/RECEIPT.json) · [操作清單](LAB_B41_KIT_SUPPLEMENT.md)
+
+### 2026-12-01 B4.1 實板結果（只追加；上文不改）
+
+來源：[LAB_20261201_B41_SUMMARY.md](LAB_20261201_B41_SUMMARY.md)，原始證據在 `results/b41_physical_UbKjA2C5/`。
+
+- **C9／C11／C15**：實板通過。NET1 bound 3/0/7f、LWE bound 21/0。18 筆控制讀取的 LWE n 與 IOC tx/rx 連續，回覆值四方一致。121／122 cfg=1（level）、68 en=1，tick 100 Hz。
+- **C6**：DAC0 state 讀值 14（0xE）、status 0x00C0FC4F。依 PG269 的狀態編號（未在 repo 內查證），14 是等待 AXI4-Stream reset 解除。與 owner gate 擋住 DAC0 `s0_axis_aresetn`（不武裝、owner_permit 不成立）一致；單次讀值，不排除其他原因。
+- **C17／C8**：本次 link 全程沒有掉線（carrier_changes 不變），沒有觸發 C17；阻塞 MMIO 也沒有出現。兩者仍為 UNKNOWN。
+- **第 3 節 RX8 legacy 路徑**（範圍外，操作者決定，只記錄不升格）：
+  - **結果**：NET1 已 bind，Host 命令已被接受，kit B61（split 5、65536 B）的 triggerRX 回 ACK=16，但 0 bytes。板子沒有送出任何資料 frame，也沒有對 Host 發 ARP。pre／post 的 PFS1 status／faults 為 0、startup 0x53470101，fence 沒有 trip。
+  - **診斷讀取**：stream_manager_sid1 0xB000A000＝0x80000000，表示 bit31 已寫，但 RX fragmenter 的 transfer_completed=0。+0x04（legacy MSS）＝0、+0x08（legacy IFG）＝0、+0x0C＝8192；+0x1C mailbox 閒置（0x53490000）。PS GPIO DATA_3＝0x40，即 ENABLE_RECV=1、HARD_RESET_RX=0。
+  - **新的候選缺口（待 XSim）**：sid1 版 legacy fragmenter 的 MSS／IFG 取自 stream_manager +0x04／+0x08（`stream_manager_top_status.v:181`、`stream_manager_rx_owner.sv:47-48`）。B4.1 沿用原版 `rx_driver.c`，只寫 +0x00 與 +0x0C，從未寫這兩個暫存器。mss=0 時 `packet_fragmentation_descriptor.v:135-143` 的 MSS 切段不成立，只在整個 transfer 結尾才拉 tlast。這是否就是 fragmenter 沒有完成的原因（例如下游 commit FIFO 頂住），以及上游是否有資料，都待 XSim 確認。
+  - **packetizer／stream_manager 寫入**：本次寫入沒有造成 abort、fault 或 fence trip。stream_manager_sid1 的 AXI 回應固定為 OKAY，讀取沒有副作用（`stream_manager_status_axi.v`）。
