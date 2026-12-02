@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Reproduce the 12/02 conducted S4 diagnostic maps from saved IQ and RF ticks."""
+import argparse
+from pathlib import Path
+import re
+import sys
+
+import numpy as np
+from matplotlib.figure import Figure
+
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.sensing import p3p_replay as p3
+from helix_isac.storage import atomic_json, checked, descriptor, load, sha256
+
+LABEL = 'CONDUCTED_STATIC | REPLAY'
+STEP = 123776
+DT = STEP / p3.HZ
+PRF = 1 / DT
+DENSE = 65536  # spectral interpolation for sidelobes only
+ROOT = project/'results/p3_lab_20261202_P3PD_001'
+ARCHIVE = project/'results/p3pd_partial_evidence_001/ARCHIVED_S4.json'
+S3 = project/'results/p3_lab_20261202_P3P_001/S3_window_check.json'
+
+
+def read_inputs():
+    archive = load(ARCHIVE)
+    for path, digest in archive['inputs'].items():
+        if sha256(project/path) != digest:
+            raise ValueError(f'archived input changed: {path}')
+    config = ROOT/'S4/P3_SESSION_CONFIG.json'
+    native = ROOT/'S4/p3_run/P3_SESSION_RECEIPT.json'
+    cfg, receipt = load(config), load(native)
+    if (sha256(config) != receipt['config_sha256'] or cfg['mode'] != 'PHYSICAL_CONDUCTED'
+            or cfg['replay_copies'] != 16 or len(cfg['input']['waveforms']) != 1):
+        raise ValueError('wrong session or replay budget')
+    tx = checked(cfg['input']['waveforms'][0], size=97440)
+    if sha256(tx) != p3.TX_101:
+        raise ValueError('TX mismatch')
+    k, mat = p3.pilots()
+    x = p3.transmit_pilots(tx, k, mat)
+    weights = np.hanning(p3.NSC)[k]
+    records = archive['ordered_records']
+    stamps = (ROOT/'S4_ts_fifo_pop.tsv').read_text().splitlines()
+    if len(records) != 14 or len(stamps) != 14:
+        raise ValueError('unexpected packet/stamp count')
+    first_tick = records[0]['tick']
+    rows, profiles = [], []
+    for i, (row, line) in enumerate(zip(records, stamps)):
+        match = re.fullmatch(r'(\d+)\s+seq (\d+)\s+tick (\d+)\s+delta (\d+)\s+lost (\d+)', line)
+        if not match:
+            raise ValueError('unrecognized timestamp row')
+        ordinal, seq, tick, delta, lost = map(int, match.groups())
+        slot, remainder = divmod(tick-first_tick, STEP)
+        raw = ROOT/'S4/p3_run/engine/raw'/f'Packet_{i}.bin'
+        if (ordinal != i or seq != i+1 or lost or remainder or (project/row['file']) != raw
+                or [seq, tick, delta, lost, slot+1] != [row[key] for key in
+                    ('seq','tick','delta','lost','slot_relative_to_first_1based')]
+                or delta != (0 if i == 0 else tick-rows[-1]['tick'])
+                or raw.stat().st_size != 97440 or sha256(raw) != row['sha256']):
+            raise ValueError(f'raw or timestamp identity mismatch at ordinal {i}')
+        cfr = p3.grid(raw, 1024)[k, 2] / x
+        sparse = np.zeros(p3.NSC, complex)
+        sparse[k] = weights*cfr
+        profiles.append(np.fft.ifft(sparse)*p3.NSC/weights.sum())
+        rows.append(dict(packet=i, slot=slot+1, seq=seq, tick=tick, lost=lost, raw=descriptor(raw)))
+    if [r['slot'] for r in rows] != [1,2,3,4,5,6,7,8,9,11,13,14,15,16]:
+        raise ValueError('unexpected S4 RF aperture')
+    inputs = dict(tx=descriptor(tx), config=descriptor(config), native=descriptor(native),
+                  archived_packet_comparison=descriptor(ARCHIVE), verified_archive_inputs=archive['inputs'],
+                  stamps=descriptor(ROOT/'S4_ts_fifo_pop.tsv'), s3_reference=descriptor(S3),
+                  dmrs=load(p3.HISTORY)['dmrs_cfr']['product'], windows=rows)
+    return inputs, np.array(profiles)
+
+
+def doppler_cut(values, weights, peak_hz):
+    freq = np.fft.fftshift(np.fft.fftfreq(DENSE, DT))
+    amplitude = abs(np.fft.fftshift(np.fft.fft(weights*values, n=DENSE)))
+    distance = abs((freq-peak_hz + PRF/2) % PRF - PRF/2)
+    # First null of the intact symmetric Hann; same guard for both 16-slot masks.
+    guard = 2*PRF/(len(weights)-1)
+    peak = amplitude[distance < guard].max()
+    side = amplitude[distance >= guard].max()
+    return freq, 20*np.log10(np.maximum(amplitude/peak, 1e-15)), float(20*np.log10(peak/side))
+
+
+def render(path, rd_db, freq, dense_freq, cut, ideal, peak_bin, peak_hz, ref, name):
+    fig = Figure(figsize=(11.8, 7.8), layout='constrained')
+    layout = fig.add_gridspec(2, 2, height_ratios=[1.4, 1], width_ratios=[1, 1.35])
+    overview, zoom = fig.add_subplot(layout[0, 0]), fig.add_subplot(layout[0, 1])
+    ax = fig.add_subplot(layout[1, :])
+    df = freq[1]-freq[0]
+    f_edges = np.r_[freq-df/2, freq[-1]+df/2]
+    # Max pool for display so single-bin comb replicas survive rasterization.
+    pooled = rd_db.reshape(len(freq), -1, 6).max(axis=2)
+    overview.pcolormesh(np.arange(0, p3.NSC+1, 6)-0.5, f_edges, pooled, cmap='viridis', vmin=-50, vmax=0)
+    image = zoom.pcolormesh(np.arange(33)-0.5, f_edges, rd_db[:, :32], cmap='viridis', vmin=-50, vmax=0)
+    overview.set(title='Full delay axis  |  max per 6 bins', xlabel='Range bin (uncalibrated)', ylabel='Doppler (Hz)')
+    zoom.set(title='First 32 range bins', xlabel='Range bin (uncalibrated)')
+    zoom.plot(peak_bin, peak_hz, 'o', fillstyle='none', markeredgecolor='white', markersize=10, label=f'S4 peak · bin {peak_bin}')
+    zoom.plot(ref, 0, '+', color='#ffae53', markersize=10, label=f'S3 reference · bin {ref}')
+    zoom.legend(loc='upper right', fontsize=9, framealpha=0.92)
+    fig.colorbar(image, ax=[overview, zoom], label='dB relative to this map peak', shrink=0.86)
+    ax.plot(dense_freq, cut, color='#173e76', label=f'Measured Doppler cut at bin {peak_bin}')
+    ax.plot(dense_freq, ideal, '--', color='#a84b18', label='Constant phasor through same slot mask')
+    guard = 2*PRF/(len(freq)-1)
+    ax.axvspan(-guard, guard, alpha=0.07, color='black', label='Main lobe excluded from sidelobe search')
+    ax.set(xlim=(-PRF/2, PRF/2), ylim=(-60, 2), xlabel='Doppler (Hz)', ylabel='Normalized amplitude (dB)')
+    ax.grid(alpha=0.2)
+    ax.legend(loc='lower center', ncol=3, fontsize=9)
+    fig.suptitle(f'{LABEL}    /    {name}', fontsize=16)
+    fig.savefig(path, dpi=150)
+
+
+def process(profiles, slots, ref, out, stem, title):
+    n = len(slots)
+    weights = np.hanning(n)
+    series = np.zeros((n, p3.NSC), complex)
+    series[slots] = profiles
+    transformed = np.fft.fftshift(np.fft.fft(series*weights[:, None], axis=0), axes=0)/weights.sum()
+    freq = np.fft.fftshift(np.fft.fftfreq(n, DT))
+    amplitude = abs(transformed)
+    di, ri = map(int, np.unravel_index(amplitude.argmax(), amplitude.shape))
+    peak_hz = float(freq[di])
+    rd_db = 20*np.log10(np.maximum(amplitude/amplitude[di,ri], 1e-15))
+    # 2D native-bin competitor: exclude the rectangular Hann main lobe in both dimensions.
+    dr = abs(np.arange(p3.NSC)-ri)
+    dr = np.minimum(dr, p3.NSC-dr)
+    df = abs((freq-peak_hz+PRF/2) % PRF-PRF/2)
+    outside = (dr[None, :] > 2) | (df[:, None] >= 2*PRF/(n-1))
+    sd, sr = map(int, np.unravel_index(np.where(outside, amplitude, -1).argmax(), amplitude.shape))
+    freq_dense, cut, pslr = doppler_cut(series[:, ri], weights, peak_hz)
+    _, ideal, mask_pslr = doppler_cut(slots.astype(float), weights, 0)
+    _, _, full_pslr = doppler_cut(np.ones(n), weights, 0)
+    png = out/(stem+'.png')
+    render(png, rd_db, freq, freq_dense, cut, ideal, ri, peak_hz, ref, title)
+    return dict(label=LABEL, slots=n, observed_slots_1based=(np.flatnonzero(slots)+1).tolist(),
+                doppler_bin_hz=PRF/n, rf_span_s=(n-1)*DT, peak_range_bin=ri, peak_doppler_hz=peak_hz,
+                peak_delay_ns=ri/(p3.NSC*p3.SCS)*1e9, peak_amplitude=float(amplitude[di,ri]),
+                per_grid_peak_bins=np.argmax(abs(profiles),axis=1).tolist(),
+                doppler_pslr_db=pslr, native_2d_pslr_db=float(-rd_db[sd,sr]),
+                native_2d_sidelobe=dict(range_bin=sr,doppler_hz=float(freq[sd])),
+                ideal_mask_doppler_pslr_db=mask_pslr, ideal_full_doppler_pslr_db=full_pslr,
+                ideal_mask_sidelobe_rise_db=full_pslr-mask_pslr,
+                peak_phase_span_rad=float(np.ptp(np.unwrap(np.angle(profiles[:,ri])))),
+                s3_reference_bin=ref, s3_reference_dc_dbc=float(rd_db[n//2,ref]),
+                s3_reference_phase_span_rad=float(np.ptp(np.unwrap(np.angle(profiles[:,ref])))),
+                png=dict(file=png.name,size_bytes=png.stat().st_size,sha256=sha256(png)))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True)
+    out = parser.parse_args().output.resolve()
+    inputs, profiles = read_inputs()
+    ref = load(S3)['reference_bin_for_S4']
+    slots = np.zeros(16, bool)
+    slots[[r['slot']-1 for r in inputs['windows']]] = True
+    out.mkdir(parents=True, exist_ok=False)
+    full = process(profiles, slots, ref, out, 's4_16slots', '14 measured / 16 slots · zeros at 10 and 12')
+    prefix = process(profiles[:9], slots[:9], ref, out, 's4_first9', 'First 9 consecutive windows')
+    report = dict(label=LABEL, scope='OFFLINE_DIAGNOSTIC_MAP', inputs=inputs, source_status=load(Path(inputs['native']['path']))['status'],
+                  pairing='Packet ordinal to FIFO order as specified; IQ has no in-band sequence',
+                  phase_qualification='Unreviewed RF phase epoch; descriptive static spectrum only',
+                  s3_reference_phase_span_limit_rad=0.35,
+                  tick_hz=p3.HZ, ticks_per_slot=STEP, prf_hz=PRF, range_bins=p3.NSC, range_bin_m_uncalibrated=p3.C/(2*p3.NSC*p3.SCS),
+                  method='Y/X on 580 actual DMRS pilots (symbol 2 zero-based), sparse 1740-bin Hann range IFFT; symmetric slow-time Hann then centered FFT. Clutter subtraction and phase correction off.',
+                  normalization='Range scaled by N/sum(pilot weights), Doppler by sum(full aperture Hann). Each map displayed in dB relative to its own native peak.',
+                  doppler_pslr='20 log10(main/strongest sidelobe) at measured peak range, dense 65536-point cut; main lobe within +/-2 PRF/(N-1) about peak native Doppler bin.',
+                  native_2d_pslr='Native FFT bins over all 1740 range bins; exclude main lobe within +/-2 range bins AND inside the Doppler guard. Includes pilot-comb replicas.',
+                  measured_16_vs_9_doppler_sidelobe_rise_db=prefix['doppler_pslr_db']-full['doppler_pslr_db'],
+                  mask_only_control='Same constant complex phasor and 16-slot Hann, with and without the two missing slots; actual signal in missing slots unknown.',
+                  products=dict(zero_filled=full, contiguous=prefix), generator=descriptor(Path(__file__)),
+                  pilot_source_module=descriptor(Path(p3.__file__)))
+    atomic_json(out/'RD.json',report)
+    print(f"{LABEL}: {full['peak_range_bin']=}, {full['peak_doppler_hz']=}, {out}")
+
+
+if __name__ == '__main__':
+    main()
