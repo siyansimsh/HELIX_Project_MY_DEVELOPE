@@ -1,0 +1,34 @@
+--- a/cmd_parser.c
++++ b/cmd_parser.c
+@@ -19,6 +19,7 @@
+ extern int changeRXsplit(convData_t* cmdArrgs);
+ extern int enableRX(convData_t* cmdArrgs);
+ extern void configUDPServer(convData_t* cmdArrgs);
++extern void drain(convData_t *args);
+ void initPlatform();
+ 
+ CMDSTRUCT cmdtab[] = {
+@@ -30,12 +31,14 @@
+ 	{"readReg","<address>", "l", *readReg},
+ 	{"setFreezeCal","<Type>", "i", *setFreezeCal},
+ 	{"triggerTX","<Type>", "u", *triggerTX},
++	{"drain","<copies>", "u", *drain},
+ 	{"triggerRX","<Type>", "uuuuu", *triggerRX},
+ 	{"loadSSB","<Type>", "u", *loadSSB},
+ 	{"changeTXsplit","<Type>", "u", *changeTXsplit},
+ 	{"changeRXsplit","<Type>", "u", *changeRXsplit},
+ 	{"enableRX","<Type>", "u", *enableRX},
+-	{"configUDPServer","<Type>", "uu", *configUDPServer}
++	{"configUDPServer","<Type>", "uu", *configUDPServer},
++	{0}
+ 
+ 
+ };
+@@ -70,7 +73,6 @@
+ int readReg(convData_t* cmdArrgs){
+ 	u64 address=cmdArrgs[0].l;
+ 	u32 value=Xil_In32(address);
+-	printf("Address:%x Value:%u\n",address,value);
+ 	sendUDPcmd(value);
+ 	return SUCCESS;
+ }

@@ -72,6 +72,9 @@ class P3BoardEmulator:
         self.lost_stamps = 0
         self.remaining_copies = 0
         self.burst = False
+        self.drain_count = 0
+        self.drain_sent = 0
+        self.drain_deadline = None
         self.rx_witness = {}
         self.armed = False; self.counters = [0, 0, 0, 0]  # commit, release, start, complete
         self.busy_until = None; self.rx_enabled = False; self.rx_queue = deque(); self.rx_pending = 0
@@ -161,6 +164,7 @@ class P3BoardEmulator:
             if a == 0xB000C010:
                 self.registers[0xB000C018] = v
             if a == 0xB0009020 and v & 1 and self.stamps:
+                self.event('STAMP_POP', completed_rx=len(self.rx_rows))
                 self.stamps.popleft()
             self.registers[a] = v
         elif command == 'readReg':
@@ -204,6 +208,18 @@ class P3BoardEmulator:
             self.reply(16)
             self.sm_control = 0x4000; self.tx_done_bit = 0  # firmware: ctrl=0, size, bit30 (edge clears bit0)
             self.tx_buffer = bytearray()
+        elif command == 'drain':
+            count = int(args[0])
+            if not 2 <= count <= 256 or self.tx_buffer is None or self.drain_deadline is not None:
+                raise ValueError('drain requires a prepared TX and a finite count')
+            self.drain_count, self.drain_sent = count, 0
+            self.rx_pending = count
+            self.drain_deadline = time.monotonic() + 0.025
+            self.event('DRAIN_READY', count=count)
+            if self.faults.get('no_first_rx_edge'):
+                self._finish_drain(timeout=True)
+            else:
+                self.reply(0xd4a00000 | count)
         elif command == 'triggerRX':
             if int(args[0]) != GRID:
                 raise ValueError('RX length is not one grid')
@@ -234,6 +250,8 @@ class P3BoardEmulator:
                                      rx_enabled_at_trigger=self.rx_enabled))
 
     def _tick(self):
+        if self.drain_deadline is not None and time.monotonic() >= self.drain_deadline:
+            self._finish_drain(timeout=True)
         if self.busy_until is not None and time.monotonic() >= self.busy_until[0]:
             due, payload = self.busy_until
             self.remaining_copies -= 1
@@ -275,3 +293,15 @@ class P3BoardEmulator:
                 self.sockets['data'].sendto(p, self.clients['data'])
             self.rx_done_bit = 1
             self.rx_rows.append(dict(tx_ordinal=ordinal, sha256=hashlib.sha256(raw).hexdigest(), datagrams=len(packets)))
+            if self.drain_deadline is not None:
+                self.drain_sent += 1
+                self.drain_deadline = time.monotonic() + 0.025
+                if self.drain_sent == self.drain_count:
+                    self._finish_drain(timeout=False)
+
+    def _finish_drain(self, *, timeout):
+        self.drain_deadline = None
+        self.rx_pending = 0
+        self.event('DRAIN_TERMINAL', sent=self.drain_sent, timeout=timeout)
+        count = self.faults.get('wrong_drain_count', self.drain_sent)
+        self.reply(0xd4d00000 | (int(timeout) << 16) | count)

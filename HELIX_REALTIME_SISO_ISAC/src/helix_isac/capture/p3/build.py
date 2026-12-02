@@ -80,7 +80,7 @@ def build(root: Path) -> dict:
     rows = []
     for name, image in releases.items():
         digest = image['sha256']
-        if name not in ('P31', 'P3P') or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
+        if name not in ('P31', 'P3P', 'P3PD') or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
             raise ValueError('invalid P3 image registry')
         rows.append('    if (name == "'+name+'" && sha == "'+digest+'") return true;')
     (root/'p3_boot_profiles.hpp').write_text(
@@ -97,7 +97,17 @@ def build(root: Path) -> dict:
     if base[i+1].rsplit('/', 1)[-1] != 'p3_application_adapter.cpp' or base[i+2] != '-o' or '-MMD' not in base:
         raise ValueError('11/11 compile command shape changed')
     flags = [x for x in base[1:i] if x not in ('-MMD', '-MF') and not x.endswith('.d')]
-    # Add two P3+ CSR writes to the pinned adapter; no data members or ABI change.
+    # Keep the pinned historical streamer header intact; add inline methods only to
+    # the generated adapter. Members, layout and the linked objects remain identical.
+    streamer = REPO/'include/streamer.h'
+    if sha256(streamer) != 'cb1e611cb06a9f4b1788de816823ade18d0586877ad35ff7e21c890e05de7ca1':
+        raise ValueError('P3 streamer header identity changed')
+    streamer_header = root/'streamer.h'
+    marker = '        /** @brief Sets the exact expected UDP fragment size'
+    original = streamer.read_text()
+    if original.count(marker) != 1:
+        raise ValueError('P3 streamer adapter entry changed')
+    streamer_header.write_text(original.replace(marker, (HERE/'drain_streamer.inc').read_text()+'\n'+marker))
     header = root/'p3p_radio_control.h'
     anchor = '        void p3_write_arm(uint32_t value)'
     adapter = RADIO_CONTROL_P3.read_text()
@@ -122,6 +132,8 @@ def build(root: Path) -> dict:
     ok = all(s['returncode'] == 0 for s in steps) and len(steps) == 3
     receipt = dict(schema='HELIX_P3_CONTINUOUS_BUILD_V1', status='PASS' if ok else 'FAIL', steps=steps,
                    adapter_compile_reference=descriptor(ADAPTER_COMPILE), radio_control_p3=descriptor(RADIO_CONTROL_P3),
+                   drain_abi=1, drain_source=descriptor(HERE/'drain.hpp'), streamer=descriptor(streamer),
+                   drain_adapter=descriptor(HERE/'drain_streamer.inc'), streamer_candidate=descriptor(streamer_header),
                    burst_abi=1, burst_guard=descriptor(HERE/'burst_guard.inc'), burst_source=descriptor(HERE/'burst.hpp'), adapter_candidate=descriptor(header), main=descriptor(main), shim_source=descriptor(shim), boot_registry=descriptor(profiles), boot_header=descriptor(root/'p3_boot_profiles.hpp'),
                    guard_source=descriptor(GUARD_SOURCE), guard_candidate=descriptor(root/'p3_continuous_guard.hpp'),
                    linked_objects=[descriptor(p) for p in LINKED_OBJECTS],

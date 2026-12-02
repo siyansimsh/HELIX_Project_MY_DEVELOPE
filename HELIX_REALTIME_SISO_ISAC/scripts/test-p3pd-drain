@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Exercise the physical-path host binary with the localhost-only P3 emulator."""
+import argparse
+from pathlib import Path
+import sys
+
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.capture.p3.session import grid_records, run_offline, write_config
+from helix_isac.storage import atomic_json, descriptor
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--root', type=Path, required=True)
+parser.add_argument('--build', type=Path, required=True)
+args = parser.parse_args()
+root = args.root.resolve()
+if not root.is_relative_to(project/'results'):
+    raise ValueError('expected a fresh results directory')
+root.mkdir(parents=True, exist_ok=False)
+wave = descriptor(project/'results/p3_replay_test_003/inputs/frame101_Waveform_0.bin')
+assert wave['sha256'] == '1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2'
+cases = {}
+for name, faults, expected in [
+    ('sixteen', {}, None),
+    ('missing_grid', {'drop_grid_seq': 7}, 'RX_INCOMPLETE'),
+    ('missing_tail', {'drop_datagram_at_tx': 1}, 'RX_INCOMPLETE'),
+    ('wrong_count', {'wrong_drain_count': 15}, 'DRAIN_TERMINAL_STATUS'),
+    ('no_first_edge', {'no_first_rx_edge': True}, 'DRAIN_NOT_READY'),
+    ('lost_stamp', {'lose_stamp_seq': 7}, 'RX_STAMP_LOST'),
+]:
+    run = root/name
+    config = write_config(run, mode='OFFLINE_SHIM', run_id='P3PD_' + name.upper(),
+                          max_seconds=30, max_grids=16, waveforms=[wave],
+                          replay_copies=16, burst_drain=True)
+    out = run_offline(args.build, config, faults=faults)
+    r, model = out['receipt'], out['emulator']
+    assert model['error'] is None and not model['rx_enabled_after'], model
+    assert model['commands']['triggerTX'] == model['commands']['drain'] == 1
+    assert len(model['tx']) == (0 if name == 'no_first_edge' else 1)
+    assert model['commands'].get('triggerRX', 0) == int(r['trigger_rx_calls']) == 0
+    assert r['stats']['drain_status_valid'] == 'true' and not r['cleanup_error'], r
+    sent = int(r['stats']['drain_sent'])
+    expected_sent = {'missing_grid': 15, 'wrong_count': 15, 'no_first_edge': 0}.get(name, 16)
+    assert sent == expected_sent
+    assert (r['stats']['drain_timeout'] == 'true') == (name in ('missing_grid', 'no_first_edge'))
+    pops = [e for e in model['events'] if e['event'] == 'STAMP_POP']
+    if expected:
+        assert out['returncode'] != 0 and r['status'] == 'FAULT_STOPPED' and expected in r['first_error'], r
+        assert not pops
+    else:
+        rows = grid_records(run)
+        assert out['returncode'] == 0 and r['status'] == 'COMPLETE' and len(rows) == int(r['completed_grids']) == 16
+        assert int(r['stats']['done32_after']) - int(r['stats']['done32_before']) == 16
+        assert len(pops) == 16 and all(p['completed_rx'] == 16 for p in pops)
+        assert len(model['rx']) == 16 and all(x['datagrams'] == 12 for x in model['rx'])
+        for i, row in enumerate(rows, 1):
+            oracle = model['synthetic_window_witness'][str(i)]
+            assert row['raw']['sha256'] == oracle['raw_sha256'] and int(row['stamp']['tick']) == oracle['tick']
+            assert int(row['stamp']['seq']) == i and int(row['stamp']['lost']) == 0
+        ticks = [int(row['stamp']['tick']) for row in rows]
+        assert all(b - a == 123776 for a, b in zip(ticks, ticks[1:]))
+    cases[name] = dict(status=r['status'], first_error=r['first_error'], sent=sent,
+                       native=descriptor(run/'p3_run/P3_SESSION_RECEIPT.json'),
+                       oracle=descriptor(run/'P3_EMULATOR_RECEIPT.json'))
+atomic_json(root/'RECEIPT.json', dict(status='PASS', scope='OFFLINE_SHIM_SYNTHETIC', cases=cases,
+                                      build=descriptor(args.build/'BUILD_RECEIPT.json')))
+print('PASS', ', '.join(cases))

@@ -57,9 +57,9 @@ def authorize(a):
         identity = dict(card_readback=descriptor(k1_path))
         del prompts['original_card_867e2b05_confirmed']
         prompts['k1_card_confirmed'] = f'此卡已完成 {k1["image"]} K1 讀回、sudo umount 與冷開機，本次中途沒有換卡'
-    if a.replay_copies and (not a.card_readback or k1['image'] != 'P3P' or
+    if a.replay_copies and (not a.card_readback or k1['image'] not in ('P3P', 'P3PD') or
                             a.max_grids != a.replay_copies or not 2 <= a.replay_copies <= 256):
-        raise SystemExit('replay requires P3P K1 and an exact finite copy budget')
+        raise SystemExit('replay requires P3P/P3PD K1 and an exact finite copy budget')
     if a.replay_copies:
         prompts['finite_replay'] = f'本次授權一次上傳、連續播放 {a.replay_copies} 框'
     confirmations = {}
@@ -102,12 +102,17 @@ def run(a):
     waves = [load(Path(p)) if p.endswith('.json') else descriptor(Path(p)) for p in a.waveform] if a.waveform else plan_waveforms()
     if a.replay_copies and (receipt.get('burst_abi') != 1 or len(a.waveform or [])>1):
         raise SystemExit('use a replay-capable build and a single TX waveform')
+    authorization = results_path(a.authorization)
+    drain = bool(a.replay_copies and load(authorization)['boot_sha256'] ==
+                 load(project/'runbooks/p3_p0/images.json')['P3PD']['sha256'])
+    if drain and receipt.get('drain_abi') != 1:
+        raise SystemExit('P3PD replay requires a burst-drain build')
     inputs = waves[:1] if a.replay_copies else [waves[i % len(waves)] for i in range(a.grids)]
     config = write_config(run_dir, mode='PHYSICAL_CONDUCTED', run_id=a.run_id, max_seconds=a.max_seconds,
                           max_grids=a.grids, waveforms=inputs, repeat=1, replay_copies=a.replay_copies,
                           policy=dict(priming=a.priming, rx_flush_per_grid=not a.no_rx_flush,
                                       fragmenter_wait_per_grid=not a.no_fragmenter_wait),
-                          authorization=results_path(a.authorization))
+                          authorization=authorization, burst_drain=drain)
     print('config', config)
     print('STOP: touch', run_dir/'STOP_REQUEST.json', 'or Ctrl-C; emergency: power off the board')
     env = {k: v for k, v in os.environ.items() if k != 'LD_PRELOAD'}
@@ -180,7 +185,7 @@ sub = p.add_subparsers(dest='cmd', required=True)
 s = sub.add_parser('authorize'); s.add_argument('--output', required=True); s.add_argument('--run-id', required=True)
 s.add_argument('--session-id', required=True); s.add_argument('--operator', required=True)
 s.add_argument('--max-seconds', type=int, required=True); s.add_argument('--max-grids', type=int, required=True)
-s.add_argument('--card-readback', help='put_K1.json for a P31/P3P card')
+s.add_argument('--card-readback', help='put_K1.json for a P31/P3P/P3PD card')
 s.add_argument('--replay-copies', type=int, default=0)
 s.set_defaults(fn=authorize)
 s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)

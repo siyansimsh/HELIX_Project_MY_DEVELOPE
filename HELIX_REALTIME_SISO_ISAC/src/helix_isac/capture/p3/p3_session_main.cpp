@@ -90,6 +90,7 @@ Json descriptor(const fs::path& path){
 struct Session {
     fs::path config_path,root,run;Json config;std::string mode,run_id,config_sha;
     std::string session_boot=kP3Boot;
+    bool burst_drain=false;
     std::string priming_policy;bool rx_flush=false,fragmenter_wait=false;
     int64_t started=mono(),deadline=0;unsigned max_grids=0,credit_window=0,credit_timeout_ms=0,job_timeout_ms=0;
     bool runtime_jobs=false,input_ended=false,requested_stop=false,rx_enabled=false;
@@ -120,6 +121,8 @@ struct Session {
         deadline=started+int64_t(seconds)*1000000000;
         priming_policy=config.get<std::string>("policy.priming");
         copies=config.get<unsigned>("replay_copies",0);
+        burst_drain=config.get<bool>("burst_drain",false);
+        require(!burst_drain || copies,"DRAIN_NEEDS_REPLAY");
         require(copies ? priming_policy=="NO_PRIMING_BURST" : (priming_policy=="SESSION_ONCE"||priming_policy=="PER_GRID"),"PRIMING_POLICY");
         rx_flush=config.get<bool>("policy.rx_flush_per_grid");fragmenter_wait=config.get<bool>("policy.fragmenter_wait_per_grid");
         const auto kind=config.get<std::string>("input.kind");
@@ -146,8 +149,10 @@ struct Session {
         const auto a=campaign_a::read_json(auth_path);
         session_boot=a.get<std::string>("boot_sha256");
         const bool original=session_boot==kP3Boot;
+        const bool drain_image=qualified_image("P3PD",session_boot);
+        require(burst_drain==(copies && drain_image),"DRAIN_IMAGE_MODE_MISMATCH");
         require(a.get<unsigned>("replay_copies",0)==copies &&
-                (!copies || (qualified_image("P3P",session_boot) && a.get<bool>("confirmations.finite_replay"))), "REPLAY_REQUIRES_EXACT_P3P_AUTHORIZATION");
+                (!copies || ((qualified_image("P3P",session_boot) || drain_image) && a.get<bool>("confirmations.finite_replay"))), "REPLAY_REQUIRES_EXACT_P3P_AUTHORIZATION");
         if(!original){
             const auto k1_path=a.get<std::string>("card_readback.path");
             campaign_a::check_hash(k1_path,a.get<std::string>("card_readback.sha256"));
@@ -244,6 +249,7 @@ Json wait_fragmenter(campaign_a::Hardware& hw,int64_t& done_ns){
     }
     done_ns=mono();out.put("raw",raw);out.put("reads",reads);out.put("elapsed_us",(done_ns-start)/1000);return out;
 }
+#include "drain.hpp"
 #include "burst.hpp"
 } // namespace p3c
 
@@ -309,7 +315,7 @@ int main(int argc,char** argv){
         if(S.copies){
             run_burst(S,*hw,*guard,record);
         } else {
-        if(qualified_image("P3P",S.session_boot))
+        if(qualified_image("P3P",S.session_boot) || qualified_image("P3PD",S.session_boot))
             require(hw->radio->control->read_register(0xB000C010)==0 &&
                     hw->radio->control->read_register(0xB000C018)==0,"N0_NONZERO_REPLAY_SETTING");
         prime();hw->enable_rx();S.rx_enabled=true;
@@ -389,7 +395,7 @@ int main(int argc,char** argv){
     r.put("completed_grids",S.completed);r.put("tx_reservations",S.tx_reservations);r.put("trigger_tx_calls",S.trigger_tx);
     r.put("trigger_rx_calls",S.trigger_rx);r.put("primings",S.primings);r.put("runtime_admitted",S.admitted);
     r.put("runtime_input_ended",S.input_ended);r.put("credits_accepted",S.credits);r.put("last_transaction_sha256",S.last_transaction_sha);
-    r.put("replay_copies",S.copies);
+    r.put("replay_copies",S.copies); r.put("burst_drain",S.burst_drain);
     r.put("initializations",1);r.put("rx_enabled_after",S.rx_enabled);r.put("session_seconds",(mono()-S.started)/1e9);
     r.put("policy.priming",S.priming_policy);r.put("policy.rx_flush_per_grid",S.rx_flush);r.put("policy.fragmenter_wait_per_grid",S.fragmenter_wait);
     r.put("hardware_accessed",S.mode=="PHYSICAL_CONDUCTED");r.put("boot_sha256_pinned",S.session_boot);r.put("historical_plan_boot_sha256",kP3Boot);

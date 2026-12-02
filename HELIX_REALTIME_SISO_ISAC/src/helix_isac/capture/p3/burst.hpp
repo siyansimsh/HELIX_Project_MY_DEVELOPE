@@ -33,13 +33,19 @@ void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& re
     hw.enable_rx(); s.rx_enabled=true;
     require(read(head)==0,"WINDOW_BEFORE_TX");
     active();
-    ++s.tx_reservations; ++s.trigger_tx; hw.transmit(0);
+    ++s.tx_reservations; ++s.trigger_tx;
+    if (s.burst_drain)
+        collect_board_drain(s, hw, record);
+    else
+        hw.transmit(0);
     std::optional<uint64_t> previous_tick;
     for(unsigned i=0;i<s.copies;++i){
         active();
-        ++s.trigger_rx;
-        auto capture=hw.receive_and_preserve(i);
-        require(campaign_a::complete(capture),"RX_INCOMPLETE:"+capture.status);
+        if (!s.burst_drain) {
+            ++s.trigger_rx;
+            auto capture=hw.receive_and_preserve(i);
+            require(campaign_a::complete(capture),"RX_INCOMPLETE:"+capture.status);
+        }
         auto file=record.raw_dir/("Packet_"+std::to_string(i)+".bin");
         require(fs::file_size(file)==97440,"RX_GRID_SIZE");
         Json row; row.put("ordinal",i); row.add_child("raw",descriptor(file)); row.add_child("tx_waveform",tx);
@@ -53,12 +59,20 @@ void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& re
         uint64_t tick=(uint64_t(high)<<32)|low;
         row.put("stamp.seq",number);row.put("stamp.tick",tick);row.put("stamp.lost",loss);
         row.put("stamp.tick_hz",245760000);
-        campaign_a::exclusive_text(s.root/("Grid_"+std::to_string(i)+".json"),campaign_a::json_text(row));
+        auto save_row = [&](){
+            campaign_a::exclusive_text(s.root/("Grid_"+std::to_string(i)+".json"),campaign_a::json_text(row));
+        };
+        if (s.burst_drain)
+            s.stats.put("last_stamp_lost",loss);
+        else
+            save_row();
+
         require(loss==0,"RX_STAMP_LOST");
         require(!previous || number==uint32_t(*previous+1),"RX_STAMP_SEQUENCE_GAP");
         require(!previous_tick || tick>*previous_tick,"RX_STAMP_EPOCH_OR_ORDER");
         require(read(seq)==number,"RX_STAMP_UNSTABLE");
         radio.pop_rx_stamp();
+        if (s.burst_drain) save_row();
         previous=number;previous_tick=tick;
         ++s.completed;
     }
