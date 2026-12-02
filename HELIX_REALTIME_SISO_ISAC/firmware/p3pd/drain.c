@@ -3,6 +3,7 @@
 #include "udp_driver.h"
 #include "xtime_l.h"
 #include "sleep.h"
+#include "xil_printf.h"
 
 #define SM XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR
 #define RX_TRIGGER (1U << 31)
@@ -32,10 +33,24 @@ static int start_rx(u32 idle, XTime *start)
     return wait_rx_done(0, *start);
 }
 
+// drain runs on the single command task. Keep the formatted vector off its stack.
+static u32 rearm_ticks[255];
+
+static void print_rearm_trace(unsigned n)
+{
+    static char hex[255 * 8 + 1];
+    static const char digits[] = "0123456789abcdef";
+    for (unsigned i = 0; i < n; ++i)
+        for (unsigned j = 0; j < 8; ++j)
+            hex[i * 8 + j] = digits[(rearm_ticks[i] >> (28 - j * 4)) & 15U];
+    hex[8 * n] = 0;
+    xil_printf("DRARM hz=%u n=%u ticks_hex32=%s\r\n", (unsigned)COUNTS_PER_SECOND, n, hex);
+}
+
 void drain(convData_t *args)
 {
     const u32 count = args[0].u;
-    u32 sent = 0;
+    u32 sent = 0, samples = 0;
     if (count < 2 || count > 256) {
         send_udp_word(STATUS | TIMEOUT);
         return;
@@ -47,12 +62,22 @@ void drain(convData_t *args)
     XTime start;
     if (start_rx(idle, &start)) {
         send_udp_word(READY | count);
-        do {
+        for (;;) {
             if (!wait_rx_done(RX_DONE, start))
                 break;
-            ++sent;
-        } while (sent < count && start_rx(idle, &start));
+            XTime observed;
+            XTime_GetTime(&observed);  // first successful bit1=1 read in this transfer
+            if (++sent == count)
+                break;
+            const int accepted = start_rx(idle, &start);
+            // start_rx sampled the counter immediately after the next bit31 write.
+            const XTime elapsed = start - observed;
+            rearm_ticks[samples++] = elapsed > 0xffffffffU ? 0xffffffffU : (u32)elapsed;
+            if (!accepted)
+                break;
+        }
     }
     Xil_Out32(SM, idle);
     send_udp_word(STATUS | (sent == count ? 0 : TIMEOUT) | sent);
+    print_rearm_trace(samples);
 }

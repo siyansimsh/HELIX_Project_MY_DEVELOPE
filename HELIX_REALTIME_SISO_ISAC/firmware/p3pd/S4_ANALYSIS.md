@@ -1,0 +1,18 @@
+# P3PD S4 實板缺窗與離線修正
+
+## 12/02 22:17 實板
+
+舊 BOOT `4944f2aa…` 與 Host `427cae50…` 的 S4 收據為 FAULT_STOPPED、completed_grids=0。實際已有 14 份 97,440 B raw，依到達順序從 pcap 重組後逐 byte 核對 14/14 相同。舊版在整批結束後才寫 raw，並在建立 Grid 配對前因第 15 份無資料跳出。舊收據的 stats 有 sent=14、timeout=true、raw_grids=14。DONE32=16、lost=0，手動 POP 的 seq 為 1–14。依首筆 tick 為第一槽，間距在 seq 9→10、10→11 各為 247,552，對應缺第 10、12 槽。其餘 11 個間距為 123,776。此表依序對照，IQ 本身沒有 seq。[原收據](../../results/p3_lab_20261202_P3PD_001/S4/p3_run/P3_SESSION_RECEIPT.json) · [原始時戳](../../results/p3_lab_20261202_P3PD_001/S4_ts_fifo_pop.tsv) · [逐份 SHA 與 pcap 時序](../../results/p3pd_partial_evidence_001/ARCHIVED_S4.json)
+
+## 開窗條件與可量測的餘裕
+
+- P3P 的 SSB wrapper 以 s00/s01 共同 valid 驅動檢測。SSB_TOP_v3.vhd 第 231–235 行要求 PSS cell ID valid 與 threshold valid 同時成立才拉高 pssenergyValidOut。packet_sync.vhd 第 132、152–160、181–186 行先記住這個事件，在 reset 已釋放且延遲一拍的 s02 valid 為高時產生 syncOut。此分支在舊 lock 的判定之前。[wrapper](../../src/rtl/p3plus/SSB_TOP_v2_wrp.vhd) · [PSS 檢測來源](../../results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/9ecb/src/SSB_TOP_v3.vhd) · [packet_sync](../../results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/9ecb/src/packet_sync.vhd)
+- 在有效 epoch 中，syncOut 驅動 stamp 與 seq 加一。寫側 busy/full 導致 lost 計數。另一條資料路徑中，controlled buffer 的輸入 ready 接常數 1；stream_manager 第 351–352 行用 rx_init_s 控制 RF→UDP 排空。fragmenter 第 122 行在最後一個 word 握手時設 RX done；第 197–202 行的 reset_out 僅隨 reset，trigger 產生 reset 的賦值已註解。晚觸發可延後排空，現有連線並未將它接為 SSB 開窗條件。[stamp](../../src/rtl/p3plus/stamp_from_trigger.sv) · [FIFO](../../src/rtl/p3plus/telemetry.sv) · [controlled buffer](../../results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/3a0c/hdl/rx_controlled_buffer_v1_0.v) · [stream_manager](../../results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/7511/hdl/stream_manager_top.v) · [fragmenter](../../results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/7511/hdl/packet_fragmentation.v)
+- RF 週期為 123,776 / 245.76 MHz ≈ 503.65 µs。pcap 的 READY 在命令後 34 µs，14 份首包在 642–8,259 µs，最後一包在 8,662 µs，timeout 終態在 33,625 µs。正常相鄰份的尾包到下一份首包為 56–78 µs。兩個缺口為 548、539 µs。bit1 在片內最後一次 stream 握手置位，舊 UART 與主機 pcap 看不到它或 AXI trigger 邊緣。A53 真實重觸發延遲與可容許餘裕均為 UNKNOWN；沒有證據可把漏窗歸因於中斷、PSS 或 valid 中的某一項。
+
+## 本次修改與驗收
+
+- Host 每份完整 IQ 立即以既有 no-clobber 寫入並 fsync。終態、送出數、timeout、實收與保存數進入收據頂層。按實收的完整 raw 數讀 FIFO，核對 seq、tick、lost、DONE32、FIFO 尾端與網路錯誤，通過整批一致性檢查才發布配對。正常短收回 PARTIAL 與退出碼 0，未取得的資料保留空缺。[接收](../../src/helix_isac/capture/p3/drain.hpp) · [配對](../../src/helix_isac/capture/p3/burst.hpp)
+- A53 保留 IRQ 設定。每筆從軟體觀察 bit1=1 後取樣，到下次 bit31 高寫入返回立即取樣。包含原有 1 µs 低脈衝，採 XTime 計數差，BSP 頻率為 99,999,001 Hz。量測排除在輪詢讀見完成前的等待，及寫後等待 bit1 清零。首筆不計，末筆後若沒有再觸發也不計。最多 255 筆，0xffffffff 表示達到或超出 32-bit 上限。在送出終態後才一次輸出 DRARM。首末樣本並無 AXI/RF 共用時間原點。[drain.c](drain.c)
+- 韌體 MMIO 模型 8/8、Host loopback 11/11、原 P3P 非 drain 模式 4/4。14/16 案驗證在終態發出前 14 份 raw 已分別落盤，14 筆 SHA 與獨立模擬窗逐筆相符。終態為 0xD4D1000E，seq 連續、兩個 tick 差加倍，退出碼為 0。少 IQ 多時戳、無窗、封包不完整、終態不一致、遺失終態與 seq/lost 異常均判為 FAULT。[MMIO](../../results/p3pd_partial_evidence_001/FW_MMIO.json) · [Host shim](../../results/p3pd_test_006/RECEIPT.json) · [舊模式](../../results/p3pd_legacy_003/RECEIPT.json)
+- BOOT 與 Host 的版本身分及單次 S4 操作見上板清單。實板 16/16 與韌體延遲分布留待下次上板驗收。[BOOT manifest](BOOT_MANIFEST.json) · [Host build](../../results/p3pd_host_005/BUILD_RECEIPT.json) · [S4 操作與停止條件](../../runbooks/p3_p0/P3PD_S4.md)

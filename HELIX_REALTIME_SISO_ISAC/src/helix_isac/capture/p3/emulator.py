@@ -262,12 +262,14 @@ class P3BoardEmulator:
                 self.busy_until = (due + RF_AIRTIME_S, payload)
             self.counters[3] += 1
             ordinal = self.commands['triggerTX']
-            if self.rx_enabled and self.faults.get('missing_rx_window_at_tx') != ordinal:
+            slot = self.counters[3]
+            if (self.rx_enabled and self.faults.get('missing_rx_window_at_tx') != ordinal
+                    and slot not in self.faults.get('miss_window_slots', ())):
                 raw = identity_rx(payload) if self.rx_source == 'identity' else self.replay_raw
                 if self.burst:
                     self.window_seq += 1
                     seq = self.window_seq
-                    tick = (1 << 32) - 123776 + seq*123776
+                    tick = (1 << 32) - 123776 + slot*123776
                     # Independent simulated RF event: input carries an identifiable word
                     # outside the DMRS symbol. Host sees only untagged IQ datagrams.
                     raw = struct.pack('<I', seq) + raw[4:]
@@ -275,7 +277,7 @@ class P3BoardEmulator:
                     if self.faults.get('lose_stamp_seq') == seq or len(self.stamps)>=257:
                         self.lost_stamps += 1
                     else:
-                        self.stamps.append((seq,tick))
+                        self.stamps.append((seq + int(seq == self.faults.get('bad_stamp_seq')), tick))
                 if not (self.burst and self.faults.get('drop_grid_seq')==self.window_seq):
                     self.rx_queue.append((ordinal, raw))
                 if self.faults.get('spurious_rx_window_at_tx') == ordinal:
@@ -302,6 +304,14 @@ class P3BoardEmulator:
     def _finish_drain(self, *, timeout):
         self.drain_deadline = None
         self.rx_pending = 0
+        if self.faults.get('observe_raw_before_terminal'):
+            raw = self.root/'p3_run/engine/raw'
+            self.event('RAW_BEFORE_TERMINAL', count=len(list(raw.glob('Packet_*.bin'))))
         self.event('DRAIN_TERMINAL', sent=self.drain_sent, timeout=timeout)
+        if self.faults.get('drop_terminal'):
+            return
+        if self.faults.get('invalid_terminal'):
+            self.reply(0xdeadbeef)
+            return
         count = self.faults.get('wrong_drain_count', self.drain_sent)
         self.reply(0xd4d00000 | (int(timeout) << 16) | count)

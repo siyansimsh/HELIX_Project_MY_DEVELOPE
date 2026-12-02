@@ -34,12 +34,15 @@ void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& re
     require(read(head)==0,"WINDOW_BEFORE_TX");
     active();
     ++s.tx_reservations; ++s.trigger_tx;
+    std::string data_error;
     if (s.burst_drain)
-        collect_board_drain(s, hw, record);
+        data_error = collect_board_drain(s, hw, record);
     else
         hw.transmit(0);
     std::optional<uint64_t> previous_tick;
-    for(unsigned i=0;i<s.copies;++i){
+    const unsigned count = s.burst_drain ? record.received_packets : s.copies;
+    std::vector<Json> drain_rows;
+    for(unsigned i=0;i<count;++i){
         active();
         if (!s.burst_drain) {
             ++s.trigger_rx;
@@ -72,15 +75,20 @@ void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& re
         require(!previous_tick || tick>*previous_tick,"RX_STAMP_EPOCH_OR_ORDER");
         require(read(seq)==number,"RX_STAMP_UNSTABLE");
         radio.pop_rx_stamp();
-        if (s.burst_drain) save_row();
+        if (s.burst_drain) drain_rows.push_back(std::move(row));
         previous=number;previous_tick=tick;
-        ++s.completed;
+        if (!s.burst_drain) ++s.completed;
     }
     guard.finish_burst(s.copies,baseline);
     s.stats.put("done32_before",baseline);
     s.stats.put("done32_after",read(done));
     s.stats.put("lost_after",read(lost));
+    require(data_error.empty(),data_error);
     require(s.stats.get<unsigned>("done32_after")-baseline==s.copies &&
             s.stats.get<unsigned>("lost_after")==0 && read(head)==0,"BURST_EXTRA_WINDOW_OR_LOSS");
+    for (unsigned i=0; i<drain_rows.size(); ++i) {
+        campaign_a::exclusive_text(s.root/("Grid_"+std::to_string(i)+".json"),campaign_a::json_text(drain_rows[i]));
+        ++s.completed;
+    }
     s.stats.put("pairing","ORDERED_CANDIDATE_NO_INBAND_SEQ");
 }

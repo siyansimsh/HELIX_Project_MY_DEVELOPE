@@ -19,8 +19,9 @@ void Xil_Out32(u32, u32);
 void XTime_GetTime(XTime *);
 void usleep(unsigned);
 int send_udp_word(u32);
+void xil_printf(const char *, ...);
 """)
-    for name in ('udp_driver.h', 'xtime_l.h', 'sleep.h'):
+    for name in ('udp_driver.h', 'xtime_l.h', 'sleep.h', 'xil_printf.h'):
         (root / name).touch()
     subprocess.run(['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-I', str(root),
                     here.parent/'drain.c', here/'test_mmio.c', '-o', root/'test'], check=True)

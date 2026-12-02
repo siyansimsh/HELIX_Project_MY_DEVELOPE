@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Exercise the physical-path host binary with the localhost-only P3 emulator."""
+"""Run finite drain and failure cases through the physical-path binary on loopback."""
 import argparse
+import hashlib
 from pathlib import Path
 import sys
 
@@ -20,13 +21,19 @@ root.mkdir(parents=True, exist_ok=False)
 wave = descriptor(project/'results/p3_replay_test_003/inputs/frame101_Waveform_0.bin')
 assert wave['sha256'] == '1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2'
 cases = {}
-for name, faults, expected in [
-    ('sixteen', {}, None),
-    ('missing_grid', {'drop_grid_seq': 7}, 'RX_INCOMPLETE'),
-    ('missing_tail', {'drop_datagram_at_tx': 1}, 'RX_INCOMPLETE'),
-    ('wrong_count', {'wrong_drain_count': 15}, 'DRAIN_TERMINAL_STATUS'),
-    ('no_first_edge', {'no_first_rx_edge': True}, 'DRAIN_NOT_READY'),
-    ('lost_stamp', {'lose_stamp_seq': 7}, 'RX_STAMP_LOST'),
+# expected terminal sent, persisted complete raws, failure substring (None for success)
+for name, faults, sent, received, error in [
+    ('sixteen', {}, 16, 16, None),
+    ('two_missing_windows', {'miss_window_slots': [10, 12], 'observe_raw_before_terminal': True}, 14, 14, None),
+    ('missing_grid', {'drop_grid_seq': 7}, 15, 15, 'BURST_EXTRA_WINDOW_OR_LOSS'),
+    ('missing_tail', {'drop_datagram_at_tx': 1}, 16, 0, 'RX_INCOMPLETE'),
+    ('wrong_count', {'wrong_drain_count': 15}, 15, 16, 'DRAIN_TERMINAL_COUNT_OR_TIMEOUT'),
+    ('no_first_edge', {'no_first_rx_edge': True}, 0, 0, 'DRAIN_NOT_READY'),
+    ('no_windows', {'miss_window_slots': list(range(1, 17))}, 0, 0, 'DRAIN_TERMINAL_COUNT_OR_TIMEOUT'),
+    ('lost_stamp', {'lose_stamp_seq': 7}, 16, 16, 'RX_STAMP_LOST'),
+    ('bad_seq', {'bad_stamp_seq': 7}, 16, 16, 'RX_STAMP_SEQUENCE_GAP'),
+    ('invalid_terminal', {'invalid_terminal': True}, None, 16, 'DRAIN_TERMINAL_STATUS_MISSING_OR_INVALID'),
+    ('absent_terminal', {'drop_terminal': True}, None, 16, 'DRAIN_TERMINAL_STATUS_MISSING_OR_INVALID'),
 ]:
     run = root/name
     config = write_config(run, mode='OFFLINE_SHIM', run_id='P3PD_' + name.upper(),
@@ -38,28 +45,41 @@ for name, faults, expected in [
     assert model['commands']['triggerTX'] == model['commands']['drain'] == 1
     assert len(model['tx']) == (0 if name == 'no_first_edge' else 1)
     assert model['commands'].get('triggerRX', 0) == int(r['trigger_rx_calls']) == 0
-    assert r['stats']['drain_status_valid'] == 'true' and not r['cleanup_error'], r
-    sent = int(r['stats']['drain_sent'])
-    expected_sent = {'missing_grid': 15, 'wrong_count': 15, 'no_first_edge': 0}.get(name, 16)
-    assert sent == expected_sent
-    assert (r['stats']['drain_timeout'] == 'true') == (name in ('missing_grid', 'no_first_edge'))
-    pops = [e for e in model['events'] if e['event'] == 'STAMP_POP']
-    if expected:
-        assert out['returncode'] != 0 and r['status'] == 'FAULT_STOPPED' and expected in r['first_error'], r
-        assert not pops
+    assert not r['cleanup_error'] and r['rx_enabled_after'] == 'false', r
+    assert r['drain_status_valid'] == ('true' if sent is not None else 'false'), r
+    timeout = name in ('two_missing_windows', 'missing_grid', 'no_windows', 'no_first_edge')
+    if sent is None:
+        assert r['drain_sent'] == r['drain_timeout'] == 'UNKNOWN'
+        assert r['drain_status'] == (str(0xdeadbeef) if name == 'invalid_terminal' else 'UNKNOWN')
     else:
-        rows = grid_records(run)
-        assert out['returncode'] == 0 and r['status'] == 'COMPLETE' and len(rows) == int(r['completed_grids']) == 16
+        assert int(r['drain_status']) == (0xd4d00000 | (int(timeout) << 16) | sent)
+        assert int(r['drain_sent']) == sent and (r['drain_timeout'] == 'true') == timeout
+    rawdir = run/'p3_run/engine/raw'
+    assert len(list(rawdir.glob('Packet_*.bin'))) == int(r['drain_received']) == int(r['drain_raw_grids']) == received
+    for i in range(received):
+        raw = (rawdir/f'Packet_{i}.bin').read_bytes()
+        assert len(raw) == 97440 and hashlib.sha256(raw).hexdigest() == model['rx'][i]['sha256']
+    pops = [e for e in model['events'] if e['event'] == 'STAMP_POP']
+    rows = grid_records(run)
+    if error:
+        assert out['returncode'] != 0 and r['status'] == 'FAULT' and error in r['first_error'], r
+        assert not rows and int(r['completed_grids']) == 0
+    else:
+        assert out['returncode'] == 0 and not r['first_error'] and r['status'] == ('COMPLETE' if sent == 16 else 'PARTIAL'), r
+        assert len(rows) == int(r['completed_grids']) == sent
         assert int(r['stats']['done32_after']) - int(r['stats']['done32_before']) == 16
-        assert len(pops) == 16 and all(p['completed_rx'] == 16 for p in pops)
-        assert len(model['rx']) == 16 and all(x['datagrams'] == 12 for x in model['rx'])
-        for i, row in enumerate(rows, 1):
-            oracle = model['synthetic_window_witness'][str(i)]
-            assert row['raw']['sha256'] == oracle['raw_sha256'] and int(row['stamp']['tick']) == oracle['tick']
-            assert int(row['stamp']['seq']) == i and int(row['stamp']['lost']) == 0
-        ticks = [int(row['stamp']['tick']) for row in rows]
-        assert all(b - a == 123776 for a, b in zip(ticks, ticks[1:]))
-    cases[name] = dict(status=r['status'], first_error=r['first_error'], sent=sent,
+        assert len(pops) == sent and all(p['completed_rx'] == sent for p in pops)
+        assert len(model['rx']) == sent and all(x['datagrams'] == 12 for x in model['rx'])
+        slots = [slot for slot in range(1, 17) if slot not in faults.get('miss_window_slots', [])]
+        for seq, (row, slot) in enumerate(zip(rows, slots), 1):
+            oracle = model['synthetic_window_witness'][str(seq)]
+            assert row['raw']['sha256'] == oracle['raw_sha256']
+            assert int(row['stamp']['tick']) == oracle['tick'] == (1 << 32) + (slot-1)*123776
+            assert int(row['stamp']['seq']) == seq and int(row['stamp']['lost']) == 0
+        if name == 'two_missing_windows':
+            witness = next(e for e in model['events'] if e['event'] == 'RAW_BEFORE_TERMINAL')
+            assert witness['count'] == 14, witness
+    cases[name] = dict(status=r['status'], first_error=r['first_error'], sent=sent, received=received,
                        native=descriptor(run/'p3_run/P3_SESSION_RECEIPT.json'),
                        oracle=descriptor(run/'P3_EMULATOR_RECEIPT.json'))
 atomic_json(root/'RECEIPT.json', dict(status='PASS', scope='OFFLINE_SHIM_SYNTHETIC', cases=cases,

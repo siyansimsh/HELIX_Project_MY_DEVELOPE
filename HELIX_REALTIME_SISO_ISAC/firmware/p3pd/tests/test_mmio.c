@@ -2,11 +2,14 @@
 #include "cmd_parser.h"
 #include <assert.h>
 #include <stdio.h>
+#include <stdarg.h>
+#include <string.h>
 
 extern void drain(convData_t *args);
 
 enum { GOOD, NO_RX_DATA, STALE_DONE };
 static unsigned mode, fail_after, tx_done, tick, edges, sent, calls, polls;
+static unsigned traces, sample_count;
 static u32 control, done, replies[2], words, side_info;
 #define SM XPAR_STREAM_MANAGER_0_S00_AXI_BASEADDR
 #define RX (1u << 31)
@@ -51,7 +54,24 @@ int send_udp_word(u32 word) {
     return 0;
 }
 
+void xil_printf(const char *fmt, ...) {
+    assert(calls && (replies[calls-1] & 0xfffe0000U) == 0xd4d00000U && !(control & RX));
+    assert(strcmp(fmt, "DRARM hz=%u n=%u ticks_hex32=%s\r\n") == 0);
+    va_list ap;
+    va_start(ap, fmt);
+    assert(va_arg(ap, unsigned) == COUNTS_PER_SECOND);
+    sample_count = va_arg(ap, unsigned);
+    const char *hex = va_arg(ap, const char *);
+    assert(strlen(hex) == sample_count * 8);
+    // Mock: one counter increment then the required low interval of one tick.
+    for (unsigned i = 0; i < sample_count; ++i)
+        assert(!strncmp(hex + 8*i, "00000002", 8));
+    va_end(ap);
+    ++traces;
+}
+
 static void check(unsigned count, unsigned fault, unsigned limit, unsigned bit0) {
+    traces = 0;
     mode = fault; fail_after = limit; tx_done = bit0;
     tick = edges = sent = calls = polls = words = 0;
     side_info = 1; control = TX; done = 2; // a previous completion is visible
@@ -60,6 +80,7 @@ static void check(unsigned count, unsigned fault, unsigned limit, unsigned bit0)
     unsigned expected = mode == GOOD ? count : fail_after;
     assert(calls == 2 && replies[0] == (0xd4a00000u | count));
     assert(replies[1] == (0xd4d00000u | (mode == GOOD ? 0u : 0x10000u) | expected));
+    assert(traces == 1 && sample_count == edges-1);
     assert(sent == expected && edges == sent + (mode != GOOD) && control == TX);
 }
 int main(void) {
@@ -69,9 +90,10 @@ int main(void) {
     check(16, NO_RX_DATA, 0, 1);
     check(16, NO_RX_DATA, 6, 1);
     check(16, STALE_DONE, 6, 1);
+    check(16, NO_RX_DATA, 14, 1);
     calls = sent = edges = 0; mode = STALE_DONE; fail_after = 0; control = TX; done = 2;
     convData_t arg = {.u = 16};
     drain(&arg);
     assert(calls == 1 && replies[0] == 0xd4d10000u && !sent && edges == 1);
-    puts("PASS 7 firmware MMIO cases");
+    puts("PASS 8 firmware MMIO cases including 14/16 and post-terminal latency trace");
 }

@@ -1,17 +1,18 @@
-// Included inside p3c. Receive the whole finite burst before file I/O or stamp POPs.
-void collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord& record) {
+// Drain owns the control socket from READY through the terminal response.
+std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord& record) {
     constexpr size_t grid_bytes = 97440;
-    struct Frame {
-        std::vector<uint8_t> iq = std::vector<uint8_t>(grid_bytes);
+    struct Observation {
         helix::udp_receive_report transport;
-        int64_t start = 0, end = 0;
+        int64_t start, end;
     };
-    std::vector<Frame> frames(s.copies);
+    std::vector<Observation> observations;
+    std::vector<uint8_t> iq(grid_bytes);
     auto& stream = *hw.radio->stream;
     const auto before = capture_nic_snapshot(hw.cfg.network_interface);
     require(before.valid, "DRAIN_NIC_BASELINE");
     hw.timeline.tx_start_ns = mono();
     auto record_status = [&](uint32_t word) {
+        s.stats.put("drain_status", word);
         const bool valid = (word & 0xfffe0000u) == 0xd4d00000u;
         s.stats.put("drain_status_valid", valid);
         if (valid) {
@@ -25,55 +26,56 @@ void collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord& record
     s.stats.put("drain_requests", 1);
     s.stats.put("drain_ready_word", ready);
     if (ready != (0xd4a00000u | s.copies)) {
-        record_status(ready); // FPGA never accepted the first RX trigger, or READY was lost.
+        if ((ready & 0xfffe0000u) == 0xd4d00000u) record_status(ready);
         throw std::runtime_error("DRAIN_NOT_READY");
     }
-    // From READY until the terminal word is consumed the control socket belongs to drain.
-    // Even on a short upload, STOP or missing datagram consume that word before CSR cleanup.
-    unsigned attempted = 0;
+
     std::string failure;
+    unsigned received = 0;
     try {
         require(!s.stop_requested(), "BURST_STOP_OR_DEADLINE");
         low_time::TransactionScope role(0, hw.tx.data());
         require(stream.upload_prepared_grid(hw.tx.data(), grid_bytes), "DRAIN_UPLOAD_FAILED");
         hw.timeline.tx_complete_ns = mono();
         ++record.transmitted_waveforms;
-        for (auto& frame : frames) {
+        while (received < s.copies) {
             require(!s.stop_requested(), "BURST_STOP_OR_DEADLINE");
-            frame.start = mono();
-            frame.transport = stream.collect_drain_grid(frame.iq);
-            frame.end = mono();
-            ++attempted;
-            if (frame.transport.status != helix::udp_receive_status::complete) {
-                failure = std::string("RX_INCOMPLETE:") + helix::udp_receive_status_name(frame.transport.status);
-                break;
-            }
+            const auto start = mono();
+            auto report = stream.collect_drain_grid(iq);
+            observations.push_back({std::move(report), start, mono()});
+            const auto& r = observations.back().transport;
+            if (r.status == helix::udp_receive_status::timeout_no_data && !r.received_bytes &&
+                r.datagrams.empty() && !r.desynchronized) break;
+            require(r.status == helix::udp_receive_status::complete,
+                    std::string("RX_INCOMPLETE:") + helix::udp_receive_status_name(r.status));
+            s.stats.put("drain_received", ++received);
+            const auto file = record.raw_dir / ("Packet_" + std::to_string(received - 1) + ".bin");
+            write_binary_no_clobber(file, iq);
+            record.packet_files.push_back(relative_to_cwd(file));
+            s.stats.put("drain_raw_grids", ++record.received_packets);
+            require(r.received_bytes == grid_bytes && r.mss == 8192 && r.datagrams.size() == 12 &&
+                    r.socket_overflow_reporting_enabled && r.overflow_start == r.overflow_end, "DRAIN_GRID_TRANSPORT");
         }
     } catch (const std::exception& e) {
         failure = e.what();
     }
     uint32_t status = 0;
-    stream.receive_drain_status(status);
-    const bool valid = record_status(status);
+    const bool valid = stream.receive_drain_status(status) && record_status(status);
     const auto after = capture_nic_snapshot(hw.cfg.network_interface);
-    for (unsigned i = 0; i < attempted; ++i) {
-        auto& frame = frames[i];
-        const auto& r = frame.transport;
-        hw.timeline.receive_start_ns = frame.start;
-        hw.timeline.receive_complete_ns = frame.end;
-        save_transport_report(record, hw.cfg, i, r, hw.timeline, before, after);
-        if (r.status != helix::udp_receive_status::complete) continue;
-        require(r.received_bytes == grid_bytes && r.mss == 8192 && r.datagrams.size() == 12 &&
-                r.socket_overflow_reporting_enabled && r.overflow_start == r.overflow_end, "DRAIN_GRID_TRANSPORT");
-        save_packet(record, record.raw_dir / ("Packet_" + std::to_string(i) + ".bin"), frame.iq);
-        ++record.received_packets;
+    for (unsigned i = 0; i < observations.size(); ++i) {
+        const auto& o = observations[i];
+        hw.timeline.receive_start_ns = o.start;
+        hw.timeline.receive_complete_ns = o.end;
+        save_transport_report(record, hw.cfg, i, o.transport, hw.timeline, before, after);
     }
-    s.stats.put("drain_raw_grids", record.received_packets);
-    require(failure.empty(), failure);
-    require(valid && status == (0xd4d00000u | s.copies), "DRAIN_TERMINAL_STATUS");
+    require(valid, "DRAIN_TERMINAL_STATUS_MISSING_OR_INVALID");
+    if (!failure.empty()) return failure;
+    if (!received || (status & 0xffffu) != received || bool(status & 0x10000u) != (received < s.copies))
+        return "DRAIN_TERMINAL_COUNT_OR_TIMEOUT";
     const auto extra = stream.drain_stale_receive_datagrams();
-    require(!extra.data.datagrams && !extra.metadata.datagrams, "DRAIN_EXTRA_DATAGRAM");
-    require(after.valid, "DRAIN_NIC_SNAPSHOT");
+    if (extra.data.datagrams || extra.metadata.datagrams) return "DRAIN_EXTRA_DATAGRAM";
+    if (!after.valid) return "DRAIN_NIC_SNAPSHOT";
     for (const char* key : {"rx_dropped","rx_errors","tx_dropped","tx_errors","rx_missed_errors","rx_fifo_errors"})
-        require(before.counters.at(key) == after.counters.at(key), "DRAIN_NIC_COUNTER_CHANGED");
+        if (before.counters.at(key) != after.counters.at(key)) return "DRAIN_NIC_COUNTER_CHANGED";
+    return {};
 }

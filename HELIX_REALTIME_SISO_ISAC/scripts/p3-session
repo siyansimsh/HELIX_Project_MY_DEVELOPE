@@ -120,8 +120,11 @@ def run(a):
     out = run_dir/'p3_run/P3_SESSION_RECEIPT.json'
     if out.exists():
         r = load(out)
-        print({k: r.get(k) for k in ('status', 'first_error', 'cleanup_error', 'completed_grids', 'trigger_tx_calls',
-                                     'trigger_rx_calls', 'session_seconds', 'rx_enabled_after')})
+        keys = ('status', 'first_error', 'cleanup_error', 'completed_grids', 'trigger_tx_calls',
+                                     'trigger_rx_calls', 'session_seconds', 'rx_enabled_after')
+        if drain:
+            keys += ('drain_status', 'drain_sent', 'drain_timeout', 'drain_received', 'drain_raw_grids')
+        print({k: r.get(k) for k in keys})
     sys.exit(proc.returncode)
 
 

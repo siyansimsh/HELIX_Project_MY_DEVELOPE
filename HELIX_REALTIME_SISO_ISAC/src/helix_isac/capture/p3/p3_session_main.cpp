@@ -122,6 +122,11 @@ struct Session {
         priming_policy=config.get<std::string>("policy.priming");
         copies=config.get<unsigned>("replay_copies",0);
         burst_drain=config.get<bool>("burst_drain",false);
+        if (burst_drain) {
+            for (const char* key : {"drain_status","drain_sent","drain_timeout"}) stats.put(key,"UNKNOWN");
+            stats.put("drain_status_valid",false);
+            stats.put("drain_received",0); stats.put("drain_raw_grids",0);
+        }
         require(!burst_drain || copies,"DRAIN_NEEDS_REPLAY");
         require(copies ? priming_policy=="NO_PRIMING_BURST" : (priming_policy=="SESSION_ONCE"||priming_policy=="PER_GRID"),"PRIMING_POLICY");
         rx_flush=config.get<bool>("policy.rx_flush_per_grid");fragmenter_wait=config.get<bool>("policy.fragmenter_wait_per_grid");
@@ -388,9 +393,17 @@ int main(int argc,char** argv){
     }
     try{if(hw&&hw->radio)hw->observe_after_if_missing();}catch(const std::exception& e){S.cleanup_error+=std::string(" POST_OBSERVE:")+e.what();}
     hw.reset();low_time::stop();(void)low_time::write_csv((S.root/"LOW_TIME_OBSERVER.csv").string());
-    const std::string status=!S.first_error.empty()?"FAULT_STOPPED":!S.cleanup_error.empty()?"INTERRUPTED_OR_UNKNOWN":
+    std::string status=!S.first_error.empty()?"FAULT_STOPPED":!S.cleanup_error.empty()?"INTERRUPTED_OR_UNKNOWN":
         S.requested_stop?"STOPPED_BY_REQUEST_OR_BOUND":"COMPLETE";
-    Json r;r.put("schema","HELIX_P3_CONTINUOUS_RECEIPT_V1");r.put("status",status);r.put("mode",S.mode);r.put("run_id",S.run_id);
+    if (S.burst_drain) {
+        if (status!="COMPLETE" || !S.completed) status="FAULT";
+        else if (S.completed<S.copies) status="PARTIAL";
+    }
+    Json r;
+    if (S.burst_drain)
+        for (const char* key : {"drain_status","drain_status_valid","drain_sent","drain_timeout","drain_received","drain_raw_grids"})
+            r.put(key,S.stats.get<std::string>(key));
+    r.put("schema","HELIX_P3_CONTINUOUS_RECEIPT_V1");r.put("status",status);r.put("mode",S.mode);r.put("run_id",S.run_id);
     r.put("config_sha256",S.config_sha);r.put("first_error",S.first_error);r.put("cleanup_error",S.cleanup_error);
     r.put("completed_grids",S.completed);r.put("tx_reservations",S.tx_reservations);r.put("trigger_tx_calls",S.trigger_tx);
     r.put("trigger_rx_calls",S.trigger_rx);r.put("primings",S.primings);r.put("runtime_admitted",S.admitted);
@@ -406,5 +419,5 @@ int main(int argc,char** argv){
         "optional per-grid RX flush/priming/fragmenter wait per policy");
     try{campaign_a::exclusive_text(S.root/"P3_SESSION_RECEIPT.json",campaign_a::json_text(r));}
     catch(const std::exception& e){std::cerr<<"RECEIPT_WRITE_FAILED: "<<e.what()<<'\n';return 3;}
-    return S.first_error.empty()&&S.cleanup_error.empty()?0:2;
+    return status!="FAULT" && S.first_error.empty() && S.cleanup_error.empty() ? 0 : 2;
 }
