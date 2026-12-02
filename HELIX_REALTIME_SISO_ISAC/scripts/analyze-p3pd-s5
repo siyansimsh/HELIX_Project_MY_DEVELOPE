@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""Offline evidence reconstruction for P3PD BOOT02 S4 and S5, 2026-12-02."""
+import argparse
+from collections import Counter
+import csv
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import re
+import struct
+import sys
+
+import numpy as np
+from matplotlib.figure import Figure
+
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.sensing import p3p_replay as rd
+from helix_isac.storage import atomic_json, checked, descriptor, load, sha256
+
+ROOT = project/'results/p3_lab_20261202_P3PD_002'
+BOARD = bytes((192,168,5,128))
+HOST = bytes((192,168,5,1))
+FRAGMENTS = [8192]*11 + [7328]
+STEP = 123776
+FIFO = '0xB00090'
+POP = 'writeReg 0xB0009020 1'
+TZ = timezone(timedelta(hours=8))
+
+
+def wall(t):
+    return datetime.fromtimestamp(t//1000000,TZ).replace(microsecond=t%1000000).isoformat()
+
+
+def wires(path):
+    with path.open('rb') as f:
+        header = f.read(24)
+        assert header[:4] == bytes.fromhex('d4c3b2a1') and int.from_bytes(header[20:24],'little')==1
+        while record := f.read(16):
+            sec, usec, captured, wire = struct.unpack('<4I',record)
+            b = f.read(captured)
+            if b[12:14] != b'\x08\x00' or b[23] != 17:
+                continue
+            src, dst = b[26:30], b[30:34]
+            if (src,dst) not in ((BOARD,HOST),(HOST,BOARD)):
+                continue
+            pos = 14 + 4*(b[14]&15)
+            _, port, length, _ = struct.unpack_from('!4H', b, pos)
+            assert len(b) >= pos+length and captured==wire
+            yield sec*1000000+usec, src==BOARD, port, b[pos+8:pos+length]
+
+
+def reconstruct():
+    groups, stage, last = {}, None, None
+    for t, inbound, port, data in wires(ROOT/'session.pcap'):
+        if not inbound and port==10000:
+            if data.rstrip(b'\x00').strip()==b'initPlatform':
+                stage = ('S4','S5')[len(groups)]
+                groups[stage] = dict(control=[], uploads=[], raws=[], terminals=[], meta_datagrams=0)
+                fragments = {True:[],False:[]}
+            if stage is None:
+                continue
+            last = None
+            if len(data)<90 and data.isascii():
+                cmd = data.rstrip(b'\x00').decode().strip()
+                last = dict(cmd=cmd,request_us=t)
+                groups[stage]['control'].append(last)
+            continue
+        if stage is None:
+            continue
+        g = groups[stage]
+        if port==10000 and inbound and len(data)==4:
+            word = int.from_bytes(data,'little')
+            if (word & 0xfffe0000)==0xd4d00000:
+                g['terminals'].append(dict(word=word, reply_us=t))
+            else:
+                assert last is not None and 'value' not in last
+                last.update(reply_us=t,value=word)
+        elif port==10001:
+            parts=fragments[inbound]
+            assert len(data)==FRAGMENTS[len(parts)]
+            parts.append((t,data))
+            if len(parts)==len(FRAGMENTS):
+                raw=b''.join(v for _,v in parts)
+                if inbound:
+                    i=len(g['raws'])
+                    p=ROOT/stage/'p3_run/engine/raw'/f'Packet_{i}.bin'
+                    assert p.read_bytes()==raw
+                    g['raws'].append(dict(ordinal=i,raw=descriptor(p),first_us=parts[0][0],last_us=t))
+                else:
+                    p=checked(load(ROOT/stage/'P3_SESSION_CONFIG.json')['input']['waveforms'][0],size=97440)
+                    assert sha256(p)==rd.TX_101 and p.read_bytes()==raw
+                    g['uploads'].append(dict(tx=descriptor(p),first_us=parts[0][0],last_us=t))
+                parts.clear()
+        elif inbound and port==10002:
+            g['meta_datagrams']+=1
+    assert not any(fragments.values())
+    return groups
+
+
+def recover_stamps(commands):
+    reads, stamps = {}, []
+    for row in commands:
+        cmd=row['cmd']
+        if cmd.startswith('readReg '+FIFO):
+            reads.setdefault(cmd[-2:],[]).append(row)
+        if cmd==POP:
+            assert reads['10'][-1]['value']==1 and reads['24'][-1]['value']==0
+            seqs={r['value'] for r in reads['14']}
+            assert len(seqs)==1 and len(reads['18'])==len(reads['1C'])==1
+            stamp=(reads['1C'][0]['value']<<32)|reads['18'][0]['value']
+            stamps.append(dict(seq=seqs.pop(),tick=stamp,lost=0,pop_us=row['request_us']))
+            reads={}
+    return stamps
+
+
+def uart_trace():
+    traces={}
+    for line in (ROOT/'uart.tsv').read_text().splitlines():
+        if match:=re.search(r'DRARM hz=(\d+) n=(\d+) ticks_hex32=([0-9a-fA-F]+)',line):
+            hz,n,vector=match.groups()
+            vals=[int(vector[i:i+8],16) for i in range(0,len(vector),8)]
+            assert len(vals)==int(n)
+            traces[int(n)]=dict(hz=int(hz),samples=vals,histogram=dict(Counter(vals)),
+                                uart_log_wall=line.split('\t')[2])
+    return traces
+
+
+def make_profiles(raws):
+    k,mat=rd.pilots()
+    x=rd.transmit_pilots(rd.historical_tx(),k,mat)
+    w=np.hanning(rd.NSC)[k]
+    sparse=np.zeros((len(raws),rd.NSC),complex)
+    for i,row in enumerate(raws):
+        sparse[i,k]=w*rd.grid(checked(row['raw'],size=97440),1024)[k,2]/x
+    return np.fft.ifft(sparse,axis=1)*rd.NSC/w.sum()
+
+
+def plot_rd(out, stage, profiles, stamps, qualifier):
+    ticks=np.array([r['tick'] for r in stamps],dtype=np.int64)
+    assert len(ticks)==len(profiles) and np.all(np.diff(ticks)==STEP)
+    n=len(ticks)
+    weights=np.hanning(n)
+    freq=np.fft.fftshift(np.fft.fftfreq(n,STEP/rd.HZ))
+    spectrum=abs(np.fft.fftshift(np.fft.fft(profiles*weights[:,None],axis=0),axes=0))/weights.sum()
+    d,r=map(int,np.unravel_index(spectrum.argmax(),spectrum.shape))
+    levels=20*np.log10(np.maximum(spectrum/spectrum[d,r],1e-15))
+    fig=Figure(figsize=(10.5,4.8),layout='constrained')
+    a,b=fig.subplots(1,2,sharey=True,gridspec_kw={'width_ratios':[1,1.25]})
+    a.pcolormesh(np.arange(0,rd.NSC,6)+2.5,freq,levels.reshape(n,-1,6).max(axis=2),shading='nearest',vmin=-50,vmax=0,cmap='viridis')
+    im=b.pcolormesh(np.arange(32),freq,levels[:,:32],shading='nearest',vmin=-50,vmax=0,cmap='viridis')
+    b.plot(r,freq[d], 'o',markersize=10,markerfacecolor='none',markeredgecolor='white')
+    a.set(xlabel='Uncalibrated range bin',ylabel='Doppler (Hz)',title='Full delay axis · maximum per 6 bins')
+    b.set(xlabel='Uncalibrated range bin',title=f'Peak · bin {r}, {freq[d]:g} Hz')
+    fig.colorbar(im,ax=[a,b],label='dB relative to map peak')
+    fig.suptitle(f'CONDUCTED_STATIC | REPLAY   /   {stage}\n{qualifier}',fontsize=14)
+    png=out/(stage+'.png')
+    fig.savefig(png,dpi=145)
+    return dict(file=png.name,sha256=sha256(png),scope=qualifier,grids=n,seq=[stamps[0]['seq'],stamps[-1]['seq']],
+                peak_range_bin=r,peak_doppler_hz=float(freq[d]),bin_width_hz=float(freq[1]-freq[0]),
+                peak_amplitude=float(spectrum[d,r]),phase_span_rad=float(np.ptp(np.unwrap(np.angle(profiles[:,r])))))
+
+
+def analyze(stage,g,trace):
+    root=ROOT/stage
+    rec_file=root/'p3_run/P3_SESSION_RECEIPT.json'
+    cfg_file=root/'P3_SESSION_CONFIG.json'
+    rec=load(rec_file)
+    n=int(rec['replay_copies'])
+    assert rec['config_sha256']==sha256(cfg_file)
+    assert rec['boot_sha256_pinned']==load(ROOT/'put_K1.json')['boot_sha256']
+    commands=g.pop('control')
+    assert sum(c['cmd'].startswith('triggerTX ') for c in commands)==len(g['uploads'])==len(g['terminals'])==1
+    command=next(c for c in commands if c['cmd']==f'drain {n}')
+    assert command['value']==0xd4a00000|n
+    sent=len(g['raws'])
+    assert int(rec['drain_sent'])==sent and int(rec['drain_status'])==g['terminals'][0]['word']
+    assert len(list((root/'p3_run/engine/raw').glob('Packet_*.bin')))==sent
+    observer_file=root/'p3_run/LOW_TIME_OBSERVER.csv'
+    with observer_file.open() as f:
+        host_pops=sum(row['kind']=='1' and row['destination_port']=='10000'
+                      and bytes.fromhex(row['prefix_hex']).strip().startswith(POP.encode()) for row in csv.DictReader(f))
+    stamps=recover_stamps(commands)
+    origin=command['request_us']
+    delta=np.diff([s['tick'] for s in stamps]).tolist()
+    assert [s['seq'] for s in stamps]==list(range(stamps[0]['seq'],stamps[0]['seq']+n)) and host_pops==sent
+    for i,s in enumerate(stamps):
+        s['pop_source']='session' if i<host_pops else 'post_session'
+        s['dt_ticks']=None if i==0 else delta[i-1]
+        s['rf_ms_from_first']=(s['tick']-stamps[0]['tick'])*1000/rd.HZ
+    if stage=='S5':
+        manual=(ROOT/'S5_ts_fifo_pop.tsv').read_text().splitlines()
+        values=[]
+        for line in manual:
+            ix,s,t,d,l=map(int,re.fullmatch(r'(\d+)\s+seq (\d+)\s+tick (\d+)\s+delta (\d+)\s+lost (\d+)',line).groups())
+            assert ix==len(values) and d==(t-values[-1][1] if values else 0)
+            values.append((s,t,l))
+        assert values==[(r['seq'],r['tick'],r['lost']) for r in stamps[host_pops:]]
+    else:
+        for i,s in enumerate(stamps):
+            row=load(root/'p3_run'/f'Grid_{i}.json')
+            assert int(row['stamp']['seq'])==s['seq'] and int(row['stamp']['tick'])==s['tick']
+            assert row['raw']['sha256']==g['raws'][i]['raw']['sha256']
+    controls=[row for row in commands if row['cmd'].startswith(('drain ','triggerTX ','enableRX ','changeTXsplit ','initPlatform',
+              'readReg 0xB000C00C','readReg 0xB000C014','readReg 0xB000C010','readReg 0xB000C018','writeReg 0xB000C0'))]
+    for event in controls:
+        event['local_time']=wall(event.get('reply_us',event['request_us']))
+    for row,s in zip(g['raws'],stamps):
+        row.update(first_ms_from_drain=(row['first_us']-origin)/1000,last_ms_from_drain=(row['last_us']-origin)/1000,
+                   host_order_candidate_seq=s['seq'],host_order_candidate_tick=s['tick'])
+    g.update(native=descriptor(rec_file),config=descriptor(cfg_file),source_status=rec['status'],source_error=rec['first_error'],
+             observer=descriptor(observer_file),session_pop_count=host_pops,post_session_pop_count=n-host_pops,
+             stamp_delta_histogram=dict(Counter(delta)),stamps=stamps,important_controls=controls,
+             drarm=trace[len(stamps)-1 if stage=='S4' else sent],drain_origin_us=origin)
+    return stamps
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',type=Path,required=True)
+    out=parser.parse_args().output.resolve()
+    groups=reconstruct()
+    traces=uart_trace()
+    for stage,g in groups.items():
+        analyze(stage,g,traces)
+    s4,s5=groups['S4'],groups['S5']
+    cpu=load(project/'results/p3pd_host_005/BUILD_RECEIPT.json')
+    checked(cpu['binary'])
+    boot=load(project/'results/p3pd_build_003/BOOT_MANIFEST.json')
+    k1=load(ROOT/'put_K1.json')
+    assert k1['boot_sha256']==boot['hashes']['BOOT_P3PD.bin']
+    decode=load(ROOT/'S4_decode/DECODE_RECEIPT.json')
+    assert len(decode['completed_jobs'])==12 and all(j['crc_pass'] and
+        j['raw_sha256']==s4['raws'][int(j['ordinal'])]['raw']['sha256'] for j in decode['completed_jobs'])
+    profiles={name:make_profiles(g['raws']) for name,g in groups.items()}
+    for stage,p in profiles.items():
+        for row,b,amp in zip(groups[stage]['raws'],np.argmax(abs(p),axis=1),np.max(abs(p),axis=1)):
+            row.update(individual_range_peak=int(b),peak_amplitude=float(amp))
+
+    events=s5['stamps']
+    first=events[0]['tick']
+    intervals=np.diff([s['tick'] for s in events])
+    prefix=int(np.flatnonzero(intervals!=STEP)[0])+1
+    assert prefix==26 and events[-1]['seq']-events[0]['seq']==63
+    # A service-time hypothesis using the actual SSB FIFO ticks, not time-nearest pairing.
+    # RX OFDM accepts a trigger only while idle. Assume one valid word per 8 RF clocks,
+    # no unobserved stalls after trigger and no downstream drops. These assumptions are unprobed.
+    uart=(ROOT/'uart.tsv').read_text()
+    rx_config=int(re.findall(r'Address:B0007000 Value:(\d+)',uart)[-1])
+    syms,cp1,cp2=(rx_config>>18)&127,rx_config&511,(rx_config>>9)&511
+    service=8*(syms*(2048//2)+(cp1//2)+(syms-1)*(cp2//2))
+    assert service==STEP
+    accepted=[]
+    for event in events:
+        if not accepted or event['tick']-accepted[-1]['tick']>=service:
+            accepted.append(event)
+    assert len(accepted)==len(s5['raws'])
+    for row,s in zip(s5['raws'],accepted):
+        row.update(idle_only_model_seq=s['seq'],idle_only_model_tick=s['tick'])
+    arrival=np.array([r['first_us']-s5['raws'][0]['first_us'] for r in s5['raws']])
+    def spans(records):
+        return np.array([s['tick']-first for s in records])*1e6/rd.HZ
+    fifo_candidate=spans(events[:len(arrival)])
+    idle_candidate=spans(accepted)
+    out.mkdir(parents=True,exist_ok=False)
+    maps={
+        'S4':plot_rd(out,'S4_16',profiles['S4'],s4['stamps'],'16 windows · complete archive, ordered pairing'),
+        'S5_prefix':plot_rd(out,'S5_prefix26',profiles['S5'][:prefix],events[:prefix],
+                            'First 26 windows only · ordered candidate, no in-band ID'),
+        'S5_all45':dict(status='NOT_GENERATED',reason='45 complete payloads for 64 openings; ordered POP and idle-only model disagree after ordinal 25')
+    }
+    fig=Figure(figsize=(9.8,5.4),layout='constrained')
+    ax=fig.subplots()
+    ix=np.arange(1,len(arrival)+1)
+    ax.plot(ix,arrival/1000,'o',color='#25467b',markersize=4,label='First UDP fragment of each raw')
+    ax.plot(ix,fifo_candidate/1000,'--',color='#a64e28',label='First 45 FIFO stamps (Host POP order)')
+    ax.plot(ix,idle_candidate/1000,color='#2a806c',lw=1.2,label='Idle-only RX acceptance model')
+    ax.axvline(prefix+0.5,color='#666666',lw=1)
+    ax.set(xlabel='Received grid ordinal (1-based)',ylabel='Elapsed from first observation in each series (ms)',
+           title='S5 · 45 data grids and 64 RF window openings')
+    ax.legend(); ax.grid(alpha=0.2)
+    timeline=out/'S5_timing.png'
+    fig.savefig(timeline,dpi=145)
+    origin=s5['drain_origin_us']
+    post=[c for c in s5['important_controls'] if c['request_us']>origin]
+    status=next(c for c in post if c['cmd']=='readReg 0xB000C00C')
+    cleanup=next(c for c in post if c['cmd']=='enableRX 0')
+    reset_request=next(c for c in post if c['cmd']=='writeReg 0xB000C010 0')
+    assert status['value']==0xd306100f and next(c for c in post if c['cmd']=='readReg 0xB000C014')['value']==63
+    conditional_first_lo=s5['uploads'][0]['last_us']
+    conditional_first_hi=s5['raws'][0]['first_us']
+    last_rf_span=spans(events)[-1]
+    rtl=project/'results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared'
+    files=[ROOT/p for p in ('session.pcap','uart.tsv','S5_ts_fifo_pop.tsv','csr_after_S4.tsv','csr_after_S5.tsv',
+               'put_K1.json','S4_decode/DECODE_RECEIPT.json','S5/p3_run/snapshot_after/PILOT_SUCCESSOR_R1_AFTER.tsv')]
+    files += [project/p for p in ('src/rtl/p3plus/p3_event_bridge.sv','src/rtl/p3plus/tx_buffer_top.v',
+               'src/rtl/p3plus/TxUpsampleIFS_top_wrp.vhd','src/rtl/p3plus/tx_ooc.tcl','src/rtl/p3plus/telemetry.sv',
+               'results/p3pd_build_003/src/rx_driver.c','results/p3pd_build_003/src/tx_driver.c',
+               'results/p3pd_build_003/BOOT_MANIFEST.json','results/p3p_build_001/LINK_RECEIPT.json',
+               'src/helix_isac/capture/p3/burst.hpp','src/helix_isac/capture/p3/p3_session_main.cpp')]
+    files += [rtl/'9ecb/src/packet_sync.vhd',rtl/'981b/src/OFDM_demod_TOP_v3.vhd',
+              project.parent/'research/HELIX_P3_INTEGRATED_BUILD_20261110_001/src/TxUpsampleIFS_top.vhd',Path(__file__)]
+    report=dict(scope='ARCHIVED_PHYSICAL_CONDUCTED; NO NEW BOARD ACCESS',sources=[descriptor(p) for p in files],
+        host_binary=cpu['binary'],stages=groups,maps=maps, timeline_plot=dict(file=timeline.name,sha256=sha256(timeline)),
+        label='CONDUCTED_STATIC | REPLAY', tick_hz=rd.HZ, method='Actual DMRS 580 pilots, symbol 2, Y/X, sparse Hann IFFT 1740, Hann slow-time FFT at actual uniform RF cadence, no clutter removal or phase correction. Range peaks searched over entire grid.',
+        s5_interpretation=dict(status='0xD306100F',signature='D3',frame_fault_code=0,starvation=0,mode_fault=0,
+            protocol_fault=1,busy=1,permit=0,commit_release_start_complete_mod16=[1,0,0,15],done32=63,
+            first_latching_predicate='UNKNOWN', width_bits=dict(requested=32,applied=32,remaining=32,goal=32,
+                releases=32,starts=32,completions=32,cp_count=14,output_count=17),
+            opening_rf_span_us=float(last_rf_span),first_to_last_raw_us=int(arrival[-1]),
+            first_to_45th_pop_rf_span_us=float(fifo_candidate[-1]), model_max_abs_relative_residual_us=float(np.max(abs(arrival-idle_candidate))),
+            model_scope='Assumes 8 clocks per valid word, immediate marker propagation and idle-only RX admission, no downstream drop. Per-raw model seq/tick and host-order candidate are hypotheses; neither is independent identity.',
+            rx_configuration=dict(symbols=syms,cp_long=cp1,cp_short=cp2,valid_words=service//8),
+            command_wall=wall(origin),ready_wall=wall(next(c['reply_us'] for c in s5['important_controls'] if c['cmd']=='drain 64')),
+            last_data_wall=wall(s5['raws'][-1]['last_us']), terminal_wall=wall(s5['terminals'][0]['reply_us']),
+            first_fault_readback_wall=wall(status['reply_us']),rx_disable_sent_wall=wall(cleanup['request_us']),
+            replay_zero_sent_wall=wall(reset_request['request_us']),
+            seq80_conditional_wall_bracket=[wall(round(t+last_rf_span)) for t in (conditional_first_lo,conditional_first_hi)],
+            timing_assumption='Same commanded replay supplies first opening, between last TX upload fragment and first returned IQ fragment; nominal RF clock. Bounds refer to opening only.',
+            extra_rf_output='UNKNOWN, finite 64 input grid releases; no RF envelope or DAC I/Q trace',rf_stop_wall=None,
+            unknowns=['first TX protocol violation', 'post-fault analog DAC samples and stop time', 'independent raw-to-window ID']))
+    atomic_json(out/'ANALYSIS.json',report)
+    print({k:(v.get('peak_range_bin'),v.get('peak_doppler_hz'),v.get('phase_span_rad')) for k,v in maps.items()})
+    print('seq80 conditional bound',report['s5_interpretation']['seq80_conditional_wall_bracket'])
+    print('candidate seq', [s['seq'] for s in accepted], 'max time residual us',np.max(abs(arrival-idle_candidate)))
+
+
+if __name__=='__main__':
+    main()
