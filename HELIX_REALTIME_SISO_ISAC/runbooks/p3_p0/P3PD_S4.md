@@ -2,7 +2,7 @@
 
 沿用 12/02 burst S4 的 frame101、N=16、60 秒、零 priming，以及 conducted DAC → 10 dB → ADC。唯一的映像變數為 P3PD app。P3P PL 及波形 SHA 沿用舊 S4。[舊 S4 輸入](../../results/p3_lab_20261202_P3P_001/S4/P3_SESSION_CONFIG.json) · [BOOT 分區核對](../../firmware/p3pd/BOOT_MANIFEST.json)
 
-1. 寫卡另取當次授權。在新的結果目錄設定 `IMAGE=P3PD`，沿用候選卡流程。若卡上仍是舊候選，先依該次備份與原清單還原。新卡的 `put_K1.json` 確認 O_DIRECT、12/12，BOOT SHA 為 `daee7173e42e63796adf606122ee7aebb8a070d05fe7f4e998fb6430b061ee9d`。完成 `sudo umount` 後使用此次冷開機的 session ID，開啟 UART 與完整 pcap，確認獨占、埠與 conducted 接線。[寫卡與還原](CANDIDATE_CARDS.md)
+1. 寫卡另取當次授權。在新的結果目錄設定 `IMAGE=P3PD`，沿用候選卡流程。若卡上仍是舊候選，先依該次備份與原清單還原。新卡的 `put_K1.json` 確認 O_DIRECT、12/12，BOOT SHA 為 `4944f2aab03a4e3666be54e09c6ef67f8627f2183dff14adb9a34402dc2d1ae9`。完成 `sudo umount` 後使用此次冷開機的 session ID，開啟 UART 與完整 pcap，確認獨占、埠與 conducted 接線。[寫卡與還原](CANDIDATE_CARDS.md)
 2. 取得本次 S4 的 RF 授權後，在子專案目錄執行下列指令。`L` 是本次含 K1 的新目錄，`BOOTSESSION` 是此次實際冷開機 ID。單次授權只涵蓋一次上傳、16 次播放。P3PD 的 K1 會自動選擇 drain 模式。
 
 ```bash
@@ -16,7 +16,7 @@
   "$PY" scripts/p3-session authorize --output "$L/S4_AUTH.json" --run-id "$RID" \
     --session-id "$BOOTSESSION" --operator "$USER" --card-readback "$L/put_K1.json" \
     --max-seconds 60 --max-grids 16 --replay-copies 16
-  "$PY" scripts/p3-session run --run-dir "$L/S4" --build results/p3pd_host_003 \
+  "$PY" scripts/p3-session run --run-dir "$L/S4" --build results/p3pd_host_004 \
     --authorization "$L/S4_AUTH.json" --run-id "$RID" --waveform "$W" \
     --grids 16 --max-seconds 60 --replay-copies 16
 )

@@ -21,7 +21,7 @@ P3PD 沿用 P3P 的 PL、FSBL、PMUFW 與 P31 的 DMA、cache、共用 GIC。一
 
 ## 建置與驗證
 
-韌體建置從已釘選的原版 app sources 依序套用 P31 與 P3PD patch，使用 P31 的 BSP 與編譯選項。封裝時只替換既有 P3P BIF 的 application。Bootgen 解析兩份 BOOT 分區後，逐 byte 比較前兩個分區，並比對新 APP 與 ELF 的 load image。完整 ELF、map、兩個抽出的 PL payload 與 Bootgen log 都保存在本機。[韌體建置目錄](../../results/p3pd_build_001) · [Host build 收據](../../results/p3pd_host_003/BUILD_RECEIPT.json)
+韌體建置從已釘選的原版 app sources 依序套用 P31 與 P3PD patch，使用 P31 的 BSP 與編譯選項。封裝時只替換既有 P3P BIF 的 application。Bootgen 解析兩份 BOOT 分區後，逐 byte 比較前兩個分區，並比對新 APP 與 ELF 的 load image。完整 ELF、map、兩個抽出的 PL payload 與 Bootgen log 都保存在本機。[韌體建置目錄](../../results/p3pd_build_002) · [Host build 收據](../../results/p3pd_host_004/BUILD_RECEIPT.json)
 
 | 離線驗證 | 結果 |
 |---|---|

@@ -23,32 +23,36 @@ static int wait_rx_done(u32 level, XTime start)
     return 0;
 }
 
+static int start_rx(u32 idle, XTime *start)
+{
+    Xil_Out32(SM, idle);
+    usleep(1);
+    Xil_Out32(SM, idle | RX_TRIGGER);
+    XTime_GetTime(start);
+    return wait_rx_done(0, *start);
+}
+
 void drain(convData_t *args)
 {
     const u32 count = args[0].u;
     u32 sent = 0;
     if (count < 2 || count > 256) {
-        sendUDPcmd(STATUS | TIMEOUT);
+        send_udp_word(STATUS | TIMEOUT);
         return;
     }
     // Bits 15:0 are read-only status. Preserve TX bit 30 across every RX edge.
     const u32 idle = Xil_In32(SM) & 0x7FFF0000U;
     Xil_Out32(XPAR_RX_BLOCKS_PACKETIZER_RT_0_BASEADDR, 0);
     Xil_Out32(SM + 0xC, GRID_WORDS);
-    while (sent < count) {
-        XTime start;
-        Xil_Out32(SM, idle);
-        usleep(1);
-        Xil_Out32(SM, idle | RX_TRIGGER);
-        XTime_GetTime(&start);
-        if (!wait_rx_done(0, start))
-            break;
-        if (!sent)
-            sendUDPcmd(READY | count); // Host can now upload the sole TX grid.
-        if (!wait_rx_done(RX_DONE, start))
-            break;
-        ++sent;
+    XTime start;
+    if (start_rx(idle, &start)) {
+        send_udp_word(READY | count);
+        do {
+            if (!wait_rx_done(RX_DONE, start))
+                break;
+            ++sent;
+        } while (sent < count && start_rx(idle, &start));
     }
     Xil_Out32(SM, idle);
-    sendUDPcmd(STATUS | (sent == count ? 0 : TIMEOUT) | sent);
+    send_udp_word(STATUS | (sent == count ? 0 : TIMEOUT) | sent);
 }

@@ -16,6 +16,9 @@ u32 Xil_In32(u32 addr) {
     assert(addr == SM);
     if (control & RX) {
         ++polls;
+        // The registered trigger edge is accepted after the CSR write.
+        if (polls == 2 && !(mode == STALE_DONE && sent == fail_after))
+            done = 0;
         if (polls == 4 && !(mode != GOOD && sent == fail_after)) {
             done = 2;
             ++sent;
@@ -32,16 +35,18 @@ void Xil_Out32(u32 addr, u32 value) {
         assert(words == 12180 && side_info == 0);
         ++edges;
         polls = 0;
-        if (!(mode == STALE_DONE && sent == fail_after))
-            done = 0;
     }
     control = value;
 }
 
 void usleep(unsigned usec) { tick += usec; }
 void XTime_GetTime(XTime *val) { *val = tick++; }
-int sendUDPcmd(u32 word) {
+int send_udp_word(u32 word) {
     assert(calls < 2);
+    if ((word & 0xffff0000u) == 0xd4a00000u)
+        assert(edges == 1 && sent == 0 && done == 0);
+    else
+        assert(!(control & RX));
     replies[calls++] = word;
     return 0;
 }

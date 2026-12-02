@@ -18,7 +18,7 @@ u32 Xil_In32(u32);
 void Xil_Out32(u32, u32);
 void XTime_GetTime(XTime *);
 void usleep(unsigned);
-int sendUDPcmd(u32);
+int send_udp_word(u32);
 """)
     for name in ('udp_driver.h', 'xtime_l.h', 'sleep.h'):
         (root / name).touch()

@@ -32,3 +32,24 @@
  	sendUDPcmd(value);
  	return SUCCESS;
  }
+--- a/udp_driver.c
++++ b/udp_driver.c
+@@ -78,0 +79,6 @@
++/* One response word through the existing cache-line-aligned DMA buffer. */
++int send_udp_word(u32 value){
++    memcpy(tx_buf, &value, sizeof(value));
++    return send(tx_buf, sizeof(value));
++}
++
+@@ -80,6 +86 @@
+-
+-	int status;
+-
+-	memcpy(tx_buf,&value,sizeof(u32));
+-
+-	status=send(tx_buf,4);
++    int status = send_udp_word(value);
+--- a/udp_driver.h
++++ b/udp_driver.h
+@@ -13,0 +14 @@
++int send_udp_word(u32 value);
