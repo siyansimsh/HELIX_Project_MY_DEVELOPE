@@ -91,6 +91,8 @@ struct Session {
     fs::path config_path,root,run;Json config;std::string mode,run_id,config_sha;
     std::string session_boot=kP3Boot;
     bool burst_drain=false;
+    unsigned rd_bursts=0, bursts_finished=0;
+    std::optional<uint32_t> last_burst_seq;
     std::string priming_policy;bool rx_flush=false,fragmenter_wait=false;
     int64_t started=mono(),deadline=0;unsigned max_grids=0,credit_window=0,credit_timeout_ms=0,job_timeout_ms=0;
     bool runtime_jobs=false,input_ended=false,requested_stop=false,rx_enabled=false;
@@ -122,6 +124,9 @@ struct Session {
         priming_policy=config.get<std::string>("policy.priming");
         copies=config.get<unsigned>("replay_copies",0);
         burst_drain=config.get<bool>("burst_drain",false);
+        rd_bursts=config.get<unsigned>("rd_bursts",0);
+        require(!rd_bursts || (rd_bursts<=6250 && copies==16 && burst_drain && max_grids==16*rd_bursts),
+                "RD_BURST_BUDGET");
         if (burst_drain) {
             for (const char* key : {"drain_status","drain_sent","drain_timeout"}) stats.put(key,"UNKNOWN");
             stats.put("drain_status_valid",false);
@@ -139,7 +144,7 @@ struct Session {
             require(kind=="RUNTIME_JOBS","INPUT_KIND");runtime_jobs=true;
             job_timeout_ms=config.get<unsigned>("input.timeout_ms");require(job_timeout_ms>=100&&job_timeout_ms<=600000,"JOB_TIMEOUT_BOUNDS");
         }
-        if(copies) require(copies>=2 && copies<=256 && copies==max_grids && !runtime_jobs &&
+        if(copies) require(copies>=2 && copies<=256 && (rd_bursts || copies==max_grids) && !runtime_jobs &&
                           static_inputs.size()==1 && repeat==1,"REPLAY_INPUT_BUDGET");
         if(config.get_child_optional("credits")){
             credit_window=config.get<unsigned>("credits.window");credit_timeout_ms=config.get<unsigned>("credits.timeout_ms");
@@ -156,7 +161,9 @@ struct Session {
         const bool original=session_boot==kP3Boot;
         const bool drain_image=qualified_image("P3PD",session_boot);
         require(burst_drain==(copies && drain_image),"DRAIN_IMAGE_MODE_MISMATCH");
-        require(a.get<unsigned>("replay_copies",0)==copies &&
+        require(a.get<unsigned>("rd_bursts",0)==rd_bursts &&
+                (!rd_bursts || (drain_image && a.get<unsigned>("max_grids")==max_grids)) &&
+                a.get<unsigned>("replay_copies",0)==copies &&
                 (!copies || ((qualified_image("P3P",session_boot) || drain_image) && a.get<bool>("confirmations.finite_replay"))), "REPLAY_REQUIRES_EXACT_P3P_AUTHORIZATION");
         if(!original){
             const auto k1_path=a.get<std::string>("card_readback.path");
@@ -317,8 +324,10 @@ int main(int argc,char** argv){
             hw->completion_barrier=campaign_a::TxFragmentationCompletionBarrier{};
         };
         auto take_samples=[&](){Json a;for(const auto& x:status_samples)a.push_back({"",x});status_samples.clear();return a;};
-        if(S.copies){
-            run_burst(S,*hw,*guard,record);
+        if(S.rd_bursts){
+            run_rd_loop(S,*hw,*guard,record);
+        } else if(S.copies){
+            run_burst(S,*hw,*guard,record,S.root);
         } else {
         if(qualified_image("P3P",S.session_boot) || qualified_image("P3PD",S.session_boot))
             require(hw->radio->control->read_register(0xB000C010)==0 &&
@@ -378,7 +387,10 @@ int main(int argc,char** argv){
         }
         }
     }catch(const std::exception& e){
-        if(!(S.requested_stop&&std::string(e.what())=="SESSION_STOP_REQUESTED"))S.first_error=e.what();
+        const auto message=std::string(e.what());
+        const bool operator_stop=S.requested_stop && (message=="SESSION_STOP_REQUESTED" ||
+                                                      (S.rd_bursts && message=="BURST_STOP_OR_DEADLINE"));
+        if(!operator_stop) S.first_error=message;
     }
     // RF stop: no further trigger; RX disabled; post observation; sockets closed with hw.
     try{if(hw&&hw->radio){hw->disable_rx();S.rx_enabled=false;}}catch(const std::exception& e){S.cleanup_error=std::string("RX_DISABLE:")+e.what();}
@@ -395,7 +407,10 @@ int main(int argc,char** argv){
     hw.reset();low_time::stop();(void)low_time::write_csv((S.root/"LOW_TIME_OBSERVER.csv").string());
     std::string status=!S.first_error.empty()?"FAULT_STOPPED":!S.cleanup_error.empty()?"INTERRUPTED_OR_UNKNOWN":
         S.requested_stop?"STOPPED_BY_REQUEST_OR_BOUND":"COMPLETE";
-    if (S.burst_drain) {
+    if (S.rd_bursts) {
+        if (!S.first_error.empty() || !S.cleanup_error.empty()) status="FAULT";
+        else if (!S.requested_stop && S.completed<S.max_grids) status="PARTIAL";
+    } else if (S.burst_drain) {
         if (status!="COMPLETE" || !S.completed) status="FAULT";
         else if (S.completed<S.copies) status="PARTIAL";
     }
@@ -408,13 +423,14 @@ int main(int argc,char** argv){
     r.put("completed_grids",S.completed);r.put("tx_reservations",S.tx_reservations);r.put("trigger_tx_calls",S.trigger_tx);
     r.put("trigger_rx_calls",S.trigger_rx);r.put("primings",S.primings);r.put("runtime_admitted",S.admitted);
     r.put("runtime_input_ended",S.input_ended);r.put("credits_accepted",S.credits);r.put("last_transaction_sha256",S.last_transaction_sha);
+    r.put("rd_bursts",S.rd_bursts);r.put("bursts_finished",S.bursts_finished);
     r.put("replay_copies",S.copies); r.put("burst_drain",S.burst_drain);
     r.put("initializations",1);r.put("rx_enabled_after",S.rx_enabled);r.put("session_seconds",(mono()-S.started)/1e9);
     r.put("policy.priming",S.priming_policy);r.put("policy.rx_flush_per_grid",S.rx_flush);r.put("policy.fragmenter_wait_per_grid",S.fragmenter_wait);
     r.put("hardware_accessed",S.mode=="PHYSICAL_CONDUCTED");r.put("boot_sha256_pinned",S.session_boot);r.put("historical_plan_boot_sha256",kP3Boot);
     r.add_child("stats",S.stats);
     Json samples;for(const auto& x:status_samples)samples.push_back({"",x});r.add_child("p3_status_samples_unflushed",samples);
-    r.put("deviations_from_11_11",S.copies ? "one finite upload, no priming, separate RX stamp FIFO and DONE32" : "single initialization per session; P3 counters read modulo 16 (no two-TX cap); "
+    r.put("deviations_from_11_11",S.rd_bursts ? "one finite upload per RD map, cumulative DONE32, no priming" : S.copies ? "one finite upload, no priming, separate RX stamp FIFO and DONE32" : "single initialization per session; P3 counters read modulo 16 (no two-TX cap); "
         "status reads staged in memory and saved per grid instead of one fsync per read; E1 first-read status not collected; "
         "optional per-grid RX flush/priming/fragmenter wait per policy");
     try{campaign_a::exclusive_text(S.root/"P3_SESSION_RECEIPT.json",campaign_a::json_text(r));}

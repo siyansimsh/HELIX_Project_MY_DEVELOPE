@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Exercise the native RD loop, GUI and cooperative STOP on localhost only."""
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+project=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(project/'src'),str(project.parent)]
+from helix_isac.capture.p3.emulator import P3BoardEmulator
+from helix_isac.capture.p3.session import write_config
+from helix_isac.capture.p3.rd_loop import LiveRD, product
+from helix_isac.storage import descriptor, checked, load, atomic_json
+import numpy as np
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--root',required=True,type=Path)
+parser.add_argument('--build',required=True,type=Path)
+parser.add_argument('--gui',action='store_true',help='use an interactive backend on a virtual display')
+args=parser.parse_args()
+root=args.root.resolve()
+root.mkdir(parents=True,exist_ok=False)
+build=load(args.build/'BUILD_RECEIPT.json')
+binary,shim=checked(build['binary']), checked(build['shim'])
+wave=descriptor(project/'results/p3_replay_test_003/inputs/frame101_Waveform_0.bin')
+cases={}
+for name,budget,faults,stop_after,want in [
+        ('complete',17,{},None, [16]*17),
+        ('partial',3,{'miss_window_slots':[26,28]},None,[16,14,16]),
+        ('stop',4,{},1,[16]),
+        ('fault',3,{'p3_fault_at_tx':2},None,[16])]:
+    run=root/name
+    config=write_config(run,mode='OFFLINE_SHIM',run_id='P3PD_RD_'+name.upper(),max_seconds=40,max_grids=budget*16,
+                        waveforms=[wave],replay_copies=16,burst_drain=True,rd_bursts=budget)
+    viewer=LiveRD(config,headless=not args.gui)
+    original=viewer.update
+    def update(folder,burst):
+        if int(burst['burst'])==stop_after:
+            viewer.stop()
+        original(folder,burst)
+    viewer.update=update
+    with P3BoardEmulator(run,faults=faults) as board, (run/'stdout').open('w') as log:
+        env=dict(os.environ,LD_PRELOAD=str(shim),HELIX_P3_OFFLINE_SHIM_MAP=board.shim_map)
+        proc=subprocess.Popen([str(binary),'--offline-shim',str(config)],env=env,stdout=log,stderr=subprocess.STDOUT)
+        code=viewer.follow(proc)
+    receipt=load(run/'p3_run/P3_SESSION_RECEIPT.json')
+    model=load(run/'P3_EMULATOR_RECEIPT.json')
+    display=load(run/'RD_SESSION.json')
+    assert (code==0)==(name!='fault') and model['error'] is None,(receipt,model['error'])
+    assert receipt['rx_enabled_after']=='false' and receipt['initializations']=='1'
+    assert len(model['tx'])==model['commands']['drain']==model['commands']['triggerTX']==len(want)+(name=='fault')
+    assert display['valid_maps']==display['displayed']==int(receipt['bursts_finished'])==len(want),receipt
+    expected='FAULT' if name=='fault' else 'STOPPED_BY_REQUEST_OR_BOUND' if stop_after else 'PARTIAL' if min(want)<16 else 'COMPLETE'
+    assert receipt['status']==expected and int(receipt['completed_grids'])==sum(want),receipt
+    for i,n in enumerate(want):
+        folder=run/'p3_run'/f'Burst_{i+1}'
+        r=load(folder/'RD.json')
+        b=load(folder/'BURST.json')
+        assert int(b['done32_before'])==16*i and int(b['done32_after'])==16*(i+1)
+        assert r['count']==n and r['seq']==list(range(sum(want[:i])+1,sum(want[:i+1])+1))
+        assert r['slots_relative_to_first']==[j for j in range(16) if i*16+j+1 not in faults.get('miss_window_slots',[])]
+        assert r['status']==('COMPLETE' if n==16 else 'PARTIAL') and r['peak_range_bin']==0 and r['peak_doppler_hz']==0,r
+        assert np.unravel_index(np.load(folder/'RD_dB.npy').argmax(),(16,1740))==(8,870)
+    cases[name]=dict(status=expected,maps=len(want),rate_hz=display['update_hz'],session=descriptor(run/'p3_run/P3_SESSION_RECEIPT.json'))
+# Independent real IQ replay: the earlier saved S4 searched peak must move from shim bin 0 to conducted bin 4.
+s4=project/'results/p3_lab_20261202_P3PD_002/S4/p3_run'
+levels,r=product(s4,dict(drain_received=16,drain_sent=16,burst=1,status='COMPLETE'),viewer.ref)
+assert r['peak_range_bin']==4 and r['peak_doppler_hz']==0. and np.unravel_index(levels.argmax(),levels.shape)==(8,870),r
+atomic_json(root/'RECEIPT.json',dict(status='PASS',scope='LOCALHOST_SHIM',gui=args.gui,build=descriptor(args.build/'BUILD_RECEIPT.json'),
+                                     historical_s4_saved_rf_peak=[4,0],cases=cases))
+print(cases)

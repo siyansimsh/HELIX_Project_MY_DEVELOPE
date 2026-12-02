@@ -21,7 +21,7 @@ def plan_waveforms() -> list[dict]:
 
 
 def write_config(run: Path, *, mode, run_id, max_seconds, max_grids, policy=None, waveforms=None, repeat=1,
-                 runtime_timeout_ms=None, credits=None, authorization=None, encoder_config=None, replay_copies=0, burst_drain=False) -> Path:
+                 runtime_timeout_ms=None, credits=None, authorization=None, encoder_config=None, replay_copies=0, burst_drain=False, rd_bursts=0) -> Path:
     run = Path(run).resolve()
     if not run.is_relative_to((PROJECT/'results').resolve()):
         raise ValueError('session run directory must be inside subproject results')
@@ -37,9 +37,13 @@ def write_config(run: Path, *, mode, run_id, max_seconds, max_grids, policy=None
         if not replay_copies:
             raise ValueError('burst drain needs a finite replay')
         config['burst_drain'] = True
+    if rd_bursts:
+        if not (type(rd_bursts) is int and 1 <= rd_bursts <= 6250 and replay_copies == 16 and burst_drain):
+            raise ValueError('RD loop requires P3PD and sixteen copies per burst')
+        config['rd_bursts'] = rd_bursts
     if replay_copies:
         if (type(replay_copies) is not int or not 2 <= replay_copies <= 256 or
-                max_grids != replay_copies or len(waveforms or []) != 1 or repeat != 1):
+                max_grids != replay_copies * (rd_bursts or 1) or len(waveforms or []) != 1 or repeat != 1):
             raise ValueError('finite replay needs one input and an exact 2..256 copy budget')
         config['replay_copies'] = replay_copies
         config['policy'] = dict(priming='NO_PRIMING_BURST', rx_flush_per_grid=False, fragmenter_wait_per_grid=False)

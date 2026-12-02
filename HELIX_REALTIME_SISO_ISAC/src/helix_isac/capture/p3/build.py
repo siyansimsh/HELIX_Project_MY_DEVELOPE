@@ -132,7 +132,7 @@ def build(root: Path) -> dict:
     ok = all(s['returncode'] == 0 for s in steps) and len(steps) == 3
     receipt = dict(schema='HELIX_P3_CONTINUOUS_BUILD_V1', status='PASS' if ok else 'FAIL', steps=steps,
                    adapter_compile_reference=descriptor(ADAPTER_COMPILE), radio_control_p3=descriptor(RADIO_CONTROL_P3),
-                   drain_abi=1, drain_source=descriptor(HERE/'drain.hpp'), streamer=descriptor(streamer),
+                   rd_loop_abi=1, rd_controller=descriptor(HERE/"rd_loop.py"), rd_entry=descriptor(PROJECT/"scripts/p3-session"), drain_abi=1, drain_source=descriptor(HERE/'drain.hpp'), streamer=descriptor(streamer),
                    drain_adapter=descriptor(HERE/'drain_streamer.inc'), streamer_candidate=descriptor(streamer_header),
                    burst_abi=1, burst_guard=descriptor(HERE/'burst_guard.inc'), burst_source=descriptor(HERE/'burst.hpp'), adapter_candidate=descriptor(header), main=descriptor(main), shim_source=descriptor(shim), boot_registry=descriptor(profiles), boot_header=descriptor(root/'p3_boot_profiles.hpp'),
                    guard_source=descriptor(GUARD_SOURCE), guard_candidate=descriptor(root/'p3_continuous_guard.hpp'),

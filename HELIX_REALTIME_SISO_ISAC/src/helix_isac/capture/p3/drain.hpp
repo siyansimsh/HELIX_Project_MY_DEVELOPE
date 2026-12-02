@@ -23,6 +23,7 @@ std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord&
     };
     uint32_t ready = 0;
     require(stream.prepare_burst_drain(grid_bytes, s.copies, ready), "DRAIN_TX_ACK_MISSING");
+    s.stats.put("arm_commands_ms",(mono()-hw.timeline.tx_start_ns)/1e6);
     s.stats.put("drain_requests", 1);
     s.stats.put("drain_ready_word", ready);
     if (ready != (0xd4a00000u | s.copies)) {
@@ -37,6 +38,7 @@ std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord&
         low_time::TransactionScope role(0, hw.tx.data());
         require(stream.upload_prepared_grid(hw.tx.data(), grid_bytes), "DRAIN_UPLOAD_FAILED");
         hw.timeline.tx_complete_ns = mono();
+        s.stats.put("upload_ms",(hw.timeline.tx_complete_ns-hw.timeline.tx_start_ns)/1e6-s.stats.get<double>("arm_commands_ms"));
         ++record.transmitted_waveforms;
         while (received < s.copies) {
             require(!s.stop_requested(), "BURST_STOP_OR_DEADLINE");
@@ -61,6 +63,7 @@ std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord&
     }
     uint32_t status = 0;
     const bool valid = stream.receive_drain_status(status) && record_status(status);
+    s.stats.put("drain_receive_save_terminal_ms",(mono()-hw.timeline.tx_complete_ns)/1e6);
     const auto after = capture_nic_snapshot(hw.cfg.network_interface);
     for (unsigned i = 0; i < observations.size(); ++i) {
         const auto& o = observations[i];
