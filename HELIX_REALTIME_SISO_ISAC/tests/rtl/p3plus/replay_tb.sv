@@ -47,6 +47,9 @@ reg [31:0] copies=0;
   check(which==0?bresp0==0:which==1?bresp1==0:bresp2==0,"AXI write response");
  end endtask
 integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
+ bit long_test, iq_difference=0, cp_difference=0, gap=0;
+ integer last_cp_end=0;
+ reg [63:0] previous_cp[0:15471];
  integer first_dac=-1,last_dac=-1, nonzero=0, steady_checks=0;
  reg [63:0] previous[0:123775];
  task check(input bit ok, input string label);
@@ -65,24 +68,43 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
        taken=taken+1;
      end
      if(ofdm_valid && up_ready) begin
+       if(long_test) begin
+         if(cp>=30944 && !cp_difference && ofdm_data!==previous_cp[cp%15472]) begin
+           cp_difference=1;
+           $display("FIRST_CP_IQ cycle=%0d frame=%0d word=%0d",cycle,cp/15472+1,cp%15472);
+         end
+         previous_cp[cp%15472]=ofdm_data;
+         if(ofdm_last) begin
+           $display("CP_END frame=%0d cycle=%0d delta=%0d cp=%0d",cp/15472+1,cycle,cycle-last_cp_end,cp+1);
+           last_cp_end=cycle;
+         end
+       end
        check(ofdm_last===(cp%15472==15471) && ofdm_keep===8'hff,"CP TLAST or keep");
        cp=cp+1;
      end
      if(dac_valid) begin
        if(first_dac<0) first_dac=cycle;
-       if(last_dac>=0) check(cycle==last_dac+1,"DAC valid gap");
+       if(long_test && last_dac>=0 && cycle!=last_dac+1 && !gap) begin
+         gap=1;$display("FIRST_DAC_GAP cycle=%0d previous=%0d frame=%0d beat=%0d",cycle,last_dac,dac/123776+1,dac%123776);
+       end
+       if(!long_test && last_dac>=0) check(cycle==last_dac+1,"DAC valid gap");
        check(!$isunknown(dac_data) && dac_keep===8'hff,"DAC data/keep");
        if(dac_data!=0) nonzero=nonzero+1;
        if(dac>=247552) begin
-         check(dac_data===previous[dac%123776],"steady-state DAC IQ mismatch");
+         if(long_test && !iq_difference && dac_data!==previous[dac%123776]) begin
+           iq_difference=1;$display("FIRST_DAC_IQ cycle=%0d frame=%0d beat=%0d cp=%0d",cycle,dac/123776+1,dac%123776,cp);
+         end
+         if(!long_test) check(dac_data===previous[dac%123776],"steady-state DAC IQ mismatch");
          steady_checks=steady_checks+1;
        end
        previous[dac%123776]=dac_data;
+       if(long_test && dac%123776==123775)
+         $display("DAC_END frame=%0d cycle=%0d cp=%0d valid=%b ready=1",dac/123776+1,cycle,cp,dac_valid);
        last_dac=cycle;dac=dac+1;
      end
      check(!p3_fault,"preload fault");
    end
-   if(cycle>850000) $fatal(1,"P1_FAIL timeout copies=%0d permit=%b input=%0d grid=%0d cp=%0d dac=%0d",copies,p3_permit,sent,taken,cp,dac);
+   if(cycle>(long_test ? 8300000 : 850000)) $fatal(1,"P1_FAIL timeout copies=%0d permit=%b input=%0d grid=%0d cp=%0d dac=%0d",copies,p3_permit,sent,taken,cp,dac);
  end
  task reg_read(input integer addr,output reg [31:0] status); begin
      read_addr=addr;
@@ -108,8 +130,15 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
        do @(posedge clk); while(!buffer_ready);
      end
      @(negedge clk);grid_valid=0;grid_last=0;
-     f=n?n:1;wait(dac>=f*123776);repeat(512) @(negedge clk);
+     f=n?n:1;
+     if(long_test) begin
+       wait(cycle>=first_dac+f*123776+20000 && first_dac>=0);
+     end else wait(dac>=f*123776);repeat(512) @(negedge clk);
      reg_read(12,status);reg_read(20,done_axi);
+     if(long_test) begin
+       $display("LONG_END grid=%0d releases=%0d cp=%0d dac=%0d first=%0d last=%0d status=%08h done32=%0d",taken,release_count,cp,dac,first_dac,last_dac,status,done_axi);
+       return;
+     end
      check(up_rresp===0 && (status>>16)==16'hd301,"legacy status flags or AXI error");
      check(status[15:0]=={4'd1,f[3:0],f[3:0],f[3:0]} && done_axi===f,"completion counters");
      check(sent==12180 && taken==f*12180 && cp==f*15472 && dac==f*123776 && commit_count==1 && release_count==f && nonzero>0,"burst totals");
@@ -118,7 +147,9 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
  endtask
  initial begin
    $readmemh("grid.hex",ref_grid);
-   run_burst(0);run_burst(3);
-   $display("P1_TX_PASS");$finish;
+   long_test=$test$plusargs("REPLAY64");
+   if(long_test) run_burst(64);
+   else begin run_burst(0);run_burst(3);end
+   if(long_test) $display("LONG_TRACE_COMPLETE"); else $display("P1_TX_PASS");$finish;
  end
 endmodule
