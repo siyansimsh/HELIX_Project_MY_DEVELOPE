@@ -4,7 +4,7 @@
 
 ## 1. 寫入、K1 與冷開機
 
-先確認板卡斷電、無人使用及 FAT 分割區 UUID。只選 `P31` 或已登記的 `P3P`。下列 Bash 區塊於子專案目錄執行。先將 `L` 換成本次唯一的 lab 目錄，`M` 換成操作者核對過的掛載點。原卡 UUID 須為 `15FA-1B2F`。
+先確認板卡斷電、無人使用及 FAT 分割區 UUID。`images.json` 已登錄 P31、P3P、P3PD、P3PDU。下方以 P31 示範；使用其他映像時，在執行區塊前一併替換 **區塊內的** `IMAGE=P31` 與 `L=results/p31_card_lab_001`，使其對應當次授權的映像及新目錄。P3PDU 的映像與本次 K1 預期值見 [P3PDU 驗證清單](P3PDU.md)。下列 Bash 區塊於子專案目錄執行。先將 `L` 換成本次唯一的 lab 目錄，`M` 換成操作者核對過的掛載點。原卡 UUID 須為 `15FA-1B2F`。
 
 ```bash
 set -euo pipefail
