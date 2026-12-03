@@ -1,0 +1,61 @@
+--- ../research/HELIX_P3_INTEGRATED_BUILD_20261110_001/src/TxUpsampleIFS_top.vhd
++++ src/rtl/p3pdu/TxUpsampleIFS_top.vhd
+@@ -191,35 +191,36 @@
+                     if b0_empty = '1' or b1_fault = '1' then
+                         b1_fault <= '1';
+                         b1_state <= st5_FAULT;
+-                    else
+-                    b1_validL <= '1';
+-                    if b1_ready='1' then
+-                        b1_state <= st4_WAIT;
++                    elsif b1_validL = '0' then
++                        -- Present one half. The FIFO head stays until the high half transfers.
++                        b1_validL <= '1';
++                        if b1_Tick_LBW = '0' then
++                            b1_dataL_re <= b0_dataOut(15 downto 0);
++                            b1_dataL_im <= b0_dataOut(47 downto 32);
++                        else
++                            b1_dataL_re <= b0_dataOut(31 downto 16);
++                            b1_dataL_im <= b0_dataOut(63 downto 48);
++                        end if;
++                    elsif b1_ready = '0' then
++                        b1_validL <= '1';
++                    else
++                        -- This edge transferred the registered I/Q pair into both FIRs.
+                         b1_Tick_LBW <= not b1_Tick_LBW;
+-                    end if;
+-                    if b1_Tick_LBW = '0' then
+-                        b1_dataL_re <= b0_dataOut(15 downto 0);
+-                        b1_dataL_im <= b0_dataOut(32+15 downto 32);
+-                    else
+-                        b1_dataL_re <= b0_dataOut(31 downto 16);
+-                        b1_dataL_im <= b0_dataOut(63 downto 32+16);
+-                        
+-                        if b0_dataOut(64) = '1' then
++                        if b1_Tick_LBW = '1' then
++                            b1_rd_en <= '1';
++                        end if;
++                        if b1_Tick_LBW = '1' and b0_dataOut(64) = '1' then
+                             b1_last <= '1';
+-                            if ic_TIMER /= ZEROES(ic_TIMER'high downto 0) then 
++                            if ic_TIMER /= ZEROES(ic_TIMER'high downto 0) then
+                                 b1_state <= st3_TIMER;
+---                            elsif ic_SEND_PKT = '0' or b0_empty = '1' then
+---                                b1_state <= st1_IDLE;
+---                            else
+---                                b1_triggerOut <= '1';
+---                            end if;
+                             else
+                                 b1_state <= st1_IDLE;
+                             end if;
++                        else
++                            -- The transfer used the first of the three original wait cycles.
++                            b1_countWait <= 1;
++                            b1_state <= st4_WAIT;
+                         end if;
+-                        b1_rd_en <= '1';
+-                    end if;
+-                    
+                     end if;
+ 
+                 when st2_SEND_PAYLOAD_HIGH_BW =>

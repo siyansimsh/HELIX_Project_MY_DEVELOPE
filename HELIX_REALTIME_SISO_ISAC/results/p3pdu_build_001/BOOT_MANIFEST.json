@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "scope": "OFFLINE_XSIM_ROUTED_PACKAGING",
+  "wns_ns": 0.004,
+  "whs_ns": 0.009,
+  "hashes": {
+    "BOOT_P3PDU.bin": "4b759bd182f5724ed9f1c83a04c1d7bb5f5cb8db5f5da38c2141e8f6894ec959",
+    "p3pdu.bit": "72ea32f9932f68de9f81d84a5e36f1fdbf7bbc49f8fdb059dd13f66c7be44107",
+    "BOOT_P3PD.bin": "43c559a71a3a42265d541d643cf0f09a5d3095b56a827966e3e292b7fbc2dea4",
+    "fsbl_a53.7e4b7197732847052a8075e9524d96c5e3dd245d4064bae703603c5574ac02c5.elf": "7e4b7197732847052a8075e9524d96c5e3dd245d4064bae703603c5574ac02c5",
+    "pmufw.c12ef52a8aeaa6fea4ff64d295f9ab7adcdbb9facfae244ac3f0cedb9d70f562.elf": "c12ef52a8aeaa6fea4ff64d295f9ab7adcdbb9facfae244ac3f0cedb9d70f562",
+    "HELIX_freertos_directrf.elf": "4e0dfabad167e7aaea1cf6e1e6877bd7eeb2edbf04f35a09e0d1a8af83081b4e",
+    "TxUpsampleIFS_top.vhd": "2c9608c49af8905296c74855945990af19af928e14d5d93e2d2816da13251472",
+    "p3pdu_routed.dcp": "8856a88903e4705b8edc3d0f306ec1959f6d00447a4e87e26640da68609b3d0d",
+    "route_timing.rpt": "d4746b36eb86a73f029adb971c421c6994f1ad59d9fc30a40ab84559e42770d8"
+  },
+  "parts": {
+    "PMUFW": {
+      "size": 129760,
+      "sha256": "6f8444250723c4d0681353e5bdb545e0c7a86e38700e081e23b8fd7fdaf25f2f",
+      "parent_sha256": "6f8444250723c4d0681353e5bdb545e0c7a86e38700e081e23b8fd7fdaf25f2f",
+      "equal_p3pd": true
+    },
+    "FSBL": {
+      "size": 103024,
+      "sha256": "76fcda542d48188b78f0207de35a4640f0a77b99d8d7010524ec876c6821dcd5",
+      "parent_sha256": "76fcda542d48188b78f0207de35a4640f0a77b99d8d7010524ec876c6821dcd5",
+      "equal_p3pd": true
+    },
+    "PL": {
+      "size": 34437356,
+      "sha256": "49b653ed1af2ea95d4aaf170ac19e5f661d52d6970b04a72ee43ed6114b14e29",
+      "parent_sha256": "627c1ccf43c194994ce2d4bfbdb199f73cadddcf85397d079c7c15f3d8504145",
+      "equal_p3pd": false
+    },
+    "APP": {
+      "size": 430152,
+      "sha256": "2dfb3d34dd5afd9968e7367e408a63a619fe145365a2ebb4e683d1ae7d613c4d",
+      "parent_sha256": "2dfb3d34dd5afd9968e7367e408a63a619fe145365a2ebb4e683d1ae7d613c4d",
+      "equal_p3pd": true
+    }
+  },
+  "tests": {
+    "results/p3pdu_directed_002/UPS.json": "ba204cf802584366e04ce8e895f42260fba05a49c79e7f41ff48c499734f2109",
+    "results/p3pdu_fir_001/UPS.json": "9a9b3fe88141ab56a6b6c2d2a69f9495380117c0839cf8679d915ef8b83198b3",
+    "results/p3pdu_tx1_001/RECEIPT.json": "9971cbac9b366dd429a08da8b20b726e01365343a0335105ae2890e4e624a331",
+    "results/p3pdu_tx3_001/RECEIPT.json": "f365203ec6f611f0d5c95c22a56f6d6b9cbe13a2ab6c637aa8daaa227b057111",
+    "results/p3pdu_tx16_001/RECEIPT.json": "70550c98a11e29d2ea0f248d6f58f24d3be09e7d86e6bf74cd73715034d421bf",
+    "results/p3pdu_tx64_001/RECEIPT.json": "23d2880403fb94b812386ccfa373f36b3ab705cc5e73cd1fd13b91c01bfe034c"
+  }
+}

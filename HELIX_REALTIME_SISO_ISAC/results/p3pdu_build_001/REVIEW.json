@@ -1,0 +1,111 @@
+{
+  "status": "QUALIFIED_OFFLINE",
+  "board_validation": "PENDING_N16_THEN_N64",
+  "software_partitions_byte_equal": [
+    "PMUFW",
+    "FSBL",
+    "APP"
+  ],
+  "manifest": {
+    "path": "results/p3pdu_build_001/BOOT_MANIFEST.json",
+    "sha256": "159f17c190f94752eb4789f3a0b2e586ea94aa30f4abb027148c70ad43a3dd7c"
+  },
+  "implementation": {
+    "path": "results/p3pdu_build_001/ROUTED.json",
+    "sha256": "0db13d69fdc31f622e97541c65953e7451c517692bcbe802b7faecc06cde76fa"
+  },
+  "registry": {
+    "path": "runbooks/p3_p0/images.json",
+    "sha256": "17ee3daefde3ad4403e2cd0bfb81c4afcf6c290247258ef67cfc875cf7d2861f"
+  },
+  "preserved_registry": {
+    "P31": {
+      "sha256": "41b34a93bce5edd433c085d367941c85281ee94ecb96266bc422f224b48ce2fc",
+      "image": "results/p31_build_001/build/BOOT_P31.bin"
+    },
+    "P3P": {
+      "sha256": "2d278e68ba8a82dd01f54ae84b0ceb178e89efa79e43052d7a128e61ddae0294",
+      "image": "results/p3p_build_001/BOOT_P3P.bin"
+    },
+    "P3PD": {
+      "sha256": "43c559a71a3a42265d541d643cf0f09a5d3095b56a827966e3e292b7fbc2dea4",
+      "image": "results/p3pd_build_003/BOOT_P3PD.bin"
+    }
+  },
+  "host": {
+    "path": "results/p3pdu_host_001/p3_continuous_session",
+    "sha256": "30a645a9c353723de8b9180fbc878b6a44c6baafd4d855abd57a4089cedce68c"
+  },
+  "known_p3pd_rd_host": {
+    "path": "results/p3pd_rd_host_005/p3_continuous_session",
+    "sha256": "80a4ff7bd801406e8aaf453ac9995835f82955f01341a492baf91f1ce5877325"
+  },
+  "host_build": {
+    "path": "results/p3pdu_host_001/BUILD_RECEIPT.json",
+    "sha256": "48049d8fdbefcdfc8b3cff7ba9d7e08cc93d47256ce0fe73ff298deb75e58586"
+  },
+  "host_tests": {
+    "p3pdu_host_replay_001": {
+      "path": "results/p3pdu_host_replay_001/RECEIPT.json",
+      "sha256": "83dd2f0d25e71fa28efd36405991b839fc9e0c0ca2a7e0e668e7f5f797fc5826",
+      "cases": 4
+    },
+    "p3pdu_host_drain_001": {
+      "path": "results/p3pdu_host_drain_001/RECEIPT.json",
+      "sha256": "4aef53d947beec727dcaa7c19a67da448b1ed772f21a0a84eef445807a163a1b",
+      "cases": 11
+    },
+    "p3pdu_host_n64_002": {
+      "path": "results/p3pdu_host_n64_002/RECEIPT.json",
+      "sha256": "2d3ed579a9896d5fc039435cef95c05f4010e8016c0d3543da566f293c3bc8f0",
+      "cases": 2
+    },
+    "p3pdu_host_live_rd_002": {
+      "path": "results/p3pdu_host_live_rd_002/RECEIPT.json",
+      "sha256": "55de6d6559a58d532ebb04f38cffe9194b06cb21a13c4e76094ba1498303db4c",
+      "cases": 4
+    },
+    "p3pdu_host_rd_agg_001": {
+      "path": "results/p3pdu_host_rd_agg_001/RECEIPT.json",
+      "sha256": "18c1e2323f24058320317236c5ca31802aa6e59f0ff265b360e82cac61eab070",
+      "cases": 4
+    },
+    "p3pdu_host_profiles_002": {
+      "path": "results/p3pdu_host_profiles_002/RECEIPT.json",
+      "sha256": "51241bc9e4aa5e1c6ec666af7405ad4019e728a4700db39f02ddcaba89f7af3c",
+      "cases": 12
+    }
+  },
+  "first_gui_run": {
+    "status": "FAIL",
+    "scope": "Xvfb GTK3Agg synthetic PARTIAL case; stopped at configured bound before third burst",
+    "first_complete_case": {
+      "path": "results/p3pdu_host_live_rd_001/complete/RD_SESSION.json",
+      "sha256": "3d5cb81e0cc84e44a66832078afe747a86e36beb4c0fdf63fafeb6f74fbaee55"
+    },
+    "native": {
+      "path": "results/p3pdu_host_live_rd_001/partial/p3_run/P3_SESSION_RECEIPT.json",
+      "sha256": "d69e65f2eeb236ab095043ef3fda2801b41768298511b5499f302e63809940fd"
+    },
+    "displayed": {
+      "path": "results/p3pdu_host_live_rd_001/partial/RD_SESSION.json",
+      "sha256": "4a1ebaf2d79dd7350f7ef00a65c18e566cd5e714e623f2a3623c6b4810e91400"
+    },
+    "render_ms": [
+      12014.145868,
+      282946.721742
+    ],
+    "cause": "UNKNOWN; repeat GTK3Agg and Agg passed"
+  },
+  "directed_coverage": {
+    "initial_incomplete": {
+      "path": "results/p3pdu_directed_001/UPS.json",
+      "sha256": "e9c95aca0229ccb65339dbdd1d1ddb003a0676c6d140ede24cfac702471de8c8"
+    },
+    "original_counterexample": {
+      "path": "results/p3pdu_directed_parent_001/UPS.json",
+      "sha256": "64caa8c2dfca3a9207cca34ec2cf9d157c082dd8e506657337d615716cc9f44d"
+    }
+  },
+  "scope": "XSim, routed bitstream, offline BOOT packaging and localhost-only Host tests"
+}

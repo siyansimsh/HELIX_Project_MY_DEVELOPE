@@ -28,7 +28,7 @@ def direct_sha(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('put', 'restore', 'check-put', 'check-restore'))
-    parser.add_argument('image', choices=('P31', 'P3P', 'P3PD'))
+    parser.add_argument('image', choices=('P31', 'P3P', 'P3PD', 'P3PDU'))
     parser.add_argument('mount', type=Path)
     parser.add_argument('session', type=Path)
     args = parser.parse_args()

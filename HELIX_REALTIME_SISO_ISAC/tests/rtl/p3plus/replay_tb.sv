@@ -47,7 +47,8 @@ reg [31:0] copies=0;
   check(which==0?bresp0==0:which==1?bresp1==0:bresp2==0,"AXI write response");
  end endtask
 integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
- bit long_test, iq_difference=0, cp_difference=0, gap=0;
+ integer qualify_n=0, iq_file=0;
+ bit qualify, long_test, iq_difference=0, cp_difference=0, gap=0;
  integer last_cp_end=0;
  reg [63:0] previous_cp[0:15471];
  integer first_dac=-1,last_dac=-1, nonzero=0, steady_checks=0;
@@ -83,6 +84,7 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
        cp=cp+1;
      end
      if(dac_valid) begin
+       if(qualify) $fdisplay(iq_file,"%016h",dac_data);
        if(first_dac<0) first_dac=cycle;
        if(long_test && last_dac>=0 && cycle!=last_dac+1 && !gap) begin
          gap=1;$display("FIRST_DAC_GAP cycle=%0d previous=%0d frame=%0d beat=%0d",cycle,last_dac,dac/123776+1,dac%123776);
@@ -98,13 +100,13 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
          steady_checks=steady_checks+1;
        end
        previous[dac%123776]=dac_data;
-       if(long_test && dac%123776==123775)
+       if((long_test || qualify) && dac%123776==123775)
          $display("DAC_END frame=%0d cycle=%0d cp=%0d valid=%b ready=1",dac/123776+1,cycle,cp,dac_valid);
        last_dac=cycle;dac=dac+1;
      end
      check(!p3_fault,"preload fault");
    end
-   if(cycle>(long_test ? 8300000 : 850000)) $fatal(1,"P1_FAIL timeout copies=%0d permit=%b input=%0d grid=%0d cp=%0d dac=%0d",copies,p3_permit,sent,taken,cp,dac);
+   if(cycle>((long_test || qualify) ? 8300000 : 850000)) $fatal(1,"P1_FAIL timeout copies=%0d permit=%b input=%0d grid=%0d cp=%0d dac=%0d",copies,p3_permit,sent,taken,cp,dac);
  end
  task reg_read(input integer addr,output reg [31:0] status); begin
      read_addr=addr;
@@ -148,7 +150,11 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
  initial begin
    $readmemh("grid.hex",ref_grid);
    long_test=$test$plusargs("REPLAY64");
-   if(long_test) run_burst(64);
+   qualify=$value$plusargs("QUALIFY=%d",qualify_n);
+   if(qualify) begin
+     iq_file=$fopen("dac.hex","w"); check(iq_file!=0,"open DAC capture");
+     run_burst(qualify_n); $fclose(iq_file);
+   end else if(long_test) run_burst(64);
    else begin run_burst(0);run_burst(3);end
    if(long_test) $display("LONG_TRACE_COMPLETE"); else $display("P1_TX_PASS");$finish;
  end

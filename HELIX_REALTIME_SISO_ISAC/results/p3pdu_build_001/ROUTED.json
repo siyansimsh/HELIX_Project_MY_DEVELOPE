@@ -1,0 +1,161 @@
+{
+  "status": "PASS",
+  "scope": "ROUTED_AND_BITSTREAM_GENERATED",
+  "input_files": [
+    {
+      "path": "../research/HELIX_P3_INTEGRATED_BUILD_20261110_001/src/TxUpsampleIFS_top.vhd",
+      "sha256": "2cc558d2fa59aa120510e156c2c9441102094d04f2df9a0c6928cf11a1e922cb"
+    },
+    {
+      "path": "src/rtl/p3pdu/TxUpsampleIFS_top.vhd",
+      "sha256": "2c9608c49af8905296c74855945990af19af928e14d5d93e2d2816da13251472"
+    },
+    {
+      "path": "../research/HELIX_P3_INTEGRATED_BUILD_20261110_001/build/linked_p3_final.dcp",
+      "sha256": "96d96eabda099e157131844d234d1dffadddde74ff10724466901d8706d1688c"
+    },
+    {
+      "path": "results/p3p_build_001/p3p_routed.dcp",
+      "sha256": "6409d354b35a0ffe6a3e48ed9b4d9efe743263acb8358dd186121b78337d1e21"
+    },
+    {
+      "path": "src/rtl/p3plus/link.tcl",
+      "sha256": "955f5ab97c23a21eb788a81946864901a78e9bf4081ca45e5ec2ae013e432663"
+    },
+    {
+      "path": "src/rtl/p3pdu/build.tcl",
+      "sha256": "ad6f21c20deb254a18fc14bbbfc570674130b07b5940e8f8e1ab87e92b4757c6"
+    }
+  ],
+  "integrated_subdcps": [
+    {
+      "path": "results/p3pdu_build_001/design_1_SSB_TOP_v3_0_0.dcp",
+      "sha256": "a9d844e53ff5e4890c29cc146d25a5efc658606f272a291a782c98eb2cab76f7"
+    },
+    {
+      "path": "results/p3pdu_build_001/design_1_tx_buffer_top_0_0.dcp",
+      "sha256": "f29ca63b45b779484224e0687535af492793e58b07e5e521c44840b084f11fc6"
+    },
+    {
+      "path": "results/p3pdu_build_001/design_1_TxUpsampleIFS_5G_IP_0_0.dcp",
+      "sha256": "f63cb6812388ddc8031e5120f9e639886e6bb672a59c971134d335df77c57650"
+    }
+  ],
+  "baseline_reused_subdcps": [
+    "design_1_SSB_TOP_v3_0_0.dcp",
+    "design_1_tx_buffer_top_0_0.dcp"
+  ],
+  "timing": {
+    "wns_ns": 0.004,
+    "tns_ns": 0.0,
+    "setup_failing": 0,
+    "setup_total": 491011,
+    "whs_ns": 0.009,
+    "ths_ns": 0.0,
+    "hold_failing": 0,
+    "hold_total": 489770,
+    "wpws_ns": 0.129,
+    "tpws_ns": 0.0,
+    "pw_failing": 0,
+    "pw_total": 140041
+  },
+  "routing": {
+    "routable nets": 214002,
+    "fully routed nets": 214002,
+    "nets with routing errors": 0
+  },
+  "resource_usage": {
+    "board": {
+      "p3p": {
+        "CLB LUTs": 77226.0,
+        "CLB Registers": 116563.0,
+        "Block RAM Tile": 859.0,
+        "URAM": 2.0,
+        "DSPs": 947.0
+      },
+      "p3pdu": {
+        "CLB LUTs": 77231.0,
+        "CLB Registers": 116563.0,
+        "Block RAM Tile": 859.0,
+        "URAM": 2.0,
+        "DSPs": 947.0
+      },
+      "delta": {
+        "CLB LUTs": 5.0,
+        "CLB Registers": 0.0,
+        "Block RAM Tile": 0.0,
+        "URAM": 0.0,
+        "DSPs": 0.0
+      }
+    },
+    "UPS": {
+      "p3p": {
+        "CLB LUTs": 1436.0,
+        "CLB Registers": 2745.0,
+        "Block RAM Tile": 14.5,
+        "URAM": 0.0,
+        "DSPs": 100.0
+      },
+      "p3pdu": {
+        "CLB LUTs": 1441.0,
+        "CLB Registers": 2745.0,
+        "Block RAM Tile": 14.5,
+        "URAM": 0.0,
+        "DSPs": 100.0
+      },
+      "delta": {
+        "CLB LUTs": 5.0,
+        "CLB Registers": 0.0,
+        "Block RAM Tile": 0.0,
+        "URAM": 0.0,
+        "DSPs": 0.0
+      }
+    }
+  },
+  "current_incremental_reuse_percent": {
+    "Cells": 99.99,
+    "Nets": 99.88
+  },
+  "files": [
+    {
+      "path": "results/p3pdu_build_001/p3pdu_routed.dcp",
+      "sha256": "8856a88903e4705b8edc3d0f306ec1959f6d00447a4e87e26640da68609b3d0d"
+    },
+    {
+      "path": "results/p3pdu_build_001/p3pdu.bit",
+      "sha256": "72ea32f9932f68de9f81d84a5e36f1fdbf7bbc49f8fdb059dd13f66c7be44107"
+    },
+    {
+      "path": "results/p3pdu_build_001/route_status.rpt",
+      "sha256": "eae3ef312d67bde80356865f97efa278867564fae82be015cc0bdfe1a0f7df4f"
+    },
+    {
+      "path": "results/p3pdu_build_001/route_timing.rpt",
+      "sha256": "d4746b36eb86a73f029adb971c421c6994f1ad59d9fc30a40ab84559e42770d8"
+    },
+    {
+      "path": "results/p3pdu_build_001/reuse.rpt",
+      "sha256": "71f200de4d3b724b4f1ce48d325b43d818effb045207b1e04ad5cc45e560948b"
+    },
+    {
+      "path": "results/p3pdu_build_001/ups_util.rpt",
+      "sha256": "8a74da6b941884d591167d0b8b2a3bf3bd318d61700ce3c97fad81e64ffdb835"
+    },
+    {
+      "path": "results/p3pdu_build_001/util.rpt",
+      "sha256": "945c8b47318704ff1c2cadeccea1d64d5fc714ce1afcfe35125825dbe862bdbe"
+    },
+    {
+      "path": "results/p3pdu_build_001/base_util.rpt",
+      "sha256": "efeb9e47b68b03b90c1a782ae9d59d182fffed70d99ee16b0d7a66f338a06c9e"
+    },
+    {
+      "path": "results/p3pdu_build_001/base_ups_util.rpt",
+      "sha256": "c9c9972d32d8b9965fbcbda98b284fa8a4526c7246216f464103239a213b6b37"
+    },
+    {
+      "path": "results/p3pdu_build_001/UPS_LOW_BW.diff",
+      "sha256": "dd4eff2251b95e3a2a74d9b39ad051dec0f30e39821896f599e72de8600db733"
+    }
+  ]
+}

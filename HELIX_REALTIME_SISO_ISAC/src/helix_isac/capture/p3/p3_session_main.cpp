@@ -62,6 +62,10 @@ Json entry_plan(const fs::path& path) {
 // ---- end verbatim block (budget/E1/observer checks belong to the one-chunk campaign) ----
 
 #include "p3_boot_profiles.hpp"
+
+static bool has_burst_drain(const std::string& sha) {
+    return qualified_image("P3PD", sha) || qualified_image("P3PDU", sha);
+}
 constexpr const char* kP3Boot="867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28";
 constexpr double kRfAirtimeUsPerGrid=123776.0/245.76; // DAC beats per grid / RF AXIS clock (computed)
 
@@ -159,7 +163,7 @@ struct Session {
         const auto a=campaign_a::read_json(auth_path);
         session_boot=a.get<std::string>("boot_sha256");
         const bool original=session_boot==kP3Boot;
-        const bool drain_image=qualified_image("P3PD",session_boot);
+        const bool drain_image=has_burst_drain(session_boot);
         require(burst_drain==(copies && drain_image),"DRAIN_IMAGE_MODE_MISMATCH");
         require(a.get<unsigned>("rd_bursts",0)==rd_bursts &&
                 (!rd_bursts || (drain_image && a.get<unsigned>("max_grids")==max_grids)) &&
@@ -329,7 +333,7 @@ int main(int argc,char** argv){
         } else if(S.copies){
             run_burst(S,*hw,*guard,record,S.root);
         } else {
-        if(qualified_image("P3P",S.session_boot) || qualified_image("P3PD",S.session_boot))
+        if(qualified_image("P3P",S.session_boot) || has_burst_drain(S.session_boot))
             require(hw->radio->control->read_register(0xB000C010)==0 &&
                     hw->radio->control->read_register(0xB000C018)==0,"N0_NONZERO_REPLAY_SETTING");
         prime();hw->enable_rx();S.rx_enabled=true;

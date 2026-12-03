@@ -20,6 +20,7 @@ from helix_isac.capture.p3.session import write_config, plan_waveforms, grid_rec
 
 P3_BOOT = '867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28'
 WORKER_CONFIG = REPO/'results/isac_conducted_web_20261112_003/WORKER_CONFIG.json'
+DRAIN_IMAGES = ('P3PD', 'P3PDU')
 CONFIRMATIONS = {
     'original_card_867e2b05_confirmed': 'SD 卡是 12/01 還原過的原卡（867e2b05，12/12），本次沒有寫卡',
     'board_exclusive': '板卡只有本 session 使用（學弟沒有在用板卡、HW Manager 沒連）',
@@ -58,11 +59,11 @@ def authorize(a):
         del prompts['original_card_867e2b05_confirmed']
         prompts['k1_card_confirmed'] = f'此卡已完成 {k1["image"]} K1 讀回、sudo umount 與冷開機，本次中途沒有換卡'
     if a.rd_bursts and (not 1 <= a.rd_bursts <= 6250 or a.replay_copies != 16 or
-                        not a.card_readback or k1['image'] != 'P3PD'):
-        raise SystemExit('live RD needs P3PD K1 and 16 copies per burst')
-    if a.replay_copies and (not a.card_readback or k1['image'] not in ('P3P', 'P3PD') or
+                        not a.card_readback or k1['image'] not in DRAIN_IMAGES):
+        raise SystemExit('live RD needs P3PD/P3PDU K1 and 16 copies per burst')
+    if a.replay_copies and (not a.card_readback or k1['image'] not in ('P3P', *DRAIN_IMAGES) or
                             a.max_grids != a.replay_copies*(a.rd_bursts or 1) or not 2 <= a.replay_copies <= 256):
-        raise SystemExit('replay requires P3P/P3PD K1 and an exact finite copy budget')
+        raise SystemExit('replay requires P3P/P3PD/P3PDU K1 and an exact finite copy budget')
     if a.replay_copies:
         prompts['finite_replay'] = f'本次授權一次上傳、連續播放 {a.replay_copies} 框'
     if a.rd_bursts:
@@ -108,12 +109,15 @@ def run(a):
     if a.replay_copies and (receipt.get('burst_abi') != 1 or len(a.waveform or [])>1):
         raise SystemExit('use a replay-capable build and a single TX waveform')
     authorization = results_path(a.authorization)
-    drain = bool(a.replay_copies and load(authorization)['boot_sha256'] ==
-                 load(project/'runbooks/p3_p0/images.json')['P3PD']['sha256'])
+    drain = False
+    if a.replay_copies:
+        boot_sha = load(authorization)['boot_sha256']
+        images = load(project/'runbooks/p3_p0/images.json')
+        drain = any(boot_sha == images[name]['sha256'] for name in DRAIN_IMAGES)
     if drain and receipt.get('drain_abi') != 1:
-        raise SystemExit('P3PD replay requires a burst-drain build')
+        raise SystemExit('P3PD/P3PDU replay requires a burst-drain build')
     if a.rd_bursts and (receipt.get('rd_loop_abi') != 1 or not drain):
-        raise SystemExit('use a live-RD build and P3PD authorization')
+        raise SystemExit('use a live-RD build and P3PD/P3PDU authorization')
     if a.rd_bursts and not a.waveform:
         waves = [descriptor(project/'results/p3_replay_test_003/inputs/frame101_Waveform_0.bin')]
     inputs = waves[:1] if a.replay_copies else [waves[i % len(waves)] for i in range(a.grids)]
@@ -204,9 +208,9 @@ sub = p.add_subparsers(dest='cmd', required=True)
 s = sub.add_parser('authorize'); s.add_argument('--output', required=True); s.add_argument('--run-id', required=True)
 s.add_argument('--session-id', required=True); s.add_argument('--operator', required=True)
 s.add_argument('--max-seconds', type=int, required=True); s.add_argument('--max-grids', type=int, required=True)
-s.add_argument('--card-readback', help='put_K1.json for a P31/P3P/P3PD card')
+s.add_argument('--card-readback', help='put_K1.json for a P31/P3P/P3PD/P3PDU card')
 s.add_argument('--replay-copies', type=int, default=0)
-s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD RD bursts')
+s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD/P3PDU RD bursts')
 s.set_defaults(fn=authorize)
 s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
 s.add_argument('--authorization', required=True); s.add_argument('--run-id', required=True)
@@ -215,7 +219,7 @@ s.add_argument('--priming', choices=['SESSION_ONCE', 'PER_GRID'], default='SESSI
 s.add_argument('--no-rx-flush', action='store_true'); s.add_argument('--no-fragmenter-wait', action='store_true')
 s.add_argument('--waveform', action='append', help='97,440-byte grid file (default: the three 11/11 grids)')
 s.add_argument('--replay-copies', type=int, default=0)
-s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD RD bursts')
+s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD/P3PDU RD bursts')
 s.set_defaults(fn=run)
 s = sub.add_parser('camera', help='bounded browser Camera / rolling decoder / Dashboard')
 s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
