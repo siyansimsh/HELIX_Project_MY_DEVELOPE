@@ -1,0 +1,54 @@
+"""Check the newly registered image in the real dispatch and three localhost RF-path budgets."""
+import ast
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+SUB=Path(__file__).resolve().parents[3]
+sys.path[:0]=[str(SUB/'src'),str(SUB.parent)]
+from helix_isac.capture.p3.session import run_offline, write_config
+from helix_isac.storage import descriptor
+
+
+def test(build,out):
+    images=json.loads((SUB/'runbooks/p3_p0/images.json').read_text())
+    tree=ast.parse((SUB/'scripts/p3-session').read_text())
+    names=next(ast.literal_eval(node.value) for node in tree.body if isinstance(node,ast.Assign)
+               and any(isinstance(t,ast.Name) and t.id=='DRAIN_IMAGES' for t in node.targets))
+    assert names==('P3PD','P3PDU','P3PDUA')
+    cpp=(SUB/'src/helix_isac/capture/p3/p3_session_main.cpp').read_text()
+    fn=re.search(r'static bool has_burst_drain\(.*?\n}',cpp,re.S)[0]
+    # Offline mode intentionally skips the physical authorization parser. Test
+    # its exact compiled image predicates separately, including wrong-SHA pairs.
+    with tempfile.TemporaryDirectory(prefix='p3pdua-identity-') as temp:
+        wd=Path(temp)
+        source=wd/'image.cpp'
+        source.write_text('#include <string>\n#include <iostream>\n#include "p3_boot_profiles.hpp"\n'+fn+
+            '\nint main(int n,char** a){if(n!=3)return 2; std::cout<<qualified_image(a[1],a[2])<<has_burst_drain(a[2]);}\n')
+        exe=wd/'id'
+        subprocess.run(['g++','-std=c++17','-I',str(build),source,'-o',exe],check=True)
+        for name,row in images.items():
+            for other,key in images.items():
+                value=subprocess.check_output([exe,name,key['sha256']],text=True)
+                assert value==str(int(other==name))+str(int(other in names))
+            assert subprocess.check_output([exe,name,'0'*64],text=True)=='00'
+    wave=descriptor(SUB/'results/p3_replay_test_003/inputs/frame101_Waveform_0.bin')
+    outcomes=[]
+    for label,n,b in [('s4',16,0),('s5',64,0),('rdgui',16,3)]:
+        total=n*(b or 1)
+        folder=out/label
+        config=write_config(folder,mode='OFFLINE_SHIM',run_id='AGC_'+label,max_seconds=60,
+              max_grids=total,waveforms=[wave],replay_copies=n,burst_drain=True,rd_bursts=b)
+        result=run_offline(build,config)
+        receipt=result['receipt']
+        assert result['returncode']==0 and receipt['status']=='COMPLETE' and int(receipt['completed_grids'])==total,receipt
+        outcomes.append(dict(case=label,grids=total,receipt=descriptor(folder/'p3_run/P3_SESSION_RECEIPT.json')))
+    (out/'HOST.json').write_text(json.dumps(dict(scope='LOCALHOST_SHIM_AND_COMPILED_IMAGE_PREDICATE',
+        physical_authorization_exercised=False,build=descriptor(build/'BUILD_RECEIPT.json'),status='PASS',
+        image_names=list(images),unknown_sha_rejected=True,cases=outcomes),indent=2)+'\n')
+
+
+if __name__=='__main__':test(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve())

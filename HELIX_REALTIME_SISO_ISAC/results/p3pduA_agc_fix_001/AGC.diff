@@ -1,0 +1,13 @@
+--- results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/7a09/src/automatic_gain_control_v1_0.v
++++ src/rtl/p3pdua/automatic_gain_control_v1_0.v
+@@ -133,8 +133,8 @@
+                 gain_b1 <= gain_b0;
+             end   
+             if (~lock||slot_detected) begin
+-                if(agc_out[22:8]>8) begin
+-                    gain_b0 <= 8 <<< 8;
++                if (agc_out > 24'h0007ff) begin
++                    gain_b0 <= 12'sh7ff;
+                 end else begin
+                     gain_b0 <= agc_out[11:0];
+                 end
