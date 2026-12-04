@@ -1,6 +1,7 @@
 """Check the newly registered image in the real dispatch and three localhost RF-path budgets."""
 import ast
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -10,7 +11,9 @@ import tempfile
 SUB=Path(__file__).resolve().parents[3]
 sys.path[:0]=[str(SUB/'src'),str(SUB.parent)]
 from helix_isac.capture.p3.session import run_offline, write_config
-from helix_isac.storage import descriptor
+from helix_isac.capture.p3.emulator import P3BoardEmulator
+from helix_isac.capture.p3.rd_loop import LiveRD
+from helix_isac.storage import checked, descriptor, load
 
 
 def test(build,out):
@@ -42,9 +45,21 @@ def test(build,out):
         folder=out/label
         config=write_config(folder,mode='OFFLINE_SHIM',run_id='AGC_'+label,max_seconds=60,
               max_grids=total,waveforms=[wave],replay_copies=n,burst_drain=True,rd_bursts=b)
-        result=run_offline(build,config)
-        receipt=result['receipt']
-        assert result['returncode']==0 and receipt['status']=='COMPLETE' and int(receipt['completed_grids'])==total,receipt
+        if b:
+            viewer=LiveRD(config,headless=True)
+            binaries=load(build/'BUILD_RECEIPT.json')
+            with P3BoardEmulator(folder) as board, (folder/'session.stdout').open('x') as log:
+                env=dict(os.environ,LD_PRELOAD=str(checked(binaries['shim'])),HELIX_P3_OFFLINE_SHIM_MAP=board.shim_map)
+                proc=subprocess.Popen([str(checked(binaries['binary'])),'--offline-shim',str(config)],
+                                      env=env,stdout=log,stderr=subprocess.STDOUT)
+                code=viewer.follow(proc)
+            display=load(folder/'RD_SESSION.json')
+            assert display['valid_maps']==display['displayed']==b and not display['error']
+            receipt=load(folder/'p3_run/P3_SESSION_RECEIPT.json')
+        else:
+            result=run_offline(build,config)
+            code,receipt=result['returncode'],result['receipt']
+        assert code==0 and receipt['status']=='COMPLETE' and int(receipt['completed_grids'])==total,receipt
         outcomes.append(dict(case=label,grids=total,receipt=descriptor(folder/'p3_run/P3_SESSION_RECEIPT.json')))
     (out/'HOST.json').write_text(json.dumps(dict(scope='LOCALHOST_SHIM_AND_COMPILED_IMAGE_PREDICATE',
         physical_authorization_exercised=False,build=descriptor(build/'BUILD_RECEIPT.json'),status='PASS',

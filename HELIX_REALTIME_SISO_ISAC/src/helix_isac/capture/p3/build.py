@@ -80,7 +80,7 @@ def build(root: Path) -> dict:
     rows = []
     for name, image in releases.items():
         digest = image['sha256']
-        if name not in ('P31', 'P3P', 'P3PD', 'P3PDU') or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
+        if name not in ('P31', 'P3P', 'P3PD', 'P3PDU', 'P3PDUA') or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
             raise ValueError('invalid P3 image registry')
         rows.append('    if (name == "'+name+'" && sha == "'+digest+'") return true;')
     (root/'p3_boot_profiles.hpp').write_text(

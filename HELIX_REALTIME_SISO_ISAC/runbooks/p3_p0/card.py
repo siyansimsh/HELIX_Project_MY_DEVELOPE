@@ -28,11 +28,12 @@ def direct_sha(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('put', 'restore', 'check-put', 'check-restore'))
-    parser.add_argument('image', choices=('P31', 'P3P', 'P3PD', 'P3PDU'))
+    images = json.loads((HERE/'images.json').read_text())
+    parser.add_argument('image', choices=tuple(images))
     parser.add_argument('mount', type=Path)
     parser.add_argument('session', type=Path)
     args = parser.parse_args()
-    spec = json.loads((HERE/'images.json').read_text()).get(args.image)
+    spec = images[args.image]
     legacy.require(spec, 'image has no published SHA')
     mount, session = args.mount.resolve(strict=True), args.session.resolve(strict=True)
     legacy.require(session.is_relative_to((ROOT/'results').resolve()) and mount != Path('/') and

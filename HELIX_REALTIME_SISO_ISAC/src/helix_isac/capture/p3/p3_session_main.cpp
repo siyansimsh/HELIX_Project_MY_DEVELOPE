@@ -64,7 +64,7 @@ Json entry_plan(const fs::path& path) {
 #include "p3_boot_profiles.hpp"
 
 static bool has_burst_drain(const std::string& sha) {
-    return qualified_image("P3PD", sha) || qualified_image("P3PDU", sha);
+    return qualified_image("P3PD", sha) || qualified_image("P3PDU", sha) || qualified_image("P3PDUA", sha);
 }
 constexpr const char* kP3Boot="867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28";
 constexpr double kRfAirtimeUsPerGrid=123776.0/245.76; // DAC beats per grid / RF AXIS clock (computed)
