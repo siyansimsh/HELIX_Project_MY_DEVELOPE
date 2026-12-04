@@ -42,20 +42,27 @@ class DerivedIndex:
 
 
 class RollingDecoderSession(FiniteDecoderSession):
-    def __init__(self,manifest,root,*,slots=2,admission_started_ns=None,runtime_session=None,p3_config=None):
+    def __init__(self,manifest,root,*,slots=2,admission_started_ns=None,runtime_session=None,p3_config=None,p3_tdm_config=None):
         entered=time.monotonic_ns()
         if admission_started_ns is not None and (type(admission_started_ns) is not int or not 0<admission_started_ns<=entered):raise ValueError('invalid stream admission epoch')
         if type(slots) is not int or not 2<=slots<=4:raise ValueError('rolling decoder needs 2..4 slots')
         self.runtime_context=None;self.bound_sources={};self.evidence=None;self.empty_proof=None
-        if p3_config is not None:
-            if manifest is not None or runtime_session is not None:
+        if p3_config is not None or p3_tdm_config is not None:
+            if manifest is not None or runtime_session is not None or (p3_config is not None and p3_tdm_config is not None):
                 raise ValueError('P3 decoder accepts one session')
-            from ..capture.p3.jobs import context
-            config = Path(p3_config).resolve(strict=True)
-            context(config)
+            if p3_tdm_config is not None:
+                config = Path(p3_tdm_config).resolve(strict=True)
+                if load(config)['schema'] != 'P3_TDM_HOST_V1':
+                    raise ValueError('invalid P3 TDM config')
+                binding = 'p3_tdm_config'
+            else:
+                from ..capture.p3.jobs import context
+                config = Path(p3_config).resolve(strict=True)
+                context(config)
+                binding = 'p3_camera_config'
             worker = REPO/'results/isac_conducted_web_20261112_003/WORKER_CONFIG.json'
             self.profile = load(worker)['profiles'][0]
-            self.documents = dict(p3_camera_config=descriptor(config), decoder_profile=descriptor(worker))
+            self.documents = {binding:descriptor(config), 'decoder_profile':descriptor(worker)}
             self.mode = P3_SESSION
             self.source = self.historical = None
         elif runtime_session is not None:
@@ -112,6 +119,12 @@ class RollingDecoderSession(FiniteDecoderSession):
         return self.evidence.ack_pin(index) if self.evidence else super().credit_ack(index)
 
     def bind_source(self,index,source):
+        if 'p3_tdm_config' in self.documents:
+            from ..capture.p3.tdm_grid import bind
+            bound, upstream = bind(checked(self.documents['p3_tdm_config']), index)
+            if bound != source:
+                raise ValueError('TDM source differs from completed camera replay')
+            return upstream
         if self.mode == P3_SESSION:
             from ..capture.p3.jobs import live_grid
             bound, upstream = live_grid(checked(self.documents['p3_camera_config']), index)

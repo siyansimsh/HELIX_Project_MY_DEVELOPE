@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HELIX · SISO ISAC</title><link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><div><h1>HELIX <span>SISO ISAC</span></h1><div class="profile">4.900 GHz · 30 kHz SCS · QPSK · Split 7.2x</div></div><div><b id="scope">等待資料</b><div id="source" class="muted"></div></div></header>
+<main><nav><label>資料 <select id="play"><option value="live">最新一筆</option><option value="replay">依序重播</option><option value="pause">暫停顯示</option></select></label><label>RF 視窗 <select id="win"><option value="">自動 w1</option></select></label><label>RD <select id="map"><option value="corrected">依校正設定</option><option value="original">原始圖</option></select></label><span id="phase" role="status">等待 Host 產品</span></nav>
+<section class="metrics" id="metrics"></section>
+<div class="board"><article><h2>接收影像</h2><div class="photo"><img hidden id="frame" alt="經接收端 CRC 驗證並重組的 JPEG"><span id="empty">等待完整影格</span></div><p id="frameinfo"></p></article>
+<article><h2>Range–Doppler</h2><canvas id="rd" width="620" height="220" aria-label="峰值相對距離與 Doppler 熱圖"></canvas><p id="rdinfo">等待感測 burst</p></article></div>
+<div class="plots"><article><h2>等化星座</h2><canvas id="iq" width="360" height="200"></canvas><p>I / Q · 已知 TX grid 的有效 RE</p></article>
+<article><h2>CFR 振幅</h2><canvas id="mag" width="360" height="200"></canvas><p>子載波 0–1739 · dB</p></article>
+<article><h2>CFR 相位</h2><canvas id="arg" width="360" height="200"></canvas><p>子載波 0–1739 · −180° 至 +180°</p></article></div></main>
+</body></html>

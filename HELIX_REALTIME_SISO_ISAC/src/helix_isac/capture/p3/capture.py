@@ -50,6 +50,13 @@ def validate_sources(sources, documents: dict):
 
 def validate_archive(manifest: dict, entry: dict):
     docs = manifest['source_documents']
+    if 'p3_tdm_config' in docs:
+        from .tdm_grid import bind
+        source, pins = bind(checked(docs['p3_tdm_config']), manifest['tdm_decode_index'])
+        if (source.capture_id != manifest['source_capture_id'] or source.capture_id != entry.get('source_capture_id')
+                or source.raw['sha256'] != entry['raw']['sha256'] or any(manifest.get(k) != v for k,v in pins.items())):
+            raise ValueError('TDM decode archive identity mismatch')
+        return pins
     if 'p3_camera_config' in docs:
         from .jobs import live_grid
         source, pins = live_grid(checked(docs['p3_camera_config']), manifest['p3_ordinal'])
