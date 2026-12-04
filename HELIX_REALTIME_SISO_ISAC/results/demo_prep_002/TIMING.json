@@ -1,0 +1,191 @@
+{
+  "boundary": "CLOCK_MONOTONIC after atomic LATEST publication, camera 2 to last; RF interval BEFORE_BURST to last P3P_BURST_COMPLETE",
+  "estimate": "replace disjoint shim guard spans in each serial full publication period with archived guard spans; N=2 inferred; other Host time retained",
+  "physical": {
+    "03_16": {
+      "bracket_ms": 80.760538,
+      "source": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261203_P3PDU_002/S4/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2376,
+        "sha256": "060447d167b9fecd5a0a2e3f218f756a28478eb5dddb116f6ea0bac79a9ddde3"
+      },
+      "session_s": 0.914815654,
+      "preflight_ms": 212.649395,
+      "arm_commands_ms": 0.066418,
+      "upload_ms": 0.059581999999999996,
+      "drain_receive_save_terminal_ms": 48.556843,
+      "stamps_and_raw_verify_ms": 29.029022
+    },
+    "03_64": {
+      "bracket_ms": 274.705648,
+      "source": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261203_P3PDU_002/S5/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2366,
+        "sha256": "08738d60b5de17e8c9f7a41269a03e7dc5c524333ac3edd35f6622f740d29ded"
+      },
+      "session_s": 1.208202094,
+      "preflight_ms": 217.079664,
+      "arm_commands_ms": 0.065909,
+      "upload_ms": 0.06403,
+      "drain_receive_save_terminal_ms": 137.35284,
+      "stamps_and_raw_verify_ms": 131.932001
+    },
+    "04_16": {
+      "bracket_ms": 79.863584,
+      "source": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261203_P3PDU_boot4/S4/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2376,
+        "sha256": "4ab859ae04a0956b0557795ceb63f40ab101fdc9715e6c6a43ef35ec48aabf87"
+      },
+      "session_s": 0.946210262,
+      "preflight_ms": 212.136931,
+      "arm_commands_ms": 0.068053,
+      "upload_ms": 0.08202899999999999,
+      "drain_receive_save_terminal_ms": 49.049235,
+      "stamps_and_raw_verify_ms": 27.617267
+    },
+    "03_2_model_ms": 24.193214249999997,
+    "04_2_model_ms": 23.296260250000003
+  },
+  "cases": [
+    {
+      "name": "mixed30_final",
+      "n": 16,
+      "sensing_per_jpeg": 1,
+      "frames": 30,
+      "rd_maps": 30,
+      "warm_intervals": 28,
+      "warm": {
+        "cycle_s": 1.0073125437142858,
+        "fps": 0.9927405413941118,
+        "rd_hz": 0.9927405413941118
+      },
+      "p50_ms": 1042.0301975000002,
+      "p95_ms": 1189.1379586,
+      "first_jpeg_s": 14.754907448,
+      "entire_wall_s": 53.292959299,
+      "entire_fps": 0.5629261424888244,
+      "entire_rd_hz": 0.5629261424888244,
+      "warm_stage_medians_ms": {
+        "encode_wall": 184.4548815,
+        "matlab_encode": 14.808418,
+        "camera_product": 416.26113150000003,
+        "rd_product": 47.229873,
+        "sense_capture": 132.09903300000002,
+        "comm_capture": 24.628852000000002,
+        "sense_drain": 23.6541605,
+        "sense_raw_sync": 45.3956005,
+        "sense_stamps": 4.778736,
+        "stamp_pop_within_stamps": 0.0376275
+      },
+      "physical_estimate": {
+        "03": {
+          "cycle_s": 1.0196839515,
+          "fps": 0.9806960269689015,
+          "rd_hz": 0.9806960269689015
+        },
+        "04": {
+          "cycle_s": 1.0178900435,
+          "fps": 0.9824243850165925,
+          "rd_hz": 0.9824243850165925
+        }
+      },
+      "flow": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/session/TDM_RECEIPT.json",
+        "size_bytes": 1600,
+        "sha256": "5f5109491b0d05a17812abd29bbe53bf50cae4bbaebb2cabdbeea0ec690a8957"
+      }
+    },
+    {
+      "name": "ratio2_final",
+      "n": 16,
+      "sensing_per_jpeg": 2,
+      "frames": 10,
+      "rd_maps": 20,
+      "warm_intervals": 8,
+      "warm": {
+        "cycle_s": 1.272714397125,
+        "fps": 0.7857222345083481,
+        "rd_hz": 1.5714444690166962
+      },
+      "p50_ms": 1244.8002860000001,
+      "p95_ms": 1474.72992685,
+      "first_jpeg_s": 12.927296785,
+      "entire_wall_s": 32.875767842,
+      "entire_fps": 0.30417540506003427,
+      "entire_rd_hz": 0.6083508101200685,
+      "warm_stage_medians_ms": {
+        "encode_wall": 156.9081035,
+        "matlab_encode": 17.75174,
+        "camera_product": 472.4465725,
+        "rd_product": 46.767609500000006,
+        "sense_capture": 120.2115395,
+        "comm_capture": 24.2586615,
+        "sense_drain": 22.637349999999998,
+        "sense_raw_sync": 43.0173895,
+        "sense_stamps": 4.91237,
+        "stamp_pop_within_stamps": 0.043563000000000004
+      },
+      "physical_estimate": {
+        "03": {
+          "cycle_s": 1.30093499925,
+          "fps": 0.7686779128676748,
+          "rd_hz": 1.5373558257353497
+        },
+        "04": {
+          "cycle_s": 1.2982441372499998,
+          "fps": 0.7702711464719154,
+          "rd_hz": 1.5405422929438308
+        }
+      },
+      "flow": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/ratio2_final/session/TDM_RECEIPT.json",
+        "size_bytes": 1596,
+        "sha256": "a15c8dd9fbacc375b3da8f793e6f1748656bbb1eb8142867707e108ba2f2af8f"
+      }
+    },
+    {
+      "name": "aperture64_final",
+      "n": 64,
+      "sensing_per_jpeg": 1,
+      "frames": 10,
+      "rd_maps": 10,
+      "warm_intervals": 8,
+      "warm": {
+        "cycle_s": 1.432770425375,
+        "fps": 0.6979485214724958,
+        "rd_hz": 0.6979485214724958
+      },
+      "p50_ms": 1483.0019815,
+      "p95_ms": 1588.4897094,
+      "first_jpeg_s": 12.919843508,
+      "entire_wall_s": 33.543612655,
+      "entire_fps": 0.2981193499594446,
+      "entire_rd_hz": 0.2981193499594446,
+      "warm_stage_medians_ms": {
+        "encode_wall": 114.090927,
+        "matlab_encode": 16.954151000000003,
+        "camera_product": 481.9435955,
+        "rd_product": 85.6855535,
+        "sense_capture": 507.375873,
+        "comm_capture": 23.527935499999998,
+        "sense_drain": 97.447161,
+        "sense_raw_sync": 173.54227450000002,
+        "sense_stamps": 19.168967000000002,
+        "stamp_pop_within_stamps": 0.219686
+      },
+      "physical_estimate": {
+        "03": {
+          "cycle_s": 1.42179496625,
+          "fps": 0.7033362923189348,
+          "rd_hz": 0.7033362923189348
+        }
+      },
+      "flow": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/aperture64_final/session/TDM_RECEIPT.json",
+        "size_bytes": 1608,
+        "sha256": "69c71f58acf3b85850f219dc6a36b36310d101ce51025c3f03667bf25447941d"
+      }
+    }
+  ]
+}

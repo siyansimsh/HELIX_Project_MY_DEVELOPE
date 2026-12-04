@@ -7,7 +7,9 @@ try
  dynamic=strcmp(c.contract,'HELIX_REALTIME_ENCODER_V2');
  assert(dynamic || strcmp(c.contract,'HELIX_REALTIME_ENCODER_V1'));
  root=absolute(c.root);assert(isfolder(root));
- assert(numel(c.jobs)>=1 && numel(c.jobs)<=12);
+ job_limit=12;
+ if dynamic && isfield(c,'tdm_stream') && isequal(c.tdm_stream,true),job_limit=1024;end
+ assert(numel(c.jobs)>=1 && numel(c.jobs)<=job_limit);
  addpath(c.production_matlab);
  assert(strcmp(p0_sha256_file(fullfile(c.production_matlab,'helix_host_backend.m')),c.backend_sha256));
  profile=absolute(c.profile_dir);
@@ -45,7 +47,7 @@ try
   assert(numel(j.inputs)==numel(spec.inputs));
   if dynamic
    total_tbs=total_tbs+numel(j.inputs);
-   assert(c.max_tbs>=1 && c.max_tbs<=12 && total_tbs<=c.max_tbs);
+   assert(c.max_tbs>=1 && c.max_tbs<=job_limit && total_tbs<=c.max_tbs);
   end
   for n=1:numel(j.inputs)
    assert(startsWith(absolute(j.inputs(n).path),[root filesep 'inputs' filesep]));

@@ -8,6 +8,8 @@ from ...storage import checked, descriptor, load
 
 
 def bind(config, index):
+    if load(config)['schema'] == 'P3_TDM_HOST_V2':
+        return bind_burst(config, index)
     root = config.parent
     binding = root / 'decode_inputs' / f'{index:04d}.json'
     entry = load(binding)
@@ -28,3 +30,42 @@ def bind(config, index):
     source = DecodeSource(capture_id(rc, 1), P3_SESSION, grid['raw'], txn['expected_tb']['sha256'],
                           txn['frame']['jpeg'], txn['frame']['frame_id'], txn['chunk_index'])
     return source, dict(tdm_decode_index=index, tdm_input=descriptor(binding), upstream_grid_receipt=grid['grid_receipt'])
+
+def bind_burst(config, index):
+    """Resolve a verified w1 and its actual submitted TX from the same native burst."""
+    root = config.parent
+    entry_file = root/'decode_inputs'/f'{index:04d}.json'
+    entry = load(entry_file)
+    settings = load(config)
+    cfg = root/'P3_SESSION_CONFIG.json'
+    native = load(cfg)
+    seq = entry['burst']
+    folder = root/'p3_run'/f'Burst_{seq}'
+    receipt = checked(entry['receipt'], root=folder)
+    r = load(receipt)
+    job_path = root/f'JOB_{seq}.json'
+    job = load(job_path)
+    if (receipt != folder/'BURST.json' or checked(dict(r['job'],size_bytes=int(r['job']['size_bytes']))) != job_path
+            or r['schema'] != 'P3_TDM_BURST_V2' or int(r['burst']) != seq or job['index'] != seq
+            or r['run_id'] != native['run_id'] or r['run_id'] != settings['run_id']
+            or r['mode'] != settings['mode'] or r['config_sha256'] != descriptor(cfg)['sha256']
+            or job['config_sha256'] != r['config_sha256'] or r['role'] != job['role'] or r['role'] != 'COMM'
+            or r['status'] != 'COMPLETE' or int(r['replay_copies']) != 2 or int(r['drain_sent']) != 2
+            or int(r['drain_received']) != 2 or int(r['done32_after'])-int(r['done32_before']) != 2):
+        raise ValueError('mixed session camera burst identity mismatch')
+    txn = job_transactions(validate_encoded_job(checked(job['encoded'],root=root))['job'])[job['chunk']]
+    rows = [load(folder/f'Grid_{i}.json') for i in (0, 1)]
+    for i, row in enumerate(rows):
+        if (int(row['ordinal']) != i or row['capture']['complete'] != 'true' or int(row['stamp']['lost'])
+                or dict(row['tx_waveform'],size_bytes=int(row['tx_waveform']['size_bytes'])) != txn['tx_waveform']
+                or job['waveform'] != txn['tx_waveform']):
+            raise ValueError('wrong encoded camera fragment or capture')
+    if (int(rows[1]['stamp']['seq'])-int(rows[0]['stamp']['seq'])) % 2**32 != 1:
+        raise ValueError('camera stamp sequence gap')
+    raw = dict(rows[1]['raw'],size_bytes=97440)
+    if checked(raw,root=folder,size=97440) != folder/'raw/Packet_1.bin':
+        raise ValueError('wrong w1 raw')
+    source = DecodeSource(f"{r['run_id']}_B{seq}_G1",P3_SESSION,raw,txn['expected_tb']['sha256'],
+                          txn['frame']['jpeg'],txn['frame']['frame_id'],txn['chunk_index'])
+    return source, dict(tdm_decode_index=index, tdm_input=descriptor(entry_file),
+                        upstream_grid_receipt=descriptor(folder/'Grid_1.json'))

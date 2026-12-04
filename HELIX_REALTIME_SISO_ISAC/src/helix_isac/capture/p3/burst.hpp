@@ -1,6 +1,6 @@
 // Included inside p3c. The legacy data stream contains IQ only; save both
 // observations even where the physical mapping can only be an ordered candidate.
-void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& record, const fs::path& output) {
+void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& record, const fs::path& output, const Json* next_wave=nullptr) {
     auto& radio=*hw.radio->control;
     unsigned reads=0, pops=0;
     int64_t read_ns=0, pop_ns=0;
@@ -22,10 +22,11 @@ void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& re
     constexpr uint32_t head=0xB0009010,seq=0xB0009014,lo=0xB0009018,hi=0xB000901c,lost=0xB0009024;
     const auto baseline=read(done);
     const unsigned prior=s.bursts_finished;
-    const unsigned setting=prior ? s.copies : 0;
-    require(baseline==prior*s.copies && read(req)==setting && read(echo)==setting,"BURST_NEEDS_IDLE_TX_BASELINE");
-    const auto tx=s.static_inputs.at(0);
-    if (!prior) { hw.tx=read_waveform(tx); hw.disable_rx(); }
+    const unsigned setting=s.tdm ? s.last_copies : (prior ? s.copies : 0);
+    require(baseline==(s.tdm ? guard.completed() : prior*s.copies) && read(req)==setting && read(echo)==setting,"BURST_NEEDS_IDLE_TX_BASELINE");
+    const auto& tx=next_wave ? *next_wave : s.static_inputs.at(0);
+    if (!prior || next_wave) hw.tx=read_waveform(tx);
+    if (!prior) hw.disable_rx();
     unsigned drained=0;
     std::optional<uint32_t> previous;
     if(prior) require(read(head)==0,"WINDOW_BETWEEN_BURSTS");
@@ -38,7 +39,7 @@ void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& re
     s.stats.put("stale_stamps_drained",drained);
     s.stats.put("lost_before",read(lost));
     require(s.stats.get<unsigned>("lost_before")==0,"RX_STAMP_LOST_BEFORE_BURST");
-    if (!prior) {
+    if (!prior || setting!=s.copies) {
         radio.replay_copies(s.copies); wait_value(req,s.copies); wait_value(echo,s.copies);
     }
     guard.reserve_burst(prior,s.copies);
@@ -101,10 +102,15 @@ void run_burst(Session& s, campaign_a::Hardware& hw, Guard& guard, RunRecord& re
     require(data_error.empty(),data_error);
     require(s.stats.get<unsigned>("done32_after")-baseline==s.copies &&
             s.stats.get<unsigned>("lost_after")==0 && read(head)==0,"BURST_EXTRA_WINDOW_OR_LOSS");
+    TdmFileBatch grid_files;
     for (unsigned i=0; i<drain_rows.size(); ++i) {
-        campaign_a::exclusive_text(output/("Grid_"+std::to_string(i)+".json"),campaign_a::json_text(drain_rows[i]));
+        const auto path=output/("Grid_"+std::to_string(i)+".json");
+        const auto payload=campaign_a::json_text(drain_rows[i]);
+        if(s.tdm) grid_files.write(path,payload.data(),payload.size());
+        else campaign_a::exclusive_text(path,payload);
         ++s.completed;
     }
+    grid_files.sync();
     s.stats.put("burst_csr_reads",reads);s.stats.put("burst_csr_read_ms",read_ns/1e6);
     s.stats.put("stamp_pops",pops);s.stats.put("stamp_pop_command_ms",pop_ns/1e6);
     s.last_burst_seq=previous;

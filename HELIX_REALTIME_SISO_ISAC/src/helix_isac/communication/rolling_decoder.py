@@ -52,7 +52,7 @@ class RollingDecoderSession(FiniteDecoderSession):
                 raise ValueError('P3 decoder accepts one session')
             if p3_tdm_config is not None:
                 config = Path(p3_tdm_config).resolve(strict=True)
-                if load(config)['schema'] != 'P3_TDM_HOST_V1':
+                if load(config)['schema'] not in ('P3_TDM_HOST_V1', 'P3_TDM_HOST_V2'):
                     raise ValueError('invalid P3 TDM config')
                 binding = 'p3_tdm_config'
             else:

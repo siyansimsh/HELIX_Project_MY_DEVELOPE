@@ -61,6 +61,16 @@ def authorize(a):
     if a.rd_bursts and (not 1 <= a.rd_bursts <= 6250 or a.replay_copies != 16 or
                         not a.card_readback or k1['image'] not in DRAIN_IMAGES):
         raise SystemExit('live RD needs P3PD/P3PDU/P3PDUA K1 and 16 copies per burst')
+    demo = getattr(a, "demo_bounds", None)
+    if demo:
+        from helix_isac.capture.p3.tdm_limits import limits
+        budget = limits(*demo, a.max_grids, a.max_seconds)
+        if (not a.card_readback or k1["image"] not in ("P3PDU", "P3PDUA") or a.rd_bursts or a.replay_copies):
+            raise SystemExit("TDM needs a P3PDU/P3PDUA K1 and separate per-role budgets")
+        identity["tdm"] = budget
+        prompts["finite_replay"] = (f"整場最多 {demo[0]} 個感測 burst（每個 {demo[2]} grids）、"
+                                    f"{demo[1]} 個通訊 TB（每個 2 grids）、合計 {a.max_grids} grids、"
+                                    f"{a.max_seconds} 秒，conducted 10 dB，無天線及放大器")
     if a.replay_copies and (not a.card_readback or k1['image'] not in ('P3P', *DRAIN_IMAGES) or
                             a.max_grids != a.replay_copies*(a.rd_bursts or 1) or not 2 <= a.replay_copies <= 256):
         raise SystemExit('replay requires P3P/P3PD/P3PDU/P3PDUA K1 and an exact finite copy budget')
@@ -73,7 +83,7 @@ def authorize(a):
         confirmations[key] = input(f'{text}？ (yes/no) ').strip() == 'yes'
     if not all(confirmations.values()):
         raise SystemExit('not all confirmations given; no authorization written')
-    atomic_json(out, dict(schema='HELIX_P3_RF_AUTHORIZATION_V1', rf_authorized=True, boot_sha256=boot, **identity,
+    atomic_json(out, dict(schema='P3_TDM_RF_AUTH_V2' if demo else 'HELIX_P3_RF_AUTHORIZATION_V1', rf_authorized=True, boot_sha256=boot, **identity,
                           rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False,
                           run_id=a.run_id, session_id=a.session_id, operator=a.operator,
                           max_seconds=a.max_seconds, max_grids=a.max_grids, replay_copies=a.replay_copies, rd_bursts=a.rd_bursts, confirmations=confirmations))
@@ -211,6 +221,7 @@ s.add_argument('--max-seconds', type=int, required=True); s.add_argument('--max-
 s.add_argument('--card-readback', help='put_K1.json for a P31/P3P/P3PD/P3PDU/P3PDUA card')
 s.add_argument('--replay-copies', type=int, default=0)
 s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD/P3PDU/P3PDUA RD bursts')
+s.add_argument('--demo-bounds', nargs=3, type=int, metavar=('SENSE_BURSTS','COMM_TBS','SENSE_N'))
 s.set_defaults(fn=authorize)
 s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
 s.add_argument('--authorization', required=True); s.add_argument('--run-id', required=True)
@@ -243,5 +254,6 @@ s = sub.add_parser('decode'); s.add_argument('--run-dir', required=True); s.add_
 s.add_argument('--limit', type=int, default=12); s.set_defaults(fn=decode)
 s = sub.add_parser('metrics'); s.add_argument('--run-dir', required=True); s.add_argument('--output', required=True)
 s.add_argument('--decode'); s.set_defaults(fn=metrics)
-a = p.parse_args()
-a.fn(a)
+if __name__ == "__main__":
+    a = p.parse_args()
+    a.fn(a)

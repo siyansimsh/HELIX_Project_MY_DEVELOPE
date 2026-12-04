@@ -134,6 +134,7 @@ def build(root: Path) -> dict:
                    adapter_compile_reference=descriptor(ADAPTER_COMPILE), radio_control_p3=descriptor(RADIO_CONTROL_P3),
                    rd_loop_abi=1, rd_controller=descriptor(HERE/"rd_loop.py"), rd_entry=descriptor(PROJECT/"scripts/p3-session"), drain_abi=1, drain_source=descriptor(HERE/'drain.hpp'), streamer=descriptor(streamer),
                    drain_adapter=descriptor(HERE/'drain_streamer.inc'), streamer_candidate=descriptor(streamer_header),
+                   tdm_abi=2, tdm_files=descriptor(HERE/"tdm_files.hpp"), tdm_source=descriptor(HERE/"tdm_session.hpp"),
                    burst_abi=1, burst_guard=descriptor(HERE/'burst_guard.inc'), burst_source=descriptor(HERE/'burst.hpp'), adapter_candidate=descriptor(header), main=descriptor(main), shim_source=descriptor(shim), boot_registry=descriptor(profiles), boot_header=descriptor(root/'p3_boot_profiles.hpp'),
                    guard_source=descriptor(GUARD_SOURCE), guard_candidate=descriptor(root/'p3_continuous_guard.hpp'),
                    linked_objects=[descriptor(p) for p in LINKED_OBJECTS],

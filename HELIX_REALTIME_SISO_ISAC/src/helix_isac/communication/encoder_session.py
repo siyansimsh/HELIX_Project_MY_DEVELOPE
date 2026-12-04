@@ -57,9 +57,10 @@ def validate_encoded_job(path):
 
 
 class RuntimeEncoderSession:
-    def __init__(self,profile_plan,root,*,max_frames=12,max_tbs=12,admission_started_ns=None):
-        if type(max_frames) is not int or not 1<=max_frames<=12 or type(max_tbs) is not int or not 1<=max_tbs<=12:
-            raise ValueError('finite runtime encoder budgets must be 1..12')
+    def __init__(self,profile_plan,root,*,max_frames=12,max_tbs=12,admission_started_ns=None,tdm_stream=False):
+        limit = 1024 if tdm_stream else 12
+        if type(max_frames) is not int or not 1<=max_frames<=limit or type(max_tbs) is not int or not 1<=max_tbs<=limit:
+            raise ValueError(f"finite runtime encoder budgets must be 1..{limit}")
         self.root=Path(root).resolve();self.profile_path=Path(profile_plan).resolve(strict=True)
         plan=validate_plan(self.profile_path);q=plan['resolved']['phy']
         if (q['modulation'],q['n_re'],q['code_rate_x1024'],q['tbs_bytes'])!=('QPSK',145,490,2688) or \
@@ -84,6 +85,8 @@ class RuntimeEncoderSession:
             profile_artifacts=[descriptor(self.profile/n) for n in ['public_phy.mat','tx_model.mat','phy_contract.json']],
             max_tbs=max_tbs,jobs=[dict(ordinal=i,admission_path=str(self.root/f'ipc/ADMIT_{i:03d}.json'),
                 job_path=str(self.root/f'ipc/JOB_{i:03d}.json'),output=str(self.root/f'jobs/JOB_{i:03d}')) for i in range(max_frames)])
+        if tdm_stream:
+            config["tdm_stream"] = True
         atomic_json(self.root/'WORKER_CONFIG.json',config);self.config_pin=descriptor(self.root/'WORKER_CONFIG.json')
         atomic_json(self.root/'SOURCE_IDENTITY.json',dict(wrapper=descriptor(self.wrapper),
             canonical_backend=descriptor(REPO/'matlab/helix_host_backend.m'),adapter=descriptor(Path(__file__)),

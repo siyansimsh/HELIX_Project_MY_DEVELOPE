@@ -1,0 +1,144 @@
+{
+  "status": "PASS",
+  "scope": "LOCALHOST_SHIM",
+  "operator": {
+    "confirmed_fields": [
+      "board_exclusive",
+      "uart_logger_running",
+      "packet_capture_running",
+      "udp_ports_free",
+      "operator_present_for_rf_stop",
+      "k1_card_confirmed",
+      "finite_replay"
+    ],
+    "deny_cases": 7,
+    "authorization_files_written": 0
+  },
+  "cases": [
+    {
+      "name": "sense_limit",
+      "tx": 1,
+      "reason": "SENSING_BURST_LIMIT",
+      "used": {
+        "sensing_bursts": 1,
+        "communication_tbs": 0,
+        "total_grids": 16
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/sense_limit/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2785,
+        "sha256": "fa5fe6e9fbf3dffd9ff496e06195eabc587be39506d8ae4a91a02b7be1d2885f"
+      }
+    },
+    {
+      "name": "comm_limit",
+      "tx": 1,
+      "reason": "COMM_TB_LIMIT",
+      "used": {
+        "sensing_bursts": 0,
+        "communication_tbs": 1,
+        "total_grids": 2
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/comm_limit/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2783,
+        "sha256": "e4bc8965d0d668304782e2879ccac0d5ef8ad2e5b10acddd911c48a88e6343d6"
+      }
+    },
+    {
+      "name": "cannot_fit_grid",
+      "tx": 1,
+      "reason": "GRID_LIMIT",
+      "used": {
+        "sensing_bursts": 1,
+        "communication_tbs": 0,
+        "total_grids": 16
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/cannot_fit_grid/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2738,
+        "sha256": "b6d47e7194d298c6107ae07e13e06370698a12d6ca6e47cd8379bcabb632566a"
+      }
+    },
+    {
+      "name": "exact_grid",
+      "tx": 2,
+      "reason": "GRID_LIMIT",
+      "used": {
+        "sensing_bursts": 1,
+        "communication_tbs": 1,
+        "total_grids": 18
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/exact_grid/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2944,
+        "sha256": "ffb999ee74f4fc473281126bc680122d1e89280cda6dc745e96c9e149dd63642"
+      }
+    },
+    {
+      "name": "exact_roles",
+      "tx": 2,
+      "reason": "ROLE_LIMITS",
+      "used": {
+        "sensing_bursts": 1,
+        "communication_tbs": 1,
+        "total_grids": 18
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/exact_roles/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2951,
+        "sha256": "50082428c4e3c47c444627551495380ce0d3fd401f54f109563113fbf61fd25d"
+      }
+    },
+    {
+      "name": "seconds",
+      "tx": 0,
+      "reason": "SECONDS_LIMIT",
+      "used": {
+        "sensing_bursts": 0,
+        "communication_tbs": 0,
+        "total_grids": 0
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/seconds/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2079,
+        "sha256": "d3a91b2dbf5930edf9dd4a91d6b3a561bd9c3e24951f7538c5fcb7c1cce88674"
+      }
+    },
+    {
+      "name": "stop_file",
+      "tx": 1,
+      "reason": "OPERATOR_STOP",
+      "used": {
+        "sensing_bursts": 1,
+        "communication_tbs": 0,
+        "total_grids": 16
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/stop_file/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2820,
+        "sha256": "60328eefd3d66ef7ff8fc4baaca7b88f25edeb97fd9f93f191cfc177fcade6a0"
+      }
+    },
+    {
+      "name": "ctrl_c_native",
+      "tx": 1,
+      "reason": "OPERATOR_STOP",
+      "used": {
+        "sensing_bursts": 0,
+        "communication_tbs": 1,
+        "total_grids": 2
+      },
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/ctrl_c_native/p3_run/P3_SESSION_RECEIPT.json",
+        "size_bytes": 2791,
+        "sha256": "fc400bd8ec05a40ec0dccf42aaaf7bd77636ae992163f8c9fa19954661be19cb"
+      }
+    }
+  ],
+  "wrong_camera_rejected_before_trigger": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/bounds_final/wrong_camera_grid/p3_run/P3_SESSION_RECEIPT.json",
+    "size_bytes": 2067,
+    "sha256": "f3dbaf5888ae560372e7031fa1eb61946a7c8ecb6822e0e2698247927026a12a"
+  }
+}

@@ -21,6 +21,10 @@ std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord&
         }
         return valid;
     };
+    auto check_airtime = [&](){
+        if(s.tdm) require(s.room_for_rf(),"BURST_STOP_OR_DEADLINE");
+    };
+    check_airtime();
     uint32_t ready = 0;
     require(stream.prepare_burst_drain(grid_bytes, s.copies, ready), "DRAIN_TX_ACK_MISSING");
     s.stats.put("arm_commands_ms",(mono()-hw.timeline.tx_start_ns)/1e6);
@@ -33,8 +37,10 @@ std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord&
 
     std::string failure;
     unsigned received = 0;
+    TdmFileBatch raw_files;
     try {
         require(!s.stop_requested(), "BURST_STOP_OR_DEADLINE");
+        check_airtime();
         low_time::TransactionScope role(0, hw.tx.data());
         require(stream.upload_prepared_grid(hw.tx.data(), grid_bytes), "DRAIN_UPLOAD_FAILED");
         hw.timeline.tx_complete_ns = mono();
@@ -52,7 +58,8 @@ std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord&
                     std::string("RX_INCOMPLETE:") + helix::udp_receive_status_name(r.status));
             s.stats.put("drain_received", ++received);
             const auto file = record.raw_dir / ("Packet_" + std::to_string(received - 1) + ".bin");
-            write_binary_no_clobber(file, iq);
+            if(s.tdm) raw_files.write(file,iq.data(),iq.size());
+            else write_binary_no_clobber(file, iq);
             record.packet_files.push_back(relative_to_cwd(file));
             s.stats.put("drain_raw_grids", ++record.received_packets);
             require(r.received_bytes == grid_bytes && r.mss == 8192 && r.datagrams.size() == 12 &&
@@ -64,6 +71,9 @@ std::string collect_board_drain(Session& s, campaign_a::Hardware& hw, RunRecord&
     uint32_t status = 0;
     const bool valid = stream.receive_drain_status(status) && record_status(status);
     s.stats.put("drain_receive_save_terminal_ms",(mono()-hw.timeline.tx_complete_ns)/1e6);
+    const auto raw_sync_start=mono();
+    raw_files.sync();
+    if(s.tdm) s.stats.put("raw_group_sync_ms",(mono()-raw_sync_start)/1e6);
     const auto after = capture_nic_snapshot(hw.cfg.network_interface);
     for (unsigned i = 0; i < observations.size(); ++i) {
         const auto& o = observations[i];
