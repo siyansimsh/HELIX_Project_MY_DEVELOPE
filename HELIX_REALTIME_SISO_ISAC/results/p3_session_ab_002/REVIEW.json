@@ -1,0 +1,193 @@
+{
+  "scope": "COMPILED_IMAGE_PREDICATES_AND_LOCALHOST_SHIM",
+  "physical_authorization_exercised": false,
+  "status": "PASS",
+  "name_sha_combinations": 36,
+  "cases": [
+    {
+      "test": "A",
+      "binary_exit": 0,
+      "status": "COMPLETE",
+      "first_error": "",
+      "agc": {
+        "requested": "2147484448",
+        "verified": "2147484448",
+        "restored": "2147484448"
+      },
+      "dsa": {
+        "baseline_raw": "27",
+        "requested_db": "0",
+        "before": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "verified_raw": "27",
+        "after": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "restored_raw": "27"
+      },
+      "writes": [],
+      "completed": "16"
+    },
+    {
+      "test": "B",
+      "binary_exit": 0,
+      "status": "COMPLETE",
+      "first_error": "",
+      "agc": {
+        "requested": "2147484448",
+        "verified": "2147484448",
+        "restored": "2147484448"
+      },
+      "dsa": {
+        "baseline_raw": "27",
+        "requested_db": "3",
+        "before": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "verified_raw": "24",
+        "after": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "restored_raw": "27"
+      },
+      "writes": [
+        [
+          "0xb00dc244",
+          24
+        ],
+        [
+          "0xb00dc248",
+          24
+        ],
+        [
+          "0xb00dc254",
+          1
+        ],
+        [
+          "0xb00dc244",
+          27
+        ],
+        [
+          "0xb00dc248",
+          27
+        ],
+        [
+          "0xb00dc254",
+          1
+        ]
+      ],
+      "completed": "16"
+    },
+    {
+      "test": "LOW_VREF",
+      "binary_exit": 0,
+      "status": "COMPLETE",
+      "first_error": "",
+      "agc": {
+        "requested": "2147484160",
+        "verified": "2147484160",
+        "restored": "2147484448"
+      },
+      "dsa": {
+        "baseline_raw": "27",
+        "requested_db": "0",
+        "before": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "verified_raw": "27",
+        "after": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "restored_raw": "27"
+      },
+      "writes": [],
+      "completed": "16"
+    },
+    {
+      "test": "BYPASS",
+      "binary_exit": 0,
+      "status": "COMPLETE",
+      "first_error": "",
+      "agc": {
+        "requested": "800",
+        "verified": "800",
+        "restored": "2147484448"
+      },
+      "dsa": {
+        "baseline_raw": "27",
+        "requested_db": "0",
+        "before": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "verified_raw": "27",
+        "after": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "restored_raw": "27"
+      },
+      "writes": [],
+      "completed": "16"
+    },
+    {
+      "test": "FAIL_STAGING",
+      "binary_exit": 2,
+      "status": "FAULT",
+      "first_error": "DSA_STAGING_MISMATCH",
+      "agc": {
+        "requested": "2147484448",
+        "verified": "2147484448",
+        "restored": "2147484448"
+      },
+      "dsa": {
+        "baseline_raw": "27",
+        "requested_db": "3",
+        "before": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "after": {
+          "isr0": "0",
+          "isr1": "0"
+        },
+        "restored_raw": "27"
+      },
+      "writes": [
+        [
+          "0xb00dc244",
+          24
+        ],
+        [
+          "0xb00dc248",
+          24
+        ],
+        [
+          "0xb00dc244",
+          27
+        ],
+        [
+          "0xb00dc248",
+          27
+        ],
+        [
+          "0xb00dc254",
+          1
+        ]
+      ],
+      "completed": "0"
+    }
+  ],
+  "binary": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_session_ab_002/host/p3_continuous_session",
+    "size_bytes": 1254920,
+    "sha256": "b5f23d208ec97d2a7f2aeb735e9a5b1071e9d9b31cd9f79017445dbfef2d431d"
+  }
+}

@@ -1,0 +1,39 @@
+--- AB 001
++++ AB 002
+@@ -63,6 +63,9 @@
+ // ---- end verbatim block (budget/E1/observer checks belong to the one-chunk campaign) ----
+ 
+ #include "p3_boot_profiles.hpp"
++static bool ab_drain_image(const std::string& sha) {
++    return qualified_image("P3PD", sha) || qualified_image("P3PDU", sha) || qualified_image("P3PDUA", sha);
++}
+ constexpr const char* kP3Boot="867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28";
+ constexpr double kRfAirtimeUsPerGrid=123776.0/245.76; // DAC beats per grid / RF AXIS clock (computed)
+ 
+@@ -160,7 +163,7 @@
+         const auto a=campaign_a::read_json(auth_path);
+         session_boot=a.get<std::string>("boot_sha256");
+         const auto db=config.get<unsigned>("adc2_dsa_db");
+-        require(session_boot=="43c559a71a3a42265d541d643cf0f09a5d3095b56a827966e3e292b7fbc2dea4" &&
++        require(ab_drain_image(session_boot) &&
+                 dsa_ab::allowed(db) && db==a.get<unsigned>("adc2_dsa_db") && copies==16 &&
+                 max_grids==16 && !rd_bursts &&
+                 config.get_child("input.waveforms").size()==1 &&
+@@ -168,7 +171,7 @@
+         const auto agc=config.get<uint32_t>("agc_word");
+         require(agc==a.get<uint32_t>("agc_word") && (agc==0x80000320u || (!db && (agc==0x320u || agc==0x80000200u || agc==0x80000400u))),"AGC_SINGLE_VARIABLE");
+         const bool original=session_boot==kP3Boot;
+-        const bool drain_image=qualified_image("P3PD",session_boot);
++        const bool drain_image=ab_drain_image(session_boot);
+         require(burst_drain==(copies && drain_image),"DRAIN_IMAGE_MODE_MISMATCH");
+         require(a.get<unsigned>("rd_bursts",0)==rd_bursts &&
+                 (!rd_bursts || (drain_image && a.get<unsigned>("max_grids")==max_grids)) &&
+@@ -369,7 +372,7 @@
+         } else if(S.copies){
+             run_burst(S,*hw,*guard,record,S.root);
+         } else {
+-        if(qualified_image("P3P",S.session_boot) || qualified_image("P3PD",S.session_boot))
++        if(qualified_image("P3P",S.session_boot) || ab_drain_image(S.session_boot))
+             require(hw->radio->control->read_register(0xB000C010)==0 &&
+                     hw->radio->control->read_register(0xB000C018)==0,"N0_NONZERO_REPLAY_SETTING");
+         prime();hw->enable_rx();S.rx_enabled=true;
