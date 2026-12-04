@@ -21,8 +21,17 @@ def usage(root):
     is_terminal=u['terminal']=='true'
     current=int(u['observed_ns']) if is_terminal else time.monotonic_ns()
     elapsed=max(0,min(current,int(u['deadline_ns']))-int(u['started_ns']))/1e9
-    return dict(available=True,used={k:int(v) for k,v in u['used'].items()},seconds=round(elapsed,1),
+    result=dict(available=True,used={k:int(v) for k,v in u['used'].items()},seconds=round(elapsed,1),
                 limits={k:int(v) for k,v in u['limits'].items()},terminal=is_terminal,reason=u['reason'])
+    if is_terminal:
+        # The native publishes terminal usage just before writing the session receipt.
+        try:
+            record=load(root/'p3_run/P3_SESSION_RECEIPT.json')
+        except (FileNotFoundError,json.JSONDecodeError):
+            record={}
+        if record.get('status')=='FAULT':
+            result['fault']=record['first_error'] or record['cleanup_error'] or 'FAULT'
+    return result
 
 
 def serve(root,port):
@@ -34,7 +43,8 @@ def serve(root,port):
             if path not in ('/','/api/usage','/usage.js'):
                 return super().do_GET()
             if path=='/':
-                body=(V1/'web/index.html').read_text().replace('</nav>','</nav><p id="rf-usage" aria-live="polite"></p>')
+                body=(V1/'web/index.html').read_text().replace('</nav>',
+                    '</nav><strong id="session-fault" role="alert" hidden></strong><p id="rf-usage" aria-live="polite"></p>')
                 data=body.replace('</head>','<script defer src="/usage.js"></script></head>').encode()
                 kind='text/html'
             elif path=='/usage.js':

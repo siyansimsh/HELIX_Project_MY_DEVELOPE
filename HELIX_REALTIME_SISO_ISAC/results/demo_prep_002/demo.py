@@ -88,6 +88,11 @@ class Radio:
                 if path.exists():
                     break
                 if self.proc.returncode:
+                    terminal = self.root/'p3_run/P3_SESSION_RECEIPT.json'
+                    if terminal.is_file():
+                        record = load(terminal)
+                        if record.get('first_error'):
+                            raise RuntimeError(record['first_error'])
                     raise RuntimeError(f'native exit {self.proc.returncode}; see {self.log.name}')
                 raise NativeEnded()
             time.sleep(.002)
@@ -311,6 +316,9 @@ def run(a):
         if native_record.is_file():
             record=load(native_record)
             result.update(native=descriptor(native_record),usage=record.get('usage'),end_reason=record.get('end_reason'))
+            if record['status']=='FAULT':
+                result.update(status='FAULT',first_error=record['first_error'],cleanup_error=record['cleanup_error'],
+                              end_reason=record['first_error'] or record['cleanup_error'] or 'FAULT')
         result.update(finished_ns=now(),wall_s=(now()-start)/1e9)
         atomic_json(root/'TDM_RECEIPT.json',result)
     return result
