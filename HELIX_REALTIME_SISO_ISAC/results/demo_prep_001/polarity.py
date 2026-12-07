@@ -49,7 +49,7 @@ def spectrum(profiles, n):
     return db.astype('float32'), dict(peak_range_bin=int(r), peak_doppler_hz=float(freq[d]))
 
 
-def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None):
+def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None, packed=None):
     if n not in (16, 64) or leakage_bin is not None and not 0 <= leakage_bin < rd.NSC:
         raise ValueError('invalid aperture or leakage bin')
     if enabled and not conducted and leakage_bin is None:
@@ -61,7 +61,9 @@ def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None):
     count = int(burst['drain_received'])
     if burst['status'] not in ('COMPLETE', 'PARTIAL') or count != int(burst['drain_sent']) or not 1 <= count <= n:
         raise ValueError('invalid burst receipt')
-    rows = [load(folder / f'Grid_{i}.json') for i in range(count)]
+    rows = packed.rows if packed is not None else [load(folder / f'Grid_{i}.json') for i in range(count)]
+    if len(rows) != count or (packed is not None and packed.folder != folder):
+        raise ValueError('source differs from verified IQ container')
     tx = checked(dict(rows[0]['tx_waveform'], size_bytes=97440), size=97440)
     k, equalizer, tx_sha, reader = waveform(tx)
     x = rd.grid(tx, 16384)
@@ -76,8 +78,15 @@ def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None):
         if (row['tx_waveform']['sha256'] != tx_sha or int(row['ordinal']) != i or int(stamp['lost'])
                 or i and seq != (windows[-1]['seq'] + 1) % 2**32):
             raise ValueError(f'grid or stamp identity mismatch at ordinal {i}')
-        raw = checked(dict(row['raw'], size_bytes=int(row['raw']['size_bytes'])), root=folder, size=97440)
-        y = reader.complex_samples(raw, 97440).reshape((rd.NSC, 14), order='F') / 1024
+        if packed is None:
+            raw = checked(dict(row['raw'], size_bytes=int(row['raw']['size_bytes'])), root=folder, size=97440)
+            samples = reader.complex_samples(raw, 97440)
+        else:
+            # Same I0,I1,Q0,Q1 order and float32 conversion as the pinned int16_quad reader.
+            groups = np.frombuffer(packed.window(i), dtype='<i2').reshape(-1, 4)
+            samples = (groups[:, :2].reshape(-1).astype(np.float32)
+                       + 1j * groups[:, 2:].reshape(-1).astype(np.float32))
+        y = samples.reshape((rd.NSC, 14), order='F') / 1024
         if rem or slot >= n or (slots and slot <= slots[-1]):
             irregular = True
         else:
