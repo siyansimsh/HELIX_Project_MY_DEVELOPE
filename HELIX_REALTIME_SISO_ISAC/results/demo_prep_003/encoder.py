@@ -7,7 +7,8 @@ import time
 
 from controller import descriptor, checked, load, atomic_json, v2
 from helix_isac.communication.encoder_session import RuntimeEncoderSession, EncoderBudget, MATLAB
-from helix_isac.storage import REPO
+from helix_isac.durable_payloads import PayloadWriter
+from helix_isac.storage import PROJECT, REPO
 
 
 class Encoder:
@@ -15,6 +16,8 @@ class Encoder:
         self.root=root
         self.profile=profile
         self.root.mkdir()
+        # Establish the session ancestry once; each generation syncs its own new entry.
+        self.parent_writer=PayloadWriter(self.root,anchor=PROJECT/'results')
         self.generation=0
         self.current=self.proc=None
         self.rejected=None
@@ -46,7 +49,8 @@ class Encoder:
             self.rejected=frame
             raise EncoderBudget('JPEG exceeds the canonical 64-TB encoder job')
         number=self.generation
-        gen=RuntimeEncoderSession(self.profile,self.root/f'generation_{number:08d}',max_frames=1,max_tbs=64,tdm_stream=True)
+        gen=RuntimeEncoderSession(self.profile,self.root/f'generation_{number:08d}',max_frames=1,max_tbs=64,
+                                  tdm_stream=True,durable_parent=self.parent_writer)
         self.current=gen
         gen.ready=True
         gen.process=self.proc

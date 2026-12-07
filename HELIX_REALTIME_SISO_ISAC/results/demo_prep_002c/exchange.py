@@ -39,13 +39,14 @@ class Batch:
             # Paths in sealed_scratch already have a verified, durable generation archive.
             persistent=[item for item in items if not any(
                 item[1].is_relative_to(root) for root in self.sealed_scratch)]
-            with ThreadPoolExecutor(max_workers=8) as pool:
+            with ThreadPoolExecutor(max_workers=timing.sync_workers) as pool:
                 list(pool.map(sync, persistent))
         finally:
             for fd, _, _ in items:os.close(fd)
 
 
 class SessionTiming(Telemetry):
+    sync_workers=8
     def __init__(self, root):
         self.labels=threading.local()
         self.active_batches=[]

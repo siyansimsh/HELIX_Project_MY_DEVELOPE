@@ -1,0 +1,390 @@
+{
+  "status": "PASS",
+  "scope": "LOCALHOST_SHIM_ACTUAL_MATLAB",
+  "final": "parallel3",
+  "hardware_accessed": false,
+  "criteria": "warm adjacent JPEG mean <= 1.10 x first V2.3 control",
+  "baseline_pooled": {
+    "mean": 1.7676217821785714,
+    "p95": 2.11962941825,
+    "n": 56
+  },
+  "delta_percent_vs_first": {
+    "mean": 1.463007090653723,
+    "p95": 7.78800590544646
+  },
+  "delta_percent_vs_pooled": {
+    "mean": 0.6199111651707057,
+    "p95": 0.26023449441239244
+  },
+  "speedup_percent_vs_v3": 46.07949200291523,
+  "metrics": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/METRICS.json",
+    "sha256": "8014988f0c6af2e102d538dba0ea2bde122e843e63d771b4ecea5f4ba0ace988"
+  },
+  "trials": {
+    "baseline23": {
+      "warm": {
+        "n": 28,
+        "mean": 1.7529339194285714,
+        "p95": 1.9715973102,
+        "max": 2.104138326,
+        "over2": 2
+      },
+      "system": {
+        "samples": 50,
+        "duration_s": 49.054978598,
+        "load1_mean": 8.334999999999999,
+        "busy_pct": 20.248438285345014,
+        "iowait_pct": 3.652719794028044,
+        "write_MBps": 2.8805192059702796,
+        "write_await_ms": 14.192141830378533,
+        "flush_ms": 24.427795874049945
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/baseline23/session/TDM_RECEIPT.json",
+        "sha256": "dabc11a7e3a529da9c3d4606b4e8bbfb418c269390f19e42544ddaf1cf10bc8b"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/baseline23/load.txt",
+        "sha256": "3a80be41cac0a6a755c433ad0fddecff9d679942d674d26e306cca0f9a75a60f"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/baseline23/uptime_top.txt",
+        "sha256": "05577423f4f66d9ae4fa47f0db8b122911a13572aa2d07576208008925b32111"
+      }
+    },
+    "baseline3": {
+      "warm": {
+        "n": 28,
+        "mean": 3.2985213475,
+        "p95": 3.8724881626,
+        "max": 3.968691493,
+        "over2": 28
+      },
+      "system": {
+        "samples": 92,
+        "duration_s": 91.085251687,
+        "load1_mean": 10.392608695652173,
+        "busy_pct": 21.889810753781056,
+        "iowait_pct": 3.28446590143288,
+        "write_MBps": 2.209185222339561,
+        "write_await_ms": 14.455701394585725,
+        "flush_ms": 22.367662753468515
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/baseline3/session/TDM_RECEIPT.json",
+        "sha256": "96d62b818448e267ba8c0c447ac66b2d4371da379d185a1c2e5431529e08595c"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/baseline3/load.txt",
+        "sha256": "0dbb3fd45c6443b06766a709d4a2b3378430350bfbdd06cfff1bad482108ca5f"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/baseline3/uptime_top.txt",
+        "sha256": "88ccd5163f770b2e4d88ec4a99f01a9f3a241cd1f615ed85b532e8e5769f64db"
+      }
+    },
+    "encoder_batch": {
+      "warm": {
+        "n": 28,
+        "mean": 2.092692791392857,
+        "p95": 2.39215189565,
+        "max": 3.157919142,
+        "over2": 17
+      },
+      "system": {
+        "samples": 58,
+        "duration_s": 57.04945788,
+        "load1_mean": 10.217758620689654,
+        "busy_pct": 25.63233905901243,
+        "iowait_pct": 3.896814263910577,
+        "write_MBps": 2.8526523835216504,
+        "write_await_ms": 14.49758991472006,
+        "flush_ms": 24.6149377593361
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/encoder_batch/session/TDM_RECEIPT.json",
+        "sha256": "19ebbefd351be7439de58575467123f60667f6e4e67411d0298efb02668ad0b1"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/encoder_batch/load.txt",
+        "sha256": "2985b969e9c9621e20a0f1c520697c8c575dc1a0941653512cde805233d282f8"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/encoder_batch/uptime_top.txt",
+        "sha256": "7fd3ac939cbbb0eec989566f2756e3cea4a832d1b4342936553be786b5a63507"
+      }
+    },
+    "grouped3": {
+      "warm": {
+        "n": 28,
+        "mean": 2.1114714183214285,
+        "p95": 2.4350933802999997,
+        "max": 3.02072826,
+        "over2": 22
+      },
+      "system": {
+        "samples": 59,
+        "duration_s": 58.056869239,
+        "load1_mean": 11.24728813559322,
+        "busy_pct": 21.779388432761415,
+        "iowait_pct": 4.033187969794439,
+        "write_MBps": 2.713270110234991,
+        "write_await_ms": 15.304420505200595,
+        "flush_ms": 25.194805194805195
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/grouped3/session/TDM_RECEIPT.json",
+        "sha256": "2dd09da514066572964fd7c5c7c4894d04ed3c1526c7b6bf291956e79d3e658a"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/grouped3/load.txt",
+        "sha256": "1dc80224e5c42fb053afadd55559add303ff2089e4f7ac22358ac7ab8667ca0c"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/grouped3/uptime_top.txt",
+        "sha256": "098185bee0f92d96bd6cb3db00d855597498d8b10a574f0588c3a16690071f5d"
+      }
+    },
+    "bracket23": {
+      "warm": {
+        "n": 28,
+        "mean": 1.7823096449285714,
+        "p95": 2.2100365707,
+        "max": 2.252840207,
+        "over2": 4
+      },
+      "system": {
+        "samples": 50,
+        "duration_s": 49.044979572,
+        "load1_mean": 12.2676,
+        "busy_pct": 22.847994745700095,
+        "iowait_pct": 3.676983703460449,
+        "write_MBps": 3.0281766920092457,
+        "write_await_ms": 14.167653327018707,
+        "flush_ms": 23.492849284928493
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/bracket23/session/TDM_RECEIPT.json",
+        "sha256": "faf703c5066bd22adfc1ced16ed92047d0d0c8c326528c2ba4d1ce1c9e36403e"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/bracket23/load.txt",
+        "sha256": "886e15a2ab749d42e74dd8a811368e45eb9e3814e46e27172c3f4d2cef6578f6"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/bracket23/uptime_top.txt",
+        "sha256": "667136cc8a75f8b9c190a6fad88403a4363798e6615d7143304df0cb3e2b006d"
+      }
+    },
+    "anchor3": {
+      "warm": {
+        "n": 28,
+        "mean": 1.9118958084642856,
+        "p95": 2.15122918595,
+        "max": 2.225016026,
+        "over2": 9
+      },
+      "system": {
+        "samples": 53,
+        "duration_s": 52.050285957,
+        "load1_mean": 9.119811320754717,
+        "busy_pct": 26.546645793471328,
+        "iowait_pct": 3.764905973985814,
+        "write_MBps": 2.8888248591798225,
+        "write_await_ms": 14.290081231295426,
+        "flush_ms": 24.681592039800996
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/anchor3/session/TDM_RECEIPT.json",
+        "sha256": "bc88842fb0024a7dde69b2871840c1da3ef49fccb0ad44c8003c711e1631f0a8"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/anchor3/load.txt",
+        "sha256": "df07e75b8da0d4c935af7a85325c5cf03decbb91e4379a6b926e69515f4f130b"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/anchor3/uptime_top.txt",
+        "sha256": "43e89457b879237b06e914a5aeb2c89a34fc80ef8decb59ac213fb2e980b362c"
+      }
+    },
+    "sync_retire3": {
+      "warm": {
+        "n": 28,
+        "mean": 1.9881019421785715,
+        "p95": 2.400853308,
+        "max": 2.511163783,
+        "over2": 10
+      },
+      "system": {
+        "samples": 56,
+        "duration_s": 55.040314227,
+        "load1_mean": 10.203035714285715,
+        "busy_pct": 23.543662692898412,
+        "iowait_pct": 3.812257734220727,
+        "write_MBps": 3.1891910950227067,
+        "write_await_ms": 15.86195856873823,
+        "flush_ms": 24.659611992945326
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/sync_retire3/session/TDM_RECEIPT.json",
+        "sha256": "a4f088a264748b6dff0d371afd6d5c70e26d816c00c489a5d130e91868616389"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/sync_retire3/load.txt",
+        "sha256": "b5e6a0c195616099fc6fa96caadd1544bbd3bbd97c634f6c080404620c3f73f9"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/sync_retire3/uptime_top.txt",
+        "sha256": "a7dd94d847ba9ac3c17886121882e5ada0f337d4b4c371e32583d88fbe8fe92d"
+      }
+    },
+    "release3": {
+      "warm": {
+        "n": 28,
+        "mean": 1.9706448201785713,
+        "p95": 2.2197092843,
+        "max": 2.476538408,
+        "over2": 11
+      },
+      "system": {
+        "samples": 55,
+        "duration_s": 54.044502175,
+        "load1_mean": 10.216,
+        "busy_pct": 23.590913322781862,
+        "iowait_pct": 3.8599757936877386,
+        "write_MBps": 2.929638975807626,
+        "write_await_ms": 16.028914114371386,
+        "flush_ms": 24.972061657032754
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/release3/session/TDM_RECEIPT.json",
+        "sha256": "36ba2548774f3cc24cf3dd9b1020acb628c815b7a08a5fb489951596bfb75777"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/release3/load.txt",
+        "sha256": "4d5018f0ebf377b18b72242765d1abe5ed4834b032685c378bcb2886e6dc148c"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/release3/uptime_top.txt",
+        "sha256": "18286db8f7a5bd8f4f451e1c3fbad4bb8c6296ed838711147eb9e864395d072a"
+      }
+    },
+    "parallel3": {
+      "warm": {
+        "n": 28,
+        "mean": 1.7785794669642856,
+        "p95": 2.1251454251499995,
+        "max": 2.314854161,
+        "over2": 3
+      },
+      "system": {
+        "samples": 50,
+        "duration_s": 49.047814079,
+        "load1_mean": 13.584999999999999,
+        "busy_pct": 22.308102892570467,
+        "iowait_pct": 3.827677526636694,
+        "write_MBps": 3.074767486214439,
+        "write_await_ms": 15.349103139013453,
+        "flush_ms": 23.445833333333333
+      },
+      "terminal": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/parallel3/session/TDM_RECEIPT.json",
+        "sha256": "f891d1ae46326b20bbf3db658da4c73ed227703c60ebc4d25e2b2159c17dcf4e"
+      },
+      "load_raw": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/parallel3/load.txt",
+        "sha256": "8f0ee3b099eae1472300411437e2a2e58d383203c0b17b9e76d65482d807c93a"
+      },
+      "uptime_top": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/parallel3/uptime_top.txt",
+        "sha256": "c561c1f213e66067458bbe2b9c17ce82b3cb3dd18d222677161ee22d4070f236"
+      }
+    }
+  },
+  "evidence": {
+    "status": "PASS",
+    "checks": {
+      "stamps_raw": 540,
+      "rd": 30,
+      "jpeg_crc": 30,
+      "generations": 30,
+      "retired_sha": 220
+    },
+    "root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/parallel3/session"
+  },
+  "product_sha_matches_v23": {
+    "jpeg": 30,
+    "rd_arrays": 30
+  },
+  "failures": {
+    "status": "PASS",
+    "scope": "LOCALHOST_SHIM",
+    "cases": [
+      {
+        "case": "encoder",
+        "outcome": "OSError: test injected evidence flush failure",
+        "charges": [
+          [
+            "1",
+            "SENSE",
+            "16"
+          ]
+        ],
+        "rx_enabled_after": "false",
+        "hits": 1,
+        "terminal": {
+          "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/fault_check2_encoder/TDM_RECEIPT.json",
+          "size_bytes": 1358,
+          "sha256": "fbc0464010596b566bd4b3929456f1c3714a91e5ee21d870d45149df443fdb20"
+        },
+        "old_iq_intact": false
+      },
+      {
+        "case": "retired",
+        "outcome": "OSError: test injected evidence flush failure",
+        "charges": [
+          [
+            "1",
+            "SENSE",
+            "16"
+          ],
+          [
+            "2",
+            "COMM",
+            "2"
+          ],
+          [
+            "3",
+            "SENSE",
+            "16"
+          ],
+          [
+            "4",
+            "COMM",
+            "2"
+          ]
+        ],
+        "rx_enabled_after": "false",
+        "hits": 1,
+        "terminal": {
+          "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/fault_check2_retired/TDM_RECEIPT.json",
+          "size_bytes": 1358,
+          "sha256": "9b8004abbb0a1957730f468334eab89ef8f618f0681a921b60f7da628d33d045"
+        },
+        "old_iq_intact": true
+      }
+    ]
+  },
+  "shim": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/native_003/p3_offline_shim.so",
+    "size_bytes": 17032,
+    "sha256": "6ee0c3763ee0f83d66e198917e2e111051fa14165466cc7d10d8c70a01ea27d1"
+  },
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/native_final/p3_continuous_session",
+    "size_bytes": 1327688,
+    "sha256": "103d0ded8e2b4ce5d20a07f13f35dc0d6da8174ec9ef8042c3ea1e7d36c23477"
+  }
+}

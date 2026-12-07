@@ -57,7 +57,8 @@ def validate_encoded_job(path):
 
 
 class RuntimeEncoderSession:
-    def __init__(self,profile_plan,root,*,max_frames=12,max_tbs=12,admission_started_ns=None,tdm_stream=False):
+    def __init__(self,profile_plan,root,*,max_frames=12,max_tbs=12,admission_started_ns=None,tdm_stream=False,
+                 durable_parent=None):
         limit = 1024 if tdm_stream else 12
         if type(max_frames) is not int or not 1<=max_frames<=limit or type(max_tbs) is not int or not 1<=max_tbs<=limit:
             raise ValueError(f"finite runtime encoder budgets must be 1..{limit}")
@@ -92,7 +93,12 @@ class RuntimeEncoderSession:
             canonical_backend=descriptor(REPO/'matlab/helix_host_backend.m'),adapter=descriptor(Path(__file__)),
             profile_plan=descriptor(self.profile_path),source_frames_prebound=0,
             persistence_adapters={name:descriptor(Path(__file__).parents[1]/name) for name in ['durable_payloads.py','storage.py']}))
-        self.writer=PayloadWriter(self.root,anchor=PROJECT/'results')
+        anchor=PROJECT/'results'
+        if durable_parent is not None:
+            anchor=durable_parent.root
+            if self.root.parent!=anchor or durable_parent.identity(anchor)!=durable_parent.directories[anchor]:
+                raise ValueError('encoder generation no longer belongs to its durable parent')
+        self.writer=PayloadWriter(self.root,anchor=anchor)
 
     def check_stop(self):
         marker=PROJECT/'state/runtime/STOP_ALL.json'

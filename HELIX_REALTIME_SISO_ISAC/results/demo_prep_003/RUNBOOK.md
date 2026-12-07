@@ -44,3 +44,5 @@ OPENBLAS_NUM_THREADS=1 "$PY" -B "$D/demo.py" "$PWD/results/tdm3_local_$(date +%Y
 ```
 
 結束後可用 `"$PY" -B "$D/viewer.py" "$R" --port 8765` 查看既有 session，其中 `R` 為實際 session 路徑。舊 frame 讀其摘要，保留期內的 frame 可查看原始產品。
+
+2026/12/08 版的主機效能基準使用相同的 30 張 JPEG 與 localhost shim。可在本場的 HOST_TIMES、native_sync、SYSTEM 和 PUBLICATIONS 對照 SENSE、COMM、encoder 與磁碟同步，並保留原本的授權和 STOP 程序。[逐階段比較](../demo_v3_perf_001/REPORT.md)

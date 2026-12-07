@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 import os
 import subprocess
 import time
@@ -5,7 +6,7 @@ from pathlib import Path
 
 from base import v23
 from controller import load,checked,descriptor,atomic_json,Products
-from comm_group import GroupProducts
+from comm_group import GroupProducts,sync_path
 from packed import Packed
 
 class Radio(v23.Radio):
@@ -41,10 +42,19 @@ class RollingProducts(GroupProducts):
             self.event(dict(role='SENSE',name=f"SENSE_{int(b['burst']):04d}",state='DEGRADED',
                 aperture=int(b['replay_copies']),w0_ordinal=None,receipt=descriptor(receipt),
                 capture_end_ns=int(b['capture_end_ns']),delivery='RD_SKIPPED'),time.monotonic_ns())
-        else:
-            super().publish(receipt,txn)
+        elif b['role']=='SENSE':
+            # The array, its metadata and directory must all be durable before the event.
+            with ExitStack() as sync:
+                sync.enter_context(self.timing.batch('maps'))
+                self.map_barrier=sync
+                try:super().publish(receipt,txn)
+                finally:self.map_barrier=None
+        else:super().publish(receipt,txn)
 
     def event(self,event,began):
+        if getattr(self,'map_barrier',None) is not None:
+            sync_path(self.root/'maps')
+            self.map_barrier.close()
         if event.get('receipt'):
             path=Path(event['receipt']['path']).parent/'WINDOWS.json'
             event.update(window_census=descriptor(path),missing_iq=int(load(path)['missing_iq']))

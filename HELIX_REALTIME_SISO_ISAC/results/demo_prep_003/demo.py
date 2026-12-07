@@ -15,6 +15,7 @@ import time
 from base import D,R,v23
 from controller import CameraGate,checked,descriptor,load,atomic_json
 from capture import Radio,RollingProducts,InjectionBoard
+from comm_group import sync_path
 from encoder import Encoder
 from lease import Lease,request_stop,now,NS
 from storage import Retention,DiskLimit
@@ -152,6 +153,12 @@ def run(a):
         with ExitStack() as stack:
             store.admit()
             timing=stack.enter_context(v23.Telemetry(root))
+            # V3 seals more independent inodes per camera generation. Submitting their
+            # fsyncs together lets the filesystem service one journal commit.
+            timing.sync_workers=32
+            stack.callback(store.close)
+            for folder in ('retired','maps'):(root/folder).mkdir()
+            sync_path(root)
             http=serve(root,a.port);thread=threading.Thread(target=http.serve_forever,daemon=True);thread.start()
             stack.callback(http.server_close);stack.callback(http.shutdown)
             atomic_json(root/'DASHBOARD.json',dict(origin=f'http://127.0.0.1:{http.server_port}'))
@@ -198,7 +205,10 @@ def run(a):
                 timing.cycle=cycle
                 timing.burst=burst
                 with timing.phase('encoder.overlapped_handoff'):
-                    return v23.encode(gate,enc,None,cycle-1,root,timing,cfg['run_id'])
+                    # MATLAB can consume the atomic IPC handoff while these pinned files
+                    # flush. The future releases the RF job only after every inode is synced.
+                    with timing.batch('encoder','taken','encode_times'):
+                        return v23.encode(gate,enc,None,cycle-1,root,timing,cfg['run_id'])
             i=0
             try:
                 while not stopping() and radio.proc.poll() is None:
@@ -210,6 +220,9 @@ def run(a):
                             binding=dict(encoded=descriptor(job),chunk=txn['chunk_index']) if job else {}
                             with timing.phase(role+'.native_handoff'):
                                 child=radio.capture(role,wave,**binding)
+                            # This is the first point that may reuse a decoder cache path or
+                            # replace the displayed product. The previous journal must be sealed.
+                            store.barrier()
                             products.publish(child,txn)
                             event=load(root/'LATEST.json')
                             retain(store,child,event,job)
