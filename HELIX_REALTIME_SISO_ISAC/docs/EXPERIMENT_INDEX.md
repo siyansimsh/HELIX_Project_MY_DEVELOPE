@@ -3710,3 +3710,5 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 2026/12/08，V3 與 V2.3 在同一 localhost shim、相同 30 張 JPEG 與實際 MATLAB 上依序量測，記錄完整率、逐輪時間與同時段主機負載。V3 已完成 encoder 同步、目錄建立與滾動留存的分項對照及寫入失敗注入。此批僅有主機證據。[效能報告](../results/demo_v3_perf_001/REPORT.md) · [機器收據](../results/demo_v3_perf_001/REVIEW.json)
 
 2026/12/08，V3 手機入口經 localhost HTTPS、Chrome 模擬相機及 MATLAB 解碼驗證。4/4 JPEG CRC 與來源 SHA 相符，產生 4 張 RD；配對碼重用、READY 前送圖與逾期 token 均有拒絕收據。現行 Tailscale Serve 設定前後相符。實體手機與 tailnet 待現場驗證。[手機測試報告](../results/v3_phone_https_001/REPORT.md) · [逐張收據](../results/v3_phone_https_001/rehearsal1/VERIFIED.json)
+
+2026/12/08，離線比較 12/07 P3PDUA BOOT01 S4/S5、BOOT04 V2.3 短場與長場，共 656 個實收窗。34/34 個 SENSE 的 DMRS 與 full-grid 峰位相同，BOOT04 長場遠離主峰的 Doppler 背景下降 15.86 dB。32/32 對 COMM w0/w1 在同一 burst 有相同 range 峰位。跨 burst 的 RF tick 不連續。[報告與圖表](../results/fullgrid_rd_20261207_001/REPORT.md) · [逐窗來源](../results/fullgrid_rd_20261207_001/products/INPUTS.tsv)

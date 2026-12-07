@@ -96,3 +96,5 @@
 2026/12/08，V3 encoder 以每一代為同步邊界。來源、SHA、CRC、授權預留、時戳 census 和永久收據均沿用現有格式。每批已開啟的證據檔案和目錄全部同步成功後才交給 COMM。以同一種 JPEG 發布計時邊界比較版本。[決策依據](../results/demo_v3_perf_001/REPORT.md)
 
 2026/12/08，V3 手機相機預定使用獨立 HTTPS 8443 與 loopback 18765。操作者以一次性配對碼授予本場相機權限，READY 後才能上傳，encoder 取走後才接受下一張。管理者依前後完整快照單獨增減 8443。原有 443 的根路徑轉送至學弟的 8085。[操作步驟](../results/v3_phone_https_001/RUNBOOK.md)
+
+2026/12/08，12/07 存檔的 full-grid 比較排除 X=0 的 RE，依載波做符號複數平均，兩種方法共用 Hann、Hamming 與單位通道峰值尺度。主徑 Doppler 底與遠離主峰的背景分別報告。方案 B 的連續 slow-time 僅用於設計對照。[離線分析定義](../results/fullgrid_rd_20261207_001/REPORT.md)
