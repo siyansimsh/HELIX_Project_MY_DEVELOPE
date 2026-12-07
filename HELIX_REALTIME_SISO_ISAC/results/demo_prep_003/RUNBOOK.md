@@ -23,7 +23,7 @@ sha256sum "$D/native_final/p3_continuous_session"
 OPENBLAS_NUM_THREADS=1 "$PY" -B "$D/demo.py" "$PWD/results/tdm3_$(date +%Y%m%d_%H%M%S)" --boot-dir "${L:?請指定這次開機目錄}"
 ```
 
-在 lab 主機開啟終端顯示的 dashboard 網址，預設 `http://127.0.0.1:8765`。既有相機使用終端顯示的另一個 origin、該 session 的 `ingress/CREDENTIALS.json` 和原有的 `POST /api/camera`。使用既有檔案 producer 時，可在同一條指令加上 `--producer-jpeg 路徑`，可重複指定。它透過相同 HTTP 入口送圖、確認 SHA、等 encoder 取走才送下一張，輸入來源會寫入設定。手機遠端接入另案處理。
+在 lab 主機開啟終端顯示的 dashboard 網址，預設 `http://127.0.0.1:8765`。既有相機使用終端顯示的另一個 origin、該 session 的 `ingress/CREDENTIALS.json` 和原有的 `POST /api/camera`。使用既有檔案 producer 時，可在同一條指令加上 `--producer-jpeg 路徑`，可重複指定。它透過相同 HTTP 入口送圖、確認 SHA、等 encoder 取走才送下一張，輸入來源會寫入設定。使用手機相機時，依專用程序新增 8443 的 Tailscale Serve 轉送，以本場一次性配對碼取得相機權限。[手機架設、配對與移除](../v3_phone_https_001/RUNBOOK.md)
 
 預設為 SENSE N=16、COMM 每 TB N=2，初段 300 秒，每次續 300 秒。例 `--seconds 180 --extend 120 --keep 5 --disk-mib 512`。初段允許 1–900 秒，續期允許 1–300 秒。每個授權秒另配一個 SENSE、一次 COMM，以及兩者所需的 grids。300 秒、N=16 的上限為 300 SENSE、300 COMM、5,400 grids。提早用完某一角色或總 grid 額度時 native 會等待授權或期限；每次提交先全額預留。N=64 須當次明確選用 `--windows 64`。
 

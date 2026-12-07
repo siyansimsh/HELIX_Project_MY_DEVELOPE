@@ -1,0 +1,98 @@
+'use strict';
+(() => {
+  const el = id => document.getElementById(id);
+  const pause = ms => new Promise(ok => setTimeout(ok, ms));
+  const canvas = document.createElement('canvas');
+  canvas.width = 160; canvas.height = 90;
+  const context = canvas.getContext('2d');
+  let credential = JSON.parse(sessionStorage.getItem('helix-phone') || 'null');
+  let stream, running = false, generation = 0, attempts = 0, admitted = 0, consumed = 0;
+
+  function paired(value) {
+    credential = value;
+    if (value) sessionStorage.setItem('helix-phone', JSON.stringify(value));
+    else sessionStorage.removeItem('helix-phone');
+    el('pairForm').hidden = !!value;
+    el('start').disabled = !value || running;
+  }
+  function counts() {
+    el('rate').textContent = attempts ? admitted+' / '+attempts+'（'+(100*admitted/attempts).toFixed(1)+'%）' : '0 / 0';
+    el('taken').textContent = String(consumed);
+  }
+  async function api(path, options = {}) {
+    const headers = {...options.headers};
+    if (credential) headers.Authorization = 'Bearer '+credential.token;
+    const response = await fetch(path, {...options, headers, cache:'no-store',credentials:'omit',redirect:'error'});
+    const data = await response.json();
+    if (!response.ok) {
+      if (path !== '/api/pair' && [401,410].includes(response.status)) paired(null);
+      throw Error(data.error || 'HTTP '+response.status);
+    }
+    return data;
+  }
+  async function jpeg() {
+    const video = el('preview');
+    const scale = Math.max(160/video.videoWidth, 90/video.videoHeight);
+    const w=video.videoWidth*scale, h=video.videoHeight*scale;
+    context.drawImage(video,(160-w)/2,(90-h)/2,w,h);
+    for (const q of [.8,.65,.5,.36,.24,.13,.06,.01]) {
+      const blob = await new Promise(ok => canvas.toBlob(ok,'image/jpeg',q));
+      if (blob && blob.size<=2544) return blob;
+    }
+    throw Error('這張 JPEG 超過 2544 B，未送出');
+  }
+  function stop() {
+    generation++; running=false;
+    if (stream) stream.getTracks().forEach(t=>t.stop());
+    stream=null; el('preview').srcObject=null;
+    el('stop').disabled=true; el('start').disabled=!credential; el('state').textContent='已停止送圖';
+  }
+  el('pairForm').onsubmit=async e=>{
+    e.preventDefault();
+    try {
+      const value=await api('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({code:el('code').value})});
+      paired(value); el('code').value=''; el('state').textContent='已配對';
+    } catch(error){el('error').textContent=error.message;}
+  };
+  el('stop').onclick=stop;
+  el('start').onclick=async ()=>{
+    if (running) return;
+    const myTurn=++generation;
+    running=true; el('start').disabled=true; el('stop').disabled=false;
+    let waiting=null;
+    try {
+      if (!window.isSecureContext || !navigator.mediaDevices) throw Error('需要 HTTPS 和相機權限');
+      const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:320},height:{ideal:180}}});
+      if (generation!==myTurn) {media.getTracks().forEach(t=>t.stop());return;}
+      stream=media; el('preview').srcObject=stream; await el('preview').play();
+      while (generation===myTurn) {
+        const s=await api('/api/camera-ready');
+        if (generation!==myTurn) break;
+        if (!s.ready) {el('state').textContent='等待本場 READY';await pause(250);continue;}
+        if (s.last && (!s.taken || s.taken.sha256!==s.last.sha256 || s.taken.id!==s.last.id)) {
+          el('state').textContent='等待 encoder 取走'; await pause(90);continue;
+        }
+        if (waiting) {
+          if (!s.taken || waiting.id!==s.taken.id || waiting.sha256!==s.taken.sha256) throw Error('取圖收據不符');
+          consumed++; counts(); waiting=null;
+        }
+        const id=(s.last ? s.last.id : 0)+1;
+        const frame=await jpeg();
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await frame.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+        if (generation!==myTurn) break;
+        attempts++; counts();
+        const receipt=await api('/api/camera',{method:'POST',body:frame,headers:{'Content-Type':'image/jpeg',
+          'X-Camera-Source':credential.source,'X-Frame-Id':String(id),'X-Camera-Unix-Ns':String(BigInt(Date.now())*1000000n),
+          'X-Camera-Performance-Ms':String(performance.now())}});
+        if (receipt.camera_frame_id!==id || receipt.source_id!==credential.source || receipt.jpeg_sha256!==digest)
+          throw Error('送圖收據的 frame 或 SHA 不符');
+        admitted++; counts(); waiting={id,sha256:digest};
+        el('state').textContent='已送出第 '+id+' 張 · '+frame.size+' B'; await pause(100);
+      }
+    } catch(error){el('error').textContent=error.message;}
+    finally{if (generation===myTurn) stop();}
+  };
+  window.addEventListener('pagehide',stop);
+  paired(credential);
+})();

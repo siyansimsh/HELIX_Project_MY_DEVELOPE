@@ -94,3 +94,5 @@
 - 2026-12-08　V3 連續 conducted demo 沿用 P3PDU／P3PDUA 與 V2.3 的單一 native session。使用者採納終端逐段續期及少送容忍。若本次有限 replay 內有合法 stamp 缺 IQ，保存整批 seq、tick、role、burst 與 raw SHA，無法唯一配對時略過該產品，FIFO 核空後繼續。多窗、lost／身分異常、CRC 或 native fault 仍停場。最近 K 個感測 aperture 與相機 frame 保留完整產品，摘要、授權和台帳永久保留。[Host 設計與收據](../results/demo_prep_003/REPORT.md) · [現場流程](../results/demo_prep_003/RUNBOOK.md)
 
 2026/12/08，V3 encoder 以每一代為同步邊界。來源、SHA、CRC、授權預留、時戳 census 和永久收據均沿用現有格式。每批已開啟的證據檔案和目錄全部同步成功後才交給 COMM。以同一種 JPEG 發布計時邊界比較版本。[決策依據](../results/demo_v3_perf_001/REPORT.md)
+
+2026/12/08，V3 手機相機預定使用獨立 HTTPS 8443 與 loopback 18765。操作者以一次性配對碼授予本場相機權限，READY 後才能上傳，encoder 取走後才接受下一張。管理者依前後完整快照單獨增減 8443。原有 443 的根路徑轉送至學弟的 8085。[操作步驟](../results/v3_phone_https_001/RUNBOOK.md)

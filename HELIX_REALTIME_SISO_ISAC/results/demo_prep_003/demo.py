@@ -30,6 +30,7 @@ class Camera(CameraGate):
     def __init__(self,camera,storage,root):
         super().__init__(camera)
         self.store,self.root=storage,root
+        self.phone_source=None
         self.camera.max_frames=2**32-1
         self.camera.max_bytes=2**63-1
 
@@ -41,7 +42,17 @@ class Camera(CameraGate):
                     request_stop(self.root,'DISK_LIMIT');raise OverflowError('session disk limit')
             old=self.camera.pending[0] if len(self.camera.pending)==2 else None
             dropped=self.camera.dropped
-            result=super().submit(jpeg,**identity)
+            from_phone=self.phone_source is not None and identity['source_id']==self.phone_source
+            if old and self.phone_source and (from_phone or old['source_id']==self.phone_source):
+                raise OverflowError('waiting for encoder to take the queued frame')
+            if from_phone:
+                with self.lock:
+                    if (not self.ready.is_set() or now()>=self.deadline or
+                            any((self.root/p).exists() for p in ('STOP_REQUEST.json','END.json','p3_run/P3_SESSION_RECEIPT.json'))):
+                        raise ValueError('phone camera outside READY')
+                    result=self.camera.submit(jpeg,**identity)
+            else:
+                result=super().submit(jpeg,**identity)
             if self.camera.dropped>dropped:
                 self.store.retire('ingress_'+str(old['frame_id']),[Path(x['path']) for x in [old['jpeg'],*old['transport_blocks']]])
             return result
@@ -141,6 +152,8 @@ def run(a):
                 proof['boot_sha256']!=load(k1)['boot_sha256']):raise ValueError('current boot gate/K1 mismatch')
         checked(proof['receipt'])
         cfg.update(boot_gate=descriptor(gate_path),k1=descriptor(k1),boot_sha256=proof['boot_sha256'],session_id=proof['session'])
+    if a.phone_origin:
+        cfg.update(phone_origin=a.phone_origin,camera_source='LOCAL_FILE_AND_PHONE_HTTPS' if files else 'PHONE_HTTPS')
     root.mkdir(exist_ok=False)
     config=root/'TDM_CONFIG.json';atomic_json(config,cfg)
     began=now()
@@ -168,6 +181,12 @@ def run(a):
             gate=Camera(service.pipeline.camera,store,root)
             service.pipeline.camera=gate;install_ready_endpoint(service,gate);service.start()
             print(f"Dashboard http://127.0.0.1:{http.server_port}  相機 {service.origin}",flush=True)
+            phone=None
+            if a.phone_origin:
+                from helix_isac.backend.phone import PhoneCamera
+                phone=stack.enter_context(PhoneCamera(root,gate,a.phone_origin,service.origin,a.phone_port))
+                gate.phone_source=phone.source
+                print(f"手機 {phone.origin}/  操作者配對碼檔 {phone.code_path}",flush=True)
             feeder_errors=[]
             if files:
                 def feed():
@@ -176,7 +195,7 @@ def run(a):
                         if not stopping() and not (root/'END.json').exists() and (lease is None or now()<lease.deadline):
                             feeder_errors.append(str(exc));request_stop(root,'FIXTURE_PRODUCER_ERROR')
                 producer=threading.Thread(target=feed,daemon=True);producer.start()
-            enc=Encoder(root/'encoder',v23.PROFILE);stack.callback(enc.close)
+            enc=Encoder(root/'encoder',v23.PROFILE,on_admitted=phone.encoder_admitted if phone else None);stack.callback(enc.close)
             dec=v23.FastDecoder(config,root/'decoder',timing);stack.callback(dec.close)
             # The rolling decoder still checks its ACK deadline, ABORT, slot owner and release.
             worker=dec.worker.read_text()
@@ -199,7 +218,7 @@ def run(a):
             radio=Radio(root,cfg,deadline,auth,board);stack.callback(radio.close)
             lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
             products=RollingProducts(root,config,dec,began,timing)
-            gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],deadline_ns=deadline,renewable=True))
+            gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,renewable=True))
             camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
             def prepare_camera(cycle,burst):
                 timing.cycle=cycle
@@ -256,7 +275,7 @@ def run(a):
                 request_stop(root,'CONTROLLER_STOP')
                 raise
             finally:
-                gate.ready.clear()
+                with gate.lock:gate.ready.clear()
             radio.end()
             if radio.proc.wait(timeout=40):raise RuntimeError('native fault')
             if lease.error or feeder_errors:raise RuntimeError(lease.error or feeder_errors[0])
@@ -302,6 +321,8 @@ def parser():
     p.add_argument('--evidence-log',type=Path,action='append',default=[],
                    help='also charge growth of this operator-owned capture log to the session disk limit')
     p.add_argument('--port',type=int,default=8765)
+    p.add_argument('--phone-origin',help='public HTTPS origin for the optional camera-only Serve proxy')
+    p.add_argument('--phone-port',type=int,default=18765,help='loopback camera backend for --phone-origin')
     p.add_argument('--fixture',type=Path,action='append')
     p.add_argument('--producer-jpeg',type=Path,action='append',help='cycle a JPEG through the existing /api/camera file producer')
     p.add_argument('--drop-seq',type=int,action='append',default=[])

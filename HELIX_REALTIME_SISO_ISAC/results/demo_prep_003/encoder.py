@@ -12,8 +12,9 @@ from helix_isac.storage import PROJECT, REPO
 
 
 class Encoder:
-    def __init__(self,root,profile):
+    def __init__(self,root,profile,on_admitted=None):
         self.root=root
+        self.on_admitted=on_admitted
         self.profile=profile
         self.root.mkdir()
         # Establish the session ancestry once; each generation syncs its own new entry.
@@ -59,6 +60,7 @@ class Encoder:
         request=dict(generation=number,slot=number%2,config=gen.config_pin)
         atomic_json(gen.root/'RING_REQUEST.json',request)
         atomic_json(self.root/f'REQUEST_{number%2}.json',request)
+        if self.on_admitted:self.on_admitted(frame)
 
     def collect(self):
         gen=self.current
