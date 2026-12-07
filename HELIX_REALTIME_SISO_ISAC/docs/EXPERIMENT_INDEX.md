@@ -3666,3 +3666,39 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - 同次 P3PDU Host 保留 P3P replay 和 P3PD drain／即時 RD。[版本與相容性收據](../results/p3pdu_build_001/REVIEW.json) 同列第一輪 GTK PARTIAL 案例的繪圖逾時，以及後續 GTK3Agg、Agg 和單次 N=16／64 的 localhost 結果。[下次實板順序](../runbooks/p3_p0/P3PDU.md)。
 
 - 2026-12-07　P3PDUA demo Host V2.3，九場 localhost、每場 30 張 JPEG 與 30 張 RD。預設 encoder 與 SENSE 重疊的三場共 84 個暖態發布間隔，平均 1.718 s、線性 p95 1.914 s、最大 2.261 s、1 輪超過 2 s。七組實機存檔的 97 份 RD 陣列、65 張 JPEG 與 1,552 窗極性重播相符。V2.3 實板時間待驗。[Host 報告](../results/demo_prep_002d/REPORT.md) · [ILA 波形判讀](../results/ila_demod_busy_plan_001/PLAN.md) · [RX 設計提案](../results/rx_tracking_proposal_001/PLAN.md)
+
+## 2026/12/03–12/07 P3 conducted 實驗與離線驗證
+
+**12/07 全日摘要已更新至 BOOT04／V2.3。** 長場暖態平均 1.823 s、p95 2.053 s、最大 2.197 s，4/28 輪超過 2 s。當天四版合計 128 張 CRC 通過 JPEG、152 張 demo 原始 RD。前一條 V2.3 的 1.718 s 是 localhost 結果。[四版實機對照](../results/demo_onboard_20261207_v23/REPORT.md) · [逐場來源與計時](../results/demo_onboard_20261207_v23/DAY_SUMMARY.json)
+
+### 實板場次
+
+日期、冷開機時間採 UART 的臺北時間。12/03 晚場跨午夜，BOOT06–08 的 session 名稱保留 `20261203`。P3PD 為 `43c559a7…`，P3PDU 為 `4b759bd1…`，P3PDUA 為 `af817d3b…`。相同 BOOT 編號須連同日期和映像辨識。12/03–04 的品質 PASS／FAIL 取既有 S4 原始 IQ 的事後回算，12/07 四次則是各開機當場執行 boot_gate。[八輪品質回算與 UART 時間](../results/p3pdu_boot_sampling_001/REVIEW.json) · [P3PDUA 映像身分](../results/p3pduA_agc_fix_001/BOOT_MANIFEST.json)
+
+| 日期、冷開機 | 映像／開機 | 主要結果 | 結果目錄／收據 |
+|---|---|---|---|
+| 12/03 19:08 | P3PDU BOOT01 | S4 DONE32=16，drain 送回 0，FIFO 空，品質 FAIL。 | [S4](../results/p3_lab_20261203_P3PDU_001/S4/p3_run/P3_SESSION_RECEIPT.json) |
+| 12/03 19:20 | P3PD BOOT01 | 同接線 S4 16/16，pilot SNR 約 11 dB。LIVE_RD 開窗 40/48、交付 39 份 IQ，第三輪 8 窗／7 份後 FAULT。LIVE_RD2 交付 14、10、16 份。 | [S4 與兩場 live RD](../results/p3_lab_20261203_P3PD_001/) · [逐 burst](../results/p3_lab_20261203_P3PD_001/TONIGHT_RD_SUMMARY.tsv) |
+| 12/03 22:15 | P3PD BOOT02 | Vref 800／512 六輪及舊 Host S4 均 16/16，舊 Host S4 回算 26.75 dB。首次 A1 有 6 個窗內反相，RDGUI 第三張原始峰值 +248.19 Hz。這是八輪採樣的跨映像對照。 | [A/B、S4、RDGUI](../results/p3pd_agc_ab_tM7BP9k0/) · [逐窗判讀](../results/p3pd_boot_variation_001/REPORT.md) |
+| 12/03 23:04 | P3PDU BOOT03 | S4 16/16、S5 64/64。S4 穩態 SNR 12.31 dB、最大 EVM 36.48%，品質 FAIL。目錄名尾碼為 `002`。 | [S4、S5](../results/p3_lab_20261203_P3PDU_002/) · [品質](../results/p3pdu_boot_sampling_001/BOOT03.json) |
+| 12/03 23:42、23:52 | P3PDU BOOT04、05 | S4 各 16/16，穩態 SNR 依序為 27.47、24.13 dB，兩次品質 PASS。 | [BOOT04](../results/p3_lab_20261203_P3PDU_boot4/) · [BOOT05](../results/p3_lab_20261203_P3PDU_boot5/) |
+| 12/04 00:02 | P3PDU BOOT06 | 同一次開機的兩次 S4 都送回 0，品質 FAIL。另有 Vref A/B 設定檔，缺少完成的擷取收據。 | [首次、重測及 A/B 設定](../results/p3_lab_20261203_P3PDU_boot6/) · [重測回算](../results/p3pdu_boot_sampling_001/BOOT06_repeat.json) |
+| 12/04 00:17 | P3PDU BOOT07 | S4 開 16 窗、drain 送 15 份，FIFO 留 seq 16，lost=0。FAULT，未發布逐窗配對。 | [S4 及殘留時戳](../results/p3_lab_20261203_P3PDU_boot7/) |
+| 12/04 00:25 | P3PDU BOOT08 | S4 16/16，穩態 SNR 25.85 dB，最大 EVM 5.89%，品質 PASS。較長等待與風扇降溫同時發生，無獨立溫度效應量測。 | [S4](../results/p3_lab_20261203_P3PDU_boot8/) · [品質](../results/p3pdu_boot_sampling_001/BOOT08.json) |
+| 12/05–12/06 | 無可核對的開機／映像 | 本機本次查閱的 lab 目錄、session 及實驗索引中，未找到可歸於這兩天的新實板場次。 | — |
+| 12/07 17:42 | P3PDUA BOOT01／V2 | gate PASS 28.35 dB，S5 64/64，RDGUI 9 次 16/16。demo 三場 JPEG／RD 依序 2／2、6／30、24／24；第二場有限輸入，第三場達秒數上限。 | [開機、S5、RDGUI](../results/p3_lab_20261207_P3PDUA_boot1/) · [短場](../results/tdm2_20261207_175642/) · [有限輸入](../results/tdm2_30_20261207_180310/) · [持續輸入](../results/tdm2_30_20261207_180847/) |
+| 12/07 20:09 | P3PDUA BOOT02／V2.1 | gate PASS 28.70 dB。第一次在 RF 授權前預覽逾時；短場 2／2、長場 30／30，暖態平均 3.397 s。 | [開機](../results/p3_lab_20261207_P3PDUA_boot2/) · [預覽逾時](../results/tdm21_20261207_201131/) · [短場](../results/tdm21_20261207_201640/) · [長場](../results/tdm21_20261207_202542/) |
+| 12/07 21:29 | P3PDUA BOOT03／V2.2 | gate PASS 27.13 dB。第一次 SENSE 開 16 窗、sent=14，額外 stamp 觸發停場；後兩場 2／2、30／30。長場平均 2.085 s，17/28 輪逾 2 s。 | [開機](../results/p3_lab_20261207_P3PDUA_boot3/) · [故障短場](../results/tdm22_20261207_213053/) · [重開短場](../results/tdm22_20261207_213601/) · [長場](../results/tdm22_20261207_214051/) |
+| 12/07 23:04 | P3PDUA BOOT04／V2.3 | 23:03 開始記錄，gate PASS 23.86 dB。短場 2／2、長場 30／30，皆零 PARTIAL、GRID_LIMIT；長場 0.549 JPEG fps、0.550 RD Hz。 | [開機](../results/p3_lab_20261207_P3PDUA_boot4/) · [短場](../results/tdm23_20261207_230634/) · [長場](../results/tdm23_20261207_230824/) · [全日摘要](../results/demo_onboard_20261207_v23/REPORT.md) |
+
+### 同期離線實驗及設計
+
+| 日期 | 層級／映像 | 主要結論 | 結果目錄／收據 |
+|---|---|---|---|
+| 12/03 | localhost、XSim、routed／P3PD → P3PDU | 有界 live RD Host；原 UPS 在 FIR 停收時遺失半字。修正 LOW-BW 握手後，N=64 DAC 逐字 7,921,664/7,921,664、DONE32=64，P3PDU WNS +0.004 ns。 | [Host 與原設計反例](../results/p3pd_rd_tx64_review_001/RECEIPT.json) · [P3PDU 建置與回歸](../results/p3pdu_build_001/REVIEW.json) |
+| 12/03 | XSim、模型及 saved IQ／P3PD、P3PDU | 11 dB 白雜訊、指定輸入振幅下的定點 PSS 模型 256/256 次偵測。實際 AGC RTL 重現 signed Q8 增益反相，saved IQ 可觀察到整窗與窗內極性變化。 | [PSS 與 AGC](../results/p3pd_snr_pss_model_001/REPORT.md) · [實機存檔極性](../results/p3pd_boot_variation_001/REPORT.md) |
+| 12/04 | saved IQ、XSim、整板建置／P3PDUA | 建立 S4 品質關卡。AGC 無號商截頂 0x7FF，弱訊號閉迴路原版 0/16、新版 16/16；N=16/64 回歸、WNS +0.004 ns、WHS +0.009 ns。A/B Host 映像身分與明確 run-id suffix 通過 localhost 驗證。 | [冷開機回算](../results/p3pdu_boot_sampling_001/REPORT.md) · [P3PDUA](../results/p3pduA_agc_fix_001/REPORT.md) · [A/B Host](../results/p3_session_ab_002/REPORT.md) |
+| 12/04 | localhost、saved IQ／demo V1、V2 | 完成 TDM、dashboard、可選 RD 極性校正。V2 單場授權、單一 native session 完成 30 JPEG＋30 RD；SENSE／COMM 各注入額外 stamp 均停場。 | [V1](../results/demo_prep_001/REPORT.md) · [V2](../results/demo_prep_002/REPORT.md) · [多餘 stamp 負例](../results/demo_prep_002/extra_stamp_stop_001/VERIFIED.json) |
+| 12/07 | localhost、saved IQ／demo V2.1、V2.2、V2.3 | 依序驗證 packed IQ／批次持久化、MATLAB 交接、native 預留與 COMM 合併同步；V2.3 七組實機存檔產品重播相符。 | [V2.1](../results/demo_prep_002b/REPORT.md) · [V2.2](../results/demo_prep_002c/REPORT.md) · [V2.3](../results/demo_prep_002d/REPORT.md) |
+
+下一個決策點是用既有 ILA 觀察有效 marker 到達時的 demod 狀態與下游握手，再決定是否施工方案 A，等操作者通知。[12/07 短收分析](../results/demo_onboard_20261207_v22/REPORT.md) · [ILA 程序](../results/ila_demod_busy_plan_001/PLAN.md) · [RX 設計提案](../results/rx_tracking_proposal_001/PLAN.md)

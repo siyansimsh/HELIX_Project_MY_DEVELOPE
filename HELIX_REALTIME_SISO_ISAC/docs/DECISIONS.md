@@ -86,3 +86,5 @@
 - 2026-12-03（使用者決定）：P3PDU 僅修改 LOW-BW UPS serializer；同意在 N=64 全鏈逐字 XSim 與整板 setup／hold 通過後登錄新 BOOT。已核對上述兩項及 P3PD 軟體分區，新增 P3PDU。原 P3P、P3PD 可獨立選用。下次 conducted 先 N=16，通過後另行授權 N=64。連續時槽方案 B 目前只完成[設計](B_CONTINUOUS_SLOT_DESIGN.md)。
 
 - 2026-12-07　依使用者授權，V2.3 實作限於 Host。依 localhost A/B 保留 encoder 與 SENSE 同時開始，將每筆 RF 用量預留持久化後才觸發。原 V2.2 可獨立運行。demod busy 與下游排空待既有 ILA 在同一事件辨別；固定節拍追蹤、有界排隊、末符號 CP 重疊接納均為提案，PL 施工待使用者決定。[量測](../results/demo_prep_002d/PERFORMANCE.json) · [診斷](../results/ila_demod_busy_plan_001/PLAN.md) · [方案](../results/rx_tracking_proposal_001/PLAN.md)
+
+- 2026-12-07　P3PDUA BOOT04 完成 V2.3 實機短場及 30 張長場。使用者決定先以既有 ILA 確認早到 marker 是否在 demod busy 時被忽略，取得同一事件波形後再決定是否採用方案 A 的 PL 追蹤修改。現場 ILA 與 PL 施工均待另行通知。[全天實機摘要](../results/demo_onboard_20261207_v23/REPORT.md) · [ILA 程序](../results/ila_demod_busy_plan_001/PLAN.md) · [方案 A](../results/rx_tracking_proposal_001/PLAN.md)
