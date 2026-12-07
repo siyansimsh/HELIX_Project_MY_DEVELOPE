@@ -94,7 +94,7 @@ Json descriptor(const fs::path& path){
 struct Session {
     fs::path config_path,root,run;Json config;std::string mode,run_id,config_sha;
     std::string session_boot=kP3Boot;
-    bool burst_drain=false, tdm=false;
+    bool burst_drain=false, tdm=false, ila_diagnostic=false;
     unsigned sense_max=0, comm_max=0, sense_n=0, senses=0, comms=0, rf_grids=0, last_copies=0;
     std::string tdm_end;
     bool room_for_rf() {
@@ -120,7 +120,9 @@ struct Session {
          require(!b.empty()&&b.size()<=1024*1024,"CONFIG_SIZE");config_sha=sha_bytes(b.data(),b.size());}
         require(config.get<std::string>("schema")=="HELIX_P3_CONTINUOUS_SESSION_V1","CONFIG_SCHEMA");
         mode=config.get<std::string>("mode");
-        require((cli_mode=="--physical"&&mode=="PHYSICAL_CONDUCTED")||(cli_mode=="--offline-shim"&&mode=="OFFLINE_SHIM"),
+        ila_diagnostic = cli_mode == "--ila-diagnostic";
+        require(((cli_mode=="--physical" || ila_diagnostic) && mode=="PHYSICAL_CONDUCTED") ||
+                (cli_mode=="--offline-shim" && mode=="OFFLINE_SHIM"),
             "CLI_MODE_CONFIG_MISMATCH");
         if(mode=="PHYSICAL_CONDUCTED")
             require(std::getenv("LD_PRELOAD")==nullptr && !dlsym(RTLD_DEFAULT,"helix_p3_offline_shim_active"),
@@ -185,7 +187,25 @@ struct Session {
         const fs::path auth_path=config.get<std::string>("authorization.path");
         campaign_a::check_hash(auth_path,config.get<std::string>("authorization.sha256"));
         const auto a=campaign_a::read_json(auth_path);
+        const char* schema = ila_diagnostic ? "P3_ILA_DIAGNOSTIC_RF_V1" :
+                             (tdm ? "P3_TDM_RF_AUTH_V2" : "HELIX_P3_RF_AUTHORIZATION_V1");
+        require(a.get<std::string>("schema")==schema, "RF_AUTHORIZATION_SCHEMA");
         session_boot=a.get<std::string>("boot_sha256");
+        if (ila_diagnostic) {
+            require(qualified_image("P3PDUA",session_boot) && config.get<std::string>("boot_sha256")==session_boot &&
+                    config.get<std::string>("session_id")==a.get<std::string>("session_id") &&
+                    a.get<int>("max_seconds")==60 && config.get<int>("max_seconds")==60 &&
+                    a.get<unsigned>("max_grids")==16 && max_grids==16 && copies==16 && burst_drain &&
+                    !rd_bursts && !tdm && static_inputs.size()==1 && !rx_flush && !fragmenter_wait &&
+                    static_inputs.front().get<std::string>("sha256")==
+                        "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2",
+                    "ILA_S4_SCOPE");
+            // The manager owns the probe configuration. Only the opaque file digest crosses this boundary.
+            campaign_a::check_hash(config.get<std::string>("ila_arm_path"),a.get<std::string>("ila_arm_sha256"));
+            const auto expires=a.get<int64_t>("deadline_monotonic_ns");
+            require(expires<=deadline && expires>mono() && !stop_requested(), "ILA_STOP_OR_DEADLINE");
+            deadline=expires;
+        }
         const bool original=session_boot==kP3Boot;
         const bool drain_image=has_burst_drain(session_boot);
         require(burst_drain==(copies && drain_image),"DRAIN_IMAGE_MODE_MISMATCH");
@@ -214,7 +234,7 @@ struct Session {
         }
         require(a.get<bool>(original?"confirmations.original_card_867e2b05_confirmed":"confirmations.k1_card_confirmed"),
                 "P3_CARD_CONFIRMATION");
-        require(a.get<std::string>("schema")== (tdm ? "P3_TDM_RF_AUTH_V2" : "HELIX_P3_RF_AUTHORIZATION_V1")&&a.get<bool>("rf_authorized")&&
+        require(a.get<bool>("rf_authorized")&&
                 a.get<std::string>("rf_environment")=="CONDUCTED"&&
                 a.get<int>("total_attenuation_db")==10&&!a.get<bool>("antenna_or_amplifier_connected")&&
                 a.get<int>("max_seconds")>=config.get<int>("max_seconds")&&a.get<unsigned>("max_grids")>=max_grids&&
@@ -310,8 +330,8 @@ int main(int argc,char** argv){
     std::signal(SIGINT,campaign_a::stop_signal);std::signal(SIGTERM,campaign_a::stop_signal);
     std::unique_ptr<Session> s;
     try {
-        require(argc==3&&(std::string(argv[1])=="--physical"||std::string(argv[1])=="--offline-shim"),
-            "use --physical CONFIG | --offline-shim CONFIG");
+        require(argc==3&&(std::string(argv[1])=="--physical" || std::string(argv[1])=="--ila-diagnostic" ||
+                           std::string(argv[1])=="--offline-shim"),"use --physical, --ila-diagnostic or --offline-shim CONFIG");
         s=std::make_unique<Session>(argv[2],argv[1]);
     }catch(const std::exception& e){std::cerr<<"P3C_STOP_BEFORE_BOARD: "<<e.what()<<'\n';return 1;}
     Session& S=*s;
@@ -344,7 +364,7 @@ int main(int argc,char** argv){
                 cfg.code_rate_x1024==490 && cfg.bandwidth_mode==1 && cfg.rf_center_mhz==4900 && priming.size()==48720,
                 "P3_UNSUPPORTED_SOFTWARE_PROFILE");
         const auto t_pre=mono();
-        if(S.tdm) require(!S.stop_requested(),"SESSION_STOP_REQUESTED");
+        if(S.tdm || S.ila_diagnostic) require(!S.stop_requested(),"SESSION_STOP_REQUESTED");
         hw->preflight();                                   // 11/11 initialization, once
         S.stats.put("preflight_ms",(mono()-t_pre)/1e6);
         auto record_status=[&](const char* phase,uint32_t raw){
@@ -468,6 +488,7 @@ int main(int argc,char** argv){
             r.put(key,S.stats.get<std::string>(key));
     r.put("schema","HELIX_P3_CONTINUOUS_RECEIPT_V1");r.put("status",status);r.put("mode",S.mode);r.put("run_id",S.run_id);
     r.put("config_sha256",S.config_sha);r.put("first_error",S.first_error);r.put("cleanup_error",S.cleanup_error);
+    if(S.ila_diagnostic) r.put("authorization_schema","P3_ILA_DIAGNOSTIC_RF_V1");
     r.put("completed_grids",S.completed);r.put("tx_reservations",S.tx_reservations);r.put("trigger_tx_calls",S.trigger_tx);
     r.put("trigger_rx_calls",S.trigger_rx);r.put("primings",S.primings);r.put("runtime_admitted",S.admitted);
     r.put("runtime_input_ended",S.input_ended);r.put("credits_accepted",S.credits);r.put("last_transaction_sha256",S.last_transaction_sha);

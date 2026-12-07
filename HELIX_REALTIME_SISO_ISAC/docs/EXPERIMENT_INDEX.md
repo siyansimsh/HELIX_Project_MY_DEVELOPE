@@ -3702,3 +3702,5 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 | 12/07 | localhost、saved IQ／demo V2.1、V2.2、V2.3 | 依序驗證 packed IQ／批次持久化、MATLAB 交接、native 預留與 COMM 合併同步；V2.3 七組實機存檔產品重播相符。 | [V2.1](../results/demo_prep_002b/REPORT.md) · [V2.2](../results/demo_prep_002c/REPORT.md) · [V2.3](../results/demo_prep_002d/REPORT.md) |
 
 下一個決策點是用既有 ILA 觀察有效 marker 到達時的 demod 狀態與下游握手，再決定是否施工方案 A，等操作者通知。[12/07 短收分析](../results/demo_onboard_20261207_v22/REPORT.md) · [ILA 程序](../results/ila_demod_busy_plan_001/PLAN.md) · [RX 設計提案](../results/rx_tracking_proposal_001/PLAN.md)
+
+- 12/07 BOOT05 零 RF 預演及後續 Host 離線驗證。BOOT05 在斷線／重連與 refresh 後從 WAIT 變 IDLE。診斷入口改用同一私有 Tcl 連線。普通與診斷授權交叉拒絕，localhost S4 收齊 16/16，Tcl 替身驗證 A 的時間界線、E 的觸發位置及 SHA；新流程的實板 A、E 與校準 S4 待進 lab。[原始現場結果](../results/p3_lab_20261207_P3PDUA_boot5/ILA/REHEARSAL_RESULT.txt) · [離線收據](../results/ila_diagnostic_host_001/REVIEW.json) · [現場步驟](../runbooks/p3_p0/ILA_DIAGNOSTIC.md)

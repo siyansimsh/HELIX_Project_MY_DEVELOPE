@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""P3PDUA conducted ILA diagnostic entry and local evidence helpers."""
+import argparse
+import ctypes
+import getpass
+import os
+from pathlib import Path
+import runpy
+import signal
+import sys
+import time
+from types import SimpleNamespace
+
+project = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(project/'src'), str(project.parent)]
+from helix_isac.capture.p3 import ila_evidence as ev
+from helix_isac.storage import checked, descriptor, load, sha256
+
+ordinary = runpy.run_path(str(project/'scripts/p3-session'))
+
+
+def s4(args):
+    root = args.root.resolve()
+    arm = ev.arm_path(root, 's4_normal')
+    default_auth = root/'RF_AUTH.json'
+    if args.command == 'run':
+        auth_path = (args.authorization or default_auth).resolve()
+        auth = load(auth_path)
+        ev.require(auth.get('schema') == ev.SCHEMA, 'RF_AUTHORIZATION_SCHEMA')
+        ev.require(auth_path == default_auth and auth['run_id']==root.name and auth['session_id']==args.session and
+                   auth['boot_sha256']==ev.BOOT and auth['ila_arm_sha256']==sha256(arm) and
+                   auth['confirmations'].get('ila_capture_only') is True, 'diagnostic authorization binding')
+        ev.require(time.monotonic_ns() < auth['deadline_monotonic_ns'], 'diagnostic authorization expired')
+    ev.ready_arm(root,args.session)
+    identity = load(arm)
+    parent = int(identity['manager'].split('-',1)[0])
+    ev.require(os.getppid()==parent, 'launch from the interpreter which armed this capture')
+    port = int(identity['target'].split('/')[0].split(':')[1])
+    ev.require(ev.private_server(port)==identity['server_pid'], 'private server changed after arm')
+    ev.require(sha256(ev.WAVE)==ev.WAVE_SHA, 'frame101 identity')
+    build = load(ev.BUILD/'BUILD_RECEIPT.json')
+    ev.require(build['status']=='PASS' and build.get('ila_diagnostic_abi')==1 and
+               checked(build['binary'])==ev.BUILD/'p3_continuous_session', 'diagnostic native build')
+    if args.command == 'authorize':
+        ev.require(not default_auth.exists(), 'existing diagnostic authorization')
+        if not sys.stdin.isatty():
+            # Some Tcl launchers pipe stdin but retain the operator's controlling terminal.
+            sys.stdin = open(os.ctermid(), encoding='utf-8')
+        ev.require(sys.stdin.isatty(), 'onsite interactive terminal required')
+        a = SimpleNamespace(output=default_auth, card_readback=root.parent/'put_K1.json', replay_copies=16,
+                            rd_bursts=0, max_seconds=60, max_grids=16, operator=getpass.getuser(),
+                            session_id=args.session, run_id=root.name)
+        print(f"ILA {identity['target']} | {identity['armed_core']} | {identity['profile']} | {args.session} | {root.name}")
+        print(f"ILA_ARM SHA-256 {sha256(arm)}")
+        ordinary['authorize'](a, ila_arm_sha256=sha256(arm))
+    else:
+        # The native child inherits this Linux setting across exec. Its normal
+        # SIGTERM/cleanup path also handles loss of the owning interpreter.
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.prctl(1, signal.SIGTERM, 0, 0, 0) != 0:
+            raise OSError(ctypes.get_errno(), 'PR_SET_PDEATHSIG')
+        ev.require(os.getppid()==parent, 'manager exited before run')
+        a = SimpleNamespace(run_dir=root/'S4',build=ev.BUILD, authorization=default_auth,run_id=root.name,
+                            grids=16,max_seconds=60,waveform=[str(ev.WAVE)],replay_copies=16,rd_bursts=0,
+                            priming='SESSION_ONCE',no_rx_flush=True,no_fragmenter_wait=True)
+        ordinary['run'](a,ila_identity=dict(session_id=args.session,boot_sha256=ev.BOOT,ila_arm_path=str(arm)))
+
+
+def calibrate(root, session):
+    arm = ev.ready_arm(root,session)
+    capture = arm.with_name('UPLOAD.json')
+    upload = load(capture)
+    ev.require(upload['status']=='PASS' and checked(upload['arm'])==arm, 'FULL S4 input capture required')
+    waveform = checked(upload['csv'],root=arm.parent)
+    checked(upload['native'],root=arm.parent)
+    radio = root/'S4/p3_run/P3_SESSION_RECEIPT.json'
+    auth_path = root/'RF_AUTH.json'
+    r = ev.s4_terminal(root,session)
+    ev.require(r['status']=='COMPLETE' and not r['first_error'] and int(r['completed_grids'])==16
+               and int(r['drain_status'])==0xd4d00010, 'matching complete diagnostic S4 required')
+    busy, marker = ev.normal_slot_mapping(waveform, load(arm)['position'])
+    print(f'p6 IDLE={1-busy}, PROCESS={busy}; sym=13, count=1088..1095; markers={marker}; CSV {sha256(waveform)}')
+    if input('已檢閱上述實測正常窗與 probe mapping，同意使用 long_narrow 觸發設定？ (yes/no) ').strip()!='yes':
+        raise ValueError('calibration unconfirmed')
+    ev.publish_once(root/'CALIBRATION.json',dict(status='CONFIRMED',session_id=session,run_id=root.name,
+                    ltx_sha256=ev.LTX_SHA,busy=busy,operator=getpass.getuser(),marker=marker,arm=descriptor(arm),
+                    upload=descriptor(capture),csv=descriptor(waveform),s4=descriptor(radio),authorization=descriptor(auth_path)))
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest='command',required=True)
+    for name in ('authorize','run','prepare','verify-rehearsals','finish-wait','record-arm','record-upload','calibrate','verified-busy','verify-cleanup'):
+        p=sub.add_parser(name)
+        p.add_argument('root',type=Path)
+        if name not in ('finish-wait','record-upload'):
+            p.add_argument('session')
+        if name=='run':
+            p.add_argument('--authorization',type=Path)
+        if name=='prepare':
+            p.add_argument('port',type=int)
+        if name=='verify-rehearsals':
+            p.add_argument('manager')
+        if name in ('record-arm','record-upload'):
+            p.add_argument('fields',nargs='+')
+        if name in ('verified-busy','record-arm'):
+            p.add_argument('--calibration',type=Path)
+    args=parser.parse_args()
+    args.root=args.root.resolve()
+    ev.require(args.root.parent.is_relative_to(ev.RESULTS) and args.root!=ev.RESULTS, 'outside results')
+    if args.command in ('authorize','run'):
+        s4(args)
+    elif args.command=='prepare':
+        ev.boot_gate(args.root,args.session)
+        pid=ev.private_server(args.port)
+        args.root.mkdir(exist_ok=False)
+        print(pid)
+    elif args.command=='record-arm':
+        ev.record_arm(args.root,args.session,*args.fields[:12],args.fields[12:],calibration=args.calibration)
+    elif args.command=='finish-wait':
+        ev.finish_wait(args.root)
+    elif args.command=='record-upload':
+        ev.record_upload(args.root,*args.fields)
+    elif args.command=='verify-rehearsals':
+        ev.rehearsals(args.root,args.session,args.manager)
+    elif args.command=='calibrate':
+        calibrate(args.root,args.session)
+    elif args.command=='verify-cleanup':
+        ev.s4_terminal(args.root,args.session)
+    elif args.command=='verified-busy':
+        print(ev.approved_mapping(args.root,args.session,args.calibration)[0])
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError,KeyError,OSError) as exc:
+        sys.exit(f'ILA diagnostic stopped: {exc}')

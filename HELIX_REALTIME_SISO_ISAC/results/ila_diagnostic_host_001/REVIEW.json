@@ -1,0 +1,175 @@
+{
+  "schema": "P3PDUA_ILA_DIAGNOSTIC_OFFLINE_REVIEW_V1",
+  "status": "PASS",
+  "level": "OFFLINE_HOST_ONLY",
+  "board_access": false,
+  "jtag_access": false,
+  "rf_emitted": false,
+  "rf_scope": {
+    "boot_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+    "tx_wave_sha256": "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2",
+    "ltx_sha256": "0648ec42653dd6fbde5bcd8b589f2685e7e3506552fda2bfd172c1808a30febe",
+    "sense_bursts": 1,
+    "copies": 16,
+    "comm_tbs": 0,
+    "total_grids": 16,
+    "seconds": 60
+  },
+  "authorization": {
+    "schema": "P3_ILA_DIAGNOSTIC_RF_V1",
+    "arm_binding": "SHA-256 of host ILA_ARM.json; opaque to native",
+    "native_cases": 17,
+    "host_cross_rejections": 2,
+    "single_refusal_cases": 8
+  },
+  "build": {
+    "receipt": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ila_diagnostic_host_001/native_release/BUILD_RECEIPT.json",
+      "size_bytes": 11118,
+      "sha256": "354e37cd8d61b24afd48fec0db1cf549fb1b58edc8a133c97c1412d30dc06c1d"
+    },
+    "binary": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ila_diagnostic_host_001/native_release/p3_continuous_session",
+      "size_bytes": 1286264,
+      "sha256": "189a6dbcc35418a6264846b5f07799c41debbcebf5dd3a5eeabb39d6215d6716"
+    },
+    "shim": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ila_diagnostic_host_001/native_release/p3_offline_shim.so",
+      "size_bytes": 17032,
+      "sha256": "6ee0c3763ee0f83d66e198917e2e111051fa14165466cc7d10d8c70a01ea27d1"
+    },
+    "verified_top_level_descriptors": 21,
+    "compiler_steps": [
+      "compile_main",
+      "link",
+      "compile_shim"
+    ]
+  },
+  "tests": {
+    "authorization": {
+      "path": "results/ila_diagnostic_host_001/AUTH_RELEASE.json",
+      "sha256": "6e9bbc28ef0d77a88b74d704558d037adf850ce8d01e378711baba55d39b16e9"
+    },
+    "wall_clock_tcl_mock": {
+      "path": "results/ila_diagnostic_host_001/REHEARSAL_OFFLINE.json",
+      "sha256": "c88b43408d0461f1f66ef80c632951939a117b6fc83155a39b48cef138029f9e"
+    },
+    "profile_and_evidence_checks": {
+      "path": "results/ila_diagnostic_host_001/FIELD_RELEASE.json",
+      "sha256": "b50b97f1f860897e7c0ea225b71c0304ec8907a06746a84a33226dae17b0dd5b"
+    },
+    "localhost_s4": {
+      "path": "results/ila_diagnostic_host_001/SHIM_RELEASE.json",
+      "sha256": "282209e2fc35ec42ff92343194e1f70ec4b2b3e62a59bb2b7228c1a1d659eb8a"
+    }
+  },
+  "supervision": {
+    "level": "TCL_SUBPROCESS_DOUBLE",
+    "results": [
+      "complete",
+      "fault",
+      "lost",
+      "bad_cleanup",
+      "declined"
+    ],
+    "command": "tclsh tests/ila_diagnostic/supervision.tcl <fresh temporary directory>"
+  },
+  "rehearsal": {
+    "duration_ms": 180000,
+    "max_status_gap_ms": 20010,
+    "samples": 10,
+    "positive_position": 257,
+    "wait_upload_calls": 0,
+    "rf_active_methods_rejected": [
+      "arm",
+      "upload",
+      "finish"
+    ]
+  },
+  "archived_inputs": {
+    "ordinary_gate": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261207_P3PDUA_boot4/BOOT_GATE/BOOT_GATE.json",
+      "size_bytes": 7191,
+      "sha256": "0e44e14a065c901544e51d58a83bc8e7fd8a9250bea0ddbc51473b05e59f9f13"
+    },
+    "boot05_log": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261207_P3PDUA_boot5/ILA/vivado2.log",
+      "size_bytes": 10216,
+      "sha256": "c12039b4a453bf479c51eee29fef73c1deb05950828126144a639f73ddfeb51a"
+    },
+    "boot05_zero_rf_csv": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261207_P3PDUA_boot5/ILA/rehearsal1.csv",
+      "size_bytes": 10658023,
+      "sha256": "9748d77fb1314aa3467f401a73eab67b03ddb264dabdf56de3ead63c224f2f2a"
+    }
+  },
+  "sources": [
+    {
+      "path": "scripts/p3-session",
+      "sha256": "6b159922a5aff3c9b1abf621c74a9885603cadec73a64d6c4304ff18fafe7cda"
+    },
+    {
+      "path": "scripts/p3-session-ila",
+      "sha256": "053842d341360fad471bd70d64f405624d48acf63c209abadfbea9b29ff01e35"
+    },
+    {
+      "path": "runbooks/p3_p0/ila/field.tcl",
+      "sha256": "a11a1dc888da86ea63268c4d612c44b292ced0270cb37f38efc1b8599155dc10"
+    },
+    {
+      "path": "runbooks/p3_p0/ila/ila_arm.tcl",
+      "sha256": "b5b059538cc2b76f0971e2358bbef88eec6d899431b195e69c3b21cdc77e9e25"
+    },
+    {
+      "path": "runbooks/p3_p0/ila/ila_discover.tcl",
+      "sha256": "3f8ec7887765287a055edec21c144e8d5b9db6e4632bfc4d3be4fb7893b055bf"
+    },
+    {
+      "path": "runbooks/p3_p0/ila/ila_status.tcl",
+      "sha256": "c64ee1887a8dad90d7f01da2a06e05f38f60853111db17a04d48fa275bf2fc4a"
+    },
+    {
+      "path": "runbooks/p3_p0/ila/ila_upload.tcl",
+      "sha256": "4208cada62d39418dfad86738921041745479cf7351602a0513c2eb93011b017"
+    },
+    {
+      "path": "src/helix_isac/capture/p3/ila_evidence.py",
+      "sha256": "00278ab3296745c7f3005f7ed8b96d0f051f0fbcab95381edd1d61c5823dc5dd"
+    },
+    {
+      "path": "src/helix_isac/capture/p3/p3_session_main.cpp",
+      "sha256": "311ff28478e1abbf9c14d60dba95aeb221658dd234334c22934b6861ffb81414"
+    },
+    {
+      "path": "src/helix_isac/capture/p3/build.py",
+      "sha256": "2bcc46a9c4282ee19231b11e4145c1a0d383f36b11c65c8f2375b033dd9ff7a7"
+    },
+    {
+      "path": "src/helix_isac/capture/p3/session.py",
+      "sha256": "33f15ec13d3f79dd7fd2d96b80fd7c469fa27c71afb1ec8e1034e6e2b0de8ae2"
+    },
+    {
+      "path": "tests/ila_diagnostic/auth_checks.py",
+      "sha256": "aaf141e770c52751eb26f5554e14c49ac6248902442c51604f20789829ff8327"
+    },
+    {
+      "path": "tests/ila_diagnostic/field_checks.py",
+      "sha256": "81b65da7ad16739ec9133004d5f2adf2e4b11213e5cda1b6747058bf570f9db7"
+    },
+    {
+      "path": "tests/ila_diagnostic/mock_field.tcl",
+      "sha256": "6a65e75c35b059c539d1ef6a76335a9ea6ccd5f2410b629e0ff78e19de99e18a"
+    },
+    {
+      "path": "tests/ila_diagnostic/supervision.tcl",
+      "sha256": "b372fa3d987cc94c140c9feb5892f5390e57f67f8b63991df11a90204f79a768"
+    }
+  ],
+  "tcl_forbidden_operations_hits": 0,
+  "field_status": {
+    "continuous_connection_A": "PENDING_REAL_HARDWARE",
+    "natural_trigger_E": "PENDING_REAL_HARDWARE",
+    "p6_p7_p8_calibration": "PENDING_REAL_S4",
+    "long_rf": "SEPARATE_AUTHORIZATION_REQUIRED"
+  }
+}

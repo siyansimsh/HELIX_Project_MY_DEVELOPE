@@ -131,7 +131,7 @@ def build(root: Path) -> dict:
             break
     ok = all(s['returncode'] == 0 for s in steps) and len(steps) == 3
     receipt = dict(schema='HELIX_P3_CONTINUOUS_BUILD_V1', status='PASS' if ok else 'FAIL', steps=steps,
-                   adapter_compile_reference=descriptor(ADAPTER_COMPILE), radio_control_p3=descriptor(RADIO_CONTROL_P3),
+                   adapter_compile_reference=descriptor(ADAPTER_COMPILE), radio_control_p3=descriptor(RADIO_CONTROL_P3), ila_diagnostic_abi=1,
                    rd_loop_abi=1, rd_controller=descriptor(HERE/"rd_loop.py"), rd_entry=descriptor(PROJECT/"scripts/p3-session"), drain_abi=1, drain_source=descriptor(HERE/'drain.hpp'), streamer=descriptor(streamer),
                    drain_adapter=descriptor(HERE/'drain_streamer.inc'), streamer_candidate=descriptor(streamer_header),
                    tdm_abi=2, tdm_files=descriptor(HERE/"tdm_files.hpp"), tdm_source=descriptor(HERE/"tdm_session.hpp"),

@@ -13,9 +13,10 @@ from pathlib import Path
 import statistics
 import subprocess
 import sys
+import time
 project = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(project/'src'), str(project.parent)]
-from helix_isac.storage import REPO, atomic_json, descriptor, load
+from helix_isac.storage import REPO, atomic_json, checked, descriptor, load
 from helix_isac.capture.p3.session import write_config, plan_waveforms, grid_records
 
 P3_BOOT = '867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28'
@@ -38,7 +39,7 @@ def results_path(p):
     return p
 
 
-def authorize(a):
+def authorize(a, *, ila_arm_sha256=None):
     out = results_path(a.output)
     if out.exists():
         raise SystemExit('authorization file already exists; each session needs a new one')
@@ -78,15 +79,28 @@ def authorize(a):
         prompts['finite_replay'] = f'本次授權一次上傳、連續播放 {a.replay_copies} 框'
     if a.rd_bursts:
         prompts['finite_replay'] = f'本次最多 {a.rd_bursts} 個 burst，每個只上傳一次、播放 16 框，總上限 {a.max_grids} 框'
+    schema = 'P3_TDM_RF_AUTH_V2' if demo else 'HELIX_P3_RF_AUTHORIZATION_V1'
+    if ila_arm_sha256 is not None:
+        schema = 'P3_ILA_DIAGNOSTIC_RF_V1'
+        prompts['board_exclusive'] = '本時段板卡與線已協調獨占，唯一連線是本人私有 hw_server、指定序號與 Tcl manager，其他使用者均未連板'
+        prompts['ila_capture_only'] = '已核對本次 ILA_ARM。RF 中只觀察既有 capture，維持連線，不刷新、不改設定。失聯即 STOP，RF 清理後才匯出'
+        prompts['finite_replay'] = '診斷 S4 僅 frame101，一次上傳、1 SENSE × 16、0 COMM、共 16 grids、最多 60 秒，conducted 10 dB、無天線或放大器'
     confirmations = {}
     for key, text in prompts.items():
         confirmations[key] = input(f'{text}？ (yes/no) ').strip() == 'yes'
     if not all(confirmations.values()):
         raise SystemExit('not all confirmations given; no authorization written')
-    atomic_json(out, dict(schema='P3_TDM_RF_AUTH_V2' if demo else 'HELIX_P3_RF_AUTHORIZATION_V1', rf_authorized=True, boot_sha256=boot, **identity,
+    if ila_arm_sha256 is not None:
+        identity.update(ila_arm_sha256=ila_arm_sha256, deadline_monotonic_ns=time.monotonic_ns()+60_000_000_000)
+    auth = dict(schema=schema, rf_authorized=True, boot_sha256=boot, **identity,
                           rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False,
                           run_id=a.run_id, session_id=a.session_id, operator=a.operator,
-                          max_seconds=a.max_seconds, max_grids=a.max_grids, replay_copies=a.replay_copies, rd_bursts=a.rd_bursts, confirmations=confirmations))
+                max_seconds=a.max_seconds, max_grids=a.max_grids, replay_copies=a.replay_copies, rd_bursts=a.rd_bursts, confirmations=confirmations)
+    if ila_arm_sha256 is None:
+        atomic_json(out, auth)
+    else:
+        from helix_isac.capture.p3.ila_evidence import publish_once
+        publish_once(out, auth)
     print('written', out)
 
 
@@ -106,19 +120,22 @@ def preflight_host():
     return problems
 
 
-def run(a):
+def run(a, *, ila_identity=None):
     run_dir = results_path(a.run_dir)
     build = results_path(a.build)
     receipt = load(build/'BUILD_RECEIPT.json')
     if receipt['status'] != 'PASS':
         raise SystemExit('build is not PASS')
+    authorization = results_path(a.authorization)
+    expected = 'P3_ILA_DIAGNOSTIC_RF_V1' if ila_identity else 'HELIX_P3_RF_AUTHORIZATION_V1'
+    if load(authorization).get('schema') != expected:
+        raise SystemExit('RF_AUTHORIZATION_SCHEMA')
     problems = preflight_host()
     if problems:
         raise SystemExit('host preflight failed: ' + '; '.join(problems))
     waves = [load(Path(p)) if p.endswith('.json') else descriptor(Path(p)) for p in a.waveform] if a.waveform else plan_waveforms()
     if a.replay_copies and (receipt.get('burst_abi') != 1 or len(a.waveform or [])>1):
         raise SystemExit('use a replay-capable build and a single TX waveform')
-    authorization = results_path(a.authorization)
     drain = False
     if a.replay_copies:
         boot_sha = load(authorization)['boot_sha256']
@@ -135,11 +152,14 @@ def run(a):
                           max_grids=a.grids, waveforms=inputs, repeat=1, replay_copies=a.replay_copies,
                           policy=dict(priming=a.priming, rx_flush_per_grid=not a.no_rx_flush,
                                       fragmenter_wait_per_grid=not a.no_fragmenter_wait),
-                          authorization=authorization, burst_drain=drain, rd_bursts=a.rd_bursts)
+                          authorization=authorization, burst_drain=drain, rd_bursts=a.rd_bursts, ila_identity=ila_identity)
     print('config', config)
     print('STOP: touch', run_dir/'STOP_REQUEST.json', 'or Ctrl-C; emergency: power off the board')
     env = {k: v for k, v in os.environ.items() if k != 'LD_PRELOAD'}
-    argv = [receipt['binary']['path'], '--physical', str(config)]
+    argv = [str(checked(receipt['binary'])), '--ila-diagnostic' if ila_identity else '--physical', str(config)]
+    if ila_identity:
+        sys.stdout.flush()
+        os.execve(argv[0], argv, env)
     if a.rd_bursts:
         from helix_isac.capture.p3.rd_loop import LiveRD
         viewer = LiveRD(config)

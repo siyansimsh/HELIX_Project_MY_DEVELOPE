@@ -21,7 +21,7 @@ def plan_waveforms() -> list[dict]:
 
 
 def write_config(run: Path, *, mode, run_id, max_seconds, max_grids, policy=None, waveforms=None, repeat=1,
-                 runtime_timeout_ms=None, credits=None, authorization=None, encoder_config=None, replay_copies=0, burst_drain=False, rd_bursts=0) -> Path:
+                 runtime_timeout_ms=None, credits=None, authorization=None, encoder_config=None, replay_copies=0, burst_drain=False, rd_bursts=0, ila_identity=None) -> Path:
     run = Path(run).resolve()
     if not run.is_relative_to((PROJECT/'results').resolve()):
         raise ValueError('session run directory must be inside subproject results')
@@ -53,6 +53,9 @@ def write_config(run: Path, *, mode, run_id, max_seconds, max_grids, policy=None
         config['credits'] = credits
     if mode == 'PHYSICAL_CONDUCTED':
         config['authorization'] = descriptor(Path(authorization))
+    if ila_identity is not None:
+        config.update(session_id=ila_identity['session_id'], boot_sha256=ila_identity['boot_sha256'],
+                      ila_arm_path=ila_identity['ila_arm_path'])
     path = run/'P3_SESSION_CONFIG.json'
     atomic_json(path, config)
     return path

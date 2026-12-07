@@ -88,3 +88,5 @@
 - 2026-12-07　依使用者授權，V2.3 實作限於 Host。依 localhost A/B 保留 encoder 與 SENSE 同時開始，將每筆 RF 用量預留持久化後才觸發。原 V2.2 可獨立運行。demod busy 與下游排空待既有 ILA 在同一事件辨別；固定節拍追蹤、有界排隊、末符號 CP 重疊接納均為提案，PL 施工待使用者決定。[量測](../results/demo_prep_002d/PERFORMANCE.json) · [診斷](../results/ila_demod_busy_plan_001/PLAN.md) · [方案](../results/rx_tracking_proposal_001/PLAN.md)
 
 - 2026-12-07　P3PDUA BOOT04 完成 V2.3 實機短場及 30 張長場。使用者決定先以既有 ILA 確認早到 marker 是否在 demod busy 時被忽略，取得同一事件波形後再決定是否採用方案 A 的 PL 追蹤修改。現場 ILA 與 PL 施工均待另行通知。[全天實機摘要](../results/demo_onboard_20261207_v23/REPORT.md) · [ILA 程序](../results/ila_demod_busy_plan_001/PLAN.md) · [方案 A](../results/rx_tracking_proposal_001/PLAN.md)
+
+- 依 BOOT05 預演與使用者核准，P3PDUA 增設獨立的 ILA 診斷 S4。普通 boot_gate 在 HW Manager 斷線時執行；首場診斷 RF 前須完成同一私有 Tcl 連線的零 RF A（≥180 秒，觀測間隔 ≤30 秒）與 E（自然 FULL、position 與 SHA 相符）。主機記錄探針，native 綁定 arm 檔 SHA 與原 RF 上限。首場限 frame101、1×16、60 秒，長場窄觸發須有正常窗實測校準。現場 RF 仍須當次授權。[執行程序](../runbooks/p3_p0/ILA_DIAGNOSTIC.md)
