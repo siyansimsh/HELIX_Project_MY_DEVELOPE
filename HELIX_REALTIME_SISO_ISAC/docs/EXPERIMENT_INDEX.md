@@ -3664,3 +3664,5 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 - `P3_LAB_TOOLS_P0_U4_20261202` P3 上板工具 scripts/p3-session（authorize／run／decode／metrics）與 runbooks/p3_p0/RUNBOOK.md（S1–S4 分段、RF stop、量測項目、已知風險）；實體 run 在 enp2s0 DOWN 時拒絕。未上板。[說明](P3_CONTINUOUS_SESSION.md)
 - 2026-12-03 P3PDU。LOW-BW [定向握手](../results/p3pdu_directed_002/UPS.json)、[N=64 逐字 XSim](../results/p3pdu_tx64_001/RECEIPT.json)、[時序及資源](../results/p3pdu_build_001/ROUTED.json)、[BOOT 分區](../results/p3pdu_build_001/BOOT_MANIFEST.json)。DAC 7,921,664/7,921,664 beats、DONE32=64、無 protocol fault；整板 WNS +0.004 ns、WHS +0.009 ns。P3PDU 實板待驗。
 - 同次 P3PDU Host 保留 P3P replay 和 P3PD drain／即時 RD。[版本與相容性收據](../results/p3pdu_build_001/REVIEW.json) 同列第一輪 GTK PARTIAL 案例的繪圖逾時，以及後續 GTK3Agg、Agg 和單次 N=16／64 的 localhost 結果。[下次實板順序](../runbooks/p3_p0/P3PDU.md)。
+
+- 2026-12-07　P3PDUA demo Host V2.3，九場 localhost、每場 30 張 JPEG 與 30 張 RD。預設 encoder 與 SENSE 重疊的三場共 84 個暖態發布間隔，平均 1.718 s、線性 p95 1.914 s、最大 2.261 s、1 輪超過 2 s。七組實機存檔的 97 份 RD 陣列、65 張 JPEG 與 1,552 窗極性重播相符。V2.3 實板時間待驗。[Host 報告](../results/demo_prep_002d/REPORT.md) · [ILA 波形判讀](../results/ila_demod_busy_plan_001/PLAN.md) · [RX 設計提案](../results/rx_tracking_proposal_001/PLAN.md)

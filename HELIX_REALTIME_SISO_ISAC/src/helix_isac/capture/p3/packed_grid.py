@@ -19,12 +19,18 @@ def verified(path,desc):
     return data
 
 class Packed:
-    def __init__(self,folder):
+    def __init__(self,folder,*,receipt_path=None):
         self.folder=folder
-        source=folder/'BURST.json'
-        if not source.exists():source=folder/'P3_SESSION_RECEIPT.json'
+        source=receipt_path if receipt_path is not None else folder/'BURST.json'
+        if receipt_path is None and not source.exists():source=folder/'P3_SESSION_RECEIPT.json'
+        if receipt_path is not None and (source.parent.resolve()!=folder.resolve() or
+                source.name not in ('BURST.json','CAPTURE.ready.json') or source.is_symlink()):
+            raise ValueError('invalid capture receipt path')
         self.source=source
         receipt=read(source)
+        if source.name=='CAPTURE.ready.json' and (receipt.get('role')!='COMM' or
+                receipt.get('comm_persistence')!='P3_COMM_GROUP_V1'):
+            raise ValueError('invalid staged COMM capture')
         index=json.loads(verified(folder/'Grid.index.json',receipt['grid_index']))
         if index['schema']!='P3_IQ_PACK_V1':raise ValueError('unknown grid index')
         self.payload=verified(folder/'raw/iq.bin',index['container'])
@@ -115,7 +121,15 @@ def bind(config,index,cache=None):
     receipt=checked(entry['receipt'],root=folder)
     r=load(receipt);cfg=root/'P3_SESSION_CONFIG.json'
     job_path=root/f'JOB_{number}.json';job=load(job_path)
-    if (receipt!=folder/'BURST.json' or descriptor(job_path)!=dict(r['job'],size_bytes=int(r['job']['size_bytes']))
+    native_path=folder/'BURST.json'
+    if (settings.get('comm_persistence')=='P3_COMM_GROUP_V1' and
+            r.get('comm_persistence')=='P3_COMM_GROUP_V1' and receipt==folder/'CAPTURE.ready.json'):
+        # The private worker input is retained under this name. A published receipt
+        # is a second link to the same immutable inode.
+        if native_path.exists() and not native_path.samefile(receipt):
+            raise ValueError('COMM publication differs from worker input')
+        native_path=folder/'CAPTURE.ready.json'
+    if (receipt!=native_path or descriptor(job_path)!=dict(r['job'],size_bytes=int(r['job']['size_bytes']))
             or r['schema']!='P3_TDM_BURST_V2' or int(r['burst'])!=number or job['index']!=number
             or r['run_id']!=load(cfg)['run_id'] or r['run_id']!=settings['run_id'] or r['mode']!=settings['mode']
             or r['config_sha256']!=descriptor(cfg)['sha256'] or job['config_sha256']!=r['config_sha256']
@@ -124,7 +138,7 @@ def bind(config,index,cache=None):
             or int(r['done32_after'])-int(r['done32_before'])!=2):
         raise ValueError('camera burst source identity')
     tx=job_transactions(validate_encoded_job(checked(job['encoded'],root=root))['job'])[job['chunk']]
-    pack=Packed(folder)
+    pack=Packed(folder,receipt_path=receipt)
     for row in pack.rows:
         if (row['capture']['complete']!='true' or int(row['stamp']['lost'])
                 or dict(row['tx_waveform'],size_bytes=int(row['tx_waveform']['size_bytes']))!=tx['tx_waveform']

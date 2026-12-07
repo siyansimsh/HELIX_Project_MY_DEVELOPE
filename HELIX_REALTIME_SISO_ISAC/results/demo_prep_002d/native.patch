@@ -1,0 +1,133 @@
+--- burst.hpp
++++ burst.hpp
+@@ -120,7 +120,8 @@
+     index.add_child("container",descriptor(packed_path));
+     index.add_child("rows",rows);
+     const auto idx=output/"Grid.index.json";
+-    campaign_a::exclusive_text(idx,campaign_a::json_text(index));
++    if(s.pending_comm.empty()) campaign_a::exclusive_text(idx,campaign_a::json_text(index));
++    else stage_text(idx,campaign_a::json_text(index));
+     s.stats.put_child("grid_index",descriptor(idx));
+     s.stats.put("index_persist_start_ns",index_start);
+     s.stats.put("index_persist_end_ns",mono());
+--- drain.hpp
++++ drain.hpp
+@@ -79,8 +79,10 @@
+     const auto raw_sync_start=mono();
+     packed.close();
+     require(!packed.fail(),"PACK_CLOSE");
+-    fsync_file(packed_path);
+-    campaign_a::sync_directory(record.raw_dir);
++    if(s.pending_comm.empty()) {
++        fsync_file(packed_path);
++        campaign_a::sync_directory(record.raw_dir);
++    }
+     if(s.tdm) s.stats.put("raw_group_sync_ms",(mono()-raw_sync_start)/1e6);
+     const auto after = capture_nic_snapshot(hw.cfg.network_interface);
+     for (unsigned i = 0; i < observations.size(); ++i) {
+--- p3_session_main.cpp
++++ p3_session_main.cpp
+@@ -98,6 +98,7 @@
+     std::vector<std::string> packed_raw_sha;
+     unsigned sense_max=0, comm_max=0, sense_n=0, senses=0, comms=0, rf_grids=0, last_copies=0;
+     std::string tdm_end;
++    fs::path pending_comm;
+     bool room_for_rf() {
+         if(!stop_requested() && deadline-mono()>int64_t(copies*kRfAirtimeUsPerGrid*1000)) return true;
+         requested_stop=true;
+@@ -301,6 +302,7 @@
+     done_ns=mono();out.put("raw",raw);out.put("reads",reads);out.put("elapsed_us",(done_ns-start)/1000);return out;
+ }
+ #include "tdm_files.hpp"
++void stage_text(const fs::path&,const std::string&);
+ #include "drain.hpp"
+ #include "burst.hpp"
+ #include "tdm_session.hpp"
+@@ -451,6 +453,8 @@
+     }
+     try{if(hw&&hw->radio)hw->observe_after_if_missing();}catch(const std::exception& e){S.cleanup_error+=std::string(" POST_OBSERVE:")+e.what();}
+     hw.reset();low_time::stop();(void)low_time::write_csv((S.root/"LOW_TIME_OBSERVER.csv").string());
++    try { sync_unpublished_capture(S.pending_comm); }
++    catch(const std::exception& e) { S.cleanup_error+=std::string(" COMM_EVIDENCE:")+e.what(); }
+     std::string status=!S.first_error.empty()?"FAULT_STOPPED":!S.cleanup_error.empty()?"INTERRUPTED_OR_UNKNOWN":
+         S.requested_stop?"STOPPED_BY_REQUEST_OR_BOUND":"COMPLETE";
+     if (S.tdm) {
+--- tdm_session.hpp
++++ tdm_session.hpp
+@@ -15,6 +15,7 @@
+     fs::rename(tmp,s.run/"USAGE.json");
+     campaign_a::sync_directory(s.run);
+ }
++#include "reservations.hpp"
+ void check_camera_wave(const Session& s, const Json& job, const Json& wave) {
+     const fs::path receipt=job.get<std::string>("encoded.path");
+     require(receipt.parent_path()==s.run/"encoder" && !fs::is_symlink(receipt),"TDM_CAMERA_JOB_PATH");
+@@ -32,6 +33,8 @@
+             selected.get<unsigned>("size_bytes")==97440,"TDM_CAMERA_WAVEFORM");
+ }
+ void run_tdm(Session& s, campaign_a::Hardware& hw, Guard& guard, const RunRecord& base) {
++    Reservations reservations(s);
++    unsigned prepared=0;
+     publish_tdm_usage(s,false);
+     while(!s.stop_requested()) {
+         if (s.rf_grids==s.max_grids) {s.tdm_end="GRID_LIMIT";break;}
+@@ -49,7 +52,13 @@
+         }
+         require(!fs::is_symlink(job) && fs::file_size(job)<=16384,"TDM_JOB_PATH");
+         const auto source_start=mono();
+-        const auto j=campaign_a::read_json(job);
++        std::ifstream jf(job,std::ios::binary);
++        std::string body((std::istreambuf_iterator<char>(jf)),{});
++        require(!body.empty() && body.size()<=16384,"TDM_JOB_SIZE");
++        std::istringstream input(body);
++        Json j; boost::property_tree::read_json(input,j);
++        Json job_pin; job_pin.put("path",job.string()); job_pin.put("size_bytes",body.size());
++        job_pin.put("sha256",sha_bytes(body.data(),body.size()));
+         const auto role=j.get<std::string>("role");
+         require(j.get<std::string>("schema")=="P3_TDM_JOB_V2" && j.get<unsigned>("index")==i &&
+                 j.get<std::string>("config_sha256")==s.config_sha && (role=="SENSE" || role=="COMM"),"TDM_JOB_IDENTITY");
+@@ -66,15 +75,17 @@
+         s.stats.put("job_verify_start_ns",source_start);
+         s.stats.put("job_verify_end_ns",mono());
+         // Reserve all copies before triggerTX. Failed or partially received bursts never refund RF budget.
++        if(i>prepared) prepared=prepare_directories(s,i);
++        if(!s.room_for_rf()) {s.requested_stop=true;break;}
+         if(sense) ++s.senses; else ++s.comms;
+         s.rf_grids+=s.copies;
+-        publish_tdm_usage(s,false);
++        reservations.charge(s,i,role,job_pin,wave);
+         const auto start=mono();
+         const auto dir=s.root/("Burst_"+std::to_string(i));
+-        campaign_a::new_directory(dir);
++        s.pending_comm=sense ? fs::path() : dir;
+         RunRecord record=base;
+         record.raw_dir=dir/"raw"; record.transport_dir=dir/"transport";
+-        campaign_a::new_directory(record.raw_dir); campaign_a::new_directory(record.transport_dir);
++
+         for(const char* k: {"drain_sent","drain_timeout","drain_status"}) s.stats.put(k,"UNKNOWN");
+         s.stats.put("drain_status_valid",false); s.stats.put("drain_received",0); s.stats.put("drain_raw_grids",0);
+         run_burst(s,hw,guard,record,dir,&wave);
+@@ -82,13 +93,19 @@
+         ++s.bursts_finished; s.last_copies=s.copies;
+         Json out=s.stats;
+         out.put("schema","P3_TDM_BURST_V2"); out.put("run_id",s.run_id); out.put("mode",s.mode);
+-        out.put("config_sha256",s.config_sha); out.add_child("job",descriptor(job));
++        out.put("config_sha256",s.config_sha); out.add_child("job",job_pin);
+         out.put("burst",i); out.put("role",role); out.put("replay_copies",s.copies);
+         out.put("start_ns",start); out.put("capture_end_ns",mono());
+         out.put("status",record.received_packets==s.copies ? "COMPLETE" : "PARTIAL");
+         const auto temp=dir/"BURST.tmp";
+-        campaign_a::exclusive_text(temp,campaign_a::json_text(out));
+-        fs::rename(temp,dir/"BURST.json");
+-        campaign_a::sync_directory(dir);
++        if(sense) {
++            campaign_a::exclusive_text(temp,campaign_a::json_text(out));
++            fs::rename(temp,dir/"BURST.json");
++            campaign_a::sync_directory(dir);
++        } else {
++            out.put("comm_persistence","P3_COMM_GROUP_V1");
++            stage_text(temp,campaign_a::json_text(out));
++            fs::rename(temp,dir/"CAPTURE.ready.json");
++        }
+     }
+ }
