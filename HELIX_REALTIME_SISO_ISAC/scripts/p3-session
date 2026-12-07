@@ -80,6 +80,15 @@ def authorize(a, *, ila_arm_sha256=None):
     if a.rd_bursts:
         prompts['finite_replay'] = f'本次最多 {a.rd_bursts} 個 burst，每個只上傳一次、播放 16 框，總上限 {a.max_grids} 框'
     schema = 'P3_TDM_RF_AUTH_V2' if demo else 'HELIX_P3_RF_AUTHORIZATION_V1'
+    extension = getattr(a, 'demo_extension_seconds', None)
+    if extension is not None:
+        if (not demo or ila_arm_sha256 is not None or not 1 <= extension <= 300 or
+                demo[:2] != [a.max_seconds, a.max_seconds] or a.max_grids != a.max_seconds * (demo[2]+2)):
+            raise SystemExit('invalid continuous demo grant')
+        schema = 'P3_TDM_RF_AUTH_V3'
+        identity['extension_seconds'] = extension
+        prompts['terminal_renewal'] = (f'此段 {a.max_seconds} 秒；每次只在終端另答 yes 才延長 {extension} 秒，'
+                                      f'每段續期另加最多 {extension} SENSE、{extension} COMM、{extension*(demo[2]+2)} grids')
     if ila_arm_sha256 is not None:
         schema = 'P3_ILA_DIAGNOSTIC_RF_V1'
         prompts['board_exclusive'] = '本時段板卡與線已協調獨占，唯一連線是本人私有 hw_server、指定序號與 Tcl manager，其他使用者均未連板'
@@ -92,6 +101,8 @@ def authorize(a, *, ila_arm_sha256=None):
         raise SystemExit('not all confirmations given; no authorization written')
     if ila_arm_sha256 is not None:
         identity.update(ila_arm_sha256=ila_arm_sha256, deadline_monotonic_ns=time.monotonic_ns()+60_000_000_000)
+    if extension is not None:
+        identity['deadline_ns'] = time.monotonic_ns() + a.max_seconds * 1_000_000_000
     auth = dict(schema=schema, rf_authorized=True, boot_sha256=boot, **identity,
                           rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False,
                           run_id=a.run_id, session_id=a.session_id, operator=a.operator,
@@ -242,6 +253,7 @@ s.add_argument('--card-readback', help='put_K1.json for a P31/P3P/P3PD/P3PDU/P3P
 s.add_argument('--replay-copies', type=int, default=0)
 s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD/P3PDU/P3PDUA RD bursts')
 s.add_argument('--demo-bounds', nargs=3, type=int, metavar=('SENSE_BURSTS','COMM_TBS','SENSE_N'))
+s.add_argument('--demo-extension-seconds', type=int, help='continuous demo, terminal-only V3 renewal')
 s.set_defaults(fn=authorize)
 s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)
 s.add_argument('--authorization', required=True); s.add_argument('--run-id', required=True)

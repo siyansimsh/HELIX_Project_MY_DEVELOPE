@@ -116,3 +116,7 @@ Host、RF、Browser 的時鐘彼此不同步，不相減。
 - P3 app 75bc63fc 有兩個已知的潛伏缺陷：DMA 緩衝區指向 DDR 0 與 0x10000，以及 GIC 被重新初始化、FreeRTOS tick 停止（見 rebaseline_eval REPORT 第 3 節）。11/11 在同一次開機內處理過約 50 個 chunk 的命令量，沒有出問題。S4 的命令量相近（約 8 個命令／框×300 框），但長時間 session 的風險仍屬 UNKNOWN。出現異常就停。
 - `rx_flush_per_grid`（預設開）每框會送 enableRX 0→1，以清除 controlled buffer 裡排隊的舊視窗。這是持續 session 的新行為，11/11 沒有這樣做；它的實板效果要由本次量測回答。
 - 「同一個 TX grid 會對應到下一筆 RX」是依 11/11 的單框經驗推論。每框都要由 decode 的 CRC 與 TB 身分確認，不能只看長度。
+
+## V3 連續 conducted demo
+
+P3PDU／P3PDUA 的當次 boot_gate 通過後，依 [V3 現場流程](../../results/demo_prep_003/RUNBOOK.md) 啟動單一 SENSE／COMM session、dashboard 和相機入口。逐段授權、少送判讀、STOP 與滾動保存均在該流程內。V2.3 的有限場仍可由 [既有入口](../../results/demo_prep_002d/RUNBOOK.md) 啟動。

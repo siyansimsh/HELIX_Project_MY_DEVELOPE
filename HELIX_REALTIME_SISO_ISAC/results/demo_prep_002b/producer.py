@@ -31,7 +31,8 @@ def send(root,files,wait_taken=True,interval=1.0):
         time.sleep(.05)
     cfg=read(ready)
     def active():
-        return (time.monotonic_ns()<cfg['deadline_ns'] and not (root/'STOP_REQUEST.json').exists()
+        deadline=read(root/'LEASE.json')['deadline_ns'] if cfg.get('renewable') else cfg['deadline_ns']
+        return (time.monotonic_ns()<deadline and not (root/'STOP_REQUEST.json').exists()
                 and not (root/'TDM_RECEIPT.json').exists() and not (root/'END.json').exists())
     sent=0
     for i,path in enumerate(files,1):

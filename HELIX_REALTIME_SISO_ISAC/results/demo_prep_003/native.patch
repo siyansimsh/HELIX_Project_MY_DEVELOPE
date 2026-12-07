@@ -1,0 +1,189 @@
+--- p3_session_main.cpp
++++ p3_session_main.cpp
+@@ -99,6 +99,8 @@
+     unsigned sense_max=0, comm_max=0, sense_n=0, senses=0, comms=0, rf_grids=0, last_copies=0;
+     std::string tdm_end;
+     fs::path pending_comm;
++    #include "lease.inc"
++    std::optional<uint64_t> previous_burst_tick;
+     bool room_for_rf() {
+         if(!stop_requested() && deadline-mono()>int64_t(copies*kRfAirtimeUsPerGrid*1000)) return true;
+         requested_stop=true;
+@@ -120,7 +122,7 @@
+         boost::property_tree::read_json(config_path.string(),config);
+         {std::ifstream in(config_path,std::ios::binary);std::vector<char> b((std::istreambuf_iterator<char>(in)),{});
+          require(!b.empty()&&b.size()<=1024*1024,"CONFIG_SIZE");config_sha=sha_bytes(b.data(),b.size());}
+-        require(config.get<std::string>("schema")=="HELIX_P3_CONTINUOUS_SESSION_V1","CONFIG_SCHEMA");
++        require(config.get<std::string>("schema")=="P3_DEMO_NATIVE_V3","CONFIG_SCHEMA");
+         mode=config.get<std::string>("mode");
+         require((cli_mode=="--physical"&&mode=="PHYSICAL_CONDUCTED")||(cli_mode=="--offline-shim"&&mode=="OFFLINE_SHIM"),
+             "CLI_MODE_CONFIG_MISMATCH");
+@@ -143,6 +145,7 @@
+         require(!rd_bursts || (rd_bursts<=6250 && copies==16 && burst_drain && max_grids==16*rd_bursts),
+                 "RD_BURST_BUDGET");
+         tdm=bool(config.get_child_optional("tdm"));
++        require(tdm && config.get<unsigned>("extension_seconds")>=1 && config.get<unsigned>("extension_seconds")<=300,"V3_GRANT_REQUIRED");
+         if (tdm) {
+             sense_max=config.get<unsigned>("tdm.sensing_bursts");
+             comm_max=config.get<unsigned>("tdm.communication_tbs");
+@@ -153,6 +156,7 @@
+                     seconds==config.get<int>("tdm.seconds") && copies==sense_n && !rd_bursts && burst_drain,"TDM_LIMITS");
+             const auto end=config.get<int64_t>("tdm_deadline_ns");
+             require(end>mono() && end<=deadline,"TDM_SESSION_TIME_BOUND");
++            require(sense_max==unsigned(seconds) && comm_max==unsigned(seconds) && max_grids==(sense_n+2)*unsigned(seconds),"V3_TIME_AND_ROLE_BOUNDS");
+             deadline=end;
+         }
+         if (burst_drain) {
+@@ -181,6 +185,7 @@
+             require(credit_window>=1&&credit_window<=4&&credit_timeout_ms>=100&&credit_timeout_ms<=600000,"CREDIT_BOUNDS");
+         }
+         run=config_path.parent_path();root=run/"p3_run";campaign_a::new_directory(root);
++        previous_grant=config_sha;
+         if(mode=="PHYSICAL_CONDUCTED")authorize();
+     }
+     void authorize(){
+@@ -192,6 +197,7 @@
+         const bool drain_image=has_burst_drain(session_boot);
+         require(burst_drain==(copies && drain_image),"DRAIN_IMAGE_MODE_MISMATCH");
+         if (tdm) {
++            require(a.get<bool>("confirmations.terminal_renewal") && a.get<unsigned>("extension_seconds")==config.get<unsigned>("extension_seconds") && a.get<int64_t>("deadline_ns")==deadline,"INITIAL_AUTH_DEADLINE");
+             require((qualified_image("P3PDU",session_boot) || qualified_image("P3PDUA",session_boot)) &&
+                     a.get<bool>("confirmations.finite_replay") && config.get<std::string>("session_id")==a.get<std::string>("session_id") &&
+                     config.get<std::string>("boot_sha256")==session_boot && a.get<int>("max_seconds")==config.get<int>("max_seconds") &&
+@@ -216,7 +222,7 @@
+         }
+         require(a.get<bool>(original?"confirmations.original_card_867e2b05_confirmed":"confirmations.k1_card_confirmed"),
+                 "P3_CARD_CONFIRMATION");
+-        require(a.get<std::string>("schema")== (tdm ? "P3_TDM_RF_AUTH_V2" : "HELIX_P3_RF_AUTHORIZATION_V1")&&a.get<bool>("rf_authorized")&&
++        require(a.get<std::string>("schema")== (tdm ? "P3_TDM_RF_AUTH_V3" : "HELIX_P3_RF_AUTHORIZATION_V1")&&a.get<bool>("rf_authorized")&&
+                 a.get<std::string>("rf_environment")=="CONDUCTED"&&
+                 a.get<int>("total_attenuation_db")==10&&!a.get<bool>("antenna_or_amplifier_connected")&&
+                 a.get<int>("max_seconds")>=config.get<int>("max_seconds")&&a.get<unsigned>("max_grids")>=max_grids&&
+@@ -238,6 +244,7 @@
+         require(::geteuid()!=0,"RUN_AS_OPERATOR_NOT_ROOT");
+     }
+     bool stop_requested(){
++        if(!campaign_a::interrupted && !fs::exists(run/"STOP_REQUEST.json")) renew_if_available();
+         if(campaign_a::interrupted||fs::exists(run/"STOP_REQUEST.json")||mono()>=deadline){requested_stop=true;return true;}
+         return false;
+     }
+@@ -371,7 +378,7 @@
+         };
+         auto take_samples=[&](){Json a;for(const auto& x:status_samples)a.push_back({"",x});status_samples.clear();return a;};
+         if(S.tdm){
+-            run_tdm(S,*hw,*guard,record);
++            run_tdm(S,*hw,*guard,record,take_samples);
+         } else if(S.rd_bursts){
+             run_rd_loop(S,*hw,*guard,record);
+         } else if(S.copies){
+--- tdm_session.hpp
++++ tdm_session.hpp
+@@ -2,9 +2,11 @@
+ Json tdm_usage(Session& s, bool terminal) {
+     Json u;
+     u.add_child("limits",s.config.get_child("tdm"));
++    u.put("limits.sensing_bursts",s.sense_max); u.put("limits.communication_tbs",s.comm_max);
++    u.put("limits.total_grids",s.max_grids); u.put("limits.seconds",s.sense_max);
+     u.put("used.sensing_bursts",s.senses); u.put("used.communication_tbs",s.comms);
+     u.put("used.total_grids",s.rf_grids);
+-    u.put("started_ns",s.deadline-int64_t(s.config.get<unsigned>("max_seconds"))*1000000000);
++    u.put("started_ns",s.config.get<int64_t>("tdm_deadline_ns")-int64_t(s.config.get<unsigned>("max_seconds"))*1000000000);
+     u.put("observed_ns",mono()); u.put("deadline_ns",s.deadline);
+     u.put("terminal",terminal); u.put("reason",s.tdm_end);
+     return u;
+@@ -32,13 +34,11 @@
+             selected.get<std::string>("path")==wave.get<std::string>("path") &&
+             selected.get<unsigned>("size_bytes")==97440,"TDM_CAMERA_WAVEFORM");
+ }
+-void run_tdm(Session& s, campaign_a::Hardware& hw, Guard& guard, const RunRecord& base) {
++void run_tdm(Session& s, campaign_a::Hardware& hw, Guard& guard, const RunRecord& base, const std::function<Json()>& take_samples) {
+     Reservations reservations(s);
+     unsigned prepared=0;
+     publish_tdm_usage(s,false);
+     while(!s.stop_requested()) {
+-        if (s.rf_grids==s.max_grids) {s.tdm_end="GRID_LIMIT";break;}
+-        if (s.comms==s.comm_max && s.senses==s.sense_max) {s.tdm_end="ROLE_LIMITS";break;}
+         const unsigned i=s.bursts_finished+1;
+         const auto job=s.run/("JOB_"+std::to_string(i)+".json");
+         if(!fs::exists(job)) {
+@@ -64,9 +64,10 @@
+                 j.get<std::string>("config_sha256")==s.config_sha && (role=="SENSE" || role=="COMM"),"TDM_JOB_IDENTITY");
+         const bool sense=role=="SENSE";
+         s.copies=sense ? s.sense_n : 2;
+-        if(sense && s.senses==s.sense_max) {s.tdm_end="SENSING_BURST_LIMIT";break;}
+-        if(!sense && s.comms==s.comm_max) {s.tdm_end="COMM_TB_LIMIT";break;}
+-        if(s.copies>s.max_grids-s.rf_grids) {s.tdm_end="GRID_LIMIT";break;}
++        while ((sense ? s.senses>=s.sense_max : s.comms>=s.comm_max) || s.copies>s.max_grids-s.rf_grids) {
++            if(s.stop_requested()) break;
++            std::this_thread::sleep_for(std::chrono::milliseconds(10));
++        }
+         if(!s.room_for_rf()) {s.requested_stop=true;break;}
+         const auto wave=j.get_child("waveform");
+         require(!sense || wave.get<std::string>("sha256")==s.static_inputs.at(0).get<std::string>("sha256"),"TDM_SENSING_X");
+@@ -88,10 +89,12 @@
+ 
+         for(const char* k: {"drain_sent","drain_timeout","drain_status"}) s.stats.put(k,"UNKNOWN");
+         s.stats.put("drain_status_valid",false); s.stats.put("drain_received",0); s.stats.put("drain_raw_grids",0);
++        guard.update_limit(s.max_grids);
+         run_burst(s,hw,guard,record,dir,&wave);
+         hw.disable_rx(); s.rx_enabled=false;
+         ++s.bursts_finished; s.last_copies=s.copies;
+         Json out=s.stats;
++        out.add_child("p3_status_samples",take_samples());
+         out.put("schema","P3_TDM_BURST_V2"); out.put("run_id",s.run_id); out.put("mode",s.mode);
+         out.put("config_sha256",s.config_sha); out.add_child("job",job_pin);
+         out.put("burst",i); out.put("role",role); out.put("replay_copies",s.copies);
+--- burst.hpp
++++ burst.hpp
+@@ -106,10 +106,12 @@
+     }
+     s.stats.put("stamps_and_raw_verify_ms",(mono()-stamps_start)/1e6);
+     guard.finish_burst(s.copies,baseline,prior);
++    hw.disable_rx(); s.rx_enabled=false;
+     s.stats.put("done32_before",baseline);
+     s.stats.put("done32_after",read(done));
+     s.stats.put("lost_after",read(lost));
+     require(data_error.empty(),data_error);
++    #include "window_census.inc"
+     require(s.stats.get<unsigned>("done32_after")-baseline==s.copies &&
+             s.stats.get<unsigned>("lost_after")==0 && read(head)==0,"BURST_EXTRA_WINDOW_OR_LOSS");
+     const auto index_start=mono();
+@@ -129,7 +131,7 @@
+     s.stats.put("burst_csr_reads",reads);s.stats.put("burst_csr_read_ms",read_ns/1e6);
+     s.stats.put("stamp_pops",pops);s.stats.put("stamp_pop_command_ms",pop_ns/1e6);
+     s.last_burst_seq=previous;
+-    s.stats.put("pairing","ORDERED_CANDIDATE_NO_INBAND_SEQ");
++    s.stats.put("pairing",residual?"AMBIGUOUS_UNTAGGED_IQ":"ORDERED_CANDIDATE_NO_INBAND_SEQ");
+ }
+ 
+ // One hardware session. A rendered product completes each loop iteration.
+--- drain.hpp
++++ drain.hpp
+@@ -93,7 +93,7 @@
+     }
+     require(valid, "DRAIN_TERMINAL_STATUS_MISSING_OR_INVALID");
+     if (!failure.empty()) return failure;
+-    if (!received || (status & 0xffffu) != received || bool(status & 0x10000u) != (received < s.copies))
++    if ((status & 0xffffu) != received || bool(status & 0x10000u) != (received < s.copies))
+         return "DRAIN_TERMINAL_COUNT_OR_TIMEOUT";
+     const auto extra = stream.drain_stale_receive_datagrams();
+     if (extra.data.datagrams || extra.metadata.datagrams) return "DRAIN_EXTRA_DATAGRAM";
+--- p3_continuous_guard.hpp
++++ p3_continuous_guard.hpp
+@@ -26,7 +26,7 @@
+  void event(const char* name,const char* phase,int64_t control_us=-1,uint32_t raw=0) {
+   if(poll_active && trace)trace(name,phase,control_us,deadline_us,raw);
+  }
+- bool stopped_=false,armed=false,pending=false;unsigned done=0; const unsigned max_tx_;
++ bool stopped_=false,armed=false,pending=false;unsigned done=0; unsigned max_tx_;
+  [[noreturn]] void fail(const char* why){stopped_=true;throw Fatal(why);}
+  uint32_t status(const char* phase) {
+   if(stopped_)throw Fatal("P3_CAMPAIGN_ALREADY_STOPPED");
+@@ -73,6 +73,7 @@
+  }
+  public:
+  Guard(Read r,Write w,Now n,Pause p,Record log,Trace t={},Flush f={},unsigned max_tx=2):read(r),write(w),now(n),pause(p),record(log),trace(t),flush(f),max_tx_(max_tx){if(max_tx_<2||max_tx_>200001)fail("P3_CONTINUOUS_TX_BUDGET_REJECTED");}
++ void update_limit(unsigned bound) { if(bound<max_tx_) fail("LEASE_BUDGET_REGRESSION"); max_tx_=bound; }
+  bool stopped()const{return stopped_;}
+  unsigned completed()const{return done;}
+  void prepare(const Profile& p) {

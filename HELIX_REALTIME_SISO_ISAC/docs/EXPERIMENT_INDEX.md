@@ -3704,3 +3704,5 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 下一個決策點是用既有 ILA 觀察有效 marker 到達時的 demod 狀態與下游握手，再決定是否施工方案 A，等操作者通知。[12/07 短收分析](../results/demo_onboard_20261207_v22/REPORT.md) · [ILA 程序](../results/ila_demod_busy_plan_001/PLAN.md) · [RX 設計提案](../results/rx_tracking_proposal_001/PLAN.md)
 
 - 12/07 BOOT05 零 RF 預演及後續 Host 離線驗證。BOOT05 在斷線／重連與 refresh 後從 WAIT 變 IDLE。診斷入口改用同一私有 Tcl 連線。普通與診斷授權交叉拒絕，localhost S4 收齊 16/16，Tcl 替身驗證 A 的時間界線、E 的觸發位置及 SHA；新流程的實板 A、E 與校準 S4 待進 lab。[原始現場結果](../results/p3_lab_20261207_P3PDUA_boot5/ILA/REHEARSAL_RESULT.txt) · [離線收據](../results/ila_diagnostic_host_001/REVIEW.json) · [現場步驟](../runbooks/p3_p0/ILA_DIAGNOSTIC.md)
+
+- 12/08　V3 Host 離線驗收，沿用 V2.3 native 93ebb083… 的來源及 P3PDU／P3PDUA 現有介面。localhost 以完整 MATLAB encoder／decoder 驗證連續 TDM、終端續期、stamp 存在但缺 IQ 的降級與後續配對、停止、磁碟預留和相機斷線恢復。本次實體 RF 次數為零。[驗收數字](../results/demo_prep_003/REVIEW.json) · [逐輪計時](../results/demo_prep_003/soak_release/CYCLE_TIMING.json) · [操作流程](../results/demo_prep_003/RUNBOOK.md)
