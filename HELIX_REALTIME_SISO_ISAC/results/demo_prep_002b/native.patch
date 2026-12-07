@@ -1,0 +1,150 @@
+--- p3_session_main.cpp
++++ p3_session_main.cpp
+@@ -95,6 +95,7 @@
+     fs::path config_path,root,run;Json config;std::string mode,run_id,config_sha;
+     std::string session_boot=kP3Boot;
+     bool burst_drain=false, tdm=false;
++    std::vector<std::string> packed_raw_sha;
+     unsigned sense_max=0, comm_max=0, sense_n=0, senses=0, comms=0, rf_grids=0, last_copies=0;
+     std::string tdm_end;
+     bool room_for_rf() {
+@@ -313,6 +314,7 @@
+         require(argc==3&&(std::string(argv[1])=="--physical"||std::string(argv[1])=="--offline-shim"),
+             "use --physical CONFIG | --offline-shim CONFIG");
+         s=std::make_unique<Session>(argv[2],argv[1]);
++        require(s->tdm && s->burst_drain,"PACKED_HOST_REQUIRES_MIXED_DRAIN");
+     }catch(const std::exception& e){std::cerr<<"P3C_STOP_BEFORE_BOARD: "<<e.what()<<'\n';return 1;}
+     Session& S=*s;
+     // cfg/record outlive hw: campaign_a::Hardware keeps references to both.
+--- drain.hpp
++++ drain.hpp
+@@ -37,7 +37,11 @@
+ 
+     std::string failure;
+     unsigned received = 0;
+-    TdmFileBatch raw_files;
++    const auto packed_path=record.raw_dir/"iq.bin";
++    require(!fs::exists(packed_path),"PACK_FILE_EXISTS");
++    std::ofstream packed(packed_path,std::ios::binary);
++    require(packed.good(),"PACK_OPEN");
++    s.packed_raw_sha.clear();
+     try {
+         require(!s.stop_requested(), "BURST_STOP_OR_DEADLINE");
+         check_airtime();
+@@ -57,10 +61,11 @@
+             require(r.status == helix::udp_receive_status::complete,
+                     std::string("RX_INCOMPLETE:") + helix::udp_receive_status_name(r.status));
+             s.stats.put("drain_received", ++received);
+-            const auto file = record.raw_dir / ("Packet_" + std::to_string(received - 1) + ".bin");
+-            if(s.tdm) raw_files.write(file,iq.data(),iq.size());
+-            else write_binary_no_clobber(file, iq);
+-            record.packet_files.push_back(relative_to_cwd(file));
++            packed.write(reinterpret_cast<const char*>(iq.data()),iq.size());
++            packed.flush(); // preserve the arriving window even if a later stamp or DONE check fails
++            require(packed.good(),"PACK_WRITE");
++            s.packed_raw_sha.push_back(sha_bytes(iq.data(),iq.size()));
++            if(received==1) record.packet_files.push_back(relative_to_cwd(packed_path));
+             s.stats.put("drain_raw_grids", ++record.received_packets);
+             require(r.received_bytes == grid_bytes && r.mss == 8192 && r.datagrams.size() == 12 &&
+                     r.socket_overflow_reporting_enabled && r.overflow_start == r.overflow_end, "DRAIN_GRID_TRANSPORT");
+@@ -72,7 +77,10 @@
+     const bool valid = stream.receive_drain_status(status) && record_status(status);
+     s.stats.put("drain_receive_save_terminal_ms",(mono()-hw.timeline.tx_complete_ns)/1e6);
+     const auto raw_sync_start=mono();
+-    raw_files.sync();
++    packed.close();
++    require(!packed.fail(),"PACK_CLOSE");
++    fsync_file(packed_path);
++    campaign_a::sync_directory(record.raw_dir);
+     if(s.tdm) s.stats.put("raw_group_sync_ms",(mono()-raw_sync_start)/1e6);
+     const auto after = capture_nic_snapshot(hw.cfg.network_interface);
+     for (unsigned i = 0; i < observations.size(); ++i) {
+--- burst.hpp
++++ burst.hpp
+@@ -25,7 +25,10 @@
+     const unsigned setting=s.tdm ? s.last_copies : (prior ? s.copies : 0);
+     require(baseline==(s.tdm ? guard.completed() : prior*s.copies) && read(req)==setting && read(echo)==setting,"BURST_NEEDS_IDLE_TX_BASELINE");
+     const auto& tx=next_wave ? *next_wave : s.static_inputs.at(0);
++    const auto source_start=mono();
+     if (!prior || next_wave) hw.tx=read_waveform(tx);
++    s.stats.put("waveform_verified_start_ns",source_start);
++    s.stats.put("waveform_verified_end_ns",mono());
+     if (!prior) hw.disable_rx();
+     unsigned drained=0;
+     std::optional<uint32_t> previous;
+@@ -57,6 +60,10 @@
+     if(prior) previous=s.last_burst_seq;
+     const unsigned count = s.burst_drain ? record.received_packets : s.copies;
+     std::vector<Json> drain_rows;
++    const auto packed_path=record.raw_dir/"iq.bin";
++    require(s.packed_raw_sha.size()==count && fs::file_size(packed_path)==97440ull*count,"PACK_SIZE");
++    std::ifstream packed(packed_path,std::ios::binary);
++    std::vector<char> bytes(97440);
+     for(unsigned i=0;i<count;++i){
+         active();
+         if (!s.burst_drain) {
+@@ -64,9 +71,12 @@
+             auto capture=hw.receive_and_preserve(i);
+             require(campaign_a::complete(capture),"RX_INCOMPLETE:"+capture.status);
+         }
+-        auto file=record.raw_dir/("Packet_"+std::to_string(i)+".bin");
+-        require(fs::file_size(file)==97440,"RX_GRID_SIZE");
+-        Json row; row.put("ordinal",i); row.add_child("raw",descriptor(file)); row.add_child("tx_waveform",tx);
++        packed.read(bytes.data(),bytes.size());
++        require(packed.gcount()==static_cast<std::streamsize>(bytes.size()) &&
++                sha_bytes(bytes.data(),bytes.size())==s.packed_raw_sha[i],"PACK_READBACK");
++        Json row; row.put("ordinal",i); row.add_child("tx_waveform",tx);
++        row.put("raw.offset",uint64_t(i)*bytes.size()); row.put("raw.size_bytes",bytes.size());
++        row.put("raw.sha256",s.packed_raw_sha[i]);
+         row.put("capture.complete",true);
+         row.put("pairing","ORDERED_CANDIDATE");
+         const auto until=mono()+25000000;
+@@ -102,15 +112,19 @@
+     require(data_error.empty(),data_error);
+     require(s.stats.get<unsigned>("done32_after")-baseline==s.copies &&
+             s.stats.get<unsigned>("lost_after")==0 && read(head)==0,"BURST_EXTRA_WINDOW_OR_LOSS");
+-    TdmFileBatch grid_files;
+-    for (unsigned i=0; i<drain_rows.size(); ++i) {
+-        const auto path=output/("Grid_"+std::to_string(i)+".json");
+-        const auto payload=campaign_a::json_text(drain_rows[i]);
+-        if(s.tdm) grid_files.write(path,payload.data(),payload.size());
+-        else campaign_a::exclusive_text(path,payload);
+-        ++s.completed;
+-    }
+-    grid_files.sync();
++    const auto index_start=mono();
++    Json rows;
++    for(auto& row:drain_rows) rows.push_back({"",std::move(row)});
++    Json index;
++    index.put("schema","P3_IQ_PACK_V1");
++    index.add_child("container",descriptor(packed_path));
++    index.add_child("rows",rows);
++    const auto idx=output/"Grid.index.json";
++    campaign_a::exclusive_text(idx,campaign_a::json_text(index));
++    s.stats.put_child("grid_index",descriptor(idx));
++    s.stats.put("index_persist_start_ns",index_start);
++    s.stats.put("index_persist_end_ns",mono());
++    s.completed+=drain_rows.size();
+     s.stats.put("burst_csr_reads",reads);s.stats.put("burst_csr_read_ms",read_ns/1e6);
+     s.stats.put("stamp_pops",pops);s.stats.put("stamp_pop_command_ms",pop_ns/1e6);
+     s.last_burst_seq=previous;
+--- tdm_session.hpp
++++ tdm_session.hpp
+@@ -48,6 +48,7 @@
+             std::this_thread::sleep_for(std::chrono::milliseconds(1));continue;
+         }
+         require(!fs::is_symlink(job) && fs::file_size(job)<=16384,"TDM_JOB_PATH");
++        const auto source_start=mono();
+         const auto j=campaign_a::read_json(job);
+         const auto role=j.get<std::string>("role");
+         require(j.get<std::string>("schema")=="P3_TDM_JOB_V2" && j.get<unsigned>("index")==i &&
+@@ -61,6 +62,9 @@
+         const auto wave=j.get_child("waveform");
+         require(!sense || wave.get<std::string>("sha256")==s.static_inputs.at(0).get<std::string>("sha256"),"TDM_SENSING_X");
+         if(!sense) check_camera_wave(s,j,wave);
++        s.stats.erase("grid_index");
++        s.stats.put("job_verify_start_ns",source_start);
++        s.stats.put("job_verify_end_ns",mono());
+         // Reserve all copies before triggerTX. Failed or partially received bursts never refund RF budget.
+         if(sense) ++s.senses; else ++s.comms;
+         s.rf_grids+=s.copies;

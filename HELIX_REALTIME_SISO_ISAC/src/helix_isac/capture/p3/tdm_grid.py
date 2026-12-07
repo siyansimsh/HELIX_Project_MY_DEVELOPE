@@ -8,7 +8,11 @@ from ...storage import checked, descriptor, load
 
 
 def bind(config, index):
-    if load(config)['schema'] == 'P3_TDM_HOST_V2':
+    settings = load(config)
+    if settings.get('storage_format') == 'P3_IQ_PACK_V1' and settings['schema'] == 'P3_TDM_HOST_V2':
+        from .packed_grid import bind as bind_packed
+        return bind_packed(config, index)
+    if settings['schema'] == 'P3_TDM_HOST_V2':
         return bind_burst(config, index)
     root = config.parent
     binding = root / 'decode_inputs' / f'{index:04d}.json'
