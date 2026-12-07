@@ -1,0 +1,38 @@
+{
+  "schema": "HELIX_RFDC_RUNTIME_SNAPSHOT_V1",
+  "checkpoint": "HELIX_RFDC_RUNTIME_SNAPSHOT_3RUN_PILOT_SUCCESSOR",
+  "snapshot_label": "PILOT_SUCCESSOR_R1_BEFORE",
+  "captured_unix_ns": 1796313779580900548,
+  "rfdc_mmio_range": {"base": "0xB00C0000", "high": "0xB00FFFFF"},
+  "configuration": [
+    {"field": "active_topology", "classification": "CONFIGURATION", "value": "DAC0/block0; ADC2/logical-blocks0,1; high-speed ADC"}
+  ],
+  "runtime_fields": [
+    {"field": "dac0.tile_current_state", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_DAC_TILE_CTRL_STATS_ADDR(0)+XRFDC_CURRENT_STATE_OFFSET", "address": "0xB00C400C", "bitfield": "[3:0]", "raw": "0x0000000F", "value": 15, "semantic": "RFDC tile startup finite-state-machine current state"},
+    {"field": "dac0.tile_power_up", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_DAC_TILE_CTRL_STATS_ADDR(0)+XRFDC_STATUS_OFFSET", "address": "0xB00C4228", "bitfield": "[2]", "raw": "0x0040FC4F", "value": 1, "semantic": "RFDC tile power-up status"},
+    {"field": "dac0.tile_pll_locked", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_DAC_TILE_CTRL_STATS_ADDR(0)+XRFDC_STATUS_OFFSET", "address": "0xB00C4228", "bitfield": "[3]", "raw": "0x0040FC4F", "value": 1, "semantic": "RFDC tile PLL current lock status"},
+    {"field": "dac0.fifo_enabled", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_DAC_TILE_CTRL_STATS_ADDR(0)+XRFDC_FIFO_ENABLE", "address": "0xB00C4230", "bitfield": "[0], active-low disable bit", "raw": "0x00000000", "value": 1, "semantic": "RFDC current FIFO enable status; normalized as 1=enabled"},
+    {"field": "dac0.block0.clock_enable_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_DAC_TILE,0,0)+XRFDC_CLK_EN_OFFSET", "address": "0xB00C6000", "bitfield": "[4:0]", "raw": "0x0000000F", "value": 15, "semantic": "Output/full-rate/datapath/fabric/FIFO-latency clock-enable bits"},
+    {"field": "dac0.block0.required_datapath_clocks_enabled", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_DAC_TILE,0,0)+XRFDC_CLK_EN_OFFSET", "address": "0xB00C6000", "bitfield": "[3:0] == 0xF", "raw": "0x0000000F", "value": 1, "semantic": "Driver-compatible aggregate for all required datapath clocks"},
+    {"field": "dac0.block0.fabric_fifo_flag_asserted_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_DAC_TILE,0,0)+XRFDC_DAC_FABRIC_ISR_OFFSET", "address": "0xB00C6014", "bitfield": "[1:0]", "raw": "0x00000000", "value": 0, "semantic": "Raw RFDC fabric FIFO user-data interrupt-status bits"},
+    {"field": "dac0.block0.fabric_fifo_flag_enable_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_DAC_TILE,0,0)+XRFDC_DAC_FABRIC_IMR_OFFSET", "address": "0xB00C6018", "bitfield": "[1:0]", "raw": "0x0000003F", "value": 3, "semantic": "Raw RFDC fabric FIFO user-data interrupt-enable/mask bits"},
+    {"field": "adc2.tile_current_state", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_ADC_TILE_CTRL_STATS_ADDR(2)+XRFDC_CURRENT_STATE_OFFSET", "address": "0xB00DC00C", "bitfield": "[3:0]", "raw": "0x0000000F", "value": 15, "semantic": "RFDC tile startup finite-state-machine current state"},
+    {"field": "adc2.tile_power_up", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_ADC_TILE_CTRL_STATS_ADDR(2)+XRFDC_STATUS_OFFSET", "address": "0xB00DC228", "bitfield": "[2]", "raw": "0x00C0DC6F", "value": 1, "semantic": "RFDC tile power-up status"},
+    {"field": "adc2.tile_pll_locked", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_ADC_TILE_CTRL_STATS_ADDR(2)+XRFDC_STATUS_OFFSET", "address": "0xB00DC228", "bitfield": "[3]", "raw": "0x00C0DC6F", "value": 1, "semantic": "RFDC tile PLL current lock status"},
+    {"field": "adc2.fifo_enabled", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_ADC_TILE_CTRL_STATS_ADDR(2)+XRFDC_FIFO_ENABLE", "address": "0xB00DC230", "bitfield": "[0], active-low disable bit", "raw": "0x00000000", "value": 1, "semantic": "RFDC current FIFO enable status; normalized as 1=enabled"},
+    {"field": "adc2.block0.clock_enable_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,0)+XRFDC_CLK_EN_OFFSET", "address": "0xB00DE000", "bitfield": "[4:0]", "raw": "0x0000000F", "value": 15, "semantic": "Output/full-rate/datapath/fabric/FIFO-latency clock-enable bits"},
+    {"field": "adc2.block0.required_datapath_clocks_enabled", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,0)+XRFDC_CLK_EN_OFFSET", "address": "0xB00DE000", "bitfield": "[3:0] == 0xF", "raw": "0x0000000F", "value": 1, "semantic": "Driver-compatible aggregate for all required datapath clocks"},
+    {"field": "adc2.block0.fabric_fifo_flag_asserted_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,0)+XRFDC_ADC_FABRIC_ISR_OFFSET", "address": "0xB00DE010", "bitfield": "[1:0]", "raw": "0x00000000", "value": 0, "semantic": "Raw RFDC fabric FIFO user-data interrupt-status bits"},
+    {"field": "adc2.block0.fabric_fifo_flag_enable_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,0)+XRFDC_ADC_FABRIC_IMR_OFFSET", "address": "0xB00DE014", "bitfield": "[1:0]", "raw": "0x0000000F", "value": 3, "semantic": "Raw RFDC fabric FIFO user-data interrupt-enable/mask bits"},
+    {"field": "adc2.block1.clock_enable_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,2)+XRFDC_CLK_EN_OFFSET", "address": "0xB00DE800", "bitfield": "[4:0]", "raw": "0x00000000", "value": 0, "semantic": "Output/full-rate/datapath/fabric/FIFO-latency clock-enable bits"},
+    {"field": "adc2.block1.required_datapath_clocks_enabled", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,2)+XRFDC_CLK_EN_OFFSET", "address": "0xB00DE800", "bitfield": "[3:0] == 0xF", "raw": "0x00000000", "value": 0, "semantic": "Driver-compatible aggregate for all required datapath clocks"},
+    {"field": "adc2.block1.fabric_fifo_flag_asserted_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,2)+XRFDC_ADC_FABRIC_ISR_OFFSET", "address": "0xB00DE810", "bitfield": "[1:0]", "raw": "0x00000000", "value": 0, "semantic": "Raw RFDC fabric FIFO user-data interrupt-status bits"},
+    {"field": "adc2.block1.fabric_fifo_flag_enable_bits", "classification": "RUNTIME_STATUS", "symbolic_register": "XRFDC_BLOCK_BASE(XRFDC_ADC_TILE,2,2)+XRFDC_ADC_FABRIC_IMR_OFFSET", "address": "0xB00DE814", "bitfield": "[1:0]", "raw": "0x00000000", "value": 0, "semantic": "Raw RFDC fabric FIFO user-data interrupt-enable/mask bits"}
+  ],
+  "not_observable": [
+    {"field": "external_lmk_lock", "classification": "NOT_OBSERVABLE"},
+    {"field": "mts_returned_latency_offset", "classification": "NOT_OBSERVABLE"},
+    {"field": "qualified_sysref_capture", "classification": "NOT_OBSERVABLE"},
+    {"field": "converter_absolute_phase_latency", "classification": "NOT_OBSERVABLE"}
+  ]
+}

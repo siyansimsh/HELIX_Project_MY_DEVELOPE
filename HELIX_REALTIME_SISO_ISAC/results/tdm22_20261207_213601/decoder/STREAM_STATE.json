@@ -1,0 +1,150 @@
+{
+  "schema": "HELIX_ROLLING_DECODER_STATE_V1",
+  "status": "PASS",
+  "mode": "P3_CONTINUOUS_SESSION",
+  "submitted": 2,
+  "verified": 2,
+  "acknowledged": 2,
+  "confirmed_consumed": 2,
+  "crc_pass": 2,
+  "crc_gaps": 0,
+  "in_flight": 0,
+  "retired_generations": 0,
+  "slot_count": 2,
+  "retained_slots": [
+    {
+      "slot": 0,
+      "ordinal": 0,
+      "consumed": true,
+      "commit": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm22_20261207_213601/decoder/jobs/SLOT_00/COMMIT.json",
+        "size_bytes": 8214,
+        "sha256": "cb18e69b733226493ff5dff5728b7d6cd6f019b3509eef4bfda10793bcab2afd"
+      }
+    },
+    {
+      "slot": 1,
+      "ordinal": 1,
+      "consumed": true,
+      "commit": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm22_20261207_213601/decoder/jobs/SLOT_01/COMMIT.json",
+        "size_bytes": 8278,
+        "sha256": "3f6db2a011eca5a41abf7abebafe2728564e3412bbf2fd1babe192e5c6e7432b"
+      }
+    }
+  ],
+  "recent_jobs": [
+    {
+      "ordinal": 0,
+      "decode_job_id": "ROLL_dd4e047797c94892_J0000000000000000",
+      "source_capture_id": "TDM2_1796650590827094283_B2_G1",
+      "raw_sha256": "3d4eeceb766f693e5df167e2416a76991e362d563183e63966c5fda171bdd39a",
+      "jpeg_sha256": "95232c0e804cb0af13d849b1db9a09e0df0ccd60b2b2b018a67ac15186025ec6",
+      "tb_sha256": "8ed4a12e3a89c8ebb0531520a439778ed5488bda0f8d5cc0a9b7f4c0c5c490af",
+      "frame_state": "COMPLETE",
+      "frame_id": 1,
+      "host_job_to_validated_ms": 889.124087,
+      "crc_pass": true
+    },
+    {
+      "ordinal": 1,
+      "decode_job_id": "ROLL_dd4e047797c94892_J0000000000000001",
+      "source_capture_id": "TDM2_1796650590827094283_B4_G1",
+      "raw_sha256": "77c032f22b8b9ad0649f2f5ba880fe5a4bc192de0ab5c43d6c8749d334d7fb90",
+      "jpeg_sha256": "3cce126a14d18e34241ec9d8b930b728fcf4636aa005687923cca45246cc862e",
+      "tb_sha256": "2030d58f29c45e97c30ab30b8faea0f6c49857dab9090fc4f0604bf6593a89e3",
+      "frame_state": "COMPLETE",
+      "frame_id": 2,
+      "host_job_to_validated_ms": 278.504279,
+      "crc_pass": true
+    }
+  ],
+  "recent_job_capacity": 64,
+  "evicted_job_summaries": 0,
+  "recent_events": [
+    {
+      "event": "READY",
+      "host_monotonic_ns": 3375813105012759,
+      "prebound_jobs": 0
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3375829352576778,
+      "ordinal": 0,
+      "in_flight": 1,
+      "raw_sha256": "3d4eeceb766f693e5df167e2416a76991e362d563183e63966c5fda171bdd39a"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3375829354272779,
+      "ordinal": 0,
+      "slot": 0
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3375830243356714,
+      "ordinal": 0,
+      "in_flight": 0,
+      "crc_pass": true,
+      "frame_state": "COMPLETE"
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3375832698350550,
+      "ordinal": 1,
+      "in_flight": 1,
+      "raw_sha256": "77c032f22b8b9ad0649f2f5ba880fe5a4bc192de0ab5c43d6c8749d334d7fb90"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3375832698526143,
+      "ordinal": 1,
+      "slot": 1
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3375832979620019,
+      "ordinal": 1,
+      "in_flight": 0,
+      "crc_pass": true,
+      "frame_state": "COMPLETE"
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3375838291474261,
+      "ordinal": 0,
+      "slot": 0
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3375838441507898,
+      "ordinal": 1,
+      "slot": 1
+    }
+  ],
+  "event_capacity": 64,
+  "total_events": 9,
+  "frame_assembly": {
+    "frames_complete": 2,
+    "frames_dropped": 0,
+    "pending_frames": 0,
+    "fragments_accepted": 2,
+    "fragments_duplicate": 0,
+    "fragments_stale": 0,
+    "frame_id_jump_count": 0
+  },
+  "log": {
+    "total_bytes": 0,
+    "retained_bytes": 0,
+    "evicted_bytes": 0,
+    "capacity_bytes": 65536,
+    "reader_alive": false,
+    "error": null
+  },
+  "last_request_sha256": "5cd79951bb01df3a949a609e6126572575c39d8c01ca2f4ef761b4972aa25e91",
+  "last_commit_sha256": "3f6db2a011eca5a41abf7abebafe2728564e3412bbf2fd1babe192e5c6e7432b",
+  "retention": "only current slot generations retain products; retired products are unavailable, never resolved by same-name paths",
+  "failure_reason": null,
+  "hardware_accessed": false,
+  "rf_operations": 0
+}
