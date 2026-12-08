@@ -123,7 +123,8 @@ def record_arm(root, session, profile, manager, target, server_pid, device, ltx_
         active = {'valid': "eq1'b1"}
         arm['prearm_tvalid'] = check_prearm_tvalid(root)
     elif profile == 'rehearsal_full':
-        active = {'rst': "eq1'b0"}
+        active = {'valid': "eq1'b0"}
+        arm['prearm_tvalid'] = check_e_prearm(root, session, manager)
     else:
         active = dict(rst="eq1'b1", marker="eq1'b1", valid="eq1'b1")
         arm['rehearsals'] = rehearsals(root, session, manager)
@@ -170,6 +171,18 @@ def check_prearm_tvalid(root):
     return descriptor(path)
 
 
+def check_e_prearm(root, session, manager):
+    path = arm_path(root, 'rehearsal_wait')
+    wait = load(path.with_name('WAIT.json'))
+    require(wait['status'] == 'PASS' and checked(wait['arm'], root=path.parent) == path, 'complete A first')
+    arm = load(path)
+    require(arm['profile'] == 'rehearsal_wait' and arm['run_id'] == root.name and
+            arm['session_id'] == session and arm['manager'] == manager, 'E needs A from this run and connection')
+    trace = check_prearm_tvalid(root)
+    require(arm.get('prearm_tvalid') == trace, 'E pre-arm snapshot differs from A')
+    return trace
+
+
 def normal_slot_mapping(waveform, position):
     """Match two accepted slot markers and the last eight valid beats of the first slot."""
     transitions = {}
@@ -210,7 +223,7 @@ def record_upload(root, profile, state, reason=None):
             if int(row['TRIGGER']):
                 triggers.append(i)
                 if profile=='rehearsal_full':
-                    require(int(row[NAMES['rst']],16)==0, 'E trigger requires reset low')
+                    require(row[NAMES['valid']] == '0', 'E trigger requires tvalid low')
         require(count == arm['depth'] and triggers == [arm['position']] and native.stat().st_size > 0,
                 'capture depth/trigger position/native data')
         data.update(status='PASS', samples=count, trigger_position=triggers[0],

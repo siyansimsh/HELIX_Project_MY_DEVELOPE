@@ -52,7 +52,7 @@ def synthetic_capture(path, profile):
         for i in range(131072):
             row=dict(zip(header,template))
             row.update({'Sample in Buffer':i,'Sample in Window':i,'TRIGGER':int(i==position)})
-            if profile=='A':
+            if profile in ('A','E'):
                 row[keys['rst']]=1
                 row[keys['valid']]=0
             if profile=='S4':
@@ -154,6 +154,16 @@ def evidence_negatives(parent, root):
     else:
         raise AssertionError('unconfirmed TX allowed export')
     atomic_json(terminal, complete)
+    # A reset-low trigger sample with tvalid high must also fail at CSV upload verification.
+    high = {'TRIGGER':'1', ev.NAMES['rst']:'0', ev.NAMES['valid']:'1'}
+    with patch.object(ev, 'samples', return_value=[(257, high)]):
+        try:
+            ev.record_upload(root,'rehearsal_full','FULL')
+        except ValueError as exc:
+            assert 'E trigger requires tvalid low' in str(exc)
+            outcomes.append('E_trigger_tvalid_high')
+        else:
+            raise AssertionError('E accepted a tvalid-high trigger sample')
     # Modify only the disposable synthetic positive-control data.
     path = root/'rehearsal_full/CAPTURE.ila'
     with path.open('ab') as f:
@@ -199,6 +209,9 @@ def main():
         assert checked(wait_arm['prearm_tvalid']) == root/'rehearsal_wait/PREARM.csv'
         ev.check_compares(wait_arm['probes'], dict(valid="eq1'b1"))
         full=load(root/'rehearsal_full/UPLOAD.json')
+        full_arm=load(checked(full['arm']))
+        assert full_arm['prearm_tvalid'] == wait_arm['prearm_tvalid']
+        ev.check_compares(full_arm['probes'], dict(valid="eq1'b0"))
         assert load(root/'rehearsal_wait/UPLOAD.json')['status']=='NO_HIT'
         markers=load(root/'CALIBRATION.json')['marker']
         rejected=evidence_negatives(parent,root)
@@ -207,6 +220,8 @@ def main():
                      python_child_environment_and_parent_pid_verified=True,
                      duration_ms=wait['duration_ms'],max_gap_ms=wait['max_gap_ms'],samples=wait['samples'],
                      positive_control=dict(rows=full['samples'],position=full['trigger_position'],
+                                           reused_A_prearm_sha256=full_arm['prearm_tvalid']['sha256'],
+                                           reset_levels_tested=[0,1],trigger_tvalid=0,
                                            csv_sha256=full['csv']['sha256'],ila_test_double_sha256=full['native']['sha256']),
                      arm_probe_compares=len(load(arm)['probes']),s4_position=load(arm)['position'],
                      prearm_valid_zero_samples=131072,prearm_high_rejected_before_wait_arm=True,

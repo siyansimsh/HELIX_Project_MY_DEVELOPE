@@ -23,7 +23,7 @@ proc p3ila::profile_settings {profile busy} {
         }
         rehearsal_full {
             set pos 257
-            dict set expected u_ila_ofdm_input_S02_AXIS_ARESETN_1_1 eq1'b0
+            dict set expected u_ila_ofdm_input_s00_axis_tvalid eq1'b0
             set wanted FULL
         }
         s4_normal - long_narrow {
@@ -145,7 +145,9 @@ proc p3ila::arm {profile {calibration {}}} {
         if {$profile ne "long_narrow"} {error "calibration argument is only used for long_narrow"}
         set mapping [list --calibration [file normalize $calibration]]
     }
-    if {$profile eq "rehearsal_full" && ![file isfile [file join $root rehearsal_wait WAIT.json]]} {error "complete A first"}
+    if {$profile eq "rehearsal_full"} {
+        puts [host check-e-prearm $root $session [dict get $context manager]]
+    }
     if {$profile in {s4_normal long_narrow}} {host verify-rehearsals $root $session [dict get $context manager]}
     if {$profile eq "long_narrow"} {
         set busy [host verified-busy $root $session {*}$mapping]

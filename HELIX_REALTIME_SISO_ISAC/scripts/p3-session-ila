@@ -90,7 +90,7 @@ def calibrate(root, session):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
-    for name in ('authorize','run','prepare','verify-rehearsals','check-prearm-tvalid','finish-wait','record-arm','record-upload','calibrate','verified-busy','verify-cleanup'):
+    for name in ('authorize','run','prepare','verify-rehearsals','check-prearm-tvalid','check-e-prearm','finish-wait','record-arm','record-upload','calibrate','verified-busy','verify-cleanup'):
         p=sub.add_parser(name)
         p.add_argument('root',type=Path)
         if name not in ('check-prearm-tvalid','finish-wait','record-upload'):
@@ -99,7 +99,7 @@ def main():
             p.add_argument('--authorization',type=Path)
         if name=='prepare':
             p.add_argument('port',type=int)
-        if name=='verify-rehearsals':
+        if name in ('verify-rehearsals','check-e-prearm'):
             p.add_argument('manager')
         if name in ('record-arm','record-upload'):
             p.add_argument('fields',nargs='+')
@@ -120,6 +120,9 @@ def main():
     elif args.command=='check-prearm-tvalid':
         trace = ev.check_prearm_tvalid(args.root)
         print(f"A pre-arm tvalid=0 in 131072/131072 samples, SHA-256 {trace['sha256']}")
+    elif args.command=='check-e-prearm':
+        trace = ev.check_e_prearm(args.root,args.session,args.manager)
+        print(f"E verified A's pre-arm tvalid=0 in 131072/131072 samples, SHA-256 {trace['sha256']}")
     elif args.command=='finish-wait':
         ev.finish_wait(args.root)
     elif args.command=='record-upload':

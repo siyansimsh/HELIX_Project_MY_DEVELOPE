@@ -67,7 +67,7 @@ p3ila::rehearse
 `discover` 先查本次 boot_gate 與 loopback listener 的 UID、PID、執行檔，再核對唯一 target、`xczu48dr_0`、LTX SHA `0648ec42…`、兩顆 CORE_UUID 與深度。只在第一次 arm 前掛 LTX 並執行 discovery 所需的一次 refresh。
 
 - **A（零 RF）**。在 IDLE 的 input core 做一次獨立的即時取樣，FULL 才上傳 `rehearsal_wait/PREARM.csv`。核對 131072 拍 p2（`s00_axis_tvalid`）全為 0。遇到 1、未知值、缺樣或無法讀回就停在此處。正式 arm 僅比較 **p2=1**，p4（ARESETN）與其他 probe 都是 don't care。需連續 WAIT 至少 180 秒，每 20 秒記錄 STATUS，任一間隔超過 30 秒或離開 WAIT 就停。
-- **E（零 RF）**。照原規則以 **p4=0** 自然觸發，FULL 時在同一連線匯出 CSV 與 .ila。核對 131072 列、唯一 TRIGGER 在 position 257、該列 p4=0，以及兩檔 SHA。B／C／D 是另次選做的零 RF 鑑別，會改變連線的操作應安排於此場之外。12/08 的 `_03` 閒置擷取中，131072 拍全為 p4=1、p2=0。若 E 等候期間 p4 持續為 1，就保留 A 與 E 的 log，停在零 RF。診斷 S4 要有同次 A 與 E 的 PASS。[當次閒置擷取](../../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv)
+- **E（零 RF）**。arm 前重讀同一連線 A 的 `rehearsal_wait/PREARM.csv`，核對 SHA 與 A 的收據相符、131072 拍 p2 全為 0。僅以 **p2（s00_axis_tvalid）=0** 自然觸發，p4（ARESETN）為 don't care。FULL 時在同一連線匯出 CSV 與 .ila，核對 131072 列、唯一 TRIGGER 在 position 257、該列 p2=0，以及兩檔 SHA。B／C／D 是另次選做的零 RF 鑑別，會改變連線的操作應安排於此場之外。12/08 的 `_03` 閒置擷取中，131072 拍全為 p4=1、p2=0。診斷 S4 要有同次 A 與 E 的 PASS。[當次閒置擷取](../../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv)
 
 已 discover 的 Vivado 再次 source `field.tcl` 會清掉 Tcl 的 context、probes 和 current。切換新版時請先在原 interpreter 執行 `p3ila::finish` 與 `exit`。保留自己的私有 server，依本節使用新的 RID、DIAG_ROOT 與 Vivado log，再進行 discover 和 dryrun。先前已建立的 `rehearsal_wait/` 保留作原場證據。`s4_normal` 與 `long_narrow` 的 WAIT 預檢讀取 core STATUS，p4 閒置為 0 或 1 都可。兩者仍以 p4=1、p2=1、marker=1 為共同必要條件，長場另加原有的校準條件。
 

@@ -189,11 +189,32 @@ set signals($valid) 0
 p3ila::upload
 assert {$uploads==0}
 p3ila::observe_wait
-p3ila::arm rehearsal_full
+# Only the capture A validated may be reused, even if a replacement also has all zero samples.
+set sample [file join $root rehearsal_wait PREARM.csv]
+set before [list $api $writes $reset_calls $prearm_uploads]
+file rename $sample $sample.saved
+assert {[catch {p3ila::arm rehearsal_full}]}
+file copy [file join [file dirname $root] mock_a_high.csv] $sample
+assert {[catch {p3ila::arm rehearsal_full} why] && [string match {*A pre-arm tvalid at sample 1*} $why]}
+file copy -force $sample.saved $sample
+set f [open $sample a]
+puts $f {}
+close $f
+assert {[catch {p3ila::arm rehearsal_full} why] && [string match {*E pre-arm snapshot differs from A*} $why]}
+assert {$before eq [list $api $writes $reset_calls $prearm_uploads] && ![file exists [file join $root rehearsal_full]]}
+file rename -force $sample.saved $sample
 set signals($rst) 1
-assert {![trigger_matches]}
-set signals($rst) 0
-assert {[trigger_matches]}
+p3ila::arm rehearsal_full
+assert {$hw_state eq "FULL" && $prearm_uploads==1 && $props(in,CONTROL.TRIGGER_POSITION)==257}
+assert {$props($rst,TRIGGER_COMPARE_VALUE) eq "eq1'bx" && $props($valid,TRIGGER_COMPARE_VALUE) eq "eq1'b0"}
+foreach reset_level {0 1} {
+    set signals($rst) $reset_level
+    set signals($valid) 0
+    assert {[trigger_matches]}
+    set signals($valid) 1
+    assert {![trigger_matches]}
+}
+set signals($valid) 0
 p3ila::upload
 assert {$uploads==1}
 set signals($rst) 1
