@@ -45,12 +45,16 @@ def synthetic_capture(path, profile):
     with SOURCE_CSV.open() as f:
         header, radix, template = [next(csv.reader(f)) for _ in range(3)]
     keys = ev.NAMES
+    position = {'A': 0, 'E': 257, 'S4': 1024}[profile]
     with path.open('x',newline='') as f:
         writer=csv.writer(f)
         writer.writerows((header,radix))
         for i in range(131072):
             row=dict(zip(header,template))
-            row.update({'Sample in Buffer':i,'Sample in Window':i,'TRIGGER':int(i==(257 if profile=='E' else 1024))})
+            row.update({'Sample in Buffer':i,'Sample in Window':i,'TRIGGER':int(i==position)})
+            if profile=='A':
+                row[keys['rst']]=1
+                row[keys['valid']]=0
             if profile=='S4':
                 rel=(i-1024)%123776
                 row[keys['rst']]=1
@@ -60,6 +64,30 @@ def synthetic_capture(path, profile):
                 row[keys['count']+'[11:0]']=format(0 if rel==0 else 1088+(rel-123712)//8 if rel>=123712 else 1,'x')
                 row[keys['sym']+'[5:0]']='d' if rel>=123712 else '0'
             writer.writerow(row.values())
+
+
+def prearm_fixtures(parent):
+    source = parent/'mock_a.csv'
+    synthetic_capture(source,'A')
+    with source.open(newline='') as f:
+        reader = csv.reader(f)
+        header, radix, w0, w1 = [next(reader) for _ in range(4)]
+    valid = header.index(ev.NAMES['valid'])
+    bad = parent/'bad_prearm'
+    trace = bad/'rehearsal_wait/PREARM.csv'
+    trace.parent.mkdir(parents=True)
+    for value, expected in [('1', "got '1'"), ('X', "got 'X'"), ('0', 'expected 131072, got 2')]:
+        w1[valid] = value
+        with trace.open('w',newline='') as f:
+            csv.writer(f).writerows([header,radix,w0,w1])
+        try:
+            ev.check_prearm_tvalid(bad)
+        except ValueError as exc:
+            assert expected in str(exc)
+        else:
+            raise AssertionError(f'invalid pre-arm CSV passed: {value}')
+        if value=='1':
+            (parent/'mock_a_high.csv').write_bytes(trace.read_bytes())
 
 
 def calibration_fixture(root):
@@ -149,6 +177,7 @@ def main():
         parent=Path(tmp)
         root=parent/'OFFLINE_ILA_S4'
         boot_fixture(parent)
+        prearm_fixtures(parent)
         synthetic_capture(parent/'mock_e.csv','E')
         proc=subprocess.run(['tclsh',str(HERE/'mock_field.tcl'),str(root),SESSION,'wall' if a.wall else 'virtual'],
                             text=True,capture_output=True,timeout=235)
@@ -166,6 +195,9 @@ def main():
         assert len(rows)==104
         arm=ev.ready_arm(root,SESSION)
         wait=load(root/'rehearsal_wait/WAIT.json')
+        wait_arm=load(checked(wait['arm']))
+        assert checked(wait_arm['prearm_tvalid']) == root/'rehearsal_wait/PREARM.csv'
+        ev.check_compares(wait_arm['probes'], dict(valid="eq1'b1"))
         full=load(root/'rehearsal_full/UPLOAD.json')
         assert load(root/'rehearsal_wait/UPLOAD.json')['status']=='NO_HIT'
         markers=load(root/'CALIBRATION.json')['marker']
@@ -177,6 +209,9 @@ def main():
                      positive_control=dict(rows=full['samples'],position=full['trigger_position'],
                                            csv_sha256=full['csv']['sha256'],ila_test_double_sha256=full['native']['sha256']),
                      arm_probe_compares=len(load(arm)['probes']),s4_position=load(arm)['position'],
+                     prearm_valid_zero_samples=131072,prearm_high_rejected_before_wait_arm=True,
+                     prearm_unknown_and_short_rejected=True,wait_qualified_with_idle_reset_high=True,
+                     sourcing_field_clears_context=True,
                      wrong_serial_rejected=True,wrong_uuid_rejected=True,s4_requires_rehearsals=True,
                      wait_uploads=0,continuous_connection=True,uncalibrated_narrow_rejected=True,
                      synthetic_calibration_markers=markers,operator_refusal_rejected=True,

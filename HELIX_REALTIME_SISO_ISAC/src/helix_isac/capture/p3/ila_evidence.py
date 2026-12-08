@@ -119,9 +119,13 @@ def record_arm(root, session, profile, manager, target, server_pid, device, ltx_
                ltx_sha256=ltx_sha, core_uuids=CORES, armed_core='u_ila_ofdm_input', arm_unix_ms=int(arm_ms),
                status=state, position=int(position), depth=int(depth), window_count=1, trigger='AND',
                capture='ALWAYS', probes=probes)
-    active = {'rst': "eq1'b0" if profile=='rehearsal_full' else "eq1'b1"}
-    if profile in ('s4_normal', 'long_narrow'):
-        active.update(marker="eq1'b1", valid="eq1'b1")
+    if profile == 'rehearsal_wait':
+        active = {'valid': "eq1'b1"}
+        arm['prearm_tvalid'] = check_prearm_tvalid(root)
+    elif profile == 'rehearsal_full':
+        active = {'rst': "eq1'b0"}
+    else:
+        active = dict(rst="eq1'b1", marker="eq1'b1", valid="eq1'b1")
         arm['rehearsals'] = rehearsals(root, session, manager)
     if profile == 'long_narrow':
         busy, certificate = approved_mapping(root, session, calibration)
@@ -152,6 +156,18 @@ def samples(path):
         for i, row in enumerate(rows):
             require(int(row['Sample in Buffer'])==i==int(row['Sample in Window']), 'single capture sample order')
             yield i, row
+
+
+def check_prearm_tvalid(root):
+    path = root/'rehearsal_wait/PREARM.csv'
+    count = 0
+    for i, row in samples(path):
+        value = row.get(NAMES['valid'])
+        require(value == '0', f"A pre-arm tvalid at sample {i}: expected 0, got {value!r}")
+        require(row['TRIGGER'] == ('1' if i == 0 else '0'), 'A pre-arm snapshot trigger position')
+        count += 1
+    require(count == 131072, f'A pre-arm snapshot depth: expected 131072, got {count}')
+    return descriptor(path)
 
 
 def normal_slot_mapping(waveform, position):
@@ -217,6 +233,8 @@ def rehearsals(root, session, manager):
             checked(receipt[key], root=path.parent)
         if profile=='rehearsal_wait':
             require(receipt['duration_ms']>=180000 and receipt['max_gap_ms']<=30000 and receipt['samples']>=7,'A timing')
+            if 'prearm_tvalid' in arm:
+                require(checked(arm['prearm_tvalid'], root=path.parent) == path.parent/'PREARM.csv', 'A pre-arm capture location')
         else:
             require(receipt['pre_upload_status']=='FULL' and receipt['trigger_position']==257 and
                     receipt['samples']==131072 and arm['position']==257, 'E positive control')

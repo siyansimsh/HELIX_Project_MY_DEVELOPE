@@ -14,10 +14,13 @@ proc p3ila::monoms {} {
 proc p3ila::profile_settings {profile busy} {
     variable probes
     set base design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/
-    set expected [dict create u_ila_ofdm_input_S02_AXIS_ARESETN_1_1 eq1'b1]
+    set expected {}
     set wanted "WAITING FOR TRIGGER"
     switch -exact -- $profile {
-        rehearsal_wait {set pos 0}
+        rehearsal_wait {
+            set pos 0
+            dict set expected u_ila_ofdm_input_s00_axis_tvalid eq1'b1
+        }
         rehearsal_full {
             set pos 257
             dict set expected u_ila_ofdm_input_S02_AXIS_ARESETN_1_1 eq1'b0
@@ -25,6 +28,7 @@ proc p3ila::profile_settings {profile busy} {
         }
         s4_normal - long_narrow {
             set pos 1024
+            dict set expected u_ila_ofdm_input_S02_AXIS_ARESETN_1_1 eq1'b1
             dict set expected u_ila_ofdm_input_s00_axis_tdata eq1'b1
             dict set expected u_ila_ofdm_input_s00_axis_tvalid eq1'b1
             if {$profile eq "long_narrow"} {
@@ -118,6 +122,13 @@ proc p3ila::dryrun {{profile all} {calibration {}}} {
     }
 }
 
+proc p3ila::expect_status {stage wanted} {
+    set until [expr {[monoms]+5000}]
+    while {[set state [status]] ne $wanted && [monoms] < $until} {pause 100}
+    if {$state ne $wanted} {error "$stage: expected $wanted, got $state"}
+    return $state
+}
+
 proc p3ila::arm {profile {calibration {}}} {
     if {[info exists ::p3ila::ended] && !$::p3ila::ended} {error "RF runner still active"}
     variable context
@@ -143,6 +154,7 @@ proc p3ila::arm {profile {calibration {}}} {
     if {[file exists $dir]} {error "capture directory already exists: $dir"}
     lassign [profile_settings $profile $busy] controls expected wanted
     property_rows $profile $controls $expected 0
+    if {$profile eq "rehearsal_wait" && [status] ne "IDLE"} {error "A pre-arm snapshot requires an idle input ILA"}
     file mkdir $dir
     set current {}
     reset_hw_ila $core
@@ -151,11 +163,17 @@ proc p3ila::arm {profile {calibration {}}} {
         lassign $row obj key value
         set_property $key $value $obj
     }
+    if {$profile eq "rehearsal_wait"} {
+        # ILA compare readback is configuration. Sample the input on this connection before the WAIT arm.
+        run_hw_ila -trigger_now $core
+        expect_status "A pre-arm snapshot" FULL
+        set data [one [upload_hw_ila_data $core] prearm_capture]
+        write_hw_ila_data -csv_file [file join $dir PREARM.csv] $data
+        puts [host check-prearm-tvalid $root]
+    }
     set arm_ms [clock milliseconds]
     run_hw_ila $core
-    set until [expr {[monoms]+5000}]
-    while {[set state [status]] ne $wanted && [monoms] < $until} {pause 100}
-    if {$state ne $wanted} {error "$profile after arm: expected $wanted, got $state"}
+    set state [expect_status "$profile after arm" $wanted]
     dict for {key value} $controls {
         if {[get_property $key $core] ne $value} {error "after arm: $key readback"}
     }

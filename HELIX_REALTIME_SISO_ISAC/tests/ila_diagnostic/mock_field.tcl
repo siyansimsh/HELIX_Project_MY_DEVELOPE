@@ -7,6 +7,8 @@ set api {}
 set selected {}
 set reset_calls 0
 set uploads 0
+set prearm_uploads 0
+set prearm_csv [file join [file dirname $root] mock_a.csv]
 set hw_state IDLE
 set pos 0
 set target 127.0.0.1:43121/xilinx_tcf/Xilinx/582512176741A
@@ -30,10 +32,15 @@ while {[gets $f line]>=0} {
     regexp {^([0-9]+)\.\.([0-9]+)$} $bits -> lo hi
     set props($name,NAME) $name
     set props($name,WIDTH) [expr {$hi-$lo+1}]
+    set signals($name) [string repeat 0 $props($name,WIDTH)]
     set props($name,TRIGGER_COMPARE_VALUE) "eq$props($name,WIDTH)'b[string repeat x $props($name,WIDTH)]"
     lappend selected $name
 }
 close $f
+set rst u_ila_ofdm_input_S02_AXIS_ARESETN_1_1
+set valid u_ila_ofdm_input_s00_axis_tvalid
+set marker u_ila_ofdm_input_s00_axis_tdata
+set signals($rst) 1
 proc open_hw_manager {} {lappend ::api manager}
 proc connect_hw_server {flag url} {lappend ::api connect}
 proc current_hw_server {} {return server}
@@ -64,18 +71,42 @@ proc set_property {key val obj} {
     set ::props($obj,$key) $val
 }
 proc reset_hw_ila {obj} {incr ::reset_calls}
-proc run_hw_ila {obj} {
+proc trigger_matches {} {
+    foreach p $::selected {
+        set compare $::props($p,TRIGGER_COMPARE_VALUE)
+        if {![regexp -nocase {^eq[0-9]+'b([01x]+)$} $compare -> bits]} {error "bad compare $compare"}
+        set mask [string map {x ?} [string tolower $bits]]
+        if {![string match $mask $::signals($p)]} {return 0}
+    }
+    return 1
+}
+proc run_hw_ila {args} {
+    if {$args eq {-trigger_now in}} {
+        lappend ::api snapshot
+        set ::hw_state FULL
+        return
+    }
+    if {$args ne {in}} {error "unexpected ILA arm $args"}
     lappend ::api arm
-    set ::hw_state [expr {$::props(u_ila_ofdm_input_S02_AXIS_ARESETN_1_1,TRIGGER_COMPARE_VALUE) eq "eq1'b0" ?
-                          "FULL" : "WAITING FOR TRIGGER"}]
+    set ::hw_state [expr {[trigger_matches] ? "FULL" : "WAITING FOR TRIGGER"}]
 }
 proc upload_hw_ila_data {c} {
     if {$::hw_state ne "FULL"} {error "test saw a forced upload"}
+    set ::hw_state IDLE
+    if {[lindex $::api end] eq "snapshot"} {
+        incr ::prearm_uploads
+        return prearm_data
+    }
     incr ::uploads
     return hw_data
 }
 proc write_hw_ila_data {args} {
     set path [lindex $args end-1]
+    if {[lindex $args end] eq "prearm_data"} {
+        if {[lindex $args 0] ne "-csv_file" || [file tail $path] ne "PREARM.csv"} {error "bad pre-arm export"}
+        file copy $::prearm_csv $path
+        return
+    }
     if {[file extension $path] eq ".csv"} {
         file copy [file join [file dirname $::root] mock_e.csv] $path
     } else {
@@ -117,12 +148,11 @@ foreach command {{p3ila::dryrun rehearsal_wait} {p3ila::arm rehearsal_wait}} {
     assert {[catch $command why] && [string match {*CONTROL.CAPTURE_MODE*expected ALWAYS*} $why]}
 }
 set props(in,CONTROL.CAPTURE_MODE) ALWAYS
-set rst u_ila_ofdm_input_S02_AXIS_ARESETN_1_1
-set flags($rst,TRIGGER_COMPARE_VALUE) true
+set flags($valid,TRIGGER_COMPARE_VALUE) true
 assert {[catch {p3ila::arm rehearsal_wait} why] && [string match {*TRIGGER_COMPARE_VALUE is read-only*} $why]}
-set flags($rst,TRIGGER_COMPARE_VALUE) unknown
+set flags($valid,TRIGGER_COMPARE_VALUE) unknown
 assert {[catch {p3ila::dryrun rehearsal_wait} why] && [string match {*no unique Read-only flag*} $why]}
-unset flags($rst,TRIGGER_COMPARE_VALUE)
+unset flags($valid,TRIGGER_COMPARE_VALUE)
 assert {$before eq [list $api $writes [glob -nocomplain -directory $root *]] && $reset_calls==0}
 
 # Use the same command builder as both exec (authorization) and the runner pipe.
@@ -149,13 +179,35 @@ set flags(in,CONTROL.WINDOW_COUNT) true
 set flags(u_ila_ofdm_input_srst,TRIGGER_COMPARE_VALUE) true
 assert {[catch {p3ila::arm s4_normal}] && $reset_calls==0}
 p3ila::arm rehearsal_wait
+assert {$prearm_uploads==1 && $signals($rst)==1 && [lrange $api end-1 end] eq {snapshot arm}}
+assert {$props($rst,TRIGGER_COMPARE_VALUE) eq "eq1'bx" && $props($valid,TRIGGER_COMPARE_VALUE) eq "eq1'b1"}
+set signals($rst) 0
+assert {![trigger_matches]}
+set signals($valid) 1
+assert {[trigger_matches]}
+set signals($valid) 0
 p3ila::upload
 assert {$uploads==0}
 p3ila::observe_wait
 p3ila::arm rehearsal_full
+set signals($rst) 1
+assert {![trigger_matches]}
+set signals($rst) 0
+assert {[trigger_matches]}
 p3ila::upload
 assert {$uploads==1}
+set signals($rst) 1
 p3ila::arm s4_normal
+set signals($valid) 1
+assert {![trigger_matches]}
+set signals($marker) 1
+assert {[trigger_matches]}
+set signals($rst) 0
+assert {![trigger_matches]}
+set signals($rst) 1
+set signals($valid) 0
+assert {![trigger_matches]}
+set signals($marker) 0
 set before $api
 assert {[p3ila::status] eq "WAITING FOR TRIGGER" && $before eq $api}
 assert {[catch {p3ila::arm long_narrow}] && $reset_calls==3}
@@ -175,6 +227,33 @@ set base design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/
 assert {$props(u_ila_ofdm_input_b0_state_reg_0,TRIGGER_COMPARE_VALUE) eq "eq1'b1"}
 assert {$props(${base}b0_countSym_reg,TRIGGER_COMPARE_VALUE) eq "eq12'b010001000xxx"}
 assert {$props(in,CONTROL.TRIGGER_POSITION)==124000 && $reset_calls==4}
+set signals($valid) 1
+set signals($marker) 1
+assert {![trigger_matches]}
+set signals(u_ila_ofdm_input_b0_state_reg_0) 1
+set signals(${base}b0_countSym_reg) 010001000011
+set signals(${base}b0_countOFDMsyms_reg) 001101
+assert {[trigger_matches]}
+set signals($valid) 0
+assert {![trigger_matches]}
+set signals($valid) 1
+set signals($rst) 0
+assert {![trigger_matches]}
+set signals($rst) 1
+set signals($marker) 0
+assert {![trigger_matches]}
+
+# A high sample must stop before the ordinary WAIT arm, leaving the sample for inspection.
+set hw_state IDLE
+set badroot [file join [file dirname $root] ACTIVE_TVALID]
+dict set p3ila::context root $badroot
+set prearm_csv [file join [file dirname $root] mock_a_high.csv]
+set before $api
+assert {[catch {p3ila::arm rehearsal_wait} why] && [string match {*A pre-arm tvalid at sample 1*got '1'*} $why]}
+assert {$api eq [concat $before snapshot] && $prearm_uploads==2 && $p3ila::current eq {}}
+assert {[file isfile [file join $badroot rehearsal_wait PREARM.csv]] && ![file exists [file join $badroot rehearsal_wait ILA_ARM.json]]}
 set props(target,IS_OPENED) 0
 assert {[catch {p3ila::status}]}
+source [file join $sub runbooks p3_p0 ila field.tcl]
+assert {$p3ila::context eq {} && $p3ila::probes eq {} && $p3ila::current eq {}}
 puts "MOCK A/E/S4 PASS: no refresh or reconnect between arms, no inactive-buffer upload"
