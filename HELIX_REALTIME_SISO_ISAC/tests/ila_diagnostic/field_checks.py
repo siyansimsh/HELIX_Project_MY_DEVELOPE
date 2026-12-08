@@ -155,6 +155,15 @@ def main():
         if proc.returncode:
             raise RuntimeError(proc.stdout+proc.stderr)
         print(proc.stdout,flush=True)
+        preview=proc.stdout.split('BEGIN_DRYRUN\n',1)[1].split('END_DRYRUN\n',1)[0]
+        rows=[line.split('\t') for line in preview.splitlines() if line.endswith(('\tVERIFY','\tWRITE'))]
+        for profile,position in ev.POSITIONS.items():
+            plan=[r for r in rows if r[0]==profile]
+            assert len(plan)==26 and len({(r[1],r[2]) for r in plan})==26
+            assert any(r[2:] == ['CONTROL.CAPTURE_MODE','true','ALWAYS','ALWAYS','VERIFY'] for r in plan)
+            assert any(r[2]=='CONTROL.TRIGGER_POSITION' and r[5:]==[str(position),'WRITE'] for r in plan)
+            assert sum(r[2]=='TRIGGER_COMPARE_VALUE' for r in plan)==21
+        assert len(rows)==104
         arm=ev.ready_arm(root,SESSION)
         wait=load(root/'rehearsal_wait/WAIT.json')
         full=load(root/'rehearsal_full/UPLOAD.json')
@@ -162,6 +171,8 @@ def main():
         markers=load(root/'CALIBRATION.json')['marker']
         rejected=evidence_negatives(parent,root)
         receipt=dict(status='PASS',level='OFFLINE_TCL_HARDWARE_MANAGER_DOUBLE',real_elapsed_wait=a.wall,
+                     dryrun_property_rows=len(rows),read_only_mismatch_rejected=True,
+                     python_child_environment_and_parent_pid_verified=True,
                      duration_ms=wait['duration_ms'],max_gap_ms=wait['max_gap_ms'],samples=wait['samples'],
                      positive_control=dict(rows=full['samples'],position=full['trigger_position'],
                                            csv_sha256=full['csv']['sha256'],ila_test_double_sha256=full['native']['sha256']),

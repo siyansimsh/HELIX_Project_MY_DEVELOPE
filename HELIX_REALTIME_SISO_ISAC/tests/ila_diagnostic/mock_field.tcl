@@ -30,6 +30,7 @@ while {[gets $f line]>=0} {
     regexp {^([0-9]+)\.\.([0-9]+)$} $bits -> lo hi
     set props($name,NAME) $name
     set props($name,WIDTH) [expr {$hi-$lo+1}]
+    set props($name,TRIGGER_COMPARE_VALUE) "eq$props($name,WIDTH)'b[string repeat x $props($name,WIDTH)]"
     lappend selected $name
 }
 close $f
@@ -48,7 +49,20 @@ proc get_property {key obj} {
     if {$key eq "STATUS.CORE_STATUS"} {return $::hw_state}
     return $::props($obj,$key)
 }
-proc set_property {key val obj} {set ::props($obj,$key) $val}
+array set props {in,CONTROL.DATA_DEPTH 131072 in,CONTROL.WINDOW_COUNT 1 in,CONTROL.TRIGGER_CONDITION AND
+                 in,CONTROL.CAPTURE_MODE ALWAYS in,CONTROL.TRIGGER_POSITION 0}
+set flags(in,CONTROL.CAPTURE_MODE) true
+set writes {}
+proc report_property {return_string all obj key} {
+    if {$return_string ne "-return_string" || $all ne "-all"} {error "invalid report arguments"}
+    set ro [expr {[info exists ::flags($obj,$key)] ? $::flags($obj,$key) : "false"}]
+    return "Property               Type     Read-only  Value\n$key   string   $ro   [get_property $key $obj]\n"
+}
+proc set_property {key val obj} {
+    if {[info exists ::flags($obj,$key)] && $::flags($obj,$key)} {error "attempt to set read-only $obj $key"}
+    lappend ::writes [list $obj $key $val]
+    set ::props($obj,$key) $val
+}
 proc reset_hw_ila {obj} {incr ::reset_calls}
 proc run_hw_ila {obj} {
     lappend ::api arm
@@ -93,6 +107,46 @@ assert {[catch {p3ila::discover $root $session 43121 582512176741A}]}
 assert {$reset_calls==0}
 set props(in,CORE_UUID) [dict get $p3ila::uuids u_ila_ofdm_input]
 p3ila::discover $root $session 43121 582512176741A
+set before [list $api $writes [glob -nocomplain -directory $root *]]
+puts BEGIN_DRYRUN
+p3ila::dryrun
+puts END_DRYRUN
+assert {$before eq [list $api $writes [glob -nocomplain -directory $root *]] && $reset_calls==0 && $uploads==0}
+set props(in,CONTROL.CAPTURE_MODE) BASIC
+foreach command {{p3ila::dryrun rehearsal_wait} {p3ila::arm rehearsal_wait}} {
+    assert {[catch $command why] && [string match {*CONTROL.CAPTURE_MODE*expected ALWAYS*} $why]}
+}
+set props(in,CONTROL.CAPTURE_MODE) ALWAYS
+set rst u_ila_ofdm_input_S02_AXIS_ARESETN_1_1
+set flags($rst,TRIGGER_COMPARE_VALUE) true
+assert {[catch {p3ila::arm rehearsal_wait} why] && [string match {*TRIGGER_COMPARE_VALUE is read-only*} $why]}
+set flags($rst,TRIGGER_COMPARE_VALUE) unknown
+assert {[catch {p3ila::dryrun rehearsal_wait} why] && [string match {*no unique Read-only flag*} $why]}
+unset flags($rst,TRIGGER_COMPARE_VALUE)
+assert {$before eq [list $api $writes [glob -nocomplain -directory $root *]] && $reset_calls==0}
+
+# Use the same command builder as both exec (authorization) and the runner pipe.
+set saved_home [array get ::env PYTHONHOME]
+set saved_path [array get ::env PYTHONPATH]
+set ::env(PYTHONHOME) /nonexistent/vivado/python3.8
+set ::env(PYTHONPATH) /nonexistent/vivado/modules
+set prefix [p3ila::host_command --help]
+assert {[string match {*usage:*} [exec {*}$prefix]]}
+set python [lrange $prefix 0 [lsearch -exact $prefix -B]]
+set inspect [list {*}$python -c {import os,sys; assert 'PYTHONHOME' not in os.environ and 'PYTHONPATH' not in os.environ; print(os.getppid(), sys.argv[1])} {two words}]
+assert {[exec {*}$inspect] eq "[pid] two words"}
+set pipe [open [list | {*}$inspect] r]
+set from_pipe [string trim [read $pipe]]
+close $pipe
+assert {$from_pipe eq "[pid] two words"}
+assert {$::env(PYTHONHOME) eq "/nonexistent/vivado/python3.8" && $::env(PYTHONPATH) eq "/nonexistent/vivado/modules"}
+unset ::env(PYTHONHOME) ::env(PYTHONPATH)
+array set ::env $saved_home
+array set ::env $saved_path
+
+# Exercise another fixed control and a fixed inactive probe across all four profiles.
+set flags(in,CONTROL.WINDOW_COUNT) true
+set flags(u_ila_ofdm_input_srst,TRIGGER_COMPARE_VALUE) true
 assert {[catch {p3ila::arm s4_normal}] && $reset_calls==0}
 p3ila::arm rehearsal_wait
 p3ila::upload
@@ -114,6 +168,9 @@ foreach command {{p3ila::arm s4_normal} {p3ila::upload} {p3ila::finish}} {
 unset ::p3ila::ended
 exec $p3ila::python -B [file join $here field_checks.py] --calibration-fixture $root
 p3ila::arm long_narrow [file join $root CALIBRATION.json]
+set before [list $api $writes $reset_calls $uploads $p3ila::current]
+p3ila::dryrun long_narrow [file join $root CALIBRATION.json]
+assert {$before eq [list $api $writes $reset_calls $uploads $p3ila::current]}
 set base design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/
 assert {$props(u_ila_ofdm_input_b0_state_reg_0,TRIGGER_COMPARE_VALUE) eq "eq1'b1"}
 assert {$props(${base}b0_countSym_reg,TRIGGER_COMPARE_VALUE) eq "eq12'b010001000xxx"}

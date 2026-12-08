@@ -55,6 +55,12 @@ cd "$ILA_LOG" || exit 1
 
 ```tcl
 p3ila::discover $::env(DIAG_ROOT) $::env(BOOTSESSION) $::env(P3_ILA_PORT) 582512176741A
+p3ila::dryrun
+```
+
+先停在此處審閱四個 profile。每個 profile 列出 5 個 core 設定和 21 個 probe compare，包含 Vivado 回報的唯讀旗標、現值、需求值與預定動作。核對 `CONTROL.CAPTURE_MODE` 現值與需求均為 `ALWAYS`、動作為 `VERIFY`。尚無校準時，long_narrow 的 p6 會標示 `<PROCESS>`；取得校準後可執行 `p3ila::dryrun long_narrow /完整路徑/CALIBRATION.json` 看確定值。dryrun 只讀取。若報錯，保留 log 並停在該處。操作者確認後，再於同一個 Tcl 執行：
+
+```tcl
 p3ila::rehearse
 ```
 

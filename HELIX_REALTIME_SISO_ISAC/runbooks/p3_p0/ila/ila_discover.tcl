@@ -12,7 +12,7 @@ namespace eval p3ila {
 proc p3ila::host_command {args} {
     variable project
     variable python
-    return [list $python -B [file join $project scripts p3-session-ila] {*}$args]
+    return [list /usr/bin/env -u PYTHONHOME -u PYTHONPATH $python -B [file join $project scripts p3-session-ila] {*}$args]
 }
 
 proc p3ila::host {args} {exec {*}[host_command {*}$args]}
