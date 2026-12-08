@@ -1,0 +1,37 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/admission/xsim_script.tcl
+# xsim {admission} -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. admission_edge_tb.records.events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /admission_edge_tb/records/events/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_70  Scope: admission_edge_tb.records.events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+STAMP n=2 scenario=0 stretch=1 ordinal=1 seq=1 tick=83374
+STAMP n=2 scenario=0 stretch=1 ordinal=2 seq=2 tick=207150
+ADMISSION n=2 scenario=0 anchor=83271 stretch=1 width=247553 opens=2 fifo=2 lost=0
+STAMP n=2 scenario=1 stretch=0 ordinal=1 seq=3 tick=247711
+STAMP n=2 scenario=1 stretch=0 ordinal=2 seq=4 tick=371487
+ADMISSION n=2 scenario=1 anchor=0 stretch=0 width=247552 opens=2 fifo=2 lost=0
+STAMP n=2 scenario=1 stretch=1 ordinal=1 seq=5 tick=495319
+STAMP n=2 scenario=1 stretch=1 ordinal=2 seq=6 tick=619095
+STAMP n=2 scenario=1 stretch=1 ordinal=3 seq=7 tick=742871
+ADMISSION n=2 scenario=1 anchor=0 stretch=1 width=247553 opens=3 fifo=3 lost=0
+STAMP n=16 scenario=2 stretch=1 ordinal=1 seq=8 tick=742931
+STAMP n=16 scenario=2 stretch=1 ordinal=16 seq=23 tick=2599571
+STAMP n=16 scenario=2 stretch=1 ordinal=17 seq=24 tick=2723347
+ADMISSION n=16 scenario=2 anchor=0 stretch=1 width=1980417 opens=17 fifo=17 lost=0
+STAMP n=64 scenario=2 stretch=1 ordinal=1 seq=25 tick=2723457
+STAMP n=64 scenario=2 stretch=1 ordinal=64 seq=88 tick=10521345
+STAMP n=64 scenario=2 stretch=1 ordinal=65 seq=89 tick=10645121
+ADMISSION n=64 scenario=2 anchor=0 stretch=1 width=7921665 opens=65 fifo=65 lost=0
+ADMISSION_EXPERIMENT_END
+$finish called at time : 43316553741 ps : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/admission_edge_tb.sv" Line 114
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:34 . Memory (MB): peak = 1247.172 ; gain = 0.000 ; free physical = 3524 ; free virtual = 26862
+## quit
+INFO: xsimkernel Simulation Memory Usage: 100264 KB (Peak: 161440 KB), Simulation CPU Usage: 16750 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 04:54:05 2026...

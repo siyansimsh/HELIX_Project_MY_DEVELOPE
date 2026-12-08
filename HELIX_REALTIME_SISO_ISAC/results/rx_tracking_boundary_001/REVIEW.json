@@ -1,0 +1,215 @@
+{
+  "decision": "STOP_BEFORE_TRACKING_RTL",
+  "stage": "finite burst boundary",
+  "approval": {
+    "scope": "P3PDUA_RX_TRACKING_A_OFFLINE",
+    "t0_observed_taipei": "2026-12-09T02:18:43+08:00",
+    "stop_at_taipei": "2026-12-13T02:18:43+08:00",
+    "design_sha256": "03adee78a2e96603e790ff30b22bee294775f1272a5112c86fd47bef1548454c",
+    "baseline_routed_sha256": "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb",
+    "first_gate": "Prove last real window stays complete and the next quiet slot cannot open before changing tracking RTL.",
+    "future_board_acceptance": {
+      "on_min_consecutive_sense_bursts_in_one_run": 300,
+      "on_max_degraded": 0,
+      "intra_burst_interval_ticks": 123776,
+      "off_300_optional": true,
+      "historical_off": {
+        "date": "2026-12-08",
+        "sense": 226,
+        "degraded": 6,
+        "missing_iq": 20
+      },
+      "inter_burst_range_origin": "report_only"
+    }
+  },
+  "scope": "offline; no board or RF",
+  "unconditional_max_n": "counterexample at the aligned detector-event interface",
+  "physically_observed_extra_stamp": null,
+  "edge_sources": {
+    "candidate": "test stimulus",
+    "gate": "XPM simulation",
+    "decision": "K=2 plan scoreboard",
+    "output": "real baseline timestamp logic and FIFO including readout"
+  },
+  "fifo_rows": [
+    {
+      "n": 2,
+      "scenario": 0,
+      "anchor": 83271,
+      "stretch": 1,
+      "width": 247553,
+      "opens": 2,
+      "fifo": 2,
+      "lost": 0
+    },
+    {
+      "n": 2,
+      "scenario": 1,
+      "anchor": 0,
+      "stretch": 0,
+      "width": 247552,
+      "opens": 2,
+      "fifo": 2,
+      "lost": 0
+    },
+    {
+      "n": 2,
+      "scenario": 1,
+      "anchor": 0,
+      "stretch": 1,
+      "width": 247553,
+      "opens": 3,
+      "fifo": 3,
+      "lost": 0
+    },
+    {
+      "n": 16,
+      "scenario": 2,
+      "anchor": 0,
+      "stretch": 1,
+      "width": 1980417,
+      "opens": 17,
+      "fifo": 17,
+      "lost": 0
+    },
+    {
+      "n": 64,
+      "scenario": 2,
+      "anchor": 0,
+      "stretch": 1,
+      "width": 7921665,
+      "opens": 65,
+      "fifo": 65,
+      "lost": 0
+    }
+  ],
+  "xpm_width_cases": 40,
+  "first_hop_constraints": {
+    "path": "/home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_cdc/tcl/xpm_cdc_single.tcl",
+    "sha256": "a3e8dd1e1e8523e504f4191d54533f0a48df5bac474b2a2b1cb0e4f0f2f7335a"
+  },
+  "n1_detector_loop": {
+    "first_tx_valid": 21630,
+    "first_tx_invalid": 145406,
+    "marker": 104901,
+    "next_quiet": 228677,
+    "last_grid_beat": 231264,
+    "minimum_margins": {
+      "head": 83234,
+      "tail": 40474,
+      "quiet": 83234
+    },
+    "packet_miter": {
+      "matched_iq_words": 15472,
+      "matched_after_fall": 10408,
+      "quiet_requests": 1
+    }
+  },
+  "min_spacing_count_formula": "For a non-empty [0,W), first admitted at a, subsequent centers at least T apart: 1+floor((W-1-a)/T). For W=N*T+delta, a>=max(delta,0) is sufficient to cap the count.",
+  "conditional_aperture_d_ticks": [
+    37,
+    123745
+  ],
+  "conditional_archives": {
+    "SENSE": {
+      "bursts": 226,
+      "stamps": 3616,
+      "historically_missing_iq": 20,
+      "normalized_replays": 1808,
+      "max_first_center_upper_ticks": 121384,
+      "observed_last_residual_ticks": [
+        -32,
+        0,
+        32
+      ],
+      "min_last_aperture_margin_ticks": 2361
+    },
+    "COMM": {
+      "bursts": 225,
+      "stamps": 450,
+      "historically_missing_iq": 0,
+      "normalized_replays": 1800,
+      "max_first_center_upper_ticks": 122772,
+      "observed_last_residual_ticks": [
+        0
+      ],
+      "min_last_aperture_margin_ticks": 973
+    }
+  },
+  "reference_cadence_only": {
+    "16": {
+      "path": "results/p3pduA_agc_fix_001/RX_normal16.json",
+      "sha256": "2590886a7ff50ed52bbe5924956ce02f989d4ccf94cfdf2132760f7b0773ce42",
+      "original_first_marker": 116037,
+      "intervals": 15,
+      "interval_ticks": 123776
+    },
+    "64": {
+      "path": "results/p3pduA_agc_fix_001/RX_normal64.json",
+      "sha256": "6072e7930781dd60499735d0c1da5675137d978a9026797055bea8638185c729",
+      "original_first_marker": 116037,
+      "intervals": 63,
+      "interval_ticks": 123776
+    }
+  },
+  "stopped_jobs": {
+    "rx2_allbus": {
+      "sha256": "1a9d05fbb31455f9462931d803671fa4fda52b096b9adacc166ea164be358473",
+      "persisted_events": {
+        "PSS": 2,
+        "MARKER": 2,
+        "PACKET_LAST": 1,
+        "GRID_LAST": 1
+      }
+    },
+    "rx16_allbus": {
+      "sha256": "385918ead14939eec44fff3590fe3c77bd8fcbc5b42b9100b9f21b7deff87fed",
+      "persisted_events": {
+        "PSS": 2,
+        "MARKER": 2,
+        "PACKET_LAST": 1,
+        "GRID_LAST": 1
+      }
+    },
+    "rx64_allbus": {
+      "sha256": "9539b6a5b9021f191d40d313c184db7c8cf2d25961abaef81ad79967da7dc222",
+      "persisted_events": {
+        "PSS": 7,
+        "MARKER": 7,
+        "PACKET_LAST": 6,
+        "GRID_LAST": 6
+      }
+    },
+    "tx16_allbus": {
+      "sha256": "d121dcc386b14a5e6755a47d824a6b68c03280fb4873beb4b0109b20cd34fe75",
+      "persisted_events": null
+    },
+    "tx64_allbus": {
+      "sha256": "9e359cf7376df264cc75ede3595e80ef51726ee7f4cbf4ed4f37f48146a25389",
+      "persisted_events": null
+    },
+    "tx_comm2_allbus": {
+      "sha256": "87d492d17a7889fd47ca0a9425af76a74ddfc1a2fc01e2adb7ff77e29d54957d",
+      "persisted_events": null
+    }
+  },
+  "not_started": [
+    "candidate RTL",
+    "candidate unit/full XSim",
+    "OOC",
+    "implementation",
+    "image",
+    "physical acceptance"
+  ],
+  "input_sha256": {
+    "results/rx_tracking_design_001/PLAN.md": "03adee78a2e96603e790ff30b22bee294775f1272a5112c86fd47bef1548454c",
+    "results/rx_tracking_boundary_001/APPROVAL.json": "4f1719b9618dc30ce3a9e51b2188e56c143db8185ced91592330f70377b99d3c",
+    "results/rx_tracking_boundary_001/admission_edges_003/RECEIPT.json": "83cacad1d62ecc51688f9f97b38ee9232171a145506fb2bc1ff2dd97815f5287",
+    "results/rx_tracking_boundary_001/cdc_bursts/RECEIPT.json": "df994eeebbd9218e5d33e38d1d85c6f8eadefe057f0e7e021236e93008c6dc54",
+    "results/rx_tracking_boundary_001/rx1_recorded/CAPTURE.json": "ad818c18eab35ea8a9dd2cccc8b65b688eac7d8b03e46a6e495cff6ee99a6d2e",
+    "results/rx_tracking_boundary_001/ARCHIVED_REPLAY.json": "8929c53bbe48c2e87ed266e5c1cad3178aa5382f34304f86891a27ea3078aff6",
+    "results/rx_tracking_boundary_001/FIELD_REFERENCE.json": "889915bee2f13122c0ea6212b884f6ca17971bc2c5e0eb7f5f83976422eaabf8",
+    "results/rx_tracking_boundary_001/PARENT.tsv": "00b03004c73c6850bb59701c6f976178cedbfd4949ab1e93be6e5a2e8813bbe8",
+    "results/rx_tracking_boundary_001/SOURCE_EQUIVALENCE.tsv": "b12b054eac5cc76aff845c218cc5d1aeb60c7bf19975d47e4f160532b259e852"
+  }
+}

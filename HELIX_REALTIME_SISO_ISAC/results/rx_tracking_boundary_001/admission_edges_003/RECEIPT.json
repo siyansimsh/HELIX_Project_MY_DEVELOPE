@@ -1,0 +1,71 @@
+{
+  "scope": "OFFLINE_INTERFACE_COUNTEREXAMPLE",
+  "result": "COUNTEREXAMPLE_FOR_UNCONDITIONAL_MAX_N",
+  "candidate_source": "aligned C stimuli, no claim of a measured RF detector event at the first gate sample",
+  "clock_excursion": "zero-delay digital XPM model, 2 ps relative sampling phase change for stretch=1",
+  "reference": "approved timing rule at K=2, no production tracking RTL",
+  "fifo": "baseline p1_rx_records including actual 256x96 XPM FIFO; all entries checked by POP",
+  "scenarios": {
+    "0": "within measured aperture",
+    "1": "one boundary C plus ordinary later candidates",
+    "2": "first C at gate opening and C confirmations for all N TX slots"
+  },
+  "sources": {
+    "src/rtl/p3plus/stamp_from_trigger.sv": "c49439ad652f9e9caf665aeac200af4e8a209310508e8b9abde499dd7188ca30",
+    "src/rtl/p3plus/telemetry.sv": "1870f6e7a95c02c3eb0400519102d2aad9215cd4de344f039ecd989bc1e77feb",
+    "tests/rtl/rx_tracking/admission_edge_tb.sv": "9dc103c264cc9070530cfb7ad5b9c7547c986f9f8503a01a0cb278736f3b9b57"
+  },
+  "log_sha256": "a33c4e85ec358d0a12ef018b49592ced814f0fe8eb5fa36902551aa101279a8b",
+  "rows": [
+    {
+      "n": 2,
+      "scenario": 0,
+      "anchor": 83271,
+      "stretch": 1,
+      "width": 247553,
+      "opens": 2,
+      "fifo": 2,
+      "lost": 0
+    },
+    {
+      "n": 2,
+      "scenario": 1,
+      "anchor": 0,
+      "stretch": 0,
+      "width": 247552,
+      "opens": 2,
+      "fifo": 2,
+      "lost": 0
+    },
+    {
+      "n": 2,
+      "scenario": 1,
+      "anchor": 0,
+      "stretch": 1,
+      "width": 247553,
+      "opens": 3,
+      "fifo": 3,
+      "lost": 0
+    },
+    {
+      "n": 16,
+      "scenario": 2,
+      "anchor": 0,
+      "stretch": 1,
+      "width": 1980417,
+      "opens": 17,
+      "fifo": 17,
+      "lost": 0
+    },
+    {
+      "n": 64,
+      "scenario": 2,
+      "anchor": 0,
+      "stretch": 1,
+      "width": 7921665,
+      "opens": 65,
+      "fifo": 65,
+      "lost": 0
+    }
+  ]
+}

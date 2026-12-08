@@ -48,6 +48,9 @@ reg [31:0] copies=0;
  end endtask
 integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
  integer qualify_n=0, iq_file=0;
+ integer idle_cycles=512, idle_file=0;
+ reg old_bus_valid, old_reset;
+ reg [63:0] old_idle_data;
  bit qualify, long_test, iq_difference=0, cp_difference=0, gap=0;
  integer last_cp_end=0;
  reg [63:0] previous_cp[0:15471];
@@ -58,6 +61,13 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
  endtask
  always @(posedge clk) begin
    cycle=cycle+1;
+   if(idle_file!=0) begin
+     if(cycle==1 || resetn!==old_reset || dac_valid!==old_bus_valid ||
+        (dac_valid!==1'b1 && dac_data!==old_idle_data)) begin
+       $fdisplay(idle_file,"%0d %b %b %016h",cycle,resetn,dac_valid,dac_data);
+     end
+     old_reset=resetn;old_bus_valid=dac_valid;old_idle_data=dac_data;
+   end
    if(!resetn) begin
      sent=0;taken=0;cp=0;dac=0;commit_count=0;release_count=0;first_dac=-1;last_dac=-1;nonzero=0;steady_checks=0;
    end else begin
@@ -135,7 +145,7 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
      f=n?n:1;
      if(long_test) begin
        wait(cycle>=first_dac+f*123776+20000 && first_dac>=0);
-     end else wait(dac>=f*123776);repeat(512) @(negedge clk);
+     end else wait(dac>=f*123776);repeat(idle_cycles) @(negedge clk);
      reg_read(12,status);reg_read(20,done_axi);
      if(long_test) begin
        $display("LONG_END grid=%0d releases=%0d cp=%0d dac=%0d first=%0d last=%0d status=%08h done32=%0d",taken,release_count,cp,dac,first_dac,last_dac,status,done_axi);
@@ -151,11 +161,19 @@ integer cycle=0, sent=0, taken=0, cp=0, dac=0, commit_count=0,release_count=0;
    $readmemh("grid.hex",ref_grid);
    long_test=$test$plusargs("REPLAY64");
    qualify=$value$plusargs("QUALIFY=%d",qualify_n);
+   if($value$plusargs("CAPTURE_IDLE=%d",idle_cycles)) begin
+     idle_file=$fopen("idle_bus.rle","w");
+     check(idle_file!=0 && idle_cycles>=512,"idle capture setup");
+   end
    if(qualify) begin
      iq_file=$fopen("dac.hex","w"); check(iq_file!=0,"open DAC capture");
      run_burst(qualify_n); $fclose(iq_file);
    end else if(long_test) run_burst(64);
    else begin run_burst(0);run_burst(3);end
+   if(idle_file!=0) begin
+     $fdisplay(idle_file,"END %0d",cycle);
+     $fclose(idle_file);
+   end
    if(long_test) $display("LONG_TRACE_COMPLETE"); else $display("P1_TX_PASS");$finish;
  end
 endmodule

@@ -18,7 +18,7 @@ OFDM=R/'HELIX_OFDM_LIVE_INPUT_REPLAY_001/replay_driver_smoke_001'
 SLOT=123776
 
 
-def compile_sim(wd):
+def compile_sim(wd, bench=TEST/'rx_tb.sv', top='rx_tb'):
     files=[]
     for p in (MODEL,OFDM):
         project=next(p.glob('project/*.sim/sim_1/behav/xsim'))
@@ -42,11 +42,11 @@ def compile_sim(wd):
     ver=[MODEL/'ip_generated/PACKET_SYNC_MEM/sim/PACKET_SYNC_MEM.v',
          *[OFDM/f'ip_generated/{s}/sim/{s}.v' for s in ('FFT_SHIFT_FIFO','FIFO_SYM_OFFSET')],
          SRC/'agc.v',SRC/'agc_S00_AXI.v',old_alias,CANDIDATE,HISTORY/'agc_tb.sv',
-         TEST/'rx_tb.sv',TOOLS.parent/'data/verilog/src/glbl.v']
+         bench,TOOLS.parent/'data/verilog/src/glbl.v']
     sim(wd,'xvlog','--sv',*ver)
     libs=('div_gen_v5_1_19','xbip_utils_v3_0_10','axi_utils_v2_0_6','fir_compiler_v7_2_18',
           'blk_mem_gen_v8_4_5','fifo_generator_v13_2_7','unisims_ver','unimacro_ver','secureip','xpm')
-    sim(wd,'xelab','work.rx_tb','work.glbl','--mt','off','--relax',
+    sim(wd,'xelab','work.'+top,'work.glbl','--mt','off','--relax',
         *[arg for lib in libs for arg in ('-L',lib)],'-s','rx')
     assert 'remains a black box' not in (wd/'xelab.stdout').read_text()
     return {str(x):sha(x) for x in [*files,*ver,DIV,OLD]}

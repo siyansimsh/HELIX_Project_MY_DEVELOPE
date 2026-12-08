@@ -1,0 +1,8 @@
+pin	direction	local_net	clocks	leaf_drivers
+design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/m00_axis_tvalid	OUT			
+design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/aclk	IN	design_1_i/s_axis_aclk1_1	clk_out1_design_1_clk_wiz_0_0	design_1_i/MTS_Block/clk_wiz_0/inst/clkout1_buf/O
+design_1_i/rx_blocks/SSB_TOP_v3_0/s00_axis_aclk	IN	design_1_i/MTS_Block_adc_clk	clk_out2_design_1_clk_wiz_0_0	design_1_i/MTS_Block/clk_wiz_0/inst/clkout2_buf/O
+design_1_i/rx_blocks/SSB_TOP_v3_0/s00_axis_aresetn	IN	design_1_i/S02_AXIS_ARESETN_1		design_1_i/rx_blocks/soft_reset/util_vector_logic_0/Res[0]_INST_0/O
+design_1_i/rx_blocks/SSB_TOP_v3_0/epoch_resetn	IN	design_1_i/adc_domain_aresetn		design_1_i/reset_block/rst_ps8_0_96M3/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/Q
+design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/s00_axis_aclk	IN	design_1_i/MTS_Block_adc_clk	clk_out2_design_1_clk_wiz_0_0	design_1_i/MTS_Block/clk_wiz_0/inst/clkout2_buf/O
+u_ila_ofdm_input/probe5	IN	u_ila_ofdm_input_rx_blocks/enable_recv/sync_0_dest_out		design_1_i/rx_blocks/enable_recv/sync_0/inst/xpm_cdc_single_inst/syncstages_ff_reg[3]/Q

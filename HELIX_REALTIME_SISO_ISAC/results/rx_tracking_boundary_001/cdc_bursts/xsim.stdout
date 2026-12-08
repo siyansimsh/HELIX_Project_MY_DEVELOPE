@@ -1,0 +1,57 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/cdc/xsim_script.tcl
+# xsim {cdc} -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+WINDOW n=1 phase=9 dest_edges=123775
+WINDOW n=1 phase=1 dest_edges=123776
+WINDOW n=1 phase=2 dest_edges=123776
+WINDOW n=1 phase=3 dest_edges=123776
+WINDOW n=1 phase=4 dest_edges=123776
+WINDOW n=1 phase=5 dest_edges=123776
+WINDOW n=1 phase=6 dest_edges=123776
+WINDOW n=1 phase=7 dest_edges=123776
+WINDOW n=1 phase=8 dest_edges=123777
+WINDOW n=1 phase=0 dest_edges=123776
+WINDOW n=2 phase=9 dest_edges=247551
+WINDOW n=2 phase=1 dest_edges=247552
+WINDOW n=2 phase=2 dest_edges=247552
+WINDOW n=2 phase=3 dest_edges=247552
+WINDOW n=2 phase=4 dest_edges=247552
+WINDOW n=2 phase=5 dest_edges=247552
+WINDOW n=2 phase=6 dest_edges=247552
+WINDOW n=2 phase=7 dest_edges=247552
+WINDOW n=2 phase=8 dest_edges=247553
+WINDOW n=2 phase=0 dest_edges=247552
+WINDOW n=16 phase=9 dest_edges=1980415
+WINDOW n=16 phase=1 dest_edges=1980416
+WINDOW n=16 phase=2 dest_edges=1980416
+WINDOW n=16 phase=3 dest_edges=1980416
+WINDOW n=16 phase=4 dest_edges=1980416
+WINDOW n=16 phase=5 dest_edges=1980416
+WINDOW n=16 phase=6 dest_edges=1980416
+WINDOW n=16 phase=7 dest_edges=1980416
+WINDOW n=16 phase=8 dest_edges=1980417
+WINDOW n=16 phase=0 dest_edges=1980416
+WINDOW n=64 phase=9 dest_edges=7921663
+WINDOW n=64 phase=1 dest_edges=7921664
+WINDOW n=64 phase=2 dest_edges=7921664
+WINDOW n=64 phase=3 dest_edges=7921664
+WINDOW n=64 phase=4 dest_edges=7921664
+WINDOW n=64 phase=5 dest_edges=7921664
+WINDOW n=64 phase=6 dest_edges=7921664
+WINDOW n=64 phase=7 dest_edges=7921664
+WINDOW n=64 phase=8 dest_edges=7921665
+WINDOW n=64 phase=0 dest_edges=7921664
+BURST_CDC_PASS
+$finish called at time : 41803015949 ps : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/burst_cdc_tb.sv" Line 62
+run: Time (s): cpu = 00:00:00.02 ; elapsed = 00:02:45 . Memory (MB): peak = 1247.168 ; gain = 0.000 ; free physical = 4472 ; free virtual = 27784
+## quit
+INFO: xsimkernel Simulation Memory Usage: 100104 KB (Peak: 161280 KB), Simulation CPU Usage: 82300 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 04:43:24 2026...
