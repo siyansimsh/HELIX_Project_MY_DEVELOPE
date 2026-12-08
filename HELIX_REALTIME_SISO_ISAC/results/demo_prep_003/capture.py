@@ -30,6 +30,26 @@ class Radio(v23.Radio):
         except BaseException:
             self.log.close();raise
 
+    def prepare_job(self, index, role, wave, **binding):
+        return dict(schema='P3_TDM_JOB_V2', index=index, role=role, config_sha256=self.sha,
+                    waveform=wave, **binding)
+
+    def submit(self, job):
+        index = job['index']
+        if index != self.index+1:raise ValueError('unexpected native job ordinal')
+        atomic_json(self.root/f'JOB_{index}.json', job)
+        name = 'CAPTURE.ready.json' if job['role']=='COMM' else 'BURST.json'
+        return self.root/'p3_run'/f'Burst_{index}'/name
+
+    def poll_receipt(self, path):
+        if not path.is_file():
+            if self.proc.poll() is None:
+                return False
+            # Recheck after process exit and propagate the original native error.
+            v23.v2.Radio.wait_for(self, path)
+        self.index += 1
+        return True
+
 
 class RollingProducts(GroupProducts):
     def publish(self,receipt,txn=None):

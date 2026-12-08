@@ -18,6 +18,8 @@ from capture import Radio,RollingProducts,InjectionBoard
 from comm_group import sync_path
 from encoder import Encoder
 from lease import Lease,request_stop,now,NS
+from role_budget import RoleBudget
+from tools.helix_isac_demo.framing import DEFAULT_PAYLOAD_CAPACITY, HEADER_SIZE
 from storage import Retention,DiskLimit
 from viewer import serve
 from camera_web import install_ready_endpoint
@@ -27,9 +29,10 @@ from audit import stats
 
 
 class Camera(CameraGate):
-    def __init__(self,camera,storage,root):
+    def __init__(self,camera,storage,root,budget):
         super().__init__(camera)
         self.store,self.root=storage,root
+        self.budget=budget
         self.phone_source=None
         self.camera.max_frames=2**32-1
         self.camera.max_bytes=2**63-1
@@ -44,7 +47,14 @@ class Camera(CameraGate):
             dropped=self.camera.dropped
             from_phone=self.phone_source is not None and identity['source_id']==self.phone_source
             if old and self.phone_source and (from_phone or old['source_id']==self.phone_source):
-                raise OverflowError('waiting for encoder to take the queued frame')
+                raise OverflowError('CAMERA_QUEUE_FULL')
+            if self.ready.is_set() and identity['source_id']!='tdm-file-preview':
+                capacity=DEFAULT_PAYLOAD_CAPACITY-HEADER_SIZE
+                count=(len(jpeg)+capacity-1)//capacity
+                protected=self.budget.encoding_tbs+self.queued_tbs()
+                if old:protected-=len(old['transport_blocks'])
+                why=self.budget.reason(self.budget.read(),'COMM',count,protected)
+                if why:raise OverflowError(why)
             if from_phone:
                 with self.lock:
                     if (not self.ready.is_set() or now()>=self.deadline or
@@ -58,7 +68,23 @@ class Camera(CameraGate):
             return result
 
     def take_pending(self):
-        with self.store.lock:return self.camera.take_pending()
+        with self.store.lock:
+            if not self.camera.pending:return None
+            count=len(self.camera.pending[0]['transport_blocks'])
+            if self.budget.reason(self.budget.read(),'COMM',count,self.budget.encoding_tbs):
+                return None
+            frame=self.camera.take_pending()
+            self.budget.encoding_tbs+=count
+            return frame
+
+    def queued_tbs(self):
+        return sum(len(f['transport_blocks']) for f in self.camera.pending)
+
+    def upload_reason(self):
+        with self.store.lock:
+            reason=self.budget.reason(self.budget.read(),'COMM',1,self.budget.encoding_tbs+self.queued_tbs())
+            if not reason and len(self.camera.pending)==self.camera.pending.maxlen:return 'CAMERA_QUEUE_FULL'
+            return reason
 
 
 class FixtureStream:
@@ -178,7 +204,8 @@ def run(a):
             service=v23.DashboardService(root/'ingress',mode=v23.P3_SESSION,session_id=cfg['run_id'])
             stack.callback(service.close)
             service.pipeline.camera.connect_p3(cfg['mode'])
-            gate=Camera(service.pipeline.camera,store,root)
+            budget=RoleBudget(root,cfg['limits'])
+            gate=Camera(service.pipeline.camera,store,root,budget)
             service.pipeline.camera=gate;install_ready_endpoint(service,gate);service.start()
             print(f"Dashboard http://127.0.0.1:{http.server_port}  相機 {service.origin}",flush=True)
             phone=None
@@ -228,45 +255,113 @@ def run(a):
                     # flush. The future releases the RF job only after every inode is synced.
                     with timing.batch('encoder','taken','encode_times'):
                         return v23.encode(gate,enc,None,cycle-1,root,timing,cfg['run_id'])
+            prepared=None
+            next_sense=None
+            def start_encoder(cycle, burst):
+                nonlocal prepared
+                with store.lock:
+                    if prepared is not None or not gate.camera.pending:
+                        return
+                    count=len(gate.camera.pending[0]['transport_blocks'])
+                    if budget.reason(budget.read(),'COMM',count,budget.encoding_tbs):
+                        return
+                    store.admit()
+                    prepared=camera_pool.submit(prepare_camera,cycle,burst)
+
+            def capture(role,wave,cycle,job=None,txn=None):
+                nonlocal next_sense
+                store.admit()
+                binding=dict(encoded=descriptor(job),chunk=txn['chunk_index']) if job else {}
+                timing.burst=radio.index+1
+                with timing.phase(role+'.native_handoff'):
+                    with store.lock:
+                        state=budget.read()
+                        protected=gate.queued_tbs()+budget.encoding_tbs if role=='SENSE' else 0
+                        reason=budget.reason(state,role,protected_tbs=protected)
+                        if reason:
+                            budget.note('dispatch_'+role,reason,state)
+                            return None
+                        if role=='SENSE' and next_sense and next_sense['index']==radio.index+1:
+                            request=next_sense
+                        else:
+                            request=radio.prepare_job(radio.index+1,role,wave,**binding)
+                        next_sense=None
+                        path=radio.submit(request)
+                        budget.issued[role]+=1
+                        if role=='COMM':budget.encoding_tbs-=1
+                    # Native admits one ordinal at a time. Keep the camera worker
+                    # available and observe STOP/deadline while that ordinal is open.
+                    while not radio.poll_receipt(path):
+                        state=budget.read()
+                        why=budget.native_wait(state,radio.index+1,role)
+                        if why:
+                            budget.note('native_wait_'+role,why,state,radio.index+1)
+                        if stopping():
+                            gate.ready.clear()
+                            budget.note('stop_pending_'+role,'SESSION_STOPPED',state,radio.index+1)
+                        elif not state['ended'] and now()<state['deadline']:
+                            # SENSE has one immutable waveform. Prepare its next ordinal in
+                            # memory, keeping dispatch behind the outstanding COMM/CRC result.
+                            if role=='COMM' and next_sense is None:
+                                with store.lock:
+                                    held=gate.queued_tbs()+budget.encoding_tbs
+                                    sense_blocked=budget.reason(state,'SENSE',protected_tbs=held)
+                                    if not sense_blocked:
+                                        next_sense=radio.prepare_job(radio.index+2,'SENSE',cfg['waveform'])
+                                    if why:budget.note('next_SENSE',sense_blocked or 'PREPARED',state,radio.index+2)
+                            start_encoder(cycle+(role=='COMM'),radio.index+2)
+                        time.sleep(.01)
+                store.barrier()
+                products.publish(path,txn)
+                event=load(root/'LATEST.json')
+                retain(store,path,event,job)
+                return event
+
             i=0
             try:
                 while not stopping() and radio.proc.poll() is None:
-                    i+=1;timing.cycle=i
+                    with store.lock:
+                        state=budget.read()
+                        sense_reason=budget.reason(state,'SENSE',protected_tbs=budget.encoding_tbs+gate.queued_tbs())
+                        if sense_reason:budget.note('SENSE',sense_reason,state)
+                        comm_reason=budget.reason(state,'COMM')
+                        if comm_reason:budget.note('COMM',comm_reason,state)
+                        camera_pending=bool(gate.camera.pending)
+                    if sense_reason and prepared is None and (comm_reason or not camera_pending):
+                        time.sleep(.025)
+                        continue
+                    i+=1
+                    timing.cycle=i
                     with timing.phase('cycle'):
-                        def capture(role,wave,job=None,txn=None):
-                            store.admit()
-                            timing.burst=radio.index+1
-                            binding=dict(encoded=descriptor(job),chunk=txn['chunk_index']) if job else {}
-                            with timing.phase(role+'.native_handoff'):
-                                child=radio.capture(role,wave,**binding)
-                            # This is the first point that may reuse a decoder cache path or
-                            # replace the displayed product. The previous journal must be sealed.
-                            store.barrier()
-                            products.publish(child,txn)
-                            event=load(root/'LATEST.json')
-                            retain(store,child,event,job)
-                            return event
-                        prepared=None
-                        if gate.status()['pending']:
-                            store.admit()
-                            prepared=camera_pool.submit(prepare_camera,i,radio.index+2)
-                        capture('SENSE',cfg['waveform'])
+                        start_encoder(i,radio.index+(1 if sense_reason else 2))
+                        sensed=None
+                        if not sense_reason:
+                            sensed=capture('SENSE',cfg['waveform'],i)
                         if stopping() or radio.proc.poll() is not None:break
+                        start_encoder(i,radio.index+1)
+                        if prepared is None:
+                            if sensed:
+                                products.event(dict(role='CAMERA',name=f'CAM_{i:04d}',state=comm_reason or 'NO_INPUT_HOLD'),now())
+                            continue
                         with timing.phase('encoder.join'):
-                            encoded=prepared.result() if prepared else prepare_camera(i,radio.index+1)
+                            encoded=prepared.result()
+                            prepared=None
                         if isinstance(encoded,str):
                             products.event(dict(role='CAMERA',name=f'CAM_{i:04d}',state=encoded),now())
                             if enc.rejected:
                                 skipped=load(enc.rejected)
+                                with store.lock:budget.encoding_tbs-=len(skipped['transport_blocks'])
                                 store.retire('encoder_hold_'+str(skipped['frame_id']),[
                                     Path(pin['path']) for pin in [skipped['jpeg'],*skipped['transport_blocks']]])
                                 enc.rejected=None
                             continue
                         job,txns=encoded
-                        for txn in txns:
+                        for offset,txn in enumerate(txns):
                             if stopping():break
-                            event=capture('COMM',txn['tx_waveform'],job,txn)
-                            if event['state']=='DEGRADED':break
+                            event=capture('COMM',txn['tx_waveform'],i,job,txn)
+                            if event is None or event['state']=='DEGRADED':
+                                with store.lock:budget.encoding_tbs-=len(txns)-offset-int(event is not None)
+                                break
             except v23.NativeEnded:pass
             except DiskLimit:
                 request_stop(root,'DISK_LIMIT')

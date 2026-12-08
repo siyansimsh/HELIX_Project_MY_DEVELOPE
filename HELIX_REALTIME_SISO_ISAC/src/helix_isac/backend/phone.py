@@ -16,6 +16,8 @@ from .server import BoundedHTTPServer
 from ..storage import PROJECT, atomic_bytes, atomic_json, load
 
 MAX_JPEG = 2544
+CAPACITY_ERRORS = {'COMM_QUOTA_EXHAUSTED', 'COMM_CAPACITY_COMMITTED', 'GRID_QUOTA_UNAVAILABLE',
+                   'CAMERA_QUEUE_FULL', 'SESSION_STOPPED', 'SESSION_DEADLINE'}
 HEADERS = ('Content-Type', 'X-Camera-Source', 'X-Frame-Id', 'X-Camera-Unix-Ns',
            'X-Camera-Performance-Ms')
 STATIC = {'/': ('index.html','text/html; charset=utf-8'), '/phone.js': ('phone.js','text/javascript'),
@@ -69,14 +71,16 @@ class PhoneCamera:
         self.thread.join()
 
     def phase(self):
-        if any((self.root/p).is_file() for p in ('STOP_REQUEST.json','END.json','TDM_RECEIPT.json',
-                                                   'p3_run/P3_SESSION_RECEIPT.json')):
-            return 'ENDED'
+        if (self.root/'STOP_REQUEST.json').is_file():return 'SESSION_STOPPED'
         with self.gate.lock:
+            deadline=getattr(self.gate,'deadline',None)
+            if deadline is not None and time.monotonic_ns()>=deadline:return 'SESSION_DEADLINE'
+            if any((self.root/p).is_file() for p in ('END.json','TDM_RECEIPT.json','p3_run/P3_SESSION_RECEIPT.json')):
+                return 'SESSION_STOPPED'
             if self.gate.ready.is_set():
                 self.ever_ready = True
-                return 'READY' if time.monotonic_ns() < self.gate.deadline else 'ENDED'
-        return 'ENDED' if self.ever_ready else 'WAITING'
+                return 'READY'
+        return 'SESSION_STOPPED' if self.ever_ready else 'WAITING'
 
     def taken(self):
         if self.last is None:
@@ -109,6 +113,8 @@ class PhoneCamera:
             resp = conn.getresponse()
             body = json.load(resp)
             if resp.status != 200:
+                if body.get('error') in CAPACITY_ERRORS:
+                    return 409, dict(error=body['error'])
                 return resp.status, dict(error='V3 camera ingress rejected the frame')
             digest = hashlib.sha256(data).hexdigest()
             frame_id = int(headers['X-Frame-Id'])
@@ -156,11 +162,14 @@ class PhoneCamera:
                     return self.reply(404,dict(error='route'))
                 with owner.lock:
                     phase = owner.phase()
-                    if phase=='ENDED':return self.reply(410,dict(error='session ended'))
+                    if phase in ('SESSION_STOPPED','SESSION_DEADLINE'):return self.reply(410,dict(error=phase))
                     if not self.authorized():return self.reply(401,dict(error='pairing required'))
                     try:taken = owner.taken()
                     except (OSError,ValueError):return self.reply(409,dict(error='encoder take mismatch'))
-                    self.reply(200,dict(ready=phase=='READY',last=owner.last,taken=taken,source=owner.source))
+                    reason=owner.gate.upload_reason() if phase=='READY' else 'WAITING_FOR_READY'
+                    if reason is None and owner.last and taken is None:reason='WAIT_TAKEN'
+                    self.reply(200,dict(ready=phase=='READY',can_upload=reason is None,reason=reason,
+                                        last=owner.last,taken=taken,source=owner.source))
 
             def read_body(self, limit):
                 n=int(self.headers.get('Content-Length','-1'))
@@ -178,7 +187,7 @@ class PhoneCamera:
                 try:
                     with owner.lock:
                         phase=owner.phase()
-                        if phase=='ENDED':return self.reply(410,dict(error='session ended'))
+                        if phase in ('SESSION_STOPPED','SESSION_DEADLINE'):return self.reply(410,dict(error=phase))
                         if self.path=='/api/pair':
                             if self.headers.get('Content-Type')!='application/json':raise ValueError()
                             payload=json.loads(self.read_body(256))
@@ -192,6 +201,8 @@ class PhoneCamera:
                             return self.reply(200,dict(token=owner.token,source=owner.source))
                         if not self.authorized():return self.reply(401,dict(error='pairing required'))
                         if phase!='READY':return self.reply(409,dict(error='WAITING_FOR_READY'))
+                        reason=owner.gate.upload_reason()
+                        if reason:return self.reply(409,dict(error=reason))
                         if owner.last and owner.taken() is None:
                             return self.reply(409,dict(error='WAIT_TAKEN'))
                         if (any(not self.headers.get(key) for key in HEADERS) or

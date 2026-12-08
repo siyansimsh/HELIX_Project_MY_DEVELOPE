@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "LOOPBACK_HTTP_CONTRACT",
+  "http": {
+    "before_ready": 409,
+    "quota_and_grid_rejections": 3,
+    "other_origin": 403,
+    "oversize": 400,
+    "take_first": 200,
+    "still_pending": 409,
+    "after_ack": 200,
+    "expired": 410,
+    "prior_session_token": 401
+  },
+  "snapshot": {
+    "kind": "SYNTHETIC_SERVE"
+  },
+  "serve": [
+    "new_port_free",
+    "only_added_8443",
+    "only_removed_8443",
+    "existing_conflict_rejected",
+    "changed_443_rejected"
+  ]
+}

@@ -1,6 +1,6 @@
 // Drive an isolated desktop Chrome profile. Credentials stay in the page or local memory.
 const fs=require('fs'), http=require('http'), WS=require('ws');
-const [profile,origin,root,out]=process.argv.slice(2);
+const [profile,origin,root,out,scenario]=process.argv.slice(2);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn, ms=30000) {
   const end=Date.now()+ms;
@@ -52,6 +52,13 @@ async function run(){
       return {ready:ready.ready,frame:pre.status,code_reuse:pair.status,unpaired:bad.status,stop:stop.status};
     })()`);
     if(JSON.stringify(metrics.preflight)!==JSON.stringify({ready:false,frame:409,code_reuse:401,unpaired:401,stop:404}))throw Error('pre-READY or access checks: '+JSON.stringify(metrics.preflight));
+    if(scenario==='late') await until(()=>{
+      const log=root+'/ROLE_SCHEDULER.jsonl';
+      return fs.existsSync(log) && fs.readFileSync(log,'utf8').trimEnd().split('\n').some(line=>{
+        try {const event=JSON.parse(line);return event.phase==='SENSE' && event.reason==='SENSE_QUOTA_EXHAUSTED';}
+        catch {return false;}
+      });
+    },160000);
     await evaluate("document.getElementById('start').click();true");
     await until(()=>evaluate("parseInt(document.getElementById('rate').textContent)>=4"),140000);
     await evaluate("document.getElementById('stop').click();true");

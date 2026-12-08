@@ -44,7 +44,8 @@ def verify_api():
                 root=Path(tmp)/str(n)
                 atomic_json(root/'ingress/CREDENTIALS.json',dict(camera='private-upstream'))
                 atomic_json(root/'TDM_CONFIG.json',dict(run_id=str(n)))
-                gate=SimpleNamespace(lock=threading.Lock(),ready=threading.Event(),deadline=time.monotonic_ns()+int(60e9))
+                gate=SimpleNamespace(lock=threading.Lock(),ready=threading.Event(),deadline=time.monotonic_ns()+int(60e9),
+                                     upload_reason=lambda:None)
                 with PhoneCamera(root,gate,origin,f'http://127.0.0.1:{upstream.server_port}',0) as phone:
                     def call(method,path,body=b'',**extra):
                         conn=HTTPConnection('127.0.0.1',phone.server.server_port,timeout=4)
@@ -65,6 +66,14 @@ def verify_api():
                              'X-Frame-Id':'1','X-Camera-Unix-Ns':'10000000000','X-Camera-Performance-Ms':'3.1'}
                     results['before_ready']=call('POST','/api/camera',good,**headers)[0]
                     gate.ready.set()
+                    for reason in ('COMM_QUOTA_EXHAUSTED','GRID_QUOTA_UNAVAILABLE','COMM_CAPACITY_COMMITTED'):
+                        gate.upload_reason=lambda:reason
+                        status,body=call('GET','/api/camera-ready',Authorization=auth)
+                        assert status==200 and body['ready'] and not body['can_upload'] and body['reason']==reason
+                        assert call('POST','/api/camera',good,**headers)==(409,dict(error=reason))
+                        assert phone.last is None
+                    gate.upload_reason=lambda:None
+                    results['quota_and_grid_rejections']=3
                     results['other_origin']=call('POST','/api/camera',good,Origin='https://other.example',**headers)[0]
                     results['oversize']=call('POST','/api/camera',bytes(2545),**headers)[0]
                     results['take_first']=call('POST','/api/camera',good,**headers)[0]
@@ -75,9 +84,13 @@ def verify_api():
                     phone.encoder_admitted(ack_path)
                     results['after_ack']=call('POST','/api/camera',good,**headers)[0]
                     gate.deadline=time.monotonic_ns()-1
-                    results['expired']=call('GET','/api/camera-ready',Authorization=auth)[0]
+                    status,body=call('GET','/api/camera-ready',Authorization=auth)
+                    assert body['error']=='SESSION_DEADLINE'
+                    results['expired']=status
+                    atomic_json(root/'STOP_REQUEST.json',dict(reason='test STOP'))
+                    assert call('POST','/api/camera',good,**headers)==(410,dict(error='SESSION_STOPPED'))
         finally:upstream.shutdown();worker.join()
-    assert results==dict(before_ready=409,other_origin=403,oversize=400,take_first=200,still_pending=409,
+    assert results==dict(before_ready=409,quota_and_grid_rejections=3,other_origin=403,oversize=400,take_first=200,still_pending=409,
                          after_ack=200,expired=410,prior_session_token=401),results
     return results
 

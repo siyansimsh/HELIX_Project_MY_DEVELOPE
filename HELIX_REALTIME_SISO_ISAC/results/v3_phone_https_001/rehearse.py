@@ -1,6 +1,7 @@
 """A real V3 loopback session behind a localhost TLS reverse proxy and desktop Chrome."""
 import argparse
 import base64
+import csv
 from contextlib import ExitStack
 import hashlib
 from http.client import HTTPConnection
@@ -21,7 +22,7 @@ D=Path(__file__).resolve().parent
 V3=D.parent/'demo_prep_003'
 def read(path):return json.loads(path.read_bytes())
 def put(path,value):path.write_text(json.dumps(value,indent=2)+'\n')
-def run(label):
+def run(label,late=False):
     dest=D/label;dest.mkdir()
     root=dest/'session'
     preflight=dest/'READY_TEST.jpg'
@@ -76,20 +77,28 @@ def run(label):
             gui.terminate();gui.wait(timeout=15)
         stack.callback(stop_gui)
         log=stack.enter_context((dest/'session.log').open('x'))
-        native=subprocess.Popen([sys.executable,'-B',V3/'demo.py',root,'--seconds','180','--port','0',
-                       '--phone-origin',origin,'--phone-port','0'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+        seconds=120 if late else 180
+        native=subprocess.Popen([sys.executable,'-B',V3/'demo.py',root,'--seconds',str(seconds),'--extend','120',
+                       '--port','0','--phone-origin',origin,'--phone-port','0'],
+                       stdin=subprocess.PIPE if late else subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
         def stop_native():
             if native.poll() is None:
                 native.send_signal(signal.SIGINT);native.wait(timeout=60)
         stack.callback(stop_native)
-        browser=subprocess.Popen(['node',D/'browser.js',profile,origin,root,dest],stdout=log,stderr=subprocess.STDOUT)
+        browser=subprocess.Popen(['node',D/'browser.js',profile,origin,root,dest,*(['late'] if late else [])],stdout=log,stderr=subprocess.STDOUT)
+        renewed=False
         try:
-            end=time.monotonic()+200
+            end=time.monotonic()+250
             while native.poll() is None:
                 if time.monotonic()>=end or browser.poll() not in (None,0):raise RuntimeError('inspect '+str(log.name))
-                if (dest/'PAGE_DONE.json').is_file() and (root/'frames').is_dir() and len(list((root/'frames').glob('*.jpg')))>=4:
+                if late and not renewed and (root/'frames/000001.jpg').is_file() and read(root/'LEASE.json')['state']=='RENEWAL_DUE':
+                    native.stdin.write(b'yes\n');native.stdin.flush();renewed=True
+                restored=not late or (renewed and read(root/'LEASE.json')['number']==1 and
+                                      int(read(root/'USAGE.json')['used']['sensing_bursts'])>seconds)
+                if restored and (dest/'PAGE_DONE.json').is_file() and (root/'frames').is_dir() and len(list((root/'frames').glob('*.jpg')))>=4:
                     events=[read(path) for path in (root/'events').glob('*.json')]
-                    if sum(e.get('delivery')=='FRAME_COMPLETE' for e in events)>=4:
+                    sense_published=sum(e['role']=='SENSE' and e['state']=='COMPLETE' for e in events)
+                    if sum(e.get('delivery')=='FRAME_COMPLETE' for e in events)>=4 and (not late or sense_published>seconds):
                         native.send_signal(signal.SIGINT);break
                 time.sleep(.08)
             assert native.wait(timeout=65)==browser.wait(timeout=30)==0
@@ -103,7 +112,7 @@ def run(label):
     captures=sorted((root/'ingress').glob('**/tdm-phone-*/*/FRAME.json'))
     events=sorted((read(p) for p in (root/'events').glob('*.json') if read(p).get('role')=='COMM'),key=lambda e:e['frame_id'])
     assert len(captures)==len(events)==4
-    last=ready['deadline_ns']-180_000_000_000
+    last=ready['deadline_ns']-seconds*1_000_000_000
     assert all(read(p)['host_received_monotonic_ns']>=ready['issued_ns'] if 'issued_ns' in ready else
                read(p)['host_received_monotonic_ns']>=last for p in captures)
     frames=[]
@@ -118,13 +127,36 @@ def run(label):
         assert last<=rec['host_received_monotonic_ns']<=ack['taken_ns']
         frames.append(dict(id=frame_id,sha256=digest,bytes=rec['size_bytes'],arrival_ns=rec['host_received_monotonic_ns'],taken_ns=ack['taken_ns']))
         last=ack['taken_ns']
+    schedule={}
+    if late:
+        notes=[json.loads(line) for line in (root/'ROLE_SCHEDULER.jsonl').read_text().splitlines()]
+        exhausted=next(n for n in notes if n['phase']=='SENSE' and n['reason']=='SENSE_QUOTA_EXHAUSTED')
+        assert exhausted['remaining_sense']==0 and exhausted['remaining_comm']==seconds
+        grant=read(root/'authorizations/renew_1.json')
+        ack=read(root/'authorizations/accepted_1.json')
+        assert int(ack['deadline_ns'])==grant['deadline_ns']
+        assert ack['grant']['sha256']==hashlib.sha256((root/'authorizations/renew_1.json').read_bytes()).hexdigest()
+        assert exhausted['monotonic_ns']<=frames[0]['arrival_ns']<=frames[0]['taken_ns']<grant['confirmed_ns']
+        with (root/'RF_RESERVATIONS.tsv').open() as stream:
+            rows=list(csv.DictReader(stream,delimiter='\t'))
+        assert [r['role'] for r in rows[:seconds+1]]==['SENSE']*seconds+['COMM']
+        assert int(rows[seconds]['deadline_ns'])==ready['deadline_ns']
+        resumed=next(r for r in rows if r['role']=='SENSE' and int(r['senses'])==seconds+1)
+        assert int(resumed['deadline_ns'])==grant['deadline_ns']
+        assert term['rd_maps']>seconds and term['degraded']==0
+        assert int(term['usage']['limits']['communication_tbs'])==2*seconds
+        schedule=dict(initial_seconds=seconds,sense_exhausted=exhausted,first_comm_burst=seconds+1,
+                      first_comm_deadline_ns=ready['deadline_ns'],yes_ns=grant['confirmed_ns'],
+                      renewed_deadline_ns=grant['deadline_ns'],first_resumed_sense_burst=int(resumed['burst']),
+                      final_limits=term['usage']['limits'])
     assert all('?' not in path for _,path,_ in traffic)
     # Only the camera UI's method, route and status are recorded.
     put(dest/'HTTP.json',traffic)
     put(dest/'VERIFIED.json',dict(status='PASS',scope='LOCALHOST_HTTPS_DESKTOP_CHROME_FAKE_CAMERA_ACTUAL_V3_MATLAB',
         frontend=read(dest/'BROWSER.json'),images=frames,rd=term['rd_maps'],jpeg_crc=term['jpeg_frames'],
         application=cfg['run_id'],end=term['end_reason'],rf=0,spki_pinned=True,
-        evidence=str(root/'TDM_RECEIPT.json'),http_routes=sorted({p for _,p,_ in traffic})))
+        evidence=str(root/'TDM_RECEIPT.json'),schedule=schedule,http_routes=sorted({p for _,p,_ in traffic})))
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('label');run(ap.parse_args().label)
+    ap=argparse.ArgumentParser();ap.add_argument('label');ap.add_argument('--late',action='store_true')
+    args=ap.parse_args();run(args.label,args.late)

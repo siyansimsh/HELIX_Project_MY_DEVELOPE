@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -38,7 +39,18 @@ def send(root,files,wait_taken=True,interval=1.0):
     for i,path in enumerate(files,1):
         if not active():break
         data=path.read_bytes()
-        receipt=post(i,data,'tdm-file-producer')
+        while active():
+            try:
+                receipt=post(i,data,'tdm-file-producer')
+                break
+            except HTTPError as exc:
+                with exc:
+                    if not cfg.get('renewable') or exc.code!=429:raise
+                    reason=json.load(exc).get('error')
+                    if reason not in ('COMM_QUOTA_EXHAUSTED','COMM_CAPACITY_COMMITTED','GRID_QUOTA_UNAVAILABLE',
+                                      'CAMERA_QUEUE_FULL','SESSION_DEADLINE','SESSION_STOPPED'):raise
+                time.sleep(.1)
+        else:break
         if receipt.get('jpeg_sha256')!=hashlib.sha256(data).hexdigest():raise ValueError('camera admission')
         sent+=1
         if wait_taken:
