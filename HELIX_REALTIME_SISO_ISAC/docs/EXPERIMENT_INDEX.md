@@ -3714,3 +3714,37 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 2026/12/08，離線比較 12/07 P3PDUA BOOT01 S4/S5、BOOT04 V2.3 短場與長場，共 656 個實收窗。34/34 個 SENSE 的 DMRS 與 full-grid 峰位相同，BOOT04 長場遠離主峰的 Doppler 背景下降 15.86 dB。32/32 對 COMM w0/w1 在同一 burst 有相同 range 峰位。跨 burst 的 RF tick 不連續。[報告與圖表](../results/fullgrid_rd_20261207_001/REPORT.md) · [逐窗來源](../results/fullgrid_rd_20261207_001/products/INPUTS.tsv)
 
 2026/12/08，P3PDUA BOOT01 ILA `_04` 現場 A/E PASS、S4 已 WAIT，Vivado 的舊 libstdc++ 在 native 進入 main 前拒絕載入，診斷 S4 未發 RF。另以真正的 Vivado 2022.2 batch 重現三個 ABI 錯誤，改用啟動前的 Host 環境後，診斷 native 與 Python 在同步及管線入口皆通過離線自檢。[現場 log](../results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log) · [離線收據](../results/ila_host_env_001/REVIEW.json)
+
+<a id="p3pdua-20261208-boot01-evening"></a>
+
+## 2026-12-08 晚場｜P3PDUA_20261208_BOOT01
+
+同卡於 19:54:32 上電，22:11:35 斷電（臺北時間）。實機場共用此 boot 的連續 UART、pcap 與 K1。表中 commit 指可追溯的功能版本或事後修正。實機身分以當場收據為據，boot gate 固定的 BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。各 V3 場的 `TDM_CONFIG.json` 指向同一 native 建置收據（SHA-256 `556cdbb565ac4c834ca9d47f868b519cc9f70142e1d0a878fd5b3350528780ce`）。[開關機紀錄](../results/p3_lab_20261208_P3PDUA_boot1/BOOT_NOTES.txt)
+
+### Boot gate 與 V3 場次
+
+| 場次與原始收據 | 證據層級 | 終態與量測 | 對應 commit |
+|---|---|---|---|
+| [P3PDUA_20261208_BOOT01 · BOOT_GATE](../results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json) | 實機 conducted | **PASS**，S4 配對 16/16。前四窗 pilot SNR 約 25.2–25.7 dB，全 16 窗 25.16–26.16 dB，穩態 15 窗中位數 25.60 dB。全窗 EVM 5.41–5.54%（平均 5.49%）。 | `193e2c05a` gate、`27ef24f40` P3PDUA 登錄 |
+| [tdm3_20261208_195713](../results/tdm3_20261208_195713/TDM_RECEIPT.json) | 實機 conducted，檔案 producer | **STOPPED / SECONDS_LIMIT**，120 s，60 JPEG／60 RD，degraded 1。SENSE_0013 的 16 窗缺 4 份 IQ，跳過該次 RD。warm 平均 1.864 s、p95 2.162 s（58 間隔）。[缺窗事件](../results/tdm3_20261208_195713/events/0013.json) · [計時](../results/tdm3_20261208_195713/TIMING.json) | `9494cbbdd` encoder 留存、`0acde1be9` 角色排程 |
+| [tdm3_phone_20261208_200356](../results/tdm3_phone_20261208_200356/TDM_RECEIPT.json) | 實機 conducted，手機入口 | **STOPPED / SECONDS_LIMIT**，180 s 無續期。依現場紀錄，手機未及時配對。入口 accepted 0，COMM 0、JPEG 0。SENSE 執行 180 次，174 RD、degraded 6。[入口收據](../results/tdm3_phone_20261208_200356/ingress/RECEIPT.json) | `eeb28ce77` 手機入口、`0acde1be9` 排程 |
+| [tdm3_phone_20261208_201003](../results/tdm3_phone_20261208_201003/TDM_RECEIPT.json) | 實機 conducted，iPhone | **FAULT**。7 JPEG／11 RD、21 events、degraded 0 後，Host 開啟 `encoder/RELEASE_1.json` 得到 ENOENT。native 收到停止要求，收尾 `rx_enabled_after=false`。 | 場次用舊交接 `9494cbbdd`、排程 `0acde1be9`。事後修正 `bd5464dc1` |
+| [tdm3_phone_release_20261208_214954](../results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json) | 實體 iPhone，OFFLINE_SHIM，零 RF | **STOPPED / SECONDS_LIMIT**，180 s，55 JPEG／163 RD、degraded 0、FAULT 0。generation 交接修正後的手機回歸。`rf_operations=0`。[模擬板收據](../results/tdm3_phone_release_20261208_214954/P3_EMULATOR_RECEIPT.json) | `bd5464dc1` |
+| [tdm3_phone_20261208_215546](../results/tdm3_phone_20261208_215546/TDM_RECEIPT.json) | 實機入口，授權前，零 RF | **STOPPED**，`initial authorization declined or incomplete`。依現場紀錄，初始授權題未作答。0 events、0 JPEG、0 RD，無 native 收據，UART 與 pcap 在該場的計入增量均為 0 B。 | `92f014016` 初始授權、`bd5464dc1` 時期的 V3 |
+| [tdm3_phone_20261208_215813](../results/tdm3_phone_20261208_215813/TDM_RECEIPT.json) | 實機 conducted，iPhone | **STOPPED / SECONDS_LIMIT**。初始 180 s，續期 yes 加 120 s，第二次 no，合計 300 s。165 JPEG／160 RD、degraded 5（均為 SENSE），warm 平均 1.781 s、p95 2.110 s（163 間隔），`rx_enabled_after=false`。[yes](../results/tdm3_phone_20261208_215813/authorizations/renew_1.json) · [no](../results/tdm3_phone_20261208_215813/authorizations/declined_2.json) · [計時](../results/tdm3_phone_20261208_215813/TIMING.json) | `0acde1be9` 角色排程、`bd5464dc1` generation 交接 |
+
+秒數是 native 授權時段。warm 使用 `TIMING.json` 的 `cycle_s`，從第 2→3 次 COMM 發布起計算相鄰發布間隔。實機手機末場的 Host 全程含啟動與收尾為 444.49 s。
+
+### ILA 現場紀錄
+
+以下路徑均位於本次 [boot 目錄](../results/p3_lab_20261208_P3PDUA_boot1/)。A 是持續等待預演，E 是自然觸發並上傳的正例。兩者各自使用零 RF。
+
+| Run 與現場證據 | 證據層級 | 終態與觀測 | 對應 commit |
+|---|---|---|---|
+| [ILA _01 · vivado.log](../results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado.log) | 真實 Vivado，零 RF | **discover 失敗**。Vivado 的 PYTHONHOME/PYTHONPATH 使 Host Python 缺少 `encodings`。 | `226ae8ec9` 原流程，`cbe815065` 修正 |
+| [ILA _02 · vivado_02.log](../results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_02.log) | 實機 ILA，零 RF | **discover PASS，rehearse 停止**。手動清除 Python 環境後，BASIC_ONLY 核拒寫唯讀 `CONTROL.CAPTURE_MODE`（44-156）。 | `226ae8ec9` 原流程，`cbe815065` 改為讀回核對 |
+| [ILA _03 · vivado_03.log](../results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_03.log) | 實機 ILA，零 RF | **A 未通過**，預期 WAIT，實為 FULL。session 後閒置 capture 的 ARESETN 在 131072/131072 拍都是 1。CSV 與同名 .ila 均已存下。[閒置 capture](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv) | `cbe815065` 乾跑，後續 `61c3738c4`、`da7c28ced` 修正預演觸發 |
+| [ILA _04 · vivado_04.log](../results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log) | 實機 ILA，零 RF | **A/E PASS，診斷 S4 中止**。ILA 已 WAIT，Vivado 的 LD_LIBRARY_PATH 令 native 載入舊 libstdc++，未進入 main。已產生授權，未消耗，無 native session 收據。[A](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_wait/WAIT.json) · [E](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_full/UPLOAD.json) | `da7c28ced` A/E，`6b77b35ca` 修正 loader |
+| [ILA _05 · vivado_05.log](../results/p3_lab_20261208_P3PDUA_boot1/ila05_log_AbgaFjbp/vivado_05.log) | 實機 ILA，A/E 零 RF，診斷 S4 conducted | **A/E PASS，S4 COMPLETE 16/16，capture FULL，校準 CONFIRMED**。p6 IDLE=0、PROCESS=1，sym 13、count 1088..1095，marker 位於 capture sample 1024、124800。S4 收尾 RX 關閉。[S4](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json) · [上傳](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json) · [校準](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json) | `226ae8ec9` 診斷 S4、`6b77b35ca` loader 自檢 |
+
+**收工 SHA-256。** `uart.tsv`、`control.pcap`、`put_K1.json` 逐檔重算，與舊清單完全相同。`BOOT_NOTES.txt` 由 `274f552477af3a024d953b63bd42cbd14acc563e9847072c092f7bdc63938e11` 變為 `87cc5439398c692c204a2b1ea7c4db4bada881ad116d598302212b04b57e3a64`。僅取 22:11:35 斷電末行之前的位元組重算，恰為舊 SHA。[舊清單](../results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final.txt) · [斷電後四檔清單](../results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final2.txt)

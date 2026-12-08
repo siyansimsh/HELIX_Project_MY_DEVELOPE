@@ -100,3 +100,28 @@
 2026/12/08，12/07 存檔的 full-grid 比較排除 X=0 的 RE，依載波做符號複數平均，兩種方法共用 Hann、Hamming 與單位通道峰值尺度。主徑 Doppler 底與遠離主峰的背景分別報告。方案 B 的連續 slow-time 僅用於設計對照。[離線分析定義](../results/fullgrid_rd_20261207_001/REPORT.md)
 
 2026/12/08，ILA 診斷場由普通 Bash 保存 Vivado 啟動前的 Host 環境。discover 與 dryrun 透過現場相同的子程序入口驗證 Python 匯入與已登錄 native 的動態載入。BOOT01 `_04` 的授權尚未消耗、已過期，`_05` 使用新連線、同連線 A/E 和新授權。[現場程序](../runbooks/p3_p0/ILA_DIAGNOSTIC.md) · [驗證收據](../results/ila_host_env_001/REVIEW.json)
+
+## 2026-12-08 收工決議｜P3PDUA_20261208_BOOT01
+
+**V3 手機 demo 已在本次 conducted 接線跑通。** iPhone 實拍經 RF 到 dashboard，generation 交接修正後的實機長場發布 165 張 JPEG、160 張 RD。五次 SENSE 降級仍計入結果。該場完成一次續期、一次拒絕續期及期限收尾。此結論適用於這次 boot、接線與軟體組合。操作者於 22:11:35 斷電，該 boot 的實驗結束。[末場收據](../results/tdm3_phone_20261208_215813/TDM_RECEIPT.json) · [開關機紀錄](../results/p3_lab_20261208_P3PDUA_boot1/BOOT_NOTES.txt)
+
+| 支持決議的場次與路徑 | 證據層級 | 終態與判讀 | 對應功能／修正 commit |
+|---|---|---|---|
+| [BOOT01 boot_gate](../results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json) | 實機 conducted | PASS，16/16，pilot SNR 穩態中位 25.60 dB，16 窗 EVM 平均 5.49%。 | `193e2c05a`、`27ef24f40` |
+| [tdm3_20261208_195713](../results/tdm3_20261208_195713/TDM_RECEIPT.json) | 實機 conducted，檔案 producer | 120 s 到期，60 JPEG／60 RD，SENSE_0013 缺 4 IQ，degraded 1。warm 平均／p95 為 1.864／2.162 s。 | `9494cbbdd`、`0acde1be9` |
+| [tdm3_phone_20261208_200356](../results/tdm3_phone_20261208_200356/TDM_RECEIPT.json) | 實機 conducted，手機入口 | 未及時配對，無續期，180 s 到期。0 JPEG、174 RD。 | `eeb28ce77`、`0acde1be9` |
+| [tdm3_phone_20261208_201003](../results/tdm3_phone_20261208_201003/TDM_RECEIPT.json) | 實機 conducted，iPhone | 修正前，7 JPEG／11 RD 後因 `encoder/RELEASE_1.json` 的 ENOENT 進入 FAULT。 | `9494cbbdd`、`0acde1be9`，事後修正 `bd5464dc1` |
+| [tdm3_phone_release_20261208_214954](../results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json) | iPhone，OFFLINE_SHIM，零 RF | 修正後，180 s 到期，55 JPEG／163 RD，FAULT 0。 | `bd5464dc1` |
+| [tdm3_phone_20261208_215546](../results/tdm3_phone_20261208_215546/TDM_RECEIPT.json) | 實機入口，零 RF | 初始授權未作答，STOPPED，0 events。 | `92f014016`、`bd5464dc1` |
+| [tdm3_phone_20261208_215813](../results/tdm3_phone_20261208_215813/TDM_RECEIPT.json) | 實機 conducted，iPhone | 續期 yes／no，300 s 到期，165 JPEG／160 RD、degraded 5。warm 平均／p95 為 1.781／2.110 s。 | `0acde1be9`、`bd5464dc1` |
+| [ILA _01](../results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado.log) | 真實 Vivado，零 RF | discover 因 Host Python 環境失敗。 | `226ae8ec9`，修正 `cbe815065` |
+| [ILA _02](../results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_02.log) | 實機 ILA，零 RF | discover PASS，rehearse 寫入唯讀 CAPTURE_MODE 時停止。 | `226ae8ec9`，修正 `cbe815065` |
+| [ILA _03](../results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_03.log) | 實機 ILA，零 RF | 閒置 ARESETN=1，A 提前 FULL，已保存閒置 capture。 | `cbe815065`，後續預演修正 `61c3738c4`、`da7c28ced` |
+| [ILA _04](../results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log) | 實機 ILA，零 RF | A/E PASS。LD_LIBRARY_PATH 導致 native 未啟動，S4 授權未消耗。 | `da7c28ced`，修正 `6b77b35ca` |
+| [ILA _05](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json) | 實機 ILA，A/E 零 RF、S4 conducted | A/E PASS，診斷 S4 COMPLETE 16/16、capture FULL。已確認 IDLE=0、PROCESS=1、sym 13、count 1088..1095、markers 1024/124800。 | `226ae8ec9`、`6b77b35ca` |
+
+**ILA 閒置觸發需考慮 session 歷史。** 12/07 BOOT05 的閒置波形 131072 拍均為 ARESETN=0，12/08 BOOT01 跑過 session 後的閒置波形 131072 拍均為 1。現場預演沿用以輸入 TVALID 驗證等待與自然觸發的流程。這兩份 capture 足以推翻「閒置值固定」的假設，切換發生在哪個 session 或控制動作仍無逐拍證據。[12/07 觀測](../results/ila_demod_busy_plan_001/PLAN.md) · [12/08 閒置波形](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv)
+
+**ILA 工具首次上板前必須在真實 Vivado 環境乾跑。** 先以實際版本、啟動包裝與子程序入口，在無板 batch 確認 Host Python 匯入、native loader/ABI 與無參數停止。現場 discover 後以同一 interpreter 執行唯讀 `p3ila::dryrun`，核對實際核的屬性權限、現值及預定值，再進入第一次 arm。這兩道檢查分別對應今晚的環境錯誤與唯讀屬性錯誤。[真實 Vivado 離線自檢](../results/ila_host_env_001/REVIEW.json) · [現場程序](../runbooks/p3_p0/ILA_DIAGNOSTIC.md)
+
+**報告後再評估的待辦。** V3 畫質保留「一張 JPEG 拆多個 TB」的 `--jpeg-tbs` 選項提案，依既有大小上限與更新時間研究決定是否實作。感測的 matched-filter 估計列低優先，報告後再決定是否投入。[畫質研究 · 3c2fc83b6](../../results/v3_camera_quality_001/REPORT.md) · [今晚完整量測及收工 SHA](EXPERIMENT_INDEX.md#p3pdua-20261208-boot01-evening)
