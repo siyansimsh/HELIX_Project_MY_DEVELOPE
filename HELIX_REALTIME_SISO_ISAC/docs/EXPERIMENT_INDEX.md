@@ -3712,3 +3712,5 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 2026/12/08，V3 手機入口經 localhost HTTPS、Chrome 模擬相機及 MATLAB 解碼驗證。4/4 JPEG CRC 與來源 SHA 相符，產生 4 張 RD；配對碼重用、READY 前送圖與逾期 token 均有拒絕收據。現行 Tailscale Serve 設定前後相符。實體手機與 tailnet 待現場驗證。[手機測試報告](../results/v3_phone_https_001/REPORT.md) · [逐張收據](../results/v3_phone_https_001/rehearsal1/VERIFIED.json)
 
 2026/12/08，離線比較 12/07 P3PDUA BOOT01 S4/S5、BOOT04 V2.3 短場與長場，共 656 個實收窗。34/34 個 SENSE 的 DMRS 與 full-grid 峰位相同，BOOT04 長場遠離主峰的 Doppler 背景下降 15.86 dB。32/32 對 COMM w0/w1 在同一 burst 有相同 range 峰位。跨 burst 的 RF tick 不連續。[報告與圖表](../results/fullgrid_rd_20261207_001/REPORT.md) · [逐窗來源](../results/fullgrid_rd_20261207_001/products/INPUTS.tsv)
+
+2026/12/08，P3PDUA BOOT01 ILA `_04` 現場 A/E PASS、S4 已 WAIT，Vivado 的舊 libstdc++ 在 native 進入 main 前拒絕載入，診斷 S4 未發 RF。另以真正的 Vivado 2022.2 batch 重現三個 ABI 錯誤，改用啟動前的 Host 環境後，診斷 native 與 Python 在同步及管線入口皆通過離線自檢。[現場 log](../results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log) · [離線收據](../results/ila_host_env_001/REVIEW.json)

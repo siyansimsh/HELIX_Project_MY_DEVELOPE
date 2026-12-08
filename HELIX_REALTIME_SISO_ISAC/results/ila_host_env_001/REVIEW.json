@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "verification_scope": "Host subprocess loader and imports, real Vivado 2022.2 batch, no target or RF",
+  "fresh_run_id": "P3PDUA_20261208_BOOT01_ILA_S4_05",
+  "vivado": {
+    "version": "2022.2",
+    "sw_build": 3671981,
+    "mode": "batch",
+    "exit_code": 0,
+    "real_loader_negative_control": [
+      "GLIBCXX_3.4.29",
+      "CXXABI_1.3.13",
+      "GLIBCXX_3.4.26"
+    ],
+    "child": {
+      "status": "PASS",
+      "check": "ILA_HOST_ENV",
+      "python": "/home/lab609/.venv/bin/python3",
+      "imports": [
+        "helix_isac.capture.p3.ila_evidence",
+        "helix_isac.capture.p3.session"
+      ],
+      "manager_pid": 43,
+      "native_sha256": "189a6dbcc35418a6264846b5f07799c41debbcebf5dd3a5eeabb39d6215d6716",
+      "ldd_relocations": "PASS",
+      "libstdcxx": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30",
+      "native_no_config": "STOP_BEFORE_BOARD"
+    },
+    "synchronous_and_runner_pipe_equal": true,
+    "restored_nul_delimited_host_value": true,
+    "vivado_parent_environment_preserved": true,
+    "missing_snapshot_stops": true,
+    "hardware_manager_opened": false,
+    "tool_message": "Common 17-741: local Tcl store read-only; Vivado used installation store"
+  },
+  "extra_regressions": {
+    "hardware_manager": "Tcl test double",
+    "virtual_wait": true,
+    "properties": 104,
+    "supervision": [
+      "complete",
+      "fault",
+      "lost",
+      "bad_cleanup",
+      "declined",
+      "startup_failure"
+    ]
+  },
+  "field_04": {
+    "outcome": "DYNAMIC_LOADER_FAILURE_BEFORE_MAIN",
+    "field_log": {
+      "path": "results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log",
+      "sha256": "9fe7bcb418cea7c2b932c1862e94dd2b9a559e20cc8162b212381248e2a990b9"
+    },
+    "field_loader_lines": {
+      "GLIBCXX_3.4.29": 584,
+      "CXXABI_1.3.13": 585,
+      "GLIBCXX_3.4.26": 586
+    },
+    "authorization": {
+      "path": "results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/RF_AUTH.json",
+      "sha256": "dab869894ff6f34e2ec404dd5a73cdd81e1434bce5a7277d7f165e8d98bbf987"
+    },
+    "config": {
+      "path": "results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/S4/P3_SESSION_CONFIG.json",
+      "sha256": "ea9a7120b7eb612c70e6ac4adb5080e654d856ae8e566274f67427f8d654d978"
+    },
+    "s4_arm": {
+      "path": "results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/s4_normal/ILA_ARM.json",
+      "sha256": "9333c425223cfb8e50922706c39bfb979f150262318fef844879e6cd66acf028"
+    },
+    "rehearsal_A": "PASS",
+    "rehearsal_E": "PASS",
+    "s4_arm_state": "WAITING FOR TRIGGER",
+    "binding_sha_verified": true,
+    "absent": [
+      "RF_AUTH.json.consumed",
+      "S4/p3_run/AUTHORIZATION_CLAIM.json",
+      "S4/p3_run/P3_SESSION_RECEIPT.json"
+    ],
+    "consumed": false,
+    "deadline_expired": true,
+    "S4_rf_started": false
+  },
+  "receipts": [
+    {
+      "path": "results/ila_host_env_001/vivado_2022_2_batch.log",
+      "sha256": "c03fd80456beb03a2d9590b9b7893f90747c8545518df1c802f07dd86d7e751f"
+    },
+    {
+      "path": "results/ila_host_env_001/FIELD_MOCK.json",
+      "sha256": "60ccdf343112bbe1475c0c78a01fbfe87141aa6e4b82a46ed28509619efd6f85"
+    },
+    {
+      "path": "results/ila_host_env_001/SUPERVISION.txt",
+      "sha256": "7cd7a4d20d920242f02e367a906973b7c97b934102e0d9e2145bc58f7a9ae8d7"
+    }
+  ],
+  "batch_regression": {
+    "path": "tests/ila_diagnostic/vivado_host_env.tcl",
+    "sha256": "6649705139019d9506b754824b513fe251e2bf5417f77587979fbf6964e47909"
+  }
+}

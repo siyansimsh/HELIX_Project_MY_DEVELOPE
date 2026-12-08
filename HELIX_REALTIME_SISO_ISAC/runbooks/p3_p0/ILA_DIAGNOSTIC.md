@@ -35,6 +35,7 @@ export RID="${BOOTSESSION}_ILA_S4_01"
 export DIAG_ROOT="$L/$RID"
 export ILA_LOG="$(mktemp -d "$L/ila_log_XXXXXXXX")"
 export ILA_ENTRY="$PWD/runbooks/p3_p0/ila/field.tcl"
+export ILA_LAUNCHER="$PWD/runbooks/p3_p0/ila/vivado_host.sh"
 export P3_ILA_PORT=43121
 ```
 
@@ -44,11 +45,11 @@ export P3_ILA_PORT=43121
 /home/lab609/Xilinx/Vivado/2022.2/bin/hw_server -p0 -s "tcp:127.0.0.1:$P3_ILA_PORT" -L"$ILA_LOG/hw_server.log"
 ```
 
-終端 B（零 RF）：在實體互動終端開 Tcl。之後的 discovery、A、E、S4、上傳都留在這個 interpreter。若 `discover` 失敗，保存 log 後結束該次程序。重試使用新的 run-id 與目錄。
+終端 B 從一般的互動 Bash 啟動。使用下列包裝程式直接啟動 Vivado，略過 `settings64.sh`。它在 Vivado 啟動前以 `env -0` 保存操作者的環境，快照僅本人可讀，退出時清除。Tcl 啟動的 Python、問卷與 runner 均從快照還原環境，移除動態載入器及 Xilinx、Python、Tcl 的覆寫設定。之後的 discover、A、E、S4、上傳都在同一個 interpreter 執行。若 discover 失敗，保存 log，重試使用新 run-id 與目錄。
 
 ```bash
 cd "$ILA_LOG" || exit 1
-/home/lab609/Xilinx/Vivado/2022.2/bin/vivado -mode tcl \
+"$ILA_LAUNCHER" -mode tcl \
   -log "$ILA_LOG/vivado.log" -journal "$ILA_LOG/vivado.jou" \
   -source "$ILA_ENTRY"
 ```
@@ -57,6 +58,8 @@ cd "$ILA_LOG" || exit 1
 p3ila::discover $::env(DIAG_ROOT) $::env(BOOTSESSION) $::env(P3_ILA_PORT) 582512176741A
 p3ila::dryrun
 ```
+
+兩步各會輸出一行 `"check": "ILA_HOST_ENV"`、`"status": "PASS"`。核對 Python 為 `/home/lab609/.venv/bin/python3`、native SHA 開頭 `189a6dbc`、`ldd_relocations=PASS` 與 `native_no_config=STOP_BEFORE_BOARD`。本機實測載入 `/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30`。最後一項是執行檔無參數啟動的預期值。自檢在 discover 連硬體前執行，dryrun 再做一次，遇錯就停在該步。[Vivado 2022.2 batch 自檢收據](../../results/ila_host_env_001/REVIEW.json)
 
 先停在此處審閱四個 profile。每個 profile 列出 5 個 core 設定和 21 個 probe compare，包含 Vivado 回報的唯讀旗標、現值、需求值與預定動作。核對 `CONTROL.CAPTURE_MODE` 現值與需求均為 `ALWAYS`、動作為 `VERIFY`。尚無校準時，long_narrow 的 p6 會標示 `<PROCESS>`；取得校準後可執行 `p3ila::dryrun long_narrow /完整路徑/CALIBRATION.json` 看確定值。dryrun 只讀取。若報錯，保留 log 並停在該處。操作者確認後，再於同一個 Tcl 執行：
 
@@ -70,6 +73,32 @@ p3ila::rehearse
 - **E（零 RF）**。arm 前重讀同一連線 A 的 `rehearsal_wait/PREARM.csv`，核對 SHA 與 A 的收據相符、131072 拍 p2 全為 0。僅以 **p2（s00_axis_tvalid）=0** 自然觸發，p4（ARESETN）為 don't care。FULL 時在同一連線匯出 CSV 與 .ila，核對 131072 列、唯一 TRIGGER 在 position 257、該列 p2=0，以及兩檔 SHA。B／C／D 是另次選做的零 RF 鑑別，會改變連線的操作應安排於此場之外。12/08 的 `_03` 閒置擷取中，131072 拍全為 p4=1、p2=0。診斷 S4 要有同次 A 與 E 的 PASS。[當次閒置擷取](../../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv)
 
 已 discover 的 Vivado 再次 source `field.tcl` 會清掉 Tcl 的 context、probes 和 current。切換新版時請先在原 interpreter 執行 `p3ila::finish` 與 `exit`。保留自己的私有 server，依本節使用新的 RID、DIAG_ROOT 與 Vivado log，再進行 discover 和 dryrun。先前已建立的 `rehearsal_wait/` 保留作原場證據。`s4_normal` 與 `long_narrow` 的 WAIT 預檢讀取 core STATUS，p4 閒置為 0 或 1 都可。兩者仍以 p4=1、p2=1、marker=1 為共同必要條件，長場另加原有的校準條件。
+
+### 12/08 同次 BOOT01，由 `_04` 接續 `_05`
+
+`_04` 已 finish 並退出。loader 在 native 進入 main 前失敗，原授權缺少 `.consumed` 與 claim，且 60 秒期限已過。保留原目錄。確認仍為同一次開機、獨占、UART／pcap 持續，以及自己的私有 server 仍在 43121 後，在新的普通 Bash 執行下列指令。既有 `ila_env.sh` 內的 RID 是 `_02`，這裡明確改用 `_05`。開機已改變時，從第 1 節開始。
+
+```bash
+(
+  set -e
+  cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+  source results/p3_lab_20261208_P3PDUA_boot1/ila_env.sh
+  export RID="${BOOTSESSION}_ILA_S4_05"
+  export DIAG_ROOT="$L/$RID"
+  if [[ -e "$DIAG_ROOT" ]]; then echo "STOP: $DIAG_ROOT already exists" >&2; exit 1; fi
+  launcher="$PWD/runbooks/p3_p0/ila/vivado_host.sh"
+  ILA_LOG=$(mktemp -d "$L/ila05_log_XXXXXXXX")
+  cd "$ILA_LOG"
+  "$launcher" -mode tcl -log vivado_05.log -journal vivado_05.jou -source "$ILA_ENTRY"
+)
+```
+
+在新 Tcl 逐行執行，上一步通過才進下一步。
+
+1. `p3ila::discover $::env(DIAG_ROOT) $::env(BOOTSESSION) $::env(P3_ILA_PORT) 582512176741A`。核對 Host 自檢 PASS、target 與兩顆 ILA。
+2. `p3ila::dryrun`。核對第二次 Host 自檢 PASS 及四個 profile。
+3. `p3ila::rehearse`。在本連線重新取得 A（WAIT ≥180 秒）與 E（自然 FULL、觸發位置 257），看到 `Zero RF A and E passed on this connection.`。
+4. `p3ila::s4`。此步為唯一 RF 步驟。核對 `s4_normal` WAIT 與 `_05` 身分，操作者重新逐題授權，限 frame101、1×16、60 秒。需要 STOP 時使用此場的 `_05/S4/STOP_REQUEST.json`。
 
 ## 3．診斷 S4 與停止方式
 
@@ -120,4 +149,17 @@ exit
 
 ```bash
 PYTHONPATH=src /home/lab609/.venv/bin/python3 -B -c 'from pathlib import Path; from helix_isac.capture.p3.build import build; build(Path("results/ila_diagnostic_host_001/native_release"))'
+```
+
+要離線重現 loader 鑑別，可在子專案根目錄的普通 Bash 執行下列命令。測試只載入 Tcl 函式、啟動本機子程序。測試字串用來檢查換行、空白與等號能逐位還原。
+
+```bash
+(
+  set -e
+  repo=$PWD
+  cd "$(mktemp -d /tmp/claude-ila-env-XXXXXXXX)"
+  export P3_ILA_ROUNDTRIP=$'a=b c\n$[test];"'
+  nice -n 10 "$repo/runbooks/p3_p0/ila/vivado_host.sh" -mode batch -notrace \
+    -source "$repo/tests/ila_diagnostic/vivado_host_env.tcl"
+)
 ```

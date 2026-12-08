@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -189,8 +190,14 @@ def main():
         boot_fixture(parent)
         prearm_fixtures(parent)
         synthetic_capture(parent/'mock_e.csv','E')
-        proc=subprocess.run(['tclsh',str(HERE/'mock_field.tcl'),str(root),SESSION,'wall' if a.wall else 'virtual'],
-                            text=True,capture_output=True,timeout=235)
+        with tempfile.NamedTemporaryFile(prefix='p3-ila-host-test-') as snapshot:
+            baseline = dict(os.environ, PYTHONHOME='/missing/python', PYTHONPATH='/missing/site',
+                            LD_LIBRARY_PATH='/missing/vendor', LD_PRELOAD='/usr/lib/x86_64-linux-gnu/libm.so.6',
+                            TCL_LIBRARY='/missing/tcl', XILINX_VIVADO='/missing/xilinx')
+            subprocess.run(['/usr/bin/env','-0'], env=baseline, stdout=snapshot, check=True)
+            proc=subprocess.run(['tclsh',str(HERE/'mock_field.tcl'),str(root),SESSION,'wall' if a.wall else 'virtual'],
+                                env=dict(os.environ,P3_ILA_HOST_ENV=snapshot.name),
+                                text=True,capture_output=True,timeout=235)
         if proc.returncode:
             raise RuntimeError(proc.stdout+proc.stderr)
         print(proc.stdout,flush=True)

@@ -101,6 +101,7 @@ proc p3ila::dryrun {{profile all} {calibration {}}} {
     variable context
     if {$context eq {}} {error "discover first"}
     if {[info exists ::p3ila::ended] && !$::p3ila::ended} {error "RF runner still active"}
+    host_selfcheck
     set profiles [expr {$profile eq "all" ? {rehearsal_wait rehearsal_full s4_normal long_narrow} : [list $profile]}]
     if {$calibration ne {} && "long_narrow" ni $profiles} {error "calibration is only used for long_narrow"}
     puts "profile\tobject\tproperty\treported_read_only\tcurrent\trequired\taction"

@@ -9,13 +9,28 @@ namespace eval p3ila {
     variable current {}
 }
 
+proc p3ila::host_program {args} {
+    variable project
+    if {![info exists ::env(P3_ILA_HOST_ENV)] || ![file isfile $::env(P3_ILA_HOST_ENV)]} {
+        error "Missing private Host environment snapshot. Start Vivado with runbooks/p3_p0/ila/vivado_host.sh"
+    }
+    return [list /usr/bin/env -i /usr/bin/python3 -I -S -B [file join $project runbooks p3_p0 ila host_exec.py] \
+        $::env(P3_ILA_HOST_ENV) {*}$args]
+}
+
 proc p3ila::host_command {args} {
     variable project
     variable python
-    return [list /usr/bin/env -u PYTHONHOME -u PYTHONPATH $python -B [file join $project scripts p3-session-ila] {*}$args]
+    return [host_program $python -B [file join $project scripts p3-session-ila] {*}$args]
 }
 
 proc p3ila::host {args} {exec {*}[host_command {*}$args]}
+
+proc p3ila::host_selfcheck {} {
+    set result [host env-check [pid]]
+    puts $result
+    return $result
+}
 
 proc p3ila::one {objects label} {
     if {[llength $objects] != 1} {error "expected one $label, got [llength $objects]"}
@@ -30,12 +45,13 @@ proc p3ila::discover {root session port serial} {
     variable ltxsha
     if {$context ne {}} {error "manager already connected"}
     if {$serial ne "582512176741A"} {error "unexpected target serial"}
+    host_selfcheck
     set root [file normalize $root]
     set server_pid [host prepare $root $session $port]
     set endpoint 127.0.0.1:$port
     set expected "$endpoint/xilinx_tcf/Xilinx/$serial"
     set ltx [file join $project results p3pduA_agc_fix_001 p3pdua.ltx]
-    if {[lindex [exec sha256sum -- $ltx] 0] ne $ltxsha} {error "LTX SHA mismatch"}
+    if {[lindex [exec {*}[host_program /usr/bin/sha256sum -- $ltx]] 0] ne $ltxsha} {error "LTX SHA mismatch"}
     open_hw_manager
     connect_hw_server -url $endpoint
     set server [current_hw_server]

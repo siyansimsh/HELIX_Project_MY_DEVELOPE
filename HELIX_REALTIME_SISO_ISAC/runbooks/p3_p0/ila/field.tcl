@@ -1,4 +1,4 @@
-# Load once using vivado -mode tcl -source .../field.tcl.
+# Load once using vivado_host.sh -mode tcl -source .../field.tcl.
 foreach file {ila_discover.tcl ila_status.tcl ila_arm.tcl ila_upload.tcl} {
     source [file join [file dirname [info script]] $file]
 }
@@ -82,7 +82,13 @@ proc p3ila::s4 {} {
     set child_error [catch {close $channel} why]
     # A diagnostic fault is often the desired trace. Verify terminal cleanup
     # before exporting, including when the runner returned a nonzero code.
-    host verify-cleanup $root $session
+    if {[catch {host verify-cleanup $root $session} cleanup_error options]} {
+        if {$child_error && ![file exists [file join $root RF_AUTH.json.consumed]] &&
+            ![file exists [file join $root S4 p3_run AUTHORIZATION_CLAIM.json]]} {
+            error "RF runner exited without a consumption marker or native claim. See runner output above. Use a new run-id and authorization."
+        }
+        return -options $options $cleanup_error
+    }
     set until [expr {[monoms]+5000}]
     while {$lost_reason eq {} && [monoms] < $until} {
         if {[catch {status} state]} {set lost_reason $state; break}

@@ -98,3 +98,5 @@
 2026/12/08，V3 手機相機預定使用獨立 HTTPS 8443 與 loopback 18765。操作者以一次性配對碼授予本場相機權限，READY 後才能上傳，encoder 取走後才接受下一張。管理者依前後完整快照單獨增減 8443。原有 443 的根路徑轉送至學弟的 8085。[操作步驟](../results/v3_phone_https_001/RUNBOOK.md)
 
 2026/12/08，12/07 存檔的 full-grid 比較排除 X=0 的 RE，依載波做符號複數平均，兩種方法共用 Hann、Hamming 與單位通道峰值尺度。主徑 Doppler 底與遠離主峰的背景分別報告。方案 B 的連續 slow-time 僅用於設計對照。[離線分析定義](../results/fullgrid_rd_20261207_001/REPORT.md)
+
+2026/12/08，ILA 診斷場由普通 Bash 保存 Vivado 啟動前的 Host 環境。discover 與 dryrun 透過現場相同的子程序入口驗證 Python 匯入與已登錄 native 的動態載入。BOOT01 `_04` 的授權尚未消耗、已過期，`_05` 使用新連線、同連線 A/E 和新授權。[現場程序](../runbooks/p3_p0/ILA_DIAGNOSTIC.md) · [驗證收據](../results/ila_host_env_001/REVIEW.json)

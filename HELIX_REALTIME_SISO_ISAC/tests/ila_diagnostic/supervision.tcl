@@ -5,6 +5,7 @@ if {[lindex $argv 0] eq "child"} {
         if {$scenario eq "declined"} {exit 3}
         puts "offline questionnaire"
     } else {
+        if {$scenario eq "startup_failure"} {exit 127}
         set f [open [file join $root STARTED] {WRONLY CREAT EXCL}]
         close $f
         if {$scenario eq "lost"} {
@@ -32,13 +33,13 @@ proc p3ila::host_command {action root session} {
 proc p3ila::host {action args} {
     if {$action ne "verify-cleanup"} {error "unexpected host call"}
     set ::cleanup 1
-    if {$::scenario eq "bad_cleanup"} {error "missing terminal cleanup proof"}
+    if {$::scenario in {bad_cleanup startup_failure}} {error "missing terminal cleanup proof"}
 }
 proc p3ila::upload {} {
     if {!$::cleanup} {error "export before cleanup validation"}
     set ::exported 1
 }
-foreach scenario {complete fault lost bad_cleanup declined} {
+foreach scenario {complete fault lost bad_cleanup declined startup_failure} {
     set root [file join $parent $scenario]
     file mkdir [file join $root S4]
     set p3ila::context [dict create root $root session OFFLINE server_pid [pid]]
@@ -47,10 +48,13 @@ foreach scenario {complete fault lost bad_cleanup declined} {
     set reads 0
     set errorflag [catch {p3ila::s4} why]
     if {$errorflag!=($scenario ne "complete") ||
-        ([file exists [file join $root STARTED]] != ($scenario ne "declined")) ||
+        ([file exists [file join $root STARTED]] != ($scenario ni {declined startup_failure})) ||
         ($exported != ($scenario in {complete fault lost})) ||
         ([file exists [file join $root S4 STOP_REQUEST.json]] != ($scenario eq "lost"))} {
         error "$scenario failed: $errorflag $why / exported=$exported"
+    }
+    if {$scenario eq "startup_failure" && ![string match "*without a consumption marker or native claim*" $why]} {
+        error "unclaimed startup failure was masked: $why"
     }
     puts "PASS $scenario"
 }

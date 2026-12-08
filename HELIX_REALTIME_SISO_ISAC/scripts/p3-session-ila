@@ -3,10 +3,12 @@
 import argparse
 import ctypes
 import getpass
+import json
 import os
 from pathlib import Path
 import runpy
 import signal
+import subprocess
 import sys
 import time
 from types import SimpleNamespace
@@ -17,6 +19,38 @@ from helix_isac.capture.p3 import ila_evidence as ev
 from helix_isac.storage import checked, descriptor, load, sha256
 
 ordinary = runpy.run_path(str(project/'scripts/p3-session'))
+
+
+def diagnostic_binary():
+    build = load(ev.BUILD/'BUILD_RECEIPT.json')
+    binary = checked(build['binary'])
+    ev.require(build['status']=='PASS' and build.get('ila_diagnostic_abi')==1 and
+               binary==ev.BUILD/'p3_continuous_session', 'diagnostic native build')
+    return binary
+
+
+def env_check(manager_pid):
+    # The imports above load the actual diagnostic and ordinary runner modules.
+    ev.require(sys.prefix == '/home/lab609/.venv' and os.getppid() == manager_pid, 'Host Python/manager identity')
+    ev.require(not any(k.startswith(('LD_', 'XILINX_')) or k in
+                       ('PYTHONHOME','PYTHONPATH','TCL_LIBRARY','TCLLIBPATH','TK_LIBRARY') for k in os.environ),
+               'Vivado variables reached the Host environment')
+    binary = diagnostic_binary()
+    deps = subprocess.run(['/usr/bin/ldd','-r',str(binary)], env=dict(os.environ, LC_ALL='C'),
+                          capture_output=True, text=True, timeout=10)
+    listing = deps.stdout + deps.stderr
+    ev.require(deps.returncode == 0 and 'not found' not in listing and 'undefined symbol' not in listing,
+               f'native ldd -r failed: {listing.strip()}')
+    cpp = [line.split()[2] for line in listing.splitlines() if line.strip().startswith('libstdc++.so.6 => /')]
+    ev.require(len(cpp) == 1, 'native libstdc++.so.6 resolution')
+    # This pinned release has no --version. With no arguments main returns before constructing a Session.
+    probe = subprocess.run([str(binary)], capture_output=True, text=True, timeout=10)
+    usage = 'P3C_STOP_BEFORE_BOARD: use --physical, --ila-diagnostic or --offline-shim CONFIG'
+    ev.require(probe.returncode == 1 and probe.stderr.strip() == usage, f'native no-config probe: {probe.stderr.strip()}')
+    print(json.dumps(dict(status='PASS', check='ILA_HOST_ENV', python=sys.executable,
+                          imports=[ev.__name__,ordinary['write_config'].__module__],
+                          manager_pid=manager_pid, native_sha256=sha256(binary), ldd_relocations='PASS',
+                          libstdcxx=str(Path(cpp[0]).resolve(strict=True)), native_no_config='STOP_BEFORE_BOARD')))
 
 
 def s4(args):
@@ -38,9 +72,7 @@ def s4(args):
     port = int(identity['target'].split('/')[0].split(':')[1])
     ev.require(ev.private_server(port)==identity['server_pid'], 'private server changed after arm')
     ev.require(sha256(ev.WAVE)==ev.WAVE_SHA, 'frame101 identity')
-    build = load(ev.BUILD/'BUILD_RECEIPT.json')
-    ev.require(build['status']=='PASS' and build.get('ila_diagnostic_abi')==1 and
-               checked(build['binary'])==ev.BUILD/'p3_continuous_session', 'diagnostic native build')
+    diagnostic_binary()
     if args.command == 'authorize':
         ev.require(not default_auth.exists(), 'existing diagnostic authorization')
         if not sys.stdin.isatty():
@@ -90,6 +122,8 @@ def calibrate(root, session):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
+    check = sub.add_parser('env-check', help='check Host imports and native loader without a configuration or device')
+    check.add_argument('manager_pid', type=int)
     for name in ('authorize','run','prepare','verify-rehearsals','check-prearm-tvalid','check-e-prearm','finish-wait','record-arm','record-upload','calibrate','verified-busy','verify-cleanup'):
         p=sub.add_parser(name)
         p.add_argument('root',type=Path)
@@ -106,6 +140,9 @@ def main():
         if name in ('verified-busy','record-arm'):
             p.add_argument('--calibration',type=Path)
     args=parser.parse_args()
+    if args.command=='env-check':
+        env_check(args.manager_pid)
+        return
     args.root=args.root.resolve()
     ev.require(args.root.parent.is_relative_to(ev.RESULTS) and args.root!=ev.RESULTS, 'outside results')
     if args.command in ('authorize','run'):
@@ -140,5 +177,5 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (ValueError,KeyError,OSError) as exc:
+    except (ValueError,KeyError,OSError,subprocess.TimeoutExpired) as exc:
         sys.exit(f'ILA diagnostic stopped: {exc}')

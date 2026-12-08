@@ -132,6 +132,10 @@ proc assert {condition} {
     if {![uplevel 1 [list expr $condition]]} {error "mock assertion: $condition"}
 }
 if {[catch {p3ila::discover $root $session 43121 000} why]==0} {error "wrong serial passed"}
+set snapshot $::env(P3_ILA_HOST_ENV)
+unset ::env(P3_ILA_HOST_ENV)
+assert {[catch {p3ila::discover $root $session 43121 582512176741A} why] && [string match "*Missing private Host environment*" $why]}
+set ::env(P3_ILA_HOST_ENV) $snapshot
 assert {$api eq {}}
 set props(in,CORE_UUID) BAD
 assert {[catch {p3ila::discover $root $session 43121 582512176741A}]}
@@ -139,6 +143,9 @@ assert {$reset_calls==0}
 set props(in,CORE_UUID) [dict get $p3ila::uuids u_ila_ofdm_input]
 p3ila::discover $root $session 43121 582512176741A
 set before [list $api $writes [glob -nocomplain -directory $root *]]
+unset ::env(P3_ILA_HOST_ENV)
+assert {[catch {p3ila::dryrun} why] && [string match "*Missing private Host environment*" $why]}
+set ::env(P3_ILA_HOST_ENV) $snapshot
 puts BEGIN_DRYRUN
 p3ila::dryrun
 puts END_DRYRUN
@@ -162,7 +169,7 @@ set ::env(PYTHONHOME) /nonexistent/vivado/python3.8
 set ::env(PYTHONPATH) /nonexistent/vivado/modules
 set prefix [p3ila::host_command --help]
 assert {[string match {*usage:*} [exec {*}$prefix]]}
-set python [lrange $prefix 0 [lsearch -exact $prefix -B]]
+set python [p3ila::host_program $p3ila::python -B]
 set inspect [list {*}$python -c {import os,sys; assert 'PYTHONHOME' not in os.environ and 'PYTHONPATH' not in os.environ; print(os.getppid(), sys.argv[1])} {two words}]
 assert {[exec {*}$inspect] eq "[pid] two words"}
 set pipe [open [list | {*}$inspect] r]
