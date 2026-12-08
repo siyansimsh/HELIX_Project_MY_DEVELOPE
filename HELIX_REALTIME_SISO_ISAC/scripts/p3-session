@@ -95,8 +95,20 @@ def authorize(a, *, ila_arm_sha256=None):
         prompts['ila_capture_only'] = '已核對本次 ILA_ARM。RF 中只觀察既有 capture，維持連線，不刷新、不改設定。失聯即 STOP，RF 清理後才匯出'
         prompts['finite_replay'] = '診斷 S4 僅 frame101，一次上傳、1 SENSE × 16、0 COMM、共 16 grids、最多 60 秒，conducted 10 dB、無天線或放大器'
     confirmations = {}
-    for key, text in prompts.items():
-        confirmations[key] = input(f'{text}？ (yes/no) ').strip() == 'yes'
+    if getattr(a,'day_recorders',None):
+        from helix_isac.capture.p3.day_precheck import four_answers
+        if (not a.card_readback or a.rd_bursts or ila_arm_sha256 or
+                not (extension or (a.replay_copies==16 and a.max_seconds==60 and a.max_grids==16))):
+            raise SystemExit('demo-day mode is only valid for ordinary S4 and V3')
+        manifest=results_path(a.day_recorders)
+        if manifest != k1_path.parent/'RECORDERS.json':raise SystemExit('recorders outside this boot')
+        identity['precheck']=four_answers(manifest,out.parent/'PRECHECK.json','V3' if demo else 'S4',
+            a.run_id,a.session_id,'PHYSICAL_CONDUCTED',prompts['finite_replay']+f'，上限 {a.max_grids} grids／{a.max_seconds} 秒',
+            prompts.get('terminal_renewal',''))
+        confirmations=dict.fromkeys(prompts,True)
+    else:
+        for key, text in prompts.items():
+            confirmations[key] = input(f'{text}？ (yes/no) ').strip() == 'yes'
     if not all(confirmations.values()):
         raise SystemExit('not all confirmations given; no authorization written')
     if ila_arm_sha256 is not None:
@@ -253,6 +265,7 @@ s.add_argument('--card-readback', help='put_K1.json for a P31/P3P/P3PD/P3PDU/P3P
 s.add_argument('--replay-copies', type=int, default=0)
 s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD/P3PDU/P3PDUA RD bursts')
 s.add_argument('--demo-bounds', nargs=3, type=int, metavar=('SENSE_BURSTS','COMM_TBS','SENSE_N'))
+s.add_argument('--day-recorders',type=Path)
 s.add_argument('--demo-extension-seconds', type=int, help='continuous demo, terminal-only V3 renewal')
 s.set_defaults(fn=authorize)
 s = sub.add_parser('run'); s.add_argument('--run-dir', required=True); s.add_argument('--build', required=True)

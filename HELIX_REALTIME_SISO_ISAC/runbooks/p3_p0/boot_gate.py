@@ -256,7 +256,7 @@ def live(args):
     try:
         subprocess.run(entry + ['authorize','--run-id',rid,'--session-id',args.session_id,'--operator',getpass.getuser(),
                        '--card-readback',str(k1_path),'--output',str(auth),'--max-seconds','60',
-                       '--max-grids','16','--replay-copies','16'], check=True)
+                       '--max-grids','16','--replay-copies','16'] + (['--day-recorders',str(args.day_recorders)] if args.day_recorders else []), check=True)
         snapshot(out/'cold_csr.tsv')
         ret = subprocess.run(entry + ['run','--run-id',rid,'--authorization',str(auth),'--run-dir',str(out/'S4'),
                              '--build',str(build),'--waveform',str(wave),'--grids','16','--max-seconds','60',
@@ -278,6 +278,7 @@ def main():
     live_parser = commands.add_parser('run')
     live_parser.add_argument('--boot-dir', type=Path, required=True)
     live_parser.add_argument('--session-id', required=True)
+    live_parser.add_argument('--day-recorders',type=Path)
     offline = commands.add_parser('score')
     offline.add_argument('stage', type=Path)
     offline.add_argument('--output', type=Path, required=True)

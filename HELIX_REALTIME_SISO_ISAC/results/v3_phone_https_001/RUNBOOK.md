@@ -41,8 +41,8 @@
 
 ## 配對、收圖、收尾
 
-1. 操作者在自己的終端執行 `cat "$R/PHONE_PAIR_CODE"`，在手機表單輸入該組碼。檔案權限為 0600，成功領取後即移除。瀏覽器以 HTTPS POST 的 body 交換本場的相機 Bearer，token 存於該分頁的 sessionStorage。網址和日誌均無須包含憑證。每場配對一個手機分頁。關閉分頁後，新的分頁使用新場次再配對。
-2. 點「開始送圖」並允許相機。授權前只在手機本地顯示預覽。READY 後，手機擷取 160×90、每張最多 2,544 B，符合上限才送。頁面核對回執 SHA 與來源，等 V3 encoder 留下同一 frame 的取圖收據才傳下一張。頁面顯示送入相機入口的成功率與最近錯誤。實際 RF 解碼結果看 V3 dashboard 的 CRC／JPEG。使用 getUserMedia 需 secure context 與相機權限。[MDN getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+1. 在本機 dashboard 掃 QR，或從手機開啟場次網址後輸入畫面上的六位備用碼。連錯五次鎖住數字入口，仍可掃 QR。配對成功時兩碼一併作廢，手機分頁取得本場相機 Bearer。
+2. 點「開始送圖」並允許相機。授權前只在手機本地顯示預覽。READY 後，手機擷取 160×90、每張最多 2,544 B，符合上限才送。頁面核對回執 SHA 與來源，依設定週期（預設 0.5 秒）送出最新取景；新圖取代佇列裡尚未取走的舊圖。頁面顯示送入相機入口的成功率與最近錯誤。實際 RF 解碼結果看 V3 dashboard 的 CRC／JPEG。使用 getUserMedia 需 secure context 與相機權限。[MDN getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
 3. 「停止送圖」只關手機相機。停止整場沿用 V3 dashboard 的 STOP 或操作者 Ctrl-C。session 結束、授權到期或 STOP 生效後舊 Bearer 失效。保留該場的 `TDM_RECEIPT.json`、`taken/tdm-phone-*/` 和影像收據。
 
 ## 恢復現場

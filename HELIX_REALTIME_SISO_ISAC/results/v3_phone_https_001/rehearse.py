@@ -79,7 +79,7 @@ def run(label,late=False):
         log=stack.enter_context((dest/'session.log').open('x'))
         seconds=120 if late else 180
         native=subprocess.Popen([sys.executable,'-B',V3/'demo.py',root,'--seconds',str(seconds),'--extend','120',
-                       '--port','0','--phone-origin',origin,'--phone-port','0'],
+                       '--port','0','--upload-period','3','--phone-origin',origin,'--phone-port','0'],
                        stdin=subprocess.PIPE if late else subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
         def stop_native():
             if native.poll() is None:

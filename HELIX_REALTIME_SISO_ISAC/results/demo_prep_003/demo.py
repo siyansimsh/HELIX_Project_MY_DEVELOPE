@@ -1,6 +1,8 @@
 """One warm native session, local dashboard and the existing camera HTTP ingress."""
 import argparse
 import csv
+from collections import deque
+import math
 from contextlib import ExitStack
 from concurrent.futures import ThreadPoolExecutor
 import getpass
@@ -36,6 +38,7 @@ class Camera(CameraGate):
         self.store,self.root=storage,root
         self.budget=budget
         self.phone_source=None
+        self.camera.pending = deque(maxlen=1)
         self.camera.max_frames=2**32-1
         self.camera.max_bytes=2**63-1
 
@@ -45,11 +48,9 @@ class Camera(CameraGate):
                 try:self.store.admit(3*len(jpeg)+128*1024)
                 except DiskLimit:
                     request_stop(self.root,'DISK_LIMIT');raise OverflowError('session disk limit')
-            old=self.camera.pending[0] if len(self.camera.pending)==2 else None
+            old=self.camera.pending[0] if self.camera.pending else None
             dropped=self.camera.dropped
             from_phone=self.phone_source is not None and identity['source_id']==self.phone_source
-            if old and self.phone_source and (from_phone or old['source_id']==self.phone_source):
-                raise OverflowError('CAMERA_QUEUE_FULL')
             if self.ready.is_set() and identity['source_id']!='tdm-file-preview':
                 capacity=DEFAULT_PAYLOAD_CAPACITY-HEADER_SIZE
                 count=(len(jpeg)+capacity-1)//capacity
@@ -84,9 +85,7 @@ class Camera(CameraGate):
 
     def upload_reason(self):
         with self.store.lock:
-            reason=self.budget.reason(self.budget.read(),'COMM',1,self.budget.encoding_tbs+self.queued_tbs())
-            if not reason and len(self.camera.pending)==self.camera.pending.maxlen:return 'CAMERA_QUEUE_FULL'
-            return reason
+            return self.budget.reason(self.budget.read(),'COMM',1,self.budget.encoding_tbs)
 
 
 class FixtureStream:
@@ -95,7 +94,7 @@ class FixtureStream:
     def __getitem__(self,i):return self.paths[i]
 
 
-def physical(root,cfg):
+def physical(root,cfg,recorders=None):
     import subprocess
     entry=v23.SUB/'scripts/p3-session'
     b=cfg['limits']
@@ -104,6 +103,7 @@ def physical(root,cfg):
         '--card-readback',checked(cfg['k1']),'--max-seconds',str(b['seconds']),'--max-grids',str(b['total_grids']),
         '--demo-bounds',str(b['sensing_bursts']),str(b['communication_tbs']),str(b['sensing_copies']),
         '--demo-extension-seconds',str(cfg['extension_seconds'])]
+    if recorders:argv.extend(['--day-recorders',recorders])
     with subprocess.Popen(argv) as prompt:
         while prompt.poll() is None:
             if (root/'STOP_REQUEST.json').exists():
@@ -173,6 +173,8 @@ def run(a):
     root=a.output.resolve()
     if not root.is_relative_to(R) or root==R or not 1<=a.seconds<=900 or not 1<=a.extend<=300 or a.keep<1 or a.disk_mib<1:
         raise ValueError('fresh results path, initial 1..900 s, renewal 1..300 s, positive retention and disk budget')
+    if a.sense_every < 1 or not math.isfinite(a.upload_period) or a.upload_period < .05:
+        raise ValueError('sense-every must be positive and upload-period at least 0.05 s')
     real=a.boot_dir is not None
     if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or not sys.stdin.isatty()):
         raise ValueError('physical mode requires a terminal and live camera, without shim injection')
@@ -184,6 +186,7 @@ def run(a):
         logs.extend(p for p in (a.boot_dir/'session.pcap',a.boot_dir/'uart.tsv') if p.is_file())
     cfg=dict(schema='P3_TDM_HOST_V2',version=3,mode='PHYSICAL_CONDUCTED' if real else 'OFFLINE_SHIM',
         run_id='TDM3_'+str(time.time_ns()),limits=v23.limits(a.seconds,a.seconds,a.windows,(a.windows+2)*a.seconds,a.seconds),
+        sense_every=a.sense_every,upload_period_s=a.upload_period,
         extension_seconds=a.extend,waveform=descriptor(v23.rd.historical_tx()),polarity_enabled=a.polarity_correct,
         camera_source='LOCAL_HTTP_FILE_PRODUCER' if files else 'EXTERNAL_CAMERA_HTTP',
         charged_external_logs=sorted(set(str(p.resolve(strict=True)) for p in logs)),
@@ -224,6 +227,7 @@ def run(a):
             service.pipeline.camera.connect_p3(cfg['mode'])
             budget=RoleBudget(root,cfg['limits'])
             gate=Camera(service.pipeline.camera,store,root,budget)
+            gate.upload_period_s=a.upload_period
             service.pipeline.camera=gate;install_ready_endpoint(service,gate);service.start()
             print(f"Dashboard http://127.0.0.1:{http.server_port}  相機 {service.origin}",flush=True)
             phone=None
@@ -231,7 +235,8 @@ def run(a):
                 from helix_isac.backend.phone import PhoneCamera
                 phone=stack.enter_context(PhoneCamera(root,gate,a.phone_origin,service.origin,a.phone_port))
                 gate.phone_source=phone.source
-                print(f"手機 {phone.origin}/  操作者配對碼檔 {phone.code_path}",flush=True)
+                if not a.day_recorders:http.phone=phone
+                print(f"手機 {phone.origin}/  請在本機 dashboard 掃 QR 或查看備用碼",flush=True)
             feeder_errors=[]
             if files:
                 def feed():
@@ -253,7 +258,24 @@ def run(a):
                 warming=[pool.submit(owner.start) for owner in (enc,dec)]
                 for future in warming:future.result()
             if stopping():raise InterruptedError('STOP before authorization')
-            auth=physical(root,cfg) if real else None
+            if a.day_recorders:
+                manifest=a.day_recorders.resolve(strict=True)
+                if real and manifest!=a.boot_dir.resolve()/'RECORDERS.json':raise ValueError('recorder boot mismatch')
+                limit=now()+60*NS
+                ready_path=manifest.parent/'SERVE_READY.json'
+                while not ready_path.is_file():
+                    if stopping():raise InterruptedError('STOP before Serve')
+                    if now()>limit:raise TimeoutError('Serve not verified')
+                    time.sleep(.05)
+                served=load(ready_path)
+                if served['run_id']!=cfg['run_id'] or served['mode']!=cfg['mode']:raise ValueError('Serve run mismatch')
+                http.phone=phone
+                if not real:
+                    from helix_isac.capture.p3.day_precheck import four_answers
+                    four_answers(manifest,root/'PRECHECK.json','V3',cfg['run_id'],load(manifest)['session_id'],
+                                 cfg['mode'],f'預演 {a.seconds} 秒，SENSE/COMM {a.seconds}/{a.seconds}，{cfg["limits"]["total_grids"]} grids',
+                                 f'續期每次另答 yes，增加 {a.extend} 秒')
+            auth=physical(root,cfg,a.day_recorders) if real else None
             deadline=load(auth)['deadline_ns'] if auth else now()+a.seconds*NS
             (root/'authorizations').mkdir()
             atomic_json(root/'authorizations/initial.json',dict(run_id=cfg['run_id'],mode=cfg['mode'],
@@ -337,6 +359,7 @@ def run(a):
                 return event
 
             i=0
+            camera_jobs=0
             try:
                 while not stopping() and radio.proc.poll() is None:
                     with store.lock:
@@ -345,16 +368,19 @@ def run(a):
                         if sense_reason:budget.note('SENSE',sense_reason,state)
                         comm_reason=budget.reason(state,'COMM')
                         if comm_reason:budget.note('COMM',comm_reason,state)
-                        camera_pending=bool(gate.camera.pending)
+                        pending_tbs=gate.queued_tbs()
+                        camera_pending=pending_tbs and not budget.reason(state,'COMM',pending_tbs,budget.encoding_tbs)
                     if sense_reason and prepared is None and (comm_reason or not camera_pending):
                         time.sleep(.025)
                         continue
                     i+=1
                     timing.cycle=i
                     with timing.phase('cycle'):
-                        start_encoder(i,radio.index+(1 if sense_reason else 2))
+                        do_sense = not sense_reason and (
+                            (prepared is None and not camera_pending) or camera_jobs % a.sense_every == 0)
+                        start_encoder(i,radio.index+(2 if do_sense else 1))
                         sensed=None
-                        if not sense_reason:
+                        if do_sense:
                             sensed=capture('SENSE',cfg['waveform'],i)
                         if stopping() or radio.proc.poll() is not None:break
                         start_encoder(i,radio.index+1)
@@ -375,6 +401,7 @@ def run(a):
                                 enc.rejected=None
                             continue
                         job,txns=encoded
+                        camera_jobs+=1
                         for offset,txn in enumerate(txns):
                             if stopping():break
                             event=capture('COMM',txn['tx_waveform'],i,job,txn)
@@ -419,6 +446,7 @@ def run(a):
             reason='DISK_LIMIT'
         result['end_reason']=result.get('first_error') or reason or result.get('detail','INPUT_END')
         if result['status']=='COMPLETE' and reason not in (None,'INPUT_END'):result['status']='STOPPED'
+        result['replaced_before_taken']=gate.camera.dropped if gate else 0
         summarize(root,products,result)
         result.update(terminal_ns=now(),elapsed_s=(now()-began)/NS,storage_peak_observed=store.high_water,
                       retired_payloads=store.retired,session_bytes_before_terminal=store.size(),disk_limit_bytes=store.cap)
@@ -437,6 +465,9 @@ def parser():
     p.add_argument('output',type=Path);p.add_argument('--boot-dir',type=Path)
     p.add_argument('--seconds',type=int,default=300);p.add_argument('--extend',type=int,default=300)
     p.add_argument('--windows',type=int,choices=(16,64),default=16)
+    p.add_argument('--day-recorders',type=Path,help=argparse.SUPPRESS)
+    p.add_argument('--sense-every',type=int,default=1)
+    p.add_argument('--upload-period',type=float,default=.5,help='phone capture period in seconds')
     p.add_argument('--polarity-correct',action='store_true',help='also publish the signed-window SENSE RD map')
     p.add_argument('--keep',type=int,default=8);p.add_argument('--disk-mib',type=int,default=2048)
     p.add_argument('--evidence-log',type=Path,action='append',default=[],

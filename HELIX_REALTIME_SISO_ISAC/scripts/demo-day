@@ -1,0 +1,463 @@
+#!/home/lab609/.venv/bin/python3
+"""Run one ordinary conducted boot, or a local rehearsal, from a single terminal."""
+import argparse
+from contextlib import ExitStack
+from datetime import datetime
+import fcntl
+import getpass
+import json
+import os
+from pathlib import Path
+import runpy
+import select
+import shlex
+import shutil
+import signal
+import subprocess as sp
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+PROJECT=Path(__file__).resolve().parents[1]
+RESULTS=PROJECT/'results'
+sys.path.insert(0,str(PROJECT/'src'))
+from helix_isac.storage import atomic_json, checked, descriptor, load
+from helix_isac.capture.p3.day_precheck import four_answers, process_identity, recorder_identity
+from helix_isac.capture.p3 import day_shim
+
+GATE=PROJECT/'runbooks/p3_p0/boot_gate.py'
+DEMO=RESULTS/'demo_prep_003/demo.py'
+SERVE=runpy.run_path(str(RESULTS/'v3_phone_https_001/serve_check.py'))
+HIST=RESULTS/'p3_lab_20261208_P3PDUA_boot1'
+TTY='/dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0'
+FILTER='host 192.168.5.128 or ether host 02:00:00:00:00:00'
+PY=sys.executable
+
+
+def check_k1(source,boot):
+    release=load(PROJECT/'runbooks/p3_p0/images.json')['P3PDUA']
+    pin=descriptor(source)
+    target=boot/'put_K1.json'
+    shutil.copyfile(source,target)
+    k=load(target)
+    if descriptor(target)['sha256']!=pin['sha256'] or (k['image'],k['uuid'],k['status'],k['method'],
+            k['action'],k['verified_files'],k['boot_sha256'])!=(
+            'P3PDUA','15FA-1B2F','PASS','O_DIRECT','put',12,release['sha256']):
+        raise ValueError('K1 does not match the released P3PDUA card')
+    atomic_json(boot/'K1_COPY.json',dict(source=pin,copy=descriptor(target)))
+
+
+def run_cmd(argv,**kwargs):
+    return sp.run(argv,check=True,timeout=15,**kwargs)
+
+
+class Day:
+    def __init__(self,args,stack):
+        self.a,self.stack=args,stack
+        self.real=args.mode=='conducted'
+        self.mode='PHYSICAL_CONDUCTED' if self.real else 'OFFLINE_SHIM'
+        self.children={}
+        self.active=None
+        self.proxy=None
+        self.phase='INIT'
+        self.stop_reason=None
+        self.errors=[]
+        self.manual=[]
+        self.add_intent=False
+        self.serve_status='NOT_ADDED'
+        self.ticket=None
+        day=datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d')
+        prefix='p3_lab' if self.real else 'demo_day_shim'
+        for i in range(1,10000):
+            self.boot=RESULTS/f'{prefix}_{day}_P3PDUA_boot{i}'
+            try:self.boot.mkdir(mode=0o700);break
+            except FileExistsError:continue
+        else:raise ValueError('no free boot directory')
+        self.session=f'P3PDUA_{day}_BOOT{i:02}' if self.real else f'SHIM_{day}_BOOT{i:02}'
+        self.root=RESULTS/f'tdm3_phone_day_{self.boot.name}_{time.time_ns()}'
+        self.setup=self.boot/'phone_serve'
+        self.setup.mkdir(mode=0o700)
+        self.manifest=self.boot/'RECORDERS.json'
+        self.started=time.monotonic_ns()
+        self.info=dict(mode=self.mode,session_id=self.session,started_ns=self.started,owner=process_identity(os.getpid()))
+        self.origin='https://'+SERVE['HOST']+':8443' if self.real else 'https://localhost:8443'
+        self.before=None
+        self.terminal={}
+        self.attempted_v3=False
+
+    def check(self):
+        if self.stop_reason:raise InterruptedError(self.stop_reason)
+        if self.ticket and self.ticket.poll() is not None:raise RuntimeError('sudo renewal failed')
+        for name,proc in self.children.items():
+            if proc.poll() is not None:raise RuntimeError(f'{name} recorder exited {proc.returncode}')
+        if self.proxy and self.proxy.poll() is not None:raise RuntimeError('local HTTPS proxy exited')
+
+    def wait(self,predicate,seconds,reason):
+        end=time.monotonic()+seconds
+        while True:
+            self.check()
+            if predicate():return
+            if time.monotonic()>=end:raise TimeoutError(reason)
+            time.sleep(.08)
+
+    def recorders(self):
+        # Each recorder stays in this terminal session (sudo ticket), in a separate
+        # process group so a foreground Ctrl-C leaves it running through native cleanup.
+        pcap=self.boot/'control.pcap'
+        out=self.stack.enter_context(pcap.open('xb',buffering=0))
+        uart=self.boot/'uart.tsv'
+        if self.real:
+            uart_cmd=['sudo','-n','-u',getpass.getuser(),'-g','dialout',PY,'-IB',
+                      RESULTS/'lab_readiness_20261129_001/kit/uart_timestamp.py','log','--dev',self.a.uart,'--out',uart]
+            cap_cmd=['sudo','-n','tcpdump','-p','-n','-i','enp2s0','-s','0','-U','-w','-',FILTER]
+        else:
+            uart_cmd=[PY,day_shim.__file__,'uart',uart]
+            cap_cmd=[PY,day_shim.__file__,'pcap']
+        for name,cmd,output in [('uart',uart_cmd,uart),('pcap',cap_cmd,pcap)]:
+            log=self.stack.enter_context((self.boot/(name+'.log')).open('xb',buffering=0))
+            proc=sp.Popen(cmd,stdin=sp.DEVNULL,stdout=log if name=='uart' else out,stderr=log,preexec_fn=os.setpgrp)
+            self.children[name]=proc
+            self.info[name]=dict(process=process_identity(proc.pid),file=str(output),log=log.name,
+                                 initial_size=0,argv=list(map(str,cmd)))
+            atomic_json(self.manifest,self.info)
+        def recording():
+            if not uart.exists() or uart.stat().st_size==0:return False
+            return 'listening on enp2s0' in (self.boot/'pcap.log').read_text(errors='replace')
+        self.wait(recording,20,'UART/tcpdump startup')
+        for name,file in [('uart',uart),('pcap',pcap)]:
+            st=file.stat()
+            self.info[name].update(dev=st.st_dev,inode=st.st_ino,worker=recorder_identity(self.children[name].pid,name,self.mode))
+        self.info['pcap']['interface']='enp2s0'
+        atomic_json(self.manifest,self.info)
+        print('UART、tcpdump 已就緒，可以上電。',flush=True)
+        if not self.real:(self.boot/'SHIM_POWER_ON').touch()
+        self.wait(lambda:'SD Driver initialized successfully' in uart.read_text(errors='replace'),120,'UART cold boot')
+        (self.boot/'BOOT_NOTES.txt').write_text(f'{self.mode} {self.session}\nUART boot observed {datetime.now().astimezone().isoformat()}\n')
+
+    def stop_ticket(self):
+        if self.ticket:
+            self.ticket.stdin.close()
+            self.ticket.wait(timeout=20)
+
+    def stage(self,cmd):
+        self.active=sp.Popen(cmd,start_new_session=True)
+        return self.active
+
+    def finish_stage(self,seconds):
+        proc=self.active
+        self.wait(lambda:proc.poll() is not None,seconds,self.phase+' timeout')
+        self.active=None
+        if proc.returncode:
+            folder=self.boot/'BOOT_GATE' if self.phase=='S4' else self.root
+            for name,key in [('AUTH_DECLINED.json','reason'),('PRECHECK.json','error'),('BOOT_GATE.json','verdict')]:
+                path=folder/name
+                if path.is_file() and load(path).get(key):
+                    raise RuntimeError(str(load(path)[key]))
+            raise RuntimeError(f'{self.phase} exit {proc.returncode}')
+
+    def gate(self):
+        self.phase='S4'
+        stage=self.boot/'BOOT_GATE'
+        if self.real:
+            self.stage([PY,GATE,'run','--boot-dir',self.boot,'--session-id',self.session,'--day-recorders',self.manifest])
+            self.finish_stage(360)
+            receipt=load(stage/'BOOT_GATE.json')
+            if receipt['verdict']!='PASS':
+                raise ValueError('gate '+receipt['verdict'])
+            terminal=load(checked(receipt['receipt']))
+            if (receipt['session']!=self.session or receipt['boot_sha256']!=load(self.boot/'put_K1.json')['boot_sha256']
+                    or str(terminal['rx_enabled_after']).lower()!='false' or terminal['cleanup_error']):
+                raise ValueError('gate identity/cleanup mismatch')
+        else:
+            stage.mkdir()
+            # Offline scoring reads a completed S4; it never creates an RF grant.
+            self.stage([PY,Path(__file__).resolve(),'--shim-question',self.manifest])
+            self.finish_stage(180)
+            self.stage([PY,GATE,'score',HIST/'BOOT_GATE/S4','--output',stage/'S4_SCORE.json'])
+            self.finish_stage(120)
+            score=load(stage/'S4_SCORE.json')
+            atomic_json(stage/'BOOT_GATE.json',dict(mode=self.mode,session=self.session,verdict=score['verdict'],
+                        source='archived S4 offline score',rf_operations=0))
+            if score['verdict']!='PASS':raise ValueError('offline S4 score failed')
+
+    def snapshot(self,name):
+        value=json.loads(run_cmd(['tailscale','serve','status','--json'],capture_output=True).stdout) if self.real else load(self.setup/'local-state.json')
+        atomic_json(self.setup/(name+'.json'),value)
+        return value
+
+    def serve_command(self,remove=False):
+        argv=['sudo','-n','tailscale','serve','--bg','--https=8443',SERVE['BACKEND']]
+        if remove:argv.append('off')
+        if self.real:
+            run_cmd(argv,stdin=sp.DEVNULL)
+        elif remove:
+            atomic_json(self.setup/'local-state.json',self.before)
+        else:
+            state=load(self.setup/'local-state.json')
+            state.setdefault('TCP',{})['8443']={'HTTPS':True}
+            state.setdefault('Web',{})[SERVE['HOST']+':8443']={'Handlers':{'/':{'Proxy':SERVE['BACKEND']}}}
+            atomic_json(self.setup/'local-state.json',state)
+            self.proxy=sp.Popen([PY,day_shim.__file__,'proxy',self.setup],start_new_session=True)
+            self.wait(lambda:(self.setup/'LOCAL_TLS_SPKI').is_file(),10,'offline TLS startup')
+
+    def v3(self):
+        self.phase='V3'
+        if not self.real and not (self.setup/'local-state.json').exists():
+            atomic_json(self.setup/'local-state.json',{'TCP':{'443':{'HTTPS':True}}})
+        self.before=self.snapshot('before')
+        try:SERVE['vacant'](self.before)
+        except ValueError as exc:
+            self.serve_status='8443_OCCUPIED'
+            raise ValueError('8443 occupied; existing Serve preserved') from exc
+        cmd=[PY,'-B',DEMO,self.root,'--seconds',str(self.a.seconds),'--extend',str(self.a.extend),
+             '--sense-every',str(self.a.sense_every),'--upload-period',str(self.a.upload_period),
+             '--day-recorders',self.manifest,'--phone-origin',self.origin,'--phone-port','18765',
+             '--port',str(self.a.port),'--evidence-log',self.boot/'control.pcap']
+        if self.real:cmd+=['--boot-dir',self.boot]
+        self.stage(cmd)
+        self.attempted_v3=True
+        def phone_ready():
+            if self.active.poll() is not None:raise RuntimeError('V3 stopped before Serve')
+            return (self.root/'PHONE_SERVICE.json').is_file()
+        self.wait(phone_ready,60,'phone startup')
+        phone=load(self.root/'PHONE_SERVICE.json')
+        run=load(self.root/'TDM_CONFIG.json')['run_id']
+        if phone!=dict(session=run,origin=self.origin,listen='127.0.0.1',port=18765):raise ValueError('phone service identity')
+        SERVE['verify'](self.before,self.snapshot('pre_add'),'restored')
+        self.add_intent=True
+        self.serve_command()
+        SERVE['verify'](self.before,self.snapshot('added'),'added')
+        self.serve_status='ADDED'
+        atomic_json(self.boot/'SERVE_READY.json',dict(run_id=run,mode=self.mode))
+        # Native enforces the acknowledged lease, including arbitrarily many renewals.
+        while self.active.poll() is None:
+            self.check()
+            time.sleep(.1)
+        code=self.active.returncode
+        self.active=None
+        self.terminal=load(self.root/'TDM_RECEIPT.json')
+        if code or self.terminal['status']=='FAULT' or 'native' not in self.terminal:
+            raise RuntimeError(self.terminal['end_reason'])
+
+    def remove(self):
+        if self.before is None:return
+        current=self.snapshot('pre_remove')
+        if current!=self.before:
+            if not self.add_intent:
+                self.serve_status='RESTORE_CONFLICT'
+                raise ValueError(self.serve_status)
+            try:SERVE['verify'](self.before,current,'added')
+            except ValueError:
+                self.serve_status='RESTORE_CONFLICT'
+                raise
+            self.serve_command(True)
+        restored=self.snapshot('restored')
+        if self.serve_status=='8443_OCCUPIED':
+            if restored!=self.before:
+                self.serve_status='RESTORE_CONFLICT'
+                raise ValueError(self.serve_status)
+        else:SERVE['verify'](self.before,restored,'restored')
+        if self.serve_status!='8443_OCCUPIED':self.serve_status='RESTORED'
+
+    def cleanup(self):
+        def failed(name,exc,command):
+            self.errors.append(f'{name}: {exc}')
+            self.manual.append(command)
+        active_dir=self.boot/'BOOT_GATE/S4' if self.phase=='S4' else self.root
+        term=active_dir/'p3_run/P3_SESSION_RECEIPT.json'
+        started=(active_dir/'p3_run/AUTHORIZATION_CLAIM.json').exists() or (active_dir/'P3_SESSION_CONFIG.json').exists()
+        alive=self.active is not None and self.active.poll() is None
+        # The native process has its own session and may outlive a failed Host.
+        if active_dir.is_dir() and (alive or (started and not term.exists())):
+            marker=active_dir/'STOP_REQUEST.json'
+            try:
+                if not marker.exists():atomic_json(marker,dict(reason=self.stop_reason or 'DEMO_DAY_STOP'))
+            except OSError as exc:
+                failed('STOP marker',exc,'touch '+shlex.quote(str(marker)))
+        if alive:
+            try:
+                if self.phase=='V3':
+                    self.active.send_signal(signal.SIGINT)
+                elif not active_dir.is_dir():
+                    os.killpg(self.active.pid,signal.SIGINT)
+                self.active.wait(timeout=55)
+            except (OSError,sp.TimeoutExpired) as exc:
+                failed('stage stop',exc,'ps -fp '+str(self.active.pid)+'  # 查核本場程序，必要時現場斷電')
+        if self.attempted_v3 and (self.root/'TDM_RECEIPT.json').is_file():
+            try:self.terminal=load(self.root/'TDM_RECEIPT.json')
+            except (ValueError,OSError) as exc:
+                failed('V3 receipt',exc,'cat '+shlex.quote(str(self.root/'TDM_RECEIPT.json')))
+        if started or term.exists():
+            try:
+                end=time.monotonic()+8
+                while not term.exists() and time.monotonic()<end:time.sleep(.1)
+                native=load(term)
+                if str(native['rx_enabled_after']).lower()!='false' or native['cleanup_error']:
+                    raise ValueError('RX or cleanup not verified')
+                self.terminal['rx_enabled_after']=False
+            except (KeyError,ValueError,OSError) as exc:
+                failed('native',exc,'cat '+shlex.quote(str(term))+'  # RX 未確認，必要時現場斷電')
+        try:self.remove()
+        except (OSError,ValueError,sp.SubprocessError) as exc:
+            checker=shlex.quote(str(RESULTS/'v3_phone_https_001/serve_check.py'))
+            before=shlex.quote(str(self.setup/'before.json'))
+            current=shlex.quote(str(self.setup/'manual-current.json'))
+            if self.real:
+                command=(f'tailscale serve status --json > {current} && {PY} {checker} added {before} {current} && '
+                         f'sudo tailscale serve --bg --https=8443 {SERVE["BACKEND"]} off && '
+                         f'tailscale serve status --json > {current} && {PY} {checker} restored {before} {current}')
+                if self.serve_status=='RESTORE_CONFLICT':
+                    command='請先與第三方核對差異；只有回到本場唯一增量後才能清理。\n'+command
+            else:
+                command='diff -u '+before+' '+shlex.quote(str(self.setup/'local-state.json'))+'  # 核對本地預演差異'
+            failed('Serve',exc,command)
+        if self.proxy:
+            try:self.proxy.terminate();self.proxy.wait(timeout=5)
+            except (OSError,sp.TimeoutExpired) as exc:failed('TLS',exc,'ps -fp '+str(self.proxy.pid))
+        for name,proc in self.children.items():
+            try:
+                worker=self.info[name].get('worker')
+                def worker_alive():
+                    if not worker:return False
+                    try:return process_identity(worker['pid'])['start_ticks']==worker['start_ticks']
+                    except (FileNotFoundError,ProcessLookupError,ValueError):return False
+                if self.real and worker_alive():
+                    # sudo may have placed its command in a separate PTY process group.
+                    run_cmd(['sudo','-n','/bin/kill','-INT','--',str(worker['pid'])],stdin=sp.DEVNULL)
+                elif proc.poll() is None:
+                    if self.real:run_cmd(['sudo','-n','/bin/kill','-INT','--',f'-{proc.pid}'],stdin=sp.DEVNULL)
+                    else:os.killpg(proc.pid,signal.SIGINT)
+                proc.wait(timeout=8)
+                if worker_alive():raise RuntimeError('recorder worker still alive')
+                self.info[name]['exit']=proc.returncode
+                if proc.returncode not in (0,-signal.SIGINT,130):raise ValueError(f'exit {proc.returncode}')
+            except (OSError,RuntimeError,ValueError,sp.SubprocessError) as exc:
+                pid=self.info[name].get('worker',{}).get('pid',proc.pid)
+                failed(name,exc,f'ps -fp {pid}  # 核對本場 PID 與 RECORDERS.json 後執行 sudo kill -INT -- {pid}')
+        if self.ticket:
+            try:self.stop_ticket()
+            except (OSError,sp.SubprocessError) as exc:failed('sudo renewal',exc,'ps -fp '+str(self.ticket.pid))
+        atomic_json(self.manifest,self.info)
+
+    def summary(self,reason):
+        result=self.terminal
+        timing_path=self.root/'TIMING.json'
+        def optional(path):
+            if not path.is_file():return {}
+            try:return load(path)
+            except (ValueError,OSError) as exc:
+                self.errors.append(str(exc));self.manual.append('cat '+shlex.quote(str(path)))
+                return {}
+        timing=optional(timing_path).get('jpeg_intervals_s',[])
+        gate=self.boot/'BOOT_GATE/BOOT_GATE.json'
+        verdict=optional(gate).get('verdict','NOT_COMPLETED')
+        if verdict=='FAIL':print('品質 FAIL，請斷電並依手冊冷卻後以新場重開。',flush=True)
+        def distribution(intervals):
+            if not intervals:return 'N/A (n=0)'
+            values=sorted(intervals);i=.95*(len(values)-1);a=int(i)
+            p95=values[a]+(i-a)*(values[min(a+1,len(values)-1)]-values[a])
+            return f'平均 {sum(values)/len(values):.3f} s，p95 {p95:.3f} s，最大 {max(values):.3f} s (n={len(values)})'
+        publications=optional(self.root/'PUBLICATIONS.json').get('events',[])
+        successes=[]
+        for row in publications:
+            if row.get('role')=='COMM':
+                e=optional(self.root/'events'/f"{row['number']:04d}.json")
+                if e.get('delivery')=='FRAME_COMPLETE':successes.append(row['published_ns'])
+        intervals=[(b-a)/1e9 for a,b in zip(successes,successes[1:])]
+        summary=self.boot/'SUMMARY.md'
+        message=(f'# {self.session}\n\n{self.mode} · gate {verdict} · {reason}\n\n'
+                 f'V3 {self.root.name} · 終因 {result.get("end_reason","N/A")}\n\n'
+                 f'JPEG {result.get("jpeg_frames","N/A")}／RD {result.get("rd_maps","N/A")}／'
+                 f'DEGRADED {result.get("degraded","N/A")}／取代 {result.get("replaced_before_taken","N/A")}\n\n'
+                 f'全場 JPEG 發布間隔 {distribution(intervals)}\n\n'
+                 f'暖態 JPEG 發布間隔 {distribution(timing)}\n\n'
+                 f'RX enabled after {result.get("rx_enabled_after","N/A")} · Serve {self.serve_status}\n\n'
+                 f'記錄器退出 '+str({k:p.returncode for k,p in self.children.items()})+'\n')
+        if self.errors:message+='\n清理未完成\n\n'+'\n'.join(self.errors)+'\n\n'+'\n'.join(self.manual)+'\n'
+        summary.write_text(message)
+        files=[summary,self.manifest,self.boot/'K1_COPY.json',self.boot/'put_K1.json',
+               self.boot/'uart.tsv',self.boot/'control.pcap',self.boot/'uart.log',self.boot/'pcap.log',
+               self.boot/'BOOT_NOTES.txt',self.boot/'PRECHECK.json',gate,gate.parent/'PRECHECK.json',
+               gate.parent/'AUTH_DECLINED.json',gate.parent/'S4/p3_run/P3_SESSION_RECEIPT.json',
+               self.root/'PRECHECK.json',self.root/'AUTH_DECLINED.json',self.root/'TDM_CONFIG.json',
+               self.root/'TDM_RECEIPT.json',timing_path,self.root/'PUBLICATIONS.json',self.root/'p3_run/P3_SESSION_RECEIPT.json']
+        files.extend(self.setup/(name+'.json') for name in ('before','pre_add','added','pre_remove','restored'))
+        sums=self.boot/'SHA256SUMS.txt'
+        try:
+            digests={os.path.relpath(f,self.boot):descriptor(f)['sha256'] for f in files if f.is_file()}
+            sums.write_text(''.join(f'{digest}  {name}\n' for name,digest in digests.items()))
+            run_cmd_verify=sp.run(['sha256sum','--quiet','-c',sums.name],cwd=self.boot,check=False)
+            if run_cmd_verify.returncode:raise ValueError('SHA256 verification failed')
+        except (OSError,ValueError) as exc:
+            self.errors.append(str(exc))
+            message+='\nSHA 未完成。核對可讀檔案與磁碟後重算：\n\n'
+            names=' '.join(shlex.quote(os.path.relpath(f,self.boot)) for f in files if f.is_file())
+            message+=f'cd {shlex.quote(str(self.boot))} && sha256sum -- {names} > SHA256SUMS_retry.txt\n'
+            summary.write_text(message)
+        print(message,summary,sums,sep='\n',flush=True)
+
+    def run(self,sudo_status=0):
+        reason='COMPLETE'
+        try:
+            print(f'L={self.boot}\nR={self.root}\nBOOTSESSION={self.session}',flush=True)
+            if self.real:
+                if sudo_status:raise PermissionError('sudo -v declined or failed')
+                self.ticket=sp.Popen([PY,Path(__file__).resolve(),'--renew-ticket'],stdin=sp.PIPE,preexec_fn=os.setpgrp)
+            check_k1(self.a.k1.resolve(strict=True),self.boot)
+            try:self.recorders()
+            except (OSError,RuntimeError,ValueError) as exc:
+                atomic_json(self.boot/'PRECHECK.json',dict(stage='recorders',mode=self.mode,session_id=self.session,
+                                                          passed=False,error=str(exc)))
+                raise
+            self.gate()
+            self.v3()
+        except (OSError,ValueError,KeyError,sp.SubprocessError,RuntimeError,KeyboardInterrupt,EOFError) as exc:
+            reason=f'{self.phase}: {exc}'
+        finally:
+            try:self.cleanup()
+            except Exception as exc:
+                self.errors.append(str(exc));self.manual.append('請檢查 '+str(self.boot)+' 的 RECORDERS.json 與 Serve 快照')
+            try:self.summary(reason)
+            except OSError as exc:
+                self.errors.append(str(exc))
+                print(f'摘要寫入失敗 {exc}。請先查 df -h {shlex.quote(str(self.boot))}',flush=True)
+                print(*self.manual,sep='\n',flush=True)
+        return int(reason!='COMPLETE' or bool(self.errors))
+
+
+def main():
+    if sys.argv[1:]==['--renew-ticket']:
+        while not select.select([sys.stdin],[],[],60)[0]:
+            run_cmd(['sudo','-n','-v'],stdin=sp.DEVNULL)
+        return 0
+    if sys.argv[1:2]==['--shim-question']:
+        manifest=Path(sys.argv[2]);session=load(manifest)['session_id']
+        four_answers(manifest,manifest.parent/'BOOT_GATE/PRECHECK.json','S4',session+'_BOOT_GATE_S4',
+                     session,'OFFLINE_SHIM','零 RF 預演，S4 1 × 16 grids，最多 60 秒')
+        return 0
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--mode',choices=['conducted','offline'],required=True)
+    p.add_argument('--k1',type=Path,default=HIST/'put_K1.json')
+    p.add_argument('--uart',default=TTY)
+    p.add_argument('--seconds',type=int,default=300)
+    p.add_argument('--extend',type=int,default=300)
+    p.add_argument('--sense-every',type=int,default=1)
+    p.add_argument('--upload-period',type=float,default=.5)
+    p.add_argument('--port',type=int,default=8765)
+    a=p.parse_args()
+    if not sys.stdin.isatty():p.error('請使用一個互動終端')
+    import math
+    if not (1<=a.seconds<=900 and 1<=a.extend<=300 and a.sense_every>=1 and
+            math.isfinite(a.upload_period) and a.upload_period>=.05 and 0<=a.port<=65535):p.error('invalid bounds')
+    with ExitStack() as stack:
+        lock=stack.enter_context((RESULTS/'.demo-day.lock').open('a'))
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        sudo_status=sp.run(['sudo','-v']).returncode if a.mode=='conducted' else 0
+        day=Day(a,stack)
+        for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):
+            signal.signal(sig,lambda s,_:setattr(day,'stop_reason',signal.Signals(s).name))
+        return day.run(sudo_status)
+
+
+if __name__=='__main__':
+    sys.exit(main())

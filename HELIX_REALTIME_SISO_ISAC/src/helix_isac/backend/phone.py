@@ -1,5 +1,6 @@
 """Camera-only loopback backend for Tailscale Serve, owned by one V3 session."""
 import base64
+import re
 import hashlib
 import hmac
 from http.client import HTTPConnection
@@ -12,16 +13,22 @@ import time
 from urllib.parse import urlsplit
 
 from PIL import Image
+from .pair_qr import png
 from .server import BoundedHTTPServer
-from ..storage import PROJECT, atomic_bytes, atomic_json, load
+from ..storage import PROJECT, atomic_json, load
 
 MAX_JPEG = 2544
 CAPACITY_ERRORS = {'COMM_QUOTA_EXHAUSTED', 'COMM_CAPACITY_COMMITTED', 'GRID_QUOTA_UNAVAILABLE',
-                   'CAMERA_QUEUE_FULL', 'SESSION_STOPPED', 'SESSION_DEADLINE'}
+                   'camera ingress limited to 20 fps', 'CAMERA_QUEUE_FULL', 'SESSION_STOPPED', 'SESSION_DEADLINE'}
 HEADERS = ('Content-Type', 'X-Camera-Source', 'X-Frame-Id', 'X-Camera-Unix-Ns',
            'X-Camera-Performance-Ms')
 STATIC = {'/': ('index.html','text/html; charset=utf-8'), '/phone.js': ('phone.js','text/javascript'),
           '/phone.css': ('phone.css','text/css')}
+
+
+class PhoneServer(BoundedHTTPServer):
+    # Rebind the same loopback port after closed HTTPS-proxy connections enter TIME_WAIT.
+    allow_reuse_address = True
 
 
 class PhoneCamera:
@@ -44,28 +51,27 @@ class PhoneCamera:
         self.token = None
         self.last = None
         self.ever_ready = False
-        self.code_path = root/'PHONE_PAIR_CODE'
-        self.code = base64.b32encode(secrets.token_bytes(10)).decode()
-        self.server = BoundedHTTPServer(('127.0.0.1',port), self.handler(public.netloc))
+        self.code = secrets.token_urlsafe(24)
+        self.pin = f'{secrets.randbelow(1000000):06}'
+        self.pin_failures = 0
+        self.qr = base64.b64encode(png(origin + '/#pair=' + self.code)).decode('ascii')
+        self.takes = (0, None)
+        self.server = PhoneServer(('127.0.0.1',port), self.handler(public.netloc))
         self.thread = threading.Thread(target=self.server.serve_forever, name='phone-camera', daemon=True)
 
     def __enter__(self):
         try:
-            printable = '-'.join(self.code[i:i+4] for i in range(0,len(self.code),4))
-            atomic_bytes(self.code_path, (printable+'\n').encode(), mode=0o600)
             atomic_json(self.root/'PHONE_SERVICE.json',dict(origin=self.origin,listen='127.0.0.1',
                         port=self.server.server_port,session=load(self.root/'TDM_CONFIG.json')['run_id']))
             self.thread.start()
         except BaseException:
-            self.code_path.unlink(missing_ok=True)
             self.server.server_close()
             raise
         return self
 
     def __exit__(self,*_):
         with self.lock:
-            self.code = self.token = None
-            self.code_path.unlink(missing_ok=True)
+            self.code = self.pin = self.qr = self.token = None
         self.server.shutdown()
         self.server.server_close()
         self.thread.join()
@@ -82,18 +88,30 @@ class PhoneCamera:
                 return 'READY'
         return 'SESSION_STOPPED' if self.ever_ready else 'WAITING'
 
-    def taken(self):
-        if self.last is None:
-            return None
-        path = self.root/'taken'/self.source/f"{self.last['id']:016d}.json"
-        if not path.is_file():
-            return None
-        ack = load(path)
-        if (ack['run_id'] != load(self.root/'TDM_CONFIG.json')['run_id']
-                or ack['source_id'] != self.source or ack['camera_frame_id'] != self.last['id']
-                or ack['jpeg_sha256'] != self.last['sha256']):
-            raise ValueError('encoder take identity mismatch')
-        return self.last
+    def pairing_display(self):
+        with self.lock:
+            if not self.code or self.phase() in ('SESSION_STOPPED', 'SESSION_DEADLINE'):
+                return None
+            return dict(qr=self.qr, pin=self.pin if self.pin_failures < 5 else None, origin=self.origin)
+
+    def exchange(self, payload):
+        if not self.code:
+            return 401, dict(error='配對碼已使用')
+        method = payload.get('method', 'pin')
+        value = payload.get('code')
+        if not isinstance(value, str) or not value.isascii():
+            return 400, dict(error='配對資料格式錯誤')
+        if method == 'pin':
+            if self.pin_failures >= 5:
+                return 429, dict(error='備用碼已鎖定，請掃 QR')
+            if not re.fullmatch(r'[0-9]{6}', value) or not hmac.compare_digest(value, self.pin):
+                self.pin_failures += 1
+                return (429 if self.pin_failures == 5 else 401), dict(error='備用碼錯誤或已鎖定')
+        elif method != 'qr' or not hmac.compare_digest(value, self.code):
+            return 401, dict(error='配對碼無效')
+        self.code = self.pin = self.qr = None
+        self.token = secrets.token_urlsafe(32)
+        return 200, dict(token=self.token, source=self.source)
 
     def encoder_admitted(self, frame_path):
         frame = load(frame_path)
@@ -103,6 +121,7 @@ class PhoneCamera:
                    jpeg_sha256=frame['jpeg_sha256'],taken_ns=time.monotonic_ns(),
                    run_id=load(self.root/'TDM_CONFIG.json')['run_id'])
         atomic_json(self.root/'taken'/self.source/f"{frame['camera_frame_id']:016d}.json",ack)
+        self.takes = (self.takes[0] + 1, dict(id=frame['camera_frame_id'], sha256=frame['jpeg_sha256']))
 
     def forward(self, data, headers):
         conn = HTTPConnection('127.0.0.1',self.upstream_port,timeout=8)
@@ -115,7 +134,7 @@ class PhoneCamera:
             if resp.status != 200:
                 if body.get('error') in CAPACITY_ERRORS:
                     return 409, dict(error=body['error'])
-                return resp.status, dict(error='V3 camera ingress rejected the frame')
+                return resp.status, dict(error='V3 camera ingress rejected the frame (HTTP '+str(resp.status)+')')
             digest = hashlib.sha256(data).hexdigest()
             frame_id = int(headers['X-Frame-Id'])
             if (body.get('jpeg_sha256') != digest or body.get('camera_frame_id') != frame_id
@@ -164,12 +183,11 @@ class PhoneCamera:
                     phase = owner.phase()
                     if phase in ('SESSION_STOPPED','SESSION_DEADLINE'):return self.reply(410,dict(error=phase))
                     if not self.authorized():return self.reply(401,dict(error='pairing required'))
-                    try:taken = owner.taken()
-                    except (OSError,ValueError):return self.reply(409,dict(error='encoder take mismatch'))
-                    reason=owner.gate.upload_reason() if phase=='READY' else 'WAITING_FOR_READY'
-                    if reason is None and owner.last and taken is None:reason='WAIT_TAKEN'
-                    self.reply(200,dict(ready=phase=='READY',can_upload=reason is None,reason=reason,
-                                        last=owner.last,taken=taken,source=owner.source))
+                    count, taken = owner.takes
+                    reason = owner.gate.upload_reason() if phase == 'READY' else 'WAITING_FOR_READY'
+                    self.reply(200, dict(ready=phase=='READY', can_upload=reason is None, reason=reason,
+                                         last=owner.last, taken=taken, taken_count=count,
+                                         upload_period_s=owner.gate.upload_period_s, source=owner.source))
 
             def read_body(self, limit):
                 n=int(self.headers.get('Content-Length','-1'))
@@ -191,20 +209,12 @@ class PhoneCamera:
                         if self.path=='/api/pair':
                             if self.headers.get('Content-Type')!='application/json':raise ValueError()
                             payload=json.loads(self.read_body(256))
-                            raw=payload.get('code') if isinstance(payload,dict) else None
-                            code=raw.replace('-','').strip().upper() if isinstance(raw,str) else ''
-                            if not owner.code or not hmac.compare_digest(code.encode(),owner.code.encode()):
-                                return self.reply(401,dict(error='invalid or used pairing code'))
-                            owner.code_path.unlink()
-                            owner.code=None
-                            owner.token=secrets.token_urlsafe(32)
-                            return self.reply(200,dict(token=owner.token,source=owner.source))
+                            if not isinstance(payload,dict):raise ValueError()
+                            return self.reply(*owner.exchange(payload))
                         if not self.authorized():return self.reply(401,dict(error='pairing required'))
                         if phase!='READY':return self.reply(409,dict(error='WAITING_FOR_READY'))
                         reason=owner.gate.upload_reason()
                         if reason:return self.reply(409,dict(error=reason))
-                        if owner.last and owner.taken() is None:
-                            return self.reply(409,dict(error='WAIT_TAKEN'))
                         if (any(not self.headers.get(key) for key in HEADERS) or
                                 self.headers['Content-Type']!='image/jpeg' or self.headers['X-Camera-Source']!=owner.source):
                             raise ValueError()

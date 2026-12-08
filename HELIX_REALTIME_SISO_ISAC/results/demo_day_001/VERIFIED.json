@@ -1,0 +1,693 @@
+{
+  "scope": "OFFLINE_SHIM",
+  "board_access": false,
+  "gate_source": "Rescored archived 12/08 conducted S4",
+  "browser": "Chrome fake camera, decoded dashboard screenshot using MATLAB readBarcode",
+  "source_sender_revision": "f6383b8c56d6414b28b84f9966a7fbc4d94dde9a",
+  "http": {
+    "before_ready": 409,
+    "quota_and_grid_rejections": 3,
+    "other_origin": 403,
+    "oversize": 400,
+    "take_first": 200,
+    "still_pending": 200,
+    "after_ack": 200,
+    "expired": 410,
+    "prior_session_token": 401
+  },
+  "role_budget_regression": "PASS",
+  "cases": [
+    {
+      "case": "s4_decline",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot15",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot15/SUMMARY.md",
+        "sha256": "32ff7c5f8e131b9e3118d32e6ca9d3a3b13d09d601af9d7f0675c5919055e988"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot15/SHA256SUMS.txt",
+        "sha256": "d55e3ea55656ff718089299ebe63ec5d724075b9e1efea40e2958f48e9392695"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "gate": null,
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot15/BOOT_GATE/PRECHECK.json",
+          "sha256": "9173bbfe85bbb93ca04a29433d9e7bd2be60d1f09b39cbed0f9bca2180085514"
+        }
+      }
+    },
+    {
+      "case": "uart_wrong_inode",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot27",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot27/SUMMARY.md",
+        "sha256": "41c8e7a57929eed1c537ec2962df57d155d17193a8fbeb11d4e88a23b367d1c1"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot27/SHA256SUMS.txt",
+        "sha256": "793c8432936ae464594136eb3547a1ad078fb6109c99aeedd584e173870219e7"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "harness": {
+        "status": "PASS",
+        "scenario": "precheck",
+        "mode": "OFFLINE_SHIM",
+        "run": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot27_1796746841766549860",
+        "answers": 4,
+        "supervisor_exit": 1,
+        "summary_sha256": "41c8e7a57929eed1c537ec2962df57d155d17193a8fbeb11d4e88a23b367d1c1"
+      },
+      "gate": null,
+      "s4_precheck": {
+        "passed": false,
+        "error": "recorder output inode changed: uart",
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot27/BOOT_GATE/PRECHECK.json",
+          "sha256": "0bb0ff33650a4ed2b3f4172350c571365fbcb254fb690457c0b96e7cee7210df"
+        }
+      }
+    },
+    {
+      "case": "serve_occupied",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot17",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot17/SUMMARY.md",
+        "sha256": "f37c7788847c613f14fd9b1a4c5a7732f2c086c5358248da847babff544acef2"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot17/SHA256SUMS.txt",
+        "sha256": "5e8ac2f8c7b28d41d77e7afa151eb5a26874f220e208a86a4088274ccc4ef8ab"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot17/BOOT_GATE/PRECHECK.json",
+          "sha256": "9893ea36adad64720aff353e361431cf0de27dfefbc7484b7831b709351487f8"
+        }
+      },
+      "before_equal_restored": true
+    },
+    {
+      "case": "tcp_occupied",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot18",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot18/SUMMARY.md",
+        "sha256": "9b43f2a5bcc056c5f67d0c1a846cda43d7192a61e8bd9b6d4deae5c27be60c71"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot18/SHA256SUMS.txt",
+        "sha256": "c6b4336baf1052fabf0d4d027dd3d800abe700378328b33b5cc80f1e39ce497d"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot18/BOOT_GATE/PRECHECK.json",
+          "sha256": "73987f942965886ad0dab91fa84b251c1c19ce173d856a616645301340b778e4"
+        }
+      },
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot18_1796746449872587043",
+      "terminal": "DEMO_DAY_STOP",
+      "tdm_receipt": {
+        "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot18_1796746449872587043/TDM_RECEIPT.json",
+        "sha256": "03bcae2a0b8d5a3cc3db711eb7ad5c99d21f740a79cd48a155f9e70c6bd9eff7"
+      },
+      "jpeg": 0,
+      "rd": 0,
+      "replaced": 0,
+      "degraded": 0,
+      "onload": 0,
+      "before_equal_restored": true
+    },
+    {
+      "case": "v3_decline",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot19",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot19/SUMMARY.md",
+        "sha256": "fda83a70c93649d460567d67622fad4e3fdf235ee012fe1739bc1143c517efe5"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot19/SHA256SUMS.txt",
+        "sha256": "b765ce547a4b2c86c8ecf6a6352e14d0f06e84f60dc83531ae832cf7581a1c35"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot19/BOOT_GATE/PRECHECK.json",
+          "sha256": "eaa5369ecc14ddecbcc90c39f6182d53dcd8f0137a1867fb22977b33333080a2"
+        }
+      },
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot19_1796746471106439221",
+      "v3_precheck": {
+        "passed": true,
+        "receipt": {
+          "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot19_1796746471106439221/PRECHECK.json",
+          "sha256": "197482f6e265340a743045c2234c9a1e8c5c95893b3912b346bec2b80ad860e2"
+        }
+      },
+      "terminal": "V3 authorization declined",
+      "tdm_receipt": {
+        "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot19_1796746471106439221/TDM_RECEIPT.json",
+        "sha256": "2c911806bfc22cba143d27ff4fe06f92299b04e6cf79e3369bd378c89ca0dcbb"
+      },
+      "jpeg": 0,
+      "rd": 0,
+      "replaced": 0,
+      "degraded": 0,
+      "onload": 0,
+      "before_equal_restored": true
+    },
+    {
+      "case": "restore_conflict",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot20",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot20/SUMMARY.md",
+        "sha256": "d2e645eecd13cd8f20834a63a955baa3dbfd35de86fd0ffbe605ece97b5958b9"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot20/SHA256SUMS.txt",
+        "sha256": "be86bbe164ef1d24c561bf1ffbfe7e4bde7130c8b752c3b924cd8a6c6d14cbea"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot20/BOOT_GATE/PRECHECK.json",
+          "sha256": "efad8b6d3e8c1c3cdac7acb45ffcd17846facc945d3a52d04942f21c7159c9e8"
+        }
+      },
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot20_1796746492389346266",
+      "terminal": "SIGINT",
+      "tdm_receipt": {
+        "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot20_1796746492389346266/TDM_RECEIPT.json",
+        "sha256": "cace0f74ccdd965ae1b5109a91e2f4a7422fbc144fe3eeb7b9748b8d68edab7c"
+      },
+      "jpeg": 0,
+      "rd": 0,
+      "replaced": 0,
+      "degraded": 0,
+      "onload": 0,
+      "third_party_and_8443_preserved": true
+    },
+    {
+      "case": "new_camera_n1",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot28",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot28/SUMMARY.md",
+        "sha256": "56be4b656819966282020e2cde2eb1e9d3bde46e0491d2527daf82072838e43a"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot28/SHA256SUMS.txt",
+        "sha256": "86b5217d18c5d99fc8d24d221f536f387d9e9448f178491e740eee1bf7f214db"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "harness": {
+        "status": "PASS",
+        "scenario": "normal",
+        "mode": "OFFLINE_SHIM",
+        "run": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot28_1796746845107120252",
+        "answers": 8,
+        "supervisor_exit": 0,
+        "summary_sha256": "56be4b656819966282020e2cde2eb1e9d3bde46e0491d2527daf82072838e43a",
+        "qr_source": "Chrome screenshot",
+        "qr_decoder": "MATLAB readBarcode",
+        "pin_http": [
+          401,
+          401,
+          401,
+          401,
+          429,
+          429
+        ],
+        "frames_requested": 30,
+        "sense_every": 1
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot28/BOOT_GATE/PRECHECK.json",
+          "sha256": "ca1f7c3f29e55942cffabca06ff681275eceed592247dd80960710be0c39b2d4"
+        }
+      },
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot28_1796746845107120252",
+      "v3_precheck": {
+        "passed": true,
+        "receipt": {
+          "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot28_1796746845107120252/PRECHECK.json",
+          "sha256": "2d7442e3d733ccb08455a60f74340dfea3a88b7ba1a89c691eec6f30fc0a7a77"
+        }
+      },
+      "rf_operations": 0,
+      "rx_enabled_after": false,
+      "terminal": "DASHBOARD_STOP",
+      "tdm_receipt": {
+        "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot28_1796746845107120252/TDM_RECEIPT.json",
+        "sha256": "c4bbaa81655bce2feb09bdd64a092bad6f3ac4d4518cee759e58fbacbea15f1f"
+      },
+      "jpeg": 30,
+      "rd": 33,
+      "replaced": 101,
+      "degraded": 0,
+      "onload": 30,
+      "sense_every": 1,
+      "role_order": [
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM"
+      ],
+      "all_comm_crc_ok": true,
+      "before_equal_restored": true
+    },
+    {
+      "case": "new_camera_n2",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot22",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot22/SUMMARY.md",
+        "sha256": "add3bbafd7ddc5de471685630bd5bbf445a4b6d56d399ddcd3d51378233b5c69"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot22/SHA256SUMS.txt",
+        "sha256": "37ba64c56a6119adfe2bed24356712e7af899d199420b8c47e5a9aaff87a3dbe"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot22/BOOT_GATE/PRECHECK.json",
+          "sha256": "13a498fbd6e37d6c8662def66701a69d5343830cbe95e96bb324470671d1dcee"
+        }
+      },
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot22_1796746634755738169",
+      "v3_precheck": {
+        "passed": true,
+        "receipt": {
+          "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot22_1796746634755738169/PRECHECK.json",
+          "sha256": "61b375f50110f8af3ff2c81d825e06526def55f89bc45be87707d8881a4f49e9"
+        }
+      },
+      "rf_operations": 0,
+      "rx_enabled_after": false,
+      "terminal": "DASHBOARD_STOP",
+      "tdm_receipt": {
+        "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot22_1796746634755738169/TDM_RECEIPT.json",
+        "sha256": "855a27f6c220e0fdcc5e150b099a7e932e1e29768ede643d0e28c091cc62fff2"
+      },
+      "jpeg": 8,
+      "rd": 10,
+      "replaced": 21,
+      "degraded": 0,
+      "onload": 7,
+      "sense_every": 2,
+      "role_order": [
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "COMM",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "COMM",
+        "SENSE",
+        "SENSE"
+      ],
+      "all_comm_crc_ok": true,
+      "before_equal_restored": true
+    },
+    {
+      "case": "matched_old_camera",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot23",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot23/SUMMARY.md",
+        "sha256": "9974428b0d1ef4cada2823d4130be9003e2c13d23eb9d29bc715b055ae02b23f"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot23/SHA256SUMS.txt",
+        "sha256": "263361b82c42c49af3567e61f0193dc8e18c3fd55e549d57705733dc7edb1a3e"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot23/BOOT_GATE/PRECHECK.json",
+          "sha256": "a0d1e47af358e3fa4a0bf6750ab31cb940fa024d8a8413c54d9f75fab97352f9"
+        }
+      },
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot23_1796746706101415704",
+      "v3_precheck": {
+        "passed": true,
+        "receipt": {
+          "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot23_1796746706101415704/PRECHECK.json",
+          "sha256": "ab91f6a5ba1bbcfebf9ef630cd50621b4e5ee3128670eef11a688148a82dbc69"
+        }
+      },
+      "rf_operations": 0,
+      "rx_enabled_after": false,
+      "terminal": "DASHBOARD_STOP",
+      "tdm_receipt": {
+        "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot23_1796746706101415704/TDM_RECEIPT.json",
+        "sha256": "646e74731b8c7a009b8b094f45c243e0052167130abfd63731efd001083fe204"
+      },
+      "jpeg": 30,
+      "rd": 35,
+      "replaced": 0,
+      "degraded": 0,
+      "onload": 30,
+      "sense_every": 1,
+      "role_order": [
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM",
+        "SENSE",
+        "COMM"
+      ],
+      "all_comm_crc_ok": true,
+      "before_equal_restored": true
+    },
+    {
+      "case": "pcap_bad_header",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot24",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot24/SUMMARY.md",
+        "sha256": "d886d8ef761177a0f3cef95a40974af86f58c5497b436c872d5eaba084ee75e3"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot24/SHA256SUMS.txt",
+        "sha256": "ff227293fddae55a3fe32de502df109a535bbd6e1469a5a8870eadba60448170"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "harness": {
+        "status": "PASS",
+        "scenario": "bad-header",
+        "mode": "OFFLINE_SHIM",
+        "run": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot24_1796746801659387244",
+        "answers": 4,
+        "supervisor_exit": 1,
+        "summary_sha256": "d886d8ef761177a0f3cef95a40974af86f58c5497b436c872d5eaba084ee75e3"
+      },
+      "gate": null,
+      "s4_precheck": {
+        "passed": false,
+        "error": "invalid pcap header",
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot24/BOOT_GATE/PRECHECK.json",
+          "sha256": "65487204b2a3aacecad173dc2d4402d52af6bab68aa0e3ad49387ce950f67774"
+        }
+      }
+    },
+    {
+      "case": "udp_busy",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot25",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot25/SUMMARY.md",
+        "sha256": "2db0dd256addb7e3cd33907d49604b591e66acf73f8006d8412fae0e7bc7e385"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot25/SHA256SUMS.txt",
+        "sha256": "f7564232c6388cc72d965c56d8020f3a3835d43a3f99b746ff666a60df43db32"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "harness": {
+        "status": "PASS",
+        "scenario": "udp-busy",
+        "mode": "OFFLINE_SHIM",
+        "run": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot25_1796746805284706379",
+        "answers": 4,
+        "supervisor_exit": 1,
+        "summary_sha256": "2db0dd256addb7e3cd33907d49604b591e66acf73f8006d8412fae0e7bc7e385"
+      },
+      "gate": null,
+      "s4_precheck": {
+        "passed": false,
+        "error": "[Errno 98] Address already in use",
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot25/BOOT_GATE/PRECHECK.json",
+          "sha256": "00cc296603814d4065cdc73e3893944d6e2d7eac74b393a4e0e77b7cc8419ef6"
+        }
+      }
+    },
+    {
+      "case": "expiry",
+      "boot": "demo_day_shim_20261209_P3PDUA_boot29",
+      "summary": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot29/SUMMARY.md",
+        "sha256": "44892f67d94054d0423a4f984b8c0a7ed71e653601418ed085845dc08886ed41"
+      },
+      "checksums": {
+        "path": "demo_day_shim_20261209_P3PDUA_boot29/SHA256SUMS.txt",
+        "sha256": "435c9b8ce45611a07fe63ee0204947f8b137ff2b86c486bdb2e9aa11e7134c2e"
+      },
+      "mode": "OFFLINE_SHIM",
+      "recorder_exits": {
+        "uart": 0,
+        "pcap": 0
+      },
+      "harness": {
+        "status": "PASS",
+        "scenario": "expiry",
+        "mode": "OFFLINE_SHIM",
+        "run": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot29_1796746986138354158",
+        "answers": 8,
+        "supervisor_exit": 0,
+        "summary_sha256": "44892f67d94054d0423a4f984b8c0a7ed71e653601418ed085845dc08886ed41"
+      },
+      "gate": "PASS",
+      "s4_precheck": {
+        "passed": true,
+        "error": null,
+        "receipt": {
+          "path": "demo_day_shim_20261209_P3PDUA_boot29/BOOT_GATE/PRECHECK.json",
+          "sha256": "22ce21d14234533801501540a1e7a8853ef8553d0c8a01cf468bef12850c72e5"
+        }
+      },
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot29_1796746986138354158",
+      "v3_precheck": {
+        "passed": true,
+        "receipt": {
+          "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot29_1796746986138354158/PRECHECK.json",
+          "sha256": "7ccd80065e94c38bb6a73787bc950446abf48ae9358136642808c596afb20ca3"
+        }
+      },
+      "rf_operations": 0,
+      "rx_enabled_after": false,
+      "terminal": "SECONDS_LIMIT",
+      "tdm_receipt": {
+        "path": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot29_1796746986138354158/TDM_RECEIPT.json",
+        "sha256": "709fb8ec8b9f28a2f367d8709080498d42235e380e7c518fbf036ba0b36d1bcc"
+      },
+      "jpeg": 0,
+      "rd": 4,
+      "replaced": 0,
+      "degraded": 0,
+      "onload": 0,
+      "before_equal_restored": true
+    }
+  ],
+  "four_image_regression": {
+    "path": "v3_phone_https_001/demo_day_4_regression/VERIFIED.json",
+    "sha256": "06692171065695c076e0e40eb9e02f64c9d524115a170afc8ae5dd9ded663eec",
+    "jpeg_crc": 4,
+    "rf": 0,
+    "end": "CTRL_C",
+    "http_routes": [
+      "/",
+      "/api/camera",
+      "/api/camera-ready",
+      "/api/pair",
+      "/api/stop",
+      "/favicon.ico",
+      "/phone.css",
+      "/phone.js"
+    ]
+  }
+}

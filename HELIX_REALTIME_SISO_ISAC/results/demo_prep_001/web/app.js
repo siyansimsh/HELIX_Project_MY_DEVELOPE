@@ -44,7 +44,8 @@ function show(s) {
     ['Pilot SNR',rf?(rf.zero_residual?'零殘差':fmt(rf.snr_db)+' dB'):null],['EVM',rf?fmt(rf.evm_pct)+'%':null],['Burst',rf?fmt(rf.burst_ms,0)+' ms':null]];
   el('metrics').replaceChildren(...labels.map(([l,v])=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('strong');a.textContent=l;b.textContent=v==null?'—':v;d.append(a,b);return d;}));
   el('frame').hidden=!s.frame;el('empty').hidden=!!s.frame;
-  if(s.frame){if(el('frame').dataset.sha!==s.frame.sha256){el('frame').src=s.frame.url;el('frame').dataset.sha=s.frame.sha256;}}
+  if(s.frame && window.showLiveJpeg && s.frame.id!=null){window.showLiveJpeg(s);}
+  else if(s.frame){if(el('frame').dataset.sha!==s.frame.sha256){el('frame').src=s.frame.url;el('frame').dataset.sha=s.frame.sha256;}}
   else{el('frame').removeAttribute('src');delete el('frame').dataset.sha;}
   el('frameinfo').textContent=[s.delivery,s.frame?'RX JPEG '+s.frame.sha256.slice(0,12):''].filter(Boolean).join(' · ');
   const old=el('win').value;el('win').replaceChildren(new Option('自動 w1',''));

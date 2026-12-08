@@ -45,7 +45,7 @@ def verify_api():
                 atomic_json(root/'ingress/CREDENTIALS.json',dict(camera='private-upstream'))
                 atomic_json(root/'TDM_CONFIG.json',dict(run_id=str(n)))
                 gate=SimpleNamespace(lock=threading.Lock(),ready=threading.Event(),deadline=time.monotonic_ns()+int(60e9),
-                                     upload_reason=lambda:None)
+                                     upload_period_s=.5,upload_reason=lambda:None)
                 with PhoneCamera(root,gate,origin,f'http://127.0.0.1:{upstream.server_port}',0) as phone:
                     def call(method,path,body=b'',**extra):
                         conn=HTTPConnection('127.0.0.1',phone.server.server_port,timeout=4)
@@ -56,11 +56,13 @@ def verify_api():
                     if n:
                         results['prior_session_token']=call('GET','/api/camera-ready',Authorization=auth)[0]
                         continue
-                    code=phone.code_path.read_text().strip()
-                    assert phone.code_path.stat().st_mode & 0o777==0o600
+                    code=phone.pairing_display()['pin']
+                    qr=phone.code
                     pair=json.dumps(dict(code=code)).encode()
                     state,creds=call('POST','/api/pair',pair,**{'Content-Type':'application/json'})
-                    assert state==200 and not phone.code_path.exists()
+                    assert state==200 and phone.pairing_display() is None
+                    reused=json.dumps(dict(method='qr',code=qr)).encode()
+                    assert call('POST','/api/pair',reused,**{'Content-Type':'application/json'})[0]==401
                     auth='Bearer '+creds['token']
                     headers={'Content-Type':'image/jpeg','Authorization':auth,'X-Camera-Source':creds['source'],
                              'X-Frame-Id':'1','X-Camera-Unix-Ns':'10000000000','X-Camera-Performance-Ms':'3.1'}
@@ -82,6 +84,7 @@ def verify_api():
                     ack_path=root/'FRAME.json'
                     atomic_json(ack_path,dict(source_id=creds['source'],camera_frame_id=1,jpeg_sha256=sha256(good).hexdigest()))
                     phone.encoder_admitted(ack_path)
+                    headers['X-Frame-Id']='3'
                     results['after_ack']=call('POST','/api/camera',good,**headers)[0]
                     gate.deadline=time.monotonic_ns()-1
                     status,body=call('GET','/api/camera-ready',Authorization=auth)
@@ -90,7 +93,7 @@ def verify_api():
                     atomic_json(root/'STOP_REQUEST.json',dict(reason='test STOP'))
                     assert call('POST','/api/camera',good,**headers)==(410,dict(error='SESSION_STOPPED'))
         finally:upstream.shutdown();worker.join()
-    assert results==dict(before_ready=409,quota_and_grid_rejections=3,other_origin=403,oversize=400,take_first=200,still_pending=409,
+    assert results==dict(before_ready=409,quota_and_grid_rejections=3,other_origin=403,oversize=400,take_first=200,still_pending=200,
                          after_ack=200,expired=410,prior_session_token=401),results
     return results
 

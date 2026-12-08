@@ -32,7 +32,10 @@ async function run(){
     await until(()=>fs.existsSync(root+'/PHONE_SERVICE.json'));
     await cdp('Page.navigate',{url:origin});
     await until(()=>evaluate("!!document.getElementById('code')"));
-    const code=fs.readFileSync(root+'/PHONE_PAIR_CODE','utf8').trim();
+    const dashboard=JSON.parse(fs.readFileSync(root+'/DASHBOARD.json','utf8')).origin;
+    const code=await new Promise((resolve,reject)=>http.get(dashboard+'/api/phone-pairing',r=>{
+      let body='';r.on('data',c=>body+=c);r.on('end',()=>resolve(JSON.parse(body).pin));
+    }).on('error',reject));
     const fixture=fs.readFileSync(out+'/READY_TEST.jpg').toString('base64');
     const metrics={secure:await evaluate('isSecureContext'), viewport:await evaluate('innerWidth')};
     if(!metrics.secure)throw Error('getUserMedia needs a secure context');

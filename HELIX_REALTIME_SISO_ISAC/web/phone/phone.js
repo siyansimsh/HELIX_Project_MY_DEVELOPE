@@ -1,5 +1,11 @@
 'use strict';
 (() => {
+  function takeFragment() {
+    const code=new URLSearchParams(location.hash.slice(1)).get('pair');
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    return code;
+  }
+  const fragment=takeFragment();
   const el = id => document.getElementById(id);
   const pause = ms => new Promise(ok => setTimeout(ok, ms));
   const canvas = document.createElement('canvas');
@@ -8,6 +14,7 @@
   let credential = JSON.parse(sessionStorage.getItem('helix-phone') || 'null');
   let stream, running = false, generation = 0, attempts = 0, admitted = 0, consumed = 0;
   const capacityMessages = {
+    'camera ingress limited to 20 fps':'稍後重新取景',
     COMM_QUOTA_EXHAUSTED:'COMM 額度已用完，等待續期',
     COMM_CAPACITY_COMMITTED:'剩餘 COMM 額度已保留給佇列中的影像',
     CAMERA_QUEUE_FULL:'相機佇列已滿，等待空位',
@@ -55,20 +62,20 @@
     stream=null; el('preview').srcObject=null;
     el('stop').disabled=true; el('start').disabled=!credential; el('state').textContent='已停止送圖';
   }
-  el('pairForm').onsubmit=async e=>{
-    e.preventDefault();
+  async function pair(method, code) {
     try {
-      const value=await api('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({code:el('code').value})});
+      const value = await api('/api/pair', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({method, code})});
       paired(value); el('code').value=''; el('state').textContent='已配對';
     } catch(error){el('error').textContent=error.message;}
-  };
+  }
+  el('pairForm').onsubmit=e=>{e.preventDefault();pair('pin', el('code').value);};
   el('stop').onclick=stop;
   el('start').onclick=async ()=>{
     if (running) return;
     const myTurn=++generation;
     running=true; el('start').disabled=true; el('stop').disabled=false;
-    let waiting=null;
+    let nextCapture=0;
     try {
       if (!window.isSecureContext || !navigator.mediaDevices) throw Error('需要 HTTPS 和相機權限');
       const media=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:320},height:{ideal:180}}});
@@ -78,14 +85,12 @@
         const s=await api('/api/camera-ready');
         if (generation!==myTurn) break;
         if (!s.ready) {el('state').textContent='等待本場 READY';await pause(250);continue;}
-        if (s.last && (!s.taken || s.taken.sha256!==s.last.sha256 || s.taken.id!==s.last.id)) {
-          el('state').textContent=capacityMessages[s.reason] || '等待 encoder 取走'; await pause(90);continue;
-        }
-        if (waiting) {
-          if (!s.taken || waiting.id!==s.taken.id || waiting.sha256!==s.taken.sha256) throw Error('取圖收據不符');
-          consumed++; counts(); waiting=null;
-        }
+        consumed=s.taken_count; counts();
         if (!s.can_upload) {el('state').textContent=capacityMessages[s.reason] || s.reason;await pause(250);continue;}
+        const period=s.upload_period_s*1000;
+        await pause(Math.max(0, nextCapture-performance.now()));
+        if (generation!==myTurn) break;
+        nextCapture=performance.now()+period;
         const id=(s.last ? s.last.id : 0)+1;
         const frame=await jpeg();
         const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await frame.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
@@ -101,12 +106,16 @@
         }
         if (receipt.camera_frame_id!==id || receipt.source_id!==credential.source || receipt.jpeg_sha256!==digest)
           throw Error('送圖收據的 frame 或 SHA 不符');
-        admitted++; counts(); waiting={id,sha256:digest};
-        el('state').textContent='已送出第 '+id+' 張 · '+frame.size+' B'; await pause(100);
+        admitted++; counts();
+        el('state').textContent='已送出第 '+id+' 張 · '+frame.size+' B';
+        await pause(55); // Host ingress has a 50 ms post-admission rate limit.
       }
     } catch(error){el('error').textContent=capacityMessages[error.message] || error.message;}
     finally{if (generation===myTurn) stop();}
   };
   window.addEventListener('pagehide',stop);
   paired(credential);
+  function scan(code) {if (code) {paired(null);pair('qr',code);}}
+  window.addEventListener('hashchange',()=>scan(takeFragment()));
+  scan(fragment);
 })();
