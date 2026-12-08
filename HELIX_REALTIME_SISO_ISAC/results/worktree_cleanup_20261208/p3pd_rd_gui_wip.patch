@@ -1,0 +1,236 @@
+diff --git a/HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-live-rd b/HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-live-rd
+index 71c0d36538490a52076c25b92174b004de3ef915..88c3e14e85c87fd3c4797574effaf99f1b160cb3 100755
+--- a/HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-live-rd
++++ b/HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-live-rd
+@@ -4,13 +4,14 @@ import argparse
+ import os
+ import subprocess
+ import sys
++import time
+ from pathlib import Path
+ 
+ project=Path(__file__).resolve().parents[1]
+ sys.path[:0]=[str(project/'src'),str(project.parent)]
+ from helix_isac.capture.p3.emulator import P3BoardEmulator
+ from helix_isac.capture.p3.session import write_config
+-from helix_isac.capture.p3.rd_loop import LiveRD, product
++from helix_isac.capture.p3.rd_loop import LiveRD, product, waveform
+ from helix_isac.storage import descriptor, checked, load, atomic_json
+ import numpy as np
+ 
+@@ -28,21 +29,33 @@ cases={}
+ for name,budget,faults,stop_after,want in [
+         ('complete',17,{},None, [16]*17),
+         ('partial',3,{'miss_window_slots':[26,28]},None,[16,14,16]),
++        ('blocked_draw',3,{'miss_window_slots':[8,12]},None,[14,16,16]),
+         ('stop',4,{},1,[16]),
+         ('fault',3,{'p3_fault_at_tx':2},None,[16])]:
+     run=root/name
+     config=write_config(run,mode='OFFLINE_SHIM',run_id='P3PD_RD_'+name.upper(),max_seconds=40,max_grids=budget*16,
+                         waveforms=[wave],replay_copies=16,burst_drain=True,rd_bursts=budget)
+     viewer=LiveRD(config,headless=not args.gui)
+-    original=viewer.update
+-    def update(folder,burst):
+-        if int(burst['burst'])==stop_after:
+-            viewer.stop()
+-        original(folder,burst)
+-    viewer.update=update
++    if name=='blocked_draw':
++        real_draw=viewer.fig.canvas.draw
++        def stalled_draw(*a,**kw):
++            if (run/'p3_run/Burst_1/RD.json').is_file() and not viewer.products:
++                viewer.fig.canvas.draw=real_draw
++                time.sleep(10)
++                assert (run/'p3_run/P3_SESSION_RECEIPT.json').is_file(), 'native still waiting for GUI'
++            return real_draw(*a,**kw)
++        viewer.fig.canvas.draw=stalled_draw
+     with P3BoardEmulator(run,faults=faults) as board, (run/'stdout').open('w') as log:
+         env=dict(os.environ,LD_PRELOAD=str(shim),HELIX_P3_OFFLINE_SHIM_MAP=board.shim_map)
+         proc=subprocess.Popen([str(binary),'--offline-shim',str(config)],env=env,stdout=log,stderr=subprocess.STDOUT)
++        if stop_after:
++            deadline=time.monotonic()+15
++            while not (run/f'p3_run/Burst_{stop_after}/BURST.json').is_file():
++                if proc.poll() is not None or time.monotonic()>deadline:
++                    viewer.stop()
++                    raise AssertionError('expected burst before STOP')
++                time.sleep(.002)
++            viewer.stop()
+         code=viewer.follow(proc)
+     receipt=load(run/'p3_run/P3_SESSION_RECEIPT.json')
+     model=load(run/'P3_EMULATOR_RECEIPT.json')
+@@ -63,9 +76,15 @@ for name,budget,faults,stop_after,want in [
+         assert r['status']==('COMPLETE' if n==16 else 'PARTIAL') and r['peak_range_bin']==0 and r['peak_doppler_hz']==0,r
+         assert np.unravel_index(np.load(folder/'RD_dB.npy').argmax(),(16,1740))==(8,870)
+     cases[name]=dict(status=expected,maps=len(want),rate_hz=display['update_hz'],session=descriptor(run/'p3_run/P3_SESSION_RECEIPT.json'))
++    if name=='blocked_draw':
++        first=load(run/'p3_run/Burst_1/RD.json')
++        last=load(run/'p3_run/Burst_3/RD.json')
++        assert first['render_ms']>=10000 and last['capture_end_ns'] < first['displayed_ns']
++        cases[name].update(first_render_ms=first['render_ms'],first_display_ns=first['displayed_ns'],
++                           final_capture_end_ns=last['capture_end_ns'])
+ # Independent real IQ replay: the earlier saved S4 searched peak must move from shim bin 0 to conducted bin 4.
+ s4=project/'results/p3_lab_20261202_P3PD_002/S4/p3_run'
+-levels,r=product(s4,dict(drain_received=16,drain_sent=16,burst=1,status='COMPLETE'),viewer.ref)
++levels,r=product(s4,dict(drain_received=16,drain_sent=16,burst=1,status='COMPLETE'),waveform(checked(wave)))
+ assert r['peak_range_bin']==4 and r['peak_doppler_hz']==0. and np.unravel_index(levels.argmax(),levels.shape)==(8,870),r
+ atomic_json(root/'RECEIPT.json',dict(status='PASS',scope='LOCALHOST_SHIM',gui=args.gui,build=descriptor(args.build/'BUILD_RECEIPT.json'),
+                                      historical_s4_saved_rf_peak=[4,0],cases=cases))
+diff --git a/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py b/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py
+index a9e6ec222aacbae112fc9f1eb1eee6ac931ce60a..1b010501cd2a422066255a5e9130a348e83e1fae 100644
+--- a/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py
++++ b/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py
+@@ -2,6 +2,9 @@
+ from pathlib import Path
+ import os
+ import sys
++import select
++import subprocess
++import threading
+ import time
+ 
+ import numpy as np
+@@ -58,6 +61,45 @@ def product(folder, burst, reference):
+                         relative_peak_m=0., frequency_bins_hz=freq.tolist())
+ 
+ 
++def publish_maps(config, closed):
++    """Single product writer. Native ABI 1 resumes when RD.json becomes visible."""
++    run = config.parent
++    burst_no = 1
++    try:
++        cfg = load(config)
++        reference = waveform(checked(cfg['input']['waveforms'][0],size=97440))
++        label = scope(cfg)
++        while burst_no <= cfg['rd_bursts']:
++            folder = run/'p3_run'/f'Burst_{burst_no}'
++            path = folder/'BURST.json'
++            if not path.is_file():
++                # Pipe EOF arrives after waitpid(native), even if GTK is blocked.
++                if select.select([closed], [], [], .002)[0] and not path.is_file():
++                    break
++                continue
++            burst = load(path)
++            start = time.monotonic_ns()
++            levels, meta = product(folder, burst, reference)
++            if levels is not None:
++                with (folder/'RD_dB.npy').open('xb') as handle:
++                    np.save(handle, levels.astype('float32'), allow_pickle=False)
++                meta.update(array='RD_dB.npy', zero_range_column=rd.NSC//2)
++            ready = time.monotonic_ns()
++            atomic_json(folder/'RD.json', dict(meta, scope=label,
++                compute_verify_store_ms=(ready-start)/1e6, product_ready_ns=ready,
++                capture_start_ns=int(burst['start_ns']), capture_end_ns=int(burst['capture_end_ns']),
++                render_ms=None, displayed_ns=None))
++            burst_no += 1
++    except BaseException as exc:
++        (run/'STOP_REQUEST.json').touch(exist_ok=True)
++        atomic_json(run/'RD_ERROR.json', dict(burst=burst_no, stage='product', error=f'{type(exc).__name__}: {exc}'))
++        raise
++
++
++def scope(cfg):
++    return 'SYNTHETIC | LOCALHOST SHIM' if cfg['mode']=='OFFLINE_SHIM' else 'CONDUCTED_STATIC | REPLAY'
++
++
+ class LiveRD:
+     def __init__(self, config, *, headless=False):
+         import matplotlib
+@@ -74,8 +116,8 @@ class LiveRD:
+         cfg = load(config)
+         self.run = config.parent
+         self.limit = cfg['rd_bursts']
+-        self.label = 'SYNTHETIC | LOCALHOST SHIM' if cfg['mode']=='OFFLINE_SHIM' else 'CONDUCTED_STATIC | REPLAY'
+-        self.ref = waveform(checked(cfg['input']['waveforms'][0],size=97440))
++        self.label = scope(cfg)
++        self.config = config.resolve()
+         self.headless = headless
+         if not headless and matplotlib.get_backend().lower() in ('agg','pdf','ps','svg','cairo','template'):
+             raise RuntimeError('interactive Matplotlib display required for live RD')
+@@ -114,14 +156,9 @@ class LiveRD:
+         if not self.finished:
+             (self.run/'STOP_REQUEST.json').touch(exist_ok=True)
+ 
+-    def update(self, folder, burst):
+-        t = time.monotonic_ns()
+-        levels, meta = product(folder, burst, self.ref)
+-        if levels is not None:
+-            with (folder/'RD_dB.npy').open('xb') as handle:
+-                np.save(handle,levels.astype('float32'),allow_pickle=False)
+-            meta.update(array='RD_dB.npy', zero_range_column=rd.NSC//2)
+-        t1 = time.monotonic_ns()
++    def update(self, folder, meta):
++        start = time.monotonic_ns()
++        levels = np.load(folder/meta['array'], mmap_mode='r', allow_pickle=False) if 'array' in meta else None
+         center = rd.NSC//2
+         view = levels[:,center-self.width:center+self.width+1] if levels is not None else np.full((16,self.width*2+1),-60.)
+         self.image.set_data(view)
+@@ -130,23 +167,36 @@ class LiveRD:
+         self.fig.canvas.draw()
+         self.events()
+         end = time.monotonic_ns()
+-        result = dict(meta, scope=self.label, compute_verify_store_ms=(t1-t)/1e6, render_ms=(end-t1)/1e6,
+-                      displayed_ns=end, capture_start_ns=int(burst['start_ns']), capture_end_ns=int(burst['capture_end_ns']))
+-        # Publication releases the native loop for the next finite upload.
++        result = dict(meta, render_ms=(end-start)/1e6, displayed_ns=end)
++        # The ready receipt already released native. Enrich it once after actual display.
+         atomic_json(folder/'RD.json', result)
+         self.products.append(result)
+ 
+     def follow(self, proc):
+         i = 1
+         error = None
++        worker = None
+         try:
++            env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
++            worker = subprocess.Popen([sys.executable, '-m', __name__, str(self.config)],
++                                      stdin=subprocess.PIPE, env=env)
++            def notify_exit():
++                proc.wait()
++                worker.stdin.close()
++            notifier = threading.Thread(target=notify_exit, daemon=True)
++            notifier.start()
+             while True:
+                 folder = self.run/'p3_run'/f'Burst_{i}'
+-                if (folder/'BURST.json').is_file():
+-                    self.update(folder,load(folder/'BURST.json'))
++                if (folder/'RD.json').is_file():
++                    self.update(folder,load(folder/'RD.json'))
+                     i += 1
+                     continue
+-                if proc.poll() is not None:
++                code = worker.poll()
++                if code is not None:
++                    if (folder/'RD.json').is_file():
++                        continue
++                    if code:
++                        raise RuntimeError('RD product worker exited with status '+str(code))
+                     break
+                 if not self.headless:
+                     self.events()
+@@ -155,11 +205,14 @@ class LiveRD:
+             self.stop()
+         except Exception as exc:
+             error = f'{type(exc).__name__}: {exc}'
+-            atomic_json(self.run/'RD_ERROR.json', dict(burst=i,error=error))
+             self.stop()
++            if not (self.run/'RD_ERROR.json').exists():
++                atomic_json(self.run/'RD_ERROR.json', dict(burst=i,stage='display',error=error))
+             raise
+         finally:
+             proc.wait()
++            if worker is not None:
++                worker.wait()
+             self.finished = True
+             self.plt.close(self.fig)
+             displayed = [r['displayed_ns'] for r in self.products]
+@@ -169,3 +222,10 @@ class LiveRD:
+                     update_hz=(len(displayed)-1)/interval if interval else None,
+                     boundary='first displayed product to last; preflight excluded'))
+         return proc.returncode
++
++
++if __name__ == '__main__':
++    import signal
++    # The foreground operator and native runner handle Ctrl-C. Finish any published burst.
++    signal.signal(signal.SIGINT, signal.SIG_IGN)
++    publish_maps(Path(sys.argv[1]), sys.stdin.buffer)
