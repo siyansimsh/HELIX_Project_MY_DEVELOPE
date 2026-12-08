@@ -1,7 +1,6 @@
 """One warm native session, local dashboard and the existing camera HTTP ingress."""
 import argparse
 import csv
-from collections import deque
 import math
 from contextlib import ExitStack
 from concurrent.futures import ThreadPoolExecutor
@@ -39,52 +38,62 @@ class Camera(CameraGate):
         self.budget=budget
         self.profile=profile
         self.phone_source=None
-        self.camera.pending = deque(maxlen=1)
+        self.camera.enable_latest(root/'REPLACED.jsonl')
         self.camera.max_frames=2**32-1
         self.camera.max_bytes=2**63-1
 
     def submit(self,jpeg,**identity):
+        identity['received_ns']=now()
         if len(jpeg)>self.profile['max_bytes']:
             raise ValueError('JPEG exceeds session byte limit')
         with self.store.lock:
-            if self.ready.is_set():
-                try:self.store.admit(3*len(jpeg)+128*1024)
+            # Replacements consume only a short ledger line; charge a block of
+            # 256 lines in advance. Recheck full payload space at encoder claim.
+            if self.ready.is_set() and self.camera.accepted % 256 == 0:
+                try:self.store.admit(256*512)
                 except DiskLimit:
                     request_stop(self.root,'DISK_LIMIT');raise OverflowError('session disk limit')
-            old=self.camera.pending[0] if self.camera.pending else None
-            dropped=self.camera.dropped
             from_phone=self.phone_source is not None and identity['source_id']==self.phone_source
             if self.ready.is_set() and identity['source_id']!='tdm-file-preview':
                 capacity=self.profile['bytes_per_tb']
                 count=(len(jpeg)+capacity-1)//capacity
-                protected=self.budget.encoding_tbs+self.queued_tbs()
-                if old:protected-=len(old['transport_blocks'])
+                protected=self.budget.encoding_tbs
                 why=self.budget.reason(self.budget.read(),'COMM',count,protected)
                 if why:raise OverflowError(why)
-            if from_phone:
-                with self.lock:
-                    if (not self.ready.is_set() or now()>=self.deadline or
-                            any((self.root/p).exists() for p in ('STOP_REQUEST.json','END.json','p3_run/P3_SESSION_RECEIPT.json'))):
-                        raise ValueError('phone camera outside READY')
-                    result=self.camera.submit(jpeg,**identity)
-            else:
-                result=super().submit(jpeg,**identity)
-            if self.camera.dropped>dropped:
-                self.store.retire('ingress_'+str(old['frame_id']),[Path(x['path']) for x in [old['jpeg'],*old['transport_blocks']]])
+            try:
+                if from_phone:
+                    with self.lock:
+                        if (not self.ready.is_set() or now()>=self.deadline or
+                                any((self.root/p).exists() for p in ('STOP_REQUEST.json','END.json','p3_run/P3_SESSION_RECEIPT.json'))):
+                            raise ValueError('phone camera outside READY')
+                        result=self.camera.submit(jpeg,**identity)
+                else:
+                    result=super().submit(jpeg,**identity)
+            except OSError:
+                request_stop(self.root,'CAMERA_INGRESS_IO_FAILED')
+                raise
             return result
 
     def take_pending(self):
         with self.store.lock:
             if not self.camera.pending:return None
-            count=len(self.camera.pending[0]['transport_blocks'])
+            count=self.queued_tbs()
             if self.budget.reason(self.budget.read(),'COMM',count,self.budget.encoding_tbs):
                 return None
-            frame=self.camera.take_pending()
+            self.store.admit(3*self.camera.pending[0]['size_bytes']+128*1024)
+            frame=self.camera.claim_pending()
             self.budget.encoding_tbs+=count
-            return frame
+        try:
+            return self.camera.persist_claim(frame)
+        except Exception:
+            with self.store.lock:self.budget.encoding_tbs-=count
+            request_stop(self.root,'CAMERA_PERSIST_FAILED')
+            raise
 
     def queued_tbs(self):
-        return sum(len(f['transport_blocks']) for f in self.camera.pending)
+        if not self.camera.pending:return 0
+        capacity=self.profile['bytes_per_tb']
+        return (self.camera.pending[0]['size_bytes']+capacity-1)//capacity
 
     def upload_reason(self):
         with self.store.lock:
@@ -146,13 +155,29 @@ def summarize(root,products,result):
     events=products.publications if products else []
     atomic_json(root/'PUBLICATIONS.json',dict(clock='CLOCK_MONOTONIC',events=events))
     comm=[e for e in events if e['role']=='COMM']
-    successful=[e for e in comm if load(root/'events'/f"{e['number']:04d}.json").get('delivery')=='FRAME_COMPLETE']
+    ingress={}
+    for path in (root/'ingress/camera').glob('*/*/FRAME.json'):
+        record=load(path)
+        ingress[record['frame_id']]=record
+    successful=[]
+    ages=[]
+    missing=[]
+    for publication in comm:
+        event=load(root/'events'/f"{publication['number']:04d}.json")
+        if event.get('delivery')!='FRAME_COMPLETE':continue
+        successful.append(publication)
+        record=ingress.get(event['frame_id'])
+        if record and record['jpeg_sha256']==event['frame']['sha256']:
+            ages.append((publication['published_ns']-record['host_received_monotonic_ns'])/NS)
+        else:
+            missing.append(event['frame_id'])
     def intervals(rows):return [(b['published_ns']-a['published_ns'])/NS for a,b in zip(rows[1:],rows[2:])]
     times=intervals(comm)
     periods=intervals(successful)
     atomic_json(root/'TIMING.json',dict(method='002c/audit.py adjacent COMM from publication 2 to 3',
         cycle_s=stats(times),intervals_s=times,max_s=max(times,default=None),over_2s=sum(t>2 for t in times),
-        jpeg_interval_s=stats(periods),jpeg_intervals_s=periods))
+        jpeg_interval_s=stats(periods),jpeg_intervals_s=periods,
+        jpeg_ingress_to_publication_s=ages,age_unmatched_frame_ids=missing))
     result.update(events=len(events),degraded=sum(e['state']=='DEGRADED' for e in events),
                   jpeg_frames=len(successful),rd_maps=products.maps if products else 0)
     measured={}
@@ -307,10 +332,9 @@ def run(a):
                 with store.lock:
                     if prepared is not None or not gate.camera.pending:
                         return
-                    count=len(gate.camera.pending[0]['transport_blocks'])
+                    count=gate.queued_tbs()
                     if budget.reason(budget.read(),'COMM',count,budget.encoding_tbs):
                         return
-                    store.admit()
                     prepared=camera_pool.submit(prepare_camera,cycle,burst)
 
             def capture(role,wave,cycle,job=None,txn=None):
@@ -451,6 +475,10 @@ def run(a):
         result['end_reason']=result.get('first_error') or reason or result.get('detail','INPUT_END')
         if result['status']=='COMPLETE' and reason not in (None,'INPUT_END'):result['status']='STOPPED'
         result['replaced_before_taken']=gate.camera.dropped if gate else 0
+        if gate:
+            try:result['pending_at_stop']=gate.camera.finish_latest()
+            except OSError as exc:
+                result.update(status='FAULT',first_error=str(exc),end_reason='CAMERA_LEDGER_SYNC_FAILED')
         summarize(root,products,result)
         result.update(terminal_ns=now(),elapsed_s=(now()-began)/NS,storage_peak_observed=store.high_water,
                       retired_payloads=store.retired,session_bytes_before_terminal=store.size(),disk_limit_bytes=store.cap)
@@ -473,7 +501,7 @@ def parser():
     p.add_argument('--sense-every',type=int,default=1)
     p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,
                    help='maximum QPSK transport blocks per JPEG; use actual JPEG length for admission')
-    p.add_argument('--upload-period',type=float,default=.5,help='phone capture period in seconds')
+    p.add_argument('--upload-period',type=float,default=1.0,help='phone capture period in seconds')
     p.add_argument('--polarity-correct',action='store_true',help='also publish the signed-window SENSE RD map')
     p.add_argument('--keep',type=int,default=8);p.add_argument('--disk-mib',type=int,default=2048)
     p.add_argument('--evidence-log',type=Path,action='append',default=[],

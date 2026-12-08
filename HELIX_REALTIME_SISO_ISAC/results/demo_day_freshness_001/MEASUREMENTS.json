@@ -1,0 +1,3205 @@
+{
+  "scope": "OFFLINE_SHIM",
+  "historical": {
+    "old": {
+      "run_id": "TDM3_1796746708493486134",
+      "age_s": {
+        "n": 30,
+        "mean": 4.670039093133333,
+        "p95": 6.113539238149995,
+        "max": 8.115891954
+      },
+      "interval_s": {
+        "n": 29,
+        "mean": 1.921558861551724,
+        "p95": 2.2754193644,
+        "max": 2.58870226
+      }
+    },
+    "new": {
+      "run_id": "TDM3_1796746846199025803",
+      "age_s": {
+        "n": 30,
+        "mean": 4.4333613042,
+        "p95": 5.025485069549999,
+        "max": 7.699988199
+      },
+      "interval_s": {
+        "n": 29,
+        "mean": 2.797242247103448,
+        "p95": 3.2256666672,
+        "max": 3.276271399
+      }
+    }
+  },
+  "historical_input_sha256": "ce3df5a6d9ca7259b53af6827718731b478264f3fc2b3380b4ce5aff842cfc00",
+  "maximum_interval_s": {
+    "mean": 2.0176368046293103,
+    "p95": 2.3891903326199997
+  },
+  "recommended_period_s": 1.0,
+  "runs": {
+    "eager_wait": {
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot34_1796754597488855522",
+      "run_id": "TDM3_1796754599742286824",
+      "evidence": [
+        {
+          "name": "TDM_CONFIG.json",
+          "sha256": "0512e5591d00557f07a7cf77119054574fa54a85e6ad967d5f259067beac447b"
+        },
+        {
+          "name": "TDM_RECEIPT.json",
+          "sha256": "d5d9fc7b09d4aa46182ed8b11a54c888c9125062d4ba46850aed8d53b9d6e229"
+        },
+        {
+          "name": "P3_EMULATOR_RECEIPT.json",
+          "sha256": "17e08a6db1ff8e9eb8768f2a53005ca00cdab1a2fd599f06bfc5729782afdf93"
+        },
+        {
+          "name": "PUBLICATIONS.json",
+          "sha256": "1c6fa72aa8b5660f03d339b297cb51c14b71ccf25aa8577de3863f1e0e5177f1"
+        },
+        {
+          "name": "INGRESS_PROFILE.json",
+          "sha256": "c05355c9e3ad80fbe1993fbfa9b07599bb09639fad49354f98ec7e256cf13622"
+        },
+        {
+          "name": "HOST_TIMES.jsonl",
+          "sha256": "8b16b74be8962f3cc622571fb8dfaeccd48bfef00f44447deeb8b2a4fa06c2f3"
+        }
+      ],
+      "all_ingress": 32,
+      "all_taken": 31,
+      "all_replaced": 0,
+      "replaced_wire_ids": [],
+      "all_published": 30,
+      "all_onload": 30,
+      "degraded": 0,
+      "retention": 8,
+      "rf_operations": 0,
+      "ingress_to_publication_s": {
+        "n": 30,
+        "mean": 5.063678236333334,
+        "p95": 6.5155744415499965,
+        "max": 8.462394669
+      },
+      "ingress_to_taken_s": {
+        "n": 30,
+        "mean": 1.7558544008,
+        "p95": 2.317194157399999,
+        "max": 5.243639203
+      },
+      "publication_interval_s": {
+        "n": 29,
+        "mean": 2.08569127937931,
+        "p95": 2.6309263748,
+        "max": 2.699090411
+      },
+      "warm_ingress_to_taken_s": {
+        "n": 28,
+        "mean": 1.6919231043214287,
+        "p95": 2.11039555435,
+        "max": 2.461684976
+      },
+      "warm_publication_interval_s": {
+        "n": 28,
+        "mean": 2.092573117607143,
+        "p95": 2.6334898451999997,
+        "max": 2.699090411
+      },
+      "scenario": "old-camera",
+      "sense_every": 1,
+      "upload_period_s": 0.5,
+      "jpeg_tbs": 1,
+      "boot": "demo_day_shim_20261209_P3PDUA_boot34",
+      "rehearsal_sha256": "56c44b4690930e991e97d52544ecac594f62d472dbd901bdb1d69e08dede6622",
+      "common_clock_stages_s": {
+        "ingress_to_taken": {
+          "n": 30,
+          "mean": 2.0588036149666666,
+          "p95": 2.637761218749999,
+          "max": 5.58589882
+        },
+        "taken_to_encoder_verified": {
+          "n": 30,
+          "mean": 0.38033539450000003,
+          "p95": 0.3008506890999999,
+          "max": 5.377646117
+        },
+        "wait_for_comm": {
+          "n": 30,
+          "mean": 1.6623922595,
+          "p95": 2.1648846955,
+          "max": 2.552187125
+        },
+        "comm": {
+          "n": 30,
+          "mean": 0.44095968676666664,
+          "p95": 0.60406179585,
+          "max": 0.625173707
+        },
+        "capture_to_product": {
+          "n": 30,
+          "mean": 0.16518202883333333,
+          "p95": 0.33182596124999986,
+          "max": 0.415835858
+        },
+        "decode_and_product": {
+          "n": 30,
+          "mean": 0.5624545958333333,
+          "p95": 1.017147218999999,
+          "max": 1.224067701
+        },
+        "publish": {
+          "n": 30,
+          "mean": 0.0964998701,
+          "p95": 0.18693592899999997,
+          "max": 0.271609187
+        },
+        "total_age": {
+          "n": 30,
+          "mean": 5.3666274505,
+          "p95": 6.721401311199997,
+          "max": 8.804654286
+        }
+      },
+      "decoder_spans_s": {
+        "decoder.source_verify": {
+          "n": 30,
+          "mean": 0.003079172166666667,
+          "p95": 0.004038225499999999,
+          "max": 0.005020997
+        },
+        "decoder.slot_prepare_publish": {
+          "n": 30,
+          "mean": 0.0474013944,
+          "p95": 0.15616188604999992,
+          "max": 0.178397359
+        },
+        "decoder.wait_validate_ack": {
+          "n": 30,
+          "mean": 0.24459550203333333,
+          "p95": 0.28945791519999997,
+          "max": 0.962805766
+        },
+        "jpeg.write_verify": {
+          "n": 30,
+          "mean": 0.0001996504,
+          "p95": 0.0002477664,
+          "max": 0.000265549
+        },
+        "decoder.seal_generation": {
+          "n": 30,
+          "mean": 0.0022670613,
+          "p95": 0.003206435999999999,
+          "max": 0.003381272
+        },
+        "event.persist": {
+          "n": 30,
+          "mean": 0.061534576433333335,
+          "p95": 0.13336554049999977,
+          "max": 0.202568187
+        },
+        "latest.rename_and_sync": {
+          "n": 30,
+          "mean": 0.0348918687,
+          "p95": 0.09835532364999985,
+          "max": 0.128293277
+        }
+      },
+      "ingress_work_full_session": {
+        "submit": {
+          "calls": 32,
+          "wall_s": 12.744295357,
+          "disk_admit_s": 0.177437759,
+          "disk_admit_calls": 32,
+          "sha_constructor_s": 0.001211728,
+          "sha_constructor_calls": 160,
+          "file_hash_and_read_s": 0.015889377,
+          "file_hash_and_read_calls": 64,
+          "payload_write_s": 9.675165647,
+          "payload_write_calls": 32,
+          "frame_receipt_write_s": 2.854780112,
+          "frame_receipt_write_calls": 32,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "claim": {
+          "calls": 31,
+          "wall_s": 0.008606049,
+          "disk_admit_s": 0.0,
+          "disk_admit_calls": 0,
+          "sha_constructor_s": 0.0,
+          "sha_constructor_calls": 0,
+          "file_hash_and_read_s": 0.0,
+          "file_hash_and_read_calls": 0,
+          "payload_write_s": 0.0,
+          "payload_write_calls": 0,
+          "frame_receipt_write_s": 0.0,
+          "frame_receipt_write_calls": 0,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "spool_fsync": {
+          "calls": 194,
+          "thread_seconds": 17.551315898
+        }
+      },
+      "first_30": [
+        {
+          "wire_id": 1,
+          "camera_id": 1,
+          "sha256": "74e83c9d0d9323a3e28c6cf55ae6bff8cff2e3bfb1d4c52fe3ea6e0b3782dd7d",
+          "ingress_ns": 3479831435559399,
+          "taken_ns": 3479831493705299,
+          "published_ns": 3479838514687093,
+          "ingress_entry_ns": 3479831226420636
+        },
+        {
+          "wire_id": 2,
+          "camera_id": 2,
+          "sha256": "401c3482a7124774344b1cec408d65970ca50951b80f3d89537bb5103b1f82bf",
+          "ingress_ns": 3479831945292233,
+          "taken_ns": 3479837188931436,
+          "published_ns": 3479840407686902,
+          "ingress_entry_ns": 3479831603032616
+        },
+        {
+          "wire_id": 3,
+          "camera_id": 3,
+          "sha256": "b8fb5f1f26895bb66922df88b75791654ed039ee07d449945be98d7e2d236e53",
+          "ingress_ns": 3479837489086716,
+          "taken_ns": 3479839157861019,
+          "published_ns": 3479842164736665,
+          "ingress_entry_ns": 3479837283744913
+        },
+        {
+          "wire_id": 4,
+          "camera_id": 4,
+          "sha256": "2d74a677d5552244d6f25bdb904cf5dc19ccf30f6878b5e08b1f7d456f187c1e",
+          "ingress_ns": 3479839675569448,
+          "taken_ns": 3479841169769739,
+          "published_ns": 3479843877444984,
+          "ingress_entry_ns": 3479839258248538
+        },
+        {
+          "wire_id": 5,
+          "camera_id": 5,
+          "sha256": "c722742a98f6e2e294f0dca8268f84f6f33c21d84631ed070734d944093a375e",
+          "ingress_ns": 3479841487015753,
+          "taken_ns": 3479842805693169,
+          "published_ns": 3479846037027794,
+          "ingress_entry_ns": 3479841267108953
+        },
+        {
+          "wire_id": 6,
+          "camera_id": 6,
+          "sha256": "b32c4988466f0611c8c546968f049f030f7bfe82db8a3a59879e9738141d6cea",
+          "ingress_ns": 3479843245921594,
+          "taken_ns": 3479844975411961,
+          "published_ns": 3479848233713778,
+          "ingress_entry_ns": 3479842906315049
+        },
+        {
+          "wire_id": 7,
+          "camera_id": 7,
+          "sha256": "d9c4ed0be0c4e92e42676a71764325db9cda960be01f501e69fa46b32db47b17",
+          "ingress_ns": 3479845382302242,
+          "taken_ns": 3479847159328706,
+          "published_ns": 3479850143330136,
+          "ingress_entry_ns": 3479845066802791
+        },
+        {
+          "wire_id": 8,
+          "camera_id": 8,
+          "sha256": "6b4b083bdbb3c5008ee7ca9da4ae1bda613cd96669973831fa4810d606a50e24",
+          "ingress_ns": 3479847606147722,
+          "taken_ns": 3479848974506719,
+          "published_ns": 3479851819469927,
+          "ingress_entry_ns": 3479847250854604
+        },
+        {
+          "wire_id": 9,
+          "camera_id": 9,
+          "sha256": "41914e9ad4b7ae8dda83df49856970ebb88832a067788439ad7a17c3c4f181dc",
+          "ingress_ns": 3479849195453612,
+          "taken_ns": 3479850997005584,
+          "published_ns": 3479853777828892,
+          "ingress_entry_ns": 3479849063799182
+        },
+        {
+          "wire_id": 10,
+          "camera_id": 10,
+          "sha256": "f80e5bf4605bff803bedc71481eeaace02c14fdaee560749ab0386d7478dee1e",
+          "ingress_ns": 3479851257078318,
+          "taken_ns": 3479852941329461,
+          "published_ns": 3479856174571965,
+          "ingress_entry_ns": 3479851087393553
+        },
+        {
+          "wire_id": 11,
+          "camera_id": 11,
+          "sha256": "eb1382ac8827b83bc6d36204d89052da975c9b3e5c0b4a0dcbbdcb19ab5239cd",
+          "ingress_ns": 3479853202687100,
+          "taken_ns": 3479855256999329,
+          "published_ns": 3479858047820446,
+          "ingress_entry_ns": 3479853048915118
+        },
+        {
+          "wire_id": 12,
+          "camera_id": 12,
+          "sha256": "043056aadf4fc2cd44b3610a4e126d70876f962ef1a294c412da41c33c8d399a",
+          "ingress_ns": 3479855852333138,
+          "taken_ns": 3479856978621831,
+          "published_ns": 3479859845439788,
+          "ingress_entry_ns": 3479855347449790
+        },
+        {
+          "wire_id": 13,
+          "camera_id": 13,
+          "sha256": "1ca7a25a0ee3c18ba3ae3d2a5be9469269096ffd76ee67f4bab4a7d27af1bf77",
+          "ingress_ns": 3479857402725067,
+          "taken_ns": 3479858917249357,
+          "published_ns": 3479862496873926,
+          "ingress_entry_ns": 3479857069097267
+        },
+        {
+          "wire_id": 14,
+          "camera_id": 14,
+          "sha256": "9eb66299c5056de9db9c42c4408bd0bfacd37317b85ee69b386f2582fc9bbde7",
+          "ingress_ns": 3479859257930969,
+          "taken_ns": 3479861398525237,
+          "published_ns": 3479864455074278,
+          "ingress_entry_ns": 3479859009824509
+        },
+        {
+          "wire_id": 15,
+          "camera_id": 15,
+          "sha256": "4453f19f951de14541b4f58beb9f38c384f558ab7090acdcb90c5586c2049c6d",
+          "ingress_ns": 3479861823870015,
+          "taken_ns": 3479863538325637,
+          "published_ns": 3479866344644139,
+          "ingress_entry_ns": 3479861491044375
+        },
+        {
+          "wire_id": 16,
+          "camera_id": 16,
+          "sha256": "f8d5bc192d7590f5b313b17522b69649e544c6aa6d1d116d1d330125e0bdc292",
+          "ingress_ns": 3479863980342093,
+          "taken_ns": 3479865311836121,
+          "published_ns": 3479868182559168,
+          "ingress_entry_ns": 3479863629745320
+        },
+        {
+          "wire_id": 17,
+          "camera_id": 17,
+          "sha256": "8396b0188e0902a6dcaf8efae56f3a49f11a4750dd5c5a893cb568ff88985b08",
+          "ingress_ns": 3479865747150841,
+          "taken_ns": 3479867229370244,
+          "published_ns": 3479870107847296,
+          "ingress_entry_ns": 3479865409162606
+        },
+        {
+          "wire_id": 18,
+          "camera_id": 18,
+          "sha256": "f35bdf2749e590b5de9e842696be06164099668eb5ccfa3f427751cbd295c109",
+          "ingress_ns": 3479867579806765,
+          "taken_ns": 3479869062571234,
+          "published_ns": 3479872240962014,
+          "ingress_entry_ns": 3479867319830851
+        },
+        {
+          "wire_id": 19,
+          "camera_id": 19,
+          "sha256": "dddf0391d41c8108f82474408c78676814693e5b2adc19944ff6422dff06675f",
+          "ingress_ns": 3479869480732600,
+          "taken_ns": 3479871160652823,
+          "published_ns": 3479874841126744,
+          "ingress_entry_ns": 3479869144477234
+        },
+        {
+          "wire_id": 20,
+          "camera_id": 20,
+          "sha256": "7172a47272c426213dc1d38cbc93d8018521404fbf5d7796bd4338bdccca877c",
+          "ingress_ns": 3479871589452177,
+          "taken_ns": 3479873614075473,
+          "published_ns": 3479876602905072,
+          "ingress_entry_ns": 3479871254393090
+        },
+        {
+          "wire_id": 21,
+          "camera_id": 21,
+          "sha256": "bd692b7795250d75531da143abd29830a342ce6c26a2495f552e5a9011ae87e2",
+          "ingress_ns": 3479873972760517,
+          "taken_ns": 3479875717696083,
+          "published_ns": 3479878819738965,
+          "ingress_entry_ns": 3479873704809828
+        },
+        {
+          "wire_id": 22,
+          "camera_id": 22,
+          "sha256": "32a8d1e0f16abc344e52ff920c4500b2fb7fa94b0fccfbd3358d1af89caaa4b7",
+          "ingress_ns": 3479876252284513,
+          "taken_ns": 3479877780338600,
+          "published_ns": 3479881261893180,
+          "ingress_entry_ns": 3479875819446662
+        },
+        {
+          "wire_id": 23,
+          "camera_id": 23,
+          "sha256": "31cab9798e37b856ce3edde77361176d9a4341f848d7846d57232f093dc08ad1",
+          "ingress_ns": 3479878118165937,
+          "taken_ns": 3479879948223571,
+          "published_ns": 3479883506355994,
+          "ingress_entry_ns": 3479877872052887
+        },
+        {
+          "wire_id": 24,
+          "camera_id": 24,
+          "sha256": "f3f1b8a287019bff6ae8057b166c2ddf567cd9ef35395d3ec56f164142edf321",
+          "ingress_ns": 3479880273820409,
+          "taken_ns": 3479882178637421,
+          "published_ns": 3479885739674983,
+          "ingress_entry_ns": 3479880038449778
+        },
+        {
+          "wire_id": 25,
+          "camera_id": 25,
+          "sha256": "5e4c4693e6efbcecaa15a10307bad918c1860b2b1500ac3b93234c68c88019ae",
+          "ingress_ns": 3479882634950833,
+          "taken_ns": 3479884677036664,
+          "published_ns": 3479887823656334,
+          "ingress_entry_ns": 3479882268710181
+        },
+        {
+          "wire_id": 26,
+          "camera_id": 26,
+          "sha256": "6ef3dd06d108f7b7c654b810fd330410fb124fc8018f9a92f08c9fa7786dfc09",
+          "ingress_ns": 3479885073425793,
+          "taken_ns": 3479886736426641,
+          "published_ns": 3479889836341323,
+          "ingress_entry_ns": 3479884764583049
+        },
+        {
+          "wire_id": 27,
+          "camera_id": 27,
+          "sha256": "ef19285af078786d6e959eeca56da6ea0e2e1282b4f80d62233a1cd758af14bd",
+          "ingress_ns": 3479887150590547,
+          "taken_ns": 3479888779117242,
+          "published_ns": 3479892535431734,
+          "ingress_entry_ns": 3479886825014897
+        },
+        {
+          "wire_id": 28,
+          "camera_id": 28,
+          "sha256": "ed117923c7544d8c5ffd54d97545f2d102d412da57014bd364d43eeb1bdfc3ea",
+          "ingress_ns": 3479889068710219,
+          "taken_ns": 3479890719501388,
+          "published_ns": 3479894895497352,
+          "ingress_entry_ns": 3479888866931219
+        },
+        {
+          "wire_id": 29,
+          "camera_id": 29,
+          "sha256": "fff8fcf867745811ad5a7da3e0a7d3bd2fd0fc510a2f1673b571d5d1440ecb60",
+          "ingress_ns": 3479891171256480,
+          "taken_ns": 3479893632941456,
+          "published_ns": 3479896693411080,
+          "ingress_entry_ns": 3479890807460908
+        },
+        {
+          "wire_id": 30,
+          "camera_id": 30,
+          "sha256": "70530b1d8791c05fa0984ce86743889554989443572af38b878cc8ecfdf0d552",
+          "ingress_ns": 3479894164716007,
+          "taken_ns": 3479895691081636,
+          "published_ns": 3479898999734195,
+          "ingress_entry_ns": 3479893723542228
+        }
+      ],
+      "verified_tb_and_jpeg": 30
+    },
+    "eager_0.5": {
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot35_1796754698072253474",
+      "run_id": "TDM3_1796754699939433362",
+      "evidence": [
+        {
+          "name": "TDM_CONFIG.json",
+          "sha256": "44e5681230c64f5e30d6e760fd9c1e5733d65b747b0b1ee290fb76c50c459cbc"
+        },
+        {
+          "name": "TDM_RECEIPT.json",
+          "sha256": "d438c0f6cd6001763e8ee6bde1e5057ca47271c86bdc1d0fab11f1d5a064a47a"
+        },
+        {
+          "name": "P3_EMULATOR_RECEIPT.json",
+          "sha256": "6b58562aee3be49344e15487c9d72313c7c68c86fdb49bfb12081a95ccc61653"
+        },
+        {
+          "name": "PUBLICATIONS.json",
+          "sha256": "d72a278591a8288495556f3f4b353065a37588ada539b05ce8f7cf5ac222b091"
+        },
+        {
+          "name": "INGRESS_PROFILE.json",
+          "sha256": "b9e49dfef0b7b413be24cb830ccba5d6e526f2f5f470d641e39266429c45fbd1"
+        },
+        {
+          "name": "HOST_TIMES.jsonl",
+          "sha256": "ca8aaad09a7b31f9bfa46d7ed355655284b976959d98af08a331f97d7e6b1ae6"
+        }
+      ],
+      "all_ingress": 139,
+      "all_taken": 31,
+      "all_replaced": 107,
+      "replaced_wire_ids": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18,
+        19,
+        20,
+        21,
+        23,
+        24,
+        25,
+        26,
+        28,
+        29,
+        30,
+        32,
+        33,
+        34,
+        36,
+        37,
+        38,
+        40,
+        41,
+        42,
+        44,
+        45,
+        46,
+        47,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        58,
+        59,
+        60,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        69,
+        71,
+        72,
+        73,
+        75,
+        76,
+        77,
+        79,
+        80,
+        81,
+        83,
+        84,
+        85,
+        87,
+        88,
+        89,
+        91,
+        92,
+        93,
+        95,
+        96,
+        97,
+        99,
+        100,
+        101,
+        103,
+        104,
+        105,
+        107,
+        108,
+        109,
+        111,
+        112,
+        113,
+        115,
+        116,
+        117,
+        118,
+        120,
+        121,
+        122,
+        123,
+        125,
+        126,
+        127,
+        129,
+        130,
+        131,
+        133,
+        134,
+        135,
+        137,
+        138
+      ],
+      "all_published": 30,
+      "all_onload": 30,
+      "degraded": 0,
+      "retention": 8,
+      "rf_operations": 0,
+      "ingress_to_publication_s": {
+        "n": 30,
+        "mean": 4.5803256476,
+        "p95": 5.5841119349,
+        "max": 7.617964924
+      },
+      "ingress_to_taken_s": {
+        "n": 30,
+        "mean": 0.48551487256666664,
+        "p95": 0.6960013890999999,
+        "max": 0.903137405
+      },
+      "publication_interval_s": {
+        "n": 29,
+        "mean": 2.896520488413793,
+        "p95": 3.511774692399999,
+        "max": 3.782558751
+      },
+      "warm_ingress_to_taken_s": {
+        "n": 28,
+        "mean": 0.5087342138571429,
+        "p95": 0.7031954292999999,
+        "max": 0.903137405
+      },
+      "warm_publication_interval_s": {
+        "n": 28,
+        "mean": 2.86487626475,
+        "p95": 3.2312615855,
+        "max": 3.69172299
+      },
+      "scenario": "normal",
+      "sense_every": 1,
+      "upload_period_s": 0.5,
+      "jpeg_tbs": 1,
+      "boot": "demo_day_shim_20261209_P3PDUA_boot35",
+      "rehearsal_sha256": "6a45195c34f50e0d861e7d4c03d0243417850a96996eafc9813388a2c67a12f5",
+      "common_clock_stages_s": {
+        "ingress_to_taken": {
+          "n": 30,
+          "mean": 0.7360330435666667,
+          "p95": 0.9965871995499999,
+          "max": 1.184253648
+        },
+        "taken_to_encoder_verified": {
+          "n": 30,
+          "mean": 0.3735505343666667,
+          "p95": 0.29037924729999975,
+          "max": 5.433464881
+        },
+        "wait_for_comm": {
+          "n": 30,
+          "mean": 2.4715515343,
+          "p95": 3.326556074899999,
+          "max": 3.594180757
+        },
+        "comm": {
+          "n": 30,
+          "mean": 0.3261709071,
+          "p95": 0.4984500460499998,
+          "max": 0.530631432
+        },
+        "capture_to_product": {
+          "n": 30,
+          "mean": 0.19794876013333335,
+          "p95": 0.3061810730999998,
+          "max": 0.400705358
+        },
+        "decode_and_product": {
+          "n": 30,
+          "mean": 0.5303669490666667,
+          "p95": 0.9010701613999992,
+          "max": 1.138446021
+        },
+        "publish": {
+          "n": 30,
+          "mean": 0.19522209006666666,
+          "p95": 0.38608864559999995,
+          "max": 0.415435377
+        },
+        "total_age": {
+          "n": 30,
+          "mean": 4.8308438186,
+          "p95": 5.8162600782,
+          "max": 7.778436297
+        }
+      },
+      "decoder_spans_s": {
+        "decoder.source_verify": {
+          "n": 30,
+          "mean": 0.0039673779,
+          "p95": 0.005739629499999997,
+          "max": 0.035770568
+        },
+        "decoder.slot_prepare_publish": {
+          "n": 30,
+          "mean": 0.0520717578,
+          "p95": 0.14427280769999984,
+          "max": 0.199268196
+        },
+        "decoder.wait_validate_ack": {
+          "n": 30,
+          "mean": 0.28273104816666667,
+          "p95": 0.3923964547999998,
+          "max": 1.005785861
+        },
+        "jpeg.write_verify": {
+          "n": 30,
+          "mean": 0.00017628936666666667,
+          "p95": 0.00023311764999999998,
+          "max": 0.000276481
+        },
+        "decoder.seal_generation": {
+          "n": 30,
+          "mean": 0.0019768532333333333,
+          "p95": 0.002534321999999999,
+          "max": 0.003166132
+        },
+        "event.persist": {
+          "n": 30,
+          "mean": 0.13390536023333333,
+          "p95": 0.2887553853,
+          "max": 0.365436967
+        },
+        "latest.rename_and_sync": {
+          "n": 30,
+          "mean": 0.0612446655,
+          "p95": 0.19466221499999992,
+          "max": 0.230590056
+        }
+      },
+      "ingress_work_full_session": {
+        "submit": {
+          "calls": 139,
+          "wall_s": 63.126110103,
+          "disk_admit_s": 0.98900456,
+          "disk_admit_calls": 139,
+          "sha_constructor_s": 0.004033971,
+          "sha_constructor_calls": 909,
+          "file_hash_and_read_s": 0.157845018,
+          "file_hash_and_read_calls": 492,
+          "payload_write_s": 28.928819877,
+          "payload_write_calls": 139,
+          "frame_receipt_write_s": 19.31263971,
+          "frame_receipt_write_calls": 139,
+          "payload_retire_s": 13.206770869,
+          "payload_retire_calls": 107,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "claim": {
+          "calls": 31,
+          "wall_s": 0.014682027,
+          "disk_admit_s": 0.0,
+          "disk_admit_calls": 0,
+          "sha_constructor_s": 0.0,
+          "sha_constructor_calls": 0,
+          "file_hash_and_read_s": 0.0,
+          "file_hash_and_read_calls": 0,
+          "payload_write_s": 0.0,
+          "payload_write_calls": 0,
+          "frame_receipt_write_s": 0.0,
+          "frame_receipt_write_calls": 0,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "spool_fsync": {
+          "calls": 836,
+          "thread_seconds": 62.512345309
+        }
+      },
+      "first_30": [
+        {
+          "wire_id": 1,
+          "camera_id": 1,
+          "sha256": "74e83c9d0d9323a3e28c6cf55ae6bff8cff2e3bfb1d4c52fe3ea6e0b3782dd7d",
+          "ingress_ns": 3479930230776408,
+          "taken_ns": 3479930291356212,
+          "published_ns": 3479937848741332,
+          "ingress_entry_ns": 3479930070305035
+        },
+        {
+          "wire_id": 11,
+          "camera_id": 11,
+          "sha256": "ecafaf35e53326000e9a92b75e375ca27b2076598b44fa380b53b2709931a175",
+          "ingress_ns": 3479935989371285,
+          "taken_ns": 3479936249679670,
+          "published_ns": 3479941631300083,
+          "ingress_entry_ns": 3479935743589642
+        },
+        {
+          "wire_id": 17,
+          "camera_id": 17,
+          "sha256": "b8dad9d608bc806010801fe808ba67c36c43359ffb7cd68749ecb71b6dc438d0",
+          "ingress_ns": 3479939602327609,
+          "taken_ns": 3479940211224583,
+          "published_ns": 3479944302368355,
+          "ingress_entry_ns": 3479939240602367
+        },
+        {
+          "wire_id": 22,
+          "camera_id": 22,
+          "sha256": "2ca7292c2e79a27ab4c38d9021004519d74bb72eb4f973888cf52930068d0076",
+          "ingress_ns": 3479942998412877,
+          "taken_ns": 3479943260265111,
+          "published_ns": 3479946799876748,
+          "ingress_entry_ns": 3479942802086452
+        },
+        {
+          "wire_id": 27,
+          "camera_id": 27,
+          "sha256": "108f1a504e7fdca73f814748c2054e5744e324a07690141e4d11c52491540df9",
+          "ingress_ns": 3479945472189700,
+          "taken_ns": 3479945735545124,
+          "published_ns": 3479949876934086,
+          "ingress_entry_ns": 3479945340321194
+        },
+        {
+          "wire_id": 31,
+          "camera_id": 31,
+          "sha256": "41914e9ad4b7ae8dda83df49856970ebb88832a067788439ad7a17c3c4f181dc",
+          "ingress_ns": 3479948258458378,
+          "taken_ns": 3479948887060391,
+          "published_ns": 3479952995584277,
+          "ingress_entry_ns": 3479947928716682
+        },
+        {
+          "wire_id": 35,
+          "camera_id": 35,
+          "sha256": "360adefd728c6f6f064b8dfd70ad2cd0529d8a9e0406651ea51beb1b8f081b6e",
+          "ingress_ns": 3479951226623563,
+          "taken_ns": 3479951711474474,
+          "published_ns": 3479956006033567,
+          "ingress_entry_ns": 3479950854676194
+        },
+        {
+          "wire_id": 39,
+          "camera_id": 39,
+          "sha256": "5888583e29b73b29ab1ba29017c8dd366436eda9c0dfa8eb30534cedf83aaacc",
+          "ingress_ns": 3479953997166178,
+          "taken_ns": 3479954426487227,
+          "published_ns": 3479959247885813,
+          "ingress_entry_ns": 3479953786743247
+        },
+        {
+          "wire_id": 43,
+          "camera_id": 43,
+          "sha256": "4c3bb18829f5cd5a30126527d4440e2b8f8a3cdcac4c80a344d7ac7c517daa3a",
+          "ingress_ns": 3479957426161923,
+          "taken_ns": 3479957960799432,
+          "published_ns": 3479962939608803,
+          "ingress_entry_ns": 3479957210676946
+        },
+        {
+          "wire_id": 48,
+          "camera_id": 48,
+          "sha256": "1141f6f3b1646031235cb304f939842226b3683b592293e7ebf7019d27ed336c",
+          "ingress_ns": 3479960829903502,
+          "taken_ns": 3479961733040907,
+          "published_ns": 3479966136310472,
+          "ingress_entry_ns": 3479960548787259
+        },
+        {
+          "wire_id": 53,
+          "camera_id": 53,
+          "sha256": "91a0458d8d7bf5ba12f88fd04a29d1d4a608d04ef73510eaad50904844527267",
+          "ingress_ns": 3479964539152427,
+          "taken_ns": 3479965086913784,
+          "published_ns": 3479968854331158,
+          "ingress_entry_ns": 3479964227850805
+        },
+        {
+          "wire_id": 57,
+          "camera_id": 57,
+          "sha256": "7542ed765ea3501e7d9181f04aa9df756e88c1f914665d36082a25677f6e0722",
+          "ingress_ns": 3479967557546703,
+          "taken_ns": 3479967996048574,
+          "published_ns": 3479971800255778,
+          "ingress_entry_ns": 3479967333915407
+        },
+        {
+          "wire_id": 61,
+          "camera_id": 61,
+          "sha256": "fd235918d3128707f8cac56e1c288c88fb35a5bc243f03958708fa3703d0320f",
+          "ingress_ns": 3479970070146575,
+          "taken_ns": 3479970695931017,
+          "published_ns": 3479974660224025,
+          "ingress_entry_ns": 3479969815072611
+        },
+        {
+          "wire_id": 66,
+          "camera_id": 66,
+          "sha256": "ffbd53e32a9a61644fd13a316312dcffd7a653fecd38e7e3beda024c9c67a208",
+          "ingress_ns": 3479973173021980,
+          "taken_ns": 3479973723758629,
+          "published_ns": 3479977465823903,
+          "ingress_entry_ns": 3479972892553317
+        },
+        {
+          "wire_id": 70,
+          "camera_id": 70,
+          "sha256": "5e77f89a50cfb1176b7201ccfb684fa38d5533d62384d27fc7e9d30ac7dc8900",
+          "ingress_ns": 3479975949316975,
+          "taken_ns": 3479976605751143,
+          "published_ns": 3479980319090874,
+          "ingress_entry_ns": 3479975771398274
+        },
+        {
+          "wire_id": 74,
+          "camera_id": 74,
+          "sha256": "a3fe3f18a33f643689d3b467201fdba0ab28a7fae6abd6ea5207d3d16ad51313",
+          "ingress_ns": 3479978720809372,
+          "taken_ns": 3479979262630756,
+          "published_ns": 3479983323170424,
+          "ingress_entry_ns": 3479978426626650
+        },
+        {
+          "wire_id": 78,
+          "camera_id": 78,
+          "sha256": "7e98c9e82bdf94342695b6008db8e79f84a3d530b010bc8ec5c630b58936c798",
+          "ingress_ns": 3479981702974246,
+          "taken_ns": 3479982220759742,
+          "published_ns": 3479986242504047,
+          "ingress_entry_ns": 3479981462739572
+        },
+        {
+          "wire_id": 82,
+          "camera_id": 82,
+          "sha256": "6d15ba07571f53aa0184d8bb85fe8c9825c660fb607eef8d6f9d2acdf5514b7c",
+          "ingress_ns": 3479984626230706,
+          "taken_ns": 3479985118168146,
+          "published_ns": 3479988912889092,
+          "ingress_entry_ns": 3479984410502495
+        },
+        {
+          "wire_id": 86,
+          "camera_id": 86,
+          "sha256": "24c0d12e2ab149b643262035d56727b017fd050b0447f020333eacbc615ee9e5",
+          "ingress_ns": 3479987526165739,
+          "taken_ns": 3479988060195183,
+          "published_ns": 3479991590117360,
+          "ingress_entry_ns": 3479987228171833
+        },
+        {
+          "wire_id": 90,
+          "camera_id": 90,
+          "sha256": "d679f06c26d92eda598f8b72afd42fe89462e820845089cb07cbb01f1d81285b",
+          "ingress_ns": 3479990149677288,
+          "taken_ns": 3479990669567916,
+          "published_ns": 3479993988797529,
+          "ingress_entry_ns": 3479989852131779
+        },
+        {
+          "wire_id": 94,
+          "camera_id": 94,
+          "sha256": "70530b1d8791c05fa0984ce86743889554989443572af38b878cc8ecfdf0d552",
+          "ingress_ns": 3479992766078815,
+          "taken_ns": 3479993169485297,
+          "published_ns": 3479996681320277,
+          "ingress_entry_ns": 3479992547118183
+        },
+        {
+          "wire_id": 98,
+          "camera_id": 98,
+          "sha256": "94f2247ae5fcb32d36d8eea94a09d55d4543f35bcf68612517efe5d11b93179f",
+          "ingress_ns": 3479995227233593,
+          "taken_ns": 3479995647772444,
+          "published_ns": 3479999130120473,
+          "ingress_entry_ns": 3479995008431454
+        },
+        {
+          "wire_id": 102,
+          "camera_id": 102,
+          "sha256": "bef06a6b82af22910e7453f18bea9f157a2785dc9cc55f89b7de7b215137726f",
+          "ingress_ns": 3479997719858384,
+          "taken_ns": 3479998170645947,
+          "published_ns": 3480001615686185,
+          "ingress_entry_ns": 3479997477801647
+        },
+        {
+          "wire_id": 106,
+          "camera_id": 106,
+          "sha256": "da004d809521b0345fc9f5d2f025785a20003b87104751193efcce8249ea0e73",
+          "ingress_ns": 3480000196866375,
+          "taken_ns": 3480000603484462,
+          "published_ns": 3480004091807384,
+          "ingress_entry_ns": 3479999967898128
+        },
+        {
+          "wire_id": 110,
+          "camera_id": 110,
+          "sha256": "fee7330b26616c9c636b308064bf69a20dd9d09acadb66b95fb70edac0369cc7",
+          "ingress_ns": 3480002881557111,
+          "taken_ns": 3480003284813150,
+          "published_ns": 3480007136453467,
+          "ingress_entry_ns": 3480002675749045
+        },
+        {
+          "wire_id": 114,
+          "camera_id": 114,
+          "sha256": "9bdd0eb18dc4840ddcaa98f2f43285a14702c04686732a3c31c41b4f0d778252",
+          "ingress_ns": 3480005328853255,
+          "taken_ns": 3480006057227825,
+          "published_ns": 3480009751440583,
+          "ingress_entry_ns": 3480005039396548
+        },
+        {
+          "wire_id": 119,
+          "camera_id": 119,
+          "sha256": "9bbed30fe734dd70bb8a3d9eaa3a042600b5897460f340cfe3ee32895e9e997c",
+          "ingress_ns": 3480008380783153,
+          "taken_ns": 3480008901709835,
+          "published_ns": 3480012963033799,
+          "ingress_entry_ns": 3480008075331916
+        },
+        {
+          "wire_id": 124,
+          "camera_id": 124,
+          "sha256": "2cd08e639dfbe1a3f72495001709dfd6a1a5b42c8f7b8bcfbc52046c7586be16",
+          "ingress_ns": 3480011249537023,
+          "taken_ns": 3480011664002151,
+          "published_ns": 3480015723114639,
+          "ingress_entry_ns": 3480011135978606
+        },
+        {
+          "wire_id": 128,
+          "camera_id": 128,
+          "sha256": "830f2adc5b1d7f4260fdf1963af29af8c2cf55687d240a0066bd52a8c6cea69c",
+          "ingress_ns": 3480014312476435,
+          "taken_ns": 3480014719435726,
+          "published_ns": 3480018780229776,
+          "ingress_entry_ns": 3480014010782982
+        },
+        {
+          "wire_id": 132,
+          "camera_id": 132,
+          "sha256": "20b4e050106c993c8ea6f26f4b6829b88b40b390fb0975824a12670a52e10c9f",
+          "ingress_ns": 3480017143442799,
+          "taken_ns": 3480017693331696,
+          "published_ns": 3480021847835496,
+          "ingress_entry_ns": 3480016851618977
+        }
+      ],
+      "verified_tb_and_jpeg": 30
+    },
+    "fixed_wait": {
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot36_1796754818309502609",
+      "run_id": "TDM3_1796754819337027394",
+      "evidence": [
+        {
+          "name": "TDM_CONFIG.json",
+          "sha256": "53e92a9ab5e80fff3378e76e5de1ef5d63fba6c878773853dfae699ed586004d"
+        },
+        {
+          "name": "TDM_RECEIPT.json",
+          "sha256": "e86bafbefae362bf5ed39d32552fadac2f517f3dca75cba45c8457384f3b14ee"
+        },
+        {
+          "name": "P3_EMULATOR_RECEIPT.json",
+          "sha256": "2787bba2a47166118640ab9f38e4f756e3de85d7eb269d1afe898a227f4a9080"
+        },
+        {
+          "name": "PUBLICATIONS.json",
+          "sha256": "3751d1414107bcc3f7be61c54b92fe27a11da2b10ec85b2964562278425bcd68"
+        },
+        {
+          "name": "INGRESS_PROFILE.json",
+          "sha256": "74a237398cecc06cec388af019469ef786fd91e5fc676aa0299f9986b13b997a"
+        },
+        {
+          "name": "HOST_TIMES.jsonl",
+          "sha256": "96bc5e7f0bbf2a72004a0b283d0fbbb5b41aff96155ee05197f13d054f9462d9"
+        }
+      ],
+      "all_ingress": 32,
+      "all_taken": 31,
+      "all_replaced": 0,
+      "replaced_wire_ids": [],
+      "all_published": 30,
+      "all_onload": 30,
+      "degraded": 0,
+      "retention": 8,
+      "rf_operations": 0,
+      "ingress_to_publication_s": {
+        "n": 30,
+        "mean": 5.435029690366666,
+        "p95": 8.508492349099999,
+        "max": 9.676234232
+      },
+      "ingress_to_taken_s": {
+        "n": 30,
+        "mean": 2.3736962298333335,
+        "p95": 3.973656442049999,
+        "max": 6.617856942
+      },
+      "publication_interval_s": {
+        "n": 29,
+        "mean": 2.308658502137931,
+        "p95": 3.8128219839999997,
+        "max": 3.985479233
+      },
+      "warm_ingress_to_taken_s": {
+        "n": 28,
+        "mean": 2.2845110650357143,
+        "p95": 3.6828686274499995,
+        "max": 4.119349914
+      },
+      "warm_publication_interval_s": {
+        "n": 28,
+        "mean": 2.3256206193571427,
+        "p95": 3.8245737225,
+        "max": 3.985479233
+      },
+      "scenario": "old-camera",
+      "sense_every": 1,
+      "upload_period_s": 0.5,
+      "jpeg_tbs": 1,
+      "boot": "demo_day_shim_20261209_P3PDUA_boot36",
+      "rehearsal_sha256": "2c46e831576204e76f45c12e8b5d9e6378481f484595b78f5939ba871857b39f",
+      "common_clock_stages_s": {
+        "ingress_to_taken": {
+          "n": 30,
+          "mean": 2.3737012995333333,
+          "p95": 3.973661360049999,
+          "max": 6.617861366
+        },
+        "taken_to_encoder_verified": {
+          "n": 30,
+          "mean": 0.42359128646666666,
+          "p95": 0.32283524334999997,
+          "max": 5.551508884
+        },
+        "wait_for_comm": {
+          "n": 30,
+          "mean": 1.4205517721333334,
+          "p95": 2.51692021625,
+          "max": 3.242926057
+        },
+        "comm": {
+          "n": 30,
+          "mean": 0.3570776174333333,
+          "p95": 0.48784730114999997,
+          "max": 0.580602122
+        },
+        "capture_to_product": {
+          "n": 30,
+          "mean": 0.0059177307,
+          "p95": 0.01030587685,
+          "max": 0.023269235
+        },
+        "decode_and_product": {
+          "n": 30,
+          "mean": 0.6759646064333333,
+          "p95": 0.7922394708999999,
+          "max": 1.482365013
+        },
+        "publish": {
+          "n": 30,
+          "mean": 0.17823044736666666,
+          "p95": 0.44167188864999984,
+          "max": 0.700741241
+        },
+        "total_age": {
+          "n": 30,
+          "mean": 5.435034760066666,
+          "p95": 8.50849725785,
+          "max": 9.676238656
+        }
+      },
+      "decoder_spans_s": {
+        "decoder.source_verify": {
+          "n": 30,
+          "mean": 0.0033491441666666667,
+          "p95": 0.004787202599999998,
+          "max": 0.012201046
+        },
+        "decoder.slot_prepare_publish": {
+          "n": 30,
+          "mean": 0.13187183346666667,
+          "p95": 0.2712442837,
+          "max": 0.360682184
+        },
+        "decoder.wait_validate_ack": {
+          "n": 30,
+          "mean": 0.23321445093333334,
+          "p95": 0.28276390724999995,
+          "max": 1.056300274
+        },
+        "jpeg.write_verify": {
+          "n": 30,
+          "mean": 0.0002674461,
+          "p95": 0.00040998274999999975,
+          "max": 0.001187996
+        },
+        "decoder.seal_generation": {
+          "n": 30,
+          "mean": 0.0038942588,
+          "p95": 0.005056991649999995,
+          "max": 0.041257945
+        },
+        "event.persist": {
+          "n": 30,
+          "mean": 0.12317076526666666,
+          "p95": 0.3557440806999999,
+          "max": 0.467449103
+        },
+        "latest.rename_and_sync": {
+          "n": 30,
+          "mean": 0.0549818791,
+          "p95": 0.1514853489,
+          "max": 0.233219298
+        }
+      },
+      "ingress_work_full_session": {
+        "submit": {
+          "calls": 32,
+          "wall_s": 0.037446915,
+          "disk_admit_s": 0.000942624,
+          "disk_admit_calls": 1,
+          "sha_constructor_s": 0.000659983,
+          "sha_constructor_calls": 32,
+          "file_hash_and_read_s": 0.0,
+          "file_hash_and_read_calls": 0,
+          "payload_write_s": 0.0,
+          "payload_write_calls": 0,
+          "frame_receipt_write_s": 0.0,
+          "frame_receipt_write_calls": 0,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "claim": {
+          "calls": 31,
+          "wall_s": 14.860922691,
+          "disk_admit_s": 0.228926313,
+          "disk_admit_calls": 31,
+          "sha_constructor_s": 0.006167484,
+          "sha_constructor_calls": 124,
+          "file_hash_and_read_s": 0.031781865,
+          "file_hash_and_read_calls": 62,
+          "payload_write_s": 8.053248235,
+          "payload_write_calls": 31,
+          "frame_receipt_write_s": 6.503993856,
+          "frame_receipt_write_calls": 31,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "spool_fsync": {
+          "calls": 188,
+          "thread_seconds": 19.510445114
+        }
+      },
+      "first_30": [
+        {
+          "wire_id": 1,
+          "camera_id": 1,
+          "sha256": "74e83c9d0d9323a3e28c6cf55ae6bff8cff2e3bfb1d4c52fe3ea6e0b3782dd7d",
+          "ingress_ns": 3480052199748951,
+          "taken_ns": 3480052826469083,
+          "published_ns": 3480060733210469,
+          "ingress_entry_ns": 3480052199744337
+        },
+        {
+          "wire_id": 2,
+          "camera_id": 2,
+          "sha256": "4be60beac7752484dc40be4b24f91e9f0c61d64bdb71de2d530ab1234c1b7f35",
+          "ingress_ns": 3480052890695457,
+          "taken_ns": 3480059508552399,
+          "published_ns": 3480062566929689,
+          "ingress_entry_ns": 3480052890691033
+        },
+        {
+          "wire_id": 3,
+          "camera_id": 3,
+          "sha256": "18fd0e56ade8b01d3fb8c16976057a1e829da481473dc3f8ef56af0e6f4295f1",
+          "ingress_ns": 3480059592881170,
+          "taken_ns": 3480062048817748,
+          "published_ns": 3480064489757742,
+          "ingress_entry_ns": 3480059592877141
+        },
+        {
+          "wire_id": 4,
+          "camera_id": 4,
+          "sha256": "a49e4abeae7ffa7eb6905b313617616f62f63ad37f99c5fb1f54eb91fad5caf0",
+          "ingress_ns": 3480062108148219,
+          "taken_ns": 3480064000328447,
+          "published_ns": 3480066300335089,
+          "ingress_entry_ns": 3480062108143487
+        },
+        {
+          "wire_id": 5,
+          "camera_id": 5,
+          "sha256": "44fb8c81bbc8f394518d062207f47eb3d5c7f614dbdda83be14a00f8461c1f03",
+          "ingress_ns": 3480064077307308,
+          "taken_ns": 3480065821057437,
+          "published_ns": 3480068137088938,
+          "ingress_entry_ns": 3480064077301832
+        },
+        {
+          "wire_id": 6,
+          "camera_id": 6,
+          "sha256": "892367029b5af6cc1b540f6656b1fe6e98c2ee7030ba71dfc0c9d474042e660c",
+          "ingress_ns": 3480065883164800,
+          "taken_ns": 3480067525280073,
+          "published_ns": 3480069879379493,
+          "ingress_entry_ns": 3480065883158708
+        },
+        {
+          "wire_id": 7,
+          "camera_id": 7,
+          "sha256": "ac968d14ae7ea07f09df59323c83362b5d883c8458681648f21e0b7469a43899",
+          "ingress_ns": 3480067557911859,
+          "taken_ns": 3480069389998828,
+          "published_ns": 3480071684194560,
+          "ingress_entry_ns": 3480067557906254
+        },
+        {
+          "wire_id": 8,
+          "camera_id": 8,
+          "sha256": "c982a90b83c8d9e7b563e473d945e5a668a9e6d419f78aeb69f17a1d4cbd2250",
+          "ingress_ns": 3480069405847858,
+          "taken_ns": 3480071159968818,
+          "published_ns": 3480073778491105,
+          "ingress_entry_ns": 3480069405843390
+        },
+        {
+          "wire_id": 9,
+          "camera_id": 9,
+          "sha256": "963ae25b655ce92ff1f6898da8c6940a1009f568dd083464c351d4ac0e1c2858",
+          "ingress_ns": 3480071175144847,
+          "taken_ns": 3480073289331825,
+          "published_ns": 3480075592798131,
+          "ingress_entry_ns": 3480071175140574
+        },
+        {
+          "wire_id": 10,
+          "camera_id": 10,
+          "sha256": "aa538b532b93397db0024fef2f413a21fd71159e7f5643662f6abadcf9cc18ab",
+          "ingress_ns": 3480073378323739,
+          "taken_ns": 3480075083338902,
+          "published_ns": 3480077382231735,
+          "ingress_entry_ns": 3480073378319138
+        },
+        {
+          "wire_id": 11,
+          "camera_id": 11,
+          "sha256": "0ec377a755a40992f40148dab5231a2a715c75777dc0da516b9daed71bed2c6e",
+          "ingress_ns": 3480075094904707,
+          "taken_ns": 3480076821953254,
+          "published_ns": 3480079120786368,
+          "ingress_entry_ns": 3480075094899078
+        },
+        {
+          "wire_id": 12,
+          "camera_id": 12,
+          "sha256": "04b9e9a3f202067bd1b6fd490018e90057e23de28b054d5decd0590971832a1d",
+          "ingress_ns": 3480076862919281,
+          "taken_ns": 3480078550501851,
+          "published_ns": 3480081376541079,
+          "ingress_entry_ns": 3480076862914267
+        },
+        {
+          "wire_id": 13,
+          "camera_id": 13,
+          "sha256": "5256d0eb79ef0992ef4ba40de54a557873cb2a98e50cd014f127c2211fac967e",
+          "ingress_ns": 3480078597081284,
+          "taken_ns": 3480080491213252,
+          "published_ns": 3480084360705558,
+          "ingress_entry_ns": 3480078597076874
+        },
+        {
+          "wire_id": 14,
+          "camera_id": 14,
+          "sha256": "4e2b671f4062d9241232fecabcfa0c2ac6a4c573f5a3529df924ef379fd0034a",
+          "ingress_ns": 3480080507005622,
+          "taken_ns": 3480083771355575,
+          "published_ns": 3480086930406816,
+          "ingress_entry_ns": 3480080506996774
+        },
+        {
+          "wire_id": 15,
+          "camera_id": 15,
+          "sha256": "7c4e25a65592fdb1d33f84a6fc2cdf730a6480f783563ce86a577174f8eb6805",
+          "ingress_ns": 3480083871433961,
+          "taken_ns": 3480086377867172,
+          "published_ns": 3480090837242708,
+          "ingress_entry_ns": 3480083871428780
+        },
+        {
+          "wire_id": 16,
+          "camera_id": 16,
+          "sha256": "8396b0188e0902a6dcaf8efae56f3a49f11a4750dd5c5a893cb568ff88985b08",
+          "ingress_ns": 3480086401644295,
+          "taken_ns": 3480090197230938,
+          "published_ns": 3480094050006957,
+          "ingress_entry_ns": 3480086401639806
+        },
+        {
+          "wire_id": 17,
+          "camera_id": 17,
+          "sha256": "15207082e31c9318f1e3b7dbf5bf3715ace99f636a94c2e8619328d08b48b68c",
+          "ingress_ns": 3480090211079270,
+          "taken_ns": 3480093412878590,
+          "published_ns": 3480097721808079,
+          "ingress_entry_ns": 3480090211074390
+        },
+        {
+          "wire_id": 18,
+          "camera_id": 18,
+          "sha256": "96cbb9f9eaa9261d30ed8cad178ac8e37e834febe4dc637dfe1fb7fd624a5f7b",
+          "ingress_ns": 3480093438268140,
+          "taken_ns": 3480096768282688,
+          "published_ns": 3480101707287312,
+          "ingress_entry_ns": 3480093438263792
+        },
+        {
+          "wire_id": 19,
+          "camera_id": 19,
+          "sha256": "8d29c7040f89d0fe22b39312420f3747b72ac9753c9e91bd04e9264a15a3b5ae",
+          "ingress_ns": 3480096867254901,
+          "taken_ns": 3480100986604815,
+          "published_ns": 3480105345229377,
+          "ingress_entry_ns": 3480096867249632
+        },
+        {
+          "wire_id": 20,
+          "camera_id": 20,
+          "sha256": "5525a0dfd25b3a43463af96dbcf15c72f67d9c11f468e8311f792380f88293b6",
+          "ingress_ns": 3480101107324340,
+          "taken_ns": 3480104580859510,
+          "published_ns": 3480108355815666,
+          "ingress_entry_ns": 3480101107320456
+        },
+        {
+          "wire_id": 21,
+          "camera_id": 21,
+          "sha256": "0f920b6e4d5a2ea1e9b55965213088ce269522e1c52e5097166d51df3ff3d70f",
+          "ingress_ns": 3480104656889954,
+          "taken_ns": 3480107846490453,
+          "published_ns": 3480110350625196,
+          "ingress_entry_ns": 3480104656883936
+        },
+        {
+          "wire_id": 22,
+          "camera_id": 22,
+          "sha256": "1c37e99358475a8f9c9f0add931bae94d7019bed17b9a7c28aa003c16934ec57",
+          "ingress_ns": 3480107943854889,
+          "taken_ns": 3480109850588646,
+          "published_ns": 3480112161732576,
+          "ingress_entry_ns": 3480107943848772
+        },
+        {
+          "wire_id": 23,
+          "camera_id": 23,
+          "sha256": "1b70c287320f8593db29ac00409a76d375d3ad79aee7dc5cb044d17280e8dd0b",
+          "ingress_ns": 3480109915150658,
+          "taken_ns": 3480111697604163,
+          "published_ns": 3480113968090629,
+          "ingress_entry_ns": 3480109915145807
+        },
+        {
+          "wire_id": 24,
+          "camera_id": 24,
+          "sha256": "a3c34999255df7914cf315ccab6298791b03dac873aa2f7febd060299b773d27",
+          "ingress_ns": 3480111735283196,
+          "taken_ns": 3480113395356343,
+          "published_ns": 3480115774697575,
+          "ingress_entry_ns": 3480111735277729
+        },
+        {
+          "wire_id": 25,
+          "camera_id": 25,
+          "sha256": "a9d117a48796608f03aee2e96aeac96df8fdaf15d2cc0cb954a652bf421626ea",
+          "ingress_ns": 3480113425738156,
+          "taken_ns": 3480115344030692,
+          "published_ns": 3480117591017303,
+          "ingress_entry_ns": 3480113425732930
+        },
+        {
+          "wire_id": 26,
+          "camera_id": 26,
+          "sha256": "b1308964b34f47ff7cf90d4a0cb28c85b814c559e29e2e9308a69b8ca11e6fbe",
+          "ingress_ns": 3480115434639412,
+          "taken_ns": 3480117175922150,
+          "published_ns": 3480119918176810,
+          "ingress_entry_ns": 3480115434634855
+        },
+        {
+          "wire_id": 27,
+          "camera_id": 27,
+          "sha256": "952c2564c76d6cd2d609e8d24e95a80715a007e44dcfec18172314dc342c3e8f",
+          "ingress_ns": 3480117251911471,
+          "taken_ns": 3480119359981642,
+          "published_ns": 3480121775367421,
+          "ingress_entry_ns": 3480117251905890
+        },
+        {
+          "wire_id": 28,
+          "camera_id": 28,
+          "sha256": "d98104675912a28e7698e1b11ba2885652d50846bc0eae6cc35da028273b93d2",
+          "ingress_ns": 3480119472800110,
+          "taken_ns": 3480121377300390,
+          "published_ns": 3480123790800208,
+          "ingress_entry_ns": 3480119472794979
+        },
+        {
+          "wire_id": 29,
+          "camera_id": 29,
+          "sha256": "b152cda636ab2f76b32a82e8bbd11a4ed0da9195c00f86f9fb854ecd02b02118",
+          "ingress_ns": 3480121424911835,
+          "taken_ns": 3480123310121992,
+          "published_ns": 3480125503557776,
+          "ingress_entry_ns": 3480121424906827
+        },
+        {
+          "wire_id": 30,
+          "camera_id": 30,
+          "sha256": "6cfc6b5dc3ff4d72bd8c25686536b2362826267e3b5fee86025f21a780fcc879",
+          "ingress_ns": 3480123328458995,
+          "taken_ns": 3480125059327904,
+          "published_ns": 3480127684307031,
+          "ingress_entry_ns": 3480123328455126
+        }
+      ],
+      "verified_tb_and_jpeg": 30
+    },
+    "fixed_1.0": {
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot37_1796754926096410167",
+      "run_id": "TDM3_1796754927327279876",
+      "evidence": [
+        {
+          "name": "TDM_CONFIG.json",
+          "sha256": "2fd6c40510997ffb53e314581ab636a6b448cb02a30ca11f622d14bccaecfee2"
+        },
+        {
+          "name": "TDM_RECEIPT.json",
+          "sha256": "70a2601678d6a8a739a89437a1beb3cb7c73be89f40cdc3b769a2d0d9e802218"
+        },
+        {
+          "name": "P3_EMULATOR_RECEIPT.json",
+          "sha256": "fca22f80dd2eb111859110e8649b5c81329dabecab9a435186ac9b7dd05f2d8e"
+        },
+        {
+          "name": "PUBLICATIONS.json",
+          "sha256": "160fc52e70105bf2c42d122cb33de8f38127fa7b8ba7db35e6992158b0b58c82"
+        },
+        {
+          "name": "INGRESS_PROFILE.json",
+          "sha256": "e1d7af352ce98b0413f4f035d676719deccebfa17c25bba06df1d44132d31485"
+        },
+        {
+          "name": "HOST_TIMES.jsonl",
+          "sha256": "20af5eb45810baeef1633165ec021429a63579fccc439135f77c16d43cb03b9a"
+        }
+      ],
+      "all_ingress": 66,
+      "all_taken": 31,
+      "all_replaced": 34,
+      "replaced_wire_ids": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        11,
+        13,
+        16,
+        18,
+        20,
+        22,
+        24,
+        26,
+        28,
+        30,
+        32,
+        34,
+        36,
+        38,
+        40,
+        42,
+        44,
+        47,
+        48,
+        50,
+        52,
+        54,
+        56,
+        59,
+        61,
+        62,
+        64
+      ],
+      "all_published": 30,
+      "all_onload": 30,
+      "degraded": 0,
+      "retention": 8,
+      "rf_operations": 0,
+      "ingress_to_publication_s": {
+        "n": 30,
+        "mean": 3.5971167987333335,
+        "p95": 4.17709138705,
+        "max": 8.414965125
+      },
+      "ingress_to_taken_s": {
+        "n": 30,
+        "mean": 0.9363341824333333,
+        "p95": 1.6780597671,
+        "max": 1.804492829
+      },
+      "publication_interval_s": {
+        "n": 29,
+        "mean": 1.954958727862069,
+        "p95": 2.2497697166,
+        "max": 2.266497436
+      },
+      "warm_ingress_to_taken_s": {
+        "n": 28,
+        "mean": 0.9441052486428572,
+        "p95": 1.6829502393,
+        "max": 1.804492829
+      },
+      "warm_publication_interval_s": {
+        "n": 28,
+        "mean": 1.962122832607143,
+        "p95": 2.25033155165,
+        "max": 2.266497436
+      },
+      "scenario": "normal",
+      "sense_every": 1,
+      "upload_period_s": 1.0,
+      "jpeg_tbs": 1,
+      "boot": "demo_day_shim_20261209_P3PDUA_boot37",
+      "rehearsal_sha256": "c06cdd912f9c16c34c6d5af7ded75639b9dc75e947f705ed0441432a998f81bd",
+      "common_clock_stages_s": {
+        "ingress_to_taken": {
+          "n": 30,
+          "mean": 0.9363392997333333,
+          "p95": 1.67806587995,
+          "max": 1.804498034
+        },
+        "taken_to_encoder_verified": {
+          "n": 30,
+          "mean": 0.4036642283333333,
+          "p95": 0.32956620565,
+          "max": 5.465038622
+        },
+        "wait_for_comm": {
+          "n": 30,
+          "mean": 1.1709805469666668,
+          "p95": 1.5662381990499992,
+          "max": 1.712871144
+        },
+        "comm": {
+          "n": 30,
+          "mean": 0.33765368226666664,
+          "p95": 0.4912880636499999,
+          "max": 0.579959261
+        },
+        "capture_to_product": {
+          "n": 30,
+          "mean": 0.0056959781666666666,
+          "p95": 0.0100410008,
+          "max": 0.010434519
+        },
+        "decode_and_product": {
+          "n": 30,
+          "mean": 0.6392330128333333,
+          "p95": 0.7331149895499999,
+          "max": 1.484244754
+        },
+        "publish": {
+          "n": 30,
+          "mean": 0.10355516773333333,
+          "p95": 0.2286444812999998,
+          "max": 0.358343734
+        },
+        "total_age": {
+          "n": 30,
+          "mean": 3.597121916033333,
+          "p95": 4.17709674385,
+          "max": 8.414970395
+        }
+      },
+      "decoder_spans_s": {
+        "decoder.source_verify": {
+          "n": 30,
+          "mean": 0.004143504766666667,
+          "p95": 0.007725497899999994,
+          "max": 0.021467308
+        },
+        "decoder.slot_prepare_publish": {
+          "n": 30,
+          "mean": 0.10996209673333333,
+          "p95": 0.22972998519999985,
+          "max": 0.254331314
+        },
+        "decoder.wait_validate_ack": {
+          "n": 30,
+          "mean": 0.2666937164,
+          "p95": 0.3177500073499999,
+          "max": 1.050880665
+        },
+        "jpeg.write_verify": {
+          "n": 30,
+          "mean": 0.00023214296666666668,
+          "p95": 0.0002946442,
+          "max": 0.000314127
+        },
+        "decoder.seal_generation": {
+          "n": 30,
+          "mean": 0.0031491731333333334,
+          "p95": 0.004065510749999999,
+          "max": 0.018781464
+        },
+        "event.persist": {
+          "n": 30,
+          "mean": 0.07445934856666667,
+          "p95": 0.18391099034999983,
+          "max": 0.300038546
+        },
+        "latest.rename_and_sync": {
+          "n": 30,
+          "mean": 0.029023953133333332,
+          "p95": 0.05117302344999998,
+          "max": 0.058232941
+        }
+      },
+      "ingress_work_full_session": {
+        "submit": {
+          "calls": 66,
+          "wall_s": 0.058600837,
+          "disk_admit_s": 0.001242146,
+          "disk_admit_calls": 1,
+          "sha_constructor_s": 0.001999801,
+          "sha_constructor_calls": 66,
+          "file_hash_and_read_s": 0.0,
+          "file_hash_and_read_calls": 0,
+          "payload_write_s": 0.0,
+          "payload_write_calls": 0,
+          "frame_receipt_write_s": 0.0,
+          "frame_receipt_write_calls": 0,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.001526974,
+          "replacement_ledger_calls": 34
+        },
+        "claim": {
+          "calls": 31,
+          "wall_s": 12.742529059,
+          "disk_admit_s": 0.251419965,
+          "disk_admit_calls": 31,
+          "sha_constructor_s": 0.000869089,
+          "sha_constructor_calls": 124,
+          "file_hash_and_read_s": 0.006056135,
+          "file_hash_and_read_calls": 62,
+          "payload_write_s": 7.065801013,
+          "payload_write_calls": 31,
+          "frame_receipt_write_s": 5.39598929,
+          "frame_receipt_write_calls": 31,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "spool_fsync": {
+          "calls": 188,
+          "thread_seconds": 16.854953852
+        }
+      },
+      "first_30": [
+        {
+          "wire_id": 1,
+          "camera_id": 1,
+          "sha256": "74e83c9d0d9323a3e28c6cf55ae6bff8cff2e3bfb1d4c52fe3ea6e0b3782dd7d",
+          "ingress_ns": 3480159411535673,
+          "taken_ns": 3480159999313490,
+          "published_ns": 3480167826500798,
+          "ingress_entry_ns": 3480159411530403
+        },
+        {
+          "wire_id": 7,
+          "camera_id": 7,
+          "sha256": "2eadb97fb9f2efdfb09b34f04f5cc8a70ebd3afb24051a7d4f75fd91a8fd3265",
+          "ingress_ns": 3480165398336778,
+          "taken_ns": 3480166465637472,
+          "published_ns": 3480169580864593,
+          "ingress_entry_ns": 3480165398331297
+        },
+        {
+          "wire_id": 10,
+          "camera_id": 10,
+          "sha256": "6c3adab828e072b19cd590db7fccc169581fa43c54e9f4a282af8a0756bdc27e",
+          "ingress_ns": 3480168396634755,
+          "taken_ns": 3480168983182425,
+          "published_ns": 3480171532880346,
+          "ingress_entry_ns": 3480168396629750
+        },
+        {
+          "wire_id": 12,
+          "camera_id": 12,
+          "sha256": "c0a384fb9e04a1c7a1599aec2da43912a03e074198ed869b9eb60e10ae229cff",
+          "ingress_ns": 3480170397562856,
+          "taken_ns": 3480170953330327,
+          "published_ns": 3480173549726175,
+          "ingress_entry_ns": 3480170397558273
+        },
+        {
+          "wire_id": 14,
+          "camera_id": 14,
+          "sha256": "4ca7e3fc3a0c301079306c2cd6399a54ed7361c8fd29f547a27b2aef8dabdb90",
+          "ingress_ns": 3480172562713197,
+          "taken_ns": 3480172930185528,
+          "published_ns": 3480175511951686,
+          "ingress_entry_ns": 3480172562709314
+        },
+        {
+          "wire_id": 15,
+          "camera_id": 15,
+          "sha256": "b9c220e3842dd7ae42f2c7146c128c1c570d39efe9ef37b02b8bf266ce00dcf3",
+          "ingress_ns": 3480173396447616,
+          "taken_ns": 3480174921917746,
+          "published_ns": 3480177080704332,
+          "ingress_entry_ns": 3480173396441859
+        },
+        {
+          "wire_id": 17,
+          "camera_id": 17,
+          "sha256": "6b4b083bdbb3c5008ee7ca9da4ae1bda613cd96669973831fa4810d606a50e24",
+          "ingress_ns": 3480175396558650,
+          "taken_ns": 3480176677404352,
+          "published_ns": 3480178952466648,
+          "ingress_entry_ns": 3480175396553632
+        },
+        {
+          "wire_id": 19,
+          "camera_id": 19,
+          "sha256": "b3104ecfb7f1f4a386e34434d46ec80e72c1dc521044c3285b0c1aeccefe177e",
+          "ingress_ns": 3480177395470734,
+          "taken_ns": 3480178458551715,
+          "published_ns": 3480181004929113,
+          "ingress_entry_ns": 3480177395465348
+        },
+        {
+          "wire_id": 21,
+          "camera_id": 21,
+          "sha256": "764f03da5c2c5ab8ef0f2a90fa0daa5b818f02e24ea20f485a04f7d1fa4183c3",
+          "ingress_ns": 3480179395178011,
+          "taken_ns": 3480180471170684,
+          "published_ns": 3480182737414671,
+          "ingress_entry_ns": 3480179395173692
+        },
+        {
+          "wire_id": 23,
+          "camera_id": 23,
+          "sha256": "d5b7b103971bbcb6ce97c2d8bf2485e88a45adccc49cf23bd62b75fbb8c7cdbe",
+          "ingress_ns": 3480181396055294,
+          "taken_ns": 3480182400242921,
+          "published_ns": 3480184991679068,
+          "ingress_entry_ns": 3480181396051058
+        },
+        {
+          "wire_id": 25,
+          "camera_id": 25,
+          "sha256": "9ea614070ae9f483ffcc937dc5c1326d05335b6049aa84a8f16adbe5567a836c",
+          "ingress_ns": 3480183395662370,
+          "taken_ns": 3480184467591910,
+          "published_ns": 3480186651076556,
+          "ingress_entry_ns": 3480183395657813
+        },
+        {
+          "wire_id": 27,
+          "camera_id": 27,
+          "sha256": "68d548c706636e6182f1df81f56ea5db2df2906ed349cfa1dde80a97e4ab1f2c",
+          "ingress_ns": 3480185395234459,
+          "taken_ns": 3480186267374118,
+          "published_ns": 3480188894104252,
+          "ingress_entry_ns": 3480185395229422
+        },
+        {
+          "wire_id": 29,
+          "camera_id": 29,
+          "sha256": "1dd94ad74c0d10e63a6a17b77027f30a82724c91fd69565919b00338999b407e",
+          "ingress_ns": 3480187393531615,
+          "taken_ns": 3480187948536511,
+          "published_ns": 3480190865873735,
+          "ingress_entry_ns": 3480187393527800
+        },
+        {
+          "wire_id": 31,
+          "camera_id": 31,
+          "sha256": "9fe89a9e85a6f193e7487e9bde4387d4bcad7dd07c8e7e313ff3754c1cd540b1",
+          "ingress_ns": 3480189393775554,
+          "taken_ns": 3480190388200915,
+          "published_ns": 3480192768092357,
+          "ingress_entry_ns": 3480189393770251
+        },
+        {
+          "wire_id": 33,
+          "camera_id": 33,
+          "sha256": "e64ca68d2a3a31879c0e513004609797359117b05c8b49b07013717a54951ed4",
+          "ingress_ns": 3480191396260736,
+          "taken_ns": 3480192179926261,
+          "published_ns": 3480194787402461,
+          "ingress_entry_ns": 3480191396255167
+        },
+        {
+          "wire_id": 35,
+          "camera_id": 35,
+          "sha256": "08e043c63e5e4febb98973683922cc3b03c0ce91ea04ee37b78a067318c63dcf",
+          "ingress_ns": 3480193391959605,
+          "taken_ns": 3480194308790182,
+          "published_ns": 3480196656424085,
+          "ingress_entry_ns": 3480193391954822
+        },
+        {
+          "wire_id": 37,
+          "camera_id": 37,
+          "sha256": "2713163cf117d57d96a797ffa4a818681dd9f03a2a6d8cc0e0b3d653c2dd222e",
+          "ingress_ns": 3480195392339067,
+          "taken_ns": 3480196295898776,
+          "published_ns": 3480198554044629,
+          "ingress_entry_ns": 3480195392334354
+        },
+        {
+          "wire_id": 39,
+          "camera_id": 39,
+          "sha256": "15207082e31c9318f1e3b7dbf5bf3715ace99f636a94c2e8619328d08b48b68c",
+          "ingress_ns": 3480197392682236,
+          "taken_ns": 3480198116576245,
+          "published_ns": 3480200769015278,
+          "ingress_entry_ns": 3480197392677544
+        },
+        {
+          "wire_id": 41,
+          "camera_id": 41,
+          "sha256": "7172a47272c426213dc1d38cbc93d8018521404fbf5d7796bd4338bdccca877c",
+          "ingress_ns": 3480199394437943,
+          "taken_ns": 3480200300497054,
+          "published_ns": 3480202596303923,
+          "ingress_entry_ns": 3480199394432827
+        },
+        {
+          "wire_id": 43,
+          "camera_id": 43,
+          "sha256": "91d4e224bd80c46d0be029621e711e1164d891eab8b7346bac353c25383d315e",
+          "ingress_ns": 3480201395816020,
+          "taken_ns": 3480202180783858,
+          "published_ns": 3480204501838444,
+          "ingress_entry_ns": 3480201395811243
+        },
+        {
+          "wire_id": 45,
+          "camera_id": 45,
+          "sha256": "89812a12eb5c829a11764b1edf645163146fb5d9d9da05601fe1bc10a609b3bd",
+          "ingress_ns": 3480203390760214,
+          "taken_ns": 3480204055641826,
+          "published_ns": 3480206643535615,
+          "ingress_entry_ns": 3480203390755127
+        },
+        {
+          "wire_id": 46,
+          "camera_id": 46,
+          "sha256": "4c6da14f4c7563465eab4725a7cc9f59f4129e424d15b7ea23d1137227df0517",
+          "ingress_ns": 3480204389810274,
+          "taken_ns": 3480206194303103,
+          "published_ns": 3480208560257138,
+          "ingress_entry_ns": 3480204389805069
+        },
+        {
+          "wire_id": 49,
+          "camera_id": 49,
+          "sha256": "71f060ccd090ba905131e727dba36ff4e1fd6b58b0f8a6782eb557200062dd45",
+          "ingress_ns": 3480207387825035,
+          "taken_ns": 3480208099724577,
+          "published_ns": 3480210826754574,
+          "ingress_entry_ns": 3480207387819401
+        },
+        {
+          "wire_id": 51,
+          "camera_id": 51,
+          "sha256": "395bafcd01a6f4127802a57fea3e38c0abed17312f7fda6fbf4c23b2ce44e533",
+          "ingress_ns": 3480209387897540,
+          "taken_ns": 3480210231734661,
+          "published_ns": 3480212797187545,
+          "ingress_entry_ns": 3480209387891978
+        },
+        {
+          "wire_id": 53,
+          "camera_id": 53,
+          "sha256": "23370eee78927c6abcb05be5e7f402d5995a1a271e6c88e4b32044531a6665ad",
+          "ingress_ns": 3480211385628364,
+          "taken_ns": 3480212342581724,
+          "published_ns": 3480214593826894,
+          "ingress_entry_ns": 3480211385622481
+        },
+        {
+          "wire_id": 55,
+          "camera_id": 55,
+          "sha256": "7dd3f8a59d04c4691274bdf596ca8732d944d05459bd8db1a1fd73a9c375e12e",
+          "ingress_ns": 3480213384801966,
+          "taken_ns": 3480214141282305,
+          "published_ns": 3480216686956124,
+          "ingress_entry_ns": 3480213384796758
+        },
+        {
+          "wire_id": 57,
+          "camera_id": 57,
+          "sha256": "66e041e08f4b0e92b95b2e7397969dff341768c48000bc4b0172a116bf4c3efa",
+          "ingress_ns": 3480215385177160,
+          "taken_ns": 3480216071103782,
+          "published_ns": 3480218493383098,
+          "ingress_entry_ns": 3480215385171666
+        },
+        {
+          "wire_id": 58,
+          "camera_id": 58,
+          "sha256": "c074214969dcd4b40fe6c573f31db04767e95baded3f48cd8299c058912580a6",
+          "ingress_ns": 3480216416234271,
+          "taken_ns": 3480218067396441,
+          "published_ns": 3480220501614184,
+          "ingress_entry_ns": 3480216416226039
+        },
+        {
+          "wire_id": 60,
+          "camera_id": 60,
+          "sha256": "f6e12e5fab750237a7158f86fd04f8ddd3f44bcfa31d2222e87350394244da68",
+          "ingress_ns": 3480218385158459,
+          "taken_ns": 3480220085225351,
+          "published_ns": 3480222462337345,
+          "ingress_entry_ns": 3480218385154080
+        },
+        {
+          "wire_id": 63,
+          "camera_id": 63,
+          "sha256": "d1f249b8e7af8a8bf58bb4acddb8edd52a3b6245f5ce8a9539eecc7f68b4d4ff",
+          "ingress_ns": 3480221384459159,
+          "taken_ns": 3480222071864824,
+          "published_ns": 3480224520303906,
+          "ingress_entry_ns": 3480221384453624
+        }
+      ],
+      "verified_tb_and_jpeg": 30,
+      "eligible": true
+    },
+    "fixed_0.5": {
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot38_1796755025123285736",
+      "run_id": "TDM3_1796755026531144082",
+      "evidence": [
+        {
+          "name": "TDM_CONFIG.json",
+          "sha256": "6c0669edb1cd0b6adebcff39cfb00a90a167459d3656d195ec6576de4593b742"
+        },
+        {
+          "name": "TDM_RECEIPT.json",
+          "sha256": "463bdb9116fc8324fff15e5d345704019b36f62ec02d0f9333359f8926821c2f"
+        },
+        {
+          "name": "P3_EMULATOR_RECEIPT.json",
+          "sha256": "0e91b0757bf9800530178f2880034430bdd485a5ebcc0839c6a6cb27e0eb7d38"
+        },
+        {
+          "name": "PUBLICATIONS.json",
+          "sha256": "39ccda99874d42f3a7c4b39f34d6fa095b68fb4fa36396eab9ee7682bb46ee7d"
+        },
+        {
+          "name": "INGRESS_PROFILE.json",
+          "sha256": "114f7bd0fed1a07fd7ca5d0eb32e982dd2463b3c73544de9ec3b1c892465942e"
+        },
+        {
+          "name": "HOST_TIMES.jsonl",
+          "sha256": "a9f900d3a2436f9ef7484dbfb57f17f062ea5ecec1e5d530cc4c4469c4146940"
+        }
+      ],
+      "all_ingress": 132,
+      "all_taken": 31,
+      "all_replaced": 100,
+      "replaced_wire_ids": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        26,
+        27,
+        28,
+        30,
+        31,
+        32,
+        33,
+        34,
+        36,
+        37,
+        39,
+        40,
+        41,
+        43,
+        44,
+        45,
+        47,
+        48,
+        49,
+        51,
+        52,
+        53,
+        55,
+        56,
+        57,
+        59,
+        60,
+        61,
+        63,
+        64,
+        66,
+        67,
+        68,
+        69,
+        71,
+        72,
+        73,
+        75,
+        76,
+        77,
+        79,
+        80,
+        81,
+        82,
+        84,
+        85,
+        87,
+        88,
+        89,
+        91,
+        92,
+        93,
+        95,
+        96,
+        97,
+        99,
+        100,
+        101,
+        103,
+        104,
+        105,
+        107,
+        108,
+        109,
+        111,
+        112,
+        113,
+        115,
+        116,
+        117,
+        119,
+        120,
+        122,
+        123,
+        124,
+        126,
+        127,
+        128,
+        130,
+        131
+      ],
+      "all_published": 30,
+      "all_onload": 30,
+      "degraded": 0,
+      "retention": 8,
+      "rf_operations": 0,
+      "ingress_to_publication_s": {
+        "n": 30,
+        "mean": 3.5169686630333334,
+        "p95": 4.3504290671999994,
+        "max": 7.622659588
+      },
+      "ingress_to_taken_s": {
+        "n": 30,
+        "mean": 0.8301490913,
+        "p95": 1.2638913373499998,
+        "max": 1.70052609
+      },
+      "publication_interval_s": {
+        "n": 29,
+        "mean": 2.004500256551724,
+        "p95": 2.5577831133999998,
+        "max": 3.25841802
+      },
+      "warm_ingress_to_taken_s": {
+        "n": 28,
+        "mean": 0.8271035400714286,
+        "p95": 1.2309478963999996,
+        "max": 1.70052609
+      },
+      "warm_publication_interval_s": {
+        "n": 28,
+        "mean": 2.0110837651785713,
+        "p95": 2.56060862535,
+        "max": 3.25841802
+      },
+      "scenario": "normal",
+      "sense_every": 1,
+      "upload_period_s": 0.5,
+      "jpeg_tbs": 1,
+      "boot": "demo_day_shim_20261209_P3PDUA_boot38",
+      "rehearsal_sha256": "33c0b892b0dad23d60f0711dd12322cd3642eeb8d050ce96cf8851cfe612c576",
+      "common_clock_stages_s": {
+        "ingress_to_taken": {
+          "n": 30,
+          "mean": 0.8301542935,
+          "p95": 1.2638979215999997,
+          "max": 1.700530582
+        },
+        "taken_to_encoder_verified": {
+          "n": 30,
+          "mean": 0.38979536016666666,
+          "p95": 0.3356128030499999,
+          "max": 4.693254443
+        },
+        "wait_for_comm": {
+          "n": 30,
+          "mean": 1.1852796595666666,
+          "p95": 1.66125580265,
+          "max": 1.84233773
+        },
+        "comm": {
+          "n": 30,
+          "mean": 0.297974436,
+          "p95": 0.40549231565,
+          "max": 0.436872573
+        },
+        "capture_to_product": {
+          "n": 30,
+          "mean": 0.006053927733333333,
+          "p95": 0.01081716085,
+          "max": 0.019596061
+        },
+        "decode_and_product": {
+          "n": 30,
+          "mean": 0.7116534016,
+          "p95": 0.9741869856499998,
+          "max": 1.719030892
+        },
+        "publish": {
+          "n": 30,
+          "mean": 0.09606278666666666,
+          "p95": 0.19014683889999998,
+          "max": 0.197988171
+        },
+        "total_age": {
+          "n": 30,
+          "mean": 3.516973865233333,
+          "p95": 4.350433370499999,
+          "max": 7.622664566
+        }
+      },
+      "decoder_spans_s": {
+        "decoder.source_verify": {
+          "n": 30,
+          "mean": 0.0035229600666666664,
+          "p95": 0.006739930049999991,
+          "max": 0.008941847
+        },
+        "decoder.slot_prepare_publish": {
+          "n": 30,
+          "mean": 0.12618405843333333,
+          "p95": 0.2351835192999998,
+          "max": 0.280437412
+        },
+        "decoder.wait_validate_ack": {
+          "n": 30,
+          "mean": 0.3263058142,
+          "p95": 0.5685492973499991,
+          "max": 1.194127546
+        },
+        "jpeg.write_verify": {
+          "n": 30,
+          "mean": 0.0003270639,
+          "p95": 0.0002817987499999999,
+          "max": 0.003363955
+        },
+        "decoder.seal_generation": {
+          "n": 30,
+          "mean": 0.0023524938666666666,
+          "p95": 0.003182713649999998,
+          "max": 0.00351848
+        },
+        "event.persist": {
+          "n": 30,
+          "mean": 0.0693124474,
+          "p95": 0.16645373069999997,
+          "max": 0.1706072
+        },
+        "latest.rename_and_sync": {
+          "n": 30,
+          "mean": 0.026674685866666666,
+          "p95": 0.029442023999999997,
+          "max": 0.060621019
+        }
+      },
+      "ingress_work_full_session": {
+        "submit": {
+          "calls": 132,
+          "wall_s": 0.474719189,
+          "disk_admit_s": 0.001494443,
+          "disk_admit_calls": 1,
+          "sha_constructor_s": 0.0013192,
+          "sha_constructor_calls": 132,
+          "file_hash_and_read_s": 0.0,
+          "file_hash_and_read_calls": 0,
+          "payload_write_s": 0.0,
+          "payload_write_calls": 0,
+          "frame_receipt_write_s": 0.0,
+          "frame_receipt_write_calls": 0,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.071634573,
+          "replacement_ledger_calls": 100
+        },
+        "claim": {
+          "calls": 31,
+          "wall_s": 13.613764282,
+          "disk_admit_s": 0.205833565,
+          "disk_admit_calls": 31,
+          "sha_constructor_s": 0.001266375,
+          "sha_constructor_calls": 124,
+          "file_hash_and_read_s": 0.005336099,
+          "file_hash_and_read_calls": 62,
+          "payload_write_s": 6.692043823,
+          "payload_write_calls": 31,
+          "frame_receipt_write_s": 6.684996148,
+          "frame_receipt_write_calls": 31,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "spool_fsync": {
+          "calls": 188,
+          "thread_seconds": 17.703525181
+        }
+      },
+      "first_30": [
+        {
+          "wire_id": 1,
+          "camera_id": 1,
+          "sha256": "74e83c9d0d9323a3e28c6cf55ae6bff8cff2e3bfb1d4c52fe3ea6e0b3782dd7d",
+          "ingress_ns": 3480258924370011,
+          "taken_ns": 3480259452993150,
+          "published_ns": 3480266547029599,
+          "ingress_entry_ns": 3480258924365033
+        },
+        {
+          "wire_id": 11,
+          "camera_id": 11,
+          "sha256": "8ddf479aa160396dc5912f8b622027e865e4731481dd9b906a1fadd2710b9077",
+          "ingress_ns": 3480263921245185,
+          "taken_ns": 3480265138195663,
+          "published_ns": 3480268367191614,
+          "ingress_entry_ns": 3480263921240897
+        },
+        {
+          "wire_id": 17,
+          "camera_id": 17,
+          "sha256": "43e673495bc80ea36d1ff0a0fb79079ed8f2ef8c2bc5ea1e73f71b2614723e5b",
+          "ingress_ns": 3480266918167823,
+          "taken_ns": 3480267331259828,
+          "published_ns": 3480270214134241,
+          "ingress_entry_ns": 3480266918162697
+        },
+        {
+          "wire_id": 21,
+          "camera_id": 21,
+          "sha256": "6c7917a188be93f1831bdbcd9555388300e8337736e5cca22beda2b9a034ad47",
+          "ingress_ns": 3480268922029074,
+          "taken_ns": 3480269651825537,
+          "published_ns": 3480271970384142,
+          "ingress_entry_ns": 3480268922024181
+        },
+        {
+          "wire_id": 25,
+          "camera_id": 25,
+          "sha256": "dcaa6112c0e466d0f6f5d2678c845369ecbffa788f360ea1d3bdd7fde96b0a31",
+          "ingress_ns": 3480270995116537,
+          "taken_ns": 3480271439188193,
+          "published_ns": 3480275228802162,
+          "ingress_entry_ns": 3480270995112215
+        },
+        {
+          "wire_id": 29,
+          "camera_id": 29,
+          "sha256": "b9c220e3842dd7ae42f2c7146c128c1c570d39efe9ef37b02b8bf266ce00dcf3",
+          "ingress_ns": 3480272914800977,
+          "taken_ns": 3480274615327067,
+          "published_ns": 3480277089461556,
+          "ingress_entry_ns": 3480272914796485
+        },
+        {
+          "wire_id": 35,
+          "camera_id": 35,
+          "sha256": "0c149f502aad0a2c796fdd894a5386f6c8f02ecad98e1594147dda4508bfeea9",
+          "ingress_ns": 3480276162339001,
+          "taken_ns": 3480276642858888,
+          "published_ns": 3480278930660372,
+          "ingress_entry_ns": 3480276162334687
+        },
+        {
+          "wire_id": 38,
+          "camera_id": 38,
+          "sha256": "7ce2009d1f6bed316c4fe73e46c927df114ca4c55688019c57ff0f6927e3de8f",
+          "ingress_ns": 3480277411033650,
+          "taken_ns": 3480278509475149,
+          "published_ns": 3480280633048130,
+          "ingress_entry_ns": 3480277411028799
+        },
+        {
+          "wire_id": 42,
+          "camera_id": 42,
+          "sha256": "1cbb154cf063e15b056c77917682947118e3d8aa739b3cf793007fb840aaf995",
+          "ingress_ns": 3480279411279426,
+          "taken_ns": 3480280150935451,
+          "published_ns": 3480282669503973,
+          "ingress_entry_ns": 3480279411274231
+        },
+        {
+          "wire_id": 46,
+          "camera_id": 46,
+          "sha256": "9462033632e25c0a4bd1911d1e6785b062af5c6c6184530ebde1ec748bd7cad8",
+          "ingress_ns": 3480281410939365,
+          "taken_ns": 3480282182038407,
+          "published_ns": 3480284858408269,
+          "ingress_entry_ns": 3480281410935218
+        },
+        {
+          "wire_id": 50,
+          "camera_id": 50,
+          "sha256": "cd84b95c79827715ca4c4a9d3462d4211a465630ffed080fefc559bed6405fea",
+          "ingress_ns": 3480283421906777,
+          "taken_ns": 3480284289874522,
+          "published_ns": 3480286570055083,
+          "ingress_entry_ns": 3480283421900801
+        },
+        {
+          "wire_id": 54,
+          "camera_id": 54,
+          "sha256": "521d988a4b5a252ed058a52c94219683e7c09f5fa4bd59afab756e64490b68e4",
+          "ingress_ns": 3480285406763319,
+          "taken_ns": 3480286072392318,
+          "published_ns": 3480288723335994,
+          "ingress_entry_ns": 3480285406757637
+        },
+        {
+          "wire_id": 58,
+          "camera_id": 58,
+          "sha256": "351d9f64107a13e1220a1a2e828c9dabca9c115497b3046ad980df119553999f",
+          "ingress_ns": 3480287403419597,
+          "taken_ns": 3480288224924465,
+          "published_ns": 3480290551244737,
+          "ingress_entry_ns": 3480287403414791
+        },
+        {
+          "wire_id": 62,
+          "camera_id": 62,
+          "sha256": "1141f6f3b1646031235cb304f939842226b3683b592293e7ebf7019d27ed336c",
+          "ingress_ns": 3480289402908195,
+          "taken_ns": 3480290204624962,
+          "published_ns": 3480292765833574,
+          "ingress_entry_ns": 3480289402902789
+        },
+        {
+          "wire_id": 65,
+          "camera_id": 65,
+          "sha256": "7163b13c5777d5cf226c9499898b0eae62dbb06f3ed4ff458b3028eb67183f5f",
+          "ingress_ns": 3480290901007711,
+          "taken_ns": 3480292203305206,
+          "published_ns": 3480294776106930,
+          "ingress_entry_ns": 3480290900999248
+        },
+        {
+          "wire_id": 70,
+          "camera_id": 70,
+          "sha256": "b9b01c078142e45be0999c3055e97b328a28cae6917cb5074ccb59b48a4a7b6a",
+          "ingress_ns": 3480293407075956,
+          "taken_ns": 3480294287091022,
+          "published_ns": 3480296886956150,
+          "ingress_entry_ns": 3480293407070504
+        },
+        {
+          "wire_id": 74,
+          "camera_id": 74,
+          "sha256": "9c1e0fba88daae25a0852afa1fff9c97adffc1515fa9c524f7c768ad93951135",
+          "ingress_ns": 3480295402623896,
+          "taken_ns": 3480296424168289,
+          "published_ns": 3480298690082538,
+          "ingress_entry_ns": 3480295402619169
+        },
+        {
+          "wire_id": 78,
+          "camera_id": 78,
+          "sha256": "5e5999dea4ebf2df2f5c9175da37e347190791820dcb7ac0ea36399df6dcefe8",
+          "ingress_ns": 3480297401086989,
+          "taken_ns": 3480298226528015,
+          "published_ns": 3480301213959508,
+          "ingress_entry_ns": 3480297401082921
+        },
+        {
+          "wire_id": 83,
+          "camera_id": 83,
+          "sha256": "b2085506ec244e02aa11db054543007416455ce448436a29878796634c7577ba",
+          "ingress_ns": 3480299897289277,
+          "taken_ns": 3480300750905337,
+          "published_ns": 3480302975790324,
+          "ingress_entry_ns": 3480299897284233
+        },
+        {
+          "wire_id": 86,
+          "camera_id": 86,
+          "sha256": "e4e345934b934221dcaefb38deefa01672fdbc06d427fd7aa365f96777c1351a",
+          "ingress_ns": 3480301501895508,
+          "taken_ns": 3480302498881059,
+          "published_ns": 3480304777979341,
+          "ingress_entry_ns": 3480301501890008
+        },
+        {
+          "wire_id": 90,
+          "camera_id": 90,
+          "sha256": "944a8863e4448e222e8b9e315c8d5d64ec3da5442fa8558d53b27966f5223c1b",
+          "ingress_ns": 3480303395212825,
+          "taken_ns": 3480304296631324,
+          "published_ns": 3480306559087036,
+          "ingress_entry_ns": 3480303395208129
+        },
+        {
+          "wire_id": 94,
+          "camera_id": 94,
+          "sha256": "0330613a9f002773eafd3f8bf0cca1cbdd236e70ce22c1a5ad4a0ad39ac98a89",
+          "ingress_ns": 3480305397478008,
+          "taken_ns": 3480306114151793,
+          "published_ns": 3480308530650198,
+          "ingress_entry_ns": 3480305397473833
+        },
+        {
+          "wire_id": 98,
+          "camera_id": 98,
+          "sha256": "008ee1606bb1c892c1e8dbe4211d34b9cfff2dc44ae55fd9fc7bceafd5bcd9d8",
+          "ingress_ns": 3480307590668724,
+          "taken_ns": 3480307955486964,
+          "published_ns": 3480310708964883,
+          "ingress_entry_ns": 3480307590663409
+        },
+        {
+          "wire_id": 102,
+          "camera_id": 102,
+          "sha256": "6515df95b5bd9250b264b9590a6143a290d0a9c2dd73736005e6ebb47845e7ae",
+          "ingress_ns": 3480309391343934,
+          "taken_ns": 3480310245917107,
+          "published_ns": 3480312546973244,
+          "ingress_entry_ns": 3480309391338618
+        },
+        {
+          "wire_id": 106,
+          "camera_id": 106,
+          "sha256": "0f920b6e4d5a2ea1e9b55965213088ce269522e1c52e5097166d51df3ff3d70f",
+          "ingress_ns": 3480311390564283,
+          "taken_ns": 3480312075108030,
+          "published_ns": 3480314688549987,
+          "ingress_entry_ns": 3480311390558586
+        },
+        {
+          "wire_id": 110,
+          "camera_id": 110,
+          "sha256": "a95dfa024783bfe706f993b44efd001d3be392da6fdc51bb3bbc44cab5474b48",
+          "ingress_ns": 3480313390800193,
+          "taken_ns": 3480314192957952,
+          "published_ns": 3480316628526187,
+          "ingress_entry_ns": 3480313390795308
+        },
+        {
+          "wire_id": 114,
+          "camera_id": 114,
+          "sha256": "ab7bd35a2a5a4b3e43ada5fa495fcd3563ec2ccd73e7e64203d26fbbfe627040",
+          "ingress_ns": 3480315392161088,
+          "taken_ns": 3480316188093703,
+          "published_ns": 3480318501239541,
+          "ingress_entry_ns": 3480315392154966
+        },
+        {
+          "wire_id": 118,
+          "camera_id": 118,
+          "sha256": "467fec64adcac4bbaf82c0e3773a16ec430cc3ad2d5872e0a10185a432f97cc0",
+          "ingress_ns": 3480317387938951,
+          "taken_ns": 3480318198088417,
+          "published_ns": 3480320379759706,
+          "ingress_entry_ns": 3480317387932945
+        },
+        {
+          "wire_id": 121,
+          "camera_id": 121,
+          "sha256": "39da812a4c4c75b74c863ed506b185cf2c643ea34ac71ae4aafa7eef82bb057e",
+          "ingress_ns": 3480318889411272,
+          "taken_ns": 3480319938250745,
+          "published_ns": 3480322097149830,
+          "ingress_entry_ns": 3480318889405321
+        },
+        {
+          "wire_id": 125,
+          "camera_id": 125,
+          "sha256": "d1f249b8e7af8a8bf58bb4acddb8edd52a3b6245f5ce8a9539eecc7f68b4d4ff",
+          "ingress_ns": 3480320886468445,
+          "taken_ns": 3480321652340173,
+          "published_ns": 3480324677537039,
+          "ingress_entry_ns": 3480320886462272
+        }
+      ],
+      "verified_tb_and_jpeg": 30,
+      "eligible": false
+    },
+    "fixed_1.5": {
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot39_1796755124170305201",
+      "run_id": "TDM3_1796755125450749094",
+      "evidence": [
+        {
+          "name": "TDM_CONFIG.json",
+          "sha256": "704d41632a8a905c9d9e1ac23f0a166b58c7cab80f916c4257ed2f0069a1de54"
+        },
+        {
+          "name": "TDM_RECEIPT.json",
+          "sha256": "ec39148d797d78d39c4ecfff1d94dfe3db5f37f26af65b6ca0dca6812c439378"
+        },
+        {
+          "name": "P3_EMULATOR_RECEIPT.json",
+          "sha256": "2d9ab9729d80738d70da4d06c7139b3871b9bb8e7e3a5813dbeb8a6819d33f4d"
+        },
+        {
+          "name": "PUBLICATIONS.json",
+          "sha256": "eee9807f57046bc747c301bac6fee2ce958ff511acc48e56227127984302b5bc"
+        },
+        {
+          "name": "INGRESS_PROFILE.json",
+          "sha256": "becece423a2b08b7df954aa0a214a54d31ad3d5a8450a3dc5d993c7a20b2c85b"
+        },
+        {
+          "name": "HOST_TIMES.jsonl",
+          "sha256": "9079b75b7114669ace0124a6cd9892f1a921046a677f7792dcf1efb5217049cf"
+        }
+      ],
+      "all_ingress": 42,
+      "all_taken": 31,
+      "all_replaced": 10,
+      "replaced_wire_ids": [
+        2,
+        3,
+        5,
+        9,
+        16,
+        20,
+        23,
+        27,
+        32,
+        37
+      ],
+      "all_published": 30,
+      "all_onload": 30,
+      "degraded": 0,
+      "retention": 8,
+      "rf_operations": 0,
+      "ingress_to_publication_s": {
+        "n": 30,
+        "mean": 3.7997770265,
+        "p95": 4.8899957735,
+        "max": 7.437572757
+      },
+      "ingress_to_taken_s": {
+        "n": 30,
+        "mean": 1.2109209386,
+        "p95": 2.0114121201999997,
+        "max": 2.116694076
+      },
+      "publication_interval_s": {
+        "n": 29,
+        "mean": 1.884279546862069,
+        "p95": 2.2219898540000003,
+        "max": 2.855225499
+      },
+      "warm_ingress_to_taken_s": {
+        "n": 28,
+        "mean": 1.212907655642857,
+        "p95": 2.0217221346,
+        "max": 2.116694076
+      },
+      "warm_publication_interval_s": {
+        "n": 28,
+        "mean": 1.8815424165357142,
+        "p95": 2.22202107125,
+        "max": 2.855225499
+      },
+      "scenario": "normal",
+      "sense_every": 1,
+      "upload_period_s": 1.5,
+      "jpeg_tbs": 1,
+      "boot": "demo_day_shim_20261209_P3PDUA_boot39",
+      "rehearsal_sha256": "5acd777770bd9d53a657450982c5724a054534e417370d531bb47159c01d9720",
+      "common_clock_stages_s": {
+        "ingress_to_taken": {
+          "n": 30,
+          "mean": 1.2109313468333334,
+          "p95": 2.0114168536499997,
+          "max": 2.116698505
+        },
+        "taken_to_encoder_verified": {
+          "n": 30,
+          "mean": 0.40184001433333333,
+          "p95": 0.31554468215000003,
+          "max": 4.792074388
+        },
+        "wait_for_comm": {
+          "n": 30,
+          "mean": 1.1041741363,
+          "p95": 1.5350292036499995,
+          "max": 1.747670889
+        },
+        "comm": {
+          "n": 30,
+          "mean": 0.31502443646666667,
+          "p95": 0.4666954416999998,
+          "max": 0.515510092
+        },
+        "capture_to_product": {
+          "n": 30,
+          "mean": 0.006796019933333333,
+          "p95": 0.010285665549999998,
+          "max": 0.034013611
+        },
+        "decode_and_product": {
+          "n": 30,
+          "mean": 0.6584382781666667,
+          "p95": 0.8255448946999996,
+          "max": 1.464636899
+        },
+        "publish": {
+          "n": 30,
+          "mean": 0.1025832027,
+          "p95": 0.2558016735999997,
+          "max": 0.350704769
+        },
+        "total_age": {
+          "n": 30,
+          "mean": 3.7997874347333336,
+          "p95": 4.8900004562,
+          "max": 7.437578243
+        }
+      },
+      "decoder_spans_s": {
+        "decoder.source_verify": {
+          "n": 30,
+          "mean": 0.004130738366666667,
+          "p95": 0.007371855099999997,
+          "max": 0.013404674
+        },
+        "decoder.slot_prepare_publish": {
+          "n": 30,
+          "mean": 0.11535388503333334,
+          "p95": 0.2278373506,
+          "max": 0.330335649
+        },
+        "decoder.wait_validate_ack": {
+          "n": 30,
+          "mean": 0.27290666776666667,
+          "p95": 0.49829660464999903,
+          "max": 1.032580041
+        },
+        "jpeg.write_verify": {
+          "n": 30,
+          "mean": 0.0003302562666666667,
+          "p95": 0.0005428964999999994,
+          "max": 0.003009736
+        },
+        "decoder.seal_generation": {
+          "n": 30,
+          "mean": 0.0034004848,
+          "p95": 0.00408089815,
+          "max": 0.031248703
+        },
+        "event.persist": {
+          "n": 30,
+          "mean": 0.07565290076666667,
+          "p95": 0.22126743524999976,
+          "max": 0.285944608
+        },
+        "latest.rename_and_sync": {
+          "n": 30,
+          "mean": 0.026849901833333332,
+          "p95": 0.03712328734999997,
+          "max": 0.064687009
+        }
+      },
+      "ingress_work_full_session": {
+        "submit": {
+          "calls": 42,
+          "wall_s": 0.597447563,
+          "disk_admit_s": 0.00132117,
+          "disk_admit_calls": 1,
+          "sha_constructor_s": 0.000526406,
+          "sha_constructor_calls": 42,
+          "file_hash_and_read_s": 0.0,
+          "file_hash_and_read_calls": 0,
+          "payload_write_s": 0.0,
+          "payload_write_calls": 0,
+          "frame_receipt_write_s": 0.0,
+          "frame_receipt_write_calls": 0,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.000520289,
+          "replacement_ledger_calls": 10
+        },
+        "claim": {
+          "calls": 31,
+          "wall_s": 12.453721304,
+          "disk_admit_s": 0.306901457,
+          "disk_admit_calls": 31,
+          "sha_constructor_s": 0.001046232,
+          "sha_constructor_calls": 124,
+          "file_hash_and_read_s": 0.010236367,
+          "file_hash_and_read_calls": 62,
+          "payload_write_s": 6.796179957,
+          "payload_write_calls": 31,
+          "frame_receipt_write_s": 5.299712736,
+          "frame_receipt_write_calls": 31,
+          "payload_retire_s": 0.0,
+          "payload_retire_calls": 0,
+          "replacement_ledger_s": 0.0,
+          "replacement_ledger_calls": 0
+        },
+        "spool_fsync": {
+          "calls": 188,
+          "thread_seconds": 16.452116774
+        }
+      },
+      "first_30": [
+        {
+          "wire_id": 1,
+          "camera_id": 1,
+          "sha256": "74e83c9d0d9323a3e28c6cf55ae6bff8cff2e3bfb1d4c52fe3ea6e0b3782dd7d",
+          "ingress_ns": 3480357906714273,
+          "taken_ns": 3480358397625626,
+          "published_ns": 3480365344287030,
+          "ingress_entry_ns": 3480357906708787
+        },
+        {
+          "wire_id": 4,
+          "camera_id": 4,
+          "sha256": "3c575da0bfcf8ee29b9d7c518e9b34186ffc74260ec7e7daeb272692fa3d81c7",
+          "ingress_ns": 3480362400595978,
+          "taken_ns": 3480364275898425,
+          "published_ns": 3480367305206226,
+          "ingress_entry_ns": 3480362400591046
+        },
+        {
+          "wire_id": 6,
+          "camera_id": 6,
+          "sha256": "07fdc47ed524ed967ad3e78697fe243735969c64aa32cc81d623ee1a017786e4",
+          "ingress_ns": 3480365497457109,
+          "taken_ns": 3480366412535515,
+          "published_ns": 3480369025172191,
+          "ingress_entry_ns": 3480365497452354
+        },
+        {
+          "wire_id": 7,
+          "camera_id": 7,
+          "sha256": "6c3adab828e072b19cd590db7fccc169581fa43c54e9f4a282af8a0756bdc27e",
+          "ingress_ns": 3480366899764475,
+          "taken_ns": 3480368410317843,
+          "published_ns": 3480370989339629,
+          "ingress_entry_ns": 3480366899759631
+        },
+        {
+          "wire_id": 8,
+          "camera_id": 8,
+          "sha256": "1e9939bb77a1e8a0e1469687ec8ba38d043accf6790a7d342134ffdaa3fa4d5a",
+          "ingress_ns": 3480368400304410,
+          "taken_ns": 3480370458111595,
+          "published_ns": 3480372778788046,
+          "ingress_entry_ns": 3480368400299569
+        },
+        {
+          "wire_id": 10,
+          "camera_id": 10,
+          "sha256": "9add42aa1a31eb1554b8afdfca30b8579a86309ad90e09e8aa72b14e13439ea6",
+          "ingress_ns": 3480371404876295,
+          "taken_ns": 3480372306666239,
+          "published_ns": 3480374357308338,
+          "ingress_entry_ns": 3480371404871388
+        },
+        {
+          "wire_id": 11,
+          "camera_id": 11,
+          "sha256": "96bc669b84bd0482a96527c772de86f98917f84180d4ff4e29392f628741d1f3",
+          "ingress_ns": 3480372898142194,
+          "taken_ns": 3480373777273285,
+          "published_ns": 3480376032959334,
+          "ingress_entry_ns": 3480372898136737
+        },
+        {
+          "wire_id": 12,
+          "camera_id": 12,
+          "sha256": "d31a6bc533ce7b777a9e4bba2606561565e6ea34eca5e443f2d0e13c7d35a804",
+          "ingress_ns": 3480374512007676,
+          "taken_ns": 3480375619076147,
+          "published_ns": 3480377713078252,
+          "ingress_entry_ns": 3480374511997930
+        },
+        {
+          "wire_id": 13,
+          "camera_id": 13,
+          "sha256": "b3104ecfb7f1f4a386e34434d46ec80e72c1dc521044c3285b0c1aeccefe177e",
+          "ingress_ns": 3480375897730586,
+          "taken_ns": 3480377290507353,
+          "published_ns": 3480379449702049,
+          "ingress_entry_ns": 3480375897725429
+        },
+        {
+          "wire_id": 14,
+          "camera_id": 14,
+          "sha256": "772b7576a34932d33bab8ea640ae78b4f911abd497805122f8deaa51ce16689c",
+          "ingress_ns": 3480377408662584,
+          "taken_ns": 3480378976583473,
+          "published_ns": 3480381273119261,
+          "ingress_entry_ns": 3480377408657421
+        },
+        {
+          "wire_id": 15,
+          "camera_id": 15,
+          "sha256": "8b8b9f4d778a8251b43af96b8dcd383fcbd84063fbd3904523fab1579bf7bdfa",
+          "ingress_ns": 3480378898869549,
+          "taken_ns": 3480380671989773,
+          "published_ns": 3480383391063485,
+          "ingress_entry_ns": 3480378898864404
+        },
+        {
+          "wire_id": 17,
+          "camera_id": 17,
+          "sha256": "9ea614070ae9f483ffcc937dc5c1326d05335b6049aa84a8f16adbe5567a836c",
+          "ingress_ns": 3480382314715508,
+          "taken_ns": 3480382655036593,
+          "published_ns": 3480385096983152,
+          "ingress_entry_ns": 3480382314710730
+        },
+        {
+          "wire_id": 18,
+          "camera_id": 18,
+          "sha256": "c919a436a6f9677454669d57adc3b5fb15a50f9bd5bde8168b9976cfefa4a50f",
+          "ingress_ns": 3480383400221792,
+          "taken_ns": 3480384513995636,
+          "published_ns": 3480386913111038,
+          "ingress_entry_ns": 3480383400065151
+        },
+        {
+          "wire_id": 19,
+          "camera_id": 19,
+          "sha256": "e8efa794cd914857b593a1f258538efd634e79e17ec45ea53356552ae7543f4f",
+          "ingress_ns": 3480384896202899,
+          "taken_ns": 3480386294055658,
+          "published_ns": 3480389768336537,
+          "ingress_entry_ns": 3480384896198521
+        },
+        {
+          "wire_id": 21,
+          "camera_id": 21,
+          "sha256": "9fe89a9e85a6f193e7487e9bde4387d4bcad7dd07c8e7e313ff3754c1cd540b1",
+          "ingress_ns": 3480387896210175,
+          "taken_ns": 3480388873328974,
+          "published_ns": 3480391674616485,
+          "ingress_entry_ns": 3480387896205298
+        },
+        {
+          "wire_id": 22,
+          "camera_id": 22,
+          "sha256": "49c1fb6ab558ad598ec2465b0b1eed569c40db70cbeeace7868a51471b84fc4c",
+          "ingress_ns": 3480389396588252,
+          "taken_ns": 3480391351295293,
+          "published_ns": 3480393551284126,
+          "ingress_entry_ns": 3480389396583650
+        },
+        {
+          "wire_id": 24,
+          "camera_id": 24,
+          "sha256": "7ae232e99f1803c902a394a7077cdc162eff9759f70ffdd013b4d473657bb33f",
+          "ingress_ns": 3480392394168010,
+          "taken_ns": 3480393098344064,
+          "published_ns": 3480395772899373,
+          "ingress_entry_ns": 3480392394163835
+        },
+        {
+          "wire_id": 25,
+          "camera_id": 25,
+          "sha256": "2713163cf117d57d96a797ffa4a818681dd9f03a2a6d8cc0e0b3d653c2dd222e",
+          "ingress_ns": 3480393895939278,
+          "taken_ns": 3480395313582263,
+          "published_ns": 3480397995138965,
+          "ingress_entry_ns": 3480393895933344
+        },
+        {
+          "wire_id": 26,
+          "camera_id": 26,
+          "sha256": "18cb38360393be4993ed0cbc4a71e37446796909bdb1d5070757a9bc84c1187d",
+          "ingress_ns": 3480395409821820,
+          "taken_ns": 3480397526515896,
+          "published_ns": 3480399730506108,
+          "ingress_entry_ns": 3480395409817391
+        },
+        {
+          "wire_id": 28,
+          "camera_id": 28,
+          "sha256": "06b8cff0ddad40bbb3a94c36ca2d0f7535619c52628cfae4c63aade55cda3617",
+          "ingress_ns": 3480398400412956,
+          "taken_ns": 3480399237822853,
+          "published_ns": 3480401594087288,
+          "ingress_entry_ns": 3480398400407591
+        },
+        {
+          "wire_id": 29,
+          "camera_id": 29,
+          "sha256": "91d4e224bd80c46d0be029621e711e1164d891eab8b7346bac353c25383d315e",
+          "ingress_ns": 3480400030968351,
+          "taken_ns": 3480401055892389,
+          "published_ns": 3480403472101825,
+          "ingress_entry_ns": 3480400030962449
+        },
+        {
+          "wire_id": 30,
+          "camera_id": 30,
+          "sha256": "bb73c907e0cdbbbb5587ab339b66296016122930d7523a997502948cb2aa32c6",
+          "ingress_ns": 3480401393454633,
+          "taken_ns": 3480402941692580,
+          "published_ns": 3480405104066801,
+          "ingress_entry_ns": 3480401393449432
+        },
+        {
+          "wire_id": 31,
+          "camera_id": 31,
+          "sha256": "9b67c698f4e8dfe60bd0bfc76f04bc3b879367f8324073473a145d6cbd277469",
+          "ingress_ns": 3480402892464263,
+          "taken_ns": 3480404672730163,
+          "published_ns": 3480406894326368,
+          "ingress_entry_ns": 3480402892459482
+        },
+        {
+          "wire_id": 33,
+          "camera_id": 33,
+          "sha256": "5317a7fe55c37f8c7e52d27cf0f87d31ead02165aabc9bcd2d08e3caec0f2c5f",
+          "ingress_ns": 3480405995836670,
+          "taken_ns": 3480406408009686,
+          "published_ns": 3480408460732209,
+          "ingress_entry_ns": 3480405995830917
+        },
+        {
+          "wire_id": 34,
+          "camera_id": 34,
+          "sha256": "b8b0a25a2cfb9a8dd48b3d2cbcbaa953e19024adae2e0d0b2ac4f68b0309d87a",
+          "ingress_ns": 3480407395246090,
+          "taken_ns": 3480408140143228,
+          "published_ns": 3480410377113939,
+          "ingress_entry_ns": 3480407395239799
+        },
+        {
+          "wire_id": 35,
+          "camera_id": 35,
+          "sha256": "add3c1907a3269d4232a78986d653e94c6ff327d1ea1bdf202393a1b1fa81a5f",
+          "ingress_ns": 3480408889031253,
+          "taken_ns": 3480409780410541,
+          "published_ns": 3480412555295905,
+          "ingress_entry_ns": 3480408889026130
+        },
+        {
+          "wire_id": 36,
+          "camera_id": 36,
+          "sha256": "479d9df6f237c16a37ed6dac66a179f41d636b3f1d6fdb7a89ad61f91acdce45",
+          "ingress_ns": 3480410397640396,
+          "taken_ns": 3480411887911448,
+          "published_ns": 3480414652690597,
+          "ingress_entry_ns": 3480410397635180
+        },
+        {
+          "wire_id": 38,
+          "camera_id": 38,
+          "sha256": "18938c3a5ffad0d849ef47a1b66e30be5930597deeed9e0424a05fc621e689e1",
+          "ingress_ns": 3480413391491348,
+          "taken_ns": 3480414190499557,
+          "published_ns": 3480416443705503,
+          "ingress_entry_ns": 3480413391485567
+        },
+        {
+          "wire_id": 39,
+          "camera_id": 39,
+          "sha256": "c074214969dcd4b40fe6c573f31db04767e95baded3f48cd8299c058912580a6",
+          "ingress_ns": 3480414939487640,
+          "taken_ns": 3480415979404385,
+          "published_ns": 3480418137303484,
+          "ingress_entry_ns": 3480414939481219
+        },
+        {
+          "wire_id": 40,
+          "camera_id": 40,
+          "sha256": "500ac51e81212a4ea44ab2266a81a48e02783726cb52514840a5c3cd6532b087",
+          "ingress_ns": 3480416394380175,
+          "taken_ns": 3480417659778315,
+          "published_ns": 3480419988393889,
+          "ingress_entry_ns": 3480416394374009
+        }
+      ],
+      "verified_tb_and_jpeg": 30,
+      "eligible": true
+    }
+  }
+}

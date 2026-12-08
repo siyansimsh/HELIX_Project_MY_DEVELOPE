@@ -3,6 +3,8 @@ from __future__ import annotations
 from collections import deque
 import hashlib
 import io
+import json
+import os
 from pathlib import Path
 import re
 import threading
@@ -30,6 +32,7 @@ class CameraIngress:
         self.root, self.max_frames, self.max_bytes = root, max_frames, max_bytes
         self.lock = threading.Lock()
         self.pending = deque(maxlen=2)
+        self.replacement_log = None
         self.accepted = self.dropped = self.total_bytes = 0
         self.latest = None
         self.last_ids = {}
@@ -39,8 +42,57 @@ class CameraIngress:
         self.host_input_sealed = False
         self.writer = camera_writer(root,PROJECT/'results')
 
+    def enable_latest(self, replacement_log):
+        """V3 has one volatile pending slot. Other ingress modes retain eager spooling."""
+        with self.lock:
+            if self.accepted:
+                raise RuntimeError('configure the pending slot before serving')
+            self.pending = deque(maxlen=1)
+            self.replacement_log = Path(replacement_log)
+
+    def _persist(self, record, jpeg):
+        root = self.root / record['source_id'] / f"{record['camera_frame_id']:016d}"
+        blocks = pack_frame_tbs(record['frame_id'], record['camera_unix_ns'], jpeg)
+        tb_paths = [root / f'TB_{i:04d}.tb' for i in range(len(blocks))]
+        self.writer.write([(root/'camera.jpg', jpeg), *zip(tb_paths, blocks)])
+        if self.replacement_log is None:
+            record['host_received_monotonic_ns'] = time.monotonic_ns()  # original eager-spool boundary
+        frame = dict(record, jpeg=descriptor(root/'camera.jpg'),
+                     transport_blocks=[descriptor(path) for path in tb_paths])
+        if frame['jpeg']['sha256'] != record['jpeg_sha256']:
+            raise ValueError('persisted JPEG identity mismatch')
+        path = root/'FRAME.json'
+        atomic_json(path, frame)
+        return path, frame
+
+    def _record_replacement(self, old, replaced_ns):
+        row = {k: old[k] for k in ('source_id', 'camera_frame_id', 'frame_id', 'jpeg_sha256',
+                                   'host_received_monotonic_ns')}
+        row['replaced_ns'] = replaced_ns
+        data = (json.dumps(row, separators=(',', ':'))+'\n').encode()
+        with self.replacement_log.open('ab', buffering=0) as stream:
+            begin = stream.tell()
+            try:
+                if stream.write(data) != len(data):
+                    raise OSError('incomplete replacement receipt')
+            except OSError:
+                stream.truncate(begin)
+                raise
+
+    def finish_latest(self):
+        """Seal the lightweight ledger once, and identify any last unclaimed frame."""
+        with self.lock:
+            if self.replacement_log.is_file():
+                with self.replacement_log.open('rb') as stream:
+                    os.fsync(stream.fileno())
+                directory = os.open(self.replacement_log.parent, os.O_RDONLY | os.O_DIRECTORY)
+                try: os.fsync(directory)
+                finally: os.close(directory)
+            return self.latest if self.pending else None
+
     def submit(self, jpeg: bytes, *, source_id: str, frame_id: int, camera_unix_ns: int,
-               camera_performance_ms: float) -> dict:
+               camera_performance_ms: float, received_ns=None) -> dict:
+        arrival = time.monotonic_ns() if received_ns is None else received_ns
         if not re.fullmatch(r'[A-Za-z0-9_-]{8,64}', source_id) or \
            type(frame_id) is not int or not 0 <= frame_id < 2**53 or \
            type(camera_unix_ns) is not int or not 0 < camera_unix_ns < 2**64:
@@ -68,39 +120,46 @@ class CameraIngress:
             # One wire frame namespace per Host session. Browser-local IDs can
             # restart or overlap between cameras and are retained separately.
             wire_frame_id = self.accepted + 1
-            blocks = pack_frame_tbs(wire_frame_id, camera_unix_ns, jpeg)
-            payloads=[(root/'camera.jpg',jpeg)]+[(root/f'TB_{i:04d}.tb',block) for i,block in enumerate(blocks)]
-            self.writer.write(payloads)
-            tb_rows = []
-            for i, block in enumerate(blocks):
-                path = root / f'TB_{i:04d}.tb'
-                tb_rows.append(descriptor(path))
             record = dict(schema='HELIX_CAMERA_FRAME_V1', source_id=source_id, frame_id=wire_frame_id,
                           camera_frame_id=frame_id,
                           camera_unix_ns=camera_unix_ns, camera_performance_ms=camera_performance_ms,
                           camera_clock='browser Date.now/performance.now; unsynchronized with Host',
-                          host_received_monotonic_ns=time.monotonic_ns(),
+                          host_received_monotonic_ns=arrival,
                           jpeg_sha256=hashlib.sha256(jpeg).hexdigest(), size_bytes=len(jpeg),
-                          jpeg=descriptor(root / 'camera.jpg'), transport_blocks=tb_rows,
                           state='PREVIEW_ONLY_HOST_TX_INPUT_SEALED' if self.host_input_sealed else 'QUEUED_HOST_ONLY_RF_NOT_SENT',
                           rf_transmitted=False)
-            atomic_json(root / 'FRAME.json', record)
+            if self.replacement_log is None:
+                _, entry = self._persist(record, jpeg)
+            else:
+                entry = dict(record, pending_jpeg=jpeg)
             if len(self.pending) == self.pending.maxlen:
+                if self.replacement_log is not None:
+                    self._record_replacement(self.pending[0], time.monotonic_ns())
                 self.dropped += 1
-            self.pending.append(record)
+            self.pending.append(entry)
             self.accepted += 1
             self.total_bytes += len(jpeg)
             self.last_ids[source_id] = frame_id
             self.last_accept_ns = time.monotonic_ns()
-            self.latest = {k: v for k, v in record.items() if k not in ('jpeg', 'transport_blocks')}
+            self.latest = record.copy()
             return self.latest
 
-    def take_pending(self) -> Path | None:
-        """Transfer the oldest pending receipt to one Host encoder owner."""
+    def claim_pending(self):
         with self.lock:
-            if not self.pending:return None
-            frame=self.pending.popleft();self.consumed+=1
-            return self.root/frame['source_id']/f'{frame["camera_frame_id"]:016d}'/'FRAME.json'
+            if not self.pending: return None
+            self.consumed += 1
+            return self.pending.popleft()
+
+    def persist_claim(self, frame):
+        if self.replacement_log is not None:
+            jpeg = frame.pop('pending_jpeg')
+            path, _ = self._persist(frame, jpeg)
+            return path
+        return self.root / frame['source_id'] / f"{frame['camera_frame_id']:016d}" / 'FRAME.json'
+
+    def take_pending(self) -> Path | None:
+        frame = self.claim_pending()
+        return self.persist_claim(frame) if frame else None
 
     def connect_host_loopback(self):
         with self.lock:self.consumer='HOST_RUNTIME_ENCODER_SYNTHETIC_LOOPBACK_ONLY'

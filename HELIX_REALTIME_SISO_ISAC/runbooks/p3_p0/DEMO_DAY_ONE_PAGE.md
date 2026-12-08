@@ -5,8 +5,10 @@
 1. 執行下列一行。預設 K1 為 12/08 P3PDUA 的讀回收據；使用其他同卡讀回收據時加上 `--k1 路徑`。只在 Host 輸入 sudo 密碼。
 
    ```bash
-   scripts/demo-day --mode conducted --seconds 300 --sense-every 2 --upload-period 0.5
+   scripts/demo-day --mode conducted --seconds 300 --sense-every 2 --upload-period 1.0
    ```
+
+   建議上傳週期為 **1.0 秒**。在 N=1 的零 RF 對照中，ingress → 發布平均 3.597 秒、p95 4.177 秒，平均發布間隔 1.955 秒。場次結束可在 SUMMARY.md 核對本場數值。[掃描結果](../../results/demo_day_freshness_001/REPORT.md)
 
    手機預設使用 160×90、每張最多 2,544 B。要用 224×126、最多 5,088 B，在同一行加 `--jpeg-tbs 2`。每張按實際位元組計費，2,544 B 以內用一個 COMM TB、兩個 grids，2,545–5,088 B 用兩個 COMM TB、四個 grids。兩片都通過 CRC 且重組 SHA 符合才更新畫面。
 

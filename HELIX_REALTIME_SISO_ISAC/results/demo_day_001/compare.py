@@ -36,6 +36,25 @@ def measure(root):
         ingress[row['frame_id']]=row
     frames=[]
     replaced={int(path.stem.split('_')[-1]) for path in (root/'retired').glob('ingress_*.json')}
+    ledger=root/'REPLACED.jsonl'
+    if ledger.exists():
+        for line in ledger.read_bytes().splitlines():
+            entry=json.loads(line)
+            fid=entry['frame_id']
+            if fid in ingress or fid in replaced or entry['replaced_ns'] < entry['host_received_monotonic_ns']:
+                raise ValueError('invalid replacement identity')
+            spool=root/'ingress/camera'/entry['source_id']/f"{entry['camera_frame_id']:016d}"
+            if spool.exists():
+                raise ValueError('replaced JPEG has a spool')
+            replaced.add(fid)
+            ingress[fid]=entry
+    last=term.get('pending_at_stop')
+    if last:
+        if last['frame_id'] in ingress:raise ValueError('pending frame already consumed')
+        source, name=last['source_id'], f"{last['camera_frame_id']:016d}"
+        if (root/'ingress/camera'/source/name).exists() or (root/'taken'/source/(name+'.json')).exists():
+            raise ValueError('unclaimed tail has encoder evidence')
+        ingress[last['frame_id']]=last
     if len(replaced)!=term.get('replaced_before_taken',0):raise ValueError('replacement census')
     for row in read(root/'PUBLICATIONS.json')['events']:
         if row['role']!='COMM':continue
@@ -61,13 +80,14 @@ def measure(root):
     if len(sample)!=30:raise ValueError('requires 30 completed JPEGs')
     intervals=[(b['published_ns']-a['published_ns'])/1e9 for a,b in zip(sample,sample[1:])]
     ages=[(f['taken_ns']-f['ingress_ns'])/1e9 for f in sample]
+    total=[(f['published_ns']-f['ingress_ns'])/1e9 for f in sample]
     base=next((p for p in root.resolve().parents if p.name=='results'),root.resolve().parent)
     return dict(session=str(root.resolve().relative_to(base)),run_id=cfg['run_id'],evidence=[pin(root/n) for n in
                 ('TDM_CONFIG.json','TDM_RECEIPT.json','P3_EMULATOR_RECEIPT.json','PUBLICATIONS.json')],
                 all_ingress=len(ingress),all_taken=len(list((root/'taken').glob('*/*.json'))),
                 all_replaced=len(replaced),replaced_wire_ids=sorted(replaced),all_published=len(frames),all_onload=len(list((root/'display_loads').glob('*.json'))),
                 degraded=term['degraded'],retention=cfg['keep'],rf_operations=radio['rf_operations'],
-                ingress_to_taken_s=distribution(ages),publication_interval_s=distribution(intervals),
+                ingress_to_publication_s=distribution(total),ingress_to_taken_s=distribution(ages),publication_interval_s=distribution(intervals),
                 warm_ingress_to_taken_s=distribution(ages[2:]),warm_publication_interval_s=distribution(intervals[1:]),
                 first_30=sample)
 

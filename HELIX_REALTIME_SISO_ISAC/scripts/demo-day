@@ -349,7 +349,8 @@ class Day:
             except (ValueError,OSError) as exc:
                 self.errors.append(str(exc));self.manual.append('cat '+shlex.quote(str(path)))
                 return {}
-        timing=optional(timing_path).get('jpeg_intervals_s',[])
+        timing_record=optional(timing_path)
+        timing=timing_record.get('jpeg_intervals_s',[])
         gate=self.boot/'BOOT_GATE/BOOT_GATE.json'
         verdict=optional(gate).get('verdict','NOT_COMPLETED')
         if verdict=='FAIL':print('品質 FAIL，請斷電並依手冊冷卻後以新場重開。',flush=True)
@@ -370,6 +371,8 @@ class Day:
                  f'V3 {self.root.name} · 終因 {result.get("end_reason","N/A")}\n\n'
                  f'JPEG {result.get("jpeg_frames","N/A")}／RD {result.get("rd_maps","N/A")}／'
                  f'DEGRADED {result.get("degraded","N/A")}／取代 {result.get("replaced_before_taken","N/A")}\n\n'
+                 f'JPEG ingress → 發布總年齡 {distribution(timing_record.get("jpeg_ingress_to_publication_s",[]))}，'
+                 f'未配對 {len(timing_record.get("age_unmatched_frame_ids",[]))} 張\n\n'
                  f'全場 JPEG 發布間隔 {distribution(intervals)}\n\n'
                  f'暖態 JPEG 發布間隔 {distribution(timing)}\n\n'
                  f'RX enabled after {result.get("rx_enabled_after","N/A")} · Serve {self.serve_status}\n\n'
@@ -381,7 +384,7 @@ class Day:
                self.boot/'BOOT_NOTES.txt',self.boot/'PRECHECK.json',gate,gate.parent/'PRECHECK.json',
                gate.parent/'AUTH_DECLINED.json',gate.parent/'S4/p3_run/P3_SESSION_RECEIPT.json',
                self.root/'PRECHECK.json',self.root/'AUTH_DECLINED.json',self.root/'TDM_CONFIG.json',
-               self.root/'TDM_RECEIPT.json',timing_path,self.root/'PUBLICATIONS.json',self.root/'p3_run/P3_SESSION_RECEIPT.json']
+               self.root/'TDM_RECEIPT.json',self.root/'REPLACED.jsonl',timing_path,self.root/'PUBLICATIONS.json',self.root/'p3_run/P3_SESSION_RECEIPT.json']
         files.extend(self.setup/(name+'.json') for name in ('before','pre_add','added','pre_remove','restored'))
         sums=self.boot/'SHA256SUMS.txt'
         try:
@@ -444,7 +447,7 @@ def main():
     p.add_argument('--extend',type=int,default=300)
     p.add_argument('--sense-every',type=int,default=1)
     p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,help='maximum QPSK TBs per camera JPEG')
-    p.add_argument('--upload-period',type=float,default=.5)
+    p.add_argument('--upload-period',type=float,default=1.0)
     p.add_argument('--port',type=int,default=8765)
     a=p.parse_args()
     if not sys.stdin.isatty():p.error('請使用一個互動終端')

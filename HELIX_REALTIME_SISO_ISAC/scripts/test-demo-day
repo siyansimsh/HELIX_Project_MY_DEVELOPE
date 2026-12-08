@@ -19,11 +19,12 @@ P=Path(__file__).resolve().parents[1]
 def read(path):return json.loads(path.read_bytes())
 
 
-def trial(n,count,scenario,jpeg_tbs):
+def trial(n,count,scenario,jpeg_tbs,upload_period=None):
+    cadence=[] if upload_period is None else ['--upload-period',str(upload_period)]
     master,slave=pty.openpty()
     jpeg_option=[] if jpeg_tbs is None else ['--jpeg-tbs',str(jpeg_tbs)]
     proc=subprocess.Popen([P/'scripts/demo-day','--mode','offline','--port','0','--seconds','4' if scenario=='expiry' else '240',
-                           '--sense-every',str(n),*jpeg_option],stdin=slave,stdout=slave,stderr=slave,
+                           *cadence,'--sense-every',str(n),*jpeg_option],stdin=slave,stdout=slave,stderr=slave,
                           env=dict(os.environ,OPENBLAS_NUM_THREADS='1'))
     os.close(slave)
     text=''
@@ -91,7 +92,8 @@ def trial(n,count,scenario,jpeg_tbs):
                 if browser is None or browser.wait(timeout=10) or rc or answers!=8:raise ValueError(text[-2000:])
                 result=read(root/'TDM_RECEIPT.json')
                 assert result['jpeg_frames']>=count
-                assert (result['replaced_before_taken']>0)==(scenario=='normal')
+                if upload_period is None or scenario=='old-camera':
+                    assert (result['replaced_before_taken']>0)==(scenario=='normal')
                 assert result['mode']=='OFFLINE_SHIM' and result['end_reason']=='DASHBOARD_STOP'
                 assert not read(root/'P3_EMULATOR_RECEIPT.json')['hardware_accessed']
                 assert read(boot/'phone_serve/restored.json')==read(boot/'phone_serve/before.json')
@@ -110,7 +112,9 @@ def trial(n,count,scenario,jpeg_tbs):
                         assert jpeg.size==((profile['width'],profile['height']) if scenario=='normal' else (160,90))
                 for i,(a,b) in enumerate(zip(comm[:count-1],comm[1:count]),1):
                     between=[e for e in events if a['number']<e['number']<b['number']]
-                    assert sum(e['role']=='SENSE' for e in between)==int(i%n==0),(i,between)
+                    senses=sum(e['role']=='SENSE' for e in between)
+                    if upload_period is None:assert senses==int(i%n==0),(i,between)
+                    elif n==1:assert senses>=1,(i,between)  # idle SENSE is allowed at a slower cadence
                 if n==2:
                     assert [e['role'] for e in events if e['role'] in ('SENSE','COMM')][-2:]==['SENSE','SENSE']
                 for f in (root/'display_loads').glob('*.json'):
@@ -163,7 +167,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--sense-every',type=int,default=1)
     p.add_argument('--jpeg-tbs',type=int,choices=(1,2))
+    p.add_argument('--upload-period',type=float)
     p.add_argument('--frames',type=int,default=30)
     p.add_argument('--case',choices=['normal','old-camera','decline','v3-decline','conflict','precheck','occupied','serve-occupied','udp-busy','bad-header','expiry'],default='normal')
     a=p.parse_args()
-    trial(a.sense_every,a.frames,a.case,a.jpeg_tbs)
+    trial(a.sense_every,a.frames,a.case,a.jpeg_tbs,a.upload_period)

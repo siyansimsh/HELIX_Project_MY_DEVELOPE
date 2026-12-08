@@ -42,7 +42,7 @@
 ## 配對、收圖、收尾
 
 1. 在本機 dashboard 掃 QR，或從手機開啟場次網址後輸入畫面上的六位備用碼。連錯五次鎖住數字入口，仍可掃 QR。配對成功時兩碼一併作廢，手機分頁取得本場相機 Bearer。
-2. 點「開始送圖」並允許相機。授權前只在手機本地顯示預覽。READY 後，手機依本場組態擷取，預設 160×90、2,544 B，啟動 V3 時加 `--jpeg-tbs 2` 可用 224×126、5,088 B。頁面核對回執 SHA 與來源，依設定週期（預設 0.5 秒）送出最新取景，新圖取代佇列裡尚未取走的舊圖。每次入列檢查整張實際需要的 COMM TB 與 grids 額度。頁面顯示送入相機入口的成功率與最近錯誤。實際 RF 解碼結果看 V3 dashboard 的 CRC／JPEG。使用 getUserMedia 需 secure context 與相機權限。[MDN getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+2. 點「開始送圖」並允許相機。授權前只在手機本地顯示預覽。READY 後，手機依本場組態擷取，預設 160×90、2,544 B，啟動 V3 時加 `--jpeg-tbs 2` 可用 224×126、5,088 B。頁面核對回執 SHA 與來源，依設定週期（預設 1.0 秒）送出最新取景，新圖取代佇列裡尚未取走的舊圖。每次入列檢查整張實際需要的 COMM TB 與 grids 額度。頁面顯示送入相機入口的成功率與最近錯誤。實際 RF 解碼結果看 V3 dashboard 的 CRC／JPEG。使用 getUserMedia 需 secure context 與相機權限。[MDN getUserMedia](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
 3. 「停止送圖」只關手機相機。停止整場沿用 V3 dashboard 的 STOP 或操作者 Ctrl-C。session 結束、授權到期或 STOP 生效後舊 Bearer 失效。保留該場的 `TDM_RECEIPT.json`、`taken/tdm-phone-*/` 和影像收據。
 
 ## 恢復現場
