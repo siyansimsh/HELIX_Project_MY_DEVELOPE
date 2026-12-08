@@ -1,0 +1,212 @@
+{
+  "schema": "HELIX_V3_QPSK_JPEG_TBS_REVIEW_V1",
+  "result": "PASS",
+  "scope": "OFFLINE_HOST_ONLY",
+  "source_sha256": [
+    {
+      "path": "src/helix_isac/communication/camera.py",
+      "sha256": "1a11da93b73bac77b5f3f6be20ca6332df450a72de0019a507791d18654e00c7"
+    },
+    {
+      "path": "src/helix_isac/backend/phone.py",
+      "sha256": "d2b56d4f92fb77252872179166e3d70afed42587df2286a9a123f67ee7b044a4"
+    },
+    {
+      "path": "web/phone/phone.js",
+      "sha256": "4078dab4f8bad5c459e131c59d3953e8cf58991a891d177fce3383c3237dc24c"
+    },
+    {
+      "path": "results/demo_prep_003/demo.py",
+      "sha256": "3566dd799fa1b0fc47a9f256f2df5fc8e1ecc0b2155299aae8162d291778e2a3"
+    },
+    {
+      "path": "scripts/demo-day",
+      "sha256": "a8c594a8e58c8d7920c4045ce496c662097f0ca816d6a99b5518ea6ed95b5b51"
+    },
+    {
+      "path": "scripts/test-demo-day",
+      "sha256": "12afe630a39358d57492bd7761f524784fd93b015d42316f813f0e4253942eed"
+    },
+    {
+      "path": "results/v3_phone_https_001/test_boundaries.py",
+      "sha256": "e030599726929017ea31f0f6f30f722dce8224a8514132579e13f95c364fb882"
+    },
+    {
+      "path": "results/v3_jpeg_tbs_001/verify.py",
+      "sha256": "57679a82aa611f4f6274af1bc4d0801718d874cd8dd8862820322fb484d9b344"
+    }
+  ],
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/native_final/p3_continuous_session",
+    "size_bytes": 1327688,
+    "sha256": "103d0ded8e2b4ce5d20a07f13f35dc0d6da8174ec9ef8042c3ea1e7d36c23477"
+  },
+  "ingress_boundary": {
+    "path": "results/v3_jpeg_tbs_001/limits_002/REVIEW.json",
+    "sha256": "3270fe4d7601b2f504da0e008b35f905e18379e3f10dc6879a9f08fb1946b25c"
+  },
+  "phone_policy": {
+    "path": "results/v3_jpeg_tbs_001/PHONE_POLICY.json",
+    "sha256": "3c48ee15a4d421f7ebe09a1f6e6080ef6e30579e289e9c293b84038e5d846d90"
+  },
+  "native_loopback": {
+    "path": "results/v3_jpeg_tbs_001/shim_003/REVIEW.json",
+    "sha256": "dd3efa6be5c874f8676284a9d01eb37834142c3f7933ca5b20e90a0779281d41"
+  },
+  "chromium_https_one_click": [
+    {
+      "status": "PASS",
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot32_1796754475292542803",
+      "supplied_jpeg_tbs": null,
+      "host_kind": "OFFLINE_SHIM",
+      "verified": {
+        "path": "results/demo_day_shim_20261209_P3PDUA_boot32/OFFLINE_VERIFIED.json",
+        "sha256": "6b6e1534fa311579ba6d2b85f8507d61be84cc72179e6c28a4b7c493fd90aea8"
+      },
+      "final": {
+        "path": "results/tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot32_1796754475292542803/TDM_RECEIPT.json",
+        "sha256": "359dd97645d12d9720f05fd5d23deb4e9bccdc4c555e822805a00351e038a71b"
+      },
+      "ledger": {
+        "path": "results/tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot32_1796754475292542803/RF_RESERVATIONS.tsv",
+        "sha256": "f4390b1dc61fc94dcbc2a1054fb369312aed1d36357fd0ef0c227cd1d90f330d"
+      },
+      "profile": {
+        "jpeg_tbs": 1,
+        "max_bytes": 2544,
+        "bytes_per_tb": 2544,
+        "width": 160,
+        "height": 90
+      },
+      "qr_decoder": "MATLAB readBarcode",
+      "simulated_authorization_prompts": 8,
+      "frames": [
+        {
+          "frame_id": 1,
+          "jpeg_bytes": 2105,
+          "jpeg_sha256": "8215084e170f2ac44686937d436e5b09fd2d70443f38030ddb9ac4cf99228a16",
+          "dimensions": [
+            160,
+            90
+          ],
+          "fragments": 1,
+          "dashboard_onload": true
+        },
+        {
+          "frame_id": 11,
+          "jpeg_bytes": 1996,
+          "jpeg_sha256": "2eadb97fb9f2efdfb09b34f04f5cc8a70ebd3afb24051a7d4f75fd91a8fd3265",
+          "dimensions": [
+            160,
+            90
+          ],
+          "fragments": 1,
+          "dashboard_onload": true
+        },
+        {
+          "frame_id": 17,
+          "jpeg_bytes": 2498,
+          "jpeg_sha256": "fd3098085cd010cd0a08c2373cbca54e80b846996f7130d3e665af92837ee082",
+          "dimensions": [
+            160,
+            90
+          ],
+          "fragments": 1,
+          "dashboard_onload": true
+        }
+      ],
+      "crc_pass": 3,
+      "charged_comm_grids": 6,
+      "rd": 8,
+      "degraded": 0,
+      "rx_enabled_after": "false",
+      "stop": "DASHBOARD_STOP",
+      "rf_operations": 0
+    },
+    {
+      "status": "PASS",
+      "session": "tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot33_1796754541970544111",
+      "supplied_jpeg_tbs": 2,
+      "host_kind": "OFFLINE_SHIM",
+      "verified": {
+        "path": "results/demo_day_shim_20261209_P3PDUA_boot33/OFFLINE_VERIFIED.json",
+        "sha256": "ae88f226fd40a4c818a34e37476b2f5a33e43f8f5793bb2ecd09aa1c5e387994"
+      },
+      "final": {
+        "path": "results/tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot33_1796754541970544111/TDM_RECEIPT.json",
+        "sha256": "632a919a696a03a1df7e700a5ab87aaf38331ed13a4bab8201e6b291de663dfa"
+      },
+      "ledger": {
+        "path": "results/tdm3_phone_day_demo_day_shim_20261209_P3PDUA_boot33_1796754541970544111/RF_RESERVATIONS.tsv",
+        "sha256": "cec07e8e69a92798ea5461c286a00fe1003d300cc6a85e932f68bb862eb740d3"
+      },
+      "profile": {
+        "jpeg_tbs": 2,
+        "max_bytes": 5088,
+        "bytes_per_tb": 2544,
+        "width": 224,
+        "height": 126
+      },
+      "qr_decoder": "MATLAB readBarcode",
+      "simulated_authorization_prompts": 8,
+      "frames": [
+        {
+          "frame_id": 1,
+          "jpeg_bytes": 2835,
+          "jpeg_sha256": "85852160638bf698cb2aba3d5c31b054a858359e4b0e63b24b7f73acfca12b1c",
+          "dimensions": [
+            224,
+            126
+          ],
+          "fragments": 2,
+          "dashboard_onload": true
+        },
+        {
+          "frame_id": 12,
+          "jpeg_bytes": 2975,
+          "jpeg_sha256": "16a7e6f49f1eb6f37168caad32be7ebecc69727fd0734688ad727d9b4d6829b7",
+          "dimensions": [
+            224,
+            126
+          ],
+          "fragments": 2,
+          "dashboard_onload": true
+        },
+        {
+          "frame_id": 22,
+          "jpeg_bytes": 3107,
+          "jpeg_sha256": "736821208560e23290a8126104d2f9962f8887ee1da6b0737fdf07142517ceb6",
+          "dimensions": [
+            224,
+            126
+          ],
+          "fragments": 2,
+          "dashboard_onload": true
+        },
+        {
+          "frame_id": 30,
+          "jpeg_bytes": 3500,
+          "jpeg_sha256": "d8efb5efd5b34c1a96c13f2a157045728382de0c751a28b2032871524c2e9885",
+          "dimensions": [
+            224,
+            126
+          ],
+          "fragments": 2,
+          "dashboard_onload": true
+        }
+      ],
+      "crc_pass": 8,
+      "charged_comm_grids": 16,
+      "rd": 9,
+      "degraded": 0,
+      "rx_enabled_after": "false",
+      "stop": "DASHBOARD_STOP",
+      "rf_operations": 0
+    }
+  ],
+  "regressions": [
+    "demo_prep_003/test_role_budget.py PASS: STOP, deadline, lease renewal, pending holds, quotas",
+    "node --check web/phone/phone.js PASS",
+    "git diff --check PASS"
+  ]
+}

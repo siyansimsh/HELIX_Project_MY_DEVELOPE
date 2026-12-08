@@ -13,14 +13,17 @@ import subprocess
 import tempfile
 import time
 
+from PIL import Image
+
 P=Path(__file__).resolve().parents[1]
 def read(path):return json.loads(path.read_bytes())
 
 
-def trial(n,count,scenario):
+def trial(n,count,scenario,jpeg_tbs):
     master,slave=pty.openpty()
+    jpeg_option=[] if jpeg_tbs is None else ['--jpeg-tbs',str(jpeg_tbs)]
     proc=subprocess.Popen([P/'scripts/demo-day','--mode','offline','--port','0','--seconds','4' if scenario=='expiry' else '240',
-                           '--sense-every',str(n)],stdin=slave,stdout=slave,stderr=slave,
+                           '--sense-every',str(n),*jpeg_option],stdin=slave,stdout=slave,stderr=slave,
                           env=dict(os.environ,OPENBLAS_NUM_THREADS='1'))
     os.close(slave)
     text=''
@@ -95,6 +98,16 @@ def trial(n,count,scenario):
                 assert read(boot/'BOOT_GATE/PRECHECK.json')['passed'] and read(root/'PRECHECK.json')['passed']
                 events=[read(f) for f in sorted((root/'events').glob('*.json'))]
                 comm=[e for e in events if e.get('delivery')=='FRAME_COMPLETE']
+                profile=read(root/'TDM_CONFIG.json')['camera_profile']
+                assert profile['jpeg_tbs']==(1 if jpeg_tbs is None else jpeg_tbs)
+                for e in comm[:count]:
+                    size=e['frame']['size_bytes']
+                    assert 0<size<=profile['max_bytes'] and e['chunks']==(size+2543)//2544
+                retained=sorted((root/'frames').glob('*.jpg'))
+                assert retained
+                for path in retained:
+                    with Image.open(path) as jpeg:
+                        assert jpeg.size==((profile['width'],profile['height']) if scenario=='normal' else (160,90))
                 for i,(a,b) in enumerate(zip(comm[:count-1],comm[1:count]),1):
                     between=[e for e in events if a['number']<e['number']<b['number']]
                     assert sum(e['role']=='SENSE' for e in between)==int(i%n==0),(i,between)
@@ -134,7 +147,8 @@ def trial(n,count,scenario):
                          answers=answers,supervisor_exit=rc,summary_sha256=hashlib.sha256((boot/'SUMMARY.md').read_bytes()).hexdigest())
             if scenario in ('normal','old-camera'):
                 receipt.update(qr_source='Chrome screenshot',qr_decoder='MATLAB readBarcode',
-                               pin_http=[401,401,401,401,429,429],frames_requested=count,sense_every=n)
+                               pin_http=[401,401,401,401,429,429],frames_requested=count,sense_every=n,
+                               camera_profile=profile,jpeg_tbs_argument=jpeg_tbs)
             (boot/'OFFLINE_VERIFIED.json').write_text(json.dumps(receipt,indent=2)+'\n')
             print('PASS',scenario,'answers',answers,'R',root,flush=True)
         finally:
@@ -148,7 +162,8 @@ def trial(n,count,scenario):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--sense-every',type=int,default=1)
+    p.add_argument('--jpeg-tbs',type=int,choices=(1,2))
     p.add_argument('--frames',type=int,default=30)
     p.add_argument('--case',choices=['normal','old-camera','decline','v3-decline','conflict','precheck','occupied','serve-occupied','udp-busy','bad-header','expiry'],default='normal')
     a=p.parse_args()
-    trial(a.sense_every,a.frames,a.case)
+    trial(a.sense_every,a.frames,a.case,a.jpeg_tbs)

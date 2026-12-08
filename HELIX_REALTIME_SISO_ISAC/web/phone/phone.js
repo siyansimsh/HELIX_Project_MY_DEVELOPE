@@ -9,7 +9,6 @@
   const el = id => document.getElementById(id);
   const pause = ms => new Promise(ok => setTimeout(ok, ms));
   const canvas = document.createElement('canvas');
-  canvas.width = 160; canvas.height = 90;
   const context = canvas.getContext('2d');
   let credential = JSON.parse(sessionStorage.getItem('helix-phone') || 'null');
   let stream, running = false, generation = 0, attempts = 0, admitted = 0, consumed = 0;
@@ -45,16 +44,19 @@
     }
     return data;
   }
-  async function jpeg() {
+  async function jpeg(profile) {
     const video = el('preview');
-    const scale = Math.max(160/video.videoWidth, 90/video.videoHeight);
+    if (canvas.width !== profile.width || canvas.height !== profile.height) {
+      canvas.width=profile.width; canvas.height=profile.height;
+    }
+    const scale = Math.max(canvas.width/video.videoWidth, canvas.height/video.videoHeight);
     const w=video.videoWidth*scale, h=video.videoHeight*scale;
-    context.drawImage(video,(160-w)/2,(90-h)/2,w,h);
+    context.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
     for (const q of [.8,.65,.5,.36,.24,.13,.06,.01]) {
       const blob = await new Promise(ok => canvas.toBlob(ok,'image/jpeg',q));
-      if (blob && blob.size<=2544) return blob;
+      if (blob && blob.size<=profile.max_bytes) return blob;
     }
-    throw Error('這張 JPEG 超過 2544 B，未送出');
+    throw Error('這張 JPEG 超過 '+profile.max_bytes+' B，未送出');
   }
   function stop() {
     generation++; running=false;
@@ -92,7 +94,7 @@
         if (generation!==myTurn) break;
         nextCapture=performance.now()+period;
         const id=(s.last ? s.last.id : 0)+1;
-        const frame=await jpeg();
+        const frame=await jpeg(s.camera_profile);
         const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await frame.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
         if (generation!==myTurn) break;
         attempts++; counts();

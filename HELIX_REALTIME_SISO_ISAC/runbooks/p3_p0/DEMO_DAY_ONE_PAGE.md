@@ -8,6 +8,8 @@
    scripts/demo-day --mode conducted --seconds 300 --sense-every 2 --upload-period 0.5
    ```
 
+   手機預設使用 160×90、每張最多 2,544 B。要用 224×126、最多 5,088 B，在同一行加 `--jpeg-tbs 2`。每張按實際位元組計費，2,544 B 以內用一個 COMM TB、兩個 grids，2,545–5,088 B 用兩個 COMM TB、四個 grids。兩片都通過 CRC 且重組 SHA 符合才更新畫面。
+
 2. 看見「UART、tcpdump 已就緒，可以上電」才上電。終端會列 L、R、BOOTSESSION。確認冷開文字後，回答 S4 的四個 yes/no。S4 僅授權一次 16 grids。gate 品質 FAIL 就依現場手冊斷電冷卻；下次另開新場。
 3. PASS 後開啟終端顯示的本機 dashboard 網址。監督程序核對新增 8443，接著在原終端回答 V3 四題，核對角色、grids 與時間。每次續期另外回答 yes/no。
 4. 用手機掃 dashboard 的 QR。也可用手機開啟畫面上的 HTTPS 網址後輸入六位碼。允許相機並點「開始送圖」。看 dashboard 的 JPEG、RD 年齡及 SENSE 設定。手機的送入數包括之後被較新圖片取代的影像。

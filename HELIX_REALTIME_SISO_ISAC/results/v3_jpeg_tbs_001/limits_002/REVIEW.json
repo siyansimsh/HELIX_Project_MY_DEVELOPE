@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "scope": "OFFLINE_HOST_ADMISSION",
+  "cases": [
+    {
+      "profile": {
+        "jpeg_tbs": 1,
+        "max_bytes": 2544,
+        "bytes_per_tb": 2544,
+        "width": 160,
+        "height": 90
+      },
+      "attempts": [
+        {
+          "bytes": 2544,
+          "result": "ADMITTED",
+          "accepted": 1
+        },
+        {
+          "bytes": 2545,
+          "result": "JPEG exceeds session byte limit",
+          "accepted": 1
+        }
+      ],
+      "protected_tbs": 1,
+      "protected_grids": 2
+    },
+    {
+      "profile": {
+        "jpeg_tbs": 2,
+        "max_bytes": 5088,
+        "bytes_per_tb": 2544,
+        "width": 224,
+        "height": 126
+      },
+      "attempts": [
+        {
+          "bytes": 2544,
+          "result": "ADMITTED",
+          "accepted": 1
+        },
+        {
+          "bytes": 5089,
+          "result": "JPEG exceeds session byte limit",
+          "accepted": 1
+        },
+        {
+          "bytes": 2545,
+          "result": "COMM_QUOTA_EXHAUSTED",
+          "accepted": 1
+        },
+        {
+          "bytes": 2544,
+          "result": "ADMITTED",
+          "accepted": 2
+        },
+        {
+          "bytes": 2545,
+          "result": "GRID_QUOTA_UNAVAILABLE",
+          "accepted": 2
+        },
+        {
+          "bytes": 2545,
+          "result": "ADMITTED",
+          "accepted": 3
+        },
+        {
+          "bytes": 5088,
+          "result": "ADMITTED",
+          "accepted": 4
+        }
+      ],
+      "protected_tbs": 2,
+      "protected_grids": 4
+    }
+  ]
+}

@@ -45,7 +45,8 @@ def verify_api():
                 atomic_json(root/'ingress/CREDENTIALS.json',dict(camera='private-upstream'))
                 atomic_json(root/'TDM_CONFIG.json',dict(run_id=str(n)))
                 gate=SimpleNamespace(lock=threading.Lock(),ready=threading.Event(),deadline=time.monotonic_ns()+int(60e9),
-                                     upload_period_s=.5,upload_reason=lambda:None)
+                                     upload_period_s=.5,upload_reason=lambda:None,
+                                     profile=dict(jpeg_tbs=1,bytes_per_tb=2544,max_bytes=2544,width=160,height=90))
                 with PhoneCamera(root,gate,origin,f'http://127.0.0.1:{upstream.server_port}',0) as phone:
                     def call(method,path,body=b'',**extra):
                         conn=HTTPConnection('127.0.0.1',phone.server.server_port,timeout=4)
@@ -72,6 +73,7 @@ def verify_api():
                         gate.upload_reason=lambda:reason
                         status,body=call('GET','/api/camera-ready',Authorization=auth)
                         assert status==200 and body['ready'] and not body['can_upload'] and body['reason']==reason
+                        assert body['camera_profile']==gate.profile
                         assert call('POST','/api/camera',good,**headers)==(409,dict(error=reason))
                         assert phone.last is None
                     gate.upload_reason=lambda:None

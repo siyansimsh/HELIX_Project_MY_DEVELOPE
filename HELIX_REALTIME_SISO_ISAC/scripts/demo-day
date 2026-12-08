@@ -211,6 +211,7 @@ class Day:
             raise ValueError('8443 occupied; existing Serve preserved') from exc
         cmd=[PY,'-B',DEMO,self.root,'--seconds',str(self.a.seconds),'--extend',str(self.a.extend),
              '--sense-every',str(self.a.sense_every),'--upload-period',str(self.a.upload_period),
+             '--jpeg-tbs',str(self.a.jpeg_tbs),
              '--day-recorders',self.manifest,'--phone-origin',self.origin,'--phone-port','18765',
              '--port',str(self.a.port),'--evidence-log',self.boot/'control.pcap']
         if self.real:cmd+=['--boot-dir',self.boot]
@@ -442,6 +443,7 @@ def main():
     p.add_argument('--seconds',type=int,default=300)
     p.add_argument('--extend',type=int,default=300)
     p.add_argument('--sense-every',type=int,default=1)
+    p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,help='maximum QPSK TBs per camera JPEG')
     p.add_argument('--upload-period',type=float,default=.5)
     p.add_argument('--port',type=int,default=8765)
     a=p.parse_args()

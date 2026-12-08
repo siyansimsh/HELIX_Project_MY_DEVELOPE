@@ -8,9 +8,21 @@ import re
 import threading
 import time
 from PIL import Image
-from tools.helix_isac_demo.framing import pack_frame_tbs
+from tools.helix_isac_demo.framing import DEFAULT_PAYLOAD_CAPACITY, HEADER_SIZE, pack_frame_tbs
 from ..storage import PROJECT,atomic_json, descriptor
 from ..durable_payloads import camera_writer
+
+
+QPSK_JPEG_BYTES_PER_TB = DEFAULT_PAYLOAD_CAPACITY - HEADER_SIZE
+
+
+def jpeg_capture_profile(jpeg_tbs: int = 1) -> dict:
+    """V3 capture settings. Each QPSK TB holds one canonical JPEG fragment."""
+    if type(jpeg_tbs) is not int or jpeg_tbs not in (1, 2):
+        raise ValueError('jpeg_tbs must be 1 or 2')
+    width, height = (160, 90) if jpeg_tbs == 1 else (224, 126)
+    return dict(jpeg_tbs=jpeg_tbs, max_bytes=jpeg_tbs * QPSK_JPEG_BYTES_PER_TB,
+                bytes_per_tb=QPSK_JPEG_BYTES_PER_TB, width=width, height=height)
 
 
 class CameraIngress:

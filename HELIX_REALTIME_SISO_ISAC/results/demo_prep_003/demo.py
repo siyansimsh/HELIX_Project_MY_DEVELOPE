@@ -23,7 +23,7 @@ from comm_group import sync_path
 from encoder import Encoder
 from lease import Lease,request_stop,now,NS
 from role_budget import RoleBudget
-from tools.helix_isac_demo.framing import DEFAULT_PAYLOAD_CAPACITY, HEADER_SIZE
+from helix_isac.communication.camera import jpeg_capture_profile
 from storage import Retention,DiskLimit
 from viewer import serve
 from camera_web import install_ready_endpoint
@@ -33,16 +33,19 @@ from audit import stats
 
 
 class Camera(CameraGate):
-    def __init__(self,camera,storage,root,budget):
+    def __init__(self,camera,storage,root,budget,profile):
         super().__init__(camera)
         self.store,self.root=storage,root
         self.budget=budget
+        self.profile=profile
         self.phone_source=None
         self.camera.pending = deque(maxlen=1)
         self.camera.max_frames=2**32-1
         self.camera.max_bytes=2**63-1
 
     def submit(self,jpeg,**identity):
+        if len(jpeg)>self.profile['max_bytes']:
+            raise ValueError('JPEG exceeds session byte limit')
         with self.store.lock:
             if self.ready.is_set():
                 try:self.store.admit(3*len(jpeg)+128*1024)
@@ -52,7 +55,7 @@ class Camera(CameraGate):
             dropped=self.camera.dropped
             from_phone=self.phone_source is not None and identity['source_id']==self.phone_source
             if self.ready.is_set() and identity['source_id']!='tdm-file-preview':
-                capacity=DEFAULT_PAYLOAD_CAPACITY-HEADER_SIZE
+                capacity=self.profile['bytes_per_tb']
                 count=(len(jpeg)+capacity-1)//capacity
                 protected=self.budget.encoding_tbs+self.queued_tbs()
                 if old:protected-=len(old['transport_blocks'])
@@ -186,7 +189,7 @@ def run(a):
         logs.extend(p for p in (a.boot_dir/'session.pcap',a.boot_dir/'uart.tsv') if p.is_file())
     cfg=dict(schema='P3_TDM_HOST_V2',version=3,mode='PHYSICAL_CONDUCTED' if real else 'OFFLINE_SHIM',
         run_id='TDM3_'+str(time.time_ns()),limits=v23.limits(a.seconds,a.seconds,a.windows,(a.windows+2)*a.seconds,a.seconds),
-        sense_every=a.sense_every,upload_period_s=a.upload_period,
+        sense_every=a.sense_every,upload_period_s=a.upload_period,camera_profile=jpeg_capture_profile(a.jpeg_tbs),
         extension_seconds=a.extend,waveform=descriptor(v23.rd.historical_tx()),polarity_enabled=a.polarity_correct,
         camera_source='LOCAL_HTTP_FILE_PRODUCER' if files else 'EXTERNAL_CAMERA_HTTP',
         charged_external_logs=sorted(set(str(p.resolve(strict=True)) for p in logs)),
@@ -226,7 +229,7 @@ def run(a):
             stack.callback(service.close)
             service.pipeline.camera.connect_p3(cfg['mode'])
             budget=RoleBudget(root,cfg['limits'])
-            gate=Camera(service.pipeline.camera,store,root,budget)
+            gate=Camera(service.pipeline.camera,store,root,budget,cfg['camera_profile'])
             gate.upload_period_s=a.upload_period
             service.pipeline.camera=gate;install_ready_endpoint(service,gate);service.start()
             print(f"Dashboard http://127.0.0.1:{http.server_port}  相機 {service.origin}",flush=True)
@@ -286,7 +289,8 @@ def run(a):
             lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
             enc.lease_deadline_ns=lambda:lease.deadline
             products=RollingProducts(root,config,dec,began,timing)
-            gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,renewable=True))
+            gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,
+                                                      renewable=True,camera_profile=cfg['camera_profile']))
             camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
             def prepare_camera(cycle,burst):
                 timing.cycle=cycle
@@ -467,6 +471,8 @@ def parser():
     p.add_argument('--windows',type=int,choices=(16,64),default=16)
     p.add_argument('--day-recorders',type=Path,help=argparse.SUPPRESS)
     p.add_argument('--sense-every',type=int,default=1)
+    p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,
+                   help='maximum QPSK transport blocks per JPEG; use actual JPEG length for admission')
     p.add_argument('--upload-period',type=float,default=.5,help='phone capture period in seconds')
     p.add_argument('--polarity-correct',action='store_true',help='also publish the signed-window SENSE RD map')
     p.add_argument('--keep',type=int,default=8);p.add_argument('--disk-mib',type=int,default=2048)

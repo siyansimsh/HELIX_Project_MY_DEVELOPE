@@ -17,7 +17,6 @@ from .pair_qr import png
 from .server import BoundedHTTPServer
 from ..storage import PROJECT, atomic_json, load
 
-MAX_JPEG = 2544
 CAPACITY_ERRORS = {'COMM_QUOTA_EXHAUSTED', 'COMM_CAPACITY_COMMITTED', 'GRID_QUOTA_UNAVAILABLE',
                    'camera ingress limited to 20 fps', 'CAMERA_QUEUE_FULL', 'SESSION_STOPPED', 'SESSION_DEADLINE'}
 HEADERS = ('Content-Type', 'X-Camera-Source', 'X-Frame-Id', 'X-Camera-Unix-Ns',
@@ -44,6 +43,7 @@ class PhoneCamera:
         if port in (443,8085) or not 0 <= port <= 65535:
             raise ValueError('choose a dedicated phone backend port')
         self.root, self.gate, self.origin = root, gate, origin
+        self.profile = gate.profile
         self.upstream, self.upstream_port = upstream, local.port
         self.upstream_token = load(root/'ingress/CREDENTIALS.json')['camera']
         self.lock = threading.RLock()
@@ -187,7 +187,8 @@ class PhoneCamera:
                     reason = owner.gate.upload_reason() if phase == 'READY' else 'WAITING_FOR_READY'
                     self.reply(200, dict(ready=phase=='READY', can_upload=reason is None, reason=reason,
                                          last=owner.last, taken=taken, taken_count=count,
-                                         upload_period_s=owner.gate.upload_period_s, source=owner.source))
+                                         upload_period_s=owner.gate.upload_period_s, source=owner.source,
+                                         camera_profile=owner.profile))
 
             def read_body(self, limit):
                 n=int(self.headers.get('Content-Length','-1'))
@@ -218,9 +219,10 @@ class PhoneCamera:
                         if (any(not self.headers.get(key) for key in HEADERS) or
                                 self.headers['Content-Type']!='image/jpeg' or self.headers['X-Camera-Source']!=owner.source):
                             raise ValueError()
-                        data=self.read_body(MAX_JPEG)
+                        data=self.read_body(owner.profile['max_bytes'])
                         with Image.open(io.BytesIO(data)) as jpeg:
-                            if jpeg.format!='JPEG' or jpeg.size!=(160,90):raise ValueError()
+                            if jpeg.format!='JPEG' or jpeg.size not in (
+                                    (160,90),(owner.profile['width'],owner.profile['height'])):raise ValueError()
                             jpeg.verify()
                         status,body=owner.forward(data,self.headers)
                         self.reply(status,body)
