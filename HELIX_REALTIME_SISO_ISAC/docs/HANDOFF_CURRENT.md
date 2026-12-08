@@ -1,6 +1,6 @@
 # HELIX Real-Time SISO ISAC 本機交接
 
-更新：2026-12-01T20:12:58.290813+08:00；狀態：**ACTIVE**；generation：`20261201T201258_e97df285`。
+更新：2026-12-08T22:46:27.665113+08:00；狀態：**ACTIVE**；generation：`20261208T224627_2bac21df`。
 
 恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
 執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
@@ -1537,6 +1537,39 @@
 - 2026-11-30：使用者凍結 Host 候選 001（results/lab_readiness_20261129_001）；results/lab_20261130_001 的清單與 a1_probe.py 已被取代（SUPERSEDED_BY_CODEX_KIT.md）；commit 5f8ec2243
 - 2026-12-01 離線：HW/SW 契約 C1–C17、B4 app（a4714870）與 BOOT_B4（c806b2f7）建置未部署、網路控制路徑 XSim 5 模式 PASS、Codex 審查收錄
 - 2026-12-01 B4.1 獨立複審（有條件可上板，K1）、B002 候選（GPIO 新判準）、重建 C 計畫收錄
+- 2026-12-02 路線改為選項 B（P3＋最小改動），B 線凍結；範圍守則寫入 CLAUDE.md（commit 7b5570c8c）
+- P0-U1 P3 持續 session 與離線模擬板（commit 967377ebd；test-p3-session 14/14 PASS，results/p3_session_test_002）
+- P0-U3 saved RF replay 經 P3 session＋既有 decoder，CRC／TB／JPEG 等於 11/12（results/p3_replay_test_003，7/7 PASS）
+- P0-U4 上板工具 scripts/p3-session 與 runbooks/p3_p0/RUNBOOK.md（已可做第一次 conducted 上板：預編 TX、持續 TX/RX、事後解碼）
+- P3.1 韌體編譯、DMA layout 與 BOOT 分區對照 PASS，BOOT SHA 41b34a93bce5edd433c085d367941c85281ee94ecb96266bc422f224b48ce2fc。
+- U2 完成離線 Camera HTTP → MATLAB → P3 session → rolling decoder → Dashboard；3/3 TB，2/2影格。
+- P1 三個子件 OOC 與 P3 netlist 整合完成，linked DCP SHA 6935066d69cf850c5b7f3df1253c2d25aa61515404748403532d943c6cce648f。
+- 新版卡片工具與 runbook 包含 K1 O_DIRECT、sudo umount、原卡還原。P31 以隔離普通檔案副本核對 12/12，Host shim 回歸 14/14。
+- P1：P3+ routed WNS +0.004、WHS +0.009 ns，TX/RX XSim 通過、BOOT_P3P 2d278e68 已打包核對分區。
+- 第 4 項：P31/P3P 寫卡與還原 runbook、兩個 K1 映像登記完成。兩次 12/12 還原及 Host session regression 14/14。
+- P3P replay Host：一次上傳 N=3、100 及兩項漏窗反例均經離線驗證。
+- P3P RD：11/12 REPLAY 單窗與 100 窗 SYNTHETIC 等共 9 案完成。
+- Camera 預算：每 grid 2544 JPEG bytes，12 TB 上限 30528 bytes；11 個 framing 邊界驗證。
+- P3P finite replay、RD、camera goodput 與原卡到 P3P 的分層手冊已各自提交並推送。
+- 2026-12-08 V3 Host 與 MATLAB 連續 TDM、localhost 效能對照。對應 commit 92f014016、9494cbbdd。證據 results/demo_prep_003/REVIEW.json、results/demo_v3_perf_001/REVIEW.json
+- 2026-12-08 桌面 HTTPS 模擬相機 4/4，角色排程回歸。對應 commit eeb28ce77、0acde1be9。證據 results/v3_phone_https_001/rehearsal1/VERIFIED.json、results/v3_phone_https_001/role_schedule_normal_003/VERIFIED.json、results/v3_phone_https_001/role_schedule_late_003/VERIFIED.json
+- 2026-12-08 iPhone OFFLINE_SHIM 12:54，300 s、300 RD、0 JPEG，自然到期；後續角色排程修正。對應 commit eeb28ce77、0acde1be9。證據 results/tdm3_phone_20261208_125446/TDM_RECEIPT.json
+- 2026-12-08 iPhone OFFLINE_SHIM 15:01，角色重測，整場 153 JPEG／283 RD；核驗狀態 VERIFIED_WITH_DISCREPANCIES，第一個 COMM 所用期限及手機頁面的計數差異以原收據為準。對應 commit 0acde1be9。證據 results/tdm3_phone_role_20261208_150124/TDM_RECEIPT.json、results/tdm3_phone_role_20261208_150124/VERIFIED.json
+- 2026-12-08 12/07 實收窗 full-grid 離線分析、PAPR 與 V3 畫質離線研究。對應 commit dc1713ada、93bc1e663、3c2fc83b6。證據 results/fullgrid_rd_20261207_001/REVIEW.json、../results/papr_scrambling_001/NUMBERS.json、../results/v3_camera_quality_001/SUMMARY.json
+- 2026-12-08 P3PDUA_20261208_BOOT01 conducted boot gate PASS，16/16。對應 commit 193e2c05a、27ef24f40。證據 results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json、results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json
+- 2026-12-08 19:57 檔案 producer 實機 120 s 到期，60 JPEG／60 RD，SENSE_0013 缺 4 份 IQ。對應 commit 9494cbbdd、0acde1be9。證據 results/tdm3_20261208_195713/TDM_RECEIPT.json、results/tdm3_20261208_195713/events/0013.json、results/tdm3_20261208_195713/TIMING.json
+- 2026-12-08 20:03 實機手機未及配對，180 s 無續期到期，0 JPEG／174 RD。對應 commit eeb28ce77、0acde1be9。證據 results/tdm3_phone_20261208_200356/TDM_RECEIPT.json
+- 2026-12-08 20:10 實機 iPhone 修正前 7 JPEG／11 RD 後 RELEASE_1.json ENOENT FAULT，後由 bd5464dc1 修正。對應 commit 9494cbbdd、0acde1be9、bd5464dc1。證據 results/tdm3_phone_20261208_201003/TDM_RECEIPT.json、results/v3_release_handoff_001/VERIFIED.json
+- 2026-12-08 21:49 修正後實體 iPhone，OFFLINE_SHIM 180 s 到期，55 JPEG／163 RD，0 FAULT、零 RF。對應 commit bd5464dc1。證據 results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json、results/tdm3_phone_release_20261208_214954/P3_EMULATOR_RECEIPT.json
+- 2026-12-08 21:55 實機入口初始授權未完成，STOPPED，0 events，零 RF。對應 commit 92f014016、bd5464dc1。證據 results/tdm3_phone_20261208_215546/TDM_RECEIPT.json
+- 2026-12-08 21:58 iPhone 經 Tailscale HTTPS 的實機 conducted 場，續期 yes／no，300 s 到期，165 JPEG／160 RD、degraded 5、收尾 RX 關閉。對應 commit 0acde1be9、bd5464dc1。證據 results/tdm3_phone_20261208_215813/TDM_RECEIPT.json、results/tdm3_phone_20261208_215813/TIMING.json、results/tdm3_phone_20261208_215813/authorizations/renew_1.json、results/tdm3_phone_20261208_215813/authorizations/declined_2.json
+- 2026-12-08 ILA _01 零 RF，Host Python 缺 encodings，discover 失敗。對應 commit 226ae8ec9、cbe815065。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado.log (SHA-256 78e4bebd001c5133a1012845be12c24d5ccb3d041cc182fd6039185d8b193974)
+- 2026-12-08 ILA _02 零 RF，discover PASS，CAPTURE_MODE 唯讀，rehearse 停止。對應 commit 226ae8ec9、cbe815065。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_02.log (SHA-256 1aa49b27e61d112ed16ccdbb8b99698d380f9ac57c6c27b3173ee2d209a19b5c)
+- 2026-12-08 ILA _03 零 RF，A 於閒置時提前 FULL，session 後 ARESETN=1，已保存閒置 capture。對應 commit cbe815065、61c3738c4、da7c28ced。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_03.log (SHA-256 0d3532b7d64b2f343eb70e2423905c81866e19de6b077148117e896076f06a23)、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv (SHA-256 4819d94c777e3403a0795fa8564463be166ec941553e8f837e0853a95f2be142)
+- 2026-12-08 ILA _04 A/E PASS，Vivado LD_LIBRARY_PATH 使 native 載入失敗，S4 授權未消耗、零 RF。對應 commit da7c28ced、6b77b35ca。證據 results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log (SHA-256 9fe7bcb418cea7c2b932c1862e94dd2b9a559e20cc8162b212381248e2a990b9)、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_wait/WAIT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_full/UPLOAD.json、results/ila_host_env_001/REVIEW.json
+- 2026-12-08 ILA _05 A/E PASS，首次在本流程實機 RF 診斷 S4 擷取並校準：16/16 COMPLETE、FULL、p6 IDLE=0／PROCESS=1。對應 commit 226ae8ec9、6b77b35ca。證據 results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_wait/WAIT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_full/UPLOAD.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json
+- 2026-12-08 22:11:35 斷電，收工四檔 SHA 及晚場索引已保存。對應 commit 62aa695d4。證據 results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final2.txt (SHA-256 dd8cc89097a5f3a1e38747a0a225a30d4e5d419ba392c55aec35511059712bc5)
+- 2026-12-08 12/03 P3PD RDGUI 停滯修正草稿歸檔。12/08 零 RF headless 5/5 PASS，GTK 卡在 canvas.draw/set_cursor 的 GLib iteration。低優先，V3 web dashboard 使用獨立路徑。對應 commit 6fa6092f3。證據 results/p3pd_rd_cleanup_20261208_headless_001/RECEIPT.json、results/p3pd_rd_cleanup_20261208_gtk_002/GTK_DIAGNOSTIC.txt (SHA-256 f11ee30179a2fced0dd74c32e40d62ee0a699af4a5c3cfde27abbfaf0df38f1d)
 
 驗證與收據（下列 PASS 的證據層級不會自動升級）：
 
@@ -5041,56 +5074,69 @@
 - RECEIPT：COMPLETED_CDC_CRITICAL_REVIEW_DCP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_cdc_review_001/RECEIPT.json`
 - PROVENANCE：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_provenance_002/PROVENANCE.json`
 - RECEIPT：COMPLETED_REFERENCE_FREEZE_CHECK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_freeze_check_001/RECEIPT.json`
+- P3_SESSION_TEST_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_session_test_002/P3_SESSION_TEST_RECEIPT.json`
+- P3_REPLAY_TEST_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_replay_test_003/P3_REPLAY_TEST_RECEIPT.json`
+- BOOT_MANIFEST：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p31_build_001/build/BOOT_MANIFEST.json`
+- final_result：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_test_001/final_result.json`
+- LINK_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/LINK_RECEIPT.json`
+- REGRESSION_P31：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/REGRESSION_P31.json`
+- BOOT_MANIFEST：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/BOOT_MANIFEST.json`
+- REGRESSION_P31_P3P：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/REGRESSION_P31_P3P.json`
+- P3_SESSION_TEST_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/native_final/P3_SESSION_TEST_RECEIPT.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_burst_test_002/RECEIPT.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_rd_test_002/RECEIPT.json`
+- BUDGET：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_goodput_001/BUDGET.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_burst_test_002/RECEIPT.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_rd_test_002/RECEIPT.json`
+- BUDGET：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_goodput_001/BUDGET.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_staged_lab_review_001/RECEIPT.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/REVIEW.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/REVIEW.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/rehearsal1/VERIFIED.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/role_schedule_normal_003/VERIFIED.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/role_schedule_late_003/VERIFIED.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_125446/TDM_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_role_20261208_150124/TDM_RECEIPT.json`
+- VERIFIED：VERIFIED_WITH_DISCREPANCIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_role_20261208_150124/VERIFIED.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fullgrid_rd_20261207_001/REVIEW.json`
+- NUMBERS：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/results/papr_scrambling_001/NUMBERS.json`
+- SUMMARY：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/results/v3_camera_quality_001/SUMMARY.json`
+- BOOT_GATE：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json`
+- P3_SESSION_RECEIPT：COMPLETE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/TDM_RECEIPT.json`
+- 0013：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/events/0013.json`
+- TIMING：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/TIMING.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_200356/TDM_RECEIPT.json`
+- TDM_RECEIPT：FAULT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_201003/TDM_RECEIPT.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/VERIFIED.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json`
+- P3_EMULATOR_RECEIPT：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_release_20261208_214954/P3_EMULATOR_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215546/TDM_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/TDM_RECEIPT.json`
+- TIMING：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/TIMING.json`
+- renew_1：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/authorizations/renew_1.json`
+- declined_2：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/authorizations/declined_2.json`
+- WAIT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_wait/WAIT.json`
+- UPLOAD：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_full/UPLOAD.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ila_host_env_001/REVIEW.json`
+- WAIT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_wait/WAIT.json`
+- UPLOAD：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_full/UPLOAD.json`
+- P3_SESSION_RECEIPT：COMPLETE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json`
+- UPLOAD：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json`
+- CALIBRATION：CONFIRMED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pd_rd_cleanup_20261208_headless_001/RECEIPT.json`
 
 未完成與限制：
 
-- DAC owner gate（2026-11-30）：bitstream B 的 RFDC DAC0 s0_axis_aresetn 接 tx_owner dac_axis_resetn，要等 owner_permit（GPIO 輸出＋watchdog 武裝＋第一次 heartbeat）；舊 ELF 先 conv_init → XRFdc_Reset(DAC,0) 失敗。B2 ELF 只是改成 DAC deferred，DAC 仍未啟動；正式方案（ELF 順序或 HW 不經 owner gate）待定。 2026-12-01 實板：B4.1 冷開機印 DAC deferred (owner gate)，DAC0 state 讀值 14（依 PG269 為等待 AXIS reset 解除，未在 repo 內查證），與此缺口一致。
-- NET1/LWE：B4.1 實板（2026-12-01）18 筆控制讀取 PASS：IOC 於 121/122 level 正常觸發、DMA 緩衝區收發內容正確、LWE DONE 每筆完成、ATB est_us=1311、tick 100 Hz。不回覆的命令（enableRX、changeRXsplit）不影響 LWE 計數（accepted 接回覆 egress）。C17 與阻塞 MMIO 未觸發，仍 UNKNOWN。
-- DSP vt_single_sync blanket false path（14 個 IP 自帶 XDC）在 A／B002 都蓋掉 5,194 筆同時脈紀錄，264 筆 datapath > 4.069 ns；SSB_LBM 佔 232 筆（最長 5.249 ns），可能與 Q3 LBM 異常有關（因果 UNKNOWN）。使用者決定：deferred、另開工作項目，**進入 TX 階段前必須處理**。
-- 重建 B 候選 B002（e45703227ee1…）：WNS +0.003、違例 0、九關相同；GPIO 關卡依使用者新判準（無例外涵蓋的輸出 0、例外恰為 C11/B12）為 PASS，原字面 FAIL（GATES.json 18/19）保留。不升格；重建 C 以 B002 為起點（TX＋RX native cold qual、PFS1 ready CSR、C17 觀測、methodology 警示、DSP 路徑）。
-- kit B 段「舊 ELF＋B bitstream 會回覆 B3」的前提已更正於 docs/LAB_B4_KIT_SUPPLEMENT.md 第 7 節（原 kit 不改）；G5「兩 tile running」在 B4 改為只看 ADC2。uart_review.py 遇到 tab 與截斷行會解析失敗；P3 上 0xB0030000 無 slave，對照組須改讀 udp_ip。
-- C17（2026-12-01 新增）：PFS1 tap armed 之後 phy_rx_rst 再出現一次（SFP link 掉線，10G RX watchdog 約 2 ms 內重置 GT RX）就鎖住 rx_event → raw_fatal，run_udp_resetn 永久拉低，只能重新上電；link 從頭沒起來則 tap 不 armed、target_resetn 底下的存取會停住。B4 只能偵測（PFS1 預檢），上板須先接好 SFP、session 中不動網卡。下一版 bitstream 與第 4 缺口 (b) 一起考慮。
-- legacy RF 目的 IP 是 legacy RX 最後學到的來源 IP（udp_stack_64b_top.v:514）；在任何命令被接受前觸發 RF，ARP 會打向 gateway 192.168.5.255，legacy UDP TX 卡住約 29 s（XSim rx8stall）。RX8 上游 packetizer_sid1／stream_manager_sid1／sid1_udp_aggregate 未模擬，僅靜態確認不接 NET1／FCG1。 2026-12-01 實板（範圍外、只記錄）：bind 且命令已被接受後做 B61，ACK=16、0 bytes，板子沒有送出任何資料 frame 或對 Host 的 ARP；診斷讀 stream_manager_sid1：0xB000A000＝0x80000000（RX transfer_completed=0）、+0x04 MSS＝0、+0x08 IFG＝0、+0x0C＝8192、+0x1C＝0x53490000；PS GPIO DATA_3＝0x40。候選：B4.1 沿用原版 rx_driver 從未寫 MSS／IFG，mss=0 時 fragmenter 不切段（packet_fragmentation_descriptor.v:135-143），是否因此被下游頂住待 XSim；上游有無資料未排除。
-- R1 已確認，待合併重建修正（WATCHDOG_TIMEOUT_REVIEW_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96 是模擬佔位值，實際期限 768 ns，軟體心跳做不到；逾時後 emergency 拉低 run_udp_resetn／run_rf_resetn，Ethernet、控制、RF 一起停擺，只能重新載入 bitstream 恢復。已定案改為 12,500,000（W-a，約 100 ms；老師沒有規定 RF 停止時間的規格），併入合併重建；在那之前，現行參考 5f290515 不能武裝 watchdog，而不武裝時 DAC 一直被擋。
-- S0-1 實板（2026-11-30）：舊 FSBL 序列下，PFS1 在 app main 之前已鎖住 emergency（st=6、su=0x53470130、first_causes bit16、raw 0），XSim（results/pfs1_f2_board_signature_20261130_001 S2）以「低脈衝前 pl_resetn0 已高 2.10–2.62 ms」逐值重現；FSBL' F1（只放開、不打脈衝）上板後消失。但 F1D 實測 L0=0、DONE→isolation removal 55.5 ms，與 XSim 模型矛盾，機制未解；需決定 F1 正式化或改 HW 修 watchdog 開機期。 2026-12-01 Codex（docs/codex/F1_MECHANISM_REPORT_20261130.md）：整合 RTL 模型中，舊 FSBL 的短高脈衝讓 TX native 設定介面先啟用，低脈衝留下 TX profile F_RESET → watchdog F_REQUEST，逐值重現兩個映像；RX native 也受影響。實板最先動作的子來源仍未量。近期沿用 F1，HW 修正（TX＋RX cold qual）列入重建 C。
-- final.dcp 的 tx_dac_emergency_boundary（4f7b842d…）× watchdog 武裝後掉落已補測（韌體對話 results/txdac_final_armdrop_001，PASS_TXDAC_FINAL_ARMDROP，RECEIPT sha 580fda09…）：搭配 MANIFEST 版與 F2 版 PFS1、W-a 12,500,000，F_ARM_DROP 後三個釋放級非同步清除，DAC 停鐘時也封鎖；final 版從條件成立起第 5 個 DAC 緣才放開；本地故障恰好一緣後封鎖。預期值由 final 版 RTL 推導，不沿用舊測試平台的緣數。仍只是 RTL 層級 XSim，沒有網表或實板證據；上 TX 前另須實板驗證。
-- udp terminal TB（PORT_UDP，affected_cases.svh）的 case 11 依 96 週期逾時撰寫（只打 100 個 monitor 週期），套用 W-a 後 Fatal 屬預期；case 11 的預期值要改成 W-a 版本，這次不處理。
-- 原團隊 14 個 DSP IP 自帶的 XDC 有 set_false_path -from vt_single_sync*/dff*（合計約 5,500 個端點，例如 TxUpsampleIFS 1,381、SSB_LBM 858），會把同步器最後一級接到目的域下游的同時脈路徑也拿掉時序檢查，可能藏著違例（DCP_SURVEY_001.md）；重建 A 之後第二次唯讀開 final.dcp（b02）量測，再在重建 B 決定是否收窄。
-- pl_sysref（pl_sysref_clk_p）沒有任何輸入時序約束；目前 RFDC 沒有啟用 MTS、pl_clk_122m88 上沒有暫存器，所以影響有限。將來如果需要 ADC／DAC 之間有決定性相位，必須補 set_input_delay，並處理 clk_wiz 自建時脈造成的 TIMING-2／4（DCP_SURVEY_001.md）。
-- 現行參考 rtl_rebuild_004 final.dcp：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF、無上板證據。CDC-7 已 waiver（解除時間是機率性的，report_synchronizer_mtbf 不涵蓋此 PRE 捕捉 FF 與 reset 型釋放鏈，未量化）；8 條首級中 5 條 MTBF 為 UNDEFINED（切換率為 0）。28 個 WEA 為未用 byte-enable，受 veto 控制。
-- v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 已在 rtl_rebuild_004 整板消失（CDC-7 已 waiver）。
-- P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。DCP 開檔額度 0。
-- RD 候選通過合成熱圖及 P3／R0 三張保存影像的 Chrome 回歸。36 個板模 RXM1 封包的時戳與相位 validity 皆 0。主線掛載、實測 RF 時戳／相位／慢時間與距離校準待驗。
-- 上板、部署、接線及新 RF 須當次授權。現有 BOOT／實板時脈、A53 IRQ／FPD 界線仍無新實體量測。
-- 整板 _005 實際 LDPC 子 IP 已產生 DCP，舊 XDC 失敗未重現。全 LDPC 資料流及整板 timing／CDC 仍待驗。
-- 正常 _007 的 XSim 編譯誤寫 _006 工作庫。收據、結果輸出與兩份已依原 SHA 恢復的編譯綁定均核對。未封存快取不可直接重用。
-- 10:32:11 原 _019 實作與正常 XSim 的 supervisor 同時寫出 supervisor_signal 15。原工具與子程序確定終止，不是設計違例的結果；信號發送者未知。實作補跑首個名稱格式遭程式拒絕；改採三位數目錄 route_020，仍是 synth_019。正常補跑 xsim_018。保留原始收據、原 ATB 程序。
-- _019 側資訊完成訊號直接取 ADC Packetizer 的 TLAST。UDP 的有效握手接點已定位。每個 transfer 或 MSS 等待的事件身分、提前到達、消費、背壓和 reset 邊界仍待離線試驗。
-- _019 ctrl owner 雖有 mapped monotonic 證據，四條 CLR 的時序範圍若要套用仍須核對 pre/post 與未受影響的 PRE 檢查。TX peer fault 的第一級路徑延遲和命令先後契約仍待收斂。
-- 原 Packetizer 確認一個觸發可以產生多個診斷封包。標記需在 ADC 的同一筆請求封入封包，並在 UDP 實際接受才消費。跨 reset 的來源身分與 MSS 對應尚待整合。
-- 當前 S02 原 async converter 和 xbar 的 TUSER 實際皆是 2 位元。ADC Packetizer 的軟重置與 UDP xbar 的 reset 是不同 net。87 位元內部掛載、完成事件來源配對、獨立 reset／停鐘和壞封包的有界回復需驗證。
-- route_028 ADC 同域 324 個違例均列 OFDM counter bit 10→RXR／drain，最差 −0.183 ns。舊 LDPC reset 1,064 個退出每端點最差違例表；RFDC→AGC 舊 64 端點同接點查詢全數通過。
-- 側資訊有界緩衝測試使用 8 週期與 4 拍的治具界線，部署仍需真實 MSS、CDC 重置關係與同輪完整交易證據。
-- PFS bit 1 試套之後最差為 armed_reg→兩個 RF CLR −2.860 ns。獨立 RF 本地 recovery −0.034 ns 仍計時；試套未進入正式基線。
-- HWE 退役清零候選 XSim 22 案／7,824 拍通過。OOC reset→R 760→0、CE 760→768，CE slack +4.788→+4.783 ns。route_028 相關 529 個違例分成 244 R、285 CE。
-- HPM1 原 CDC-1 在 route_028 為 PFS UDP release→startup_armed D。獨立 INIT0 候選五案及三頁 PFS 回歸通過，保持原暖重置捕捉。
-- 僅以 CE 邏輯候選分離 RXR bank context 寫入啟用。整板 reset→AGC 連線、PFS 本地 recovery 仍需各自閉合。
-- RXR CE 局部有改善，但 producer BRAM mapping 增 21 個 RAMB36。完整 PS reset→SSB/FFT→RXR 放置後結果未量測。
-- PFS guard 局部通過。獨立 launch 同步器末級 recovery 退步，ADC 與 UDP 群新增嚴重 TNS，候選保留為比較。
-- route_031 placed setup 50；SID1 reset 與軟性 Pblock 各為 821 與 2,225，均停在放置。reset 候選 ADC 583 個新端點含 420 FFT→RXR 和 107 reset→RXR。
-- 兩條既有 ADC→UDP 首 D 為 reset placed 最差 −3.704/−3.597 ns。legacy TLAST 組合跨域漏取已在生成接收器重現。實際發生端接受、完成身分與 reset 待驗，sticky fault 獨立。
-- legacy 生成拓撲有 slot_recv 觸發回饋。UDP M00 的 TUSER=10 來源已核對，S02 資料橋與重置後末拍歸屬尚需同版模擬。sticky fault 待獨立核對。
-- S02 局部 frame FIFO 已通過小型 fixture，需掛生成橋與 xbar，查真正支援最大封包、正常跨格及取消生命期。候選尚未整板實作。
-- Sticky fault 的 scoped 時序候選維持 CDC-3，尚待實際固定位同版的 reset 持有與整合時序。
-- 七種設定使用 CE870，觀察最大 874 words，固定 profile 外的合法最大值待確定。
-- 繞線基線 route_031 有 1,149 個 setup 違例、WNS −3.055 ns。離線候選移位前後 setup 2,153→2,573，WNS 均 −3.366 ns，由原生 SID1 ADC→UDP reset 主導。ADC 的 1,767 個同名端點已定位到競爭的 valid 分支。
-- Host 測試 test_runner 2 項失敗：測試本意是驗證歷史 gate 執行當時的 cli.py（同測試對 runner／checkpoint／processes 已改比對封存副本，cli.py 未跟進），configured_rx_synth_validation_001 的 CURRENT_SOURCE_ARCHIVE 封存中有 SHA 7f8feb8e… 的 cli.py；git 第一次 commit 時就已不符。未修改 expected SHA。
-- packetizer_sid1（packetizer_top_sid1.vhd）、Codex 修改的 stream manager 等 78 個原始碼檔只存在 results/，未進 git；來源可由 SHA 追溯（SUBDCP_PROVENANCE_001.md）。
-- 例外覆蓋：自家約束全部命中；158 條 IP 自帶約束沒命中任何路徑（可忽略）；數條 Codex 既有的大範圍例外（例如 1,381、1,024、約 600 個端點）來源與意圖待追查。
-- methodology 其他既有項目：MTS 時脈定義（TIMING-2／4、NTCN-11）、nominal_reference_clocks.xdc 重複定義時脈（XDCC-4／8）、GPIO_0_tri_o 無 output delay（TIMING-18），均只提方案未處理。
-- SD 卡 dirty flag：板上 app 掛載 SD、斷電前不卸載，每次上電後 Host 掛載都報 FAT not properly unmounted（2026-12-01 實證：正常卸載後只經板子開機斷電即重現）。內容由 put／K1／restore 的逐檔 SHA 把關；寫入旗標的確切層次未查證。
+- P0、P31 與 P3P 的實體 S1／S2 尚待逐層驗證，實體 grid rate 未知。
+- P3P 的 UDP IQ 未攜帶開窗序號，實板跨窗配對與相位仍需獨立證據。
+- Camera 長時間吞吐仍受 12 TB session 上限及 codec 速度限制。
+- 五次實機 SENSE 降級、暖機後更新間隔的長尾，以及 ILA marker 與 demod 的時序仍待分析。
+- OTA 風扇測試尚待安排與當次授權。
+- P3PD 獨立 GTK RDGUI 繪圖仍會停滯，列低優先。V3 網頁 dashboard 使用獨立顯示路徑。
+- 報告後再評估 V3 多 TB JPEG 畫質與低優先的 matched-filter 估計。
 
-下一個安全動作：等待使用者安排 B4.1 上板（依 LAB_B41_KIT_SUPPLEMENT.md 含 K1）；重建 C 以 B002 為起點
+下一個安全動作：推送 GitHub（由操作者執行） → DEGRADED／延遲／ILA 時序分析 → OTA 風扇測試 → 向老師報告 → 論文 rev3。
 
 硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
 11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。

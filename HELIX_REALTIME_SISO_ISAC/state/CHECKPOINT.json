@@ -1,25 +1,18 @@
 {
   "schema": "HELIX_REALTIME_CHECKPOINT_V1",
-  "updated_at_asia_taipei": "2026-12-01T20:12:58.290813+08:00",
+  "updated_at_asia_taipei": "2026-12-08T22:46:27.665113+08:00",
   "status": "ACTIVE",
   "current_objective": "同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。",
   "git": {
     "branch": "feature/20261113-realtime-siso-isac",
-    "head": "809246b9da4bcc3ad72ced0e1574eff7e193c22e",
+    "head": "6fa6092f3413c29870e0ec07dcc2cd912c0fbc33",
     "dirty_files": [
-      " M HELIX_REALTIME_SISO_ISAC/CLAUDE.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/CURRENT_STATUS.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/DECISIONS.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/HW_SW_CONTRACT.md",
-      " M HELIX_REALTIME_SISO_ISAC/docs/LAB_B41_KIT_SUPPLEMENT.md",
       " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
+      " M HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-live-rd",
+      " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py",
       " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-      " M tools/helix_mp4_file_demo/acquisition.py",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/LAB_20261201_B41_NOTES.txt",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/LAB_20261201_B41_SUMMARY.md",
-      "?? HELIX_REALTIME_SISO_ISAC/docs/status_summary/STATUS_SUMMARY_20261201_B41_LAB.json",
       "?? qemu-memory-_dcache_rpu0@0x50000",
       "?? qemu-memory-_dcache_rpu1@0x40000",
       "?? qemu-memory-_ddr_bank1_1@0x0",
@@ -561,6 +554,7 @@
       "?? results/p3_mp4_30s_ota_20261111_001/",
       "?? results/p3_mp4_ota_vop425_bootstate_20261113_002/",
       "?? results/p3_sc_protocol_probe_20261112_001/",
+      "?? results/p3_session_commit_review_001/",
       "?? results/p3_vop470_ota_final_20261113_001/",
       "?? results/p3_vop_425_470_425_20261112_001/",
       "?? results/p3_vop_aba_20261113_001_A425_v5/",
@@ -2116,7 +2110,40 @@
     "外部審查收尾：第 2/3 列 CDC-10 waiver 核對成立（21 Waived，Critical 只剩第 7 列）；REFERENCE_FREEZE_5f290515；117 子 DCP 溯源；MTBF／methodology／check_timing／例外覆蓋。",
     "2026-11-30：使用者凍結 Host 候選 001（results/lab_readiness_20261129_001）；results/lab_20261130_001 的清單與 a1_probe.py 已被取代（SUPERSEDED_BY_CODEX_KIT.md）；commit 5f8ec2243",
     "2026-12-01 離線：HW/SW 契約 C1–C17、B4 app（a4714870）與 BOOT_B4（c806b2f7）建置未部署、網路控制路徑 XSim 5 模式 PASS、Codex 審查收錄",
-    "2026-12-01 B4.1 獨立複審（有條件可上板，K1）、B002 候選（GPIO 新判準）、重建 C 計畫收錄"
+    "2026-12-01 B4.1 獨立複審（有條件可上板，K1）、B002 候選（GPIO 新判準）、重建 C 計畫收錄",
+    "2026-12-02 路線改為選項 B（P3＋最小改動），B 線凍結；範圍守則寫入 CLAUDE.md（commit 7b5570c8c）",
+    "P0-U1 P3 持續 session 與離線模擬板（commit 967377ebd；test-p3-session 14/14 PASS，results/p3_session_test_002）",
+    "P0-U3 saved RF replay 經 P3 session＋既有 decoder，CRC／TB／JPEG 等於 11/12（results/p3_replay_test_003，7/7 PASS）",
+    "P0-U4 上板工具 scripts/p3-session 與 runbooks/p3_p0/RUNBOOK.md（已可做第一次 conducted 上板：預編 TX、持續 TX/RX、事後解碼）",
+    "P3.1 韌體編譯、DMA layout 與 BOOT 分區對照 PASS，BOOT SHA 41b34a93bce5edd433c085d367941c85281ee94ecb96266bc422f224b48ce2fc。",
+    "U2 完成離線 Camera HTTP → MATLAB → P3 session → rolling decoder → Dashboard；3/3 TB，2/2影格。",
+    "P1 三個子件 OOC 與 P3 netlist 整合完成，linked DCP SHA 6935066d69cf850c5b7f3df1253c2d25aa61515404748403532d943c6cce648f。",
+    "新版卡片工具與 runbook 包含 K1 O_DIRECT、sudo umount、原卡還原。P31 以隔離普通檔案副本核對 12/12，Host shim 回歸 14/14。",
+    "P1：P3+ routed WNS +0.004、WHS +0.009 ns，TX/RX XSim 通過、BOOT_P3P 2d278e68 已打包核對分區。",
+    "第 4 項：P31/P3P 寫卡與還原 runbook、兩個 K1 映像登記完成。兩次 12/12 還原及 Host session regression 14/14。",
+    "P3P replay Host：一次上傳 N=3、100 及兩項漏窗反例均經離線驗證。",
+    "P3P RD：11/12 REPLAY 單窗與 100 窗 SYNTHETIC 等共 9 案完成。",
+    "Camera 預算：每 grid 2544 JPEG bytes，12 TB 上限 30528 bytes；11 個 framing 邊界驗證。",
+    "P3P finite replay、RD、camera goodput 與原卡到 P3P 的分層手冊已各自提交並推送。",
+    "2026-12-08 V3 Host 與 MATLAB 連續 TDM、localhost 效能對照。對應 commit 92f014016、9494cbbdd。證據 results/demo_prep_003/REVIEW.json、results/demo_v3_perf_001/REVIEW.json",
+    "2026-12-08 桌面 HTTPS 模擬相機 4/4，角色排程回歸。對應 commit eeb28ce77、0acde1be9。證據 results/v3_phone_https_001/rehearsal1/VERIFIED.json、results/v3_phone_https_001/role_schedule_normal_003/VERIFIED.json、results/v3_phone_https_001/role_schedule_late_003/VERIFIED.json",
+    "2026-12-08 iPhone OFFLINE_SHIM 12:54，300 s、300 RD、0 JPEG，自然到期；後續角色排程修正。對應 commit eeb28ce77、0acde1be9。證據 results/tdm3_phone_20261208_125446/TDM_RECEIPT.json",
+    "2026-12-08 iPhone OFFLINE_SHIM 15:01，角色重測，整場 153 JPEG／283 RD；核驗狀態 VERIFIED_WITH_DISCREPANCIES，第一個 COMM 所用期限及手機頁面的計數差異以原收據為準。對應 commit 0acde1be9。證據 results/tdm3_phone_role_20261208_150124/TDM_RECEIPT.json、results/tdm3_phone_role_20261208_150124/VERIFIED.json",
+    "2026-12-08 12/07 實收窗 full-grid 離線分析、PAPR 與 V3 畫質離線研究。對應 commit dc1713ada、93bc1e663、3c2fc83b6。證據 results/fullgrid_rd_20261207_001/REVIEW.json、../results/papr_scrambling_001/NUMBERS.json、../results/v3_camera_quality_001/SUMMARY.json",
+    "2026-12-08 P3PDUA_20261208_BOOT01 conducted boot gate PASS，16/16。對應 commit 193e2c05a、27ef24f40。證據 results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json、results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json",
+    "2026-12-08 19:57 檔案 producer 實機 120 s 到期，60 JPEG／60 RD，SENSE_0013 缺 4 份 IQ。對應 commit 9494cbbdd、0acde1be9。證據 results/tdm3_20261208_195713/TDM_RECEIPT.json、results/tdm3_20261208_195713/events/0013.json、results/tdm3_20261208_195713/TIMING.json",
+    "2026-12-08 20:03 實機手機未及配對，180 s 無續期到期，0 JPEG／174 RD。對應 commit eeb28ce77、0acde1be9。證據 results/tdm3_phone_20261208_200356/TDM_RECEIPT.json",
+    "2026-12-08 20:10 實機 iPhone 修正前 7 JPEG／11 RD 後 RELEASE_1.json ENOENT FAULT，後由 bd5464dc1 修正。對應 commit 9494cbbdd、0acde1be9、bd5464dc1。證據 results/tdm3_phone_20261208_201003/TDM_RECEIPT.json、results/v3_release_handoff_001/VERIFIED.json",
+    "2026-12-08 21:49 修正後實體 iPhone，OFFLINE_SHIM 180 s 到期，55 JPEG／163 RD，0 FAULT、零 RF。對應 commit bd5464dc1。證據 results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json、results/tdm3_phone_release_20261208_214954/P3_EMULATOR_RECEIPT.json",
+    "2026-12-08 21:55 實機入口初始授權未完成，STOPPED，0 events，零 RF。對應 commit 92f014016、bd5464dc1。證據 results/tdm3_phone_20261208_215546/TDM_RECEIPT.json",
+    "2026-12-08 21:58 iPhone 經 Tailscale HTTPS 的實機 conducted 場，續期 yes／no，300 s 到期，165 JPEG／160 RD、degraded 5、收尾 RX 關閉。對應 commit 0acde1be9、bd5464dc1。證據 results/tdm3_phone_20261208_215813/TDM_RECEIPT.json、results/tdm3_phone_20261208_215813/TIMING.json、results/tdm3_phone_20261208_215813/authorizations/renew_1.json、results/tdm3_phone_20261208_215813/authorizations/declined_2.json",
+    "2026-12-08 ILA _01 零 RF，Host Python 缺 encodings，discover 失敗。對應 commit 226ae8ec9、cbe815065。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado.log (SHA-256 78e4bebd001c5133a1012845be12c24d5ccb3d041cc182fd6039185d8b193974)",
+    "2026-12-08 ILA _02 零 RF，discover PASS，CAPTURE_MODE 唯讀，rehearse 停止。對應 commit 226ae8ec9、cbe815065。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_02.log (SHA-256 1aa49b27e61d112ed16ccdbb8b99698d380f9ac57c6c27b3173ee2d209a19b5c)",
+    "2026-12-08 ILA _03 零 RF，A 於閒置時提前 FULL，session 後 ARESETN=1，已保存閒置 capture。對應 commit cbe815065、61c3738c4、da7c28ced。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_03.log (SHA-256 0d3532b7d64b2f343eb70e2423905c81866e19de6b077148117e896076f06a23)、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv (SHA-256 4819d94c777e3403a0795fa8564463be166ec941553e8f837e0853a95f2be142)",
+    "2026-12-08 ILA _04 A/E PASS，Vivado LD_LIBRARY_PATH 使 native 載入失敗，S4 授權未消耗、零 RF。對應 commit da7c28ced、6b77b35ca。證據 results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log (SHA-256 9fe7bcb418cea7c2b932c1862e94dd2b9a559e20cc8162b212381248e2a990b9)、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_wait/WAIT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_full/UPLOAD.json、results/ila_host_env_001/REVIEW.json",
+    "2026-12-08 ILA _05 A/E PASS，首次在本流程實機 RF 診斷 S4 擷取並校準：16/16 COMPLETE、FULL、p6 IDLE=0／PROCESS=1。對應 commit 226ae8ec9、6b77b35ca。證據 results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_wait/WAIT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_full/UPLOAD.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json",
+    "2026-12-08 22:11:35 斷電，收工四檔 SHA 及晚場索引已保存。對應 commit 62aa695d4。證據 results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final2.txt (SHA-256 dd8cc89097a5f3a1e38747a0a225a30d4e5d419ba392c55aec35511059712bc5)",
+    "2026-12-08 12/03 P3PD RDGUI 停滯修正草稿歸檔。12/08 零 RF headless 5/5 PASS，GTK 卡在 canvas.draw/set_cursor 的 GLib iteration。低優先，V3 web dashboard 使用獨立路徑。對應 commit 6fa6092f3。證據 results/p3pd_rd_cleanup_20261208_headless_001/RECEIPT.json、results/p3pd_rd_cleanup_20261208_gtk_002/GTK_DIAGNOSTIC.txt (SHA-256 f11ee30179a2fced0dd74c32e40d62ee0a699af4a5c3cfde27abbfaf0df38f1d)"
   ],
   "tests": [
     {
@@ -23357,21 +23384,372 @@
       "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_freeze_check_001/RECEIPT.json",
       "size_bytes": 4248,
       "sha256": "6c4d99d26bdf63c58af93a924ed9dfffe12fd910af8de32b58124c217f1279f3"
+    },
+    {
+      "name": "P3_SESSION_TEST_RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_session_test_002/P3_SESSION_TEST_RECEIPT.json",
+      "size_bytes": 2235,
+      "sha256": "31baf212420e26d2251d68ea4c30f3239018c36bcb8a250653c615be568e22fe"
+    },
+    {
+      "name": "P3_REPLAY_TEST_RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_replay_test_003/P3_REPLAY_TEST_RECEIPT.json",
+      "size_bytes": 1850,
+      "sha256": "076ab32ab20a7d7d22ffbad33c77f456c35a2c0607b561a7f5a8683b13a19d44"
+    },
+    {
+      "name": "BOOT_MANIFEST",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p31_build_001/build/BOOT_MANIFEST.json",
+      "size_bytes": 1959,
+      "sha256": "1d2582f96f65f66f946acef21e9cede6148c64444ca106c4ead21a577c37296d"
+    },
+    {
+      "name": "final_result",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_test_001/final_result.json",
+      "size_bytes": 811,
+      "sha256": "8392a8156cd497cc3aa4ca2a0d636aa29bfe518c4402eb56145ccd129b4cba26"
+    },
+    {
+      "name": "LINK_RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/LINK_RECEIPT.json",
+      "size_bytes": 967,
+      "sha256": "354d1926da541bbb33c63cc3619a30e615c0b5ac6e03b838c91305bc68ec6714"
+    },
+    {
+      "name": "REGRESSION_P31",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/REGRESSION_P31.json",
+      "size_bytes": 349,
+      "sha256": "52b41a6f77a5530b620c7196ed9751d918b0b64e00cb84d612093da2bed91d49"
+    },
+    {
+      "name": "BOOT_MANIFEST",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/BOOT_MANIFEST.json",
+      "size_bytes": 2543,
+      "sha256": "710a6043478450e14afbe02ada890f55704539e26d11e17c17376baf873a9253"
+    },
+    {
+      "name": "REGRESSION_P31_P3P",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/REGRESSION_P31_P3P.json",
+      "size_bytes": 561,
+      "sha256": "7b98df44dfc61f994b49240475ca8bc02dfb70621e92743bc3216702db9524a7"
+    },
+    {
+      "name": "P3_SESSION_TEST_RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/native_final/P3_SESSION_TEST_RECEIPT.json",
+      "size_bytes": 2242,
+      "sha256": "27617a00a50099ec5cedbfe5b668b24fe32791c6d0ff4855d3c5dbd04dde7d49"
+    },
+    {
+      "name": "RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_burst_test_002/RECEIPT.json",
+      "size_bytes": 3287,
+      "sha256": "4b1b2c646fae09847d92428c0770b4af77b03c1e55ae364a6562402b32f395c6"
+    },
+    {
+      "name": "RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_rd_test_002/RECEIPT.json",
+      "size_bytes": 2554,
+      "sha256": "0d55d70338e7352ee6d3b06d114732b4dff13d596eeba76132ac4025e0d0f3d6"
+    },
+    {
+      "name": "BUDGET",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_goodput_001/BUDGET.json",
+      "size_bytes": 4455,
+      "sha256": "8ec1e66b7737e38a387799ed454ae4050ceee6fe8021af421e40033c6cdae4fb"
+    },
+    {
+      "name": "RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_burst_test_002/RECEIPT.json",
+      "size_bytes": 3287,
+      "sha256": "4b1b2c646fae09847d92428c0770b4af77b03c1e55ae364a6562402b32f395c6"
+    },
+    {
+      "name": "RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_rd_test_002/RECEIPT.json",
+      "size_bytes": 2554,
+      "sha256": "0d55d70338e7352ee6d3b06d114732b4dff13d596eeba76132ac4025e0d0f3d6"
+    },
+    {
+      "name": "BUDGET",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_goodput_001/BUDGET.json",
+      "size_bytes": 4455,
+      "sha256": "8ec1e66b7737e38a387799ed454ae4050ceee6fe8021af421e40033c6cdae4fb"
+    },
+    {
+      "name": "RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_staged_lab_review_001/RECEIPT.json",
+      "size_bytes": 1788,
+      "sha256": "fed69d6168e84e60d859b12553657aedddf1e09417e1fbf555dafef2b08213f8"
+    },
+    {
+      "name": "REVIEW",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/REVIEW.json",
+      "size_bytes": 17888,
+      "sha256": "770b3bce9af4404656427171ed06c68696cdccc229f6d6e8eace93505e71ceea"
+    },
+    {
+      "name": "REVIEW",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/REVIEW.json",
+      "size_bytes": 14545,
+      "sha256": "35e757907b791f54e097eff6c036d1812ed11a3e3ce1df34d834b2c963125256"
+    },
+    {
+      "name": "VERIFIED",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/rehearsal1/VERIFIED.json",
+      "size_bytes": 1696,
+      "sha256": "40cdc237601fc484a7e8de9d328aaf3683d7f30d080687f8de56ce1d7fb4c2d1"
+    },
+    {
+      "name": "VERIFIED",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/role_schedule_normal_003/VERIFIED.json",
+      "size_bytes": 1728,
+      "sha256": "451223ca0e3d7a305931054f4d5440ddbf63b7cf20b3b9c4573aac8ebe4d4207"
+    },
+    {
+      "name": "VERIFIED",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/role_schedule_late_003/VERIFIED.json",
+      "size_bytes": 2562,
+      "sha256": "1d1f0a0aa38a492d7603a28b38e589d44f9e70bbdb9f39c6fc61c512229761b6"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "STOPPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_125446/TDM_RECEIPT.json",
+      "size_bytes": 1267,
+      "sha256": "daab9cfea6d794bfa4b766445dc81ffe09667e45d4ff91f50bc148c5c7299954"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "STOPPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_role_20261208_150124/TDM_RECEIPT.json",
+      "size_bytes": 1279,
+      "sha256": "8d64e3c500a7e268415f37c73d5243374a46acbb5cef7ff248a331bf4cf0ac05"
+    },
+    {
+      "name": "VERIFIED",
+      "status": "VERIFIED_WITH_DISCREPANCIES",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_role_20261208_150124/VERIFIED.json",
+      "size_bytes": 297350,
+      "sha256": "3a973e990fd2bbee75dcda0df209eef9825ae35b7947312b5050dea1c9e6d0fd"
+    },
+    {
+      "name": "REVIEW",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fullgrid_rd_20261207_001/REVIEW.json",
+      "size_bytes": 3351,
+      "sha256": "c54854583a88c11a56b69983b651ca7898dd7fd9c91c82c6e001554a894a1a00"
+    },
+    {
+      "name": "NUMBERS",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/results/papr_scrambling_001/NUMBERS.json",
+      "size_bytes": 13708,
+      "sha256": "d61b746f817af27408636270f46c5985468190c9e239aa6cb2b62ed498892494"
+    },
+    {
+      "name": "SUMMARY",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/results/v3_camera_quality_001/SUMMARY.json",
+      "size_bytes": 25464,
+      "sha256": "deed2e04677ed1c40e4a9ef2b4a2a7e76486fd241aa5d39fbe13e8774a7aaf78"
+    },
+    {
+      "name": "BOOT_GATE",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json",
+      "size_bytes": 7207,
+      "sha256": "8a24335aea6b3ade251628ad45c9e1d0e10867df2159f06ff0985f137d12b5c6"
+    },
+    {
+      "name": "P3_SESSION_RECEIPT",
+      "status": "COMPLETE",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json",
+      "size_bytes": 2379,
+      "sha256": "f2fde82269ea86daa51caee67bbb73423e6117d7ea664ecc8de223fc3d0bb572"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "STOPPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/TDM_RECEIPT.json",
+      "size_bytes": 1723,
+      "sha256": "eb80613fee2581276360de179ad4bd9c6b35df3037f487d41f0908eb68479c66"
+    },
+    {
+      "name": "0013",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/events/0013.json",
+      "size_bytes": 1681,
+      "sha256": "eada80bb883a9497d783fc3826876d2e23f7dd69fe458103aa99795612cd49df"
+    },
+    {
+      "name": "TIMING",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/TIMING.json",
+      "size_bytes": 2316,
+      "sha256": "ca89b092fc24702c0a30abc61cd54f94999b76f760d68dad963b79ad9cbceb37"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "STOPPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_200356/TDM_RECEIPT.json",
+      "size_bytes": 1733,
+      "sha256": "7804dcc4aaab6f010c98532fff9a42d5d904bdb31d272a2894e73f99570d12d1"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "FAULT",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_201003/TDM_RECEIPT.json",
+      "size_bytes": 2088,
+      "sha256": "621842dfc0136dc96723c3eb485447adb56bca3c97deffc5e0712ae114d4a293"
+    },
+    {
+      "name": "VERIFIED",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/VERIFIED.json",
+      "size_bytes": 33090,
+      "sha256": "b84729b058ad778d11d593d13365626f8e3958ef8c80039e23283478c7f58caf"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "STOPPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json",
+      "size_bytes": 80975,
+      "sha256": "f206b2661bbd966dba28cb99066449eb12424df6f3df3f7961c3200d9855161e"
+    },
+    {
+      "name": "P3_EMULATOR_RECEIPT",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_release_20261208_214954/P3_EMULATOR_RECEIPT.json",
+      "size_bytes": 980838,
+      "sha256": "d6b200b24aad58b4edc7392b44ffc9c734c90db096b6b96514bd8e340b70b275"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "STOPPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215546/TDM_RECEIPT.json",
+      "size_bytes": 1047,
+      "sha256": "58b900d2e8f13659d0f00b187cb3eea5b611fe9c278bc63e071cddadaf198156"
+    },
+    {
+      "name": "TDM_RECEIPT",
+      "status": "STOPPED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/TDM_RECEIPT.json",
+      "size_bytes": 110277,
+      "sha256": "75788d6d48d2357440f4b522eb7d4b2157b7bde7df26572c894075abe6c95471"
+    },
+    {
+      "name": "TIMING",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/TIMING.json",
+      "size_bytes": 5854,
+      "sha256": "78b3db9d0a91c2c0299e6130a27ab168d9477ae7ca10f5de6820eae7051832f0"
+    },
+    {
+      "name": "renew_1",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/authorizations/renew_1.json",
+      "size_bytes": 629,
+      "sha256": "2102b1172f95f267d2cb36dc95bc036d8777256bd35e58db2b1e8f40f7499d63"
+    },
+    {
+      "name": "declined_2",
+      "status": "RECEIPT_SAVED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/authorizations/declined_2.json",
+      "size_bytes": 444,
+      "sha256": "683138a5ebc335eb2851132282a3746d3fb7ec69df26e0fc8af20578e7cdce42"
+    },
+    {
+      "name": "WAIT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_wait/WAIT.json",
+      "size_bytes": 690,
+      "sha256": "9824302ebff9143e0a87520685cd4167dbcf85a7a1240fb8cfd27b4af132cd5d"
+    },
+    {
+      "name": "UPLOAD",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_full/UPLOAD.json",
+      "size_bytes": 1004,
+      "sha256": "4f4f89714b111b9cc9436a0843dd1e4b00f521c8a7ad2305ea0acfc7116a97a4"
+    },
+    {
+      "name": "REVIEW",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ila_host_env_001/REVIEW.json",
+      "size_bytes": 3527,
+      "sha256": "5507f614541be9339948f5978c7596fda8c6c0647eeb8f511946baa792c51488"
+    },
+    {
+      "name": "WAIT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_wait/WAIT.json",
+      "size_bytes": 690,
+      "sha256": "9141c37440ab96da1b1286575ef6e474d0b709bee0acf0000866a6723d70f097"
+    },
+    {
+      "name": "UPLOAD",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_full/UPLOAD.json",
+      "size_bytes": 1004,
+      "sha256": "894e1d255cb50d7f38d2bd81d4508b9da996b9d7193d4060753e95cb174501c4"
+    },
+    {
+      "name": "P3_SESSION_RECEIPT",
+      "status": "COMPLETE",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json",
+      "size_bytes": 2427,
+      "sha256": "b3d501f0e9827651deefd40d3bde61a77ba6e6bcc01edf0192d89aff52877d7b"
+    },
+    {
+      "name": "UPLOAD",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json",
+      "size_bytes": 990,
+      "sha256": "995355eda984c1a4fdc511b183534f0f3d3a793d90344ac647bf1c2754ef8c44"
+    },
+    {
+      "name": "CALIBRATION",
+      "status": "CONFIRMED",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json",
+      "size_bytes": 1758,
+      "sha256": "571f3ed441b8d259722b4b08bde137f10e103ad355d9bbb646084e807c6670c1"
+    },
+    {
+      "name": "RECEIPT",
+      "status": "PASS",
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pd_rd_cleanup_20261208_headless_001/RECEIPT.json",
+      "size_bytes": 2573,
+      "sha256": "370eed44afd06fe7d80db2c04f469cf0b0430a89d9b0585db70ed374785ecde3"
     }
   ],
   "modified_code": [
-    " M HELIX_REALTIME_SISO_ISAC/CLAUDE.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/CURRENT_STATUS.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/DECISIONS.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/EXPERIMENT_INDEX.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/HW_SW_CONTRACT.md",
-    " M HELIX_REALTIME_SISO_ISAC/docs/LAB_B41_KIT_SUPPLEMENT.md",
     " M HELIX_REALTIME_SISO_ISAC/docs/PROGRESS.md",
-    " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/LAB_20261201_B41_NOTES.txt",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/LAB_20261201_B41_SUMMARY.md",
-    "?? HELIX_REALTIME_SISO_ISAC/docs/status_summary/STATUS_SUMMARY_20261201_B41_LAB.json"
+    " M HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-live-rd",
+    " M HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py",
+    " M HELIX_REALTIME_SISO_ISAC/state/CHECKPOINT.json"
   ],
   "running_processes": [],
   "board": {
@@ -23402,56 +23780,19 @@
     "2026-11-12 已完成或 STOP 的 single JPEG campaigns"
   ],
   "unresolved": [
-    "DAC owner gate（2026-11-30）：bitstream B 的 RFDC DAC0 s0_axis_aresetn 接 tx_owner dac_axis_resetn，要等 owner_permit（GPIO 輸出＋watchdog 武裝＋第一次 heartbeat）；舊 ELF 先 conv_init → XRFdc_Reset(DAC,0) 失敗。B2 ELF 只是改成 DAC deferred，DAC 仍未啟動；正式方案（ELF 順序或 HW 不經 owner gate）待定。 2026-12-01 實板：B4.1 冷開機印 DAC deferred (owner gate)，DAC0 state 讀值 14（依 PG269 為等待 AXIS reset 解除，未在 repo 內查證），與此缺口一致。",
-    "NET1/LWE：B4.1 實板（2026-12-01）18 筆控制讀取 PASS：IOC 於 121/122 level 正常觸發、DMA 緩衝區收發內容正確、LWE DONE 每筆完成、ATB est_us=1311、tick 100 Hz。不回覆的命令（enableRX、changeRXsplit）不影響 LWE 計數（accepted 接回覆 egress）。C17 與阻塞 MMIO 未觸發，仍 UNKNOWN。",
-    "DSP vt_single_sync blanket false path（14 個 IP 自帶 XDC）在 A／B002 都蓋掉 5,194 筆同時脈紀錄，264 筆 datapath > 4.069 ns；SSB_LBM 佔 232 筆（最長 5.249 ns），可能與 Q3 LBM 異常有關（因果 UNKNOWN）。使用者決定：deferred、另開工作項目，**進入 TX 階段前必須處理**。",
-    "重建 B 候選 B002（e45703227ee1…）：WNS +0.003、違例 0、九關相同；GPIO 關卡依使用者新判準（無例外涵蓋的輸出 0、例外恰為 C11/B12）為 PASS，原字面 FAIL（GATES.json 18/19）保留。不升格；重建 C 以 B002 為起點（TX＋RX native cold qual、PFS1 ready CSR、C17 觀測、methodology 警示、DSP 路徑）。",
-    "kit B 段「舊 ELF＋B bitstream 會回覆 B3」的前提已更正於 docs/LAB_B4_KIT_SUPPLEMENT.md 第 7 節（原 kit 不改）；G5「兩 tile running」在 B4 改為只看 ADC2。uart_review.py 遇到 tab 與截斷行會解析失敗；P3 上 0xB0030000 無 slave，對照組須改讀 udp_ip。",
-    "C17（2026-12-01 新增）：PFS1 tap armed 之後 phy_rx_rst 再出現一次（SFP link 掉線，10G RX watchdog 約 2 ms 內重置 GT RX）就鎖住 rx_event → raw_fatal，run_udp_resetn 永久拉低，只能重新上電；link 從頭沒起來則 tap 不 armed、target_resetn 底下的存取會停住。B4 只能偵測（PFS1 預檢），上板須先接好 SFP、session 中不動網卡。下一版 bitstream 與第 4 缺口 (b) 一起考慮。",
-    "legacy RF 目的 IP 是 legacy RX 最後學到的來源 IP（udp_stack_64b_top.v:514）；在任何命令被接受前觸發 RF，ARP 會打向 gateway 192.168.5.255，legacy UDP TX 卡住約 29 s（XSim rx8stall）。RX8 上游 packetizer_sid1／stream_manager_sid1／sid1_udp_aggregate 未模擬，僅靜態確認不接 NET1／FCG1。 2026-12-01 實板（範圍外、只記錄）：bind 且命令已被接受後做 B61，ACK=16、0 bytes，板子沒有送出任何資料 frame 或對 Host 的 ARP；診斷讀 stream_manager_sid1：0xB000A000＝0x80000000（RX transfer_completed=0）、+0x04 MSS＝0、+0x08 IFG＝0、+0x0C＝8192、+0x1C＝0x53490000；PS GPIO DATA_3＝0x40。候選：B4.1 沿用原版 rx_driver 從未寫 MSS／IFG，mss=0 時 fragmenter 不切段（packet_fragmentation_descriptor.v:135-143），是否因此被下游頂住待 XSim；上游有無資料未排除。",
-    "R1 已確認，待合併重建修正（WATCHDOG_TIMEOUT_REVIEW_001.md）：PFS1 watchdog WATCHDOG_TIMEOUT_CYCLES=96 是模擬佔位值，實際期限 768 ns，軟體心跳做不到；逾時後 emergency 拉低 run_udp_resetn／run_rf_resetn，Ethernet、控制、RF 一起停擺，只能重新載入 bitstream 恢復。已定案改為 12,500,000（W-a，約 100 ms；老師沒有規定 RF 停止時間的規格），併入合併重建；在那之前，現行參考 5f290515 不能武裝 watchdog，而不武裝時 DAC 一直被擋。",
-    "S0-1 實板（2026-11-30）：舊 FSBL 序列下，PFS1 在 app main 之前已鎖住 emergency（st=6、su=0x53470130、first_causes bit16、raw 0），XSim（results/pfs1_f2_board_signature_20261130_001 S2）以「低脈衝前 pl_resetn0 已高 2.10–2.62 ms」逐值重現；FSBL' F1（只放開、不打脈衝）上板後消失。但 F1D 實測 L0=0、DONE→isolation removal 55.5 ms，與 XSim 模型矛盾，機制未解；需決定 F1 正式化或改 HW 修 watchdog 開機期。 2026-12-01 Codex（docs/codex/F1_MECHANISM_REPORT_20261130.md）：整合 RTL 模型中，舊 FSBL 的短高脈衝讓 TX native 設定介面先啟用，低脈衝留下 TX profile F_RESET → watchdog F_REQUEST，逐值重現兩個映像；RX native 也受影響。實板最先動作的子來源仍未量。近期沿用 F1，HW 修正（TX＋RX cold qual）列入重建 C。",
-    "final.dcp 的 tx_dac_emergency_boundary（4f7b842d…）× watchdog 武裝後掉落已補測（韌體對話 results/txdac_final_armdrop_001，PASS_TXDAC_FINAL_ARMDROP，RECEIPT sha 580fda09…）：搭配 MANIFEST 版與 F2 版 PFS1、W-a 12,500,000，F_ARM_DROP 後三個釋放級非同步清除，DAC 停鐘時也封鎖；final 版從條件成立起第 5 個 DAC 緣才放開；本地故障恰好一緣後封鎖。預期值由 final 版 RTL 推導，不沿用舊測試平台的緣數。仍只是 RTL 層級 XSim，沒有網表或實板證據；上 TX 前另須實板驗證。",
-    "udp terminal TB（PORT_UDP，affected_cases.svh）的 case 11 依 96 週期逾時撰寫（只打 100 個 monitor 週期），套用 W-a 後 Fatal 屬預期；case 11 的預期值要改成 W-a 版本，這次不處理。",
-    "原團隊 14 個 DSP IP 自帶的 XDC 有 set_false_path -from vt_single_sync*/dff*（合計約 5,500 個端點，例如 TxUpsampleIFS 1,381、SSB_LBM 858），會把同步器最後一級接到目的域下游的同時脈路徑也拿掉時序檢查，可能藏著違例（DCP_SURVEY_001.md）；重建 A 之後第二次唯讀開 final.dcp（b02）量測，再在重建 B 決定是否收窄。",
-    "pl_sysref（pl_sysref_clk_p）沒有任何輸入時序約束；目前 RFDC 沒有啟用 MTS、pl_clk_122m88 上沒有暫存器，所以影響有限。將來如果需要 ADC／DAC 之間有決定性相位，必須補 set_input_delay，並處理 clk_wiz 自建時脈造成的 TIMING-2／4（DCP_SURVEY_001.md）。",
-    "現行參考 rtl_rebuild_004 final.dcp：WNS 只有 +0.001 ns 無餘裕；「只重繞仍為負的首級」新流程尚未實跑；無 SDF、無上板證據。CDC-7 已 waiver（解除時間是機率性的，report_synchronizer_mtbf 不涵蓋此 PRE 捕捉 FF 與 reset 型釋放鏈，未量化）；8 條首級中 5 條 MTBF 為 UNDEFINED（切換率為 0）。28 個 WEA 為未用 byte-enable，受 veto 控制。",
-    "v8 A53 部分連結；config_009 缺真實 owner lease、GPIO／FPD port 租約、clock、ATB、SError 與 25 ms 實測。HPM1 啟動 CDC-1 已在 rtl_rebuild_004 整板消失（CDC-7 已 waiver）。",
-    "P3 保存資料已核對 MAC 時脈與三組相關 net sets。兩個原 MAC 握手 scalar 等價、當前 BOOT、BD↔P3 完整等價仍待證。DCP 開檔額度 0。",
-    "RD 候選通過合成熱圖及 P3／R0 三張保存影像的 Chrome 回歸。36 個板模 RXM1 封包的時戳與相位 validity 皆 0。主線掛載、實測 RF 時戳／相位／慢時間與距離校準待驗。",
-    "上板、部署、接線及新 RF 須當次授權。現有 BOOT／實板時脈、A53 IRQ／FPD 界線仍無新實體量測。",
-    "整板 _005 實際 LDPC 子 IP 已產生 DCP，舊 XDC 失敗未重現。全 LDPC 資料流及整板 timing／CDC 仍待驗。",
-    "正常 _007 的 XSim 編譯誤寫 _006 工作庫。收據、結果輸出與兩份已依原 SHA 恢復的編譯綁定均核對。未封存快取不可直接重用。",
-    "10:32:11 原 _019 實作與正常 XSim 的 supervisor 同時寫出 supervisor_signal 15。原工具與子程序確定終止，不是設計違例的結果；信號發送者未知。實作補跑首個名稱格式遭程式拒絕；改採三位數目錄 route_020，仍是 synth_019。正常補跑 xsim_018。保留原始收據、原 ATB 程序。",
-    "_019 側資訊完成訊號直接取 ADC Packetizer 的 TLAST。UDP 的有效握手接點已定位。每個 transfer 或 MSS 等待的事件身分、提前到達、消費、背壓和 reset 邊界仍待離線試驗。",
-    "_019 ctrl owner 雖有 mapped monotonic 證據，四條 CLR 的時序範圍若要套用仍須核對 pre/post 與未受影響的 PRE 檢查。TX peer fault 的第一級路徑延遲和命令先後契約仍待收斂。",
-    "原 Packetizer 確認一個觸發可以產生多個診斷封包。標記需在 ADC 的同一筆請求封入封包，並在 UDP 實際接受才消費。跨 reset 的來源身分與 MSS 對應尚待整合。",
-    "當前 S02 原 async converter 和 xbar 的 TUSER 實際皆是 2 位元。ADC Packetizer 的軟重置與 UDP xbar 的 reset 是不同 net。87 位元內部掛載、完成事件來源配對、獨立 reset／停鐘和壞封包的有界回復需驗證。",
-    "route_028 ADC 同域 324 個違例均列 OFDM counter bit 10→RXR／drain，最差 −0.183 ns。舊 LDPC reset 1,064 個退出每端點最差違例表；RFDC→AGC 舊 64 端點同接點查詢全數通過。",
-    "側資訊有界緩衝測試使用 8 週期與 4 拍的治具界線，部署仍需真實 MSS、CDC 重置關係與同輪完整交易證據。",
-    "PFS bit 1 試套之後最差為 armed_reg→兩個 RF CLR −2.860 ns。獨立 RF 本地 recovery −0.034 ns 仍計時；試套未進入正式基線。",
-    "HWE 退役清零候選 XSim 22 案／7,824 拍通過。OOC reset→R 760→0、CE 760→768，CE slack +4.788→+4.783 ns。route_028 相關 529 個違例分成 244 R、285 CE。",
-    "HPM1 原 CDC-1 在 route_028 為 PFS UDP release→startup_armed D。獨立 INIT0 候選五案及三頁 PFS 回歸通過，保持原暖重置捕捉。",
-    "僅以 CE 邏輯候選分離 RXR bank context 寫入啟用。整板 reset→AGC 連線、PFS 本地 recovery 仍需各自閉合。",
-    "RXR CE 局部有改善，但 producer BRAM mapping 增 21 個 RAMB36。完整 PS reset→SSB/FFT→RXR 放置後結果未量測。",
-    "PFS guard 局部通過。獨立 launch 同步器末級 recovery 退步，ADC 與 UDP 群新增嚴重 TNS，候選保留為比較。",
-    "route_031 placed setup 50；SID1 reset 與軟性 Pblock 各為 821 與 2,225，均停在放置。reset 候選 ADC 583 個新端點含 420 FFT→RXR 和 107 reset→RXR。",
-    "兩條既有 ADC→UDP 首 D 為 reset placed 最差 −3.704/−3.597 ns。legacy TLAST 組合跨域漏取已在生成接收器重現。實際發生端接受、完成身分與 reset 待驗，sticky fault 獨立。",
-    "legacy 生成拓撲有 slot_recv 觸發回饋。UDP M00 的 TUSER=10 來源已核對，S02 資料橋與重置後末拍歸屬尚需同版模擬。sticky fault 待獨立核對。",
-    "S02 局部 frame FIFO 已通過小型 fixture，需掛生成橋與 xbar，查真正支援最大封包、正常跨格及取消生命期。候選尚未整板實作。",
-    "Sticky fault 的 scoped 時序候選維持 CDC-3，尚待實際固定位同版的 reset 持有與整合時序。",
-    "七種設定使用 CE870，觀察最大 874 words，固定 profile 外的合法最大值待確定。",
-    "繞線基線 route_031 有 1,149 個 setup 違例、WNS −3.055 ns。離線候選移位前後 setup 2,153→2,573，WNS 均 −3.366 ns，由原生 SID1 ADC→UDP reset 主導。ADC 的 1,767 個同名端點已定位到競爭的 valid 分支。",
-    "Host 測試 test_runner 2 項失敗：測試本意是驗證歷史 gate 執行當時的 cli.py（同測試對 runner／checkpoint／processes 已改比對封存副本，cli.py 未跟進），configured_rx_synth_validation_001 的 CURRENT_SOURCE_ARCHIVE 封存中有 SHA 7f8feb8e… 的 cli.py；git 第一次 commit 時就已不符。未修改 expected SHA。",
-    "packetizer_sid1（packetizer_top_sid1.vhd）、Codex 修改的 stream manager 等 78 個原始碼檔只存在 results/，未進 git；來源可由 SHA 追溯（SUBDCP_PROVENANCE_001.md）。",
-    "例外覆蓋：自家約束全部命中；158 條 IP 自帶約束沒命中任何路徑（可忽略）；數條 Codex 既有的大範圍例外（例如 1,381、1,024、約 600 個端點）來源與意圖待追查。",
-    "methodology 其他既有項目：MTS 時脈定義（TIMING-2／4、NTCN-11）、nominal_reference_clocks.xdc 重複定義時脈（XDCC-4／8）、GPIO_0_tri_o 無 output delay（TIMING-18），均只提方案未處理。",
-    "SD 卡 dirty flag：板上 app 掛載 SD、斷電前不卸載，每次上電後 Host 掛載都報 FAT not properly unmounted（2026-12-01 實證：正常卸載後只經板子開機斷電即重現）。內容由 put／K1／restore 的逐檔 SHA 把關；寫入旗標的確切層次未查證。"
+    "P0、P31 與 P3P 的實體 S1／S2 尚待逐層驗證，實體 grid rate 未知。",
+    "P3P 的 UDP IQ 未攜帶開窗序號，實板跨窗配對與相位仍需獨立證據。",
+    "Camera 長時間吞吐仍受 12 TB session 上限及 codec 速度限制。",
+    "五次實機 SENSE 降級、暖機後更新間隔的長尾，以及 ILA marker 與 demod 的時序仍待分析。",
+    "OTA 風扇測試尚待安排與當次授權。",
+    "P3PD 獨立 GTK RDGUI 繪圖仍會停滯，列低優先。V3 網頁 dashboard 使用獨立顯示路徑。",
+    "報告後再評估 V3 多 TB JPEG 畫質與低優先的 matched-filter 估計。"
   ],
-  "next_safe_action": "等待使用者安排 B4.1 上板（依 LAB_B41_KIT_SUPPLEMENT.md 含 K1）；重建 C 以 B002 為起點",
-  "generation": "20261201T201258_e97df285",
+  "next_safe_action": "推送 GitHub（由操作者執行） → DEGRADED／延遲／ILA 時序分析 → OTA 風扇測試 → 向老師報告 → 論文 rev3。",
+  "generation": "20261208T224627_2bac21df",
   "source_sha256": {
     "HELIX/HELIX.srcs/sources_1/bd/design_1/ip/design_1_axis_combiner_0_0/design_1_axis_combiner_0_0.xci": "0b3d86ff09e6741e4095a6a9b351fe3d4655164f941d240edcf2bda8999be3c4",
+    "HELIX_REALTIME_SISO_ISAC/scripts/analyze-p3pd-s5": "56ba14820d56360b6a3de9b75f0eeafb31d0fc4ba652484e4b805c176813425d",
     "HELIX_REALTIME_SISO_ISAC/scripts/audit-rx-metadata": "70085151166c5b1de67b2d096776221d4f89425d48e262993b0f097bd5f07439",
     "HELIX_REALTIME_SISO_ISAC/scripts/browser-smoke": "7fa243fca455fa01a8dd01a1516fb2fca062c617577fa2e36d4ef031557636b2",
     "HELIX_REALTIME_SISO_ISAC/scripts/configured-control-worker": "846881b0d1402c91b81cfd32e22023aed08284d6f2626a9b14e4dd419349c1a6",
@@ -23470,6 +23811,11 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/import-native": "e775b6b34e776e39b8417f1c757964aa7ed6c893d88bfb97fff3db8cc74e6ca7",
     "HELIX_REALTIME_SISO_ISAC/scripts/lifecycle-smoke": "4e37fa0a0da16a9e39592e80d4ab70f96f378ab475d046f51d4bdfd80ed7a90f",
     "HELIX_REALTIME_SISO_ISAC/scripts/ofdm-control-worker": "75afd340797efbf548953665fe1a737335d3425ce7e1fc7baf13c57eaa1c47b9",
+    "HELIX_REALTIME_SISO_ISAC/scripts/p3-camera-budget": "69a1e6d3471b46988e9e2e5a0db52f367a2bf065556ac7392e7638cc8775384c",
+    "HELIX_REALTIME_SISO_ISAC/scripts/p3-session": "be503022035d516fc853e898c85b1ecbd56d6e42bbdf40b49520733e9c5cde8b",
+    "HELIX_REALTIME_SISO_ISAC/scripts/p3-session-ila": "291df671b2b5c84e16c99980d10584ea29d1ff63057b7dcca10bfd14e8eeea8a",
+    "HELIX_REALTIME_SISO_ISAC/scripts/p3p-rd": "bb2f90fd179ce1abf69cb7946f734fc34f9f9c52585eeef7d23145f8dd57cd67",
+    "HELIX_REALTIME_SISO_ISAC/scripts/p3pd-s4-rd": "d9bd6d157390e71d12f4eb26c07f9e9bfc941378c7d80c2eb5b77d5574dea97c",
     "HELIX_REALTIME_SISO_ISAC/scripts/prepare-camera-frame": "81fb49a1e4faf75ae06f1c79d43804b630a338569f9af54c6352c65b36003718",
     "HELIX_REALTIME_SISO_ISAC/scripts/review-legacy-assembly": "154ec49ba51ff5ffc57c0d255d6100da20f11a2dac227d0c717d12792e34b88e",
     "HELIX_REALTIME_SISO_ISAC/scripts/review-legacy-cdc": "1d1653ffea76513a9551c2ec2d6cbca5d05600ce63162b926a7ee2acad090374",
@@ -23526,6 +23872,13 @@
     "HELIX_REALTIME_SISO_ISAC/scripts/test-native-credits": "51a8b5985c417d042a31c98f0201dcf9c02135f5c657e59bca62f84853856ecc",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-native-session": "87fbfd755c5830d8add9993bf508f73434918f81be4508c3c56f088c34085c9a",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-observed-control": "43c34ceb93b77a61402923b65456a3a1f178de7a4c21a4940a2e4dbea2e190c2",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-p3-camera": "39072b729f4b9c966ef4171b865449129960dc1fd3172b277133e224222b62c0",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-p3-replay": "32169327b66343fea0f9ddfd2007de3ac65c45c1e773970156c6f3eb82b934e4",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-p3-session": "2a075dc9f23072c38399215afe9d6cc425e941b3e6c4503c55d19f7a6047d4f0",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-p3p-burst": "11964a20603e7dc9c7183fdf976fbaa3e959cf437ff630c57e94c7f324b3ad62",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-p3p-rd": "148d137d5524524b3d78f8b2820dbe4bf3b336c59471e4188bbd59242238cadd",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-drain": "5340e3bc9dbe4e69c9c6371e4a9d2d737f6d0c8044ff8675d3c19e6b28bf14e0",
+    "HELIX_REALTIME_SISO_ISAC/scripts/test-p3pd-live-rd": "67cb629ca5fce3986179414807eb61f3fd6df2d3da3141157e89aafe894a877f",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-persistent-guard": "6bf1a64a1c778990e30a43846c5598681e18d2a1ca6757eaac11401fb5c9a033",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-platform-fault": "e7d26922a9a73b1b5affdd3fad183046ee5896408d23679b8a3aed09e4b836e7",
     "HELIX_REALTIME_SISO_ISAC/scripts/test-platform-mac": "14970706bfb4978daedb96f236800d4615734fcebae5a196e26d3db62af3bd8d",
@@ -23566,35 +23919,54 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/chrome_probe.py": "ef15280ff9d3cdb1baa1ddc6b192ca5a55ec2b37b014c925766b5738393ec602",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/live_dashboard.py": "7fce9f7618ccefa4bf7e165aa31e5637135ef580a9e69e79a5e86e315723f864",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/pipeline.py": "6086c63cd4cd30fce54f9f49da566793b3b470db1659cbfa596ab29944cf75cd",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/phone.py": "eeb1cb848edc8f8405ceb839e8c6992452f68b5d0b469434d4ee39ce90bc7fb8",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/pipeline.py": "c8fc33f14a13138ef8d0b62f95bfe1a5cb97a11c6a9b2b67ad24c1ea3049748f",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/runtime_coordinator.py": "54d56c661bf9365c6f71f7d7177659512a51444d8cb3e27526e255043cdb4fdb",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/runtime_profile.py": "c1d9e4cf2f2df311214ed6a4d7b15991bb7e0a238a87be01f6abcff6d19f8e39",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/server.py": "6c867e01eb676e60d1c96e8f97f845e628d85b2123fc97878b54851bdaf1e876",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/backend/stage_timing.py": "e3bc0e238e4a84e9d0c22f7bd98cfd27c7c0dadfc889f7ff45df82ca1605e21e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/contracts.py": "55a8f2d1bbf00ac297fcf3cb10bc0a658551b26456fbeebd42cfa21ed61c451e",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/contracts.py": "b0086370025969b963c2e9fbcf3673e73f91097fb3cc0ed1922cb71fdd217579",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/models.py": "b5ba796f7a0fac0f0e84cb224e13c663e3e6f0d299d3fe3b6de5b370d1dce83f",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native/session_main.cpp": "ccfa7c6d2ea8fce2d4310598619109cb2aa86ca89c05f1c7de9312d3c6a89291",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native.py": "bb54ccb5589fa23d852038a3ae816c6373dbd6707ec7744187d3f640a5b0c1d1",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/native_build.py": "9c3cc345d8219dc5b35ab8a737044a73a5361ee28cff3adeb93e7a7759851fb4",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/build.py": "2bcc46a9c4282ee19231b11e4145c1a0d383f36b11c65c8f2375b033dd9ff7a7",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/burst.hpp": "7ef9f9c5ae4c7fb3f60cd5caf9741c0826316eb0fdcf5d53a1b2105938641f4a",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/camera.py": "cf37d777121de3c90f5a33f31598173c360692f76c23227e906c706b2e488af9",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/capture.py": "238cf2fa79dce5e5d8025a7ad607767f74a607fd6c17e797eb6fa9abc826c26e",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/drain.hpp": "e965462d458f50e69233e83625ccd383caaeab5763b1c137f7249fdef9086b05",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/emulator.py": "8a1c78321d4a3aa2765661d643e9d84133b2239a39e71e3e91fa1d4dc279385b",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/ila_evidence.py": "4029fccb76e26aada6cf79f61d8f0081fd07ad71b72f3a4210971a4b9ca1d9bd",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/jobs.py": "93b170097207a2f8d5fd4913e809a8670d662258db13d8ea38c99804f2b0e6e9",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/p3_offline_shim.c": "c4a8a388c2f59456e487a03653b898eb8bee5cb20c9a55bd87b9d489b210ffe7",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/p3_session_main.cpp": "311ff28478e1abbf9c14d60dba95aeb221658dd234334c22934b6861ffb81414",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/packed_grid.py": "24d33e5fe0eb33ed03c193d3e4755cb1c6ecf6fcbb98091fa87b42cf18eadbeb",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py": "aa9a8af07cf1c822d6d4d0aea9b7ed9071562db6691f95c85202475b7c4626b1",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/session.py": "33f15ec13d3f79dd7fd2d96b80fd7c469fa27c71afb1ec8e1034e6e2b0de8ae2",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/tdm_files.hpp": "9eda7d0ed4437cc48ad65923097a834f963245f8b8950706040b33a080e7f419",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/tdm_grid.py": "28b3daea33f9a73d713f18617a0b541a056a195c516bf56d1cca1a9fb28fc61b",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/tdm_limits.py": "8b7421aab1ef03323aed1ea4498d43a824a18a5c71802745d65b1aaa540810e7",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/tdm_session.hpp": "a9f3d4174dd99a6f189237df852b8b5b40c030d8d39ccd36f03f3b77736095a4",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/r0_replay.py": "5107524bcb9cf02c2d28b0fdb394284c28522db51d52a261003ba21f549f4a3d",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py": "e12d6edb694044e1d8848c324f9a8ddfda241866924a8c445e1ec69545b5b3e5",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/runtime.py": "b1a2a37362dedce9a79aa576038f42a3385a66e9f63d09f7416820c433f5167a",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/replay.py": "9a318ef5ac7f2f1e44ca188fb71da377578a52b92e9d0dfb3e873fd1c6efa19f",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/runtime.py": "269c4ba67f9e028a431f57763a332e0891118908e4157643071e99e54d5930e5",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/stream_plan.py": "25684307f7b322444a6eca30cdfa3a3f3a7bfbc880863c3a4efe556be7eda2c5",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/synthetic_peer.py": "b8cde8c130fe18254428398cfc91a0ce34c1b03ed0cef4907b3a161d9403941e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/checkpoint.py": "54d27e5fc756ea0862f46d07b7efe60ea895957e4dd735ebf192ae83dcf527f2",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/cli.py": "6cd88b8634169e621c90b2849401b74dd0ce5ff327df258a5b7e53f0f3f201bd",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/bounded_log.py": "623318e6cf017c0c8086852a27a31146e888929e27aa28a68c880b5463dacd6b",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/camera.py": "d462c9ed4a8c1c7f99ffebc276cb54965163b51f089eccefd894f017110b1894",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/camera.py": "f59ddc04b7cb5080dc266fc76b5b4ed9f2a0a6e390db54bfb77448bcfbb15249",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder.py": "695a8d52175449e592792042458716f1c7d1fa9426798b7ae7ac345f6917369a",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_core.py": "0e630088fa654a93dc2dd804cdbed800784e0959f4858fe62065452725a0e92b",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py": "9566bd9c626727bec1e66f9e96df871cf13b3bd92aa2809fab7dd9c10f72cf93",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_core.py": "0577bf06647dde6ce9f27e56be5cb72245e507b97e9ab90f7658a91613007287",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/decoder_session.py": "6bc46a5a140f3014dbd87c4f3a1334dfc9d0967a048c33d1fad84335dec609e4",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/encoded.py": "5c99aab3a959ee47177a8f0310066492c6779d485900713fc4ebf077ec1a157e",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/encoder_session.py": "13bc2c6aa59fcf616362746c1afec0d8c0fdcdc06f28f3899cd5df01c431084b",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/encoder_session.py": "dde2979cae822792e268b66d9a5c9868bb935711bbd3360c6a11f434b84c82c3",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/frames.py": "f8b9f94f3dfbbc10fe69a5b6ff638944f9881c73ef5bfe7586da7041bae97120",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/matlab/helix_realtime_encode_worker.m": "7517c784a09e1f05ae4a398a53a86116c72e7903bb320a6f893ee94bbfaae2d2",
-    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/rolling_decoder.py": "2a39724f18e19699496f8a95e0c95d8f6381a278002f8d6d97131f4e580b6757",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/matlab/helix_realtime_encode_worker.m": "75a8ffb865710de2aef8ca8d5d7048942c497bdc29d04d0b61bc03f84314a877",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/rolling_decoder.py": "7452a28fa998495b992ebdc318f2463c9ac7a45cd44938f11b92fedfeaa5561e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/runtime_evidence.py": "800378239feaf3b745ed98aa34db419fb4278b8afa8de77da7ae933d35fea5f5",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/trace.py": "94adf3ff0bb1c738634a20d13a1cd25ebd23ffe77da9ef23235cf274bb61efa2",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/communication/worker_overlay.py": "ba848dfde4a3ea95a582f76064ad8f7ea57988eac2eaeec70b2e019ef8890577",
@@ -23602,6 +23974,7 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/processes.py": "9bbb6580085ec5e4bd0da5b4531c4e747c6cd0fef0d9f33362674a8b6c0eba71",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/runner.py": "1594d13ed9aa7436dfa65a9909dd9688dcd966de3ce48b0b9a43d0d679dadfae",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/p3p_replay.py": "7d622d1617d393bd06071aa356864bdd690b2e04685225016dc92683e972d54b",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/range_doppler.py": "9f40d8012ac950b17374cb75f5b2db5b369731bbd38805794ef9baa7e44589f9",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/reviewed_slow_time.py": "16a6e231af56e9fc79f50fdecb34ef893aeb353dd8b613ba9423005c158fa06e",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/sensing/sliding_range_doppler.py": "b2dfc353e087ade6f1450a4630be3e049898f09297f4e2b149050166c32596c9",
@@ -23956,6 +24329,29 @@
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/udp_address_candidate.py": "30a9cb5312b99193f0c4844299ade0d423789e153f494a6127f28543956a269d",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/udp_reference.py": "8f2726a8c37944c0b198abc113a516fa4253fd1470372780b53ef47e42b20a7a",
     "HELIX_REALTIME_SISO_ISAC/src/helix_isac/transport/wire_event_validation.py": "2bd131ed621e15af229355b442166fc95e874741c28f5615d23af50958f654a3",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3pdu/TxUpsampleIFS_top.vhd": "2c9608c49af8905296c74855945990af19af928e14d5d93e2d2816da13251472",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3pdu/build.tcl": "ad6f21c20deb254a18fc14bbbfc570674130b07b5940e8f8e1ab87e92b4757c6",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3pdu/package.py": "20ff4290fa34e7f2794c9817b74470bb35ce8602c1314df411abcdc0f8b6f544",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3pdua/automatic_gain_control_v1_0.v": "3cdb053ee810b7f8467bb2e2def3bf3b16aa1bc9b3948e597745f2202e14491c",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3pdua/build.tcl": "ac0016bf2f750e089c72b56a882f280881f4a331a8edadfd3b1ce40bfc563868",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3pdua/package.py": "b8b8f98052c565a49dc80a5b69386e0272b690054d0c6d510d65b37a55159650",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/SSB_AXI_LITE.vhd": "ea2cdbca21193c1ddb29226b2a4a77cd17e93a72ca83d4d909c526e7e22fb7db",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/SSB_TOP_v2_wrp.vhd": "65e0d142616491e3ccc631dca4ea72a4123b8b22a39a6b01da86f612a25687eb",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/TxUpsampleIFS_AXI_LITE.vhd": "59115cba31f7d0daf1f55dc26c060e0313b39418d862b1a0e68bed43ff2195e4",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/TxUpsampleIFS_top_wrp.vhd": "67362fa85151de949728c26769df087c2ec151df1b633cd26bd4c673b494658c",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/design_1_SSB_TOP_v3_0_0.vhd": "f343079e74a228544d71afb49c1c2e027ca32b4721e10efd53f3e26dd0a57a34",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/design_1_TxUpsampleIFS_5G_IP_0_0.v": "38f63ada4a493ad525d8b088b919e226d202d1f4e9ef60b2679d575275fe1a1f",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/design_1_tx_buffer_top_0_0.v": "bb02d06bc4b253ad828e64848062f65314cc0217826e1ef288553876988cb6e5",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/implement.tcl": "b0ce6aa9ee2458c8acec602ead38a0d134e547fb2e041325b8cec813d31ee55e",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/link.tcl": "955f5ab97c23a21eb788a81946864901a78e9bf4081ca45e5ec2ae013e432663",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/p3_event_bridge.sv": "1301998e6493a138fd3af170669d380fcaa8bcd43f443bcececfc931e6e96779",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/package.py": "e14d56fb1178a130798b884b3ba041e4b60d01319180c1d15136283cfb15bfec",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/prepare_rx.py": "7151f9dd634bc400aeb308c87cd392cf3e1d5e3f54cb9761b22d09d9d02de0ea",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/rx_ooc.tcl": "d19cc1d1c1d5075ad31d111defc3fea69e8f0f4733d28662ebad4379e7e85936",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/stamp_from_trigger.sv": "c49439ad652f9e9caf665aeac200af4e8a209310508e8b9abde499dd7188ca30",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/telemetry.sv": "1870f6e7a95c02c3eb0400519102d2aad9215cd4de344f039ecd989bc1e77feb",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/tx_buffer_top.v": "196e6ef35dffa0cf6aa111e1815484b56b26990c54ddf5886b4ef441ee784bac",
+    "HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/tx_ooc.tcl": "e3de3ddbfc3befdb3a19c9241c1d07b0522330569e047b42f171b942f84be723",
     "HELIX_REALTIME_SISO_ISAC/tests/ascii_host/consumer_checks.c": "28cd2b6ed74ea149e35ac8aae1a9a353d2e00a4af568c8c793329bb21fb92f5e",
     "HELIX_REALTIME_SISO_ISAC/tests/ascii_host/legacy_control_host.c": "9081a34573c927009d7bf4f0c42655de1c0ed06686d3ed6767508a10985fbce2",
     "HELIX_REALTIME_SISO_ISAC/tests/ascii_host/xil_io.h": "72d708487b2213506e30192f26208475e3aa3676e9fdd47f91fe64acb8676fa0",
@@ -23970,6 +24366,9 @@
     "HELIX_REALTIME_SISO_ISAC/tests/dma_mmio_host/xil_io.h": "8b7951db675bea241c24d0b5d35e7aabdd91baad2e3d2d6f1cdd299cff6b2a06",
     "HELIX_REALTIME_SISO_ISAC/tests/fault_scheduler_checks.py": "062ad15393e083d25d39cde00315008828a0c6fe0a70d3c9de49578b5b78b9ff",
     "HELIX_REALTIME_SISO_ISAC/tests/frame_admission_tail.py": "bac7a12c431e4e91f4d5fc9e9f3feb3dc225a6a87968838a67387583c151af61",
+    "HELIX_REALTIME_SISO_ISAC/tests/ila_diagnostic/mock_field.tcl": "5c7f92374d979e3931df6ffb42465ac2aead5bd849039fe3f1d02d5f0e7de78c",
+    "HELIX_REALTIME_SISO_ISAC/tests/ila_diagnostic/supervision.tcl": "8d15b799e8405d9ffcea2e1defc449a273d0026abb7a6776525c52b3ebe1cd7e",
+    "HELIX_REALTIME_SISO_ISAC/tests/ila_diagnostic/vivado_host_env.tcl": "6649705139019d9506b754824b513fe251e2bf5417f77587979fbf6964e47909",
     "HELIX_REALTIME_SISO_ISAC/tests/lab_nov30/parser_fixture.c": "ffa51336160d93565c4c04f38436f230efe86e960ece800cb6e4b9ace68d253e",
     "HELIX_REALTIME_SISO_ISAC/tests/lab_nov30/sdk_fixture.cpp": "ae5ea9d44037fcafe6f28fb5be5d2c743d4daadaaf6d6a8696259ac2e9ae3280",
     "HELIX_REALTIME_SISO_ISAC/tests/lbm_rtl_checks.py": "e2d66d7b4e8e9ca058254c32408205ef193d7ccd94d705ad78c5ee55ff1f8d5f",
@@ -24067,6 +24466,12 @@
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/net_contract_b4/tb/tb_rf.sv": "62d56ef52fc78945fd47771208349f7999fb80d0e38164fd2ddd83cce37453d5",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/observed_control_tb.sv": "40e18ce8e9199a4399aaccf79d3d958295a02d08028f77b36d6f27e58a7bb5d8",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/ofdm_host_tb.sv": "ea5350006222a6d8c4a534b4da7d73f3ae8d2d9a5538fa08b4d195ed1e971a39",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/p3pdua/front.vhd": "d1378ed7e6e38229dbe6d55768e030eff9d9f3e0d2a477edc88dbeffd89a4e87",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/p3pdua/rx_tb.sv": "52560d9b8bdac9caca0d6c2063bb4c09a413aae5d003cb27a0b4a2507a2aca9a",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/p3plus/csr_tb.sv": "3a7cec6da3798b72d930c093ddc184e8b8712172491c36e23c5e4b841d6e1c09",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/p3plus/p3pdu_fir_sink.vhd": "472b926da31a55741b97397a1ce7ceead88c39bf358e76a45cc410daef665050",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/p3plus/replay_tb.sv": "67f08c9e214b28f1a9c1445a4c9cceb5b89a27dfb7a2ec81e58bbbb46296bcc5",
+    "HELIX_REALTIME_SISO_ISAC/tests/rtl/p3plus/ups_handshake_tb.sv": "50e7fc69946e3bf06a843749e9eac80eec8e3d075da9e74b4b0b186e5df93316",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/platform_fault_fence_units.sv": "22b74f0e62c073f7740fc337cb1be45685e75979bd79b0f7622e86c01ac023d1",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/platform_mac_tb.sv": "a7780f1b1e3be996822d3d0bd6bfc4e50620f53b032c5391e4ca305ab647d90d",
     "HELIX_REALTIME_SISO_ISAC/tests/rtl/platform_status_units.sv": "c501c2424f72fc3dd3db7d0a04f1bead5fe50f9e0f9b0e3bae29a10a6562d216",
@@ -24262,7 +24667,7 @@
     "HELIX_REALTIME_SISO_ISAC/tests/tx_continuous_dsp_checks.py": "e567506dd53f5e9d9bc448afd6b358ba065ac862f336fe4de852796bc75f56fd",
     "HELIX_REALTIME_SISO_ISAC/tests/tx_register_host_checks.py": "87b256f85a3290338687377b13160021212f4b074a06fa2a983ea2be11fea610",
     "HELIX_REALTIME_SISO_ISAC/tests/wire_event_checks.py": "223b092fa4dffa006f4676fa317e6bf095e6413f7dea086b1d86353fa1a2dbdd",
-    "HELIX_REALTIME_SISO_ISAC/web/app.js": "fb03656f8c0b1bd1d1a3b9be99c4acbd4c953416dd39dd3f8ae311b9330a3002",
+    "HELIX_REALTIME_SISO_ISAC/web/app.js": "89a87017c73fb5e363e7c49cb5a5360d5f7f2e843544f1dd420af62bf8c13672",
     "HELIX_REALTIME_SISO_ISAC/web/index.html": "12e55c0491bbad7c1ed12faa4c6d0491993a8a62f9c87c2fa8e9537725c73e17",
     "HELIX_REALTIME_SISO_ISAC/web/style.css": "bbcb8e1615c45f3609bed3bb0b1e46d159081faa02505281bd96d84f043c6ff5",
     "arm_baremetal_app/cmd_parser.c": "186cbc94925f65b2a5b281a85fe3506373a722d63b381a2d6e4b34cc18d62187",
@@ -24473,7 +24878,7 @@
     "tools/helix_isac_demo/web.py": "98e5b7b903ced0cd69c95b3498325f3c2f7f3d47587cb3c0fd175eff87f2f2bc",
     "tools/helix_live_monitor/config/canonical_sources.json": "40ffc099871748d5943e5fed1dcad35d461af7ac584c1f2af8eed829462989f6",
     "tools/helix_live_monitor/python/helix_monitor/canonical.py": "03023178393c8520fc543b443c7891cfd8ace6ad098766656a3f04985e999cef",
-    "tools/helix_mp4_file_demo/acquisition.py": "b4dabf04594e2c10ccdf824daf739ebf5a8d50fe0cc472f6d8917a84da145a59",
+    "tools/helix_mp4_file_demo/acquisition.py": "1cdff4aee06a83352bb31553ad55c563739f90cbfd094a890a0c34f80e989dfe",
     "tools/helix_mp4_file_demo/coordinator.py": "d76c48b7e20e690a59cb80fa5feb4a2450ab4b684cb4c94c29e914a38823b705",
     "tools/helix_mp4_file_demo/demo.py": "33c9e169885b4b847413917c63e6588f8d801724d1cd9f81e0a490b854f281e9",
     "tools/helix_mp4_file_demo/demo_cli.py": "011b099b1676e13c896ef8fb8f381162c284218021bdbcaa1d57dbef8eb2447f",
@@ -24491,19 +24896,19 @@
   },
   "documents": {
     "current_status": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261201T201258_e97df285/CURRENT_STATUS.md",
-      "size_bytes": 4466,
-      "sha256": "272b9bd484776995c18d15f82b5cd7324e74dfb2c459bbe7d67b3f99c95b73ac"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261208T224627_2bac21df/CURRENT_STATUS.md",
+      "size_bytes": 2600,
+      "sha256": "de9d48b065453ac51df8bbccd43f620dd4b8b75b54e0669c86b4ef397ca9f447"
     },
     "handoff": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261201T201258_e97df285/HANDOFF_CURRENT.md",
-      "size_bytes": 1068043,
-      "sha256": "dbe4071ff32572b485fd543d76e4af08c2e689088cd9bea8129cea0a5ef494f9"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261208T224627_2bac21df/HANDOFF_CURRENT.md",
+      "size_bytes": 1071395,
+      "sha256": "898d67c22f56faa4de7534391328d2b00aad87d96e52695c72ce6d2bf4f25c06"
     },
     "progress": {
-      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261201T201258_e97df285/PROGRESS.md",
-      "size_bytes": 8808842,
-      "sha256": "13b901b78d51656740b8f6c3144b8ba161c92aa4edbfb1a56873f414cf7a9192"
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/state/generations/20261208T224627_2bac21df/PROGRESS.md",
+      "size_bytes": 8816173,
+      "sha256": "6672b53fc9bffa5fbd753f5fc36d0a06639bdabb3fcf084a58e4c33705726762"
     }
   },
   "historical_evidence_index": {
@@ -24519,23 +24924,19 @@
     }
   ],
   "status_summary": {
-    "headline": "2026-12-01 lab：B4.1（BOOT 97083f92）上板，寫卡＋K1、§2 冷開機全表、§3 控制讀取 18/18 PASS（NET1／LWE／DMA／IRQ／cache 首次實板跑通；DAC0 state 14 佐證 C6 owner gate），原卡已還原（docs/LAB_20261201_B41_SUMMARY.md）。範圍外（操作者決定、只記錄）：B61 RX8 FAIL（ACK=16、0 bytes、控制面不受影響）；診斷顯示 stream_manager RX fragmenter 未完成，legacy MSS／IFG 為 0（B4.1 沿用原版 rx_driver 從未寫入），候選原因待 XSim。重建 B 的 B002 仍為候選、不升格；重建 C 計畫未執行。現行參考仍為重建 A 的 final.dcp（c213540ad173…），回退 5f290515。",
+    "headline": "2026-12-08 P3PDUA BOOT01 實機 conducted。iPhone 經 Tailscale HTTPS 參與 V3 連續 demo，300 s 發布 165 JPEG／160 RD。首次在本流程的實機 RF 診斷 S4 擷取 ILA 並完成校準。V3 RELEASE 交接競態與 Vivado 的 Host 環境問題已修正。",
     "accepted_gates": [
-      "SD-FEC checkout 與 P3 唯讀查詢已成功。已核對 TX／RX、config clock/reset 及部分 MAC 接點。",
-      "A53 v8、AXM v1.1 與 NET1 已部分連結，已核對四個 HPM1 位址區間、IRQ 136、ATB／EMIO 與五份控制 RTL。",
-      "027 的 16／16 步完成，原生 UDP 與八份 FFT 從保存的 ADC 刺激回收兩格各 97,440 B、24 個 RXR datagram、29 個 FCS 及 247,552 個 DAC words。同批 Host 驗得 6／6 CB、2／2 TB CRC，JPEG 影格 1、11 逐 byte 相同。",
-      "191 版載入 117 個子 DCP，其餘 116 個 SHA 相同。UDP 64 資料 max 最差 +18.494 ns，兩字 skew 0.791／0.630 ns，分別低於 3 個目的時脈週期的 19.200 ns 預算。",
-      "rtl_rebuild_004：只換 HPM1 子 DCP（原版對照件與 Codex IP run 同為 147 LUT／573 FF），incremental 參考 20656f34，Cells／Nets 重用 99.99％；280,153 條 net 全繞通、六項 DRC 0、WNS +0.001 ns、違例 0。 rtl_rebuild_004 readback：10 張固定表的終點、時脈與 requirement 和 20656f34 相同，最差 slack 相同或更好；BRAM66 與 ADC valid 21 PIP 相同；692 列 bank 紀錄身分相同；UDP skew 0.765／0.630 ns 相同。",
-      "mailbox／PFS 順序 XSim：campaign001、bounded001、regress_init0_001 與以 rtl_rebuild_004 實測飛行重跑的 rebuild004_001 各 816 案全部通過；本地 veto 後無 RAM 寫入或發布。",
-      "重建 A（c213540a）升格：子件綜合 2,941／594 FF；網表常數 W-a 12,500,003.85 週期；回歸 7 項逐行相同；impl WNS +0.003、違例 0；veto 3,912 ps；CDC 只剩第 7 列；readback、watchdog_windows 相同。",
-      "B4.1 實板（2026-12-01，b41_physical_UbKjA2C5）：寫卡 K1 O_DIRECT 讀回 97083f92；冷開機 su 0x53470101、st/flt/atb=0、B41IRQ 121/122 cfg=1、NET1 3/0/7f、LWE 21/0；B3／B4／B5a／B5b 18/18 控制讀取 PASS，四方一致，LWE n／IOC 1→18 連續，tick 100 Hz，carrier_changes 不變。只涵蓋這次冷開機與這組控制交易。"
+      "V3 實機 conducted，iPhone 經 Tailscale HTTPS 送圖到 dashboard。續期 yes／no，180+120=300 s，165 JPEG／160 RD，5 次 SENSE 降級。暖機後相鄰 COMM 平均 1.781 s，p95 2.110 s。",
+      "本次 P3PDUA_20261208_BOOT01 boot gate PASS，16/16，穩態 15 窗 pilot SNR 中位 25.60 dB，全 16 窗 EVM 平均 5.49%。檔案 producer 的 120 s 實機對照為 60 JPEG／60 RD，degraded 1。",
+      "V3 RELEASE 競態已按 generation 修正（bd5464dc1）。修正前實機第 7 張 JPEG 後發生 ENOENT；修正後 OFFLINE_SHIM iPhone 55 JPEG、實機 iPhone 165 JPEG，兩場皆以 SECONDS_LIMIT 收尾。",
+      "本流程首次在實機 RF 期間擷取 ILA 並完成校準。_05 的 A/E 零 RF 預演通過，conducted 診斷 S4 COMPLETE 16/16、capture FULL、校準 CONFIRMED。IDLE=0、PROCESS=1，sym 13，count 1088..1095，markers 1024/124800。",
+      "ILA 的 Vivado Python 路徑及 native loader 問題已修正。真實 Vivado 離線自檢通過，首次實板操作前先驗證 Host 子程序環境，現場 discover 後執行唯讀 dryrun。",
+      "本次 boot 於臺北時間 22:11:35 斷電。收工時 UART、pcap、K1、BOOT_NOTES 四檔 SHA 已重算，12/08 場次及版本對照見 EXPERIMENT_INDEX.md 與 DECISIONS.md。"
     ],
     "blockers": [
-      "CDC Critical 只剩第 7 列（現行參考 A）。重建 B 的候選 B002 已以 RTL（legacy_slot_recv 改在 UDP clk 暫存一拍）消除：B 的 packetizer 同步器 D 唯一 driver 為該 FF，CDC-3 Info，套三份 signoff waiver 後 Critical A1→B0；row7 差動 XSim、32 相位、027 兩格回歸皆 PASS。B002 未升格，A 仍保留第 7 列。",
-      "Stage 0b：B4.1（97083f92）控制路徑實板 PASS（2026-12-01，18/18）。資料面未通：kit B61 RX8（範圍外、操作者決定）ACK=16 但 0 bytes，stream_manager_sid1 RX fragmenter 未完成（transfer_completed=0），legacy MSS／IFG＝0 為候選原因，上游有無資料仍 UNKNOWN，待 XSim。DAC 仍被 owner gate 擋（watchdog 不武裝，DAC0 state 14）。Stage 1 須 Stage 0b 全部 PASS；Q3 實體 TX BLOCKED。",
-      "TIMING-7（rxoutclk／txoutclk 無共同節點）在現行參考 A 仍在。候選 B002 以 set_clock_groups（rx｜tx＋txoutclkpcs）、兩條 12-bit gray bus skew、43 個同步 FF 的 ASYNC_REG 處理，TIMING-7／TIMING-18 皆 2→0；新增 PDRC-190×2、TIMING-28×3 方法學警示待處置。B002 未升格。",
-      "沒有可開機的 v8 韌體：現有的只是 AArch64 部分連結物件（ld -r），缺平台 bring-up 層、config_009 租約實作與 25 ms 實測，以及和 final.dcp 對應的 XSA／BSP／BOOT；韌體原始碼大多不在 git（FIRMWARE_GAP_AUDIT_001.md）。P3 MAC 握手、BOOT 與 BD↔P3 完整等價仍待證。",
-      "重建 A 的 bitstream B 已上板（11/30 診斷映像；12/01 B4.1 控制讀取 18/18 PASS）。RX8 資料面 0 bytes（見 Stage 0b），沒有 TX 資料面證據。上板、部署、接線及新 RF 仍須當次授權。"
+      "五次實機 SENSE 降級、暖機後更新間隔的長尾，以及 ILA marker 與 demod 的時序仍待分析。",
+      "OTA 風扇測試尚待安排與當次授權。",
+      "P3PD 獨立 GTK RDGUI 繪圖仍會停滯，列低優先。V3 網頁 dashboard 使用獨立顯示路徑。"
     ]
   }
 }

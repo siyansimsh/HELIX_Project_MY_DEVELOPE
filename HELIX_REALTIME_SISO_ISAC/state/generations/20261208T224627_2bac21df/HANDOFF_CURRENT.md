@@ -1,0 +1,5148 @@
+# HELIX Real-Time SISO ISAC 本機交接
+
+更新：2026-12-08T22:46:27.665113+08:00；狀態：**ACTIVE**；generation：`20261208T224627_2bac21df`。
+
+恢復先讀 [CURRENT_STATUS.md](CURRENT_STATUS.md)，再核對 checkpoint／Git／所需收據；只有追查特定歷史才讀完整本文件、PROGRESS 或實驗索引。
+執行 `scripts/helix-isac resume-check`，先處理 mismatch／不明程序，不能自動重發 RF。
+
+目前目標：同一整合 routed 20656f34… 保有 117 子件與 027 兩格。已量五個暖停止起點、44 個 RAM 寫入使能及兩個發布位元。一般故障可在 DAC 封鎖前再出現兩個 RF 緣。
+
+已完成：
+
+- 獨立子專案、完整 TASK／README／架構／roadmap／runbook／實驗索引，開發限子專案；既有 dirty files 保留
+- flock＋原子 checkpoint generations、source/HEAD/docs 核對、recover-docs、合作式 stop/pause 與 PID namespace／terminal witness
+- 歷史 _004 Saved RF raw→CRC→P0 TB→JPEG 與同 raw 的 580 CFR 數值核對；歷史 6 個 descriptors SHA 未變、claims 不重跑
+- 分離 Camera Preview／接收影格、HTTPS／viewer-camera-control token、Origin/Host gate、bounded workers/queues/spool、多 Camera wire ID
+- 單 MATLAB process 的 canonical encoder／decoder、ACK accepted_count 與正常退出；synthetic sparse DMRS RD 座標／RF timing-phase 拒絕 gates
+- 隔離 native value-owned owner／原始 P3 guard 候選：16/16 synthetic control、10/10 真實 Host UDP＋synthetic peer 情境；literal loopback only
+- Native source／init／SSB timing／stream MSS／cleanup 副作用 audit 與 actual CLI cooperative stop；沒有 shared production source、BOOT 或 RF 修改
+- 本機恢復 commits ab7403bad、0f4c98d1c、c16d13a68cdae63abc1093875ad5af4c4a43cd86；沒有 push
+- 有限 native capture input 綁 config/TX/peer/raw/public PHY，capture ID 改用 CONFIG_DESCRIPTOR_V1，legacy 可讀且同 capture 不重複計數
+- Saved RF／Synthetic 共用新鮮 MATLAB decoder；CRC PASS 後才用 canonical assembler 重組，frame 綁所有 accepted fragment，pending／duplicate／gap 與 CRC fail 分開
+- Native 2 raw→2 CRC/TB/JPEG→同批次 desktop 與390px Chrome逐張 onload／camera bypass；CLI synthetic start/status/stop/resume 通過
+- Saved RF 共用引擎回歸：2 jobs CRC PASS、1 historical acquisition、1 completed frame；同批次 Chrome 顯示通過
+- 混用 decode roots 的舊總索引已另存更正並撤換，原檔保留；驗證器會拒絕 raw/JPEG 相同但批次不同
+- 前一輪 70/70 Host/network 通過；44 owned registry records 皆終止、6 歷史 descriptors 未變；新 RF／部署／板卡命令各0
+- 本機 finite capture/decode/display 恢復 commit 08d4d481f8391894e4017f0b4336e8f5c0c7afdb 已保存；無 push，commit 後 checkpoint 已刷新
+- Camera job 逐 TB 平坦化已接 native，原P0 index與所有waveform保留、最多12 TB且超額在network前拒絕；舊單TB manifests相容
+- 兩張各3TB合成JPEG：一次encoder process／2frame jobs、native一次初始化／7TX／6RX／6raw，10/10 loopback情境通過
+- 新鮮MATLAB 6/6 CRC/TB SHA、2完整JPEG；每張PENDING/PENDING/COMPLETE，桌面與390px同批次onload綁3個fragment
+- 實際decoded TB out-of-order／缺片不補圖後框恢復與80/80 Host/network通過；56 registry records終止、6歷史descriptors不變；新RF/部署/板卡命令各0
+- 多TB Host整合本機恢復commit 91c6e4c2eae6f8c98f2cdc1567d90c519101d2c5 已保存，無push
+- Python controller抽為FiniteDecoderSession；MATLAB/DSP不改，READY後逐筆stage/publish/collect，最多2筆未消費且滿額不丟job
+- 真實MATLAB6/6 CRC／2完整frame／同批次Chrome onload、READY前0job與窗口2回壓通過；仍使用預綁saved captures，沒有新acquisition
+- READY停止0submitted／6unsubmitted；pending停止1validated／1unconsumed／4unsubmitted；實際CLI stop、matching terminal與worker error優先保留通過
+- Saved RF serial wrapper經新class：2CRC jobs／1historical acquisition／1JPEG；90/90 Host/network通過，61 registry records終止，6歷史identities未變
+- Decoder submission本機恢復commit c0637c860b3ccf1b4ae393d2150461ec67a3e261 已保存，無push
+- 僅synthetic UDP的static stream plan預綁未來交易，raw尚不存在即可啟動decoder；實際grid仍需完整/P3/model核對，不能由預知model補檔或冒用Saved RF
+- Native新增window2 credits（原25ms P3 gate不變）、封存compiled main及新binary；原10/10及4/4 credit timeout/錯身分/stop邊界通過
+- 新的native acquisition與MATLAB已交錯：第一張JPEG完成時owner仍running且Grid4/5未產生；6/6 CRC/TB、2frames、final native/peer/capture reconciliation通過
+- 第一張後實際CLI stop停止native與MATLAB：4raw captured／3jobs validated／3jobs unsubmitted，沒有Grid4/5或第二張補圖；同批次整批後Chrome顯示通過
+- 最終103/103 Host/network通過；79 registry records終止，6個歷史descriptors不變；新RF／部署／板卡命令仍各0
+- 有限stream overlap本機恢復commit fda5146031f8cdaab958390bbf49216386059502 已保存，無push
+- 新增DashboardService：capture期間validated observations非阻塞fanout，先啟動HTTP／Chrome；browser不控制native credits、原頁面polling不改
+- 四張預編碼合成JPEG／12個新synthetic UDP grids：native一次init／13TX／12RX／10credits，MATLAB12/12 CRC與accepted_count=12，完成4JPEG
+- 實際時間Chrome有4個同批次onload；第一張顯示時native仍running且Grid4..11不存在，沒有virtual time／受控逐張feeder／browser pacing
+- 另一路canvas Camera ingress共28次、最後RX後仍6次且接收狀態STALE；preview／upload未進TX，不把此證據當dynamic Camera TX
+- held-renderer負向：renderer仍阻擋時12筆acquisition／decode完成，communication容量2／drop9；三actor實際CLI stop及standby Chrome stop正常收尾
+- 修正Camera snapshot持receiver lock等待spool、LatestQueue full/get競態與HTTP斷線二次BrokenPipe；Chrome獨立watcher合作式Browser.close並核對terminal identity
+- 最新116/116 Host/network通過；92 registry records皆terminal、6個歷史descriptors不變；新RF／部署／板卡命令各0；執行source與舊caption截圖保留
+- Capture期間Dashboard本機恢復commit 3bdc3bfe2a0e96c67cd31fd96a3fdfaea83aacb4 已保存，無push；commit後checkpoint與source／HEAD已刷新
+- Runtime Camera→encoder→native→decoder／Dashboard新Host整合：所有owners READY時來源0，之後實際Chrome HTTP upload逐筆編碼與transaction chain；原生10/10及runtime admission 9/9邊界通過
+- 單TB runtime6/6 CRC／6JPEG／5onloads（frame16無onload保留明確分母）；另多TB runtime9/9 CRC／3JPEG／3onloads與第一張先於最後capture通過。DSP原檔未改，decoder僅生成IPC overlay
+- Runtime稽核與整合完成：encoder／native／decoder只預綁有限slot與profile，owner READY時0Camera／0measured TX／0raw；之後的實際Chrome HTTP upload經canonical encoder、immutable transaction chain與新native／decoder
+- Runtime normal END可在容量未滿時收尾；真實MATLAB one-frame early-END／empty-END／V1 legacy共3/3通過，6個legacy waveforms SHA完全相同；共用DSP不改、僅生成SHA-pinned IPC overlay
+- 四actor實際CLI stop通過：第一張後2raw／2submitted／1validated／1unconsumed／10未admission容量；待命stop為0Camera／encode／decode／measured TX，只有priming1
+- Controller故障注入保留預期FAILED原因；managed_peer先等native cleanup再關peer，native first_error／cleanup_error空、RX disabled，四actors terminal／HTTP停止
+- Finite Host metrics已保存同Host時鐘分母：單TB 8275B／6decoded／5onload／25.282716197s，多TB19980B／3frame／9CRC／30.479402461s；非RF throughput或實體camera fps
+- 最新134/134 Host/network通過；134 registry records均terminal、5組執行source archives已核對、80個shared source hashes及6歷史descriptors未變；RF／部署／板卡命令各0
+- Runtime Camera完整來源整合本機恢復commit 23c2a0ac92949d7f613c8cfdda49f128229810ce 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- RuntimeCoordinator服務已有新CLI start-runtime／status／stop／pause；短鎖發布停止後在鎖外等待，啟動pause與fresh namespace resume通過
+- 新HTTPS service以實際getUserMedia／capture／upload UI取得Chrome假裝置：6 CRC／6JPEG／6onloads，同Host LAN IP／CA／SAN／角色／Origin／Host與有界TLS檢查通過；沒有系統或裝置trust安裝
+- 空輸入正常END：0 encoder／decoder jobs與0 CRC evaluation，只有1 priming；service supervisor退出由origin PID missing witness確認
+- 共用RuntimeCoordinator與CLI start-runtime／status／stop／pause已完成；HTTP(S)在owners READY後才接來源，有限資料完成後MONITORING與preview-only upload不增加TX
+- Stop短鎖發布請求／鎖外等退出，操作epoch跨preflight與QA建置沿用；stop during preflight拒絕supervisor Popen。Detached supervisor由origin terminal witness核對，不捏造OS exit code
+- 原QA driver已改為共用coordinator callbacks，synthetic peer原文移入唯一套件實作且逐byte相同；新QA多TB9 CRC／3 frame／3onload通過，無native rebuild／共用DSP修改
+- HTTPS正式getUserMedia／capture／upload UI以Chrome fake_device_0完成6 CRC／6 frame／6onloads；CA／SAN／served leaf／Host LAN address／角色／Origin／Host／TLS共11 checks通過，無trust安裝／實體手機驗收
+- 空END 0 encoder／decoder jobs與0 CRC evaluation，無REPLAY_MANIFEST；startup pause→PAUSED resume-check→fresh root/session resume→READY stop通過
+- 共用coordinator指定故障保留EXPECTED FAILED；0 data jobs、native first_error／cleanup_error空、RX disabled與所有child matching terminal；不是CRC失敗
+- onload獨立1024筆ledger避免一般256-event ring擠出，每個HTTP request綁自身accepted event；retention與強制並發交錯回歸通過。合法大JPEG在JOB staging前整張budget拒絕
+- 最新148/148 Host/network通過；registry152 rows均terminal，另核對4個supervisor／18個child witnesses與6組執行source archives；80個shared hashes與6歷史descriptors不變，新RF／部署／板卡命令各0
+- 共用RuntimeCoordinator／HTTPS／CLI／pause-resume本機恢復commit 4d981248bd115728683481ab654c33580ac8c192 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 保存基線與兩個新HTTPS run的stage profile，按ordinal／同clock配對；舊DMRS缺測標METHOD_NOT_COVERED，完整來源warm-cache離線profile不冒充原production timing
+- 新增有界stage wall／thread CPU及context-local file／directory fsync計時；原SHA核對、atomic rename及全部durable writes保留，fsync錯誤仍傳遞且舊檔不被取代
+- encoder seal／collect_finish拆開，保留serial finish；新HTTPS末筆ordinal5在END之後提交／驗證且早於encoder實際terminal，drain期間繼續decoder及credits
+- 新HTTPS6 CRC／6 frame／6onload、11角色／CA／SAN／TLS checks；多TB另9 CRC／3 frame／3onload；Chrome仍為假鏡頭，無physical camera／remote phone驗收
+- 實際CLI stop發生於encoder sealed／still-running／not-complete，1 grid CRC成功保留且四child matching terminal；新正常空END為0 jobs／0 CRC evaluation／priming1、無REPLAY_MANIFEST
+- 觀測203次atomic writes共28.547818660s，其中file fsync19.095872665s及directory fsync9.327651194s；狀態snapshot改每5秒、phase／source／IPC／ACK／credit仍立即durable，不宣稱穩態增益
+- 最新157/157 Host/network通過；registry171 rows均terminal、另核對3 supervisor／19 child matching witnesses與5 source archives；80 shared hashes／6歷史descriptors不變，新RF／部署／板卡命令各0
+- Host timing／非阻塞encoder drain本機恢復commit 765d564df3dc7ecaff9eeb793ebafb98c47c94fb 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 有界PayloadWriter已接Camera JPEG／TB、encoder staged TB／JOB及decoder raw／archive／manifest；每檔fsync後不可覆寫link，合併同目錄sync，新建目錄由leaf到results anchor同步，原FRAME／ADMIT／JOB在barrier後發布
+- 每批最多256檔／8MiB／4 workers，目錄cache2048且核對device／inode；iterator／目錄預算、重複／symlink／越界／已存在輸出在寫入前拒絕，batch錯誤後保留root且拒絕繼續
+- 稽核發現canonical MATLAB fclose／movefile未明確fsync；Host在encoder／decoder產品SHA核對後、ACK前補sync_existing，正常WORKER_EXIT亦先同步再final receipt；未改canonical DSP／native binary
+- 四個真實Host child在file fsync／payload publish／directory fsync／test marker後exit，matching terminal與前三者STAGED_UNADMITTED_NO_REPLAY通過；非拔電或完整power-loss驗證
+- 新HTTPS正式假鏡頭6 CRC／6 JPEG／6onload、11安全／TLS checks；多TB另9 CRC／3 JPEG／3onload，實際drain期間CLI stop為1已驗證CRC且正常空END為0 CRC evaluation／priming1
+- 新Saved RF Host decoder兩jobs CRC PASS／1 JPEG／1 historical acquisition，未重跑acquisition或RF claim；獨立保存worker／persistence adapters來源綁定
+- 新有限Host window為7725 JPEG bytes／6frames／27.158116245s，含首張暖機、不含process startup；另五組saved-byte writes中位serial348.961026ms／batch317.398101ms，不宣稱穩態改善
+- 170/170 Host/network通過；registry191 rows均terminal、2 supervisor／20 child matching witnesses、4 runtime source archives及fault／Saved來源綁定核對；80 shared hashes／6歷史descriptors未變，新RF／部署／板卡命令各0
+- Bounded durable payload／IPC本機恢復commit 64e74735f0304acb05c947c203ddeb021742d1a7 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 新增RollingDecoderSession：不預列expected_jobs／max_jobs，同一MATLAB process動態接REQUEST、使用global ordinal與2..4 owned slots；生成overlay的canonical DSP本文逐byte相同，重用共用FiniteDecoderSession CRC／CFR／TB／JPEG及產品barrier
+- REQUEST／COMMIT／ACK／CONSUMED綁config與各自SHA，worker明示釋放後才重用generation；只退休本run有OWNER且inventory未變的hot slot，陌生artifact停止保留，不刪歷史來源
+- Rolling component摘要64筆／事件64筆／entries依slots／stdout tail64KiB，保留累積CRC／ACK／CONSUMED與chain heads；retired產品明示UNAVAILABLE，不按同名路徑重放；source preflight期間stop不晚啟動
+- 真實MATLAB單process72 submitted／72 CRC／72 ACK／72 CONSUMED，一次decoder初始化；兩slot退休70、摘要64／evicted8。仍同一歷史acquisition，FrameAssembler為1JPEG／71stale，不是72新acquisitions或RF連續串流
+- 另四-slot window單process16 jobs／16 CRC／退休12；READY實際CLI stop為0submitted，pending stop為2submitted／1verified／1unconsumed；正常空END 0CRC／0frame，陌生檔expected FAILED且payload保留
+- 共享驗證hooks原finite Saved RF入口新回歸2jobs CRC PASS／1historical acquisition／1JPEG；新rolling receipt獨立schema，舊finite replay reader拒絕冒用，尚未接入native／Camera coordinator
+- Reference P3 source audit保存四4-bit counters與32-bit snapshot欄位、構造wrap／reset零word alias；明列非runtime status／非BOOT身份，原guard、native12／14限制、RTL均未放寬
+- 184/184 Host/network通過；199 registry rows均terminal，8個matching child witnesses、7組完整執行source archives與8個retained products的CRC／CFR／TB再核對；80 shared hashes／6歷史descriptors未變，新RF／部署／板卡命令各0
+- Rolling decoder／counter source契約本機恢復commit 5f84eaa85f0ce2483f01e3bc540581890923e4c1 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- RollingDecoderSession已接RuntimeCoordinator的新Camera／synthetic UDP，start-runtime預設rolling／明確finite fallback；每筆重新核對session／transaction／grid／raw／frame／chunk，native12 TB不變
+- Runtime每筆最多512KiB／全批最多6MiB compact proof：raw／TB／DMRS／JPEG與原始IPC副本；credit綁封存實際ACK、REQUEST／COMMIT chain及CONSUMED核對後才退休，channel MAT只保留hot slot
+- 新多TB同process9 CRC／9 ACK／9 CONSUMED、退休7、3 JPEG／3 actual onload；正式HTTPS getUserMedia假鏡頭另6 CRC／6 JPEG／6onload、退休4與11個本機TLS／存取checks
+- Running encoder／native時實際CLI stop為2submitted／1verified CRC／1unconsumed；MATLAB原始return1／STOP_FAILED／AbortRequested保留。正常空END 0jobs／0CRC evaluation／priming1，無replay；另一sealed-stop與running-stop證據分開
+- 明確finite mode新多TB回歸9 CRC／3 JPEG／3onload；retirement-aware stage profile與Host metrics通過，新HTTPS window7575 JPEG bytes／6frames／36.826598741s，不宣稱穩態或公平跨run增益
+- 199/199 Host／network通過；222registry rows均terminal，25matching process witnesses、6組執行source archives、80shared hashes與6歷史descriptors核對；執行版本差異明列，新RF／部署／板卡命令各0
+- Rolling新Runtime Camera／retention-aware display本機恢復commit fbefbcd45de829f3060bb91ab3ce4db4dfe8eea1 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- Reference P3的clock／reset／4-bit counter來源稽核完成；新observer只在子專案，生成overlay僅加event taps、原sequential邏輯逐byte保留；工作樹reference／guard／native binary不改
+- 新增ISQ1 32-word TX snapshot：64-bit sequences／independent soft-reset epoch／instance nonce／request cookie／fabric cycles／last fault epoch；XPM request/response full handshake、bank凍結至matching release，錯cookie／busy／fault皆停止
+- 現版XSim18情境／31個匯出banks與20個P3 monitor handshake frames跨4-bit wrap；held bank、valid hole、reset在途舊epoch／fault history、停鐘／錯release、constructed32-bit carry／64-bit飽和通過；沒有I/Q datapath或RF
+- CLI stop三個版本分開：001只證明live PID startup；002與現版003在第一個完整monitor frame匯出且PID live後stop，matching terminal／無整批PASS；未執行frames不計失敗，沒有CRC或RF claim
+- 工具launcher／unwrapped binary與3個生成simulation kernels執行前後SHA核對；每筆compile input pin、6組source archives與版本差異保存；動態libraries未完整封存，未宣稱CDC／routed timing／RX metadata資格
+- 219/219 Host／network通過；264 registry rows均terminal、42 matching witnesses、187 source hashes、80 shared hashes與6歷史descriptors核對，原native12TB／25ms及binary不變，新RF／部署／板卡命令各0
+- ISQ1 sequence／epoch隔離候選本機恢復commit 99c39af7798366e038b1f94bfb8991c01a01e8e7 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 隔離C++ ISQ1 codec／Reader／Guard／Session完成；無MMIO地址／board library，baseline／armed只驗證；單thread owner、禁止copy與callback重入，原native live binary／12TB／25ms gates不改
+- 同一25ms absolute deadline涵蓋一次request／逐word單讀／matching release ack；raw word mask與落地不明flags保留，512 status／256attempts有界、first error不洗掉，invalid／partial bank不release／不重試、失敗後不發新I/O
+- 完成需durable callback成功後才commit；已知fault優先，persist失敗不增加completed，secondary persist失敗不取代first read error；receive timeout仍檢查output-complete，receive／port callback重入後不能繼續I/O
+- RTL cookie在TX soft reset後保留；C++接受明確last_request_cookie起點，跨32bit及MAX耗盡拒絕測試通過。不從Host時間猜起點、不恢復舊TX prefix、不自動reset／rearm；實際frontend起點證據尚未合格
+- 現版74/74 C++ compiled cases（嚴格warnings／UBSan）、31保存XSim banks與Python欄位核對；真實file／directory fsync保存23 candidates，23requests／22releases／20committed monitor snapshots；最後valid-hole fault不算完成，沒有重跑XSim／RF
+- 三個實際CLI stop均為live C++ standby、matching terminal與STOPPED_BY_REQUEST；word15中途stop是deterministic callback case、mask0xFFFF且不release，兩者不合併為實板停止資格
+- 231/231 Host／network通過；278registry rows均terminal、14matching child witnesses、7source archives、191source hashes、80shared hashes與6歷史descriptors核對；版本差異保存，新RF／部署／板卡命令各0
+- C++ ISQ1 reader／guard與cookie起點本機恢復commit 73c9f03ac887c16215afd6f61979fab1da3ee1e4 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- 新增symbolic AXI4-Lite frontend：AW／W獨立接收、B／R stall、full／zero／partial WSTRB語義、sticky faults；固定offsets但無實板base address／RF控制命令
+- 新增instance XPM full handshake：RF reset低時綁定非零nonce，確認core實際bound後ACK；frozen INFO攜帶retained last-cookie／nonce／generation／bus epoch，dirty staging與orphan不收養，AXI再次reset留下qualification fault
+- RTL現版14情境／6個exports通過：TX reset保留old bank／cookie、跨32bit cookie、RF停鐘續同cookie、binding／staging／SLVERR與同edge fault OR；event stimulus沒有I/Q或RF
+- C++ symbolic register adapter現版51/51 compiled cases／UBSan；scalar與transport batch逐字核對RTL16-word context及3個banks，既有Reader接續fresh baseline／armed／一個model completion，不當新RF frame
+- context逐word失敗、staging／release三段失敗、missing ACK／frozen clock、full fault優先late、partial backend mask、reentry與generation replay拒絕；新request staging前清舊trace，Reader與backend masks分開
+- 版本保留：RTL001 13／5與002 14／6、CPP001 warning-as-error compile FAILED rc1／無binary、CPP002 40／003 48／004 51 cases；sandbox039十一個socket PermissionError與040／041各239 PASS分開，未覆寫失敗
+- 現版239/239 Host／localhost network PASS；291 registry rows均terminal、13matching witnesses、6 source archives、201 source hashes、80shared hashes與6歷史descriptors核對；原Reader／core／snapshot port／P3／guard／native binary／12TB／25ms未變，新RF／部署／板卡命令各0
+- Symbolic ISQ1 frontend／instance CDC／C++ adapter本機恢復commit 6a960a66c17bf1320c78f2a1f493e836e9265659 已保存，無push；commit後checkpoint／source／HEAD已刷新
+- RX source audit保存14份實際sources／完整副本／line anchors；datagram index為Host receive order，length／source檢查無法辨識equal-size swap／duplicate；packetizer timestamp process與SEND_TIME branch被註解，當前部署身份仍UNKNOWN
+- 新增獨立RXM1 128-byte LE header／pure Host codec：nonce／RX epoch／grid seq／packet index、exact97440-byte grid／12 packets；tick／sync-CFO-CPE-NCO validity與unknown欄位分開，producer assertions不授予RF／phase資格
+- 新增single-actor bounded assembler：最多4 grids／389760 retained payload bytes、ordered delivery、partial／整grid未觀察／duplicate／retired-unverified分開；explicitexpire／close、first error／partial snapshot、跨32-bit與MAX64耗盡拒絕，不改舊wire或native gate
+- Archive-source worker27/27 unit cases通過；1000個synthetic grids／12000datagrams反序重組，retained payload峰值389760 bytes、結束0；不是process RSS／RF throughput或新acquisition；新增constructed counter耗盡時整批退休precheck，舊26-case版本保留
+- 保存歷史_004 raw＋Host構造RXM1 headers的12包換序重組，97440 bytes／SHA完全相同、tick與phase保持UNKNOWN，new acquisition／CRC evaluation各0；等長swap／duplicate raw形狀皆完整但SHA不同，未注入RF或指認歷史故障
+- 272/272完整Host／localhost network PASS；RXM1_FINAL_AUDIT_002核對14sources、201 prior source hashes未變、206目前source hashes、293registry rows均terminal、1matching QA witness／1source archive、80shared hashes與6歷史descriptors；原P3／guard／native binary不改，新RF／部署／板卡命令各0；前版audit001／271回歸保留
+- RX source audit／RXM1 pure Host候選本機恢復commit dbdb85af055ee04bea288b07bdc9927566c0d87e 已保存，無push；post-commit checkpoint／HEAD／source已刷新
+- 新增single-clock RXM1 isolated producer：以外部accepted-token／SOF／whole-grid LAST旁路擷取，兩個97440-byte banks、完整capture後才輸出、同步RAM／預取與AXIS elastic output；不驅動原上游ready，不接現有RX／UDP stack
+- RF-clock取樣的RX epoch／SOF sequence與nonce保留，凍結同一grid context；quiet reset後舊banks維持原epoch，capture中reset／source fault／loss／wrong LAST／partial keep／overflow留sticky fault與aborted／rejected identity；completed prefix與之後fatal分開
+- 現版rxm1_rtl_004完成24個SV情境、19 fresh instances、獨立input scoreboard及全output stall checker；13grids／156實際RTL packets經Host codec與反序assembler核對，全部payload與輸入events逐byte相同
+- 13份RTL輸出中12份synthetic，1份保存歷史RF raw；原97440-byte SHA保持、new acquisition／CRC evaluation各0。32-bit carry／64-bit耗盡為constructed seeds；full tick／phase欄位只有TB assertion，不授予實體資格
+- 首版rxm1_synth_001 Vivado rc0且有DCP、但RAMB0改LUTRAM，verification FAILED原位保留；獨立同步埠版rxm1_synth_002 resource PASS：43RAMB36E2／1646LUT／2230registers；clock unconstrained，無PNR／timing PASS
+- rxm1_rtl_stop_001真正CLI stop於完整首grid／12包匯出且XSim PID still-live後的simulation standby，matching terminal與STOPPED_BY_REQUEST；不是RF或mid-capture停止，未執行情境不算CRC FAIL／完整PASS
+- RTL001／002／003／004執行source／kernel／版本差異與兩份OOC結果保存；工具launcher／binary、compile inputs、simulation kernel前後SHA與PID terminal核對，沒有追溯升級舊版本
+- 280/280完整Host／localhost network PASS；310 registry rows均terminal、17matching child witnesses、5執行archives、211目前sources與206 prior hashes不變；80shared hashes／6歷史descriptors／P3／guard／native binary保持，新RF／部署／板卡命令各0
+- RXM1 isolated RTL producer／同步RAM／Host一致性本機恢復commit bc69ba8f59394425867ae849745bc2e7cae0aee0 已保存，無push；post-commit checkpoint／HEAD／source已刷新
+- RX72 reference97份SHA pins／81 VHDL full FFT＋原wrapper／AXI-Lite隔離模擬；SC1..870／symbol1..14、whole-grid LAST、雙real marker LSB與canonical I0,I1,Q0,Q1逐byte核對，原sources／XCI未變
+- 被動paired-grid tap不驅動原ready；same-edge source fault先abort末筆。Vendor FIFO models為32-bit／256及2048深度／FWFT，16 fault＋9 reference scenarios通過；8 sparse phases×3連續grids／288實際RTL包，無intergrid reset
+- 同一Host owner將每相位3grids／36包全部反序重組，按sequence1..3輸出且window≤4；共24 raw及canonical讀取通過。刺激全synthetic，沒有新acquisition或CRC evaluation
+- 舊behavioral與vendor model各自完整PASS；相同ordered input368640 beats，24／24 grids內容不同，總2,258,446 bytes差異但first export cycles相同，只屬模擬model比較
+- RX72完整289／289 Host／localhost network PASS；312目前sources、210 prior hashes保持／checkpoint.py明示依賴追蹤修改、97reference pins、4archives、15matching tool witnesses與325terminal registry rows核對。80shared／6歷史descriptors／P3／guard／native維持
+- 首次IP生成14檔／6,219,820 bytes偏移到legacy .tmp/...gen，preimage UNKNOWN且不猜還原；完整post hashes保留。002改import_ip與實際generation root guard，最終audit以PASS_WITH_RECORDED_GENERATED_PATH_DEVIATION記錄例外；新RF／部署／板卡命令各0
+- RX72 reference fullFFT／vendor FIFO邊界本機恢復commit a82c8aadcc654d90b5022da8ac31a6548e2176d4 已保存，沒有push；postcommit checkpoint／source／HEAD刷新，繼續獨立transport／RX status整合，整體goal仍ACTIVE
+- Transport source audit pin20份UDP／frame FIFO／legacy fragmenter／SDK sources；保存唯讀Host MTU snapshot。cached register slice REG_CONFIG1與XCI REG_CONFIG0不符，分開記錄，不當作部署身份。
+- 新rxm1_datagram_cdc保留data／keep／LAST／bad-frame跨域，完整packet前不輸出，fatal不autoheal，兩方向停鐘短reset pulse亦留取消事件；現版10fault＋2legacy negative＋4clock cases共16通過
+- 三份保存的reference RTL grids／36個datagrams各通過4個clock-stall cases；144個Ethernet frames的IPv4／UDP長度與checksum、原RXM1 bytes逐份一致，Host每case反序三grid重組通過。12份輸出只重用3份synthetic reference grids，新acquisition／CRC各0
+- CDC OOC resource mapping為4RAMB36E2＋1RAMB18E2（4.5tiles）／176LUT／286registers／0latch，兩個reset事件均INIT0 FDPE並接PRE；只屬unconstrained resource synthesis，沒有timing／完整CDC資格
+- UBSan編譯原udp_socket實測4個literal-loopback traffic cases：8320送出重切8192＋128；default接收truncated；MSS8320單grid98976 bytes完整；兩grid一次收在7456短尾失敗／prefix91520，後續desynchronized且0新consumed；SDK／native binary不改
+- 完整300／300 Host／localhost regression PASS；336目前sources、311 prior hashes保持／checkpoint依賴追蹤修改、20transport source pins、5archives、17matching witnesses及342terminal registry rows核對。80shared／6歷史descriptors／P3／guard／native保持，新RF／部署／板卡命令各0
+- RXM1 frame CDC／UDP compatibility本機恢復commit 6d2cd7b1a2f2cc718b27d0819b16e808b9c72e78 已保存，無push；postcommit checkpoint／HEAD／source刷新，整體goal持續ACTIVE
+- RXS1 capture fence／三clock frozen status port接未改producer與frame CDC；PREPARE保留nonce／epoch／next sequence，START核對one-use ticket，STOP完成在途grid並排空。Active local samples與fenced quiet狀態分開，無實體register address猜測
+- RXS1_003真實XPM模型17fault/control＋5正常情境共22 PASS，4 selected grids／48 datagrams／48720 accepted words，3份distinct保存reference raw；E1 first1／first3 resume及quiet reset後E2 first1 banks核對，無新FFT／acquisition／CRC evaluation
+- 停RF clock時排隊START再out-of-band cancel，復鐘後ever_running=0／accepted tokens0；短reset pulse停鐘亦保留fatal。001 fixture STOP timeout FAILED與002前版21PASS原位保留，不重寫成PASS
+- 現版RXS1 combined OOC 47RAMB36E2＋1RAMB18E2（47.5tiles）／2635LUT／10894registers／3 INIT0 FDPE；只屬unconstrained resource mapping，沒有place/route、完整CDC或timing資格
+- Host rxs1 binding核對實際banks與明確command_fault；bounded single-actor UDP owner只接收、保留partial／first error／durable ACK prefix，4-grid assembler＋8-event queue，retained payload bound1169280 bytes，非RSS資格
+- Socket004綁RXS1_003 actual banks與producer/CDC packets，9個真實127.0.0.1 cases PASS、4份完整raw SHA核對；missing片與unobserved tail分開。65包probe實收3／SO_RXQ_OVFL62，只證明該Host queue drop，未改NIC或觸碰RF
+- UDP reference binding V2將compiled_reference_files更名reference_compile_order；實際SDK CPP/header compile inputs始終由runner receipt記錄，舊receipts保持，未追溯提升資格
+- 現版328／328 Host／localhost regression PASS；final audit核對349目前sources／335 prior hashes保持／7 source archives／20 matching tool witnesses／362 terminal registry rows／0 owned。80 shared／6歷史／P3／guard／native保持，14 inherited generated post hashes／UNKNOWN preimages保留，無新RF／部署／板卡／NIC變更
+- RXS1 fenced bootstrap／bounded datagram owner本機commit 879fc07905551bc92961ad2ac4dcec22d67021e3 已保存，25檔白名單、不含results／vendor outputs／其他既有修改，無push；postcommit checkpoint／HEAD／sources刷新，完整ISAC goal持續ACTIVE
+- RXR1 symbolic AXI4-Lite frontend接未改RXS1 session；獨立AW/W、B/R backpressure、完整cookie/nonce/ticket staging、frozen INFO/RXS1 banks、matching release與out-of-band cancel，10個protocol-only SV情境通過。Warm reset停鐘短pulse留fatal，無實板base／RF reset或bind register
+- RegisterOwner單actorcallback含共同absolute deadline、1024 I/O budget與512/poll cap，intent／frozen bank prefix+mask／terminal經durable sink；先保存再release。Fault／late／reentry／sink失敗後只嘗試一次cancel，B成功仍標RF_STOP_UNKNOWN，不autoheal或收養orphan
+- SessionController接PREPARE→預開UDP→START→actual binding→Receiver，durable event保存後ACK。STOP／Host drain分開；failure sink保存pending／partial／rejected bytes／wire log／last status與cancel。修正resume失敗cleanup需關新socket，original first error不被failure sink覆蓋
+- RXR1_005 Host實際drives AXI BFM＋真實XPM／原producer/CDC，兩normal windows first1→first3，共36540 accepted words／36包／3完整raw逐byte匹配三份保存synthetic reference；無重跑FFT／acquisition／CRC。新owner讀lastcookie6後PREPARE first4，再stopped-clock START timeout/cancel，復鐘後ever_after_mark0／新增admission0
+- Transient模擬IPC採atomic rename，真正durable intent／bank／event／terminal有fsync；有界12-packet relay只送actual RTL bytes至127.0.0.1，不保留RTL spacing、不授予實體或production25ms資格。001～004失敗與005現版PASS各存原root
+- RXR1 OOC resource為47.5BRAM tiles／4152LUT／11666registers／4 INIT0 FDPE；假設clock下報告3個Critical CDC及2260 bundled warnings，source sites及未waive action另存CDC_REVIEW_001。Synthesis timing不當作routed／physical資格
+- 24項新Host檢查（21模型＋3actual artifact）與完整352／352 Host/localhost tests PASS。Final audit358目前sources／349 prior hashes全數保持／5 execution archives／28 matching tool witnesses／390 terminal registry rows／0 owned；80shared／6歷史／P3／guard／native及14 generated post hashes保持，原preimages UNKNOWN，新RF／部署／板卡／NIC變更各0
+- RXR1 actual Host/AXI／durable controller本機commit c0c19a752413dcc1d82ef797f8331427b957237c 已保存，18檔白名單不含results／vendor outputs／其他既有修改，無push；postcommit HEAD／source／checkpoint刷新，3個CDC Critical未解，完整ISAC goal維持ACTIVE
+- 隔離rxm1_datagram_cdc與rxs1_status_port將fault OR/reduction改為source-domain registered sticky levels，普通fault與vector同edge更新；雙向export另保留runtime reset async preset，原reset-cause ledger與direct control cancel順序保持。共享FIFO／producer／SDK／P3／native不改
+- fault_level_cdc_005六情境PASS：普通bad frame、constructed counter exhaustion、兩方向停鐘短reset、receiving clock停止/恢復、UDP fault source停鐘；五個transport cases均3個目的edges留下peer fault。Physical pulse width／metastability未qualified；001～004失敗與raw X診斷保留
+- 當前rxm1_transport_005原16情境／144個Ethernet frames／原bytes與UDP/IP checksum PASS；RXS1_004當前22情境、4 selected grids／48包／48720 accepted words與三張bindings PASS，quiet epoch/reset與queued START cancel不變；新FFT／RF acquisition及CRC各0
+- RXR1_control_006重新以actual Host→AXI→RXS1→producer/CDC→localhost接收3份保存reference raw／36包，兩window first1→3及durable bank/event barriers通過；stopped-clock START timeout/cancel後復鐘仍0新增admission，B response不當RF_STOP_CONFIRMED
+- rxr1_synth_002未套新instance rules即CDC-10由3降0；source levels實際由FF驅動同步器。新OOC共6 INIT0 FDPE／4200LUT／11669registers／47.5BRAM tiles，沒有physical或routed資格
+- rxr1_synth_003套限定instance Tcl，核對33 FIFO receiving FF、14條single-bit source→first-stage exception及5組max-delay+bus-skew；無global clock-group cut，實際timing paths正requirement均核對，data bundles未標成async FF。Return pointer為Gray，frame commit pointer是held bundled data，保留CDC-6×1／CDC-15×2260未waive
+- 完整359／359 Host/localhost regression PASS；050唯一historical OOC source-pin comparison ERROR原位保留，歷史source由sealed archive核對。Final audit核對362 sources／352 prior hashes保持／6明確改動／8 full execution archives／35 matching tool witnesses／425 terminal registry rows／owned0；80 shared／6歷史／P3／guard／native與14 generated post hashes保持，原preimages UNKNOWN，新RF／部署／板卡／NIC變更各0
+- Registered CDC／instance rules本機commit cd2dddaf8776d6e3c8a7363d8c0ae964e9579dac 已保存，21檔白名單不含results／DCP／shared或其他既有修改，無push；postcommit HEAD／sources／checkpoint刷新，component Critical0但physical CDC／routed timing未qualified，完整ISAC goal持續ACTIVE
+- 完整pinned FFT/vendor FIFO→tap→RXR1/RXS1→producer/CDC→共用UDP/IP/Ethernet同路徑：normal003 config＋8windows PASS，24source選23grids、276frames、8個final-LAST STOP-blocked witnesses；同次tap/CDC/Host bytes一致，實際localhost8owners接收23raw並先durable保存再ACK
+- Full path fault001三情境PASS：profile改變於1000words中止且不export、兩UDP edges間0.3ns reset保留fatal及後續START零admission、constructed MAX64飽和不wrap。新增udp_path_faults／word27 upper16，原Host fault拒絕契約不變；無RF／IP generation／部署／板卡／NIC操作
+- Current接口回歸RXS1_005為22cases／4grids48包PASS；RXR1_008實際Host-XSim FIFO bridge為10frontendcases／3raw36包PASS、queued START與cancel復鐘零admission；_007失敗原位保留，沒有放寬native12TB／25ms
+- 369／369完整Host／localhost regression PASS；FULL_RX_PATH_FINAL_AUDIT_001核對373sources、353prior unchanged／9明示變更、7archives／30matching tool witnesses與455registry terminal。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native與先前14generated post hashes保持；physical unqualified、整體goal ACTIVE
+- Full reference RX→final Ethernet fence／same-run23raw本機恢復commit c1b2a333a843e2877a74da43c4970bd49f83995c 已保存，29檔whitelist、沒有push；commit後checkpoint／source／HEAD刷新，整體goal仍ACTIVE
+- 三個full／fault／RXR1入口改由supervisor在source archive前登記owned worker；worker不自證terminal，wait witness與durable RUNNER_RECEIPT缺一仍pending／UNKNOWN。Current004八個真實Host lifecycle情境PASS，來源、並發admission拒絕、前置pause／SIGTERM、worker＋tool cleanup與failure／abrupt outcome分開
+- Pause intent持續阻止fresh Host admission，stop-finalizing也拒絕新admission；明確helix-isac resume要求consistent／owned0／cleanup，只恢復Host authority不啟動service或RF。CLI status顯示新runner而不由historical CURRENT STOPPED蓋過，foreign PID namespace pause等待origin wait／completion實際PASS，controlled pause測試結束後explicit Host resume
+- 實際checkpoint metadata255→252 lost-update已保存前後generation及3筆原收據；save_current取消flock前metadata read，checkpoint.save鎖內保留None欄位。確定性兩writer回歸及confirmed-live worker期間加入256筆索引，之後worker／supervisor／CLI refresh均保留metadata，原資料未刪
+- 389／389完整Host／localhost regression PASS；RUNNER_LIFECYCLE_FINAL_AUDIT_001核對378sources、364prior unchanged／9明示變更／5新增、38新owned wait witnesses與493registry terminal。80shared hashes／6歷史descriptors／3既有dirty／P3／guard／native／14generated post hashes保持；新RF／部署／板卡／NIC／IP generation各0，goal ACTIVE
+- Owned preflight／persistent Host pause-resume／atomic metadata本機恢復commit 4293fe6f4f9dce2f87c7dbe86b61aa5c6df4a2e0 已保存，24檔whitelist、沒有push；commit後checkpoint／source／HEAD刷新，goal仍ACTIVE
+- synth-rxr1-control與新synth-full-rx-path已接owned-worker／persistent pause gate。實際Vivado source-read standby時確認PID live，CLI stop於before_synthesis正常exit0且無DCP，未做的synthesis不算CRC／resource失敗；預設component004保留6個INIT0 async-event FF與原1024／1024 counts
+- Full004完整pinned81 VHDL FFT／copied guarded FIFO synthesis targets／tap／RXR1-RXS1／producer-CDC／shared Ethernet已映射無黑盒：13225LUT／28890FF／59RAMB36＋12RAMB18（65tiles）／36DSP、8INIT0 events。Project單一XPM_CDC library移除003的8個duplicate-definition warnings，vendor bytes一致，原XCI／shared RTL不改
+- 同004 DCP的review003不重synth／不生IP，reset broad exceptions後35ASYNC_REG／15single-bit／5有效timed buses，RF source621／UDP1002對dest1024；48125筆cell-type-INIT sorted/tokenized SHA前後相同。CDC Critical0保留Gray／clock-enable warnings與physical限制；reference100MHz control／candidate RF config AXI差異已釘source anchors
+- 400／400完整Host／localhost PASS，FULL_RX_SYNTH_FINAL_AUDIT_001核對381sources、374prior unchanged／4明示變更／3新增、9jobs／17matching wait witnesses與510terminal registry rows，owned0。80shared／6歷史／3既有dirty／P3／guard／native／14legacy generated post hashes保持，原FFT simulation及RF claims不重跑；新CRC／RF／部署／板卡／NIC各0，goal ACTIVE
+- Full FFT→RXS1→Ethernet OOC／same-DCP scoped review本機恢復commit a02fba9b30291f333288a93ca8a23b383f6ce094 已保存，16檔whitelist、沒有push；commit後checkpoint／source／HEAD刷新，goal仍ACTIVE
+- FCG1隔離配置完成：實際Xilinx AXI Clock Converter／RF transaction guard／原R1-R2讀回及SEAL／3-edge data reset release接入full RX；原VHDL不改，source fault直達RXS1，未賦予physical base map。
+- Actual XSim14 guard＋4 full-path cases通過；2 healthy grids／24 frames／同次tap SHA核對、quiet reset與final-LAST STOP，第三reservation epoch2／seq2在1018words後abort無新封包。Fault current epoch3與未匯出aborted-epoch register明確分開。
+- 另2個zero-ADC-input full-path cases通過：locked write／0.3ns config RF reset後START回FATAL、RUNNING0、完成數0；START_ACK不是healthy binding。原兩個analyzer錯誤保留FAILED，兩份saved analysis PASS且0新simulation，完成的XSim不重跑。
+- 408/408 Host／localhost PASS（057的3個歷史source identity errors保留，058現版PASS）；392sources／530terminal registry／20matching waits／owned0，80shared／6歷史／3既有dirty／P3／guard／native與14inherited generated hashes不變；新RF／部署／板卡／NIC各0。
+- FCG1配置／sealed full RX本機恢復commit af364c65efcf89b57bfc13c1d6349d569850c12f 已保存，無push；post-commit checkpoint／source／HEAD已刷新。
+- 目前configured RX OOC001完成actual vendor AXI converter／guard／reset adapter＋81VHDL FFT／RXR1-RXS1／Ethernet無黑盒mapping：13430LUT／29326FF／65BRAMtiles／36DSP，10INIT0 FDPE與45guard output INIT0核對；8項declaration warnings保留，RTL未改。
+- 同DCP review003完成26條first-stage exceptions／10timed buses／71scoped receiving FF；1942actual source FF→1956timed destinations（14RF aliases以Q/D net identity核對）＋418GND/VCC driver，2374destinations完整覆蓋。RFbundle622／1024，48903 cell-type-INIT rows前後SHA相同。
+- Review001 cardinality假設FAILED保留224筆witness；002 all_fanin常數起點缺測FAILED保留860筆；003改leaf net driver完整PASS。只做一次synthesis、三次同DCP review，未重跑完成的20-case FCG1 XSim／CRC／RF。Critical0保留CDC-6×1／CDC-15×12；WNS+0.324／WHS+0.033仍是model估計。
+- 418/418 Host／localhost PASS；395sources／538terminal registry／8matching waits／owned0；80shared／6歷史／3既有dirty／P3／guard／native與14inherited generated post hashes不變，新RF／部署／板卡／NIC各0；完整SISO ISAC目標仍ACTIVE。
+- Configured RX OOC／scoped CDC本機恢復commit 9ff842cb434003386532260909b5b80696fde523 已保存，無push；post-commit checkpoint／source／HEAD已刷新。
+- Reference platform audit完成20份pinned source／31條address declarations與精確clock/reset/ADC→FFT/legacy wr_en-rx_init/SDK spans；FFTGIOready只宣告、ADC使用clk_out2而legacybuffer使用DACclock。Reference Tcl／project未執行，RXR1/ISQ1新window未分配，不作deployed BOOT身份。
+- 歷史P3 lineage另核對actual-final-synthesis11項／historical-input8項與routed DCP550d367c58a1dfa2130bb78158cd79014a2c7a4ed597c1c102dc88c69c3e1ed4全部吻合；canonical HELIX.tcl不等於保留P3 TX修補，下一步需從該pinned DCP查actual boundary，不能丟棄TX修補。
+- 原64bit MAC fresh XSim4cases PASS：24保存synthetic FFT Ethernet frames／24888beats之actual ingress與XGMII bytes相同、24Ethernet FCS正確；bad replay1與constructed17000B oversize1皆未上wire，26input／24good／1bad／1overflow／24wire分開。沒有完整FFT重跑或新RF／CB-TB CRC。
+- 實際最後normal ingress LAST52800、XGMII TERM53745，差945model cycles／6.048us；只量MAC replay尾端，未有同次RXR1 STOP。Host實體介面MTU1500、長RXM1需8348且fronthaul未選定，沒有改NIC。frame-owner arbitration／MAC drain與platform overlay仍PROPOSED_NOT_ELABORATED。
+- 427/427 Host／localhost currentPASS；060歷史pin assertion與061舊archive路徑ERROR保留，062執行前後409 source pins相同且matching local wait；checkpoint save/resume AST保持。409sources／542terminal registry／4new owned waits＋3separate localHost waits／owned0，shared80／歷史6／既有dirty3／P3/guard/native／inherited14hashes保持，新RF／部署／板卡／NIC各0。
+- Platform來源／MAC尾端與FCS本機恢復commit 8080358baa60127aec3e91bc6a9427205bf02fdf 已保存，無push；post-commit checkpoint／source／HEAD已刷新。
+- 新增獨立rxm1_mac_boundary／rxr1_mac_path_candidate：whole-frame round robin、stall／valid-hole grant lock、有界owner queue，MAC XGMII TERM才計完成。Fatal同edge優先完成、保留prefix並fence雙來源；舊full RX／FCG1／P3／shared RTL不改。
+- 同次symbolic RXR1 AXI／RXS1／serializer／原MAC main3情境PASS：兩window24 RX frames＋24構造legacy frames，48份actual wire bytes／owner order／FCS一致；同instance接sequence2。First window serializer12但MAC10時STOP未發布，第12RX TERM後才回bank，第二STOP completed24；無新FFT／RF／CB-TB CRC。
+- 實際第25個legacy bad TUSER被原MAC丟棄，兩個completed各保留24、fault0x12與RXR1 FATAL bank通過。Owner peak3/4；default64、unit2格。START lane0及lane4實際有觀察；非ARP protocol或PHY資格。
+- mac_owner001為restricted環境kernel啟動例外，002的main3 PASS但另unit取樣過早使outerFAILED；兩者保留。只修fixture delta取樣點，units001獨立14PASS，沒有重跑已完成main；saved analysis另存48frame/FCS與7banks pins。
+- Pinned P3 DCP唯讀open在LDPC sd_fec@2018.04缺授權rc1受阻，分類BLOCKED_IP_LICENSE_BEFORE_QUERY，未執行boundary query、無TX inventory。Original/copy550d367c…及lineage source/input pins不變；embedded HWH為2026-10-20 metadata，不當作actual routed boundary或P3 TX身份。
+- 437/437 Host／localhost regression063 PASS，pre/post417sources一致；finalaudit核對558registry均STOPPED_WITNESSED、16new owned matching waits、owned0。80shared／6歷史／3既有dirty／P3-guard-native／14inherited posthashes保持，RF／部署／板卡／NIC各0；goal持續ACTIVE。
+- RXR1 MAC owner-drain與P3 query限制本機恢復commit 4c7d86b8949abe725ad797febf8c1fbc5795404b 已保存，無push；20白名單HEAD blobs逐份核對，postcommit checkpoint／source／HEAD刷新；goal維持ACTIVE。
+- MAC owner新增immutable FRAME／WIRE_DEADLINE_CYCLES各1048576 UDP edges，stall/valid-hole/連續non-LAST不延長frame期限，START/data/enqueue不延長head TERM期限。最後允許edge可完成，逾期不autoheal／wrap；fatal保留已知prefix並fence雙來源。非wall-time或64格queue25ms資格，原native25ms/12TB不改。
+- Boundary fatal_level與wrapper final_fault_level於UDP註冊後才過RF兩級sync。新RTL mac_deadline001 main3＋unit25全部PASS，11個新增deadline cases另匯出age/fault/admission/completion；同次24RX＋24legacy frames／48FCS、STOP12/24與bad-drop prefix保持。
+- Timeout-to-bank002 fresh symbolic AXI/RXS1/serializer/owner兩情境PASS，frame/wire逾期分別匯出word27 bit24/25，六banks與STOP FATAL/非QUIET/completed0核對；0RX grids／無原MAC/FFT/FCS，held-idle XGMII不當作物理MAC/停鐘原因。001 fixture wire宣告compile FAILED保留，僅改fixture。
+- mac_owner_synth001 OOC無blackbox：5152LUT／12273FF／51RAMB36+2RAMB18=52tiles／0DSP，原MAC/FFT在top外。六non-net init warnings保留，四64-bit counters／10fault bits／fatal／兩32-bit ages mapped INIT0，new reset FDPE INIT0與launch/sync FDRE INIT0；9 retained INIT0及2vendor INIT1分開。
+- 同DCP review002未resynth：19028 normalized cell/type/INIT不變，15 scoped first-stage cuts／35 scoped receiving FF／5bus／2272 actual source-destination per-bit Q-D net與timing witnesses。RF/UDP status各1024 source，非舊fullFFT裁剪width。Critical0保留CDC6 warning1/CDC15 warning2260；modelWNS+.694/WHS+.047、328in397out缺IOdelay，無physical clock/reset或PNR資格。
+- Review001對UDP6.4ns bundle誤用RF4.069ns budget，method FAILED rc1與1248partial paths保留；002才完整。只做一次新OOC、兩次same-DCP review。舊pre-deadline analyzer來源由同SHA舊seal明確綁定，不拿current helper追補舊身份。
+- 452/452 Host/localhost064 PASS，pre/post421source hashes相同；finalaudit核對576registry均STOPPED_WITNESSED、18new owned waits、owned0。Shared80／歷史6／既有dirty3／P3/guard/native／inherited14 posthashes不變；另唯讀recheck P3 DCP550d367c與11actual-source/8input pins吻合，deployed BOOT UNKNOWN，RF/部署/板卡/NIC各0。
+- MAC progress deadlines／timeout FATAL banks／OOC scoped review本機恢復commit e78ec572de97057d461f234e470ada48e88e926c 已保存，無push；20白名單HEAD blobs逐份核對、postcommit checkpoint／source／HEAD刷新，goal持續ACTIVE。
+- 新增隔離rx72_mac_path_candidate／rx72_configured_mac_candidate，原FCG1／VHDL FFT／tap block2822bytes一致，接RXR1-RXS1／serializer／owner-deadline與原64bit MAC；共享RTL／舊tops／P3 TX修補未改。
+- 同次完整FCG1/FFT/MAC XSim6cases PASS：2 healthy grids／24 RX frames＋25正常legacy共49wire bytes／FCS；raw與同次tap及2份prior synthetic vectors逐byte相同，無新RF或CB/TB CRC。
+- 兩window serializer12/24而MAC10/22時無STOP bank，實際第12/24個RX TERM後才回bank；第三reservation epoch2/sequence2於1018words後abort無partial packet，新trace直接匯出aborted epoch2、current fault epoch3分開。RX-only config fault後legacy仍完成，第26份legacy actual bad drop保留RX24／legacy25 prefix、fault0x12與FATAL bank。
+- 收尾修正舊saved-idle oracle filename publication選擇，原MAC execution entry與current entry分開pin；新compatibility analysis只讀保留2個idle traces，0新simulation，原完成MAC不重跑。Host065 462及最終066 463/463 PASS，源碼前後427pins一致。
+- CONFIGURED_MAC_FINAL_AUDIT_002核對427sources／582registry皆STOPPED_WITNESSED／6matching owned waits、owned0；shared80／歷史6／protected dirty3／P3-guard-native／inherited14 posthashes保持。分階段上板方案已保存，仍需actual P3 boundary與physical build／SDK／PNR；新RF／部署／板卡／NIC0，goal ACTIVE。
+- 完整FCG1／FFT→RXR1→MAC同次離線整合本機恢復commit d39bf92ce7536ea680b29afc19b0e6ef45f6c007 已保存，14檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增rx72_configured_mac_xgmii_candidate，把原TX/RX MAC納入完整FCG1/81VHDL FFT/RXR1/serializer/owner OOC，保留外部legacy whole-Ethernet與RX Ethernet/ready，模型同UDP clock、physical PHY clocks未綁。映射15799LUT/30753FF/67RAMB36+14RAMB18=74tiles/36DSP、blackbox0。
+- Synthesis001在DCP完成後的scalar/vector TUSER pin查詢FAILED，原DCP與rc1保留；同DCP review001保留372partial witnesses，因unused hierarchy TX clock alias check FAILED。Review002改查actual leaf C pins：371net-segment links、891MAC+363owner共1254FF clock均udp_model，未改DUT/重synth。
+- 同DCP scoped review002 PASS：26first-stage/10timed buses/71receiving FF，1949actual source FF、1963timed destinations含14alias、411GND/VCC覆蓋2374destinations；53437cell/type/INIT rows不變。11INIT0 FDPE與312warned output bits保持INIT0，14warnings保留。Critical0仍有CDC6x1/CDC15x12；modelWNS+.041/WHS+.033、415input/666output無IOdelay，physical未合格。
+- 依使用者提示唯讀查root.gen及HELIX/HELIX.gen：9sd_fec_probe XML均宣告sd_fec@2018.04，project.gen186files/35XCI、無DCP/HWH；未取得解除P3開啟阻擋的證據，沒有重試P3/改license/vendor。Reference MAC以phy_rx_clk/phy_tx_clk/logic clk分別接線，actual P3關係UNKNOWN，已存MAC_CLOCK_BOUNDARY_CONTRACT。
+- Host067完整473/473 PASS、pre/post431sources一致；FULL_MAC_SYNTH_FINAL_AUDIT_001核對588registry均STOPPED_WITNESSED/6matching waits/owned0。shared80/歷史6/protected dirty3/P3-guard-native/inherited14posthashes不變；新XSim/CRC/RF/部署/板卡/NIC0，goal ACTIVE。
+- 完整FCG1／FFT／TX-RX MAC OOC與同DCP review本機恢復commit b167ce87726bedca920e7f9007a2c2b8b34b6fca 已保存，14檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 依本次明確授權完成SD-FEC唯讀診斷：沿用成功Vivado2022.2 launcher/settings，lab609/HOME及child-only explicit XILINXD_LICENSE_FILE；feature2027.08/permanent/uncounted、START已生效、Host ID實際吻合。沒有公開完整license/signature/Host ID、改license或其他程序環境。
+- 初次lmutil在FlexNet尚未開始前因缺ELF interpreter失敗，原root保留；以現有GNU loader載入原binary後lmdiag rc0/TS_OK checkout permitted。沒有安裝套件或系統symlink，不能將loader問題分類成缺feature；原失敗context的唯一根因仍UNKNOWN。
+- 只執行一次已授權P3重試，新root p3_boundary_query_002：原/copy DCP550d367c…不變，actual open_checkpoint完成並進入after_read/before_boundary_query，SD-FEC阻擋於目前explicit child context已解除。隨後Tcl把raw name交給property API而FAILED rc1；get_cells count guard通過，不是TX hierarchy不存在的證據，TX_BEFORE只有header。
+- P3 typed handle修正與具體diff已備妥：render後排序、exact cell resolution、net segments及actual MAC FF C-pin export。離線模型重現old error及完整corrected query PASS，不冒充actual P3資格。原一次重試已用完，額外一次同pinned DCP唯讀query已詢問但尚未獲授權；不自動開第三次。
+- Reference udp_stack_64b_top另查到wire clk=phy_tx_clk，修正只按port名字推導TX/logic CDC的方向；actual P3 net identity仍UNKNOWN。mac_native_observer.sv保留條件式WIP，未編譯/模擬/合成/整合，不計新功能或資格，不因草稿取代原已驗證完整MAC。
+- 完整Host068為477/477 PASS，pre/post433source pins一致；SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_001核對430prior unchanged/1明示修改/2新增、10local matching waits/2owned matching waits、590registry均STOPPED_WITNESSED/owned0。shared80/歷史6/protected dirty3/P3-guard-native/inherited14posthashes保持，新synthesis/XSim/CRC/RF/部署/板卡/NIC0；完整ISAC goal ACTIVE。
+- 提交前新測試檔尾端空行清理後，最終Host069再以433sources前後一致完成477/477 PASS；Host068/原audit001/原seal保留。新audit002與seal002核對590terminal registry/owned0、相同protected hashes，沒有新增DCP open/synthesis/XSim/RF/板卡操作。
+- SD-FEC實際checkout／P3唯讀open成功與query修正本機恢復commit 643337d596efed58efee3b57655ae4646a59963b 已保存，11檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增FftConfigOwner，symbolic FCG1 callbacks沿用RXR1 Reply association；intent→fresh schema/status→兩筆exact R1/R2→actual readback/seen bits→durable before-SEAL→SEAL→再次readback/status→durable observation。Default共同25ms、256 I/O/64poll、copy/reentry拒絕，fault/deadline/sink失敗後poison且不發reset/unseal/retry；data release/RF stop外部控制。
+- 新test-fft-config --host-control-only由原owned supervisor/preflight/archive/pause gate執行，與原full/MAC/saved modes互斥；真正Host透過immutable sequence file/AXI BFM驅動原vendor converter/guard/原VHDL slave，無新FFT資料。新worker/fixture/helper隔離，未改共享RTL、FCG1 guard、原BFM、SDK/native或P3。
+- FCG1_host001四Host斷言完成但simulator log有stopped-SEAL AW/W512-cycle Fatal，outer FAILED保留；002只修新fixture的明確failed init及專用AW/W/B長simulation bound，原BFM/production gate不變。002四actual cases PASS：normal/quiet-reset readonly verify/locked fault；internal readback corruption；RF停鐘0.3ns warm reset；stopped SEAL timeout及actual late B不採認。
+- Actual002四case原slave writes各2、reads8/3/6/4，faults16/128/32/0；共90fixture requests，唯一無deadline內reply的case3 SEAL由同sequence保存late B=OKAY。外部復鐘後hardware model sealed/ready1但release_request/data_resetn0，Host保留FAILED、0後續owner I/O；deadline前AXI handshakes未記錄保持NOT_CAPTURED，不稱RF_STOP_CONFIRMED。
+- 18新Host checks（14模型＋4actual artifacts）及完整Host070 495/495 PASS，pre/post438sources一致。Final audit核對432prior unchanged/1明示entry修改/5新增、兩個execution archives/12matching owned waits、602registry均STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，無新DCP open/synthesis/IP generation/CRC/RF/部署/板卡/NIC。
+- FCG1 Host設定／actual AXI四情境本機恢復commit 2383b2ded7f33e9734721f0188698772e67bd9be 已保存，15檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增ConfiguredSessionController重用FCG1/RXR1 owners與原SessionController，durable configuration proof先於selected data release／RX bootstrap，每次START先verify，finish後才quiet reset。Outer default25ms clamp全部normal callbacks；外部abort與source failures共用一次cancel／failure-evidence，另以bounded budget觀察data hold；RF stop保持UNKNOWN。Copy/reentry/後續START拒絕，無physical backend。
+- 新test-fft-config --host-full-mac由actual Host驅動兩個symbolic AXI windows，未呼叫SV boot設定或SV PREPARE/START/STOP。重用81VHDL FFT/vendorFIFO/FCG1 converter/原MAC及舊fixture monitors，新增明示synthetic stimulus／final-LAST gate與closed XGMII exports；只有actual wire FCS/IP/UDP核對後的payload經bounded12-packet localhost relay送Receiver，無tap/raw補資料。
+- configured_host001在data input前因新caller2s超過既有Receiver TIMEOUT_LIMIT而FAILED；caller改回允許1s，原Receiver/gates不變。002有完整FFT部分輸出但30s fixture marker wall deadline發生；old helper重讀自身cleanup marker誤標STOPPED_BY_REQUEST，原receipt保留，另存FAILED_FIXTURE_WALL_DEADLINE_NOT_OPERATOR_STOP更正。現版只在first trigger決定分類，actual Host failing child與live operator-stop兩個probe均PASS。
+- configured_host003及獨立same-run分析PASS：兩normal windows epoch/first(1,1)/(2,1)，Host兩份received raw各97440bytes與同次full FFT tap完全相同；24RX＋2legacy共26actual wire/FCS，9個actual banks及兩個STOP/finalTERM fences核對。Final-LAST held與serializer已完成但MAC未完成負向觀察保存，沒有新CB/TB CRC或RF acquisition。
+- 第三reservation epoch2/sequence2在1045selected partial words後被同值locked-config-write中止；共33165admitted input/25405FFT及selected words，已完成24RX prefix不增加，原MAC fault0。9號STOP full fault bank保存RX_STATUS_FAULT、單次cancel ACK與data_resetnFalse/fault16 observation；RF stop UNKNOWN，後續START零新I/O。
+- 新增18 checks（12control models/2real Host child probes/4actual artifacts），Host071完整513/513 PASS，pre/post442source pins一致。Final audit436prior unchanged/2明示entry-helper改動/4新增、三個execution archives/18matching owned waits、620registry均STOPPED_WITNESSED/owned0；actual003共628requests逐筆綁定，shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，無新DCP open/synthesis/IP generation/RF/部署/板卡/NIC；完整goal ACTIVE。
+- 同次Host FCG1/RXR1/full FFT-MAC兩raw/26FCS/9banks本機恢復commit 2758f68a3fe8ef45c9cea679a70bfa04e6c6241e 已保存，14檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- Canonical Waveform_0.bin已核對為1740x14頻域QPSK490 grid，不是時域waveform。沿用已封存同一TB／假鏡頭JPEG的encoder job，明示ideal NumPy IFFT/CP與gain32768、real LSB trigger masking、NFFT2048／CP176+13x144／15360SSR2 beats；沒有重跑encoder、原TX RTL或新camera acquisition。
+- fft_numeric001實際81原VHDL／vendorFIFO／standalone core與原wrapper並行，passive inner probes未改RTL。core對quantized-input ideal FFT relative RMS0.06131%（門檻0.1%），28616/28672非零差異保留，非bit-exact core proof。wrapper input／FFTshift與bit slice／crop-marker逐值exact；export對canonical grid EVM0.187575%（門檻1%），無gain/phase/alignment fit。
+- ofdm_host001同次Host FCG1/RXR1→ideal時域slot→完整原FFT／serializer／owner／原MAC，12actual XGMII/FCS frames經bounded localhost relay重組97440-byte raw；逐byte匹配同次tap及standalone probe，3actual PREPARE/START/STOP banks及STOP-after-finalTERM fence通過。relay不保留wire spacing，不證明physical NIC／SDK／25ms。
+- 新鮮canonical MATLAB只接actual received raw＋public PHY/DMRS/PTRS，1次TB CRC及3/3 CB通過；decoded2688-byte TB SHA及原1305-byte JPEG SHA完全相同，Pillow解碼160x90。沒有reference TB/JPEG作decoder輸入，沒有新browser onload／RF或相干sensing claim。
+- ofdm_host001全部6tool processes均rc0，但Python誤呼叫FrameAssembler.accept而outer FAILED；原receipt與crc_evaluated=false保留，另存ACTUAL_DSP_STAGE_CORRECTION，實際MATLAB已完成1decoder／1TB／3CB，不能讀成零CRC。修正ingest後ofdm_host_analysis001僅saved completed-DSP分析PASS：零新simulation／decoder／CRC，獨立same-batch full-path分析PASS；不重跑已完成實驗。
+- 新增10項unit/artifact checks；Host072完整523/523 PASS，pre/post449sources一致。Final audit439prior unchanged／3改動／7新增，13matching owned waits、633registry皆STOPPED_WITNESSED／owned0；actual251control requests逐筆綁定。shared80／歷史6／protected3／P3-guard-native／inherited14posthashes保持，preimages UNKNOWN；新XSim2／decoder1／TB1／CB3，無新DCP open／synthesis／IP generation／RF／部署／板卡／NIC；完整goal ACTIVE。
+- Ideal OFDM／原FFT-MAC／actual received raw／fresh MATLAB TB-CRC-JPEG本機恢復commit 8a74a8191a7a36a9ef314acb52b251b7d892a115 已保存，19檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- SDK/bare-metal reference8份sources與15line anchors完成：writeReg只send無device ACK，readReg只有4bytes無request/address/AXI echo，socket預設200ms且無每筆absolute deadline；deployed firmware仍UNKNOWN，不能把SDK send success偽裝為AXI Reply。原SDK／firmware均未改，來源副本與SHA保存。
+- 新增隔離HRC1 portable C service＋Python Client：固定64-byte LE、instance/session/transaction/window/offset echo，logical FCG1/RXR1/ISQ1 offset access policy、truthful backend response／attempted-completed flags。無physical base、legacy fallback或RF API；Client只literal loopback、single actor、absolute25ms、poison後零I/O、stale／duplicate不收養、不重送uncertain write。
+- C handler以C11 strict warnings／UBSan實際編譯；現版register_rpc003的11C＋13actual localhost共24checks PASS、132actual server requests。FCG1 model owner configure/verify28筆與RXR1 frozen INFO/open/PREPARE83筆均完成，真實file/directory fsync barriers保存；bank值仍為callback models，不是RTL／新FPGA或CRC/RF，production25ms未合格。
+- Lost-write-ACK負向實際觀察backend一次、Host timeout及零重送；waiting stop／wrong echo／legacy4bytes／oversize／stale replies／AXI error等拒絕通過。send()例外也保留write uncertainty，補有零socket-admission physical-binding與mock send-boundary checks。C callback仍須自行遵守deadline，Host timeout不證明device取消或RF stop。
+- register_rpc001的23checks有兩個ERROR原位保留：FCG1完成19I/O但ready-observation fsync跨25ms而拒絕PASS，RXR1測試誤將raw bytes當Status；002改Status.decode並分開記owner完成與deadline拒絕，24PASS；003再修正send exception uncertainty且24PASS，沒有放寬native12TB/25ms或重跑舊FFT/MAC/RF。
+- Host073為531tests/3個historical manager current-path identity errors；改核對相同SHA/bytes的sealed historical runner，不改原收據。074保留522tests/1個本輪縮排import error，修正並語法檢查後Host075完整531/531 PASS。8新增unit/artifact checks；456sources pre/post一致，444prior unchanged／5改動／7新增，642registry皆STOPPED_WITNESSED／owned0，9新增owned waits。shared80／歷史6／protected3／原P3-guard-native／inherited14posthashes保持，preimages UNKNOWN；無新DCP／simulation／encoder/decoder/CRC／RF／部署／板卡／NIC；goal ACTIVE。
+- HRC1 portable C／actual localhost／FCG1-RXR1 model owners本機恢復commit 0e3f0f4a20c75c04735379c9ecb6ceddca79d852 已保存，20檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- Control DMA來源6份／19line anchors完成：recv只回成功/失敗，無actual length/peer，caller固定64-byte capacity；prototype/definition pointer型別不同。UDP PS path只送payload，reply IP取最近rx header且reply port等於本地source port；deployed/IRQ/cache/RF根因UNKNOWN，POLL_TIMEOUT_COUNTER10的BSP單位未猜測。原DMA/ASCII/UDP/Tcl未改或執行。
+- 新增獨立control_udp_envelope：header handshake凍結peer/length，完整64-byte HRC1驗證後才輸出96-byte HRE1；strict KEEP/LAST/USER/magic及configured peer，bad packets先drain、missing-LAST absolute frame age停admission。單bankoutput backpressure穩定，capture seq只對完整accepted增加，MAX64最後envelope可drain但不wrap；TEST-NET/model clock，未接現有top或legacy routing。
+- control_envelope001首輪14XSim情境PASS，3instances共6actual envelopes/576bytes逐byte符合獨立oracle；header在capture後變動不改tuple，sparse-valid/timeout/short-long/keep/user/peer/magic/carry/MAX64均核對。實際RTL bytes交compiled portable C dispatcher/HRC1，22checks PASS，exact received96/peer/sequence先於backend，duplicate/invalid零重複effect，sendfailure poison與explicit reply tuple保存；register backend仍callback model，無實板bus。
+- control_envelope_synth001只做一次fresh OOC，427LUT/1020registers/黑盒0/無BRAM-DSP；不重跑14scenario/22C/舊HRC24。27warnings含6output initializer警告、158input/269output bits無I/O delay保存，powerup/physical reset/clock/CDC/timing未合格，未place/route或讀原P3 DCP。Actual simulation與新增synth-only entry版本分開封存。
+- Host076完整534/534 PASS，新增3個artifact checks，pre/post465sources一致；Final audit455prior unchanged/1明示runner entry改動/9新增、8matching owned waits、650registry均STOPPED_WITNESSED/owned0。shared80/歷史6/protected3/P3-guard-native/inherited14posthashes維持，preimages UNKNOWN；新component XSim1/OOC1，舊FFT-MAC/encoder/decoder/CRC/HRC24均未重跑，新RF/部署/板卡/NIC各0，完整goal ACTIVE。
+- Control envelope RTL／actual96-byte exports／C dispatcher／OOC本機恢復commit 5fd36d7510e3a2f87f01f9156b4a4a05f84a0157 已保存，18檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增pure native HRT1 packer：固定96-byte reply frame帶明確peer/local ports/capture seq與原64-byte HRA1，沒有register/send/retry/DMA ACK。沿用6份pinned actual HRE1與saved C reply逐筆綁nonce/session/transaction/window/offset/tuple；另1份constructed tuple＋保存C error payload，backend status6保持，不算成功register transaction。沒有新register backend invocation或原RX14/C22/HRC24/FFT/DSP重跑。
+- 新增完整HRT1 TX parser與control_legacy_arbiter：收齊frame後核peer/sequence/layout再送payload，bad trusted TX格式或missing-LAST停control admission，MAX64不wrap。HRC/legacy整框合成non-RXM1 lane，既有RXM1 owner保留XGMII TERM completion；新control_reply_mac_candidate可重用，MAC在外部且只有一個MAC input cut，沒有第二個MAC/PS/DMA/PHY。
+- control_reply003實際candidate hierarchy通過17RTL情境（4wire fixtures＋13parser negatives）；current run共10actual wire/FCS：7HRC replies＋2constructed ARP＋1saved synthetic RXM1 packet。IP/UDP tuple/checksum與相應C HRA bytes完全一致，7payload經literal localhost relay核對；不是同筆fresh live RPC、physical endpoint或25ms資格。primary非時間近似的source order為RXM1/ARP/HRC/ARP/HRC，HRC payload LAST早於actual final TERM。
+- 新增saved same-run MAC input/wire分析：每frame source tag不變，actual XGMII逐byte等於所選MAC input加FCS，所有TERM晚於其ingress LAST；零新增simulation/packing/network relay。版本001 direct fixture PASS；002整理wrapper時net declaration順序compile FAILED/無XSim，收據保留；003現版wrapper PASS，source/method版本分開封存。各新wire root有7packing＋5invalid拒絕，未執行register backend。
+- control_reply_synth001只對可重用boundary/shared serializers做一次OOC，MAC外接、黑盒0/DSP0；Vivado utilization表1874CLB LUT=1792logic+82memory、2618registers、4.5BRAM。原QA的lut2037為primitive count，另存mapping analysis更正欄位，不修改原QA/DCP/收據，不重跑synthesis。38warnings含6舊boundary output initializer，173input/551output bits無I/O delay及HD.CLK_SRC未設保留，physical powerup/reset/timing未合格。
+- Host077與最終078均539/539 PASS；078在mapping欄位更正後pre/post476sources一致，新增5unit/artifact checks。Final audit464prior unchanged/1runner entry改動/11新增，20新增owned waits、670registry均STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/P3-guard-native/inherited14posthashes保持，preimages UNKNOWN。新control wire XSim2/compile-only failure1/OOC1，無新PHY encoder/decoder/CB-TB CRC/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。
+- Explicit-peer reply／shared MAC boundary／wire bytes／OOC本機恢復commit 5e2c2768726d7db569b43ce84877077ae209b415 已保存，20檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增隔離AXI transaction engine：單clock、logical window/offset、明確非零nonce及strict64-bit tag、captured request與24-word AXT1 frozen completion bank。AW/W獨立handshake；timeout/reset notice/protocol failure凍結失敗並poison，不撤回已提出VALID，繼續保留原payload/routing等待late R/B。Launch write即標可能執行，不由timeout推論無副作用；最後budget cycle仍可正常完成，MAX64後不wrap。
+- axi_transaction001實際XSim共22情境：21 unit＋1既有FCG1 guard/原VHDL/RXR1 frontend的single10ns-clock agent；32banks中COMPLETE20/TIMEOUT6/BAD_REQUEST3/RESET_NOTICE1/PROTOCOL2，8late completions皆不覆寫原bank。Actual-target10筆含FCG ID/config/seal/readback及RXR ID/version/未held INFO SLVERR，原VHDL2writes/4reads；沒有actual clock converter/full FFT/IQ/MAC/PS frontend或實體bus。
+- 新增pure native axp_decode：核bank/schema/nonce/tag/literal request/elapsed/完整handshake及current live faults；OKAY與actual SLVERR/DECERR分開，failure不改outputs，不做MMIO/release/retry。實際保存32RTL banks經C decoder與未改HRC handler消費，19接受/13拒絕；含wrong release後COMPLETE拒絕、18mutations及completion後reset拒絕。HRC transaction1與engine tag逐筆明示映射，屬saved-bank consumption，不是fresh RPC或新device交易。
+- 獨立saved analysis逐bank核實際request/AXT1/HRA status/effects與10target responses；六份timeout elapsed8/無完成flag/原mask保持，late成功及SLVERR/DECERR不贖回失敗。初版誤抄72-byte HRC schema在size assertion停止，原方法/closure保存，改回既有64bytes後PASS；final audit初版誤把483pins當copy files，改核483pins/287child copies，失敗方法保存。兩項均analysis method修正，沒有重跑RTL/C/PHY/DSP。
+- axi_transaction_synth001只綜合engine：utilization335CLB LUT全logic/879FF/0BRAM/0DSP/0blackbox，PS frontend及targets外接。5warnings、429input/571output bits無IOdelay及HD.CLK_SRC未設保留；model10ns unplacedWNS+7.935/WHS+.072不授予powerup/reset/physical timing資格。cfg_resetn只是retained warm-reset notice，不是下游AXI reset/recovery；停鐘時budget不前進，無25ms wall-time資格。
+- 最終Host079544/544 PASS，pre/post484source pins一致，新增5artifact checks；engine/OOC各483pins/287封存child files，後加1個artifact test，已執行inputs均未改。Final audit475prior unchanged/1runner entry改動/8新增；9新增owned waits、679registry均STOPPED_WITNESSED/owned0。Shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持，preimages UNKNOWN；新engine XSim1/OOC1，無新PHY/CRC/fresh RPC/device MMIO/P3 query/RF/部署/板卡/NIC，native12TB/25ms維持，完整goal ACTIVE。
+- AXT1 engine／frozen bank／native decoder／OOC本機恢復commit 445f6950b2f7aeb8df5fd5403f7f8ad065665d19 已保存，17檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增AXM1 symbolic PS-facing AXI-Lite mailbox，內含未改AXT1 engine：10word完整immutable request stage/nonce bind/一次SUBMIT、24word held view與fault snapshots/sequence/matching RELEASE。AW/W分離及B/R backpressure保持，partial/duplicate/unaligned/unknown/同拍malformed AR均fail closed；PS resetretain ownership/view/fault，沒有reset下游engine或撤回其VALID，也沒有physical base/rearm。
+- 新增portable native AXM backend：fresh clean bootstrap拒絕adoption/rebind，逐筆核nonce/tag/accepted/view sequence，stage literal request，讀held bank前後核faults/sequence再用未改axp_decode，matching release及postchecks後提供actual R/B給未改HRC。Hooks前後clock/deadline及每call96..4096 I/O上限（fixture128），故障後零新I/O；不能preempt blocking hook。raw prefix/words_read/completion_seen保存，release failure也不遺失已觀察completion。
+- axi_mailbox002現版15 RTL units＋7 native bridge cases完成；15筆fresh C HRC requests直接Cfunction pointer→backend→actual PS AXI/mailbox/engine→C HRA，其中10筆取得FCG1/原VHDL/RXR1回覆含1SLVERR、5筆backend拒絕。原VHDL2writes/4reads；五故障為timeout-lateSLVERR/讀bank中PS reset/失去SUBMIT回覆/commit前model clock逾期/注入status不可見觸發128calls停止；另拒絕dirty adoption/rebind。沒有fresh UDP RPC、physical MMIO/DMA/firmware/full FFT或MAC。
+- Same-run saved analysis逐份核1229筆PS request/reply、按明確sequence區間對上fresh HRC/stage/bank/HRA。lost-submit後actual write完成但C不重送，timeout後lateSLVERR不覆寫原bank，PS reset不resetengine，10個負向unit master bus counts皆0。首版analysis誤併release tag與request stage，在assertion停止；原方法封存、修正分類後PASS，零新增simulation/native/network。001原PASS保留，002只明確fixture初始化並新增unknown-counter拒絕與15份counts，DUT/C未改。
+- AXM mailbox＋engine只做一次OOC：utilization1345CLB LUT全logic/1946FF/0BRAM/DSP/blackbox，targets外接。5warnings、108input/136output無IOdelay、HD.CLK_SRC未設；model10ns unplacedWNS+7.668/WHS+.072不授予powerup/reset/physical timing。File IPC idle期間gate modelclock，C model microsecond不含Host等待，非production25ms資格；missing-file warnings為fixture輪詢，不推論RF原因。
+- Host080最終550/550 PASS，新增6個artifact/native checks，其中1個saved PS transcript的C release-hook failure注入保留completion_seen1/24word、outputs不變、poison後零新I/O，不算新RTL/fresh request。492source pre/post一致；各新execution491pins/295child copies，002/OOC source相同，後加1artifact source。Final audit483prior unchanged/1runner改動/8新增，16新增owned waits、695registry全STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持/preimagesUNKNOWN。兩個mailbox XSim與一次OOC，無新PHY/CRC/deviceMMIO/RPCnetwork/P3 query/RF/板卡/部署/NIC，native12TB/25ms不變，完整goal ACTIVE。
+- AXM1 mailbox／fresh native backend／same-run PS／OOC本機恢復commit 473b3493d6b4bb131d21aa31f56fb45f8774c72a 已保存，18檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增可重用C HCT service，將未改HRD/HRC/AXM/HRT連成single actor：fresh bound未用AXM才能init，used tag/view/fault/context拒絕重設HRC sequence；只允許一份pending HRT，matching capture sequence與外層actual TX completion才清pending。Pending/reentry/wrong或failed completion/格式錯誤均poison，error reply仍可完成其唯一TX；失敗不改caller output/sequence，不提供DMA/MMIO/network/BOOT或自動retry/rebind。
+- control_transaction001完成fresh localhost HRC→明確TEST-NET header fixture→RTL HRE→C HCT/HRD/HRC/AXM→actual PS mailbox/AXT1/FCG1原VHDL或RXR1→HRT/shared MAC/原MAC→actual XGMII/FCS→原Host socket。13requests/12HRE與Cdispatch/11backend交易/12HRTpackings/11DMA-controlwire-Host replies/2expected no-reply。正常7筆配置/讀取，另actual SLVERR/constructed timeout-lateSLVERR/completedwrite-sendfail/badRTLpeer/wrongsession/pendinghandle-wrongTXACK六cases；10筆reference target＋1constructed target。
+- Completed write/send failure原VHDL寫入1次且C completion_seen1，但沒有MAC/Host回覆，原write不重送；badpeer ingress拒絕且0C/target，wrongsession有status3 errorwire但0target，SLVERR保持response2/status0/effects3，timeout保持TIMEOUT/status6/effects1、late response2不能贖回。5faulted-handle/1pending-handle均0新I/O，1used-AXM init拒絕，不收養先前backend。WrongTXsequence後fault1/pending1保留，不以wire已輸出推論controller可繼續。
+- 新same-run wire13FCS=11control＋1saved constructedARP＋1saved syntheticRXM1 packet；每frame source tag固定、wire逐byte等於selected MAC input加FCS，payload LAST均早於TERM。Background不是fresh grid/RF，MACRX保持idle。獨立saved identity分析核1018fixture commands及Host/HRE/stage/bank/HRT/DMA/wire/Host實際bytes，使用sequence區間、不靠近timestamp，0新增simulation/native/network/target交易；沒有新CB/TB CRC或DSP執行。
+- 新Host fixture使用absolute10s，actual localhost peer與固定RTL TEST-NET tuple mapping逐筆保存；不是physical endpoint。11回覆wall time40.268～825.229ms全部>production25ms，model10ns clock在fileIPC idle gate，C microseconds不含Host等待。原Client/native12TB/25ms未改。6Cfiles strict C11/UBSan零compilewarnings；保留10既有initializer與6 reference unsized-zero tid/tdest warnings，沒有改原RTL/waive；本輪沒有新productionRTL/synthesis/PNR，舊OOC不能當此fixture整板資格。
+- Host081556/556 PASS，新增6artifact/native checks，含saved26PS bootstrap之C-only short-HRE failure注入（output/sequence不變/fault1/0新backend），不算新RTL/network。500source pre/post一致；execution499pins/303child copies，後加1artifact source。Final audit491prior unchanged/1runner改動/8新增，7新增owned waits、702registry均STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持/preimagesUNKNOWN。1個新controlpath XSim、0synth、0新PHY/CB-TBCRC/deviceMMIO/P3 query/RF/板卡/部署/NIC，完整goal ACTIVE。
+- HCT同筆HRE/C/AXM/HRT/原MAC控制路徑本機恢復commit 381b34b0db2a38b9002da24375768b015ec93f10 已保存，18檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 新增原eth_axis_rx/ip_eth_rx_64/udp_ip_rx_64三份SHA pins及checkpoint coverage，原source不改。Reference audit指出IP checksum已有驗證、UDP只取出checksum欄位；原top header-ready的no_match_rf||no_match_ps對known ports恆真，屬source觀察、不等於actual P3 net或RF根因。新candidate只dedicated control endpoint，未改sharedtop或RF/ARP/legacy路由。
+- 新增可重用control_udp_guard及control_rx_ingress組合：完整64B UDP先capture並校驗pseudoheader/header/payload，再轉交HRE；核localMAC/IPv4 IHL5/length92/protocol17/nonfragment/明確peer與ports/UDP72/keep-LAST-user。DF可0/1；此HRC契約要求nonzero UDPchecksum，IPv4 checksum0合法模式不支援，不能稱普遍非法。一般完整拒絕drain後可接下一frame，missingLAST model256cycle timeout則HALT/poison；header與payload回壓保持，無新physical reset/BOOT資格。
+- control_rx_ingress002以fresh localhost payload建構Ethernet/XGMII，經原MACRX frameFIFO/原Ethernet-IP-UDP parsers/新guard/HRE→未改HCT/C/AXM/actual registertarget→原MACTX/Host完成21requests，8reply/13expected no-reply。1badFCS由MAC丟、1badIPchecksum由IPparser丟、11checksum/tuple/fragment/length/type等不符契約由guard擋，19actualUDPheaders逐份對上原wire；所有13拒絕都0HRE/C/backend，最後valid14th packet仍capture/C/engine tag1。原C/target/其他RTL保持。
+- 另2個constructed backpressure frames無Host/C/target交易，HRE先stall再輸出，保留兩payload與sequence1/2。新TX10FCS=8control＋1savedARP＋1saved syntheticRXM1；selected MAC input逐byte等於wire加FCS、整frame owner不變。獨立saved analysis核683fixture commands的rawEthernet/MACbody/parsedheaders/HRE/PSbank/HRT/wire/Host identity，0新增simulation/native/network/target；無新grid/FFT/PHY encoder-decoder/CB-TBCRC。001為incoming array與savedRXarray同名的fixture compileFAILED/0XSim，原位保留，002命名修正後PASS。
+- 新endpoint OOC只含原RXparsers/guard/HRE，1510CLB LUT=1470logic+40memory/2529registers/0BRAM/DSP/blackbox，MAC與PS/AXI/C外接。15warnings（formalparams3/HREinitializers6/temporary2/parallel1/unusedDF1/HDCLK1/emptyblackbox1）與77input/437output無IOdelay保留；model10ns unplacedWNS+7.637/WHS+.069無PNR/physicaltiming資格。8Host回覆105.888..939.049ms全>25ms，fileIPC idle clockgate且10s只fixture，原Client/native12TB/25ms不改。
+- Host082562/562 PASS，新增6artifact checks及3references的current checkpoint pins核對。513source pre/post一致：baseline500中498不變/checkpoint+runner兩改動，10新增childsource/3existing原parser新增pins；normal510pins/311copies、OOC512/313，後增standalone synth entry及1artifact，normal compiled inputs現版相同、manager版本分開封存。12新增owned waits、714registry全STOPPED_WITNESSED/owned0；shared80/歷史6/protected3/native/P3/guard/inherited14posthashes保持/preimagesUNKNOWN。新XSim1/fixturecompilefailure1/OOC1，0新RF/板卡/部署/NIC/P3query/deviceMMIO，完整goal ACTIVE。
+- 原RXMAC/parsers/完整UDP校驗/同筆控制路徑本機恢復commit 894e5f53d72290b31765ed7a1276f048d2d6edd3 已保存，21檔whitelist逐份HEAD blob核對，沒有push；postcommit checkpoint/source/HEAD刷新，goal ACTIVE，未上板／未發RF。
+- 使用者額外一次P3唯讀query003已正常完成：TX6890cells＋402pins＝7292rows前後byte相同，10027hierarchy／81cells／36430pins／21clocks／889MAC FD C-pins保存。434TXdomain、455RXdomain，各完整netset唯一；TX兩aclk/aresetn同net，RX資料clock另為clk_out2。150/152原MAC aliases直接對上，TXready/RXlast仍UNKNOWN；不再open，無synth/板卡/RF。
+- 新增CURRENT_STATUS自動精簡目前版本／門檻／五blockers／下一safeaction，Resume優先讀取；第三份文件納SHA/generation/pointer/recover-docs，舊two-document世代相容。PROGRESS保留全部既有bytes，之後只追加test-index delta與generation路徑，完整tests仍在每世代JSON。9checkpoint checks及Host084565/565 PASS；Host083舊AST固定斷言失敗原位保留，歷史八個pause案例仍只資格原封存版本。
+- 精簡CURRENT_STATUS／checkpoint delta history與P3唯讀盤點本機恢復commit c5b155a930add0b87933f6102bb57091f3c97fdf 已保存；13檔白名單HEAD blobs逐份核對，沒有push。Commit後三份generation文件與checkpoint刷新，source513／Host084565PASS保持，完整goal ACTIVE。
+- 新增control_frame_router及shared_control_rx，原MACRX whole-frame FIFO後先看6拍IPv4/IHL5/UDP/10000/HRC1 prefix，再送原完整guard/HRE；RF10001含HRC1亦保留legacy，原sharedtop不改。兩個32word slots只LAST後publish；滿queue/oversize留stickycontrol fault且legacy可續，已offered frame全程VALID/data保持，unoffered隔離；missingLAST idle/wordlimit HALT，outputstall不age。計數是邊界診斷，非Cdispatch/BOOT/RFtick，coldreset不當warm recovery資格。
+- shared003原MAC/RX parsers/guard/HRE→未改HCT/C/AXM/actualtarget→原TXMAC/localhost完成21Host/8reply/13未受理=MAC1/IP1/guard8/legacy3。另5constructedlegacy與2independentstall共28RX inputs(27good/1badFCS)，8legacyframes逐拍74bits等於同次MACraw，有效body亦核對；包含8234byte RF10001且payload HRC1。Router19enqueued/completed不等於8Cdispatch。TX10FCS=8freshC+2savedbackground；沒有新FFT/grid/decoder/CB-TBCRC。
+- 11routerunits完成mixed/queuefull/oversize/missingLAST/partial/cancel/heldVALID/stall不age/wordlimit/simultaneouspop與fullpopcases，獨立input/C/legacy scoreboard。001 unit宣告compileFAILED/0XSim保留；002units完整但wholefixture因KEEP無效lane oracle FAILED，舊raw與legacy已逐bit相同，修正oracle不改routerRTL。003逐SHA確認DUT/TB相同後沿用002完整unitprefix，newunitinstances0，不追補whole002PASS。
+- SharedOOC2206CLBLUT=1990logic+216memory/3328FF/0BRAM/DSP/blackbox；MAC/PS/C/legacyconsumer外接。16warnings與79input/773output無IOdelay，model10ns unplacedWNS+7.637/WHS+.069，不授予physicaltiming/reset/CDC。8Hostreply141.824..688.655ms全>25ms，fileIPCclockgated/fixture10s，native12TB25ms不改。SavedMAC4promotedcontrolnet已定位，2aliases仍未uniquebinding，newP3open0。
+- Host085571/571 PASS與6新artifact checks，獨立688fixturecommands/16actualUDPheaders串接input→rawMAC→router→HRE→Cbank/reply，同job/bytes而非timestamps。520source=baseline510不變/runner+2validation3改動/7新增；normal003與OOC各519pins/320copies完全相同，後增1artifacttest形成current520seal。19新增globalmatchingwaits，735registry全terminal/owned0；shared80/歷史6/protected3/native/P3/license/inherited14posthashes保持/preimagesUNKNOWN。0新板卡/RF/部署/NIC/deviceMMIO，原legacyconsumer與mixedburst/fault通知尚未整合，完整goal ACTIVE。
+- 共享MAC RX router／原C控制鏈／OOC與571Host checks本機恢復commit 3a1488f559932a221752d6503f0bd2cc86c61e0d 已保存；20檔白名單逐份HEAD blobs核對，無push。Postcommit checkpoint／三份generation文件刷新，完整continuous ISAC goal ACTIVE，未上板／未發RF。
+- 新增隔離control_transaction_fault candidate，include原HCT translation unit且不與原檔同時連結；hct_external_fault不做I/O，sticky poison保留pending/sequence/busy。原HCT/HRD/HRC/AXM/HRT與reference RTL保持。保存原transaction001 case3同筆26bootstrap+75交易callbacks直接送保存HRE，79actors共7904 replay callbacks；idle/pending/completed/failedTX及全部75callback位置均通過，output/sequence sentinel保持、stale completion不得退休matching pending，fault後無第二次backend I/O。不是new RTL/target write/MAC/network，實際router訊號/firmware未綁定。
+- C故障通知不preempt synchronous backend，即最早callback通知亦完成保存交易的tag1/completion1/24wordbank，外層不發布HRT；不能當成fault前無effect或因無reply重送。原normative execution PASS與79actors不重跑；review後只補worker archive取消分類及一個Host測試，partial prefix保持/STOPPED_BY_REQUEST/不啟動compiler。Host086575與補正後087576/576 PASS；526sourcepins，當時archive worker/test兩份舊版本明列，compiled native/driver仍逐SHA相同。738registry全terminal/owned0，shared80/歷史6/protected3/native/P3/license/14generatedposthashes保持。0新RTL/OOC/FFT/decoder/CB-TBCRC/DCPopen/板卡/RF/部署/NIC。完整goal ACTIVE。
+- C外部fault candidate／79actor保存回應重播／archive取消分類與576Host checks本機commit a49d2920368bc56c9f8a2bea20819043caab22ec 已保存；16檔白名單逐份HEAD blob核對，無push。Postcommit checkpoint及三份generation文件刷新，完整continuous ISAC goal ACTIVE，未上板／未發RF。
+- 新增legacy_udp_demux按header handshake持有RF10001/PS10000/unknown路由至payload LAST，VALID hole/未選READY不改route；legacy_udp_candidate保留原eth_axis_rx/full udp_complete64/eth_axis_tx三個instance bodies完整bytes，原IP/ARP/UDP source不改，TXUDP idle、ARP走原MAC出wire。原top readiness Boolean source table顯示no_match OR繞過選定sink，非原top execution/P3故障證明。
+- 完整原stream_manager+原AXIregs+cachedREG_CONFIG1 slice+既有S3generated asyncFIFO通過原MAC/sharedrouter/fullARP-IP-UDP的negative003：1536input→1622RFoutput、86hidden captures，first mismatch1；獨立unique-word accounting全部1536原words都在、順序不變、多86份拷貝。原cachedFIFO缺writecount，採S3匹配component params的既有wrapper/HDL；XCI project/runtime不同，未generateIP。原production檔保持，RF/P3根因UNKNOWN。
+- 隔離TXfragmenter共用外部input/slice credit、依actualoutput handshake count、trigger時freeze MSS/IFG/TS、計數產生LAST並初始化ownership registers；full SMcandidate只換TX，RX保持原source且本次idle。Normal22與heldHRE/controlqueuefault28 MACframes，各14RF packets/1553input=1553output/113LAST、3ASCII payload/1actualARP reply完整bytes+FCS/20legacy rawbits等於同次MAC。1536/16/1word三transfers、MSS16/1/1，active改寫設定不改currentgeometry，64cycle rearm boundary不提前消費；RF/PS stalls、coldresetmodel與獨立6.4ns/phase1.1ns/4.069ns clocks。Faultcaseenq4/completed2/drop4/q2、HREcompleted0且legacy續行，不是RF_STOP，未執行C/ASCII命令/firmware/DMA。
+- Separate full UDP OOC1621LUT/2738FF/1.5BRAM與fullSM920LUT/1169FF/2BRAM，零DSP/blackbox，MAC/assembleddesign外接。各153warnings/Critical0，IO無delay UDP79/258、SM184/176；UDP unplacedWNS+4.570，SM-.418/TNS-11.416/41interclocksetupfails(21+20)，domain內0fails，未逐endpointCDC核對/未加waiver/未PNR。原RX支線只mapping，USER undriven等reference warnings保持。
+- 失敗原位保存：original001elab缺glbl未XSim、002RFheldassert但xsimrc0由stdoutFatal拒絕、003完成原fragmenternegative；candidate001兩情境完成。synth001output/log同名在工具前FAIL、002兩個component synth完成。Host088583/583、556pins、normal554archive/337childcopies、OOC556/339；normal後只加mapping入口/worker與artifacttest，compiledDUT/TB仍逐SHA等於current，OOC後只修artifacttest的舊rc期望。新seal556=baseline524不變/2child改/12child新/18externalreference新；23matchingwaits、761registry全terminal/owned0。Shared80/歷史6/protected3/native/P3/license/14generatedposthashes保持/preimagesUNKNOWN。0新FFT/decoder/CB-TBCRC/deviceMMIO/P3open/板卡/RF/部署/NIC，完整goal ACTIVE。
+- 收尾修正新OOC worker：monolithic synthesis收到pause/deadline只請求下一Tcl gate，保留live actor至自然wait，不terminate/kill；Tcl接受parent/runner/component stop marker。新受控process-model涵蓋>grace等待，8actualTclgate-only processes(2components×normal/3stop)有matchingwait，未呼叫Vivado。Host089新fixture缺temp runtime lock FAIL保留，補齊後定向test與Host090584/584通過，556pins pre/post一致。唯3個新增worker/helper/artifacttest在原tool execution後修正，currentDUT/TB與normativeXSim/OOC仍逐SHA相同；不重跑或追補新版worker實際synthesis pause資格。Seal002/audit002與舊seal/audit/Host088/089並存，761globalterminal+8localTclwitness/owned0；goal ACTIVE。
+- 原legacy RF/ARP整合、隔離TX握手修正、原negative86extra、三transfer/fault完整fixture、separateOOC與584Host checks本機commit d5c2bb6548b22792ddea06d706b680ddb6ccff39 保存；24檔白名單逐份HEAD blobs核對，無push。兩份衍生RTL的55個Gitstyle findings逐行證明承襲pinned原檔，保留已執行bytes，只有per-command style exception/未改Git設定或timingwaiver。Postcommit三份generation docs刷新，SM41跨clocktimingfails/實際C事件/ASCII/firmware/physicalRF均未完成，完整goal ACTIVE。
+- 唯讀新SM OOC副本盤點41timedcrossings與全部接收鏈：36Graybits/4XPMreset/1RX enable組合來源，舊CriticalCDC10沒有waive；各bit Q-D net與INIT/ASYNC/clock已核。2個FWFT extendedwritepointer為5級、其餘Gray3級/reset3級/RXenable2級，完整101級間edges。原P3未open，舊DCP不改；inventory001輸出root未定義FAIL保留，002完成。
+- 新增stream_manager_cdc_candidate保留舊候選：RX-init先在UDPclock註冊、RF兩級INIT0同步且inputReady/Valid受RFresetn限制，RX/TX皆使用accepted-credit fragmenter。新fullMAC/sharedrouter/ARP-IP-UDP+SM duplex003兩profiles(RF4.069/9.4ns，後者artificialstress)各1553upload/113constructedreturn exact、3transfers與113/29LAST、0hidden；正常22/fault28frames、20legacy rawbits/3PS/1ARP-FCS，faultcaseenq4/complete2/drop4/q2/HREcomplete0，兩方向資料保持。不執行ADC/decoder/C/ASCII命令，return只到UDPAXIS。001宣告compilefail無XSim；002READY未知時可先行的sourcefixture導致return0/modelboundFAIL，003嚴格READY==1後同RTL通過，舊root未升級。
+- 新SM OOC884CLBLUT/1298FF/2BRAM/0DSP/blackbox，套constraints前CriticalCDC10已消失。review003 exacthierarchy/FDREINIT0/Q-D/clock guards後，8Graybus36bits依sourceperiod4.069/6.4做maxdelay/skew4.069，5個singlebit只切firststage，101級間paths保持；finalfinitecrossings恰36Gray，空SLACK/REQ的scalarqueryobjects不當有效timedpath。Unplacedmodel WNS+2.962/setup0/Critical0、8CDC6warnings保留、無clockgroup/CDCwaiver/ignoredexception。Cell/type/INIT/ASYNC/clock inventory完全相同；完整3270222byteEDIF僅一行serializationtimestamp差異，單欄正規化後其餘全部bytes相同。Review001錯用current_design NAME guard、002錯用query集合非空判exception失效均FAIL保留。原input DCP保持，新reviewed DCP另存，非physical/routed/25ms資格。
+- Host091591/591與565source pre/post PASS；本輪9新child/3改既有child/其餘553不變，所有成功DUT/TB與current compiledinputs逐SHA核。5次newcandidate copy DCPopen/1新OOC/2XSim(1fail1pass含2models)/1compilefail；25新增matchingwaits、786globalregistry全terminal/owned0，shared80/歷史6/protected3/native/P3/license/14generatedposthashes保持/preimagesUNKNOWN。Reference rx_driver triggerRX source bit31-only/ACK先於write只是source觀察非deployed身份。0新P3open/板卡/RF/部署/NIC/deviceMMIO/FFT/decoder/CB-TBCRC；完整goal ACTIVE。
+- 新SMregistered RX-enable／雙向ownership／限定CDC review與591Host checks本機commit 2237c4d329a79fec3a430f42d69fd4dc163ae166 已保存；21檔白名單逐HEAD blob核對，無push。新衍生RTL32個style findings逐行承襲pinned原檔，命令級style例外保留已執行bytes，不改Git設定。Postcommit checkpoint及三份generation docs刷新，完整continuous ISAC goal ACTIVE；actual C事件/ASCII/firmware、physical clock/reset/PNR/RF仍未完成。
+- 原ASCII命令來源與DMA讀取鏈已逐symbol核對，原14-entry table無sentinel且已知命令不break，合法/未知命令各ASan global越界；200byte stack越界、64byte無NUL heap越界。隔離candidate採actual_length/完整token/數值範圍，保留14 grammar及原convData ABI，typed dispatch修void trigger prototypes、int錯誤傳播；46checks/10000固定seed任意byte inputs通過ASan/UBSan。原read/write/init body只連Host device/GPIO/send/delay stubs，其他handlers全stub；原source不改、無MMIO/部署/RF。
+- 已保存legacy_duplex003正常與fault的PS accepted AXIS以TKEEP/TLAST解出6筆各19byte，重播candidate至原readReg body，各恰1stub讀/回覆；不是同次RTL/C送達或實際firmware。原DMA recv只回status、header/definition pointer不一致、未觀察RX completion後invalidate；repo包含ignored files僅找到研究用DMA stub、無generated BSP binding。ASCII001 Fortify先abort未符ASan guard、002 LSan/ptrace failure保留；003僅child detect_leaks=0，Leak未驗收。
+- Host092597tests內非網路586PASS，11localhost因sandbox socket EPERM errors保持；Host093只重跑該11項HTTP/TLS全部PASS，兩次581source pre/post相同。Current581source中原565有563不變/僅checkpoint與runner改，新9childcode/7原reference pins；809globalregistry均STOPPED_WITNESSED、23新matching waits、owned0，shared80/protected3/歷史6/native/P3/license/14generatedposthashes核對。0新RTL/FFT/decoder/CB-TBCRC/synthesis/P3open/板卡/RF/部署/NIC，continuous ISAC完整goal ACTIVE。
+- ASCII consumer候選/原ASan負例/保存PS重播與581source Host驗證本機commit 6d81c5b6b1425c31295528fca690791692b061e1 已保存；21檔白名單逐HEAD blob核對，無push。Postcommit刷新checkpoint與三份generation docs，完整continuous ISAC goal ACTIVE；同次MAC/C事件、實際DMA/firmware/physical timing與RF仍未完成。
+- 新legacy_control002同次構造XGMII→原MAC/sharedrouter/完整ARP-IP-UDP/雙向SM＋C：以case/eventsequence/kind/modelcycle/length交付9events，6新PS各19byte→候選及原readReg body/Host stub，2新HRE96byte及1router fault交同一C actor，payload與ACK逐byte獨立核。三legacy model clocks在file IPC暫停，獨立AXM model跑新callbacks；非保存PS/mailbox重播、實際DMA/IRQ/physicalclock或25ms。Actor在各批stream啟動前初始化，fault優先，所有同拍AXIS記錄完才yield，避免NBA改監測值。
+- 第一HRE以26bootstrap＋75交易callbacks在新AXM/FCG1/原VHDL register完成1AW/1W/1B與1原VHDL registerwrite，產生1HRT/seq1/pending1；未發TXcompletion，第二HRE拒絕且output/seq與pending保持、0新I/O。另一批router queuefault cycle2293送hct_external_fault並ACK，fault0→1/pending0，後續有效HRE零新I/O拒絕；該backend只有26bootstrap，fault後仍2PS完成。兩批各1553upload/113constructedreturn exact/0hidden、22/28MACframes與20legacy rawbits/3PS/1ARP-FCS保持。返程HRT/ASCII/SM UDP仍未接MAC、非ADC/decoder/持續容量或RF_STOP。
+- LegacyControl001 task先用cycle後宣告compileFAIL僅2commands、無XSim/C，002修正後7commands全0。Host094新查核誤以4欄讀3欄HRE及根receipt無binary欄兩項失敗保持；library從nativeQA pin，future writer只加binary field，001/002不改、不重跑成功XSim。Base legacy component舊C模板flags另存scope對照，以composite/native actor證據為準，不升級舊execution。Host095604/604與586source前後相同；579原pins不變、2改既有/5新childsource、11新matchingwaits/820terminal/owned0，shared80/歷史6/protected3/native/P3/license/14posthashes保持、preimagesUNKNOWN。0新P3open/板卡/RF/部署/NIC/完整FFT/decoder/CRC/synthesis；goal ACTIVE。
+- 同次MAC/ASCII/C事件整合與604Host checks本機commit 46697d472760e15ac8f10fc4e76455c51f58dda9 已保存；18檔白名單逐HEAD blob核對，無push。Postcommit checkpoint與三份generation docs刷新，goal ACTIVE；pending HRT返程/TXcompletion、實際DMA/firmware/clock/reset/PNR/RF仍未完成。
+- 新增legacy_return_mac_candidate，HRT以原unpack/explicit-peer serializer獨立owner lane，ARP/PS/SM return經原wholeframe arbiters至另一lane，外接一原MAC。PS沿pinned rxm1_eth_egress可逆衍生module/ports及partial-LAST KEEP guard，固定4bytes keep0f；SMff words source tag1明確RFport10001，peerIP/MAC/PSport42000immutable，原protocol RTL/firmware/DCP不改。SMready直接接serializer僅單次return_allow，避免periodicgate撤回VALID。
+- 新同次Return002兩unique HRE由真實C/AXM/VHDL register產生2HRT，202新callbacks(176/26)/2原VHDL writes；C以pending關閉新HRE，獨立TXsender送HRT/PS，不阻塞監測器。HRT-only lane在fault-free digitalTERM後kind4 exactsequence事件交C hct_tx_complete並ACK，兩筆退休finalfault0/pending0/seq2，非peer ACK。返程68wire/FCS=2HRT/6PS/58SM/2ARP，所有payload/IP/UDP checksums/padding與selectedMAC wholeframe/owner序列核；兩批upload1553/constructedreturn113/0hidden、22/28incomingframes維持，routerfault後2PS與reply可續。Case0stall679，case1RXfault/0MACstall；其組合未驗收。PSdevice/send依舊Hoststub，無實際DMA/IRQ/PHY/25ms/持續RF資格。
+- Return001 static wait task跨HRT/PS sender覆寫等待path，PS geometryfatal/Ctimeout，完整FAILED無nativeQA；但2份成功HRT/modelAXI前綴已保存，不能以完成marker缺少推論沒effect，原VHDL finalcounter不可用。Automatic task修正後002七commands0且XSim/C PASS；舊analysis誤要求case1未安排的MACstall而FAILED，readonly確認唯一overassertion後新savedanalysis001另存PASS，兩根receipt/002原bytes不改、不重跑成功模擬。Exactanalysis method單獨archive；generator imports/constants/prepare/driver完整prefixbytes及AST與002一致，只有analysis body改，另加unittest。
+- Host096612/612與590source前後一致；原586pins582不變/4既有child改/4新childsource，836globalterminal/16新matchingwaits/owned0。Shared80/歷史6/protected3/native/P3/license/14generatedposthashes保持，preimagesUNKNOWN；2XSim(1failureprefix/1modelCsuccess後analysisFAIL)/0新synthesis/P3open/板卡/RF/部署/NIC/完整FFT/decoder/CB-TBCRC，完整goal ACTIVE。
+- 返程MAC與matching C digital TX completion本機commit c2e268a732967901b4bda0e545d1cceda1009089 已保存；17檔白名單逐HEAD blob核對，無push。Postcommit checkpoint與三份generation docs刷新，完整goal ACTIVE；TXfault/cancel/組合與持續容量、actual DMA/firmware/physicalclock/reset/PNR/RF仍未完成。
+- 新增test-legacy-return-faults owned runner、五個fresh reference MAC/SM/realC/AXM情境；mailbox IDs皆接原ID0 VHDL targets，C subclass關閉舊Bridge依ID注入。七commands0，同次107wire/FCS、430新callbacks/4原VHDL writes。MACbad+TERM同edge不credit健康completion，START時bad後rawTERM latecallback回-1無I/O；首次fault2、sticky130。兩C-only cancel分別在firstDMAbeat及MACinputLAST後，各讓已提交HRT完成一次記帳而fault1保持，duplicate與格式正確nextseq/HRCtransaction2都拒絕，無新I/O，admissionsticky關閉。RXqueuefault+79MACstall時1553upload/113constructedreturn完整，故障後兩PS及wire replies可續；PSdevice/send仍Hoststub。
+- MACfault兩批各1536upload、17未接受；return107accepted/88output/19buffered/6未接受，MACpartial8/56bytes及RAW/legacy partial96bytes保存，無後續rearm，不稱CRCfail或完整drain。001generatedendcase缺空白compileFAIL無C/XSim，修generator新002PASS；原PASSanalysis把25未輸出words都稱unstarted，另存readonlyanalysis001改分類、002加RFinputframing/counter核，方法bytes與SHAarchive，原結果不改且成功模擬不重跑。Host097620/620/current595source前後一致、847terminal/11newmatchingwaits/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN。0新synthesis/P3open/板卡/RF/部署/NIC/完整FFT/decoder/CRC，完整goal ACTIVE。
+- 返程fault/cancel與RXstall本機commit 4d2a91d8bd8fc267439ae4a250fe46c60c1b9b48 已保存，16檔白名單逐HEAD blob核對，無push。Postcommit checkpoint與generation docs刷新；完整goal ACTIVE，接續完整return assembly OOC與actual firmware DMA/BSP/cache/IRQ/ownership，尚無physicalclock/reset/PNR/25ms/RF_STOP/持續RF資格。
+- 新增legacy_return_assembly_candidate，從已執行fixture五個instances機械組合sharedRX、legacyARP/IP/UDP、雙向SM、HRT/PS/RFreturn與一原MAC；原protocol/C/firmware不改，兩份glue與前次編譯逐bytes同。移除兩monotonicfixturegates，明列RX/RFreset、sessioncancel與sideinfo；peer仍TEST-NET，DSP/CPU/PHY外部。1新OOC11148LUT/13368FF/26BRAM/0DSP/黑盒0，resourceDCP5.4MB保存；其後query因HREconstantKEEP alias無net而FAIL，不改原receipt、不resynth。
+- 新own assembly DCP唯讀query另存、無timing修改/checkpoint輸出/P3input。67組1043bits依實際資料分968共網、65PS DATA/LAST pruned alias(actualUDPdriver+RTLassign核)、9constantdestination、1RFuploadLAST未使用input；SM依ownedgeometry重建LAST，不稱完整TLASTpreservation。13426實際FF/BRAM Cpins=12796UDP/470RX/160RF；8947resetfanout=8808UDP/113RX/26RF。CDC Critical0/29Warning/5Info，setup41/WNS-.327與Netlist29-72 numericKEEP16屬性critical保留，無waiver/套舊SM例外/PNR；新top自身behavior/independentreset未驗收。Saved analysis與方法SHAarchive，錯constant/driver/不明missing path負向checks拒絕。
+- Host098627/627/current602source前後一致；595baseline593不變/2manager改/7newsource，851globalterminal/4新matchingwaits/owned0。shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN。另唯讀發現歷史P3XSA的HWH、本機Vitis2022.2 aarch64 compiler及AXIDMA9.13/9.14/9.15來源，尚未generatedBSP/MMIO/BOOT綁定。0新XSim/完整FFT/decoder/CB-TBCRC/板卡/RF/部署/NIC，完整goal ACTIVE。
+- 完整legacy RX/return assembly資源/endpoint核對本機commit 27527d51dad35ac86470010dde208da3adf9adb4 已保存，18檔白名單逐HEAD blob核對，無push。Postcommit checkpoint/generation docs刷新；完整goal ACTIVE，新top行為/independentreset/modelCDC/時序及actual firmware仍未qualified，無新板卡/RF授權。
+- 新增test-legacy-assembly owned variant，fixture五獨立DUT改為同原OOC canonical top，102ports與internalwire readonlyaliases，移除tx/returnfixturegates；原top/C/RTL及OOC bytes不改。Cold RF16→RX24→UDP64與UDP16→RX24→RF32，正常/queuefault兩批各1553upload/113constructedreturn/0hidden，68同次wire=2HRT/6PS/58SM/2ARP exactsource/IPUDPchecksum/FCS/owner；202新callbacks(176/26)/2VHDLwrites，2matchingTERM後C退休pending至fault0/pending0/seq2，fault批無target且其後兩PS/replies可續。NaturalMACstall0/0，不宣稱新top背壓或持續容量。
+- Assemblybehavior001在2HREwords後held assertion，READY依posedge blocking cycle變動有排程race；完整HRE未送C，一PS事件/26bootstraprequests、無HRT/完整nativeQA，VHDLfinalcounter不可用，不能說未執行C。只改fixtureHRE/PSREADY為negedge鎖定，新002七commands0/PASS；001保持。001三獨立pureRTLresetprobes已完成共9FCS/IPUDP/sourcewords frames，SHA綁定prefix沿用不重跑，002無resetprobeinstance或counter檔，不能與002C拼同次reset通知。RXreset於constructedHRCword4中斷，RAW/HRE0且fault0；RFreset期間READY0/accept0，release自動續至4words/4frames且fault0；UDPreset則ownerfault1保持、只1word/frame，後offer不接受。RX/RFretainedlifetimefault/fence與C通知是明確待修缺口，非RF_STOP。
+- Archived legacy_return wire-analyze function僅移除未安排的人工MACstall gate，完整functiondiff與methodpins保存；資料、checksum、owner與pending規則未放寬。Host099636/636/current606source前後一致，867terminal/16newmatchingwaits/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN。原setup41/WNS-.327、29CDCwarnings/KEEPcritical及actualDMA/BSP/cache/IRQ/ownership、physical/25ms/RF仍未qualified，0新synthesis/P3open/板卡/RF/部署/NIC/完整FFT/decoder/CRC，完整goal ACTIVE。
+- Canonical assembly behavior/reset lifetime gap本機commit 6898f648ddec45cfa101880c2683f0da24cd00df 已保存，15檔白名單逐HEAD blob核對，無push。Postcommit checkpoint/generation docs刷新；完整goal ACTIVE，接續RX/RF reset retainedfault/fence與C owner通知，actualFW/CDC/physical/25ms/RF_STOP未完成。
+- 新增reset lifetime guard/fenced wrapper之五新案例與七guard units PASS：110wire、505callbacks、5原VHDLwrites；RX/RF/UDP causes2/4/1保留fatal並封鎖後續handoff，模型IPC通知native C，暖reset三案無健康HRT completion且拒絕late-success/下一交易。389執行archive與目前613source核對、875registry全terminal/owned0；未重跑舊XSim/FFT/CRC/P3。此階段尚未完整Host回歸或新wrapper OOC/physicalCDC；actualIRQ/DMAquiescence/RF_STOP/25ms/板卡仍未驗收。
+- Retained lifetime初版五MAC/C案例110wire/505callbacks/5VHDLwrites/七guard units完成。初版外層OOC11177LUT/13372FF/26BRAM/0黑盒卻暴露111Critical rule observations/WNS-2.010/87failing endpoints，原8HRE_KEEP inner aliases pruned造成分析FAIL；原toolreturn0/resourceDCP/FAIL收據不改、不重綜合。Domain release修正版11178LUT/13378FF仍有兩CDC10指向armed→RX/RF synchronizer前組合邏輯；該版保持為資源證據而非完整CDC資格。
+- 新registered active-high reset-launch以raw reset async preset/INIT1，目的各兩edge release/INIT0/ASYNC_REG，UDP與RF handoff使用各自local reset；current五MAC/C案例110wire/FCS/IPUDP/source/owner、505callbacks/5原VHDLwrites，三暖reset causes2/4/1保留且健康HRTcomplete0、same-edgeTERM不credit、late-success/下一HRE零I/O拒絕。新OOC11179LUT/13379FF/26BRAM/0DSP/0黑盒/CDC Critical0/29warnings/WNS-0.541ns，KEEPcritical/physical/scoped timing仍待處理，無新blanketexceptions。1043bits分968共網/65別名/8innerpruned但topVCCdriver實測/1ARP常數/1unusedLAST；outergates不冒稱直連共網。
+- Domain fixture001五Cledger/native505callbacks與34check unit完成，但idleproducer在C_DONE後等待不存在reply導致BRIDGE_EXIT/MBcounter teardown競爭FAIL；final原VHDLcounter UNAVAILABLE，不升級FAIL。新fixture只修done後收尾，002/003七commands0。原7guardunits和FAILED001的34check unit皆SHA保留不重跑，與新五case C分開；原完整日志保留。34checks含三停鐘domain、12pulsephase、兩edge解除。C logical pending清除不代表physical DMAquiescence/buffer reuse或RF_STOP。
+- Historical XSA只讀design_1.hwh，97modules/兩simpleDMA：ETH baseB0001000，waveformTX baseB0010000，ETH MM2S/S2MM→pl_ps_irq0 bit0/1，TX DMA introut在此HWH無SIGNAME。Generated BSP device/GIC IDs、currentBOOT與new CSR/IRQ仍UNKNOWN；未抽bit/DCP、未生成BSP或執行crosscompiler/MMIO。Host100616source/Host101622source/Host102current622source各646PASS，current source pre/post一致，905global terminal/owned0；shared80/歷史6/protected3/native/P3/license/14posthashes保持、preimagesUNKNOWN。此階段4新XSim/3新synthesis、0新FFT/NRCRC/P3open/板卡/RF/部署，完整goal ACTIVE。
+- Retained lifetime/domain release本機commit afef13c112dc828ef2581c716d7ed7fe24a51cb6已保存，27檔白名單逐HEAD blob核對，無push。Registered reset launch/full MAC C模型及OOC CDC Critical0，622source/Host102646/905terminal；postcommit checkpoint刷新，physical timing/KEEP警告、BSP/DMA/IRQ/cache/ownership/25ms/RF_STOP及完整目標仍ACTIVE。
+- 新增review-legacy-lifetime-timing：只開newcandidate ownDCP，44負slack=36Gray/5既有scalar/1SMreset入口/2RF CLR，初版四個FAIL收據保留（001未啟Vivado、002Tcl字串表示差但實際44pairs相同、003觀察SM reset chain INIT1、004Q不是set_false_path合法startpoint）。005依實際INIT/clock/directnet與C timingstartpoints限定policy，model44FAIL→0/WNS+2.633/Critical0，29warnings/KEEPcritical仍存；36Gray/105級間/2同clock UDP reset保持finite非負，6scalarfirststage/4RXRF CLR例外，無blanketgroups/waiver。完整EDIF只timestamp差異，全cell/INIT/ASYNC inventory不改；原DCP/RTL/C不改、0新synthesis/XSim/FFT/NRCRC/P3open。
+- 實測反相reset_launch_reg_inv為FDCE/INIT0，六domainrelease FDCE皆INIT0；SM vt_single_sync_rx_rst兩FDRE INIT1對上原VHDL STARTUP_VALUE1，未改成0或waive。Cold UDP已啟動/RFclock停止之FIFOreset/admission契約仍未覆蓋，需要新boundedfixture；physical clock/reset/IO/PNR及actual RF_STOP/25ms不因scopedmodelPASS而合格。
+- Historical XSA隔離A53 BSP：001 bundledCMake3.3.2缺libidn.so11 FAIL，002 parentTcl hook未到driverinterp仍FAIL，003 private SDKoverlay只替換CMake launcher為system3.22.1/unset其childLD路徑，原SDK/系統套件不改、不假造ABI symlink。完整1109sources/configurefiles/0archives，Standalone8.0/AXIDMA9.15/SCUGIC5.0；generated IDsETH0/TX1、baseB0001000/B0010000、ETH GIC121/122綁HWH。這是歷史平台非currentBOOT/newCSR；CMake可能probecompiler，未完整instrument明列UNKNOWN而不說零compile。
+- Generated vendor make include targets將真實standalone/AXIDMA/SCUGIC headers安裝新root，原1109BSPfiles不改、無Hoststub。A53 GCC11.2.0實際targetaarch64-xilinx-elf，命名alias/SG length lowercase canonical macro先前FAIL保留。11relocatable objects＝8控制C/2configtables/1ABI witness，6完成物件自FAILED003 SHA保留、5新編譯，tool/dependencyheaders/ELF與matchingwaits保存；FAILED003缺xil_io.h不升級PASS。未linkhandlers/main/firmware，未target執行或接actual DMA/cache/IRQ/ownership/peer。Host103657/657/source627前後一致，914globalterminal/owned0，shared80/歷史6/protected3/native/P3/license/14posthashes保持，preimagesUNKNOWN；goal ACTIVE。
+- Lifetime scoped model timing／historical BSP本機commit 47fee9560c991a7224a64d58f29e122f013eaa49已保存，15檔白名單逐HEAD blob核對、無push。Postcommit generation刷新；source627/Host657/914terminal，modelWNS+2.633/zeroFAIL與歷史BSP/11A53objects保持分層。Cold RF clock-stop/physical/actualDMA/firmwarelink/25ms/RF_STOP及完整目標仍ACTIVE。
+- 新cold-clock完整wrapper兩profiles通過68wire／202callbacks／2原VHDLwrites；late RF於UDPcycle1644啟動，SM reset-low0／FIFO busy45／admission47，early cycle20 reset-low11／release12／arm911／admission912。兩批各1553upload／113return exact、hidden0、lifetime0；2個啟鐘前accepted upload words不冒稱FIFO queued。僅有界INIT/busy模型，無vendor reset最短週期／任意clock／physical／RF資格。
+- 加入single-actor DMA RX owner、實收長度到原HCT入口及真實XAxiDma9.15／Standalone8.0 backend。64byte獨占cache lines、prepare/submit/IOC-IDLE/noerror/actual-length/cache-complete/lease-release明確；error/cancel保留fault不自動reset或reuse。9/9 native fake DMA/cache checks含96實收/512容量成功、95加舊完整tail拒絕零AXM I/O、錯誤lease／callback／重複提交／alias等；不是實體DMA／IRQ整合。
+- 原DMA001歷史路徑3ERROR與兩快速child identity缺測保留FAIL/UNKNOWN，獨立pinned parent-wait audit證明exact wait/0、不捏造ticks；後續先登記identity再exec。002 native9PASS與4A53objects完成，vendor cache strictC11 GNU asmFAIL保留。003 SHA沿用4prefix＋新GNU11cache，再連6歷史core成11objects A53 partial link；vendor DMA/cache與HCT已定義，BdRingStart/libc仍未解析，無startup/main/linker/supervisor/IRQ/target。003worker0/validationPASS但外層scope字串exit1，原收據保留，未重跑前綴並修正未來canonical outcome。
+- Host104671項中669通過，兩historical artifact test誤要求當前processes.py保持舊SHA；改核原封存bytes，current namespace與新parent-wait audit由ProcessTests另驗。Host105671/671／639source前後一致，960registry全終止含2筆parent-wait-only明示；shared80／歷史6／protected3／native／P3／license與14generated posthashes保持。原history prefix完整，goal ACTIVE。
+- Cold-clock／DMA RX owner本機恢復commit 2df611a68bcc0caa46ffe6a8060b6727144b8a59 已保存25個reviewed child檔案，無push；commit後刷新HEAD／source／compact status，完整目標ACTIVE。
+- 新增TX owner與RX/HCT/TX單actor supervisor、真實歷史MM2S backend／CNTPCT只讀clock。TX DMA IOC與MAC完成分別保存，必須兩者及exact lifetime/sequence才credit HCT；CPU/DMA ranges/HCT storage不得重疊。15個fake-hook C案例包含DMA先／wire先、error+IOC、錯epoch/seq/duplicate/late、deadline前後與慢submit、stop、short stale tail、error reply只送一次、cache/hook/lease failure；failed pending只退休一次，不重送／reset／reuse。Budget從observed RX開始≤25000us，無end-to-end／physical證明。
+- A53 current TX/supervisor/backend與兩vendor依賴整合：001 native15PASS/5objects完成，但wholeSG/debug引malloc/printf未解析FAIL；002沿用3candidate重編2vendor function sections，67原有及新project globals明確作roots，unused SG/debug移除。GNU ld-r仍留_sbrk/xil_printf兩UND名字，原nm-only checkerFAIL保留；唯一readelf query證96relocations無引用，saved analysis另存PASS/0重編。Historical parser原路徑後續變更，從archive重建原SHA精確bytes保存，原QA/ELF/query保持。
+- 補CPU/bus/HCT storage alias guards後003 native15再驗PASS，只新編supervisor、沿用4objects，加上原RXpartial11inputs及真實toolchain libc/libgcc。全部67public roots／98relocations／0liveundefined，raw unusedUND2不隱藏、不fake heap/printf成功；ET_REL尚無startup/main/linker/actual MMIO/IRQ/MACevent source。Host106688/688屬補guard前，Host107目前649source688/688/prepost一致，992registry全終止，80shared/6歷史/3protected/native/P3/license/14generated posthashes保持，goal ACTIVE。
+- RX/HCT/TX supervisor本機恢復commit ac85ae227a2950014ef0020ac3047695d4e4badb 已保存19個reviewed child檔案，無push；commit後刷新HEAD／source／compact status，完整目標ACTIVE。
+- 新增HRT wire-event CSR與observed MAC wrapper，原core/owners/HCT/AXM bytes不改。001 sequence-only v1 prototype獨立保存；審查後v2先stage/commit/readback96-byte HRT，逐beat比較raw offer並於原core接受前fence mismatch，防同seq不同payload／header被當成本次。Fresh binding要求五HRT counters0／idle／無舊raw offer，warm reset含停鐘pulse保留fatal與nonce，32word bank不可變、generation/exact ACK防重複收養。
+- 002 v2同次原MAC/CSR/C：14units涵蓋snapshot/backpressure/fault/timeout/reset/wrongACK/preoffer/payload；正常一PS背景＋一HRT=2FCS，背景TERM未credit HRT，C收到fake DMA完成仍pending，後以實際CSR事件退HCT再ACK。同TERM model badframe仍1完整FCS但completed0／C failed pending一次；payload末word一bit錯，前88bytes接受、第12beat被擋，parser accepted／MAC enqueue／wire皆0，未給fake IOC、無CRC evaluation。RX/MM2S/cache/clock fake、AXM responses saved replay明示，actual HRT/CSR AXI/MAC事件同run，非PHY/peer/RF。
+- 真實BSP wire_event_source/MMIO兩A53objects連既有partial，104relocations/raw和liveundefined0，仍ET_REL／無base／無CPU MMIO/firmware。獨立nm query parent初版將67指定roots誤當所有globals，保存同query按前版73實際globals補6依賴函式，確認加11API共84，0重query/compile。C consumer另負向測magic/epoch/seq/gen/count/fault/geometry/reserved/packet-readback/BEGINlost/wrongACK/deadline，Host108697/697/661source前後一致；1016registry終止、80shared/6歷史/3protected/native/P3/license/14generated posthashes保持，goal ACTIVE。
+- HRT v2 exact-packet CSR/MAC/C本機commit 2836e63afdebe0e4d2827400214f51ac1ff6db25 已保存21個reviewed child檔案，無push；刷新HEAD與精簡恢復狀態，完整RF/video/sensing目標ACTIVE。
+- HDS新增一次attach的wire ops與HWE adapter，attest idle lifetime後由單actor先commit/readback96-byte HRT，再TX cache prepare/start；TX loop自動poll exact事件，DMA與MAC皆完成後退休HCT/TX，再ACK並加healthy。錯讀回／BEGINlost／deadline／重入stop不啟動TX；ACKlost在已退休後保持source pending/delivered、healthy0、service sticky fault，無重新綁定/重送。
+- observed_control001三個fresh原MAC/CSR/C案例證明24readbacks早於兩TXhooks，ACK時TXidle1/HCTpending0/healthy0；正常1HRT＋1PS／2FCS、同TERM fault1FCS但0credit、末payloadbit錯0wire且無fakeIOC。RX/MM2S/cache/supervisorclock fake、CSRmodelclock與AXM saved replay明示，舊14units未重跑；新HDS舊15fake-hook案例保持。A53四currentobjects保留87globals、126live relocations closed，raw2unused，ET_REL／無MMIO/IRQ/firmware。
+- 新增11Host方法／7native方法涵蓋保存CSR故障與event先於IOC；初次focused evidence一項讀錯A53欄位出KeyError，原FAIL/方法SHA重建與修正均保存，只有Host測試修正、無C/RTL重跑。完整Host109708/708／667source前後相同；execution archive666後僅新增Host驗證檔，compiled inputs全部仍current。1033registry已終止，80shared/6歷史/3protected/license/P3/native/14generatedposthash保持；完整目標ACTIVE。
+- Observed HDS commit/readback先於DMA與MAC poll/retire/ACK本機commit 4d40d04a110fb64caae6b45971af5832e8f25811 已保存22個reviewed child檔案，無push；刷新HEAD與精簡恢復狀態，完整RF/video/sensing目標ACTIVE。
+- 完整legacy_lifetime_observed_assembly外掛HWE，不改原core/lifetime：rawoffer不能被VALID gate藏起，實際handshake核包；CSRidle含localUDP release／lifetime valid，所有rawreset保留HWE身份/fault。新六案例：背景PS實收64bytes，正常PS+HRT與另一HRT共3FCS；兩MACevent均先於fakeIOC，HDS退休後ACK。停鐘UDP/RX/RF pulse各在3beat後fence，nonce777/retired0/tap3保持且failedpending一次；preoffer0DMA/0wire；postACKreset保持retired1/既有healthy1後fault，idle fault交付仍explicitprobe非IRQ。
+- 新OOC14650LUT/16227FF/26BRAM/DSP0/blackbox0；raw44接點加core/後與前版同集合，重定位既有scopedpolicy逐cell/INIT/directarc核對，44→0FAIL/WNS+1.292；Gray36/receiving105/CLR4/UDP2，netlist與cell properties不變。新增read-only reviewed model query核HWE100input/100output/100permit，min+1.502/+2.922/+2.786，不cut HWE，29CDCwarnings/KEEPcritical保留。兩outerFAIL為錯reportdir與舊Tcl提前exit，Vivado皆0；保留method diff/原FAIL，保存分析加一次不同範圍的新DCPquery，0重synth/重policy/原P3open。
+- 本次RX DMA/cache仍fake、controlrequest/AXM responses保存，actualfullHRE尚未進HDS；HDS/HWE共用model clock但fileIPC暫停clocks，非physical25ms/IRQ/RF_STOP/BOOT。C/A53 inputs保持無重編與舊15/舊14units重跑。Host110715/715/677source前後一致，1045registry全終止；80shared/6歷史/3protected/license/P3/native/14generatedposthash保持，goal ACTIVE；下一步actualHRE與同次AXM閉環及MMIO/IRQ/韌體。
+- Full lifetime/HWE與scopedmodel timing本機commit 3c73cca16ad1b8ff79aa27776419ad48e9a54d3a 已保存20個reviewed child檔案，無push；刷新HEAD／精簡狀態，完整RF/video/sensing目標ACTIVE。
+- 新transaction_observed001移除保存control request/AXM response，native input replay=null。Fresh Ethernet/HRC經原RX MAC/full lifetime/shared router產生actualHRE96，C只取同次捕獲bytes與明確actual length，HDS/HCT經actual mailbox/AXT1/FCG+原VHDL或RXR frontend取得同筆target completion，再commit/readback HRT並經原MAC event/retire/ACK；所有link使用case/job、capture seq、HRC identity、AXM tag/view與HRA echo，不做時間近鄰配對。
+- 五case12freshHRC/11actualHRE/10actualAXM/8正常control+1SLVERR錯誤回覆=9FCS：8連續FCG ID/CP/bins/seal/readback與RXR ID/version，actualVHDL跨case3writes/3reads；錯peer0HRE/target，96HRE但fakeDMA95於backend前拒；actualRRESP2形成完整errorreply退休一次後fault；另CPwrite已完成但最後payloadbit錯被HWE擋於88B後，0wire/無fakeIOC/pendingfailed一次且不重送write。多筆24readbacks先於當筆TXhooks，MACevent先於fakeIOC，ACK時pending0/TXidle/完成count尚前綴。
+- C/A53 compiledinputs保持無重編或舊15/units/synthesis/DCP/FFT/NRCRC重跑；舊nonjoint analyzer relocation AST相同。RX/TX DMA/cache仍fake，AXM目標1FCG/2RXR，3仍ISQ未接；Hostmodel12attempts wall25.186～1862.187ms（含reject/short、fileIPC/fsync/停clocks）不是production25ms資格。Host111722/722/682source前後相同、1052registry終止，80shared/6歷史/3protected/license/P3/native/14generatedposthash保持；fullRF/video/sensing目標ACTIVE，下一步正式PSdecode/clockbridge/ISQ1target與realBSP/IRQ/firmware。
+- Fresh RX/HRE/HDS/actualAXM/HWE/MAC本機commit 3e5726a05515eb513c28cace696cc9dbc3e4fd87 已保存16個reviewed child檔案，無push；刷新HEAD/精簡狀態，完整RF/video/sensing目標ACTIVE。
+- 新增PS control fabric與三clock actual AXM/HWE/ISQ1 fixture：relative page0/1 decode、AW/W獨立與一筆actor、XPM request/response/IRQ、PS cycle timeout及paired target reset。Current00616cases PASS，case0 AXM bind/tag1/window3 ISQ ID read/release與HWE777 bind；case3 20組交錯lane寫讀，錯page/unaligned不碰target，zero/partial strobe及actual SLVERR分開。尚無上游128-bit轉換/實體base或正式SoC mount，新fabric未接回完整RX/MAC閉環。
+- 初次001抓到PS停鐘短reset未清舊channel，修正PS reset-release/VALID gating；002/003 TB同delta取樣race改negedge並加逐clock held-response monitor。晚到B/R只drain一次不覆蓋已回error；write已完成但B被reset打斷保留effect1且不重送。00414cases/00516cases舊PASS與synth001 tool0但parserFAIL/CDCcritical1保持，006來源暫存後16cases通過。
+- 本機BD/XPR同為xczu48dr-fsvg1517-2-e，PS128-bit/25MI/分開clocknets、無AXM/HWE配置；新OOC002同part137LUT/572FF/0blackbox/CDC6Info0Critical0Warning，但reset recovery lifetime_started→ctrl_warm_reset/PRE WNS-0.153ns/1endpoint仍FAIL，未加例外。Host112729/729/source688前後一致、1081registry終止、protected/shared/history/license/DCP保持。無新RF/板卡/部署/P3open/FFT/NRCRC；全目標ACTIVE。
+- PS control fabric本機commit d674874f44f69e87692abbc042aac9346287d04b 已保存15個reviewed child檔案，無push；16cases/Host729及局部OOC已驗，reset recovery -0.153ns仍OPEN，正式SoC/實體firmware/RF目標ACTIVE。
+- PS fabric reset cone改raw PS/CTRL reset event捕捉，startup events先清再armed、保留兩bits三stage CDC、target四edge reset-release；PS register不再驅動control async PRE。007十八cases PASS，新增CTRL從未起鐘且queued request在PS停鐘短PS/CTRL reset後只先恢復CTRL，target各channel0不收養。新OOC003同BD/XPR fsvg1517，136LUT/580FF/0blackbox/CDC8Info0Critical0Warning，rawWNS+5.035/0FAIL，無自訂cut；舊-0.153收據保持，physical pulse-width/IO/PNR仍未qualified。
+- 新單一PS10ns aperture替換原兩條直連CTRL BFM，2348個C callbacks（1762/58/271/58/199）逐筆核對PS與正確lane一次AW/W/B或AR/R，address/data/strobe/response及source→target→source次序，serial僅單actor軟體關聯非device echo。同次12HRC/11HRE/10AXM/8正常control+1errorreply=9FCS、原VHDL3write/3read保持；HWE fatal case4到PS IRQport但未接GIC。DMA/cache仍fake、無實體MMIO/firmware/25ms資格。
+- 整合001新fixture宣告順序compile FAIL、無elab/sim；002修正後PASS。Unit007 archive的未編譯整合fixture宣告修正逐字綁定，所有compiled inputs保持，不重跑已完成18cases。舊PS artifact tests綁歷史audit、現版checks承接；原nonjoint analyzer AST與C/A53 compiledinputs不變。Host113737/737/source692/1097terminal，原歷史binds/80shared/6歷史/3protected/license/P3/native/BSP/14generatedposthash保持。無新RF/板卡/部署/P3open/FFT/NRCRC，完整目標ACTIVE。
+- Reset cone與同次PS控制鏈本機commit d33305fdce1de2765b6966a43cfbe3f2d1b6d922 已保存19個reviewed child檔案，無push；十八cases/2348PS callbacks/Host737與局部STA+5.035已驗，正式SoC/實體firmware/RF目標ACTIVE。
+- 唯讀PS XCI得AXI4/128data/40addr/16ID/16AWUSER16ARUSER/reference99999001Hz，raw control chars以JSON strictFalse解析不改檔。新results IPgen002產生vendor width128→32及protocol AXI4→Lite mode2；gen001未先建新ip目錄tool1/FAIL保留，修正後002另存PASS非license故障。ps_axi128_entry串IP→40bit guard→舊fabric；BASE_VALID預設false，B0020000僅明確test-only8KiB map且不碰reference segments，無實體allocation/BOOT證明或完整PS USER資格。
+- 新六cases實際vendor models與AXM/HWE CSR：33requests/32complete+1explicitPSresetabort，12B與24Rbeats含128wide/32narrow INCR；四DWORD lanes、sourceID16/RLAST/backpressure、40bit alias/越界/partial及停鐘warm reset通過。Saved-trace analysis獨立新root不重跑實驗，P128/Lite40/target12逐筆對位；14targetwrites含2zero-strobe no-op/1partialSLVERR，24reads，12nonzero attempts不是12成功effects。無target採納舊reset request，不把abort當完成。
+- 新entry OOC只複製這批新IP，1550LUT/2088FF/0BRAM/0DSP/0blackbox/CDC8Info0Critical0Warning、rawWNS+4.981/0FAIL，無自訂cut，原IP檔/params保持；AXM/HWE僅sim不在此OOC。Host114745/745/source704prepost/1108terminal，80shared/6歷史/3protected/license/P3/native/BSP/14generatedposthash與原收據/seals保持。舊32bit2348callbacks/9FCS閉環不追補為128bit，下一步接新入口完整鏈與正式SoC/BSP；完整RF/video/sensing目標ACTIVE，無新板卡/RF/部署/P3open/FFT/NRCRC。
+- AXI128 conversion/guard本機commit 4c25a78288fa88f67c88c63796624774124742bb 已保存22個reviewed child檔案，無push；六cases/33requests32complete1resetabort/Host745及局部OOC+4.981已驗，128bit完整鏈/正式SoC/firmware/RF目標ACTIVE。
+- 新ps_axi128_integrated001把retained vendor128→32/AXI4→Lite與40-bit guard接回同次actual RX/HRE/HDS/AXM/HWE/原MAC模型。2348 CSR callbacks/2375 IPC commands按serial與beat核source128/Lite40/target12，每筆DWORD lane/WSTRB/data/response/ID相符，case0 serial15/16跨FFFF→0000；12fresh HRC/11HRE/10AXM/8正常＋1errorreply/9FCS。無saved request/AXM replay，B0020000僅test base、DMA/cache仍fakes。
+- Simulation-only唯讀file probe消除缺request檔案警告，stdout1143bytes/0missing，舊約180MB日誌原位保留；不改Cactor/clocks/deadline、不作實體效能歸因。獨立probe001因mixed-HDL wildcard於elaboration失敗；explicit ports的002另存PASS，驗未發布/wrong serial不ready、matching才ready、pending3收到stop仍保持ready1。只驗component stop，未重跑完整AXI128鏈。
+- Host115753/753、source710 prepost、1122terminal/owned0，production entry/guard/fabric及舊IP/C/A53/OOC/歷史收據保持。原局部WNS+4.981不延伸為完整assembly時序，無新IP/synthesis/C/A53/FFT/NRCRC/P3open/板卡/RF/部署。128bit完整模型缺口關閉，正式SoC/三target/realBSP/GIC/完整韌體/physical/25ms/長時/continuous RF video與相干fan RD仍待完成，完整目標ACTIVE。
+- 完整vendor AXI128同次控制鏈已以本機commit a02df979b2abef5744c7c2da3b94593b8a34f2d9 保存17個reviewed child檔案，無push；2348callbacks/8正常＋1errorreply/9FCS/Host753通過，正式SoC/BSP/physical及continuous RF/video/sensing仍ACTIVE。
+- 新axi_control_island共用production AXM/AXT1，FCG1實際converter/guard、完整RXR1/RXS1 producer/frameCDC及完整ISQ1 binding/core/snapshot三targets並存；四case179banks，正常176筆。179同tag銀行與target window/address/data/strobe/response逐筆一致。原VHDL正常2writes/2reads；一個建構grid12180words經12RXM1 datagrams重組97440bytes exact，ISQ獨立TXclock/nonce/cookie77與四events各1；未接128bit/HWE/MAC或fullFFT datapath。
+- 負例保留actual RXR unlatched RRESP2/engine64、pending FCG短busreset frontend16且已送write完成一次、invalidwindow4 argument16/0targetI/O；兩負例RXsession24是fault非健康。PS本機39signals與25MI/segments/clock/reset已封存；entry缺2USER/多2REGION明列，正式adapter/map/SoC仍待。001缺FIFO與002缺XPM library都elab FAILED、0simulation；003補相依檔與單一precompiled XPM後PASS。Audit初版只因集合排序比較method失敗，另存修正不重跑實驗。
+- Host116761/761、source716prepost/1136terminal/owned0、80shared/6歷史/3protected/license/P3/native/BSP/14generatedposthash及原history prefix保持。無IP/C/A53/synthesis/FFT/NRCRC/P3open/板卡/RF/部署；舊128bit2348callbacks/9FCS收據保持其範圍。新island下一步掛回完整鏈、正式PSadapter/SoC與realBSP/physical；完整continuous RF/video/sensing目標ACTIVE。
+- 三實際targets island以本機commit 695c97fa7eff931c0c15554cff046a92fe5fcb62 保存16個reviewed child檔案，無push；179banks/完整RXR1建構grid97440exactbytes/獨立ISQ1快照/Host761通過，128bit掛接/PSadapter/正式SoC/BSP/physical及完整continuous目標ACTIVE。
+- 新PS39adapter/default USER政策拒絕隱式使用，明確USER16終止/REGION0；production ps_control_island把vendor128/Lite/guard/PSCDC、共用AXM的FCG1/完整RXR1/ISQ1與HWE lane掛回原RX/HRE/HDS/HWE/MAC同次模型。11507callbacks/11621IPC/55HRC54HRE53AXM/51正常＋1error/52FCS；ISQ cookie77全32words由32fresh HRC/HRA frames相符返程，四TX fixture events各1，非RF/BOOT身分。原C/A53不重建；trace256飽和後用公開owner state核readback先於DMA與ACK前綴。
+- 首輪逐request fsync actor在jbd2等待，Agent僅對該root協作STOP並保留原STOPPED_BY_REQUEST/partial與來源分類，非user pause/global stop；002以model-only atomic rename保留51control/600s group與DUT/C/驗收條件後PASS，沒有power-loss或實體25ms資格。Host117769/769/source724prepost/1151terminal；原shared/history/protected/license/P3/native/BSP/generatedposthash保持，無IP/C/A53/FFT/NRCRC/原P3open/板卡/RF/部署。
+- 新mount OOC9493LUT/21828FF/47.5BRAM/0DSP/0blackbox，copyIP gen_directory僅改新root且component params/原輸出SHA保持。Raw WNS+.076/WHS+.046/0FAIL/CDC37Info0Critical17Warning；own新DCP唯讀報告mapping不變、無resynth。發現10bus-skew為3003ns XPM missing-clock fallback（腳本synth後才create_clock），1197in380out無IO delay；resource mapping通過但model timing NOT_CLOSED。接續先修新DCP constraints，再合併RXR payload/fullFFT/sharedMAC、正式SoC/BSP/physical；完整目標ACTIVE。
+- PS39/production三target完整控制鏈以本機commit 25ff978574dfb940165e27ca9567c06fc4a626f7 保存19個reviewed child檔案，無push；11507callbacks/52FCS/ISQ全32word/Host769及mapped資源通過。3003ns fallback/17CDC warnings使model timing NOT_CLOSED；RXR payload/fullFFT/sharedMAC/SoC/BSP/physical與完整continuous目標ACTIVE。
+- Postcommit恢復guard發現9個FCG generated files落子專案根目錄fft_cfg_ip.gen；Vivado將copy gen_directory改回相對路徑，原component params/原IP輸出不變。9檔原位保留並另存SHA archive，精確gitignore只排除此generated目錄，未搬移/刪除或納入source commit；原14＋新9共23post hashes核對，preimages未完整保存，輸出root containment仍待修。Audit001與初次recovery failure原位保留，audit002補記偏離；RTL source724/Host769/1151terminal及既有控制PASS不變。
+- Generated-path correction以本機commit 49fccdc4d6ac34a87bd12dad709cea2433917142 保存7個ignore/docs/state檔案，9generated artifacts原位與SHA archive保持，23post hashes核對，無push；11507callbacks/52FCS/ISQ全32word/Host769及mapped資源通過。3003ns fallback/17CDC warnings使model timing NOT_CLOSED；RXR payload/fullFFT/sharedMAC/SoC/BSP/physical與完整continuous目標ACTIVE。
+- 使用者詢問現況後唯讀核對：SD-FEC/P3 query003已完成；最新新mount review001的Vivado rc0/runner rc1，分析第一失敗為預期CDC-15×12但實際另有FIFO Gray CDC-6×1。16bundles6.4ns、2932timed paths/747constants與mapping/INIT保存核對通過，不將整輪FAILED改為PASS；728source WIP未新Host回歸，最近Host117769/769限724source。無新工具/板卡/RF實驗，無owned程序；CURRENT已更新，保留原歷史。
+- 新mount有效model bundle/FIFO review與copied-IP containment完成：16x6.4ns/2932timed＋747constant/33receiving FF/13warnings全保留；8192Gray正常轉移含wrap已核，reset/physical未qualify。原review001 rc0但oracle FAILED保留，新saved analysis無重跑Vivado通過。實際三copied converters34products均在新root，原23posthash與舊escaped inventory不變；工具後核兩欄output dirs。Host118新alias測試誤假設source必跨hierarchy而1FAIL，119修成同source多dest後779/779/731source通過，原收據不改。新synthesis/FFT/CRC/C/A53/P3開檔/板卡/RF均0；完整continuous目標ACTIVE，下一步RXR payload/fullFFT/sharedMAC/PS控制同一top整合。
+- 本機commit 598b22d5c39bd1080d2969a3f040e275be41b8c3已保存18個child source/scripts/test/docs/checkpoint檔案，無push。731source/Host779/16x6.4ns/2932paths/13warnings保留/三copied IP34products containment已核；原失敗收據/23posthash/歷史prefix不變。RXR payload/fullFFT/sharedMAC/SoC/BSP/physical/continuous目標仍ACTIVE。
+- 新同top PS39/fullFFT/RXR/HWE/單MAC完成：2849PS callbacks/139target/15360input/12180selected、一grid97440B與同次tap逐byte相同；實際17FCS的HRT/legacy/RXR completion為1/4/12，STOP只計12/HWE只計1，HWE ctrl→UDP橋接已接。三owner10case完成；fresh HRC經同MAC到96B HRE。此輪是SV BFM與constructed HRT，原C dispatcher/完整legacy engines未接，不能與舊C模型合併。Preimport syntax、unit oracle(132)、full001 JSON compile、full002 Event.kind分析錯誤全部保留原收據，saved analysis另root修正且不重跑已完成model。Host787/738source通過；新top未OOC/CDC/PNR，RF/firmware/continuous仍ACTIVE。
+- 同top PS39/fullFFT/RXR/HWE/單MAC以本機commit db9d851e630de7a2fe55411f5565c2ac1531bd75保存17個child檔案，無push。738source/Host787/PS2849/AXM139/97440B/17FCS與completion1/4/12已核，原失敗和81原FFT VHDL/23posthash/歷史prefix保留；原C/完整legacy/新top OOC-CDC-PNR/SoC-BSP與continuous目標仍ACTIVE。
+- Retained C同次閉環完成：8fresh actual MAC HRC/HRE→原C/HDS/AXM/HWE→C產生HRT/同MAC TERM；11437PS/11457IPC/137targets(129direct C backend＋8HRC)。完整FFT12180selected、一grid97440B同tap、24FCS/owner8,4,12/STOP12/HWE退休8正確；job6於input9460未完時退休，job7與RXR drain重疊。24word readback/ACK owner-state與trace256保持，無prebuilt reply。Native742/probe743/current744/Host795分開sealed；probe001 wildcard elab失敗保留，002零clock/pending stop通過，非user pause。Audit001誤把capture executable和control C.so相較，原方法/failure保留後修正，兩者SHA都未變，無model重跑。新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0；legacy/SoC/BSP/OOC/CDC/PNR/continuous仍ACTIVE。
+- 原C與fullFFT/RXR/單MAC同次閉環以本機commit 52484566f7d60394aca375c60830654b09b0c2dc保存17個child檔案，無push。744source/Host795/8fresh HRC-HRE-C-HRT/11437PS/137targets/97440B/24FCS與completion8,4,12已核。C.so955738b5與capture executable84176d9f分開保持；probe局部stop非user pause。Legacy/platform/OOC/CDC/PNR/physical/continuous目標仍ACTIVE。
+- 完整legacy engines已接同top原C/fullFFT/RXR/單MAC：fresh ARP1、實收ASCII→原C parser→PS四byte回覆1、SM return2，upload/return各32words；24FCS/owner8,4,12/STOP12/HWE8/97440B同tap。PS讀值是Host stub、SM AXI是BFM。11437PS/11463IPC/137targets；legacy完成inputs457/selected0，C6/7仍與FFT/RXR重疊。Native748/current749/Host800分開sealed。早期001準備與002/003compile失敗未跑FFT；audit001可變checkpoint pointer用同SHA凍結generation更正，無模型重跑。原core/三種binary/80shared/歷史6/protected3/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。新wrapper reset fault/aggregate IRQ/OOC/CDC/SoC/BSP/physical/continuous仍ACTIVE。
+- 完整legacy streams與原C/fullFFT/RXR/單MAC同次正常流量以本機commit 0d3168acc5908d973edf60918713c8d13a0e00ba保存17個child檔案，無push。749source/Host800/native748/8HRC/1PS/32word雙向SM/24FCS/97440B同tap，owner8,4,12；三種binary角色分開。Warm-reset/fault matrix/aggregate IRQ/SoC/BSP/OOC/CDC/PNR/physical/continuous仍ACTIVE。
+- Platform fault整合已通：新wrapper沿用原legacy/fullFFT/PS/RXR/單MAC，sticky category/三raw reset→registered fence、PS IRQ與一次性post-fence448bit bank。10guard units＋7full-top lifetimes：partial/queued/TERM與停UDP/RF/PS；14正常C completed＋7pending失敗，C/HCT pending0但HWE fault/pending1保留，不可稱清空；原hds_stop無新PS callbacks，late success不加成功。Case0正常prefix仍8/4/12、97440B同tap/24FCS，9th1beat遇reset保留prefix；normal_review同次非新FFT。Pending backend tag逐TARGET核對。Fulltop755/unit753/current756/Host806分開sealed，1252terminal/owned0；entry首次拒絕、unit001 glbl elab失敗保留，無已通模型重跑。三binary/80shared/歷史6/protected3/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。PS/control/protocol全矩陣、formal CSR/GIC/DMA、SoC/BSP/OOC/CDC/PNR/physical/continuous仍ACTIVE。
+- Platform fault fence/PS IRQ/atomic bank與原C停止驗證以本機commit 61afb56b36cf64cb1fa57666a1003125383fdac2保存18個child檔案，無push。756source/Host806/10guard＋7fulltop cases、14normal completed＋7pending失敗；HWE fault/pending保留不可重用。Case0同次fullFFT/97440B/24FCS/owner8,4,12未退步。PS/control/protocol全矩陣、formal CSR/GIC/DMA/SoC/BSP/OOC/CDC/PNR/physical/continuous仍ACTIVE。
+- 實際parser error接線與PS/control矩陣完成有界推進：7新fulltop cases，各3header錯誤＋badFCS後goodPS實收交原C回覆cafe0006，共21header drops/7badFCS/7fresh recovery；header不halt，payload/TX mask3c4→legacy category3。4PS/control reset/停鐘、3實際payload errors均失敗pending HRT一次，無force fault；HWE fault/pending保留。Case13完整FFT97440B同tap/正常24FCS8,4,12，額外PS後25FCS8,5,12，第9筆HRT不加成功。觀測7PSwords=good3+bad4/user1，無rollback或無partial effects資格；real admission/BSP未驗。Reference BD25targets/HPM1與SM M03/B000A000已唯讀核對，model B0020000無overlap不等於allocation/BOOT。Native762/current763/Host812/1304terminal/owned0，001compile、002正常-only assertion及secondary timeout原位保留，無已通模型重跑。共用80/歷史6/protected3/三binary/license/P3/BSP/23posthash不改；新FFT1，C/A53/IP/synth/CRC/P3/板卡/RF0。Formal SoC/ingress/BSP/physical/continuous仍ACTIVE。
+- Parser error觀測/header recovery/PS-control reset以本機commit 5ead7f71eb276aa86023034d72a398033390a922保存18個child檔案，無push。763source/Host812/執行762/7cases，21header drops/7badFCS/7fresh goodPS C回覆，4reset＋3payloaderror fence；Case13 FFT97440B同tap/25FCS與prefix8,5,12。Partial bad PS words/user1已觀測，不能視為rollback或real admission資格；referenceBD25targets/SM M03僅source context。Formal SoC/BSP/physical/continuous仍ACTIVE。
+- 整包放行完成有界推進：16gate units與6新fulltop cases PASS，晚到USER/長度錯誤/PS128/RF9或8200在consumer前拒絕，bad PS/SM/RF handshakes0。每例goodPS交原C回cafe0006，含127bytes；正常RF8192bytes經SM/RF逐byte一致且錯誤前SM READY1。6pending HRT失敗一次，C停止無新callbacks，HWE fault/pending1保留。Case19新完整FFT97440B同tap，normal24FCS8,4,12、額外PS後25FCS8,5,12，第9筆HRT不加成功。初次case14 fixture漏flush metadata FAILED保留，補flush另root002通過，非gate或板卡根因。Admitted正常frame在reset前仍可能partial delivery；realBSP actual_length/共用HRE-ASCII DMA ownership/abort/cache/GIC仍未驗。Current771/fulltop770/unit765 identities分開；Host818、shared80/歷史6/protected3/license/P3/三binary/BSP/23posthash保持。新FFT1、C/A53/IP/synth/CRC/P3/板卡/RF0。正式SoC/physical/continuous仍ACTIVE。
+- PS/RF whole-frame admission以本機commit 237306d471d1657049de8fac1f2aa7bf94f14d33保存19個child檔案，無push。771source/Host818/6fulltop/16units，badPS/SM/RF0，PS19/127交原C、RF8192逐byte核對；case19新FFT97440B/25FCS/prefix8,5,12，pending9失敗。Validated正常frame仍可能reset前partial delivery；realBSP DMA length/dispatch/ownership/abort及SoC/physical/continuous仍ACTIVE。
+- 單RX owner HRE/ASCII C候選完成：同一hdrx_owner的5transfers實收19/96/127/15/96、reply4/96/4/0/4，HRE sequence獨立，ASCII callbacks在LEASED，reply持有期間禁止arm/init。截短ASCII7/HRE95帶完整舊tail仍拒絕，錯HRE不fallback，錯lease/failed completion/stop失敗pending HCT一次且無成功額度，callback取消/重入不發布。10native情境＋新增2ownership回歸均通，Host126830/830/current776；同C binary/A53 bytes保持。A53新增dispatcher/parser2objects＋保留11，partial13objects/9undefined symbols，非firmware；HCT/HDS/RXbackend/ASCII原sources未改。001 optional gcc.real preflight FAIL無compile、002 original+fault HCT重複符號link FAIL無native tests，原收據保留，003通過。Actual RTL仍分開HRE/ASCII與HRT/ASCII回覆ports，PL單DMA合流/route/CDC及正式supervisor/BSP未整合；MAC完成constructed，裝置/DMA/cache全Host fakes。Shared80/歷史6/protected3/三binary/license/P3/BSP/23posthash保持；新XSim/FFT/synth/CRC/P3/板卡/RF0，formalSoC/physical/continuous仍ACTIVE。
+- 單RX HRE/ASCII dispatcher以本機commit 0c5face853fc2222ce6d1f273239fbdfe5c4df4e保存15個child檔案，無push。776source/Host830/目前12個C情境／原native10，混合5transfers共用RX owner，HRE序號與reply使用權獨立；A53新增2＋保留11/9undefined partial非firmware。PL合流/回覆route/CDC、HDS/wire/fault/BSP/physical仍未整合；本輪XSim/FFT/板卡/RF0，continuous目標ACTIVE。
+- 單DMA PL/C/fullFFT/MAC整合完成有界推進：reference BD證實ETH DMA stream與UDP同phy_tx_clk，AXI-Lite才pl_clk0；新top預設DMA_ASYNC0同步FIFO，不額外新增reference資料CDC。單S2MM/MM2S與同HPR owner9transfers=HRE96×5/ASCII19/HRE96×3，HRE sequence獨立，HRT8/ASCII1。8fresh HRC/HRE/C/HRT、每筆HWE24word readback先於MM2S、actual MAC event後HPR完成與ACK；同top81VHDL FFT97440B同tap/24FCS8,4,12且C重疊。24sync/async units通；local router fault未關MM2S READY修正，保留原FAIL；unit001宣告/002static task/003實際fault/004marker FAIL與005早期PASS/006目前PASS分開。Full001舊ACK觀察器、002完成async資料但退出流程、003READY上升沿競態實收88被C拒絕，原FAIL保持；004 reference共同clock完整PASS。4次fulltop invocations/receipt FFT旗標4，完整model grids2（async002失敗外層＋reference004通過），另兩次輸入0；保存資料分析不重跑。Current785/執行784/Host835/1430terminal/owned0，shared80/歷史6/protected3/4既有binaries/license/P3/BSP/23posthash不改，無新C/A53/IP/synth/CRC/板卡/RF。Formal supervisor/legacy完成CSR/BSP/firmware/physical/continuous仍ACTIVE。
+- 單ETH DMA／reference共同stream clock／retained HPR/fullFFT/單MAC以本機commit 9ff48c95221296db2a05df3f1b9f1fbb333d7092保存20個child檔案，無push。785source/Host835/24units、9DMA frames/8HRT/1ASCII/97440B同tap/24FCS8,4,12。Reference ETH DMA stream=phy_tx_clk、AXI-Lite=pl_clk0，不額外加dataCDC；4次fulltop invocation實際完整grid2分scope，原FAIL保持。正式mixed supervisor/legacy完成CSR/BSP/firmware/physical/continuous仍ACTIVE；本輪板卡/RF0。
+- Legacy完成來源離線整合完成：新origin queue按實際lane1入列來源/原MAC TERM順序配對PS ticket，非總完成數或時間戳；LWE1 immutable RX/TX/value先讀回再MM2S，32word frozen bank→C→HPR finish→LWE ACK。完整top同lane4包僅PS1/ticket6/tx6/valuecafe0005/retired1，8HRT保留原HWE，同HPR9DMAframes/full81VHDL FFT97440B同tap/24FCS8,4,12且C重疊。16現版RTL情境+8C測試/相同value RX6TX6及RX9TX8/ACK讀回不確定永久fault；C library1與A53 object1，未firmware link。Unit001宣告compile FAIL/002早期PASS/003現版PASS保留，full001 fixture宣告compileFAIL無actor/FFT，002完整PASS：2attempts/1simulation/1完整modelgrid。Host128848/848/current798/unit793/native795/full797封存；1462registry terminal/owned0；shared80/歷史6/protected3/4既有binaries/license/P3/BSP/23posthash保持，無新IP/synth/CRC/P3開檔/板卡/RF。Legacy正常IRQ僅UDP/base/GIC未整合，formal mixed supervisor/HDS deadline/HDTX owner/BSP/firmware/newtop fault及physical/continuous仍ACTIVE。
+- Legacy origin queue/LWE1/C consumer/單DMA/fullFFT/MAC以本機commit 2c1a924a592a3c5df755fa8f5dbaf40e0d2618e6保存25個child檔案，無push。798source/Host848/16units/8C/1A53 object、正常lane1四包中PS僅ticket6一包，32word bank/immutable readback/HPR finish後ACK，97440B同tap/24FCS8,4,12。原FAIL與早期PASS分別保留，formal mixed supervisor/base/GIC/BSP/firmware/physical/continuous仍ACTIVE，板卡/RF0。
+- HMS/HMW mixed supervisor候選已實作，native001一次22/22 PASS，strictC11/UBSan與2A53 objects。Reuse原HPR/HDTX/HWE/HLE；READY先建立deadline，再HPR分派，無回覆命令不耗globalTX。9筆保存CSR元件重播核對control sequence到RX/globalTX的明確tuple，獨立tape clocks不能當fresh整合。Fresh fulltop model與actor已備妥，維持板卡/RF/P3開檔0。
+- HMS/HMW mixed supervisor由原HPR/HDTX/HWE/HLE組成單actor，原HDS/owners/consumers/RTL保持。Native001一次22/22（19Host fake owner/fault＋3保存CSR元件重播），2A53 objects，原parser object保留未重編；HPR分派前以observed RX READY建立<=25000us deadline。Native五筆RX含writeReg無回覆，globalTX只1/2/3/4，RX為1/2/3/5；錯life/RX/TX/IOC與MAC先後/alias/deadline/callback/reentry/stop/errorreply/ACK不確定已驗。Fresh full001一次完整PASS，同HPR/HMS/HDTX/HMW/HWE/HLE library9回覆，HMS9/retired9/HPR9/HWE8/LWE1；control6/7/8對globalTX7/8/9。HWE24word及LWE5word讀回時HDTX仍FILL，DMA+MAC完成後HPR/HDTX retire再ACK；同次81VHDL FFT97440B同tap/24FCS8,4,12且C重疊，無保存request/AXIresponse/預建HRT驅動。新增mode preflight縮排修正於啟動前，不列simulation FAIL；1native build/1fulltop/1完整grid。Host129875/875/current808/native805/full807封存；shared80/歷史6/protected3/5既有binaries/license/P3/BSP/23posthash保持，無新IP/synth/CRC/P3開檔/板卡/RF。DMA/cache/device/SM仍模型、saved CSR元件各自clock；physical25ms/quiescence/正式handler/base/GIC/firmware/mixed fault矩陣/OOC/physical/continuous仍ACTIVE。
+- Mixed HPR/HMS/HDTX/HMW/HWE/HLE supervisor以本機commit d33cf64013969fd0adc44dffbce6e62e22ddac60保存22個child檔案，無push。808source/Host875/22native/2A53 objects、fresh fulltop9回覆/HMS9/HPR9/HWE8/LWE1/97440B同tap/24FCS8,4,12；readback早於TX submit、ACK晚於HPR/HDTX retire，3sequence分開。Native805/full807/current808分別封存；mixed fault matrix/platform IRQ/handler/hardware quiescence/base/GIC/BSP/firmware/physical/continuous仍ACTIVE，本輪板卡/RF0。
+- Platform status/guard候選：原448-bit PS snapshot原先無CSR，新PFS1提供immutable nonce/14word bank與earlyIRQ；C guard先HMS stop再收bank、不採bank作完成credit。12RTL units PASS(source813)；native001 strict-Werror排版compile FAILED無測試/A53，修正後native002一次12/12 PASS與1A53 object(source815)，重用mixed actor binary未重編。新增頂層/fixture以PS clock回覆RPC並提供單調C model time，UDP停止仍可讀PS CSR；case04_001已啟動，待收據，不重啟。P3/板卡/RF0。
+- Fresh platform_guard_case04_001 PASS：UDP停鐘/MAC reset時PS PFS1讀status3、snapshot尚無，C第一筆status後停止HMS；恢復UDP再收14word bank。HMS completed/retired prefix1、pendingHRT failed一次、不重啟同root。餘9fresh profiles由同matrix driver循序啟動，首個失敗即停，實際測試仍用原exclusive registered runner；orchestration PID另存matrix/PROCESS.json供恢復查核。
+- Platform guard matrix001於payload case08_001固定16PS-edge IRQ檢查FAILED停止，前7fault PASS保存；case09/normal00當時未啟動，不列FAIL。失敗root工具已terminal，partial C actor執行至pending transaction，但未完成fault QA，FFT輸入0。只改case08 fixture為最多1024PS edges等待IRQ並另匯出實際edge數；RTL/C/native tests與其餘case stimulus不改、不重跑。Matrix002只執行08_002/09_001/00_001，source count817相同但codegen SHA分版保存。
+- PFS1 PS-domain CSR/nonce/14word held bank與hpf C guard接新ps_platform_status_island：原HMS/HPR/HDTX/HMW/HWE/HLE與RTL不改，guard library動態重用原actor未重編。IRQ讀到先HMS stop才nonce/bank，bank未到可後續poll但不再arm/step；14word雙讀與nonce/status/counter檢核，bank不補application完成數。12RTL units/12C測試/1A53 object通，normal live C process的guard/actor映射path/inode/SHA核對。9fresh fault profiles含pending HRT/ASCII、queue、UDP/RF/PS停鐘/reset/TERM可見/payload錯；prefix HMS1/HPR1/MAC1,0,0保持，pending HCT僅失敗一次。Case04 UDP停鐘IRQ1/bank0、第一筆status後stop、UDP恢復後讀bank，PS model time獨立前進。正常root同actor9/HWE8/LWE1、81VHDL FFT97440B同tap/24FCS8,4,12且C重疊。Native001 Werror排版compileFAIL無binary/tests/A53；002通。Payload08_001固定16PSedge觀察FAIL，matrix立即停、09/00未啟動；08_002僅改bounded1024 wait，實測20edges後IRQ，RTL/C不改且已通cases不重跑。11full invocations=10PASS+1FAIL，1完整modelgrid，其餘10輸入0；unit813/native815/full817/current818與codegen兩版分開保存。Host130892/892、1576registry terminal/owned0，shared80/歷史6/protected3/6既有binaries/license/P3/BSP/23posthash保持；無新IP/synth/CB-TB CRC/P3開檔/板卡/RF。PS AXI reset非CPU復原，hardware quiescence/handler/base/GIC/BSP/firmware/newtop physical/continuous仍ACTIVE。
+- PS PFS1／IRQ-first guard以本機commit d1f60dcbc7089a787f9d12f65d21d7f43a7f0fb3保存22個child檔案，無push。818source/Host892/12RTL/12C/1A53 object；10fresh tops PASS(9fault/1grid)+payload fixed-window FAILED保留。UDP停止PS先stop後收bank，prefix1/pending不退列；normal9回覆/97440B同tap/24FCS8,4,12。Payload bounded觀測20PSedges/舊16，codegen兩版、已通profiles不重跑，normal兩library runtime mapping有實際PID/inode/SHA證據。Hardware quiescence/handler/base/GIC/BSP/firmware/newtop physical/continuous仍ACTIVE，本輪板卡/RF0。
+- 共用DMA隔離層完成pristine HMS兩側gate，先封gate/poison才讀寫CR，只清RS/IRQ；雙側兩次RS0/Halted1才報HALTED，仍隔離buffer不補pending完成。真實retained HMS正常mixed/no-reply、prefix1/pending0及19C故障情境通；BSP下2A53 objects＋partial未firmware。Native001 archived PROJECT錯誤0tests；00217C/00319C通。Host131915通後發現003 HALT_QA被一般回歸改寫test path，原QA bytes不可得，不重建冒充；偏差保存。修正僅專屬env寫QA，00419C與Host132915/915後QA SHA不變。Current826、1643registry terminal/owned0；既有RTL/7binaries/80shared/6history/protected3/license/P3/BSP/23posthash不改。無FFT/CRC/synth/P3/板卡/RF/部署；guard排程/真實backend模型/handler/SoC/firmware/physical仍ACTIVE。
+- 共用DMA故障隔離以本機commit 98e269910c3f1cc4fbe00244209e7b78c7c0a7c2保存18個child檔案，無push；826source/Host132915/915/19C/2A53 partial，prefix1/pending0與HALTED仍隔離。Native001路徑錯誤及003 QA來源path覆寫偏差保留，004新root/Host132後QA不變。實際backend、guard排程、handler/SoC/firmware/physical與RF/RD仍ACTIVE。
+- IRQ與DMA停止接成同actor hfs，保留原HMS/PFSguard/HDQ/RTL。讀IRQ後先封兩側gate/poison並經真實backend C要求TX/RX CR停止，再nonce/bank；bank與兩次雙側Halted獨立，失敗可收另一診斷但無rearm/reclaim/補算pending。16C/1A53 object通，4個真實BSP headers不改而Xil_IOredirect到模型，HMS context橋接/normalDMA/cache/device仍Host fakes。Fresh UDP-stop04在UDP0/PS1時兩停止寫入、prefix1/pending0/HCT失敗一次，latebank與Halted通。Fresh normal00同actor9/HWE8/LWE1、81VHDL FFT97440B同tap/24FCS8,4,12。2新fulltops=2PASS/1grid，fault輸入0、無CRC。Native832/full834/current835分sealed；3個存活actor各4libraries路徑/inode/SHA/maps核對。Host133935/935後專屬QA SHA保持；1669registry terminal/owned0，80shared/6history/protected3/8舊binaries/license/P3/BSP/23posthash保持。無IPgen/synth/P3/板卡/RF/部署，handler/firmware/SoC/physical/continuous仍ACTIVE。
+- IRQ/DMA同actor排程以本機commit 3babd0d2af9c8d247eec00c36973ac04069b6ba1保存21個child檔案，無push。835source/Host133935/935/16C/1A53/2fresh PASS tops；normal97440B/24FCS/9回覆、UDP停止PS先雙側CR再nonce/bank、prefix1/pending0。三個存活actors各4libraries映射核對、專屬QA未被一般回歸改寫。Xil_IO/normalDMA/cache/context橋接仍測試模型，handler/SSB/firmware/SoC/physical/continuous仍ACTIVE；本輪板卡/RF0。
+- 原Host SSB契約與capacity audit確認canonical4032B、Host8192分包，而目前PS admission/DMA127與axis_fifo DEPTH512/KEEP8僅512B不相容；只改MAX_BYTES不足。新HSU候選mode→ACK完成屏障→raw整包/RXticket/逐byte canonical→nonblocking loader→mode退出/READY，錯誤只abort一次且不回收buffer。18C/2A53 objects通。原Host streamer/cmd_manager/UDP函式body不改，獨立header只加ephemeral ports constructor；literal127.0.0.1實收4032 canonical與16400 synthetic=[8192,8192,16]、接收SHA相同、下一readReg排隊至READY，無第二成功ACK。Native與general共4C++clients有程序身分/收據，專屬QA前後SHA不變。Native840/current841/Host134957/957；1691registry terminal/owned0，80shared/6history/protected3/9舊binaries/license/P3/BSP/23posthash保持。Mode/loader與ACK wire completion仍fakes，未接PSbulk/hfs/DMA1/firmware；新RTL/FFT/CRC/synth/P3/板卡/RF/部署0。下一步bulk mode/容量再handler/SoC/physical，完整continuous仍ACTIVE。
+- SSB分階段候選以本機commit b9927639909479dede80360c457b0965fadbaf93保存16個child檔案，無push。841source/Host134957/957/18C/2A53；原Host4032 canonical與16400 synthetic實際loopback接收SHA一致、下一指令排隊至loader READY，4client程序身分保存。PS127/FIFO512無法承載canonical4032的初始化缺口已確認，先補bulk mode與容量再hfs/HSU/handler/DMA1/firmware/SoC/physical。ACK wire/mode/loader仍fakes，沒有新RTL/FFT/CRC/synth/P3/板卡/RF，目標ACTIVE。
+- PBM1/new bulk RX component補decoded PS/HRE至S2MM容量與mode：ASCII127/bulk8192、32768-byte FIFO、stage/atomic commit/readback、life固定upload遞增、全路徑排空與下一header延後。16RTL通，4032發布507cycles、57360B背壓2859cycles，bad length/KEEP/USER/clockstop warm reset/noLAST/busy模式皆fence。原axis admission保留，新單同步讀埠packet store與舊版16streams逐byte相同；OOC由5000LUT/LUTRAM降至1265LUT/1211FF/4BRAM/2URAM/0blackboxes，7個指定VALID/mode INIT0。Units001/002宣告compileFAIL、003早期8cycles觀察FAIL，004/005兩PASS保留；OOC001 Vivado成功但資源postcheckFAIL，002 mapped review worker0/CLI1依runner語意。兩PASS各saved RTL4032/16400至既有HSU C，4case SHA相同、非concurrent/modeACKloader仍fakes。Units005/OOC002848/current849/Host135961/961，1714registry terminal/owned0；80shared/6history/protected3/11舊binaries/license/P3/BSP/23posthash保持。2synth/3XSim，無IPgen/FFT/CRC/P3/板卡/RF。完整UDP/FFT top/同actor/backend/DDR/SoC/firmware/physical仍ACTIVE。
+- PBM1 bulk RX 以本機 commit 6d2256b65e5e796735a0592661bb598d4f8fa784 保存19個child檔案，無push。849 source、Host135 961/961、16 RTL、OOC 4 BRAM/2 URAM；完整top、同actor、真實DMA/DDR/firmware與physical仍待整合，沒有板卡/RF操作，目標ACTIVE。
+- PBM1已接進新derived legacy UDP/FFT/DMA完整頂層，raw PS旁路舊127 admission，再經PBM1整包/32768 FIFO，MM2S96 router、原MAC/FFT/SM/HWE/LWE/PFS保留。正式normal006同次完整15360 input/12180 FFT/97440B grid/[8,4,12]MAC、9 C transactions後，送真實Ethernet4032 canonical/16400(8192+8192+16)/57344(7x8192)；concurrent retained HSU C final buffer SHA一致，mode Python callback讀寫當次RTL CSR，loader pending仍bulk，下一ASCII只在LEAVE後交付，ASCII128 drop/127 recovery。27RX/19PS admitted-delivered/1drop，life777/upload11/fault0；獨立frame ordinal修正避免LAST observer競爭。ACK retirement/loader與DMA IOC/cache仍fakes，普通HMS owner未管理bulk。新top case4 UDP停鐘early PS IRQ與actual C hfs/dual stop backend接RTL CR/SR model通，無bulk in-flight。001/002 compileFAIL、003 finish後poll/舊observer寫closedFD、004準備replace兩處、005 QA descriptor重包FAIL均保留；006/007 PASS。common DMA faults只留UDP-domain；首版preimages/final derivation保留。Host136965/965、856source、1748registry terminal/owned0；舊shared80/history6/protected3/11binaries/license/P3/BSP/23posthash不變。4XSim/3FFT models，無新synth/IPgen/CRC/P3/板卡/RF/部署；完整owner/backend/SoC/firmware/physical仍ACTIVE。
+- PBM1完整parser/FFT/DMA頂層與concurrent HSU候選以本機commit 6fd7e637891ceb5c87ac228962985863ca402cb5保存19個child檔案，無push。856source/Host136965/965；normal006三bulk與case4停鐘模型通，前五次FAILED保持。正式RX owner/reserved DDR/C backend/ACK16退休/DMA1/firmware/physical仍待，沒有板卡/RF操作，目標ACTIVE。
+- 新增HBM C backend與HSC單actor controller：pristine bind/atomic PBM1 stage commit readback，clock/deadline/call bounds/fail-stop；重用HFS/HMS/HPR/HDRX/HDTX/HSU。loadSSB在實際RX lease內攔截，ENTER後才ACK16，必須HMS+LWE exact退休才開始同一HDRX bulk，保持全域ticket；raw不進ASCII/HRE，loader pending不arm下一RX，fault先關gates/雙stop後loader abort，無buffer reclaim。Native00132tests與2A53 ET_REL objects通；hbc新fixture RX8192/TX512/address不重疊，原fixture/C/RTL不改。Full0034032 canonical與00416400 constructed(8192/8192/16)各完成同次完整FFT/grid後跑真HSC/HBM C、fresh PBM1/LWE；load RX10/ACK TX10，bulk RX11或11..13，下一命令RX12或14/TX11，data SHA相同，26FCS/lanes[8,6,12]/LWE retired3。S2MM ready只在實際HDRX_DMA/ticket/cap8192 permit開一packet，LAST關閉；輸入paced，無原Host burst或bulk in-flight RTL fault資格。Full001準備pin overwrite被gate擋，exact expected preimage另存原postimage保留；002wrapper釋放HFS arena被UBSan擋、0FFT input，改獨立allocation；FAIL保留。Native863/full003865/current004866，C/headers/hbc與same native binary不變，diagnostic欄位與General runtime scratch差異封存。Host1371000/1000、12QA/runtime SHA保持、1785registry terminal/owned0，舊80shared/6history/protected3/11binaries/license/P3/BSP/23posthash不變。3XSim attempts/2完整grids，0synth/IPgen/LDPC-CRC/P3/板卡/RF/部署；真DMA/cache/DDR/DMA1/LBM/SoC/firmware/physical仍ACTIVE。
+- HSC/HBM C與同一HDRX owner/fresh LWE ACK16候選以本機commit 515fc12cecfa0d66e23e268e92b19f46b16c734a保存22個child檔案，無push。866source/Native32/A53objects2/fulltop4032+16400/Host1371000；931索引/795SHA，3XSim attempts/2完整grids，無新synth/CRC/P3/板卡/RF。原Host unpaced burst與in-flight RTL fault/真DMA/cache/DDR/DMA1/SoC/firmware/physical仍待，目標ACTIVE。
+- 完成原Host tight burst與同一HSC C/fullRTL joint模型：10參考檔原函式不變，test-only ephemeral loopback/30s timeout。4032與16400(8192/8192/16)全部bulk及下一readReg6先抵RTL，無CPU bulk arm/IOC；實際PBM1 remaining_in0與deferred成立後，同HDRX逐包permit接收，HSU final bytes相同。ACK16與下一reply由同次MAC實際frame bytes回Host，兩child identity-gated/真正wait rc0；load RX10/ACK TX10、下一RX12或14/TX11、26FCS/lanes[8,6,12]/LWE retired3，兩次各完整97440B grid。Burst001在Host啟動前因archive runtime path lookup失敗，固定runtime及KEEP-selected bytes解碼後002/004通；003高位inactive X誤解析FAILED保留；4XSim attempts/4完整FFT prefixes/2驗收burst cases。Host1381004通，871source、舊C/RTL/binaries/QA/runtime/shared/history/protected/license/P3/BSP不變；仍模型DMA/cache/loader，無physical25ms/原200ms/262144burst/in-flight完整故障資格，無板卡/RF/部署。
+- 原Host unpaced4032/16400與同HSC C/fullRTL驗證以本機commit 957ffb0ca7e27c4070da1901a28babcefe77b74d保存14個child檔案、無push。871source/Host1381004、943索引/807SHA；4XSim attempts/4完整FFT prefixes/2已驗收burst cases，第一次Host啟動前path failure保留。接續bulk in-flight faults與真DMA/loader/firmware/physical；目標ACTIVE。
+- 完成同HSC C/fulltop七個bounded bulk in-flight faults：一筆fresh HRC與exact LWE ACK16 RX2/TX2後arm bulk RX3；partial MAC frame reset、UDP停鐘/早PS IRQ、RF停鐘reset、PS邏輯reset、post-MAC constructed late USER、有效FCS但bulk24錯長、16400 upload已copy8192後modeled S2MM ERROR。abort callback觀察RX5/TX6/HMS4，雙gates已閉；一次雙DMA stop、兩次穩定Halted(HDQ3)/isolated。0–5 reserved全0xa5，6只留8192正確prefix/尾8208未改；loader不begin/abort一次，無LEAVE/rearm/reclaim。0–5真PFS IRQ/bank/fence/immutable completion-prefix；case6僅software gates/model DMA停，PL IRQ/bank0/run1，不能稱RF_STOP。UDP停鐘先只讀PS/DMA CSR，clock恢復後才讀bank。9XSim attempts/7fault驗收/0新FFT data，原C/RTL不改；001 HALTED enum及006過早poll測試FAILED保留，新增bounded frame IRQ wait，既有0–3不重跑且AST/literal差異封存。獨立archive stop002重現缺SOURCE令local receipt失敗，003修正後途中STOPPED_BY_REQUEST/rc0/partial/no compiler；001 missed-window正常compile與mutable selector exact pre/post保存並恢復原qualified selector。Host1391008/1008、874source、舊qualified QA/runtime/shared/history/protected/license/P3/BSP不變。仍模型DMA/cache/DDR/loader/GIC/CPU reset，無新RF/板卡/部署，目標ACTIVE。
+- 同HSC七個bounded bulk faults與partial archive stop修正以本機commit 8f22fd3c0536d21d5f8ac2e028893922b5fe0805保存14個child檔案，無push。874source/Host1391008、964索引/828SHA；9XSim/7fault PASS/0新FFT data，兩fault檢查器FAILED與archive stop pre-fix/missed-window歷史保留。下一步joint bind既有真DMA0 backends/reserved DDR/cache與DMA1 loader，firmware/physical/RF仍未完成，目標ACTIVE。
+- 新增production dma0_binding HDB：同一XAxiDma物件整合原RX/TX/stop backend、RX8192/TX512與upload三區CPU/DMA overlap/alignment/low-DDR契約；pure init、一次read-only bind、stale IOC/partial failure sticky無reset/ack/start。Native單library執行原backends及SDK Busy/SimpleTransfer函式，12測試含18init拒絕；真SDK寫RxBTT8192/TxBTT4，actual length→IOC W1C→invalidate8192，flush512/IOC+wire barrier，4032/16400同HSC成功，8192 prefix後SR ERROR同engine雙stop保持錯誤bits與尾canary、無loader完成/rearm。兩A53objects＋舊RX/TX/SDK ET_REL closure/liveundefined0；新source-pinned .ld要求exclusive lowDDR三區，data-only layout entry0/無code/startup，正向與小region拒絕通，非firmware/MMU/實體allocation。001 compiler companion錯誤無工具、002 discovery額外舊TestCase/header preimage metadata、003 default build-id佔arena起點三FAILED保留；004僅重做build-id-none layout，exact retain003 Native/A53，不重跑；failed002 header exact preimages另存。Host1401020/1020、881source，舊69QA/runtime/shared/history/protected/license/P3/BSP不變；I/O/cache/clock/CSR/wire/loader/handler仍模型、無fresh RTL/FFT/synth/CRC/板卡/RF。下一步同SDK backend與freshRTL聯跑再接DMA1/SoC/firmware/physical，目標ACTIVE。
+- HDB production joint binding與同一DMA0 RX/TX/stop SDK/backend HSC模型，以本機commit 9e5b7a74f1a555906ab8ac619c0fe02cc5f7d260保存16個child檔案、無push。881source/Native12(18拒絕)/A53objects2/Host1401020、974索引/838SHA；004只重做data-only layout、retain003 Native/A53，三FAILED保留。尚待同SDK+freshRTL及實體DMA/cache/DDR/loader/SoC/firmware/physical/RF，目標ACTIVE。
+- 同一HDB/XAxiDma與SDK RX/TX/stop接fresh RTL三例通：4032/16400同bytes、RX4/6 TX3、HWE1/LWE2與下一命令等待；UDP停鐘early IRQ/bank0先關RX5/TX6/HMS4再abort，同image雙stop/HALTED3、恢復immutable bank、loader未開始。Native12/Host1411020；首輪malformed read FAILED保留，修正0/0新root通，C core未改。883source、無新FFT/CRC/A53/synth/板卡/RF；MMIO/cache/device/loader模型，下一DMA1/LBM非阻塞整合，目標ACTIVE。
+- 同一SDK DMA0/HDB接fresh RTL三例，以本機commit a14e54bda69b3bdb4c227b61cb51be28fbb7503d保存13個child檔案、無push。883source/Native12/Host1411020、983索引847SHA；4032/16400同bytes、UDP停鐘early IRQ與同image雙stop，首輪malformed input FAILED保留。仍待DMA1/LBM、SoC/firmware/physical/RF，目標ACTIVE。
+- 新增production HLL非阻塞DMA1/LBM，明確CPU/DMA mapping、pinned256-bit/DRE1/14-bit BTT，每段8192/每poll至多一次SDK submit。Native18含18init拒絕、4032/16400/262144 bytes同、HSC direct C loader三例與8192 prefix取消；stop不reset/不釋放，unsafeCR不writeback、diagnostic不alias driver。current003 A53 object/partial閉合，001/002 source PASS保持。Host1421038、888source；GPIO/clock/cache/device/wire/CSR仍模型，無新RTL/FFT/CRC/synth/板卡/RF；下一freshRTL DMA1/LBM，目標ACTIVE。
+- DMA1/LBM非阻塞SDK loader與HSC Native以本機commit c12b81b8ec4e6415cad548704047e165108d1151保存13檔、無push。current003 Native18含18init拒絕/一A53object、Host1421038；888source/992索引856SHA，舊source001/002 PASS保持。下一freshRTL LBM與實體GPIO/SoC/firmware/physical/RF，目標ACTIVE。
+- 同HSC/SDK0/SDK1與fresh MAC/CSR/candidate LBM四例通：4032/16400/262144載入與兩loop bytes一致，KEEP/TLAST保持；cancel RTL accepted9216但IOC completed8192、gates0/loop0，原upload保留。參考FIFO僅8192bytes，獨立候選262144bytes，READY/VALID同步LOAD/reset遮罩與同步START；原mem/mux/sync僅rename copies。IP003與RTL003-006通，IP001/002與RTL001/002 FAILED保持。Host1431038/895source，無新FFT/CBTB CRC/A53/synth/板卡/RF；raw256尚未接完整modulator，下一樣本/PAYLOAD契約及SoC/physical，目標ACTIVE。
+- 同HSC/SDK0/1與fresh candidate LBM raw path，以本機commit 0dba18b9ed34f54e9091e8f0359115407970ad63保存19檔，無push。895source/Host1431038/1006索引870SHA；4032/16400/262144兩loop與cancel accepted9216 vs IOC8192通，參考8192byte store保留、候選262144。下一完整sample generator/modulator與SoC/firmware/physical/RF，目標ACTIVE。
+- LBM signed I/Q formatter：來源契約分離32byte儲存向量與logical elements；unit十種長度/九負向通，同SDK0/SDK1/HSC/fresh MAC/FIFO三例4032/1008、4032/1004、16416/4100各兩frame逐byte一致，next待loader與每例3FCS通。unit001 marker及integration001 HRT envelope analyzer FAILED保留；case0收據漏列C actor metadata，由實際command/terminal/mappings與execution AST未變核對，不改原收據。Host1441047/902source；無新FFT/CRC/native/A53/IPgen/synth/板卡/RF。完整grid/OFDM/upsample/SoC/firmware/physical仍待，goal ACTIVE。
+- 同SDK/HSC/MAC/LBM的I/Q formatter三例，以本機commit 192ebc53ee17d66e1311a9d7ec54fbcdff029457保存16檔、無push。902source/Host1441047/1019索引883SHA；unit10positive/9negative與4032/1008、4032/1004、16416/4100各兩frame逐byte通。舊FAILED與C actor metadata更正分開保存。下一完整grid/OFDM/upsample與SoC/firmware/physical/RF，目標ACTIVE。
+- TX下游來源展開完成：P3 actual final upsampler與2022.2 cached models固定，OFDM archived wrapper僅補unused sendPacketIn binding。兩個唯讀MATLAB queries取得21867/580/905 indices；舊SSB對本次grid有576element差異，001 preflight拒絕。002 TBcompile失敗保持，003新root在驗原CP400的完整兩slot鏈；未上板/RF。
+- TX chain005接齊actual-final P3 buffer/event/upsampler及獨立AW/W，004跨語言probe失敗另存；005已編譯並以被動VHDLprobe輸出未封存grid/OFDM/DAC資料。數值trace尚未判定，固定IFFT/CP/FIR oracle與DAC I0Q0I1Q1 layout已先保存。無新RF/板卡/原DCPopen。
+- TX candidate frontend009通過2不同canonical grids共24360words exact、PDSCH21868與SSB1008pairs/2frames，010 early-LAST fail-closed/0完整grid通。原HLS尾X與第二prefix錯位保存，005正常SIGINT rc0/STOPPED/owned0；006fail-fast、007STRB guard假設、008超前SSBprefetch FAILED保持。完整IFFT/CP/FIR數值規則已存但尚未PASS，本階段Host回歸待跑，無新RF/板卡/P3open。
+- TX frontend011–015、017格式/取消測試PASS；018不同synthetic tail markers與unused X lanes兩框24360words exact。016為確認live後的Tcl正常stop，PDSCH admission前/owned0。019完整兩slot DSP仍RUNNING，尚無PASS；來源906保持，無板卡/RF/P3open。
+- 019正常終止FAILED/owned0：第二grid在首框DAC完成前commit，原P3監測器禁止這種重疊；CP observer誤用external READY另需修正。未修改原P3/IP、無板卡/RF。
+- P3 admission元件六單元正式PASS，source908。原P3 sources不改；020完整兩框以新gate與CP observer修正執行中，handle88731；019 FAILED保持，無RF/板卡。
+- 019保存DAC資料247552words逐cycle連續，但P3 status仍FAILED；同一有序flow的兩credit Python ledger正向與6定向破壞已分析，尚非continuous RTL/RF。020既有handle88731持續，下一TX7.2x主線10份sources已pin。
+- TX020完整兩不同saved slots device model與saved numeric通：grid24360/OFDM30944/DAC247552words、IFFT57344樣本RMS4.7237052e-05，其餘stage exact。7fault PASS、standby Tcl stop與8FAILED/2STOPPED分開保存；Host1451047、source908、owned0。下一同SDK完整TX，無RF/板卡/P3open。
+- 完整兩slot TX device model與saved numeric以本機commit 2a286e511a5eecc609845d2b4e995a715952a48f保存16檔、無push。Source906/Host1451047；7fault PASS、8FAILED/2STOPPED保持。下一優先SPLIT7.2x完整grid同SDK/HSC/MAC合流，SoC/firmware/physical/RF/RD仍待，目標ACTIVE。
+- TX72 native004原12 SDK/HSC＋9新真實handler callback tests正式PASS，三個原函式本體獨立封存且來源唯一匹配。新binary不替換舊SDK指標；001–003生成/編譯FAILED保持，源911、owned0、無板卡/RF。
+- TX72 ingress005已通同SDK/HSC原handler/SM AXI與同MAC的兩完整grid逐byte驗證；Host146已執行1056項但6個current-source身份檢查失敗，現版legacy整合資格待補。
+- TX72原handler native21及同SDK/HSC/MAC兩完整grid005模型通；reserved-status修正後六fresh contexts與Host1471060/1060、source915最終audit通。舊Host146六失敗、native/ingress七失敗、兩筆preflight stale inputs與原始資料保留；非full SDK DSP/continuous/physical。
+- TX72原handler/同SDK/MAC兩完整grid入口與六個fresh legacy contexts以本機commit 0aa8a98fdc7b79213bea7e6f9e9e5172f9e4b3c0保存25檔、無push。Source915/Host1471060，舊失敗與preimages保持；完整同SDK DSP/continuous/SoC/firmware/physical/RF影片/RD仍未完成，目標ACTIVE。
+- 同SDK/HSC/MAC完整TX DSP005兩不同grids24360words→247552DAC words、原handler狀態1111/2222與同批數值/Host1481060通；框間77700模型cycles，僅有限依序發框，continuous/firmware/physical/RF未合格。
+- 同SDK完整TX DSP階段最終audit通過9208個pins；source918、Host1481060及四個FAILED roots保存，準備精確白名單本機commit。
+- 同SDK完整TX DSP階段以本機commit f0a67da6d357ed4c0a62eb04d5a08a362b4b5a9c保存16檔，9208pins final audit與Host1481060通，無push；continuous/firmware/physical/RF尚未合格。
+- TCC1實作actual-first-word兩credit、wide nonce/epoch/sequence、ordered grid/CP/DAC、fatal/cancel/reset；35units及七saved-model variants與Host1491067通。OOC blackbox0但4.069ns WNS−3.478ns，timing仍OPEN；保存原失敗與修正前PASS範圍，非fullSDK continuous/physical。
+- TCC1本機commit bf31efc4cd592be3e1bc0b62458fe3663afdae77保存17檔、無push；35units/七saved-model variants/Host1491067與source924封存。OOC WNS−3.478ns維持OPEN，接續RF控制路徑timing優化，目標ACTIVE。
+- TCC1 timing優化保留64-bit身份/契約，35units/七saved-model variants及644＋724899edges的31-port新舊lockstep通；同4.069ns synthesis WNS−3.478→+0.307ns、Host1501068通。原負timing與fixture FAILED、原publication preimages保存，非PNR/fullSDK continuous/physical。
+- TCC1 timing優化以本機commit 7cd880e896ec28c4c63f276a52305c1bbf2d5cc6保存14檔、無push。Source924/Host1501068、35units/七saved variants與31-port lockstep及4.069ns WNS+.307封存，接續coherent CDC/fullSDK continuous；physical/影片/RD未合格，目標ACTIVE。
+- TCC1實際owner＋vendor XPM coherent control通20instances/29banks與Host1511079；ARM驗效果後准入、frozen44word bank/stale context/reset/停鐘/cancel通。wrapper RF內部−.192→+.014ns、CTRL+8.439ns；raw all-clock−.281ns/1768warnings待審。原FAILED與scalar binding對照保存，非fullSDK continuous/physical/RF。
+- TCC1 coherent control以本機commit 3c144efb697702a9e8b4b5c080b45c76cf09d347保存17檔、無push；source930/Host1511079、20instances/29banks及wrapper內部timing封存，跨域scoped review/fullSDK continuous/physical/影片/RD仍待，目標ACTIVE。
+- TCC1 mapped CDC全部1776端點分類，1768資料bit4.069ns上限/8first-stage例外/14級間、模型整體WNS+.014ns；Host1521091與source935通。review001/002 FAILED保留，新analysis001重驗已完成工具輸出PASS、無重跑；reset LUTAR-1/I-O/physical仍待。
+- TCC1 scoped模型CDC審查以本機commit ef33d071509850af101e3b3895cc84eced91e507保存15檔、無push；source935/Host1521091與1776端點覆蓋封存。下一步修reset LUTAR-1再frontend/fullSDK continuous，physical/影片/RD未完成，目標ACTIVE。
+- TCC1 direct reset preset通26instances/35banks/16reset probes、舊29bank bytes一致；新OOC003/review003確認FDPE PRE只有單輸入LUT1反相ctrl_resetn，LUTAR-1消失。模型1776跨域端點完整/整體WNS+.014ns，Host1531097/source935通；physical reset/continuous全鏈仍待。
+- TCC1 reset preset修正以本機commit 94927a632672eb2baa53b6435253536cd395d0a0保存18檔、無push；source935/Host1531097、26instances/35banks/16probes與mapped LUTAR-1消除封存。接續profile frontend/backend/fullSDK continuous，physical/影片/RD未完成，目標ACTIVE。
+- TGP1沿原TX四個設定/實際slaves readback/seal綁可重用TCC1組成，16cases/14banks/28原writes/53reads通；RX FCG1與舊P3 ARM未混用。Component001與product002 bytes一致，Host1541105/source941通，新composition尚無OOC/timing/fullSDK continuous/physical資格。
+- TGP1 TX profile binding以本機commit 85a20d60a876b2a91f7a947a52a3aa1c1f305a49保存17檔、無push；source941/Host1541105、16cases/14banks封存。下一步TCC1 AXI frontend/Host backend/fullSDK continuous與新composition timing；physical/影片/RD未完成，目標ACTIVE。
+- TCR1/Host元件與原TGP1/TCC1已驗27instances、14profile/5Host banks與410交易；36原writes/77reads。Host1551123/source948通，failed history保持。完整SDK continuous/physical/25ms/RF_STOP/影片/RD未完成。
+- TCR1 AXI/Host元件以本機commit db895f8282fce81877ea0e0582a2597ec2a924f5保存19檔、無push；source948/Host1551123、27instances/profile14/Host5banks/410交易封存。下一步fullSDK continuous與新composition timing；physical/影片/RD未完成，目標ACTIVE。
+- SDK008在同一955-source下完整Parent PASS並核對8個origin WAIT_RETURNED0/owned0；6個TCC operations含prepared END和FINAL71全閉合，最終六stage全2/finished/fault0/MASK0。同批247552 DAC與247551step1、28symbol IFFT EVM4.7237052251129965e-5及另7stage exact已封存FULL_SDK_008_ACCEPTANCE_001.json；有限兩幀模型資格。初次numeric因tools import失敗保留，002只補repo search path後同批analysis PASS，未重跑XSim。
+- RX input probe validation001實際PASS：4完整grids/48720輸出逐byte一致，6trigger/6first及delayed valid核對；7origin WAIT_RETURNED0/owned0。已觀察原I/Q共同valid fence缺失，未套入正式core。
+- RX raw reset validation001四情境實際PASS：GS0期間retained read/raw FFT present65edges、FIFO reset0；RF reset後首release rawpresent1、GS0 blocked release9、IDLE先清read再reset則0。7origin WAIT_RETURNED0/owned0。這是raw boundary characterization，未證FFT接受/資料損壞/安全恢復/實板根因；GS toggle為current BD GS常數1下的isolated stress。
+- RX all-source Context queue validation001實際PASS：12情境、37retirements、4origin WAIT_RETURNED0/owned0。僅opaque metadata FIFO單元，未整合FFT或RXM1時間/phase。
+- RX FFT window validation001實際PASS：4連續grid/56symbols/61440input pairs/57344FFT pairs/48720output words；Host用唯一完整Re/Im bytes查回原始pair，direct55296/FIFO2048與CP來源核對、原輸出不變。first FFT source相對CP first input的model cycles704/704/792/796，不能用固定延遲填tick。7origin waits0/owned0。四組合計25origin waits0、source955；全部time/phase/physical未qualified。
+- 957-source rx72_guarded_core/wrp隔離模型PASS：4正常grids/56symbols/57344FFT pairs/48720輸出與原版相同、4 I/Q/reset fault情境、healthy window-source事件與實際source pair核對；7origin waits0/owned0。原955個hash不變。補read、FFT-shift/b3/b4 valid/LAST reset；GS重置FFT/FIFO，I/Q mismatch同edge reset/mask且fault直到RF reset。未宣稱session recovery/完整RX/time/phase。
+- 本機Git節點aebcb5c2f4e29837f3eec2c2737e65d083f61f99僅收錄2個guarded VHDL與2份docs；index/commit blob逐SHA相符，957-source及foreign3前後不變，無hooks/remote/板卡/RF。Git tree仍非完整runtime或BOOT provenance。
+- 960-source Window Context guard20情境實際PASS，31retirements/selected23、4origin WAIT_RETURNED0/owned0。涵蓋missing whole SOF、final SOF cycle timeout/last legal edge、quiet RF reset允許、pending/input/output-active reset abort、stale SOF、ordinal/counter fault與opaque Context freeze。尚非完整FFT/RXM1/physical時間或session恢復資格。
+- 960 full Context002實際PASS：24來源window/24all-source退列，23選取grid/276真RTL RXM1 datagrams/23Host events逐Context相符；源ordinal3未選仍退列。8個STOP均等final Ethernet handshake，7origin WAIT_RETURNED0/owned0、source960前後一致。沿用完整payload/IPv4/UDP checksum、原FFTs/Host reorder。時間欄位明示TB assertion，無MAC FCS/PHY或RF時間phase資格。
+- 988外層Context fault004封存：真MAC壞FCS→PFS→實際C HSC/HFS→同SDK dual stop，9 actual WAIT0；舊失敗與active capture原FAILED收據均保留。
+- 唯讀RX ADC／phase來源審查完成：19完整來源副本、22連線／22段行號，RFDC Tcl／.gen10參數相同；CP FIFO在window token前存樣，TX400／RX176僅參數差。共存003沿用舊scope描述已另存勘誤，未改原INPUT／執行方法；未授予physical或functional資格。
+- RFDC applied-event官方來源研究完成：2022.2 annotated tag→commit5330a64c、4個Git blob逐byte核對；6種EventSource來源分支、12個停用generated NCO ports及現wrapper unchecked status已保存。未編譯／呼叫vendor API或改主來源，非physical資格。
+- 同批actual saved TX→原RX FFT元件程式已備妥：固定112-word crop、每frame14336來源tags含512FIFOwords、預測RXscale8192與既有EVM門檻；002去除無依賴本地TX library，001保留。3 Python syntax／core ports檢查完成，實際admission因原3actors仍live拒絕，無新模型。
+- 共存003執行中觀察：CONFIGURE ordinal1／22IO與OPEN ordinal2／100IO已有actor PASS終態，兩者綁同一frontend nonce；ARM ordinal3已開始，source991未變。僅模型控制交易觀察，最終MAC binding／整體functional／同批TX數值仍待，非RF／BOOT資格。
+- 共存003新增執行中觀察：actor CONFIGURE／OPEN／ARM已有模型PASS終態，尚無資料trace，同一nonce、source991未變、原3程序仍live。僅模型控制交易進展，最終MAC binding／整體functional／同批TX數值仍待。
+- 共存003真實FAILED已封存：XSim generic run exception、最後callback47313、原8 WAIT終態及source991相同已核對；004使用同一compile plan／SDK／actor重試，只增加診斷及修正scope／source驗證報告欄位，未宣稱根因修復。
+- RFDC GUI enums與四個名義rate域已來源綁定：GUI mode0=Real->I/Q，不能套用C API enum；raw ADC／RFDC complex／fabric／filtered sample rate分別3.93216G／491.52M／245.76M／61.44M，未建立physical anchor／phase，source991不變、原004持續。
+- 後續saved TX→RX準備003已改為嚴格綁定004 INPUT與receipt.input，原準備001／002完整保留；HDL、analyzer、crop／tag／scale／數值門檻不變。唯讀admission check拒絕：owned3、parent與numeric未terminal，無建立新root或啟動模型。
+- 完整AGC／CFO／filter／SSB前端來源盤點完成：90 HDL entries、11 XCI、184來源副本；FIR新舊revision與AGC divider產物缺口已記錄，未編譯／生成／模擬。同名sync三份SHA相同，latency欄位相同不提升為功能等價；source991與原004程序持續。
+- 完整RX前端的隔離IP生成入口已準備003：11 XCI／7 COE，target由HELIX.xpr綁zu48dr；8份原zu28dr已記錄，要求原參數／ports／latency及9WAIT0 parent身份。原inputs唯讀、imported副本才可寫；admission唯讀已拒絕、未啟動Vivado或模型。
+- 共存004執行中已保存RX PREPARE／START兩bank：128B各、flags0x33／0x285、相同nonce／cookie與operation正確；91 HRT、RX session RUNNING，TCC CONFIGURE intent已開始。資料仍0、source991不變，未提升為整體functional或實板資格。
+- 共存004的TCC CONFIGURE ordinal1已產生actor PASS終態，22 IO綁同一frontend nonce；OPEN ordinal2已開始。僅模型控制交易觀察，source991與原3程序持續；最終MAC binding、整體functional及同批numeric仍待。
+- 完整RX前端串流／控制／RAM來源審查完成：15來源、51行號模式，BD valid固定1與雙filter分支已綁定。packet_sync空拍回鎖僅靜態反例；原RTL三節拍單元bench已準備但未編譯／執行，無模型或實板資格提升。
+- 共存004已真terminal FAILED／owned0；Tcl診斷捕捉run5us例外、131340us／serial32765，DUTfailed0、四fault0、source991未變且非wall deadline。8來源WAIT=6零／2非零；SDK OPEN AssertionError在simulator stop後。根因UNKNOWN，舊004 PASS依賴鏈已登記不准入，未重跑。
+- 最小原native_file_probe診斷已啟動：001帶strace於XSim啟動segfault139，5真WAIT保留，未執行TB；新root002僅移除strace、同probe／bench／Tcl，三compile WAIT0後進入實際模型，來源991不變。仍未重現或解決完整003／004根因。
+- 原probe縮小測試002已真terminal：70000請求／72里程碑／5來源WAIT0／owned0，未重現完整XSim例外。新root開始同004 kernel的32765筆前綴診斷，使用獨立副本；無即時SDK、publication時序改變，所有reply差異保留。原source991不變；原003／004 FAILED、完整系統與實板資格未提升。
+- 獨立前端IP生成準備004已界定資料依賴：同11XCI／7COE、同Tcl／validator，不消費父TX/RX。來源輸入驗證無錯，但原前綴owned2仍拒絕啟動。舊003仍PARENT_NOT_PASS；完整SDK／numeric門檻未改。新standalone relative generation paths11項皆留在fresh root，尚未執行Vivado或生成產物。
+- 原packet_sync單元準備002已改綁standalone生成004的真receipt／2WAIT0／原RAM配置與產品pins；原bench與三種節拍分母不變。唯讀check確認產品缺失／owned2，沒有compile plan或模型啟動。單元資料不依賴SDK TX/RX；完整SDK／numeric資格門檻維持。
+- 前綴32765已真terminal／2WAIT0／owned0，獨立核對32764事前原reply pins，151資料／32688 clock差異保留；未重現完整例外，原SDK FAILED不變。獨立IP生成001已真正執行並FAILED：PACKET_SYNC_MEM原zu28dr與目標zu48dr的part mismatch鎖定；2WAIT1／owned0，source991與403input pins未變，僅部分產物且未qualified。
+- 獨立IP生成003已真PASS／2WAIT0／owned0：11原配置與VLNV/revision/ports/component/model參數核對，7COE引用逐byte綁定，38manifest／94exported files。原part-lock001與partial/default回退002 FAILED保留；006只修正隔離係數先置與引用解析，其他驗收不放寬。原packet_sync unit準備003已綁實際RAM產品，readiness True，但未編譯／執行；完整SDK例外根因與實板資格未提升。
+- 原packet_sync與實際RAM真unit001重現[10,1,1]／要求各10，FAILED保留；隔離lock-hold候選002同bench取得[10,10,10]、各TLAST1／marker1／unknown0，6真WAIT0／owned0；333列刺激及raw data全同、連續phase所有欄位全同。原完整前端90entries／88unique及13 vendor庫／11配置wrapper已真編譯、18真WAIT0／owned0，428compiled files封存；保留1個AGC空parameter語法warning。source991與原IP不變，尚未完整elab／動態／數值／實板；SDK例外根因UNKNOWN。
+- BD／四主XCI參數與221ports已明列成四區塊連結候選，25generic；實際top compile／elab／worker3WAIT0／owned0，7FIR＋divider＋RAM及原packet_sync均在日誌中，430閉合library files／9snapshot files。AGC64→CFO32低位處理未證生成BD等價；divisor17→24 warning保留。VHDL unisim事前未pin，inventory002僅事後觀察，下輪必須事前核對。唯讀sealer001錯誤16-bit斷言FAILED保留，002按原[16:0]17bits核對，未重跑elab；source991不變，未動態或上板。
+- 前端動態原001實際FAILED：三次divisor24讀ZZ，原control／資料條件通過但資格分析拒絕；3WAIT0＋1WAIT1，未改綠。隔離候選002補七位divisor transport padding、003再補一位dividend，兩者各5WAIT0／owned0；有效17／15-bit與原XCI不變。003有11對AXI、8192時計輸入獨立重建、8189相鄰CFO／前拍AGC比對與51實際套用觀察；三輪trace／counts／AXI／handshake逐byte相同。source991不變，新run事前綁unisim；ADC ready全8192拍未知、PSS／payload0、初始RAM碰撞各1，無啟用AGC/CFO數值、CRC或RF資格。下一步回完整SDK例外driver／取消診斷，003／004根因UNKNOWN與同批numeric gate未解。
+- 單次run all原probe取消單元三情境真15WAIT0：等待request、clocked長操作、來源clock停止長操作，Host在live PID及ready後才出版BRIDGE_EXIT，無forced signal。正常模型FAILED_CANCELLED皆保留。100s等價HDL watchdog以1us override在1000ns精確觸發，真4WAIT0；parameter object query unavailable，實際runtime JSON與時間證明。完整005受控變體已在新root啟動，五compile真WAIT0、三live身分，單次runall／100s模型cap／6hHost期限，原SDK與functional HDL／刺激／analysis不改。改變Host/model pacing並加有界owned清理，非已證根因；003／004原FAILED與同批numeric gates保留。
+- 005專屬continuation已綁這輪INPUT與kernel binding：新functional sealer保留所有舊驗收並要求runall正常終態、無watchdog／forced teardown；numeric準備002強制同親代functional certificate／source991／9WAIT0，原數學algorithm／contracts不變；saved RX準備004重綁005及指定numeric收據，bench／analyzer／fixed crop／構造sync不變。實際唯讀check皆因父程序live3、無收據／證書而拒絕，未建立分析或RX結果root；舊003／004 FAILED及舊準備保留。原988來源subset與current991無差異。原session63389繼續執行，未重啟、未改main source、未啟動其他模型。
+- 005實際compile plan／INPUT／kernel binding來源核對：DAC wrapper為I0,Q0,I1,Q1，AGC候選取兩路各低32-bit，候選位元轉送64個basis可逆但未授予實體順序。TX_DAC只存resetn且valid拍，原outer LOW分支未強制invalid輸出0，startup／invalid／drain實值未保存。既有247552個相鄰DAC words要求仍僅有限窗口；prepared saved RX用TX_OFDM／112-word CP crop與構造marker，不能替代完整PSS。已列逐clock被動見證與phase/reset anchor門檻；未讀live DSP trace、未啟動模型或分析、source991不變。
+- 005兩份實際canonical grid重新核對Camera frame／encoder admission／DONE／ACK／product及SHA；共同profile、backend config hash與005 INPUT pins一致。來源只覆寫PDSCH，其餘沿用模板；未比較實際PSS，不宣稱存在／缺少／正確。另建僅讀保存grid及nrPSS的語意方法與受追蹤入口，要求同親代正常終態／9WAIT0／functional證書／numeric PASS／source991／owned0。實際准入拒絕owned3／父005未終態，沒有MATLAB launch或結果root；MATLAB及允許分支未驗。初次來源稽核import環境失敗另存，原方法以顯式PYTHONPATH子程序完成；非005失敗。
+- 逐clock DAC見證器候選來源與固定12-edge／3案單元刺激已準備：clocking input #1step、176-bit二進位保存完整0/1/X/Z與valid0/reset資料，RLE保留非均勻clock間隔；明確sample／row上限會保存失敗並拒絕完整END。兩個負向案未來須保持原模型FAILED。目前只有Python AST／pins與實際准入拒絕owned3；HDL未編譯、checker未執行、無runner或005接入。初版準備腳本多餘括號失敗保留，修正版002及diff另存。source991／原005 kernel不變。
+- 005中間控制來源追蹤：原owner CONFIGURE／OPEN／ARM／PREPARE_END已有terminal PASS，OPEN與ARM各44-word bank已保存且與同owner terminal逐word相同。以ASCII ordinal／命令位址／completed_native_serial及同serial ready/reply/state，配合cookie／nonce／epoch／opcode核對ARM讀取，不依相近時間配對。模型已開始資料處理，最新closed RX input9532，四fault與unknown0；DSP只stat確認有輸出，未讀內容。RX仍是構造刺激、不是實際DAC loopback或完整ADC/PSS；005未終態，沒有新增整合／numeric／RF資格。
+- 005失敗唯讀稽核完成：原run FAILED／owned0、8真WAIT；實際編譯testbench終態ordinal==1與!pending有靜態矛盾。首錯為HDL fatal，C停止次生，非期限／Tcl例外；仍未修正重驗，不新增functional／numeric資格。
+- source993 Context事件observer五案meta稽核通過：20真WAIT（12零／8非零）／owned0；原ordinal終態bug重現，正向完整身份保存，ordinal／payload／X負向皆拒絕。完整006已新版準備，無新完整functional資格。
+- source993 original006 finite full-SDK TX/Context RX PASS with 9 actual WAIT0; same-batch TX numeric and saved-input SSB/PSS PASS; saved bare-core RX analysis qualified with both original failures retained; DAC clock witness three-case meta qualified, not integrated or RF validated.
+- source995原007於2026-11-16 21:49正常退出：9原WAIT0／owned0；獨立全clock capture及同批TX numeric各1真WAIT0。137原生控制／271 ASCII／420 MAC TX、1 grid分12 RXM1共97440B，Context fault0；13265318 clock samples與247552 DAC valid words逐值及cycle exact，保留gap/XZ；28-symbol IFFT EVM4.7237e-5、其餘7stage exact／無fit。不升級為完整ADC/AGC/CFO/PSS、長時或RF資格。
+- source995隔離AGC非負gain候選：signed13可表達+2048，完整Q8比較限制8x；原三案與五個邊界共8案／1024列、實際divider／8AXI pairs／40握手及6真WAIT0通過。原低振幅128列修正、旁通／低gain256列逐值不變；shared RTL與原FAILED保留，尚非完整回授或RF。
+- source995 vendor router已保存產品重析通過，7-bit控制address／無WSTRB符合安裝IP，原生成validator FAILED保留。動態unit001與被動觀測002 FAILED顯示source valid13跨reset，local task return修正後003 PASS／4真WAIT0；原548事件exact，384入／出與48W／38R／220握手、回壓／半包reset／617空拍及新epoch資料通過；兩FAILED不升級，非全前端。
+- source995完整前端已建立並以三私有logical libraries編譯：10工具compile及elaborate正常，不合併異設計work；包含AGC候選、原CFO/FILTER/SSB真PSS與slot回授、GPIO6原sync、vendor router、guarded FFT CP400及回接S02/S03→M08/M09。001 TB無型別delay溢位於0ps終止；002型別修正後router BFM在原RF gap中512 AXI clocks逾時。兩FAILED保留；003以來源最大32 RF間隔導出的927838 AXI cycle等待完成source328實際配置，尚無full functional／numeric資格。
+- Full007 _004 封存 EOF 463094拍、30946 SSB／28672 FFT輸入逐字；16個FCS、首格及次格前32768B完全相符。期限失敗保留，_005只延長測試台EOF後排空。
+- PFS1 AXI/IRQ XSim3案通過；Vivado來源BD掛接M25/IRQ1一位level-high，B0030000／4KiB、25舊位址、DMA IRQ0與GPIO_I均保留；13外接owner端點。
+- Vivado原BD的LDPC受限程序報license not found；主機明確指定授權檔後Purchased及強制validate回傳0，候選與原版19項critical BD warnings同表。
+- Vivado生成來源平台HWH及XSA，Vitis A53 FreeRTOS BSP讀回SPI136 level-high、DMA121/122和PFS1 B0030000。XSA无bitstream或elf，主機CMake只在BSP子程序替換舊依賴。
+- 隔離PFS1 BD已接UDP TX/logic、獨立MAC RX、ADC raw reset。PHY實際高有效、用標註低有效的反相模組；原26位址與19 critical BD warnings相符。
+- A53 ISR用生成BSP header與GIC table部分連結；驗證mask SPI136→發佈PFS1 mailbox→喚醒回呼→FreeRTOS ISR yield latch。實際喚醒接收與完整link未驗。
+- R0 _005編譯新RTL但work.ini指回004，實際模擬仍執行舊2,480µs；CC／SSB／FFT／XGMII等五份輸出相同。_006獨立庫和唯一頂層通過主機1ps啟動標記。
+- 新PFS1候選把真正three_stream_mac_owner的HRT／legacy／RXR1計數送到既有PFS1 AXI。UDP及RF以分域permit釋放，原RXR1排空仍認實際MAC TERM。聯合模型完成編譯與展開，尚在跑。
+- SPI136候選接入既有FreeRTOS owner；Host5涵蓋空/滿佇列、首故障、待處理TX metadata與抑制中斷後成功回覆；以Host模型驅動MMIO與例外入口。
+- A53以同XSA BSP＋FreeRTOS kernel/GIC/IRQ組合語言完成relocatable link；保留向量表、例外、平台與C函式庫符號待連結。
+- PFS1三路MAC聯合XSim四工具wait0。正常/急停12/11 RXR1 TERM、FCS14/13、DAC134053/132562逐拍相符，兩案各1個HRT及legacy FCS。急停IRQ早於DAC復鐘及快照，兩案第2格abort，停後無新DAC/格/完成事件。
+- PFS1 IRQ owner編譯並重連至既有A53啟動候選；保留62個物件與25個既有ABI sections、原vectors/exception/tick guard/單heap及stack。唯一未解析psapp_platform_boot_config_001；BOOT安裝路由未接。
+- R0 _006 supervisor已自動接續，正式XSim顯示run=006 drain_edges=32768 deadline_ps=2580000000；ADC→MAC排空/CRC結果仍待。
+- PFS1 BOOT候選以原tick guard保存fresh SPI136 tuple，既有owner以原lease/deadline安裝後發布READY；Host8走真C啟動及owner安裝，quiescence/foreign/deadline三案各fence一次、保持停用、失敗READY。
+- A53六單元重編、八工具wait0，驗app bind→guard capture→owner install、原vectors與24個既有ABI。平台config v4/888B，view64B；唯一匯入psapp_platform_boot_config_001。
+- R0第六輪同一XSim實際PID繼續運行，至少100000 ADC edges的STATE已closed；MAC／STOP／CRC結果與實板資格仍待。
+- PFS1停止後唯讀快照Host9、A53物件通過；先驗HWO停止與fence回傳，再以原定讀取期限最多16個poll，雙bank/nonce/IRQ/cause/三路計數驗證。保留回應錯誤、lease、逾時與未就緒。
+- 相同原CSR XSim 85R/4W，以AXI clock與reset hold為前提，AR接受後RVALID、AW/W齊後下一拍BVALID。64次未就緒status仍返回，回應與backpressure驗證通過。
+- XSA HPM1/S00 128-bit→M25/PFS_AXI 32-bit，0xB0030000–0xB0030FFF、pl_clk0 99999001Hz。整條PS-to-PL無回應返回期限與Data Abort/SError保留未驗。
+- R0 _006同一程序仍運行且至少200,000 ADC edges closed。MAC/FCS、STOP與CRC/JPEG待終態。
+- 原BOOT owner綁snapshot使用同啟動期限，真HWO停止返回後才讀bank。Host10驗兩種封存XSim bank、五案完整快照、早先STOP77與延後至第3 poll，quiescence/SLVERR/未就緒/期限各自保存。
+- 新A53 REL的owner先安裝SPI136再綁nonce，終止前收快照。配置v5/928B，BOOT view64B，原vectors/其餘24 ABI完整；原平台設定仍唯一未解析。
+- R0 _006同一程序仍運行且至少300,000 ADC edges closed。MAC/FCS、STOP與CRC/JPEG待終態。
+- R0 _006完成單輪原ADC463094 edges/原AXI R0=10391→30946 SSB→28672 FFT→兩格MAC 24FCS。第24 TERM UDP cycle395114，STOP bank395434。無相位補償或擬合。
+- 同一輪raw固定兩格MATLAB完成2/2 TB CRC、6/6 CB CRC，JPEG1(1305B)/11(1186B)與來源逐bytes相同；模型與解碼工具全wait0、來源995比對一致、owned0。
+- FPD ATB→原PFS1獨立停止 BD與XSA候選通過，原地址/原PFS IRQ/其餘reset與DMA網路相同。XSim兩案五停鐘立即fence，DAC復鐘後0新樣本；Clock名目99,999,001Hz下prescale0約655.37us，未設定或實驗ATB硬體。
+- R0 ADC 模型重放正式 Dashboard 入口已核對同批兩張 JPEG、各 580 個 DMRS CFR 值、桌面與 390 px 共四次 onload，以及正常停止。
+- FPD ATB v6 BOOT 候選在既有例外向量與啟動租約後設定 SLVERR、tracking、IMR 及共享計時器；Host 四案與 A53 部分連結通過。pending 或 ISR 不可用均禁止 post-stop HPM1 探讀。
+- 獨立 EMIO64 provider 由 A53 v7 以 PS 本地 GPIO bank5 單次 masked store 驅動；Host 同步／SError 走實際 SDK C 分派，無 HPM1 重試。XSim 五時鐘停住與 DAC 復鐘零新增通過。
+- v8 HPM1 transport 同 owner 存取 PFS1，逐筆 ATB 前後檢查及 CPU 完成 sentinel。Host 正常50/50，兩例外未完成地址0xB0030008；QEMU 執行同一 A53 物件的讀寫與 EL3 translation fault。
+- 原生 PS DMA HRT sequence1 與 legacy ticket2/global sequence2 依原 RTL 走兩個回覆 lane，四個 wire frames payload/IPv4/UDP/FCS 驗收。mismatch 與停鐘 ATB 各保存正確 PFS1 bank。
+- 核對候選 XSA HPM1 的 26 個既有區間。來源模型的 AXM/HWE 8 KiB 視窗與之無衝突，實際映射與 PFS1 bridge cause 接線待完成。
+- HPM1 AXM/HWE/LWE 三頁及 PFS1 bit11 隔離候選已完成來源、位址與現有接點盤點，封存 CSR XSim 與隔離 BD 計畫。
+- 完整聯合仿真兩案各核對24,360筆FFT，MAC FCS 14／13，精確DAC前綴134,094／132,603，fence後新增0。
+- ARP／RF Ethernet 刺激與 PS reply 的 legacy 仲裁兩案全通過，LWE 只退休正確的 PS ticket。
+- HPM1 AXM/HWE/LWE 三頁使用實際 CSR，保留頁 DECERR，停鐘逾時收回操作後 PFS1 首因0x00000800，無晚到 CSR 交易。
+- 隔離 XSA保留26個HPM1區間與舊PFS1 B0030000、新M26/CTRL_AXI B0020000–B0023FFF。核對三個外部AXI-Lite、原PS init、FPD ATB、PFS SPI136及clock/reset。
+- HPM1 與實際 FCG1、RXS1、ISQ 和 MAC HWE/LWE 兩案，各51 AXT1 完成 bank，共8 FCS。
+- 同原 MAC 真 ARP 與 SM RF 回傳兩案各4 FCS，四個 RF words 成32B UDP，原 PS ticket各退休一次。
+- HPM1 整格141AXT1，15472 I/Q、12180 FFT、12 RXR1、97440B與16 FCS。原 ARP/SM/PS與 FFT同跑，STOP等最後 RXR1 TERM。
+- XSA 三頁及 PFS1 共用 v8 owner，Host 49/49、八個新邊界、原九個 PFS1 邊界與 A53 部分連結。
+- 隔離UDP stack 1.1 保留原PHY/MAC與獨立RX clock，接出raw 64-bit AXI、錯誤與TERM，核對27個HPM1區間與PFS1 reset。
+- 原 MAC 第一次停鐘 XSim 發現多一個 RX good 脈衝。修正為 RX 與 TX／logic 各自非同步 assert、四拍解除 reset，隔離 BD 重新生成，雙模式各驗一筆 FCS 通過。
+- PBM1 0xB0040000／4 KiB 接 HPM1 M27，原 ETH DMA S2MM 接 PBM1、MM2S 接新回覆邊界。生成 wrapper S2MM 4032/19/96 B 與 MM2S100 B 逐 byte 通過。
+- 隔離 BD 原 MAC XSA metadata 改為 156.25 MHz；UDP/ADC/DAC 的 10/5/5 個 reset 接點各回本域，11 個 BD 41-1344 警告降為 0。PBM1 生成 HDL 與 XSim 輸入相同。
+- 隔離 UDP stack 1.2 split mode 將原 MAC 接共用 RX router、保留原 PS UDP CSR／ARP，10000直接接 PBM1、10001整包接納後至 SM，PFS1 接實際三路完成計數。保留28個HPM1區間。
+- 生成 UDP/router/PBM1 同次 XSim：兩個已寫入 CSR 的 IP 各一筆 ARP reply；gateway ARP 後 UDP 回傳32B，S2MM19/96B、RF64B、7 FCS。PS TERM754、同票退休756，有效HRC1／bad-checksum拒絕1。原模式0/1用同一版HDL回歸通過。
+- NET1 0xB0050000／4 KiB 已新增，原 28 HPM1 區間保留。HRC/HRE 接 PBM1，MM2S 由共享 NET1 lifetime 驅動 HWE/LWE 與真 MAC TERM；生成 XSim 6 FCS、錯 tuple／CRC不進 S2MM、IP 改回仍不再啟用 profile。
+- A53 v8 NET1 設定 Host8案與交叉部分連結；生成控制 wrapper OOC 11,114 LUT／13,164 registers／9BRAM、0黑盒，已複核封存報表。
+- 隔離 BD 接上 HPM1 AXM／FCG1 與原 OFDM CSR；XSA 核對 29 區間、四條 FFT 資料線。舊位址保留真實讀取，有 byte strobe 的寫入回 SLVERR；BD 新六筆 clock/reset 警告消除。
+- 生成 HPM1／AXM／FCG1、兩顆 AXI clock converter 與原 OFDM VHDL XSim 通過 9 AXT1、2 寫／83 讀、舊位址 3 次拒寫和 1 次零 strobe no-op、停鐘後 reset 三拍釋放與 seal 後拒寫／PFS 故障回報。完整 FFT 資料流與實板待驗。
+- 隔離 XSA 將 AXM window 2 接 RXS1；RXR1 接原 Ethernet owner lane 2，以已提交 NET1 nonce／IP／MAC 綁同 lifetime，保留 29 個 PS 位址區間與原 OFDM 資料接線。同步 RF 本地 reset 與 NET1 故障守門。
+- 同次生成 RTL 用封存 FFT 網格重放：134 AXM、12 RXR1 datagrams、97,440 bytes 逐 byte、17 Ethernet FCS。11 筆 TERM 時 STOP bank 未公開，第 12 筆 TERM 才完成；凍結 12/12/12。實際 FFT/source_context 仍外露，ISQ1 未綁。
+- 隔離 OFDM 1.1 使用已驗證 guarded VHDL，觀察實際 FSM 視窗及兩個原 TREADY。保留 61 條 AXIS、29 個實體位址；八個原外露 RXR1 RF 事件已內接。
+- 原 CP176 生成模型與封存 LOW CP400 不相符，修正固定 CP400 並新增 RF→PS AXI converter，恢復原 PS 暫存器時脈／reset，PS 短脈衝撤銷既有 seal。
+- 生成原 router／FFT／RXR1／原 MAC 的單次 XSim 通過 140 AXM、15,474 FFT 輸入／12,180 輸出和回程、一個實際視窗、97,440 bytes 與封存 LOW 參考相符、12 RXR1／17 FCS，最後 TERM 才回 STOP。此輪由封存 SSB 介面樣本驅動，CE 使用模型。
+- 隔離 XSA _003 搭載 AGC 非負增益、LOW 空拍同步鎖定及補送兩筆重疊樣本的雙路橋接，逐線核對生成 HDL。原同步 EMIO 只控制橋接使能，router 接收橋接各自的 TVALID。
+- 生成橋接單元逐筆核對封存 30,946 對到 30,948 對，含 2 重疊補送、2 LAST、KEEP、冷啟動首標記、撤銷使能與單邊 I/Q fence。
+- XSim 2022.2 精簡 library 清單解除完整 snapshot 崩潰；保留 _007 舊 AGC 誤綁的停止收據。`_008` 已核對修正版 AGC 綁定並進入 ADC 重放，最終收據待驗。
+- 從驗證過的 ADC／SSB／CP400 XSA 生成加入 RXR lane 2 目標的 PFS 排空 XSA，保留 29 個 PS 位址與原 PFS reset、急停接線。
+- 生成 RXR 排空仿真核對空拍 admission 不觸發停止；故障注入後保持已提交第 1 格的第 12 包，最後 TERM 168966 後於 168979 取得 PFS 首因 0x400、12/12 計數、15 FCS、97,440 B。
+- ADC _008 以 RXR START 失敗收結。_009 確認第 329 拍 SSB qualifier X 與黏滯 RF 錯誤，packet_sync cold／active reset 修正候選已在兩版本對照 XSim 通過。`_009` 診斷已取得第一個 X 與 PREPARE 見證，該輪仍在執行。
+- 合作式結束已取得舊 START 真正 RF 域回覆的 ADC _009，來源錯誤暫存器含 X，bank 0x283。
+- 生成 SSB v1.2 複核 54 個實際 XML VHDL refs，只有 packet_sync 內容差異；29 PS 位址、40 RX 接點與原 PFS 邊界相同。
+- 修正版重放 _010 第 329 拍 qualifiers 為 00；第 74146 拍 RF domain START bank 0x285，RUNNING=1、PREPARED=0、latched faults=0。整輪尚未完成。
+- 核對連續 TX 保存的第 28911 拍第二格已提交，原 ISQ1 單格契約不可直接消費。隔離 AXM 5 窗指派 4 TGP1、5 TCC1，模型 target 逐窗 10 筆與舊 3 窗 6 筆通過，各拒絕上界外 selector。
+- 隔離五窗 AXM 接原 TGP1／TCC1，兩個 Clock Converter 進入獨立 PS 原生 TX 設定域。XSim 走完 198 筆封存 setup，公開 TCC1 bank 確認兩格已提交、END applied、epoch 1 cookie 3。
+- 分段重放對照 RX SSB 3483／FFT 3490，TX CP 15595／連續 DAC 59474，均與封存參考逐字相符；兩個結果皆尚無終止證據。
+- AXM v1.1明確宣告五窗；C callback 通過現行三窗 6 筆及新 4／5 窗 4 筆，錯版 2+2 讀後拒絕無寫入和 downstream。新 C 模組以 Cortex-A53 及原 guarded MMIO 部分物件連結；未完整連結 config 009。
+- 同輪數位 TX _002 完成 324 筆 AXM（含 198 筆 setup）、原生 PS 4 寫／12 讀、24,360 格點字、30,944 CP 字及 247,552 筆 DAC 資料及握手。相鄰握手全為一拍，END 排空後六級計數全 2。
+- AXM v1.1 已放入隔離 SSB 1.2／PFS 底座。首次複核不接受新增兩頂層介面的預設 memory-map 描述；同份 XSA 精確核對後通過原 29 實體位址、兩個 4 KiB 本地窗與 38 條新增訊號。TX owner 仍在生成平台外。
+- 生成 TX source 核對 UDP RF payload→stream manager→tx_blocks→RFDC、DAC clock、PS 設定 clock 及舊 PS 兩個直寫窗。TX owner 同原 DSP 參考模組獨立展開通過。
+- ADC _010 經原 MAC 模型完成第一格。12 包組成 97,440 B 逐位元組符合封存參考，15 個已完成 Ethernet FCS 通過，第一格最後一包第 316,245 拍 TERM。
+- ADC _010 同輪 30,946 SSB、30,948 FFT input、28,672 FFT core 精確比對；兩份 97,440 B、24 RXR1 包、27 Ethernet FCS 通過。
+- ADC _010 第 400,069 拍扣住最後一包時已有 23 包，第 401,953 拍最後 TERM，第 402,355 拍 STOP bank ready，0x131 與 24/24/24 已讀。測試 watchdog 在 bank 25/32 字時終止，原 receipts 保留。
+- 只把 ADC 仿真 watchdog 2.7 ms 延至 3.4 ms。_011 沙箱 XSim 啟動退出；_012 採相同 TB SHA 在主機啟動並通過 START、持續重放。
+- PS-clock TX guard 用實際 OFDM 和連續 UPS 暫存器 RTL 核對 4 筆 owner 寫、10 筆原生讀、6 筆 legacy DECERR；舊 RREADY 背壓下 owner 仍可讀，reset 排除殘留回覆與半筆寫入。
+- 生成 stream manager 活躍 slice config=0，合成 24,360 字連續順序通過。舊最大 MSS 僅末字 TLAST；MSS 12,180 與兩種背壓下於 12,180／24,360 標兩格。
+- 隔離生成 XSA 舊 0xB000B000／0xB000C000 指向兩個 guard，原 29 位址區間保留，核對 34 條原生 AXI 線與 PS 設定 clock/reset。owner 暫保留 PS 域輸入，未含實際連續 UPS 資料路徑。
+- 連續 TX OFDM／UPS 1.1 封存 79 個 VHDL 來源與六個生成 IP 比對。前置 FFT FIFO 只有兩個執行期門檻模式下的預設值不同。實際生成的 193-tap FIR MIF SHA 與已通過數值模型完全相同。
+- 隔離 XSA 已接入 AXM TGP1／TCC1 到 owner、UDP→DAC TGP bridge、兩組 DAC→PS AXI converter、guard、OFDM、連續 UPS 與 RFDC。29 個 PS 實體區間與 RX／PFS 邏輯保留，原 TX buffer 的 prog_empty 固定低。
+- 同份生成 XSA 精確複核新增兩個 PFS 狀態接點的 metadata，保留原生成收據。生成 HDL 38 條 AXM、110 條原生設定連線、7 條頂層 stream signals 及 RFDC／兩個 DSP 共用 DAC reset 已核對。Vivado ctrl reset 時脈關聯警告留存，來源為同 UDP clock domain 的 PFS release。
+- 真 stream manager 經 16 字非同步 CCD FIFO 將兩格 24,360 字逐字送到 DAC 時脈域，6,214 拍來源背壓，格尾 12,180 和 24,360。AXI MSS、IFG、transfer_size 三個讀回相符。
+- ADC _012 仍在主機 XSim，第一格重新對上 97,440 B、15 FCS 及第 316245 拍 TERM。
+- ADC _012 終止收據已通過。463,094 ADC 邊緣、30,946 SSB、30,948 FFT input、28,672 core、24,360 output。兩格各 97,440 bytes，24 RXR1 封包、29 Ethernet FCS。最後 TERM 401953 早於 STOP ready 402355，32 字 bank 完整且凍結 24/24/24；控制回覆與 PFS 健康通過。
+- 生成 TX _005 實際 AXM v1.1、原生 guard 及跨域 CCD→TCC1→OFDM→UPS→數位 DAC 同輪仿真終止。324 AXM 含 198 setup，兩個舊 PS 寫 DECERR，原生 4 寫／12 讀。24,360 grid、30,944 CP 及 247,552 DAC 資料／qualifiers 精確，DAC 相鄰均一拍，END 後六級終值全 2。
+- TX _003 缺模擬常數 library，_004 向量宣告解析漏接舊 AXI BFM，均保存獨立終止。_005 已補齊；仿真成功後原 reviewer 相對 import 失敗，已對同輪封存輸出唯讀再核對通過。
+- 新 TX/RX XSA 生成 Cortex-A53 BSP。核對四個實體 HPM1 decode、三頁加保留頁、AXM v1.1 五窗、PS-local GPIO／FPD SLCR、PFS IRQ 136；以 A53 產物及實際 BSP include 依賴封存。
+- v8 A53 部分連結保留 53 個 ELF section 名稱／型別。用真 NET1/HPM1 物件與重組既有 runtime 的 AXM v1.1 物件，Host v1.1 bind 三寫、v1.0 零寫、closed 零 I/O。仍有一個必要 config009 平台設定符號，未輸出 BOOT。
+- 產生同一 XSim 快照，TX／RX 共用 AXM v1.1、PFS1 與原 MAC。正常聯測 _004 已通過編譯與模型展開，XSim 執行中。
+- 同輪正常聯測 _004 的 RXR1 PREPARE／START 已完成，XSim 繼續執行。FPD ATB 急停測試台語法通過，整板頂層接線落差已盤點。
+- 聯測 _004 第一格 RX 97,440 B、15 個 FCS 逐字相符，XSim 仍在執行。隔離整板頂層生成與複核通過，TX owner 故障已接入 PFS1。
+- 聯測 _004 終止。已驗證 26 FCS、140 個 TX 封包及 189,840 筆 DAC 前綴。TX 設定晚於 RX 排空時鐘，沒有重疊且 STOP 仍 pending。整板合成已啟動。
+- 已確認 LDPC 合成阻礙為沿用 XCI 的 6-bit AXI-Lite 位址與 RX6 5-bit word index 不一致。原 RTL 存在 0x30–0x54 快照，共用 RTL 與 P3 保留。
+- 正常聯測 _005 與 FPD ATB _002 已封存排隊，後者須待前者 PASS。板級 route-only 報表解析已在存檔報表與負裕量資料通過。
+- 隔離副本重產 LDPC 7 位 XCI 與 VHDL。生成 XML 鎖定實際 VHDL，主機 Vivado 2022.2 LDPC AXI-Lite OOC 合成成功並產出新 DCP，PS Data 29 個區間逐項相同。修正整板 _003 封存，待正常／急停佇列關閉自動啟動。
+- 主機 XSim 使用同一 7-bit 生成 HDL，合成刺激覆蓋 32 個對齊字位址，84 讀／33 寫。12 組設定、10 組兩世代觀測值、唯讀與保留區零寫入副作用、byte strobe、reset 清除皆通過。舊整板 _002 收據保留 FAILED。
+- 已調整繞線計畫入口以等待修正整板 _003，使用實際 _002 錯誤收據與 _003 待定狀態核對未被誤收；接收另一個設計 run 的歷史 DCP 未納入此入口。
+- 封存 R0 兩個 RX grid 以 CRC 成功的全 TB bytes 對到 TX frame 1／11，並獨立核對每一 TX grid 的實際 HDL trace。比較 symbol 2 的 391 個有差異 data RE，以同 symbol DMRS 內插估計，配對 NRMSE 20.16%／0.441%，刻意交換參考為 142.59%／141.41%。未重跑 CRC、模型或 MATLAB。
+- 互斥 DMRS 保留組確認殘差變化也出現在 pilot。第一格 DMRS 18.95–19.14%，第二格 1.54–1.83%；單一複數增益無法解釋第一格。保留 model CFO raw 記錄、根因 UNKNOWN、相干未驗、RD 拒絕輸出。
+- 封存 R0 兩格按既有 CP window 規則重建全部 57,344 FFT 輸入 samples。Symbol 2 浮點 FFT、原 FFT export oracle 與封存 MAC 的首格 CFR 殘差皆約 19.3%；以固定連續 post-CP 作對照仍約 19.3%。同 symbol MAC 與 bit-slice oracle 誤差各 0.0856%／0.0987%。
+- 逐字核對 SSB 到 bridge 的 30,948 筆資料，兩筆見證到重疊復用，唯一不同為復用 copy 清除 marker bits。比較的兩個 symbol 2 window 都完整取自未復用的 SSB 序列。上游 CFO、AGC、波形或時序原因未判定。
+- 7 位 LDPC 修正版待正常／急停佇列。正常 _005 已觀測 op=02 RX bank、RUNNING=1、零錯誤及 cycle 218855 第一 source token，已有 FFT_OUT prefix。聯測終態尚未產生。
+- 封存 ADC 有效 247,552 beat 全部逐字對回同一模型原 TX DAC，兩格 ADC signed samples 無 rail 值。沿相同 ADC edge 順序、release 與已封存 SSB feedback 驅動原 AGC compiled model，AXI 控制 readback及輸出定點值核對通過。首格 symbol 2 對應名義 TX 視窗 gain Q8 23–62、2,695 變動，第二格 31 固定，兩視窗 0 overflow。39 個超出 16-bit 的分量限首格開頭 19 beats。
+- 同一 ADC->AGC component 的單一增益擬合首格殘差 15.20%，第二格 0.1275%。原接收模型 CFO R0=1，編譯來源對應 DIV1 bypass。首格 loop 尚需同 ADC 固定增益／同步控制對照，不能由 component 重放宣告完整 CFR 根因。
+- 正常 _005 終態 FAILED。START bank 32 字、flags 0x285、有效 nonce/cookie/ticket；9570 FFT／回程字、3 FCS、TX AXM 163，DAC0。讀完 bank 時原測試仍要求 RX 不在 grid。
+- 正常 _006 在 ADC 第 4096／4097 edge 間加 1.2ms 控制準備，463094 edges 載荷與各區段 cadence 逐項相同。以不可變 START bank 與 runtime 健康驗收，語法通過後已排隊。
+- 整板 _003 開案缺兩份 nested IP XCI；_004 從 _002 隔離副本恢復兩檔，以 SHA 核對複製，7 位寬度不變。主機已 launch synth_1，Vivado 移動開案階段所用生成副本，實際 LDPC OOC 待 receipts。
+- 同一 XSim snapshot 的原 AGC 與固定 Q8=31 A/B 已啟動，含 pre-SSB tap。前置兩輪分別缺 elaboration MIF、timeout 32-bit 立即中止；修正版基準程序已越過 reset release。
+- 由同一封存 I/Q 重算原兩個 symbol 2 的正常／連續 post-CP FFT 與 DMRS 誤差，符合既有收據。正在執行的 A/B 基準像唯一匹配首格 1,096 筆 I/Q 的記憶體寫入，來源 edge142772–151532。保留記錄，固定增益比較待兩組 EOF。
+- 以新 _004 整板合成 PASS 與 SHA 設定 route-only 入口，歷史 FAILED _003 與未終態 _004 均拒收。可在正常聯測完成後進 route；ATB _003 以臨接正常 _006 的控制準備時序重產並通過 xvlog，待行為驗證。
+- 整板 _004 終態 FAILED，LDPC 軸切片 clock XDC 在子作業 read_ip 未被註冊。恢復四個子 IP 的 41 檔原版產物後，7 位封裝 LDPC OOC 0 blackbox、0 errors、56 warnings。隔離整板先生成完整 run Tcl，再獨立開 child XCI 核對三份 XDC，已通過。
+- 正常 _006 正在 XSim。完整子產物的整板 _005 計畫已封存並排在 _006 後。route_from_004 對 _004 FAILED 正常拒收；新 route 待 _005 實際收據。
+- AGC A/B 基準兩格各 1096 筆 I/Q，原寫入 RF 模型 cycle 分別 142772–151532、266548–275308。固定組尚未比較。
+- 以原 992 公同 data RE 及 CP400/144 整數 ticks 執行合成混合符號 Doppler，兩個 16-slot 視窗恢復 range bins 7/23、+124.095/-248.190 Hz。大於 2^53 tick 的移原點等價。保留現行 uniform gate。重排、共用座標等價約 2e-16；63 次交錯 kernel p50 2.063ms／p95 3.160ms，合成 hop 4.029ms，未量測完整 pipeline 或硬體。
+- 正常 _006 實際 TX 設定與真 AXM stream config 在 ADC cycle 4096 完成，距第 4097 邊緣 134.234377 µs。此為當輪模型前置時序證據，未宣稱重疊或 STOP。
+- 以實際封存 normal _006 plan 與 board _005 佇列身分啟動後續 supervisor。ATB _003 只接正確正常收據 PASS，route 只接新版 _005 通過且無 blackbox 的同一網表，依序執行。
+- 獨立驗證合成 16-grid、8-grid hop 感測視窗沿用現成 LatestQueue(2)。同一批運算逐點符合 batch；丟一格當拍 UNQUALIFIED，不跨缺口出圖，收齊16新格恢復。epoch變更、舊重複、缺符號及閉合 admission 已驗；正式 Dashboard 與實板時序未整合。
+- 正常 _006 RF START 在第 73947 拍發出 flags 0x285、零錯誤。第 117738 拍，PS 模擬經 AXM 讀回並退役整份 START bank，確認 capture_running、session_faults=0。此觀測截至 START ACK。
+- AGC 原增益基準真 EOF，兩份 PSS／SSB 逐位元相同，463,094 ADC 拍對照 247,609 個 recapture spans 相符。固定 Q8=31 仿真已啟動。
+- 同一段 ADC 輸入、首格 symbol index 2 的 1096 筆寫入以 ADC 拍與 ps 時戳逐項對上。固定 Q8=31 時 CFR 正規化殘差 19.286%→1.048%，兩組保留 DMRS 19.132%→1.879%、18.947%→1.602%。固定窗模型證據；重新擷取、第二格、全程 EOF 和 CRC 待驗。
+- 解回封存 full007 的 24 個實際 XGMII FCS 與兩格原始 bytes。兩格 RXM1 tick 精確對應 2^53＋模擬拍，無四個 phase epochs。_006 與 _005 計畫的 FFT→RXR 封存來源逐位元相同，512 位 context 上游為零，缺同格實際 RF tick／phase。
+- 正常 _006 RX 第 218855 個 ADC 拍退役首個窗 token，5 ns 後 ADC 仍在播放且 TX 開始進 MAC。受理追蹤前 10/140 個封包共 14000 B，與同一 XGMII 刺激逐位元相等。DAC、重疊、兩格和 STOP 待驗。
+- 聯測 _006 同時保留 631 個 FFT 事件，DAC 已接收序號從 1 增至 8,529。前 13,745 筆資料、KEEP、LAST、trigger 都吻合 DAC 刺激且拍數連續。模擬未閉合。
+- 封存 R0 的 28 個 FFT 視窗共 57,344 個複數取樣逐值回溯至 packet-sync 原始寫入。兩格共用 14,560 個 14-bit 位址。候選 RTL 用最新確定的連續寫入世代辨識來源，同位址碰撞、位址／時距跳變、未知資料、tick 倒退等保守拒絕。獨立 XSim 57,835 筆寫入與 28 個時戳探針通過，尚未綁實際讀位址、整合主線或驗物理相位。
+- 同一固定增益對照的第二個封存窗 1,096 筆 I/Q 寫入與原增益逐位元相同，CFR 殘差維持 1.045%。兩窗取自同一封存 ADC 資料，重新擷取／全程 EOF／CRC 待驗。
+- 正常 _006 的原版 MAC 已完成首格，封存至第 503745 UDP 拍。前 15 個 XGMII FCS 正確，12 個 RXR1 分片合併 97,440 B 逐位元符合參考。
+- 以 _006 已載入的 packet-sync VHDL 和 vendor BRAM 模型重放 57,835 筆寫入。取真實 rd_addr／wr_addr，30,946 筆 AXIS I/Q／marker／LAST／寫入世代時戳全部符合原封存。位置是模型前端至 packet-sync BRAM 寫入，未列作 ADC 取樣時戳。
+- 從前項原版 AXIS 封存驅動原版和候選重疊橋接。30,948 筆輸出逐筆核對，兩個重送樣本保留原時戳，三拍暫停持穩，原版 DATA／KEEP／LAST／故障控制逐拍相同。尚未進入實際 FFT 繫結。
+- AGC A/B 兩組真 EOF，同一 ADC recapture。每筆 SSB 時點／marker／LAST 和六筆 PSS/CFO 事件座標全相同；首個 CFO code 0x7fa9a→0x7f99a，首格 10401 筆 I/Q 改變、第二格 0。固定組重新擷取的 I/Q 已封存成下一階段實際 FFT/CRC 刺激，無新 CRC 結果。
+- 固定 Q8=31 採實際重新擷取 SSB，原版 FFT／路由／MAC 產出兩個 97,440 B、24 個 FCS，最後 TERM 175947、STOP 176267。XSim 已正常關閉，原審查程序模組匯入因相對路徑失敗，已用絕對路徑對已封存輸出補審，未重跑模型。
+- 固定組兩格由既有後端獨立解碼，CRC 2/2，6 個 CB 及 2 個 TB 殘差全零，TB 和 JPEG 與原增益同逐位元。首格用同一參考 TX grid 對實際 MAC 量得 CFR 殘差 19.2911%→1.0699%，原增益也 CRC 2/2；第二格 raw 相同。
+- 聯測 _006 的前 137,188 個數位 DAC 樣本逐筆吻合，含首個 LAST 序號 123739 與後續 trigger 序號 123741，時脈序號無缺。末端與聯測 STOP 尚未落盤。
+- 在隔離仿真中重用現有有界上下文佇列，由兩路接受到重組握手保持每對本地寫入標記；30,948 筆逐筆相符，最大深度 2。原版 FFT 視窗擷取首個 direct pair 125812、249588，24 個原版 MAC 分片保持固定時戳和有效的測試欄位，兩格 payload 與基準完全相同。
+- 將同一仿真 XGMII 解出的 24 個有 FCS 封包重放進既有 Host Receiver，按實際 PREPARE／START／STOP 銀行收束兩格，完整保留時戳。此為離線 recvmsg 模型；epoch 7 和 1 MHz 是驗證欄位，無實測相位或 RF 時間資格。
+- 正常 _006 TX END 回傳已接兩格 24,360 words、140 MAC packets，當時 FFT／DAC 重疊計數 16,538。兩個 RX 格各 97,440 B、24 RXR1 分片到 MAC 最後 TERM 589453；尚未落盤整個聯測終態。
+- 主線正常 _006 12/12 個工具皆真終態且審查 PASS。RX FFT／TX DAC 重疊 16,538 個事件；140 個 TX MAC FCS／194,880 B；247,552 DAC 樣本的資料和控制逐筆相同且序號連續；RX 兩格各 97,440 B，24 RXR1 分片，29 個 MAC FCS。最後 RX TERM 589453，Host STOP 589855。無實板或 RF 時序資格。
+- 整板 _005 已完成實際複製並進入 LAUNCH_SYNTH_1。ATB 與 route-only 監督仍依正式收據，不以啟動訊息當作整板通過。
+- 整板 _005 自己的 LDPC 子 IP 結束標記與 Vivado 關閉齊備，零錯誤／零 critical warning，DCP 2,125,273 B。上一輪 XDC 找不到物件的實際子 run 已越過。
+- 封存 BD 經 byte identity 確認為 _005 所用。RX tagger 的 packet-sync／pair／FFT 共用 MTS clk_out2 ADC 域；TX DAC 在不同 clk_out1，二者名義 245.76 MHz。SSB/bridge、FFT data 與事件保留各有 reset，_005 接口仍給零 context。
+- 時戳 OOC 初次 Tcl 篩選指令不適用，修正版量得零延遲測試 I/O 的 hold −0.080 ns。以同一個未修改 RTL 加入隔離邊界暫存器重繞，4.069 ns 暫存器間 WNS +1.178 ns、WHS +0.047 ns，666/666 nets 全路由。零延遲外部測試埠仍 −0.080 ns。板級尚未驗證。
+- 對三條實際 RX reset 分別注入小於一個 ADC 脈衝。BRAM 寫入 lookup、配對 FIFO、FFT pending context 均在重啟前失效，必須等新的排空觀察才啟用世代 2、3、4。小世代飽和後拒絕回繞。
+- ADC 停鐘仿真 70 ns 時施加 FFT data reset，停鐘期間不放行舊標記，恢復且有新排空證據才進入世代 5。排空訊號為測試驅動，板級該訊號待驗。
+- 九個原版 FFT 視窗和九個 SOF 關聯皆完成。時鐘資格撤回、世代錯配、時率變更及同拍舊退役／新接收均驗證；只有時戳欄位受資格控制。初次測試最後一筆在 SOF 解除同一 delta 讀 fault，改取已穩定的值後通過，RTL 未修改。
+- 整板 _005 持續跑子 IP。Vivado queue 計數是同一時間快照，頂層尚待封存。
+- RX 排空觀測器定向測試及原版 router／FFT 重放通過。188,249 個無握手週期仍有未退役資料，觀測器保持未排空。兩格原始位元組及 24 FCS 不變。板級接入待驗。
+- 初次排空重放因測試台 trigger_accepted 宣告順序無法編譯。修正測試台後在新結果根完成全程。
+- 隔離板級的兩個 RX 模組新實例已生成。六條觀測接線、原 AXI Stream 與 29 個 PS 位址均核對；新生成包裝 XSim 通過 15,474 對 SSB、12,180 筆 FFT 回程，並涵蓋共同重設、metadata reset、短暫單路 reset。時戳欄位維持未資格。
+- 原地模組刷新、沙箱 IP 鎖與舊包裝重用保留收據。以獨立實例、還原 Tcl 的真正頂層階層和本機授權重新生成，驗證頂層和子模組都使用新 HDL。
+- 隔離板級生成的 packet_sync.vhd 與先前驗過 BRAM→AXIS 寫入時戳的原版 SHA-256 相同。
+- 原版 packet_sync 新 30 位 BRAM 觀測埠重放，57,835 次寫入與 30,946 筆 AXI 輸出逐筆一致，兩個同步標記及一個 raw 末拍相同。封存本地 tick 使用已知一拍原點差。
+- 路由 metadata 狀態的次週期變化清掉已入隊時戳。將路由狀態改 ADC 邊緣取樣，13 次同類狀態變化仍保留正常標記。定向仿真 4 格完整通過，metadata reset、時鐘資格撤回與持續路由 fault 各抑制一格。
+- SSB v1.3 包裝 and 隔離板級時戳 HDL 已重生。核對三個新包裝檔、兩份實際 SSB 編譯 VHDL、原 AXIS 與 29 個 PS 區間。時鐘資格端硬接 0。
+- 同輪 XSim 以封存 ADC 寫入驅動原版 BRAM、vendor router、FFT 與 MAC。30,948 對有來源標記、兩格 97,440 B、24 FCS、STOP 於最後 TERM 後。即時產生的模型時戳 125810／249586 且 phase 欄位為 0。首次仿真把初始化 X→0 算入第一個時鐘邊緣，修正後從完整時鐘週期開始重放。
+- 原整板 TX buffer 警告 Synth 8-7186。候選兩 bank 獨立同步讀寫，1／8／12,180 深度逐拍等價，實際深度接收 36,540 字，單模組推導 44 RAMB36。完整 TX owner 經修正業務回授後 64 RAMB36E2 與 2 RAMB18E2、零 LUTLP-1、零組合迴路。預設獨立控制介面 35 案通過。
+- 合併隔離板級複本綁定六份 TX RTL、41 個 LDPC 產物與既有 RX 時戳 BD SHA，尚未開始整板實作。
+- 合併整板 _006 預檢四項工具均返回 0，來源綁定與 LDPC XDC 核對通過
+- 合併 ATB 採實際 TX owner 與 FPD ATB 合併接點。編譯來源核對通過，使用獨立 XSim 工作目錄。
+- 用實際 RX 生成子模組驗證低資格閘，診斷 194 位保留並測得局部時序
+- 合併整板 _006 書面驗收 21 埠、115 子 IP、無 blackbox 及 zero LUTLP-1
+- 已追到 8 個剩餘 PS8 EMIO no_clock 無 PL 負載。整板最佳化 DCP 內保存兩個參考時鐘與 MGT 衍生來源。
+- 正常 _008 首 97,440 B RX 格逐 bytes 與實際 FFT 和 MAC 匹配。
+- watchdog 區塊非同步急停與同步計數已分離，兩個隔離故障測試及正確端點複核通過。
+- 整板 _002 已產出終態收據。270,908/270,908 nets、零 route errors；101 條已約束 bus skew 全達標。Setup −7.255 ns／10,092 endpoints，Vivado 列出 908 條 Critical CDC 報表項目；最差路徑為 TX fault 至 PS startup sync0，另見 MAC reset 至計數器 CE。
+- 正常聯測 _008 終態 PASS：兩格 97,440 B，24 RXR 封包／29 FCS，140 TX 封包，247,552 連續 DAC 樣本／16,538 FFT 重疊；RXR TERM 589453，STOP bank 589855。
+- PFS 修正隔離五案與網表通過。startup 五個第一級同步輸入各自只有單一暫存器驅動，raw 急停仍能在五時鐘停住時封鎖；IRQ 早於快照。
+- MAC 修正隔離 13 案及網表通過。兩個 raw reset 分別進非同步保留，三級觀測後控制 MAC 計數；事件提交延四個 UDP edge，故障附近未提交尾段可能丟棄。第一輪 Tcl 誤比 collection，保留 XSim，另做 _002 合成接點核對。
+- 整板 _007 的 PFS、MAC 生成腳本各自核對，四份通過隔離驗證的 RTL 進入隔離整板合成及正常聯測 _009。
+- 基線 _002 三個同域組：TX RF −0.718 ns／1075，RX RF −1.169 ns／3099，UDP −1.688 ns／4602。各組最差接點和原報表 SHA 固定。
+- PFS 五條第一級實際單一來源 FF→D，以 8 ns 點對點上限隔離繞線，最小餘裕 +7.294 ns。同域後兩級 setup +9.614／hold +0.066 ns；clk 源／skew 採隔離模型。_003 掛鉤已準備，待 _007 合成收據。
+- HWE 16 案／6857 輪逐拍比對保持 AXI、許可和故障行為；768 個暫存位元共 24 組使能只由已接受寫入的暫存器驅動。先前兩輪 Tcl 未命中生成名稱及 C 腳，收據保留；模擬未重跑。
+- RX 預先登錄下一個退役序號。原版與候選同拍核對 8867 次、兩個 8192 次矩陣測試；admission 與 retire 兩個輸出邏輯的 CARRY8 各由 20 減為 12。首輪假設全部消失，保存原失敗及已通過的 XSim。
+- TX 首故障序號 37 定向案例及 7 組封存資料，31 個輸出分別比對 663 與 724899 拍。隔離繞線確認同步器至舊 64 位元 bank 的路徑在新設計消失，至新窄 selector +0.225 ns、selector 到保留 bank +1.820 ns。隔離 RF 域 295→1 setup 違例，整板待驗。
+- PFS _007 實際生成子網表副本驗證五組 sync0→sync1→sync2 名稱及時序物件，第一輪查詢逾時留存，_002 核對通過。整板 _007 合成網表完成後已啟動 _003 繞線。
+- ATB _005 複合斷言唯一失敗為未驅動 READY 產生 0 offer。核對 source cycles 360806–361093 共 288 組已知 I/Q 與封存完全吻合；已接受 70308 DAC、15 MAC TERM、RX 提交和 PFS 快照凍結。保留模擬原 FAILED，_006 改實際 ADC VALID 及已知 I/Q 並綁四份 CDC 修正。
+- 整板 _008 七份修正輸入與五個生成子 run 已核對；舊 TX 雜湊檢查誤判依收據補驗，預檢沒有重做，合成已啟動。舊 _005 整板合成在原 4 小時期限到達，終態 TOOL_WALL_DEADLINE。
+- 整板 _008 與正常聯測 _010 七份 RTL SHA 逐份一致；已完成實際 RTL 編譯及 elaboration，開始完整封存收發重放。
+- 整板 _003 最佳化 DCP 保存五條 PFS 第一級約束各 8 ns，兩個參考時鐘有效；PS 域後續兩級 20 條檢查保留原 setup／hold。從 checkpoint 壓縮檔 read-only 驗證，無額外 Vivado DCP 開啟。
+- 正常 _009 同輪已保存 18,238 連續 DAC 樣本和 1,550 FFT／DAC 重疊事件逐資料比對，100 個 TX 封包前段有收據。
+- 實際 _007 生成 MAC 接收狀態網表：兩個原始 reset／lifetime 各進入唯一事件暫存器，三級 UDP 同步的末級各控制 320 個 CE。
+- 整板 _003 最佳化 CDC Critical 31 筆，其中 PFS 15、接收計數 MAC 0。基線繞線報表 908、238、654 筆，實作階段各自標明。
+- 整板 _003 已完成佈局，原生 setup 估計 −4.785 ns。隔離核對最差為 TX fault→PFS preset，並保存 TX RF、RX RF、UDP 三組同域結果。
+- PFS 原始 reset 修正版在隔離 XSim 通過七例，合成網表 12 筆範圍內原始 reset 接點均為非同步 PRE／CLR。整板待整合。
+- 正常 _009 首格 97,440 B 由同輪實際 MAC trace 的 12 片還原，等於 FFT 接收與封存參考，15 個 Ethernet FCS 核對。STOP 與終態待確認。
+- 整板 _003 繞線終態：setup WNS −5.818 ns／7,502 違例，hold +0.009 ns／0 違例。基線 setup −7.255 ns／10,092 違例。
+- 同階段 CDC 報表 Critical 908→31，PFS 238→15，MAC receive_status 654→0。PFS 五條首級與 20 項同域檢查繞線後最差餘裕 +0.068 ns。
+- 實際繞線釘定 TX fault→PFS preset 為 recovery。UDP 同域最差路徑由 XGMII TX 經 owner_idle 到 RX 狀態 bank CE，−0.599 ns、11 層邏輯。
+- 在 _003 佈局副本驗證 31 個精確 RXR FIFO／TX READY 首級，4.069 ns 上限下 0 違例、最差 +3.664 ns，兩組 skew 達標，40 項同域檢查保留。
+- 整板 _008 七份 RTL 合成完成。以該份網表啟動 _004 佈局繞線，綁定 PFS 五條與 RXR FIFO／TX READY 精確約束。
+- PFS reset 修正版通過 _009 整板來源預檢，七份 RTL 與五份生成子 IP 腳本均核對，已啟動合成。
+- 正常聯測 _009 MAC 24 片還原兩個 97,440 B RX 格，對上封存參考，27 FCS。已保存的 24,286/24,360 筆 FFT 前段逐位元組一致。完整 FFT/STOP 與終態待收據。
+- _003 三條 PFS recovery 實際報 rf_owner_fault/Q 下降緣。生成來源僅 INIT0 與置1，實際 FDRE D／CE／R 語意待查。
+- _004 已進入佈局，佈局前 31 條精確首級 max-delay 最差 +3.787 ns，40 項同域檢查保留。20 個同域 preplace hold 項目待繞線。
+- 正常聯測 _009 兩個 97,440 B RX 格皆與同一輪全部 24,360 個 FFT 輸出及封存參考逐位元組一致。STOP 與終態待核。
+- 正常 _009 terminal：兩格各 97,440 B、29 RX FCS、140 TX 封包、247,552 DAC 樣本。最後 RXR TERM UDP cycle 589453，STOP bank 589855。
+- ATB _006 terminal：70,308 DAC 樣本凍結，271 個 DAC clock 在 UDP 停鐘期間經過。復鐘後 288 ADC 模型 offer、DAC／TX 完成／MAC TERM／RX 提交增量全 0。
+- 整板 _003 RF owner FDRE INIT0、CE=1、R=0，Q 接 OR LUT I3，32 個 Q=1 真值列皆維持 1。控制域來源的更深邏輯仍未納入此證明。
+- 在 _003 routed 副本測 RF fall recovery，僅三個已證明接點被排除，三個 removal 與 Ctrl→PFS recovery −1.523 ns 對照維持。無 DCP 改寫。
+- RXS1 私有回應 bank 同拍六案、3523 個取樣邊緣通過；OOC egress_idle→CE 1024→0，保留 send S 腳與 quiescent D。第二實例 RF 握手的內建斷言僅在仿真副本以外部 ACK 核對取代。
+- 正常聯測 _010 首格 97,440 B 等於同輪 FFT 及封存資料；整板 _010 已啟動八份 RTL 生成來源預檢。
+- _010 八份 RTL、六份生成子 IP 腳本預檢通過，RXS1 唯一編入 design_1_helix_rxr_path_0_1。隔離整板 _010 合成已啟動。
+- _004 繞線終態 WNS −5.198 ns、TNS −1100.332 ns、3,762 setup 違例，hold 0。31 首級最差 +3.447 ns、40 同域檢查最差 +0.066 ns，兩組 skew 0.654／0.642 ns。
+- _004 同域違例 TX 731→966、RX 2771→2026、UDP 3071→51，保存 TX begun→abort、RX FCG1→BRAM 和 UDP idle→snapshot 等實際接點。
+- _009 合成通過，實際 PFS 子網表三組 reset 共 12 PRE／CLR 接點，保留五組 startup 跨域。實際 TX 子網表多級 LUT 證明 Q=1 時 D=1。
+- _005 已在頂層佈局前重新證明實際回授。八條 RF Q 下降緣 recovery 排除，removal 八條及控制域對照保留。
+- 正常 _010 七份 timing RTL 的完整 XSim 通過。最後 RXR TERM UDP cycle 589453，STOP bank 589855。
+- TX 中止修正 38 定向案、7 封存情境與 724899 拍比較通過。256 位持有在實際繞線被映射到 D 選擇，publish 路徑 +1.336 ns。
+- FCG1 CP400 14 案與原 AXI converter／VHDL slave 同拍通過。合成 profile_ready 有本地 fault qualifier、同步及非同步 reset，原 fault vector 未出現在其組合發起點。
+- _011 九份來源預檢已啟動，保留 RXS1、PFS 與既有 TX／RX 修正，納入新 FCG1 與 TX 中止候選。
+- _011 預檢通過九份 RTL、七份子 IP 生成腳本。已啟動隔離合成以驗證 FCG1 與 TX 中止的實際整板映射。
+- _010 整板合成通過。生成 RX 子模組 1,024 位狀態暫存器皆完成 CE／D 盤點，egress_idle 可到第 101 位 D，至 CE 為零。
+- 新版正常 _011 與 ATB _007 實際 XSim 編譯／展開十個 module。九份 RTL 與已啟動的 _011 整板合成輸入 SHA 一致，已進入模擬。
+- _005 271,437 個可繞 nets 全部完成。核對八條 recovery 排除與八條 removal，最差 removal +2.343 ns。CDC Critical 31→30，setup WNS −5.198→−3.495 ns，違例 3,762→4,260。
+- Stream Manager RX init 隔離驗證五案，166 個 UDP 邊緣及 261／260 個 RF 邊緣。生成基線兩個狀態 FF INIT0，解碼初值 0。候選 Q 直接進兩級 ASYNC_REG；TX 使用原參數預設。
+- _011 整板生成合成通過，top ports 完全對應、blackboxes 0。FCG1 五個 profile_ready 起點與 TX 256 位中止 D cone 皆從實際子 DCP 核對；_006 clone seed SHA 與 _011 一致並已啟動。
+- 追查 _005 RF reset 到 MAC lifetime latch，對應 recovery −3.495 ns 與 removal +1.740 ns。MAC 候選沿用 PFS 已保持失效，五案 XSim 與隔離合成通過，移除本地重複 preset。
+- _006 原生佈局完成並進入繞線，核對與 _005 相同的有限 recovery、removal 與 CDC 端點。
+- _014 在獨立複本生成兩個新版 wrapper。原有地址、介面網路、埠及實例名一致。原生 Stream Manager XCI 確認兩份候選 HDL 用於合成，11 份 RTL 與 7 份生成子腳本預檢通過。_012／_013 模組參照刷新與 _014 原驗證器失敗收據保存，後續原生輸入核對已通過。
+- _006 繞線完成。在與 _005 相同時脈約束下，TX 同域 setup 端點減少 486，RX 增加 295，UDP 增加 1,369；全板 5,783 個 setup／recovery 違例端點，hold 及 pulse width 0。31 條 CDC 首級、40 項同域檢查、兩組 bus skew 和先前的八對 recovery／removal 均逐項核對。
+- _006 複本證實 PFS 保持單元輸出在一次組態期間不會下降。兩條下降緣 recovery 診斷性排除通過，兩條 removal 及兩條獨立 RF owner fault recovery 均保留；只改記憶體內約束。
+- _011 板版 ATB _007 完成。復鐘後 288 組 ADC 模型持續供料，DAC、TX 完成、MAC TERM、RX 提交增量為零；前 70,308 筆 DAC 與正常 _011 同段及封存參考逐筆相同。
+- _014 正常 _012／停復鐘 _008 各自比對 16 份精確輸入且完成 XSim 編譯及展開，實例讀回 Stream Manager RX 註冊 1、TX 0。整板 _014 合成及兩輪行為模擬繼續。
+- RX producer 已接受資料的私有 BRAM 寫入延後一拍。健康兩格、末筆拒絕、RF reset 與 AXI reset 四案通過逐拍公開介面對比；43 個 BRAM 的 172 個寫入控制腳改由暫存器驅動。
+- _011 板版正常聯測終態通過。兩個 97,440 B RX 格與封存參考逐位元組相同，24 RXR1 封包、29 Ethernet FCS、247,552 筆 DAC 精確吻合，最後 RXR1 MAC TERM 早於 STOP 回應。
+- _014 整板合成與頂層報告通過。PFS raw 訊號保有三個原始 reset 扇入，retained 由四個暫存器供應。MAC 由 retained 接到狀態暫存器和三級同步，Stream Manager RX 已直接由暫存器進兩級同步，TX 解碼保持。_014 已啟動沿用 _006 約束的實作。
+- _015 掛載預檢誤把 Vivado 生成的單行日期差異當作來源差異。舊收據保留，新 _016 僅忽略該日期註解，核對同板圖、四份其他生成 RTL、11 份保留 RTL、五份 XDC 及唯一 BRAM 寫入變更。_016 整板合成已啟動；正常 _013／ATB _009 都已對 17 份檔案與 18 個實例化模組完成編譯展開。
+- UDP/MAC HWE 控制暫存字修正通過 19 案、6,904 拍公開介面對比，包含最快 BREADY、末筆接收後 reset 與重複寫入。隔離映射後 128 位元分四組，由已接受寫入暫存器驅動。
+- _014 原生佈局前匹配 _006 約束與端點。八條 recovery 排除、八條 removal、一條獨立 control recovery、31 條 RX／TX 首級 CDC 與 40 項同域檢查完整；五條 PFS 啟動跨域及八個 PS8 EMIO 無時鐘項亦吻合。已實際完成佈局並進入繞線。
+- 兩輪 _014 前 8,192 筆 DAC 模型樣本逐位元與 _011 順序一致，四輪 _014／_016 前 4,096 筆上游 SSB BRAM 寫入亦相同。這些 BRAM 標記位於待驗的 RX producer 私有記憶體之前。
+- 針對 _006 的 TX fault_epoch_reg/CE 違例，改用既有 fault publication 與已採樣 epoch，保留故障發生當拍的公開欄位。39 案 681 拍及七個保存模型 724,899 拍的 31 項輸出一致；64 位元保留暫存器的隔離繞線裕量 +2.085 ns。
+- _006 路由副本的 MTS 物理查詢確認 B8 IOB_X1Y182／BUFGCE_HDIO_X0Y3 皆在 X5Y3，MMCM_X0Y7 在 X4Y7，輸入 region 無 MMCM site。初版以階層 IBUF 直接取 site 的失敗收據保留；第二輪改查 B8 封裝腳通過。由 _014 的 opt DCP 獨立副本採 AMD UG572 的 BUFG 跨區專用設定，Vivado 2022.2 已接受 TRUE 與 ANY_CMT_COLUMN，佈局終態待驗。
+- 隔離的 Range–Doppler 滑動窗保留 32 份 CFR、每 8 份更新，能由第 7 delay bin／+125 Hz 切至第 23 bin／−250 Hz。五項滑動窗與十項原感測測試通過。比對 _011 兩格實際模型 raw 與封存 data-aided CFR，均缺時戳與相位資格，未併入窗口。
+- MTS 專用時鐘副本按 TRUE／ANY_CMT_COLUMN 完成實際 _014 佈局，Place 30-716 與 PLCK-65 未出現。BUFGCE 與 MMCM 在原位置，三路週期 4.069／4.069／1.628 ns 與波形保持。此試驗只到佈局。
+- _014 的 ATB _008 通過且 14 個工具等待碼均為 0；復鐘後 288 組 ADC 模型供料，DAC、TX 完成、MAC TERM、RX 提交增量為 0，PFS 快照未變。完整 70,308 筆 DAC 前段逐筆匹配 _014 正常 _012 及已完成的 _011。
+- _014 與 _006 維持相同約束。原生 WNS 由 −4.139 到 −3.999 ns，setup／recovery 由 5,783 降到 2,801。TX／RX／UDP 同域違例各少 180／1,448／1,266。hold 與 pulse-width 各零，CDC Critical 30→29，唯一刪除為 Stream Manager RX 初始化同步器前 CDC-10，兩組 RX pointer bus skew +3.430／+3.535 ns。同一 DCP 原生與重讀報表 WNS／計數一致，兩個 setup TNS 值 −511.194 與 −511.189 ns 分別保存。
+- _016 原生整板合成與 RX 子網表通過。43 個 BRAM 的 172 個寫入腳由 pending 與暫存位址驅動；43 個 ENARDEN 的開始點都在暫存位址。初次查詢遇已展平 input_fire；第二次錯限只有 pending 單一起點，兩次失敗收據已保留。_016 原生佈局前與 _014 方法、31 首級與 40 項同域一致，已進入放置。
+- _006 副本在保留 B8、BUFGCE／MMCM 站點和三路時鐘波形下重繞兩條目標時鐘，先確認兩網實際解繞，再依 TRUE／ANY_CMT_COLUMN 重繞。PIP 紀錄已保存，全設計 271,845／271,845 網路繞通且路由錯誤 0，PLCK-65 未出現。
+- _014 最差兩條為 watchdog sticky fault bit0 到 TX reset synchronizer 的下降緣。實際 FDRE 重置腳 GND、CE VCC，映射真值證明一旦為 1 就保持。另實際檢查 provider FDPE。兩組各只略過兩條相應 recovery，兩條 removal 與兩條獨立 RF owner recovery 保留。獨立 RF owner 仍量到 −2.085 ns，兩輪診斷未保存變更 DCP。
+- _017 在保留 _016 RX BRAM 結構的副本中，只變更 95 份 RTL 的 TX epoch 與 UDP HWE 兩份。原板圖、檔案約束、生成 RTL 及 93 份來源比對通過。實際 17 個輸入、18 個模組的正常／ATB 兩輪編譯展開通過，整板合成與模擬繼續。
+- _014 正常 XSim _012 兩格各 97,440 B 完全相同，247,552 筆 DAC、STOP 後 PFS raw／retained=1／1。
+- _016 ATB XSim _009 通過，先行 DAC 70,308，復鐘仍供料 288 組，DAC／TX 完成／MAC TERM／RX 提交皆無新增。
+- 保存 _014 四條真實的 PS8 reset 解除 recovery 路徑。PFS 候選隔離 XSim 10/10，2,275 次比對，原生網表與整板時序尚待驗證。
+- PFS 獨立原生網表確認 cold guard、三組兩級 XPM 與六個端點時序例外；暖預置與下游釋放共七對仍啟用 max／min 檢查。
+- PFS FDPE 暖重置保持原型 XSim 10/10、2,275 比對通過，原生 opt_design 後三個保持位元的 C／CE／D 接 GND，避免三對 preset recovery／removal；故障歸因與輸出釋放仍待整合。
+- _016 同約束繞線全連通與 3,571 個 setup／recovery 違例確認，兩個 removal 違例均是 native epoch armed 真實啟動至 TX 釋放器。
+- _017 整板原生合成六個程序均成功終止；離線繞線新目錄已啟動。
+- _016 正常聯測通過；watchdog 第 3 位兩條 −4.207 ns 下降緣不可達，獨立 recovery 與 removal 保留。_017 放置前確認 MTS 與兩組精確範圍；ATB 聯測通過。
+- PFS 暖重置用三組獨立三級同步器處理診斷；一般歸因刻意晚三個 UDP 邊緣，停機保持原路徑。UDP→RF 與 native PS→RF 各加兩個 RF 啟動邊緣，隔離網表保留獨立停止時序。
+- _018 兩輪首報綁定稽核誤認 UNISIM library；修正後兩個聯測捕捉上電 cause=00005468。原失敗收據均保留。
+- 對照 XSim 證實 _018 冷 guard 在 GSR 有效時提早 armed。以 INIT0 的 FDRE 與 XPM 使用同一全域初始化；兩個完整模型前 45 微秒均健康，各 3 次 MAC TERM，合成與長聯測以 _019 新根執行。
+- _017 正式 271,756 網路全連通、兩條 MTS 專用路徑各 2／25 PIPs；WNS −4.006 ns、setup／recovery 1,431、hold／removal 0、CDC Critical 29。
+- _017 正常與 ATB 均通過完整 XSim；保存 watchdog 第 1 位兩條 −4.006 ns 不可達下降緣及 2 個保留 removal／獨立 recovery。
+- 原 watchdog ps_reset_event 的兩個 −3.443 ns 冷清除下降緣可達。GSR 一致的暖重置候選在停鐘仍封鎖，XSim 7/7 及映射驗證通過。
+- RX SSB 以記憶旗標預解碼，原本 25 邏輯層的 4.069 ns 域路徑已在 _017 確認；獨立 XSim 驗 4 種長度，正式長度 248,106 次逐週期等同，映射後阻斷計數器對 active_faults／idle 的直接路徑。
+- 保存 P3 MAC 三組相關 net set 8／5／5，掃描全部 36,430 列，原 READY／LAST scalar 尚未證實。
+- _019 TX reset 子網表重用同一複本內編出的 FFT reset IP。確認快取與 TX DCP 的十個內容檔逐位元組相同，EDIF 拿掉 Vivado 階層更名後與 FFT 子執行一致，兩個 FDRE INIT0 啟動見證均存在。
+- watchdog 候選接 _019 PFS 與 DAC 模組，以停鐘注入 ATB、local owner、PS reset、monitor reset，四案觸發後 DAC 新增 0，PS IRQ 早於 snapshot，AXI 回應維持。這個候選尚未掛入整板合成。
+- _019 原綜合版本成功出報表。來源複核逐項對應 13 個 RTL，PFS、TX、FFT 的 .gen 子網表 SHA 均與子執行產物一致，並由原整板 log 證明實際載入。原失敗收據保留。
+- _019 啟動新的離線實作，核對複本綜合網表 SHA。SSB 預解碼及 watchdog 候選在 _019 BD 中的實際模組參考與子綜合路徑已確認。
+- _019 佈局前驗證 12 項 XPM 例外、12 項無旁路與 16 項應計時查詢。保留 8 條 removal 與 8 條獨立 recovery；新 reset 計時查詢 pre-place 最差 max +3.154 ns、min +0.062 ns。未取得繞線終值。
+- RD 網頁隔離候選經 64 筆構造資料、32 筆視窗與 8 筆更新步長產出，Chrome 讀到 (delay bin 7, +125 Hz)、(23, −250 Hz) 兩窗峰值。過期和錯 raw SHA 會隱藏，Host 更新率單獨計算，未更動目前 Vivado／XSim source pins。
+- _019 ATB 在 FFT symbol 3 與停鐘條件誘發，70,308 DAC、15 FCS，恢復 288 source offers 後，DAC、TX 完成、MAC TERM、RX commit 的新增數均為零。六份輸出含 PFS bank、RXR、DAC 與 XGMII 確認與 _017 相同。
+- _019 補跑與首次實作採相同綜合種子、時序 Tcl 與例外，14 份 PRE_PLACE 證據各自 SHA 相同。
+- RD 候選透過正常 _serve worker 回放 P3 一張／R0 兩張影像，Chrome onload 及三張 JPEG bytes 與 raw SHA 皆吻合。36 個板模 RXM1 封包經 FCS／UDP／重組，復原三格；時戳與相位 flags 均 0。另驗證元件刺激 flags=31 只屬合成控制。
+- _020 新複本經兩次真實 tool wait 封存。精確換兩份 RTL，其餘 93 份 RTL、BD net/interface/addressing、約束一致。
+- 以 _017 的 routed 報告驗證選擇器。watchdog recovery 4 條中最差 −3.443 ns，SSB setup 12 條中最差 −0.414 ns。綜合腳本 Tcl 完整，核對 _019 TX 使用 FFT 同複本快取的成功與直接編譯路徑。_019 無正式繞線報告前不以估計值選擇。
+- _019 BD、舊 XSA HWH 與 A53 xparameters 四個控制視窗一致。PFS module reference 已換 retained lifetime，IRQ、ATB 及 EMIO 接點仍與 BSP 實體匯出相符。五份控制 RTL SHA 一致。AArch64 ELF 仍為 ET_REL，只有 psapp_platform_boot_config_009 未解析。
+- _019 全繞線 271,868／271,868，WNS −3.439 ns／TNS −149.817 ns，WHS +0.009 ns，281 setup／recovery、0 hold／removal、0 pulse，25 Critical CDC 中 PFS 10、MAC RX 0。
+- _019 最差兩條為 watchdog bit6→TX interface reset，−3.439ns；再兩條 bit0→PFS RF release，−3.362ns；正式摘要未列暖重置 raw event 或 SSB 計數器命中，原位使用隔離 DCP 查詢完整指定位址。
+- _019 DCP 複本證明 bit6／bit0 的 FDRE INIT0、reset 接 GND、Q 高時 D 高。四條指定下降緣 recovery 在記憶體內排除，四條 removal 與四條獨立 recovery 前後一致。未寫回 DCP。
+- _019 四條暖重置路徑 RF −2.811／UDP −1.689 ns，SSB 14 個來源對 63／628 個目的，兩組最差 +0.046／+0.054 ns，故 _020 只採暖重置 RTL。
+- _020 繞線腳本已備妥 bit6→TX、bit0→PFS 四條下降緣限制，包含 pre-place 與 post-route mapped cone、removal 和獨立 recovery。
+- _019 實際繞線 ctrl owner FDRE 證明 Q=1 時 D=1 且 R 綁 GND。四條 CLR recovery 為 −2.787／−2.623 ns，兩條 PRE 檢查另行保存。
+- _019 TX mailbox 與 RX 側資訊兩組都是兩級 ASYNC_REG；第一級 Q 只接第二級 D。實際級間 setup 裕量分別 +3.658、+6.088 ns。
+- 原版 vt_single_sync 的名義相位 XSim，4.069 ns 脈衝 40／64、12.8 ns 對照 64／64。已核對 UDP interconnect 的 2-bit TUSER=10 與 TLAST 握手接點。
+- _019 正常整輪 XSim 16／16 步，兩原格各 97,440 B，24 RXR1 封包、29 RX FCS、140 ingress FCS、247,552 DAC 模型輸出，STOP 等候最後 TERM。14 份資料與 _017 SHA-256 相同。
+- _019 側資訊候選搭配原 packet_fragmentation 與原 AXI slice 通過六種情境。早到事件保留，6 拍／3 分片，原版停在 2 拍。相同週期接收與消費、背壓、取消、重置、重複和缺身分皆核對。測試台提供 slot／ordinal。
+- _019 原 packetizer_top 與生成的 FIFO 模型通過 XSim。AXI-Lite 配置一包，持續 ready 下 TLAST 高一個 ADC 週期。配置兩包後，一次觸發產生兩次 TLAST 接受，背壓時保持 TLAST。
+- _020 正式綜合、全報表與 DCP 已完成。TX local cache 與直接編譯 FFT 子網表依原階層名稱正規化後，只差 EDIF written 時間一秒，獨立補驗通過。PFS 子網表兩個 INIT0 FDPE 的 C／CE／D 實際綁 0，PRE 為暖重置條件。
+- 使用經補驗的同一份 _020 綜合 DCP，在 ps_generated_board_route_021 啟動離線實作。
+- _020 放置前兩組 watchdog mapped cone 與四條下降緣限制有效，四條 removal 和四條獨立 recovery 不變。其他 40 項 reset 檢查及兩條 MTS 政策核對完成。
+- 側資訊以原 Packetizer FSM 的候選改版和兩組 XPM FIFO 在 4.069 ns／6.4 ns 搬運。12 個封包、24 拍、背壓和協調重置皆核對，count 不符沒有新輸出。
+- 生成仲裁器三組對照。原 2 位元與 87 位元保留原仲裁設定的 10 拍順序完全相同，兩組皆有 2 拍來源和當前封包頭不同。只依 TLAST 仲裁時為 0 拍。
+- _020 route_021 正式報表完成，271,840 網路全繞通，942 setup／recovery、hold 0、pulse 0、25 Critical CDC。WNS −3.438 ns、TNS −220.471 ns。
+- 唯讀清點 828 個 ADC setup 端點，747 個由 observed_windows 啟動，623 個到 receiver、124 個到 drain。watchdog bit2 與 TX ctrl owner mapped cone 單調性通過。兩個暖重置 FDPE C／CE／D 在整板繞線後仍綁 GND。
+- 原 UDP RTL 重放範圍內，原／加寬仲裁各 2／5 混源 datagram 且 checksum 有效；TLAST 鎖定序列為 0／5。完整封包緩衝與原 UDP 直接串接，缺 TLAST、局部來源重置與其他五種情境共驗收七個 datagram。
+- 兩項 ADC 與 drain RTL 候選完成局部逐週期 XSim，涵蓋 5,500 次封包提交及視窗計數器 64 位元上限。
+- _020 隔離綜合：commit→drain bank 9 層降至 1 層。F_COUNT 改由鎖存旗標啟動，F_ORDER 與 event_admission_fault 仍由 observed_windows 啟動。Vivado 將 saved_ordinal 和 observed_windows 共用暫存器。
+- FFT token 建立時鎖存 F_ORDER 判斷。五項 XSim 逐拍比對通過，含錯序同拍拒絕、同拍 retire／enqueue、timeout 與 64 位元上限。隔離綜合確認計數暫存器到准入端已無直接路徑，旗標到准入端 2 層。首輪收據的末步因相對 PYTHONPATH 匯入失敗，獨立補驗原四步成功輸出。
+- 兩份 ADC 候選已掛載 _021，僅模組宣告還原原名。相同 BD/XDC，既有 _020 watchdog 也在正常 XSim 精確重新編譯。
+- _020 routed 副本確認 4 家族合計 8 條不可達的下降緣 recovery 可獨立排除，8 removal／8 獨立 recovery 前後一致。
+- _020 維持原八條精確 recovery 範圍與 removal 後，再核對 rf_owner_fault 兩個 TX CLR 下降緣。真正的 TX 上升解除重置仍保有 +0.745/+0.917 ns recovery/removal；PFS 上升 recovery −0.176 ns。
+- 側資訊加入來源生命週期保護。160-bit XPM CDC、完整封包緩衝、TLAST 鎖定與原 UDP 格式器串接，已測來源停鐘及雙域停鐘間的 reset pulse，健康流繼續並驗證協調 rearm。
+- LOW n_re=145：CE 870×64b，power/noise 二拍、CFO 一拍、終止一拍。LUT/XPM CDC 帶 10-bit 精確長度與原 87-bit 身分。原 packetizer 生成的 FIFO 與 UDP 格式器在 XSim 驗證七種合法組合、提前／延後終止兩種錯長，16 個 datagram 全部精確符合。
+- 現有 BD 的 slot_recv 在原 fragmenter 走完才觸發 packetizer，啟用 legacy 等待時 97,440 B 在第一個 MSS 後循環等待。26,000 UDP 週期見 1 fragment、0 側資訊。原 firmware wait-off 走完 12 fragments 及 1 側資訊，單段對照通過。
+- LOW 1024-beat frame storage 隔離綜合映出 4 RAMB36E2＋1 RAMB18E2，兩域各 2 ASYNC_REG，XPM 分散式跨域記憶體警告留待整板 CDC 查核。
+- _021 主網表零黑盒，兩份 ADC RTL 實際子網表與主網表一致。route_022 以已驗種子啟動。
+- 原 S00 subset converter、S01、87-bit 封包身分、2-bit UDP TUSER 及原 UDP 格式器串接。25 datagrams 逐字核對，七個合法槽完成。6,992 B 封包末拍延遲 7 個 UDP 週期，未接受前無完成。首次 XSim 缺 subset 模擬庫，已用原 Vivado 模擬庫在新 root 通過。
+- MAC 單獨重置期間 ADC 停鐘，UDP 先恢復兩個健康封包；舊槽無完成。協調跨域清除後新槽送達並完成一次，三個封包 bytes／checksum 核對。新 RTL 通過原九項回歸。
+- _021 放置終態與 11 族各 2 條下降緣報表核對完成，原 min 與獨立 recovery 保留，40 筆 reset 邊界一致。繞線未終態。
+- 候選凍結槽號、RX 長度、側資訊 count／profile。原 fragmenter 回報完整 slot_processed 之後才送 ADC。測試 R0 保持預設，同一描述子走 97,440 B raw、12 個 raw datagram、兩個同槽側資訊，另有純資料一包。舊槽拒絕且無 trigger。
+- 原 fragmenter 未啟動32週期、傳輸中止及 side issue 暫停11週期後取消，皆無側資訊請求或描述子完成。資料中止已接受3拍，原同步 reset 取樣同拍可再接受1拍。
+- 原 Stream Manager UDP 域 AXI slave 的 5-bit 本地 0x1c 候選 descriptor mailbox。未改七個既有地址的 AXI／WSTRB 行為。兩份描述子、三個 SLVERR 與 partial reset 均通過。相對地址與模擬限定，尚未掛接 PS 或整板。
+- _021 並行 TX／RX XSim 終態通過。相同兩份 97,440 B RX 格、24 RXR1、29 FCS、247,552 個 DAC 模型字。
+- _021 Stream Manager AXI 15 次保留位址寫入，3 筆提交、2 筆有效傳輸、1 筆舊 slot 拒絕。15 個 datagrams 逐位元組與 checksum 核對。
+- 僅 _021 副本驗 watchdog bit 5 從配置初始化起單向鎖存。排除兩個 −3.268 ns 下降沿復原檢查，保留兩個 removal +0.107 ns 及兩個獨立 recovery +1.142 ns。
+- ADC FFT event tap 候選以旗標保留正常格、飽和與跨 reset 的原逐拍行為。_022 綜合已啟動。
+- 新 RX owner 與原 fragmenter 比較 17 beats／9 個 TLAST。原設計五個單字邊界缺 TLAST，候選修正，兩筆 legacy 輸出與握手一致。
+- Stream Manager 衍生頂層保留原 RF→UDP FIFO 及同步器，透過同一描述子完成 97,440 B 及獨立 128 B，共 15 UDP datagrams，描述子未觸發 legacy slot_recv。
+- BD/HWH 核對既有 HPM1 M03、自動 clock converter、Stream Manager B000A000／packetizer B0015000 與 PFS1 專用 IRQ 136。
+- route_023 bit5 掛鉤已準備並與 route_022 原有 11 類範圍合併。新板綜合通過後才能執行。
+- SID1 0xB000A01C 的 AXI slot 完成讀回。兩筆成功、一筆可定位的過期 fault。錯 slot ACK 保留完成，成功 ACK 後下一筆才交付。
+- 真實 HPM1 guard 的 SID1 CPU consumer，使用保存 XSim 讀回值跑六個 Host 情境。A53 部分連結產出；實際 Device 存取仍需板卡資格。
+- SID1 自訂 IP 已在獨立 Vivado 專案生成五個舊介面與十二個新 pin。OOC 兩份 DCP SHA 相同，1,340 LUT、1,339 FF、3 BRAM、0 blackbox。
+- _022 ADC tap 整板綜合與子 DCP 掛載收據通過，top 外接埠一致且 0 blackbox；route_023 已執行。
+- 新整板副本完成 SID1 原 M03 綁定，原 29 位址區、77 介面 nets、108 scalar nets 及 PFS1 IRQ 結構核對一致。
+- 既有 UDP aggregate 允許無 tag 的 legacy 側資訊通過活動窗。確認 16 datagrams 的 bytes 與 checksum，只有兩個 SID1 tag credit。
+- 單份 metadata FIFO 先以原 R0／trigger 送 legacy，後以 SID1 descriptor 送標記。封包器通過七組合法 profile、CE 869／871 beats 拒絕與 tagged abort。
+- 共用封包器的實際 legacy R0 輸出與 SID1 標記輸出同輪進 UDP。16 datagrams 逐內容與 checksum 核對，舊包無 slot credit。
+- 完整 SID1 整板 BD 與 generated HDL：29 PS 位址窗、同一 PFS1 IRQ、14 側資訊跨階層、9 SID1 內部控制與暫存器的 3 個狀態。
+- _023 完整新整板綜合。實際 Stream Manager、共享封包器和 UDP aggregate 子 DCP 分別進頂層，0 blackbox。
+- route_023 271,904／271,904 nets，setup/recovery −4.221 ns／1,706 違例。ADC setup 1,457→1,313，1,120 個舊 FFT counter 違例在本輪清單為 0。
+- 在本地 route_023 DCP 副本核對 watchdog bit 3 至 PFS RF 的兩條下降沿，保留原兩個 removal 與兩個獨立 recovery。完整 SID1 route_024 已啟動。
+- 沿 route_023 ADC soft_reset 末級追到 SSB/router/FFT 寫入資格與 RXR、drain。隔離候選 XSim 比對 4,182 次，核對全部 27 個 wrapper 輸出和 3 個內部診斷。
+- _023 ADC reset 候選按生成版相同 module-ref、4.069 ns，比對 32 條已綜合與 opt 路徑及 581 個位元埠。reset→input_fault opt 改善 0.271 ns，FFT→write-tag fault opt 退步 0.278 ns。
+- route_024 開頭日誌缺 9 份 SID1_RTL，三個載入的子 DCP 與 _023 原 SHA 一致。修正把 SID1_RTL 加到實際 clone 模組的分支與 manifest；完整 scratch clone 核對 9,461 源檔，未重跑實作。
+- route_024 274,704／274,704 nets 繞通。Setup/recovery WNS −3.402 ns、TNS −1,367.876 ns、5,444 違例；hold 和 pulse width 0 違例，CDC Critical 25→31。原 watchdog 路徑檢查保留。
+- SID1 新主要 recovery 是 ADC soft_reset 至 UDP lifetime 兩個 CLR。Aggregate 266 CDC 列、4 筆 Critical；另有 ADC→UDP issue_fault 與 legacy completion 報告路徑。候選分開遠端 XPM 與本地 reset 釋放，39 比對、16 datagrams、2 tagged／0 legacy credits。
+- SID1 OOC Vivado 成功量測。原驗證因 TSV 多一個 + 欄位失敗；新收據從封存資料覆核 24 列。僅遠端 ADC 路徑落入 XPM 例外，兩條 UDP 本地 recovery +5.950 ns 與兩條 removal +0.167 ns 保留。未重新執行 Vivado。
+- ADC abort 與 running ready／valid 兩個候選各做 4,194 次同拍 XSim。前者維持 FFT→write-tag fault 0.125 ns 但 reset→input_fault 0.922 ns；後者 reset 0.576 ns、FFT→write-tag fault 0.518 ns。均為未放置 OOC。
+- route_024 ADC 2,604 同時脈違例，其中 1,694 來自 SSB overlap words_reg[2] 至 RXR／drain，最差 −0.578 ns。確認過去預解碼參考原始碼等同目前 _023 搭載 RTL；RFDC→AGC 仍為 ADC 最差 −0.825 ns。
+- 使用 _023 原版 wrapper 與先前全長驗證過的純 SSB 預解碼。XSim 4,194 次、27 輸出與 queue／diagnostic 同拍相同。OOC 14 counter FF 都保留，原三個直接組合路徑皆不再存在。
+- 三個 RTL 替換檔已掛 _024，SID1 aggregate 與 SSB child 重新綜合且兩個新 SHA 連入 board top。packetizer／stream manager 子 DCP 原 SHA，BD／生成 HDL／HWH 完全一致。頂層接點一致、0 blackboxes、0 LUT loops。
+- _024 synthesis 工具正常結束，原後置驗證器未載入 prepare_004。以新覆核目錄核對原網表與全部收據，保留原失敗收據且未重新執行綜合。
+- route_026 clone 核對完整 9,477 個檔案與 9 份 SID1 RTL。保留 route_024 XDC，新增兩組 SID1 reset 實際端點的 recovery／removal 量測。
+- 取 route_024 正式基線量測 46 個 intra／inter／other 時脈或路徑組、31 Critical CDC。RFDC→AGC 64 個違例；最差 −0.825 ns，4.414 ns data path = 2.045 ns logic + 2.369 ns route，clock skew −0.447 ns。
+- AGC 隔離候選使用實際 64-bit wrapper 設定及 25-cycle divider IP，XSim 同拍 133,697 次。四 lane 各 65,536 個有號 16-bit 輸入覆蓋啟用與旁路，觀察 37 次增益變化與三次 AXI 設定。初次測試台保留字已修正並保留舊收據。
+- AGC 候選 OOC DSP Final Report 四個 PREG=1／BREG=0，原版 PREG=0／BREG=1。後置 STA 查詢未返回候選 DSP 捕捉端點，封存覆核僅承認映射，候選時序仍未決。現行 route 輸入未含 AGC 候選。
+- route_026 的整板繞線與報表已完成。115 份生成 IP checkpoint 僅 SID1 aggregate／SSB wrapper 的 SHA 變更，RFDC／AGC 子網表一致。
+- SID1 遠端 XPM scope 與本地 2 項 recovery、2 項 removal 已依實際接點核對。SSB 1,694→0，另用新生成 DCP 的副本查 14→10,678 端點無直接 STA 路徑。
+- RFDC→AGC 仍 64 個違例，最差 −0.601 ns。整板 WNS −3.521 ns、TNS −550.450 ns、2,691 個違例。已封存 46 組逐時脈比較、CDC 差異及同版功能證據。
+- route_026 watchdog bit 4 的映射 FDRE 為 INIT0、R 綁低。LUT cofactor 確認 Q=1 後 D 恆為 1。副本限定下降沿只排除兩條 −3.521 ns recovery，兩條 removal +0.366、兩條獨立 recovery +0.690 ns 保留。Vivado 查詢成功，舊覆核器欄位格式錯誤另用正確 schema 重讀封存輸出。
+- LDPC reset 的 1,064 個違例皆一層邏輯，987 個 R、67 個 CE、10 個 S。OFDM counter 的 784 個違例中 764 個為 CE，最差 −0.544 ns 含 1.174 ns 邏輯與 3.334 ns 連線。只扣掉該路徑的連線延遲估算 +2.790 ns，未含任何新實作。
+- LDPC 同接點 slack +1.078→−0.311 ns，邏輯均 0.108 ns，連線 2.655→4.062 ns。同步器 Q 各 46 個直接負載，沿組合可達 1,251 個端點，1,064 個目標兩版皆存在，分布從 2 至 4 個 clock region。BUFGCE 擺位改變。
+- OFDM 同接點原已有 −0.007 ns，route_026 為 −0.544 ns。前版 0 指每目的端最差來源盤點中的歸類數。精確量測保存兩次本機副本工具真實 returncode、零殘留程序。
+- route_027 clone 與靜態 Tcl 範圍核對通過。綜合 manifest／DCP 相同。唯一例外為 watchdog bit 4 Q 下降至兩個 DAC CLR 的 setup/recovery。
+- route_027 placement 前 exact Q→DAC CLR 的兩條 recovery 由 active 轉為 ignored，兩條 removal −0.543 ns 及兩條 DAC 內獨立 recovery +3.008 ns 在例外前後完全相同。負裕量仍待 routed 報表。
+- route_027 clone 的 watchdog、DAC boundary 與 reset release RTL 對 route_026 的 SHA 一致。XSim 使用同版 96-cycle watchdog，確認第二個 DAC edge 釋放、arm drop 停鐘斷言、輸出資料和 qualifiers 隔離、恢復時脈及 PS warm reset 仍保持 reset。受限環境初次 XSim 未啟動，保存錯誤收據後以同版 fixture 在主機執行通過。
+- route_027 實際 clone 的整板綜合種子與 115 份生成 IP checkpoint 逐份 SHA 與 route_026 完全一致。日誌核對載入原 SID1、SSB、RFDC、AGC checkpoint。
+- route_024／026 的 LDPC 與 OFDM 最差同接點報告各有 2／13 個資料 net。依全名查三份 router iter 壅塞清單，各版皆 0 個命中。清單是子集，尚不能確定壅塞對延遲退步的因果關係。
+- route_027 正式 WNS −3.364 ns、TNS −548.714 ns、2,678 個 setup／recovery 違例。兩條 bit4 removal +0.327 ns，兩條獨立 recovery +0.690 ns。全板 hold／removal、pulse width 0 違例。31 筆 Critical CDC 同一規則、時脈及起訖接點。
+- route_027 相較 route_026，DAC 同域少 12 個 setup 違例、ADC→DAC 少 1 個。部分跨時脈群 WNS 或 TNS 小幅退步。ADC 違例表及 SID1 reset 表逐位元組一致，LDPC 1,064、OFDM 784、AGC 64，SSB 0。
+- route_027 最差是 watchdog armed_reg 的兩條同端點 recovery，報表顯示 Q 下降沿。已開始在新生成 routed DCP 的複本分辨 Q 邊沿與暫存器硬體可達性。
+- 新生成 route_027 DCP 副本確認 armed_reg 的 FDRE INIT0、R=GND、CE=VCC。映射 LUT 證明 Q=1 後 D 恆為 1。Q 下降兩條 recovery −3.364 ns，吻合正式 WNS。Q 上升經 owner_permit 的兩條 recovery 在 −3.302 ns，removal +0.349 ns。
+- armed_reg Q 下降的 removal +0.313 ns。八條查詢皆仍受計時。此次只讀新生成 DCP 的副本，兩項真實工具 wait，無剩餘程序，未加例外。
+- 同版 BD 核對 TX owner、上採樣器及 RFDC DAC 端共用 dac_axis_resetn。候選只把遠端 owner_permit／emergency 接入兩級 XPM，再保留原 DAC 本地兩拍 release。
+- 六案 XSim 證明兩種遠端停鐘脈衝立即隔離且四拍復原，遠端已就緒時本地 run gate 兩拍復原，raw reset 與 READY 中止故障持續保持。模型每輪逐字核對首筆、KEEP、VALID、TLAST。
+- OOC 前後核對 24／36 個查詢。候選 8 個遠端 max/min 檢查限於 XPM，原本 8 個遠端→DAC CLR 查無路徑。12 個本地、4 個 READY、4 個 XPM 輸出→本地 max/min 保持受計時。OOC CDC-10 仍有 1 筆。
+- 生成版 TX FIR 測試固定四份 generated VHDL 與板級 FIR MIF SHA。沿用 _019 第一格 15,472 CP、123,776 DAC 保存資料以及每筆 CP 的原時鐘間隔。初跑因自訂 360 秒上限終止。新根只增長時間及輸出進度，保留原收據。
+- synth_025 clone 已核對 9,477 個基線檔案。只替換 TX owner 的 DAC reset 候選 RTL。TX owner 子綜合已完成，top 綜合待正式輸出。
+- synth_025 子綜合及 top 真實完成。初次 reviewer 誤認生成目錄，已從原輸出核對唯一 DCP 變更位於 design_1_helix_tx_owner_0_0_1。其餘 114 個相同，BD/HWH/生成 HDL 與頂層接點相同，無 combinational loop。
+- 整板綜合 108 筆 DAC 範圍表確認 11 個原遠端來源均無直達現有介面 CLR，皆止於 XPM 限定入口。本地 PFS release、READY latch 與 XPM 輸出到本地仍有 12 筆計時檢查。
+- 同時脈設定的兩份綜合 CDC 報表 Critical 30→30，除兩筆 DAC CDC-12 目的端位置改變，其餘 28 筆規則／時脈／接點完全相同。尚待進入 placement 與 routing。
+- FIR 第二輪原版在索引 123740 的 archived triggerOut 2 對 actual 0 觸發 fatal，該筆 IQ/KEEP/TLAST 相同。該 archive 在目標窗內已接受下一格 8,195 CP。收據保留，DUT、預期 DAC 窗及旗標比較皆保留。
+- FIR 第三輪固定 123,878 個 DAC 邊沿，重放第一格 15,472 CP 加第二格 8,195 CP 前綴，兩路首筆均位於輸入起算 edge 103。
+- FIR _003 的兩路各接收 23,667 CP，原始及候選各 123,776 筆連續 DAC 逐項吻合，含 IQ／KEEP／1 TLAST／triggerOut。首筆相對 CP 邊沿 103，末筆 123878。解除由兩個 DAC 邊沿變為四個。四項真實工具 wait 均為 0，前兩輪收據保留。
+- route_028 已核對 9,480 個綜合 clone 檔案，使用 synth_025 新 top 與 TX owner。繞線配置移除已無直達路徑的舊 DAC-only 查詢與限制，保留原 PFS、SID1 例外，安排 placement 與 routed 共兩份 108 筆 DAC 量測。
+- route_028 放置前逐一比較 108 筆，與 synth_025 的 active/ignored 狀態相同。四組原 PFS recovery／removal 範圍照舊。新同步器輸出→本地最差 recovery +3.344 ns、removal +0.081 ns；本地 PFS→DAC removal −0.005 ns 待繞線。
+- 新 stop 模型重用已驗收的 TX owner／OFDM／FIR／PFS 治具，替換 route_028 同 SHA DAC 邊界。已執行 198 筆 AXI-Lite 交易並進入兩格 24,360 字。中止和尾巴仍待終態。
+- 以 route_028 同 SHA DAC block 重跑封存 TX owner／PFS 數位治具。198 筆 AXI 設定、24,360 grid、30,944 CP，故障前 247,551 筆 DAC data/KEEP/TLAST/trigger 全部逐項對上。最後一筆尚有效待收時停四個時脈。
+- 復鐘後 1,589 次輸入嘗試、1 筆 FIR 原始殘留，新增入場、DAC 握手、完成均 0。epoch 2 只中止網格 2。三份 44 字 bank 與原 model 完全相同，Host 同 epoch 驗證拒絕 abort bank。
+- route_028 全網繞線、DAC 108 筆、PFS 四組、SID1 與 46 組時脈的正式比對。
+- route_028 唯讀副本確認 watchdog bit 1 單調與兩個 RF CLR 邊沿。舊 RFDC→AGC 64 個端點均有正 slack。
+- 兩次 Vivado 正常完成；補驗腳本從絕對路徑執行，核對原始收據與封存輸出，未重跑 Vivado。
+- PFS bit1 兩條 scoped recovery 退出，原 removal、獨立 recovery/removal 與兩組端點清單保持。UDP 和 ADC→DAC 端點完成逐 pin 交集。
+- 精確 HWE route_028 RTL 的退役候選通過 22 案逐拍 XSim，包含下一筆 24 個 CSR 字、退役後非法讀及同拍讀取。
+- HWE 雙版子模組綜合，以 760／768 實際同名索引量測。候選移除 760 條 reset→R，CE 路徑仍在。
+- HWE 首次綜合覆核錯把 768 位寬當作實體單元數；保留原收據，以成對綜合補測，沿用 22 案已通過 XSim。
+- HWE 共用 bank 28 案／8,900 拍一致，包含最早 BEGIN、pending write 與 active warm reset、同拍 CSR 及完整下一序號。
+- 原版／退役清零／共用版三份子綜合已比對。R／CE 到 duplicate expected 路徑移除，24 組 staging CE 深入核對通過。
+- 保留兩次實際暫存器命名覆核失敗與原版綜合 DCP，修正命名及 Tcl list 大括號，沿用已完成的 XSim。
+- synth_026 整板完全綜合，HWE 768 staging／0 expected，實際 NET1 child 唯一更動；其餘 114 份與 108 筆 DAC 類別一致。
+- 同 synth_026 的 HWE 掛入封存 NET1/MAC 治具。6 FCS、四份原始 trace、TERM/DONE 拍完全相同。
+- route_029 以 synth_026 及 route_028 的原全部約束進入實作，新增三組唯讀量測報表。
+- route_029 放置前 108 筆 DAC 與 4 份 PFS 逐 pin 分類相同。完整兩格 FCG1/FFT/MAC XSim 已編譯並綁定 synth_026 HWE，其他來源沿用封存治具。
+- HPM1 XPM 初版 GSR/停鐘見解除 FAIL。INIT0 修正版通過五案、D/CE 網表輸入錐及三頁 CSR/PFS 確切 9/9/9 交易與逾時快照。
+- route_029 273,898 nets 全部繞線，整板 setup/recovery 1,242。UDP/HWE 明顯改善並保留 DAC/PFS/SID1 scope，ADC 同域新增主要 PS reset 群。
+- HPM1 解除鏈在候選實際映射的兩級 FDCE 都是 INIT0/ASYNC_REG。route_029 的原 CDC-1 仍在。
+- route_029 副本已證明 PFS bit4 Q 下降沿例外的兩個接點與保留檢查，單項不減端點數，正式 DCP 未寫入。
+- 原 64 個 RFDC→AGC 逐接點核對 32 負 slack。另定位 ADC 最大 PS reset 組 574，分為 RXR493／AGC81。
+- route_028／029 配對 574 個實際 PS reset→ADC endpoints，RXR 154→493、AGC 0→81，兩組分別由邏輯與連線變動主導。
+- 查核兩條相同 ADC clock 的 PFS 恢復路徑，recovery −0.034→−0.106、removal +0.920→+0.901 ns，兩版共 56 筆有效 recovery 路徑至這對 CLR。
+- 原 ADC reset→RXR 493 個負 slack 中，212 個到 bank-context CE。候選 XSim 15 案通過，原 generated RXR 子模組同名 CE 改善 0.297 ns、少一級邏輯，producer RAMB36 43→64，暫不掛板。
+- PFS 的 rf_clock_seen_second/Q 上升沿實際解除兩個 CLR，route_028 +0.127→route_029 −0.348 ns。獨立候選移到 D，26 案與 8 組非同步停止關係通過，launch→CLR 的 recovery/removal 仍受計時。
+- PFS generated 首次查詢錯將 request_event_reg 放在 stop_boundary，實際在 watchdog 子階層，修正版 native_002 已啟動。
+- PFS generated 修正版與擴充查詢均完成。冷啟動 guard→D 的 OOC setup/hold +3.789/+0.081 ns，26 組來源／CLR 關係維持；原 armed→RF CLR OOC recovery 仍有 −0.783 ns，即使 CDC-10 摘要少一列。
+- HWE 兩格聯測已完成 ADC／SSB trace 位元組核對，MAC 與 DAC 寫入中的完整列均與封存參考前綴一致。
+- HWE 離線聯測 16 個工具均到終態。兩格各 97,440 B、247,552 DAC、57,835 BRAM writes、29 Ethernet FCS 與 24 RXR，STOP bank 589854 晚於最後 MAC TERM 589452。
+- 已從 synth_026 建立單一 PFS cold guard 的 synth_027 副本。待驗 115 個子 DCP 只變更 PFS、26 條停止關係及現有 HWE/DAC 檢查保留。
+- synth_027 綜合通過，只有 PFS 子 DCP 有變，其餘 114 個與頂層腳位、BD/HWH 一致，HWE 768/0 及 DAC 既有分類保留。 26 條停止來源保留，guard 只到第一級 D。
+- 放置前第一次讀原約束時發現缺 RF_RECOVERY_ENDPOINTS.txt，工作流程在基線停止。修正版新目錄明確固定原清單，不改設計或約束。
+- 放置前原約束基線全表已完成。候選 opt_design 已寫出檢查點，但外層 Tcl 狀態字串判定提前結束候選查詢；新目錄重用已核對的 candidate opt DCP，不重跑 opt。
+- 放置前比較完成 44 組時序與 16 筆相同 PFS 接點。候選 guard→D setup +3.628／hold −0.058 ns，獨立本地 launch→兩個 CLR recovery／removal 保留。
+- opt setup WNS −1.893／TNS −1475.930 ns／2,145 負 slack 兩版相同；hold 負值增加 1。Critical CDC 31→28，三筆同 CLR 的來源仍保有原停止或計時關係。原 108 DAC 分類及 HWE 768/0 保留。
+- PFS guard 放置後 +3.553 ns setup、+0.067 ns hold。兩版同階段 setup/recovery 負值 160→150，WHS −3.226→−3.371 ns，三個停止來源的原路徑已核對。
+- 主線 RD 掛入 8 檔，63 項測試通過。2 個合成視窗及 P3／R0 3 張保存影像驗證，以及正常 CLI 拒絕合成時相用於兩種保存來源，均有新收據。
+- 已固定 synth_027 同源時間模組和 _020 XGMII。24 個 RXM1 flags 為 0，兩格同主線 R0 瀏覽器來源；生成 ADC 資格線常數 0，producer 四個 phase epoch 保持 0。
+- route_030 273945/273945，routing errors 0。guard→D +3.361/+0.166 ns，PFS launch 末級→兩個 CLR recovery −0.311 ns，removal +1.002 ns。位準最差仍是 SID1 跨域 recovery。
+- route_030 WNS −2.954，TNS −340.169，違例 1,279，hold/pulse 違例 0。RFDC→AGC 64 個相同接點 32→23 違例，SSB counter 保持 0，匹配的 156 路 UDP reset→SID1 全數退步。
+- route_029／030 繞線 DCP 副本的 810 條配對時序及實際連線延遲已封存。route_029 留作整板基線。
+- SID1 單一完成條件候選 1,024 組同拍條件與 16 datagram XSim 通過。12,272 筆選定 trace 逐行與原治具一致。
+- synth_028 只變更 SID1 子 DCP，其他 114 個與 route_029 綜合種子一致。route_029 opt 已封存 156 個計時目的端和 issue 至 consume 路徑。
+- SID1 opt 同 156 原端點皆改善且少 3 邏輯級；44 組時序摘要、31 個 Critical CDC 及原 reset 分類相同。
+- SID1 completion 放置配對完成。整板 setup/recovery 160→50，ADC 73→36，64 個 RFDC→AGC 32→35；156 條都維持正裕量且各少 3 級邏輯。基線 Tcl 已修正，沿用原候選放置。
+- 隔離 SID1 session reset XSim 4,664 次比對及 68 次 assert 同版。原 16 datagram、12,292 行 trace 逐行一致。OOC 兩個遠端 CLR 改為首級 D，CDC-10→CDC-3，原本地 CLR recovery/removal 保留。
+- SID1 session reset 已整板綜合，114/114 其他子 DCP SHA 相同，HWE 仍 768 slots。已補量原 opt 32 組 reset 時序與分類。
+- SID1 session reset 整板 opt 兩個 CDC-10 改為 CDC-3，四個首末級 FF 原 INIT0/ASYNC_REG 核對；原 UDP lifetime 錯誤分類及 DAC 約束不變。
+- route_031 路由完成，原 156 SID1 繞線後全數正裕量，0 hold/pulse。WNS −3.055／TNS −218.474 ns；以 DCP SHA 鏈固定為離線比較基線。
+- SID1 session reset 首級 D 兩條 4.069 ns datapath-only 量測；其餘 48 個探測逐欄相同。以 route_031 completion 加入單一 reset 的 16 datagram 整合治具通過。
+- 882 條固定 ADC/ADC→DAC 同接點完成。新 75 條 ADC→DAC 邏輯級數未變，連線中位 +1.115 ns；兩大 ADC 群每個終點換 region。
+- synth_030 在 route_031 的綜合種子只換 session reset，114 個其餘子 DCP SHA 相同。
+- session reset 同版 opt 完成，兩首級 D +3.832 ns；原 48 筆與 156 條約束前後相同，較 route_031 原 opt 156 裕量中位 +0.178 ns，Critical CDC 31→29。
+- ADC→DAC 全 25 driver／752 leaf 相同。75 指定終點中 71 最長為 FIFO 最後一段，實測末段增量中位 0.730 ns；752 負載 tile 格距中位 67→157。
+- reset 候選放置限定兩首級 D，最差 +3.553 ns，local raw CLR recovery/removal +3.344/+0.173 ns，local sync hold +0.049 ns。原 156 全改善，中位 +0.618 ns。
+- ADC→DAC 軟性 Pblock 的 23 個 MUXF8 都放到 X1Y4，X1Y5/X1Y6 為 0。75 同接點中位差 −0.029 ns。
+- 封存生成同步器相位掃描 6,398 點，4.069 ns 脈衝漏取 2,330、12.800 ns 對照全部捕捉。串入生成 UDP 狀態機重現 3 個案例，僅漏取情形持續等待。
+- 實際生成 packetizer 與 UDP receiver 同一 XSim 驗證 16 案例。12 單拍接受中 3 漏取。受背壓早 50.5495 ns，相鄰兩末拍合併。
+- 實際生成 S02→M00 的 UDP 已接受末拍 XSim 19 案通過，包含 12 單拍、背壓、相鄰、兩類非 S02 TUSER、預排、共同 reset 及排隊丟棄。
+- 獨立 reset 兩案確認 S02 只有一個 M00 字後丟失尾端，S00 送出窗 0；碎片化器 reset 後舊已接受完成開啟新 grid。
+- 沿用 SID1 frame FIFO 的隔離局部回退完成，8-beat fixture 七字正確，超長事件 1 且輸出 0。
+- route_031 routed 副本 sticky fault 唯一首級 D 設 4.069 ns datapath-only，−2.585→+3.858 ns、第二級 setup/hold +6.088/+0.066 ns，12 探測及 2,376 CDC 身分相同。
+- 生成 S02 七種 profile 2–874 words，五種 reset／回饋／故障。半包 reset S00／S01 各一次，已提交舊 TLAST 經 reset 後只交付資料，新 TLAST 才有 credit。
+- 874-word A/B 同 first CDC 輸入到 M00 尾拍由 11.1744 增至 16.7872 µs。兩端各 3,499 words 同值。
+- S02 path 同 SHA OOC opt，2 RAMB36E2、1 RAMB18E2、LUT175、FF91，6.400 ns UDP setup +4.700、hold +0.060。
+- 新 Stream Manager / packet_fragmentation 兩個替換保持原 16 個 datagram 的 12,292 行 trace 與完成時點。
+- S00 原 register slice、S02 frame path、實際 Stream Manager 與生成 soft_reset 聯測。descriptor 保留 legacy 資格，取消後舊使用數 0、新使用數 1。
+- Stream Manager 1.1 隔離 catalog 與生成 wrapper 核對，原61 pins／五介面一致，新增 side_info_take。
+- S02 整板 BD 生成與位址、clock/reset、M00 握手核對。綜合確認 2 RAMB36E2、1 RAMB18E2 及 fault debug net。
+- opt_002 的 Vivado 連結確認 112 個基線子 DCP 的 SHA 與實際讀取，以及候選的四個子 DCP。
+- S02 opt 量測 83 個時脈定義不變。WNS −1.893 ns，setup 端點 2145→2144，固定 156 條 SID1 仍全正。Critical CDC 31→31，原 TLAST CDC-10 消失，新 reset CDC-10 已定位。
+- 分離 reset 原／新 guard 比較 4,682 個 UDP 邊緣，256 組轉換及 32 次短脈衝通過。OOC 四個 CLR 均由各自 ADC FF 直接驅動，局部無 CDC-10。
+- 分離 S02 reset 的整板 BD 生成通過。fabric reset 與 ADC soft_reset 末級分開接入。介面、ADC 資料 reset、位址圖逐項一致。
+- 分離版完成同版生成接線的 owner 共存與重新武裝 XSim。18 個 raw 字全部到達 M00，reset 後舊完成使用 0 次，新完成使用 1 次。
+- 分離 S02 的 synth_032 全板產出 DCP，117 個實例、116 個 BD 子 DCP 與獨立 FFT converter 均核對。
+- S02 同版 opt 觀察到兩個 ADC FF 各直達兩個 CLR。156 條 SID1 與 64 條 RFDC 範圍一致，SSB counter 仍為零違例。
+- 七種固定 S02 profile 於 ADC／M00 各比對 3,499 字，超長包無資料逸出，既有 descriptor 狀態無該 fault。
+- 共用 PFS 原有兩級 synchronizer 與冷啟完成條件。局部 XSim 及成對 OOC 核對 2 個 CDC-11 轉為 1 個 CDC-9，暖 reset 與 PFS 既有輸出同步比對。
+- 共用整板 BD 54 個位址區段一致，PFS watchdog 維持 96。生成接線 XSim 的 ADC 與 M00 各比對 3,499 字，reset 後舊完成使用 0 次、新完成使用 1 次。
+- synth_034 核對 117 個實例與 117 個 DCP，僅更換 S02/PFS 兩個實例，黑盒 0，板頂腳位一致。舊 fabric_observer 已消失。
+- 共用版整板 opt 移除兩筆目標 CDC-11，該來源僅有一筆 CDC-9。整板 Critical 32→30，115 個其他子 DCP 固定，SSB 0 違例，兩組 SID1 reset 皆保留逐點計時。
+- 共用版放置的六條 UDP 本地 setup/hold 通過，兩個 ADC→UDP 分支各為 CDC-9。原生 SID1 recovery −3.183 ns。放置 setup 違例 50→1,005，666 個新 ADC 端點來自同一 reset FF。
+- 666/666 對 ADC reset→RXR 在基線全部正裕量，在共用版全部負裕量。同端點 slack 變化中位 −0.281 ns、估計連線 +0.124 ns、skew −0.125 ns。兩版 FF 的 424 個直接負載逐腳相同。
+- 同 666 個端點中經 reset→SSB input_fault 的路徑 650 個負裕量。保留預解碼的新候選完整幀 66,046 次同拍一致。同版 OOC opt 的 reset→input_fault −0.451 ns、FFT→write-tag fault +0.210 ns。
+- Vivado 原工程的 SSB 子 run 載入三份候選 RTL 與原 context queue。新 DCP 384742a90352，其他 116 個子 DCP 未變。
+- 全板實際 link 僅 SSB 子 DCP 變更。同 666 對 ADC reset 全改善，中位 +0.441 ns；666 對 FFT 中位 −0.039 ns。Setup TNS −1,474.740→−601.396 ns，Critical CDC 30 個接點相同。
+- 保留 SID1 與 SSB 預解碼的單一候選已完成放置。經 SSB 的 reset 違例 650→645，直接 FFT 違例 0→6，全板 1,005→2,153。FCG1 release 是其中 1,347 個 ADC 端點的最差起點。
+- FCG1 固定 1,347 對在前版全正、候選全負。逐對 slack 中位 −0.592 ns、估計連線 +0.566 ns、邏輯 −0.027 ns、skew −0.082 ns。前版最差路徑中 0 條有 observed_window_source 名稱，候選全 1,347 條有。
+- 前版 1,347 個終點均由 FFT/core_resetn 分支重現最差裕量。本版 1,347 個均由 FFT/window_source→source_faults[28] 分支重現，該分支最差 +0.501→−0.221 ns。候選 core 路徑最小仍 +0.032 ns。
+- 兩顆實際 window-source LUT6 的 12 個輸入均取得固定 1,347 個 ADC 端點及整板 setup/hold，共 48 筆。第一顆六腳 setup 均負；下游僅接此 LUT 的 I5 為負。
+- 移動一顆 window LUT6 並保存 DCP。原位與新位各核對 303,650 個元件，僅一顆不同。FCG1 的 1,347 條固定路徑放置最差 −0.221→+0.032 ns。
+- 已將 1,347 條固定 FCG1 與全 ADC endpoint 清冊逐名核對。移動一顆 window LUT 後 FCG1 1347→0 個違例，這 1,347 個端點改由 ADC reset 主導，新增 420 個，整板 setup 2,153→2,573。保留 route_031 作比較基線。
+- 以同一 ADC reset 起點逐點量測。1,767 個端點移動前的最差皆經 SSB input_fault，移動後全部改經 valid。valid 分支違例 879→1,767，原位與新位置的最差 valid→I1 連線為 0.071／0.710 ns。
+- 原位 window 輸出 43 個負載全部量得 setup 及 hold。五條負 setup 指向 FFT fault 且同起終點，末六段共用 RXR 路徑合計 1.303 ns。其餘 38 個負載 setup 至少 +1.005 ns，43 個 hold 至少 +0.280 ns。
+- 現版 RXR 與先前 15 案測過的原 RXR 子 DCP 同 SHA。原生 child 從 17 個編譯 RTL 中只換 producer，其他 116 個 seed 子 DCP 相同，候選 SHA e6cee077adb4。
+- 原生 RXR 兩版各 7 案，兩格接收與 RAM 寫入 24,360、commit 2；最後一拍 fault 時寫 12,179、commit 0。
+- 單一 RXR bank CE 已在完整 opt 核對，目標退步且 RAMB36 未增加，保留舊 RXR。
+- SID1 的九個 native RTL、BD mount 及生成 IP 在封包回歸中比對 12,292 筆 trace、16 個封包相同。
+- 現版 SID1 單一遠端 reset 整板 opt 移除 2 CDC-10，首級 D 均 +3.832 ns，48 個其他檢查不受兩項約束影響。
+- SID1／SSB 放置的 156、64 與三組 ADC 固定端點已量測，四個 ADC→UDP 停鐘 XSim 案例已核對。
+- 現版完整 route 收據、正式時序與同一份 placed DCP 的逐對比較已封存。
+- 940 個固定接點完成三版核對；packetizer、watchdog 與 lane skew 三個局部候選的影響已分項保存；另一版 RXR 兩格原始模擬已驗收。
+- 核對三份 DCP 共 42 條實體代表路徑，並完成 FFT 同拍故障候選的 97,630 次比較；可綜合邏輯僅改善目標 0.027 ns，admission 加長 0.423 ns，維持原整板。
+- 已在 routed 副本確認 932 個替代最差起點與兩個獨立 OFDM 違例，完成單 LUT 的功能、OOC 和原生 FFT 子 DCP 合成。
+- 所選 RXR 兩格數位聯測已完成；單 FFT 整板 opt 的 117 個連結與 ADC 全域退步已核對，候選停在 opt。
+- 兩版 940 點的主要 ADC 與替代 window 路徑已核對。已繞線來源、數位資格與淘汰原因保存為本機 Git dee39c39b。
+- FFT 雙輸入分類在 132,469 次同拍比對通過；指定 OOC opt 延遲為 0.150／0.125 ns；local reset 到 bit 28 則增至 0.922 ns。
+- 原生雙輸入 FFT 子 DCP c6d755672f3560d0b3758c56d1996d4116d46e7d4a4597717f689620ef0f6132；8 份實際 RTL 來源核對，其他 116 份種子 DCP 相同。
+- 聯合平台 FFT 檔案 7/8 與繞線版相同；不同的 rx72_grid_tap.sv 以保存的兩格資料、計數到頂 512 與 146,211 次三版同拍核對。
+- 整板 opt 的 setup 1,939→396，ADC 同域 1,748→205，固定 SSB fault 939→0、window 926→181，critical CDC 28 筆相同。Git 60fd2d92b。
+- 雙輸入 FFT placement 固定 940 點 0 違例、全板 76→42，RFDC 0→32，64 條 net 延遲估值皆增加，僅候選負裕量的 ADC 端點皆出自 RFDC。
+- RFDC 與 AGC 子 DCP 身分相同。放置比較的四組 DSP 全部改位，RFADC→DSP 第一段估值中位數增加 0.309～0.535 ns，6/64 條最差路徑選擇同一 RF bit 與 DSP 腳。
+- 雙輸入 FFT 完整繞線，setup 1,205→791、WNS −3.278→−2.874、TNS −221.611→−256.458 ns；固定兩條分支皆通過，ADC→DAC BRAM 新增大量負裕量。Git 0e7222567。
+- 六份網表逐端點重現跨域 BRAM 違例，候選放置無違例、繞線後 259；原生上游 TREADY 固定為 1，FIFO 真正接收另受 wr_en 與 fifo_ready 閘控。
+- 原生 RX combiner／FIFO 的 66,216 個合成 words、TLAST、滿載及重置對帳通過。
+- 本輪八份 FFT 原生 RTL 聯合 XSim 16 個步驟通過，兩格逐 byte 相符，末封包早於停止完成 402 拍。
+- 核對 combiner 與 FIFO 的七個直接負載。259 個跨域違例中的 256 個重現相同來源與 slack，原版 valid LUT 與三個負載同 slice，候選相隔 32 列。
+- 單 LUT 移位後全板 setup 違例 791→775、ADC→DAC 259→243，新增 1 個 −0.084 ns hold。固定 256 個 BRAM 端點的最差起點全部由 decoder 5 切至 decoder 0。兩版保留對照。Git 21d78545e。
+- 三份 DCP 42 筆同起迄腳量測已完成。原候選 decoder 5／0 的 setup 只差 7 ps。固定本地寫入允許的 clock skew 為 +0.756 ns，資料線從 1.043 縮至 0.771 ns 時出現 hold 違例。Git 2ef79fcc7。
+- 單負載 wr_en 路徑修正後整板 774 setup、0 hold。512 條兩來源路徑已核對，同批原生 FFT 聯測完成 Host CRC 與兩張 JPEG 比對。
+- 本批兩格各 580 個 DMRS 已回算；Vivado 4-265 限制已保存，於新副本驗收由 32／34 負載分組的單顆 LUT。
+- 30／36 分流版的 512 條固定 BRAM 路徑均改善。已量化全板與 UDP/SID1 退步並保留零 hold 基準。
+- 在兩份繞線 DCP 對回 391 組 reset 起迄腳。RX reset 與 watchdog bit 6 的固定路徑分別增加 0.588／1.318 ns 連線延遲，clock skew 均相同。
+- 34 腳繞線只改變 ADC→DAC 組，391 筆 UDP/SID1 與 12 筆 reset/watchdog 記錄逐欄回到基準。兩個 decoder 共 512 條 BRAM 路徑全部退步，保留 774／0 基準。相同 RAM 腳已對出 combiner 兩個輸入的最差路徑切換。
+- 三份 DCP 各完成兩起點、兩 combiner 輸入的完整 setup／hold。RX reset 合併 LUT 位置一致，實體腳基準 A2、整板 ECO A3，分別有 41／31 個 PIP。
+- 只縮短 RX reset 線後 235 個固定 UDP setup 全數通過，512 筆 BRAM 與原 ECO 逐欄相同。新增的唯一 hold −1.124 ns 位於 UDP→DAC 的 stream manager 同步器第一級。
+- RX reset 單腳平衡版 523 個 setup、0 hold。已核對兩個來源至同一批 275 個端點，剩餘 171 個均為 PS reset。
+- PS reset 的 171 個 UDP setup 全數重現於同一 LUT I0。第一次對放置後的 LUT 重設相同 LOCK_PINS 觸發 12-3346，繞線指令尚未執行。
+- 完整繞線 274,217 條，PS reset 指定單腳後清除剩餘 171 個 UDP setup，整板 352／0，兩個同步器來源的 DAC hold 皆正。
+- bits 5、6 同版映射均證明 Q 高時 D 恆高。32 個邊緣查詢僅 8 個下降對下降 timed，RF 本地 recovery／removal +0.231／+0.850 ns。
+- 四版 316 筆時序組別逐欄還原，固定 RFDC 歷史端點 −0.825→−0.136 ns，主要為連線縮短 0.521 ns。
+- 四條已證下降沿 recovery 的記憶體診斷只動到 43 個組別中的 1 個，兩個 RF CLR 仍由 bit 1／4 提供 −3.600／−3.403 ns。4 個 removal、4 筆 RF 本地、52 筆 SID1 與全部 CDC 身分已核。
+- 64／64 個跨域負 setup 與指定起迄腳逐欄完全相同。64／64 組為兩級 ASYNC_REG、第一級 Q 專至第二級且同 site。
+- 相同 UDP 已編譯快照在主機完成六個輸出封包。5 個完整位元組串相符，僅 ARP request 的目標與 FCS 改變。
+- 逐腳 bus skew 與各字總表相符，256 筆原有 setup／hold 與 64 筆跨域負 setup 量測前後逐欄相同。
+- 已保存 347／0 整板 e147e55b4142，43 組僅 ADC 同域 setup 改善。64 個 RFDC→AGC 端點剩 12 個負值，完整 CDC 2,376 筆及 SID1 reset 52 筆逐筆相同。
+- 已逐筆量得 I0 bit 14 經 A[6]／A[8] 的 setup 為 −0.078／−0.076 ns，另 Q0 bit 9 經 A[5] 為 −0.040 ns。
+- 已在 347 版取得 DSP 輸出 P[22] 至 LUT I0 的 10 筆 setup／hold。0 ps 路由下限被工具拒絕，量測與原始收據已保存。
+- AXI 同一筆寫入翻轉 gateway bits 4、21，原生與延遲模型共 5 個封包案逐一核對 ARP 接受值、暫存值與 XGMII 輸出。
+- P[22] 到 LUT I0 使用合法 1 至 215 ps 重繞後，兩條固定 setup 仍為 −0.078／−0.076 ns，43 個時序組與逐筆 CDC 相同。
+- 同一份整字握手候選在實際 UDP/NET1/ARP 路徑的 6 案中，36 個 frame 與相位對照逐 byte 相同，18 個 IPv4、18 個 UDP checksum、12 個 own TERM 完成通過。兩個停鐘＋warm reset 的 AXI 位址測試收回 10 筆 gateway 與 2 筆 local IP。
+- UDP 候選重新產生並綜合，901 個 public 接腳與原子 DCP 相同；增加 21 個 LUT、89 個 FF，13 個 RAMB36、4 個 RAMB18 與 GT channel／common 均相符。
+- 於正確雙輸入 FFT 基線核對 117 個子 DCP，UDP 兩個 32 位元整字跨域的 max delay 與 bus skew 均為 19.200 ns。整板佈局前 setup 396→332，SID1 的 52 筆及 RFDC→AGC 的 64 筆固定檢查相同。
+- 347／0 繞線版的 BRAM 驅動與副本函數、66 個負載均已逐一對回。新網表的增量參考符合 Vivado High reuse。
+- 整板 191 個 setup／recovery、0 hold、0 pulse；設定域到 UDP 的 64 個負端點均已排除；RFDC 及 DAC 同域仍有局部退步。
+- UDP 整字 191 版與 027 聯測完成，Host 同批 6／6 CB、2／2 TB CRC，JPEG 影格 1、11 完整比對。
+- 191 版觀察到 176 setup、15 recovery，完整 30 源 RF CLR、8 個限定邊緣與 ADC／DAC 256 個 BRAM 腳已對帳。
+- AGC 兩輸入與共同輸出候選完整繞線 184／0／0；DAC 64 個 completion CE 在 post-place 分為 16／48，路徑改善但整板 210／0／0。
+- 獨立 RF terminal 保持在 117 子 DCP 整板完成 274,317／274,317 全繞；10 筆本地解除／級間 max/min 通過、28→25 critical CDC，兩個遠端 recovery 消失。
+- 實際 owner 與雙 bank 在兩版各 12 種故障、每版 73,092 個已接受 words 中，驗得 epoch、abort 舊身分與 0 殘留輸出／0 完成。
+- 雙 bank 格首候選 16 案、718,132 邊緣、10 輸出一致；實際 1,036 腳 TX 子 DCP 移除 grid_release 的全部 14 個 read_count 起點，保留 BRAM、converter 及 XDC。
+- RF／AGC 同版 182／0／0 (169 setup、13 recovery)，完整對帳 41 個時脈組、保留 RF、UDP、SID1 與全部 2,313 筆 CDC。
+- 在 027 保存的兩格逐拍重播新舊真實 owner 與雙 bank，24,360 個輸入及輸出，2,435 個背壓週期、兩次相同身分完成。
+- 原生 packetizer 與正式 SID1 子 DCP 對應的 RTL 完成 4 種獨立 ADC／UDP reset 情境，各 80 個復鐘邊緣，新描述器接受和舊格完成均為 0。
+- 原生格首整板只換 1／117 個子 DCP，完整繞通 274,314 條。正式 83／0／0（70 setup、13 recovery），TNS −35.709 ns。108 個 TX 腳由 108 負降為 40 負，全部已核對新舊來源。
+- 83 版實際比較 256 個 BRAM 端點、兩個 decoder 各兩支路與兩種角落；實際 RX 時脈同源，ADC→DAC 12 個違例。
+- 83 版的 ADC fault 首級限定 4.069 ns 記憶體試套為 82／0／0；首級 min ignored、UDP 本地 setup／hold +6.167／+0.025 ns，正式 DCP 維持 83。
+- 83 版六個 AGC 負輸出均由 A[13] 限制，已核對 P[17]→I[9] 最差 −0.147 ns、本地六個 hold 正裕量及 A[6]/A[8]/P[22] 實際 PIP。
+- 83 版 ARM 預比較候選已通過實際 mailbox 32 組情境。直接 owner 的 31 個輸出在 681 個邊緣相比相同；取樣 reset 使舊 epoch 無效，錯誤高位、key 及零 nonce 均受各自邊界拒絕。
+- 原生 ARM TX 子 DCP 的 1,036 腳與 BRAM 配置一致，原 epoch[38] 對 108 個固定 DAC 終點的可達數由 108 降至 7，新增的預比較 FF 可達 108 個。
+- 同批 027 重播經真實 ARM、END 和狀態讀回；24,360 筆上游交付、實際寫入與輸出逐筆相符，2,435 拍背壓，兩格各一次完成。
+- 83 版上的 RX 四負載完整繞線得到 71／0／0，ADC→DAC 12→0；獨立 AGC 兩負載得到 80／0／0，RFDC 負端點 6→3；各自僅一群變動。
+- 六段 RX／AGC 路由同版接合，與獨立試驗逐段 PIP 相同，68 個端點均按正式 STA 核對；全板 2,313 筆 CDC、25 critical 與有效 XDC 相符。
+- ARM 正式整板 237／0／0，epoch[38] 剩 7 腳且皆正，98%以上 routed pins 重用仍出現其它資料路徑退步。保留 68 版作繼續開發基準。
+- 實際 stream manager 的兩份子網表證實 UDP 兩來源 reset 在 RF 停鐘時可完全漏掉，兩級 INIT1；12 個寬度／來源情境與交錯解除皆核對到 FIFO 接腳。
+- 原生 TX 序號上限候選通過 43 個直接案及 764 拍 31 輸出，027 兩格各項轉移相符。兩個 begun 起點經 grid_commit 到固定 108 腳的路徑都移除，新旗標 OOC +1.064 ns。
+- 原生 stream manager 在 RF 時脈停住的 warm reset 後，六案在新 slot B 發出三個舊字且正常宣告完成。單純局部解除在三個提前提交案中仍送出兩個舊字。
+- 實際序號上限整板 274／0／0，WNS −2.650、TNS −115.858 ns。107／108 個 TX 固定腳與 126／2,392 個 ADC→DAC 端點為負。逐腳追蹤 117 個子 DCP，保留 68 版，完整清單於 results/ps_board_068_sequence_decision_001。
+- END phase 1 真正接受新首字會把序號 1 推至 2。原生 mailbox／owner phase 2 回 F_END 0x200、bridge fault 8、abort_last 2；兩個相鄰案例均正常。
+- 獨立 stream manager 修正的合成後網表通過 12 次 reset 與同批 027 兩格重播。117 子件整板 opt 測得 RF CLR 可達解除及回送 ACK 跨域，保留獨立驗證。
+- 交易版原生 OOC 的 begun[2] 由可達 108 腳變成 0，固定腳最差 −0.292→−0.013 ns；功能 262,144 組與同批 027 核對。
+- 獨立停止握手在實際合成網表的 118 個可達控制狀態中，每次遠端 PRE 解除時 RF CE 均為 0。ps_board_068_stream_stop_graph_001 綁定完整 LUT／FF 與 3,422 次轉移。
+- 兩個獨立 routed 候選已終態。TX 164／0／0、WNS −2.650、TNS −63.985；stream manager 311／0／0、WNS −3.302、TNS −80.684 ns。ps_board_068_transaction_portfolio_001 保存 408 個審查檔及四版取捨。
+- TX 的 102 個固定負腳共用 profile→雙 bank 入口 valid，額外 11 種來源仍限制其中 95 個。獨立 stream manager 的 5 個本地 CLR 正式 recovery/removal 最小 +1.113/+1.340 ns；全部遠端檢查仍保留。
+- 新 TX 與 311 manager 的同一份 XSim 實際觀察到舊 TX FIFO 18 筆、bank 4 筆、RX FIFO 17 筆。復鐘後保留舊 epoch 1 中止並完成 epoch 2 的兩格；兩份 RX raw 逐 byte 相同。
+- 新 TX 的同拍 fault 算式通過 262,144 種二值對照；24 個滿載／END／故障組合含 22 個阻擋退休案。OOC 固定腳為 107／108、最差 −0.557 ns，原生 12 個來源經真實 bank valid 仍限制 105 腳。保留 68 時序參考及 311 停鐘隔離參考。
+- 同一個 xbar 來源到 121 個相同 BRAM 腳在 68／311 的 setup 最差為 +0.105／−0.378 ns，hold 為 +0.693／+0.904 ns。兩條共用路由支路分別增加 0.243 與 0.091 ns，121 腳的 setup skew 差全為零。
+- TX 描述器第二版保存兩個 slot 各自的 nonce、epoch、sequence 與 valid。共 48,720 個字經 44 個實際 RAMB36 逐字吻合。原生最差 setup +0.320 ns、hold +0.058 ns，首版的 release 漏計已留失敗收據。
+- 311 資料雙支路共消除 118 個 routed setup、無新增，成為 193 個違例，WNS −3.302、TNS −68.045 ns。原 XDC 與逐項 CDC 相同。剩餘的 48 個資料 DIN 及 3 個控制腳已在三版同源同終點配對。
+- 聯合版已完成 117 子 DCP opt。比 311 少 108 個 setup/recovery；107 個動態 TX 腳全數轉正，CE 接 VCC 的第108腳其 D 仍檢查。原 XDC 及 44 個 reset max/min 相同。
+- 加入 peripheral/GPIO 的實際 FF 至 PRE assertion 延遲，32 個 RF 持續案例都只交付 3 個新字、一次完成；slow corner 六例無法保證 fresh assertion 與本地解除的實體先後。
+- 193 的七條 DIN 網共 224 個端點有 896 筆 max/min；在其他延遲固定時，48 個負腳若恢復 68 版實測的末段網延遲，皆有非負預算。
+- 002 實際 post-place cells、nets 重用為 98.85%／98.24%，與初始結構匹配 99.11%／99.62% 分別記錄。
+- 002 的閉環測試中，格尾 CP fault 的 commit 為 1、completion 為 0；mid-read fault 下一拍仍有一個 grid 及 DAC 真握手。已排除其完整 route。
+- 獨立單一 RF 解除 manager 經 12＋24 例及 027 通過，五個 CLR 原生 recovery／removal +3.613／+0.170 ns，兩個 PRE −0.467／+0.147 ns，CDC-11 仍列管。
+- 002 放置後 107 個 TX 動態腳全正，但全板 94 setup、18 recovery、60 hold；10 個負載八條 net 完整沿用 193 的 PIP。002 不進行 route。
+- 003 既有 RF retained FF 同拍鎖存，11 個 fault 的 88 個後續採樣握手全零；固定107腳全正，原生 64 RAMB36 + 2 RAMB18 的全深逐字測試通過。
+- 單看 mount TVALID 無法判定硬 DAC 取樣。193 的 RFDC 64 個 data 腳條件 slow.max 全大於名目週期，正在查真 capture 與本地停送的完整條件。
+- 003 的 66 顆 RAM 與同配置 027 通過，中央停止採用 193 真正 FABRIC_CLK 可用窗口 4.438～4.492 ns。即使略去缺失的 XPM 延遲，64 個硬輸入在慢角仍都超出下一拍。
+- 004 的單調 retained Q 直接進 64 個末級 LUT3。未加入全域例外、multicycle 或新同步級。原生 107 腳 +0.600/+0.077，003 同階段 +0.915/+0.077。
+- 004 原生映射 66 顆 RAM 再驗 48,720 字與 1,607,760 次實體地址／資料，局部 Q 可獨立停止、遠端 ATB 停鐘仍安全。
+- 003/004 真實閉環的 027 兩格都在同一 epoch 完成；RX-only slot 101 有 17 筆被隔離，ATB terminal 復鐘 275 個邊緣無新增 grid/DAC/完成。
+- 004 opt 230 setup／recovery，107 個動態腳 setup 最小 +0.261 ns。64 個 RFDC、六個 OFDM 切點與全部 48 條 grid 支路都有原生 setup／hold 報告。
+- 004 兩個描述器滿載的六個正式格長案例，健康第三格實寫 bank 0，合法 END 只歸還 credit。四種錯誤的 32 個後續緣保留兩個舊描述器的中止身分。
+- 005 對 RFDC 使用獨立單一來源 FF，其他介面保留 004 停止；同一 027 配置兩格逐 byte 相同，接上 100 MHz RFDC 同步器後首筆 DAC 前已看到有效。
+- 004 放置相對 002 的 172 個 setup、recovery 和 hold 違例，107 筆仍在、65 筆消失、32 筆新生。兩版 ADC→DAC 都有 51／2,392 個負 setup，最差 −0.450 ns。
+- 005、006 的公開冷啟動測試都曾讓遠端 release 與本地 fault 同緣升起。006 的同一個合格 FF 使公共資料介面及管理狀態同時保持停止，既有健康啟動較遠端 release 晚一個 4.069 ns 週期。
+- 005 正式整板 opt 同一份頂層接上 117 個子 DCP。RFDC 第一同步級回到 CDC-3；004、005 的 985 條有效 XDC 相同，145 個 DRC Warning 詳細內容相同。005 的 OFDM／UPS 仍有兩來源重合。
+- 006 原生單一 FDCE/Q 可達全部 78 個受影響埠；兩個 public 輸出就是 Q。006 中真正的 44 顆 RAMB 全深重驗，兩向各檢查 194,880 個有效原語切片。
+- 006 的 39 個 ASYNC_REG 只是 39 行合併寫為一行。兩個 DCP 中相同 39 個 FDRE 的 ASYNC_REG 為真；其餘 946 條有效指令與 465 項原生 exception 的先後、作用與優先序一致。
+- 006 整板 opt 為 230 個 setup／recovery、−1.095／−53.103 ns。公共 Q 釋放到 12,957 個非同步腳 recovery／removal 最差 +3.273／+0.120 ns。
+- 006 合成網表內存放的兩組 nonce／epoch／sequence 於兩次真正的 DAC 尾拍 123,776／247,552 退休。兩個 descriptor 有效位 11→10→00，完成 0→1→2。
+- 006 於放置後相對 004：106 個解不開的 endpoint 同起點，33 個恢復、95 個新增（9 setup、86 hold）。五個遠端 CLR 與原有其餘 recovery 未轉為例外。
+- 006 放置後 64 個硬腳兩向 +1.112／+0.857 ns、48 個 grid 分支 +1.879／+0.355 ns，公共 FF 本身 D +0.079／−0.002 ns。實際放置 cells 98.81%、nets 98.15%、pins 96.44%，不同於匯入前匹配率。
+- 006 routed SHA 237593621c84afb53e42946d811c24730ca777acb0cf0cc935143816a0811319，一次 route，275,993 網、零錯誤。193→006 由 193 降至 136，少 57 個 setup，TNS 改善 5.642 ns。89 個原 hold 及其原弧全正，18 個 recovery 仍負。
+- 12 個 profile 來源到 107 個動態 TX 固定腳共 1,284 對，最差 setup／hold +0.439／+0.444 ns。全來源 34 腳由 write_count[12] 限制。公共放行至 12,957 個非同步控制腳的 recovery／removal 最差 +0.184／+0.543 ns。遠端停止至硬 DAC 的 slow.max 最長 4.193 ns，7／64 腳超過名目週期，無固定相位。
+- 007／008 的測試與原生報告以 006 的同一時脈和 XDC 比較。35 腳最差 setup +0.924→+0.620／+0.920 ns，hold +0.101→+0.107／+0.110 ns。所有 35 腳最差改從 rf_dac_clock_valid_reg 發出，107 個固定腳的 setup 在兩版全部下降。保留原 006 routed 結果和 18 個 recovery。
+- 007 的 XSim 第一輪在受限環境於 Tcl 啟動模擬時中止；原輸入在主機環境以獨立結果根完成。008 的 006 RAM-local 格尾比較仍得到 66 個原語，無法單靠保留此比較固定映射。
+- 006 正式 mount 的準備條件經 256 組二值組合及 009 RTL 邊緣斷言核對。獨立 commit 的 generic 防護保留。009 的 35／107 native 腳及 006／007／009 實際切點已封存。初次 alias 查詢未展開實際 driver，第二次以連接腳展開 segments 復原，沒有重做 synthesis。
+- 010 的固定 RAM 幾何使用相同 36＋18＋9＋2 位 RTL。兩份 native 靜態比較使用相同 XDC、44 顆 RAMB36E2、每片相同寬度和串接位置。009 控制的 35 腳 setup 全退步、107 腳 96 個退步，最差 hold 在 35 腳為 +0.096 ns；下一步集中晚到實際寫入選擇及退休 veto。
+- 九個縮短末拍案例的實際 WE 顯示，第三格錯誤首字未寫入時可退休，部分格實寫錯誤 TLAST／KEEP 則否決。011 限定在 mount 選入 no-write eligibility 與實寫 veto；9,792 組 binary ledger 條件、354 個縮短時脈與全尺寸正常及故障軌跡通過。
+- 011 35／107 個腳均配對，35 腳 setup 22 正向、13 退步，中位 +0.036 ns，最差 hold +0.096 ns，107 hold 最差 +0.077 ns。原生 DAC +0.886／+0.061 ns。保留 006 routed，未進板級實作。
+- 012 的原生子件及功能證據已於 RUN 紀錄中關閉；進行同頂層的單次整板 post-opt，比較 006 opt，不執行 place 或 route。
+- 012 實際 TCC1 同拍異常寫入時首故障可見值同緣後變成 4，該次快照取舊值 0，下一次讀回 4。第一份 mailbox 小測台補 glbl；027 fixture 不經 TCC1 回覆，原匯總因期待快照而失敗，從終態輸出補收，未重跑 XSim。
+- 012 原生首故障 D/CE 最差 +1.431／+0.081 ns，全 native +0.871／+0.061 ns。同 006 post-opt 首故障 +1.270／−0.058 ns、stop D +0.888／−0.043 ns。93 個同腳 66 setup 改善、27 退步；947 條有序 XDC、145 筆 DRC、64 硬 DAC 與 48 grid 放行最差相同。
+- 三個變化 CDC-12 實際同 SRC/dest clock，CLR 根 23／24／24，primitive、INIT、CLR 極性、ASYNC_REG、組合表及驅動指紋皆一致。仍保留原有 CDC-12 與 recovery／removal 驗收。
+- 012 使用保存的 post-opt DCP 和 193 routed donor 啟動一次受控放置。
+- 311、193、006 routed 的 stream manager 44 條 reset／握手路徑使用相同站點與計時值，保留其獨立 CDC signoff。
+- 012 受控放置成功：全板 WNS −3.302 ns，setup/recovery 105、hold 54、pulse 0。
+- 012 實際映射的 RAM 分成四片，使用真正公開 TCC AXI 通過首故障同拍 readback。
+- 012 的 159 個 post-place setup/recovery/hold 已全數對帳，109 持續，90 在原腳轉正，2 個 BRAM 控制腳重映射，50 個新 hold。
+- 012 受控放置後的首故障、word 23 及 stop D 均為正裕量，決定單次離線 route，沿用現有 XDC。
+- 012 單次 route 完成，276079 個可繞網路全通，正式 STA 103 max、0 min、0 pulse。
+- 012 整板終態 85 setup、18 recovery、0 min、0 pulse，所有 103 筆違例及同版 CDC 可追溯。採用為下一輪離線 routed 開發基線。
+- 已比對 006 與 012 的遠端非同步停止角落，硬 DAC 慢角模型超過名目 4.069 ns 的腳從 7 降至 1，實體相位未量測。
+- 已保存 OFDM B3 64 個同步 R 腳的雙邊緣 max/min 256 筆相同名稱比較。
+- 012 的 14 個負 OFDM B3 同步 R 都集中在四個沒有其他邏輯負載的 slice SRST 出口。
+- 14 個 OFDM B3 同步 R 的四個出口窗與完整基準圖已保存，副本定向繞線已啟動。
+- 012 的單一公共放行 Q 保留。四個 OFDM SRST 出口定向後，14 個負 setup 全消，其他 3,467 個 PIP 路徑與 89 個全板負端點逐筆一致。
+- 已圈定 decoder 4 中重用 m_axis_tdata[292] 的 9 個路徑，並保存 decoder 0 與其他 34 個 ADC→DAC 固定比較。
+- 四出口版的 decoder 0/4 35 個 ADC→DAC 負 setup 由四個最後 MUXF8 資料網驅動，兩組有八個共同的實體 RAM。
+- 第一次 ADC 四網定向修復 35 個目標，但 data312 有兩個同 PIP 路徑的腳出現新的負裕量，保持四出口版為選定基準。
+- 四 MUXF8 輸出定向後 35 個原目標轉正；兩個 data312 共載的快慢角退步已修補。最終全板 54 負端點，原 54 餘項逐列相同。
+- 唯讀用前測共 896 腳重查兩個競爭來源的 max/min，修復彙整範圍差異，未重跑 router。
+- 012 三條 MUXF8 網的八個 DIN setup 全轉正。首輪 BRAM 52 hold −0.014 ns，以 650–1,867 ps 窗口修至 +0.299 ns，setup +0.575 ns。
+- 選定 eb096533… 作離線基線。相對 54 版，其餘 46 個全板負端點逐欄相同，新增 0，並按共同邏輯與時脈對分類。
+- BRAM 21 上游修補已清除 ADC→DAC 最後三個 setup，全組 2,392 setup 與 2,387 hold 通過。
+- 新的 manager ACK 二值模型通過 144 狀態、756 轉移，原 12 個停鐘／資料場景逐項相同。原生子件 RF 本地 ACK setup／hold +3.729／+0.094 ns，兩 PRE 繼續受檢。
+- 012 的兩個 97,440 B raw 再次核對為同一批 027 Host CRC／JPEG 輸入，未重跑歷史解碼。
+- AGC A[6]／A[8] 兩條都限制 P[10]。直接重繞 5 個實體腳後原六個負 setup 變七個，固定 I 路 A[16] 連線慢角退步 40 ps。43 版保留。
+- AGC 輸入暫存重分配維持一拍的資料、gain／bypass 與原 AXI 行為，原生試驗逐位取得 64 輸入 capture 與 64 經 DSP 輸出的 max/min。原生子 DCP 檔案的 369 個接腳和內含 XDC 相同。
+- Manager 的 guarded PRE 通過 24 個原生映射相位案例，48 次撤回保持兩 PRE、40 次 PRE 下降均由本地 guard。子件本地 +3.522／+0.213 ns，原跨域 −0.538／+0.184 ns 與 CDC-10 仍待板級實體分析。
+- 已固定 AGC 64 個原輸出到 CFO 896 個真實接收腳的 7,296 筆關係，基線每個輸出最差合併 setup／hold +0.353／+0.483 ns。
+- 已驗證 AGC 子件讀取實際 SHA 及其他 116 顆相同。
+- Manager guarded-PRE 子件與 012 真正載入的 manager 接腳及內含 XDC 相同。
+- 實際整板載入 117 子件，原 116 個 SHA 相同。post-opt RFDC setup +0.988→+3.051 ns，hold +0.008→+0.002 ns；CFO setup／hold +0.051／+0.060 ns。全板 setup／recovery 230 不變，hold 332,446→332,408。
+- XDC 匯出格式分組的 39 個 ASYNC_REG 逐個實測屬性一致，其餘有效命令和 CDC 相同。只在 ADC 同域的 hold 計數和端點總量有變更，另新增四個 DPIP-2。
+- Manager 模型由兩級 RF 停止和本地計數證明，先前有效 PRE assertion 後，最早於連續第 2、10、11 個乾淨 RF 邊緣依序撤回末級 CLR、釋放 FIFO reset、拉高寫入就緒。
+- AGC 增量階段已保存 REUSE_READY.dcp，最近 routed 參考 3a347785… 的網表 cells／nets 匹配 99.94%／99.98%。置前當前重用 99.93%／99.86%，仍需量放置及路由重用。
+- 027 實際編譯來源與原生 AGC 子件相同，已讀到第一批控制與 ADC reset／RF bank 事件且逐筆對上原刺激。
+- 獨立 manager 實際讀入 117 子件，其餘 116 個 SHA 相同。對照保留原始 RF 與 UDP 約束且不合併 AGC 候選。
+- 單一 AGC 子件放置完成，原 RFDC 64 位最差 +1.725／+0.724 ns，CFO 有 593 個負 setup 接收腳。候選全板 630 setup／recovery、4 hold、0 pulse，停止於放置。66 個 BRAM 分流驅動與位置保持，ADC→DAC 普通 2,392 setup／2,387 hold 全組為正。
+- guarded-PRE 單一 manager 子件整板 opt 完成，確證其餘 116 個 DCP 相同。CDC 移除兩筆 FIFO CLR CDC-7 並加入一筆 PRE CDC-10。兩個遠端 PRE 的 opt recovery／removal 為 −0.733／−0.624 ns，繼續保留真實時序檢查。
+- 已從選定 012 routed 的精確失敗路徑定位 TX bank 0 bit 23，末端兩段分別延遲 0.471 與 0.498 ns。已以同一選定 DCP 的副本啟動兩個 bank 的 64 個資料腳查詢。
+- AGC 放置新增 593 個 CFO 負 setup 接收腳，吞沒 RFDC 取樣改善；止於放置。原生子件的 027 重播仍沿用原程序。
+- guarded-PRE 獨立 manager 放置完成，37 setup／recovery、2 removal、0 pulse。兩個遠端 UDP→PRE 的 recovery／removal 各 +1.169／−2.725 ns，本地各 +3.354／+0.215 ns。從同一 placed DCP 啟動獨立兩角 routed 候選。
+- 選定 012 上兩個 TX bank 各 64 max／min，只有 bank 0 bit 23 setup 為負。查詢程序正常關閉，後處理自原始 384 條資料及完整報表補驗，未重啟工具。
+- TX bank 0 bit 23 兩個實際單負載網重繞回原 PIP，所有 384 筆、整板 43 違例、CDC、XDC 與 ADC→DAC 固定群相同。轉查只搬專用 LUT3 的可能性。
+- guarded-PRE routed 的 276,079 條網路全通，244 setup／recovery、0 hold／removal／pulse，WNS／TNS −3.302／−73.567 ns。ADC→DAC 固定 2,392 個 setup 中有 203 個負，163 個由 ctrl_reg_synch[32] 起動，40 個由 decoder read select 起動。
+- 兩個 PRE 的本地 routed recovery／removal +1.081／+1.436 ns，遠端 −1.918／+0.066 ns。兩角 SDF 保留 275 ps 高／低脈寬，實際跨域斷言與再觸發仍待證。八組 rising recovery／removal 無 STA 弧，從原報表補驗而未重開 DCP。
+- TX bit 23 搬移後整板仍 43 違例，該腳 −0.111→−0.530 ns、其餘 42 個完全相同。已保存唯讀與兩種物理試驗收據，結束單線調整。
+- 新的遠端停止使用 source FDPE 的 PRE→Q。兩個目的 PRE 的 fast／slow 遮蔽所需 lead 為 1.277／1.929 ns；若與本地下降同時在元件腳發生，低脈衝上限 1.635／2.711 ns。已補正先前用 C→Q 的假設，繼續核對實際入口和復鐘相位。
+- 獨立 AGC 的 027 raw 兩格各 97,440 bytes 與實際 Host 輸入逐 byte 相同；維持 24 個 RXR、29 個 FCS 和同批 6／6 CB、2／2 TB、JPEG 影格 1、11。修正舊驗收狀態標籤，未重播。
+- 新的 TX 局部 16 個案例及逐拍矩陣通過，實際觀察 30 次同拍 pop／capture／issue。掛載雙格 24,360 次真寫入與舊版逐筆相同，release 各晚 2／1 拍。
+- 原生兩個 bank 各 65 個捕捉 FF，130 個 BRAM→capture setup／hold 全過，最差 +1.021／+0.178 ns。44 顆 BRAM 映射、子件腳與 XDC 均同，已啟動單子件整板 post-opt。
+- manager 由同 UDP clock 的 peripheral 與 GPIO sync4 兩路經 NAND 推 source PRE。正常 ACK／stop 交接以實際時脈腳估計 15.903／13.775 ns，保留新的非同步重觸發與復鐘分析。
+- TX 只換一個實際 117 子 DCP，130 個 BRAM→capture setup／hold 最差 +0.908／+0.021 ns，OFDM setup 最差 +3.514 ns、hold 最差 −0.053 ns。全板仍 230 個 setup／recovery，普通 ADC→DAC 4,779 筆相同，兩個 DAC CLR 的形式 min +0.014→−0.005 ns。
+- 原有效 XDC 的 39 個 ASYNC_REG 物件及其餘命令一致，DRC 沒有新增項。CDC critical 仍 26，只有同一目的腳 CDC-12 改列代表起點。已以採用 012 routed 作實體參考啟動一次放置並保存全 fan-in 查詢。
+- 生成 OFDM／UPS 已用 012 實際包裝器進入模擬。已完成行的 grid 24,119、CP 22,203、DAC 112,605 均與原數位 oracle 的資料、KEEP、TLAST、trigger 相同；DAC 已觀察的時脈差為逐拍連續。仍待兩格終態。
+- TX 生成重播已終收，完整兩格 24,360 grid、30,944 CP、247,552 DAC 的 data、KEEP、TLAST 與 trigger 相同，DAC 247,551 個拍差連續，六個 TCC1 stage 各完成兩格。
+- 單一新 TX placed 的 BRAM→capture setup／hold +0.488／+0.158 ns、OFDM +0.940／+0.059 ns。原 012 placed 105 setup／recovery、54 hold，此候選 42／18，pulse 為零。99.69／99.90% 網表匹配，實際 placed 重用 99.53／99.05／99.09% cells／nets／pins。
+- Manager routed 中，實際 peripheral／GPIO 的外部 C 同時對 guard C 起動時，slow corner PRE 低間隙上限 5.861／5.697 ns。已穩定停止且外部偏移在一個穩定 RF 週期內，保守窗最多 3 個乾淨 RF 緣。保留復鐘、CDC 與完整實板查核。
+- TX per-bank 讀出暫存已完整 routed，32 setup、18 recovery、0 hold／removal／pulse。bit 23 不限起點的 setup −0.111→+1.964 ns；兩級資料路徑均有正 setup／hold。
+- Routed 43→50，回復 7、增加 14、36 個持續。ADC→DAC 新增 12 個 setup 負端點，9 個共用 decoder 9→FIFO 0 資料位 27；同步 MMCM，最差 4.096 ns 路徑中 3.736 ns 為連線。採用基線維持。
+- HPM1 以選定 012 實際生成 wrapper 合成獨立 INIT0 兩級，保留暖重置 PRE 的原來源，524 腳與內嵌 XDC 對帳。
+- 12 個新增 ADC→DAC 固定起終點已用兩版 routed DCP 配對，兩版同一 MMCM、相位與該 12 setup 的 skew 相同。decoder 9 與 decoder 5 退步在最後兩條 32 負載資料網，decoder 6 在 selector 出發段。
+- 原 43 與候選 50 的 18 個 recovery 目的腳完全相同，按真實路徑分八組。
+- 獨立 HPM1 整板 post-opt 終收，117 個子 DCP 唯一更換 HPM1。UDP 啟動直入 D 已移除，暖重置 CDC-7 和新兩個 CLR 的 recovery／removal 仍待收斂。
+- ADC 三網唯讀實體比對完成。兩條資料網各 32 個負載，selector 38 個，全部 source、leaf site nodes、pin/BEL 相同，PIP 共用數依序為 270、61、111。
+- 新 HPM1 warm event FDPE 的 C／CE／D 接地，原生無 PRE recovery／removal，arm 前與 arm 後短脈衝、暖停止及同批三頁 PFS 全過。
+- 採用 a1973ffd… 38 版。50→38 僅清掉 12 個 ADC→DAC setup，餘 38 筆逐列相同。TX、66 BRAM、UDP、完整 CDC／XDC 與 DRC 範圍核實。
+- HPM1 clockless warm 單子件 post-opt 比前版少一筆 CDC-7、一筆 CDC-3，critical 26→25，有效 XDC 相同。兩個啟動 CLR 仍負。新 38 基線精確分群 20 setup、18 recovery，12 個 setup 與 CDC-3 起終點匹配。
+- 38 版 12 個 CDC-3 的第一級來自各自唯一遠端起點，Q 各只帶一個本地第二級 D。級間 +3.633／+0.025 ns，最差 manager ready 的本地級間 +5.967／+0.132 ns。
+- 12 個 CDC-3 的映射來源中六個為黏滯，12 條在原固定分析均無共同可行資料延遲窗口。
+- 現有 manager 368 狀態具 write-ready、source-hold 短脈衝，無 read admission 繞過；實際 fragmenter 的八個 XSim 案各為 6.400 ns，四個停鐘案完全未取樣，八案之後各送一個新字。
+- 新版只試套三條黏滯來源，35 個端點、WNS −3.302，三條跨域 min ignored，其餘 42 個固定弧、reset 與 UDP 保留。未採用試算約束。
+- 12 條中 TX／RXR command fault 配對實際三級 XPM，整條 fault slow.max 5.210／4.328 ns。名目 RF 時脈下、部分已採樣 request 的兩個局部 XSim 案均先見 request 一緣。完整 owner 或實板接受仍未證。
+- 38 版 TX／RXR 實際接線已讀回。TX Ctrl owner fault 扇出至 PFS 的三個實際 PRE，RXR 的 488 個展平終點都在 RXR。
+- TX 同時以實際雙 bank、DAC reset boundary 和所選 PFS 功能網表驗證，10 個復鐘取消案無寫入、commit 或格輸出，健康案例雙 bank 路徑全格讀寫一致。
+- RXR 原版的兩個部分取樣案例接受並寫入 RAM 1／2 字，各增加一個 sequence，到 sticky abort 後沒有完整格或封包。
+- RXR START 來源授權原型 8 案。7 個來源授權前及同拍取消完全無寫入與序號增量，健康案例 12,180 字、1 格、12 個 FIFO 出口封包。
+- RXR START 授權原型已驗同 epoch 兩次完整開窗、兩個完整格、24,360 字和 24 包。
+- 故障發生在 START 授權後的部分格，16 字後又寫 4 字才收到本地否決，保留 abort，零完整格和封包。
+- 已授權格在 LAST 尚餘 1 或 4 字時取消，各完成一格和 12 個封包；尚餘 5 字時只再寫 4 字，保持原身分的 abort，無封包。
+- RXR 原生子件編譯 17 份 RTL，只改 status port。兩個 XPM 組的 OOC 預設上限 3003／1000 ns，名目時脈下原／候選皆 33 個 setup 違例。
+- 同批 027 的保存字重播至 RXR 新候選，兩份 97,440 B raw 與原先 Host 解碼輸入逐 byte 相同。
+- RXR 單子件整板 post-opt 已完成 DCP，首次報表定位缺少函式初始化，僅對已完成 DCP 副本補查。
+- RXR 單一子件整板 post-opt 的 117 個實際載入 SHA 已對帳。230→231 個 setup／recovery，WNS −1.095 ns，固定 TX 190 筆與 ADC→DAC 4783 筆逐列相同。
+- 兩個新 XPM 實際整板資料上限為 19.200／4.069 ns，64／200 bits 全部 max 有效。回報通道 skew 0.409 ns，授權通道目前無單獨 bus-skew。CDC 只增加四個 info 級 CDC-3。
+- 整板報表首次漏載 pin 查詢函式，唯讀補查沿用已完成 DCP，無重跑 opt。late cancel 仍須決定格發布來源端仲裁，採用版維持 38。
+- 中央 CTRL 發布原型 11 個 XSim 案通過，近 LAST、同拍取消、兩 bank 私有滿載、破壞性短 reset 皆無未核准封包。
+- 實際 PFS route-drain 舊碼重現拒絕格仍等待 12 包，修正後六種捕獲量／准許量對帳通過，未裁決的硬斷仍有 deadline。
+- 原生 mount 的 AXI CANCEL、已核准格排空及 027 正常 STOP 均通過，兩格 24 個序列化封包通過 IP／UDP checksum 及 raw 比對。
+- 早期 FIFO 廣域壽命進 ADC 入口使整板 post-opt 231→1,761，固定 TX、ADC→DAC、UDP 與 RF 守門仍保持。新增最差 ADC 同域邏輯 15 層。
+- 新版只把短 AXIS reset 黏滯 bit 接既有 storage reset，廣域輸出壽命只保留在發布／序列器。5 個擷取及 6 個排空案、原生子件及掛載三案通過。
+- 逐條盤點早期發布版 1,761：原 231 項均保留，新增 1,530 項全部從同一 ADC peripheral reset 到 RXR。
+- 窄化 FIFO 壽命的整板 post-opt 為 687，對 START-only 231 有 106 共同、125 消失、581 新增。新增 producer 261、route-drain 186、fence 134，全部同一來源。
+- 實際 AXI CANCEL decode 與發布同拍由送 12 包改為 0，舊／新前端 B response 均合法。最新原生候選 8 個檔案相對選定 RXR 子件有差異，名目時脈仍 33 setup。
+- 最新候選掛載四案及 027 兩格通過，雙 bank 私有滿載後復鐘排空 28,707 UDP 週期，低於 32,768 上限。
+- 精簡審查包保存實際來源、差異、同階段有效 XDC 與完整路徑。687 結果屬前一個窄化版，最新 AXI decode 改動另有同版原生證據。
+- RXR 原始 RAM 寫入及同拍否決保留。已接受 SOF／LAST 驅動後續記帳，立即 reset 保留原 abort 身分，同緣 route fault 正確計入已接受的 LAST。
+- 7 個擷取、8 個排空和 5 個 AXI／序列器掛載案完成。027 兩格各 97,440 B 逐位元組吻合，滿載雙 bank 排空 28,707／32,768 週期。
+- 新原生候選 17 份來源，較前一 AXI 版改 6 份。名目 setup 33 不變，producer 的 transport reset 循序負載 1,959→547。
+- 整板 post-opt 117 子 DCP 只換 RXR，setup／recovery 687→43，清除 644 項。固定 190 TX／4,783 ADC→DAC、原守門、2,329 筆 CDC 和 XDC 對帳。
+- RXR 增量 placed 重開 DCP 同口徑 42→301 setup／recovery、18→329 hold／removal，WNS −3.302 ns，TNS −94.592 ns。原工具記憶體內另為 299／249，保留原檔。後處理欄位重複修正在獨立結果目錄完成補驗。
+- 同版置放後 66 腳 BRAM 分流相同，固定 ADC→DAC 2,394／2,389 個 max/min 全正，457 個 RXR 跨域 max 腳全數在預算內。原始報告的 26 筆 critical 維持，RXR 新增八筆 XPM 控制 CDC-3。
+- 對帳 265 個新增 setup，147 從 FCG1 data-release 出發，112 從本地 START payload 出發。329 個新 hold 中 capture-ahead 為 112，context-sample→bank-context 55。候選在 placement 暫停，未觸發 routing。
+- RXR 序號提交由單位元事件推進。套件保留即時可見序號、實際寫入否決與錯格消耗，移除 bank context 的寬副本及三個排空 next counters。
+- 9 個擷取、8 個排空完成。連續 SOF 在 MAX 飽和，兩個上限案例各只接受一字，原 abort 身分正確。較晚的 LAST 無法改動已凍結水位。
+- 17 份原生編譯來源，相對前版只改 3 份。CLB registers 16,042→15,090，BRAM 52。掛載 027 兩格 raw 逐位元相同，滿載排空 28,707 週期，真實 AXI 同拍是零包。
+- 子件名目 33 setup、零 hold。序號 setup +1.181→+3.172 ns，reservation +1.203→+0.778 ns。已啟動整板單子件 post-opt。
+- 獨立 idle-reservation 已比對兩份真實 fence，四案的所有對外訊號逐緣一致，保留 epoch 及 reset 錯誤語意。
+- 序號／水位整板同階段 43 筆端點逐腳相同，TNS −17.623→−17.029 ns，18 個 ADC 增量端點最差 −0.042→−0.009 ns。固定守門、CDC、XDC 一致。
+- 單換 fence 的 reservation 候選原生回歸通過，名目 setup 目標 +0.778→+3.437 ns，hold +0.093 ns 相同。027 兩格與滿載 UDP 排空一致，已啟動獨立整板對照。
+- reservation 整板僅替換 1／117 子件，43 筆逐腳相同，TNS −16.957 ns，18 個 ADC 端點最差 −0.005 ns。固定資料及守門一致，CDC 與 XDC 無差異。開始增量放置。
+- reservation placed 重開 DCP 得 1,000／241，WNS −3.302 ns、TNS −401.879 ns。Nonce／epoch setup 正裕量。三個 ADC→DAC reset 控制腳 hold 為負。候選停在放置。
+- 對比前一 RXR placed，903 個新增 setup 中有 897 從 sequence_retired 出發，720 個終點在回覆暫存器。最差新增代表 −0.705 ns，13 層含 6 個 CARRY8。
+- 序號回覆改用提前登記數值。10 個擷取與 8 個排空通過，實際 XPM SNAPSHOT 與首字同拍的 RF／CTRL issued、starts 各 1，後續 abort 的 sequence 仍為 1。
+- 序號回覆版通過 027 與實際 AXI 掛載，名目回覆 setup +0.905→+1.329 ns，capture_word +0.779→+0.979 ns。啟動 117 子件整板篩選。
+- 序號回覆版整板 post-opt 43 項逐腳相同，WNS −1.095 ns，TNS −17.551 ns。回覆、首序號、擷取字序的 post-opt max 裕量分別 +0.436、+0.517、+0.085 ns。固定守門與 CDC／XDC 相同。以 routed 38 啟動增量放置。
+- ADC→DAC 三個 reset 腳已固定兩組起點作兩角量測，共 24 路徑。Reservation placed 的接收網為 CONFLICTS，兩源最差 hold −0.035／−0.026 ns，先前 routed 38 則 +0.764／+0.662 ns。
+- 序號回覆 placed 同口徑 setup／recovery 1,000→38，TNS −401.879→−49.972 ns，11 個 RXR max 群全正，66 腳和 ADC→DAC 守門通過。Hold 241→270，最差 −2.489 ns 是 command fault 同步首級。已啟動完整離線繞線。
+- 序號回覆 placed 相對 reservation 移除 963 個 setup，新增 1 個，955 個移除項起於舊 sequence_retired；hold 共 270。以完整繞線量測實際 min。
+- 序號回覆完整繞線 278,217 網、0 錯誤。最初 53 setup／18 recovery、1 hold、0 pulse，WNS／TNS −3.302／−53.058 ns。相對採用版移除 2 DAC FIFO 負腳；新增 35 個 ADC setup（擷取字序／bank 22，私有寫址 13），均穿過 FFT admission fault 共同 LUT。66 腳、固定 ADC→DAC 及 TX 均通過。
+- routed command-fault 首級 max/min −1.899／+0.121 ns，本地兩級 +3.724／+0.075 ns。以 routed 資料延遲與兩個復鐘相位重播 12 案，五格完寫後拒絕發布，零 grant、零封包。
+- RXR 同域 epoch 單腳重繞，hold −0.001→+0.196 ns，setup +3.368→+3.054 ns。全板 53／18、零 hold／pulse，71 個 setup／recovery 端點及 TNS 相同；固定守門、有效 XDC 和逐項 CDC 相同。
+- RXR 獨立寫址保持 WEA、同拍 fault 及資料取樣。10 個擷取逐緣核對 85,264 實寫，8 個排空不變。原生只改 1／17 檔，52 個 BRAM tile；source_admission_fault 不再進入寫址，但仍接到 ram_write_pending。
+- 寫址原生 nominal setup +0.901→+1.747 ns，hold +0.061 ns；WEA setup／hold +1.465／+0.310 ns。027 真實掛載兩格、24 包及 AXI 同拍零包，滿載 28,707 UDP 週期排空。已啟動 117 子件單替換 post-opt 篩選。
+- 寫址整板 post-opt 只換 1／117 個子件，setup／recovery 43→25，WNS −1.095 ns，TNS −17.551→−16.868 ns。寫址／WEA setup +1.576／+0.838 ns，捕獲字序／bank +0.090／+0.134 ns。固定 ADC→DAC、TX、UDP、RF reset、CDC、有效 XDC 相同。
+- 放置參考採修正過 epoch hold 的 RXR routed 71 工作副本。啟動一次增量放置與 post-opt 逐腳對帳，採用指標仍為 38。
+- 同階段 43→25 的逐腳比較完成。25 項逐欄一致，移除 18 項全部由 ADC peripheral reset 到 RXR 寫址，沒有新增。首輪 Python iterator 型別誤用已用保存報表恢復，未重開 DCP。
+- 重開寫址 placed 得 37 setup／recovery、26 hold／removal，前一序號回覆 placed 為 38／270。TNS −49.972→−50.964 ns，THS −28.371→−2.707 ns，pulse 0。寫址 setup +1.186，五個估算 hold 最差 −0.180 ns，capture word／bank setup +0.110／+0.107 ns。
+- 66 BRAM 腳相同。ADC→DAC 2394／2389 及固定 TX 95／95 全非負，CDC／有效 XDC 相同，四條 RXR 457 max 全正。Manager reset 表與實際 71 捐贈版逐欄相同。已啟動一次受控完整繞線。
+- 寫址候選完整繞線 278,216／278,216，136 setup／18 recovery、0 hold／pulse，WNS −3.302 ns，TNS −56.377 ns。寫址 +1.175／+0.067 ns，WEA +0.327／+0.433 ns；原 13 個 FFT→寫址負腳全消失。
+- 相比 RXR 71 有 45 個共有、26 個移除、109 個新增。99 個新增由 held_start 出發，79 個回覆 CE、18 個 reservation cookie CE、2 個首序號 CE。代表經 5 CARRY8 與 629 負載回覆 enable，−0.077 ns。另 6 個 START grant→capture、3 個 RXR BRAM 讀出及一腳 ADC→DAC。
+- decoder 7→BRAM 7 DINADIN[28] setup +0.150→−0.017 ns，資料 +0.167 ns，hold +0.621 ns 相同。固定 TX、66 腳、reset、本地 RF、UDP 兩字 skew、取消同步弧及 CDC／XDC 均保持。四個 RXR 握手 457 max 皆過。保留採用 38。
+- 並行 17 組 START 身分比較與 pending 回覆 cofactor 通過 12 擷取、8 排空。與原版 166,490 RF 緣、106,193 CTRL 緣一致。Grant 消耗拍的 SOF 不寫，下一拍合法實寫一字，該拍 fault 則零寫。
+- 新網表 17 個比較結果為 16 個 LUT4 與一個 LUT6，原生 XDC、BRAM 不變。首次彙整將 66 條內部網也算入，從封存網表與網路快照修正，新增 Vivado 次數為零。200 個單位元錯配、全反相、無 probe 均拒絕。
+- 首候選固定 99 腳名目最差 held_start setup +1.472→+0.760 ns；代表 16→12 層、CARRY8 9→0，估算連線 1.655→2.406 ns。相同 99 腳的 grant pulse +1.652→+1.776 ns。候選停在子件。
+- 第二候選保留 200 位元原比較，將 pending 回覆衝突與 STOP 辨識改由原傳輸交付。12 案正常及既有故障行為逐拍一致，刻意注入錯誤 grant 與 SNAPSHOT 重疊時舊版寫入一字、新版零寫入且當拍 fault。原生合成已啟動。
+- 待回覆衝突隔離已原生實編 17 份，只有 3 份本地控制 RTL 改動，53 顆 BRAM primitives 與嵌入 XDC 相同，已啟動 99 腳名目與同版 027。
+- 隔離候選名目 held_start→固定 CE 的 max/min 各 99→0，所有來源 99/99 仍可計時，最差 +1.430/+0.324 ns。WEA setup +1.617 ns，027 兩格相同，同拍取消零包。已啟動整板 post-opt。
+- 整板隔離候選 99 CE 與全部來源保留，held_start 實際扇入 200→0。WNS −1.095 ns，TNS −16.868→−19.478 ns。原 CDC/XDC／ADC-DAC／TX／UDP reset 守門相同。32 個新 ADC 負腳為擷取字序 28、bank 狀態 4。
+- 實寫擷取候選的 13 個原案例一致，新增滿載同拍重用共 24,361 實寫、24 包，reset 對第三格保留 sequence 3。
+- 整板隔離版 57 個 setup/recovery 逐腳收齊。25 個舊目的同一，僅 UDP command fault 首級名目由 −0.485→−0.491 ns；新增 32 個同一 ADC reset。
+- 實寫擷取直接狀態候選通過 027，名目擷取 +1.187→+1.131 ns、WEA +1.617→+1.415 ns，未啟動整板。已啟動一位 advance 登錄與索引轉送逐拍試驗。
+- 接受事件與有效索引轉送通過 14 擷取、8 排空，名目 capture +1.187→+2.943 ns，WEA +1.587 ns、固定 99 held 起點仍移除。027 兩格相同，同拍取消零。已啟動一次整板 post-opt。
+- 索引版整板 post-opt 57→29，TNS −19.478→−17.014 ns。擷取 setup +2.782 ns、WEA +0.691 ns、剩 4 個 bank 負腳。固定 99 與原 CDC/XDC/固定資料和 reset 守門通過。增量放置與 29 腳完整比對執行中。
+- 索引版 29 項逐腳完成。隔離 57 版移除 28、無新增。相對寫址 25 版，原 25 個目的都保留、另四個 peripheral reset→bank CE。增量放置正在參考重用。
+- 索引轉送正式 placed 46／103／0，WNS／TNS −3.302／−48.445 ns；99 CE +0.162／+0.325 ns，原 held_start 直達為零。固定資料與 reset、66 BRAM、CDC／XDC 相同，八個 FFT→bank 腳最差 −0.240 ns。已啟動單次增量繞線。
+- 索引轉送 routed 33 setup、18 recovery、0 hold／pulse。278,273 網全通，WNS／TNS −3.302／−53.116 ns。相對寫址 154 版移除 117、新增 14、保持 37。ADC 同域 15 個新腳皆已分類。
+- 正式 routed 取消首級 2.976／4.369 ns，兩復鐘相位與三個格位置共 12 案，私有 RAM 1–4 字、零授權發布及零序列器包。
+- 雙 bank 各自裁決通過逐拍 XSim 與同批 027，原生只改 producer；fault→bank setup +1.636→+1.562 ns，局部未改善，停在 OOC。
+- 獨立登錄各 bank 事件並轉送有效狀態，逐拍、原生及 027／AXI 通過。名目 fault→bank +0.186 ns、目標 12→6，寫入資料及 WEA 減 0.210 ns。99 CE 固定保持，啟動整板 post-opt。
+- 登錄每個 bank 事件的候選整板 post-opt 29→25，WNS／TNS −1.095／−16.874 ns。固定 FFT→事件最差 +0.147 ns；WEA／寫入資料／serializer +0.697／+0.440／+0.617 ns。原守門、CDC／XDC 相同，以 routed 51 開始增量放置。
+- 登錄事件 post-opt 25 項全部逐欄與索引轉送版相同，移除四個 ADC peripheral reset→bank CE，新增為零。
+- 獨立 BRAM 分段的 OOC 串接深度 8→2，serializer setup／hold +0.507／+0.112→+1.730／+0.133 ns，原生 BRAM 53→58，027 兩格與合法同拍取消通過，整板 post-opt 執行中。
+- 登錄事件 placed 42／32／0，WNS／TNS −3.302／−52.821 ns。66 BRAM、99 CE、固定資料與 reset 均通過，六個 serializer setup 與兩個 hold 待 routed 釐清。已啟動一次繞線。
+- 獨立 BRAM 分段整板 post-opt 25，48 個 producer BRAM 最多 2 顆串接，serializer setup +1.617 ns，固定守門與 CDC、XDC 相同。
+- Bank 事件單版 routed 31 setup＋18 recovery、零 hold／pulse。99 CE 皆正、132 個固定 max/min 全時序化，12 個復鐘案例零發布／零包。
+- 聯合版逐拍、原生和 027 通過，OOC serializer +1.922 ns、fault→bank +1.822 ns。整板 post-opt 25、serializer +1.809 ns；三筆 CDC-12 的代表來源改列，唯讀核對實際 fan-in。
+- 三個 CDC-12 的完整映射 158／188／187 列、16／17／17 起點、六筆 max/min 及有效 XDC 全同。三個 CDC 列只是換代表起點。聯合版以 routed 49 啟動放置。
+- PFS routed 49 四個 UDP／ordinary CLR、29 個來源與 928 筆邊緣完成；七個 watchdog sticky 在映射及儲存時序皆支持置位後保持。
+- 28 條 Qfall→CLRfall recovery 單次記憶體試算，其他 900 筆及本地級間不變。整板 49 保持，最差來源為 provider；真實 DDR 解除仍 −0.059／−0.278 ns。
+- 聯合 RXR placed 35 setup／recovery、74 hold／removal、零 pulse。六個 serializer setup 已清除，最差 +0.542 ns，三個 serializer hold。固定資料守門與 XDC 相同，三筆 CDC-12 準備實體比對。
+- 三個實際 placed CLR 結構及 XDC 一致；ordinary／UDP worst recovery 各優 0.038 ns，min 同值，DAC 輸入仍沿用同一未計時弧。聯合版已啟動一次增量繞線。
+- 聯合版 routed 58 setup、18 recovery、零 hold／pulse，WNS／TNS −3.302／−53.033 ns。共 278,390 網全通，保留 routed 38 為採用參考。
+- 相對事件單版 routed 49，聯合版移除 12 setup、新增 39。原七個 BRAM→serializer 違例清除，實際讀出 +0.068／+0.074 ns。23 個 context→fence CE 最差 −0.064 ns，代表路徑含六個 CARRY8。ADC→DAC 新增六個 decoder 8，最差 −0.245 ns。
+- Routed CDC 三筆的完整扇入、原語、時脈及 XDC 相同，兩個計時 recovery 各改善 0.177 ns，removal 相同。直接取消 12 案以 3.078／4.518 ns 完成，零發布／零包。
+- PFS 四個 CLR 保留的 fall checks 共同網窗不相容。Ordinary fast.min ≥0.278、slow.max ≤0.242 ns，UDP 需 ≥0.472、≤0.358 ns。五個限制來源已完成 30 筆儲存回讀，request PRE recovery −0.174 ns。
+- 針對聯合版 23 個 CE，fence 先做兩個相等比較，再依已登錄 SOF 選值。五個逐拍案例 91 邊緣一致，包含未排空 STOP。原生只換 fence 的合成已啟動。
+- Quiet 原生只有 1／17 份 RTL 變更，58 BRAM、內嵌 XDC 相同。23 個 CE 同約束最差 setup +1.408→+2.161 ns，15→8 層，hold +0.678→+0.468 ns。原 99 CE 全正。
+- Quiet 同批 027 兩格各 97,440 B 逐位元對應原 Host，正常回收 24 包，滿載排空 28,707 週期，AXI 同拍零包。已啟動 117 子件整板 post-opt。
+- Quiet 整板 opt 已保存 DCP、全板摘要及 CDC/XDC。追加 CE 查詢在原報表腳本關閉設計後失敗，改在新目錄唯讀重開原兩份 post-opt DCP，無重跑 opt。
+- ADC→DAC 兩版各量 48 筆，24 筆雙角配對有效。MUXF8 I0／I1 扇入 27／21 相同，六個 decoder 8 的 0.633–0.728 ns 退步落在共同 dina[58] 末段佈線，時脈斜差及邏輯無變動。
+- Quiet post-opt 兩份保存 DCP 均已唯讀補驗，原 opt 未重跑。117 子 DCP 僅換 RXR，精確 23 腳 setup／hold +1.247／+0.538→+2.001／+0.329 ns；99 個 CE 全源 +0.320／+0.185→+0.578／+0.104 ns，ADC→DAC／TX／UDP／reset、CDC 2,329 列與 XDC 同一。
+- 整板 post-opt 全板 25 setup／recovery、WNS／TNS −1.095／−16.874 ns 持平。已用相同 routed 49 donor 啟動增量放置，核對目標 max/min 並保留完整繞線守門。
+- PFS UDP 對採用 PFS 子 DCP 5333c76a… 的實際 RTL 增一個 PRE-only FDPE。原生封裝 14 案兩版相同，含原 12 停鐘案例與兩個普通首因／緊急停止的先後案例。
+- PFS 四個實際 CLR 的 64 組真值與預期相等。6.400 ns 原生級間 setup／hold +6.104／+0.084 ns，真正 UDP release +5.821／+0.220 ns。117 子件整板 post-opt 只試換 PFS，Quiet 放置程序獨立。
+- PFS 012 掛載僅改一份 fence，兩格 97,440 B、24,360 實寫及八個事件逐拍相同。RX-only 的 17 舊字未出，終端復鐘後零寫入與零 grid。
+- PFS 原整板 opt 已保存，繼承的六腳 RF scope 因四個 CLR 時序已斷開而退出。用保存 raw DCP 重開，四 CLR 的結構、timed、ignored 皆零，兩個 PRE 的原 fall setup 保留，兩個 removal 及 CTRL recovery 都不變。
+- PFS 117 子件僅一個新 DCP，post-opt 230 setup／recovery 維持、TNS −53.103→−52.913 ns，四筆 critical CDC-12 移除。UDP 真解除 +5.699／+0.076 ns，本地級間 hold −0.055 ns，獨立用 routed 38 放置。
+- Quiet placed 23 個 CE 最差 +0.165／+1.009→+1.078／+0.538 ns，99 CE 最差 +0.014／+0.263 ns，守門均過。全板 36／83／0，WNS／TNS −3.302／−51.693 ns、WHS −0.234 ns。以原 routed 49 donor 開始一次受控 route。
+- 採用 routed 38 的 fast/slow SDF 已量七個 PRE／CLR 門檻均 275 ps；共同前級 gate 到 ordinary/UDP 的 slow 各 868.5–1,284.5／962.0–1,440.2 ps，限定已 sensitized 的弧。
+- PFS placed 為 34 setup／recovery、零 hold／pulse。Ordinary/UDP 本地級間 hold +0.086／+0.071 ns，兩個真 UDP removal +0.479 ns。66 腳、ADC→DAC、四筆 CDC 移除保持，兩 TX 負腳與採用版逐列相同。啟動一次 route 及同版 SDF。
+- Quiet routed 107 為 89 setup、18 recovery、零 hold／pulse，278,461 網全通。相對 76 移除 27、新增 58。23 個目標 CE 全正，原 ADC→DAC 六負腳均清除。用 2.976／4.369 ns 重播 12 案零授權、零包。
+- Quiet routed 有 68 個 FFT b4_countSC→回覆暫存器 CE，54 個新增，最差 −0.183 ns。RF draft bank 候選直接重用 UDP status 的握手空閒取樣架構。七個局部 case 有效 payload、SEND 和 sticky fault 逐拍相同。
+- RXR 回覆暫存器原生只換 1／17 檔，BRAM 及 XDC 同一。68 個 incident CE max/min 路徑消除。全源 CE setup／hold +3.414／+0.241 ns，對應 D +2.005／+0.077 ns。四控制腳 +1.824／+0.074 ns。
+- RXR 回覆暫存器掛載 027 兩格各 97,440 B 與原 Host 相同，24 個 UDP checksum，28,707 週期排空，AXI 同拍取消零 grant／封包。已啟動整板單 RXR 子 DCP post-opt。
+- PFS 獨立版繞通 276,207 網路，23 setup、14 recovery、零 hold／pulse，WNS／TNS −3.302／−48.507 ns。移除四個原有 CLR recovery、四項 critical CDC-12。真正 UDP 解除 +4.626／+0.676 ns。固定 ADC→DAC、TX 及 66 BRAM 守門通過。
+- PFS 37 負腳全對帳，移除四 recovery 與四 setup，新增七 RFDC→AGC。原兩個 PRE 尚有 −0.369／−0.296 ns 的真實 CTRL recovery。兩個 PRE 與全部 64 AGC 腳的唯讀配對已啟動。
+- PFS 兩版共 11 個同一儲存 Q，雙角 88 條到四 CLR 暫存 Q 的條件路徑上界皆改善，最少 111.9 ps。新 PRE 兩角 pin requirement 同為 275 ps，保守慢角末段驅動脈寬 406.3 ps。外部脈衝與接收邊緣不在此次量測邊界。
+- PFS 唯讀雙 DCP：64 個 AGC setup 負腳 5→10，hold 無違例。兩個原 PRE 的 RF removal +2.693／+2.654 ns，CTRL recovery／removal −0.369／+0.514、−0.296／+0.475 ns。
+- 回覆暫存器整板只換 1／117。實際 FFT→68 個 CE max/min 路徑消除，全源 CE +0.578／+0.204→+3.254／+0.101 ns。對應 D 最差 setup +0.816 ns，未放置 hold −0.062 ns 同一。四控制腳 setup +0.501→+0.635 ns。
+- 回覆暫存器 post-opt 仍 25，WNS／TNS −1.095／−16.874 ns。333,445→333,444 hold，CDC 2329 筆、有效 XDC 與固定六份守門皆同。原 Vivado 量測正常，錯誤的 Python 統計函式以保存結果補驗，無重開 DCP。已啟動與 Quiet 同 routed 49 的增量放置。
+- PFS routed 37 兩個 INIT0 FDPE 為 8 ns monitor、CE=1、D=Q。25／11 支援來源及 400 筆實際邊緣對帳。CTRL owner FDRE Q=1 時 D 必為 1，同次配置不可下降，對兩個 PRE 只具正向斷言。守門 D setup／hold +3.406／+0.441 ns。
+- 精確 CTRL Q fall→兩 PRE fall 只限縮 setup。400 筆中 398 筆 unchanged，全板 37→35，WNS −3.302 ns、TNS −48.507→−47.842 ns，hold／pulse／CDC 相同。兩個剩餘 PRE 最差 recovery +6.153／+6.261 ns。記憶體模型試算。
+- 兩個 PRE-only 候選 14 歷史簽名一致，新增 600／1,200 ps 在 monitor 緣 −100／0／+100 ps 六案皆保留，復鐘零 DAC 接受。兩個 C／CE／D 接地，三個接收首級及四對本地級間存在。原生第一次參考查詢漏辨頂層 monitor port，沿用完成的候選 DCP 補驗。
+- PRE-only 與同批 027 的兩格、24,360 筆 TX 實寫與八個交易邊緣一致。整板 117 子件載入後，原第 5 位 startup 8.000 ns max-delay 需要原啟動時脈，候選停在 opt 前，採用版維持同一 XDC。
+- RXR 已完成 Vivado place 並重開候選 DCP 量測。AGC 第一次唯讀的 I 路徑名稱多一層終點前綴，已在新目錄用實際 DSP 階層校正後啟動。
+- AGC 15 組固定起迄在兩版各 30 筆均完整，A[16]／A[1] slow.max 1,412／1,326→1,490／1,421 ps，候選滿足所有負腳所需上限 1,366／1,364 ps。競爭 A[2] +0.056 ns，Q A[6]／A[8] +0.337／+0.187 ns。首兩次錯誤保留，沿用原版保存的 30 份報表。
+- RXR 同 donor placed 36 setup／recovery 與 83 hold／removal→38 與 64，pulse 零。WNS／TNS −3.302／−51.836 ns，WHS／THS −0.210／−4.505 ns。66 BRAM 及固定資料和 2329 項 CDC 相同。
+- 68 個 CE 的 FFT 二角直達由有計時轉為零，CE +2.597／+0.295 ns，對應 D +0.295／+0.036 ns，四控制腳 +0.274／+0.100 ns。99 腳仍正，serializer hold 三個，最差改善到 −0.047 ns。啟動同 placed 檔案的一次 route。
+- RXR 完整繞線 278,466 網，零錯誤，28 setup、18 recovery、零 hold／pulse，WNS／TNS −3.302／−51.086 ns。Quiet 107 到新 46 移除 71 筆（含 68 回覆 CE）、新增 10、保留 36。
+- 本版 68 CE／D、四控制腳與 serializer 的 routed max/min 全正。固定 ADC→DAC、TX、66 BRAM、UDP／RF／reset 守門通過。99 CE 的全源 max 有 4 負腳，最差 −0.027 ns。Quiet 2329 項 CDC 與 XDC 逐項相同。
+- RXR 相對採用 38 的新增 11 個分成 FFT expected_symbol→stopping 1、grant capture／bank release 3、observed_sent→reserved_cookie 6、AGC I[15] 1。已保存同腳 expanded 時脈、邏輯及連線延遲。
+- 本版 RXR fence 與 routed 2,976／4,369 ps、復鐘首緣 199／2,200 ps 的 12 案，均零 grant／封包。
+- AGC A[1] 的第三個負載實體腳 B4→B6，完整原路由移用在修改前停止。單支路第一輪改動前取得全腳 setup −0.063 ns、hold +1.286 ns，實測上限 1.358 ns。已取消硬式 1.364 ns 等值檢查，繼續獨立副本。
+- AGC 全網路 ROUTE 指紋查詢造成主機換頁，未進改線即以 SIGTERM 結束。另開受控試驗限一腳並保存三個負載、64 個輸出與全板量測。
+- AGC A[1] PIP 不同且慢角 1421→1370 ps，最差 setup/hold −0.012／+1.256 ns。PFS 37→35，WNS −3.302 ns，TNS −48.460 ns，零 hold／pulse、276207 網全通、逐項 CDC／有效 XDC 相同。其他網路逐條路由未驗。
+- RXR cookie 的實際負路徑經 observed_sent ×12 的四個 CARRY8。新候選同拍維護四封包單位的 62 位計數。10 案等價，包括自然進位、48 位進位、上限和 fault，原生只換 1／17 源、58 BRAM primitive 與子 XDC 相同。
+- RXR 027 實際 XPM 掛載兩格各 97,440 B 與原 Host 相同，24 包、滿載排空 28,707 週期，同拍取消零 grant／零包。
+- 同階段子模組 observed_sent→cookie CE +1.964→+2.255 ns、13→8 層。全源 cookie CE +1.736→+1.724 ns，hold +0.323→+0.366 ns。新計數 D/CE +2.283／+0.074 ns，名目全件仍 33 setup、0 hold／pulse。整板只換 RXR 子 DCP 作 post-opt 比較。
+- RXR 第二個獨立候選把 cookie unsigned 排序拆為四個 16 位比較。14 案逐拍相同，涵蓋同拍 grant 碰撞。名目三個固定 grant setup 均退步 0.173 ns，代表路徑減少一層但連線估算增加 0.342 ns。此候選停在原生層級。
+- 新計數整板初次複製把比較基線路徑錯當種子路徑，在 Vivado 啟動前退出。新目錄沿用種子路徑並以比較基線比對 SHA，實際載入 117 子件，僅 RXR SHA 27a1990abb10 改變，已完成 opt_design 並保存 post-opt DCP。
+- RXR 117 子件 post-opt 對照終態，116 SHA 相同。25 setup/recovery、WNS −1.095、TNS −16.874 ns。observed_sent 至 64 個 cookie CE +1.803→+2.094 ns，全源 +0.547→+0.552 ns。62 本地 D 回授 hold 最差 −0.065 ns，總 hold 違例增加 63。
+- 計數候選六份守門、2329 CDC 與 965 有效 XDC 相同，開始同 donor 的離線增量放置，保留既有採用 routed 38。
+- 前移 cookie 比較的 19 案逐拍一致，但原生三條固定 grant setup 退步 0.183 至 0.215 ns，停止此版本的提升。實際 carry 末級 fan-in 為兩路 [127:64] nonce 及 bound_nonce 64 位。
+- 第三候選每路先做完整 payload cookie／nonce／opcode／ticket，按同一 raw grant 選擇一位 veto，原同拍狀態與 delivery 保留。24 案通過，原生三檔已核實。
+- 完整 payload 原生三腳 grant setup 各改善 0.699 ns，代表 11→6 層，最差 hold +0.434 ns，同三腳全來源最差 setup 逐腳相同。027 兩格各 97,440 B 比對原 Host 輸入相同，AXI 同拍取消零 grant／包。已啟動單換 RXR 整板 post-opt。
+- 計數候選使用與回覆暫存器相同的 routed donor。網表匹配 cells／nets 99.36%／99.72%，actual placed reuse cells／nets／pins 99.10%／98.20%／98.36%。已保存並重開 placed DCP。
+- RXR 計數 placed 的 124 筆 D/CE 雙角均正 +1.523／+0.032 ns。固定 ADC→DAC 2394/2389、TX 95/95、BRAM66、CDC/XDC 守門一致。觀察計數到 cookie +0.444→+1.002 ns。全板 38→43 setup/recovery，64→87 hold/removal。
+- 計數 placed 逐腳完成，五個新增 setup 均源於 FFT expected_symbol[2]，終於兩資料 CE、兩 bank release D、一 capture_first D。新增 62 hold（移除 39）在 RXR，與已全正的 62 計數 D 回授是不同集合。該版停在 placed。
+- 完整 payload 整板 post-opt 117 子件僅換 RXR，保有三條 grant +0.699 ns、最差 hold +0.295 ns。25 setup/recovery、WNS -1.095、TNS -16.874 ns 相同。三個報告換列的 CDC-12 之 CLR 圖 158／188／187 輸出列各相同，兩角和 XDC 一致，已啟動增量放置。
+- 私有 write data stage 照原 pending 邊緣送 BRAM，兩版 XSim 十案擷取、八案排空及 85,264 次實寫相同。子件只改 producer，64 資料 CE 由 LUT1 改為 VCC，兩版六個控制腳最差不變。64 個資料 D 的名目人工零輸入延遲 hold -0.075 ns 兩版相同。
+- 資料 staging 實際 XPM 027 兩格各 97,440 B 比對原 Host 輸入一致，AXI 同拍取消零 grant／包，已啟動只換 RXR 的整板 post-opt，從同一 FFT expected_symbol[2] 量 64 CE 及六個原真實控制。
+- 22:42 兩個既有 Vivado job 實際活躍，同一程序續跑。
+- AGC 保留 CFO 前原輸出 FF 的候選新增一拍輸入，sample、estimator input 與控制字同時延遲；局部 delayed-feedback 比對含 133,697 拍、兩個 65,536 signed sweep、37 次 gain 與 3 次 AXI。
+- AGC OOC 實際 64 sample FF、64 output FF、每 lane 12 個 DSP B fan-in 發起端，真正 via DSP 到 output D最差 +1.873/+0.425 ns。第一次查 gain 名稱及第二次 copied file append 的封存核對失敗，第三次從已閉合報告補驗，未重開 DCP。
+- AGC 用原 027 ADC 刺激重播實際 CFO/SSB feedback，目前已核對實際 XSim 編譯來源及候選綁定。
+- 112 實際只換 RXR 子 DCP、116 SHA 相同。FFT expected_symbol[2] 至 64 data CE max/min 全退出，6 控制定向 setup/hold +0.276/+0.689→+0.322/+0.689 ns，全源 +0.128/-0.014→+0.174/-0.014 ns。
+- 112 post-opt 整板 25 setup/recovery −1.095/−16.874 ns，333,507 hold 及 pulse 相同。六守門、2329 CDC 有效 XDC 相同，啟動同 donor placed 並保留計數基準。
+- 111 同 donor 回讀放置為 40 setup/recovery、105 hold/removal、0 pulse，相對 107 的 38/64/0。三個 grant 定向 setup 均改善且 hold 為正。FFT 到擷取 D −0.029 ns，回覆 D 新三個負 hold，候選停在放置。固定 ADC→DAC、TX、66 BRAM、UDP／reset 通過；有效 XDC 相同，CDC 有三個同 CLR 改列來源。已啟動唯讀 111 逐腳對帳，沿用 107 已封存清單。
+- 111 逐腳 max 37 個保留、移除 1、增加 3，新增皆 FFT expected_symbol[2]，兩資料 CE、一 bank 1 首字擷取 D。Min 27 個保留、移除 37、增加 78，其中 ADC 同域 77／36；UDP 同域各 1。112 的增量放置已寫出 DCP 並啟動回讀，原 66 個 BRAM 實體腳完整保留。
+- 112 放置及精確交集完成。108→112 為 setup/recovery 43→41、hold/removal 87→89、pulse 0；持續相同的三個 FFT 控制腳最差 −0.051 ns。移除原 FFT→資料 CE[18/19]，新增 setup 零，新增 34／移除 32 hold。守門維持。
+- 採用版 SID1 四個 FDCE 的實際扇入已回查。兩個 UDP 來源都可解除 ADC CLR；PFS 的 recovery/ removal −1.969/+0.076 ns，peripheral −1.922/+0.030 ns。兩源均無固定分析共同窗口。本地 24 CLR 回讀為正。
+- SID1 經 UDP source hold 及 ADC 本地 guard，同一候選在校正 Unisim 100 ps 取樣後通過 114 resets、各 91 放行。精確採用來源的 587 腳和 XDC 相同，16 封包的 12,292 行資料、TLAST、信用逐列相同。原生 remote PRE 仍為 −0.547/+0.183 ns 並列 CDC-10；新整板 post-opt 進行中。
+- AGC 027 活動中 ADC_SSB 前 1,024 行時間與旗標相同、I/Q 字均不同。候選抽取與 Host 驗收程式會以同批實際收完的 MAC raw 及既有 PHY/PTRS 做 decode；抽取邏輯已對封存原 027 的兩格驗證。
+- 113 實編 17 檔中只改四份，相對 107 同時納入已量測有效的 108 計數、111 完整 payload 與 112 私有資料。24 payload、10 計數、10 擷取及 8 排空案例、85,264 次實寫與封存逐拍一致。原 XSim 成功，Python 路徑錯誤用保存日誌補驗。
+- 113 原生只換 1／117 個整板子件，BRAM 58 primitives，內含 XDC 保持。同批 027 各格 97,440 B，原 Host 輸入 SHA 相同，沿用 CRC／JPEG。AXI 同拍取消為零 grant、零封包、零排空目標。
+- 112 回讀所有 64 私有資料 FF 的 D／CE。CE 全接 VCC，指定 FFT 定向 max/min 無路徑，實際 I/Q 來源 D 最差 +2.221／+0.137 ns。擷取首字與兩個 bank 解除仍有 setup 負裕量。
+- SID1 單件整板保存報表補驗完成。Setup／recovery 230→232，新增遠端 PRE 回復／移除仍為 −0.742／−0.625 ns，critical CDC 維持 26。分支停在 post-opt。
+- AGC 同刺激的原模擬已保存前端封閉軌跡。六筆 PSS 逐位元相同，兩筆 slot_detected 和有效 slot_finished 在原邊緣，首筆有效時間相同但 I/Q 不同。原模擬仍在收尾取得實際 MAC raw。
+- 113 post-opt 只換 1／117 子件，25 setup／recovery，WNS／TNS −1.095／−16.874 ns 持平。三條 grant 定向 setup 各改善 0.685 ns。39 個 ASYNC_REG 實際 cell 命中集合相同，時脈與例外無差。三筆 CDC-12 差異等同 111，113 仍保留 routed 逐項核對。
+- 113 附加 Tcl 漏載 helper，已用保存 post-opt DCP 完成補驗，沒有重做 opt。以 107 routed49 donor 啟動增量放置。
+- AGC 原 XSim 由正常 Tcl 狀態與關檔日誌補驗。未重跑；1,514 個輸入 pin 不變。兩個候選 MAC raw 各 97,440 B，所有 29 FCS、兩格 FIFO 次序與 STOP 排空通過，MATLAB 從候選 raw 解碼取得 6／6 CB、2／2 TB CRC 與兩張 JPEG。 AGC 的精確 board-link 子件實編相同 RTL，369 介面腳與原封存內含 XDC 相同。
+- 112 placed 按實際 RAMB 腳回查 1,200 data（含 120 parity），最差 +1.496／+0.027 ns；504 write address 有三個負 hold，最差 −0.044 ns；156 活躍 WEA 中 132 個可計時，最差 +1.700／+0.173 ns，其餘皆 WEA[2]。
+- 原 113 XSim 局部測台未接入 PROBE_FLIGHT_PS。以同版實際 RTL 加入受控首級延遲，實測 107 的 2,976／4,369 ps，兩個復鐘相位共 12 案，全部零 grant、零包，五次完整寫入後仍拒絕發布。
+- 113 正式 placed 22 setup／18 recovery／91 hold／0 removal／0 pulse，相對 107 新增兩個同 ADC 的 FFT→fence setup，71 個 local hold 新增、44 個移除。WNS/TNS −3.302／−51.775 ns，WHS/THS −0.189／−6.022 ns。守門通過，已啟動同 donor 單次完整繞線。
+- 113 完整繞線 278,341／278,341，路由錯誤零。107→113 28→25 setup，18 recovery，零 hold/removal/pulse；WNS −3.302 ns，TNS −51.086→−51.468 ns。移除 10、新增 7、保留 36。
+- 113 原 START grant 的三腳、observed_sent 的六個 cookie CE 負腳均退出。新增六個 RFDC→AGC，以及一個 FFT→bank 1 首字 −0.002 ns。整板四條 RXR 握手與所有 ADC→DAC、固定 TX 皆通過。
+- 113 用本版 4,369／2,976 ps 及本地 381／150 ps 做兩段復鐘回歸，12 案皆零 grant／封包、五個寫完整格仍不發布。已啟動兩版三個 CDC-12 CLR 窄範圍補查及 AGC 獨立整板比較。
+- 107 和 113 三個 CDC-12 CLR 的 158／188／187 列圖與完整起點相同。原約束不變；ordinary/UDP 真實 recovery 皆退 0.069 ns，為 −0.428／−0.647 ns。保持全部原檢查。
+- AGC 同批 027 通過後，同一精確子件整板只替換 1／117。全部輸入與輸出 FF 保留，64 RFDC setup／min 最差 +3.051／+0.002 ns，DSP→輸出 +1.712／+0.268 ns。6,936 CFO setup、6,936 min 逐列相同，原 64 個未放置 min 保留。
+- AGC 整板 post-opt 230 setup/recovery 不變，WNS/TNS −1.095／−53.103 ns，pulse 0。ADC→DAC／UDP／RF／reset 固定表與 CDC 同。ASYNC_REG 的 39 cell 命中等價，時脈和例外無差。
+- AGC 新 placed 採原 AGC 012 同功能 routed donor 3a347785 作雙對照，兩邊皆只套同樣 66 BRAM 分流及相同 Vivado 增量流程，依序執行。Manager 四組同步器的實測 Q-to-D 導線延遲進受控回歸。
+- 113 manager 四組同步器的 routed Q→D 同時延遲回歸通過，256 案皆零舊格且新格三字、一次完成。64 案超過原測台 80 拍，最慢 85。獨立單腳記憶體 STA 診斷進行中。
+- 同 donor AGC 放置保存兩份 DCP。WNS 同為 −3.302 ns，TNS −52.435→−52.129 ns。25 setup／18 recovery／0 hold 成為 19／18／1。37 個保留項逐列相同，移除 6 個 RFDC setup，CFO 與守門相同。
+- AGC 新增 1 個 estimator 同域 hold −0.002 ns，同一對腳 setup +3.645 ns。使用和原 AGC 同一個 RuntimeOptimized donor，66 個 BRAM 分流與有效 XDC 相同。
+- 新 AGC 閉環兩格給 113 實際 17 份 RXR RTL 重播，兩格資料逐 byte 相同、24 封包和滿載排空均通過。已啟動 113 整板 link 只換 AGC 的聯合 post-opt。
+- 113 manager ready 首級的單腳 4.069 ns 診斷讓 max −3.302→+3.857 ns，本地級間及其他 42 個負端點完全保持。原 DCP、正式 XDC 都未改。該飛行時間的 256 案仍只送新格，最慢第 86 個週期。
+- Ready 及 ACK 首級同時注入 4.069 ns，沿用其餘六段實測延遲，全數 256 個復鐘案例只交付新格，最慢第 88 個送入週期。ACK 的正式 STA 與例外仍分開資格化。
+- 113＋AGC post-opt 只替換 117 子件中的 AGC，固定 RXR／ADC→DAC／TX／UDP／reset 與 CDC／有效 XDC 相同。原工具最佳化保存成功後 Tcl 追加查詢因 work 未定義退出，唯讀補驗保存的 DCP SHA b63913c6，無重跑合成或 opt。
+- 113＋AGC 和原 113 post-opt 均 25 個 setup／recovery，WNS／TNS −1.095／−16.874 ns。新 RFDC 最差 +3.051／+0.002 ns，預放置 64 個 CFO min 保留。已開始沿用原 113 4e4316e3 donor 的比較放置。
+- 113＋AGC 同 donor 放置由 22／18／91 變為 20 setup／18 recovery／92 hold，限制源 WNS 仍 −3.302 ns。兩份重開 DCP 且原 XDC、CDC、BRAM66 相同。原五個 RFDC 負腳退出，CFO 6,936 組全正。
+- 四個新負 setup 都起於 FFT expected_symbol[2]。兩個 bank release 邏輯層相同，估算連線多 0.132／0.146 ns、skew 退 0.009 ns。同一 RAMB 三個地址短 hold 是路由量測目標，固定 RXR 通道、TX 和 ADC→DAC 守門保持正裕量。
+- Ready／ACK 兩個 4.069 ns STA 試算保留其餘 41 個負端點與本地級間、reset。WNS／TNS −2.650／−44.880 ns，下一限制 SID1 packet fault。診斷未套正式 XDC。
+- 原 ADC 刺激的聯合 027 已用 17 份實編 113 RXR 來源重建同根的 mixed-language work library。保留早期不可變索引、thread switch、跨目錄還原與 VHDL wrapper 的失敗收據，最終 elaboration 正常並進入 XSim。
+- 113＋AGC 正式 routed 278,412 網全通，19 setup／18 recovery、零 hold／removal／pulse。WNS −3.302、TNS −51.435 ns，原 113 設定與 XDC 相同，實際 cells／nets 重用 98.98%／97.70%。
+- 相對原 113 移除十個 RFDC setup 和一個 bank 1 首字，新增五個 expected_symbol[1]→RXR setup，共用七段 直到 other_association_error。最差故障 latch 14 LUT、連線 2.982 ns、slack −0.186 ns。
+- 估測器點對點 setup／hold +3.405／+0.153 ns，6,936 個 CFO 雙角全正。三個 placed RAMB 地址 hold 修復，WEA、地址與資料的全部實際雙角皆正。固定 ADC→DAC 最差 +0.006／+0.104 ns。
+- 取消 stage0→stage1 由 381／150 ps 變為 1098／505 ps。新兩段延遲各 12 案皆實測，五案寫完後拒絕，零授權、零封包。
+- 113 實載 SID1 單獨 reset 的三種跨域導線延遲與四種復鐘相位共 48 案通過，零新描述器、零舊 payload 與完成。4.069 ns 精確首級試算只改該路徑及同腳跨域 min。與 ready／ACK 合計三條試算後 WNS／TNS −2.362／−42.229 ns，其餘 40 個負端點不變。
+- FFT 閒置 SOF 以實際 113＋AGC 的八份 FFT 來源建立。局部逐拍比對 165,496 次，實際 RXR 掛載 73,080 次 BRAM 寫入的週期、地址、資料、bank 一致，同拍 reset 無寫入及發布。
+- 117 子件只改 FFT 的 post-opt，五腳 I5 max/min 皆退出，expected_symbol 定向 setup 各增 0.140 ns，全來源各退 0.069 ns 且改由 ADC OFDM counter 限制。固定守門與 CDC 保持，XDC 的 ASYNC_REG 仍為同一 39 個物件。候選停在 post-opt。
+- 聯合 027 原 ADC 刺激程序的 MAC 首格 12 包與全部 15 個完整 frame FCS 通過。97,440 B SHA 與獨立已解碼的新 AGC 首格相同。
+- PFS 獨立候選與 113＋AGC 的舊 PFS SHA 相同，已啟動僅替換 PFS 的整板 post-opt，保留原 RXR、AGC、FFT 子件。
+- 113＋AGC 同版聯合 027 正常退出，8／8 步完成。463,094 ADC 週期與先前完整 AGC 一致，兩格各 97,440 B 逐位元配對，24 RXR 封包、29 FCS，STOP 最末 egress 後凍結 24／24／24，沿用先前 Host CRC／JPEG。
+- 只替換 PFS 的合併 post-opt 117 子件已核對，四個舊 CLR 的 RF owner 路徑確實消失。26→22 critical，另有同一 DAC CLR CDC-12 代表 sticky bit 3→4 待查實際扇入。時序例外從六腳收窄至原兩個 PRE，真實兩角保留。
+- PFS 同一 DAC CLR 代表 bit 3→4 都在兩版扇入。24 個 STA 起點不變，映射 LUT 14→15，26 輸入的 67,108,864 個布林狀態逐位元相同。實際組合延遲和局部 release、脈寬留待同 donor 放置。
+- PFS 單換已啟動同 donor 配對放置與保存 DCP 回讀。在同一份既有 027 fixture 只換成 PFS 實編的七份來源與 wrapper 綁定，XSim 已完成 elaboration 並通過第 329 拍的 reset 資格，兩個程序均可恢復追蹤。
+- PFS 同 donor placed 正式回讀，20／18／92→98／14／75 setup／recovery／hold，removal、pulse 皆為零。四個原 CLR 退出，78 個新增均為 ADC FFT expected_symbol[2]→RXR fence，cookie[10] CE +0.096→−0.188 ns。兩個本地級間 hold +0.086／+0.071 ns，固定 ADC→DAC、TX、AGC、CFO 維持全過。
+- PFS 001 停在 placed，原 post-opt 與 XDC 只改直接 113＋AGC routed donor 啟動 002。實編新 PFS 的聯合 027 已取得原時刻的 PREPARE／START，13,599,604 bytes 完整 ADC 前綴與原完全一致。
+- PFS 直接 donor 002 placed 19 setup／14 recovery、零 hold／removal／pulse，001 新 78 個 FFT→reservation setup 全退。4,783 ADC→DAC 表與直接 routed donor 逐位元同。新 PFS 同版 027 第一格 MAC 12 包、97,440 B 對上原 Host。
+- 獨立 RXR 私有 reservation 槽通過 29 個逐拍 fence 案與原擷取／排空，名目 source_fault→128 個舊 CE max/min 全退。實編 AXI／FIFO／serializer 掛兩格通過，同拍取消零。已啟動唯一整板 post-opt 比較實際 FFT、OFDM、reset。
+- 實編 PFS 027 取得正式補驗，463,094 ADC 拍、29 Ethernet FCS、24 RXR 包，兩格各 97,440 B 與舊 Host 完全相同，STOP 24／24／24 且 PFS 健康。原 Python 彙整卡在共用 reset RTL 路徑，以相同 SHA 與已關檔證據補驗。
+- PFS 直接 donor 002 通過物理與 027，已啟動原 RXR 網表的單次 route。獨立 RXR slot post-opt 117 子件只換 RXR；三組實際來源到 reservation CE 各 128／128 路徑全退，新槽 256 個 CE 全源 +2.864／+0.104 ns，提交 D +0.370／−0.022 ns。
+- 113＋AGC＋PFS RuntimeOptimized 首次 route 於 Phase 5 hold detour reuse 發生 signal 11，無 routed DCP；從完整保存的同一 BRAM-matched DCP、同 donor 以 TimingClosure 做一個受控恢復。
+- 113＋AGC＋PFS TimingClosure 整板完成，278,412 網全通，WNS／TNS −2.957／−47.214 ns。Critical CDC 26→22，取消兩段資料延遲不變，IP skew 1.475 ns 低於 19.200 ns 預算。啟動窄範圍兩 PRE 診斷。
+- 新 routed 的 PFS PRE 400 條邊緣已逐列對帳，唯讀 XDC 僅屏蔽兩個不可達 CTRL Q 下降 recovery，398 列和 CDC 均保持。試算 14 setup／12 recovery，正式仍 14／14。
+- 最新 manager ready／ACK 只讀試算兩個 max +3.857／+3.866 ns，本地級間保持。以直接保存報表修正原 Python 誤比較 hold 端點總數，不重跑 Vivado；啟動同一繞線副本的四條 XDC 合併回讀。
+- 四條約束的同版 routed 候選重開驗證完成。XDC 統一 JSON 型別後查得只增加四條，無路徑切段。WNS／TNS −2.650／−40.668 ns，原 24 個負端點、66 BRAM 分流、固定資料與 22 critical CDC 保持。
+- SID1 現版唯讀 +3.815 ns，局部 +6.167／+0.025 ns。PFS 實執四種短事件乘三 flight 乘四相位，48 案復鐘 96 拍零新接受、完成、payload。啟動單腳同 route 持久化。
+- SID1 單腳約束候選重開，全板 11 setup／12 recovery、WNS／TNS −2.239／−38.018 ns。新 PFS 100 MHz 48 案回歸證據對上同 DCP 和實編來源。獨立 TX 現版取消 15 案無寫入，兩案有 ARM pulse，健康控制 12,180 字。
+- 現版 TX 十案名目 fault flight 零寫入。再增加一及兩個 RF 週期的八案中，慢 DAC stop 三案第 5 緣實寫 1／2／1 字，無 commit／receipt／release／輸出。兩段 active-low CLR 在 native 與 SDF 仍只見原模型 rf 弧，實體停止上界尚待補證。
+- 346d8349… 兩個 TX bank 實體各 22 RAMB。44 個 ENARDEN 由 DAC reset Q 強制為低，Q 到腳 0.422–0.869／2.548–3.533 ns。新增寫入專用 veto 八個晚到案零寫入，健康 12,180 字。原生子件 62bf7aae… 只換 mount，保持 44 RAMB、介面及 XDC，正極性 PRE 直連原 CTRL sticky fault。
+- 接 DAC C 的 veto post-opt 2fccd215… 證明 44／44 ENARDEN 被獨立關閉，原 965 有效 XDC 相同，新增 PRE −0.627／−0.679 ns 及 critical CDC-7。只將 C 接 GND 的候選 c753455f… 原生保留正極性 PRE、44 RAMB 與 520 門檻，十二個正反控制逐案與時刻相符，下一版板級重連已從封存基準啟動。
+- C 接地 TX 完整 post-opt 0e2ddb6a… 只換 TX，44／44 ENARDEN 阻寫，PRE max/min 各 0 timed/0 ignored，critical CDC 回到 22、965 有效 XDC 相同。全板同為 25 setup／recovery，WNS −1.095、TNS −16.684→−16.690 ns。阻寫充分條件穩定在 89 連線與 45 cell 弧。沿用 f3548686… donor、原 66 分流及 TimingClosure 啟動實際放置流程。
+- C 接地 TX 同 donor 兩份 placed DCP 終收，WNS −3.302，TNS −48.557→−48.678，setup 19→22/recovery 14，hold 0→11，新增均同域。66 BRAM 分流、965 有效 XDC 保留，critical CDC 22。44 個 ENARDEN 保持阻寫，全來源 +0.009／+0.270 ns。啟動唯一 TimingClosure 實繞並量正極性 PRE、實際時鐘與 44 寫入孔徑。
+- C 接地 TX veto 的同 donor routed 為 f6c9874d…，WNS／TNS −2.957／−75.538 ns；211 setup、14 recovery、零 hold／removal／pulse，278,428 網全通。
+- 原 28 個負端點保留 27、移除 FFT→RXR producer fault 一個。新增 ADC BRAM 135 與 TX 63。放置增加的 11 個 hold 全部退出負端點。
+- C 接地 TX 027 補驗已使用原生 12 份 RTL 與 wrapper、保存的 ADC 原時刻及原 AGC／RXR／PFS。已 elaboration 並見真實 FDPE_default。原彙整字串不同，若純判名出錯沿用完成資料做 Python 補驗。
+- 同起點八對 ADC→BRAM max 的邏輯與時脈偏斜相同，三負載共用 valid 分段 0.047→0.322 ns。兩路時脈為同一 MMCM 生成同相 4.069 ns。三個 site、BEL 與實體腳相同，PIP 21→28，19 個共有。
+- 單網路復原得到 e98b79bb…，135 個 setup 消除，90 個保留端點逐列一致。全板 278,428 網路全通、六項實體 DRC 零違例。新增一條 FIXED_ROUTE，時序 XDC 與逐項 CDC 無差。原彙整缺 FAILURES.rpt，以保存的完整 TSV 補驗。
+- C 接地 TX 的兩角 CTRL Q 到 44 個阻寫端最慢 1.876／2.8732 ns。原 hold report 未列 uncertainty，保留實測 +0.544 ns 並用 setup allowance 0.046 ns 補驗。200／2,034 ps 復鐘最小裕量 +5.9585 ns，資格限於兩已測相位。
+- 本次最大剩餘 TX 群，是 rf_dac_clock_valid_reg 經 14,013 負載 OFDM reset 至 19 個同步 R、14 個同步 S。最差連線 delay 4.164 ns、cell 0.079 ns。其餘新增 TX 群分別為 profile fault、實寫裁決與 boundary D。
+- 新 C 接地 TX 同源 027 的五份 ADC／PSS／SSB／FFT／RXR trace 全等，兩 raw 89ffb17e…、44586b7f… 對上原 Host；TCC END／退休通過，29 FCS、STOP 24／24／24。僅 fdpe module 名字彙整補驗，原 XSim 一次。
+- 33 筆 OFDM reset 由同 site／BEL INIT0 FDCE 出發，C／CE／D／CLR 與 ASYNC_REG 屬性相同。setup +1.197→−0.455 ns，hold +1.022→+1.882 ns。連線增加 1.361／1.653／1.784 ns，無邏輯與 skew 差。
+- OFDM forced replication 第一次在 Vivado 的 14,013 collection 顯示截斷退出，工具尚未執行實體最佳化。修正為逐物件名稱表後只從同 placed 另開 002，保留 001 終態。
+- OFDM placed 002 從 1 個 14,013 負載來源分成 46 個 FDCE 驅動，最多 495 個負載；33 腳 setup／hold +1.197／+1.022→+3.016／+0.267 ns。44 個複本 D 同由 wrote_bank_reg[1] 限制，最差 −1.535 ns。CLR 最差 recovery／removal +2.140／+0.110 ns。
+- OFDM 試驗同階段全板 setup／recovery 36→80，TNS −48.678→−93.105 ns，hold 保留 11。ADC、66 BRAM、XDC、CDC 逐項守門通過。保存 placed 8f077cf2…並停用作下次路由候選。
+- 同一實寫邊緣整合 receipt 取樣，保留 RAM WEA、地址、合法 LAST、KEEP、commit 時點。9 個同拍交易、4 類首故障、376 拍逐拍全等，原 12 案停止和排空證據保持。
+- 帳務預解碼與 receipt 合併版的原生 receipt→boundary 定向 +0.982→+1.019 ns，全來源 +0.769→+0.114 ns。僅收據版相同定向 +1.237 ns、全來源 +0.779 ns，原生輸入 receipt D +1.729/+0.231 ns，選僅收據版做整板 post-opt。
+- 只改 receipt 的整板 post-opt 時序群 25 setup／recovery，WNS／TNS −1.095／−16.690 ns 皆同，尚未放置的 hold／removal 333,567→333,556。固定 TX max 90 改善、3 退步、2 同，最差 +0.648→+0.661 ns。
+- post-opt reset D 與 sticky 定向 +0.821→+1.076 ns，故障序號 +1.044→+1.299 ns；全來源 max 各 +0.013 ns，min 原值。44 個 ENARDEN 阻寫保持，時序 XDC 無差；同一 DAC CLR 的 CDC-12 代表換為 watchdog/armed。
+- 同 donor placed 與同批 027 都已啟動，027 僅新編整板實載的 tx_continuous_grid_buffer.sv。採用與回退仍為 012 routed38。
+- 只改收據的同 donor placed 19521b2f… 移除 3 setup／8 hold，無新增違例。reset D 定向 +0.089→+0.423 ns，全來源 +0.089→+0.105 ns；故障序號 D −0.086→+0.126 ns。66 BRAM、固定 ADC→DAC 及有效 XDC 相同。
+- 收據版 placed 唯讀實際核對 ADC valid 一驅動三接收，LOC／BEL／實體腳與 21 PIP 完全相同。該網已繞通但未標 FIXED_ROUTE。
+- 收據版確切來源 027 八步通過。兩格 raw、五個 front-end／RXR trace、24,360 grid／30,944 OFDM／247,552 DAC words 皆與保存基準一致。已啟動唯一同 donor route。
+- 收據版 a42ab780… 全部 278,411 網路接通。13 setup／14 recovery／零 hold、removal、pulse。相對同約束 e98b79bb… 移除 63 setup、零新增。1,006 條有效 XDC、66 BRAM、ADC valid 21 PIP 一致。
+- 退出的 33 個 OFDM R/S 腳全來源 setup／hold +0.301／+1.516 ns。RXR 兩段取消 max/min 未變，12 個復鐘測試重用。新 SDF 補驗兩相位的 44 腳，最小裕量 +5.9691 ns。
+- 同一 raw a42ab780… 的 8b664c77… 另存五條經審查的首級／PFS 邊緣約束。ADC 21 PIP 和固定屬性在 DCP 重開後存在，僅 XDC 文字匯出漏列固定路由。10 setup／12 recovery，其餘 22 個負腳逐列相同。
+- manager 單鏈 edd5c550… 移除原生雙鏈的兩筆 CDC-11，原 12 案保持。實測 post-opt d74ab1e7… 只換 1／117，critical 22→20，五 CLR +3.445／+0.035 ns，兩 PRE 保留雙角。既有 027 使用舊 manager wrapper，新增真實接線待測。
+- TX SDF 在相同捕獲模型下把最早可保障的寫入截止縮為復鐘第 4 緣，最少 +1.7001 ns。第 3 緣仍差 2.3689 ns，尚未證明實際可達性。
+- 單鏈 manager 以同批 027 raw 在 S01 重播，跨實際板級 register slice、switch、legacy observe 與 SID1 aggregate，24 個 raw datagram 重組兩格逐 byte 相同，另驗兩個 tagged 與一個 legacy、錯 slot ACK、拒絕 stale 與上游停鐘持續 offer。
+- TX 52 個無額外 reset 延遲的相位／狀態樣本中 23 個在第一或第二 RF 緣實寫。兩個接近完成的前綴中，四個原設計終態有三個在取消後 commit／receipt。直接使用較早的 command_fault 仍有一個末字 commit。
+- 實際 TCR frontend 的合法 ARM／CANCEL 在四個短無外加 reset 延遲案例中重現三次末字 commit／receipt，無 grid 輸出。延遲 12 ns 復鐘的兩案無寫入。另兩案使用 20 ns 人工額外 reset delay，各有四／三個 grid words。
+- TX 發布裁決離線模型覆蓋 746 狀態與 2,048 轉移，未授權完整格可保留在私有 bank。CTRL 取消前已發出的 grant 有 36 個可在 RF 收到停送前安裝的情形，需保留本地有界停送並驗證連續輸出。
+- 獨立 CTRL 裁決 XSim 有 14 筆請求／回覆，覆蓋 nonce／epoch 高位、錯 bank／重複 sequence、背壓、同拍取消與短暖重置。尚未與 RF bank 或 CDC 通道合併。
+- 雙 PRE manager 的 placed DCP 7ec017d5… 已保存，兩個同 slice 的 PRE removal 各為 −2.922 ns。同時保留 recovery +1.356 ns 和真正本地解除檢查。
+- 單 PRE manager 48 狀態、960 次轉移，8 次遠端下降都在 CE 低。12 個停鐘重啟案例及同批兩格 S01→板級 switch／aggregate→UDP 通過。原生 7a314654… 的本地五個 CLR +3.606／+0.174 ns，遠端 PRE −0.463／+0.145 ns，待板級資格化。
+- 雙 PRE 放置及 DCP 保存成功。原配對 Tcl 去除 PYTHONPATH 後未能匯入 Python 模組，改為重用原基準報表並只開一次候選 DCP，沒有重做 synthesis 或 placement。
+- 雙 PRE 的完整 placed 比較終收。Setup／recovery 19／14→17／9，hold／removal 3／0→10／2，pulse 皆零。原五個遠端 CLR recovery 退出，兩個 PRE removal 各 −2.922 ns。固定資料與有效 XDC 保留，正式採用不變。
+- 單 PRE manager 同版 post-opt e854da5c… 25→20 setup／recovery，critical CDC 22→20。保留兩個 CE 來源、遠端 PRE、兩級同步、UDP D/R 撤回路徑及本地五個 CLR。
+- 實寫後發布變更保留八個實際 AXI 取消的既有 BRAM 行為，五次完成私有格、無 commit 或輸出。三格滿尺寸健康有 36,540 個 grid words、46,416 CP、371,328 DAC 握手與滿載退休同拍首字。
+- 原生 TX e41bd7f1… 保留 44 BRAM、接腳／XDC 與 FDPE 阻寫。193／194-bit XPM 捕獲腳已精確配對，原始窗口 19.200／12.207 ns，須扣板級到達和不確定度。
+- 真實 XPM 的五個排序案例涵蓋雙 bank 依序裁決、CTRL 接收同拍取消、短暖重置、已有 grant 的 RF 本地否決和過期 epoch。
+- 單 PRE manager 同 donor placed 18 setup／9 recovery／16 hold／1 removal／0 pulse。WNS／TNS −3.345／−36.379 ns。原 66 BRAM 與有效 XDC 相同，五個本地 CLR +3.086／+0.026 ns，遠端 PRE +1.317／−2.882 ns。CDC critical 22→20。
+- 新六個 manager 與十個 TX 本地 hold 已分群。兩條到同一 CE 的定向 −0.067／−0.026 ns 顯示一拍解除有漏取樣風險。停止單 PRE 一拍版繞線。
+- 保留式 CE 覆蓋 66 個狀態、2,640 次轉移、128 次漏取樣壓力與 12 個復鐘案例。原生 cf66223b… 回讀確認 CE 直接由 RF FF 驅動、PRE 保留、本地 CE +3.748／+0.097 ns。新版本原生掛載兩格執行中。
+- 保留式 CE 使用 cf66223b… 的原生網表掛載實際 manager／板級 AXI switch，兩格各 97,440 B 與原 027 SHA 相同。只換 manager 的同版 117 子件 post-opt 執行中。
+- 保留式 CE 同版 post-opt d91c4db4…，WNS／TNS −1.095／−13.088 ns、20 setup＋recovery。只換 manager，固定資料路徑、有效 XDC、44 個阻寫端點保持。四個定向本地解除 min −0.053／−0.051／−0.054／−0.042 ns。沿用相同 donor 與 66 BRAM 分流啟動單一 placed。
+- 同步清空模型與 12 案相同，原生沒有新遠端 PRE/CLR，但非同步 clamp 進入寫入端點，新增 30 critical CDC。停在子件。
+- RF PRE mask 的 56 狀態、4,480 轉移中 16 個 UDP 下降在遮蔽內，64 個真 PRE 下降均由 RF，96 個遮蔽期間再斷言仍隔離。原 12 案逐案相同。
+- RF PRE mask 原生 3568cdfe… 的兩來源 LUT2 4h2及原生 CDC 報表已核對，實際 mask→PRE recovery/removal +3.510/+0.218 ns。原兩格 SID1／UDP raw 同 SHA，板級不得先套例外。
+- 保留式 CE placed f723d105… 同 donor 18 setup、9 recovery、8 hold、1 removal、0 pulse。CE 本地 hold +0.167 ns，遠端 PRE removal −2.896 ns。僅作實體分群參考。已啟動本地 PRE 單換 post-opt。
+- TX 原 027 同源整合終收。兩格各 97,440 B 和原 Host 解碼 raw 相同，6 個 CB 與 2 個 TB CRC、JPEG 1／11 以原收據綁定。24,360 個 grid、30,944 OFDM、247,552 DAC 字相同，OFDM／DAC 延遲 17 拍，DAC 逐拍無間隔。
+- 本地 PRE 的同版 post-opt b6d403c6… 只換 manager，20 setup＋recovery、WNS／TNS −1.095／−13.163 ns。真正 local PRE +3.349／+0.079 ns，遠端 PRE −0.733／−0.624 ns 仍計時。有效 XDC、固定組與 44 TX veto 保留。
+- TX 預檢用同一原生 DCP 核對 387 資料 max、387 ignored-min 飛行、8 握手首級、16 級間報告。已啟動 TX 單子件整板比較，原 XDC 不增例外。本地 PRE 同 donor 放置排隊。
+- TX board post-opt 9a7cf619… 有 34 setup、13 recovery，其中 21 個共同 wait reset R 同為 −0.149 ns。兩向 XPM 板級 max 4.069 ns，387 位最大資料估值 0.262 ns；2,322 個 CE max/min 非負，記憶體 skew 兩向 0.409 ns。
+- wait watchdog 改用同拍 rf_reply 重置，1152 個代表轉移和原 9 案一致。原生 ef8d3cf6… 的 all→R 最差 setup +0.037→+1.692 ns。21 位邏輯與 3 個映射複本已用已保存 DCP 回讀。整板同版計畫備妥。
+- 本地 PRE post-opt 的條件式遮蔽窗扣完整飛行後 15.713／20.909 ns，七個 pre-place min 尚負。唯一同 donor placed 已啟動，保留 XDC。
+- TX watchdog／實寫後發布完成 280,078／280,078 條路由，零錯誤；43356995… 已寫出。117 子 DCP 只換 TX owner，66 腳 BRAM 分流與 ADC valid 21 PIP 保持。
+- 同 donor 結果 13／14 setup／recovery→1,002／14，兩版 hold、removal、pulse 均零。DAC、ADC、UDP 同域 setup 分別有 868、6、115 個負端點，固定 4,783 個 ADC→DAC 全正。有效 XDC 只增原廠 XPM 8 條，CDC 只增 4 個資訊級首級。
+- TX 的 989 個新增 setup 全屬同域。實際指令 TimingClosure/Explore 0 ns，匹配率 98.87%/99.68%，實繞重用 cells/nets/pins 98.41%/97.75%/91.88%。
+- Profile bit 7 F_READBACK 與 sealed 在同配置生命期互斥。保持診斷的一行候選通過六案 1,085 組比較；已備妥原生同配方單來源對照。
+- RXR 同子件 5b1340e7… 取消兩段起訖及兩角資料逐列相同，重用 12 案。已完成 TX 36 案兩角重播，全部零新寫入，人工 20 ns 延後 reset 仍有九案少量 grid 輸出。
+- 保存 DCP 補驗的 137 個 placed hold 全部有 min 路徑且轉正，最差 +0.001 ns。AXM 原 24 個序號腳仍 −0.112 ns，RF 同腳由 profile bit 7 接手限制。
+- Profile 14 份實編只改一檔，映射到 680 個板內對應腳，bit 7 定向 639→14，兩角最差 +2.984/+0.297 ns；全來源 setup +0.522→+0.692 ns、hold +0.077 ns 保持。
+- AXM 115 個同域 setup 分成 56 序號、57 context 及兩個單控制。私有 context 模型 28 個配對狀態、2,016 次轉移，所有有效資格與資料保持，差異均為無效期。
+- Profile 原生 23b67cac… 的實際 14 份 RTL 已掛入 027。已完成真實編譯及 elaboration，原 XSim 進入 shared AXM、TX setup 和 ADC reset qualifier；兩格尚待終態。
+- 原 profile 027 正常進到 RX START ACK；同一運行檔完整 BRAM trace 前 22,630 筆逐位相同，兩格與 DAC 尚待正式收據。
+- AXM XPM 原版／僅 context／context 加序號三版八案逐拍相同。正式聯合原生 2dfcf0f7…；57 個原 context CE 全來源 +2.401/+0.238→+3.375/+0.249 ns，原 56 個序號 CE 由新結構替代。
+- DAC clock-valid 的 181 腳有 142 個下降與 39 個上升。驅動 FDCE 和所有固定腳 LOC/BEL 保持，直接連接組為 143，直負載 13968→13977，多出的九個皆 TX owner。最差一支需約 1.088 ns 較短連線。
+- Profile post-opt 已驗准入 metadata，117 子 DCP 只換 TX，680 個 TX 及四個外部固定腳，待同版 027 通過才建立正式 plan。
+- 兩個 FDCE 只移 62 OFDM、85 TX owner 第一跳，OFDM +0.559→+0.641 ns，D 全源最差 +0.073 ns。重開同次對帳保留 194 個違例端點，固定 4,783 個 ADC→DAC 檢查無新增負裕量。CDC 無差，66 BRAM 與 21 ADC-valid PIP 保持。
+- 同位置兩個 LUT1 保留原 release FF，OFDM +0.559→+0.388 ns，其餘固定 DAC 面最差不變。兩分流留在放置。95 個 OFDM 負腳均在 b2，12,957 個非同步 CLR／PRE 是共用網的大宗負載。
+- Profile 027 首 15 個 XGMII frame 與參考逐 byte 相同、FCS 全正。首 12 包重組 97,440 bytes，SHA 89ffb17e… 對上既有 Host 輸入。第二格和完整 TX/DAC 待原程序正常收尾。
+- Profile 027 原程序 8／8 終態，24 RXR 包、29 FCS、五份前端與 RXR trace、兩格 raw 與三段 TX 完整一致。PFS 排空健康。已啟動唯一 23b67cac… 的 117 子件 post-opt，量 684 腳與全板固定守門。
+- Profile post-opt 單換版 f2e1cdd6…，684 個目的腳完整映射，F_READBACK 定向 684→14。原採用與舊五條約束參考各自保留。
+- 局部與 native 後凍結 TX cd3c002d…、manager 3568cdfe… 及其餘 115 個相同子件。原 PRE 及 CDC 檢查維持。兩種 DAC 放置診斷沒有升入整合候選。
+- 整合 9e4d23fe… 的 117 個實載 SHA 相同。AXM 57 CE setup +1.673→+2.770 ns，56 CE 退出，128 個本地回授 min 為估算；兩個 manager CDC-7 移除。固定 ADC→DAC/TX 無新增負腳，有效 XDC 不變。Manager 遠端 PRE −0.733／−0.624 ns，真實本地 PRE +3.349／+0.079 ns。
+- 整合 post-opt 的兩個 published FDRE 在 Q=0、local veto=1 時 D=0、CE=1，任何其餘輸入均不能新發布。Vivado 輸出已保存，Tcl 名稱括號從原 TSV 修正，未重開 DCP。
+- 同版 027 正常輸出，退休彙整從保存的下一槽 token、原 RTL 和末 DAC 正緣補正。完整 OFDM、DAC 同拍，591 grid words 晚一拍。兩格 seal→commit 69.173 ns，第二格提前 292.455 µs 完成 commit。
+- 同版 placed 17 setup、9 recovery、165 hold、1 removal、0 pulse。新增 hold 137 同域、1 CDC 首級。Profile、AXM、DAC 固定雙角為正。有效 XDC 和 a2eaec74… 同，兩個 manager critical CDC 移除。已啟動唯一 route。
+- eec53c13… 已保存單一整合 routed DCP，280,150 條可繞網路全部通、零 routing errors，ADC 固定路由的 21 個 PIP 已由 Vivado 核對。
+- eec53c13… 由 1,002 setup／14 recovery 降為 20／10、WHS／THS 0。已配對全數端點、684／115／181 群、66 個 BRAM 及有效 XDC。新 ADC→DAC 五腳來自同一 decoder 5 state。
+- TX 36 案以本版 SDF 回填，無新寫入且本地 veto 後零新發布。正常 reset 18 案零 grid，延遲 20 ns 的六案在 veto 前發布。RXR 兩段時距改變，同版 12 案零 grant／封包。
+- Manager 解除報表的 Q 緣已重核。原 52 案對稱延遲測台在固定 1.25 ns 提早判斷，需用實際斷言邊緣校核。
+- 同版 2 個發布 D 已由實際網表與 SDF 量得 sticky Q 到 D 的快慢角上界。DAC 末兩個反相 CLR 缺同極性 SDF 弧，端到端時間包絡未知。
+- 實際 manager PRE 主動斷言到五個本地 Q 慢角最長 6.039 ns，原固定 1.25 ns 測台觀察點已校正。52 個復鐘相位與 48 個 FIFO／descriptor 全部通過，仍保留遠端 PRE recovery −1.974 ns 及 CDC-15。
+- 20656f34… 保存三個受限 CDC 首級預算與 BRAM 21 的實繞改善，保留真實 recovery、本地級間時序與 21 個 ADC PIP。十張固定板級表逐行一致。
+- 6／6 條 DAC 反相停止路徑取得雙角，至 DAC valid Q 最慢 4.996 ns。36 個合法取消在相同 RTL 與四個回填時距零復鐘新寫入、零 veto 後發布、零 grid 輸出。
+- 同一 routed 的五種暖停止起點均取得 UDP／RF release 與 DAC Q 雙角。raw UDP 到 DAC 為 1.910–3.896 ns，一般 reset_launch 為 2.060–4.214 ns。
+- 60 個兩 bank 在途案例及 72 個 raw UDP 實繞分支相位案例已收齊。一般故障 36 案中六案可容兩個 RF 緣。全組本地停止後零新寫入及發布。
+- 44 顆 TX BRAM 的 A 埠 enable 與兩個發布 FDRE 已按實際接腳核對。12 個慢角案例直接擾動私有內容，125–130 個停用 RF 緣均無再讀出。
+- Codex mailbox_verdict_baseline001／route001 各 96 案（PFS 耦合、停鐘）零本地停止後寫入或發布；baseline001 重跑 96 案逐行相同。
+- PFS 許可固定有效、RF 持續運轉，mailbox error／cancel 與在途 grant 共 1,632 案（量測首級角與 bounded 首級角各 816 案）零 veto 後寫入、發布或新 grant；XSim 層級，非實板資格。
+- HPM1 startup_armed 重設釋放同步修正（RTL，已授權）：ps_control_fabric.sv 與新加入 src 的 ps_control_fabric_three_pages.sv 改以 legacy_domain_reset_release（2 級 ASYNC_REG）同步 ctrl_resetn 後再置位 startup_armed，消除 CDC-1 直接取樣；XSim 回歸 A 五案啟動、B 三頁 CSR／PFS、C mailbox_pfs_hold 816/816、D ps_context_combined_tb 全部 PASS（docs/HPM1_STARTUP_FIX_001.md）。尚未 commit，待使用者確認白名單。
+- 下次 Vivado 執行計畫已寫入 docs/VIVADO_NEXT_RUN_PLAN_001.md（起點 20656f34 qualified.dcp 只讀、新目錄 results/ps_board_113_integrated_cdc_reset_closure_001/、預估 2–3 h、峰值約 10 GB、maxThreads 4）。
+- 已 commit HPM1 startup_armed 修正、回歸腳本、HPM1_STARTUP_FIX_001.md、VIVADO_NEXT_RUN_PLAN_001.md（新增第 8 項 CDC-1 清點）與根目錄 CLAUDE.md 減重暫存區段落。
+- 授權的 Vivado ECO 收斂（20656f34 拷貝上替換 HPM1 IP）連續 8 次 FAILED 後依規則停止；參考版 SHA 前後不變；評估版不得作參考或 bitstream（docs/CDC_RESET_CLOSURE_ATTEMPTS_001.md，證據 results/ps_board_113_integrated_cdc_reset_closure_evidence_001/）。CLAUDE.md 新增計畫外網表修改／3 次失敗即停規則。
+- RTL 完整重建 rtl_rebuild_004：implementation 完成，final.dcp WNS +0.001 ns、setup/hold/recovery 違例 0（20656f34 為 16 setup／10 recovery）；HPM1 startup_armed 的 CDC-1 消失，新增 CDC-7 ctrl_reset_event/PRE 待決。impl 步驟第 3 次失敗（veto.tcl 用了 2022.2 不支援的 -unconstrained）後依規則停止；veto.tcl 已修正。final.dcp 為候選，未升格。
+- eco.tcl 改為只重繞 route 後仍為負的首級（使用者 2026-11-24 同意拿掉無條件 8 條首級重繞）；review_001 因漏複製 sid1_setup.tcl 失敗（未開 DCP），已修正。
+- 補做完成（rtl_rebuild_004_review_002）：probe 27/27、veto 兩角、核對、guards readback 與 20656f34 身分相同；mailbox_pfs_hold rebuild004_001 816/816 PASS。cli.py 加 --status-summary（使用者同意）；CDC-7 採 waiver（cdc7_waiver.xdc）。Host 測試 1131 案：5 項失敗皆既有（2 項歷史 cli.py 釘選，3 項讀取已搬入 .helix_trash 的 .gen 檔）。
+- final.dcp（rtl_rebuild_004，5f29051512e6…）升格為現行參考，20656f34 為回退；CDC-7 waiver；28 WEA 為未用 byte-enable；還原 58 個被測試引用的暫存區檔案；docs 同步並 commit。
+- CDC_CRITICAL_REVIEW_001：18 筆 waiver 經使用者同意寫入 cdc_critical_waivers.xdc（closure 產生器自動附加，尚未在 DCP 驗證）；第 7 列來源為 packetizer_sid1（Codex 手寫 packetizer_top_sid1.vhd，僅存於 results，未進 git）；SD-FEC reset 保持 32 clk ≥ PG256 建議 6 週期。
+- CDC Critical 審查：18 筆 waiver（cdc_critical_waivers.xdc）在 final.dcp 驗證 Waived 19；剩 3 筆 CDC-10（第 7 列 RTL 方案未套用、第 2/3 列改報）。
+- 第 2/3 列改報的 CDC-10 追加 2 筆 waiver（待 DCP 核對）；文件加註重建範圍、mailbox 同步器級數更正；117 子 DCP 溯源稽核（SUBDCP_PROVENANCE_001.md）。
+- 外部審查收尾：第 2/3 列 CDC-10 waiver 核對成立（21 Waived，Critical 只剩第 7 列）；REFERENCE_FREEZE_5f290515；117 子 DCP 溯源；MTBF／methodology／check_timing／例外覆蓋。
+- 2026-11-30：使用者凍結 Host 候選 001（results/lab_readiness_20261129_001）；results/lab_20261130_001 的清單與 a1_probe.py 已被取代（SUPERSEDED_BY_CODEX_KIT.md）；commit 5f8ec2243
+- 2026-12-01 離線：HW/SW 契約 C1–C17、B4 app（a4714870）與 BOOT_B4（c806b2f7）建置未部署、網路控制路徑 XSim 5 模式 PASS、Codex 審查收錄
+- 2026-12-01 B4.1 獨立複審（有條件可上板，K1）、B002 候選（GPIO 新判準）、重建 C 計畫收錄
+- 2026-12-02 路線改為選項 B（P3＋最小改動），B 線凍結；範圍守則寫入 CLAUDE.md（commit 7b5570c8c）
+- P0-U1 P3 持續 session 與離線模擬板（commit 967377ebd；test-p3-session 14/14 PASS，results/p3_session_test_002）
+- P0-U3 saved RF replay 經 P3 session＋既有 decoder，CRC／TB／JPEG 等於 11/12（results/p3_replay_test_003，7/7 PASS）
+- P0-U4 上板工具 scripts/p3-session 與 runbooks/p3_p0/RUNBOOK.md（已可做第一次 conducted 上板：預編 TX、持續 TX/RX、事後解碼）
+- P3.1 韌體編譯、DMA layout 與 BOOT 分區對照 PASS，BOOT SHA 41b34a93bce5edd433c085d367941c85281ee94ecb96266bc422f224b48ce2fc。
+- U2 完成離線 Camera HTTP → MATLAB → P3 session → rolling decoder → Dashboard；3/3 TB，2/2影格。
+- P1 三個子件 OOC 與 P3 netlist 整合完成，linked DCP SHA 6935066d69cf850c5b7f3df1253c2d25aa61515404748403532d943c6cce648f。
+- 新版卡片工具與 runbook 包含 K1 O_DIRECT、sudo umount、原卡還原。P31 以隔離普通檔案副本核對 12/12，Host shim 回歸 14/14。
+- P1：P3+ routed WNS +0.004、WHS +0.009 ns，TX/RX XSim 通過、BOOT_P3P 2d278e68 已打包核對分區。
+- 第 4 項：P31/P3P 寫卡與還原 runbook、兩個 K1 映像登記完成。兩次 12/12 還原及 Host session regression 14/14。
+- P3P replay Host：一次上傳 N=3、100 及兩項漏窗反例均經離線驗證。
+- P3P RD：11/12 REPLAY 單窗與 100 窗 SYNTHETIC 等共 9 案完成。
+- Camera 預算：每 grid 2544 JPEG bytes，12 TB 上限 30528 bytes；11 個 framing 邊界驗證。
+- P3P finite replay、RD、camera goodput 與原卡到 P3P 的分層手冊已各自提交並推送。
+- 2026-12-08 V3 Host 與 MATLAB 連續 TDM、localhost 效能對照。對應 commit 92f014016、9494cbbdd。證據 results/demo_prep_003/REVIEW.json、results/demo_v3_perf_001/REVIEW.json
+- 2026-12-08 桌面 HTTPS 模擬相機 4/4，角色排程回歸。對應 commit eeb28ce77、0acde1be9。證據 results/v3_phone_https_001/rehearsal1/VERIFIED.json、results/v3_phone_https_001/role_schedule_normal_003/VERIFIED.json、results/v3_phone_https_001/role_schedule_late_003/VERIFIED.json
+- 2026-12-08 iPhone OFFLINE_SHIM 12:54，300 s、300 RD、0 JPEG，自然到期；後續角色排程修正。對應 commit eeb28ce77、0acde1be9。證據 results/tdm3_phone_20261208_125446/TDM_RECEIPT.json
+- 2026-12-08 iPhone OFFLINE_SHIM 15:01，角色重測，整場 153 JPEG／283 RD；核驗狀態 VERIFIED_WITH_DISCREPANCIES，第一個 COMM 所用期限及手機頁面的計數差異以原收據為準。對應 commit 0acde1be9。證據 results/tdm3_phone_role_20261208_150124/TDM_RECEIPT.json、results/tdm3_phone_role_20261208_150124/VERIFIED.json
+- 2026-12-08 12/07 實收窗 full-grid 離線分析、PAPR 與 V3 畫質離線研究。對應 commit dc1713ada、93bc1e663、3c2fc83b6。證據 results/fullgrid_rd_20261207_001/REVIEW.json、../results/papr_scrambling_001/NUMBERS.json、../results/v3_camera_quality_001/SUMMARY.json
+- 2026-12-08 P3PDUA_20261208_BOOT01 conducted boot gate PASS，16/16。對應 commit 193e2c05a、27ef24f40。證據 results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json、results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json
+- 2026-12-08 19:57 檔案 producer 實機 120 s 到期，60 JPEG／60 RD，SENSE_0013 缺 4 份 IQ。對應 commit 9494cbbdd、0acde1be9。證據 results/tdm3_20261208_195713/TDM_RECEIPT.json、results/tdm3_20261208_195713/events/0013.json、results/tdm3_20261208_195713/TIMING.json
+- 2026-12-08 20:03 實機手機未及配對，180 s 無續期到期，0 JPEG／174 RD。對應 commit eeb28ce77、0acde1be9。證據 results/tdm3_phone_20261208_200356/TDM_RECEIPT.json
+- 2026-12-08 20:10 實機 iPhone 修正前 7 JPEG／11 RD 後 RELEASE_1.json ENOENT FAULT，後由 bd5464dc1 修正。對應 commit 9494cbbdd、0acde1be9、bd5464dc1。證據 results/tdm3_phone_20261208_201003/TDM_RECEIPT.json、results/v3_release_handoff_001/VERIFIED.json
+- 2026-12-08 21:49 修正後實體 iPhone，OFFLINE_SHIM 180 s 到期，55 JPEG／163 RD，0 FAULT、零 RF。對應 commit bd5464dc1。證據 results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json、results/tdm3_phone_release_20261208_214954/P3_EMULATOR_RECEIPT.json
+- 2026-12-08 21:55 實機入口初始授權未完成，STOPPED，0 events，零 RF。對應 commit 92f014016、bd5464dc1。證據 results/tdm3_phone_20261208_215546/TDM_RECEIPT.json
+- 2026-12-08 21:58 iPhone 經 Tailscale HTTPS 的實機 conducted 場，續期 yes／no，300 s 到期，165 JPEG／160 RD、degraded 5、收尾 RX 關閉。對應 commit 0acde1be9、bd5464dc1。證據 results/tdm3_phone_20261208_215813/TDM_RECEIPT.json、results/tdm3_phone_20261208_215813/TIMING.json、results/tdm3_phone_20261208_215813/authorizations/renew_1.json、results/tdm3_phone_20261208_215813/authorizations/declined_2.json
+- 2026-12-08 ILA _01 零 RF，Host Python 缺 encodings，discover 失敗。對應 commit 226ae8ec9、cbe815065。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado.log (SHA-256 78e4bebd001c5133a1012845be12c24d5ccb3d041cc182fd6039185d8b193974)
+- 2026-12-08 ILA _02 零 RF，discover PASS，CAPTURE_MODE 唯讀，rehearse 停止。對應 commit 226ae8ec9、cbe815065。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_02.log (SHA-256 1aa49b27e61d112ed16ccdbb8b99698d380f9ac57c6c27b3173ee2d209a19b5c)
+- 2026-12-08 ILA _03 零 RF，A 於閒置時提前 FULL，session 後 ARESETN=1，已保存閒置 capture。對應 commit cbe815065、61c3738c4、da7c28ced。證據 results/p3_lab_20261208_P3PDUA_boot1/ila_log_qvWkj1Yz/vivado_03.log (SHA-256 0d3532b7d64b2f343eb70e2423905c81866e19de6b077148117e896076f06a23)、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_03/rehearsal_wait_idle_after_sessions.csv (SHA-256 4819d94c777e3403a0795fa8564463be166ec941553e8f837e0853a95f2be142)
+- 2026-12-08 ILA _04 A/E PASS，Vivado LD_LIBRARY_PATH 使 native 載入失敗，S4 授權未消耗、零 RF。對應 commit da7c28ced、6b77b35ca。證據 results/p3_lab_20261208_P3PDUA_boot1/ila04_log_NjCpweNX/vivado_04.log (SHA-256 9fe7bcb418cea7c2b932c1862e94dd2b9a559e20cc8162b212381248e2a990b9)、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_wait/WAIT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_full/UPLOAD.json、results/ila_host_env_001/REVIEW.json
+- 2026-12-08 ILA _05 A/E PASS，首次在本流程實機 RF 診斷 S4 擷取並校準：16/16 COMPLETE、FULL、p6 IDLE=0／PROCESS=1。對應 commit 226ae8ec9、6b77b35ca。證據 results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_wait/WAIT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_full/UPLOAD.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json、results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json
+- 2026-12-08 22:11:35 斷電，收工四檔 SHA 及晚場索引已保存。對應 commit 62aa695d4。證據 results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final2.txt (SHA-256 dd8cc89097a5f3a1e38747a0a225a30d4e5d419ba392c55aec35511059712bc5)
+- 2026-12-08 12/03 P3PD RDGUI 停滯修正草稿歸檔。12/08 零 RF headless 5/5 PASS，GTK 卡在 canvas.draw/set_cursor 的 GLib iteration。低優先，V3 web dashboard 使用獨立路徑。對應 commit 6fa6092f3。證據 results/p3pd_rd_cleanup_20261208_headless_001/RECEIPT.json、results/p3pd_rd_cleanup_20261208_gtk_002/GTK_DIAGNOSTIC.txt (SHA-256 f11ee30179a2fced0dd74c32e40d62ee0a699af4a5c3cfde27abbfaf0df38f1d)
+
+驗證與收據（下列 PASS 的證據層級不會自動升級）：
+
+- HISTORICAL_EVIDENCE_INDEX_001：PINNED_READ_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HISTORICAL_EVIDENCE_INDEX_001.json`
+- GUARD_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/finite_guard_002/GUARD_RECEIPT.json`
+- NATIVE_SESSION_TESTS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_session_tests_006/NATIVE_SESSION_TESTS.json`
+- OPERATOR_STOP_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_operator_stop_driver_001/OPERATOR_STOP_RECEIPT.json`
+- DECODE_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_decode_002/DECODE_RECEIPT.json`
+- NATIVE_DISPLAY_TRACE_002：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/NATIVE_DISPLAY_TRACE_002.json`
+- NATIVE_MOBILE_DISPLAY_TRACE_001：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/NATIVE_MOBILE_DISPLAY_TRACE_001.json`
+- DECODE_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/persistent_decode_003/DECODE_RECEIPT.json`
+- SAVED_DISPLAY_TRACE_001：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SAVED_DISPLAY_TRACE_001.json`
+- LIFECYCLE_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_cli_lifecycle_001/LIFECYCLE_RECEIPT.json`
+- CAPTURE_STREAM_FINAL_AUDIT_001：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CAPTURE_STREAM_FINAL_AUDIT_001.json`
+- NATIVE_CAPTURE_DECODE_BROWSER_CORRECTION_001：SUPERSEDED_MIXED_DECODE_ROOTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/NATIVE_CAPTURE_DECODE_BROWSER_CORRECTION_001.json`
+- Synthetic JPEG fixture：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_camera_001/FIXTURE_RECEIPT.json`
+- Persistent canonical encoder：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_encode_001/ENCODE_RECEIPT.json`
+- Native loopback suite：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_native_001/NATIVE_SESSION_TESTS.json`
+- Explicit six-grid input：PINNED_INPUT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_capture_input_001.json`
+- Fresh persistent decoder：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/multitb_decode_001/DECODE_RECEIPT.json`
+- Exact-batch desktop display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MULTITB_DISPLAY_TRACE_001.json`
+- Exact-batch 390px display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MULTITB_MOBILE_DISPLAY_TRACE_001.json`
+- Historical/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MULTITB_FINAL_AUDIT_001.json`
+- Incremental MATLAB submission：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/decoder_session_001/SESSION_TEST_RECEIPT.json`
+- Same-batch Chrome display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DECODER_SESSION_DISPLAY_TRACE_001.json`
+- Stop after READY：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/decoder_session_stop_ready_001/SESSION_TEST_RECEIPT.json`
+- Stop with pending job：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/decoder_session_stop_pending_001/SESSION_TEST_RECEIPT.json`
+- Actual CLI operator stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/decoder_session_operator_stop_001/SESSION_TEST_RECEIPT.json`
+- Saved RF serial-wrapper regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/persistent_decode_004/DECODE_RECEIPT.json`
+- Source/process/history audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DECODER_SESSION_FINAL_AUDIT_001.json`
+- Credit-capable native build：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_native_build_001/BUILD_RECEIPT.json`
+- Native baseline regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_native_regression_001/NATIVE_SESSION_TESTS.json`
+- Credit negative boundaries：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/native_credit_tests_001/CREDIT_TESTS.json`
+- New native / MATLAB overlap：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_001/OVERLAP_RECEIPT.json`
+- Dual-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stream_overlap_stop_001/OVERLAP_RECEIPT.json`
+- Same-batch Chrome display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_DISPLAY_TRACE_001.json`
+- Source / process / history audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/STREAM_OVERLAP_FINAL_AUDIT_001.json`
+- Four-frame synthetic fixture：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/dashboard_camera_001/FIXTURE_RECEIPT.json`
+- Four-frame canonical encoder：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/dashboard_encode_001/ENCODE_RECEIPT.json`
+- New acquisition/decode/Dashboard：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/live_dashboard_001/OVERLAP_RECEIPT.json`
+- First actual onload before final capture：WITNESSED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/live_dashboard_001/FIRST_BROWSER_ONLOAD_BEFORE_FINAL_CAPTURE.json`
+- Exact-batch real-time display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/LIVE_DASHBOARD_DISPLAY_TRACE_001.json`
+- Stalled renderer independence：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/stalled_dashboard_001/STALLED_RENDERER_PROOF.json`
+- Three-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/live_dashboard_stop_001/OVERLAP_RECEIPT.json`
+- Standby Chrome stop / HTTP disconnect：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/chrome_realtime_probe_003/PROBE_RECEIPT.json`
+- Final Chrome command wrapper：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/chrome_realtime_probe_004/PROBE_RECEIPT.json`
+- Final history / process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/LIVE_DASHBOARD_FINAL_AUDIT_001.json`
+- Runtime Camera source/display trace：PASS_WITH_DISPLAY_SKIPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_DISPLAY_TRACE_001.json`
+- Runtime multi-TB Camera trace：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_MULTITB_DISPLAY_TRACE_001.json`
+- Runtime multi-TB strict all-display trace：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_MULTITB_ALL_DISPLAY_TRACE_001.json`
+- Runtime native regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_native_regression_001/NATIVE_SESSION_TESTS.json`
+- Runtime native admission boundaries：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_native_boundaries_001/RUNTIME_NATIVE_TESTS.json`
+- Runtime-capable native build：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_native_build_001/BUILD_RECEIPT.json`
+- Normal/empty END and V1 encoder regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_encoder_protocol_001/RUNTIME_ENCODER_TESTS.json`
+- Four-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_camera_stop_001/RUNTIME_RECEIPT.json`
+- Idle four-actor CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_camera_idle_stop_001/RUNTIME_RECEIPT.json`
+- Controlled controller-fault cleanup：EXPECTED_FAILED_ALL_OWNERS_TERMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runtime_camera_fault_001/RUNTIME_RECEIPT.json`
+- Single-TB finite Host metrics：PASS_WITH_DISPLAY_SKIPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_HOST_METRICS_001.json`
+- Multi-TB finite Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_MULTITB_HOST_METRICS_001.json`
+- Runtime source/history/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNTIME_CAMERA_FINAL_AUDIT_001.json`
+- CLI empty runtime normal END：COMPLETE_NO_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_empty_001/RUNTIME_RECEIPT.json`
+- HTTPS UI getUserMedia fake-camera integration：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_https_001/SERVICE_QA_RECEIPT.json`
+- HTTPS roles/CA/SAN/Host/Origin/TLS bounds：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_https_001/HTTPS_ACCESS_TESTS.json`
+- Same-service runtime display trace：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_https_001/SERVICE_DISPLAY_TRACE.json`
+- Startup pause/fresh resume lifecycle：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_lifecycle_001/LIFECYCLE_RECEIPT.json`
+- Common coordinator multi-TB QA：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_MULTITB_DISPLAY_TRACE_001.json`
+- Controlled common-coordinator fault：EXPECTED_FAILED_ALL_CHILDREN_TERMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_fault_001/RUNTIME_RECEIPT.json`
+- Finite HTTPS Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_HTTPS_HOST_METRICS_001.json`
+- Final Host/network regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_029.json`
+- Coordinator source/history/process audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_FINAL_AUDIT_001.json`
+- 保存基線stage profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_BASELINE_001.json`
+- 新增計時HTTPS profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_INSTRUMENTED_001.json`
+- 完整drain／fsync profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_STAGE_PROFILE_DRAIN_001.json`
+- Host comparison／drain交錯：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_ANALYSIS_001.json`
+- 新HTTPS假鏡頭integration：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_https_001/SERVICE_QA_RECEIPT.json`
+- 新HTTPS安全與TLS checks：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_https_001/HTTPS_ACCESS_TESTS.json`
+- 新有限Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_HOST_METRICS_001.json`
+- 新多TB同批次display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_MULTITB_DISPLAY_001.json`
+- 實際drain期間CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_stop_001/RUNTIME_RECEIPT.json`
+- 新正常空END：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/coordinator_drain_empty_001/EMPTY_END_TEST.json`
+- 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_030.json`
+- 來源／歷史／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/COORDINATOR_DRAIN_FINAL_AUDIT_001.json`
+- Payload process-crash及saved-byte比較：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_payload_tests_001/PAYLOAD_TEST_RECEIPT.json`
+- 新durable HTTPS假鏡頭整合：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_https_001/SERVICE_QA_RECEIPT.json`
+- 新durable HTTPS角色／TLS checks：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_https_001/HTTPS_ACCESS_TESTS.json`
+- 新durable stage profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_STAGE_PROFILE_001.json`
+- 新durable stage analysis：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_STAGE_ANALYSIS_001.json`
+- 新durable Host metrics：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_HOST_METRICS_001.json`
+- 新durable多TB display：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_MULTITB_DISPLAY_001.json`
+- 新durable實際CLI stop：STOPPED_BY_REQUEST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_stop_001/RUNTIME_RECEIPT.json`
+- 新durable正常空END：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_empty_001/EMPTY_END_TEST.json`
+- 新durable Saved RF decode：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/durable_saved_decode_001/DECODE_RECEIPT.json`
+- 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_031.json`
+- durable來源／歷史／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/DURABLE_FINAL_AUDIT_001.json`
+- Rolling兩job握手：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_decoder_smoke_001/ROLLING_TEST_RECEIPT.json`
+- Rolling單process72-job：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_decoder_72_001/ROLLING_TEST_RECEIPT.json`
+- Rolling四-slot16-job：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_four_slots_001/ROLLING_TEST_RECEIPT.json`
+- Rolling READY CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_stop_ready_001/ROLLING_TEST_RECEIPT.json`
+- Rolling pending CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_stop_pending_001/ROLLING_TEST_RECEIPT.json`
+- Rolling陌生artifact保留：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_unowned_001/ROLLING_TEST_RECEIPT.json`
+- Rolling正常空END：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_empty_001/ROLLING_TEST_RECEIPT.json`
+- 原finite入口新回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_finite_regression_001/DECODE_RECEIPT.json`
+- P3 counter source audit：SOURCE_AUDITED_WRAP_AMBIGUOUS_NO_GATE_RELAXATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CONTINUOUS_COUNTER_AUDIT_001.json`
+- 完整Host/network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_032.json`
+- Rolling來源／retention／process最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ROLLING_DECODER_FINAL_AUDIT_001.json`
+- Rolling新Camera多TB，同批次display，9 CRC／3 frame／3 onload：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_multitb_001/RUNTIME_DISPLAY_TRACE.json`
+- Rolling多TB compact proof，退休7 generations：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_multitb_001/decoder/COMPACT_INDEX.json`
+- Rolling HTTPS getUserMedia假鏡頭，6 CRC／6 frame／6 onload：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_https_001/SERVICE_QA_RECEIPT.json`
+- Rolling HTTPS compact proof，退休4 generations：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_https_001/decoder/COMPACT_INDEX.json`
+- Retirement-aware stage profile：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_https_001/HOST_PROFILE.json`
+- 有限Host timing／7575 received JPEG bytes／6 frames／36.826598741s：HOST_FINITE_WINDOW_NOT_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_https_001/HOST_METRICS.json`
+- 正常空END，0 CRC evaluation／priming1：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_empty_001/EMPTY_QA_RECEIPT.json`
+- 首張後stop；encoder／native已退出，非running-stop證據：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_stop_001/RUNTIME_RECEIPT.json`
+- Running owners實際CLI stop，2 submitted／1 CRC／1 unconsumed：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_stop_pending_001/RUNTIME_RECEIPT.json`
+- 明確finite mode多TB回歸，9 CRC／3 frame／3 onload：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rolling_runtime_finite_001/RUNTIME_RECEIPT.json`
+- 199／199 Host／network tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_033.json`
+- Rolling runtime最終來源／程序／歷史identity稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ROLLING_RUNTIME_FINAL_AUDIT_001.json`
+- Reference clock／reset／counter來源稽核：SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SEQUENCE_ABI_SOURCE_AUDIT_001.json`
+- 初版XSim17情境，保留output初始值warning：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_001/SEQUENCE_ABI_RECEIPT.json`
+- Explicit initial／cold-state版XSim18情境：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_002/SEQUENCE_ABI_RECEIPT.json`
+- 現版XSim18情境／20 monitor frames／3 sealed kernels：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_xsim_003/SEQUENCE_ABI_RECEIPT.json`
+- Live PID startup-stop，未證明simulation time前進：PASS_STARTUP_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_001/STOP_QA_RECEIPT.json`
+- 第一個完整monitor frame後且PID live的CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_002/STOP_QA_RECEIPT.json`
+- 當前sealed版本第一個monitor frame後CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/sequence_abi_stop_003/STOP_QA_RECEIPT.json`
+- 219／219 Host與localhost network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_036.json`
+- Sequence最終source／kernel／terminal／historical稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/SEQUENCE_ABI_FINAL_AUDIT_002.json`
+- 初版C++63 cases／保存XSim banks：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_001/NATIVE_SEQUENCE_RECEIPT.json`
+- 重入／receive error強化版68 cases：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_002/NATIVE_SEQUENCE_RECEIPT.json`
+- 現版C++71 cases／UBSan／31-bank核對／23份candidate實檔barriers：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_003/NATIVE_SEQUENCE_RECEIPT.json`
+- 現版cross-language／durable candidate pins：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_003/CROSS_LANGUAGE.json`
+- 前版實際C++standby CLI stop，非mid-read實板停止：PASS_STANDBY_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_stop_001/STOP_QA_RECEIPT.json`
+- 現版實際C++standby CLI stop，非mid-read實板停止：PASS_STANDBY_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_stop_002/STOP_QA_RECEIPT.json`
+- 230／230 Host與localhost network tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_037.json`
+- C++來源／binary／terminal／historical最終稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ1_CPP_FINAL_AUDIT_001.json`
+- 現版74 cases／cookie起點／UBSan：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_004/NATIVE_SEQUENCE_RECEIPT.json`
+- 現版31-bank C++／Python核對與23份candidate pins：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_004/CROSS_LANGUAGE.json`
+- 現版live C++ standby stop：PASS_STANDBY_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq1_cpp_stop_003/STOP_QA_RECEIPT.json`
+- 現版231 Host／network tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_038.json`
+- 現版C++ identity稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ1_CPP_FINAL_AUDIT_002.json`
+- Symbolic register RTL初版13情境：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_rtl_001/REGISTER_RTL_RECEIPT.json`
+- Symbolic register RTL現版14情境：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_rtl_002/REGISTER_RTL_RECEIPT.json`
+- Register C++初版compile：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_001/REGISTER_CPP_RECEIPT.json`
+- Register C++前版40 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_002/REGISTER_CPP_RECEIPT.json`
+- Register C++前版48 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_003/REGISTER_CPP_RECEIPT.json`
+- Register C++現版51 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_004/REGISTER_CPP_RECEIPT.json`
+- Register actual RTL words跨語言核對：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/isq_register_cpp_004/CROSS_LANGUAGE.json`
+- Restricted sandbox socket回歸：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_039.json`
+- Register前版完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_040.json`
+- Register現版完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_041.json`
+- Register前版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ_REGISTER_FINAL_AUDIT_001.json`
+- Register現版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ISQ_REGISTER_FINAL_AUDIT_002.json`
+- RX14份source audit：SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_metadata_source_001/RX_SOURCE_AUDIT.json`
+- RXM1 archived-source Host QA：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/RXM1_RECEIPT.json`
+- RXM1 26 unit cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/UNIT_TESTS.json`
+- RXM1保存RF bytes＋Host headers：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/SAVED_RAW_WIRE_MODEL.json`
+- RXM1 legacy shape限制：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_001/LEGACY_AMBIGUITY.json`
+- RXM1完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_042.json`
+- RXM1來源／歷史／process稽核：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXM1_FINAL_AUDIT_001.json`
+- RXM1現版27 unit cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_002/UNIT_TESTS.json`
+- RXM1現版archived-source QA：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_002/RXM1_RECEIPT.json`
+- RXM1現版保存raw／Host headers：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_host_002/SAVED_RAW_WIRE_MODEL.json`
+- RXM1現版272項Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_043.json`
+- RXM1現版identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXM1_FINAL_AUDIT_002.json`
+- RXM1 RTL001初版：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_rtl_001/RXM1_RTL_RECEIPT.json`
+- RXM1 RTL002獨立scoreboard：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_rtl_002/RXM1_RTL_RECEIPT.json`
+- RXM1 RTL003同步RAM：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_rtl_003/RXM1_RTL_RECEIPT.json`
+- RXM1 RTL004現版24情境：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_rtl_004/RXM1_RTL_RECEIPT.json`
+- RXM1實際RTL／Host13grids156包：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_rtl_004/CROSS_LANGUAGE.json`
+- RXM1 OOC首版映射檢查：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_synth_001/SYNTH_RECEIPT.json`
+- RXM1 OOC同步RAM resource：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_synth_002/SYNTH_RECEIPT.json`
+- RXM1 live XSim standby CLI stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_rtl_stop_001/STOP_QA_RECEIPT.json`
+- RXM1 RTL完整Host／network回歸：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_044.json`
+- RXM1 RTL最終identity audit：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXM1_RTL_FINAL_AUDIT_001.json`
+- RX72 analysis-order初版：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_001/RX72_BOUNDARY_RECEIPT.json`
+- RX72 behavioral fullFFT 25 cases／24grids／288包：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_002/RX72_BOUNDARY_RECEIPT.json`
+- RX72 inventory preflight：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_003/RX72_BOUNDARY_RECEIPT.json`
+- RX72 vendor fullFFT 25 cases／24grids／288包：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_004/RX72_BOUNDARY_RECEIPT.json`
+- IP生成001／路徑偏移：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_vendor_fifos_001/VENDOR_FIFO_RECEIPT.json`
+- IP生成002／import與root guard：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_vendor_fifos_002/VENDOR_FIFO_RECEIPT.json`
+- 14 generated paths偏移／preimage UNKNOWN：GENERATED_OUTPUT_OUTSIDE_INTENDED_SUBPROJECT_ROOT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_vendor_fifos_001/GENERATED_PATH_DEVIATION.json`
+- 兩種FIFO model同ordered input比較：PASS_SCOPED_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_validation_001/MODEL_COMPARISON.json`
+- RX72 reference boundary source／clock trace：SOURCE_AND_REFERENCE_SIMULATION_AUDITED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_validation_001/RX72_SOURCE_BOUNDARY_AUDIT.json`
+- 289 Host／localhost tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_045.json`
+- Auditor Tcl echo counting失敗紀錄：AUDITOR_ASSERTION_FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx72_boundary_validation_001/AUDIT_ATTEMPT_001.json`
+- RX72來源／terminal最終audit含path exception：PASS_WITH_RECORDED_GENERATED_PATH_DEVIATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RX72_BOUNDARY_FINAL_AUDIT_001.json`
+- Transport20份source audit：SOURCE_AUDITED_NOT_DEPLOYMENT_ATTESTATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_source_001/TRANSPORT_SOURCE_AUDIT.json`
+- Host link MTU snapshot：SNAPSHOT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_source_001/HOST_LINKS.json`
+- Transport001 compile：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_001/RXM1_TRANSPORT_RECEIPT.json`
+- Transport002 compile：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_002/RXM1_TRANSPORT_RECEIPT.json`
+- Transport003 partial CDC／legacy fixture：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_003/RXM1_TRANSPORT_RECEIPT.json`
+- Transport004 16cases／144frames：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_004/RXM1_TRANSPORT_RECEIPT.json`
+- Transport checksum／bytes／legacy negative：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_004/CROSS_LANGUAGE.json`
+- Transport OOC RAM／FDPE mapping：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_synth_001/TRANSPORT_SYNTH_RECEIPT.json`
+- Compiled original SDK 4loopback cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_sdk_compat_001/SDK_COMPAT_RECEIPT.json`
+- SDK negative compatibility oracle：PASS_SCOPED_NEGATIVE_COMPATIBILITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_sdk_compat_001/SDK_COMPATIBILITY.json`
+- 300 Host／localhost tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_046.json`
+- Transport source／process final audit：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXM1_TRANSPORT_FINAL_AUDIT_001.json`
+- RXS1_001 fixture STOP timeout FAILED／16 fault partial PASS：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_001/RXS1_SESSION_RECEIPT.json`
+- RXS1_002 first fenced integration21 cases PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_002/RXS1_SESSION_RECEIPT.json`
+- RXS1_003 lifetime cancel／22 cases PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_003/RXS1_SESSION_RECEIPT.json`
+- RXS1 actual banks／3 bindings／4 grids48包：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_003/CROSS_LANGUAGE.json`
+- RXS1 synthesis001前版OOC：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_synth_001/RXS1_SYNTH_RECEIPT.json`
+- RXS1 synthesis002現版OOC／3FDPE：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_synth_002/RXS1_SYNTH_RECEIPT.json`
+- Socket001 builtin module preflight FAILED／0child：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_socket_001/SOCKET_RECEIPT.json`
+- Socket002 original9 cases PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_socket_002/SOCKET_RECEIPT.json`
+- Socket003 ACK／capacity guards9 cases PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_socket_003/SOCKET_RECEIPT.json`
+- Socket004 current-RXS1 banks9 cases PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_socket_004/SOCKET_RECEIPT.json`
+- Socket004實際loopback／queue overflow／durable ACK：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_socket_004/SOCKET_QA.json`
+- Reference binding V1 metadata label更正／原收據不改：METADATA_LABEL_CORRECTED_IN_FUTURE_BINDINGS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_validation_001/REFERENCE_BINDING_METADATA_CORRECTION.json`
+- 前版326 Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_047.json`
+- 現版328 Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_048.json`
+- 349sources／362terminal registry／20witnesses final audit：PASS_SCOPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXS1_RECEIVER_FINAL_AUDIT_001.json`
+- RXR1_001 fixture階層elaboration FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_001/RXR1_CONTROL_RECEIPT.json`
+- RXR1_002 28-word prefix／bridge deadline FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_002/RXR1_CONTROL_RECEIPT.json`
+- RXR1_003 full bank／release deadline FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_003/RXR1_CONTROL_RECEIPT.json`
+- RXR1_004 24 emitted／0 received complete FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_004/RXR1_CONTROL_RECEIPT.json`
+- RXR1_005 10 AXI cases＋actual Host/RTL integration PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_005/RXR1_CONTROL_RECEIPT.json`
+- RXR1 actual banks／3 raw／36包／cancel：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_005/CONTROL_QA.json`
+- RXR1 OOC resource／CDC review required：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_001/RXR1_SYNTH_RECEIPT.json`
+- CDC Critical3未解／clock constraints僅model：UNRESOLVED_CRITICAL_CDC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_validation_001/CDC_REVIEW_001.json`
+- 352 Host／localhost tests：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_049.json`
+- 358 source／349 prior unchanged／390 terminal audit：PASS_SCOPED_CDC_UNRESOLVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RXR1_CONTROL_FINAL_AUDIT_001.json`
+- Fault-level001 mask assertion fixture FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_001/FAULT_LEVEL_RECEIPT.json`
+- Fault-level002 mask assertion仍FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_002/FAULT_LEVEL_RECEIPT.json`
+- Fault-level003 5 labels／counter watcher incomplete FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_003/FAULT_LEVEL_RECEIPT.json`
+- Fault-level004 counter watcher deadline診斷FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_004/FAULT_LEVEL_RECEIPT.json`
+- Fault-level005 6 current fault-level cases PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_005/FAULT_LEVEL_RECEIPT.json`
+- 6 cases／3 receiving-edge bounds／stopped-clock resets：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fault_level_cdc_005/FAULT_LEVEL_QA.json`
+- Current transport16 cases／144frames：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_005/RXM1_TRANSPORT_RECEIPT.json`
+- Current UDP/IP checksum／bytes／fault results：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxm1_transport_005/CROSS_LANGUAGE.json`
+- Current RXS1 22 cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_004/RXS1_SESSION_RECEIPT.json`
+- Current 4 grids48包／3 reserved bindings：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_004/CROSS_LANGUAGE.json`
+- Current actual Host/RTL control integration：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_006/RXR1_CONTROL_RECEIPT.json`
+- Current 3 received raw／36包／cancel evidence：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_006/CONTROL_QA.json`
+- Code-only OOC Critical3→0／6 FDPE：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_002/RXR1_SYNTH_RECEIPT.json`
+- Scoped33FF／14bits／5timed buses OOC：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_003/RXR1_SYNTH_RECEIPT.json`
+- CDC comparison／bounded paths／physical unqualified：COMPONENT_CRITICAL_REMOVED_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cdc_registered_validation_001/CDC_REVIEW_002.json`
+- 359 tests／historical source-pin ERROR保留：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_050.json`
+- 359 current Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_051.json`
+- 362 sources／425 terminal／35 witnesses audit：PASS_COMPONENT_CRITICAL_REMOVED_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/REGISTERED_CDC_FINAL_AUDIT_001.json`
+- Full path001 compile FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_path_001/FULL_RX_PATH_RECEIPT.json`
+- Full path002 compile FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_path_002/FULL_RX_PATH_RECEIPT.json`
+- Full FFT／final Ethernet STOP／276 frames：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_path_003/FULL_RX_PATH_RECEIPT.json`
+- Full path same input／23 selected raw oracle：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_path_003/CROSS_LANGUAGE.json`
+- Full path actual localhost8／23raw：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_path_003/SOCKET_QA.json`
+- Full path3 fault cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_faults_001/FULL_RX_FAULT_RECEIPT.json`
+- Full path fault banks／counter oracle：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_faults_001/FAULT_QA.json`
+- Current udp_path_faults tie0 RXS1 22cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_005/RXS1_SESSION_RECEIPT.json`
+- Current RXS1 4grids48packets：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxs1_session_005/CROSS_LANGUAGE.json`
+- RXR1_007 mailbox cancel FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_007/RXR1_CONTROL_RECEIPT.json`
+- RXR1_007 partial bank0／cancel unconfirmed：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_007/control/103/terminal/RECORD.json`
+- Current FIFO actual Host/RTL control：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_008/RXR1_CONTROL_RECEIPT.json`
+- Current queued START／zero admission／3raw36packet：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_control_008/CONTROL_QA.json`
+- 369 current Host／localhost PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_052.json`
+- 373source／455terminal／30witness audit：PASS_FULL_REFERENCE_PATH_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/FULL_RX_PATH_FINAL_AUDIT_001.json`
+- Runner lifecycle001 FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_001/RUNNER_LIFECYCLE_QA.json`
+- Runner lifecycle002 seven Host cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_002/RUNNER_LIFECYCLE_QA.json`
+- Persistent pause first8case version：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_003/RUNNER_LIFECYCLE_QA.json`
+- Current atomic metadata／pause eight cases：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_004/RUNNER_LIFECYCLE_QA.json`
+- QA001 later terminal／deadline2：TERMINAL_WITNESSES_CONFIRMED_AFTER_FAILED_QA；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/FIRST_QA_CLEANUP.json`
+- Live-tool SIGTERM cooperative：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/TOOL_SIGNAL_QA_002.json`
+- Current foreign namespace pause：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/FOREIGN_PAUSE_QA_003.json`
+- Explicit Host resume／0 RF：HOST_RESUMED_NO_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/FOREIGN_HOST_RESUME_003.stdout`
+- Actual metadata lost update preserved：CONFIRMED_METADATA_LOST_UPDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/LOST_CHECKPOINT_METADATA_001.json`
+- Live worker metadata retained256：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/runner_lifecycle_validation_001/METADATA_RECOVERY_RUNTIME_QA.json`
+- Prior385 Host／localhost：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_053.json`
+- Current389 Host／localhost：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_054.json`
+- 378sources／493terminal／38owned witnesses audit：PASS_SCOPED_HOST_LIFECYCLE_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/RUNNER_LIFECYCLE_FINAL_AUDIT_001.json`
+- Actual Vivado read-before-synth cooperative stop：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/READ_STOP_QA.json`
+- Full synth001 property-selector FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_001/FULL_RX_SYNTH_RECEIPT.json`
+- Reference clock trace／physical binding UNKNOWN：SOURCE_TRACED_PHYSICAL_BINDING_UNKNOWN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/REFERENCE_CLOCK_AUDIT.json`
+- Full003 preliminary resource with duplicate-XPM warnings：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_003/FULL_RX_SYNTH_RECEIPT.json`
+- Full004 single-XPM non-blackbox mapping：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_004/FULL_RX_SYNTH_RECEIPT.json`
+- First scoped full-DCP review：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_cdc_review_001/FULL_RX_DCP_REVIEW.json`
+- Review002 source-guard FAILED before tool：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_cdc_review_002/RUNNER_RECEIPT.json`
+- Current scoped full-DCP review：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_cdc_review_003/FULL_RX_DCP_REVIEW.json`
+- Current mapping／constraints review summary：PASS_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/RESOURCE_REVIEW_002.json`
+- Full002 VHDL argument FAILED preserved：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_002/FULL_RX_SYNTH_RECEIPT.json`
+- Preliminary resource／constraint summary：PASS_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_rx_synth_validation_001/RESOURCE_REVIEW_001.json`
+- Current component6-event／default widths：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rxr1_synth_004/RXR1_SYNTH_RECEIPT.json`
+- 399 Host prior guard version：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_055.json`
+- 400 Host current regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_056.json`
+- 381source／510terminal／17wait witnesses audit：PASS_MAPPING_SCOPED_CDC_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/FULL_RX_SYNTH_FINAL_AUDIT_001.json`
+- FCG1 Guarded vendor converter IP：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_ip_001/FFT_CONFIG_IP_RECEIPT.json`
+- FCG1 First elaboration FAILED; no XSim：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_001/FFT_CONFIG_RECEIPT.json`
+- FCG1 14+4 actual XSim cases; outer analysis FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_002/FFT_CONFIG_RECEIPT.json`
+- FCG1 Saved normal trace analysis PASS; 0 new simulation：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_analysis_001/FFT_CONFIG_RECEIPT.json`
+- FCG1 2 actual idle XSim cases; outer analysis FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_idle_001/FFT_CONFIG_RECEIPT.json`
+- FCG1 Saved idle trace analysis PASS; 0 new simulation：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_idle_analysis_001/FFT_CONFIG_RECEIPT.json`
+- FCG1 2 grids / 24 Ethernet frames / same tap bytes：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_analysis_001/CONFIGURED_PATH_QA.json`
+- FCG1 Zero-input START faults, no completion：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_idle_analysis_001/CONFIGURED_IDLE_QA.json`
+- FCG1 408 Host regression initial identity errors preserved：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_057.json`
+- FCG1 408 Host / localhost regression PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_058.json`
+- FCG1 392-source post-execution seal：POST_EXECUTION_SOURCE_SEAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fft_config_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- FCG1 392 sources / 530 terminal / 20 wait witnesses audit：PASS_CONFIGURED_XSIM_AND_SAVED_ANALYSIS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/FFT_CONFIG_FINAL_AUDIT_001.json`
+- Configured RX Configured full FFT/vendor converter OOC：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_001/CONFIGURED_RX_SYNTH_RECEIPT.json`
+- Configured RX First review source/destination cardinality FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_cdc_review_001/CONFIGURED_RX_DCP_REVIEW.json`
+- Configured RX Second review constant-fanin method FAILED：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_cdc_review_002/CONFIGURED_RX_DCP_REVIEW.json`
+- Configured RX Current same-DCP net/timing/constant review：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_cdc_review_003/CONFIGURED_RX_DCP_REVIEW.json`
+- Configured RX Actual INIT and vendor-source mapping audit：PASS_RESOURCE_AND_STARTUP_INIT_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_validation_001/MAPPING_AUDIT_001.json`
+- Configured RX Mapping / per-source and per-destination summary：PASS_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_validation_001/RESOURCE_REVIEW_001.json`
+- Configured RX 418 Host / localhost regression：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_059.json`
+- Configured RX 395-source post-execution seal：POST_EXECUTION_SOURCE_SEAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/configured_rx_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Configured RX 395sources / 538terminal / 8matching waits audit：PASS_CONFIGURED_MAPPING_AND_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/CONFIGURED_RX_SYNTH_FINAL_AUDIT_001.json`
+- Platform MAC Platform source audit, no Tcl execution：REFERENCE_PLATFORM_TRACED_DEPLOYED_UNKNOWN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_SOURCE_AUDIT.json`
+- Platform MAC Original MAC replay4-case execution：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_MAC_RECEIPT.json`
+- Platform MAC 24 saved Ethernet frames with FCS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_001/PLATFORM_MAC_QA.json`
+- Platform MAC Actual ingress / XGMII frame identity and tail：PASS_SAVED_INGRESS_XGMII_IDENTITY_AND_TAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/MAC_BOUNDARY_AUDIT_001.json`
+- Platform MAC SDK source spans / unassigned new windows：SOURCE_CONTRACT_TRACED_EXECUTION_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/SDK_SOURCE_MAP_001.json`
+- Platform MAC Read-only Host MTU snapshot：INPUT_OR_SOURCE_PIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/HOST_NETWORK_SNAPSHOT_001.json`
+- Platform MAC Historical P3 source/DCP lineage preserved：HISTORICAL_P3_SOURCE_AND_DCP_BINDINGS_TRACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/BASE_PLATFORM_LINEAGE_001.json`
+- Platform MAC Proposed platform contract, not elaborated：PROPOSED_NOT_ELABORATED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/PLATFORM_INTEGRATION_CONTRACT_001.json`
+- Platform MAC 426-suite historical current-pin FAIL preserved：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_060.json`
+- Platform MAC 427-suite missing archive-path FAIL preserved：FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_061.json`
+- Platform MAC 427 Host / localhost current PASS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_062.json`
+- Platform MAC Host062 source / entry / Python prelaunch pins：INPUT_OR_SOURCE_PIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/host_regression_062/INPUT.json`
+- Platform MAC Host062 exact source postcheck：UNCHANGED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/host_regression_062/SOURCE_POSTCHECK.json`
+- Platform MAC 409-source final source seal：INPUT_OR_SOURCE_PIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/platform_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Platform MAC 409sources / 542terminal / 4matching waits audit：PASS_REFERENCE_PLATFORM_AND_SAVED_MAC_REPLAY_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/PLATFORM_MAC_FINAL_AUDIT_001.json`
+- P3 pinned DCP read-only query：FAILED_IP_LICENSE_BEFORE_QUERY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_boundary_query_001/P3_BOUNDARY_RECEIPT.json`
+- P3 license and old HWH metadata limitation：BLOCKED_IP_LICENSE_BEFORE_QUERY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_boundary_validation_001/P3_QUERY_LIMITATION_001.json`
+- Owner first kernel startup：FAILED_TOOL_STARTUP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_001/PLATFORM_MAC_RECEIPT.json`
+- RXR1 MAC main3 PASS / separate units fixture failed：FAILED_OUTER_MAIN3_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_002/PLATFORM_MAC_RECEIPT.json`
+- Corrected owner units14 only：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_units_001/PLATFORM_MAC_RECEIPT.json`
+- Saved RXR1 MAC main analysis, no new XSim：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_analysis_001/SAVED_MAC_OWNER_ANALYSIS.json`
+- 48 actual wire bytes/FCS, RXR1 STOP banks：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_analysis_001/MAC_OWNER_QA.json`
+- MAC owner physical integration contract：ISOLATED_SIM_PASS_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_boundary_validation_001/MAC_OWNER_INTEGRATION_CONTRACT_001.json`
+- 437 Host / localhost regression063：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_063.json`
+- 417source / 558terminal / 16matching waits audit：PASS_SAVED_RXR1_MAC_OWNER_AND_UNITS_P3_QUERY_LICENSE_BLOCKED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MAC_OWNER_FINAL_AUDIT_001.json`
+- New deadline RTL main3 / units25 / 48FCS：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_001/PLATFORM_MAC_RECEIPT.json`
+- Exported owner deadline unit observations25：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_001/MAC_OWNER_UNITS_QA.json`
+- Timeout bank fixture compile001：FAILED_FIXTURE_COMPILE_ZERO_SIMULATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_banks_001/PLATFORM_MAC_RECEIPT.json`
+- RXR1 timeout FATAL STOP banks2 / zero RX：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_banks_002/MAC_DEADLINE_BANK_QA.json`
+- MAC owner OOC 5152LUT /12273FF /52BRAM：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_synth_001/MAC_OWNER_SYNTH_RECEIPT.json`
+- Mapped INIT0 and six retained warnings：MAPPED_INIT0_OBSERVED_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/MAC_DEADLINE_MAPPING_001.json`
+- MAC same-DCP review001 partial1248：FAILED_REVIEW_BUDGET_METHOD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_cdc_review_001/MAC_OWNER_DCP_REVIEW.json`
+- MAC same-DCP scoped review002 /2272 paths：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_owner_cdc_review_002/MAC_OWNER_DCP_REVIEW.json`
+- Deadline OOC integration summary：RTL_DEADLINES_AND_OOC_SCOPED_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/MAC_DEADLINE_SUMMARY_001.json`
+- Deadline integration contract：ISOLATED_PASS_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/MAC_DEADLINE_INTEGRATION_CONTRACT_001.json`
+- 452 Host/localnetwork regression064：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/HOST_NETWORK_TESTS_064.json`
+- 421source /576terminal /18matching waits audit：PASS_MAC_DEADLINES_TIMEOUT_BANKS_AND_SCOPED_OOC_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/MAC_DEADLINE_FINAL_AUDIT_001.json`
+- Protected P3 DCP /11source /8input live pin recheck：MATCHED_HISTORICAL_PINS_CURRENT_READ；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_deadline_validation_001/PROTECTED_PLATFORM_RECHECK_001.json`
+- 完整FCG1/FFT/MAC actual XSim：PASS；`results/configured_mac_001/CONFIGURED_MAC_RECEIPT.json`
+- 完整FFT-MAC same-run bytes/identity/FCS：PASS；`results/configured_mac_001/CONFIGURED_MAC_QA.json`
+- Literal FFT/tap composition：PASS；`results/configured_mac_validation_001/FFT_TAP_COMPOSITION_BINDING_001.json`
+- Prior synthetic vector exact bytes：PASS；`results/configured_mac_validation_001/FFT_SAVED_VECTOR_COMPARISON_001.json`
+- Host regression065 pre-compatibility：PASS；`results/HOST_NETWORK_TESTS_065.json`
+- Pre-compatibility source/process audit：PASS_SAME_RUN_FULL_FCG1_FFT_MAC_PHYSICAL_UNQUALIFIED；`results/CONFIGURED_MAC_FINAL_AUDIT_001.json`
+- Saved idle compatibility no new simulation：PASS；`results/configured_mac_compat_idle_001/FFT_CONFIG_RECEIPT.json`
+- Executed/current entry compatibility binding：PASS；`results/configured_mac_validation_001/ENTRY_COMPATIBILITY_CHANGE_001.json`
+- Final Host regression066 463/463：PASS；`results/HOST_NETWORK_TESTS_066.json`
+- Final full configured MAC source/process audit002：PASS_SAME_RUN_FULL_FCG1_FFT_MAC_PHYSICAL_UNQUALIFIED；`results/CONFIGURED_MAC_FINAL_AUDIT_002.json`
+- Final configured MAC source seal002：PINNED；`results/configured_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
+- Proposed staged board validation no authority：PROPOSED_NOT_READY_FOR_BOARD；`results/configured_mac_validation_001/BOARD_VALIDATION_PLAN_001.json`
+- Full configured FFT/MAC mapping retained post-DCP diagnostic failure：FAILED；`results/configured_mac_synth_001/CONFIGURED_MAC_SYNTH_RECEIPT.json`
+- Same full MAC DCP first diagnostic review retained failure：FAILED；`results/configured_mac_cdc_review_001/FULL_MAC_DCP_REVIEW.json`
+- Same full MAC DCP scoped review002：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED；`results/configured_mac_cdc_review_002/FULL_MAC_DCP_REVIEW.json`
+- Full MAC mapping INIT/resource summary：PASS_FULL_MAC_MAPPING_AND_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED；`results/configured_mac_synth_validation_001/FULL_MAC_MAPPING_SUMMARY_001.json`
+- Reference/model native MAC clock boundary：SOURCE_BOUNDARY_IDENTIFIED_PHYSICAL_BINDING_PENDING；`results/configured_mac_synth_validation_001/MAC_CLOCK_BOUNDARY_CONTRACT_001.json`
+- User-requested .gen inspection P3 block not resolved：INSPECTED_LICENSE_BLOCK_NOT_RESOLVED；`results/configured_mac_synth_validation_001/P3_GEN_INSPECTION_001.json`
+- Host regression067 473/473：PASS；`results/HOST_NETWORK_TESTS_067.json`
+- Full MAC final source/process audit：PASS_COMPLETE_FFT_MAC_MAPPING_SCOPED_REVIEW_PHYSICAL_UNQUALIFIED；`results/FULL_MAC_SYNTH_FINAL_AUDIT_001.json`
+- Full MAC current source seal：PINNED；`results/configured_mac_synth_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Initial lmutil ELF-loader failure, no checkout started：LMUTIL_NOT_STARTED_MISSING_ELF_INTERPRETER；`results/sdfec_license_diagnostic_001/DIAGNOSTIC_FAILURE.json`
+- Actual SD-FEC checkout diagnosis in explicit child context：LMDIAG_PERMITTED_READY_FOR_SINGLE_READ_ONLY_P3_RETRY；`results/sdfec_license_diagnostic_002/LICENSE_DIAGNOSTIC.json`
+- Only authorized P3 retry: open succeeded, query method failed：FAILED；`results/p3_boundary_query_002/P3_BOUNDARY_RECEIPT.json`
+- Typed-object inventory contract mock, not Vivado：PASS；`results/sdfec_license_diagnostic_002/query_contract_mock_002/QUERY_CONTRACT_QA.json`
+- Concrete corrected query awaiting extra one-open authority：CORRECTION_MOCK_VERIFIED_AWAITING_ADDITIONAL_OPEN_AUTHORIZATION；`results/sdfec_license_diagnostic_002/P3_QUERY_CORRECTION_PLAN.json`
+- SD-FEC/P3 diagnostic and reference alias summary：LICENSE_VALID_AND_P3_OPEN_SUCCEEDED_BOUNDARY_QUERY_METHOD_FAILED；`results/sdfec_license_diagnostic_002/DIAGNOSTIC_SUMMARY.json`
+- Host regression068 477/477：PASS；`results/HOST_NETWORK_TESTS_068.json`
+- SD-FEC/P3 diagnostic final source/process audit：PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE；`results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_001.json`
+- Current source seal including uncompiled observer WIP：PINNED；`results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Final Host069 477/477 after test-file whitespace cleanup：PASS；`results/HOST_NETWORK_TESTS_069.json`
+- Final diagnostic source/process audit002：PASS_DIAGNOSTIC_EVIDENCE_BOUNDARY_QUERY_UNAVAILABLE；`results/SDFEC_P3_DIAGNOSTIC_FINAL_AUDIT_002.json`
+- Final current source seal002, observer remains uncompiled WIP：PINNED；`results/native_mac_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
+- First Host FCG1 fixture retained failure：FAILED；`results/fcg1_host_001/FCG1_HOST_RECEIPT.json`
+- Actual Host-to-FCG1 converter/guard/VHDL four cases：PASS；`results/fcg1_host_002/FCG1_HOST_RECEIPT.json`
+- Four actual FCG1 Host cases and durable barriers：PASS；`results/fcg1_host_002/FCG1_CONTROL_QA.json`
+- FCG1 Host integration summary and late reply boundary：PASS_HOST_CONFIG_ACTUAL_AXI_PHYSICAL_PENDING；`results/fcg1_host_validation_001/FCG1_HOST_SUMMARY.json`
+- Host regression070 495/495：PASS；`results/HOST_NETWORK_TESTS_070.json`
+- FCG1 Host final source/process audit：PASS_FCG1_HOST_CONTROL_ACTUAL_AXI_PHYSICAL_UNQUALIFIED；`results/FCG1_HOST_FINAL_AUDIT_001.json`
+- Current Host070 source seal：PINNED；`results/fcg1_host_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- First configured Host run before-input timeout-limit failure：FAILED；`results/configured_host_001/CONFIGURED_HOST_RECEIPT.json`
+- Second configured Host run original misclassified stop receipt：STOPPED_BY_REQUEST；`results/configured_host_002/CONFIGURED_HOST_RECEIPT.json`
+- Second run classification correction, originals preserved：FAILED_FIXTURE_WALL_DEADLINE_NOT_OPERATOR_STOP；`results/configured_host_validation_001/CLASSIFICATION_CORRECTION_002.json`
+- Actual same-run Host config/full FFT/RXR1/original MAC：PASS；`results/configured_host_003/CONFIGURED_HOST_RECEIPT.json`
+- Independent same-run wire/FCS/banks/received raw analysis：PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_AND_RECEIVED_BYTES；`results/configured_host_003/CONFIGURED_HOST_ANALYSIS.json`
+- Host regression071 513/513：PASS；`results/HOST_NETWORK_TESTS_071.json`
+- Configured Host final source/process audit：PASS_SAME_RUN_HOST_CONFIG_FFT_MAC_PHYSICAL_UNQUALIFIED；`results/CONFIGURED_HOST_FINAL_AUDIT_001.json`
+- Current Host071 source seal：PINNED；`results/configured_host_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Actual original core/wrapper numerical probe：COMPLETED_NUMERICAL_PROBE；`results/fft_numeric_001/FFT_NUMERIC_RECEIPT.json`
+- Six original FFT numerical stage checks：PASS_NUMERICAL_CHECKS；`results/fft_numeric_001/FFT_NUMERIC_QA.json`
+- OFDM full Host run retained assembler-method failure：FAILED；`results/ofdm_host_001/OFDM_HOST_RECEIPT.json`
+- Actual OFDM Host/raw/12FCS/three banks：PASS；`results/ofdm_host_001/OFDM_HOST_QA.json`
+- Saved completed-DSP analysis without new executions：PASS；`results/ofdm_host_analysis_001/OFDM_SAVED_ANALYSIS_RECEIPT.json`
+- Canonical received TB/CRC/JPEG products：PASS_IDEAL_OFDM_FULL_PATH_CB_TB_JPEG；`results/ofdm_host_analysis_001/OFDM_DECODE_QA.json`
+- Independent same-batch ideal OFDM full-path analysis：PASS_IDEAL_OFDM_SAME_BATCH_FFT_MAC_HOST_CB_TB_JPEG；`results/ofdm_host_analysis_001/OFDM_FULL_PATH_ANALYSIS.json`
+- Actual one decoder/TB and three CB stage correction：ACTUAL_ONE_DECODE_AND_ONE_TB_CRC_COMPLETED_BEFORE_ASSEMBLER_FAILURE；`results/fft_numeric_validation_001/ACTUAL_DSP_STAGE_CORRECTION.json`
+- Host regression072 523/523：PASS；`results/HOST_NETWORK_TESTS_072.json`
+- Ideal OFDM final source/process audit：PASS_IDEAL_OFDM_FFT_MAC_HOST_CRC_JPEG_PHYSICAL_UNQUALIFIED；`results/IDEAL_OFDM_FINAL_AUDIT_001.json`
+- Current Host072 source seal：PINNED；`results/fft_numeric_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- SDK and firmware control source audit：LEGACY_CONTROL_CANNOT_SUPPLY_REQUIRED_TRANSACTION_ACK；`results/register_rpc_validation_001/SDK_CONTROL_SOURCE_AUDIT.json`
+- First HRC1 run retained deadline/API failures：FAILED；`results/register_rpc_001/REGISTER_RPC_RECEIPT.json`
+- Second HRC1 run with explicit deadline outcomes：PASS；`results/register_rpc_002/REGISTER_RPC_RECEIPT.json`
+- Current HRC1 C service and actual localhost run：PASS；`results/register_rpc_003/REGISTER_RPC_RECEIPT.json`
+- Current C/local UDP 24 checks and model owner observations：PASS；`results/register_rpc_003/REGISTER_RPC_QA.json`
+- HRC1 scoped protocol and owner summary：PASS_SCOPED_LOCALHOST_REGISTER_PROTOCOL_PHYSICAL_UNQUALIFIED；`results/register_rpc_validation_001/REGISTER_RPC_SUMMARY.json`
+- Host073 retained historical manager path errors：FAIL；`results/HOST_NETWORK_TESTS_073.json`
+- Host074 retained indentation import error：FAIL；`results/HOST_NETWORK_TESTS_074.json`
+- Host075 531/531 full regression：PASS；`results/HOST_NETWORK_TESTS_075.json`
+- Register RPC source/process final audit：PASS_HRC1_LOCALHOST_C_SERVICE_PHYSICAL_UNQUALIFIED；`results/REGISTER_RPC_FINAL_AUDIT_001.json`
+- Current Host075 source seal：PINNED；`results/register_rpc_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- DMA control and mutable reply reference audit：REFERENCE_DMA_METADATA_AND_REPLY_BINDING_GAPS_CONFIRMED_DEPLOYED_UNKNOWN；`results/control_envelope_validation_001/DMA_CONTROL_REFERENCE_AUDIT.json`
+- Actual new control-envelope RTL and native C run：PASS；`results/control_envelope_001/CONTROL_ENVELOPE_RECEIPT.json`
+- Six actual RTL envelopes and22 native dispatcher checks：PASS_RTL_ENVELOPES_AND_C_DISPATCH_CALLBACK_MODEL；`results/control_envelope_001/CONTROL_ENVELOPE_QA.json`
+- Single fresh envelope OOC mapping：PASS；`results/control_envelope_synth_001/CONTROL_ENVELOPE_RECEIPT.json`
+- Envelope427 LUT/1020 registers no-blackbox resource result：RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED；`results/control_envelope_synth_001/CONTROL_ENVELOPE_SYNTH_QA.json`
+- Mapping warnings and input/output-delay limits retained：RESOURCE_ONLY_WARNINGS_AND_IO_LIMITS_RETAINED；`results/control_envelope_validation_001/CONTROL_ENVELOPE_MAPPING_REVIEW.json`
+- Host076534/534 full regression：PASS；`results/HOST_NETWORK_TESTS_076.json`
+- Control envelope final source/process audit：PASS_CONTROL_ENVELOPE_RTL_C_RESOURCE_PHYSICAL_UNQUALIFIED；`results/CONTROL_ENVELOPE_FINAL_AUDIT_001.json`
+- Current Host076 source seal：PINNED；`results/control_envelope_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- First direct reply-route wire fixture：PASS；`results/control_reply_001/CONTROL_REPLY_RECEIPT.json`
+- Wrapper fixture net-declaration compile failure retained：FAILED；`results/control_reply_002/CONTROL_REPLY_RECEIPT.json`
+- Current reusable control/legacy/RXM1 reply boundary：PASS；`results/control_reply_003/CONTROL_REPLY_RECEIPT.json`
+- Pinned saved HRE/C HRA and native HRT input binding：PREPARED_FROM_PINNED_SAVED_OUTPUTS；`results/control_reply_003/CONTROL_REPLY_INPUT.json`
+- Current17 scenarios/10wire FCS/7localhost payloads：PASS_SAVED_C_REPLY_RTL_MAC_AND_LOCALHOST_BYTES；`results/control_reply_003/CONTROL_REPLY_QA.json`
+- Independent same-run whole-frame owners and MAC bytes：PASS_SAME_RUN_WHOLE_FRAME_OWNERS_AND_MAC_BYTES；`results/control_reply_analysis_001/CONTROL_REPLY_WIRE_ANALYSIS.json`
+- Single reply boundary OOC with MAC external：PASS；`results/control_reply_synth_001/CONTROL_REPLY_RECEIPT.json`
+- Original resource QA with LUT primitive count retained：RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED；`results/control_reply_synth_001/CONTROL_REPLY_SYNTH_QA.json`
+- Saved mapping utilization-table accounting correction：RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED；`results/control_reply_mapping_analysis_001/CONTROL_REPLY_SYNTH_QA.json`
+- Mapping warning and I/O constraints review：RESOURCE_REPORT_ACCOUNTING_CORRECTED_ORIGINAL_QA_RETAINED；`results/control_reply_validation_001/CONTROL_REPLY_MAPPING_REVIEW.json`
+- Host077539/539 before mapping label correction：PASS；`results/HOST_NETWORK_TESTS_077.json`
+- Final Host078539/539 after mapping label correction：PASS；`results/HOST_NETWORK_TESTS_078.json`
+- Reply boundary final source/process audit：PASS_REUSABLE_REPLY_BOUNDARY_WIRE_OOC_PHYSICAL_UNQUALIFIED；`results/CONTROL_REPLY_FINAL_AUDIT_001.json`
+- Current Host078 source seal：PINNED；`results/control_reply_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Single-clock AXI engine and native saved-bank execution：PASS；`results/axi_transaction_001/AXI_TRANSACTION_RECEIPT.json`
+- Pinned original VHDL register-only target：PINNED；`results/axi_transaction_001/REGISTER_REFERENCE.json`
+- 22 scenarios/32 frozen banks/native19 accepted13 rejected：PASS_FROZEN_AXI_BANKS_NATIVE_DECODER_AND_HRC_REPLAY；`results/axi_transaction_001/AXI_TRANSACTION_QA.json`
+- Independent saved-bank association and late rejection：PASS_SAVED_BANK_ASSOCIATION_AND_LATE_REJECTION；`results/AXI_TRANSACTION_ANALYSIS_001.json`
+- First saved-analysis schema-method failure closure：ORIGINAL_METHOD_RECONSTRUCTED_BYTE_EXACT；`results/axi_transaction_validation_001/ANALYSIS_FAILURE_CLOSURE.json`
+- First audit pin-versus-copy count method failure retained：FAILED_AUDIT_COUNT_METHOD；`results/axi_transaction_validation_001/FINAL_AUDIT_ATTEMPT_001.json`
+- Engine-only OOC execution：PASS；`results/axi_transaction_synth_001/AXI_TRANSACTION_RECEIPT.json`
+- Engine utilization335LUT/879FF/0blackbox：RESOURCE_MAPPING_ONLY_PHYSICAL_UNQUALIFIED；`results/axi_transaction_synth_001/AXI_TRANSACTION_SYNTH_QA.json`
+- Engine mapping warnings and physical limitations：ENGINE_ONLY_MAPPING_PHYSICAL_RESET_AND_TIMING_UNQUALIFIED；`results/axi_transaction_validation_001/AXI_TRANSACTION_MAPPING_REVIEW.json`
+- Final Host079544/544 current484-source pre/post：PASS；`results/HOST_NETWORK_TESTS_079.json`
+- AXI transaction source/process/frozen-bank final audit：PASS_AXI_BANK_ENGINE_AND_DECODER_PS_FRONTEND_UNINTEGRATED；`results/AXI_TRANSACTION_FINAL_AUDIT_001.json`
+- Current Host079 source seal：PINNED；`results/axi_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- First fresh C/mailbox execution with prior fixture initializers：PASS；`results/axi_mailbox_001/AXI_MAILBOX_RECEIPT.json`
+- Current fresh C/mailbox execution with explicit counter exports：PASS；`results/axi_mailbox_002/AXI_MAILBOX_RECEIPT.json`
+- Current15 RTL units/7bridges/15 fresh C HRC requests：PASS_FRESH_NATIVE_MAILBOX_AND_ACTUAL_REGISTER_TARGETS；`results/axi_mailbox_002/AXI_MAILBOX_QA.json`
+- Native same-call HRC/backend/PS requests and diagnostics：PASS_FRESH_C_REQUEST_TO_RTL_COMPLETION；`results/axi_mailbox_002/NATIVE_MAILBOX_QA.json`
+- Independent1229 PS files and request/bank/reply association：PASS_SAME_RUN_REQUEST_PS_BANK_REPLY_ASSOCIATION；`results/AXI_MAILBOX_ANALYSIS_001.json`
+- Initial saved-analysis request versus release-stage method failure：FAILED_SAVED_ANALYSIS_STAGE_FILTER_METHOD；`results/axi_mailbox_validation_001/ANALYSIS_ATTEMPT_001.json`
+- Single mailbox plus engine OOC execution：PASS；`results/axi_mailbox_synth_001/AXI_MAILBOX_RECEIPT.json`
+- Mailbox engine utilization1345LUT/1946FF/0blackbox：MAILBOX_AND_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED；`results/axi_mailbox_synth_001/AXI_MAILBOX_SYNTH_QA.json`
+- Mailbox engine warning and timing limitation review：MAILBOX_ENGINE_MAPPING_PHYSICAL_UNQUALIFIED；`results/axi_mailbox_validation_001/AXI_MAILBOX_MAPPING_REVIEW.json`
+- Final Host080550/550 current492-source pre/post：PASS；`results/HOST_NETWORK_TESTS_080.json`
+- Mailbox native/PS/source/process final audit：PASS_FRESH_NATIVE_PS_MAILBOX_TARGET_PATH_PHYSICAL_UNQUALIFIED；`results/AXI_MAILBOX_FINAL_AUDIT_001.json`
+- Current Host080 source seal：PINNED；`results/axi_mailbox_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Fresh same-request HRE/C/AXM/HRT/original MAC execution：PASS；`results/control_transaction_001/CONTROL_TRANSACTION_RECEIPT.json`
+- Saved background and exact derived serializer glue only：SAVED_BACKGROUND_ONLY_NO_SAVED_CONTROL_REPLY；`results/control_transaction_001/CONTROL_TRANSACTION_INPUT.json`
+- Native13 localhost requests/12dispatch/11backend and replies：PASS_FRESH_LOOPBACK_HRE_C_AXM_HRT_MAC_REPLY；`results/control_transaction_001/CONTROL_TRANSACTION_NATIVE_QA.json`
+- Actual13FCS/whole-frame MAC inputs/same Host reply bytes：PASS_SAME_REQUEST_LOOPBACK_TO_ORIGINAL_MAC_AND_REPLY；`results/control_transaction_001/CONTROL_TRANSACTION_QA.json`
+- Independent1018 fixture commands and full identity chain：PASS_SAME_TRANSACTION_IDENTITY_AND_UNCERTAIN_DELIVERY；`results/CONTROL_TRANSACTION_ANALYSIS_001.json`
+- Execution warnings and all11Host replies over25ms：DIGITAL_EXECUTION_ONLY_PRODUCTION_25MS_NOT_QUALIFIED；`results/control_transaction_validation_001/EXECUTION_REVIEW.json`
+- Final Host081556/556 current500-source pre/post：PASS；`results/HOST_NETWORK_TESTS_081.json`
+- Control transaction final identity/source/process audit：PASS_SAME_CONTROL_TRANSACTION_DIGITAL_PATH_PHYSICAL_UNQUALIFIED；`results/CONTROL_TRANSACTION_FINAL_AUDIT_001.json`
+- Current Host081 source seal：PINNED；`results/control_transaction_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Initial RX fixture duplicate-array compile failure preserved：FAILED；`results/control_rx_ingress_001/CONTROL_RX_RECEIPT.json`
+- Current raw Ethernet/RX parsers/guard/C/TX execution：PASS；`results/control_rx_ingress_002/CONTROL_RX_RECEIPT.json`
+- Pinned reference source observations and legacy ready contract：REFERENCE_SOURCE_OBSERVATIONS_NOT_P3_IDENTITY；`results/control_rx_ingress_002/RX_SOURCE_AUDIT.json`
+- Three unmodified Ethernet/IPv4/UDP RX references：PINNED；`results/control_rx_ingress_002/CONTROL_RX_REFERENCE.json`
+- Actual21Host frames/8replies/13rejects and2constructed stall frames：PASS_RAW_ETHERNET_TO_RX_MAC_PARSERS_HRE_C_AND_REPLY；`results/control_rx_ingress_002/CONTROL_RX_NATIVE_QA.json`
+- Original RX MAC to validated HRE/C and original TX MAC：PASS_ORIGINAL_RX_PARSERS_GUARDED_HRE_C_AND_TX_MAC；`results/control_rx_ingress_002/CONTROL_RX_QA.json`
+- Independent683commands Ethernet/header/HRE/bank/reply identity：PASS_RAW_ETHERNET_HEADER_HRE_BANK_AND_REPLY_IDENTITY；`results/CONTROL_RX_ANALYSIS_001.json`
+- Single RX endpoint OOC execution with MAC external：PASS；`results/control_rx_ingress_synth_001/CONTROL_RX_SYNTH_RECEIPT.json`
+- RX endpoint utilization1510LUT/2529FF/0blackbox：RX_PARSERS_GUARD_HRE_MAPPING_PHYSICAL_UNQUALIFIED；`results/control_rx_ingress_synth_001/CONTROL_RX_SYNTH_QA.json`
+- RX mapping warnings and105..939msHost replies above25ms：RX_CONTROL_MAPPING_AND_HOST_TIMING_PHYSICAL_UNQUALIFIED；`results/control_rx_ingress_validation_001/EXECUTION_MAPPING_REVIEW.json`
+- Final Host082562/562 current513-source pre/post：PASS；`results/HOST_NETWORK_TESTS_082.json`
+- RX endpoint final source/identity/process audit：PASS_ORIGINAL_RX_PARSERS_CHECKED_CONTROL_PATH_PHYSICAL_UNQUALIFIED；`results/CONTROL_RX_FINAL_AUDIT_001.json`
+- Current Host082 source seal：PINNED；`results/control_rx_ingress_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Additional one-open P3 execution, budget consumed：PASS；`results/p3_boundary_query_validation_003/EXECUTION_RESULT.json`
+- Pinned actual P3 boundary query and unchanged7292TX rows：PINNED_P3_BOUNDARY_QUERIED_PHYSICAL_UNQUALIFIED；`results/p3_boundary_query_003/P3_BOUNDARY_RECEIPT.json`
+- Saved P3 clocks/reset/MAC net-set analysis,150of152aliases：SAVED_P3_BOUNDARY_ANALYZED_PHYSICAL_UNQUALIFIED；`results/p3_boundary_query_validation_003/P3_BOUNDARY_ANALYSIS.json`
+- Read-only P3 source/process/immutable-artifact audit：PASS_READONLY_BOUNDARY_PHYSICAL_UNQUALIFIED；`results/P3_BOUNDARY_FINAL_AUDIT_003.json`
+- Host083 historical checkpoint AST assertion failure preserved：FAIL；`results/HOST_NETWORK_TESTS_083.json`
+- Host084 compact status/recovery/full565checks：PASS；`results/HOST_NETWORK_TESTS_084.json`
+- Current checkpoint/docs regression513-source execution seal：PINNED；`results/current_status_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Compact resume/version/five blockers/history integrity：PASS_COMPACT_STATUS_RECOVERY_AND_HISTORY；`results/current_status_validation_001/CURRENT_STATUS_QA.json`
+- Current compact status and preserved P3/source/process audit：PASS_CURRENT_STATUS_AND_P3_PRESERVED；`results/CURRENT_STATUS_FINAL_AUDIT_001.json`
+- Shared RX001 fixture declaration compile failure retained：FAILED；`results/shared_control_rx_001/SHARED_RX_RECEIPT.json`
+- Shared RX002 complete units then invalid-lane oracle failure retained：FAILED；`results/shared_control_rx_002/SHARED_RX_RECEIPT.json`
+- Eleven complete router units in failed outer002, no whole-run upgrade：PASS_UNIT_PREFIX_OUTER_INTEGRATION_FAILED；`results/shared_rx_routing_validation_001/UNIT_PREFIX_QA_002.json`
+- Saved raw MAC bits prove invalid-lane oracle correction, no rerun：PASS_SAVED_ORACLE_CORRECTION_NO_NEW_EXECUTION；`results/shared_rx_routing_validation_001/ORACLE_CORRECTION_QA.json`
+- Shared RX003 original MAC/fullC/target/TX/localhost execution：PASS；`results/shared_control_rx_003/SHARED_RX_RECEIPT.json`
+- Shared21Host/8reply/13unadmitted and8legacy/11saved units：PASS_SHARED_ROUTER_ORIGINAL_MAC_COMPLETE_CONTROL_GRAPH；`results/shared_control_rx_003/SHARED_RX_QA.json`
+- Shared raw-router/parsers/guard/HRE OOC execution：PASS；`results/shared_control_rx_synth_001/SHARED_RX_SYNTH_RECEIPT.json`
+- Shared OOC2206CLB LUT/3328FF/distributed-memory mapping：SHARED_ROUTER_PARSERS_GUARD_HRE_MAPPING_PHYSICAL_UNQUALIFIED；`results/shared_control_rx_synth_001/SHARED_RX_SYNTH_QA.json`
+- Shared16warnings/79input773output/noIOdelay/Host141..689ms：MAPPING_AND_FIXTURE_WALL_TIME_REVIEW_PHYSICAL_UNQUALIFIED；`results/shared_rx_routing_validation_001/MAPPING_AND_LATENCY.json`
+- Saved4promoted MAC control nets,2original aliases stillUNKNOWN：PROMOTED_CONTROL_NETS_OBSERVED_TWO_ORIGINAL_ALIASES_STILL_UNRESOLVED；`results/shared_rx_routing_validation_001/MAC_ALIAS_TRACE.json`
+- Host085571of571 current520-source regression：PASS；`results/HOST_NETWORK_TESTS_085.json`
+- Current520source execution seal, normal/OOC519same：PINNED；`results/shared_rx_routing_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Independent688commands/16headers same-frame route/HRE/C/reply：PASS_SAME_FRAME_RAW_MAC_ROUTER_HRE_C_AND_REPLY；`results/SHARED_RX_ANALYSIS_001.json`
+- Shared RX final source/process/legacy-raw scope audit：PASS_SHARED_RX_CONTROL_GRAPH_LEGACY_RAW_PHYSICAL_UNQUALIFIED；`results/SHARED_RX_FINAL_AUDIT_001.json`
+- Explicit C external fault candidate with saved mailbox replay：PASS；`results/control_external_fault_001/EXTERNAL_FAULT_RECEIPT.json`
+- 79 C actors and75 callback fault positions preserve identity：PASS_C_ACTOR_FAULT_SAVED_MAILBOX_REPLAY；`results/control_external_fault_001/EXTERNAL_FAULT_QA.json`
+- Host086575of575 before cancellation review：PASS；`results/HOST_NETWORK_TESTS_086.json`
+- Host087576of576 incl archive cancel without compiler：PASS；`results/HOST_NETWORK_TESTS_087.json`
+- Current526source seal, native/driver unchanged from79actor execution：PINNED；`results/control_external_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- C fault replay final source/process/protected-artifact audit：PASS_C_FAULT_REPLAY_NOT_LIVE_DELIVERY；`results/EXTERNAL_FAULT_FINAL_AUDIT_001.json`
+- Legacy original001 missing glbl elaboration failure retained：FAILED；`results/legacy_rx_original_001/LEGACY_RX_RECEIPT.json`
+- Legacy original002 RF READY assertion failure despite XSim rc0 retained：FAILED；`results/legacy_rx_original_002/LEGACY_RX_RECEIPT.json`
+- Original full stream-manager negative execution with proper READY drive：PASS；`results/legacy_rx_original_003/LEGACY_RX_RECEIPT.json`
+- Original1536in1622out and86hidden captures observed：OBSERVED_ORIGINAL_HIDDEN_CAPTURE_AND_RF_CORRUPTION；`results/legacy_rx_original_003/LEGACY_RX_QA.json`
+- Candidate full MAC legacy RF three-transfer mixed burst execution：PASS；`results/legacy_rx_candidate_001/LEGACY_RX_RECEIPT.json`
+- Normal22frames andfault28frames each1553words and113LAST：PASS_BOUNDED_MIXED_MAC_LEGACY_RF；`results/legacy_rx_candidate_001/LEGACY_RX_QA.json`
+- Legacy OOC001 output-log directory collision before tool retained：FAILED；`results/legacy_rx_synth_001/LEGACY_RX_RECEIPT.json`
+- Separate full UDP andstream-manager component OOCs：PASS；`results/legacy_rx_synth_002/LEGACY_RX_RECEIPT.json`
+- UDP1621LUT2738FF1.5BRAM andSM920LUT1169FF2BRAM no blackbox：PASS_SEPARATE_LEGACY_COMPONENT_OOC_PHYSICAL_UNQUALIFIED；`results/legacy_rx_synth_002/LEGACY_RX_SYNTH_QA.json`
+- Independent saved exact UDP RF PS frame-word accounting：PASS_SAVED_WORD_AND_FRAME_ACCOUNTING；`results/LEGACY_RX_ANALYSIS_001.json`
+- Mapping warnings153each andSM41interclock setup fails retained：REVIEWED_SEPARATE_MAPPING_NOT_PHYSICAL_TIMING；`results/legacy_rx_integration_validation_001/MAPPING_REVIEW.json`
+- Reference ready Boolean source table not P3 runtime proof：PINNED；`results/legacy_rx_integration_validation_001/REFERENCE_READY_LOGIC.json`
+- Host088583of583 with556sourcepins：PASS；`results/HOST_NETWORK_TESTS_088.json`
+- Current556source archive and18new reference pins：PINNED；`results/legacy_rx_integration_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Legacy RF final source-process-identity andscope audit：PASS_BOUNDED_LEGACY_RX_RF_OOC_TIMING_UNQUALIFIED；`results/LEGACY_RX_FINAL_AUDIT_001.json`
+- Isolated TX candidate source diffs with originals unchanged：PINNED；`results/legacy_rx_integration_validation_001/DERIVATIONS.json`
+- Host089 new cancellation fixture missing runtime lock retained：FAIL；`results/HOST_NETWORK_TESTS_089.json`
+- Host090584of584 withcooperative synthesis pause control：PASS；`results/HOST_NETWORK_TESTS_090.json`
+- Eight actual generated Tcl gate-only processes no Vivado：PASS_EIGHT_GENERATED_TCL_GATE_EXECUTIONS_ONLY；`results/legacy_rx_integration_validation_001/stop_gate_review_001/STOP_GATE_QA.json`
+- Current556 seal aftercontrol-only pause correction：PINNED；`results/legacy_rx_integration_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
+- Legacy RF audit002 control correction andunchanged compiledDUT：PASS_BOUNDED_LEGACY_RX_RF_OOC_TIMING_UNQUALIFIED；`results/LEGACY_RX_FINAL_AUDIT_002.json`
+- NewOOC inventory001 missing output-root Tcl failure retained：FAILED；`results/legacy_cdc_inventory_001/LEGACY_CDC_RECEIPT.json`
+- Readonly oldSM all41 timedcrossing endpoints andnetlist inventory：PASS；`results/legacy_cdc_inventory_002/LEGACY_CDC_RECEIPT.json`
+- Actual41 topology36Gray4reset1CriticalCDC10 and101chain edges：ALL41_CLASSIFIED_ONE_REAL_CDC10_NOT_WAIVED；`results/legacy_cdc_validation_001/CLASSIFICATION_002.json`
+- Duplex001 fixture declaration compile failure retained：FAILED；`results/legacy_duplex_001/LEGACY_RX_RECEIPT.json`
+- Duplex002 unknownREADY source-model bound failure retained：FAILED；`results/legacy_duplex_002/LEGACY_RX_RECEIPT.json`
+- Duplex003 originalMAC upload plusconstructed RF return execution：PASS；`results/legacy_duplex_003/LEGACY_RX_RECEIPT.json`
+- Two clockprofiles each1553upload113return exact nohidden captures：PASS_DUPLEX_CONSTRUCTED_RF_RETURN_AND_MAC_UPLOAD；`results/legacy_duplex_003/LEGACY_DUPLEX_QA.json`
+- Newregistered enable andowned RXTX fullSM OOC execution：PASS；`results/legacy_duplex_synth_001/LEGACY_RX_RECEIPT.json`
+- FullSM884LUT1298FF2BRAM zeroDSP blackbox：PASS_SEPARATE_LEGACY_COMPONENT_OOC_PHYSICAL_UNQUALIFIED；`results/legacy_duplex_synth_001/LEGACY_RX_SYNTH_QA.json`
+- Review001 design-name identity guard failure retained：FAILED；`results/legacy_cdc_review_001/LEGACY_CDC_RECEIPT.json`
+- Review002 falsepath query-object assumption failure retained：FAILED；`results/legacy_cdc_review_002/LEGACY_CDC_RECEIPT.json`
+- Same newDCP scoped36Gray and5single-bit first-stage review：PASS；`results/legacy_cdc_review_003/LEGACY_CDC_RECEIPT.json`
+- Critical0 modelsetup0 WNS2.962 and101receiving paths timed：PASS_SCOPED_LEGACY_CDC_REVIEW_PHYSICAL_UNQUALIFIED；`results/legacy_cdc_review_003/LEGACY_CDC_QA.json`
+- Independent saved226return3106upload andscoped timing accounting：PASS_SAVED_DUPLEX_AND_SCOPED_TIMING_ACCOUNTING；`results/LEGACY_CDC_ANALYSIS_001.json`
+- FullEDIF identical exceptone serialization timestamp：FULL_EDIF_EQUAL_EXCEPT_ONE_SERIALIZATION_TIMESTAMP；`results/legacy_cdc_validation_001/NETLIST_IDENTITY.json`
+- ReferenceRX trigger source sideinfo disabled ACKbeforewrite：REFERENCE_SOURCE_RX_TRIGGER_SIDEINFO_DISABLED；`results/legacy_cdc_validation_001/REFERENCE_RX_MODE.json`
+- Host091591of591 current565source regression：PASS；`results/HOST_NETWORK_TESTS_091.json`
+- Current565 source archive andcompiledDUT identity：PINNED；`results/legacy_cdc_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Duplex CDC final source-process-scope audit：PASS_DUPLEX_SCOPED_CDC_REVIEW_PHYSICAL_UNQUALIFIED；`results/LEGACY_CDC_FINAL_AUDIT_001.json`
+- ASCII001 original Fortify abort specificity failure retained：FAILED；`results/ascii_consumer_001/ASCII_CONSUMER_RECEIPT.json`
+- ASCII002 original negatives valid but LSan ptrace blocked retained：FAILED；`results/ascii_consumer_002/ASCII_CONSUMER_RECEIPT.json`
+- ASCII003 original ASan negatives and strict isolated candidate execution：PASS；`results/ascii_consumer_003/ASCII_CONSUMER_RECEIPT.json`
+- Four original memory violations 14command46checks10000byteinputs six savedPS：PASS_ISOLATED_ASCII_LENGTH_AND_GRAMMAR；`results/ascii_consumer_003/ASCII_CONSUMER_QA.json`
+- Actual source recv status-only missing BSP and length contract：SOURCE_OBSERVATIONS_NOT_DEPLOYED_IDENTITY；`results/ascii_consumer_validation_001/REFERENCE_FINDINGS.json`
+- Host092586nonnetwork PASS eleven restricted socket errors retained：FAIL；`results/HOST_NETWORK_TESTS_092.json`
+- Host093 same581source localhost HTTP TLS elevenofeleven PASS：PASS；`results/HOST_NETWORK_TESTS_093.json`
+- Current581source archives with original command references：PINNED；`results/ascii_consumer_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- ASCII sourceprocessscope audit protected original files：PASS_ASCII_HOST_STUBS_AND_SAVED_PS_REPLAY；`results/ASCII_CONSUMER_FINAL_AUDIT_001.json`
+- LegacyControl001 declaration order compile failure retained：FAILED；`results/legacy_control_001/LEGACY_RX_RECEIPT.json`
+- LegacyControl002 same-run MAC duplex and real C actor execution：PASS；`results/legacy_control_002/LEGACY_RX_RECEIPT.json`
+- Nine event ACKs six PS two HRE one router fault and pending HRT：PASS_SAME_RUN_MAC_ASCII_AND_C_ROUTER_FAULT；`results/legacy_control_002/LEGACY_CONTROL_QA.json`
+- Fresh C callbacks127 one real register transaction zero TXcomplete：PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；`results/legacy_control_002/LEGACY_CONTROL_NATIVE_QA.json`
+- Independent accepted trace bytes and ACK cycle identity accounting：PASS_INDEPENDENT_ACCEPTED_TRACE_EVENT_ACK_BYTES；`results/LEGACY_CONTROL_ANALYSIS_001.json`
+- Native binary pinned in QA and future receipt-only field change：PINNED_WITHOUT_REWRITING_ACCEPTED_RECEIPT；`results/legacy_control_validation_001/NATIVE_BINARY_BINDING.json`
+- Base component template C flags scoped against composite proof：CORRECTION_WITHOUT_MUTATING_ORIGINAL_OUTPUTS；`results/legacy_control_validation_001/COMPONENT_SCOPE_NOTE.json`
+- Host094 new trace-reader and receipt-field failures retained：FAIL；`results/HOST_NETWORK_TESTS_094.json`
+- Host095 full604of604 current586source regression：PASS；`results/HOST_NETWORK_TESTS_095.json`
+- Current586 source archives executed DUT driver C bytes unchanged：PINNED；`results/legacy_control_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Same-run event final source process and scope audit：PASS_SAME_RUN_MAC_C_EVENT_DELIVERY_FIRMWARE_UNQUALIFIED；`results/LEGACY_CONTROL_FINAL_AUDIT_001.json`
+- Return001 concurrent static wait task failure and partial effects retained：FAILED；`results/legacy_return_001/LEGACY_RX_RECEIPT.json`
+- Return002 seven commands success but old analysis overassertion retained：FAILED；`results/legacy_return_002/LEGACY_RX_RECEIPT.json`
+- Fresh C return actor202callbacks two matching TXcomplete and clean seq2：PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；`results/legacy_return_002/LEGACY_RETURN_NATIVE_QA.json`
+- Saved analysis68FCS sixPS58SMtwoHRT with exact C bytes and owner：PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；`results/legacy_return_saved_analysis_001/LEGACY_RETURN_QA.json`
+- Exact saved analysis method archived for future module edits：PINNED；`results/legacy_return_validation_001/SAVED_ANALYSIS_METHOD_BINDING.json`
+- Generator constants prepare driver prefix unchanged after execution002：EXACT_BYTES_IDENTICAL；`results/legacy_return_validation_001/GENERATOR_PREFIX_IDENTITY.json`
+- Failed001 known two successful C AXI outputs with incomplete run scope：PARTIAL_EFFECTS_RETAINED_NOT_EXECUTION_PASS；`results/legacy_return_validation_001/FAILED_PREFIX_SCOPE.json`
+- Current590source full archive and original shared source preservation：PINNED；`results/legacy_return_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Host096 complete612of612 current590source regression：PASS；`results/HOST_NETWORK_TESTS_096.json`
+- Return MAC C final evidence source process and physical scope audit：PASS_SAVED_ANALYSIS_OF_SAME_RUN_RETURN_MAC_C_COMPLETIONS；`results/LEGACY_RETURN_FINAL_AUDIT_001.json`
+- Return fault001 generated syntax compile failure no C or XSim：FAILED；`results/legacy_return_faults_001/LEGACY_RX_RECEIPT.json`
+- Return fault002 five same-run cases seven successful commands：PASS；`results/legacy_return_faults_002/LEGACY_RX_RECEIPT.json`
+- New430callbacks four originalVHDL writes and exact C fault cancel closure：PASS_SAME_RUN_FAULT_CANCEL_C_ACTOR；`results/legacy_return_faults_002/LEGACY_RETURN_FAULT_NATIVE_QA.json`
+- Same-run107wire and corrected accepted buffered unaccepted prefix analysis：PASS_SAME_RUN_RETURN_FAULT_CANCEL_AND_RX_STALL；`results/legacy_return_fault_saved_analysis_002/LEGACY_RETURN_FAULT_QA.json`
+- Execution and original analysis preserved with explicit classification correction：PINNED；`results/legacy_return_fault_validation_001/ACCEPTED_EXECUTIONS.json`
+- Exact saved fault analysis method archive binding：PINNED；`results/legacy_return_fault_validation_001/SAVED_ANALYSIS_METHOD_BINDING.json`
+- Current595source complete archive：PINNED；`results/legacy_return_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Host097 complete620of620 current595source regression：PASS；`results/HOST_NETWORK_TESTS_097.json`
+- Fault cancel RXstall final source process immutable history audit：PASS_RETURN_FAULT_CANCEL_AND_RX_STALL_OFFLINE；`results/LEGACY_RETURN_FAULT_FINAL_AUDIT_001.json`
+- Assembly001 resource mapped but constant hierarchy query failure retained：FAILED；`results/legacy_assembly_synth_001/LEGACY_RX_RECEIPT.json`
+- Mapped assembly DCP resource prefix and unclosed timing warning scope：MAPPED_DCP_RETAINED_AFTER_BOUNDARY_QUERY_FAILURE；`results/legacy_assembly_validation_001/RESOURCE_PREFIX.json`
+- New assembly DCP read-only query no resynthesis or P3 input：PASS；`results/legacy_assembly_review_001/LEGACY_ASSEMBLY_REVIEW_RECEIPT.json`
+- All1043 endpoint observations with aliases preserved before classification：READONLY_MAPPED_ENDPOINT_OBSERVATIONS_REQUIRES_CLASSIFICATION；`results/legacy_assembly_review_001/LEGACY_ASSEMBLY_OBSERVATIONS.json`
+- Full assembly saved accounting968nets65aliases9constants1unusedLAST：RESOURCE_PASS_LEGACY_ASSEMBLY_CDC_REVIEW_REQUIRED；`results/legacy_assembly_saved_analysis_001/LEGACY_RX_SYNTH_QA.json`
+- Exact assembly synthesis classification review method archives：PINNED；`results/legacy_assembly_validation_001/METHOD_BINDING.json`
+- Five exercised instance bodies mechanically composed into new top：PINNED；`results/legacy_assembly_validation_001/TOP_DERIVATION.json`
+- Historical XSA and installed Vitis compiler DMA sources only no BSP binding：VITIS_CROSS_COMPILER_FOUND_GENERATED_PROJECT_BSP_STILL_UNBOUND；`results/legacy_assembly_validation_001/FIRMWARE_INPUT_DISCOVERY_002.json`
+- Current602source complete archive：PINNED；`results/legacy_assembly_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Host098 complete627of627 current602source regression：PASS；`results/HOST_NETWORK_TESTS_098.json`
+- Assembly resource endpoint source process historical artifact final audit：PASS_RESOURCE_AND_ENDPOINT_ACCOUNTING_BEHAVIOR_CDC_PHYSICAL_PENDING；`results/LEGACY_ASSEMBLY_FINAL_AUDIT_001.json`
+- Canonical assembly001 posedge READY race failed main prefix retained：FAILED；`results/legacy_assembly_behavior_001/LEGACY_RX_RECEIPT.json`
+- Three completed reset-only probes9FCSframes inside FAILED001 preserved：PASS_BOUNDED_RESET_OBSERVATIONS_WITH_LIFETIME_GAP；`results/legacy_assembly_behavior_validation_001/RESET_PREFIX_QA.json`
+- Canonical assembly002 actual top seven commands PASS：PASS；`results/legacy_assembly_behavior_002/LEGACY_RX_RECEIPT.json`
+- New canonical top C202callbacks two VHDLwrites and two matching TERM：PASS_FRESH_MODEL_EVENTS_TO_C_ACTOR；`results/legacy_assembly_behavior_002/LEGACY_RETURN_NATIVE_QA.json`
+- New canonical top same-run68wire exact C source and full streams：PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；`results/legacy_assembly_behavior_002/LEGACY_RETURN_QA.json`
+- Canonical behavior two cold orders and retained reset lifetime gap：PASS_BOUNDED_CANONICAL_ASSEMBLY_WITH_RESET_LIFETIME_GAP；`results/legacy_assembly_behavior_002/LEGACY_ASSEMBLY_BEHAVIOR_QA.json`
+- Exact generator analysis bytes and scoped artificial stall diff：PINNED；`results/legacy_assembly_behavior_validation_001/METHOD_BINDING.json`
+- Current606source complete archive：PINNED；`results/legacy_assembly_behavior_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Host099 complete636of636 current606source regression：PASS；`results/HOST_NETWORK_TESTS_099.json`
+- Canonical behavior reset-prefix identity source process final audit：PASS_BOUNDED_CANONICAL_ASSEMBLY_RESET_LIFETIME_GAP_REMAINS；`results/LEGACY_ASSEMBLY_BEHAVIOR_FINAL_AUDIT_001.json`
+- Retained reset lifetime five-case execution seven commands PASS：PASS；`results/legacy_lifetime_001/LEGACY_RX_RECEIPT.json`
+- Reset lifetime five fresh cases110wire and seven guard units：PASS_DIGITAL_RESET_LIFETIME_FENCE_AND_C_OWNER；`results/legacy_lifetime_001/LEGACY_LIFETIME_QA.json`
+- Same-run reset fault to native C owner505callbacks5VHDLwrites：PASS_OBSERVED_LIFETIME_FAULT_TO_C_OWNER；`results/legacy_lifetime_001/LEGACY_LIFETIME_NATIVE_QA.json`
+- Current613source and875terminal lifetime progress receipt review：PASS_RECEIPT_AND_SOURCE_REVIEW；`results/legacy_lifetime_validation_001/STATUS_REVIEW_001.json`
+- Initial fence OOC saved resource and111Critical observations analysisFAIL preserved：RESOURCE_SAVED_ANALYSIS_FAILED_NEW_CDC_CRITICAL_REQUIRES_FIX；`results/legacy_lifetime_validation_001/OOC_PREFIX_001.json`
+- First domain fixture teardownFAIL complete nativeQA retained finalVHDLcounters unavailable：FAILED；`results/legacy_lifetime_cdc_001/LEGACY_RX_RECEIPT.json`
+- Completed domain reset34checks insideFAILED001 preserved without unit rerun：COMPLETED_34_CHECKS_INSIDE_FAILED_CDC001_RETAINED_NOT_REEXECUTED；`results/legacy_lifetime_validation_001/DOMAIN_UNIT_PREFIX_001.json`
+- Domain release five same-run110wire C cases after teardown fix：PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；`results/legacy_lifetime_cdc_002/LEGACY_LIFETIME_QA.json`
+- First domain release OOC resource with two remaining combinational reset CDC10：RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；`results/legacy_lifetime_cdc_synth_001/LEGACY_RX_SYNTH_QA.json`
+- Registered reset launch current five cases110wire exactprefix and fault completion：PASS_DESTINATION_DOMAIN_FENCE_AND_C_OWNER；`results/legacy_lifetime_cdc_003/LEGACY_LIFETIME_QA.json`
+- Registered launch same-run505callbacks5originalVHDLwrites C fault ledger：PASS_OBSERVED_LIFETIME_FAULT_TO_C_OWNER；`results/legacy_lifetime_cdc_003/LEGACY_LIFETIME_NATIVE_QA.json`
+- Registered launch full legacy assembly OOC zeroCritical CDC unqualified physical timing：RESOURCE_PASS_RESET_LIFETIME_CDC_TIMING_REVIEW_REQUIRED；`results/legacy_lifetime_cdc_synth_002/LEGACY_RX_SYNTH_QA.json`
+- Historical HWH two simple DMA and PLIRQbits source binding BSP and BOOTunknown：HISTORICAL_METADATA_BOUND_CURRENT_BSP_AND_BOOT_UNKNOWN；`results/legacy_lifetime_validation_001/HISTORICAL_HWH_DMA_BINDING_001.json`
+- Host102 full646of646 current622source matching wait and prepost pins：PASS；`results/HOST_NETWORK_TESTS_102.json`
+- Current622source complete archive registered reset launch：PINNED；`results/legacy_lifetime_validation_001/CURRENT_SOURCE_ARCHIVE_002.json`
+- Lifetime current registered launch sources receipts history process final audit：PASS_DIGITAL_FENCE_AND_RESOURCE_REVIEW_PHYSICAL_UNQUALIFIED；`results/LEGACY_LIFETIME_FINAL_AUDIT_002.json`
+- Timing policy derivation firstFAIL before Vivado admission retained：FAILED；`results/legacy_lifetime_timing_review_001/LEGACY_LIFETIME_TIMING_RECEIPT.json`
+- Actual44 endpoint pairs equal Tcl quoting correction evidence：ACTUAL_44_ENDPOINT_PAIRS_IDENTICAL_TCL_STRING_REPRESENTATION_DIFFERED；`results/legacy_lifetime_timing_validation_001/QUERY_CORRECTION_001.json`
+- SM reset reference INIT1 observation original guardFAIL retained：FAILED；`results/legacy_lifetime_timing_review_003/LEGACY_LIFETIME_TIMING_RECEIPT.json`
+- Scoped whole-model timing zeroFAIL WNS2.633 Grey36 stages105 resetpins4：PASS_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED；`results/legacy_lifetime_timing_review_005/LEGACY_LIFETIME_TIMING_QA.json`
+- Derived policy exact diff and installed vendor timing sources：PINNED；`results/legacy_lifetime_timing_review_005/METHOD_BINDING.json`
+- Historical BSP firstFAIL bundled CMake libidn11 ABI retained：FAILED；`results/historical_a53_bsp_001/RECEIPT.json`
+- Historical BSP1109sources private CMake overlay only no currentBOOT：PASS_HISTORICAL_BSP_SOURCE_GENERATION_ONLY；`results/historical_a53_bsp_003/RECEIPT.json`
+- Generated real BSP headers installed by vendor make include targets：PASS_GENERATED_REAL_BSP_HEADER_INSTALL_ONLY；`results/historical_a53_headers_001/RECEIPT.json`
+- A53 objectonly11 aggregate6retained5new actual headers no firmwarelink：PASS_AARCH64_OBJECTS_ONLY_NOT_FIRMWARE；`results/historical_a53_control_objects_004/RECEIPT.json`
+- Host103 full657of657 current627source matching wait：PASS；`results/HOST_NETWORK_TESTS_103.json`
+- Current627source complete timing review archive：PINNED；`results/legacy_lifetime_timing_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Timing source history process BSP and A53 object identity final audit：PASS_MODEL_TIMING_HISTORICAL_BSP_AND_A53_OBJECTS_PHYSICAL_UNQUALIFIED；`results/LEGACY_LIFETIME_TIMING_FINAL_AUDIT_001.json`
+- Two bounded cold clock MAC-C execution68wire202callbacks2writes：PASS；`results/legacy_cold_start_001/LEGACY_RX_RECEIPT.json`
+- Late RF clock INIT busy gating admission47 no observed reset pulse：PASS_TWO_BOUNDED_RF_COLD_CLOCK_PROFILES；`results/legacy_cold_start_001/LEGACY_COLD_START_QA.json`
+- DMA firstFAIL archived evidence path threeERROR retained：FAILED；`results/dma_rx_owner_001/RECEIPT.json`
+- Two null start identities exact parent waits audited no invented ticks：RESOLVED_TWO_MATCHED_PARENT_WAITS_NO_START_IDENTITY_INVENTED；`results/legacy_cold_start_validation_001/PARENT_WAIT_CORRECTION_001.json`
+- DMA nine nativePASS fourA53objects vendor GNU asm C11FAIL retained：FAILED；`results/dma_rx_owner_002/RECEIPT.json`
+- DMA owner backend actual vendor A53 partial11objects fourretained onenew sixhistorical：PASS_HOST_OWNER_AND_A53_PARTIAL_LINK_NOT_FIRMWARE；`results/dma_rx_owner_003/RECEIPT.json`
+- Host104 historical source pin mismatch retained FAIL：FAIL；`results/HOST_NETWORK_TESTS_104.json`
+- Host105 current639source671of671 matching wait PASS：PASS；`results/HOST_NETWORK_TESTS_105.json`
+- Current639source complete cold DMA integration archive：PINNED；`results/legacy_cold_start_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Cold DMA accepted execution scope and supervisor metadata correction：PASS_COLD_MODELS_AND_HOST_DMA_OWNER_A53_PARTIAL_ONLY；`results/legacy_cold_start_validation_001/ACCEPTED_EXECUTIONS.json`
+- Cold DMA final source history processes BSP and A53 audit：PASS_COLD_MODELS_DMA_OWNER_AND_A53_PARTIAL_LINK_PHYSICAL_UNQUALIFIED；`results/LEGACY_COLD_DMA_FINAL_AUDIT_001.json`
+- DMA duplex native15PASS full vendor heap debug dependency FAIL retained：FAILED；`results/dma_duplex_001/RECEIPT.json`
+- All67public roots vendor section GC raw UND checker FAIL retained：FAILED；`results/dma_duplex_002/RECEIPT.json`
+- One read-only retained A53 ELF relocation query matching wait：QUERY_COMPLETE_NOT_YET_ANALYZED；`results/dma_duplex_validation_001/link_analysis_001/RECEIPT.json`
+- Saved analysis96relocations zero live undefined raw UND2 retained：PASS_ALL_PUBLIC_ROOTS_AND_LIVE_RELOCATIONS_CLOSED_NOT_FIRMWARE；`results/dma_duplex_validation_001/A53_RELOCATION_CLOSURE_QA.json`
+- Historical parser exact old SHA recovered archive correction：EXACT_HISTORICAL_PARSER_BYTES_RECOVERED_SHA_MATCH；`results/dma_duplex_validation_001/PARSER_PROVENANCE_CORRECTION_001.json`
+- Current duplex guards native15 realA53 retain4 new1 public67 relocs98：PASS_DUPLEX_C_AND_A53_DEPENDENCY_CLOSURE_NOT_FIRMWARE；`results/dma_duplex_003/RECEIPT.json`
+- Host107 current649source688of688 matching wait：PASS；`results/HOST_NETWORK_TESTS_107.json`
+- Current649source complete duplex integration archive：PINNED；`results/dma_duplex_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Duplex selected execution and old results distinction：PASS_DUPLEX_C_AND_A53_PARTIAL_LIVE_RELOCATION_CLOSURE；`results/dma_duplex_validation_001/ACCEPTED_EXECUTIONS.json`
+- Duplex final source history processes BSP and link audit：PASS_C_DUPLEX_OWNERSHIP_A53_CLOSURE_PHYSICAL_UNQUALIFIED；`results/DMA_DUPLEX_FINAL_AUDIT_001.json`
+- Historical v1 sequence-only CSR prototype PASS superseded not current v2：PASS；`results/wire_event_001/RECEIPT.json`
+- Current v2 committed96byte CSR originalMAC C execution：PASS；`results/wire_event_002/RECEIPT.json`
+- Same-run exact event one success two faults fakeDMA savedAXI disclosed：PASS_FRESH_C_CSR_TO_SAME_MAC_HRT_EVENT；`results/wire_event_002/WIRE_EVENT_NATIVE_QA.json`
+- Fourteen CSR units three MAC cases payload mismatch beforeLAST fence：PASS_SAME_RUN_HRT_CSR_ORIGINAL_MAC_C_EVENT；`results/wire_event_002/WIRE_EVENT_QA.json`
+- RealBSP two event/MMIO A53 objects partial104relocations raw/live0：PASS_REAL_BSP_EVENT_SOURCE_MMIO_OBJECTS_PARTIAL_ONLY；`results/wire_event_002/A53_WIRE_EVENT_QA.json`
+- One symbol query corrected against73 actual prior globals plus11 APIs：PASS_ALL_PRIOR_GLOBALS_AND_EVENT_APIS_PRESERVED；`results/wire_event_validation_001/link_symbols_001/RECEIPT.json`
+- Host108 current661source697of697 matching wait：PASS；`results/HOST_NETWORK_TESTS_108.json`
+- Current661source exact-packet event integration archive：PINNED；`results/wire_event_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- V1 historical versus selected v2 event phase bindings：PASS_V2_COMMITTED_HRT_ORIGINAL_MAC_CSR_C_EVENT；`results/wire_event_validation_001/ACCEPTED_PHASE.json`
+- Wire-event final source history MAC C CSR and A53 audit：PASS_V2_PACKET_BOUND_DIGITAL_MAC_CSR_C_EVENT_PHYSICAL_UNQUALIFIED；`results/WIRE_EVENT_FINAL_AUDIT_001.json`
+- Observed HDS current C and same original MAC CSR execution：PASS；`results/observed_control_001/RECEIPT.json`
+- Three MAC cases commit beforeDMA retire beforeACK currentHDS15：PASS_HDS_COMMIT_BEFORE_DMA_AND_SAME_MAC_RETIRE_ACK；`results/observed_control_001/WIRE_EVENT_NATIVE_QA.json`
+- Four current A53 objects live126closed raw2unused notfirmware：PASS_REAL_BSP_EVENT_SOURCE_MMIO_OBJECTS_PARTIAL_ONLY；`results/observed_control_001/A53_WIRE_EVENT_QA.json`
+- All prior84globals plus3APIs preserved：PINNED；`results/observed_control_001/A53_OBSERVED_SYMBOLS.json`
+- Failed evidence field lookup preserved corrected without RTL rerun：CORRECTED_RECEIPT_FIELD_LOCATION_FULL708_PASS；`results/observed_control_validation_001/METHOD_CORRECTION.json`
+- Host109708of708 current667source prepost：PASS；`results/HOST_NETWORK_TESTS_109.json`
+- Current667source archive HDS beforeDMA integration：PINNED；`results/observed_control_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Observed control final source C MAC CSR A53 audit：PASS_CURRENT_HDS_COMMIT_BEFORE_MM2S_MAC_EVENT_RETIRE_ACK_PHYSICAL_UNQUALIFIED；`results/OBSERVED_CONTROL_FINAL_AUDIT_001.json`
+- Fresh full lifetime HWE wrapper six cases：PASS；`results/lifetime_observed_001/RECEIPT.json`
+- Full wrapper C events beforeIOC three stopped resets raw preoffer：PASS_FULL_LIFETIME_CSR_AND_RETAINED_HDS_C；`results/lifetime_observed_001/LIFETIME_OBSERVED_NATIVE_QA.json`
+- Retained current C/A53 byte checks no rebuild or old15 rerun：CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT；`results/lifetime_observed_001/RETAINED_C_AND_A53.json`
+- NewOOC14650LUT16227FF26BRAM raw44 method error corrected saved：MAPPED_RAW_MODEL_REVIEW_REQUIRED_METHOD_CORRECTED_NO_RESYNTH；`results/lifetime_observed_validation_001/SYNTHESIS_CORRECTED_QA.json`
+- New scoped model44to0 WNS1.292 logic invariant oldFAIL preserved：PASS_SCOPED_NEW_OBSERVED_MODEL_TIMING_PHYSICAL_UNQUALIFIED；`results/lifetime_observed_validation_001/TIMING_CORRECTED_QA.json`
+- Postpolicy HWE300paths and permit still timed no policy replay：PASS_POST_POLICY_HWE_AND_PERMIT_MODEL_TIMING；`results/lifetime_observed_event_query_001/EVENT_QUERY_QA.json`
+- Host110715of715 current677source prepost：PASS；`results/HOST_NETWORK_TESTS_110.json`
+- Current677source full lifetime archive：PINNED；`results/lifetime_observed_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Full lifetime model final evidence/protection audit：PASS_FULL_LIFETIME_HWE_AND_SCOPED_MODEL_TIMING_PHYSICAL_UNQUALIFIED；`results/LIFETIME_OBSERVED_FINAL_AUDIT_001.json`
+- Fresh joint RX HRE HDS AXM HWE MAC execution：PASS；`results/transaction_observed_001/RECEIPT.json`
+- Fresh12HRC11HRE10AXM eightcontrol plusone errorreply：PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK；`results/transaction_observed_001/TRANSACTION_OBSERVED_NATIVE_QA.json`
+- Actual target completions and same payload wire identities：PASS_SAME_TRANSACTION_RX_HRE_HDS_ACTUAL_AXM_HWE_MAC；`results/transaction_observed_001/TRANSACTION_OBSERVED_QA.json`
+- Current C A53 retained and all compiled inputs unchanged：CURRENT_C_AND_A53_INPUTS_UNCHANGED_NOT_REBUILT；`results/transaction_observed_001/RETAINED_C_AND_A53.json`
+- Host111722of722 current682source prepost：PASS；`results/HOST_NETWORK_TESTS_111.json`
+- Current682source same-transaction archive：PINNED；`results/transaction_observed_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Same-transaction final source history and scope audit：PASS_FRESH_SAME_TRANSACTION_HRE_HDS_AXM_HWE_MAC_PHYSICAL_UNQUALIFIED；`results/TRANSACTION_OBSERVED_FINAL_AUDIT_001.json`
+- PS reference BD address clock schema; no physical allocation：PINNED；`results/ps_control_fabric_006/REFERENCE_SCHEMA.json`
+- PS fabric current sixteen-case execution：PASS；`results/ps_control_fabric_006/RECEIPT.json`
+- PS fabric actual AXM HWE ISQ1 and late reset counts：PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS；`results/ps_control_fabric_006/PS_CONTROL_QA.json`
+- PS fabric reference-part OOC synthesis：PASS；`results/ps_control_fabric_synth_002/RECEIPT.json`
+- PS fabric CDC info6 and raw negative recovery review：RESOURCE_AND_CDC_OBSERVED_TIMING_NOT_MET；`results/ps_control_fabric_validation_001/SYNTHESIS_REVIEW.json`
+- PS fabric failed and passed attempts preserved：PINNED；`results/ps_control_fabric_validation_001/DEVELOPMENT_ATTEMPTS.json`
+- Host112729of729 current688source prepost：PASS；`results/HOST_NETWORK_TESTS_112.json`
+- Current688source PS fabric archive：PINNED；`results/ps_control_fabric_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PS fabric final history source and physical-scope audit：PASS_PS_FABRIC_LOGIC_AND_RESOURCES_RESET_RECOVERY_UNRESOLVED；`results/PS_CONTROL_FABRIC_FINAL_AUDIT_001.json`
+- Raw reset event successor eighteen-case execution：PASS；`results/ps_control_fabric_007/RECEIPT.json`
+- Queued request and stopped PS reset target counters：PASS_PS_DECODE_CDC_AND_ACTUAL_REGISTER_TARGETS；`results/ps_control_fabric_007/PS_CONTROL_QA.json`
+- Fresh same-run RX HDS PS aperture CDC AXM HWE MAC execution：PASS；`results/ps_control_integrated_002/RECEIPT.json`
+- Exact2348PS callbacks and target handshakes plus9FCS：PASS_SAME_RUN_RX_HDS_PS_APERTURE_CDC_AXM_HWE_MAC；`results/ps_control_integrated_002/PS_CONTROL_INTEGRATED_QA.json`
+- Reset cone reference-part OOC synthesis：PASS；`results/ps_control_fabric_synth_003/RECEIPT.json`
+- Reset cone no custom cut scoped STA and archive review：PASS_RAW_RESET_CAPTURE_AND_SCOPED_INTERNAL_STA_NOT_PHYSICAL；`results/ps_control_integrated_validation_001/RESET_CONE_REVIEW.json`
+- Host113737of737 current692source prepost：PASS；`results/HOST_NETWORK_TESTS_113.json`
+- Current692source reset and integrated PS archive：PINNED；`results/ps_control_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Reset and same-transaction PS fabric final evidence audit：PASS_RESET_CONE_AND_SAME_TRANSACTION_PS_FABRIC_PHYSICAL_UNQUALIFIED；`results/PS_CONTROL_INTEGRATED_FINAL_AUDIT_001.json`
+- Isolated vendor AXI128 width and protocol IP generation：PASS；`results/ps_axi128_ip_002/RECEIPT.json`
+- AXI128 guarded actual CSR six-case execution：PASS；`results/ps_axi128_001/RECEIPT.json`
+- AXI128 actual source and target counters：PASS_VENDOR_AXI128_NARROW_BURST_ID_AND_FULL_ADDRESS_GUARD_TO_ACTUAL_CSR；`results/ps_axi128_001/QA.json`
+- Independent saved AXI128 Lite target byte-lane ID projection：PASS_SOURCE_LITE_TARGET_BYTE_LANE_AND_ID_PROJECTION；`results/ps_axi128_analysis_001/ANALYSIS.json`
+- AXI128 entry vendor copied-IP OOC synthesis：PASS；`results/ps_axi128_synth_001/RECEIPT.json`
+- AXI128 parameters no cut and scoped synthesis review：PASS_VENDOR_CONVERSION_GUARD_AND_SCOPED_OOC_NOT_PHYSICAL；`results/ps_axi128_validation_001/AXI128_REVIEW.json`
+- Host114745of745 current704source prepost：PASS；`results/HOST_NETWORK_TESTS_114.json`
+- Current704source AXI128 entry archive：PINNED；`results/ps_axi128_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- AXI128 source history and scope final audit：PASS_AXI128_VENDOR_GUARDED_CSR_ENTRY_PHYSICAL_UNQUALIFIED；`results/PS_AXI128_FINAL_AUDIT_001.json`
+- Same-run vendor AXI128 RX HDS MAC execution：PASS；`results/ps_axi128_integrated_001/RECEIPT.json`
+- Actual2348 vendor AXI128 callback projection and nine FCS：PASS_SAME_RUN_RX_HDS_VENDOR_AXI128_LITE_CSR_HWE_MAC；`results/ps_axi128_integrated_001/PS_AXI128_INTEGRATED_QA.json`
+- Same-run native control ownership and return bytes：PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK；`results/ps_axi128_integrated_001/TRANSACTION_OBSERVED_NATIVE_QA.json`
+- Isolated file probe pending stop execution：PASS；`results/request_file_probe_002/RECEIPT.json`
+- File probe absent wrong matching serial and pending stop：PASS_REQUEST_PROBE_ABSENT_WRONG_MATCHING_AND_PENDING_STOP；`results/request_file_probe_002/QA.json`
+- Retained vendor IP and precompiled library identities：PINNED；`results/ps_axi128_integrated_001/RETAINED_VENDOR_IP.json`
+- Host115753of753 current710source prepost：PASS；`results/HOST_NETWORK_TESTS_115.json`
+- Current710source full AXI128 control archive：PINNED；`results/ps_axi128_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Full AXI128 source history process and scope audit：PASS_SAME_RUN_VENDOR_AXI128_RX_HDS_MAC_PHYSICAL_UNQUALIFIED；`results/PS_AXI128_INTEGRATED_FINAL_AUDIT_001.json`
+- Three actual targets four-case execution：PASS；`results/control_island_003/RECEIPT.json`
+- AXM179banks RXR full session and TX snapshot：PASS_THREE_ACTUAL_TARGETS_RX_SESSION_AND_TX_SNAPSHOT；`results/control_island_003/QA.json`
+- Reference PS39signals map clock reset and pending adapter：OBSERVED_REFERENCE_SCHEMA_SOC_MOUNT_PENDING；`results/control_island_003/PS_REFERENCE_CONTRACT.json`
+- Control island source scope and failed attempts review：PASS_ACTUAL_TARGET_ISLAND_PS_SOC_MOUNT_PENDING；`results/control_island_validation_001/CONTROL_ISLAND_REVIEW.json`
+- Host116761of761 current716source prepost：PASS；`results/HOST_NETWORK_TESTS_116.json`
+- Current716source control island archive：PINNED；`results/control_island_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Control island history process source and scope audit：PASS_THREE_ACTUAL_TARGETS_PS_SOC_PHYSICAL_PENDING；`results/CONTROL_ISLAND_FINAL_AUDIT_001.json`
+- Initial missing FIFO elaboration failure retained：FAILED；`results/control_island_001/RECEIPT.json`
+- Missing XPM library elaboration failure retained：FAILED；`results/control_island_002/RECEIPT.json`
+- PS39 production island full control execution：PASS；`results/ps_island_integrated_002/RECEIPT.json`
+- Actual11507callbacks51normal1error52FCS：PASS_SAME_RUN_PS39_THREE_TARGET_ISLAND_HDS_HWE_MAC；`results/ps_island_integrated_002/PS_ISLAND_INTEGRATED_QA.json`
+- Retained C fresh HRC HRE owner state and complete ISQ bank：PASS_FRESH_RX_HRE_HDS_REAL_AXM_HWE_MAC_RETIRE_ACK；`results/ps_island_integrated_002/TRANSACTION_OBSERVED_NATIVE_QA.json`
+- Exact PS39 adapter explicit USER policy：PASS_PS39_PORT_ADAPTATION_WITH_EXPLICIT_USER_DROP_NOT_SECURITY；`results/ps_island_integrated_002/PS_HPM1_ADAPTER_CONTRACT.json`
+- Production PS island mount OOC resource mapping：PASS；`results/ps_island_mount_synth_001/RECEIPT.json`
+- Model clock fallback and missing IO timing gap：RESOURCE_MAPPING_PASS_MODEL_CDC_TIMING_NOT_CLOSED；`results/ps_island_integrated_validation_001/MODEL_CONSTRAINT_GAP.json`
+- Host117769of769 current724source prepost：PASS；`results/HOST_NETWORK_TESTS_117.json`
+- Current724source integrated PS island archive：PINNED；`results/ps_island_integrated_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PS island control resource mapping and timing scope audit：PASS_FULL_CONTROL_RESOURCE_MAPPING_MODEL_PHYSICAL_TIMING_PENDING；`results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_001.json`
+- Partial first attempt agent stop classification retained：RETAINED_PARTIAL_AGENT_STOP_FOR_TRANSPORT_REVISION；`results/ps_island_integrated_validation_001/STOPPED_ATTEMPT.json`
+- Generated outputs23post hashes and9new archives：POST_HASHES_VERIFIED_PREIMAGES_NOT_FULLY_AVAILABLE；`results/ps_island_integrated_validation_001/GENERATED_PATH_DEVIATION_ROLLUP.json`
+- Corrected audit preserves generated path and timing gaps：PASS_CONTROL_RESOURCE_MAPPING_OUTPUT_PATH_AND_TIMING_GAPS_RECORDED；`results/PS_ISLAND_INTEGRATED_FINAL_AUDIT_002.json`
+- PS mount inventory001 Tcl help option failure retained：FAILED；`results/ps_mount_cdc_inventory_001/RECEIPT.json`
+- PS mount actual mapped driver inventory002：PASS_MAPPING_PRESERVED_REPORTS_ONLY；`results/ps_mount_cdc_inventory_002/RECEIPT.json`
+- PS mount review001 tool complete analysis FAILED：FAILED；`results/ps_mount_cdc_review_001/RECEIPT.json`
+- Saved review warning expectation diagnosis：DIAGNOSED_FAILED_WARNING_EXPECTATION_REVIEW_PENDING；`results/ps_mount_cdc_validation_001/STATUS_DIAGNOSIS_001.json`
+- Saved model bundle and FIFO warning analysis, original FAILED retained：PASS_SAVED_MODEL_ANALYSIS_PHYSICAL_UNQUALIFIED；`results/ps_mount_cdc_analysis_002/RECEIPT.json`
+- Three copied converters actual generation contained：PASS；`results/copied_converter_generation_001/RECEIPT.json`
+- Host118779cases retained new alias evidence test failure：FAIL；`results/HOST_NETWORK_TESTS_118.json`
+- Host119779of779 current731source prepost：PASS；`results/HOST_NETWORK_TESTS_119.json`
+- Current731source mount review and generation archive：PINNED；`results/ps_mount_cdc_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Scoped model CDC and IP containment final audit：PASS_SCOPED_MODEL_REVIEW_AND_COPIED_IP_CONTAINMENT_PHYSICAL_PENDING；`results/PS_MOUNT_CDC_FINAL_AUDIT_001.json`
+- Preimport syntax failure without admission or tool：PREIMPORT_SYNTAX_FAILED_NO_ADMISSION；`results/ps_data_mac_validation_001/PREIMPORT_FAILURE_001.json`
+- Three owner RTL pass original analysis failed retained：FAILED；`results/three_stream_owner_001/RECEIPT.json`
+- Three owner saved ten-case analysis：PASS_SAVED_UNIT_ANALYSIS_ORIGINAL_FAILED_RETAINED；`results/three_stream_owner_analysis_001/RECEIPT.json`
+- Unified model001 fixture compile failure no simulation：FAILED；`results/ps_data_mac_model_001/RECEIPT.json`
+- Unified model002 tool PASS Event field analysis FAILED retained：FAILED；`results/ps_data_mac_model_002/RECEIPT.json`
+- Same-top PS39 full FFT RXR HWE one MAC saved analysis：PASS_SAVED_FULL_MODEL_ANALYSIS_ORIGINAL_FAILED_RETAINED；`results/ps_data_mac_analysis_001/RECEIPT.json`
+- PS and FCG precompiled libraries closure：RETAINED_PS_AND_FCG_LIBRARIES_MATCH_CURRENT；`results/ps_data_mac_validation_001/LIBRARY_CLOSURE.json`
+- Host120787of787 current738source prepost：PASS；`results/HOST_NETWORK_TESTS_120.json`
+- Current738source same-top integration archive：PINNED；`results/ps_data_mac_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Same-top data control final scope audit：PASS_SAME_TOP_DIGITAL_DATA_CONTROL_C_NATIVE_AND_PHYSICAL_PENDING；`results/PS_DATA_MAC_FINAL_AUDIT_001.json`
+- Retained C actual HRC HRE HRT and full FFT same top：PASS；`results/ps_data_native_001/RECEIPT.json`
+- Same-transaction C identities wire owner and complete received grid：PASS_SAME_TRANSACTION_RETAINED_C_FULL_FFT_RXR_HWE_ONE_MAC；`results/ps_data_native_001/QA.json`
+- Probe001 mixed-language wildcard elaboration failure retained：FAILED；`results/ps_data_native_probe_001/RECEIPT.json`
+- Probe002 no-clock stop with pending request not completed：PASS；`results/ps_data_native_probe_002/RECEIPT.json`
+- Host121795of795 current744source prepost：PASS；`results/HOST_NETWORK_TESTS_121.json`
+- Audit001 capture versus control binary role correction retained：AUDIT_METHOD_BINARY_ROLE_CONFUSION；`results/ps_data_native_validation_001/AUDIT_FAILURE_001.json`
+- Current744source native full FFT integration archive：PINNED；`results/ps_data_native_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Retained C full FFT same-top final scope audit：PASS_RETAINED_C_FULL_FFT_SAME_TOP_LEGACY_PLATFORM_PENDING；`results/PS_DATA_NATIVE_FINAL_AUDIT_001.json`
+- Full legacy ARP PS SM plus retained C full FFT one MAC：PASS；`results/ps_legacy_stream_004/RECEIPT.json`
+- Same-run ARP PS RF payloads and distinct wire completion prefixes：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；`results/ps_legacy_stream_004/QA.json`
+- Actual received ASCII bytes original C parser and same MAC reply：PASS_FRESH_PS_BYTES_TO_ORIGINAL_C_PARSER；`results/ps_legacy_stream_004/LEGACY_C_QA.json`
+- Legacy001 fixture removal ordering failure no simulation：FAILED；`results/ps_legacy_stream_001/RECEIPT.json`
+- Legacy002 wire declaration compile failure no simulation：FAILED；`results/ps_legacy_stream_002/RECEIPT.json`
+- Legacy003 forward declaration compile failure no simulation：FAILED；`results/ps_legacy_stream_003/RECEIPT.json`
+- Host122800of800 current749source prepost：PASS；`results/HOST_NETWORK_TESTS_122.json`
+- Audit001 mutable checkpoint pointer correction via exact frozen generation：FAILED_AUDIT_METHOD_MUTABLE_CHECKPOINT_POINTER；`results/ps_legacy_stream_validation_001/AUDIT_FAILURE_001.json`
+- Current749source full legacy stream integration archive：PINNED；`results/ps_legacy_stream_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Full legacy retained C full FFT same MAC final scope audit：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_PLATFORM_PENDING；`results/PS_LEGACY_STREAM_FINAL_AUDIT_001.json`
+- Ten platform fault fence category reset and clock units：PASS；`results/platform_fault_units_002/RECEIPT.json`
+- Fault units IRQ before bank immutable snapshot and two edge RF release：PASS_TEN_PLATFORM_FAULT_FENCE_UNITS；`results/platform_fault_units_002/QA.json`
+- Fault unit001 glbl elaboration failure no simulation retained：FAILED；`results/platform_fault_units_001/RECEIPT.json`
+- New entry admission rejection before registry registration retained：REJECTED_UNREGISTERED_ENTRY；`results/ps_fault_validation_001/ADMISSION_FAILURE_001.json`
+- Full top pending C fault case0：PASS；`results/platform_fault_case0_001/RECEIPT.json`
+- Full top pending C fault case1：PASS；`results/platform_fault_case1_001/RECEIPT.json`
+- Full top pending C fault case2：PASS；`results/platform_fault_case2_001/RECEIPT.json`
+- Full top pending C fault case3：PASS；`results/platform_fault_case3_001/RECEIPT.json`
+- Full top pending C fault case4：PASS；`results/platform_fault_case4_001/RECEIPT.json`
+- Full top pending C fault case5：PASS；`results/platform_fault_case5_001/RECEIPT.json`
+- Full top pending C fault case6：PASS；`results/platform_fault_case6_001/RECEIPT.json`
+- Same-run frozen normal prefix full FFT legacy and 24 MAC FCS：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；`results/platform_fault_case0_001/normal_review/QA.json`
+- Sequential fresh lifetime matrix no passed case rerun：PASS_SIX_ADDITIONAL_LIFETIMES；`results/ps_fault_validation_001/MATRIX_RECEIPT.json`
+- Host123806of806 current756source prepost：PASS；`results/HOST_NETWORK_TESTS_123.json`
+- Current756source platform fault integration archive：PINNED；`results/ps_fault_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Bounded full top fault reset deferred C final scope audit：PASS_BOUNDED_FULL_TOP_FAULT_RESET_DEFERRED_C_PLATFORM_PENDING；`results/PS_FAULT_FINAL_AUDIT_001.json`
+- Observed parser and PS control reset fulltop case7：PASS；`results/platform_protocol_case7_001/RECEIPT.json`
+- Observed parser and PS control reset fulltop case8：PASS；`results/platform_protocol_case8_001/RECEIPT.json`
+- Observed parser and PS control reset fulltop case9：PASS；`results/platform_protocol_case9_001/RECEIPT.json`
+- Observed parser and PS control reset fulltop case10：PASS；`results/platform_protocol_case10_001/RECEIPT.json`
+- Observed parser and PS control reset fulltop case11：PASS；`results/platform_protocol_case11_003/RECEIPT.json`
+- Observed parser and PS control reset fulltop case12：PASS；`results/platform_protocol_case12_001/RECEIPT.json`
+- Observed parser and PS control reset fulltop case13：PASS；`results/platform_protocol_case13_001/RECEIPT.json`
+- Protocol001 forward declaration compile failure retained：FAILED；`results/platform_protocol_case11_001/RECEIPT.json`
+- Protocol002 normal-only assertion and secondary C timeout retained：FAILED；`results/platform_protocol_case11_002/RECEIPT.json`
+- Exact port observation derivations and unchanged original graph：PASS_UNCHANGED_ORIGINAL_PROTOCOL_LOGIC_WITH_ERROR_PORT_OBSERVATION；`results/platform_protocol_validation_001/RTL_DERIVATIONS.json`
+- Reference BD25targets SM M03 map not current BOOT：READ_ONLY_REFERENCE_BD_CONTEXT_NOT_DEPLOYMENT；`results/platform_protocol_validation_001/REFERENCE_SOC_AUDIT.json`
+- Same-run new protocol top full FFT normal prefix：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；`results/platform_protocol_case13_001/normal_review/QA.json`
+- Sequential additional six protocol and reset lifetimes：PASS_SIX_ADDITIONAL_LIFETIMES；`results/platform_protocol_validation_001/MATRIX_RECEIPT.json`
+- Host124812of812 current763source prepost：PASS；`results/HOST_NETWORK_TESTS_124.json`
+- Current763source parser observation integration archive：PINNED；`results/platform_protocol_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Protocol recovery and PS control reset final scope audit：PASS_REAL_PROTOCOL_RECOVERY_AND_PS_CONTROL_RESET_MATRIX_PLATFORM_PENDING；`results/PLATFORM_PROTOCOL_FINAL_AUDIT_001.json`
+- Sixteen whole-frame admission units：PASS；`results/frame_admission_units_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case14：PASS；`results/frame_admission_case14_002/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case15：PASS；`results/frame_admission_case15_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case16：PASS；`results/frame_admission_case16_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case17：PASS；`results/frame_admission_case17_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case18：PASS；`results/frame_admission_case18_001/RECEIPT.json`
+- Whole-frame admission actual MAC C SM case19：PASS；`results/frame_admission_case19_001/RECEIPT.json`
+- First admission fixture missing metadata flush retained：FAILED；`results/frame_admission_case14_001/RECEIPT.json`
+- Whole-frame admission original-engine derivations：PASS_ORIGINAL_ENGINES_WITH_TWO_PACKET_ADMISSION_GATES；`results/frame_admission_validation_001/RTL_DERIVATIONS.json`
+- PS127 and RF8192 existing format source contracts：SOURCE_CONTRACTS_MATCH；`results/frame_admission_validation_001/ADMISSION_CONTRACT_AUDIT.json`
+- Same-run admitted top full FFT normal prefix：PASS_FULL_LEGACY_ENGINES_RETAINED_C_FULL_FFT_ONE_MAC；`results/frame_admission_case19_001/normal_review/QA.json`
+- Five additional whole-frame admission lifetimes：PASS_FIVE_ADDITIONAL_ADMISSION_LIFETIMES；`results/frame_admission_validation_001/MATRIX_RECEIPT.json`
+- Host125818of818 current771source prepost：PASS；`results/HOST_NETWORK_TESTS_125.json`
+- Current771source whole-frame admission archive：PINNED；`results/frame_admission_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Whole-frame admission bounded matrix final scope audit：PASS_WHOLE_FRAME_ADMISSION_BOUNDED_MATRIX_PLATFORM_PENDING；`results/FRAME_ADMISSION_FINAL_AUDIT_001.json`
+- Single RX HRE ASCII native10 and A53 partial13 objects：PASS_SINGLE_RX_HRE_ASCII_DISPATCH_A53_PARTIAL_NOT_FIRMWARE；`results/ps_rx_dispatch_003/RECEIPT.json`
+- Dispatcher001 missing optional compiler real file preflight failure retained：FAILED；`results/ps_rx_dispatch_001/RECEIPT.json`
+- Dispatcher002 duplicate original and fault HCT link failure retained：FAILED；`results/ps_rx_dispatch_002/RECEIPT.json`
+- Single S2MM and separate RTL HRE ASCII ports source audit：SOURCE_CONTRACTS_AND_MISSING_SOC_BINDING_OBSERVED；`results/ps_rx_dispatch_validation_001/RECEIVE_CONTRACT_AUDIT.json`
+- Same RX owner five mixed actual-length C transfers：PASS_SINGLE_OWNER_MIXED_FIVE_TRANSFERS；`results/ps_rx_dispatch_validation_001/full/MIXED_RX_QA.json`
+- Host126830of830 current776source prepost：PASS；`results/HOST_NETWORK_TESTS_126.json`
+- Host126 matching gated process terminal and source identity：PASS；`results/ps_rx_dispatch_validation_001/full/RECEIPT.json`
+- Current776source single RX dispatcher archive：PINNED；`results/ps_rx_dispatch_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Single RX dispatcher final scope audit：PASS_SINGLE_RX_DISPATCH_HOST_A53_PARTIAL_SOC_PENDING；`results/PS_RX_DISPATCH_FINAL_AUDIT_001.json`
+- Twentyfour common and asynchronous DMA stream unit scenarios：PASS；`results/ps_dma_units_006/RECEIPT.json`
+- Reference common stream clock single DMA C full FFT one MAC：PASS；`results/ps_dma_full_004/RECEIPT.json`
+- Reference ETH DMA stream UDP clock AXI Lite clock separation：REFERENCE_ETH_DMA_STREAM_UDP_COMMON_CLOCK_AXI_LITE_SEPARATE；`results/ps_dma_bridge_validation_001/REFERENCE_DMA_CLOCK_AUDIT.json`
+- All failed and earlier execution scope receipts retained：RETAINED_ALL_PRIOR_SCOPE_AND_TERMINAL_RESULTS；`results/ps_dma_bridge_validation_001/EXECUTION_HISTORY_INDEX.json`
+- Twenty completed RTL units outer marker failure analysis no rerun：PASS_TWENTY_COMPLETED_RTL_UNITS_OUTER_MARKER_FAILURE_RETAINED；`results/ps_dma_bridge_validation_001/UNIT_ANALYSIS_004.json`
+- Saved constructed asynchronous DMA full grid review outer FAILED retained：PASS_SAVED_ASYNC_DATA_OUTER_FAILED_RETAINED；`results/ps_dma_bridge_validation_001/ASYNC_REVIEW_RECEIPT_002.json`
+- Same run single HPR RX owner nine fresh DMA transfers and HWE：PASS_SINGLE_RX_C_AND_REAL_HWE_MAC_EVENTS；`results/ps_dma_full_004/DMA_C_QA.json`
+- Host127835of835 current785source prepost：PASS；`results/HOST_NETWORK_TESTS_127.json`
+- Host127 gated process and matching terminal source evidence：PASS；`results/ps_dma_bridge_validation_001/full/RECEIPT.json`
+- Current785source single DMA bridge archive：PINNED；`results/ps_dma_bridge_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Single DMA common clock C FFT MAC final scope audit：PASS_REFERENCE_COMMON_CLOCK_SINGLE_DMA_C_FFT_MAC_PLATFORM_PENDING；`results/PS_DMA_BRIDGE_FINAL_AUDIT_001.json`
+- Sixteen current legacy origin queue and LWE RTL scenarios：PASS；`results/legacy_event_units_003/RECEIPT.json`
+- Legacy C consumer eight saved RTL bank cases and one A53 object：PASS_LWE_C_CONSUMER_SAVED_RTL_BANKS_A53_OBJECT_ONLY；`results/legacy_wire_native_001/RECEIPT.json`
+- Fresh LWE CSR C single DMA full FFT one MAC：PASS；`results/legacy_event_full_002/RECEIPT.json`
+- Same transaction legacy ticket bank immutable readback and C ACK：PASS_FRESH_LWE_ORIGIN_TICKET_BANK_BEFORE_HPR_ACK；`results/legacy_event_full_002/LEGACY_WIRE_C_QA.json`
+- LWE compile failures earlier PASS and current execution scopes preserved：ORIGINAL_FAILURES_AND_EARLIER_PASS_RETAINED；`results/legacy_completion_validation_001/EXECUTION_HISTORY_INDEX.json`
+- Host128848of848 current798source：PASS；`results/HOST_NETWORK_TESTS_128.json`
+- Host128 gated process matching terminal source evidence：PASS；`results/legacy_completion_validation_001/full/RECEIPT.json`
+- Current798source LWE completion archive：PINNED；`results/legacy_completion_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- LWE origin queue C full FFT MAC final scope audit：PASS_ORIGIN_SPECIFIC_LWE_C_FULL_DMA_FFT_MAC_PLATFORM_PENDING；`results/LEGACY_COMPLETION_FINAL_AUDIT_001.json`
+- Mixed supervisor22 native cases and two A53 objects：PASS_MIXED_SUPERVISOR_HOST_FAKES_SAVED_CSR_ADAPTER_A53_OBJECTS_ONLY；`results/mixed_supervisor_native_001/RECEIPT.json`
+- Mixed RX no reply and distinct global TX control sequences：PASS_MIXED_OWNER_THREE_DISTINCT_SEQUENCES_HOST_FAKES；`results/mixed_supervisor_native_001/MIXED_OWNER_QA.json`
+- Nine saved CSR tuple translations independent clocks component scope：PASS_NINE_SAVED_CSR_TUPLE_TRANSLATIONS_NOT_FRESH_EXECUTION；`results/mixed_supervisor_native_001/MIXED_WIRE_REPLAY_QA.json`
+- Fresh mixed supervisor one DMA full FFT one MAC：PASS；`results/mixed_supervisor_full_001/RECEIPT.json`
+- Same actor HMS HPR HDTX HMW HWE LWE exact retirement prefixes：PASS_FRESH_MIXED_HMS_HPR_HDTX_HMW_HWE_LWE_FULL_TOP；`results/mixed_supervisor_full_001/MIXED_C_QA.json`
+- Host129875of875 current808source：PASS；`results/HOST_NETWORK_TESTS_129.json`
+- Host129 gated process matching terminal source evidence：PASS；`results/mixed_supervisor_validation_001/full/RECEIPT.json`
+- Current808source mixed supervisor archive：PINNED；`results/mixed_supervisor_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Mixed supervisor fresh DMA CSR FFT MAC scope audit：PASS_FRESH_MIXED_OWNER_DMA_CSR_FFT_MAC_PLATFORM_PENDING；`results/MIXED_SUPERVISOR_FINAL_AUDIT_001.json`
+- PFS1 twelve RTL scenarios：PASS；`results/platform_status_units_001/RECEIPT.json`
+- IRQ first guard twelve C cases and one A53 object：PASS_PLATFORM_GUARD_IRQ_FIRST_SAVED_RTL_BANK_HOST_FAKES_A53_OBJECT_ONLY；`results/platform_guard_native_002/RECEIPT.json`
+- Ten PASS fulltops and original failures retained：TEN_PASS_FULLTOPS_WITH_ORIGINAL_FAILURES_PRESERVED；`results/platform_guard_validation_001/MATRIX_INDEX.json`
+- PFS normal fresh mixed DMA FFT MAC：PASS；`results/platform_guard_case00_001/RECEIPT.json`
+- UDP stopped PS IRQ first C stop before bank：PASS；`results/platform_guard_case04_001/RECEIPT.json`
+- Host130892of892 current818source：PASS；`results/HOST_NETWORK_TESTS_130.json`
+- Host130 gated matching terminal：PASS；`results/platform_guard_validation_001/full/RECEIPT.json`
+- Current818source platform guard archive：PINNED；`results/platform_guard_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PFS guard fresh fault matrix scope audit：PASS_PS_IRQ_FIRST_GUARD_FRESH_MIXED_FAULT_MATRIX_PLATFORM_PENDING；`results/PLATFORM_GUARD_FINAL_AUDIT_001.json`
+- Original sendUDPcmd bulk ACK and shared reset audit：AUDITED_NOT_EXECUTED；`results/dma_quarantine_validation_001/REFERENCE_AUDIT.json`
+- Shared DMA gates19C twoA53 partial native004：PASS_DMA_QUARANTINE_RETAINED_HMS_FAKE_REGISTERS_A53_PARTIAL_ONLY；`results/dma_quarantine_native_004/RECEIPT.json`
+- Both channels two sweeps halt keeps buffers isolated：PASS_CONSTRUCTED_BOTH_CHANNEL_HALT_GATES_REMAIN_CLOSED；`results/dma_quarantine_native_004/HALT_QA.json`
+- Actual HMS completed prefix preserved pending not credited：PASS_ACTUAL_RETAINED_HMS_PREFIX_NOT_PENDING；`results/dma_quarantine_native_004/PREFIX_QUARANTINE_QA.json`
+- QA publishing scope deviation retained and corrected：DETECTED_QA_REWRITE_BY_GENERAL_HOST_REGRESSION；`results/dma_quarantine_validation_001/QA_SCOPE_CORRECTION.json`
+- Host132915of915 current826source：PASS；`results/HOST_NETWORK_TESTS_132.json`
+- Current826source DMA isolation archive：PINNED；`results/dma_quarantine_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Shared DMA isolation scope audit：PASS_DMA_ISOLATION_GATES_AND_HALT_OBSERVATION_HOST_FAKE_A53_PARTIAL；`results/DMA_QUARANTINE_FINAL_AUDIT_001.json`
+- IRQ DMA scheduler16C oneA53 and actual redirected backend：PASS_IRQ_DMA_FAULT_SCHEDULER_REAL_BACKEND_REDIRECTED_IO_A53_OBJECT_ONLY；`results/fault_scheduler_native_001/RECEIPT.json`
+- Both stop CR requests before nonce and bank C order：PASS_REAL_STOP_BACKEND_BEFORE_NONCE_BANK_FAKE_IO；`results/fault_scheduler_native_001/IRQ_DMA_ORDER_QA.json`
+- Fresh scheduler normal97440B24FCS9replies：PASS；`results/fault_scheduler_case00_001/RECEIPT.json`
+- Fresh scheduler UDP stopped PS both CR stops then late bank：PASS；`results/fault_scheduler_case04_001/RECEIPT.json`
+- Host133935of935 current835source：PASS；`results/HOST_NETWORK_TESTS_133.json`
+- Host133 matching process terminal and retained QA hashes：PASS；`results/fault_scheduler_validation_001/full/RECEIPT.json`
+- Current835source scheduler archive：PINNED；`results/fault_scheduler_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- IRQ DMA scheduler scope audit：PASS_IRQ_BEFORE_BANK_DUAL_DMA_STOP_FRESH_RTL_MODEL；`results/FAULT_SCHEDULER_FINAL_AUDIT_001.json`
+- Original Host SSB ACK datagram and firmware contract audit：AUDITED_UNRESOLVED_BULK_PATH_MISMATCH；`results/ssb_upload_validation_001/CONTRACT_AUDIT.json`
+- PS127 and FIFO512 cannot carry canonical4032 capacity audit：CURRENT_PS_PATH_CANNOT_CARRY_CANONICAL_SSB；`results/ssb_upload_validation_001/PS_TRANSPORT_CAPACITY_AUDIT.json`
+- Staged canonical SSB18C twoA53 objects：PASS_SSB_STAGED_CANONICAL_ORIGINAL_HOST_LOOPBACK_A53_OBJECTS_ONLY；`results/ssb_upload_native_001/RECEIPT.json`
+- Original Host4032 and16400 loopback exact buffer queued next command：PASS_ORIGINAL_HOST_SSB_ACK_AND_QUEUED_COMMAND_LOOPBACK；`results/ssb_upload_native_001/ORIGINAL_HOST_QA.json`
+- Host134957of957 current841source：PASS；`results/HOST_NETWORK_TESTS_134.json`
+- Host134 matching terminal and retained QA：PASS；`results/ssb_upload_validation_001/full/RECEIPT.json`
+- Current841source SSB archive：PINNED；`results/ssb_upload_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- Staged SSB original Host and platform pending scope audit：PASS_STAGED_CANONICAL_SSB_ORIGINAL_HOST_LOOPBACK_PLATFORM_PENDING；`results/SSB_UPLOAD_FINAL_AUDIT_001.json`
+- PBM1 final16 RTL units current RAM variant：PASS；`results/ps_bulk_units_005/RECEIPT.json`
+- 4032 and8192 mode deferred header error and reset scenarios：PASS_PBM1_LARGE_FIFO_SIXTEEN_RTL_SCENARIOS_SAVED_C_REPLAY；`results/ps_bulk_units_005/QA.json`
+- Saved actual RTL frames to retained HSU C two profiles：PASS_SAVED_RTL_FRAMES_TO_RETAINED_C_HSU；`results/ps_bulk_units_005/BULK_HSU_REPLAY.json`
+- New bulk RX OOC worker completed review required：MAPPED_REVIEW_REQUIRED；`results/ps_bulk_ooc_002/RECEIPT.json`
+- Bulk RX1265LUT1211FF4BRAM2URAM mapping：MAPPED_BULK_RX_OOC_RESOURCES_PHYSICAL_PENDING；`results/ps_bulk_ooc_002/QA.json`
+- Seven mapped mode and valid INIT zero review：SEVEN_MAPPED_MODE_AND_VALID_INITS_ZERO；`results/ps_bulk_validation_001/VALID_INIT_REVIEW.json`
+- Host135961of961 current849source：PASS；`results/HOST_NETWORK_TESTS_135.json`
+- Current849source bulk RX archive：PINNED；`results/ps_bulk_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- PBM1 bulk component scope and all earlier failures audit：PASS_PBM1_CAPACITY_MODE_RESOURCE_MAPPING_FULLTOP_PENDING；`results/PS_BULK_FINAL_AUDIT_001.json`
+- BulkFull normal parser FFT MAC concurrent HSU：PASS；`results/ps_bulk_full_006/RECEIPT.json`
+- BulkFull normal QA canonical multipart deferred ASCII：PASS_MODEL；`results/ps_bulk_full_006/QA.json`
+- BulkFull actual HSU C fresh CSR buffers：PASS_MODEL；`results/ps_bulk_full_006/BULK_FULL_C_QA.json`
+- BulkFull UDP stopped PFS scheduler：PASS_MODEL；`results/ps_bulk_full_007/RECEIPT.json`
+- BulkFull PFS dual DMA quarantine model QA：PASS_MODEL；`results/ps_bulk_full_007/QA.json`
+- BulkFull retained HSU actor library identity：VERIFIED；`results/ps_bulk_full_006/BULK_HSU_RUNTIME_LIBRARY.json`
+- Host136 full network regression965：PASS；`results/HOST_NETWORK_TESTS_136.json`
+- BulkFull current856 source archive：SEALED；`results/ps_bulk_full_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- BulkFull final provenance and boundaries audit：PASS_MODEL；`results/PS_BULK_FULL_FINAL_AUDIT_001.json`
+- HSC HBM native32 and A53 objects2：PASS_HOST_MODELS_OBJECTS_ONLY；`results/ssb_session_native_001/RECEIPT.json`
+- HBM atomic mode backend fake CSR QA：PASS_HOST_MODEL；`results/ssb_session_native_001/MODE_QA.json`
+- HSC same HDRX owner command ACK bulk QA：PASS_HOST_MODEL；`results/ssb_session_native_001/SESSION_QA.json`
+- HSC canonical4032 fresh RTL real LWE ACK16：PASS_MODEL；`results/ssb_session_full_003/RECEIPT.json`
+- HSC canonical full-top QA：PASS_MODEL；`results/ssb_session_full_003/QA.json`
+- HSC multipart16400 fresh RTL real LWE ACK16：PASS_MODEL；`results/ssb_session_full_004/RECEIPT.json`
+- HSC multipart full-top QA：PASS_MODEL；`results/ssb_session_full_004/QA.json`
+- Host137 full network regression1000：PASS；`results/HOST_NETWORK_TESTS_137.json`
+- HSC current866 source archive：SEALED；`results/ssb_session_validation_001/CURRENT_SOURCE_ARCHIVE.json`
+- HSC final identity and evidence audit：PASS_MODEL；`results/SSB_SESSION_FINAL_AUDIT_001.json`
+- Original Host burst client isolated compile：PASS_COMPILE_ONLY；`results/ssb_burst_client_001/RECEIPT.json`
+- Original Host exact body and overlay review：PASS_SOURCE_IDENTITY；`results/ssb_burst_validation_001/HOST_REFERENCE_REVIEW.json`
+- Burst001 archived runtime path failure：FAILED_BEFORE_HOST_LAUNCH；`results/ssb_burst_full_001/RECEIPT.json`
+- Burst003 inactive KEEP bytes decoder failure：FAILED_TEST_DECODER；`results/ssb_burst_full_003/RECEIPT.json`
+- Original Host burst case0 same C RTL run：PASS_MODEL；`results/ssb_burst_full_004/RECEIPT.json`
+- Original Host burst case0 QA：PASS_MODEL；`results/ssb_burst_full_004/QA.json`
+- Original Host burst case0 real UDP identity：PASS_LOOPBACK_MODEL；`results/ssb_burst_full_004/HOST_BURST_QA.json`
+- Original Host burst case1 same C RTL run：PASS_MODEL；`results/ssb_burst_full_002/RECEIPT.json`
+- Original Host burst case1 QA：PASS_MODEL；`results/ssb_burst_full_002/QA.json`
+- Original Host burst case1 real UDP identity：PASS_LOOPBACK_MODEL；`results/ssb_burst_full_002/HOST_BURST_QA.json`
+- Host138 network regression1004：PASS；`results/HOST_NETWORK_TESTS_138.json`
+- Original Host burst final evidence audit：PASS_MODEL；`results/SSB_BURST_FINAL_AUDIT_001.json`
+- Compile archive stop before fix：FAILED_MISSING_LOCAL_RECEIPT；`results/ssb_compile_archive_stop_002/RUNNER_RECEIPT.json`
+- Compile partial archive stop after fix：STOPPED_BY_REQUEST；`results/ssb_compile_archive_stop_003/RECEIPT.json`
+- Archive stop and selector provenance review：PASS_SCOPE_REVIEW；`results/ssb_fault_validation_001/ARCHIVE_STOP_REVIEW.json`
+- Bulk fault first HALTED enum checker failure：FAILED_TEST_ABI；`results/ssb_bulk_fault_001/RECEIPT.json`
+- Bulk late USER premature IRQ poll：FAILED_TEST_IRQ_TIMING；`results/ssb_bulk_fault_006/RECEIPT.json`
+- HSC bulk bounded fault case0：PASS_MODEL；`results/ssb_bulk_fault_003/RECEIPT.json`
+- HSC bulk fault case0 QA：PASS_MODEL；`results/ssb_bulk_fault_003/QA.json`
+- HSC bulk bounded fault case1：PASS_MODEL；`results/ssb_bulk_fault_002/RECEIPT.json`
+- HSC bulk fault case1 QA：PASS_MODEL；`results/ssb_bulk_fault_002/QA.json`
+- HSC bulk bounded fault case2：PASS_MODEL；`results/ssb_bulk_fault_004/RECEIPT.json`
+- HSC bulk fault case2 QA：PASS_MODEL；`results/ssb_bulk_fault_004/QA.json`
+- HSC bulk bounded fault case3：PASS_MODEL；`results/ssb_bulk_fault_005/RECEIPT.json`
+- HSC bulk fault case3 QA：PASS_MODEL；`results/ssb_bulk_fault_005/QA.json`
+- HSC bulk bounded fault case4：PASS_MODEL；`results/ssb_bulk_fault_007/RECEIPT.json`
+- HSC bulk fault case4 QA：PASS_MODEL；`results/ssb_bulk_fault_007/QA.json`
+- HSC bulk bounded fault case5：PASS_MODEL；`results/ssb_bulk_fault_008/RECEIPT.json`
+- HSC bulk fault case5 QA：PASS_MODEL；`results/ssb_bulk_fault_008/QA.json`
+- HSC bulk bounded fault case6：PASS_MODEL；`results/ssb_bulk_fault_009/RECEIPT.json`
+- HSC bulk fault case6 QA：PASS_MODEL；`results/ssb_bulk_fault_009/QA.json`
+- Host139 network regression1008：PASS；`results/HOST_NETWORK_TESTS_139.json`
+- HSC bulk fault and archive stop final audit：PASS_MODEL；`results/SSB_BULK_FAULT_FINAL_AUDIT_001.json`
+- HDB optional compiler companion preflight：FAILED_BEFORE_TOOLS；`results/dma0_binding_native_001/RECEIPT.json`
+- HDB old TestCase discovery error：FAILED_TEST_DISCOVERY；`results/dma0_binding_native_002/RECEIPT.json`
+- HDB Native12 A53 layout NOTE failure：FAILED_LAYOUT_METADATA；`results/dma0_binding_native_003/RECEIPT.json`
+- HDB retained Native A53 and fresh layout：PASS_MODELS_LAYOUT_ONLY；`results/dma0_binding_native_004/RECEIPT.json`
+- HSC SDK backend register cache model：PASS_HOST_MODEL；`results/dma0_binding_native_003/SESSION_DMA_QA.json`
+- HDB A53 partial and data-only layout：PASS_OBJECT_LAYOUT_ONLY；`results/dma0_binding_native_004/A53_LAYOUT_QA.json`
+- SDK exact body and header overlay review：PASS_SOURCE_IDENTITY；`results/dma0_binding_validation_001/SDK_BODY_REVIEW.json`
+- Failed002 exact header preimage recovery：PRESERVED_SCOPE_REVIEW；`results/dma0_binding_validation_001/FAILED_HEADER_PREIMAGE_REVIEW.json`
+- Host140 regression1020：PASS；`results/HOST_NETWORK_TESTS_140.json`
+- HDB joint binding final evidence audit：PASS_MODELS；`results/DMA0_BINDING_FINAL_AUDIT_001.json`
+- DMA0 single library Native12 with real wire source code：PASS_DEVICE_MODEL；`results/dma0_wire_native_001/RECEIPT.json`
+- Fresh SDK RTL malformed read input preserved：FAILED_TEST_INPUT；`results/dma0_sdk_rtl_001/RECEIPT.json`
+- Fresh SDK RTL canonical4032 and next command：PASS_RTL_DEVICE_MODEL；`results/dma0_sdk_rtl_002/QA.json`
+- Fresh SDK RTL multipart16400 and next command：PASS_RTL_DEVICE_MODEL；`results/dma0_sdk_rtl_003/QA.json`
+- Fresh SDK RTL UDP stopped early IRQ and dual stop：PASS_RTL_DEVICE_MODEL；`results/dma0_sdk_rtl_004/QA.json`
+- Malformed read exact HRC and observed HRA review：PASS_FAILURE_CLASSIFICATION；`results/dma0_rtl_validation_001/MALFORMED_CONTROL_REVIEW.json`
+- Fresh SDK RTL run evidence index：PASS_SCOPE_INDEX；`results/dma0_rtl_validation_001/RUN_INDEX.json`
+- Host141 full regression1020：PASS；`results/HOST_NETWORK_TESTS_141.json`
+- Fresh SDK RTL final immutable evidence audit：PASS_DEVICE_MODELS_ONLY；`results/DMA0_RTL_FINAL_AUDIT_001.json`
+- LBM Native18 initial source：PASS_HISTORICAL_MODEL；`results/lbm_loader_native_001/RECEIPT.json`
+- LBM Native18 unsafe CR protection：PASS_HISTORICAL_MODEL；`results/lbm_loader_native_002/RECEIPT.json`
+- LBM current Native18 SDK and HSC：PASS_NATIVE_MODEL；`results/lbm_loader_native_003/RECEIPT.json`
+- HSC actual LBM loader callbacks：PASS_NATIVE_MODEL；`results/lbm_loader_native_003/HSC_LOADER_QA.json`
+- LBM A53 object and partial closure：PASS_OBJECT_ONLY；`results/lbm_loader_native_003/A53_QA.json`
+- DMA1 LBM exact reference contract：PINNED_REFERENCE；`results/lbm_loader_validation_001/REFERENCE_REVIEW.json`
+- LBM qualified source variants index：PASS_SCOPE_INDEX；`results/lbm_loader_validation_001/RUN_INDEX.json`
+- Host142 full regression1038：PASS；`results/HOST_NETWORK_TESTS_142.json`
+- LBM loader final preserved evidence audit：PASS_MODELS_ONLY；`results/LBM_LOADER_FINAL_AUDIT_001.json`
+- LBM simulation IP generation1：FAILED_OUTPUT_DIRECTORY；`results/lbm_ip_001/RECEIPT.json`
+- LBM simulation IP generation2：FAILED_TCL_FILE_QUERY；`results/lbm_ip_002/RECEIPT.json`
+- LBM simulation IP generation3：PASS_ISOLATED_SIM_IP；`results/lbm_ip_003/RECEIPT.json`
+- LBM fresh RTL attempt1：FAILED_ELAB_DEPENDENCY；`results/lbm_rtl_001/RECEIPT.json`
+- LBM fresh RTL attempt2：FAILED_OBSERVATION_TIMEOUT；`results/lbm_rtl_002/RECEIPT.json`
+- Fresh HSC SDK0 SDK1 LBM canonical4032：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_003/QA.json`
+- Fresh HSC SDK0 SDK1 LBM multipart16400：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_004/QA.json`
+- Fresh HSC SDK0 SDK1 LBM full262144：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_005/QA.json`
+- Fresh HSC SDK0 SDK1 LBM partial cancel：PASS_RAW_RTL_DEVICE_MODELS；`results/lbm_rtl_006/QA.json`
+- LBM three renamed reference bodies：PASS_SOURCE_SCOPE；`results/lbm_rtl_validation_001/COPY_SOURCE_REVIEW.json`
+- Same-run HRT ACK16 next reply Ethernet FCS：PASS_SAVED_WIRE；`results/lbm_rtl_validation_001/WIRE_FCS_AUDIT.json`
+- Host143 full regression1038：PASS；`results/HOST_NETWORK_TESTS_143.json`
+- LBM RTL exact run index：PASS_SCOPE_INDEX；`results/lbm_rtl_validation_001/RUN_INDEX.json`
+- LBM RTL preserved evidence audit：PASS_RAW_MODELS_ONLY；`results/LBM_RTL_FINAL_AUDIT_001.json`
+- Formatter unit attempt001 marker mismatch：FAILED_RUNNER_MARKER；`results/lbm_sample_units_001/RECEIPT.json`
+- Formatter ten positive nine negative units：PASS_COMPONENT_RTL；`results/lbm_sample_units_002/QA.json`
+- Pinned I/Q storage versus logical profile：PASS_SOURCE_CONTRACT；`results/lbm_samples_validation_001/SOURCE_CONTRACT.json`
+- Sample integration001 HRT envelope analyzer：FAILED_ANALYZER_BOUNDARY；`results/lbm_samples_001/RECEIPT.json`
+- Same SDK HSC FIFO formatter canonical1008：PASS_IQ_ELEMENTS_DEVICE_MODELS；`results/lbm_samples_002/QA.json`
+- Same SDK HSC FIFO formatter partial1004：PASS_IQ_ELEMENTS_DEVICE_MODELS；`results/lbm_samples_003/QA.json`
+- Same SDK HSC FIFO formatter padded4100：PASS_IQ_ELEMENTS_DEVICE_MODELS；`results/lbm_samples_004/QA.json`
+- Next full TX reference source index：REFERENCE_ONLY_NOT_COMPILED；`results/lbm_samples_validation_001/NEXT_TX_SOURCE_INDEX.json`
+- HRT envelope analyzer failure diagnosis：CONFIRMED_SAVED_OUTPUT；`results/lbm_samples_validation_001/INTEGRATION_001_FAILURE_ANALYSIS.json`
+- C actor dispatcher metadata correction：EXECUTION_AST_UNCHANGED_OLD_RECEIPT_PRESERVED；`results/lbm_samples_validation_001/DISPATCHER_METADATA_REVIEW.json`
+- Host144 full1047 regression：PASS；`results/HOST_NETWORK_TESTS_144.json`
+- Formatter SDK joint exact run index：PASS_SCOPE_INDEX；`results/lbm_samples_validation_001/RUN_INDEX.json`
+- LBM I/Q sample path immutable-evidence audit：PASS_MODELS_ONLY；`results/LBM_SAMPLES_FINAL_AUDIT_001.json`
+- TX public profile read-only inspection：PASS_READONLY；`results/tx_chain_validation_001/profile_inspection/RECEIPT.json`
+- TX public resource indices read-only export：PASS_READONLY_NO_ENCODER_DECODER；`results/tx_chain_validation_001/profile_resources/RECEIPT.json`
+- TX chain attempt001：FAILED；`results/tx_chain_001/RECEIPT.json`
+- TX chain attempt002：FAILED；`results/tx_chain_002/RECEIPT.json`
+- TX chain attempt003：FAILED；`results/tx_chain_003/RECEIPT.json`
+- TX chain attempt004：FAILED；`results/tx_chain_004/RECEIPT.json`
+- TX chain attempt005：STOPPED_BY_REQUEST；`results/tx_chain_005/RECEIPT.json`
+- TX chain attempt006：FAILED；`results/tx_chain_006/RECEIPT.json`
+- TX chain attempt007：FAILED；`results/tx_chain_007/RECEIPT.json`
+- TX chain attempt008：FAILED；`results/tx_chain_008/RECEIPT.json`
+- TX chain attempt009：PASS；`results/tx_chain_009/RECEIPT.json`
+- TX chain attempt010：PASS；`results/tx_chain_010/RECEIPT.json`
+- INPUT_BINDING_FAILURE_001：LEGACY_SSB_AND_SELECTED_CANONICAL_GRID_ARE_DIFFERENT_INPUTS；`results/tx_chain_validation_001/INPUT_BINDING_FAILURE_001.json`
+- GRID_BOUNDARY_DIAGNOSIS_001：OBSERVED_REFERENCE_LAST_LANE_UNKNOWN_AND_NEXT_PREFIX_MISMATCH_NOT_RF_ROOT_CAUSE；`results/tx_chain_validation_001/GRID_BOUNDARY_DIAGNOSIS_001.json`
+- TX005_INTERRUPT_REQUEST：NORMAL_SIGINT_REQUESTED_AFTER_DISQUALIFYING_GRID_PREFIX；`results/tx_chain_validation_001/TX005_INTERRUPT_REQUEST.json`
+- TX005_INTERRUPT_TERMINAL：OWNED_XSIM_NORMAL_INTERRUPT_CONFIRMED_TERMINAL；`results/tx_chain_validation_001/TX005_INTERRUPT_TERMINAL.json`
+- NUMERIC_CONTRACT_001：DECLARED_BEFORE_FIRST_COMPLETE_TX_NUMERIC_OBSERVATION；`results/tx_chain_validation_001/NUMERIC_CONTRACT_001.json`
+- FIR_CONVOLUTION_CONTRACT_001：DECLARED_BEFORE_READING_NUMERIC_TRACE；`results/tx_chain_validation_001/FIR_CONVOLUTION_CONTRACT_001.json`
+- DAC_LAYOUT_CONTRACT_001：SOURCE_BOUND_BEFORE_NUMERIC_TRACE_COMPARISON；`results/tx_chain_validation_001/DAC_LAYOUT_CONTRACT_001.json`
+- TX chain attempt011：PASS；`results/tx_chain_011/RECEIPT.json`
+- TX chain attempt012：PASS；`results/tx_chain_012/RECEIPT.json`
+- TX chain attempt013：PASS；`results/tx_chain_013/RECEIPT.json`
+- TX chain attempt014：PASS；`results/tx_chain_014/RECEIPT.json`
+- TX chain attempt015：PASS；`results/tx_chain_015/RECEIPT.json`
+- TX chain attempt016：STOPPED_BY_REQUEST；`results/tx_chain_016/RECEIPT.json`
+- TX chain attempt017：PASS；`results/tx_chain_017/RECEIPT.json`
+- TX chain attempt018：PASS；`results/tx_chain_018/RECEIPT.json`
+- FRONTEND_MATRIX：PASS_FIVE_FRONTEND_NEGATIVE_CASES；`results/tx_chain_validation_001/FRONTEND_MATRIX.json`
+- COOPERATIVE_STOP_QA：PASS_CONFIRMED_LIVE_XSIM_CHUNK_STOP_BEFORE_PDSCH_ADMISSION；`results/tx_chain_validation_001/COOPERATIVE_STOP_QA.json`
+- TX chain attempt019：FAILED；`results/tx_chain_019/RECEIPT.json`
+- P3 admission diagnosis：OBSERVED_SECOND_GRID_COMMIT_BEFORE_FIRST_DAC_COMPLETION_VIOLATES_PINNED_P3_CONTRACT；`results/tx_chain_validation_001/P3_ADMISSION_DIAGNOSIS_001.json`
+- TX profile contract：PASS_FIXED_PROFILE_PARTITION_TAIL_AND_SOURCE_BINDING_AUDIT；`results/tx_chain_validation_001/PROFILE_CONTRACT_AUDIT_001.json`
+- IFFT prefix diagnostic：PREFIX_DIAGNOSTIC_WITHIN_PREDECLARED_BOUND；`results/tx_chain_validation_001/ifft_prefix_diagnostic_002/QA.json`
+- FIR prefix diagnostic：PREFIX_DIAGNOSTIC_EXACT；`results/tx_chain_validation_001/fir_prefix_diagnostic_001/QA.json`
+- P3 grid admission six model cases：PASS；`results/tx_admission_units_001/RECEIPT.json`
+- FAILED019_CADENCE_DIAGNOSTIC：FAILED_RUN_DATA_CADENCE_DIAGNOSTIC_NOT_P3_QUALIFIED；`results/tx_chain_validation_001/FAILED019_CADENCE_DIAGNOSTIC.json`
+- CONTINUOUS_CREDIT_FEASIBILITY_001：PASS_SAVED_MODEL_TWO_CREDIT_LEDGER_FEASIBILITY_ONLY；`results/tx_chain_validation_001/CONTINUOUS_CREDIT_FEASIBILITY_001.json`
+- NEXT_SDK_TX_SOURCE_INDEX：READ_ONLY_NEXT_PRIMARY_TX72_INTEGRATION_SOURCE_INDEX；`results/tx_chain_validation_001/NEXT_SDK_TX_SOURCE_INDEX.json`
+- TX chain attempt020：PASS；`results/tx_chain_020/RECEIPT.json`
+- TX saved numeric analysis：PASS；`results/tx_chain_analysis_001/RECEIPT.json`
+- TX Host full regression145：PASS；`results/tx_chain_validation_001/full/RECEIPT.json`
+- Host network tests145：PASS；`results/HOST_NETWORK_TESTS_145.json`
+- TX full digital-chain final audit：PASS_TWO_SLOT_TX_IFFT_CP_FIR_MODELS_ONLY；`results/TX_CHAIN_FINAL_AUDIT_001.json`
+- TX_MODEL_CADENCE_001：MEASURED_TWO_SLOT_DAC_MODEL_CADENCE；`results/tx_chain_validation_001/TX_MODEL_CADENCE_001.json`
+- QA_BEFORE_GENERAL_REGRESSION：SEALED_COMPLETED_PHASE_EVIDENCE_BEFORE_HOST_REGRESSION；`results/tx_chain_validation_001/QA_BEFORE_GENERAL_REGRESSION.json`
+- TX72_BOUNDARY_SOURCE_AUDIT_001：PASS_SOURCE_AUDIT_TX72_MSS_TRANSFER_AND_UDP_BOUNDARIES_RUNTIME_PENDING；`results/tx_chain_validation_001/TX72_BOUNDARY_SOURCE_AUDIT_001.json`
+- ifft_prefix_diagnostic_001：FAILED_PREFIX_ANALYSIS_GEOMETRY；`results/tx_chain_validation_001/ifft_prefix_diagnostic_001/QA.json`
+- TX72 native attempt001：FAILED；`results/tx72_native_001/RECEIPT.json`
+- TX72 native attempt002：FAILED；`results/tx72_native_002/RECEIPT.json`
+- TX72 native attempt003：FAILED；`results/tx72_native_003/RECEIPT.json`
+- TX72 native attempt004：PASS_NATIVE_SDK_DMA0_WITH_WIRE_SOURCES_MODEL；`results/tx72_native_004/RECEIPT.json`
+- TX72 handler foundation：PASS_FRESH_SAME_SDK_LIBRARY_21_TESTS_WITH_EXACT_THREE_ORIGINAL_HANDLER_BODIES；`results/tx72_sdk_validation_001/HANDLER_RUNTIME_FOUNDATION_001.json`
+- TX72 extraction failure correction：FAILED_GENERATOR_SELECTED_PROTOTYPE_BEFORE_DEFINITION；`results/tx72_sdk_validation_001/EXTRACTION_FAILURE_001.json`
+- TX72 ingress attempt001：FAILED；`results/tx72_ingress_001/RECEIPT.json`
+- TX72 ingress attempt002：FAILED；`results/tx72_ingress_002/RECEIPT.json`
+- TX72 ingress attempt003：FAILED；`results/tx72_ingress_003/RECEIPT.json`
+- SM reserved status diagnosis：OBSERVED_UNDRIVEN_RESERVED_SM_STATUS_BITS_BREAK_ACTUAL_HANDLER_READ；`results/tx72_sdk_validation_001/SM_RESERVED_STATUS_DIAGNOSIS_001.json`
+- TX72 binding preflight diagnosis：FAILED_PREFLIGHT_PARENT_PIN_CHANGED_BEFORE_COMPILE；`results/tx72_sdk_validation_001/CONFIG_BINDING_FAILURE_001.json`
+- TX72 ingress attempt004：FAILED；`results/tx72_ingress_004/RECEIPT.json`
+- TX72 no-reply API review：CORRECT_ACTOR_EXPECTATION_TO_EXISTING_NO_REPLY_RESULT2；`results/tx72_sdk_validation_001/NO_REPLY_RESULT_REVIEW_001.json`
+- TX72 ingress attempt005：PASS；`results/tx72_ingress_005/RECEIPT.json`
+- TX72 same SDK handlers MAC ingress QA：PASS_SAME_SDK_HSC_REAL_HANDLERS_MAC_TX72_TWO_FULL_GRIDS_MODEL；`results/tx72_ingress_005/QA.json`
+- TX72 same-run ingress provenance：PASS_SAME_RUN_HANDLER_SDK_GPIO_MAC_SM_AND_TWO_GRIDS_PROVENANCE_MODEL_ONLY；`results/tx72_sdk_validation_001/INGRESS_PROVENANCE_001.json`
+- TX72 test import identity review：PASS_HELPER_IMPORT_ALIAS_ONLY_NO_EXECUTION_AST_CHANGE；`results/tx72_sdk_validation_001/TEST_IMPORT_REVIEW_001.json`
+- Host146 current913 full regression：FAIL；`results/HOST_NETWORK_TESTS_146.json`
+- Host146 owned execution：FAILED；`results/tx72_sdk_validation_001/full/RECEIPT.json`
+- Host146 six identity failure diagnosis：OBSERVED_SIX_CURRENT_SOURCE_IDENTITY_FAILURES_FOR_ONE_CHANGED_CANDIDATE_RTL；`results/tx72_sdk_validation_001/HOST146_FAILURE_DIAGNOSIS_001.json`
+- Current SM requalification duplex：PASS；`results/legacy_sm_requalification_001/duplex_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification control：PASS；`results/legacy_sm_requalification_001/control_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification return：PASS；`results/legacy_sm_requalification_001/return_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification faults：PASS；`results/legacy_sm_requalification_001/faults_001/LEGACY_RX_RECEIPT.json`
+- Current SM requalification assembly_behavior：PASS；`results/legacy_sm_requalification_001/assembly_behavior_001/LEGACY_RX_RECEIPT.json`
+- TX72 final current-source audit：PASS_REAL_HANDLER_SDK_MAC_TWO_GRID_INGRESS_AND_SIX_CURRENT_CONTEXTS_MODEL_ONLY；`results/TX72_SDK_FINAL_AUDIT_001.json`
+- TX72 run index：PINNED；`results/tx72_sdk_validation_001/RUN_INDEX.json`
+- Host147 network1060：PASS；`results/HOST_NETWORK_TESTS_147.json`
+- Host147 owned execution：PASS；`results/tx72_sdk_validation_001/full147/RECEIPT.json`
+- CONFIG_BINDING_FAILURE_002：EXACT_PREIMAGES_VERIFIED_FOR_TWO_FAILED_PREFLIGHT_INPUT_PINS；`results/tx72_sdk_validation_001/CONFIG_BINDING_FAILURE_002.json`
+- FAILED_INPUT_PIN_AUDIT_001：OBSERVED_STALE_PINS_IN_FAILED_PREFLIGHT_ROOTS；`results/tx72_sdk_validation_001/FAILED_INPUT_PIN_AUDIT_001.json`
+- AUDIT_METHOD_FAILURE_REVIEW_001：TWO_FAILED_ANALYSIS_ATTEMPTS_RETAINED_WITH_EXACT_METHOD_PREIMAGES；`results/tx72_sdk_validation_001/AUDIT_METHOD_FAILURE_REVIEW_001.json`
+- QA_BEFORE_GENERAL_REGRESSION_147：SEALED_SIX_CURRENT_CONTEXTS_BEFORE_HOST147；`results/tx72_sdk_validation_001/QA_BEFORE_GENERAL_REGRESSION_147.json`
+- QUALIFICATION_MATRIX_001：PASS_SIX_FRESH_EXECUTION_CONTEXTS_CURRENT_RESERVED_STATUS_FIX；`results/legacy_sm_requalification_001/QUALIFICATION_MATRIX_001.json`
+- TEST_IDENTITY_CHANGE_001：CURRENT_CHECKS_REQUIRE_FRESH_MATCHING_CONTEXT_AND_RETAIN_HISTORICAL_PINS；`results/legacy_sm_requalification_001/TEST_IDENTITY_CHANGE_001.json`
+- BASELINE_CHECKPOINT_LOCATION_REVIEW_001：EXACT_BASELINE_CHECKPOINT_RETAINED_IN_IMMUTABLE_GENERATION；`results/legacy_sm_requalification_001/BASELINE_CHECKPOINT_LOCATION_REVIEW_001.json`
+- Current legacy assembly_mapping：PASS；`results/legacy_sm_requalification_001/assembly_mapping_001/LEGACY_RX_RECEIPT.json`
+- Current legacy QA assembly_mapping：RESOURCE_PASS_LEGACY_ASSEMBLY_CDC_REVIEW_REQUIRED；`results/legacy_sm_requalification_001/assembly_mapping_001/LEGACY_RX_SYNTH_QA.json`
+- Current legacy QA assembly_behavior：PASS_BOUNDED_CANONICAL_ASSEMBLY_WITH_RESET_LIFETIME_GAP；`results/legacy_sm_requalification_001/assembly_behavior_001/LEGACY_ASSEMBLY_BEHAVIOR_QA.json`
+- Current legacy QA duplex：PASS_DUPLEX_CONSTRUCTED_RF_RETURN_AND_MAC_UPLOAD；`results/legacy_sm_requalification_001/duplex_001/LEGACY_DUPLEX_QA.json`
+- Current legacy QA control：PASS_SAME_RUN_MAC_ASCII_AND_C_ROUTER_FAULT；`results/legacy_sm_requalification_001/control_001/LEGACY_CONTROL_QA.json`
+- Current legacy QA return：PASS_SAME_RUN_RETURN_MAC_AND_C_TX_COMPLETION；`results/legacy_sm_requalification_001/return_001/LEGACY_RETURN_QA.json`
+- Current legacy QA faults：PASS_SAME_RUN_RETURN_FAULT_CANCEL_AND_RX_STALL；`results/legacy_sm_requalification_001/faults_001/LEGACY_RETURN_FAULT_QA.json`
+- Same SDK full TX DSP attempt1：FAILED；`results/tx72_dsp_001/RECEIPT.json`
+- Same SDK full TX DSP attempt2：FAILED；`results/tx72_dsp_002/RECEIPT.json`
+- Same SDK DSP actual loader wait failure：FAILED；`results/tx72_dsp_003/RECEIPT.json`
+- EXPORT_REVIEW_001：PASS_EXACT_EXPORT_SOURCE_RESTORATION_AND_DEFAULT_INGRESS_HOOK_IDENTITY；`results/tx72_dsp_validation_001/EXPORT_REVIEW_001.json`
+- EXPORT_REVIEW_002：PASS_EXACT_EXPORT_SOURCE_RESTORATION_AND_DEFAULT_INGRESS_HOOK_IDENTITY；`results/tx72_dsp_validation_001/EXPORT_REVIEW_002.json`
+- WRAPPER_NAME_FAILURE_001：FAILED_EXPORTED_VHDL_ARCHITECTURE_BOUND_TO_OLD_ENTITY；`results/tx72_dsp_validation_001/WRAPPER_NAME_FAILURE_001.json`
+- CLOCK_LEXICAL_FAILURE_001：FAILED_GENERATED_ENDBLOCK_AND_ALWAYS_WITHOUT_SEPARATOR；`results/tx72_dsp_validation_001/CLOCK_LEXICAL_FAILURE_001.json`
+- LOADER_WAIT_FAILURE_001：FAILED_FULL_MODEL_LOADER_OPERATION91_HOST_WALL_WAIT180S；`results/tx72_dsp_validation_001/LOADER_WAIT_FAILURE_001.json`
+- FULL_MODEL_BUDGET_REVIEW_001：BOUNDED_FULL_MODEL_WALL_AND_GLOBAL_SIMULATION_WINDOW_ONLY；`results/tx72_dsp_validation_001/FULL_MODEL_BUDGET_REVIEW_001.json`
+- COOPERATIVE_CLEANUP_001：REQUEST_EXISTING_TCL_GATE_AFTER_C_TIMEOUT_FATAL_RESUMED；`results/tx72_dsp_validation_001/COOPERATIVE_CLEANUP_001.json`
+- Same SDK DSP prefix-order failure：FAILED；`results/tx72_dsp_004/RECEIPT.json`
+- PREFIX_ORDER_FAILURE_001：FAILED_DSP_HOOK_PRECEDED_REQUIRED_THREE_FRAME_SSB_PREFIX_GATE；`results/tx72_dsp_validation_001/PREFIX_ORDER_FAILURE_001.json`
+- PREARM_GATE_QA_001：PASS_FIXED_PROFILE_NINE_REJECTIONS_AND_PREFIX_BEFORE_DSP_HOOK；`results/tx72_dsp_validation_001/PREARM_GATE_QA_001.json`
+- PROFILE_INPUT_ATTESTATION_001：PASS_EXACT_SAVED_FIXED_PROFILE_INPUTS_MATCH_STANDALONE020；`results/tx72_dsp_validation_001/PROFILE_INPUT_ATTESTATION_001.json`
+- CONTINUOUS_OWNER_SOURCE_PLAN_001：SOURCE_AUDIT_PLAN_ONLY_CONTINUOUS_RTL_NOT_IMPLEMENTED；`results/tx72_dsp_validation_001/CONTINUOUS_OWNER_SOURCE_PLAN_001.json`
+- EXPORT_REVIEW_005：PASS_EXACT_EXPORT_SOURCE_RESTORATION_AND_DEFAULT_INGRESS_HOOK_IDENTITY；`results/tx72_dsp_validation_001/EXPORT_REVIEW_005.json`
+- LOADER_WAIT_MEASUREMENT_005：MATCHING_LOADER_RPC645_COMPLETED_IN_SAME_FULL_MODEL_RUN；`results/tx72_dsp_validation_001/LOADER_WAIT_MEASUREMENT_005.json`
+- PREFIX_GATE_QA_005：PASS_SAME_RUN_UNCHANGED_PREFIX_BEFORE_DSP_CONFIGURATION_ONLY；`results/tx72_dsp_validation_001/PREFIX_GATE_QA_005.json`
+- CONTROL_SETUP_QA_005：PASS_SAME_RUN_ACTUAL_HANDLER_MODEL_REGISTER_SETUP_ONLY；`results/tx72_dsp_validation_001/CONTROL_SETUP_QA_005.json`
+- FIRST_GRID_ACCEPTED_005：PASS_FIRST_CANONICAL_GRID_ACCEPTED_BY_SAME_RUN_MAC_P3_INPUT_ONLY；`results/tx72_dsp_validation_001/FIRST_GRID_ACCEPTED_005.json`
+- Same SDK first frame P3 model completion005：PASS_FIRST_FRAME_ORIGINAL_P3_RF_DOMAIN_MODEL_COMPLETION_ONLY；`results/tx72_dsp_validation_001/FIRST_FRAME_RF_QA_005.json`
+- Same SDK TX DSP finite two-frame model：PASS；`results/tx72_dsp_005/RECEIPT.json`
+- Same SDK TX DSP QA：PASS_SAME_SDK_HSC_MAC_PRIMARY_TX72_ORIGINAL_IFFT_CP_P3_FIR_MODEL；`results/tx72_dsp_005/QA.json`
+- Same SDK TX DSP saved numeric：PASS；`results/tx72_dsp_numeric_001/RECEIPT.json`
+- Same SDK TX DSP numeric QA：PASS_SAVED_TX_IFFT_CP_FIR_EXACT_STAGES_CORE_BOUNDED；`results/tx72_dsp_numeric_001/analysis/QA.json`
+- Host148 current918 full1060：PASS；`results/HOST_NETWORK_TESTS_148.json`
+- Host148 owned execution：PASS；`results/tx72_dsp_validation_001/full148/RECEIPT.json`
+- Current same SDK DSP status audit：PASS_CURRENT_918_SAME_SDK_TX_DSP_NUMERIC_HOST148_MODEL_ONLY；`results/tx72_dsp_validation_001/CURRENT_STATUS_AUDIT_001.json`
+- Same SDK finite DAC cadence：PASS_SAVED_FINITE_TWO_FRAME_CADENCE_NOT_GAPLESS；`results/tx72_dsp_validation_001/SAVED_CADENCE_005.json`
+- TX72_DSP_FINAL_AUDIT_001：PASS_SAME_SDK_TX_DSP_TWO_FRAMES_NUMERIC_HOST148_MODEL_ONLY；`results/TX72_DSP_FINAL_AUDIT_001.json`
+- RUN_INDEX：PINNED；`results/tx72_dsp_validation_001/RUN_INDEX.json`
+- TCC1 final evidence audit：PASS_EVIDENCE_AUDIT_FUNCTIONAL_COMPONENT_TIMING_OPEN；`results/TX_CONTINUOUS_FINAL_AUDIT_001.json`
+- TCC1 run index：PINNED；`results/tx_continuous_validation_001/RUN_INDEX.json`
+- Host149 current924 full1067：PASS；`results/HOST_NETWORK_TESTS_149.json`
+- Host149 owned execution：PASS；`results/tx_continuous_validation_001/full149/RECEIPT.json`
+- TCC1 tx_continuous_units attempt001：PASS；`results/tx_continuous_units_001/RECEIPT.json`
+- TCC1 tx_continuous_units attempt002：PASS；`results/tx_continuous_units_002/RECEIPT.json`
+- TCC1 tx_continuous_units attempt003：PASS；`results/tx_continuous_units_003/RECEIPT.json`
+- TCC1 tx_continuous_saved attempt001：FAILED；`results/tx_continuous_saved_001/RECEIPT.json`
+- TCC1 tx_continuous_saved attempt002：PASS；`results/tx_continuous_saved_002/RECEIPT.json`
+- TCC1 tx_continuous_saved attempt003：PASS；`results/tx_continuous_saved_003/RECEIPT.json`
+- TCC1 tx_continuous_saved attempt004：PASS；`results/tx_continuous_saved_004/RECEIPT.json`
+- TCC1 tx_continuous_ooc attempt001：PASS；`results/tx_continuous_ooc_001/RECEIPT.json`
+- SAVED_TIMEOUT_LITERAL_FAILURE_001：FAILED_TESTBENCH_DELAY_LITERAL_WIDTH_NOT_OWNER_PROTOCOL；`results/tx_continuous_validation_001/SAVED_TIMEOUT_LITERAL_FAILURE_001.json`
+- FAULT_ATTRIBUTION_REVIEW_001：IDENTIFIED_FAULT_SEQUENCE_OVERWRITTEN_BY_UNRELATED_SAME_EDGE_DAC；`results/tx_continuous_validation_001/FAULT_ATTRIBUTION_REVIEW_001.json`
+- QUALIFIED_STAGE_REVIEW_001：IDENTIFIED_ATTEMPTED_EVENTS_MUST_NOT_INCREMENT_QUALIFIED_STAGE_COUNTERS；`results/tx_continuous_validation_001/QUALIFIED_STAGE_REVIEW_001.json`
+- MAPPED_STARTUP_001：PASS_SAVED_MAPPED_FF_INIT0_WARNINGS_RETAINED；`results/tx_continuous_validation_001/MAPPED_STARTUP_001.json`
+- DIAGNOSTIC_SOURCE_PREIMAGES_001：PASS_HISTORICAL_MUTABLE_TESTBENCH_ANNOTATION_MATCHES_SEALED_SOURCE；`results/tx_continuous_validation_001/DIAGNOSTIC_SOURCE_PREIMAGES_001.json`
+- PRIOR_CLI_ANNOTATION_PREIMAGE：EXACT_PRIOR_EXECUTED_ENTRY_PREIMAGE_RETAINED；`results/tx_continuous_validation_001/PRIOR_CLI_ANNOTATION_PREIMAGE.json`
+- QA_BEFORE_GENERAL_REGRESSION_149：SEALED_TCC1_CURRENT_UNITS_SAVED_MODEL_OOC_BEFORE_HOST149；`results/tx_continuous_validation_001/QA_BEFORE_GENERAL_REGRESSION_149.json`
+- Current TCC1 QA tx_continuous_units_003：PASS_TCC1_35_RF_DOMAIN_OWNER_UNIT_CASES；`results/tx_continuous_units_003/QA.json`
+- Current TCC1 QA tx_continuous_saved_004：PASS_TCC1_DEFAULT_LENGTH_SAVED_MODEL_SEVEN_VARIANTS；`results/tx_continuous_saved_004/QA.json`
+- Current TCC1 QA tx_continuous_ooc_001：MAPPED_TCC1_RF_CORE_OOC_SYNTH_ONLY；`results/tx_continuous_ooc_001/QA.json`
+- results/tx_continuous_units_004/RECEIPT.json：PASS；`results/tx_continuous_units_004/RECEIPT.json`
+- results/tx_continuous_lockstep_units_001/RECEIPT.json：FAILED；`results/tx_continuous_lockstep_units_001/RECEIPT.json`
+- results/tx_continuous_lockstep_units_002/RECEIPT.json：PASS；`results/tx_continuous_lockstep_units_002/RECEIPT.json`
+- results/tx_continuous_saved_005/RECEIPT.json：PASS；`results/tx_continuous_saved_005/RECEIPT.json`
+- results/tx_continuous_lockstep_saved_001/RECEIPT.json：PASS；`results/tx_continuous_lockstep_saved_001/RECEIPT.json`
+- results/tx_continuous_timing_001/INVARIANT_MAP_001.json：ALGEBRAIC_STAGE_DIFFERENCES_WITH_EXECUTED_LOCKSTEP_NOT_FORMAL_EQUIVALENCE；`results/tx_continuous_timing_001/INVARIANT_MAP_001.json`
+- results/tx_continuous_timing_001/LOCKSTEP_DECLARATION_FAILURE_001.json：FAILED_GENERATED_COMPARATOR_DECLARATION_ORDER_NO_SIMULATION；`results/tx_continuous_timing_001/LOCKSTEP_DECLARATION_FAILURE_001.json`
+- results/TX_CONTINUOUS_TIMING_FINAL_AUDIT_001.json：PASS_CURRENT_TCC1_SYNTH_TIMING_AND_31_PORT_LOCKSTEP_HOST150；`results/TX_CONTINUOUS_TIMING_FINAL_AUDIT_001.json`
+- results/tx_continuous_timing_001/RUN_INDEX.json：PINNED；`results/tx_continuous_timing_001/RUN_INDEX.json`
+- results/tx_continuous_timing_001/TIMING_COMPARISON_001.json：PASS_SAME_4P069NS_OOC_SYNTH_TIMING_WITH_LOCKSTEP_SCOPE；`results/tx_continuous_timing_001/TIMING_COMPARISON_001.json`
+- results/tx_continuous_timing_001/QA_BEFORE_GENERAL_REGRESSION_150.json：SEALED_CURRENT_TCC1_TIMING_AND_LOCKSTEP_BEFORE_HOST150；`results/tx_continuous_timing_001/QA_BEFORE_GENERAL_REGRESSION_150.json`
+- results/HOST_NETWORK_TESTS_150.json：PASS；`results/HOST_NETWORK_TESTS_150.json`
+- results/tx_continuous_timing_001/full150/RECEIPT.json：PASS；`results/tx_continuous_timing_001/full150/RECEIPT.json`
+- results/tx_continuous_units_004/QA.json：PASS_TCC1_35_RF_DOMAIN_OWNER_UNIT_CASES；`results/tx_continuous_units_004/QA.json`
+- results/tx_continuous_lockstep_units_002/QA.json：PASS_TCC1_ALL_PORT_LOCKSTEP_35_UNITS；`results/tx_continuous_lockstep_units_002/QA.json`
+- results/tx_continuous_saved_005/QA.json：PASS_TCC1_DEFAULT_LENGTH_SAVED_MODEL_SEVEN_VARIANTS；`results/tx_continuous_saved_005/QA.json`
+- results/tx_continuous_lockstep_saved_001/QA.json：PASS_TCC1_ALL_PORT_LOCKSTEP_SAVED_MODEL；`results/tx_continuous_lockstep_saved_001/QA.json`
+- results/tx_continuous_ooc_002/RECEIPT.json：PASS；`results/tx_continuous_ooc_002/RECEIPT.json`
+- results/tx_continuous_ooc_002/QA.json：MAPPED_TCC1_RF_CORE_OOC_SYNTH_ONLY；`results/tx_continuous_ooc_002/QA.json`
+- results/TX_CONTINUOUS_CDC_FINAL_AUDIT_001.json：PASS_COMPONENT_FUNCTION_HOST151_INTERNAL_TIMING_ONLY；`results/TX_CONTINUOUS_CDC_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_151.json：PASS；`results/HOST_NETWORK_TESTS_151.json`
+- results/tx_continuous_cdc_validation_001/full151/RECEIPT.json：PASS；`results/tx_continuous_cdc_validation_001/full151/RECEIPT.json`
+- results/tx_continuous_cdc_validation_001/RUN_INDEX.json：PINNED；`results/tx_continuous_cdc_validation_001/RUN_INDEX.json`
+- results/tx_continuous_cdc_validation_001/OOC_COMPARISON_002.json：RF_INTERNAL_TIMING_RECOVERED_ASYNC_REVIEW_OPEN；`results/tx_continuous_cdc_validation_001/OOC_COMPARISON_002.json`
+- results/tx_continuous_cdc_validation_001/FIRST_SIMULATION_FAILURE_001.json：FAILED_VENDOR_ASSERTIONS_AND_TESTBENCH_MASK_WIDTH；`results/tx_continuous_cdc_validation_001/FIRST_SIMULATION_FAILURE_001.json`
+- results/tx_continuous_cdc_validation_001/SCALAR_PORT_DIAGNOSIS_002.json：FAILED_VENDOR_SVA_DESPITE_PASSING_FUNCTIONAL_AND_PROCEDURAL_CHECKS；`results/tx_continuous_cdc_validation_001/SCALAR_PORT_DIAGNOSIS_002.json`
+- results/tx_continuous_cdc_validation_001/SCALAR_BINDING_COMPARISON_003.json：PASS_IDENTICAL_TRANSACTIONS_AND_TRACES_WITH_VENDOR_ASSERTIONS_ENABLED；`results/tx_continuous_cdc_validation_001/SCALAR_BINDING_COMPARISON_003.json`
+- results/tx_continuous_cdc_validation_001/ACTIVATION_AND_CANCEL_REVIEW_001.json：MAPPED_WRAPPER_RF_TIMING_OPEN_AND_CANCEL_CONSUMER_EDGE_MISSING；`results/tx_continuous_cdc_validation_001/ACTIVATION_AND_CANCEL_REVIEW_001.json`
+- results/tx_continuous_cdc_validation_001/QA_BEFORE_GENERAL_REGRESSION_151.json：SEALED_COMPLETED_RUNS_BEFORE_HOST151；`results/tx_continuous_cdc_validation_001/QA_BEFORE_GENERAL_REGRESSION_151.json`
+- results/tx_continuous_cdc_001/RECEIPT.json：FAILED；`results/tx_continuous_cdc_001/RECEIPT.json`
+- results/tx_continuous_cdc_002/RECEIPT.json：FAILED；`results/tx_continuous_cdc_002/RECEIPT.json`
+- results/tx_continuous_cdc_003/RECEIPT.json：PASS；`results/tx_continuous_cdc_003/RECEIPT.json`
+- results/tx_continuous_cdc_003/QA.json：PASS_TCC1_ACTUAL_RF_OWNER_COHERENT_CONTROL_COMPONENT；`results/tx_continuous_cdc_003/QA.json`
+- results/tx_continuous_cdc_004/RECEIPT.json：PASS；`results/tx_continuous_cdc_004/RECEIPT.json`
+- results/tx_continuous_cdc_004/QA.json：PASS_TCC1_ACTUAL_RF_OWNER_COHERENT_CONTROL_COMPONENT；`results/tx_continuous_cdc_004/QA.json`
+- results/tx_continuous_cdc_ooc_001/RECEIPT.json：PASS；`results/tx_continuous_cdc_ooc_001/RECEIPT.json`
+- results/tx_continuous_cdc_ooc_001/QA.json：MAPPED_TCC1_COHERENT_CONTROL_OOC_REVIEW_REQUIRED；`results/tx_continuous_cdc_ooc_001/QA.json`
+- results/tx_continuous_cdc_ooc_002/RECEIPT.json：PASS；`results/tx_continuous_cdc_ooc_002/RECEIPT.json`
+- results/tx_continuous_cdc_ooc_002/QA.json：MAPPED_TCC1_COHERENT_CONTROL_OOC_REVIEW_REQUIRED；`results/tx_continuous_cdc_ooc_002/QA.json`
+- results/TX_CONTINUOUS_CDC_SCOPED_FINAL_AUDIT_001.json：PASS_SCOPED_MODEL_COVERAGE_HOST152_RESET_STRUCTURE_OPEN；`results/TX_CONTINUOUS_CDC_SCOPED_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_152.json：PASS；`results/HOST_NETWORK_TESTS_152.json`
+- results/tx_continuous_cdc_constraints_001/full152/RECEIPT.json：PASS；`results/tx_continuous_cdc_constraints_001/full152/RECEIPT.json`
+- results/tx_continuous_cdc_constraints_001/RUN_INDEX.json：PINNED；`results/tx_continuous_cdc_constraints_001/RUN_INDEX.json`
+- results/tx_continuous_cdc_constraints_001/INVENTORY_ENTRY_REJECTION_001.json：PRE_TOOL_ENTRY_REJECTED；`results/tx_continuous_cdc_constraints_001/INVENTORY_ENTRY_REJECTION_001.json`
+- results/tx_continuous_cdc_constraints_001/PRIMARY_GUIDANCE_001.json：PRIMARY_SOURCE_GUIDANCE_PINNED；`results/tx_continuous_cdc_constraints_001/PRIMARY_GUIDANCE_001.json`
+- results/tx_continuous_cdc_constraints_001/POSTPROCESS_CORRECTION_002.json：TOOL_COMPLETED_POSTPROCESS_FIELD_ASSUMPTIONS_REJECTED；`results/tx_continuous_cdc_constraints_001/POSTPROCESS_CORRECTION_002.json`
+- results/tx_continuous_cdc_constraints_001/METHODOLOGY_FINDINGS_001.json：SCOPED_MODEL_TIMING_PASS_RESET_STRUCTURE_AND_PHYSICAL_GATES_OPEN；`results/tx_continuous_cdc_constraints_001/METHODOLOGY_FINDINGS_001.json`
+- results/tx_continuous_cdc_constraints_001/QA_BEFORE_GENERAL_REGRESSION_152.json：SEALED_BEFORE_HOST152；`results/tx_continuous_cdc_constraints_001/QA_BEFORE_GENERAL_REGRESSION_152.json`
+- results/tx_continuous_cdc_inventory_001/RECEIPT.json：PASS；`results/tx_continuous_cdc_inventory_001/RECEIPT.json`
+- results/tx_continuous_cdc_inventory_001/QA.json：INVENTORIED_NEW_TCC1_MAPPING_CONSTRAINTS_NOT_APPLIED；`results/tx_continuous_cdc_inventory_001/QA.json`
+- results/tx_continuous_cdc_review_001/RECEIPT.json：FAILED；`results/tx_continuous_cdc_review_001/RECEIPT.json`
+- results/tx_continuous_cdc_review_002/RECEIPT.json：FAILED；`results/tx_continuous_cdc_review_002/RECEIPT.json`
+- results/tx_continuous_cdc_analysis_001/RECEIPT.json：PASS；`results/tx_continuous_cdc_analysis_001/RECEIPT.json`
+- results/tx_continuous_cdc_analysis_001/QA.json：PASS_ALL_MAPPED_CROSSINGS_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED；`results/tx_continuous_cdc_analysis_001/QA.json`
+- results/TX_CONTINUOUS_RESET_FINAL_AUDIT_001.json：PASS_DIRECT_PRESET_FUNCTION_AND_MAPPED_MODEL_HOST153；`results/TX_CONTINUOUS_RESET_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_153.json：PASS；`results/HOST_NETWORK_TESTS_153.json`
+- results/tx_continuous_reset_validation_001/full153/RECEIPT.json：PASS；`results/tx_continuous_reset_validation_001/full153/RECEIPT.json`
+- results/tx_continuous_reset_validation_001/RUN_INDEX.json：PINNED；`results/tx_continuous_reset_validation_001/RUN_INDEX.json`
+- results/tx_continuous_reset_validation_001/RESET_DESIGN_001.json：IMPLEMENTED_AWAITING_CURRENT_VALIDATION；`results/tx_continuous_reset_validation_001/RESET_DESIGN_001.json`
+- results/tx_continuous_reset_validation_001/LEGACY_BANK_COMPARISON_001.json：PASS_ALL29_PRIOR_FROZEN_BANKS_BYTE_IDENTICAL；`results/tx_continuous_reset_validation_001/LEGACY_BANK_COMPARISON_001.json`
+- results/tx_continuous_reset_validation_001/RESET_PRESET_COMPARISON_001.json：PASS_LUTAR1_REMOVED_DIRECT_PRESET_MAPPED；`results/tx_continuous_reset_validation_001/RESET_PRESET_COMPARISON_001.json`
+- results/tx_continuous_reset_validation_001/QA_BEFORE_GENERAL_REGRESSION_153.json：SEALED_BEFORE_HOST153；`results/tx_continuous_reset_validation_001/QA_BEFORE_GENERAL_REGRESSION_153.json`
+- results/tx_continuous_cdc_005/RECEIPT.json：PASS；`results/tx_continuous_cdc_005/RECEIPT.json`
+- results/tx_continuous_cdc_005/QA.json：PASS_TCC1_ACTUAL_RF_OWNER_COHERENT_CONTROL_COMPONENT；`results/tx_continuous_cdc_005/QA.json`
+- results/tx_continuous_cdc_ooc_003/RECEIPT.json：PASS；`results/tx_continuous_cdc_ooc_003/RECEIPT.json`
+- results/tx_continuous_cdc_ooc_003/QA.json：MAPPED_TCC1_COHERENT_CONTROL_OOC_REVIEW_REQUIRED；`results/tx_continuous_cdc_ooc_003/QA.json`
+- results/tx_continuous_cdc_review_003/RECEIPT.json：PASS；`results/tx_continuous_cdc_review_003/RECEIPT.json`
+- results/tx_continuous_cdc_review_003/QA.json：PASS_ALL_MAPPED_CROSSINGS_SCOPED_MODEL_REVIEW_PHYSICAL_UNQUALIFIED；`results/tx_continuous_cdc_review_003/QA.json`
+- results/TX_PROFILE_FINAL_AUDIT_001.json：PASS_TX_ORIGINAL_READBACK_PROFILED_TCC1_COMPOSITION_HOST154；`results/TX_PROFILE_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_154.json：PASS；`results/HOST_NETWORK_TESTS_154.json`
+- results/tx_profile_validation_001/full154/RECEIPT.json：PASS；`results/tx_profile_validation_001/full154/RECEIPT.json`
+- results/tx_profile_validation_001/RUN_INDEX.json：PINNED；`results/tx_profile_validation_001/RUN_INDEX.json`
+- results/tx_profile_validation_001/PROFILE_SOURCE_AUDIT_001.json：PINNED_TX_DIGITAL_PROFILE_NOT_RX_FCG1；`results/tx_profile_validation_001/PROFILE_SOURCE_AUDIT_001.json`
+- results/tx_profile_validation_001/TEST_ONLY_SOURCE_EXTENSION_001.json：ONLY_TEST_FILE_ADDED_AFTER_TERMINAL_RTL_PASS；`results/tx_profile_validation_001/TEST_ONLY_SOURCE_EXTENSION_001.json`
+- results/tx_profile_validation_001/COMPONENT_TO_PRODUCT_002.json：NEW_REUSABLE_COMPOSITION_REQUIRES_FRESH_EXECUTION；`results/tx_profile_validation_001/COMPONENT_TO_PRODUCT_002.json`
+- results/tx_profile_validation_001/COMPOSITION_COMPARISON_002.json：PASS_IDENTICAL16_CASES14_BANKS_REUSABLE_COMPOSITION；`results/tx_profile_validation_001/COMPOSITION_COMPARISON_002.json`
+- results/tx_profile_validation_001/QA_BEFORE_GENERAL_REGRESSION_154.json：SEALED_BEFORE_HOST154；`results/tx_profile_validation_001/QA_BEFORE_GENERAL_REGRESSION_154.json`
+- results/tx_profile_001/RECEIPT.json：PASS；`results/tx_profile_001/RECEIPT.json`
+- results/tx_profile_001/QA.json：PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPONENT；`results/tx_profile_001/QA.json`
+- results/tx_profile_002/RECEIPT.json：PASS；`results/tx_profile_002/RECEIPT.json`
+- results/tx_profile_002/QA.json：PASS_ORIGINAL_TX_PROFILE_READBACK_SEAL_AND_TCC1_COMPOSITION；`results/tx_profile_002/QA.json`
+- results/TX_REGISTER_FINAL_AUDIT_001.json：PASS_HOST_TCR1_AXI_ORIGINAL_TX_TCC1_HOST155；`results/TX_REGISTER_FINAL_AUDIT_001.json`
+- results/HOST_NETWORK_TESTS_155.json：PASS；`results/HOST_NETWORK_TESTS_155.json`
+- results/tx_register_validation_001/full155/RECEIPT.json：PASS；`results/tx_register_validation_001/full155/RECEIPT.json`
+- results/tx_register_validation_001/RUN_INDEX.json：PINNED；`results/tx_register_validation_001/RUN_INDEX.json`
+- results/tx_register_validation_001/QA_BEFORE_GENERAL_REGRESSION_155.json：SEALED_BEFORE_HOST155；`results/tx_register_validation_001/QA_BEFORE_GENERAL_REGRESSION_155.json`
+- results/tx_register_validation_001/focused155/RECEIPT.json：FAILED；`results/tx_register_validation_001/focused155/RECEIPT.json`
+- results/tx_register_validation_001/focused155b/RECEIPT.json：PASS；`results/tx_register_validation_001/focused155b/RECEIPT.json`
+- results/tx_register_validation_001/focused155c/RECEIPT.json：PASS；`results/tx_register_validation_001/focused155c/RECEIPT.json`
+- results/tx_register_validation_001/NEXT_CONTINUOUS_SOURCE_BINDING.json：READ_ONLY_INTEGRATION_AUDIT_NOT_EXECUTED；`results/tx_register_validation_001/NEXT_CONTINUOUS_SOURCE_BINDING.json`
+- results/tx_register_validation_001/FILE_IPC_LATENCY_DIAGNOSTIC_007.json：OBSERVED_LOCAL_FILE_METADATA_NOT_RF_TIMING；`results/tx_register_validation_001/FILE_IPC_LATENCY_DIAGNOSTIC_007.json`
+- results/tx_register_001/RECEIPT.json：FAILED；`results/tx_register_001/RECEIPT.json`
+- results/tx_register_002/RECEIPT.json：FAILED；`results/tx_register_002/RECEIPT.json`
+- results/tx_register_003/RECEIPT.json：PASS；`results/tx_register_003/RECEIPT.json`
+- results/tx_register_003/QA.json：PASS_HOST_TCR1_AXI_ORIGINAL_PROFILE_TCC1_COMPOSITION；`results/tx_register_003/QA.json`
+- results/tx_register_003/HOST_TX_QA.json：PASS_ACTUAL_HOST_TCR1_AXI_TCC1；`results/tx_register_003/HOST_TX_QA.json`
+- results/tx_register_004/RECEIPT.json：STOPPED_BY_REQUEST；`results/tx_register_004/RECEIPT.json`
+- results/tx_register_005/RECEIPT.json：FAILED；`results/tx_register_005/RECEIPT.json`
+- results/tx_register_006/RECEIPT.json：PASS；`results/tx_register_006/RECEIPT.json`
+- results/tx_register_006/QA.json：PASS_HOST_TCR1_AXI_ORIGINAL_PROFILE_TCC1_COMPOSITION；`results/tx_register_006/QA.json`
+- results/tx_register_006/HOST_TX_QA.json：PASS_ACTUAL_HOST_TCR1_AXI_TCC1；`results/tx_register_006/HOST_TX_QA.json`
+- results/tx_register_007/RECEIPT.json：FAILED；`results/tx_register_007/RECEIPT.json`
+- results/tx_register_008/RECEIPT.json：PASS；`results/tx_register_008/RECEIPT.json`
+- results/tx_register_008/QA.json：PASS_HOST_TCR1_AXI_ORIGINAL_PROFILE_TCC1_COMPOSITION；`results/tx_register_008/QA.json`
+- results/tx_register_008/HOST_TX_QA.json：PASS_ACTUAL_HOST_TCR1_AXI_TCC1；`results/tx_register_008/HOST_TX_QA.json`
+- results/tx_continuous_dsp_validation_001/MILESTONE_PROFILE_READBACK_001.json：OBSERVED_SAME_SDK_MAC_ORIGINAL_DSP_FOUR_REGISTER_READBACK；`results/tx_continuous_dsp_validation_001/MILESTONE_PROFILE_READBACK_001.json`
+- results/tx_continuous_dsp_validation_001/MILESTONE_CONFIGURE_001.json：PASS_SAME_RUN_SDK_MAC_ORIGINAL_DSP_PROFILE_CONFIGURATION_ONLY；`results/tx_continuous_dsp_validation_001/MILESTONE_CONFIGURE_001.json`
+- results/continuity_timing_source_audit_001/SOURCE_GAPS.json：OBSERVED_CURRENT_TIMING_AND_SENSING_INTEGRATION_GAPS_NOT_RF_VALIDATION；`results/continuity_timing_source_audit_001/SOURCE_GAPS.json`
+- results/tx_continuous_dsp_003/RECEIPT.json：STOPPED_BY_REQUEST；`results/tx_continuous_dsp_003/RECEIPT.json`
+- results/tx_continuous_dsp_003/RUNNER_RECEIPT.json：STOPPED_BY_REQUEST；`results/tx_continuous_dsp_003/RUNNER_RECEIPT.json`
+- results/tx_continuous_dsp_validation_001/PREFIX_WAIT_CORRECTION_VALIDATION_003.json：OBSERVED_PRIOR_SHORT_WALL_LIMIT_INSUFFICIENT_FOR_THIS_MODEL_OPERATION；`results/tx_continuous_dsp_validation_001/PREFIX_WAIT_CORRECTION_VALIDATION_003.json`
+- results/tx_continuous_dsp_validation_001/OFFLINE_GROUP_BUDGET_COST_003.json：MEASURED_OFFLINE_CONTROL_COST_EXCEEDS_CURRENT_TOTAL_WALL_BUDGET；`results/tx_continuous_dsp_validation_001/OFFLINE_GROUP_BUDGET_COST_003.json`
+- results/tx_continuous_dsp_validation_001/COOPERATIVE_RESOURCE_STOP_003.json：OWNED_WORKER_GROUP_STOP_WITNESSED_GOAL_ACTIVE；`results/tx_continuous_dsp_validation_001/COOPERATIVE_RESOURCE_STOP_003.json`
+- results/tx_continuous_dsp_validation_001/OFFLINE_BUDGET_POLICY_004.json：PREPARED_OFFLINE_WALL_BUDGET_CORRECTION_NOT_MODEL_PASS；`results/tx_continuous_dsp_validation_001/OFFLINE_BUDGET_POLICY_004.json`
+- results/tx_continuous_dsp_validation_001/LIVE_RUN_INDEX_002.json：RUN004_LIVE_RUN003_STOPPED_PARTIAL_CONFIGURATION_PRESERVED；`results/tx_continuous_dsp_validation_001/LIVE_RUN_INDEX_002.json`
+- results/continuity_timing_source_audit_001/SOURCE_TO_WORKER_CHAIN_002.json：OBSERVED_SOURCE_TO_WORKER_GAPS_NO_NEW_QUALIFICATION；`results/continuity_timing_source_audit_001/SOURCE_TO_WORKER_CHAIN_002.json`
+- results/tx_continuous_dsp_validation_001/LIVE_OBSERVATION_004_001.json：LIVE_CONFIGURE_IN_PROGRESS_NOT_FULL_DSP_QUALIFICATION；`results/tx_continuous_dsp_validation_001/LIVE_OBSERVATION_004_001.json`
+- results/tx_continuous_dsp_validation_001/MILESTONE_PROFILE_READBACK_004_001.json：OBSERVED_RUN004_SAME_SDK_MAC_ORIGINAL_DSP_FOUR_REGISTER_READBACK；`results/tx_continuous_dsp_validation_001/MILESTONE_PROFILE_READBACK_004_001.json`
+- results/tx_continuous_dsp_validation_001/MILESTONE_CONFIGURE_004_001.json：PASS_RUN004_SAME_SDK_MAC_ORIGINAL_DSP_PROFILE_CONFIGURATION_ONLY；`results/tx_continuous_dsp_validation_001/MILESTONE_CONFIGURE_004_001.json`
+- results/tx_continuous_dsp_validation_001/END_SUBMIT_LATENCY_RISK_001.json：SOURCE_AND_PRIOR_MODEL_OBSERVATION_PREDICTION_NOT_CURRENT_FAULT；`results/tx_continuous_dsp_validation_001/END_SUBMIT_LATENCY_RISK_001.json`
+- results/tx_continuous_dsp_validation_001/LIVE_PROVENANCE_004_001.json：CHECKED_RUN004_NATIVE_LIBRARY_MAPPING_AND_FIXED_SOURCE_NOT_FULL_QUALIFICATION；`results/tx_continuous_dsp_validation_001/LIVE_PROVENANCE_004_001.json`
+- results/tx_continuous_dsp_validation_001/LIVE_PROVENANCE_004_002.json：CHECKED_RUN004_THREE_MAPPED_LIBRARIES_COMPILE_PINS_AND_FIXED_SOURCE_NOT_FULL_QUALIFICATION；`results/tx_continuous_dsp_validation_001/LIVE_PROVENANCE_004_002.json`
+- results/tx_continuous_dsp_validation_001/LIVE_SOURCE_DEPENDENCY_REVIEW_004_001.json：CHECKED_NATIVE_SOURCE_MATCHES_ONE_PYTHON_IMPORT_ALIAS_DIFFERENCE_REVIEWED；`results/tx_continuous_dsp_validation_001/LIVE_SOURCE_DEPENDENCY_REVIEW_004_001.json`
+- results/tx_continuous_dsp_validation_001/MILESTONE_INFO_004_001.json：OBSERVED_RUN004_ACTUAL_FROZEN_TCI1_INFO_NOT_OPEN_COMPLETE；`results/tx_continuous_dsp_validation_001/MILESTONE_INFO_004_001.json`
+- results/tx_continuous_dsp_validation_001/MILESTONE_BOOTSTRAP_SUBMIT_004_001.json：OBSERVED_RUN004_INFO_RELEASE_BOOTSTRAP_SUBMIT_AND_BANK_AVAILABLE_NOT_VERIFIED；`results/tx_continuous_dsp_validation_001/MILESTONE_BOOTSTRAP_SUBMIT_004_001.json`
+- results/tx_continuous_dsp_004/RECEIPT.json：FAILED；`results/tx_continuous_dsp_004/RECEIPT.json`
+- results/tx_continuous_dsp_004/RUNNER_RECEIPT.json：FAILED；`results/tx_continuous_dsp_004/RUNNER_RECEIPT.json`
+- results/tx_continuous_journal_validation_001/BASELINE.json：RUN004_TERMINAL_FAILED_BEFORE_JOURNAL_DIAGNOSIS；`results/tx_continuous_journal_validation_001/BASELINE.json`
+- results/tx_continuous_journal_repro_001/RECEIPT.json：PASS_EXPECTED_FAILURE_REPRODUCED；`results/tx_continuous_journal_repro_001/RECEIPT.json`
+- results/tx_continuous_journal_repro_001/RESULT.json：REPRODUCED_ORIGINAL_128_ENTRY_HANDLER_JOURNAL_OVERFLOW；`results/tx_continuous_journal_repro_001/RESULT.json`
+- results/tx_continuous_journal_validation_001/FIX_REVIEW_001.json：PREPARED_JOURNAL_BUDGET_AND_STICKY_ERROR_FIX_NOT_FULL_DSP_QUALIFICATION；`results/tx_continuous_journal_validation_001/FIX_REVIEW_001.json`
+- results/tx72_native_005/RECEIPT.json：PASS_NATIVE_SDK_DMA0_WITH_WIRE_SOURCES_MODEL；`results/tx72_native_005/RECEIPT.json`
+- results/tx72_native_006/RECEIPT.json：PASS_NATIVE_SDK_DMA0_WITH_WIRE_SOURCES_MODEL；`results/tx72_native_006/RECEIPT.json`
+- results/tx_continuous_journal_repaired_001/RECEIPT.json：PASS_SAME_FAILED_PREFIX_WITH_REPAIRED_FIXTURE；`results/tx_continuous_journal_repaired_001/RECEIPT.json`
+- results/tx_continuous_journal_repaired_002/RECEIPT.json：PASS_SAME_FAILED_PREFIX_WITH_REPAIRED_FIXTURE；`results/tx_continuous_journal_repaired_002/RECEIPT.json`
+- results/tx_register_009/RECEIPT.json：PASS；`results/tx_register_009/RECEIPT.json`
+- results/tx_register_009/QA.json：PASS_HOST_TCR1_AXI_ORIGINAL_PROFILE_TCC1_COMPOSITION；`results/tx_register_009/QA.json`
+- results/tx_continuous_journal_validation_001/full156/RECEIPT.json：PASS；`results/tx_continuous_journal_validation_001/full156/RECEIPT.json`
+- results/tx_continuous_journal_validation_001/full157/RECEIPT.json：PASS；`results/tx_continuous_journal_validation_001/full157/RECEIPT.json`
+- results/HOST_NETWORK_TESTS_156.json：PASS；`results/HOST_NETWORK_TESTS_156.json`
+- results/HOST_NETWORK_TESTS_157.json：PASS；`results/HOST_NETWORK_TESTS_157.json`
+- results/tx_continuous_dsp_005/RECEIPT.json：FAILED；`results/tx_continuous_dsp_005/RECEIPT.json`
+- results/tx_continuous_journal_validation_001/REPAIR_ACCEPTANCE_001.json：PASS_HOST_FIXTURE_JOURNAL_REPAIR_NATIVE_COMPONENT_AND_HOST_REGRESSION_FULL_DSP_PENDING；`results/tx_continuous_journal_validation_001/REPAIR_ACCEPTANCE_001.json`
+- results/tx_continuous_journal_validation_001/PREFLIGHT_COMPATIBILITY_FAILURE_005.json：SOURCE_GUARD_BLOCKED_SHARED_FIXTURE_CHANGE_BEFORE_SIMULATION；`results/tx_continuous_journal_validation_001/PREFLIGHT_COMPATIBILITY_FAILURE_005.json`
+- results/tx_continuous_journal_validation_001/DEPENDENCY_COMPATIBILITY_006.json：CHECKED_UNRELAXED_NATIVE_SOURCE_GUARDS_AND_UNCHANGED_EXECUTED_TCR_INPUTS；`results/tx_continuous_journal_validation_001/DEPENDENCY_COMPATIBILITY_006.json`
+- results/tx_continuous_journal_validation_001/REPAIR_ACCEPTANCE_002.json：PASS_ISOLATED_TX_FIXTURE_REPAIR_NATIVE_AND_CURRENT_HOST_FULL_DSP_PENDING；`results/tx_continuous_journal_validation_001/REPAIR_ACCEPTANCE_002.json`
+- results/tx_continuous_journal_validation_001/LIVE_RUN_006_001.json：RUN006_COMPILED_AND_LIVE_WITH_ISOLATED_REPAIRED_TX_FIXTURE；`results/tx_continuous_journal_validation_001/LIVE_RUN_006_001.json`
+- results/tx_continuous_journal_validation_001/FINITE_PARENT_DAC_CADENCE_AUDIT_001.json：OBSERVED_SAVED_FINITE_PARENT_DAC_CADENCE_NOT_CURRENT_CONTINUOUS_QUALIFICATION；`results/tx_continuous_journal_validation_001/FINITE_PARENT_DAC_CADENCE_AUDIT_001.json`
+- results/tx_continuous_journal_validation_001/LIVE_PROVENANCE_006_001.json：CHECKED_LIVE_RUN006_THREE_LIBRARY_MAPPINGS_AND_REPAIRED_PRIMARY；`results/tx_continuous_journal_validation_001/LIVE_PROVENANCE_006_001.json`
+- results/tx_continuous_journal_validation_001/MILESTONE_CONFIGURE_006_001.json：PASS_RUN006_ORIGINAL_DSP_PROFILE_CONFIGURATION_ONLY；`results/tx_continuous_journal_validation_001/MILESTONE_CONFIGURE_006_001.json`
+- results/tx_continuous_journal_validation_001/MILESTONE_INFO_006_001.json：OBSERVED_RUN006_ACTUAL_FROZEN_TCI1_INFO_NOT_OPEN_COMPLETE；`results/tx_continuous_journal_validation_001/MILESTONE_INFO_006_001.json`
+- results/tx_continuous_journal_validation_001/MILESTONE_OLD_JOURNAL_BOUNDARY_CROSSED_006_001.json：OBSERVED_RUN006_FULL_MODEL_PATH_CROSSED_ORIGINAL_HANDLER_JOURNAL_FAILURE_POINT；`results/tx_continuous_journal_validation_001/MILESTONE_OLD_JOURNAL_BOUNDARY_CROSSED_006_001.json`
+- results/tx_continuous_journal_validation_001/MILESTONE_OPEN_006_001.json：PASS_RUN006_BOOTSTRAP_IDENTITY_AND_OWNER_OPEN_MODEL_ONLY；`results/tx_continuous_journal_validation_001/MILESTONE_OPEN_006_001.json`
+- results/rx_context_retention_preparation_001/PREPARATION.json：PREPARED_TWO_CONTEXT_RETENTION_EDITS_NOT_APPLIED_OR_TESTED；`results/rx_context_retention_preparation_001/PREPARATION.json`
+- results/continuity_timing_source_audit_001/TX_RX_INPUT_TIME_CONTRACT_003.json：OBSERVED_SEPARATE_TX_RX_INPUT_TIME_CONTRACTS_JOIN_NOT_QUALIFIED；`results/continuity_timing_source_audit_001/TX_RX_INPUT_TIME_CONTRACT_003.json`
+- results/tx_continuous_journal_validation_001/MILESTONE_ARM_006_001.json：PASS_RUN006_ARM_IDENTITY_AND_RELEASE_MODEL_ONLY；`results/tx_continuous_journal_validation_001/MILESTONE_ARM_006_001.json`
+- results/tx_continuous_dsp_validation_001/RUN006_GRID_WAIT_TIMEOUT_001.json：FAILED_RUN006_SECOND_GRID_ADMISSION_HOST_WALL_TIMEOUT_CAUSE_UNRESOLVED；`results/tx_continuous_dsp_validation_001/RUN006_GRID_WAIT_TIMEOUT_001.json`
+- results/tx_continuous_dsp_validation_001/DIRECT_PROBE_CORRECTION_002.json：PREPARED_DIAGNOSTIC_LITERAL_CORRECTION_NOT_DSP_QUALIFICATION；`results/tx_continuous_dsp_validation_001/DIRECT_PROBE_CORRECTION_002.json`
+- results/tx_continuous_dsp_validation_001/DIRECT_PROBE_ADMISSION_002.json：RUNNING_DIRECT_CONTROL_FULL_DSP_DIAGNOSTIC_SOURCE951；`results/tx_continuous_dsp_validation_001/DIRECT_PROBE_ADMISSION_002.json`
+- results/tx_continuous_dsp_validation_001/RUN006_RF_INPUT_BINDING_001.json：VERIFIED_RUN006_CANONICAL_MODEL_WIRE_EMISSION_NOT_DOWNSTREAM_DELIVERY；`results/tx_continuous_dsp_validation_001/RUN006_RF_INPUT_BINDING_001.json`
+- results/tx_continuous_dsp_validation_001/DIRECT_BOUNDARY_PREFIX_BINDING_002.json：BOUND_DIRECT_DAC_CROSS_FRAME_PREFIX_BYTES；`results/tx_continuous_dsp_validation_001/DIRECT_BOUNDARY_PREFIX_BINDING_002.json`
+- results/tx_continuous_dsp_validation_001/DIRECT_NUMERIC_IMPORT_FAILURE_001.json：IMPORT_ENVIRONMENT_FAILURE_BEFORE_NUMERIC_EVALUATION；`results/tx_continuous_dsp_validation_001/DIRECT_NUMERIC_IMPORT_FAILURE_001.json`
+- results/tx_continuous_direct_numeric_002/RECEIPT.json：PASS_SAVED_DIRECT_CONTROL_DSP_NUMERIC；`results/tx_continuous_direct_numeric_002/RECEIPT.json`
+- results/tx_continuous_dsp_validation_001/DIRECT_FULL_DSP_FINAL_AUDIT_002.json：PASS_DIRECT_CONTROL_FULL_DSP_CANONICAL_NUMERIC_AND_CONTINUITY_ONLY；`results/tx_continuous_dsp_validation_001/DIRECT_FULL_DSP_FINAL_AUDIT_002.json`
+- results/tx_continuous_dsp_validation_001/MAC_INGRESS_PREPARATION_STOP_001.json：PREPARATION_COPIED_HISTORICAL_STOP_MARKER_NO_TOOL_ADMITTED；`results/tx_continuous_dsp_validation_001/MAC_INGRESS_PREPARATION_STOP_001.json`
+- results/tx_continuous_dsp_validation_001/MAC_INGRESS_ADMISSION_002.json：RUNNING_SDK_MAC_DATA_INGRESS_OBSERVER_DIRECT_TCC1；`results/tx_continuous_dsp_validation_001/MAC_INGRESS_ADMISSION_002.json`
+- results/tx_continuous_dsp_validation_001/MAC_RX_OVERFLOW_OBSERVATION_002.json：OBSERVED_TWO_MAC_RX_FIFO_OVERFLOW_PULSES_IN_CURRENT_MODEL；`results/tx_continuous_dsp_validation_001/MAC_RX_OVERFLOW_OBSERVATION_002.json`
+- results/tx_continuous_dsp_validation_001/MAC_INGRESS_FAILURE_ANALYSIS_002.json：OBSERVED_MAC_RX_FIFO_FRAME_LOSS_AND_F_HOLE_IN_CURRENT_DIAGNOSTIC；`results/tx_continuous_dsp_validation_001/MAC_INGRESS_FAILURE_ANALYSIS_002.json`
+- tx_grid_buffer_units_001：FAILED_BEFORE_COMPILE_MODE_INTEGRATION；`results/tx_grid_buffer_units_001/RECEIPT.json`
+- tx_grid_buffer_units_002：FAILED_TEST_RESET_INJECTION_STATE；`results/tx_grid_buffer_units_002/RECEIPT.json`
+- tx_grid_buffer_units_003：PASS_16_BUFFER_UNITS_ONLY；`results/tx_grid_buffer_units_003/RECEIPT.json`
+- MAC_GRID_ARM_MILESTONE_001：PASS_DIRECT_TCC1_BOOTSTRAP_ARM_MILESTONE_ONLY；`results/tx_grid_buffer_validation_001/MAC_GRID_ARM_MILESTONE_001.json`
+- MAC_GRID_INPUT_MILESTONE_001：PASS_SAME24_INPUTS_RF_COUNTER_24360_AND_DIRECT_END_ONLY；`results/tx_grid_buffer_validation_001/MAC_GRID_INPUT_MILESTONE_001.json`
+- mac_grid_001：COMPLETED_SDK_MAC_DATA_DIRECT_TCC1；`results/tx_continuous_mac_grid_001/RECEIPT.json`
+- mac_numeric_001：PASS_SAVED_MAC_DATA_DSP_NUMERIC；`results/tx_continuous_mac_numeric_001/RECEIPT.json`
+- mac_grid_final_audit_001：PASS_TWO_BANK_MAC_DATA_DSP_NUMERIC_AB_ONLY；`results/tx_grid_buffer_validation_001/MAC_GRID_FINAL_AUDIT_001.json`
+- grid_metadata_scoped_inputs_001：UNCHANGED_UNIT_AND_MAC_DSP_EXECUTION_INPUTS_ONLY；`results/tx_grid_buffer_validation_001/METADATA_SCOPED_QUALIFICATION_001.json`
+- host158：PASS_1127_NO_SKIPS_SOURCE_PRE_POST；`results/HOST_NETWORK_TESTS_158.json`
+- host158_owned：PASS_1127_NO_SKIPS_SOURCE_PRE_POST；`results/tx_grid_buffer_validation_001/full158/RECEIPT.json`
+- rx_context_retention_preparation_002：PREPARED_FOUR_UNIT_ONE_SOCKET_NOT_EXECUTED；`results/rx_context_retention_preparation_002/PREPARATION.json`
+- sdk007_initial_reads：PASS_FIVE_INITIAL_FULL_SDK_READS_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_INITIAL_READS_002.json`
+- sdk007_configure：PASS_FULL_SDK_CONFIGURE_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_CONFIGURE_MILESTONE_001.json`
+- rx_context_retention_preparation_003：PREPARED_CONTROLLED_RX_CHECKS_NOT_EXECUTED；`results/rx_context_retention_preparation_003/PREPARATION.json`
+- sdk007_open_info：PASS_FROZEN_INFO_PREFIX_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_INFO_MILESTONE_001.json`
+- rx_input_time_exports_preparation_001：PREPARED_REVERSIBLE_PASSIVE_EXPORTS_NOT_COMPILED；`results/rx_input_time_preparation_001/PREPARATION.json`
+- rx_input_context_boundary_map_001：SOURCE_BOUNDARY_MAP_NOT_INTEGRATED；`results/rx_input_time_preparation_001/INPUT_TO_CONTEXT_MAP.json`
+- sdk007_open_info_metadata_correction：METADATA_ONLY_TCR_SUMMARY_KEY_CORRECTION；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_INFO_CORRECTED_001.json`
+- FULL_SDK_007_OPEN_BANK_PREFIX_001：OBSERVED_BANK_PREFIX_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_BANK_PREFIX_001.json`
+- FULL_SDK_007_OPEN_BANK_PREFIX_002：OBSERVED_BANK_PREFIX_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_BANK_PREFIX_002.json`
+- FULL_SDK_007_OPEN_BANK_PREFIX_003：OBSERVED_24_OF44_BANK_WORDS_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_BANK_PREFIX_003.json`
+- sdk007_open_bank_words：OBSERVED_ALL44_WORDS_ACTUAL_NATIVE_AND_MAC；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_BANK_WORDS_001.json`
+- sdk007_open_bank_validation：PASS_FRESH_BOOTSTRAP_BANK_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_BANK_VALIDATION_001.json`
+- sdk007_open_complete：PASS_FULL_SDK_OPEN_FRESH_BANK_AND_RELEASE_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_OPEN_MILESTONE_001.json`
+- sdk007_arm_bank_prefix_001：OBSERVED_FIVE_OF44_ARM_BANK_WORDS_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_BANK_PREFIX_001.json`
+- sdk007_arm_bank_prefix_002：OBSERVED_SIXTEEN_OF44_ARM_BANK_WORDS_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_BANK_PREFIX_002.json`
+- sdk007_numeric_preparation_001：PREPARED_AST_ONLY_NOT_EXECUTED；`results/tx_grid_buffer_validation_001/FULL_SDK_007_NUMERIC_PREPARATION_001.json`
+- sdk007_verified_wait_009：VERIFIED_LIVE_WAIT_NO_RESTART；`results/tx_grid_buffer_validation_001/FULL_SDK_007_WAIT_009.json`
+- sdk007_arm_bank_prefix_003：OBSERVED_37_OF44_ARM_BANK_WORDS_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_BANK_PREFIX_003.json`
+- sdk007_arm_complete_words_001：OBSERVED_ALL44_ARM_BANK_WORDS；`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_BANK_WORDS_001.json`
+- sdk007_arm_bank_validation_001：PASS_COMPLETE_BANK_IDENTITY_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_BANK_VALIDATION_001.json`
+- sdk007_arm_complete_001：PASS_FULL_SDK_ARM_BANK_AND_RELEASE_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_ARM_MILESTONE_001.json`
+- sdk007_terminal_facts_preparation_001：PREPARED_AST_ONLY_NOT_EXECUTED；`results/tx_grid_buffer_validation_001/FULL_SDK_007_TERMINAL_FACTS_PREPARATION_001.json`
+- sdk007_verified_wait_010：VERIFIED_LIVE_WAIT_AFTER_ARM_PASS；`results/tx_grid_buffer_validation_001/FULL_SDK_007_WAIT_010.json`
+- sdk007_grid_milestone_001：PASS_TWO_CANONICAL_GRIDS_ADMISSION_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_GRID_MILESTONE_001.json`
+- sdk007_grid_recheck_failure_001：ANALYSIS_METHOD_DUPLICATE_METADATA_ASSERTION_NOT_MODEL_FAILURE；`results/tx_grid_buffer_validation_001/FULL_SDK_007_GRID_RECHECK_FAILURE_001.json`
+- sdk007_grid_recheck_method_correction_002：CORRECTED_IDENTICAL_DESCRIPTOR_DEDUP_WITH_COMPILER_ARGV_CHECK；`results/tx_grid_buffer_validation_001/GRID_RECHECK_METHOD_CORRECTION_002.json`
+- sdk007_grid_recheck_002：PASS_SAVED_CANONICAL_ADMISSION_RECHECK_ONLY；`results/tx_grid_buffer_validation_001/FULL_SDK_007_GRID_MILESTONE_VERIFICATION_002.json`
+- sdk007_verified_wait_011：VERIFIED_LIVE_WAIT_END_ACTIVE；`results/tx_grid_buffer_validation_001/FULL_SDK_007_WAIT_011.json`
+- tx_continuous_dsp_007_terminal：FAILED_END_F_HOLE_AFTER_COMPLETE_CONTINUOUS_DAC；`results/tx_continuous_dsp_007/RECEIPT.json`
+- sdk007_runner_terminal：FAILED_RETURN1_ALL_OWNED_PROCESSES_STOPPED；`results/tx_continuous_dsp_007/RUNNER_RECEIPT.json`
+- sdk007_terminal_facts_001：OBSERVED_TERMINAL_DATA_COMMAND_FACTS_WITH_EIGHT_WAIT_WITNESSES；`results/tx_grid_buffer_validation_001/FULL_SDK_007_TERMINAL_FACTS_001.json`
+- sdk007_end_failure_analysis_001：OBSERVED_FULL_DAC_CONTINUITY_THEN_F_HOLE_BEFORE_END_SUBMIT；`results/tx_grid_buffer_validation_001/FULL_SDK_007_END_FAILURE_ANALYSIS_001.json`
+- prepared_end_candidate_001：APPLIED_UNTESTED_FIVE_SOURCE_CHANGES；`results/tx_prepared_end_preparation_001/CANDIDATE_001.json`
+- prepared_end_host_units_001：PASS_26_HOST_BEHAVIOR_TESTS；`results/tx_prepared_end_host_units_001/RECEIPT.json`
+- prepared_end_axi_010：PASS_ACTUAL_AXI_WITH_PREPARED_END；`results/tx_register_010/RECEIPT.json`
+- prepared_end_host_full_001：PASS_1138_FULL_HOST_LOCALHOST_TESTS；`results/tx_prepared_end_host_full_001/RECEIPT.json`
+- prepared_end_host_axi_acceptance_001：PASS_PREPARED_END_HOST_AND_ACTUAL_AXI_ONLY；`results/tx_prepared_end_preparation_001/HOST_AXI_ACCEPTANCE_001.json`
+- rx_context_current_units_001：EXPECTED_CONTEXT_OMISSION_3_ERRORS_OF4；`results/rx_context_current_units_001/RECEIPT.json`
+- rx_context_current_socket_001：EXPECTED_CONTEXT_OMISSION_1_ERROR_OF1；`results/rx_context_current_socket_001/RECEIPT.json`
+- rx_context_candidate_units_001：FAILED_TEST_EXPECTED_LIST_BUT_PUBLIC_API_RETURNS_TUPLE；`results/rx_context_candidate_units_001/RECEIPT.json`
+- rx_context_candidate_units_002：PASS_CORRECTED_4_CONTEXT_UNITS；`results/rx_context_candidate_units_002/RECEIPT.json`
+- rx_context_candidate_socket_001：PASS_SAVED_RTL_23_GRID_LOCALHOST_CONTEXT；`results/rx_context_candidate_socket_001/RECEIPT.json`
+- end_rx_context_candidate_001：APPLIED_SOURCE955_FULL_REGRESSION_PENDING；`results/tx_prepared_end_rx_context_integration_001/CANDIDATE_001.json`
+- end_rx_context_host_full_001：PASS_INTEGRATED_1143_HOST_LOCALHOST_TESTS；`results/end_rx_context_host_full_001/RECEIPT.json`
+- end_rx_context_integrated_acceptance_001：PASS_HOST1143_CONTEXT23_SCOPED_AXI010；`results/tx_prepared_end_rx_context_integration_001/INTEGRATED_ACCEPTANCE_001.json`
+- sdk008_preparation_001：PREPARED_CURRENT_SOURCE955_AFTER_HOST_GATES；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_PREPARATION_001.json`
+- sdk008_live_audit_failure_001：ANALYSIS_METHOD_PROCESS_NAME_SELECTOR_NOT_MODEL_FAILURE；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_LIVE_AUDIT_FAILURE_001.json`
+- sdk008_live_audit_correction_002：CORRECT_PINNED_XSIM_EXECUTABLE_MATCH；`results/tx_prepared_end_rx_context_integration_001/LIVE_ADMISSION_METHOD_CORRECTION_002.json`
+- sdk008_live_admission_002：LIVE_COMPILE_SOURCE_PROCESS_NATIVE_MAPPING_ADMISSION_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_LIVE_ADMISSION_002.json`
+- sdk008_verified_wait_001：VERIFIED_LIVE_WAIT_SAME_PROCESS_IDENTITIES；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_001.json`
+- ordered_sdk_auditor_reference_001：PASS_195_HISTORICAL_ROW_IDENTITIES_NOT_CURRENT_QUALIFICATION；`results/tx_prepared_end_rx_context_integration_001/ORDERED_AUDITOR_REFERENCE_CHECK_001.json`
+- ordered_sdk_auditor_scope_001：READ_ONLY_AUDITOR_CONFIGURE_OPEN_ARM_EXERCISED_ONLY；`results/tx_prepared_end_rx_context_integration_001/ORDERED_AUDITOR_SCOPE_001.json`
+- sdk008_configure_001：PASS_FULL_SDK_CONFIGURE_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_CONFIGURE_MILESTONE_001.json`
+- sdk008_verified_wait_002：VERIFIED_SAME_LIVE_JOB_OPEN_ACTIVE；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_002.json`
+- rx_input_probe_preparation_002：PREPARED_DUAL_REFERENCE_BENCH_NOT_COMPILED；`results/rx_input_time_probe_preparation_002/PREPARATION.json`
+- rx_input_probe_source_contract_001：READ_ONLY_SOURCE_AUDIT_NO_TIME_OR_PHASE_QUALIFICATION；`results/rx_input_time_probe_preparation_002/SOURCE_CONTRACT_AUDIT_001.json`
+- ordered_sdk_info_extension_002：EXPLICIT_INFO_PREFIX_SCOPE_EXTENSION；`results/tx_prepared_end_rx_context_integration_001/ORDERED_AUDITOR_INFO_EXTENSION_002.json`
+- ordered_sdk_info_reference_002：PASS_SAVED_INFO24_ROW_IDENTITIES_ONLY；`results/tx_prepared_end_rx_context_integration_001/ORDERED_AUDITOR_INFO_REFERENCE_CHECK_002.json`
+- sdk008_open_info_002：PASS_INFO_PREFIX_ONLY_NO_BANK_OR_RELEASE；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_OPEN_INFO_MILESTONE_002.json`
+- sdk008_verified_wait_003：VERIFIED_SAME_LIVE_JOB_NATIVE_REQUEST_ADVANCING；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_003.json`
+- rx_input_runner_preparation_001：PREPARED_ONLY_NOT_COMPILED_OR_SIMULATED；`results/rx_input_time_probe_preparation_002/RUNNER_PREPARATION_001.json`
+- rx_input_runner_admission_001：PASS_READ_ONLY_REFUSAL_WITH_ACTIVE_SDK008；`results/rx_input_time_probe_preparation_002/ADMISSION_GUARD_CHECK_001.json`
+- rx_input_runner_stop_correction_002：CORRECT_TOOL_STOP_CLASSIFICATION_NO_MODEL_FAILURE；`results/rx_input_time_probe_preparation_002/RUNNER_CORRECTION_002.json`
+- rx_input_runner_preparation_002：PREPARED_ONLY_9_MOCK_TCL_4_PYTHON_PREDICATES；`results/rx_input_time_probe_preparation_002/RUNNER_PREPARATION_002.json`
+- rx_input_runner_admission_002：PASS_READ_ONLY_REFUSAL_WITH_ACTIVE_SDK008；`results/rx_input_time_probe_preparation_002/ADMISSION_GUARD_CHECK_002.json`
+- sdk008_numeric_preparation_001：PREPARED_ONLY_FULL_PASS_AND_SIX_OPERATION_AUDITS_REQUIRED；`results/tx_prepared_end_rx_context_integration_001/SDK008_NUMERIC_PREPARATION_001.json`
+- sdk008_verified_wait_004：VERIFIED_SAME_LIVE_JOB_NATIVE_SERIAL14016_READ90；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_004.json`
+- sdk008_open_001：PASS_OPEN100_BANK44_AND_RELEASE_MASK_ZERO_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_OPEN_MILESTONE_001.json`
+- rx_input_context_queue_preparation_001：PREPARED_RTL_AND_12_DECLARED_CASES_NOT_COMPILED；`results/rx_input_context_queue_preparation_001/PREPARATION.json`
+- rx_input_context_queue_runner_001：PREPARED_ADMISSION_REJECTED_POSITIVE_PATH_UNEXECUTED_SCOPE_CORRECTED_002；`results/rx_input_context_queue_preparation_001/RUNNER_PREPARATION_001.json`
+- rx_input_context_queue_runner_scope_002：CORRECT_SOURCE_BYTE_EQUALITY_CLAIM_STOP_PREDICATE_EQUAL_MESSAGE_RENAMED；`results/rx_input_context_queue_preparation_001/RUNNER_SCOPE_CORRECTION_002.json`
+- sdk008_verified_wait_005：VERIFIED_SAME_LIVE_JOB_OPEN_PASS_ARM_BEFORE_SUBMIT_SERIAL16835；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_005.json`
+- rx_reset_source_audit_001：SOURCE_ONLY_GS_NOT_FIFO_FFT_RESET_RD_UNASSIGNED_NO_DYNAMIC_OR_RF_CAUSE；`results/rx_input_reset_probe_preparation_001/RESET_CONTRACT_SOURCE_AUDIT_001.json`
+- rx_reset_exports_001：PREPARED_SIX_REVERSIBLE_PASSIVE_EXPORTS_NOT_COMPILED；`results/rx_input_reset_probe_preparation_001/EXPORT_PREPARATION.json`
+- rx_reset_comparison_001：PREPARED_FOUR_RESET_BOUNDARY_SCENARIOS_NOT_SIMULATED；`results/rx_input_reset_probe_preparation_001/PREPARATION.json`
+- rx_reset_runner_001：PREPARED_173_INPUT_PINS_READ_ONLY_ADMISSION_REJECTED；`results/rx_input_reset_probe_preparation_001/RUNNER_PREPARATION_001.json`
+- sdk008_verified_wait_006：VERIFIED_SAME_LIVE_ARM_JOB_NATIVE_SERIAL19509；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_006.json`
+- rx_generated_reset_analysis_failure_001：READ_ONLY_METHOD_STATUS_SELECTOR_ERROR_NOT_MODEL_FAILURE；`results/rx_generated_reset_wiring_audit_001/ANALYSIS_STATUS_FAILURE_001.json`
+- rx_generated_reset_analysis_correction_002：EXACT_SCOPED_P3_STATUS_PREFLIGHT_CORRECTED；`results/rx_generated_reset_wiring_audit_001/ANALYSIS_METHOD_CORRECTION_002.json`
+- rx_generated_reset_wiring_001：CURRENT_BD_GEN_GS_CONSTANT1_RESET_CHAIN_SAVED_ROUTED_ALIASES_ONLY；`results/rx_generated_reset_wiring_audit_001/SOURCE_WIRING_AUDIT_001.json`
+- sdk008_arm_001：PASS_ARM73_NATIVE_WIRE_BANK44_RELEASE_MASK0_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_ARM_MILESTONE_001.json`
+- sdk008_verified_wait_007：VERIFIED_SAME_LIVE_JOB_ARM_PASS_PREPARE_END_ACTIVE；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_007.json`
+- sdk008_prepare_end_001：PASS_PREPARE16_STAGE_ONLY_NO_SUBMIT_OR_END_EFFECT；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_PREPARE_END_MILESTONE_001.json`
+- sdk008_grid_admission_001：PASS_CANONICAL_TWO_GRID_NATIVE_ADMISSION_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_GRID_ADMISSION_001.json`
+- sdk008_end_submit_prefix_001：OBSERVED_NATIVE_FIRST_END_IO_SUBMIT_AFTER_FINAL_ADMISSION_PREFIX_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_END_SUBMIT_OBSERVATION_001.json`
+- sdk008_verified_wait_008：VERIFIED_SAME_LIVE_JOB_END_BANK_PENDING；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_WAIT_008.json`
+- recovery_source_commit_001：LOCAL_WHITELIST21_COMMIT_SAME_SOURCE955_MODEL_PENDING；`results/recovery_commit_preparation_001/COMMIT_RECEIPT.json`
+- sdk008_end_001：PASS_END55_END_APPLIED_BANK44_RELEASE_MASK0_ORIGINAL_DEADLINE_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_END_MILESTONE_001.json`
+- sdk008_drain_cadence_001：PASS_FINITE_TWO_FRAME_CORE_FINISH_247552_DAC_247551_UNIT_STEPS_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_DRAIN_CADENCE_001.json`
+- RX FFT-window anchor source audit001 (no dynamic qualification)：SOURCE_CP_WINDOW_ANCHOR_GAP_IDENTIFIED_DYNAMIC_PROVENANCE_UNOBSERVED；`results/rx_fft_window_anchor_audit_001/SOURCE_ANCHOR_AUDIT_001.json`
+- RX FFT window eight passive exports preparation001：PREPARED_EIGHT_PASSIVE_EXPORTS_NOT_COMPILED；`results/rx_fft_window_probe_preparation_001/EXPORT_PREPARATION.json`
+- RX FFT window56-symbol comparison preparation001：PREPARED_FFT_WINDOW_DATA_PROVENANCE_BENCH_NOT_COMPILED；`results/rx_fft_window_probe_preparation_001/PREPARATION.json`
+- RX FFT window managed runner preparation001：PREPARED_NOT_COMPILED_OR_RUN；`results/rx_fft_window_probe_preparation_001/RUNNER_PREPARATION_001.json`
+- full SDK008 FINAL snapshot71 operation audit：PASS_SAVED_FULL_SDK_OPERATION_ONLY；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_SNAPSHOT_MILESTONE_001.json`
+- full SDK008 parent model：PASS；`results/tx_continuous_dsp_008/RECEIPT.json`
+- SDK008 saved numeric initial import failure preserved：FAILED；`results/tx_continuous_dsp_numeric_008/RECEIPT.json`
+- SDK008 numeric runner import correction002：ANALYSIS_IMPORT_METHOD_CORRECTED_NUMERIC_COMPARISONS_NOT_YET_EXECUTED；`results/tx_prepared_end_rx_context_integration_001/NUMERIC_RUNNER_CORRECTION_002.json`
+- SDK008 saved numeric corrected runner002：PASS；`results/tx_continuous_dsp_numeric_008_002/RECEIPT.json`
+- full SDK008 finite control DSP cadence numeric acceptance：PASS_FINITE_SDK008_CONTROL_GRID_DSP_CADENCE_AND_SAVED_NUMERIC；`results/tx_prepared_end_rx_context_integration_001/FULL_SDK_008_ACCEPTANCE_001.json`
+- RX input probe four-grid actual validation001：PASS；`results/rx_input_time_probe_validation_001/RECEIPT.json`
+- RX input probe four-grid terminal origin audit001：PASS_RX_INPUT_OBSERVATION_DUAL_REFERENCE_ONLY；`results/rx_input_time_probe_validation_001/TERMINAL_AUDIT_001.json`
+- RX raw reset characterization four-case actual validation001：PASS；`results/rx_input_reset_probe_validation_001/RECEIPT.json`
+- RX raw reset characterization four-case terminal origin audit001：PASS_RAW_RESET_BOUNDARY_CHARACTERIZATION_ONLY；`results/rx_input_reset_probe_validation_001/TERMINAL_AUDIT_001.json`
+- RX all-source Context queue twelve-case actual validation001：PASS；`results/rx_input_context_queue_validation_001/RECEIPT.json`
+- RX all-source Context queue twelve-case terminal origin audit001：PASS_ALL_SOURCE_CONTEXT_QUEUE_PRIMITIVE_ONLY；`results/rx_input_context_queue_validation_001/TERMINAL_AUDIT_001.json`
+- RX FFT window four-grid56-symbol actual validation001：PASS；`results/rx_fft_window_probe_validation_001/RECEIPT.json`
+- RX FFT window terminal origin audit001：PASS_MODEL_FFT_WINDOW_INPUT_PAIR_PROVENANCE_ONLY；`results/rx_fft_window_probe_validation_001/TERMINAL_AUDIT_001.json`
+- RX four isolated observations and queue acceptance001：PASS_FOUR_ISOLATED_RX_OBSERVATION_AND_QUEUE_MODELS；`results/rx_fft_window_probe_preparation_001/RX_OBSERVATION_ACCEPTANCE_001.json`
+- RX guarded generator preflight001 no design written：GENERATOR_PREFLIGHT_SCOPE_ASSERTION_NO_RTL_WRITTEN；`results/rx_guarded_core_preparation_001/DERIVATION_PREFLIGHT_FAILURE_001.json`
+- RX guarded derivation method correction002：GENERATOR_ENTITY_PORT_PATTERNS_LINE_ANCHORED；`results/rx_guarded_core_preparation_001/DERIVATION_METHOD_CORRECTION_002.json`
+- RX guarded core957 derivation not qualified：DERIVED_GUARDED_RX_CORE_NOT_COMPILED_OR_QUALIFIED；`results/rx_guarded_core_preparation_001/DERIVATION.json`
+- RX guarded core957 regression preparation001：PREPARED_GUARDED_CORE_HEALTHY_AND_FAULT_REGRESSION_NOT_EXECUTED；`results/rx_guarded_core_preparation_001/PREPARATION.json`
+- RX guarded core957 runner preparation001：PREPARED_NOT_EXECUTED；`results/rx_guarded_core_preparation_001/RUNNER_PREPARATION_001.json`
+- RX guarded core957 compile and live admission001：COMPILED_AND_ELABORATED_GUARDED_CORE_XSIM_STILL_RUNNING；`results/rx_guarded_core_validation_001/LIVE_COMPILE_ADMISSION_001.json`
+- RX guarded core957 healthy and fault validation001：PASS；`results/rx_guarded_core_validation_001/RECEIPT.json`
+- RX guarded core957 terminal audit001：PASS_ISOLATED_GUARDED_RX_CORE_HEALTHY_AND_FAULT_FENCES_ONLY；`results/rx_guarded_core_validation_001/TERMINAL_AUDIT_001.json`
+- RX guarded core957 healthy window-SOF observation001：OBSERVED_HEALTHY_MODEL_SOF_BEFORE_NEXT_WINDOW_SOURCE_ONLY；`results/rx_guarded_core_validation_001/WINDOW_SOF_OBSERVATION_001.json`
+- guarded core local four-path commit002：LOCAL_FOUR_REVIEWED_PATHS_COMMITTED_SOURCE957_UNCHANGED；`results/recovery_commit_preparation_002/COMMIT_RECEIPT.json`
+- RX Context integration960 source change001：NEW960_CONTEXT_INTEGRATION_UNCOMPILED；`results/rx_context_integration_preparation_001/SOURCE_CHANGE_001.json`
+- RX Context association guard20 units preparation001：PREPARED_WINDOW_CONTEXT_GUARD_UNITS_NOT_EXECUTED；`results/rx_window_context_units_preparation_001/PREPARATION.json`
+- RX window Context guard960 actual20 units001：PASS；`results/rx_window_context_units_001/RECEIPT.json`
+- RX window Context guard960 terminal audit001：PASS_WINDOW_CONTEXT_GUARD_UNITS_ONLY；`results/rx_window_context_units_001/TERMINAL_AUDIT_001.json`
+- full RX Context960 validation preparation001：PREPARED_FULL_CONTEXT_PATH_NOT_EXECUTED；`results/rx_context_integration_preparation_001/PREPARATION.json`
+- full RX Context960 managed runner preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_integration_preparation_001/RUNNER_PREPARATION_001.json`
+- full RX Context first fixture declaration failure001：FAILED；`results/rx_context_full_path_validation_001/RECEIPT.json`
+- full RX Context fixture order correction002：FIXTURE_DECLARATION_ORDER_CORRECTED_NO_MODEL_COMPARISONS_EXECUTED；`results/rx_context_integration_preparation_001/FIXTURE_CORRECTION_002.json`
+- full RX Context960 compiled live002：COMPILED_FULL_CONTEXT_PATH_XSIM_RUNNING；`results/rx_context_full_path_validation_002/LIVE_COMPILE_ADMISSION_001.json`
+- full Context five capture fault scenarios preparation001：PREPARED_FULL_CONTEXT_FIVE_FAULT_MODELS_NOT_EXECUTED；`results/rx_context_fault_preparation_001/PREPARATION.json`
+- full Context capture fault owned runner preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_fault_preparation_001/RUNNER_PREPARATION_001.json`
+- full Context960 healthy 24-source23-selected actual002：PASS；`results/rx_context_full_path_validation_002/RECEIPT.json`
+- full Context960 healthy wire and Host terminal audit001：PASS_FULL_RX_CONTEXT_HEADERS_AND_LOCALHOST_MODEL_ONLY；`results/rx_context_full_path_validation_002/TERMINAL_AUDIT_001.json`
+- full Context960 capture faults compiled live001：COMPILED_FULL_CONTEXT_FAULT_MODELS；`results/rx_context_fault_validation_001/LIVE_COMPILE_ADMISSION_001.json`
+- full Context960 capture five faults actual001：PASS；`results/rx_context_fault_validation_001/RECEIPT.json`
+- full Context960 capture five faults terminal audit001：PASS_FULL_CONTEXT_FIVE_CAPTURE_FAULT_FENCES_MODEL_ONLY；`results/rx_context_fault_validation_001/TERMINAL_AUDIT_001.json`
+- source960 healthy and capture faults integrated acceptance001：PASS_SOURCE960_OFFLINE_CONTEXT_PATH_HEALTHY_AND_CAPTURE_FAULT_INTEGRATION；`results/rx_context_integration_preparation_001/INTEGRATED_ACCEPTANCE_001.json`
+- configured Context MAC966 isolated derivation001：DERIVED_NOT_COMPILED_OR_SIMULATED；`results/rx_context_mac_preparation_001/DERIVATION.json`
+- configured Context MAC966 full preparation001：PREPARED_NOT_COMPILED_OR_SIMULATED；`results/rx_context_mac_preparation_001/PREPARATION.json`
+- configured Context MAC966 managed runner preparation001：DERIVED_NOT_EXECUTED；`results/rx_context_mac_preparation_001/RUNNER_PREPARATION_001.json`
+- configured Context MAC966 compile and port binding actual001：COMPILED_ELABORATED_FULL_CONFIGURED_CONTEXT_MAC_MODELS；`results/rx_context_mac_validation_001/LIVE_COMPILE_ADMISSION_001.json`
+- configured Context MAC966 full actual001：PASS；`results/rx_context_mac_validation_001/RECEIPT.json`
+- configured Context MAC966 same-wire Host QA001：PASS_CONFIGURED_FCG1_FFT_CONTEXT_MAC_AND_DURABLE_HOST_MODEL；`results/rx_context_mac_validation_001/CONTEXT_MAC_QA.json`
+- configured Context MAC966 nine-origin terminal audit001：PASS_SOURCE966_CONFIGURED_CONTEXT_MAC_HOST_MODEL_ONLY；`results/rx_context_mac_validation_001/TERMINAL_AUDIT_001.json`
+- RX Context MAC fourteen-path local commit001：LOCAL_FOURTEEN_REVIEWED_PATHS_COMMITTED_SOURCE966_UNCHANGED；`results/recovery_commit_preparation_003/COMMIT_RECEIPT.json`
+- full Context MAC966 OOC recipe preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_mac_synthesis_preparation_001/PREPARATION.json`
+- full Context MAC966 OOC managed runner preparation001：DERIVED_NOT_EXECUTED；`results/rx_context_mac_synthesis_preparation_001/RUNNER_PREPARATION_001.json`
+- full Context MAC966 OOC resource actual001：PASS；`results/rx_context_mac_synthesis_001/RECEIPT.json`
+- full Context MAC966 OOC mapped net QA001：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`results/rx_context_mac_synthesis_001/QA.json`
+- full Context MAC966 OOC two-origin terminal audit001：RESOURCE_PASS_CDC_REVIEW_REQUIRED_TERMINAL_VERIFIED；`results/rx_context_mac_synthesis_001/TERMINAL_AUDIT_001.json`
+- full Context MAC966 same-DCP CDC preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_mac_cdc_preparation_001/PREPARATION.json`
+- full Context MAC966 same-DCP CDC runner preparation001：DERIVED_NOT_EXECUTED；`results/rx_context_mac_cdc_preparation_001/RUNNER_PREPARATION_001.json`
+- full Context MAC966 same-DCP scoped CDC actual001：PASS；`results/rx_context_mac_cdc_review_001/RECEIPT.json`
+- full Context MAC966 scoped CDC two-origin terminal audit001：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED_TERMINAL_VERIFIED；`results/rx_context_mac_cdc_review_001/TERMINAL_AUDIT_001.json`
+- full Context MAC966 RF setup timing finding001：FAIL_UNPLACED_RF_SETUP_TIMING；`results/rx_context_mac_cdc_review_001/TIMING_FINDING_001.json`
+- held Context timing candidate968 derivation001：DERIVED_NOT_COMPILED_OR_SIMULATED；`results/rx_context_held_preparation_001/DERIVATION.json`
+- held Context968 twenty units preparation001：PREPARED_HELD_CONTEXT_UNITS_NOT_EXECUTED；`results/rx_context_held_preparation_001/PREPARATION.json`
+- held Context968 owned unit runner preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_held_preparation_001/RUNNER_PREPARATION_001.json`
+- held Context968 twenty units actual001：PASS；`results/rx_context_held_units_001/RECEIPT.json`
+- held Context968 twenty units terminal audit001：PASS_HELD_CONTEXT_SAME_EDGE_ASSOCIATION_GUARD_UNITS_ONLY_TERMINAL_VERIFIED；`results/rx_context_held_units_001/TERMINAL_AUDIT_001.json`
+- held Context968 full MAC Host preparation001：PREPARED_HELD_CONTEXT_FULL_MAC_NOT_EXECUTED；`results/rx_context_held_mac_preparation_001/PREPARATION.json`
+- held Context968 full MAC Host actual001：PASS；`results/rx_context_held_mac_validation_001/RECEIPT.json`
+- held Context968 full MAC Host terminal audit001：PASS_FULL_CONFIGURED_FCG1_FFT_CONTEXT_MAC_AND_HOST_MODEL_TERMINAL_VERIFIED；`results/rx_context_held_mac_validation_001/TERMINAL_AUDIT_001.json`
+- held Context968 full MAC capture faults preparation001：PREPARED_HELD_CONTEXT_FULL_FCG1_MAC_FAULTS_NOT_EXECUTED；`results/rx_context_held_mac_fault_preparation_001/PREPARATION.json`
+- held Context968 full MAC capture faults runner preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_held_mac_fault_preparation_001/RUNNER_PREPARATION_001.json`
+- held Context968 full MAC five faults actual001：PASS；`results/rx_context_held_mac_fault_validation_001/RECEIPT.json`
+- held Context968 full MAC five faults terminal audit001：PASS_HELD_CONTEXT_FULL_FCG1_MAC_FIVE_CAPTURE_FAULT_MODELS_TERMINAL_VERIFIED；`results/rx_context_held_mac_fault_validation_001/TERMINAL_AUDIT_001.json`
+- held Context MAC fault fixture trace lifetime classification001：MODEL_CASES_PASS_WITH_POST_CASE_FIXTURE_TRACE_WARNINGS；`results/rx_context_held_mac_fault_validation_001/TRACE_LIFETIME_FINAL_CLASSIFICATION_001.json`
+- held Context968 OOC methods derivation001：METHODS_DERIVED_NOT_EXECUTED；`results/rx_context_held_mac_synthesis_preparation_001/METHOD_DERIVATION.json`
+- held Context968 full OOC preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_held_mac_synthesis_preparation_001/PREPARATION.json`
+- held Context968 full OOC owned runner preparation001：DERIVED_NOT_EXECUTED；`results/rx_context_held_mac_synthesis_preparation_001/RUNNER_PREPARATION_001.json`
+- held Context968 OOC resource actual001：PASS；`results/rx_context_held_mac_synthesis_001/RECEIPT.json`
+- held Context968 OOC terminal audit001：RESOURCE_PASS_CDC_REVIEW_REQUIRED_TERMINAL_VERIFIED；`results/rx_context_held_mac_synthesis_001/TERMINAL_AUDIT_001.json`
+- held Context968 scoped CDC actual001：PASS；`results/rx_context_held_mac_cdc_review_001/RECEIPT.json`
+- held Context968 scoped CDC terminal audit001：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED_TERMINAL_VERIFIED；`results/rx_context_held_mac_cdc_review_001/TERMINAL_AUDIT_001.json`
+- held Context968 improved but failing RF setup finding001：IMPROVED_BUT_FAIL_UNPLACED_RF_SETUP_TIMING；`results/rx_context_held_mac_cdc_review_001/TIMING_FINDING_001.json`
+- held Context968 four-path local commit001：LOCAL_FOUR_REVIEWED_PATHS_COMMITTED_SOURCE968_UNCHANGED；`results/recovery_commit_preparation_004/COMMIT_RECEIPT.json`
+- standalone source968 clock model preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_model_clock_preparation_001/PREPARATION.json`
+- standalone source968 clock model actual001：PASS；`results/rx_context_model_clock_001/RECEIPT.json`
+- standalone source968 35043 clock sinks and logic audit001：PASS_STANDALONE_CLOCK_MODEL_ONLY_NOT_PLATFORM_BINDING；`results/rx_context_model_clock_001/QA.json`
+- standalone source968 clock model terminal audit001：PASS_STANDALONE_CLOCK_MODEL_ONLY_NOT_PLATFORM_BINDING_TERMINAL_VERIFIED；`results/rx_context_model_clock_001/TERMINAL_AUDIT_001.json`
+- standalone source968 full implementation preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_model_pnr_preparation_001/PREPARATION.json`
+- standalone source968 full implementation runner preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_model_pnr_preparation_001/RUNNER_PREPARATION_001.json`
+- source968 standalone full implementation completed001：PASS_COMMAND_EXECUTION_ONLY_NOT_TIMING；`results/rx_context_model_pnr_001/RECEIPT.json`
+- source968 final routed setup/hold and route audit002：MODEL_ROUTE_COMPLETE_SETUP_FAIL_HOLD_PASS；`results/rx_context_model_pnr_001/SAVED_RESULT_AUDIT_002.json`
+- source968 RF destination constant zero pruning proof002：PROVEN_PRUNED_ZERO_STATE_RF_DESTINATION_REGISTERS；`results/rx_context_model_pnr_001/RF_DESTINATION_ZERO_STATE_PRUNING_002.json`
+- source968 saved report numeric parser correction002：SAVED_REPORT_PARSER_CORRECTION_NO_TOOL_RERUN；`results/rx_context_model_pnr_preparation_001/AUDIT_CORRECTION_002.json`
+- routed witness corrected preparation002：PREPARED_NOT_EXECUTED；`results/rx_context_model_route_witness_preparation_001/PREPARATION.json`
+- all166 constant zero destination pruning002：PROVEN_ALL_166_PRUNED_ZERO_STATE_DESTINATION_REGISTERS；`results/rx_context_model_route_witness_preparation_001/ALL_DESTINATION_ZERO_STATE_PRUNING_002.json`
+- source968 routed CDC witnesses actual001：PASS；`results/rx_context_model_route_witness_001/RECEIPT.json`
+- source968 routed CDC witnesses terminal001：PASS_ROUTED_MODEL_SCOPED_CDC_WITNESSES_TERMINAL_VERIFIED；`results/rx_context_model_route_witness_001/TERMINAL_AUDIT_001.json`
+- source974 admission cofactor RTL derivation001：ADMISSION_COFACTOR_CANDIDATE_NOT_TESTED；`results/rx_context_admission_preparation_001/DERIVATION.json`
+- source975 differential matrix derivation001：PREPARED_NOT_TESTED；`results/rx_context_admission_preparation_001/MITER_DERIVATION.json`
+- source975 admission differential units preparation001：PREPARED_ADMISSION_DIFFERENTIAL_MODEL_NOT_EXECUTED；`results/rx_context_admission_preparation_001/PREPARATION.json`
+- admission differential fixture compile failure001：FAILED_FIXTURE_COMPILE_BEFORE_SIMULATION；`results/rx_context_admission_units_001/RECEIPT.json`
+- admission fixture-only correction002：FIXTURE_CORRECTED_NOT_EXECUTED；`results/rx_context_admission_preparation_002/MITER_DERIVATION.json`
+- source975 admission differential units actual002：PASS；`results/rx_context_admission_units_002/RECEIPT.json`
+- source975 admission differential units terminal002：PASS_ADMISSION_DIFFERENTIAL_UNITS_TERMINAL_VERIFIED；`results/rx_context_admission_units_002/TERMINAL_AUDIT_001.json`
+- source975 configured admission full MAC Host preparation001：PREPARED_ADMISSION_CONTEXT_FULL_MAC_NOT_EXECUTED；`results/rx_context_admission_mac_preparation_001/PREPARATION.json`
+- source975 admission complete configured MAC Host actual001：PASS；`results/rx_context_admission_mac_validation_001/RECEIPT.json`
+- source975 admission complete configured MAC Host terminal001：PASS_ADMISSION_FULL_MAC_HOST_TERMINAL_VERIFIED；`results/rx_context_admission_mac_validation_001/TERMINAL_AUDIT_001.json`
+- source975 healthy finite trace warning scope001：FINITE_MODEL_PASS_WITH_EXPLICIT_WARNING_SCOPE；`results/rx_context_admission_mac_validation_001/TRACE_WARNING_CLASSIFICATION_001.json`
+- source975 admission five full MAC faults preparation001：PREPARED_ADMISSION_CONTEXT_FULL_FCG1_MAC_FAULTS_NOT_EXECUTED；`results/rx_context_admission_mac_fault_preparation_001/PREPARATION.json`
+- source975 five admission full MAC faults actual001：PASS；`results/rx_context_admission_mac_fault_validation_001/RECEIPT.json`
+- source975 five admission full MAC faults terminal001：PASS_ADMISSION_FULL_MAC_FAULTS_TERMINAL_VERIFIED；`results/rx_context_admission_mac_fault_validation_001/TERMINAL_AUDIT_001.json`
+- source975 new fault trace lifetime verified001：FINITE_MODEL_PASS_TRACE_GATES_INVALID_DESCRIPTOR_WARNINGS_ZERO；`results/rx_context_admission_mac_fault_validation_001/TRACE_WARNING_CLASSIFICATION_001.json`
+- source975 same-source functional integrated acceptance001：PASS_ADMISSION_SAME_SOURCE_UNITS_FULL_HOST_MAC_AND_FIVE_FAULT_MODELS；`results/rx_context_admission_preparation_002/INTEGRATED_ACCEPTANCE_001.json`
+- source975 complete OOC preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_admission_mac_synthesis_preparation_001/PREPARATION.json`
+- fixed1740 active-bin SSR2 word/sample audit001：PROFILE_1740_ACTIVE_BINS_SSR2_WORD_UNITS_CONSISTENT；`results/rx_context_admission_preparation_002/PROFILE_WORD_SAMPLE_AUDIT_001.json`
+- source975 complete admission OOC actual001：PASS；`results/rx_context_admission_mac_synthesis_001/RECEIPT.json`
+- source975 complete admission OOC resources and links001：RESOURCE_PASS_CDC_REVIEW_REQUIRED；`results/rx_context_admission_mac_synthesis_001/QA.json`
+- source975 complete admission OOC terminal001：RESOURCE_PASS_CDC_REVIEW_REQUIRED_TERMINAL_VERIFIED；`results/rx_context_admission_mac_synthesis_001/TERMINAL_AUDIT_001.json`
+- source975 same new DCP scoped CDC preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_admission_mac_cdc_preparation_001/PREPARATION.json`
+- source975 scoped CDC actual001：PASS；`results/rx_context_admission_mac_cdc_review_001/RECEIPT.json`
+- source975 scoped CDC terminal001：CONSTRAINT_REVIEW_PASS_PHYSICAL_UNQUALIFIED_TERMINAL_VERIFIED；`results/rx_context_admission_mac_cdc_review_001/TERMINAL_AUDIT_001.json`
+- source975 same-stage RF timing finding001：IMPROVED_SAME_STAGE_UNPLACED_RF_SETUP_STILL_FAIL；`results/rx_context_admission_mac_cdc_review_001/TIMING_FINDING_001.json`
+- source975 clock/PNR method derivation001：PREPARED_NOT_EXECUTED；`results/rx_context_admission_model_clock_preparation_001/METHOD_DERIVATION_001.json`
+- source975 standalone clock model preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_admission_model_clock_preparation_001/PREPARATION.json`
+- source975 clock model actual001：PASS；`results/rx_context_admission_model_clock_001/RECEIPT.json`
+- source975 clock model terminal001：PASS_STANDALONE_CLOCK_MODEL_ONLY_NOT_PLATFORM_BINDING_TERMINAL_VERIFIED；`results/rx_context_admission_model_clock_001/TERMINAL_AUDIT_001.json`
+- source975 full implementation preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_admission_model_pnr_preparation_001/PREPARATION.json`
+- source975 full PNR command stages actual001：PASS_COMMAND_STAGES_WITH_SEPARATE_TIMING_AUDIT；`results/rx_context_admission_model_pnr_001/RECEIPT.json`
+- source975 final standalone setup hold and route audit001：MODEL_ROUTE_COMPLETE_SETUP_PASS_HOLD_PASS；`results/rx_context_admission_model_pnr_001/SAVED_RESULT_AUDIT_001.json`
+- source975 all removed destination zero-state proof001：PROVEN_ALL_REMOVED_DESTINATIONS_ZERO_STATE；`results/rx_context_admission_model_pnr_001/DESTINATION_ZERO_STATE_PRUNING_001.json`
+- source975 routed scoped CDC actual001：PASS；`results/rx_context_admission_model_route_witness_001/RECEIPT.json`
+- source975 routed scoped CDC terminal001：PASS_ROUTED_MODEL_SCOPED_CDC_ENDPOINT_WITNESSES_TERMINAL_VERIFIED；`results/rx_context_admission_model_route_witness_001/TERMINAL_AUDIT_001.json`
+- source975 combined standalone model gates001：STANDALONE_FUNCTIONAL_MAPPING_TIMING_AND_SCOPED_CDC_GATES_PASS；`results/rx_context_admission_model_route_witness_preparation_001/STANDALONE_MODEL_ACCEPTANCE_001.json`
+- source975 ten-path local commit001：LOCAL_TEN_REVIEWED_PATHS_COMMITTED_SOURCE975_UNCHANGED；`results/recovery_commit_preparation_005/COMMIT_RECEIPT.json`
+- actual MAC source saved P3 and RX ingress binding audit001：SOURCE_AND_SAVED_P3_MAC_BINDING_AUDIT_PLATFORM_UNQUALIFIED；`results/platform_mac_binding_audit_001/SOURCE_BOUNDARY_AUDIT_001.json`
+- Current native Context platform candidate preparation audit001：CURRENT_PLATFORM_CANDIDATE_PREPARED_NOT_TESTED_BASE975_PRESERVED；`results/rx_context_native_status_audit_001/CURRENT_PREPARATION_STATUS_001.json`
+- Native Ethernet guarded Context test model preparation001：NATIVE_ETHERNET_CONTEXT_MODEL_PREPARED_NOT_EXECUTED；`results/rx_context_native_preparation_001/NATIVE_MODEL_DERIVATION_001.json`
+- MAC RX status nine-case runner preparation001：PREPARED_NOT_EXECUTED；`results/mac_rx_status_preparation_001/RUNNER_PREPARATION_001.json`
+- MAC RX status guard nine cases001：PASS_MAC_RX_STATUS_NINE_INDEPENDENT_LIFETIME_CASES；`results/mac_rx_status_units_001/QA.json`
+- MAC RX status guard terminal receipt001：PASS；`results/mac_rx_status_units_001/RECEIPT.json`
+- Native Ethernet Context execution preparation001：PREPARED_NOT_EXECUTED；`results/rx_context_native_execution_preparation_001/RUNNER_PREPARATION_001.json`
+- Native Ethernet Context execution metadata correction002：PREPARED_NOT_EXECUTED；`results/rx_context_native_execution_preparation_001/RUNNER_METADATA_CORRECTION_002.json`
+- Native Context first compile include failure001：FAILED；`results/rx_context_native_001/RECEIPT.json`
+- Native Context pinned include correction002：PREPARED_NOT_EXECUTED；`results/rx_context_native_execution_preparation_002/CORRECTION_002.json`
+- Native Context corrected execution preparation002：PREPARED_NOT_EXECUTED；`results/rx_context_native_execution_preparation_002/RUNNER_PREPARATION_001.json`
+- Native Context current continuation progress audit002：UNIT_PASS_NATIVE_INTEGRATION_RUNNING；`results/rx_context_native_status_audit_001/CONTINUATION_AUDIT_002.json`
+- Native Ethernet Context integration002 failed：FAILED；`results/rx_context_native_002/RECEIPT.json`
+- Free-running AXI START probe001 reproduced unknown fault：FAILED；`results/rx_context_native_start_probe_001/RECEIPT.json`
+- Native START failure evidence and trace limitation001：FAILED_NATIVE_START_BANK_NOT_RUNNING_UNKNOWN_STICKY_FAULT_REPRODUCED；`results/rx_context_native_correction_001/START_FAILURE_FINDING_001.json`
+- Candidate CDC initialization and fail-fast fixture correction001：CANDIDATE_COLD_CDC_INIT_AND_FAIL_FAST_FIXTURE_NOT_TESTED；`results/rx_context_native_correction_001/CORRECTION_001.json`
+- CDC initialization controlled START A/B acceptance001：CONTROLLED_START_PROBE_CDC_INIT_FIX_CONFIRMED_FULL_NATIVE_PENDING；`results/rx_context_native_correction_001/CDC_INIT_AB_ACCEPTANCE_001.json`
+- Corrected START probe002 terminal：PASS；`results/rx_context_native_start_probe_002/RECEIPT.json`
+- Corrected full native execution preparation003：PREPARED_NOT_EXECUTED；`results/rx_context_native_execution_preparation_003/RUNNER_PREPARATION_001.json`
+- Full native fail-fast driver002 preparation：PREPARED_NOT_EXECUTED；`results/rx_context_native_execution_preparation_003/FAIL_FAST_DERIVATION_002.json`
+- Corrected native003 running and source bundle audit003：CDC_INIT_AB_PASS_FULL_CORRECTED_NATIVE_RUNNING；`results/rx_context_native_correction_001/CONTINUATION_AUDIT_003.json`
+- Full native Ethernet Context003 terminal acceptance：PASS_NATIVE_ETHERNET_C_GUARDED_FFT_CONTEXT_ONE_MAC_TERMINAL_VERIFIED；`results/rx_context_native_003/TERMINAL_ACCEPTANCE_001.json`
+- Full native Ethernet Context003 receipt：PASS；`results/rx_context_native_003/RECEIPT.json`
+- Expected fatal native driver cancellation proof001：PASS_EXPECTED_FAILURE_STOPS_MODEL_AND_NATIVE_BOOT_WAIT；`results/native_fail_fast_probe_001/EXPECTED_FAILURE_ACCEPTANCE_001.json`
+- Current-bundle five actual-MAC fault fixtures staged002：STAGED_ACTUAL_MAC_FAULT_MODEL_NOT_EXECUTED；`results/rx_context_native_fault_preparation_002/DERIVATION_001.json`
+- Current-bundle five sequential MAC fault jobs prepared002：FIVE_SEQUENTIAL_ACTUAL_MAC_FAULT_JOBS_PREPARED_NOT_EXECUTED；`results/rx_context_native_fault_preparation_002/EXECUTION_PREPARATION_001.json`
+- Active capture actual-MAC FCS fault fixture staged001：STAGED_ACTIVE_CAPTURE_ACTUAL_MAC_FAULT_MODEL_NOT_EXECUTED；`results/rx_context_active_mac_fault_preparation_001/DERIVATION_001.json`
+- Five actual MAC error reset and overflow cases terminal001：PASS_FIVE_ACTUAL_MAC_NATIVE_PREFIX_ERROR_AND_RESET_MODELS；`results/rx_context_native_fault_preparation_002/FIVE_CASE_ACCEPTANCE_001.json`
+- Overflow post-fault actual routing and FIFO drain oracle001：STAGED_OVERFLOW_DRAIN_ORACLE_NOT_EXECUTED；`results/rx_context_native_fault_drain_preparation_001/DRAIN_PREPARATION_001.json`
+- Active capture fault execution preparation001：ACTIVE_CAPTURE_MAC_FAULT_EXECUTION_PREPARED_NOT_STARTED；`results/rx_context_active_mac_fault_preparation_001/EXECUTION_PREPARATION_001.json`
+- Native healthy and MAC five-case progress audit001：NATIVE_HEALTHY_AND_FIVE_MAC_FAULTS_PASS_ACTIVE_CAPTURE_MODEL_RUNNING；`results/rx_context_active_mac_fault_preparation_001/CONTINUATION_AUDIT_001.json`
+- ACTIVE_MAC_CAPTURE_CORRECTED_SAVED_TRACE：PASS_TRACE_ANALYSIS_ORIGINAL_EXECUTION_FAILED_PRESERVED；`results/rx_context_active_mac_fault_reanalysis_001/TRACE_ACCEPTANCE_001.json`
+- CONTEXT_OUTER_WRAPPER_PREPARATION：PREPARED_NOT_EXECUTED；`results/rx_context_outer_platform_preparation_001/DERIVATION_001.json`
+- CONTEXT_OUTER_SOURCE988_INSTALLATION：INSTALLED_NOT_QUALIFIED；`results/rx_context_outer_platform_preparation_001/INSTALLATION_001.json`
+- CONTEXT_OUTER_ELABORATION_001：FAILED_FIR_MIF_NOT_COPIED_NO_C_ACTOR；`results/rx_context_outer_mac_fault_001/RECEIPT.json`
+- CONTEXT_OUTER_ADMISSION_002：FAILED_BEFORE_WORKER_MISSING_LOCAL_PLAN；`results/rx_context_outer_mac_fault_002/ADMISSION_FAILURE_001.json`
+- CONTEXT_OUTER_FAULT_003：FAILED_TEST_RESETTABLE_COUNTER_ORACLE；`results/rx_context_outer_mac_fault_003/RECEIPT.json`
+- CONTEXT_OUTER_FAULT_ORACLE_CORRECTION：PREPARED_TWO_TEST_FILES_PRODUCTION_UNCHANGED；`results/rx_context_outer_fault_correction_001/CORRECTION_001.json`
+- CONTEXT_OUTER_MAC_FAULT_004：PASS_NATIVE_SUPERVISOR_SINGLE_SDK_FAULT_ONLY_9_ORIGIN_WAIT0；`results/rx_context_outer_mac_fault_004/TERMINAL_ACCEPTANCE_001.json`
+- COMBINED_TX_CONTEXT_RX_BOUNDARY_AUDIT：AUDITED_COMBINED_MODEL_NOT_RUN；`results/rx_context_combined_boundary_audit_001/BOUNDARY_AUDIT_001.json`
+- COMBINED_SOURCE991_CANDIDATE：INSTALLED_UNQUALIFIED_PRIOR988_UNCHANGED；`results/rx_context_combined_preparation_001/INSTALLATION_001.json`
+- COMBINED_EXECUTION_PREPARATION_001：PREPARED_21600S_HOST_BOUND_NOT_PHYSICAL_DEADLINE；`results/rx_context_combined_execution_preparation_001/PREPARATION.json`
+- COMBINED_SDK_TX_CONTEXT_RX_001：FAILED_RTL_TEST_DECLARATION_ORDER_C_NOT_STARTED；`results/rx_context_combined_001/RECEIPT.json`
+- COMBINED_DECLARATION_CORRECTION：TRACE_DECLARATION_BLOCK_MOVED_ONLY；`results/rx_context_combined_correction_001/CORRECTION_001.json`
+- COMBINED_SDK_TX_CONTEXT_RX_002：FAILED_ACTUAL_C_CALLBACK91_TIMEOUT_180S_OVERRIDE；`results/rx_context_combined_002/RECEIPT.json`
+- COMBINED_HOST_WAIT_CORRECTION：RESTORED_QUALIFIED_PARENT_POLICY_C_MODEL_DEADLINES_UNCHANGED；`results/rx_context_combined_correction_002/CORRECTION_002.json`
+- COMBINED_SDK_TX_CONTEXT_RX_003：FAILED_EARLY_XSIM_TCL_EXCEPTION_ROOT_CAUSE_UNRESOLVED；`results/rx_context_combined_failure_audit_003/FAILURE_AUDIT_003.json`
+- COMBINED_SAVED_NUMERIC_ADAPTER：PREPARED_ALGORITHM_EXACT_NOT_EXECUTED；`results/rx_context_combined_numeric_preparation_001/ADAPTER_BINDING_001.json`
+- RX_ADC_PHASE_SOURCE_PROVENANCE_001：SOURCE_OBSERVED_PRODUCTION_BINDING_PENDING；`results/rx_input_provenance_audit_001/SOURCE_PROVENANCE_AUDIT_001.json`
+- COMBINED_003_DESCRIPTIVE_SCOPE_ERRATUM：DESCRIPTIVE_SCOPE_ERRATUM_NORMAL_COEXISTENCE_INTENT_NOT_YET_QUALIFIED；`results/rx_input_provenance_audit_001/SCOPE_ERRATUM_001.json`
+- RFDC_OFFICIAL_2022_2_APPLIED_EVENT_SOURCE_001：OFFICIAL_2022_2_EVENT_BRANCHES_BOUND_APPLIED_SAMPLE_UNQUALIFIED；`results/rfdc_applied_event_research_001/RFDC_APPLIED_EVENT_SOURCE_001.json`
+- SAVED_TX_TO_RX_BASEBAND_PREPARATION_002：PREPARED_CODE_NOT_COMPILED_OR_EXECUTED；`results/tx_rx_saved_baseband_preparation_001/PREPARATION_002.json`
+- SAVED_TX_TO_RX_BASEBAND_ADMISSION_CHECK：DENIED_3_OWNED_PARENT_AND_NUMERIC_NOT_TERMINAL_NO_NEW_MODEL；`results/tx_rx_saved_baseband_preparation_001/ADMISSION_CHECK_001.json`
+- COMBINED_SDK_TX_CONTEXT_RX_004：FAILED_XSIM_RUN_EXCEPTION_OPEN_ROOT_CAUSE_UNKNOWN_OWNED0；`results/rx_context_combined_failure_audit_004/FAILURE_AUDIT_004.json`
+- RFDC_DECLARED_RATE_DOMAINS_001：SOURCE_OBSERVED_NOT_PHYSICAL_TIME_QUALIFICATION；`results/rfdc_sample_rate_declaration_audit_001/DECLARED_RATE_AUDIT_001.json`
+- SAVED_TX_TO_RX_BASEBAND_PREPARATION_003：PREPARED_EXPLICIT004_INPUT_PIN_NOT_COMPILED_OR_EXECUTED；`results/tx_rx_saved_baseband_preparation_001/PREPARATION_003.json`
+- RX_FRONTEND_COMPILE_CLOSURE_SOURCE_AUDIT_001：SOURCE_INVENTORIED_EXECUTABLE_CLOSURE_NOT_QUALIFIED；`results/rx_frontend_compile_closure_audit_001/FRONTEND_CLOSURE_001.json`
+- RX_FRONTEND_IP_GENERATION_PREPARATION_003：PREPARED_STRICT_PARENT_AND_TARGET_PART_GATES_NO_GENERATION；`results/rx_frontend_ip_generation_preparation_001/PREPARATION_003.json`
+- FULL_RX_FRONTEND_STREAM_SEMANTICS_SOURCE_AUDIT_001：STATIC_COUNTEREXAMPLE_NOT_RTL_EXECUTED_PROBE_PREPARED；`results/rx_frontend_stream_semantics_audit_001/SPARSE_VALID_SOURCE_FINDING_001.json`
+- REDUCED_ORIGINAL_FILE_PROBE_TRACED_001：FAILED_XSIM_STARTUP_SEGFAULT139_NO_TESTBENCH_EXECUTION；`results/xsim_file_probe_reproduction_001/RECEIPT.json`
+- REDUCED_ORIGINAL_FILE_PROBE_UNTRACED_002：PASS_TERMINAL_REDUCED70000_ONLY_5_ACTUAL_WAIT0_OWNED0；`results/xsim_file_probe_reproduction_preparation_001/TERMINAL_REDUCED_ACCEPTANCE_002.json`
+- ORIGINAL004_KERNEL_PREFIX_REPLAY_001：COMPLETED_DIAGNOSTIC_ONLY_151_REPLY_DIFFERENCES_2_WAIT0_OWNED0；`results/xsim_full_prefix_replay_preparation_001/TERMINAL_DIAGNOSTIC_REVIEW_001.json`
+- STANDALONE_RX_FRONTEND_IP_GENERATION_PREPARATION_004：PREPARED_INPUTS_VALID_OWNED2_DENIED_NO_VIVADO_EXECUTION；`results/rx_frontend_ip_generation_preparation_001/STANDALONE_ADMISSION_OBSERVATION_004.json`
+- ORIGINAL_PACKET_SYNC_UNIT_PRODUCTS_READINESS_002：MISSING_ACTUAL_GENERATION_PRODUCTS_NO_COMPILE_PLAN_NO_MODEL；`results/rx_frontend_stream_semantics_audit_001/UNIT_READINESS_OBSERVATION_002.json`
+- STANDALONE_RX_FRONTEND_IP_GENERATION_001：FAILED_PART_MISMATCH_LOCKED_PACKET_RAM_2_WAIT1_OWNED0；`results/rx_frontend_ip_generation_preparation_001/GENERATION_FAILURE_AUDIT_001.json`
+- STANDALONE_RX_FRONTEND_IP_GENERATION_002：FAILED_COE_MISSING_PARTIAL_UPGRADE_PARAMETER_PORT_DRIFT_1_WAIT1_1_WAIT0；`results/rx_frontend_ip_generation_preparation_001/GENERATION_FAILURE_AUDIT_002.json`
+- STANDALONE_RX_FRONTEND_IP_GENERATION_003：PASS_11_IP_CONFIG_IDENTITY_ONLY_2_ACTUAL_WAIT0_OWNED0_NOT_COMPILED；`results/rx_frontend_ip_generation_preparation_001/TERMINAL_PRODUCT_IDENTITY_003.json`
+- ORIGINAL_PACKET_SYNC_ACTUAL_PRODUCTS_BOUND_003：PRODUCTS_READY_EXACT_COMPILE_PLAN_PENDING_UNIT_NOT_EXECUTED；`results/rx_frontend_stream_semantics_audit_001/ACTUAL_PRODUCTS_READINESS_OBSERVATION_003.json`
+- ORIGINAL_PACKET_SYNC_THREE_CADENCES_001：FAILED_ACTUAL_RAM_COUNTS_10_1_1_REQUIRED_10_EACH_5_WAIT0_1_WAIT1_OWNED0；`results/rx_frontend_stream_semantics_audit_001/ORIGINAL_UNIT_FAILURE_REVIEW_001.json`
+- ISOLATED_PACKET_SYNC_LOCK_HOLD_AB_001：PASS_CANDIDATE_ONLY_COUNTS_10_10_10_6_WAIT0_OWNED0_ORIGINAL_FAILED_PRESERVED；`results/rx_frontend_stream_semantics_audit_001/PACKET_SYNC_AB_ACCEPTANCE_001.json`
+- ORIGINAL_RX_FRONTEND_FULL_COMPILE_001：PASS_90_ENTRIES_88_UNIQUE_11_CONFIGURED_IP_WRAPPERS_18_WAIT0_OWNED0_COMPILE_ONLY；`results/rx_frontend_compilation_preparation_001/TERMINAL_COMPILE_ACCEPTANCE_001.json`
+- RX_FRONTEND_FOUR_BLOCK_LINK_ELABORATION_001：PASS_STRUCTURAL_CANDIDATE_25_GENERICS_221_PORTS_3_WAIT0_OWNED0_NOT_SIMULATED_OR_BD_EQUIVALENT_UNISIM_PREPIN_GAP；`results/rx_frontend_link_preparation_001/TERMINAL_LINK_ACCEPTANCE_002.json`
+- RX_FRONTEND_LINK_SEALER_CORRECTION_002：READONLY_SEALER001_FAILED_WRONG_16_BIT_ASSERT_ORIGINAL17_BITS_SEALER002_VERIFIED_NO_ELAB_RERUN；`results/rx_frontend_link_preparation_001/SEAL_FAILURE_REVIEW_001.json`
+- RX_FRONTEND_CLOCKED_DYNAMIC_ORIGINAL_001：FAILED_DIVISOR24_HIGH_Z_ORIGINAL_PRESERVED_CONTROL_AND_8192_DATA_ROWS_MATCHED_3_WAIT0_1_WAIT1；`results/rx_frontend_control_stream_preparation_001/DYNAMIC_FAILURE_REVIEW_001.json`
+- RX_FRONTEND_DIVISOR_PADDING_CANDIDATE_002：PASS_FINITE_CONTROL_CLOCKED_INPUT_ONLY_8192_ROWS_45_APPLIED_OBSERVATIONS_5_WAIT0_DIVIDEND_WARNING_REMAINS；`results/rx_frontend_control_stream_002/RECEIPT.json`
+- RX_FRONTEND_BOTH_PADDING_CANDIDATE_003：PASS_FINITE_CONTROL_CLOCKED_INPUT_ONLY_11_AXI_PAIRS_8192_ROWS_51_OBSERVATIONS_5_WAIT0_OWNED0；`results/rx_frontend_control_stream_003/RECEIPT.json`
+- RX_FRONTEND_DYNAMIC_THREE_RUN_AB_001：VERIFIED_TRACE_COUNTS_AXI_HANDSHAKES_BYTES_IDENTICAL_ORIGINAL_FAILED_PRESERVED_SOURCE991；`results/rx_frontend_control_stream_preparation_001/DYNAMIC_AB_ACCEPTANCE_001.json`
+- SINGLE_RUNALL_CANCEL_THREE_CASES_001：PASS_CANCELLATION_TESTS_ONLY_15_ACTUAL_WAIT0_NORMAL_MODELS_FAILED_CANCELLED_PRESERVED；`results/xsim_runall_cancel_preparation_001/THREE_CASE_CANCEL_ACCEPTANCE_001.json`
+- MODEL_TIME_BOUND_GUARD_001：PASS_1_US_RUNTIME_PARAMETER_AND_TIME_4_WAIT0_DEFAULT100_SECONDS_MODEL_FAILED_TIME_BOUND_PRESERVED；`results/xsim_model_time_guard_preparation_001/GUARD_ACCEPTANCE_001.json`
+- FULL_SDK_COEXISTENCE_RUNALL_005：FAILED_FINAL_CONTEXT_ASSERTION_STATIC_CONTRADICTION_8_REAL_WAITS_OWNED0_NOT_REVALIDATED；`results/rx_context_combined_failure_audit_005/FAILURE_AUDIT_005.json`
+- EXACT005_FUNCTIONAL_NUMERIC_RX_SUCCESSOR_BINDING：BLOCKED_PARENT005_FAILED_ORIGINAL_PREPARATION_PRESERVED_REQUIRES_NEW_PARENT_BINDING；`results/rx_context_combined_failure_audit_005/SUCCESSOR_ADMISSION_005.json`
+- EXACT005_CONTINUATION_LIVE_ADMISSION_CHECK：DENIED_PARENT_ACTUAL_FAILED_OWNED0_SOURCE_MATCH_NO_SUCCESSOR_ROOTS；`results/rx_context_combined_failure_audit_005/SUCCESSOR_ADMISSION_005.json`
+- EXACT005_DAC_TO_FULL_FRONTEND_SOURCE_BOUNDARY_AUDIT：SOURCE_BOUND_VALID_ONLY_DAC_TRACE_MISSING_INVALID_CYCLES_BIT_MAPPING_REVIEWED_NO_FUNCTIONAL_QUALIFICATION；`results/tx_dac_frontend_boundary_audit_001/SOURCE_BOUNDARY_AUDIT_001.json`
+- ACTUAL005_TX_GRID_SOURCE_AND_CAMERA_ENCODER_INPUT_AUTHORITY：PROVENANCE_REVALIDATED_TWO_PINNED_GRIDS_SAME_PROFILE_BACKEND_CONFIG_MATCH_PSS_SAMPLES_NOT_COMPARED；`results/tx_pss_input_authority_audit_001/INPUT_AUTHORITY_AUDIT_001.json`
+- ACTUAL005_SAVED_INPUT_PSS_PREPARATION_AND_DENIED_ADMISSION：PREPARED_NOT_EXECUTED_OWNED3_PARENT_NO_TERMINAL_NO_MATLAB_RESULT_ROOT_MATLAB_METHOD_UNTESTED；`results/tx_pss_input_authority_audit_001/ADMISSION_AUDIT_001.json`
+- DEFERRED_ALL_CLOCK_DAC_WITNESS_SOURCE_AND_UNIT_FIXTURES：PREPARED_NOT_COMPILED_NOT_ATTACHED_4STATE_BITS_INPUT1STEP_RLE_LIMIT_NEGATIVES_OWNED3_ADMISSION_DENIED；`results/dac_all_clock_witness_preparation_001/PREPARATION_001.json`
+- EXACT005_INTERMEDIATE_OWNER_SUBOPERATIONS_AND_DATA_ACTIVITY：END_AND_SNAPSHOT_SUBOPERATIONS_COMPLETED_PARENT_FAILED_NO_FINAL_ACCEPTANCE；`results/rx_context_combined_failure_audit_005/FAILURE_AUDIT_005.json`
+- CONTEXT_EVENT_WITNESS_CORRECTION_UNIT：PASS_CONTEXT_EVENT_OBSERVER_SCOPE_ONLY_LEGACY_BUG_REPRODUCED_4_NEGATIVES_REMAIN_FAILED；`results/rx_context_event_witness_preparation_001/FIVE_CASE_ACCEPTANCE_001.json`
+- FULL_SDK_COEXISTENCE_EVENT_WITNESS_006：RUNNING_5_COMPILE_ORIGIN_WAIT0_3_LIVE_IDENTITIES_SOURCE993_NO_FINAL_ACCEPTANCE；`results/rx_context_combined_006/INPUT.json`
+- EXACT006_FUNCTIONAL_NUMERIC_SUCCESSOR_BINDING：PREPARED_EXACT006_INPUT_SOURCE_KERNEL_9_WAIT0_CERT_REQUIRED_CURRENTLY_DENIED；`results/rx_context_combined_execution_preparation_006/CONTINUATION_PREPARATION_006.json`
+- EXACT006_SAVED_TX_RX_COMPONENT_SUCCESSOR_BINDING：PREPARED_SAME_INPUT_SOURCE993_FIXED_CROP_UNCHANGED_HDL_NUMERICS_ACTUAL_LIVE_DENIED；`results/rx_context_combined_execution_preparation_006/RX_PSS_SUCCESSOR_PREPARATION_006.json`
+- EXACT006_SAVED_INPUT_PSS_SUCCESSOR_BINDING：PREPARED_ACTUAL006_GRIDS_MATCH_NO_MATLAB_EXECUTED_ACTUAL_LIVE_DENIED；`results/tx_pss_input_semantics_preparation_002/PREPARATION_001.json`
+- DAC_ALL_CLOCK_WITNESS_SOURCE993_OWNED_UNIT_PREPARATION：PREPARED_RUNNER_META_CHECKER_ORIGINAL_OBSERVER_BYTES_UNCHANGED_ACTUAL_3_CASE_ADMISSIONS_DENIED_NO_HDL_RUN；`results/dac_all_clock_witness_execution_preparation_002/PREPARATION_001.json`
+- EXACT006_VERIFIED_WAIT_PROGRESS：VERIFIED_WAIT_CONCLUDED_ORIGINAL006_PASS_9_WAIT0_OWNED0；`results/rx_context_combined_006/RECEIPT.json`
+- EXACT006_OWNER_CONFIGURE_INTERMEDIATE_PROGRESS：OBSERVED_CONFIGURE_SUBOP_TERMINAL_PASS_17_EXACT_C_READS_PARENT_RUNNING_NO_FINAL_ACCEPTANCE；`results/rx_context_combined_control_progress_006_001/CONFIGURE_PROGRESS_001.json`
+- EXACT006_OWNER_OPEN_BANK_PREFIX_PROGRESS：OBSERVED_BOOTSTRAP_PREFIX_CORE_NONCE_DISTINCT_FROM_REQUEST_ECHO_OWNER_OPEN_NOT_COMPLETE；`results/rx_context_combined_control_progress_006_002/OPEN_PREFIX_OBSERVATION_002.json`
+- EXACT006_READ_ONLY_OPEN_OBSERVER_CONTRACT_CORRECTION：OBSERVER001_ASSERTION_ERROR_PRESERVED_CORRECTED_FIELD_MAPPING002_PARENT_MODEL_UNCHANGED；`results/rx_context_combined_control_progress_006_002/OBSERVER_CONTRACT_CORRECTION_002.json`
+- EXACT006_OWNER_OPEN_COMPLETE_INTERMEDIATE_PROGRESS：OBSERVED_OPEN_SUBOP_TERMINAL_PASS_BANK44_80_EXACT_C_READS_MATCHING_RELEASE_PARENT_STILL_LIVE；`results/rx_context_combined_control_progress_006_003/OPEN_COMPLETE_AUDIT_001.json`
+- EXACT006_OWNER_ARM_COMPLETE_INTERMEDIATE_PROGRESS：OBSERVED_ARM_SUBOP_TERMINAL_PASS_BANK44_57_EXACT_C_READS_MATCHING_RELEASE_PARENT_STILL_LIVE；`results/rx_context_combined_control_progress_006_004/ARM_COMPLETE_AUDIT_001.json`
+- EXACT006_OWNER_PREPARE_END_STAGED_INTERMEDIATE_PROGRESS：OBSERVED_PREPARE_END_STAGED_ONLY_NOT_END_SUBMISSION_PARENT_STILL_LIVE；`results/rx_context_combined_control_progress_006_004/CURRENT_PREPARE_END_001.json`
+- EXACT006_FINITE_CONSTRUCTED_RX_DATA_ACTIVITY：OBSERVED_INPUT15360_SELECTED12180_OWNER12_DONE1_PARENT_LIVE_NO_FINAL_ACCEPTANCE；`results/rx_context_combined_data_progress_006_001/FINITE_RX_COUNTS_001.json`
+- EXACT006_END_AND_CLOSED_NATIVE_MODEL_DAC_DRAIN：OBSERVED_END_APPLIED_DRAIN247552_PARENT_STILL_LIVE_NOT_FINAL_ACCEPTANCE；`results/rx_context_combined_control_progress_006_005/END_AND_DRAIN_AUDIT_001.json`
+- EXACT006_FINAL_SNAPSHOT_AND_FINITE_EPOCH_CLOSE：OBSERVED_SNAPSHOT_BANK44_AND_NEXT_NATIVE134_PARENT_LIVE_NOT_FINAL_ACCEPTANCE；`results/rx_context_combined_control_progress_006_006/SNAPSHOT_AND_EPOCH_CLOSE_AUDIT_001.json`
+- EXACT006_TERMINAL_FUNCTIONAL_NORMAL9WAIT0：PASS_FINITE_SAME_OWNER_TX_CONTEXT_RX_9_ORIGIN_WAIT0_OWNED0；`results/rx_context_combined_006/TERMINAL_FUNCTIONAL_ACCEPTANCE_001.json`
+- EXACT006_SAME_BATCH_TX_NUMERIC：PASS_IFFT28_SYMBOL_EVM_AND_SEVEN_EXACT_STAGES_NO_FIT；`results/rx_context_combined_006_tx_numeric_001/RECEIPT.json`
+- EXACT006_SAVED_INPUT_SSB_PSS_SEMANTICS：PASS_TWO_SAVED_GRIDS_PROFILE_AND_NRPSS0_EXACT_INPUT_ONLY；`results/tx_pss_input_semantics_006_001/RECEIPT.json`
+- EXACT006_SAVED_RX_ORIGINAL_IMPORT_FAILURE：FAILED_ANALYZER_IMPORT_TOOLS_AFTER_NORMAL_COMPILE_SIMULATION_RETAINED；`results/tx_rx_saved_baseband_006_001/RECEIPT.json`
+- EXACT006_SAVED_RX_ENV_FIXED_EXPORT_CONTRACT_FAILURE：FAILED_WRAPPER_LSB_MARKER_EXPECTATION_ON_BARE_CORE_OUTPUT_RETAINED；`results/tx_rx_saved_baseband_006_saved_analysis_001/RECEIPT.json`
+- EXACT006_SAVED_RX_BARE_CORE_ANALYSIS_TERMINAL：PASS_SAVED_ANALYSIS_FIXED_PORT_CONTRACT_NO_MODEL_RERUN_ORIGINAL_FAILURES_RETAINED；`results/combined_chain_acceptance_006_001/SAVED_RX_COMPONENT_ANALYSIS_ACCEPTANCE_001.json`
+- SOURCE993_DAC_CLOCK_WITNESS_THREE_UNIT_META：PASS_META_13_TRUE_WAITS_9_ZERO_4_ONE_NEGATIVE_MODELS_REMAIN_FAILED；`results/dac_all_clock_witness_execution_preparation_002/THREE_UNIT_ACCEPTANCE_002.json`
+- SOURCE995_ALL_CLOCK_DAC_TOP007_PREPARATION：PREPARED_EXACT_SOURCE995_PASSIVE_TOP_DELTA_FRESH_ROOT_ADMITTED_NOT_EXECUTED；`results/rx_context_combined_execution_preparation_007/PREPARATION.json`
+- SOURCE995_DAC_CLOCK_READER_LITERAL_AND_REJECTIONS：PASS_READER_ACTUAL_LITERAL12_AND_FIVE_REJECTIONS_FULL_CHECKER_UNQUALIFIED；`results/dac_clock_capture_reader_validation_001/READER_ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_COMPILE_DAC_BINDINGS：VERIFIED_ACTUAL_ARCHIVED_DSP_AND_INPUT_ONLY_OBSERVER_READY_FIXTURE_ONE_NOT_RFDC；`results/rx_context_combined_execution_preparation_007/ACTUAL_DAC_BINDINGS_AUDIT_001.json`
+- SOURCE995_ORIGINAL007_RUNNING_HANDLE_KERNEL：RUNNING_NOT_QUALIFIED_ORIGINAL_SESSION29638_5_COMPILE_WAIT0_ACTUAL_KERNEL_BOUND；`results/rx_context_combined_execution_preparation_007/ACTUAL_KERNEL_BINDING_007_001.json`
+- SOURCE995_EXACT007_SAVED_CAPTURE_ANALYSIS_PREPARATION：PREPARED_SAME_INPUT_KERNEL_SOURCE995_ACTUAL_ADMISSION_DENIED_LIVE3_NO_TERMINAL_NO_RAW_READS；`results/dac_clock_capture_analysis_preparation_007/PREPARATION_007.json`
+- SOURCE995_ORIGINAL007_VERIFIED_WAIT_PROGRESS：VERIFIED_ORIGINAL_SESSION29638_KERNEL_LIVE_CALLBACK6899_TO7361_NOT_FINAL_ACCEPTANCE；`results/rx_context_combined_execution_preparation_007/VERIFIED_WAIT_WINDOW_007_001.json`
+- SOURCE995_EXACT007_CAPTURE_REQUIRED_FUNCTIONAL_NUMERIC004_BINDING：PREPARED_SAME_PARENT_9_WAIT0_PLUS_CAPTURE1_WAIT0_REQUIRED_ALGORITHMS_UNCHANGED_NOT_EXECUTED；`results/rx_context_combined_execution_preparation_007/CONTINUATION_PREPARATION_007.json`
+- SOURCE995_EXACT007_THREE_ACTUAL_CLI_ADMISSION_DENIALS：OBSERVED_THREE_ZERO_RETURNS_DENIED_LIVE_SOURCE995_NUMERIC_REPR_PRESERVED；`results/rx_context_combined_execution_preparation_007/CONTINUATION_ADMISSION_OBSERVATION_007_002.json`
+- SOURCE995_CONTINUATION_OBSERVER_FORMAT_FAILURE：FAILED_OBSERVER_JSON_ON_PYTHON_REPR_ONLY_MODEL_AND_ADMISSION_UNAFFECTED_PRESERVED；`results/rx_context_combined_execution_preparation_007/ADMISSION_OBSERVER_FAILURE_007_001.json`
+- SOURCE995_SAVED_P3_RFDC_INTERFACE_SCOPE_AUDIT：OBSERVED_64_ROUTED_DATA_ALIASES_READY_CONNECTIVITY_AND_PG269_REFERENCE_NOT_PHYSICAL_QUALIFICATION；`results/rfdc_dac_boundary_audit_001/BOUNDARY_AUDIT_001.json`
+- SOURCE995_SAVED_P3_AGC_CFO_ADC_DATA_MAPPING：OBSERVED64_EXACT_UNIQUE_NET_SETS_AND64_ADC_ALIASES_CONNECTIVITY_ONLY_NOT_ENABLED_NUMERICS；`results/rx_agc_cfo_saved_mapping_audit_001/CROSS_LANE_AND_ADC_ALIAS_SCOPE_001.json`
+- SOURCE995_ORIGINAL007_OWNER_OPEN_BANK_PREFIX：OBSERVED_C_BOUND_BOOTSTRAP_PREFIX_CORE_REQUEST_DISTINCT_PARENT_LIVE_NOT_ACCEPTANCE；`results/rx_agc_cfo_saved_mapping_audit_001/CHECKPOINT_OPEN_PREFIX_007_001.json`
+- SOURCE995_SAVED_P3_FRONTEND_CONTROL_CLOCK_RESET_SCOPE：OBSERVED_CONTROL27_RESET5_CLOCK5_ONE_EMPTY_UNKNOWN_CONNECTIVITY_ONLY；`results/rx_frontend_saved_control_audit_001/CONTROL_MAPPING_AUDIT_001.json`
+- SOURCE995_COMPILED_FILTER_CLOCK_USAGE：OBSERVED_INPUT_CLOCK_USED_OUTPUT_CLOCK_DECLARATION_ONLY_P3_OPTIMIZATION_CAUSE_UNKNOWN；`results/rx_frontend_clock_usage_audit_001/FILTER_CLOCK_USAGE_001.json`
+- SOURCE995_ENABLED_AGC_SIGN_BOUNDARY_PREPARATION：SOURCE_PREDICTION_ONLY_THREE_CASE_FIXTURE_UNCOMPILED_NO_ENABLED_NUMERIC_PASS；`results/rx_enabled_agc_gain_preparation_001/SOURCE_PREDICTION_AND_FIXTURE_001.json`
+- SOURCE995_ORIGINAL007_OPEN_OWNER_TERMINAL：PASS_SINGLE_OPEN_OPERATION_BANK44_C_BOUND_REQUEST_ECHO_MATCHED_PARENT_STILL_RUNNING；`results/rx_frontend_clock_usage_audit_001/CHECKPOINT_ORIGINAL007_OBSERVATION_001.json`
+- SOURCE995_ENABLED_AGC_OWNED_EXECUTION_PREPARATION：PREPARED_430_LIBRARY_SEEDS_1579_PINS_FIVE_TOOLS_SIX_WAITS_EXPECTED_NOT_EXECUTED；`results/rx_enabled_agc_gain_preparation_001/PREPARATION_EXECUTION_001.json`
+- SOURCE995_ENABLED_AGC_LIVE007_ADMISSION_DENIAL：ACTUAL_READ_ONLY_CLI_DENIED_OWNED3_NO_NEW_ROOT_OR_HDL_TOOL；`results/rx_enabled_agc_gain_preparation_001/EXECUTION_ADMISSION_OBSERVATION_001.json`
+- SOURCE995_ORIGINAL007_CONTROL_BANK_PREFIXES：OBSERVED_EXACT_C_DELIVERY_NATIVE_SERIAL_COOKIE_OPCODE_PARTIAL_ECHO_PRESERVED_NOT_TERMINAL_ACCEPTANCE；`results/rx_enabled_agc_gain_preparation_001/ORIGINAL007_CONTROL_BANK_OBSERVATION_002.json`
+- SOURCE995_DIGITAL_DAC_ADC_REPLAY_ADAPTER_UNIT：PASS_HOST_LITERAL12_BASIS64_FOUR_REJECTIONS_PRESERVE_XZ_IDLE_GAPS_ONLY；`results/dac_adc_replay_adapter_unit_001/ADAPTER_ACCEPTANCE_001.json`
+- SOURCE995_SAVED007_REPLAY_TRANSFORM_PREPARATION：PREPARED_SAME_PARENT_ALL_CLOCK_TRANSFORM_ACTUAL_LIVE3_ADMISSION_DENIED_NO007_TRACE_READ；`results/dac_adc_replay_preparation_001/ADMISSION_OBSERVATION_001.json`
+- SOURCE995_ORIGINAL007_LIVE_DATA_PROGRESS：OBSERVED_ORIGINAL_KERNEL_LIVE_INPUT_AND_SELECTED_PROGRESS_FAULT_ZERO_NOT_TERMINAL_ACCEPTANCE；`results/dac_adc_replay_preparation_001/CHECKPOINT_ORIGINAL007_DATA_OBSERVATION_001.json`
+- SOURCE995_LOW_FULL_FRONTEND_SOURCE_PROFILE：OBSERVED_BW1_AGC_ON_CFO_DISABLED_SSB30945_CP400_NOT_CURRENT_APPLIED_OR_DYNAMIC_QUALIFICATION；`results/rx_full_frontend_replay_preparation_001/LOW_FRONTEND_PROFILE_001.json`
+- SOURCE995_SAVED_ADC_CLOCK_DRIVER_UNIT_PREPARATION：PREPARED_LITERAL12_BYTE_EXACT_RECAPTURE_FIVE_WAITS_EXPECTED_UNCOMPILED_ACTUAL_LIVE3_DENIAL；`results/rx_full_frontend_replay_preparation_001/DRIVER_UNIT_ADMISSION_OBSERVATION_001.json`
+- SOURCE995_SAVED_SSB_FFT_MARKER_BOUNDARY：OBSERVED_SOURCE_INPUT_AND_OUTPUT_I_BITS0_16_MARKERS_NOT_RUNTIME_OR_NUMERIC_QUALIFICATION；`results/rx_ssb_fft_boundary_audit_001/SSB_FFT_BOUNDARY_001.json`
+- SOURCE995_SAVED_P3_ROUTER_AND_ENABLE_BOUNDARIES：OBSERVED_64_INGRESS_64_EGRESS_GPIO6_SYNC_GATE_PARTIAL_ALIASES_NO_APPLIED_ROUTE_PROOF；`results/rx_ssb_fft_boundary_audit_001/ROUTER_GATE_SCOPE_001.json`
+- SOURCE995_VENDOR_ROUTE_SOURCE_CONTROL_RECIPE：SOURCE_BOUND_TEN_MI_WORDS_CTRL_RMW_AND89_ACTIVE_PROPERTIES_VENDOR_GENERATION_NOT_STARTED；`results/rx_ssb_fft_boundary_audit_001/VENDOR_ROUTE_INTEGRATION_001.json`
+- SOURCE995_ORIGINAL007_NORMAL_FINITE_COEXISTENCE_TERMINAL：PASS_9_ACTUAL_WAIT_ZERO_SOURCE_UNCHANGED_OWNED0_NOT_RF；`results/rx_context_combined_007/RECEIPT.json`
+- SOURCE995_ORIGINAL007_ALL_CLOCK_DAC_CAPTURE：PASS_13265318_EDGES_247552_VALID_WORDS_EXACT_GAPS_XZ_PRESERVED_ONE_ANALYSIS_WAIT0；`results/dac_clock_capture_007_analysis_001/RECEIPT.json`
+- SOURCE995_ORIGINAL007_SAME_BATCH_TX_NUMERIC：PASS_IFFT_EVM_4P7237E_MINUS5_SEVEN_OTHER_STAGES_EXACT_NO_FIT_ONE_WAIT0；`results/rx_context_combined_007_tx_numeric_001/RECEIPT.json`
+- SOURCE995_ORIGINAL007_CHAIN_ACCEPTANCE：PASS_FINITE_SAME_PARENT_CAPTURE_FUNCTIONAL_NUMERIC_NOT_FULL_FRONTEND_OR_RF；`results/combined_chain_acceptance_007_001/ACCEPTANCE_001.json`
+- SOURCE995_VENDOR_ROUTER_ISOLATED_GENERATION_PREPARATION：PREPARED_89_PROPERTIES_24_CLOCK_RESET_ROLES_SOURCE_PART48DR_NOT_VIVADO_EXECUTED；`results/rx_vendor_router_generation_preparation_001/PREPARATION_001.json`
+- SOURCE995_SAVED007_DIGITAL_REPLAY_EXECUTION：PASS_SAVED_ALL_CLOCK_TRANSFORM_ONE_WAIT0_NOT_FULL_FRONTEND；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_frontend_dac_replay_007_inputs_001/RECEIPT.json`
+- SOURCE995_ENABLED_AGC_ORIGINAL_COMPONENT_EXECUTION：FAILED_ORIGINAL_SIGNED_CLAMP_REPRODUCED_128_ROWS_TWO_NONZERO_WAITS_RETAINED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_enabled_agc_gain_diagnostic_001/RECEIPT.json`
+- SOURCE995_SAVED_ADC_CLOCK_DRIVER_LITERAL_EXECUTION：PASS_LITERAL12_FOUR_STATE_BYTE_EXACT_RECAPTURE_FIVE_WAIT0；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/saved_adc_clock_driver_unit_001/RECEIPT.json`
+- SOURCE995_VENDOR_ROUTER_PRODUCTS_EXECUTION：FAILED_WRAPPER_CONTRACT_VALIDATION_VIVADO_WAIT0_PRODUCTS_CLOSED_NOT_ROUTE_QUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_vendor_router_products_001/RECEIPT.json`
+- SOURCE995_VENDOR_ROUTER_SAVED_PRODUCT_REANALYSIS：PASS_SAVED_VENDOR_ROUTER_PRODUCT_INTERFACE_ANALYSIS_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_vendor_router_saved_products_analysis_001/RECEIPT.json`
+- SOURCE995_NONNEGATIVE_AGC_GAIN_CANDIDATE_EIGHT_CASES：PASS_NONNEGATIVE_AGC_GAIN_CANDIDATE_COMPONENT_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_enabled_agc_nonnegative_gain_candidate_001/RECEIPT.json`
+- SOURCE995_VENDOR_ROUTER_DYNAMIC_UNIT_ORIGINAL：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_vendor_router_unit_001/RECEIPT.json`
+- SOURCE995_VENDOR_ROUTER_PASSIVE_RESET_OBSERVATION：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_vendor_router_unit_reset_observation_002/RECEIPT.json`
+- SOURCE995_VENDOR_ROUTER_LOCAL_SOURCE_CANCEL_UNIT：PASS_VENDOR_ROUTER_DYNAMIC_ROUTE_AND_RESET_COMPONENT_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_vendor_router_unit_003/RECEIPT.json`
+- SOURCE995_FULL_FRONTEND_SOURCE_INTEGRATION_CONTRACT：PREPARED_TRUE_PSS_FEEDBACK_GPIO6_ROUTER_RETURN_AND_CP400_THREE_PRIVATE_LIBRARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_integration_preparation_001/INTEGRATION_CONTRACT_001.json`
+- SOURCE995_FULL_FRONTEND_ORIGINAL001：FAILED_TIME_ZERO_UNSIZED_DELAY_NO_DSP_INPUT_EVALUATED_12_TOOL_WAIT0；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_replay_007_001/RECEIPT.json`
+- SOURCE995_FULL_FRONTEND_TYPED_TIME002：FAILED_ROUTER_B_WAIT_DURING_LITERAL_RF_CLOCK_GAP_3_TOOL_WAIT0；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_replay_007_002/RECEIPT.json`
+- SOURCE995_FULL_FRONTEND_SOURCE_CLOCK_GAP_CONTROL_BUDGET：OBSERVED_32_RF_INTERVAL_MAX_9268132198PS_ROUTER_BFM927838_AXI_CYCLES_NOT_PHYSICAL_25MS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_integration_preparation_001/CLOCK_GAP_CONTROL_FAILURE_002.json`
+- SOURCE995_FULL_FRONTEND003_ACTUAL_LIVE_KERNEL：RUNNING_SAME_ORIGINAL_CLI9762_SOURCE995_NOT_FUNCTIONAL_OR_NUMERIC_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_integration_preparation_001/ACTUAL_KERNEL_BINDING_003_001.json`
+- SOURCE995_FULL003_FFT_EXPORT_HOST_ORACLE_UNIT：PASS_FIVE_LITERAL_EIGHT_REJECTIONS_METHOD_ONLY_NO_FULL003_TRACE_READ；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_numeric_preparation_001/HOST_UNIT_ACCEPTANCE_001.json`
+- SOURCE995_FULL003_SAVED_NUMERIC_METHOD_PREPARATION：PREPARED_OBSERVED_INPUT_FLOAT_FFT_EXPORT_EVM_0P01_MARKER_EXACT_NO_FIT_NOT_EXECUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_numeric_preparation_001/PREPARATION_001.json`
+- SOURCE995_FULL003_NATIVE_NUMPY_ENGINE_SUPPLEMENT：BOUND_NATIVE_POCKETFFT_AND_ARRAY_BINARIES_NUMPY2P2P6_NOT_RETROACTIVE_UNIT_HASH_CLAIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_numeric_preparation_001/NUMPY_NATIVE_ENGINE_SUPPLEMENT_002.json`
+- SOURCE995_FULL003_NUMERIC_LIVE_ADMISSION_DENIAL：ACTUAL_CLI_DENIED_OWNED1_PARENT_NOT_TERMINAL_NO_PLAN_OR_RESULT_ROOT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_numeric_preparation_001/ADMISSION_OBSERVATION_001.json`
+- SOURCE995_CP400_SAVED_P3_CFG_RF_CLOCK_RESET_AUDIT：AUDITED_FOUR_COMPLETE_NONEMPTY_NET_GROUPS_CP400_CP176_GAP_NO_DCP_OPEN_NO_PHYSICAL_CLAIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_sdk_boundary_audit_001/CP400_CLOCK_RESET_BOUNDARY_001.json`
+- SOURCE995_CP400_HOST_OWNER_CANDIDATE_PREPARATION：PREPARED_RESULTS_ONLY_DEFAULT400_EXPLICIT176_LIFETIME_PROFILE_FOUR_USE_SITES_NO_SOURCE_EDITS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_host_owner_preparation_001/PREPARATION_001.json`
+- SOURCE995_CP400_HOST_OWNER_SYNTHETIC_UNIT：PASS_26_TESTS_49_SUBTESTS_ORIGIN_HOST_EXIT0_NO_RTL_FFT_CDC_OR_25MS_PHYSICAL_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_host_owner_unit_001/HOST_UNIT_ACCEPTANCE_001.json`
+- SOURCE995_CP400_HOST_UNIT_TOOL_TERMINAL：OBSERVED_SESSION73263_EXIT0_TOOL_CHUNK8F8326_ORIGINAL_FULL003_KERNEL_STILL_LIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_host_owner_preparation_001/HOST_TOOL_EXECUTION_OBSERVATION_001.json`
+- SOURCE995_CP400_NATIVE_CONFIG_RTL_PREPARATION：PREPARED_RESULTS_ONLY_CP400_GUARD_TWO_REAL_CONVERTERS_NATIVE_RETAINED_RESET_FSM_AND_RELEASE_PRESERVED_NOT_COMPILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_native_config_preparation_001/PREPARATION_001.json`
+- SOURCE995_CP400_NATIVE_CONFIG_THIRTEEN_CASE_FIXTURE：PREPARED_5_TOOL_COLD_PLAN_2_CLOCK_ALIAS_BASELINES_11_STRESS_CASES_ABORTED_SEAL_PREFIX_NOT_COMPLETION_NOT_EXECUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_native_config_preparation_001/FIXTURE_PREPARATION_002.json`
+- SOURCE995_CP400_NATIVE_CONTROL_LIVE_ADMISSION：ACTUAL_CLI_DENIED_OWNED1_ORIGINAL_KERNEL_LIVE_NO_TERMINAL_NO_PLAN_OR_RESULT_ROOT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_native_config_preparation_001/ADMISSION_OBSERVATION_001.json`
+- SOURCE995_CP400_FIVE_LAYER_NATIVE_CONFIG_PREPARATION：PREPARED_EXPLICIT_CP_CLOCK_RESET_THROUGH_5_LAYERS_EMBEDDED_FFT_CONFIG_NATIVE_DATA_RF_UNCOMPILED_NO_SOURCE_CHANGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_stack_integration_preparation_001/PREPARATION_001.json`
+- SOURCE995_CP400_CONFIGURED_HOST_COMPOSITION：PASS_22_TESTS_8_SUBTESTS_SYNTHETIC_CALLBACK_SOCKET_MODELS_ORIGIN_HOST_EXIT0_NOT_ACTUAL_SDK_OR_AXI；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_configured_host_unit_001/HOST_UNIT_ACCEPTANCE_001.json`
+- SOURCE995_CP400_CONFIGURED_HOST_TOOL_TERMINAL：OBSERVED_SESSION17441_EXIT0_CHUNK7CCDD3_ORIGINAL_FULL003_STILL_LIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_stack_integration_preparation_001/HOST_TOOL_EXECUTION_OBSERVATION_001.json`
+- SOURCE995_COMBINED007_TWO_UNIQUE_TX_TB_FRAME_BINDING：AUDITED_FROZEN_ENCODER_PINS_24360_ACTUAL_TX_WORDS_TWO_DISTINCT_TBS_FRAMES_1_11_NO_RX_IDENTITY_YET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_payload_preparation_001/TX_PAYLOAD_BINDING_001.json`
+- SOURCE995_FULL003_POST_DECODE_PAYLOAD_IDENTITY_METHOD：PASS_14_HOST_TESTS_SYNTHETIC_CRC_FLAGS_NO_ACTUAL_DECODE_OR_CB_TB_CRC_EVALUATIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full_frontend_payload_identity_unit_001/HOST_UNIT_ACCEPTANCE_001.json`
+- SOURCE995_FULL003_CANONICAL_PAYLOAD_DECODE_PREPARATION：PREPARED_RAW_PLUS_PUBLIC_PHY_PTRS_ONLY_MATLAB_ONE_CALL_TWO_INPUTS_POST_CRC_BYTES_MATCH_NOT_EXECUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_payload_preparation_001/DECODE_PREPARATION_002.json`
+- SOURCE995_FULL003_PAYLOAD_DECODE_LIVE_ADMISSION：ACTUAL_CLI_DENIED_LIVE1_NO_PARENT_NUMERIC_RECEIPTS_NO_PLAN_OR_RESULT_ROOT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_payload_preparation_001/TOOL_AND_ADMISSION_OBSERVATION_001.json`
+- SOURCE995_LOW_REPACK_ORIGINAL_PACKET_SYNC_SOURCE_PREDICTION：SOURCE_AND_COMPILED_LINEAGE_AUDITED_3_FILTER_6_PACKET_ABSTRACT_STATES_NO_LAST_PREDICTED_NOT_FULL003_RUNTIME_FAILURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_low_stream_audit_001/LOW_STREAM_PREDICTION_001.json`
+- SOURCE995_FULL003_SSB_SLOT_GEOMETRY_METHOD：PASS_12_LITERAL_HOST_CASES_COMPLETE_LENGTH_MARKER_LAST_ABORT_ORPHAN_AND_BOUNDED_RETENTION_NOT_HDL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/low_stream_geometry_method_unit_001/HOST_UNIT_ACCEPTANCE_001.json`
+- SOURCE995_FULL003_SSB_STREAM_SUPPLEMENTAL_PREPARATION：PREPARED_ONE_CLOSED_TRACE_TOOL_LEGACY15474_WORDS_REQUIRE_2_SLOTS_ORIGINAL_QA_PRESERVED_NOT_EXECUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_low_stream_audit_001/PREPARATION_001.json`
+- SOURCE995_FULL003_REQUIRED_STREAM_GATE_NUMERIC003_PAYLOAD002：ACTUAL_CLI_DENIED_LIVE_PARENT_AND_MISSING_STREAM_QUALIFICATION_OLD_METHODS_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_low_stream_audit_001/ADMISSION_OBSERVATIONS_001.json`
+- SOURCE995_FULL004_SINGLE_PACKET_SYNC_LOCK_HOLD_PREPARATION：PREPARED_5_TOOLS_590_CLOSED_LIBRARY_SEEDS_ONE_BEHAVIOR_CHANGE_FULL13M_CLOCKS_AXI_UNINTERRUPTED_PASSIVE_SSB_WITNESS_NOT_EXECUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_lock_hold_preparation_001/PREPARATION_001.json`
+- SOURCE995_FULL004_OBSERVED_CAUSE_REQUIRED_LIVE_ADMISSION：ACTUAL_CLI_DENIED_LIVE_ORIGINAL_NO_TERMINAL_OR_STREAM_CAUSE_REVIEW_CANDIDATE_NOT_STARTED_NO_ROOT_OR_PLAN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_lock_hold_preparation_001/ADMISSION_OBSERVATION_001.json`
+- SOURCE995_FULL003_OBSERVED_HOST_SIMULATION_BUDGET_AUDIT：OBSERVED_6H_BUDGET_BELOW_ESTIMATED_FIRST_VALID_9_5H_FULL_15H_ORIGINAL_LIVE_NOT_RTL_OR_CRC_FAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_performance_audit_001/PERFORMANCE_AUDIT_001.json`
+- SOURCE995_FULL003_CONTROLLED_HOST_BUDGET_STOP：INCOMPLETE_BEFORE_VALID_DAC_ORIGINAL_RAW_FAILED_COOPERATIVE_STOP_3_TRUE_WAITS_OWNED0_CRC0；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_runtime_preparation_001/ORIGINAL_CLOSURE_001.json`
+- SOURCE995_PREFIX_RUNTIME_REJECTED_XELAB_OPTION_FORM：FAILED_OPTION_PARSE_NO_SIMULATION_1_FIXTURE_WAIT0_ELAB_WAIT1_INSTALLED_HELP_USES_DOUBLE_DASH_O3；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_runtime_preparation_001/INSTALLED_XELAB_OPTION_FORM_003.json`
+- SOURCE995_PREFIX_RUNTIME_COMPARISON_PREPARATION：PREPARED_IDENTICAL_100K_PREFIX_ALL_CLOCKS_ASSERTIONS_PASSIVE_BOUNDARIES_TYPICAL_VS_DEBUG_OFF_NOT_FULL_SOURCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_runtime_preparation_001/PLAN_OPTIMIZED_003.json`
+- SOURCE995_PREFIX_TYPICAL_ACTUAL_100K_ALL_CLOCKS：PASS_4_TRUE_WAIT0_100K_RF_1388461_AXI_38_CONTROL_100K_INTERNAL_ROWS_NO_VALID_DAC_NO_CRC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_prefix_runtime_002_typical/RECEIPT.json`
+- SOURCE995_PREFIX_OPTIMIZED_ACTUAL_100K_ALL_CLOCKS：PASS_4_TRUE_WAIT0_SAME_PREFIX_XELAB_O3_DEBUG_OFF_NO_VALID_DAC_NO_CRC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_prefix_runtime_002_optimized/RECEIPT.json`
+- SOURCE995_PREFIX_COMPILER_CONFIGURATION_COMPARISON：PASS_1_TRUE_WAIT0_8_OUTPUTS_BYTE_EXACT_100K_ROWS_ACTUAL_RUNTIME_OBSERVATION_NOT_FULL_DSP_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_prefix_runtime_comparison_001/RECEIPT.json`
+- SOURCE995_FULL005_ORIGINAL_PACKET_SYNC_REFERENCE_PREPARATION：PREPARED_FULL_13265318_ORIGINAL_CLOCKS_TIME_XZ_ORIGINAL_PACKET_SYNC_PASSIVE_SSB_24H_HOST_BUDGET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_reference_preparation_005/PREPARATION_005.json`
+- SOURCE995_FULL005_ACTUAL_RUNNING_KERNEL_BINDING：LIVE_FIXTURE_AND_ELAB_TRUE_WAIT0_ACTUAL_KERNEL_BOUND_NO_FUNCTIONAL_NUMERIC_OR_CRC_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_reference_preparation_005/ACTUAL_KERNEL_005_001.json`
+- SOURCE995_CP400_COMPOSED_REAL_UDP_C_SERVICE_FIRST_ATTEMPT：FAILED_TRUE_WAIT1_NORMAL_READY0_OF1_25MS_GATE_BEFORE_CP_WRITES_2_ATTEMPTED_0_FAULT_TARGETS_4_UNSTARTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_rpc_composition_host_001/RECEIPT.json`
+- SOURCE995_CP400_DURABLE_BARRIER_DEADLINE_AUDIT：OBSERVED_PHASE_5_TO12MS_16_PAIRED_WRITE_PRIMITIVES_ONLY_APPEND_NOT_NEW_SINK_OR_COMPOSED_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_rpc_composition_preparation_001/DEADLINE_AND_STORAGE_AUDIT_001.json`
+- SOURCE995_CP400_SHARED_RPC_CANCEL_DISCRIMINATION：PASS_TRUE_WAIT0_3_HOST_RAW_UDP_COMPILED_C_CALLBACK_PROBES_CANCEL_EFFECTS_0_0_1_RF_STOP_UNKNOWN_NOT_NORMAL_INITIALIZATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_rpc_cancel_probe_001/RECEIPT.json`
+- SOURCE995_DURABLE_RECEIPT_POOL_PROCESS_RECOVERY：PASS_8_HOST_TESTS_PARENT_TRUE_WAIT0_4_CHILD_WAITS_EXIT31_32_33_0_NO_POWER_LOSS_OR_OWNER_ACCEPTANCE_CLAIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_durable_pool_host_unit_001/RECEIPT.json`
+- SOURCE995_CP400_RECOVERABLE_POOL_REAL_UDP_COMPOSITION：AUDIT_TRUE_WAIT0_ALL6_EXECUTED_5_EXPECTED_FAULTS_46_RECEIPTS_RECOVERED_NORMAL_READY0_OF1_SAME25MS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_rpc_composition_pool_host_001/RECEIPT.json`
+- SOURCE995_CP400_POOL_SAME_OPERATION_COST_AND_SCOPE：OBSERVED_NORMAL25MS_DURABLE14_038MS_COMPLETED_CONFIG_IO10_113MS_STATE_READ_EXPIRED_NO_CONFIG_PROOF_RELEASE_OR_RX_BOOTSTRAP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_durable_pool_preparation_001/HOST_POOL_COST_AND_SCOPE_001.json`
+- SOURCE995_NATIVE_C_HOST_ENDPOINT_BUILD：PASS_HOST_GCC_TRUE_WAIT0_STRICT_WARNINGS_UBSAN_SAME_PINNED_HANDLER_NOT_FIRMWARE_OR_HDL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_native_rpc_endpoint_build_001/RECEIPT.json`
+- SOURCE995_NATIVE_C_HOST_ENDPOINT_LITERAL_GOLDEN：PASS_5_LITERAL_HOST_CASES_PARENT_TRUE_WAIT0_5_ENDPOINT_WAIT0_FCG1_RXR1_INFO_LIFETIME_FAULTS_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_native_rpc_endpoint_golden_001/RECEIPT.json`
+- SOURCE995_CP400_NATIVE_C_HOST_COMPOSED_AUDIT：AUDIT_TRUE_WAIT0_6_ENDPOINT_WAIT0_5_FAULT_TARGETS_50_RECEIPTS_NORMAL_READY0_OF1_CONFIG_PROOF_ACCEPTED_RX_INFO1_OF16；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_composed_native_host_001/RECEIPT.json`
+- SOURCE995_NATIVE_C_SAME_CONFIG_PREFIX_AND_PARTIAL_INFO_COST：OBSERVED_EXACT17_CONFIG_PREFIX_IO464US_VS10113US_NEW_NORMAL_DURABLE22882US_OF25MS_PARTIAL_MASK1_NO_RX_BOOTSTRAP_RF_STOP_UNKNOWN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_native_rpc_preparation_001/NATIVE_C_HOST_COST_AND_SCOPE_001.json`
+- SOURCE995_RECEIPT_DURABLE_EXACT_PIN_PASSIVE_PROFILE：OBSERVED_50_CALLBACKS_SYNC84_6PCT_MEDIAN2258US_ORIGINAL25MS_NORMAL_READY0_OF1_NO_CLOCK_SUBTRACTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_durable_profile_preparation_001/DURABLE_COST_PROFILE_ACCEPTANCE_001.json`
+- SOURCE995_RECEIPT_SYNC_LAYOUT_BOUNDED_PRIMITIVES：OBSERVED16_ALTERNATING_PAIRS_BYTE_EXACT_ONE_SYNC_EACH_ARENA_RATIO0_963_NOT_MATERIAL_GAIN_NO_ARENA_REWRITE_NO_RF_FOUR_STATE_CLAIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_durable_profile_preparation_001/SYNC_LAYOUT_COMPARISON_001.json`
+- SOURCE995_CP400_OBSERVED_STALE_JOURNAL_PROOF：OBSERVED_ACTUAL_NATIVE_CONTROLLER_PROOF_NONNULL_BUT_READY_RELEASE_FAILURE_JOURNALS_NONE_ORIGINALS_RETAINED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_proof_binding_preparation_001/OBSERVED_STALE_JOURNAL_PROOF_001.json`
+- SOURCE995_CP400_CURRENT_PROOF_JOURNAL_BINDING：PASS28_CALLBACK_AND6_NATIVE_HOST_CASES_9_JOURNALS_EXACT_5_NONNULL_4_CORRECT_NULL_NORMAL_STILL_READY0_OF1_INFO0_OF16_RESULTS_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_proof_binding_preparation_001/PROOF_BINDING_ACCEPTANCE_001.json`
+- SOURCE995_CP400_EXPLICIT_STAGED_STARTUP_CALLBACKS：PASS36_CALLBACK_FAKE_CLOCK_CONTRACTS_12_BASELINE_10_CP400_6_PROOF_8_STAGED_NO_REAL_TIME_OR_HARDWARE_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_staged_startup_host_unit_001/RECEIPT.json`
+- SOURCE995_CP400_EXPLICIT_STAGED_NATIVE_HOST：OBSERVED_NORMAL_READY0_OF1_PHASE1_HELD_PASS_PHASE2_VERIFY_AND_OPEN16_OF16_TERMINAL8US_LATE_REJECTED_5_FAULTS_57_RECEIPTS_RECOVERED_NO_RETRY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_staged_startup_preparation_001/STAGED_STARTUP_OBSERVATION_001.json`
+- SOURCE995_CP400_TERMINAL_ACCEPTANCE_METADATA：PASS42_CALLBACKS_6_NEW_PENDING_TERMINAL_VS_POSTCHECK_ACCEPTANCE_FAILED_STATE_AFTER_ACCURATE_NO_NATIVE_TIMING_INHERITANCE_RESULTS_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_terminal_acceptance_preparation_001/TERMINAL_ACCEPTANCE_001.json`
+- SOURCE995_RECEIPT_CAPACITY_PAIRED_COST：OBSERVED16_ALTERNATING_PAIRS_SAME_RECORD_BLOBS_ONE_SYNC_EACH_RATIO1_202_NOT_MATERIAL_NO_SHRINK_ADOPTION_NO_NORMAL_INIT_REPLAY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/cp400_receipt_capacity_host_001/QA.json`
+- SOURCE995_P3_MAC_TWO_ALIAS_SOURCE_FOLLOWUP：SOURCE_CHAINS_TRACED_ROUTED_BINDINGS_STILL_UNKNOWN_36430_ROWS_MAC332_PINS_GEN50_TOP_PORTS_RX_PARSER_BOUNDARY_UNSELECTED_NO_GUESSED_REPLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/mac_boundary_alias_followup_001/SOURCE_AND_SAVED_TABLE_FINDINGS_001.json`
+- SOURCE995_FULL005_CLOSED_POSTPROCESS_BINDING_ADMISSION：PASS26_SYNTHETIC_CLOSURE_LINKAGE_CASES_3_REAL_LIVE_DENIALS_SAME_ORACLE_MATCHER_BYTES_NO_ACTUAL_NUMERIC_OR_CRC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_postprocess_preparation_005/PREPARATION_ACCEPTANCE_005.json`
+- SOURCE995_DATA_HOLD_READBACK_GAP_AND_PROPOSED_OWNER：PASS25_HOST_PROTOCOL_AND3_CONTROLLER_MODELS_16_PARTIAL_POSITIONS_CURRENT_C64_POLICY_REJECTS_NEW_OFFSETS_NO_HDL_FIRMWARE_HOLD_OR_TIMING_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/data_hold_readback_preparation_001/READBACK_OWNER_ACCEPTANCE_001.json`
+- SOURCE995_DHC_EXPLICIT_NATIVE_C_PROFILE：PASS13_HOST_NATIVE_C_CHECKS_122880_DIRECT_POLICY_CALLS_157_HRC_146_MODELED_CALLBACKS_LEGACY24576_EXACT_OPTIN_ADDS31_POISONED_HOLD_BACKEND0_NO_PHYSICAL_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/dhc_rpc_profile_preparation_001/NATIVE_PROFILE_ACCEPTANCE_001.json`
+- SOURCE995_FULL005_CLOSED_IDLE_EVENT_COST_AUDIT：OBSERVED25_CLOSED_IDLE_INTERVALS_DENSE100K_MEDIAN371_886S_NONNEGATIVE_EDGE_TIME_MODEL_ACTIVE_DSP_UNMEASURED_PLAN24H_UNCHANGED_ANALYSIS001_INITIAL328_CORRECTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full005_event_runtime_audit_001/CLOSED_EVENT_RUNTIME_AUDIT_002.json`
+- SOURCE995_DHC_CORE_AXI_LEAF_STATIC_AND_TEN_CASE_PREPARATION：PASS3_STATIC_TRUE_WAIT0_CANDIDATE_DIAGNOSTICS0_VENDOR_WARNINGS2_EACH_TEN_DYNAMIC_CASES_EXECUTED0_NO_CDC_OR_HARDWARE_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/dhc_snapshot_core_preparation_001/CORE_LEAF_STATIC_ACCEPTANCE_001.json`
+- SOURCE995_DHC_CTRL_ROUTER_NATIVE_RESET003_STATIC_SCOPE：ROUTER_POLICY_GUARD003_STATIC_PASS_TRUE_WAITS_0_0_1_0_FAILED002_PRESERVED_16384_C_CALLS_POLICY_MISMATCH0_CANDIDATE_DIAGNOSTICS0_DYNAMIC0_NATIVE_NEW_PLAN_REQUIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/dhc_fcg_router_preparation_001/ROUTER_AND_NATIVE_GUARD_STATIC_ACCEPTANCE_001.json`
+- SOURCE995_HRC_FIRST_FAULT_INDEPENDENT_FENCE_HOOK_CANDIDATE：PASS15_HOST_NATIVE_C_2_TRUE_WAIT0_166_HRC_CALLS_118_BACKEND_20_FENCE_MODELS_ACKLOSS_CALLBACK1_SHARED_HOLD0_RAW64B_PRESERVED_HCT_AND_HARDWARE_PENDING_RF_STOP_UNKNOWN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/hrc_first_fault_fence_preparation_001/FIRST_FAULT_HOOK_ACCEPTANCE_001.json`
+- SOURCE995_EXPLICIT_FENCED_HCT_CROSS_LAYER_FIRST_FAULT_OWNER：PASS18_NATIVE_C_HOST_MODELS_2_TRUE_WAIT0_40_HCT_20_TX_COMPLETION_10_DIRECT_HRC_1991_MODELED_IO_17_TARGETS_27_FENCE_CALLBACKS_CANONICAL_CAUSE_ONCE_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/hct_fenced_owner_preparation_001/FENCED_HCT_OWNER_ACCEPTANCE_001.json`
+- SOURCE995_PS_PL_SIDEBAND_AUDIT_WATCHDOG_STATIC_GPIO_HOST_CANDIDATE：PASS_SOURCE_AUDIT_STATIC_ONLY_VENDOR_C11_UBSAN_HOST11_MAPPING88_PHYSICAL_MMIO0_WATCHDOG_DYNAMIC0_RF_STOP_UNKNOWN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pl_sideband_preparation_001/SIDEBAND_ACCEPTANCE_001.json`
+- SOURCE995_REAL_VENDOR_WATCHDOG_DHC_NATIVE003_STATIC_COMPOSITION：PASS_STATIC_ONLY_68_PORTS_109_EXACT_CONNECTIONS_2_REAL_CONVERTERS_10_AXILITE_CHANNELS_12_XPM_0_CANDIDATE_DIAGNOSTICS_11_BASELINE_WARNINGS_VHDL_AND_DYNAMIC0_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/watchdog_dhc_native_preparation_001/ISLAND_STATIC_ACCEPTANCE_001.json`
+- SOURCE995_WDS1_COHERENT_MONITOR_STATUS_STATIC_AND_PUBLIC_DECODER_HOST_ONLY：PASS_STATIC_33_PORTS_44_CONNECTIONS_2_XPM_4_SHARED_FORMAT_VECTORS_HOST18_PARTIAL80_NO_AXI_LEAF_HRC_OR_PS_OWNER_DYNAMIC0_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/watchdog_status_preparation_001/WDS1_ACCEPTANCE_001.json`
+- SOURCE995_WDS1_LOGICAL_AXI_NATIVE_PATH_AND_EXPLICIT_HRC_HCT_PROFILE：PASS_STATIC_72_PORTS_150_CONNECTIONS_2_REAL_CC_14_XPM_NATIVE_6C_HOST24_POLICY131072_OLD_PROFILES_IDENTICAL_DYNAMIC0_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/wds1_axi_rpc_preparation_001/WDS1_LOGICAL_PATH_ACCEPTANCE_001.json`
+- SOURCE995_READY_CSR_V2_AND_PS_SINGLE_OWNER_REFERENCE_NATIVE_C_HOST：PASS_STATIC_READY_V2_HOST24_CASES57_ACTUAL_C_HCT4725_GPIO_MODEL114_TARGET_FIRMWARE_DYNAMIC_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_watchdog_owner_preparation_001/PS_OWNER_ACCEPTANCE_001.json`
+- SOURCE995_PORTABLE_C_WATCHDOG_OWNER_HOST34_AND_AARCH64_REL：PASS_HOST34_CASES111_ACTUAL_C_HCT7939_DIRECT_FENCE105_AARCH64_REL_ABI_TARGET_CALLBACKS_AND_DYNAMIC_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_watchdog_c_owner_preparation_001/C_OWNER_ACCEPTANCE_001.json`
+- SOURCE995_PS_BSP_COUNTER_GPIO_BINDINGS_SOURCE_AUDIT_HOST13_AND_AARCH64_REL：PASS_HOST13_MAPPING88_CONVERSION49_OWNER26_TARGET14_UNITS_19_SYMBOLS_ORIGINAL_HEADER_FAIL_RETAINED_REAL_EXCHANGE_SINK_EVENT_LOOP_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_watchdog_bsp_binding_preparation_001/BSP_BINDING_ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_FATFS_RAW_STORE_HOST18_CASES27_AND_AARCH64_REL：PASS_REAL_FATFS_RAM_VOLUME_HOST18_CASES27_SHORT2048_REJECTED_TARGET16_UNITS_MODEL_ACK_DISABLED_PHYSICAL_MEDIA_ABI_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_watchdog_fatfs_store_preparation_001/FATFS_STORE_ACCEPTANCE_001.json`
+- SOURCE995_SHARED_PS_C_ACTOR_LOCAL_ABSOLUTE_AND_NETWORK_HOST39_TARGET18：PASS_HOST39_POLICY131072_ACTOR15_CASES22_LOCAL_NO_HRE_HRT_TARGET18_REL_METHOD_FAILURES_RETAINED_RUNTIME_JOIN_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_control_actor_preparation_001/PS_ACTOR_ACCEPTANCE_001.json`
+- SOURCE995_SHARED_PS_RUNTIME_SAME_COUNTER_HWO_ACTOR_BSP_FATFS_HOST17_CASES39_TARGET20：PASS_HOST17_CASES39_SHARED_COUNTER_NATIVE_CHAIN_FAT12_FILES13_TARGET20_REL_VENDOR_ABI64_FREERTOS_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_runtime_join_preparation_001/RUNTIME_JOIN_ACCEPTANCE_001.json`
+- SOURCE995_FREERTOS_SINGLE_OWNER_TASK_ACTUAL_HEADERS_HOST20_CASES25_TARGET22_ZERO_REASON：PASS_SELECTED_HOST20_CASES25_TWO_BINARIES_NONZERO_BRANCH_IDENTICAL_TARGET22_REL_KERNEL_NOT_LINKED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_freertos_owner_task_preparation_001/OWNER_TASK_ACCEPTANCE_001.json`
+- SOURCE995_REAL_FREERTOS_KERNEL_REL26_FPU1_POINTER64_HOST_PRESTART_AND_QUEUE_VALUES：PASS_REAL_KERNEL_APIS7_REL26_SYMBOLS63_OWNER_PP_IDENTICAL_HOST_OLD32_TRUNCATION_NEW64_FIXED_PORT_UNBOUND；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_freertos_kernel_preparation_001/KERNEL_ACCEPTANCE_001.json`
+- SOURCE995_FULL005_CLOSED_PREFIX_GAP_RELOCK_CAUSALITY_AND_IRREVERSIBLE_ABORT_COUNTER：READ_ONLY_SAME_RUN_MECHANISM_SUPPORTED_FUNCTIONAL_PASS_CONTRADICTED_RUN_STILL_LIVE_EOF_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_prefix_causality_audit_001/PREFIX_CAUSALITY_AUDIT_001.json`
+- SOURCE995_FULL006_FRESH_PARENT005_SPEC_NEGATIVE_LIVE_ADMISSION_VERIFIED：PREPARATION_ONLY_LIVE_PARENT_REFUSED_NO_PLAN_NO_ROOT_NO_NEW_HDL_POSITIVE_ADMISSION_NOT_EXECUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_prefix_causality_audit_001/PREPARATION_ACCEPTANCE_006_001.json`
+- SOURCE995_REAL_ARM_CA53_PORT_CORE_REL31_P3_SOURCE_LINEAGE_AND_COMPILER_GIC_LAYOUT：PASS_PARTIAL_PORT_CORE_LINK_ONLY_P3_SOURCE_METADATA_TICK_IRQ_PANIC_BOOT_STACK_PHYSICAL_UNBOUND；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_arm_port_core_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_GIC_REL35_AND_SECOND_INSTANCE_CALLBACK_TICK_ROUTING_HOST_WITNESS：PASS_PARTIAL_GIC_LINK_AND_HOST_MODEL_WITNESS_SHARED_OWNER_INTEGRATION_NOT_FIXED_PHYSICAL_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_gic_shared_owner_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SHARED_GIC_OWNER_ADAPTER_C_HOST26_AND_REAL_KERNEL_SCHEDULER_STATE_REL36：PASS_SHARED_OWNER_C_HOST26_REL36_ONLY_APPLICATION_PLATFORM_CALLBACKS_PHYSICAL_UNBOUND；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_gic_owner_adapter_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_REAL_VENDOR_TICK_IRQ_TTC_REL42_HOST8_EXPLICIT_CANDIDATE_TIMER_PROFILE：PASS_REAL_TICK_IRQ_PARTIAL_LINK_HOST8_SOURCE_ONLY_STARTUP_GUARD_AND_PHYSICAL_OWNERSHIP_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_tick_port_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_OUTER_PORT_TICK_CFG_GUARD_C_HOST29_REAL_TARGET_REL43：PASS_GUARDED_PARTIAL_TARGET_HOST29_ONLY_REAL_LEASE_FATAL_NEW_APPLICATION_PHYSICAL_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_tick_startup_guard_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_NONRETURN_FATAL_FIRST_CLAIM_TYPED_FENCE_HOST18_GUARD7_A53_HALT_REL45：PASS_FATAL_C_AND_ARM_HALT_CODE_HOST18_TYPED_GUARD7_PARTIAL_REL45_PHYSICAL_BACKEND_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_nonreturn_fatal_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_EXCEPTION_REAL_SDK_DISPATCH_FIRST_CLAIM_CAPTURE_HOST20_A53_REL49：PASS_HOST20_REAL_VENDOR_C_A53_CAPTURE_CODE_REL49_PLATFORM_PENDING_ONE_COMPILE_FAILURE_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_exception_services_preparation_002/ACCEPTANCE_001.json`
+- SOURCE995_EL3_BOOT_CRT_EARLY_VECTORS_BINARY82_REL53_LAYOUT：PASS_BINARY82_REL53_LAYOUT_ONLY_PHYSICAL_BOOT_STACK_PENDING_ONE_CONFIG_FAILURE_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_boot_handoff_preparation_002/ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_LIBC_CRT_SCALAR_NEWLIB_HOST37818_SINGLE_LAYOUT_REL60：PASS_HOST37818_SCALAR_LIBC_CRT_REL60_SINGLE_LAYOUT_ONLY_ONE_COMPILE_FAIL_AND_LAYOUT_CORRECTION_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_libc_crt_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_MAIN_BOOTSTRAP_SIGNED_EXIT_HOST29_KERNEL_PRESTART_REL63：PASS_REAL_KERNEL_PRESTART_HOST29_MAIN_EXIT_REL63_ONLY_PLATFORM_PROFILE_UNBOUND_ONE_INCLUDE_FAILURE_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_application_boot_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_STRONG_RTOS_CANARY4_HOST19_ENTRY54_REL65：PASS_OLD_WIDTH_PROFILE_HOST19_ENTRY54_REL65_ONLY_NO_ARM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_kernel_fault_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_EXPLICIT_FATFS32_HOST39_RAW13_REL66：PASS_NEW_WIDTH_PROFILE_HOST39_RAW13_REL66_ONLY_TWO_COMPILER_FAILURES_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_fatfs_integer_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FATFS32_ACTUAL_KERNEL_PRESTART_HOST19_IMAGE_ABI_EXACT_REL66：PASS_NEW_WIDTH_KERNEL_PRESTART_HOST19_ONLY_TASK_BODY_CONTEXT_RESTORE_UNEXECUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_fatfs32_kernel_prestart_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FULL005_TRUE_CLOSED_EOF_LITERAL_POSTMORTEM_STREAM_FAILED：PASS_CLOSED_EVIDENCE_ONLY_ORIGINAL_AND_GEOMETRY_FAILED_ONE_ANALYZER_FAILURE_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_eof_postmortem_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FRESH007_PACKET_LOCK_HOLD_EOF_FIXED_FULL_SOURCE_PENDING：RUNNING_FOUR_PRELAUNCH_WAIT0_WIDTH_GATE_PASS_FUNCTIONAL_STREAM_NUMERIC_CRC_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_lock_hold_preparation_007/ACTUAL_KERNEL_007_001.json`
+- SOURCE995_MEDIA_DEADLINE_GUARD_HOST32_ACTUAL_SDK_WAITS3_REL67_PARTIAL：PASS_HOST32_THREE_SDK_WAITS_REL67_PARTIAL_ONLY_ONE_FIXTURE_FAILURE_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_media_deadline_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_RAW_STORE_MEDIA_IDENTITY_HOST80_REL67_PARTIAL：PASS_HOST80_REL67_PARTIAL_FOUR_FAILURES_PRESERVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_raw_store_media_integration_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FULL007_CLOSED_POSTPROCESS_PREPARATION_HOST86_METHOD_ONLY：PASS_HOST86_METHOD_ONLY_NO_FULL007_STREAM_NUMERIC_CRC_EXECUTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_full_frontend_postprocess_preparation_007/PREPARATION_ACCEPTANCE_007.json`
+- SOURCE995_BOOT_MEDIA_BIND_HOST94_REL68_PARTIAL_SEPARATE_KERNEL_AND_RUNTIME：PASS_HOST94_REL68_PARTIAL_ONLY_NOT_ARM_OR_BOOT_TO_RUNTIME_SCHEDULER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_boot_media_binding_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_COMPLETE_SDPS_DISKIO_WARM_HOST54_REL75_PARTIAL：PASS_WARM_SDK47_OWNER_FATFS_JOIN7_REL75_PARTIAL_NOT_COLD_ARM_OR_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_full_diskio_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_COLD_SDPS_FATFS_HOST34_OWNER_JOIN_COUNTER_BUDGET_ONLY：PASS_COLD_SDK26_OWNER7_BUDGET_STOP1_HOST_ONLY_REL75_UNCHANGED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_cold_card_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_REAL_MEMORY_CACHE_HOST34_REL78_COLD_OWNER_PARTIAL：PASS_MEMORY_CACHE_HOST25_COLD_OWNER7_REJECT2_REL78_PARTIAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_memory_cache_platform_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_RTC_HOST44_REL81_COLD_OWNER_EXPLICIT_EPOCH_PARTIAL：PASS_RTC_HOST35_COLD_OWNER7_REJECT2_REL81_PARTIAL_NOT_ARM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_rtc_provider_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_SD_SYNC_HOST52_REL82_COLD_OWNER_PARTIAL：PASS_SYNC_HOST41_OWNER11_REL82_PARTIAL_117WAIT_8FAIL_PRESERVED_NOT_ARM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_sd_sync_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_BOOT_MEMORY_RTC_HOST45_REL82_KERNEL_PRESTART_PARTIAL：PASS_BOOT_PLATFORM_HOST45_REL82_PRESTART_55WAIT_1COMPILE_FAIL_PRESERVED_NOT_ARM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_boot_platform_binding_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_UNIFIED_BOOT64_RUNTIME_HOST11_LAYOUT42Q_OWNER_COMPILE_ONLY：PASS_ABI64_RUNTIME11_TARGET_LAYOUT_MATCH_35WAIT_1FAIL_PRESERVED_NOT_SCHEDULER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_unified_host_abi_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SAME_BOOT_REAL_OWNER5_CONTEXT3_FILE_CONTROL_HOST_MODEL：PASS_SAME_BOOT_OWNER5_CONTEXT3_HOST_ONLY_32WAIT_5FAIL_PRESERVED_NOT_ARM_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_same_boot_owner_host_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SAME_BOOT_REAL_OWNER_FAULT12_FIRST_CAUSE_HOST_MODEL：PASS_HOST12_9STOPPED_3MEDIA_FATAL_22WAIT_2HARNESS_FAIL_PRESERVED_NOT_ARM_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_same_boot_owner_fault_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SAME_BOOT_WORKING_KERNEL_TICK_HOST3_21FILES：PASS_HOST3_21FILES_8WAIT0_MODEL_TICK_NOT_TARGET_IRQ_ARM_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_working_irq_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_REAL_BSP_IRQ_C_HOST5_UNATTEMPTED_ISR_FENCE_GAP：HOST5_BEHAVIOR_AUDITED_17WAIT_3FAIL_PRESERVED_ISR_FENCE_GATE_NOT_PASSED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_bsp_irq_path_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FULL007_CLOSED_ZERO_ABORT_GATE_CONTRADICTED_NONTERMINAL：OBSERVED_ZERO_ABORT_GATE_CONTRADICTED_ORIGINAL_RUN_LIVE_NOT_FINAL_RECEIPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_bsp_irq_path_preparation_001/RX_EARLY_GATE_CONTRADICTION_002.json`
+- SOURCE995_FATAL007_SINGLE_ISR_EMERGENCY_HOST13_AARCH64_REL82_PARTIAL：PASS_CANDIDATE_HOST13_TARGET_PARTIAL82_26WAIT_1LAYOUT_FAIL_PRESERVED_NOT_PHYSICAL_FENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_isr_fallback_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_ACTUAL_OWNER_AUTO_HB_HOST5_UNCHANGED_FATAL007_PARTIAL82：PASS_HOST5_TOTAL18_STAGE25WAIT_5FAIL_PRESERVED_PARTIAL82_UNCHANGED_NOT_PHYSICAL_FENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_active_fence_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_PREBOUND_EMERGENCY_PROVIDER002_HOST25_AARCH64_PARTIAL83：PASS_CANDIDATE_HOST25_PARTIAL83_71WAIT0_PHYSICAL_ROUTE_UNQUALIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_emergency_gpio_preparation_001/ACCEPTANCE_002.json`
+- SOURCE995_PS_PL_EMERGENCY_ROUTE_P3_DAC_EMIO_XSIM6：PASS_P3_SAVED_BOUNDARY_AND_XSIM6_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pl_emergency_route_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_CONTEXT_REAL_MAC_STOP_PFS_COMPAT：PASS_CONTEXT_EMERGENCY_REAL_MAC_AND_COMPAT6_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_context_emergency_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_CONTEXT_ACTIVE_FFT_STOP_NONZERO_PFS_PREFIX：PASS_CONTEXT_ACTIVE_FFT_EMERGENCY_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_context_fft_emergency_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_TX_DAC_DIGITAL_STOP_AND_READY_HOLE：PASS_TX_DAC_DIGITAL_EMERGENCY_BOUNDARY_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tx_dac_emergency_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_TX_OWNER_DAC_STOP_FINAL_WORD_PENDING：PASS_TX_OWNER_DAC_STOP_BEFORE_FINAL_WORD_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tx_owner_dac_stop_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_DATA_AIDED_CFR_RD_SYNTHETIC_FIXED_SYMBOL：PASS_DATA_AIDED_CFR_AND_FIXED_SYMBOL_RD_SYNTHETIC_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/data_aided_cfr_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SISO_SHARED_STOP_TX_RX_WITH_PUBLIC_BANKS：PASS_SISO_SHARED_STOP_TX_RX_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/siso_joint_stop_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SSB_FULL_LENGTH_MARKER_PREEMPTION：PASS_SSB_BACK_TO_BACK_PREEMPTION_WITNESS_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_ssb_back_to_back_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SSB_OVERLAP_CP400_FFT：PASS_SSB_OVERLAP_CP400_FFT_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_ssb_overlap_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SSB_PAIR_VENDOR_ROUTER_CP400：PASS_SSB_OVERLAP_VENDOR_ROUTER_CP400；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_ssb_router_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_SSB_ROUTE_CONTEXT_MAC_LAST_ABORT_CP400：PASS_SSB_ROUTE_CONTEXT_MAC_SAME_EDGE_ABORT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_ssb_context_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FFT_VENDOR_RETURN_CONTEXT_MAC：PASS_FFT_BOTH_WAYS_CONTEXT_MAC_SAME_EDGE_ABORT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_fft_return_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_RX_ROUTE_PFS_DRAIN_AND_EMERGENCY：PASS_RX_ROUTE_PFS_DRAIN_EMERGENCY_NATIVE_HFS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_route_pfs_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_PS_EMIO_STOP_BINDING：PASS_PS_EMIO_STOP_BINDING_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_bd_stop_binding_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_RX_TX_PFS_SHARED_STOP_001：TIMED_OUT_BEFORE_FAULT_WINDOW；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tx_pfs_shared_stop_001/RECEIPT.json`
+- SOURCE995_CONTINUOUS_SSB_VENDOR_ROUTER_FFT_CONTEXT_MAC：PASS_SSB_CONTINUOUS_ROUTER_FFT_CONTEXT_MAC_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_ssb_continuous_mac_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FULL007_EOF_SSB_CLOSED_REPLAY_AND_SHARED_STOP：FULL007_EOF_CAPTURE_AND_SHARED_STOP_REVIEWED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_ssb_observed_replay_preparation_001/CLOSED_ACCEPTANCE_001.json`
+- SOURCE995_FULL007_SSB_DELAY_AND_PHASE_ONLY_CRC_DIAGNOSTIC：FULL007_TIMING_PHASE_ONLY_CRC_COUNTERFACTUAL_AND_TAP_PROBE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full007_timing_diagnostic_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_FULL007_LATE_TAP_REPLAY_INPUT_BUILDER_ARCHIVED_CONTROL：PASS_FULL007_ARCHIVED_CONTROL_SOURCE_PREPARATION_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full007_late_tap_replay_preparation_001/REFERENCE_QA_001.json`
+- SOURCE995_FULL007_LATE_TAP_REPLAY_AND_PAYLOAD_ARCHIVED_CONTROLS：PASS_FULL007_LATE_TAP_PIPELINE_ARCHIVED_CONTROLS_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full007_late_tap_replay_preparation_001/CONTROL_ACCEPTANCE_001.json`
+- SOURCE995_PFS1_EMIO_RESOURCE_STATIC_PROPOSAL：PASS_REFERENCE_PFS1_EMIO_RESOURCE_CANDIDATE_STATIC_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_bd_stop_resource_preparation_001/QA.json`
+- SOURCE995_PS_EMIO_MONITOR_STARTUP_FEEDBACK_HOST14_A53：PASS_PS_EMIO_STARTUP_HOST_14_AND_A53_OBJECT_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_emio_startup_handshake_host_001/RECEIPT.json`
+- SOURCE995_FULL007_LATE_TAP_UNCOMPENSATED_SAME_GRID_CRC_JPEG：FULL007_LATE_TAP_OFFLINE_SAME_GRID_CRC_AND_JPEG_ACCEPTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full007_late_tap_replay_preparation_001/ACTUAL_ACCEPTANCE_001.json`
+- SOURCE995_PS_EMIO_STARTUP_FEEDBACK_AXIL_MODEL：PASS_PS_EMIO_STARTUP_FEEDBACK_AXI_MODEL_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_emio_startup_feedback_xsim_001/RECEIPT.json`
+- SOURCE995_PS_EMIO_XGPIOPS_HOST5_A53：PASS_PS_EMIO_XGPIOPS_HOST5_A53_ADAPTER_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_emio_startup_xgpiops_001/RECEIPT.json`
+- SOURCE995_FULL007_R0_DIRECT_ADC_TO_MAC_XSIM_STARTED：RUNNING_FULL007_R0_DIRECT_ADC_TO_MAC_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/full007_r0_continuous_preparation_001/EXECUTION_STARTED_004.json`
+- SOURCE995_PS_PFS1_MOUNT_AXI_LITE_AND_REFERENCE_GRAPH_HOST8：PASS_PS_PFS1_MOUNT_WRAPPER_AND_REFERENCE_GRAPH_HOST_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs1_bd_mount_preparation_001/ACCEPTANCE_001.json`
+- SOURCE995_PS_PFS1_OWNER_IRQ_BASE_HOST7_A53：PASS_PFS1_BASE_IRQ_OWNER_REAL_HFS_HOST7_A53_OBJECT_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs1_owner_binding_preparation_001/ACCEPTANCE_001.json`
+- 原 R0 單次 _004 封存前綴：CLOSED_R0_004_OBSERVED_DEADLINE_PREFIX_ONLY；`results/full007_r0_continuous_preparation_001/DRAIN_DEADLINE_004.json`
+- 原 R0 單次 _004 期限失敗：FAILED；`results/full007_r0_continuous_004/RECEIPT.json`
+- PFS1 AXI 啟動／停鐘／錯誤回覆 XSim 3 案：PASS_PFS1_MOUNT_STARTUP_IRQ_CSR_AXI_XSIM_ONLY；`results/ps_pfs1_mount_axi_xsim_001/RECEIPT.json`
+- Vivado 來源 BD 25 路基準：PASS_PFS1_REFERENCE_BD_VIVADO_BASELINE_ONLY；`results/ps_pfs1_bd_baseline_002/RECEIPT.json`
+- Vivado 來源 BD PFS1 結構掛接：PASS_PFS1_VIVADO_BD_STRUCTURE_EXTERNAL_OWNER_ONLY；`results/ps_pfs1_bd_mount_model_005/RECEIPT.json`
+- 原來源 BD LDPC 主機強制檢查：VIVADO_LDPC_SOURCE_CONTEXT_VALIDATED_WITH_EXPLICIT_HOST_LICENSE；`results/ps_pfs1_bd_baseline_006/RECEIPT.json`
+- Vivado HWH／A53 BSP 中斷及 raw reset BD：PASS_PFS1_BSP_INTERRUPT_ID_AND_RAW_RESET_BD_ONLY；`results/ps_pfs1_bd_raw_reset_002/RECEIPT.json`
+- A53 BSP PFS1 GIC route 部分連結：PASS_PFS1_GENERATED_BSP_GIC_ROUTE_A53_PARTIAL_OBJECT；`results/ps_pfs1_irq_route_001/RECEIPT.json`
+- A53 ISR 生成 BSP 依賴與 PHY reset 極性：PFS1_ISR_WITH_GENERATED_BSP_AND_RESET_POLARITY_AUDITED；`results/ps_pfs1_irq_route_001/DEPENDENCY_AUDIT.json`
+- R0 第五輪終態：FAILED；`results/full007_r0_continuous_005/RECEIPT.json`
+- R0 第五輪 stale work library 診斷：R0_005_ELABORATED_PREVIOUS_WORK_LIBRARY；`results/full007_r0_continuous_preparation_001/STALE_WORK_BINDING_005.json`
+- R0 第六輪唯一頂層／1ps 執行身分：PASS_R0_006_EXECUTABLE_BINDING_1PS_ONLY；`results/full007_r0_binding_smoke_006/RECEIPT.json`
+- PFS1 SPI136 至既有 FreeRTOS owner Host 5 案：PASS_PFS1_GIC_TO_SAME_BOOT_FREERTOS_OWNER_HOST5；`results/ps_pfs1_task_irq_host_003/RECEIPT.json`
+- PFS1 A53 vendor kernel／IRQ assembly relocatable link：PASS_PFS1_A53_VENDOR_KERNEL_IRQ_OWNER_RELOCATABLE_LINK；`results/ps_pfs1_task_irq_target_001/RECEIPT.json`
+- PFS1三路MAC／FFT／TX DAC 聯合 XSim 與輸出 review：PASS_PFS1_THREE_STREAM_FFT_TX_OWNER_MODEL_ONLY；`results/ps_pfs1_joint_three_owner_xsim_001/RECEIPT.json`
+- PFS1 IRQ owner 與保留 vectors／exception／tick guard 的 A53 啟動候選重連結：PASS_PFS1_GUARDED_A53_BOOT_VECTORS_RELINK_ONLY；`results/ps_pfs1_task_irq_boot_relink_001/RECEIPT.json`
+- PFS1 正常 BOOT／FreeRTOS owner 安裝 SPI136 Host8：PASS_PFS1_REAL_BOOT_OWNER_INSTALL_HOST8；`results/ps_pfs1_boot_irq_host_003/RECEIPT.json`
+- PFS1 BOOT／tick guard／既有 owner 安裝路徑 A53 連結：PASS_PFS1_BOOT_CALLS_SAME_A53_OWNER_INSTALL_REL_ONLY；`results/ps_pfs1_boot_irq_target_002/RECEIPT.json`
+- PFS1停止後唯讀快照 Host9與A53物件：PASS_PFS1_POST_STOP_SNAPSHOT_HOST9_A53_OBJECT_ONLY；`results/ps_pfs1_snapshot_model_003/RECEIPT.json`
+- PFS1原CSR AXI端點時序 XSim 85R/4W：PASS_PFS1_ORIGINAL_CSR_LOCAL_AXI_LATENCY；`results/ps_pfs1_csr_latency_002/RECEIPT.json`
+- PFS1 XSA PS HPM1/AXI interconnect/CSR接點：PASS_PFS1_XSA_AXI_PATH_IDENTITY_ONLY；`results/ps_pfs1_axi_path_audit_001/RECEIPT.json`
+- PFS1 同 BOOT owner 停止後快照 Host10 與兩份封存 bank：PASS_PFS1_SAME_OWNER_FENCED_SNAPSHOT_HOST10；`results/ps_pfs1_snapshot_owner_host_001/RECEIPT.json`
+- PFS1 同 BOOT owner 停止後快照 A53 部分連結：PASS_PFS1_SAME_OWNER_FENCED_SNAPSHOT_A53_REL_ONLY；`results/ps_pfs1_snapshot_owner_target_003/RECEIPT.json`
+- R0 第六輪原始 ADC／FFT／MAC 排空與 STOP：PASS_FULL007_R0_CONTINUOUS_ADC_FFT_MAC_MODEL_ONLY；`results/full007_r0_continuous_006/RECEIPT.json`
+- R0 第六輪同批 MATLAB 2 TB/6 CB CRC 與兩份 JPEG：PASS_FULL007_R0_CONTINUOUS_ADC_MAC_CRC_AND_JPEG_MODEL_ONLY；`results/full007_r0_continuous_006_decode_001/RECEIPT.json`
+- FPD ATB P2F→PFS1 BD/XSA 與時鐘稽核：PASS_FPD_ATB_P2F_FENCE_BD_XSA_AND_SCOPED_RTL_ONLY；`results/ps_fpd_atb_fence_bd_001/RECEIPT.json`
+- FPD ATB 與原 local PFS1 停鐘 fence XSim：PASS_FPD_ATB_PFS_RTL_FENCE_WITH_STOPPED_CLOCKS；`results/ps_fpd_atb_fence_xsim_001/RECEIPT.json`
+- R0 ADC 模型重放 Dashboard 兩張 JPEG／四次 Chrome onload：PASS_R0_OFFLINE_DASHBOARD_TWO_FRAMES_FOUR_ONLOADS；`results/full007_r0_dashboard_001/browser_002/RECEIPT.json`
+- FPD ATB BOOT v6／HPM1 快照守門 Host4 與 A53 部分連結：PASS_FPD_ATB_BOOT_AND_HPM1_SNAPSHOT_GUARD_HOST_A53_REL_ONLY；`results/ps_fpd_atb_boot_001/run_006/RECEIPT.json`
+- EMIO64 PS 本地隔離 BOOT v7／SDK 例外 Host6 和 A53 REL：PASS_PS_ONLY_EMIO_FENCE_IN_BOOT_AND_HOST_EXCEPTION_PATHS_A53_REL；`results/ps_emergency_gpio_boot_001/run_004/RECEIPT.json`
+- EMIO64 獨立 provider 五停鐘／DAC 復鐘 XSim：PASS_EMIO64_PROVIDER_FENCE_FIVE_CLOCKS_STOPPED_XSIM；`results/ps_emergency_gpio_boot_001/xsim_004/RECEIPT.json`
+- EMIO GPIO、FPD SLCR、HPM1 的 EL3 Device 映射稽核：CANDIDATE_EL3_DEVICE_MAP_and_GPIO_ROUTE_VERIFIED_OFFLINE；`results/ps_emergency_gpio_boot_001/DEVICE_MAPPING_AUDIT.json`
+- v8 PFS1 HPM1 同 owner Host6、A53 REL：PASS_V8_PFS1_HPM1_TRANSPORT_A53_REL_AND_HOST6；`results/ps_hpm1_transport_001/run_002/RECEIPT.json`
+- v8 HPM1 邊界及逾時關閉 Host9：PASS_HPM1_TRANSPORT_BOUNDARIES_HOST9；`results/ps_hpm1_transport_001/boundary_001/RECEIPT.json`
+- QEMU Cortex-A53 EL3 v8 HPM1 原始物件讀寫及 translation fault：PASS_QEMU_A53_EL3_HPM1_NATIVE_INSTRUCTIONS_AND_SYNC_ABORT；`results/ps_hpm1_transport_001/a53_001/RECEIPT.json`
+- 原生 PS DMA HRT/LWE 同三路 MAC PFS1 XSim 雙案：PASS_NATIVE_PS_REPLY_DMA_PFS1_MAC_XSIM；`results/ps_reply_native_pfs_probe_005/RECEIPT.json`
+- HRT 封存 DMA 12 words 與新 XSim 四個 wire checksums：PASS_NATIVE_HRT_DMA_ARCHIVE_AND_XSIM_4_WIRE_CHECKSUMS；`results/ps_reply_pfs_integration_001/NATIVE_SOURCE_AND_CHECKSUMS.json`
+- 原生 PS DMA 與 FFT／DAC 首輪重疊斷言：FAILED_FFT_SELECTED_OUTPUT_DID_NOT_ADVANCE；`results/ps_reply_joint_active_xsim_001/RECEIPT.json`
+- 候選 XSA HPM1 區間與 PFS1 bridge cause 來源盤點：PASS_PFS1_AXM_HWE_BRIDGE_SOURCE_AND_XSA_ADDRESS_AUDIT；`results/ps_reply_joint_active_001/AXI_BRIDGE_XSA_AUDIT.json`
+- 第二輪 XSim 兩案 HRT 與 legacy 分別與 FFT、I/Q、DAC 重疊並退休：PASS_XSIM_OVERLAP_AND_RETIREMENT_INTERMEDIATE；`results/ps_reply_joint_active_xsim_002/simulate/stdout`
+- HPM1 三頁候選計畫與基準 XSA 位址 guard：PASS_HPM1_CANDIDATE_PLAN_INPUTS_AND_BASELINE_RANGE_GUARD；`results/ps_reply_joint_active_001/hpm1_bd/BASELINE_CONTRACT.json`
+- 完整聯合 XSim 封存 trace 複核，含正常排空與停鐘急停：PASS_NATIVE_DMA_ACTIVE_FFT_DAC_PFS1_CLOSED_TRACE_REVIEW；`results/ps_reply_joint_active_review_recovery_001/RECEIPT.json`
+- HPM1 AXM/HWE/LWE 三頁與 PFS1 停鐘逾時 XSim：PASS_HPM1_THREE_CSR_PAGES_AND_PFS_BRIDGE_TIMEOUT_XSIM；`results/ps_hpm1_three_page_xsim_001/RECEIPT.json`
+- Legacy ARP/RF/PS MAC 仲裁與 LWE 票號 XSim：PASS_NATIVE_REPLIES_WITH_ARP_RF_LEGACY_ORIGIN_XSIM；`results/ps_reply_legacy_origin_xsim_002/RECEIPT.json`
+- HPM1 新控制頁與 PFS1 接線的隔離 XSA 封存複核：PASS_HPM1_CONTROL_CSR_PAGES_AND_PFS_CAUSE_CLOSED_XSA_REVIEW；`results/ps_hpm1_control_bd_review_001/RECEIPT.json`
+- HPM1 連到 FCG1/RXS1/ISQ 與真正 MAC HWE/LWE 的 XSim：PASS_HPM1_AXM_FCG_RXS_ISQ_NATIVE_MAC_XSIM；`results/ps_hpm1_datapath_xsim_003/RECEIPT.json`
+- 同 MAC 的原 ARP 與 stream manager RF 回傳、HPM1 與 PS ticket：PASS_HPM1_NATIVE_ARP_SM_RETURN_AND_PS_OWNER_XSIM；`results/ps_hpm1_native_legacy_xsim_001/RECEIPT.json`
+- HPM1 驅動完整 RXR1 一格及 MAC STOP 排空的封存 trace：PASS_HPM1_GRID_ON_CLOSED_TRACE；`results/ps_hpm1_grid_stop_review_001/RECEIPT.json`
+- 候選 XSA 的 A53 共用 HPM1 控制、Host 原 C actor 與 A53 部分連結：PASS_XSA_HPM1_CONTROL_PORTS_SHARED_V8_OWNER_HOST_AND_A53_OBJECTS；`results/ps_hpm1_a53_controls_001/RECEIPT.json`
+- 原 PHY MAC raw AXI、status PFS1 接入隔離 BD：PASS_RAW_MAC_1_1_PHYSICAL_PHY_PFS_AND_DATA_BOUNDARY_BD_XSA；`results/ps_mac_raw_bd_002/RECEIPT.json`
+- 原 PHY MAC raw AXI 隔離 BD 與雙時鐘域 reset：PASS_RAW_MAC_1_1_PHYSICAL_PHY_PFS_AND_DATA_BOUNDARY_BD_XSA；`results/ps_mac_raw_bd_003/RECEIPT.json`
+- 原 MAC 首次停鐘仿真多出 RX good 脈衝：FAILED；`results/ps_mac_raw_modes_xsim_001/RECEIPT.json`
+- 原 MAC raw／舊 UDP 雙模式 XSim 與四拍 reset：PASS_ORIGINAL_UDP_AND_RAW_MAC_DUAL_MODE_PFS_XSIM；`results/ps_mac_raw_modes_xsim_002/RECEIPT.json`
+- PBM1 BD 初輪 clock IP XML 拒絕：FAILED；`results/ps_dma_pbm1_bd_001/RECEIPT.json`
+- PBM1 BD Tcl lmap 不相容：FAILED；`results/ps_dma_pbm1_bd_002/RECEIPT.json`
+- PBM1 BD Vivado 介面斷接參數不相容：FAILED；`results/ps_dma_pbm1_bd_003/RECEIPT.json`
+- PBM1 BD 原 UDP AXIS clock association 失敗：FAILED；`results/ps_dma_pbm1_bd_004/RECEIPT.json`
+- PBM1 BD 已匯出，舊 wrapper 審查誤判：FAILED；`results/ps_dma_pbm1_bd_005/RECEIPT.json`
+- 閉合輸出的 PBM1 BD/XSA 複核：PASS_PBM1_HPM1_AXI_AND_REFERENCE_ETH_DMA_BD_XSA；`results/ps_dma_pbm1_bd_review_001/QA.json`
+- 生成 PBM1 wrapper 的 S2MM/MM2S 逐 byte、回壓與 reset：PASS_PBM1_GENERATED_DMA_MOUNT_RX_AND_REPLY；`results/ps_dma_pbm1_mount_xsim_001/RECEIPT.json`
+- PBM1 HPM1、雙向 ETH DMA 與三域 reset 生成 XSA：PASS_PBM1_HPM1_AXI_AND_REFERENCE_ETH_DMA_BD_XSA；`results/ps_dma_pbm1_bd_006/RECEIPT.json`
+- 共用 Ethernet router BD 初輪自動刪除 clock association：FAILED；`results/ps_ethernet_router_bd_001/RECEIPT.json`
+- 共用 Ethernet router BD 第二版 XSA 結構核對：PASS_SPLIT_UDP_SHARED_ROUTER_TERM_OWNER_BD_XSA；`results/ps_ethernet_router_bd_002/RECEIPT.json`
+- UDP split 生成 HDL 的 RX READY 宣告順序：FAILED；`results/ps_ethernet_router_xsim_001/RECEIPT.json`
+- UDP split 1.2、共用 router、PBM1、PFS TERM 的生成 BD：PASS_SPLIT_UDP_SHARED_ROUTER_TERM_OWNER_BD_XSA；`results/ps_ethernet_router_bd_003/RECEIPT.json`
+- UDP 回傳 fixture 將待回覆 ARP request 計為完成：FAILED；`results/ps_ethernet_router_xsim_002/RECEIPT.json`
+- 生成 UDP/router/PBM1 同次 7 FCS、S2MM、RF 與 TERM ticket：PASS_SPLIT_UDP_GENERATED_MAC_ROUTER_PBM1_TERM_XSIM；`results/ps_ethernet_router_xsim_003/RECEIPT.json`
+- UDP 1.2 回歸舊模式 0 與 raw 模式 1：PASS_ORIGINAL_UDP_AND_RAW_MAC_DUAL_MODE_PFS_XSIM；`results/ps_mac_raw_modes_xsim_003/RECEIPT.json`
+- NET1 由 Vivado 不支援的 segment 指令停止：FAILED；`results/ps_network_control_bd_001/RECEIPT.json`
+- NET1 初次結構生成的 XSA 檢查：PASS_NET1_HRC_HWE_LWE_LIFETIME_BOUND_BD_XSA；`results/ps_network_control_bd_002/RECEIPT.json`
+- 4-byte legacy egress 誤沿用 full-KEEP：FAILED；`results/ps_network_control_xsim_001/RECEIPT.json`
+- NET1 HRC/HRE HPM1 HWE/LWE 量身端點接線與 XSA：PASS_NET1_HRC_HWE_LWE_LIFETIME_BOUND_BD_XSA；`results/ps_network_control_bd_003/RECEIPT.json`
+- 生成 HRC/NET1/HWE/LWE 逐 byte 與 TERM／退休：PASS_NET1_GENERATED_HRC_HWE_LWE_TERM_XSIM；`results/ps_network_control_xsim_002/RECEIPT.json`
+- 生成 control OOC 成功，舊 reviewer 漏辨 LUT 標籤：FAILED；`results/ps_network_control_ooc_001/RECEIPT.json`
+- 生成 NET1 控制 wrapper OOC 零黑盒的封存報表複核：PASS_NET1_GENERATED_NETWORK_CONTROL_OOC_NO_BLACKBOX；`results/ps_network_control_ooc_review_001/QA.json`
+- 以實際 XSA 導出的 NET1 v8 Host bind 和 A53 部分連結：PASS_NET1_GUARDED_HOST_BIND_AND_A53_OBJECT；`results/ps_network_control_a53_001/RECEIPT.json`
+- 初版 FFT 設定 BD 跨階層顯式 net 遭拒：FAILED；`results/ps_fft_control_bd_001/RECEIPT.json`
+- 第二版 AXM／FCG1 接原 OFDM；保留 clock/reset 警告：PASS_HPM1_AXM_FCG1_ACTUAL_OFDM_AXI_AND_FENCE_XSA；`results/ps_fft_control_bd_002/RECEIPT.json`
+- 初版生成 FFT 設定 XSim 編譯清單缺 reset 模組：FAILED；`results/ps_fft_control_xsim_001/RECEIPT.json`
+- 第三版 AXM／FCG1 XSA 29 區間與四條原 FFT 線；六筆新警告消除：PASS_HPM1_AXM_FCG1_ACTUAL_OFDM_AXI_AND_FENCE_XSA；`results/ps_fft_control_bd_003/RECEIPT.json`
+- 生成 HPM1／AXM／FCG1、兩顆 converter 與原 VHDL；9 AXT1、2 寫／83 讀：PASS_GENERATED_HPM1_FCG1_ACTUAL_VHDL_REGISTER_AND_FENCE；`results/ps_fft_control_xsim_002/RECEIPT.json`
+- RXS1 BD 初版 Vivado refresh module reference 停止：FAILED；`results/ps_rxr_platform_bd_001/RECEIPT.json`
+- RXS1 BD 第二次以 IP 名稱 refresh 停止：FAILED；`results/ps_rxr_platform_bd_002/RECEIPT.json`
+- 第三版生成 RXS1／RXR1 與同一 NET1／MAC：PASS_GENERATED_RXS1_NET1_SHARED_MAC_XSA；`results/ps_rxr_platform_bd_003/RECEIPT.json`
+- 第四版加入 RXR1 RF reset 本地釋放與 NET1 故障守門：PASS_GENERATED_RXS1_NET1_SHARED_MAC_XSA；`results/ps_rxr_platform_bd_004/RECEIPT.json`
+- RXS1 XSim 初版正式編譯測試台宣告順序：FAILED；`results/ps_rxr_platform_xsim_003/RECEIPT.json`
+- RXS1 XSim 第二次正式編譯測試台 cycle 宣告順序：FAILED；`results/ps_rxr_platform_xsim_004/RECEIPT.json`
+- 生成 HPM1／RXS1／NET1／MAC 134 AXM、17 FCS、最後 TERM 後 STOP：PASS_GENERATED_HPM1_RXS1_NET1_ORIGINAL_MAC_STOP_AFTER_TERM；`results/ps_rxr_platform_xsim_005/RECEIPT.json`
+- 原 OFDM 1.1 已匯出；初版審查讀錯 BD 連接埠欄位：FAILED；`results/ps_fft_event_bd_001/RECEIPT.json`
+- 同一 XSA 唯讀複核 61 條 AXIS 與 8 個內接 ADC 事件：PASS_GENERATED_OFDM_WINDOW_AND_PAIRED_AXIS_TO_RXR1_XSA；`results/ps_fft_event_bd_review_001/RECEIPT.json`
+- 原 12×10 router 仿真初版兩個埠與生成子模組清單缺漏：FAILED；`results/ps_fft_event_xsim_001/RECEIPT.json`
+- 原 router 仿真第二版缺 AXIS 生成標頭：FAILED；`results/ps_fft_event_xsim_002/RECEIPT.json`
+- 原 FFT 及 wire runtime 完成；CP176 與 LOW CP400 參考不符，舊審查輪詢門檻錯誤：FAILED；`results/ps_fft_event_xsim_003/RECEIPT.json`
+- CP400 原 PS 時脈初版 Tcl 讀到上層 clock net：FAILED；`results/ps_fft_cp400_bd_001/RECEIPT.json`
+- 原 OFDM PS 設定時脈與固定 CP400 XSA 接線：PASS_GENERATED_CP400_NATIVE_PS_CLOCK_AND_OBSERVED_FFT_XSA；`results/ps_fft_cp400_bd_002/RECEIPT.json`
+- 生成原 router／CP400 FFT／RXR1／原 MAC 140 AXM、12180 對、最後 TERM 後 STOP：PASS_GENERATED_ORIGINAL_ROUTER_FCG1_FFT_WINDOW_RXR1_MAC；`results/ps_fft_event_xsim_004/RECEIPT.json`
+- 第一版 ADC XSA 生成 HDL 的 SSB I lane TVALID/TLAST 被接成 0：SUPERSEDED_INCOMPLETE_REVIEW；`results/ps_adc_ssb_bd_001/RECEIPT.json`
+- 第二版 ADC XSA 舊使能直驅 router TVALID 蓋過橋接：FAILED；`results/ps_adc_ssb_bd_review_001/RECEIPT.json`
+- AGC／packet_sync 與雙路橋接生成 XSA 核對 29 位址與 40 連線：PASS_GENERATED_ADC_SSB_LOCK_HOLD_AND_FFT_PAIR_BRIDGE_XSA；`results/ps_adc_ssb_bd_003/RECEIPT.json`
+- 生成 SSB 橋接單元 30,946→30,948 對與使能、skew fence：PASS_GENERATED_SSB_BRIDGE_TWO_SLOTS_AND_ENABLE_SKEW_FENCES；`results/ps_ssb_pair_unit_003/RECEIPT.json`
+- 完整 ADC XSim 在本機重現展開 SIGSEGV：FAILED；`results/ps_adc_ssb_xsim_006/RECEIPT.json`
+- 精簡 libraries 成功建立完整前端到 MAC snapshot：PASS_ELABORATION_ONLY；`results/ps_adc_ssb_mount_preparation_001/elab_diag_full_minimal_001/TOOL.log`
+- 完整 ADC 重放 `_007` 建立 snapshot 後發現 AGC 綁到封存舊模組，停止：STOPPED_BY_REQUEST_WRONG_AGC_BINDING；`results/ps_adc_ssb_xsim_007/RECEIPT.json`
+- `_008` 生成修正版 AGC 綁定核對：PASS_AGC_BINDING_ONLY；`results/ps_adc_ssb_xsim_008/AGC_BINDING.json`
+- ADC _008 的 RXR1 START 銀行有 ACK、RUNNING=0：FAILED；`results/ps_adc_ssb_xsim_008/RECEIPT.json`
+- ADC _009 鎖存 SSB TVALID／TLAST 未知值的 RF 證據：OBSERVED_PACKET_SYNC_QUALIFIER_UNKNOWN_LATCHED_IN_RXR；`results/ps_packet_sync_reset_preparation_001/FIRST_UNKNOWN.json`
+- packet_sync 成對 qualifiers 冷／再 reset 與有效首末字：PASS_PACKET_SYNC_OUTPUT_QUALIFIER_RESET；`results/ps_packet_sync_reset_unit_001/RECEIPT.json`
+- PFS drain XSA restricted：LDPCdecoder IP locked：FAILED；`results/ps_rx_route_drain_bd_002/RECEIPT.json`
+- PFS drain XSA 本機匯出成功，初版 metadata reviewer 未通過：FAILED；`results/ps_rx_route_drain_bd_003/RECEIPT.json`
+- 同一 XSA 逐線核對 RXR→UDP cause merge→PFS1：PASS_GENERATED_RF_ROUTE_DRAIN_TO_PFS1_XSA；`results/ps_rx_route_drain_bd_review_001/RECEIPT.json`
+- 生成 RXR／原 MAC 的最後 TERM 後凍結 PFS1：11/11→12/12、15 FCS、97,440 B：PASS_GENERATED_RXR_ROUTE_FAULT_DRAIN_ACTUAL_MAC_TERM_AND_PFS；`results/ps_rx_route_drain_xsim_002/RECEIPT.json`
+- 原 START RF 證據 _009 回覆 0x283，已取得見證後合作式停止：OBSERVED_RXS_START_BLOCKED_BY_RETAINED_UNKNOWN；`results/ps_packet_sync_reset_preparation_001/START_REQUEST_WITNESS.json`
+- SSB 1.2 已匯出；初次 review 的 net 順序比較失敗：FAILED；`results/ps_packet_sync_reset_bd_001/RECEIPT.json`
+- 活躍 SSB 1.2／reset 修正與 PFS 排空 XSA 複核：PASS_GENERATED_PACKET_SYNC_RESET_AND_PFS_DRAIN_XSA；`results/ps_packet_sync_reset_bd_review_002/RECEIPT.json`
+- 完整 ADC 正常第一拍及真正 RXS START RF 域回覆 0x285 聯合見證：PASS_GENERATED_ADC_RESET_QUALIFIERS_AND_RXS_START_WITNESS；`results/ps_packet_sync_reset_preparation_001/RESET_AND_START_WITNESS.json`
+- 封存連續 TX 真實第二格 commit 與舊單格 ISQ1 契約的差異：VERIFIED_DUAL_GRID_TX_TRACE_REQUIRES_CONTINUOUS_OWNER_CONTRACT；`results/ps_tx_platform_mount_preparation_001/OWNERSHIP_COMPATIBILITY.json`
+- 隔離 AXM 五窗 10 筆、原三窗 6 筆及越界拒絕：PASS_AXM_TX_TWO_WINDOWS_AND_LEGACY_BOUNDARY；`results/ps_tx_axm_windows_001/RECEIPT.json`
+- 實際 TGP1／TCC1 AXM 首次編譯見證宣告順序錯誤：FAILED；`results/ps_tx_axm_dsp_001/RECEIPT.json`
+- AXM 載入真 TGP1／TCC1；198 setup、24360 grid words 與 END 由真 bank 核對：PASS_AXM_ACTUAL_TGP1_TCC1_TWO_GRID_ADMISSION_AND_END；`results/ps_tx_platform_mount_preparation_001/ACTIVE_TCC1_END_002.json`
+- AXM v1.0／v1.1 四組配對、實際 RTL callback 和 A53 部分連結：PASS_VERSION_BOUND_AXM_NATIVE_FIVE_WINDOWS_AND_A53_PARTIAL_LINK；`results/ps_tx_axm_v11_001/RECEIPT.json`
+- RX ADC 及 TX DSP 封存數值前綴：PASS_ACTIVE_ADC_AND_TX_DSP_NUMERIC_PREFIXES；`results/ps_tx_platform_mount_preparation_001/ACTIVE_PREFIX_WITNESSES_001.json`
+- TGP1／TCC1、原生 PS AXI 及完整雙格 TX DSP：PASS_AXM_TGP1_TCC1_NATIVE_PS_TWO_COMPLETE_DSP_GRIDS；`results/ps_tx_axm_dsp_002/RECEIPT.json`
+- AXM v1.1 生成 XSA 首次複核原始收據：FAILED；`results/ps_tx_axm_v11_bd_001/RECEIPT.json`
+- AXM v1.1 同一 XSA 兩個本地窗口與原 29 PS 位址複核：PASS_GENERATED_AXM_V11_FIVE_WINDOWS_XSA；`results/ps_tx_axm_v11_bd_review_001/RECEIPT.json`
+- 生成 TX 路徑、DAC／PS clock、舊原生 AXI 接點盤點：VERIFIED_GENERATED_TX_ROUTE_CLOCKS_AND_AXI_OWNERSHIP；`results/ps_tx_platform_mount_preparation_001/TX_PLATFORM_BINDINGS_001.json`
+- TX owner 與原 DSP 參考模組的獨立展開：PASS_TX_OWNER_MODULE_REFERENCE_ELABORATION；`results/ps_tx_owner_mount_elab_001/RECEIPT.json`
+- ADC _010 第一格 RXR1 97,440 B 及 15 MAC FCS：PASS_ACTIVE_ADC_COMPLETE_RXR_GRID_MAC_BYTES；`results/ps_packet_sync_reset_preparation_001/ACTIVE_RX_WIRE_GRIDS_010_001.json`
+- 完整 ADC _010 原 2.7 ms watchdog 終止：FAILED；`results/ps_adc_ssb_xsim_010/RECEIPT.json`
+- 封存 _010 同輪 ADC 與 MAC 雙格及 STOP 排空的已關閉輸出：VERIFIED_ADC_TWO_MAC_GRIDS_AND_PARTIAL_POST_TERM_STOP；`results/ps_adc_ssb_xsim_watchdog_review_001/RECEIPT.json`
+- 完整 ADC _011 沙箱 XSim 啟動終止：FAILED；`results/ps_adc_ssb_xsim_011/RECEIPT.json`
+- TX guard _001 UPS port 測試台綁定原始終止：FAILED；`results/ps_tx_cfg_guard_xsim_001/RECEIPT.json`
+- 真 OFDM／連續 UPS 的 TX 原生 PS 設定保護：PASS_NATIVE_TX_CFG_GUARD_REAL_OFDM_UPS_AXI；`results/ps_tx_cfg_guard_xsim_002/RECEIPT.json`
+- 生成 stream manager 片段器的雙格 TLAST 與背壓對照：OBSERVED_GENERATED_TX_FRAGMENTER_GRID_BOUNDARIES；`results/ps_tx_stream_grid_xsim_001/RECEIPT.json`
+- 兩個舊 PS 位址改經保護的 AXM v1.1 生成 XSA：PASS_GENERATED_TX_NATIVE_CFG_GUARDS_XSA；`results/ps_tx_cfg_guard_bd_001/RECEIPT.json`
+- 完整 ADC _012 主機重驗：RUNNING_XSIM_START_OBSERVED；`results/ps_packet_sync_reset_preparation_001/ps_adc_ssb_xsim_012/PLAN.json`
+- 完整 ADC _012 第一格再次逐位元組、15 個 FCS：PASS_ACTIVE_ADC_COMPLETE_RXR_GRID_MAC_BYTES；`results/ps_packet_sync_reset_preparation_001/ACTIVE_RX_WIRE_GRIDS_012_001.json`
+- 連續 UPS／OFDM 1.1 並核對 79 VHDL 和 6 個 IP 資料：PINNED_CONTINUOUS_TX_DSP_PACKAGES；`results/ps_tx_owner_bd_preparation_001/dsp_005/INPUT.json`
+- 隔離 TX owner XSA 首次複核的 PFS metadata 終止：FAILED；`results/ps_tx_owner_bd_005/RECEIPT.json`
+- 同份隔離 XSA 的連續 TX owner、兩個 clocks 與 DSP 複核：PASS_GENERATED_CONTINUOUS_TX_OWNER_AND_DSP_XSA；`results/ps_tx_owner_bd_review_001/RECEIPT.json`
+- 生成的 AXM、TX 兩組原生設定與 RFDC data/clock/reset 線路：VERIFIED_ACTIVE_CONTINUOUS_TX_TOP_AND_NATIVE_AXIL_WIRES；`results/ps_tx_owner_active_wires_001/RECEIPT.json`
+- 實際 stream manager 與 CCD 雙格同資料跨到 DAC 時脈：PASS_GENERATED_STREAM_MANAGER_REAL_CCD_TWO_GRIDS；`results/ps_tx_real_ccd_xsim_002/RECEIPT.json`
+- 真 CCD 仿真首輪缺 Vivado glbl：FAILED；`results/ps_tx_real_ccd_xsim_001/RECEIPT.json`
+- TX owner BD 歷史 Tcl 生成診斷 001：FAILED；`results/ps_tx_owner_bd_001/RECEIPT.json`
+- TX owner BD 歷史 Tcl 生成診斷 002：FAILED；`results/ps_tx_owner_bd_002/RECEIPT.json`
+- TX owner BD 歷史 Tcl 生成診斷 003：FAILED；`results/ps_tx_owner_bd_003/RECEIPT.json`
+- TX owner BD 歷史 Tcl 生成診斷 004：FAILED；`results/ps_tx_owner_bd_004/RECEIPT.json`
+- 生成 ADC _012 兩格、29 FCS、最後 TERM 後完整 STOP 與健康 PFS：PASS_GENERATED_ADC_R0_PACKET_SYNC_CP400_RXR1_ORIGINAL_MAC；`results/ps_adc_ssb_xsim_012/RECEIPT.json`
+- 生成 TX _005 正常仿真後的原 reviewer import 終止：FAILED；`results/ps_tx_axm_dsp_005/RECEIPT.json`
+- 同輪生成 TX CCD／AXM v1.1／原生 PS／DAC 雙格複核：PASS_GENERATED_TX_AXM_CCD_NATIVE_DAC_TWO_GRIDS；`results/ps_tx_axm_dsp_review_001/RECEIPT.json`
+- 新連續 XSA HSI／A53 BSP 靜態設定核對：PASS_CONFIG009_CONTINUOUS_XSA_A53_BSP_LAYOUT；`results/ps_config009_bsp_review_002/RECEIPT.json`
+- v8 原 runtime 內置 AXM 的首次重複符號連結收據：FAILED；`results/ps_config009_control_link_001/RECEIPT.json`
+- v8 A53 真 HPM1／NET1 及替換 AXM v1.1 物件部分連結：PASS_V8_A53_CONTROL_IMAGE_PARTIAL_LINK_WITH_AXM_V11；`results/ps_config009_control_link_002/RECEIPT.json`
+- config 009 明確 AXM v1.1 綁定 Host 三案與實際 A53 ELF 重定位：PASS_CONFIG009_AXM_BIND_HOST_AND_A53_LINK_CONTRACT；`results/ps_config009_control_binding_review_001/RECEIPT.json`
+- 生成 TX _003 XSim 常數 library 未載入：FAILED；`results/ps_tx_axm_dsp_003/RECEIPT.json`
+- 生成 TX _004 測試台漏接舊 PS 向量：FAILED；`results/ps_tx_axm_dsp_004/RECEIPT.json`
+- 新 XSA BSP _001 shell 無 Xvfb 終止：FAILED；`results/ps_config009_bsp_001/RECEIPT.json`
+- 新 XSA BSP _002 初次 reviewer 假設只有一個 HWH：FAILED；`results/ps_config009_bsp_002/RECEIPT.json`
+- TX／RX 聯測 _001 AXM 接線宣告晚於例化：FAILED；`results/ps_generated_joint_xsim_001/RECEIPT.json`
+- TX／RX 聯測 _002 RF 選擇器宣告晚於使用：FAILED；`results/ps_generated_joint_xsim_002/RECEIPT.json`
+- TX／RX 聯測 _003 共享 AXM trace handle 宣告晚於使用：FAILED；`results/ps_generated_joint_xsim_003/RECEIPT.json`
+- TX／RX 聯測 _004 模型展開及 AGC／packet_sync binding：PASS；`results/ps_generated_joint_xsim_004/agc_binding_review/TOOL_RESULT.json`
+- 同一生成切片的 FPD ATB 急停測試台語法：PASS_XVLOG_SYNTAX_ONLY；`results/ps_generated_joint_preparation_001/ps_generated_joint_atb_xsim_001/syntax_check_001/RECEIPT.json`
+- 整板頂層接線與舊 ISQ1 單格契約盤點：BOARD_TOP_BINDING_AND_ISQ_COMPATIBILITY_GAPS_OBSERVED；`results/ps_generated_joint_preparation_001/BOARD_TOP_AUDIT_001.json`
+- 正常聯測 _004 第一格 RX 的實際 XGMII 完整前綴：OPEN_NORMAL_JOINT_RUN_FIRST_RX_GRID_EXACT；`results/ps_generated_joint_preparation_001/NORMAL_004_RX_GRID1_PREFIX.json`
+- ZCU208 四個 10GbE 腳位與生成 GT channel 的晶片資料核對：PASS_ZCU208_GT_PACKAGE_DATABASE；`results/ps_generated_joint_preparation_001/board_gt_sites_002/RECEIPT.json`
+- 生成 AXM v1.1 舊 ISQ1 保留窗三案：PASS_RESERVED_ISQ_REAL_GENERATED_AXM_V11；`results/ps_generated_joint_preparation_001/reserved_isq_unit_002/RECEIPT.json`
+- 隔離整板 21 埠 HDR、29 PS 位址及 TX owner fault 生成後複核：PASS_BOARD_TOP_GENERATED_LOCAL_TX_FAULT；`results/ps_generated_joint_preparation_001/board_top_review_001/RECEIPT.json`
+- 初次查詢 GT 腳位沒有開啟最小 RTL design：FAILED；`results/ps_generated_joint_preparation_001/board_gt_sites_001/RECEIPT.json`
+- 隔離 ISQ 單元首次沙箱內 XSim 啟動錯誤：FAILED；`results/ps_generated_joint_preparation_001/reserved_isq_unit_001/RECEIPT.json`
+- 整板頂層 _001 根層 module-reference 更新失敗：FAILED；`results/ps_generated_board_top_001/RECEIPT.json`
+- 整板頂層 _002 TX 階層 module-reference 更新失敗：FAILED；`results/ps_generated_board_top_002/RECEIPT.json`
+- 整板頂層 _003 舊快取漏掉 owner fault 與 Tcl add_files 錯誤：FAILED；`results/ps_generated_board_top_003/RECEIPT.json`
+- 整板頂層 _004 Vivado 完成後原複核猜測 XCI 路徑失敗：FAILED；`results/ps_generated_board_top_004/RECEIPT.json`
+- 正常聯測 _004 的原始 STOP 斷言終態：FAILED；`results/ps_generated_joint_xsim_004/RECEIPT.json`
+- 正常聯測 _004 的 RX 與 TX 前綴、STOP pending 複核：JOINT_004_SCHEDULE_FAILURE_STOP_PENDING_RX_TX_PREFIXES_VERIFIED；`results/ps_generated_joint_preparation_001/NORMAL_004_TERMINAL_REVIEW_001.json`
+- 正常聯測的串行 AXM 設定與實際 ADC／DAC 時間關係：SERIAL_TEST_ACTOR_EXCEEDS_ARCHIVED_RX_DRAIN_WINDOW；`results/ps_generated_joint_preparation_001/NORMAL_004_SCHEDULE_FINDING_001.json`
+- 生成聯測 _004 原快照 50 us reset／heartbeat 觀察：OBSERVED_ORIGINAL_JOINT_STARTUP；`results/ps_generated_joint_preparation_001/joint_startup_probe_001/RECEIPT.json`
+- 提前 TX 設定與同一 AXM 仲裁的測試台語法：PASS_CONCURRENT_JOINT_XVLOG_SYNTAX；`results/ps_generated_joint_preparation_001/ps_generated_joint_xsim_005/syntax_check_001/RECEIPT.json`
+- 相同排程的 FPD ATB 急停測試台語法：PASS_CONCURRENT_ATB_XVLOG_SYNTAX；`results/ps_generated_joint_preparation_001/ps_generated_joint_atb_xsim_002/syntax_check_001/RECEIPT.json`
+- 隔離整板合成首次 Tcl 參數預檢失敗：FAILED；`results/ps_generated_board_synth_preflight_001/RECEIPT.json`
+- 整板合成預檢及隔離 compile order：PASS_BOARD_SYNTH_PROJECT_PREFLIGHT；`results/ps_generated_board_synth_preflight_002/RECEIPT.json`
+- 新整板合成來源副本封存：PASS；`results/ps_generated_board_synth_002/clone_board/TOOL_RESULT.json`
+- 整板 LDPC 位址寬度不一致：CONFIRMED_LDPC_ADDRESS_WIDTH_MISMATCH；`results/ps_generated_joint_preparation_001/BOARD_LDPC_AXIL_WIDTH_FINDING_001.json`
+- 整板繞線報表解析與負裕量檢核：PASS_SAVED_VIVADO_ROUTE_REPORT_FORMATS；`results/ps_generated_joint_preparation_001/BOARD_ROUTE_REVIEW_FORMAT_CHECK_001.json`
+- 正常 _005 與 FPD ATB _002 封存佇列：QUEUED_OFFLINE；`results/ps_generated_joint_preparation_001/normal_005_atb_002_queue_001/INPUT.json`
+- 7 位 LDPC AXI-Lite OOC 與 29 個 PS 區間：PASS_LDPC_WIDTH7_AXIL_OOC；`results/ps_generated_joint_preparation_001/ldpc_axil_ooc_002/RECEIPT.json`
+- 7 位 LDPC 整板合成 _003 封存佇列：QUEUED_OFFLINE；`results/ps_generated_joint_preparation_001/ps_generated_board_synth_003_queue/INPUT.json`
+- 整板合成 _002 終態：FAILED；`results/ps_generated_board_synth_002/RECEIPT.json`
+- LDPC 7 位 AXI-Lite 完整暫存器範圍 XSim：PASS_LDPC_AXIL_REGISTER_MAP_7BIT；`results/ps_generated_joint_preparation_001/ldpc_axil_register_xsim_002/RECEIPT.json`
+- 整板繞線只收完成的審查網表：PASS_FAILED_AND_PENDING_SYNTHESIS_EXCLUDED_FROM_ROUTE；`results/ps_generated_joint_preparation_001/BOARD_ROUTE_SEED_ADMISSION_001.json`
+- 正常聯測 _005 起始 AXI 進度：OBSERVED_TX_AXM_ADVANCING_DURING_JOINT_STARTUP；`results/ps_generated_joint_preparation_001/normal_005_startup_trace_002/RECEIPT.json`
+- XSim 兩 actor 信號量回歸：PASS_XSIM_AXM_SEMAPHORE_TWO_ACTORS；`results/ps_generated_joint_preparation_001/xsim_axm_semaphore_probe_001/RECEIPT.json`
+- R0 ADC 已配對 TX／RX 的 data-aided CFR：PASS_DATA_AIDED_CFR_ON_R0_ADC_MODEL_REPLAY；`results/r0_data_aided_cfr_001/RECEIPT.json`
+- R0 ADC 交錯 DMRS 保留組複核：OBSERVED_R0_MODEL_PILOT_AND_DATA_CFR_QUALITY_VARIATION；`results/r0_data_aided_cfr_001/PILOT_HOLDOUT_REVIEW.json`
+- R0 首格 CFR 誤差的 FFT 來源定位：OBSERVED_FIRST_GRID_CFR_VARIATION_BEFORE_FFT_OUTPUT；`results/r0_cfr_fft_localization_001/RECEIPT.json`
+- R0 首格 CFR 誤差定位到 SSB 輸出：OBSERVED_SYMBOL2_CFR_SOURCE_PRESENT_AT_SSB_EGRESS；`results/r0_cfr_fft_localization_001/SSB_SOURCE_MATCH.json`
+- R0 封存 ADC 重放 AGC 與 16-bit 窄化：OBSERVED_R0_AGC_PRELOCK_GAIN_VARIATION_AND_STARTUP_WRAP；`results/r0_adc_agc_diagnostic_003/RECEIPT.json`
+- 正常聯測 _005 RX RUNNING、第一輸入與 FFT prefix：OBSERVED_NORMAL_005_RUNNING_WITH_ACTUAL_FFT_OUTPUT；`results/r0_adc_agc_diagnostic_003/NORMAL_005_RX_RUNNING_OBSERVATION.json`
+- 正常 _005 終態 START bank 與 FFT prefix：START_ACK_BANK_VALID_POST_ACK_IDLE_ASSERTION_INVALID；`results/ps_generated_joint_preparation_001/NORMAL_005_TERMINAL_REVIEW_001.json`
+- 整板 _003／_004 封裝子 IP 復原：MISSING_PACKAGED_SUBCORE_XCI_COPY_ENABLED_PROJECT_OPEN；`results/ps_generated_joint_preparation_001/BOARD_SYNTH_003_004_SUBCORE_REVIEW_001.json`
+- 正常 _006 封存 ADC 波形時序核對：PASS_JOINT_006_REPLAY_IDENTICAL_SAMPLES_AND_ACTIVE_CADENCE；`results/ps_generated_joint_preparation_001/ps_generated_joint_xsim_006/ADC_EDGE_IDENTITY_CHECK.json`
+- 正常 _006 語法：PASS_JOINT_006_XVLOG_SYNTAX；`results/ps_generated_joint_preparation_001/ps_generated_joint_xsim_006/syntax_check_001/RECEIPT.json`
+- 正常 _006 等整板 _004 的佇列：QUEUED_OFFLINE；`results/ps_generated_joint_preparation_001/normal_006_after_board_004_queue_001/INPUT.json`
+- AGC 原版／固定增益離線 A/B：RUNNING_OFFLINE；`results/r0_frontend_gain_ab_004/EXECUTION_INPUT.json`
+- AGC 成對分析沿用原 FFT 視窗：PASS_AGC_AB_ARCHIVED_SYMBOL2_WINDOW_ORACLE；`results/r0_frontend_gain_ab_004/ARCHIVED_WINDOW_CHECK.json`
+- AGC A/B 原接收首格 SSB 寫入來源：OBSERVED_UNIQUE_FIRST_SYMBOL2_BASELINE_SSB_WRITE_WINDOW；`results/r0_frontend_gain_ab_004/FIRST_BASELINE_SSB_IDENTITY.json`
+- 整板 _004 繞線種子拒收測試：PASS_ROUTE_REJECTS_FAILED_AND_INCOMPLETE_SYNTHESIS；`results/ps_generated_joint_preparation_001/BOARD_ROUTE_004_SEED_GATE_CHECK_001.json`
+- ATB _003 隨正常 _006 排程的語法：PASS_ATB_003_XVLOG_SYNTAX；`results/ps_generated_joint_preparation_001/ps_generated_joint_atb_xsim_003/syntax_check_001/RECEIPT.json`
+- 整板 _004 route_design 佇列：QUEUED_OFFLINE；`results/ps_generated_joint_preparation_001/route_from_004_queue_001/INPUT.json`
+- 整板 _004 LDPC 約束讀取失敗：FAILED；`results/ps_generated_board_synth_004/RECEIPT.json`
+- 7 位 LDPC 完整封裝 OOC 及 XDC：PASS_WIDTH7_LDPC_FULL_PACKAGED_OOC；`results/ldpc_packaged_ooc_preflight_001/RECEIPT.json`
+- 整板 _005 腳本與 LDPC 子作業重開：PASS_BOARD_SCRIPTS_AND_LDPC_CHILD_XDC；`results/ps_generated_board_synth_preflight_005/RECEIPT.json`
+- 整板 _005 等正常 _006：QUEUED_OFFLINE；`results/ps_generated_joint_preparation_001/ps_generated_board_synth_005_queue/INPUT.json`
+- 基準組兩份 SSB symbol 2 寫入樣本：OBSERVED_TWO_EXACT_BASELINE_SYMBOL2_WINDOWS；`results/r0_frontend_gain_ab_004/BOTH_BASELINE_SSB_WINDOWS.json`
+- 不等間隔 Doppler 直接求和：PASS_SYNTHETIC_NONUNIFORM_DOPPLER_WITH_EXACT_MODEL_TICKS；`results/data_aided_nonuniform_rd_001/RECEIPT.json`
+- 不等間隔 Doppler 重排與頻譜等價：PASS_NONUNIFORM_DOPPLER_SUM_REORDER_EQUIVALENT；`results/data_aided_nonuniform_rd_002/RECEIPT.json`
+- 不等間隔 Doppler 共用映射演算法與時延：PASS_NONUNIFORM_REUSED_GRID_EQUIVALENT_AND_NEGATIVE_CASES；`results/data_aided_nonuniform_rd_003/RECEIPT.json`
+- _006 實際提前完成 TX 預備：OBSERVED_TX_SETUP_COMPLETE_BEFORE_ADC_EDGE_4097；`results/ps_generated_joint_preparation_001/NORMAL_006_TX_PREPARATION_OBSERVATION_001.json`
+- ATB _003 與 route-only 接續 _005 的佇列：QUEUED_OFFLINE；`results/ps_generated_joint_preparation_001/post_board_005_queue_001/INPUT.json`
+- 慢時間滑動視窗、有界丟格及 epoch 門檻：PASS_BOUNDED_SLIDING_RD_RESETS_ON_DROPPED_GRID_OR_EPOCH；`results/streaming_doppler_window_001/RECEIPT.json`
+- 正常 _006 健康 RX START 銀行退役：OBSERVED_NORMAL_006_HEALTHY_RX_START_BANK_RETIRED；`results/ps_generated_joint_preparation_001/NORMAL_006_RX_START_OBSERVATION_001.json`
+- AGC 原增益基準逐位元重現封存 PSS／SSB：PASS_R0_ORIGINAL_GAIN_BASELINE_REPRODUCES_ARCHIVED_PSS_SSB；`results/r0_frontend_gain_ab_004/BASELINE_REPRODUCTION_001.json`
+- AGC 固定增益首格同窗 CFR：OBSERVED_FIXED_GAIN_AT_EXACT_BASELINE_WINDOW；`results/r0_frontend_gain_ab_004/FIXED_FRAME_01_WINDOW_OBSERVATION.json`
+- RXM1 時間與相位來源證據：OBSERVED_NO_PHYSICAL_SLOW_TIME_INPUT_AT_MAINLINE_RXM1_BOUNDARY；`results/streaming_doppler_window_001/MAINLINE_METADATA_ADMISSION_001.json`
+- 正常 _006 首 RX token 與 TX 真 MAC 封包前段：OBSERVED_RX_TOKEN_AND_EXACT_TX_MAC_ADMISSION_PREFIX；`results/ps_generated_joint_preparation_001/NORMAL_006_TX_INGRESS_OBSERVATION_001.json`
+- 正常 _006 同輪 RX FFT／TX DAC 重疊：OBSERVED_NORMAL_006_TRUE_FFT_DAC_OVERLAP_AND_EXACT_DAC_PREFIX；`results/ps_generated_joint_preparation_001/NORMAL_006_OVERLAP_OBSERVATION_001.json`
+- 28 個 FFT 視窗的 packet-sync 時戳查詢：PASS_PACKET_SYNC_WRITE_TIME_CANDIDATE_REPLAY；`results/rf_window_provenance_001/WRITE_TIME_REPLAY_004.json`
+- 固定增益第二格同窗逐位元比對：OBSERVED_FIXED_GAIN_AT_EXACT_BASELINE_WINDOW；`results/r0_frontend_gain_ab_004/FIXED_FRAME_11_WINDOW_OBSERVATION.json`
+- 正常 _006 由原版 MAC 重組首格：OBSERVED_NORMAL_006_FIRST_RX_GRID_BYTES_AND_WIRE_TERM；`results/ps_generated_joint_preparation_001/NORMAL_006_RX_GRID_1_OBSERVATION_001.json`
+- 原版 packet-sync BRAM 讀取到 AXIS 時戳：PASS_GENERATED_PACKET_SYNC_ACTUAL_BRAM_ADDRESSES_TO_AXIS_WRITE_TIMESTAMPS；`results/packet_sync_axis_write_time_001/RECEIPT.json`
+- SSB 重疊修復保留來源時間：PASS_ORIGINAL_SSB_OVERLAP_BEHAVIOR_WITH_SAMPLE_PROVENANCE；`results/ssb_overlap_write_tags_001/RECEIPT.json`
+- 固定增益兩組 EOF 與同窗比較：OBSERVED_R0_AGC_GAIN_CONTRIBUTION_WITH_FIXED_RECEIVER_WINDOW；`results/r0_frontend_gain_ab_004/RECEIPT.json`
+- 固定組實際重新擷取的 FFT／MAC 輸入：SEALED_FIXED_GAIN_REACQUIRED_SSB_FOR_FFT_MAC；`results/r0_fixed_gain_fft_mac_preparation_001/INPUT.json`
+- 固定增益原版 MAC 同格 CFR、CRC A/B：OBSERVED_FIXED_GAIN_IMPROVES_FIRST_MAC_GRID_CFR_WITH_SAME_CRC_OUTCOME；`results/r0_fixed_gain_fft_mac_preparation_001/ACTUAL_MAC_GAIN_COMPARISON_001.json`
+- 固定增益重新擷取 MAC 兩格獨立 CRC：OBSERVED_R0_FIXED_GAIN_MAC_GRIDS_CRC_AND_PAYLOAD；`results/r0_fixed_gain_crc_001/RECEIPT.json`
+- 正常 _006 DAC 首個格間控制：OBSERVED_NORMAL_006_EXACT_DAC_THROUGH_FIRST_LAST_TRIGGER_TRANSITION；`results/ps_generated_joint_preparation_001/NORMAL_006_DAC_FIRST_TRANSITION_001.json`
+- 本地寫入時戳到原 FFT 視窗與 MAC：PASS_LOCAL_WRITE_TAG_AT_ORIGINAL_FFT_AND_MAC_BOUNDARY；`results/fft_window_write_tags_001/RECEIPT.json`
+- 原版 Host 接收器重組時戳封包：PASS_HOST_RECEIVER_OF_EXACT_MODEL_MAC_TAGS_WITH_RF_QUALIFICATION_GUARD；`results/fft_window_write_tags_001/HOST_TAG_REPLAY_001.json`
+- 正常 _006 TX 兩格輸入 END：OBSERVED_NORMAL_006_TX_END_ACCEPTED_AFTER_TWO_INPUT_GRIDS；`results/ps_generated_joint_preparation_001/NORMAL_006_TX_END_OBSERVATION_001.json`
+- 正常 _006 原版 MAC 兩格完整 RX：OBSERVED_NORMAL_006_BOTH_RX_GRIDS_EXACT_THROUGH_LAST_MAC_TERM；`results/ps_generated_joint_preparation_001/NORMAL_006_RX_GRID_2_OBSERVATION_001.json`
+- 正常 _006 完整同輪收發、FFT 與 DAC 重疊：PASS_GENERATED_JOINT_MAC_ADC_TX_SHARED_AXM_PFS；`results/ps_generated_joint_xsim_006/RECEIPT.json`
+- 正常 _006 RX STOP 的最後 TERM 證據：OBSERVED_QUIESCENT_NORMAL_006_HOST_RX_STOP_AFTER_LAST_MAC_TERM；`results/ps_generated_joint_preparation_001/NORMAL_006_RX_STOP_OBSERVATION_001.json`
+- 整板 _005 synth_1 啟動：RUNNING_OFFLINE；`results/ps_generated_board_synth_005/SYNTH_PHASE.txt`
+- 整板 _005 實際 LDPC 子 IP 合成：PASS_BOARD_005_ACTUAL_LDPC_CHILD_SYNTHESIS；`results/ps_generated_joint_preparation_001/BOARD_005_LDPC_CHILD_COMPLETED_001.json`
+- 整板 _005 時戳 ADC clock 與 reset 來源：OBSERVED_GENERATED_BOARD_RX_TAG_CLOCK_RESET_BOUNDARIES；`results/ps_generated_joint_preparation_001/BOARD_005_RX_TAG_CLOCK_BOUNDARY_001.json`
+- 時戳隔離繞線的零延遲埠時序：MEASURED_PACKET_SYNC_TAGGER_OOC_PLACED_ROUTED_TIMING；`results/packet_sync_write_time_phys_002/RECEIPT.json`
+- 時戳隔離繞線的暫存器間時序：MEASURED_PACKET_SYNC_TAGGER_REGISTER_TO_REGISTER_TIMING；`results/packet_sync_write_time_phys_003/RECEIPT.json`
+- 三個 RX reset 的時戳歷程失效：PASS_ADC_LOCAL_TAG_LIFETIME_ALL_THREE_RESETS；`results/rx_tag_lifetime_001/RECEIPT.json`
+- ADC 暫停時鐘下的時戳失效：PASS_ADC_WRITE_TAG_EPOCH_FENCE_WITH_CLOCK_PAUSED；`results/rx_tag_lifetime_clock_pause_001/RECEIPT.json`
+- 時戳失效時保留原有 FFT 視窗關聯：PASS_RX_CONTEXT_OMITS_STALE_WRITE_TAG_WITH_PAYLOAD_ASSOCIATION_INTACT；`results/rx_write_tag_context_002/RECEIPT.json`
+- RX 排空觀測器 reset 與未退役資料定向測試：PASS_RX_PIPELINE_DRAIN_DIRECTED_RESET_AND_CREDIT_CASES；`results/rx_pipeline_drain_witness_001/RECEIPT.json`
+- RX 排空觀測器原版 router／FFT 完整重放：PASS_DRAIN_WITNESS_ORIGINAL_ROUTER_AND_FFT_REPLAY；`results/rx_pipeline_drain_full_replay_002/RECEIPT.json`
+- RX 排空觀測器舊測試台宣告順序：FAILED_RTL_COMPILE_ARCHIVED；`results/rx_pipeline_drain_full_replay_001/RECEIPT.json`
+- 隔離 RX 排空板級接線與新生成包裝檔驗證：PASS_RX_DRAIN_ISOLATED_BD_AND_LEAF_WRAPPERS_GENERATED；`results/rx_clock_drain_board_mount_005/RECEIPT.json`
+- Vivado 新生成的 RX 排空包裝檔定向 XSim：PASS_GENERATED_RX_DRAIN_LEAF_WRAPPERS；`results/rx_clock_drain_board_mount_005/generated_leaf_xsim/RECEIPT.json`
+- Vivado 沿用舊 RX 包裝檔的確認與封存：FAILED_GENERATED_MODULE_REFERENCES_REUSED_OLD_WRAPPERS；`results/rx_clock_drain_board_mount_004/RECEIPT.json`
+- SSB 真實 BRAM 讀寫觀測與封存 ADC 重放：PASS_MOUNTED_PACKET_SYNC_BRAM_TAGS；`results/rx_board_write_tag_source_001/RECEIPT.json`
+- SSB v1.3 包裝公共 BRAM 觀測埠：PASS_SSB_WRITE_TAG_IP_GENERATED；`results/rx_board_write_tag_ssb_ip_001/RECEIPT.json`
+- RX時戳路由狀態瞬變清掉已入隊標記：FAILED_PAYLOAD_QUEUE_STATUS_CLEARED_PENDING_WRITE_TAG；`results/rx_board_write_tag_mounts_001/RECEIPT.json`
+- RX 本地寫入時戳世代與退役資格仿真：PASS_RX_BOARD_WRITE_TAG_LIFETIME_AND_WINDOW_CONTEXT；`results/rx_board_write_tag_mounts_002/RECEIPT.json`
+- 隔離板級 SSB v1.3 與時戳邊界新包裝：PASS_RX_WRITE_TAG_ISOLATED_BD_GENERATED；`results/rx_board_write_tag_board_001/RECEIPT.json`
+- 板級 BRAM、router、FFT、MAC 同輪時戳重放：PASS_SAME_RUN_BRAM_ROUTER_FFT_MAC_WRITE_TIME；`results/rx_board_write_tag_full_replay_002/RECEIPT.json`
+- 時戳重放的初始化時鐘邊緣誤計：FAILED；`results/rx_board_write_tag_full_replay_001/RECEIPT.json`
+- TX 緩衝 BRAM 推導與原 RTL 逐拍等價：PASS_TX_GRID_BRAM_INFERENCE_AND_CYCLE_EQUIVALENCE；`results/tx_grid_bram_validation_001/RECEIPT.json`
+- 完整 TX owner 的 BRAM 與原 READY 組合迴路：PASS_GENERATED_TX_OWNER_WITH_BLOCK_RAM；`results/tx_owner_bram_ooc_003/RECEIPT.json`
+- TX READY 與 grid_commit 路徑約束核對：VERIFIED_TX_READY_COMMIT_FEEDBACK_AND_MOUNTED_INPUT_IMPLICATION；`results/tx_owner_bram_ooc_003/CREDIT_FEEDBACK_AUDIT.json`
+- 修正後完整 TX owner BRAM、loop DRC 與 35 例：PASS_GENERATED_TX_OWNER_MEMORY_CREDIT_PATH；`results/tx_owner_bram_ooc_004/RECEIPT.json`
+- 整合 RX 時戳與 TX BRAM／READY 修正的隔離板級來源：PREPARED_ISOLATED_RX_TIMESTAMP_TX_BRAM_BOARD_SOURCE；`results/rx_time_tx_bram_board_001/INPUT.json`
+- 合併整板生成腳本與 TX／RX／LDPC 約束：PASS；`results/ps_generated_board_synth_preflight_006/RECEIPT.json`
+- 合併正常 _007 XSim 輸出路徑指向舊工作庫：FAILED；`results/ps_generated_joint_xsim_007/RECEIPT.json`
+- 正常 _006 收據綁定編譯輸出依原 SHA 恢復及產物核對：PASS；`results/rx_time_tx_bram_preparation_001/NORMAL_007_LIBRARY_RECOVERY/AUDIT.json`
+- 合併 ATB 生成 RTL／SSB／TX owner 編譯與接點綁定：PASS；`results/rx_time_tx_bram_preparation_001/ATB_004/COMPILE_BINDING_RECEIPT.json`
+- 合併整板繞線種子與迴路報表唯讀門檻：PASS；`results/rx_time_tx_bram_preparation_001/ROUTE_002_SEED_GATE_REVIEW.json`
+- 合併整板 _006 合成網表、埠與黑盒核對：PASS；`results/ps_generated_board_synth_006/RECEIPT.json`
+- 新合成 RX 子網表時鐘資格關閉：PASS；`results/rx_time_tx_bram_preparation_001/RX_CHILD_CLOCK_GATE_AUDIT_001.json`
+- RX 視窗時戳診斷 XSim 定向驗證：PASS；`results/rx_window_probe_xsim_002/RECEIPT.json`
+- 同一組生成 RX 子模組最佳化保留對照：PASS；`results/rx_time_tx_bram_preparation_001/RX_PROBE_RETENTION_DELTA_001.json`
+- RX 診斷局部佈局繞線報表複核：PASS；`results/rx_time_tx_bram_preparation_001/RX_PROBE_ROUTE_REPORT_REVIEW_001.json`
+- RX 診斷測試台 _001 宣告順序：FAILED；`results/rx_window_probe_xsim_001/RECEIPT.json`
+- RX 診斷 EDIF _001 檔名與 top 不符：FAILED；`results/rx_window_probe_phys_001/RECEIPT.json`
+- RX 診斷 _002 路由完成，原覆核表格解析失敗：REVIEW_REQUIRED；`results/rx_window_probe_phys_002/RECEIPT.json`
+- 合併整板補名目參考時鐘的時鐘覆蓋：PASS；`results/rx_time_tx_bram_preparation_001/BOARD_CLOCK_COVERAGE_002.json`
+- 整板 _002 殘餘 PS8 EMIO 與空的 register slice XDC：PASS；`results/rx_time_tx_bram_preparation_001/BOARD_ROUTE_RESIDUAL_CONSTRAINTS_002.json`
+- 整板 _002 最佳化 DCP 時鐘及 TX BRAM 致能警告範圍：PASS；`results/rx_time_tx_bram_preparation_001/BOARD_OPTIMIZATION_AUDIT_002.json`
+- 合併正常 _008 TX 封包／grid／CP／DAC 前段：OBSERVED_IN_FLIGHT；`results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_008_TRACE_002/RECEIPT.json`
+- 合併 ATB _004 注入前 TX 封包／grid 前段：OBSERVED_IN_FLIGHT；`results/rx_time_tx_bram_preparation_001/ps_generated_joint_atb_xsim_004_TRACE_002/RECEIPT.json`
+- 修正佈局 DCP 識別後的唯讀時序查詢：PASS；`results/ps_generated_board_placed_review_003/RECEIPT.json`
+- 整板 _002 全繞線與實際 setup 時序：TIMING_FAILED；`results/rx_time_tx_bram_preparation_001/BOARD_NATIVE_ROUTE_TIMING_002.json`
+- 正常 _008 連續數位 DAC 與 FFT 重疊：OBSERVED_IN_FLIGHT；`results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_008_TRACE_003/RECEIPT.json`
+- 正常 _008 首 RX grid 同輪 FFT／MAC／封存參考：OBSERVED_IN_FLIGHT；`results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_008_RX_001/RECEIPT.json`
+- 合併 ATB _004 復鐘後綜合斷言：FAILED；`results/ps_generated_joint_atb_xsim_004/RECEIPT.json`
+- 合併 ATB _004 已固定數位 DAC、MAC、PFS 前段：PASS；`results/rx_time_tx_bram_preparation_001/ATB_004/STOP_FAILURE_AUDIT.json`
+- watchdog fault 同步至計數與保留立即急停：PASS；`results/rx_time_tx_bram_preparation_001/WATCHDOG_CDC_001/ACCEPTANCE.json`
+- watchdog 合成原查詢漏計保持暫存器自身回授：REVIEW_REQUIRED；`results/ps_watchdog_cdc_repair_001/RECEIPT.json`
+- Combined board route report terminal and skew audit：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_002/RECEIPT.json`
+- Combined normal full TX/RX and STOP：PASS_COMBINED_RX_TIMESTAMP_TX_BRAM_READY_NORMAL_JOINT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_008/RECEIPT.json`
+- PFS startup and IRQ CDC, five stopped-clock cases：PASS_PFS_STARTUP_AND_IRQ_CDC_WITH_ASYNCHRONOUS_FENCES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_startup_cdc_xsim_synth_001/RECEIPT.json`
+- MAC RX candidate original Tcl collection audit：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_mac_rx_status_cdc_xsim_synth_001/RECEIPT.json`
+- MAC RX CDC corrected netlist audit and preserved 13 XSim cases：PASS_MAC_RX_STATUS_CDC_WITH_RETAINED_RESET_AND_ORDERED_COMMIT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_mac_rx_status_cdc_synth_002/RECEIPT.json`
+- Board CDC PFS/MAC generated synthesis input binding：PASS_CDC_BOARD_GENERATED_PFS_AND_MAC_SOURCE_BINDINGS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_preflight_007/RECEIPT.json`
+- Board baseline three same-domain setup path groups：VERIFIED_ROUTED_BOARD_BASELINE_SAME_CLOCK_SETUP_GROUPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_INTRA_CLOCK_TIMING_BASELINE_002.json`
+- PFS exact five startup crossings bounded and isolated route：PASS_PFS_FIVE_STARTUP_CLOCK_CROSSINGS_BOUNDED_IN_ISOLATED_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_startup_timing_001/RECEIPT.json`
+- HWE original staging enable lookup failure：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_stage_retime_001/RECEIPT.json`
+- HWE actual fanin observer pin-name correction pre-acceptance：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_stage_retime_002/RECEIPT.json`
+- HWE 16 cycle-equivalence cases and 768 staged enable endpoints：PASS_HWE_PACKET_STAGE_RETIME_CYCLE_EQUIVALENCE_AND_CE_CONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_stage_retime_003/RECEIPT.json`
+- RX initial timing cone expectation mismatch：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_rx_ordinal_timing_001/RECEIPT.json`
+- RX next ordinal miter and reduced mapped cones：PASS_RX_ORDINAL_RETIME_FUNCTIONAL_AND_MAPPED_CONE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_rx_ordinal_timing_002/RECEIPT.json`
+- TX same-edge full-output and isolated route：PASS_TX_FAULT_SEQUENCE_SAME_EDGE_AND_NO_DIRECT_PEER_TO_WIDE_BANK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_tx_fault_sequence_timing_001/RECEIPT.json`
+- TX isolated intra RF endpoint delta：VERIFIED_TX_CONTROL_ISOLATED_INTRA_RF_TIMING_DELTA；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/TX_FAULT_SEQUENCE_TIMING_001/INTRA_RF_DELTA.json`
+- PFS actual generated child checkpoint lookup first deadline：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_synth_child_007_review_001/RECEIPT.json`
+- PFS actual generated child checkpoint pin and path proof：PASS_GENERATED_PFS_CHILD_EXACT_FIRST_STAGE_BINDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_synth_child_007_review_002/RECEIPT.json`
+- Board _007 synthesis with PFS and MAC CDC changes：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_007/RECEIPT.json`
+- ATB _005 completed composite assertion operands：VERIFIED_ATB_005_POST_STOP_ASSERTION_OPERANDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/ATB_005/RESUME_PREDICATES.json`
+- ATB _005 driven ADC samples from immutable trace：VERIFIED_ATB_005_ACTIVE_ADC_OFFERS_WITH_UNDRIVEN_READY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/ATB_005/SAVED_ADC_OFFERS.json`
+- Timing-board _008 original reviewer uses superseded TX SHA：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_preflight_008/RECEIPT.json`
+- Timing-board _008 seven files recovered from saved scripts：PASS_TIMING_BOARD_SAVED_GENERATED_SCRIPTS_SEVEN_RTL_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/TIMING_BOARD_001/PREFLIGHT_ACCEPTANCE.json`
+- Legacy board _005 original deadline terminal receipt：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_005/RECEIPT.json`
+- Seven RTL _008 synthesis and _010 actual compilation binding：VERIFIED_SEVEN_RTL_SYNTHESIS_XSIM_ACTUAL_BINDINGS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/TIMING_JOINT_001/ACTUAL_COMPILE_AND_ELABORATION.json`
+- PFS five optimized-board checkpoint constraints：VERIFIED_BOARD_003_OPTIMIZED_CHECKPOINT_PFS_CONSTRAINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_OPT_PFS_CONSTRAINTS_003.json`
+- Normal _009 concurrently observed TX DAC FFT prefix：VERIFIED_COMBINED_JOINT_TRACE_PREFIX_IN_FLIGHT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_TRACE_001/RECEIPT.json`
+- 生成 MAC 子網表接收狀態 CDC：PASS_GENERATED_MAC_CHILD_RETAINED_RESET_TO_CLOCKED_ACCOUNTING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_mac_synth_child_007_review_001/RECEIPT.json`
+- 整板 _003 最佳化 CDC 報表：PASS_OPTIMIZED_BOARD_CDC_REPORTS_CAPTURED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_003_opt_cdc_review_001/RECEIPT.json`
+- 整板 _003 佈局時脈域與最差接點：PASS_003_PLACED_CLOCK_DOMAIN_PATH_INVENTORY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_003_placed_review_001/RECEIPT.json`
+- PFS 原始 reset 隔離接點與七個停鐘案例：PASS_PFS_RAW_LIFETIME_LOCAL_RELEASE_AND_STOPPED_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_raw_lifetime_cdc_001/RECEIPT.json`
+- 正常 _009 首格 RX 同輪 FFT 至 MAC 位元組驗證：VERIFIED_COMBINED_JOINT_RX_GRIDS_IN_FLIGHT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_RX_001/RECEIPT.json`
+- 整板 _003 實際繞線與 PFS 五條首級路徑：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_003/RECEIPT.json`
+- 整板 _003 繞線同時鐘域與 CDC 對照：VERIFIED_BOARD_003_INTRA_CLOCK_AND_CDC_DELTA；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_SAME_DOMAIN_AND_CDC_DELTA_003.json`
+- 整板 _003 七個剩餘時序接點：VERIFIED_BOARD_003_ROUTED_RESIDUAL_PATH_IDENTITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_ROUTED_BLOCKER_PATHS_003.json`
+- RXR FIFO 與 TX READY 的實際佈局約束：PASS_003_RXR_FIFO_AND_TX_READY_EXACT_BOARD_TIMING_BOUNDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_rxr_tx_ready_bounds_001/RECEIPT.json`
+- 整板 _008 七份 RTL 合成：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_008/RECEIPT.json`
+- 整板 _009 PFS reset 來源預檢：PASS_BOARD_PFS_RAW_LIFETIME_IN_GENERATED_SOURCE_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_preflight_009/RECEIPT.json`
+- 正常 _009 兩格 MAC 與已保存 FFT 前段比對：VERIFIED_009_TWO_MAC_GRIDS_AND_SAVED_FFT_PREFIX_IN_FLIGHT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_WIRE_002/RECEIPT.json`
+- 整板 _003 PFS recovery 的實際來源下降緣：VERIFIED_BOARD_003_FALLING_OWNER_Q_RECOVERY_REPORT_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_003_OWNER_FAULT_RECOVERY_EDGE_001.json`
+- 整板 _004 佈局前已套用精確跨域約束：VERIFIED_BOARD_004_RXR_TX_EXACT_PREPLACEMENT_BOUNDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_RXR_TX_PREPLACE_004.json`
+- 正常 _009 兩格 MAC 與同輪 FFT 全數比對：VERIFIED_COMBINED_JOINT_RX_GRIDS_IN_FLIGHT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_009_RX_002/RECEIPT.json`
+- 正常 _009 完整資料及 STOP 驗收：PASS_COMBINED_JOINT_NORMAL_WITH_PFS_AND_MAC_CDC_REVISIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_009/RECEIPT.json`
+- ATB _006 復鐘後 288 組 ADC 樣本與凍結驗收：PASS_COMBINED_ATB_WITH_REVISED_CDC_AND_DRIVEN_ADC_WITNESS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_006/RECEIPT.json`
+- 整板 _003 實際 RF fault LUT 回授：VERIFIED_BOARD_003_RF_OWNER_FAULT_MAPPED_STICKY_FEEDBACK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_003_RF_OWNER_STICKY_MAPPED.json`
+- 整板 _003 RF 下降緣 recovery 精確範圍：PASS_BOARD_003_RF_OWNER_FALL_RECOVERY_CONSTRAINT_EXACT_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_003_rf_owner_recovery_review_001/RECEIPT.json`
+- RXS1 狀態 bank 六案同拍與子合成使能檢查：PASS_RXS1_SAME_EDGE_STATUS_BANK_WITHOUT_IDLE_TO_WIDE_CE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/RXS1_STATUS_TIMING_004/ACCEPTANCE.json`
+- 正常 _010 首格同輪 FFT 與 MAC 位元組比對：VERIFIED_COMBINED_JOINT_RX_GRIDS_IN_FLIGHT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/ps_generated_joint_xsim_010_RX_001/RECEIPT.json`
+- 整板 _010 八份 RTL 與 RXS1 生成 RXR1 來源預檢：PASS_BOARD_RXS1_TIMING_IN_GENERATED_RXR1_SOURCE_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_preflight_010/RECEIPT.json`
+- 整板 _004 最終繞線：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_004/RECEIPT.json`
+- 整板 _004 同域、CDC 與兩組 bus skew：VERIFIED_004_ROUTED_PATH_AND_BUS_SKEW_DELTA；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_SAME_DOMAIN_AND_BUS_SKEW_DELTA_004.json`
+- 整板 _004 五條剩餘 setup 路徑：VERIFIED_BOARD_004_RESIDUAL_SETUP_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_004_RESIDUAL_DOMAIN_PATHS.json`
+- 整板 _009 PFS reset 修正版合成：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_009/RECEIPT.json`
+- _009 生成 PFS 非同步接點與 TX LUT 保持證據：PASS_BOARD_009_MAPPED_PFS_ASYNC_RESET_AND_TX_STICKY_CONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_009_tx_owner_cone_review_001/RECEIPT.json`
+- 整板 _005 佈局前八條 RF recovery 範圍：VERIFIED_BOARD_005_MAPPED_STICKY_SCOPE_PREPLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_RF_FALL_PREPLACE_005.json`
+- 正常 _010 完整聯測及 STOP：PASS_COMBINED_NORMAL_WITH_SEVEN_TIMING_BOARD_RTL_FILES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_010/RECEIPT.json`
+- TX 中止 256 位 D 路徑與逐拍比對：PASS_TX_ABORT_BANK_SAME_EDGE_WITH_REGISTERED_DATA_SELECT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_tx_abort_bank_timing_002/RECEIPT.json`
+- FCG1 CP400 14 案及準備訊號映射：PASS_FCG1_PROFILE_READY_SAME_EDGE_AND_LIVE_RESET_WITH_REGISTERED_FAULT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_fcg1_ready_timing_002/RECEIPT.json`
+- 整板 _011 九份 RTL 與 FCG1／TX 中止生成來源預檢：PASS_BOARD_FCG1_AND_TX_ABORT_IN_GENERATED_SOURCE_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_preflight_011/RECEIPT.json`
+- 整板 _010 合成與 top 報告：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_010/RECEIPT.json`
+- _010 生成 RX 子模組 RXS1 使能與資料路徑：VERIFIED_RXS1_GENERATED_CHILD_IDLE_FANOUT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_010_rxs1_child_review_001/RECEIPT.json`
+- 正常 _011 編譯／展開九份 RTL：VERIFIED_BOARD_011_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_011/BOARD_RTL_BINDING.json`
+- ATB _007 編譯／展開九份 RTL：VERIFIED_BOARD_011_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_007/BOARD_RTL_BINDING.json`
+- 整板 _005 最終繞線、重置、CDC 與 bus skew：VERIFIED_005_ROUTED_RESET_TIMING_AND_CDC_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_SAME_DOMAIN_BUS_SKEW_RECOVERY_DELTA_005.json`
+- 整板 _005 原生報告與剩餘最差路徑：VERIFIED_BOARD_005_NATIVE_ROUTING_REPORTS_HAS_TIMING_VIOLATIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_005_NATIVE_ROUTING_REPORT_AUDIT.json`
+- Stream Manager RX init 五案與映射後兩級 CDC：VERIFIED_STREAM_RX_INIT_XSIM_AND_DIRECT_CDC_MAPPING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/STREAM_MANAGER_RX_INIT_MAPPING_001/ISOLATED_ACCEPTANCE.json`
+- FCG1 生成 profile_ready 依賴：PASS_BOARD_011_FCG1_REGISTERED_QUALIFIER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_011_fcg_child_review_001/RECEIPT.json`
+- TX 生成中止資料暫存器 256 位：PASS_BOARD_011_TX_REGISTERED_ABORT_BANK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_011_tx_child_review_001/RECEIPT.json`
+- _011 整板合成與 top 報告：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_011/RECEIPT.json`
+- _005 MAC lifetime recovery 與 removal 實際路徑：VERIFIED_005_MAC_LIFETIME_PATHS_IN_NATIVE_SUMMARY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/MAC_PFS_RETAINED_LIFETIME_001/ROUTED_LIFETIME_PATHS.json`
+- MAC 沿用 PFS 保持失效訊號五案及隔離映射：PASS_MAC_REUSES_PFS_CAPTURE_IN_ISOLATED_XSIM_AND_MAPPING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_mac_pfs_retained_lifetime_001/RECEIPT.json`
+- _006 起繞前重置與 CDC 範圍：VERIFIED_006_MAPPED_SCOPE_BEFORE_FINAL_ROUTING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_006_SCOPE_BEFORE_ROUTE.json`
+- _014 生成板圖、wrapper 與 Stream Manager 原生子輸入：PASS_BOARD_014_MAC_LIFETIME_AND_STREAM_MANAGER_NATIVE_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_014_generation_verification_001/RECEIPT.json`
+- _006 與 _005 相同約束的整板繞線比較：VERIFIED_BOARD_006_REROUTED_TIMING_WITH_SAME_CONSTRAINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_006_FINAL_TIMING_COMPARISON.json`
+- _006 三個主時脈剩餘同域 setup：VERIFIED_BOARD_006_SELECTED_SAME_DOMAIN_SETUP_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_006_SAME_CLOCK_RESIDUAL_PATHS.json`
+- _006 PFS 保持事件的兩條下降緣 recovery：VERIFIED_BOARD_006_PROVIDER_STICKY_FALLING_RECOVERY_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_provider_edge_review_001/RECEIPT.json`
+- _011 板版 ATB _007 完整復鐘驗收：PASS_COMBINED_ATB_WITH_BOARD_011_RTL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_007/RECEIPT.json`
+- _011 正常與 ATB 的 DAC 前 70,308 筆比對：VERIFIED_BOARD_011_NORMAL_AND_ATB_DAC_PREFIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_011_JOINT_001/BOARD_011_DAC_PREFIX_MATCH.json`
+- _014 正常 _012 編譯與展開：VERIFIED_BOARD_014_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_012/BOARD_RTL_BINDING.json`
+- _014 ATB _008 編譯與展開：VERIFIED_BOARD_014_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_008/BOARD_RTL_BINDING.json`
+- RX producer 私有 BRAM 寫入暫存器隔離驗收：PASS_RX_PRODUCER_REGISTERED_PRIVATE_WRITES_AND_PUBLIC_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_rx_producer_registered_bram_001/RECEIPT.json`
+- _011 板版正常收發與 STOP 終態：PASS_COMBINED_NORMAL_WITH_BOARD_011_RTL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_011/RECEIPT.json`
+- _014 實際整板合成與頂層報告：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_014/RECEIPT.json`
+- _014 PFS 原生子網表 raw 與 retained 扇入：VERIFIED_BOARD_014_PFS_NATIVE_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_014_pfs_child_review_001/RECEIPT.json`
+- _014 MAC 原生子網表 retained 扇入與三級同步：VERIFIED_BOARD_014_MAC_NATIVE_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_014_mac_child_review_001/RECEIPT.json`
+- _014 Stream Manager 原生子網表 RX 兩級與 TX 解碼：VERIFIED_BOARD_014_STREAM_NATIVE_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_014_stream_child_review_001/RECEIPT.json`
+- _015 生成日期誤判及 _016 BRAM 掛載：VERIFIED_BOARD_015_DATE_HEADER_ONLY_AND_BOARD_016_MOUNT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_016_RX_BRAM_001/GENERATION_DATE_AUDIT.json`
+- _016 正常 _013 編譯與展開：VERIFIED_BOARD_016_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_013/BOARD_RTL_BINDING.json`
+- _016 ATB _009 編譯與展開：VERIFIED_BOARD_016_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_009/BOARD_RTL_BINDING.json`
+- UDP/MAC HWE 四控制暫存字 19 案與隔離映射：PASS_HWE_CONTROL_STAGE_RETIME_CYCLE_EQUIVALENCE_AND_CE_CONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_control_stage_retime_001/RECEIPT.json`
+- _014 原生佈局前時脈與範圍：VERIFIED_BOARD_014_SAME_CLOCK_CONSTRAINTS_AT_PRE_PLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/014/PRE_PLACE_SCOPE.json`
+- _014 DAC 與 _014／_016 ADC 模擬前段：VERIFIED_BOARD_014_DAC_AND_BOARD_014_016_ADC_PREFIXES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/BOARD_014_016_EXECUTION_PREFIX_001.json`
+- TX fault epoch 逐拍與隔離繞線：PASS_TX_FAULT_EPOCH_SAME_EDGE_AND_REGISTERED_HOLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_tx_fault_epoch_timing_001/RECEIPT.json`
+- _006 MTS B8、BUFGCE 與 MMCM 實際繞線：VERIFIED_BOARD_006_MTS_CLOCK_ROUTING_LINEAGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_mts_clock_review_002/RECEIPT.json`
+- Range–Doppler 滑動窗與兩格模型拒絕：PASS_RD_SLIDING_WINDOW_SYNTHETIC_AND_BOARD_MODEL_EXCLUSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rd_sliding_window_001/RECEIPT.json`
+- _014 MTS 專用時鐘設定獨立佈局終態：VERIFIED_BOARD_014_MTS_DEDICATED_PLACEMENT_PILOT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_014_mts_dedicated_place_001/RECEIPT.json`
+- _014 停鐘復鐘 _008 終態：PASS_COMBINED_ATB_WITH_BOARD_014_LIFETIME_AND_STREAM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_008/RECEIPT.json`
+- _014 ATB 全部 DAC 與同版正常及 _011 比對：VERIFIED_BOARD_014_ATB_COMPLETE_DAC_PREFIX_MATCHES_NORMAL_AND_BOARD011；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/BOARD_014_DAC_ATB_TERMINAL_PREFIX.json`
+- _014 最終繞線、CDC 差異及相同約束比較：VERIFIED_BOARD_014_FINAL_TIMING_WITH_SAME_CONSTRAINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/014/FINAL_TIMING_COMPARISON.json`
+- _016 整板合成終態：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_016/RECEIPT.json`
+- _016 原生 RX BRAM 使能與位址：PASS_BOARD_016_NATIVE_RX_BRAM_REGISTERED_WRITE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_016_rx_child_review_003/RECEIPT.json`
+- _016 原生佈局前時脈與範圍：VERIFIED_BOARD_016_SAME_CLOCK_CONSTRAINTS_AT_PRE_PLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/PRE_PLACE_SCOPE.json`
+- _006 MTS 兩條實際時鐘網路局部重繞：VERIFIED_BOARD_006_LOCAL_DEDICATED_MTS_REROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_mts_dedicated_route_001/RECEIPT.json`
+- _014 provider 兩條下降沿與獨立重置：VERIFIED_BOARD_014_PROVIDER_FALL_ONLY_RETAINS_LIVE_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_014_provider_edge_review_001/RECEIPT.json`
+- _014 watchdog 最差兩條下降沿與獨立重置：VERIFIED_BOARD_014_WATCHDOG_FALL_ONLY_RETAINS_LIVE_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_014_watchdog_fall_review_001/RECEIPT.json`
+- _017 整板掛載僅變更 TX／UDP：VERIFIED_BOARD_017_RX_BRAM_AND_TX_UDP_RTL_MOUNT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_017/TX_UDP_MOUNT.json`
+- _017 正常聯測實際編譯與展開：VERIFIED_BOARD_017_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_014/BOARD_RTL_BINDING.json`
+- _017 ATB 聯測實際編譯與展開：VERIFIED_BOARD_017_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_010/BOARD_RTL_BINDING.json`
+- _014 正常 FCG1／FFT／MAC 聯測與生命週期：PASS_COMBINED_NORMAL_WITH_BOARD_014_LIFETIME_AND_STREAM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_012/RECEIPT.json`
+- _016 RX 暫存寫入版 ATB 停機聯測：PASS_COMBINED_ATB_WITH_BOARD_016_REGISTERED_RX_WRITE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_009/RECEIPT.json`
+- PFS 重置候選與原 RTL 的獨立 XSim 10/10：PASS_ISOLATED_PFS_RAW_RESET_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_raw_reset_cdc_001/RECEIPT.json`
+- _014 PS8 reset 上升緣至 PFS 的四條 recovery 路徑：VERIFIED_BOARD_014_PFS_RAW_RESET_RISING_RECOVERY_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/PFS_RAW_RESET_CDC_001/RAW_RESET_RECOVERY_AUDIT.json`
+- PFS 獨立合成完成，首次網表檢查失敗並保留：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_raw_reset_cdc_ooc_001/RECEIPT.json`
+- PFS 本機網表初次複核身分檢查失敗並保留：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_raw_reset_cdc_ooc_review_002/RECEIPT.json`
+- PFS 原生同步器三組與暖重置路徑的時序複核：PASS_PFS_RESET_RECOVERED_NATIVE_TOPOLOGY_AND_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_raw_reset_cdc_ooc_review_003/RECEIPT.json`
+- PFS FDPE 暖重置保持原型 XSim 與 opt_design：PASS_WARM_RESET_CLOCKLESS_PRESET_FEASIBILITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_warm_fault_storage_001/RECEIPT.json`
+- _016 與 _014 同約束原生繞線時序比較：VERIFIED_BOARD_016_NATIVE_TIMING_WITH_SAME_CONSTRAINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/NATIVE_TIMING_COMPARISON.json`
+- _016 TX lifetime armed 上升緣兩個 removal 端點：VERIFIED_BOARD_016_NATIVE_ARMED_BOTH_REMOVAL_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/NATIVE_ARMED_REMOVAL_AUDIT.json`
+- _017 RX BRAM、TX epoch 與 UDP 合成終態：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_017/RECEIPT.json`
+- _016 正式繞線終態與 CDC 比較：VERIFIED_BOARD_016_FINAL_TIMING_WITH_SAME_CONSTRAINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_014_015_ROUTE_001/016/FINAL_TIMING_COMPARISON.json`
+- _016 watchdog 第 3 位兩條不可達下降緣：VERIFIED_BOARD_016_WATCHDOG_FALL_ONLY_RETAINS_LIVE_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_016_watchdog_fall_review_001/RECEIPT.json`
+- _016 正常聯測兩格逐位元組吻合：PASS_COMBINED_NORMAL_WITH_BOARD_016_REGISTERED_RX_WRITE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_013/RECEIPT.json`
+- _017 放置前 MTS 與兩組時序範圍核對：VERIFIED_BOARD_017_PRE_PLACE_MTS_AND_EXACT_RECOVERY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_017_IMPLEMENTATION_001/PRE_PLACE_AUDIT.json`
+- _017 原生繞線時序與連通：VERIFIED_BOARD_017_NATIVE_ROUTE_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_017_IMPLEMENTATION_001/NATIVE_TIMING_AUDIT.json`
+- _017 ATB 聯測通過：PASS_COMBINED_ATB_WITH_BOARD_017_TX_UDP_AND_REGISTERED_RX_WRITE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_010/RECEIPT.json`
+- 舊監測器的 snapshot_valid 逐時比對失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_reset_attribution_001/RECEIPT.json`
+- PFS 暖重置同步歸因與凍結前綴 15 案例：PASS_PFS_WARM_RESET_ATTRIBUTION_OFFLINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_reset_attribution_002/RECEIPT.json`
+- TX／FFT PS→RF 啟動同步 6 案例：PASS_NATIVE_RF_ARMING_CDC_ISOLATED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_native_arming_cdc_001/RECEIPT.json`
+- PFS UDP→RF 釋放與獨立 emergency 18 案例：PASS_PFS_RF_RELEASE_ISOLATED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_pfs_rf_release_cdc_001/RECEIPT.json`
+- _018 僅更動兩份重置 RTL：VERIFIED_BOARD_018_RESET_RTL_MOUNT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_018/RESET_MOUNT.json`
+- _018 正常首輪模型 library 稽核失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_015/RECEIPT.json`
+- _018 ATB 首輪模型 library 稽核失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_011/RECEIPT.json`
+- _018 正常在 31.337403 微秒啟動錯誤：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_016/RECEIPT.json`
+- _018 ATB 在 290 ns 啟動錯誤：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_012/RECEIPT.json`
+- GSR 啟動與暖重置對照模擬：PASS_POWERUP_GSR_GUARD_DIFFERENTIAL_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_reset_gsr_guard_001/RECEIPT.json`
+- 修正後原 normal 聯測前 45 微秒健康：PASS_GSR_REPAIR_NORMAL_STARTUP_PREFIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_reset_gsr_joint_normal_001/RECEIPT.json`
+- 修正後原 atb 聯測前 45 微秒健康：PASS_GSR_REPAIR_ATB_STARTUP_PREFIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_reset_gsr_joint_atb_001/RECEIPT.json`
+- _019 全域重置守衛掛載與其餘來源一致性：VERIFIED_BOARD_019_GSR_RESET_RTL_MOUNT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_019/RESET_MOUNT.json`
+- _019 正常聯測編譯、展開與 UNISIM 綁定：VERIFIED_BOARD_019_GSR_RESET_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_017/BOARD_RTL_BINDING.json`
+- _019 ATB聯測編譯、展開與 UNISIM 綁定：VERIFIED_BOARD_019_GSR_RESET_RTL_COMPILE_AND_ELABORATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_013/BOARD_RTL_BINDING.json`
+- _017 完整繞線報表與 MTS／時序範圍終態：VERIFIED_BOARD_017_FINAL_ROUTE_AND_RETAINED_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_017_IMPLEMENTATION_001/FINAL_TIMING_AUDIT.json`
+- _017 watchdog 第 1 位的兩條不可達下降緣：VERIFIED_BOARD_017_WATCHDOG_FALL_ONLY_RETAINS_LIVE_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_017_watchdog_fall_review_001/RECEIPT.json`
+- _017 正常 TX／RX／FFT／MAC 聯測終態：PASS_COMBINED_NORMAL_WITH_BOARD_017_TX_UDP_AND_REGISTERED_RX_WRITE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_014/RECEIPT.json`
+- watchdog 冷清除與暖重置停止獨立驗證：PASS_WATCHDOG_WARM_RESET_CAPTURE_ISOLATED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_watchdog_warm_reset_001/RECEIPT.json`
+- SSB 重疊計數預解碼逐週期等價與網表扇入：PASS_SSB_PREDECODE_CYCLE_EQUIVALENT_AND_MAPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_ssb_overlap_count_predecode_001/RECEIPT.json`
+- P3 MAC 相關的三組實際 net segments：VERIFIED_THREE_MAC_RELATED_NET_SETS_ORIGINAL_SCALARS_UNRESOLVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_mac_handshake_segments_001/QA.json`
+- _018 合成後退件，TX 子模組重用 FFT 本機快取：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_018/RECEIPT.json`
+- _019 TX／FFT reset 子網表與本機快取來源核對：VERIFIED_BOARD_019_TX_FFT_LOCAL_CACHE_NETLIST_IDENTITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_001/CACHE_PROVENANCE.json`
+- watchdog 聯測首次展開使用舊 PFS 模組名：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_watchdog_warm_reset_pfs_001/RECEIPT.json`
+- watchdog 候選接 _019 PFS／DAC 界線，四種停鐘停止事件：PASS_WARM_WATCHDOG_WITH_BOARD_019_PFS_AND_DAC_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_watchdog_warm_reset_pfs_002/RECEIPT.json`
+- _019 原綜合收據的快取日誌審查退件：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_019/RECEIPT.json`
+- _019 整板綜合來源複核及三份實際載入 reset 子網表：VERIFIED_BOARD_019_SYNTHESIS_WITH_LOCAL_RESET_CACHE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_001/SYNTHESIS_REVIEW.json`
+- _020 watchdog 和 SSB 候選與 _019 BD／綜合子模組對應：VERIFIED_BOARD_020_WATCHDOG_SSB_DELTA_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/DELTA_BINDING.json`
+- _019 離線實作輸入複本與綜合種子：VERIFIED_LOCAL_SYNTH_NETLIST_SEED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_019/IMPLEMENTATION_INPUT.json`
+- _019 佈局前 40 項 reset timing 核對：VERIFIED_BOARD_019_PRE_PLACE_RESET_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_001/PRE_PLACE_AUDIT.json`
+- _019 初次實作於 placement 遭 SIGTERM：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_019/RECEIPT.json`
+- _019 初次正常聯測遭 SIGTERM：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_017/RECEIPT.json`
+- _019 實作補跑目錄命名退件：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_019_recovery_001/RECEIPT.json`
+- _019 實作補跑採用原綜合種子：VERIFIED_LOCAL_SYNTH_NETLIST_SEED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_020/IMPLEMENTATION_INPUT.json`
+- Range–Doppler 網頁候選補丁與 42 項回歸：VERIFIED_ISOLATED_REVIEWED_CFR_DASHBOARD_PATCH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/range_doppler_dashboard_preparation_001/PATCH_QA.json`
+- Chrome 合成 RD 峰值、過期與錯誤 raw 身分：PASS_SYNTHETIC_REVIEWED_CFR_DASHBOARD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/range_doppler_dashboard_preparation_001/candidate/results/QA_RUN_003/QA.json`
+- _019 ATB 聯測終態：PASS_COMBINED_ATB_WITH_BOARD_019_GSR_RESET_CDC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_atb_xsim_013/RECEIPT.json`
+- _019 ATB 與 _017 六份資料 SHA 對比：VERIFIED_BOARD_019_ATB_AND_SIX_BYTE_IDENTICAL_ARTIFACTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_019_JOINT_001/ATB_FINAL_AUDIT.json`
+- _019 補跑佈局前 14 份表格重現：VERIFIED_019_RECOVERY_PRE_PLACE_14_BYTE_IDENTICAL_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_019_IMPLEMENTATION_RECOVERY_002/PRE_PLACE_REPEAT_QA.json`
+- P3 與 R0 保存來源的實際 Chrome JPEG／RD 回歸：PASS_RD_DASHBOARD_P3_AND_R0_SAVED_SOURCE_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/range_doppler_dashboard_preparation_001/candidate/results/QA_SAVED_REPLAY_001/QA.json`
+- P3／R0／板模 RXM1 時間與相位標記核對：VERIFIED_SAVED_REPLAY_WIRE_AND_RD_SOURCE_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/range_doppler_dashboard_preparation_001/SAVED_TIMING_QA.json`
+- _020 來源複本與兩項精確 RTL 差異：VERIFIED_BOARD_020_ISOLATED_SOURCE_CLONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_preflight_020/RECEIPT.json`
+- _017 正式繞線報告解析，watchdog／SSB 對應違例：VERIFIED_ROUTED_PATHS_FOR_BOARD_TIMING_DELTAS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/TIMING_REFERENCE_017.json`
+- _020 綜合腳本與 native reset 快取查證的參考驗證：VERIFIED_BOARD_020_SYNTHESIS_FORM_ON_ROUTED_017_REFERENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/REFERENCE_FORM_QA.json`
+- config009 A53 與 _019 的靜態介面：VERIFIED_A53_CONFIG009_STATIC_BINDING_TO_BOARD_019；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_config009_preparation_001/BOARD019_STATIC_BINDING_QA.json`
+- _019 route_020 整板繞線、post-route reset 與詳細報表：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_020/RECEIPT.json`
+- _019 正式時序的候選路徑初篩：VERIFIED_ROUTED_PATHS_FOR_BOARD_TIMING_DELTAS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/TIMING_SELECTION_019.json`
+- _019 bit6／bit0 的確切下降緣與兩項 RTL 定向量測：VERIFIED_019_BIT6_TX_AND_BIT0_PFS_MONOTONE_RECOVERY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_019_sticky_fall_review_001/RECEIPT.json`
+- _020 依四條實測負裕量選定暖重置 RTL：ARMED_ISOLATED_WARM_RESET_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_020_TIMING_001/SYNTHESIS_PLAN.json`
+- _020 實作前後的四條 watchdog 下降緣核對：VERIFIED_020_HOOKS_AGAINST_ROUTED_019_SCOPE_TABLES；`results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_001/HOOK_INPUTS.json`
+- _019 剩餘 CDC 與側資訊相位模擬的封存驗收：VERIFIED_BOARD_019_CDC_AND_PULSE_FROM_COMPLETED_TOOLS；`results/ps_board_019_cdc_cached_review_001/RECEIPT.json`
+- _019 ctrl owner 與兩組同步器的繞線證據：VERIFIED_019_RESIDUAL_CTRL_AND_STREAM_CDC_OBSERVATIONS；`results/ps_board_019_cdc_cached_review_001/ROUTED_QA.json`
+- _019 側資訊原同步器的 128 筆相位測試：VERIFIED_019_SIDE_INFORMATION_PULSE_LOSS_XSIM；`results/ps_board_019_cdc_cached_review_001/PULSE_QA.json`
+- _019 側資訊 UDP 握手接點與標記核對：VERIFIED_019_SIDE_INFORMATION_UDP_ACCEPTANCE_BOUNDARY；`results/rx_time_tx_bram_preparation_001/BOARD_019_SIDE_INFO_PULSE_001/UDP_ACCEPTANCE_BOUNDARY_QA.json`
+- _019 正常整輪聯測終態：PASS_COMBINED_NORMAL_WITH_BOARD_019_GSR_RESET_CDC；`results/ps_generated_joint_xsim_018/RECEIPT.json`
+- _019 與 _017 正常聯測的 14 份輸出：VERIFIED_BOARD_019_NORMAL_AND_14_BYTE_IDENTICAL_ARTIFACTS；`results/rx_time_tx_bram_preparation_001/BOARD_019_JOINT_RECOVERY_001/NORMAL_FINAL_AUDIT.json`
+- _019 側資訊逐筆完成事件與原分片器聯測：VERIFIED_019_SIDE_INFO_SLOT_COMPLETION_WITH_ACTUAL_FRAGMENTER；`results/ps_board_019_side_info_completion_001/RECEIPT.json`
+- _019 原 ADC Packetizer 背壓與 TLAST：VERIFIED_019_ORIGINAL_SIDE_INFO_PACKETIZER_HANDSHAKE；`results/ps_board_019_side_info_producer_002/RECEIPT.json`
+- _020 整板綜合的獨立快取補驗：VERIFIED_BOARD_020_SYNTHESIS_WITH_TIMESTAMP_NORMALIZED_CACHE；`results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/SYNTHESIS_REVIEW.json`
+- _020 子網表暖重置事件的保留電路：VERIFIED_020_MAPPED_RETAINED_WARM_RESET_EVENTS；`results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/WATCHDOG_MAPPED_QA.json`
+- _020 實作計畫已用原綜合 DCP 啟動：ARMED_BOARD_020_OFFLINE_IMPLEMENTATION；`results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/PLAN.json`
+- _020 放置前 watchdog 與 reset 檢查：VERIFIED_020_PREPLACE_SCOPED_WATCHDOG_AND_RESETS；`results/rx_time_tx_bram_preparation_001/BOARD_020_IMPLEMENTATION_002/PRE_PLACE_QA.json`
+- _019 側資訊來源身分與封包雙時脈搬運：VERIFIED_019_SIDE_INFO_TAGGED_PACKETIZER_DUAL_CLOCK_CDC；`results/ps_board_019_side_info_tagged_002/RECEIPT.json`
+- _020 原仲裁器、加寬仲裁器與 TLAST 鎖定對照：VERIFIED_020_ORIGINAL_AND_TAGGED_ARBITER_PACKET_ORDER_COMPARISON；`results/ps_board_020_side_info_arbiter_compare_002/RECEIPT.json`
+- _020 整板繞線與正式時序報表：PASS_BOARD_ROUTE_REPORTS；`results/ps_generated_board_route_021/RECEIPT.json`
+- _020 ADC 828 個端點與重置 cone：VERIFIED_020_ROUTED_ADC_ENDPOINTS_AND_RESET_CONES；`results/ps_board_020_routed_adc_review_001/RECEIPT.json`
+- 原 UDP 格式化 RTL 逐拍重放：VERIFIED_020_ACTUAL_UDP_DATAGRAM_CONTENT_FROM_ACCEPTED_ARBITER_REPLAY；`results/ps_board_020_udp_formatter_replay_001/RECEIPT.json`
+- 有界側資訊封包與原 UDP 串接：VERIFIED_020_BOUNDED_SIDE_INFO_ADMISSION_WITH_GENERATED_UDP；`results/ps_board_020_side_info_commit_001/RECEIPT.json`
+- _020 drain 事先計數逐週期驗證：VERIFIED_020_DRAIN_COMMIT_LOOKAHEAD_CYCLE_EQUIVALENCE；`results/ps_board_020_rx_drain_ahead_003/RECEIPT.json`
+- _020 FFT 視窗上限旗標逐週期驗證：VERIFIED_020_WINDOW_LIMIT_PREDICATES_CYCLE_EQUIVALENCE；`results/ps_board_020_rx_window_full_001/RECEIPT.json`
+- _020 兩項候選的對照隔離綜合：ARMED_ADC_LOGIC_SPLIT_OOC；`results/rx_time_tx_bram_preparation_001/BOARD_020_ADC_LOGIC_SPLIT_001/PLAN.json`
+- _020 隔離綜合層數與 F_ORDER 分支：VERIFIED_020_ADC_OOC_ORDER_PATH_AND_DRAIN_REDUCTION；`results/ps_board_020_adc_order_trace_001/RECEIPT.json`
+- _020 FFT 順序旗標逐拍驗證與隔離綜合路徑：VERIFIED_020_WINDOW_ORDER_SAME_EDGE_AND_OOC_PATH_SPLIT；`results/ps_board_020_rx_window_order_review_001/QA.json`
+- _020 watchdog bit2 與 TX control 下降緣補驗：VERIFIED_020_BIT2_AND_TX_CTRL_FALL_ONLY_RETURNS_EIGHT_LIVE_CHECK_PAIRS；`results/ps_board_020_sticky_recheck_review_001/QA.json`
+- _021 ADC 兩份 RTL 掛載與介面／約束比對：VERIFIED_BOARD_020_GENERATED_BOARD_BINDINGS；`results/ps_generated_board_synth_021/TIMING_DELTA_MOUNT.json`
+- _021 收發聯測編譯與展開身分：VERIFIED_BOARD_019_GSR_RESET_RTL_COMPILE_AND_ELABORATION；`results/ps_generated_joint_xsim_019/BOARD_RTL_BINDING.json`
+- _020 TX RF owner 精確下降緣與可達解除重置：VERIFIED_020_RF_OWNER_TX_FALL_ONLY_PRESERVES_LIVE_RF_RELEASE；`results/ps_board_020_tx_rf_fall_001/RECEIPT.json`
+- _021 側資訊停鐘重置、健康 UDP 與協調重啟：VERIFIED_021_SIDE_SOURCE_STOPPED_CLOCK_RESET_AND_UDP_CONTINUITY；`results/ps_board_021_side_source_lifetime_001/RECEIPT.json`
+- LOW 全長側資訊與七種合法旗標組合：VERIFIED_021_LOW_SIDE_INFORMATION_ALL_FLAGS_EXACT_LENGTH；`results/ps_board_021_side_profile_001/RECEIPT.json`
+- 原板級 slot_recv／side_info completion 多 MSS 依賴：VERIFIED_021_LEGACY_MULTI_MSS_COMPLETION_DEPENDENCY；`results/ps_board_021_side_legacy_trigger_001/RECEIPT.json`
+- LOW 側資訊全長封包緩衝與雙域 reset 隔離綜合：VERIFIED_021_SIDE_PROFILE_MAPPED_FRAME_STORAGE_AND_RESET_GUARDS；`results/ps_board_021_side_profile_ooc_001/RECEIPT.json`
+- _021 ADC 修正整板綜合與實際掛載：PASS_BOARD_SYNTH_NETLIST_REPORTS；`results/ps_generated_board_synth_021/RECEIPT.json`
+- _021 離線繞線已驗種子及啟動：STARTED_OFFLINE_ROUTE_FROM_VERIFIED_021_SEED；`results/rx_time_tx_bram_preparation_001/BOARD_021_IMPLEMENTATION_001/PLAN.json`
+- _021 實際 S00 converter 與三路 UDP 完成事件：VERIFIED_021_BOARD_UDP_BOUNDARY_ACCEPTED_TAGGED_COMPLETION；`results/ps_board_021_side_udp_boundary_002/RECEIPT.json`
+- _021 獨立 MAC reset、ADC 停鐘與新槽 rearm：VERIFIED_021_INDEPENDENT_MAC_RESET_PRESERVES_HEALTHY_UDP_AND_REARMS_NEW_SIDE_SLOT；`results/ps_board_021_side_udp_reset_001/RECEIPT.json`
+- _021 協調重置後九項 UDP 回歸：VERIFIED_021_BOARD_UDP_BOUNDARY_ACCEPTED_TAGGED_COMPLETION；`results/ps_board_021_side_udp_reset_regression_001/RECEIPT.json`
+- _021 放置及十一族精確 recovery 複核：VERIFIED_021_PLACED_RECOVERY_SCOPES_AND_LIVE_PEERS；`results/ps_board_021_preplace_review_001/QA.json`
+- _021 RX 描述子至真正 fragmenter 與 UDP 完成：VERIFIED_021_RX_TRANSFER_DESCRIPTOR_TO_ACCEPTED_UDP_SIDE_COMPLETION；`results/ps_board_021_side_transfer_bind_review_001/QA.json`
+- _021 未啟動、資料中止及側資訊取消：VERIFIED_021_DESCRIPTOR_START_TIMEOUT_RX_ABORT_AND_SIDE_CANCELLATION；`results/ps_board_021_side_descriptor_failure_002/RECEIPT.json`
+- _021 Stream Manager 真實 AXI 本地描述子原子送出：VERIFIED_021_STREAM_MANAGER_DESCRIPTOR_MAILBOX_ATOMIC_AND_LEGACY_EQUIVALENT；`results/ps_board_021_side_descriptor_axi_002/RECEIPT.json`
+- _021 route_022 原生整板時序報表：TIMING_FAILED_POST_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_022/INPUT/HELIX/HELIX.runs/impl_1/design_1_board_timing_summary_routed.rpt`
+- _021 route_022 原生繞線狀態：ALL_ROUTABLE_NETS_FULLY_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_022/INPUT/HELIX/HELIX.runs/impl_1/design_1_board_route_status.rpt`
+- _021 route_022 完整離線 QA 與 ADC 違例分布：ROUTE_REPORTS_COMPLETE_TIMING_FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_022/QA.json`
+- _021 同版 TX／RX 整合 XSim：PASS_COMBINED_NORMAL_WITH_BOARD_021_ADC_AND_WATCHDOG；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_019/QA.json`
+- _021 Stream Manager AXI 至 UDP 完成聯測：VERIFIED_021_STREAM_MANAGER_AXI_TO_ACCEPTED_UDP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_021_side_descriptor_joined_003/QA.json`
+- _021 watchdog bit 5 繞線副本的限定下降沿：VERIFIED_021_WATCHDOG_BIT5_FALL_ONLY_CUT_RETAINS_LIVE_TX_RESET_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_021_watchdog_bit5_review_001/QA.json`
+- _021 ADC FFT event tap 飽和旗標逐拍比對：VERIFIED_021_ADC_TAP_SATURATION_FLAGS_PRESERVE_EXACT_EVENTS_AND_FAULTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_021_adc_tap_full_001/QA.json`
+- _022 legacy／描述子 RX owner 與真實 fragmenter TLAST：VERIFIED_022_RX_OWNER_LEGACY_EXCLUSION_AND_DESCRIPTOR_TLAST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_stream_manager_rx_owner_001/QA.json`
+- _022 實際 Stream Manager 衍生頂層、原 FIFO CDC 到 UDP：VERIFIED_022_FULL_STREAM_MANAGER_AXI_CCD_TO_ACCEPTED_UDP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_stream_manager_full_001/QA.json`
+- _022 route_023 預置 bit5 限定約束：VERIFIED_STATIC_WATCHDOG_BIT5_SCOPE_OVERLAY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_022_IMPLEMENTATION_001/WATCHDOG_HOOK_INPUTS.json`
+- _022 SID1 完成 slot 的 AXI 讀回與 ACK：VERIFIED_022_STREAM_MANAGER_PS_READBACK_AND_MATCHING_SLOT_ACK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_stream_manager_completion_001/QA.json`
+- _022 SID1 CPU HPM1 guard 與 A53 部分連結：VERIFIED_022_SID1_CPU_GUARD_COMPLETION_AND_A53_PARTIAL_LINK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_sid1_a53_001/QA.json`
+- _022 SID1 IP catalog 與生成的 BD wrapper：VERIFIED_022_SID1_IP_CATALOG_AND_GENERATED_BD_PORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_sid1_ip_review_001/QA.json`
+- _022 SID1 封裝的獨立綜合 netlist：VERIFIED_022_SID1_PACKAGED_OOC_NETLIST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_sid1_ooc_review_001/QA.json`
+- _022 整板綜合與 ADC tap 子 DCP：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_022/QA.json`
+- _022 SID1 整板副本 M03 與原 PS／資料網路：VERIFIED_022_SID1_ON_EXISTING_BOARD_M03_WITH_PRESERVED_LEGACY_BD_NETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_sid1_bd_replace_006/QA.json`
+- _022 legacy UDP aggregate 與 SID1 completion credit 隔離：VERIFIED_022_SID1_AND_LEGACY_UDP_AGGREGATE_CREDIT_ISOLATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_sid1_legacy_aggregate_001/QA.json`
+- _022 共用 metadata FIFO 的 legacy R0／SID1 封包器：VERIFIED_022_SHARED_METADATA_PACKETIZER_LEGACY_AND_TAGGED_SID1；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_shared_packetizer_001/QA.json`
+- _022 共用封包器七種 profile 與 CE 長度邊界：VERIFIED_022_SHARED_PACKETIZER_ALL_TAGGED_PROFILES_AND_CE_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_shared_packetizer_ce_001/QA.json`
+- _022 route_023 放置前 bit 5 範圍：OBSERVED_PREPLACE_SCOPE_WITH_REMOVAL_AND_PEER_RETAINED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_023/WATCHDOG_BIT5_TX_FALL_PATHS_PRE_PLACE.tsv`
+- _022 共用封包器、UDP 與 SID1 同輪完成：VERIFIED_022_SHARED_PACKETIZER_BOARD_AGGREGATE_AND_SID1_COMPLETION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_sid1_joined_shared_001/QA.json`
+- _022 SID1／共用封包器／UDP 完整整板 BD 接線：VERIFIED_022_FULL_SID1_BOARD_BD_PACKETIZER_AND_UDP_ATTACH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_sid1_full_bd_005/QA.json`
+- _023 完整 SID1 整板綜合與三個子網表：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_023/QA.json`
+- _022 route_023 正式報表：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_023/QA.json`
+- _022 route_023 ADC 時序違例全數盤點：MEASURED_022_ADC_FFT_COUNTER_PATH_REMOVAL_AND_LOCAL_RESET_RESIDUAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_route_023_adc_residual_001/QA.json`
+- _022 watchdog bit 3 PFS reset 副本驗證：VERIFIED_022_WATCHDOG_BIT3_PFS_FALL_ONLY_RETAINS_LIVE_RESET_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_022_watchdog_bit3_pfs_001/QA.json`
+- _023 ADC reset 錯誤路徑簡化候選 XSim：VERIFIED_023_ADC_RESET_SIMPLIFICATION_SAME_EDGE_WRAPPER_BEHAVIOR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_adc_fault_cofactor_001/QA.json`
+- _023 ADC soft_reset 候選 OOC 綜合與路徑量測：MEASURED_023_ADC_RESET_CANDIDATE_OOC_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_adc_fault_ooc_001/QA.json`
+- route_024 SID1 來源複製缺漏與子網表 SHA 核對：VERIFIED_023_SID1_ROUTE_SEED_SOURCE_OMISSION_AND_REPAIR_PLAN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_023_ROUTE_SEED_REPAIR_001/SOURCE_CLOSURE_QA.json`
+- 修正版 SID1 整板 clone 完整來源預檢：VERIFIED_023_CORRECTED_SID1_ROUTE_CLONE_SOURCE_COMPLETE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_sid1_clone_preflight_001/QA.json`
+- _023 SID1 整板 route_024 正式時序與 CDC 審查：MEASURED_023_FULL_SID1_BOARD_ROUTE_024_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_route_024_review_001/QA.json`
+- _023 ADC queue abort 同拍 XSim 與 OOC：MEASURED_023_ADC_QUEUE_ABORT_SAME_EDGE_AND_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_adc_queue_abort_001/QA.json`
+- _023 ADC running ready／valid 同拍 XSim 與 OOC：MEASURED_023_ADC_RUNNING_QUALIFIERS_SAME_EDGE_AND_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_adc_running_qualifiers_001/QA.json`
+- _023 ADC SSB counter 1,694 違例與預解碼來源身分：VERIFIED_023_ROUTED_SSB_COUNTER_TARGET_AND_EXACT_PREDECODE_SOURCE_MATCH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_route_024_ssb_counter_001/QA.json`
+- _023 SID1 ADC→UDP 來源 reset 停鐘與重新啟用：VERIFIED_023_SID1_REMOTE_RESET_LIFETIME_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_sid1_source_reset_cdc_001/QA.json`
+- _023 SID1 reset 候選共用封包器與 UDP 回歸：VERIFIED_023_SID1_REMOTE_RESET_SHARED_PACKETIZER_UDP_REGRESSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_sid1_reset_joined_001/QA.json`
+- _023 SID1 XPM reset 例外與本地 recovery／removal 封存覆核：VERIFIED_023_SID1_XPM_RESET_SCOPE_RETAINS_LOCAL_RECOVERY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_023_sid1_source_reset_scope_review_001/QA.json`
+- _024 SSB 預解碼完整 wrapper 同拍與 OOC：VERIFIED_024_SSB_PREDECODE_BOARD_WRAPPER_SAME_EDGE_AND_MAPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_024_ssb_predecode_wrapper_001/QA.json`
+- _024 SID1 reset 與 SSB 預解碼整板綜合封存覆核：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_024_review_001/QA.json`
+- route_026 來源完整的 SID1 clone：VERIFIED_026_COMPLETE_SID1_SOURCE_CLONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_026/SID1_CLONE_CLOSURE.json`
+- route_024 同版基線目標路徑與 46 組時脈 / path group：MEASURED_ROUTE_024_TARGET_ACCEPTANCE_BASELINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_024_ROUTE_026_ACCEPTANCE_001/BASELINE.json`
+- _024 AGC 一拍候選及 64-bit 既有 wrapper XSim：VERIFIED_024_AGC_PREG_CANDIDATE_ONE_CYCLE_REAL_DIVIDER_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_024_agc_preg_003/QA.json`
+- _024 AGC DSP 綜合映射封存覆核，STA 待驗：VERIFIED_024_AGC_DSP_SYNTH_MAPPING_STA_INCOMPLETE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_024_agc_preg_mapping_review_001/QA.json`
+- route_026 正式整板繞線報表：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_026/QA.json`
+- route_024→026 的 115 份生成 IP checkpoint 輸入比對：VERIFIED_026_TWO_CHILD_DCP_DELTAS_WITH_SAME_AGC_RFDC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_024_route_026_input_delta_001/QA.json`
+- route_026 SSB 14→10,678 接點的精確 STA：MEASURED_024_ROUTE_026_EXACT_ADC_PATHS_READ_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_024_route_026_exact_timing_001/QA.json`
+- route_024→026 的 46 組時脈路徑與三項目標核對：MEASURED_024_SID1_SSB_TARGETS_AND_BOARD_CLOCK_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_024_route_026_acceptance_001/QA.json`
+- route_026 離線整板驗收報告：REVIEWED_ROUTE_026_TARGETS_AND_REMAINING_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_024_route_026_acceptance_001/REPORT.md`
+- route_026 watchdog bit 4 副本工具與初次覆核收據：VIVADO_QUERY_SUCCEEDED_ARCHIVED_REVIEW_SCHEMA_MISMATCH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_026_watchdog_bit4_001/RECEIPT.json`
+- route_026 watchdog bit 4 保存輸出重新覆核：VERIFIED_026_WATCHDOG_BIT4_FALL_ONLY_CUT_RETAINS_LIVE_TX_RESET_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_026_watchdog_bit4_review_001/QA.json`
+- route_026 ADC 剩餘接點與 OFDM 邏輯／連線延遲：MEASURED_026_ADC_RESIDUAL_ENDPOINTS_AND_OFDM_DELAY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_026_adc_residual_001/QA.json`
+- route_024／026 ADC 同接點 STA、LDPC 扇出與分布：MEASURED_MATCHED_ADC_TIMING_AND_LDPC_RESET_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_026_adc_reset_physical_001/QA.json`
+- ADC 兩項最差路徑佈局與連線報告：REVIEWED_MATCHED_ADC_PHYSICAL_REPORT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_026_adc_reset_physical_001/REPORT.md`
+- route_027 單一 watchdog bit 4 時序例外設定：VERIFIED_STATIC_ROUTE_027_SAME_SYNTH_AND_BIT4_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_027_WATCHDOG_BIT4_IMPLEMENTATION_001/PLAN.json`
+- route_027 綜合種子與複製來源：VERIFIED_ROUTE_027_LOCAL_SYNTH_SEED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_027/IMPLEMENTATION_INPUT.json`
+- watchdog arm drop 首次 XSim 啟動錯誤收據：XSim_STARTUP_TCL_EXCEPTION_FIRST_ATTEMPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_027_watchdog_arm_drop_001/RECEIPT.json`
+- route_027 同版 RTL arm drop DAC 停鐘、隔離與 warm reset：VERIFIED_ROUTE_027_ARM_DROP_ASYNC_DAC_RESET_BOUNDARY_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_027_watchdog_arm_drop_002/QA.json`
+- route_027 placement 前兩條 DAC reset 時序範圍：VERIFIED_PRE_PLACE_FALL_ONLY_RETAINS_REMOVAL_AND_PEER_RECOVERY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_027/WATCHDOG_BIT4_TX_FALL_PATHS_PRE_PLACE.tsv`
+- route_027 placement 前 watchdog bit 4 映射真值證據：VERIFIED_PRE_PLACE_MONOTONIC_WATCHDOG_BIT4；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_027/WATCHDOG_BIT4_TX_FALL_CONE_PRE_PLACE.tsv`
+- route_027 實際綜合網表及 115 份生成 IP checkpoint：VERIFIED_027_SAME_115_CHILD_DCPS_AND_SINGLE_BIT4_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_026_027_input_identity_001/QA.json`
+- route_024／026 ADC 兩條同接點 Data nets 與壅塞名單：MEASURED_024_026_ADC_EXACT_NET_CONGESTION_LIST_HITS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_026_adc_congestion_crosscheck_001/QA.json`
+- route_027 正式整板繞線報表：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_027/QA.json`
+- route_026／027 scope、時脈群與 CDC 比較：MEASURED_ROUTE_027_SCOPE_AND_FULL_BOARD_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_026_027_timing_comparison_001/QA.json`
+- route_027 整板離線驗收報告：REVIEWED_ROUTE_027_TARGETS_AND_REMAINING_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_026_027_timing_comparison_001/REPORT.md`
+- route_027 armed_reg 原映射與兩種 Q 邊沿的 DAC reset STA：MEASURED_ROUTE_027_ARMED_MAPPED_STORAGE_AND_EDGE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_027_armed_edge_scope_001/QA.json`
+- route_027 armed_reg 唯讀副本工具收據：MEASURED_ROUTE_027_ARMED_MAPPED_STORAGE_AND_EDGE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_027_armed_edge_scope_001/RECEIPT.json`
+- DAC 跨域 permit／emergency reset 六案 XSim 與前後 OOC：VERIFIED_DAC_PERMIT_AND_EMERGENCY_RELEASE_XSIM_OOC_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_dac_permit_release_001/QA.json`
+- 生成版 TX FIR 一整格比較的固定輸入：BOUND_ROUTE_027_GENERATED_TX_DSP_AND_ARCHIVED_FULL_GRID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_FIR_001/PLAN.json`
+- 生成版 FIR 首次 360 秒上限收據：FIR_SIMULATION_WALL_DEADLINE_WITHOUT_VERDICT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_dac_permit_fir_001/RECEIPT.json`
+- 生成版 FIR 全量重放加上進度輸出的固定計畫：BOUND_UNCHANGED_FIR_REPLAY_WITH_EXTENDED_TIMEOUT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_FIR_002/PLAN.json`
+- 整板 synth_025 DAC reset 來源掛載：VERIFIED_CLONE_DAC_RELEASE_RTL_MOUNT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_025/RTL_MOUNT.json`
+- 整板 synth_025 TX owner 子綜合終態：TX_OWNER_CHILD_SYNTH_COMPLETED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_025/CANDIDATE_TX_OWNER_RUN.tsv`
+- synth_025 TX owner 綜合成功與覆核路徑錯誤收據：SYNTHESIS_COMPLETE_REVIEW_GENERATED_DIRECTORY_MISMATCH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_025/RECEIPT.json`
+- synth_025 保存網表完整覆核與 108 筆 DAC 接點：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_025_review_001/QA.json`
+- synth_024／025 同時脈設定 DAC CDC 與 52 筆原接點：MEASURED_DAC_SYNTH_CDC_MATCHED_CLOCKS_AND_RESET_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_dac_cdc_baseline_001/QA.json`
+- FIR 第二次重放缺後續 CP，原版 triggerOut 差異：FIR_TEST_WINDOW_MISSING_ARCHIVED_CONTINUATION_TRIGGER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_dac_permit_fir_002/RECEIPT.json`
+- FIR 補齊第二格同窗 8,195 個 CP 的固定重放：BOUND_PAIRED_FIR_FULL_OUTPUT_AND_REAL_CONTINUATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_FIR_003/PLAN.json`
+- 生成版 DAC reset 後全量 123,776 筆的原／新版重放：VERIFIED_GENERATED_FIR_FULL_GRID_AFTER_DAC_PERMIT_RELEASE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_dac_permit_fir_003/QA.json`
+- DAC reset 候選 XSim、綜合與同時脈 CDC 交接：REVIEWED_DAC_RESET_OFFLINE_ACCEPTANCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_025_review_001/REPORT.md`
+- route_028 DAC reset 移轉與原 PFS 檢查固定計畫：VERIFIED_ROUTE_028_OFFLINE_INPUTS_AND_SCOPED_DECK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_PERMIT_IMPLEMENTATION_001/PLAN.json`
+- route_028 實作 clone 的綜合種子：VERIFIED_ROUTE_028_CLONE_SYNTH_SEED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/IMPLEMENTATION_INPUT.json`
+- route_028 放置前 108 筆 DAC reset 精確範圍：VERIFIED_ROUTE_028_PRE_PLACE_DAC_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/DAC_RELEASE_PRE_PLACE_SCOPE.tsv`
+- route_028 放置前保留 PFS 檢查 WATCHDOG_BIT_0_PFS_FALL：VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/WATCHDOG_BIT_0_PFS_FALL_PATHS_PRE_PLACE.tsv`
+- route_028 放置前保留 PFS 檢查 WATCHDOG_BIT2_PFS_FALL：VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/WATCHDOG_BIT2_PFS_FALL_PATHS_PRE_PLACE.tsv`
+- route_028 放置前保留 PFS 檢查 TX_CTRL_OWNER_PFS_FALL：VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/TX_CTRL_OWNER_PFS_FALL_PATHS_PRE_PLACE.tsv`
+- route_028 放置前保留 PFS 檢查 WATCHDOG_BIT3_PFS_FALL：VERIFIED_ROUTE_028_RETAINED_PFS_PRE_PLACE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/WATCHDOG_BIT3_PFS_FALL_PATHS_PRE_PLACE.tsv`
+- 新版 DAC reset 的完整 TX owner 停鐘重放計畫：BOUND_ROUTE_028_BOUNDARY_TO_ARCHIVED_TWO_GRID_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_028_DAC_OWNER_STOP_001/PLAN.json`
+- 新版 DAC reset 完整雙格 owner 停鐘回歸：VERIFIED_ROUTE_028_BOUNDARY_IN_ARCHIVED_TX_OWNER_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_dac_owner_stop_001/QA.json`
+- 新版 DAC reset TCC1 bank 與 Host epoch 判定：VERIFIED_STOP_BANKS_WITH_CURRENT_HOST_DECODER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_dac_owner_stop_host_001/QA.json`
+- route_028 正式整板繞線收據：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/RECEIPT.json`
+- route_028 正式整板時序與 108 筆 DAC 接點：VERIFIED_ROUTE_028_REPORTS_SETUP_REMAINS_OPEN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_028/QA.json`
+- route_027／028 時序、DAC、PFS 與 CDC 比較：MEASURED_ROUTE_027_028_DAC_AND_FULL_BOARD_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_027_028_review_001/QA.json`
+- route_028 整板離線驗收報告：REVIEWED_ROUTE_028_TARGETS_AND_REMAINING_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_027_028_review_001/REPORT.md`
+- route_028 bit 1 兩個 CLR 及 64 個 RFDC→AGC 同接點：MEASURED_ROUTE_028_WATCHDOG_BIT1_MAPPED_STORAGE_AND_EDGE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_watchdog_bit1_pfs_001/QA.json`
+- route_028 唯讀副本接點覆核收據：MEASURED_ROUTE_028_WATCHDOG_BIT1_MAPPED_STORAGE_AND_EDGE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_watchdog_bit1_pfs_001/RECEIPT.json`
+- route_027／028 UDP、ADC→DAC 逐端點與 bit 1 例外範圍：MEASURED_027_028_REGRESSION_ENDPOINT_DELTAS_AND_BIT1_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_027_028_clock_regressions_001/QA.json`
+- route_028 新增違例分析報告：REVIEWED_CLOCK_ENDPOINT_REGRESSIONS_AND_BIT1_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_027_028_clock_regressions_001/REPORT.md`
+- 兩次 Vivado 已結束後的輸出補驗：MEASURED_027_028_REGRESSION_ENDPOINT_DELTAS_AND_BIT1_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_027_028_clock_regressions_001/RECEIPT.json`
+- HWE 同拍 22 案與成對子模組綜合計畫：BOUND_HWE_RETIRE_STORAGE_CANDIDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/HWE_PACKET_RETIRE_CLEAR_001/PLAN.json`
+- HWE 同拍 22 案 XSim 實際終態：PASS_HWE_PACKET_RETIRE_CLEAR_EQUIVALENCE_22；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_retire_clear_001/simulate/TOOL_RESULT.json`
+- HWE 首次 XSim 通過與合成後暫存器假設失敗收據：XSIM_PASS_SYNTH_POSTCHECK_EXPECTED_768_GOT_760；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_retire_clear_001/RECEIPT.json`
+- HWE 退役清零成對綜合與 22 案 XSim：MEASURED_HWE_RETIRE_CLEAR_PAIRED_SYNTH_AFTER_STORAGE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_retire_clear_synth_002/QA.json`
+- HWE 退役清零候選局部驗收報告：REVIEWED_HWE_RETIRE_R_REMOVED_CE_REMAINS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_retire_clear_synth_002/REPORT.md`
+- HWE 成對綜合補測正式收據：MEASURED_HWE_RETIRE_CLEAR_PAIRED_SYNTH_AFTER_STORAGE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_packet_retire_clear_synth_002/RECEIPT.json`
+- route_027 原始 Vivado 查詢與 Python 路徑錯誤收據：VIVADO_QUERY_PASS_REVIEW_SCRIPT_RELATIVE_PATH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_027_clock_regression_scope_001/RECEIPT.json`
+- route_028 原始 Vivado 查詢與 Python 路徑錯誤收據：VIVADO_QUERY_PASS_REVIEW_SCRIPT_RELATIVE_PATH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_028_clock_regression_scope_001/RECEIPT.json`
+- HWE 共用 bank 三版綜合與逐拍量測：MEASURED_HWE_SHARED_BANK_CYCLE_EQUIVALENCE_AND_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_shared_packet_bank_synth_003/QA.json`
+- HWE 共用 bank staging CE Tcl 接點覆核：VERIFIED_HWE_STAGED_CE_ACTUAL_TCL_LISTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_shared_packet_bank_synth_003/STAGED_CE_AUDIT.json`
+- HWE 共用 bank 離線驗收報告：REVIEWED_HWE_SHARED_BANK_FUNCTION_AND_LOCAL_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_shared_packet_bank_synth_003/REPORT.md`
+- HWE 共用 bank 綜合比較正式收據：MEASURED_HWE_SHARED_BANK_CYCLE_EQUIVALENCE_AND_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_shared_packet_bank_synth_003/RECEIPT.json`
+- HWE 首次 28 案 XSim 通過、首次綜合名稱覆核失敗：XSIM_PASS_SYNTH_SCOPE_NAMES_MISSING_PREFIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_shared_packet_bank_001/RECEIPT.json`
+- HWE 第二次綜合保存原版 DCP、staging 索引未匹配：ORIGINAL_DCP_SAVED_STAGING_NAMES_UNMATCHED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hwe_shared_packet_bank_synth_002/RECEIPT.json`
+- synth_026 唯一 HWE 共用 bank 的 RTL 掛載：VERIFIED_HWE_SHARED_BANK_CLONE_MOUNT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_026/RTL_MOUNT.json`
+- synth_026 整板綜合正式收據：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_026/RECEIPT.json`
+- synth_026 NET1 實際載入與 114 份其餘子網表核對：VERIFIED_HWE_ONLY_CHANGE_DAC_SCOPE_RETAINED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_026/QA.json`
+- route_029 同約束實作計畫：BOUND_ROUTE_029_SAME_CONSTRAINTS_EXTRA_TIMING_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_029_HWE_SHARED_IMPLEMENTATION_001/PLAN.json`
+- route_029 掛載合格綜合種子：VERIFIED_ROUTE_029_SYNTH_SEED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_029/IMPLEMENTATION_INPUT.json`
+- 同 synth_026 HWE 的封存 NET1/MAC 重放：VERIFIED_SHARED_HWE_IN_GENERATED_NET1_MAC_FIXTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_shared_hwe_net1_mac_001/QA.json`
+- 同版 HWE NET1/MAC 六個程序正式收據：VERIFIED_SHARED_HWE_IN_GENERATED_NET1_MAC_FIXTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_shared_hwe_net1_mac_001/RECEIPT.json`
+- route_029 放置前 DAC 108 筆與 PFS 四組：VERIFIED_029_PREPLACE_DAC_AND_PFS_SCOPE_WITH_SAME_OVERLAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_pre_place_acceptance_001/QA.json`
+- 同版 HWE 與封存 FCG1／FFT／MAC 治具綁定：VERIFIED_EXACT_SHARED_HWE_AND_FIXED_JOINT_FIXTURE_BINDINGS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_020/HWE_JOINT_BINDING.json`
+- 整輪聯測只替換 HWE 的固定計畫：BOUND_ARCHIVED_BOARD_021_JOINT_WITH_SYNTH_026_HWE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_029_HWE_JOINT_001/PLAN.json`
+- HPM1 初次 XPM 在 PS 停鐘已解除的 FAIL：STOPPED_PS_XPM_INIT_RELEASE_MISMATCH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_startup_cdc_001/RECEIPT.json`
+- HPM1 INIT0 五案與實際網表輸入錐：VERIFIED_HPM1_STARTUP_CDC_CANDIDATE_XSIM_AND_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_startup_cdc_002/QA.json`
+- HPM1 原三頁 CSR／PFS 逾時回歸：VERIFIED_HPM1_LOCAL_STARTUP_IN_THREE_PAGE_AND_PFS_FIXTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_startup_cdc_aperture_001/QA.json`
+- HPM1 啟動 CDC 獨立驗收：REVIEWED_HPM1_LOCAL_STARTUP_EVIDENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_startup_cdc_002/REPORT.md`
+- route_029 正式整板繞線收據：PASS_BOARD_ROUTE_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_029/RECEIPT.json`
+- route_029 44 組時脈、HWE 與 reset 路徑正式比對：MEASURED_028_029_HWE_TARGET_AND_BOARD_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_028_029_acceptance_001/QA.json`
+- route_029 正式整板驗收報告：REVIEWED_HWE_GROUP_REMOVED_AND_BOARD_TRADEOFFS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_028_029_acceptance_001/REPORT.md`
+- HPM1 啟動 reset 實際 FDCE INIT0：VERIFIED_HPM1_LOCAL_RELEASE_FDCE_INIT0_AND_ASYNC_REG；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_startup_cdc_002/MAPPED_INIT_AUDIT.json`
+- route_029 bit 4 RF 與 AGC 原 64 個接點計畫：BOUND_LOCAL_BIT4_AND_MATCHED_AGC_MATRIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_029_BIT4_RF_AND_AGC_001/PLAN.json`
+- route_029 兩個 PFS bit 4 recovery 與 64 個 AGC 同接點：MEASURED_029_PFS_BIT4_RF_SCOPE_AND_MATCHED_RFDC_AGC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_bit4_rf_scope_001/QA.json`
+- route_029 bit 4 鎖定範圍與 AGC 離線報告：REVIEWED_029_BIT4_AND_MATCHED_AGC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_bit4_rf_scope_001/REPORT.md`
+- route_029 ADC 同域 574 個 PS reset 同源違例：MEASURED_029_ADC_RESET_SOURCE_574_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_bit4_rf_scope_001/ADC_RESET_GROUP.json`
+- route_029 本機副本接點複查收據：MEASURED_029_PFS_BIT4_RF_SCOPE_AND_MATCHED_RFDC_AGC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_bit4_rf_scope_001/RECEIPT.json`
+- route_028／029 PS reset 574 同接點及 PFS RF CLR 實際 recovery/removal：VERIFIED_028_029_EXACT_ADC_RESET_AND_RF_LOCAL_RELEASE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_028_029_matched_adc_reset_pfs_001/QA.json`
+- RXR bank-context CE 15 案 XSim 與 producer OOC：MEASURED_RX_CONTEXT_SAME_CAPTURE_EDGES_AND_OOC_CE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_rxr_context_ce_001/RECEIPT.json`
+- RXR 原 generated 子網表同一 CE 與 BRAM 差異：MEASURED_ROUTE_029_RXR_CHILD_SAME_ENDPOINT_CE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_rxr_context_parent_001/RECEIPT.json`
+- PFS RF 啟動 guard 26 案與 OOC D／CLR 核對：MEASURED_PFS_COLD_GUARD_EQUIVALENCE_AND_D_PIN_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_pfs_rf_clock_guard_001/RECEIPT.json`
+- PFS 原 generated 模組第一次核對未到達 watchdog 階層：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_pfs_rf_guard_native_001/RECEIPT.json`
+- PFS generated 修正版 20 個停止來源／CLR 關係保留：MEASURED_GENERATED_PFS_RF_GUARD_D_AND_RETAINED_STOP_CONES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_pfs_rf_guard_native_002/RECEIPT.json`
+- PFS generated 26 組同源與 watchdog armed 精確 CLR 時序：MEASURED_GENERATED_PFS_RF_GUARD_D_AND_RETAINED_STOP_CONES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_pfs_rf_guard_native_003/RECEIPT.json`
+- HWE 兩格聯測運行中 ADC、DAC、MAC 封存對照：RUNNING_PREFIX_EXACT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_029_HWE_JOINT_001/PREFIX_2143.json`
+- route_029 HWE 同版 FCG1／FFT／MAC 兩格完整聯測：PASS_JOINT_EXACT_SHARED_HWE_WITH_ARCHIVED_BOARD_021_FIXTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_020/RECEIPT.json`
+- synth_027 單一 PFS RF guard 的整板副本綜合：PASS_BOARD_SYNTH_NETLIST_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_027/RECEIPT.json`
+- route_029 opt 與 synth_027 單一 PFS guard 放置前比較首次查詢缺 RF recovery 清單：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_030_pfs_guard_pre_place_001/RECEIPT.json`
+- route_029 opt 與 synth_027 單一 PFS guard 放置前比較opt 成功，外層狀態檢查誤停報表：FAILED_REPORT_WRAPPER_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_030_pfs_guard_pre_place_002/RECEIPT.json`
+- route_029 opt 與 synth_027 單一 PFS guard 放置前比較：MEASURED_BOARD_OPT_SINGLE_PFS_GUARD_D_AND_SHARED_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_030_pfs_guard_pre_place_003/RECEIPT.json`
+- PFS opt 44 組時脈與 16 筆同接點及 CDC 差異：VERIFIED_PFS_OPT_PHASE_TIMING_AND_EXACT_CDC_DETAIL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_030_pfs_guard_pre_place_003/COMPARISON.json`
+- PFS 放置後基線及候選的逐接點比較：VERIFIED_PLACED_PFS_GUARD_BASELINE_AND_CANDIDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_030_pfs_guard_placed_001/COMPARISON.json`
+- 主線 RD 網頁 63 項、合成峰值和 P3/R0 瀏覽器：PASS_MOUNTED_RD_DASHBOARD_SYNTHETIC_AND_SAVED_REPLAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rd_mainline_mount_002/QA.json`
+- 現行 RXM1 時間來源與實際主線 RD 鏈：VERIFIED_CURRENT_WRITE_TAG_ADMISSION_AND_MOUNTED_RD_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rd_current_rxm1_metadata_001/QA.json`
+- PFS 單一候選 route_030 原策略繞線：MEASURED_ROUTE_030_PFS_GUARD_AND_SHARED_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_030/QA.json`
+- route_030 SID1／ADC／UDP 實際路徑來源：IDENTIFIED_PAIRED_SID1_AND_REPORTED_ADC_UDP_STARTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_030/ROUTED_FOCUS.json`
+- board_029_matched_adc_sid1_001：MEASURED_EXACT_ROUTED_ADC_FFT_AND_UDP_SID1_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_matched_adc_sid1_001/RECEIPT.json`
+- board_030_matched_adc_sid1_001：MEASURED_EXACT_ROUTED_ADC_FFT_AND_UDP_SID1_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_030_matched_adc_sid1_001/RECEIPT.json`
+- 雙板 810 個 ADC 與 SID1 同起迄點分解：VERIFIED_029_030_MATCHED_ADC_FFT_SID1_PS_RESET_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_029_030_matched_adc_sid1_001/COMPARISON.json`
+- 雙板已配對 data-net 延遲：VERIFIED_MATCHED_ROUTED_DATA_NET_DELAY_COMPONENTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_route_029_030_matched_adc_sid1_001/DATA_NET_DELAYS.json`
+- SID1 完成條件候選首次受限 XSim：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_issue_completion_001/RECEIPT.json`
+- SID1 完成條件候選主機重試：VERIFIED_SID1_ISSUE_EXCLUSION_CANDIDATE_JOINED_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_issue_completion_002/RECEIPT.json`
+- SID1 原治具與候選逐行比較：VERIFIED_IDENTICAL_SELECTED_SID1_FIXTURE_TRACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_issue_completion_002/MATCHED_TRACE.json`
+- 候選 synth_028 單一 SID1 子網表與整板綜合：VERIFIED_SINGLE_SID1_ISSUE_COMPLETION_CHILD_AND_BOARD_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_028/RECEIPT.json`
+- route_029 原 opt 156 個 SID1 端點基線：MEASURED_BOARD_OPT_SID1_ISSUE_AND_COMPLETION_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_opt_001/RECEIPT.json`
+- 候選第一次 opt 相對 XDC 路徑：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_sid1_opt_001/RECEIPT.json`
+- 候選 opt_002 已寫出 DCP，外層誤停：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_sid1_opt_002/RECEIPT.json`
+- 候選 opt_003 同一 DCP 副本唯讀：MEASURED_BOARD_OPT_SID1_ISSUE_AND_COMPLETION_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_sid1_opt_003/RECEIPT.json`
+- SID1 單一候選與 route_029 放置前配對：VERIFIED_SID1_029_031_FIXED_TARGETS_OPT_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_031_sid1_opt_compare_001/COMPARISON.json`
+- SID1 單一候選 ExtraTimingOpt 放置配對：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_sid1_placed_001/RECEIPT.json`
+- 原候選 placement 與修正的基線 Tcl 配對：MEASURED_PAIRED_SID1_029_031_AFTER_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_sid1_placed_002/RECEIPT.json`
+- 隔離 SID1 session reset 雙時脈 XSim：VERIFIED_SID1_COORDINATED_SESSION_RESET_SAME_EDGE_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_session_release_001/RECEIPT.json`
+- 隔離 SID1 session reset 同版 16 datagram 治具：VERIFIED_SID1_COORDINATED_RESET_IN_ORIGINAL_JOINED_DATAGRAM_FIXTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_session_release_joined_001/RECEIPT.json`
+- SID1 session reset OOC 第一次資料集合比較：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_session_release_scope_001/RECEIPT.json`
+- SID1 session reset OOC 實際雙同步器與本地 CLR：VERIFIED_SID1_COORDINATED_RELEASE_SYNTH_OPT_CONES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_session_release_scope_002/RECEIPT.json`
+- route_029／031 SID1 放置比較：VERIFIED_PAIRED_SID1_029_031_PLACEMENT_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_031_sid1_placed_compare_001/COMPARISON.json`
+- route_031 SID1 completion NoTimingRelaxation 繞線及配對：MEASURED_ROUTE_031_SID1_COMPLETION_AND_SHARED_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_031/RECEIPT.json`
+- SID1 session reset 僅一個子 DCP 的整板綜合：VERIFIED_SINGLE_SID1_SESSION_RESET_CHILD_AND_BOARD_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_029/RECEIPT.json`
+- SID1 session reset 同接點原 opt 基線：MEASURED_SID1_SESSION_RESET_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_sid1_session_reset_opt_001/RECEIPT.json`
+- 獨立 SID1 session reset 候選的整板 opt 接點與 CDC：MEASURED_SID1_SESSION_RESET_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_sid1_session_reset_opt_001/RECEIPT.json`
+- SID1 session reset 的原／候選整板 opt 配對：VERIFIED_SID1_SESSION_RESET_029_032_BOARD_OPT_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_032_sid1_session_reset_opt_compare_001/COMPARISON.json`
+- SID1 session reset 的兩條首級 D 資料延遲約束試驗：VERIFIED_SID1_SESSION_TWO_EXACT_FIRST_STAGE_DATAPATH_BOUNDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_sid1_session_reset_data_bounds_001/RECEIPT.json`
+- route_031 離線工作基線固定：VERIFIED_ROUTE_031_WORKING_COMPARISON_BASELINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_route_031/WORKING_BASELINE.json`
+- 同一 route_031 completion 及單一 session reset 的整合治具：VERIFIED_ROUTE_031_SESSION_RESET_SINGLE_DELTA_JOINED_DATAGRAMS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_sid1_session_reset_rebase_joined_001/RECEIPT.json`
+- 從 route_031 種子加入單一 session reset 綜合：VERIFIED_ROUTE_031_SESSION_RESET_SINGLE_CHILD_REBASE_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_030/RECEIPT.json`
+- route_029 唯讀 ADC 882 同接點：MEASURED_ROUTE_029_031_EXACT_ADC_STARTS_AND_ADC_DAC_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_matched_adc_regression_001/RECEIPT.json`
+- route_031 唯讀 ADC 882 同接點：MEASURED_ROUTE_029_031_EXACT_ADC_STARTS_AND_ADC_DAC_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_matched_adc_regression_001/RECEIPT.json`
+- route_029／031 的 882 條 ADC 同點物理延遲拆解：VERIFIED_ROUTE_029_031_EXACT_ADC_AND_ADC_DAC_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_031_adc_same_path_comparison_001/COMPARISON.json`
+- route_031 加單一 session reset 的同版 opt 與兩點資料限制：VERIFIED_REBASED_SID1_SESSION_RESET_BOARD_OPT_AND_SCOPED_BOUNDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_session_reset_rebased_opt_001/RECEIPT.json`
+- session reset 同版原 156 配對與 CDC：VERIFIED_SID1_SESSION_RESET_OPT_RELATIVE_TO_ROUTE_031；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_session_reset_rebased_opt_001/OPT_RELATIVE_ROUTE_031.json`
+- ADC 882 條 net 與實際 cell arc 分解：VERIFIED_882_ADC_PHYSICAL_WIRE_AND_LOGIC_SEGMENTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_031_adc_same_path_comparison_001/PHYSICAL_SEGMENTS.json`
+- ADC→DAC 25 個 driver 與 752 個 leaf 的物理對照：VERIFIED_ADC_DAC_SAME_DRIVERS_AND_LEAF_GEOMETRY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_029_031_adc_same_path_comparison_001/ADC_DAC_GEOMETRY.json`
+- route_031 單一 session reset 的限定兩條首 D 放置：MEASURED_REBASED_SID1_SESSION_RESET_AFTER_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_session_reset_placed_001/RECEIPT.json`
+- route_031 原 RTL 的 23 個 MUXF8 軟性放置試驗：MEASURED_ROUTE_031_ADC_DAC_23_MUXF8_SOFT_GUIDE_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_adc_dac_mux_placed_001/RECEIPT.json`
+- 生成 side-info 同步器的 1 ps 相位掃描：MEASURED_GENERATED_UDP_COMPLETION_SYNCHRONIZER_PHASE_SWEEP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_adc_udp_status_cdc_sim_002/RECEIPT.json`
+- 生成 UDP 碎片化狀態機的 legacy 定向回歸：MEASURED_LEGACY_FRAGMENT_RESUME_AT_GENERATED_UDP_GATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_031_legacy_fragment_gate_sim_001/RECEIPT.json`
+- 實際生成 packetizer legacy TLAST 接到 UDP 碎片化：MEASURED_GENERATED_PACKETIZER_TLAST_AT_UDP_BOUNDARY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_legacy_tlast_boundary_004/RECEIPT.json`
+- 生成 S02→M00 已接受末拍與 UDP 消費：VERIFIED_LEGACY_ACCEPTED_TERMINALS_THROUGH_GENERATED_S02；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_legacy_udp_completion_005/RECEIPT.json`
+- 生成 S02 與碎片化器分開 reset：MEASURED_SEPARATE_S02_AND_FRAGMENTER_RESET_BEHAVIOR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_legacy_udp_split_reset_001/RECEIPT.json`
+- SID1 frame FIFO 局部 abort、背壓及超長回歸：VERIFIED_SID1_FRAME_FIFO_LOCAL_PARTIAL_ABORT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_legacy_frame_abort_001/RECEIPT.json`
+- route_031 副本 sticky fault 首 D datapath-only：MEASURED_ROUTE_031_SINGLE_STICKY_FAULT_DATAPATH_BOUND；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_sticky_fault_bound_001/RECEIPT.json`
+- 生成 S02 frame FIFO 與完成生命期，七種 profile 五種場景：VERIFIED_S02_PACKET_BOUNDARY_AND_LEGACY_COMPLETION_EPOCHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_legacy_s02_path_001/RECEIPT.json`
+- 直通與 frame FIFO 的同 UDP clock 七案延遲對照：MEASURED_SAME_PROFILE_DIRECT_AND_BUFFERED_S02_LATENCY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_legacy_s02_latency_baseline_001/RECEIPT.json`
+- S02 路徑同版 OOC synthesis／opt 與 UDP 內部時序：MEASURED_LEGACY_S02_PATH_OOC_BEFORE_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_legacy_s02_path_ooc_001/RECEIPT.json`
+- 原 descriptor 16 個 datagram 的完成輸出比對：VERIFIED_S02_COMPLETION_INTERFACE_PRESERVES_DESCRIPTOR_DATAGRAMS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_s02_stream_manager_descriptor_002/RECEIPT.json`
+- 實際 Stream Manager 與生成 soft_reset 的 S00／S02 聯測：VERIFIED_S02_STREAM_MANAGER_OWNER_AND_GENERATED_RESET_FEEDBACK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_s02_stream_manager_owner_001/RECEIPT.json`
+- Stream Manager 1.1 Vivado catalog 與生成封裝身分核對：VERIFIED_STREAM_MANAGER_UDP_COMPLETION_IP_CATALOG；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_032_s02_stream_manager_ip_002/RECEIPT.json`
+- S02 與 Stream Manager 1.1 隔離整板 BD 生成核對：VERIFIED_ROUTE_031_LEGACY_S02_BOARD_BD_GENERATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_legacy_s02_bd_review_001/QA.json`
+- S02 與 Stream Manager 1.1 整板綜合及 BRAM 證據：BOARD_SYNTHESIS_COMPLETED_S02_LINKED_WITH_TX_LOG_PENDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_legacy_s02_synth_review_001/QA.json`
+- S02 已完成 opt DCP 的放置前路徑與 112 基線子網表對照：MEASURED_S02_SCOPED_BOARD_OPT_WITH_BASELINE_IP_PINS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_legacy_s02_opt_reports_001/RECEIPT.json`
+- S02 reset observer 兩個 ADC 驅動及同域路徑探測：MEASURED_S02_OPT_RESET_OBSERVER_CDC_AND_LOCAL_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_reset_observer_001/RECEIPT.json`
+- 分離 S02 reset 原／新 guard 的 XSim 邊緣比較：VERIFIED_S02_SPLIT_RESET_GUARD_IN_ISOLATED_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_reset_split_xsim_001/RECEIPT.json`
+- 分離 S02 reset 的局部 OOC 直接驅動與 STA：VERIFIED_S02_SPLIT_RESET_DIRECT_ADC_DRIVERS_AFTER_OOC_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_reset_split_ooc_001/RECEIPT.json`
+- 分離 S02 reset 整板 BD 生成及原資料 reset 核對：VERIFIED_S02_SPLIT_RESET_BOARD_BD_GENERATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_split_reset_bd_003/RECEIPT.json`
+- 分離版生成 S02／Stream Manager 同版 owner 與 reset 聯測：VERIFIED_GENERATED_S02_SPLIT_BOARD_SLICE_OWNER_RESET_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_split_reset_manager_xsim_002/RECEIPT.json`
+- 分離 S02 reset 的整板綜合與完整子 DCP 清單：MEASURED_FULL_BOARD_S02_SPLIT_RESET_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_split_reset_synth_review_001/RECEIPT.json`
+- 分離 S02 reset 的 opt 整板接點、CDC 身分與時序：MEASURED_S02_SPLIT_RESET_BOARD_OPT_FIXED_LINKED_CHILDREN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_split_reset_opt_001/RECEIPT.json`
+- 分離 S02 的七組生成路徑、1026-word 超長與 AXI 讀回：MEASURED_S02_SPLIT_BOARD_PROFILES_OVERFLOW_AND_AXI_STATUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_split_reset_profiles_002/RECEIPT.json`
+- 共用 PFS 最末級的 GSR 與暖 reset 雙消費端模擬：MEASURED_SHARED_PFS_FABRIC_RESET_COLD_AND_WARM_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_shared_fabric_xsim_001/RECEIPT.json`
+- PFS／S02 原本與共用 reset 的配對 OOC CDC／STA：MEASURED_PFS_S02_SHARED_FABRIC_RESET_OOC_PAIR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_shared_fabric_ooc_001/RECEIPT.json`
+- 共用 PFS/S02 整板 BD、位址與生成接點：VERIFIED_SHARED_S02_PFS_BOARD_BD_AND_ADDRESS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_shared_fabric_bd_001/RECEIPT.json`
+- 共用版整板綜合舊 PFS 原始檔名檢查中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_033/RECEIPT.json`
+- 共用版生成 S02、PFS 與 Stream Manager 封包和 reset 數位聯測：VERIFIED_SHARED_PFS_BOARD_SLICE_OWNER_SEVEN_PROFILES_AND_RESET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_shared_board_xsim_001/RECEIPT.json`
+- 共用 S02 與 PFS 整板綜合、實際 FF 和接線：MEASURED_FULL_BOARD_SHARED_S02_PFS_RELEASE_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_board_synth_034/RECEIPT.json`
+- PFS 與 S02 共用 reset 的整板 opt 同階段逐對核對：MEASURED_SHARED_PFS_S02_FULL_BOARD_OPT_FIXED_LINKED_CHILDREN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_shared_fabric_opt_001/RECEIPT.json`
+- 共用版與 route_031 的整板放置、CDC、ADC 跨版本配對：MEASURED_SHARED_PFS_S02_BOARD_PLACEMENT_WITH_ROUTE_031_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_s02_shared_fabric_placed_001/RECEIPT.json`
+- 666 對 ADC reset 至 RXR 的兩版放置時序：MEASURED_SAME_666_ADC_RESET_PAIRS_BOTH_PLACEMENTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_shared_adc_reset_diag_001/RECEIPT.json`
+- 666 對相同資料端點的連線段和直接負載身分：VERIFIED_PLACED_ADC_DATA_NET_ARCS_BOTH_VERSIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_shared_adc_reset_diag_001/NET_SEGMENTS.json`
+- 共用版同一批 RXR 端點的 ADC/FFT fault 交界：MEASURED_SHARED_PLACED_ADC_FFT_FAULT_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_shared_adc_fft_fault_scope_001/RECEIPT.json`
+- 保留 SSB 預解碼的單一 reset 候選 XSim 與 OOC：MEASURED_SHARED_BOARD_PREDECODE_RESET_COFACTOR_XSIM_AND_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_reset_cofactor_001/RECEIPT.json`
+- 現行 FFT write-tag 使用者、ADC 時間資格與子 DCP 身分：VERIFIED_CURRENT_FFT_WRITE_TAG_CONSUMER_AND_ZERO_CLOCK_QUALIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_shared_adc_fft_fault_scope_001/CLOCK_CONTRACT.json`
+- 保留 SSB 預解碼的實際整板工程子 synthesis：VERIFIED_NATIVE_SHARED_BOARD_SSB_PREDECODE_RESET_CHILD_SYNTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_reset_child_001/RECEIPT.json`
+- 單一 SSB reset 整板 opt 與固定 ADC、FFT、SID1、RFDC、CDC 比較：MEASURED_FULL_BOARD_PREDECODE_RESET_OPT_116_FIXED_CHILDREN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_reset_board_opt_001/RECEIPT.json`
+- 單一 SSB reset 整板放置與兩個既有 placed DCP 比對：MEASURED_SINGLE_PREDECODE_RESET_PLACED_WITH_TWO_REFERENCES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_reset_placed_001/RECEIPT.json`
+- FCG1 固定 1,347 對放置時序：MEASURED_FCG1_RELEASE_SAME_PAIRS_BOTH_PLACEMENTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_fcg_release_diag_001/RECEIPT.json`
+- FCG1 原編譯、兩版 DCP 與 BD 接線：VERIFIED_FCG1_RELEASE_ORIGINAL_COMPILE_AND_TWO_BOARD_BINDINGS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_fcg_release_diag_001/FCG_SOURCE_BINDING.json`
+- 兩版放置資源、壅塞與高扇出：VERIFIED_TWO_PLACERS_CONGESTION_HIERARCHY_AND_HIGH_FANOUT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_fcg_release_diag_001/PLACEMENT_CONTEXT.json`
+- FCG1 同端點資料路徑逐段及分支比較：VERIFIED_FCG1_PLACED_NET_SEGMENTS_FROM_PAIRED_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_predecode_fcg_release_diag_001/NET_SEGMENTS.json`
+- FCG1 固定起迄點的 window_source 與 core_resetn 分支 STA：MEASURED_FCG_WINDOW_AND_CORE_BOUNDARIES_SAME_PLACED_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fcg_window_branch_001/RECEIPT.json`
+- 兩顆 window-source LUT 全部輸入的 driver 與 setup／hold：MEASURED_BOTH_OBSERVED_WINDOW_LUTS_ALL_INPUT_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fcg_window_inputs_001/RECEIPT.json`
+- 第一次單 LUT 試驗於比較標籤中止，未執行移動：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_window_lut_local_place_001/RECEIPT.json`
+- 單 LUT 空 BEL 查詢在裝置回傳空屬性時停止，未移動元件：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_window_lut_local_place_002/RECEIPT.json`
+- C6LUT 與 counter 站內 C_O 連線衝突，位置被拒：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_window_lut_local_place_003/RECEIPT.json`
+- 一顆 window LUT 移位後定向查詢完成，整板報告缺 DAC 共用函式：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_window_lut_local_place_004/RECEIPT.json`
+- 單 LUT 的整板回讀與原 1,347 個端點對照：MEASURED_SINGLE_LUT_PLACEMENT_AND_FIXED_BOARD_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_window_lut_local_place_report_001/RECEIPT.json`
+- 1,767 個 ADC reset 端點的 valid 與 SSB 分支：MEASURED_FIXED_ADC_RESET_VIA_LUT_VALID_BEFORE_AND_AFTER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_window_valid_reset_paths_001/RECEIPT.json`
+- 原位 window 輸出的 43 個負載及五條 fault 路徑：MEASURED_ORIGINAL_WINDOW_OUTPUT_LEAF_SETUP_HOLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_window_output_loads_001/RECEIPT.json`
+- 現版 RXR 同拍 bank 寫入使能的原生子綜合：VERIFIED_NATIVE_RXR_BANK_ENABLE_WITH_CURRENT_BOARD_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rxr_context_ce_child_001/RECEIPT.json`
+- 兩格聯測 _021 展開前舊除錯名稱：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_021/RECEIPT.json`
+- RXR bank CE 原生整模組首尾拍 fault 七案雙版：PASS_SEVEN_NATIVE_RXR_INPUT_CASES_BOTH_PRODUCERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rxr_fault_sof_001/RECEIPT.json`
+- 原生 RXR bank CE 的整板 opt 固定 116 子 DCP：MEASURED_NATIVE_RXR_BANK_CONTEXT_BOARD_OPT_116_FIXED_CHILDREN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rxr_context_ce_board_opt_001/RECEIPT.json`
+- 原生九個 SID1 來源與生成 wrapper 的 16 封包聯測：PASS_NATIVE_SID1_REMOTE_RESET_SAME_16_DATAGRAM_TRACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_sid1_reset_native_joined_001/RECEIPT.json`
+- SID1 現版整板 opt 原始監督器收據：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_sid1_reset_ssb_opt_001/RECEIPT.json`
+- SID1 與 SSB 整板 opt 的獨立報表覆核：VERIFIED_SID1_SSB_BOARD_OPT_AFTER_TCL_ECHO_REVIEW；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_sid1_reset_ssb_opt_review_001/RECEIPT.json`
+- SID1 遠端 reset／現版 SSB 的整板放置：MEASURED_NATIVE_SID1_RESET_AND_CURRENT_SSB_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_sid1_reset_ssb_placed_001/RECEIPT.json`
+- ADC packetizer→SID1 UDP 的停鐘與錯誤握手：PASS_NATIVE_PACKETIZER_STICKY_FAULT_TO_SID1_UDP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_sid1_packetizer_fault_003/RECEIPT.json`
+- 現版 SID1／SSB 與原 RXR 的完整繞線：MEASURED_ROUTED_SID1_REMOTE_RESET_AND_CURRENT_SSB；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_sid1_reset_ssb_routed_001/RECEIPT.json`
+- packetizer sticky fault 的首級與本地同步級：MEASURED_ROUTED_CURRENT_SID1_STICKY_FAULT_FIRST_D_ONLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_routed_packetizer_fault_bound_001/RECEIPT.json`
+- watchdog bit 5 邊緣與 PFS RF 本地 reset：MEASURED_WATCHDOG_BIT5_PFS_AND_PACKETIZER_FACTORIAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_routed_watchdog_bit5_pfs_001/RECEIPT.json`
+- 同一 SSB TLAST 與 940 個 ADC 終點的三版對照：MEASURED_SAME_940_TLAST_ADC_ENDPOINTS_ON_THREE_DCPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_tlast_routed_scope_001/RECEIPT.json`
+- 替代 RXR 的原 XSim trace 與兩格獨立驗收：PASS_SAVED_XSIM_022_TWO_GRIDS_AND_MAC_REVIEW；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_022_report_review_001/RECEIPT.json`
+- SSB lane skew 的同拍行為與 OOC 時序：MEASURED_SSB_TLAST_SKEW_XSIM_AND_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_tlast_ssb_skew_ooc_001/RECEIPT.json`
+- 14 個代表端點的 SSB、FFT、RXR 分段與實際雙 lane 同源接線：MEASURED_SAME_14_PATHS_AT_SSB_AND_FFT_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_tlast_segments_001/RECEIPT.json`
+- FFT 同拍 association fault 的八份原生來源、四態行為與 OOC 時序：MEASURED_NATIVE_FFT_FAULT28_XSIM_AND_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_fault28_ooc_003/RECEIPT.json`
+- 在 940 個正式 routed 終點辨識到 932 個替代 SSB 起點：MEASURED_ADC_ALTERNATIVES_AT_940_ROUTED_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_tlast_alternatives_001/RECEIPT.json`
+- SSB 共用 fault 段及兩個獨立 OFDM 違例：MEASURED_SHARED_SSB_AND_INDEPENDENT_FFT28_PATHS_TO_SAME_940；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_shared_alternatives_001/RECEIPT.json`
+- 單 LUT 的 FFT 快路徑、四態 XSim 與其他起點取捨：MEASURED_NATIVE_FFT_FAULT28_FINAL_LUT_XSIM_AND_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_fault28_lut_ooc_001/RECEIPT.json`
+- FFT 原生子 DCP 與八份編譯來源：VERIFIED_NATIVE_FFT_FAULT28_FINAL_LUT_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_fault28_native_001/RECEIPT.json`
+- 單一 FFT 上板級 opt：指定路徑修好，ADC 違例增加 201：MEASURED_SINGLE_FFT_FAULT28_BOARD_OPT_WITH_FIXED_SID1_SSB_RXR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_fault28_board_opt_001/RECEIPT.json`
+- 所選 RXR／SSB 的兩格數位 FCG1、FFT、MAC 聯測：PASS_SELECTED_RXR_AND_SSB_TWO_GRIDS_AND_MAC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_023/RECEIPT.json`
+- OFDM window 與兩個獨立 counter 的 940 點同階段查詢：MEASURED_WINDOW_BRANCH_ON_REFERENCE_AND_SINGLE_FFT_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_scope_review_001/RECEIPT.json`
+- 原生 FFT 同拍 window 與 SSB fault 分類、期限與局部時序：MEASURED_NATIVE_FFT_WINDOW_AND_INPUT_FAULT_XSIM_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_ooc_001/RECEIPT.json`
+- 雙輸入 FFT 原生 IP 子 DCP 與 116 份種子身分：VERIFIED_NATIVE_FFT_WINDOW_AND_SSB_FAULT_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_native_001/RECEIPT.json`
+- 保存資料三版 FFT 原生邊界與 64 位元計數到頂：PASS_FFT_THREE_NATIVE_MOUNTS_SAVED_GRIDS_AND_COUNT_LIMIT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_archived_grid_001/RECEIPT.json`
+- 雙輸入 FFT 固定整板 opt 的 117 份實際連結與各時脈：MEASURED_NATIVE_FFT_WINDOW_SSB_BOARD_OPT_FIXED_940；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_board_opt_001/RECEIPT.json`
+- 三版 FFT 同 940 端點、邏輯、連線與扇出：REVIEWED_DUAL_FFT_SAME_ENDPOINTS_AND_DELAY_COMPONENTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_board_review_001/RECEIPT.json`
+- 聯合 XSim 第一次庫名稱核對，未進入模擬：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_024/RECEIPT.json`
+- 雙輸入 FFT 實際 placement、CDC 與 RFDC 逐端點：MEASURED_NATIVE_DUAL_FFT_BOARD_PLACEMENT_WITH_FIXED_940；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_placed_001/RECEIPT.json`
+- 放置後 RFDC 四組 DSP 與 64 點延遲位置核對：MEASURED_RFDC_TO_AGC_LOCATIONS_AND_DATA_NETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_rfdc_placed_001/RECEIPT.json`
+- 雙輸入 FFT 整板實際繞線與各時脈／接點：MEASURED_NATIVE_DUAL_FFT_BOARD_ROUTE_AND_FIXED_940；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_routed_001/RECEIPT.json`
+- 同一批 940 點在 opt、placed、routed 的雙版核對：MEASURED_FFT_SHARED_ENDPOINTS_OPT_PLACED_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_transition_001/RECEIPT.json`
+- 實際繞線後 64 個 RFDC 端點、DSP 位置及資料延遲：MEASURED_RFDC_TO_AGC_LOCATIONS_AND_DATA_NETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_rfdc_routed_001/RECEIPT.json`
+- 同一批 ADC→DAC、OFDM 起迄腳在六份整板網表的比較：MEASURED_CROSS_CLOCK_BRAM_AND_OFDM_COUNTER_ON_SIX_BOARD_NETLISTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_cross_001/RECEIPT.json`
+- 原生 ADC combiner、DAC controlled buffer 及 FIFO 寫入接線：BOUND_NATIVE_RX_COMBINER_AND_CONTROLLED_BUFFER_CROSSING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_fft_window_cross_boundary_003/RECEIPT.json`
+- 原生 RX combiner 與 controlled buffer 的滿載、TLAST 與重置：VERIFIED_NATIVE_RX_COMBINER_BUFFER_FIFO_FRAME_DROP_AND_RESET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_buffer_native_review_001/RECEIPT.json`
+- 固定整板原生 FFT 八份 RTL 的 FCG1／FFT／RXR／SSB／TX／MAC 兩格數位聯測：PASS_NATIVE_FFT_RXR_SSB_FCG1_MAC_DUAL_FAULT_TWO_GRIDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_025/RECEIPT.json`
+- 兩份 routed DCP 的 combiner／FIFO 寫入閘全部負載與 256 個共用違例終點：MEASURED_RX_BUFFER_ROUTED_VALID_AND_FIFO_GATE_SINKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_buffer_placement_scope_001/RECEIPT.json`
+- 局部布線盤點初版在重繞前停止，已保留常數樹重複的紀錄：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_valid_local_001/RECEIPT.json`
+- 兩份局部實體實驗正常終止，初版跨時脈 JSON 報告序列化失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_valid_local_002/RECEIPT.json`
+- 單顆 combiner LUT 與原位置重繞的整板比較：MEASURED_SINGLE_COMBINER_LUT_MOVE_AND_FOUR_NET_ROUTING_CONTROL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_valid_local_review_001/RECEIPT.json`
+- 固定 256 個 BRAM 腳的 decoder 5／0 起點切換：TRACED_ALL_256_BRAM_WORST_LAUNCH_CHANGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_valid_source_change_001/RECEIPT.json`
+- 三份衍生 routed DCP 的 42 筆 decoder／BRAM 與本地 reset／寫入允許固定 min／max 路徑：TRACED_EXACT_DECODER_AND_RESET_MIN_MAX_ON_THREE_ROUTED_NETLISTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_valid_fixed_pins_001/RECEIPT.json`
+- 本地寫入允許 hold 修正與整板 43 個時序組別：MEASURED_SINGLE_SINK_WRITE_ENABLE_HOLD_TRIAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_wr_en_hold_001/RECEIPT.json`
+- 64 個 BRAM site 的 512 條兩來源路徑：MEASURED_TWO_DECODER_PATHS_TO_256_BRAM_PINS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_bram_suffix_001/RECEIPT.json`
+- 八份原生 FFT RTL 聯測輸出的 Host CRC 與 JPEG：PASS_NATIVE_FFT_JOINT_XSIM_GRIDS_HOST_CB_TB_CRC_AND_JPEG；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_025_decode_001/RECEIPT.json`
+- 兩格原生 FFT 聯測各 580 個 DMRS 與同批 JPEG：PASS_NATIVE_FFT_TWO_DECODED_GRIDS_SAME_ACQUISITION_DMRS_CFR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_025_cfr_001/RECEIPT.json`
+- Vivado 4-265 與扇出 66 的實際負載清單：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_fanout_001/RECEIPT.json`
+- 32／34 寫入允許分流的單一未繞通實體連線：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_fanout_002/RECEIPT.json`
+- 30／36 分流 ECO 已完成繞線，Tcl 收尾報告中斷：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_fanout_003/RECEIPT.json`
+- 30／36 分流的繞線 DCP 唯讀回查與 66 負載真值核對：MEASURED_DONOR_LOCAL_LOADS_PRESERVED_BRAM_WE_ECO；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_fanout_readback_001/RECEIPT.json`
+- 兩版 512 條 BRAM 路徑與 43 組整板時序比較：MEASURED_ECO_MEMORY_PARTITIONS_AND_BOARD_TRADEOFF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_partition_review_001/RECEIPT.json`
+- 兩版衍生 DCP 的相同 RX／PS reset 與 watchdog 固定腳：MEASURED_FIXED_UDP_RESET_AND_WATCHDOG_RECOVERY_ON_TWO_ROUTED_DESIGNS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_udp_fixed_001/RECEIPT.json`
+- BRAM 分流限定 34 腳繞線與整板驗收：MEASURED_PIN_SCOPED_BRAM_ROUTE_AND_FIXED_BOARD_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_pin_route_001/RECEIPT.json`
+- 三版 BRAM 路徑比較工具的相對路徑啟動失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_route_contrast_001/RECEIPT.json`
+- 三版 512 條 BRAM 同腳配對、逐段延遲與 reset 欄位核對：MEASURED_THREE_ROUTED_BRAM_DESIGNS_FROM_FIXED_PATH_REPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_we_route_contrast_002/RECEIPT.json`
+- 三份已繞線設計的 24 條 decoder／combiner 固定 setup 與 hold：MEASURED_FIXED_COMBINER_INPUTS_AND_ROUTING_ON_THREE_DERIVED_DCPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_combiner_branch_001/RECEIPT.json`
+- 只重繞 RX reset 單負載線的 235 個 setup、DAC hold 與全板對照：MEASURED_ONE_RX_MERGE_ROUTE_ON_SPLIT_BRAM_BOARD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_merge_route_001/RECEIPT.json`
+- RX reset 單腳延遲範圍同時通過 UDP setup 與 DAC hold：MEASURED_BOUNDED_SINGLE_RX_RESET_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rx_merge_bounds_001/RECEIPT.json`
+- PS reset 固定路徑重現 171 筆，首次腳位鎖定在繞線前中止：ROUTE_NOT_ACCEPTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_ps_merge_branch_001/RECEIPT.json`
+- PS reset 單負載繞線後 UDP 同域零 setup 違例，整板 352／0：MEASURED_ONE_OF_877_PS_RESET_LOADS_AND_BOARD_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_ps_merge_branch_002/RECEIPT.json`
+- Watchdog bits 5、6 映射及兩個 RF CLR 的 recovery 與 removal：MEASURED_WATCHDOG_RECOVERY_REMOVAL_WINDOWS_AND_MAPPED_FALL_EDGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_watchdog_windows_001/RECEIPT.json`
+- 四版 43 個時序組別完整身分與固定 RFDC 延遲分解：VERIFIED_COMPLETE_CLOCK_GROUP_IDENTITIES_AND_FIXED_RFDC_PATH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_routed_targets_001/RECEIPT.json`
+- 同版 watchdog bits 6、5 的限定 recovery 對整板影響：MEASURED_TRANSIENT_RECOVERY_SCOPE_WITH_FULL_BOARD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_watchdog_recovery_scope_001/RECEIPT.json`
+- 首份 64 位元唯讀 Vivado 查詢，報告器欄位上限：REPORT_READER_FIELD_LIMIT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_address_cdc_001/RECEIPT.json`
+- UDP 位址與 gateway 全部 64 個整板違例及 256 個固定檢查：VERIFIED_ALL_64_ADDRESS_SETUP_ENDPOINTS_AND_BOTH_SYNC_STAGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_address_cdc_002/RECEIPT.json`
+- UDP 封包模擬首次啟動例外：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_address_packets_001/RECEIPT.json`
+- UDP 停鐘、AXI byte strobe、ARP 下一跳與六個 XGMII 封包：VERIFIED_GENERATED_ADDRESS_WRITES_AT_UDP_CLOCK_AND_PACKET_HANDSHAKES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_address_packets_002/RECEIPT.json`
+- UDP 字內偏斜首次 STA 與換行報表讀取：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_word_skew_001/RECEIPT.json`
+- UDP 兩個字全部 64 筆偏斜與原 setup／hold 核對：VERIFIED_64_ROUTED_WORD_SKEWS_AND_PRESERVED_SETUP_HOLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_word_skew_002/RECEIPT.json`
+- RFDC 至 DSP 首次單腳試驗在身分核對中止：STOPPED_BEFORE_ROUTING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rfdc_agc_branch_001/RECEIPT.json`
+- RFDC 至 DSP 單腳重繞與全板 43 個時序組別：MEASURED_ONE_RFADC_TO_DSP_BRANCH_WITH_BOARD_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rfdc_agc_branch_002/RECEIPT.json`
+- XDC 來源註記初次逐行比對：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rfdc_agc_comparison_001/RECEIPT.json`
+- RFDC A[6]／A[8] 的 16 個固定端點與完整 CDC 明細：VERIFIED_PAIRED_RFDC_INPUTS_AND_FULL_CDC_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rfdc_agc_comparison_002/RECEIPT.json`
+- AGC P[22] 的兩條 setup／hold 及工具下限：VERIFIED_WINDOW_FIRST_ROUTER_ARGUMENT_REJECTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_agc_output_001/RECEIPT.json`
+- UDP gateway 更新與 ARP 握手重疊的 5 個封包案例：VERIFIED_PACKET_GATEWAY_AT_OVERLAPPING_AXI_AND_ARP_EDGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_arp_overlap_001/RECEIPT.json`
+- AGC P[22]→LUT I0 單腳 1 至 215 ps 重繞與整板 43 組時序：ROUTE_NOT_ACCEPTED_SAME_PIPS_AND_347_SETUP_0_HOLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_agc_output_002/RECEIPT.json`
+- UDP 位址候選在 AXI 背壓、逐 byte 更新及 warm reset 的順序：VERIFIED_BUFFERED_AXI_ADDRESS_UPDATES_AND_WARM_RESET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_word_axi_001/RECEIPT.json`
+- UDP 整字候選在 ARP 發布邊緣前後的六個封包案例：VERIFIED_COHERENT_UDP_ADDRESS_AT_ARP_ACCEPTANCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_packets_001/RECEIPT.json`
+- UDP 整字候選首次私有 IP repository 生成：GENERATION_FAILED_MISSING_ETH_10G_SUBCORE_DEFINITION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_ooc_001/RECEIPT.json`
+- 實際 split-MAC UDP XCI 重新綜合與 901 個接腳核對：SYNTHESIZED_PACKAGED_UDP_CHILD_WITH_TWO_WORD_HANDSHAKES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_ooc_002/RECEIPT.json`
+- 模式 0／1 已跑完，原審查 AXI 週期門檻阻擋判讀：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_legacy_modes_001/RECEIPT.json`
+- 原模式 0／1 逐拍與全部 WSTRB 核對：VERIFIED_RAW_MODES_ZERO_AND_ONE_ADDRESS_INTERFACES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_legacy_modes_review_001/RECEIPT.json`
+- 較早 SID1 快照 UDP 連結（不同頂層與 FFT）：MEASURED_TWO_UDP_HANDSHAKES_IN_SID1_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_opt_001/RECEIPT.json`
+- 較早 SID1 快照補足 pre-place 相同約束：MEASURED_UDP_BOARD_OPT_WITH_MATCHED_PREPLACEMENT_CONSTRAINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_opt_scope_001/RECEIPT.json`
+- 347／0 的雙輸入 FFT 邏輯基線只換 UDP，量測 43 個時脈組：MEASURED_COHERENT_UDP_ON_VERIFIED_DUAL_INPUT_FFT_SID1_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_opt_002/RECEIPT.json`
+- 新 UDP 與 FFT 編譯核對成功；受限環境 XSim 啟動中止，未出現資料：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_026/RECEIPT.json`
+- BRAM 的 66 個負載與函數核對相同；Vivado 預設門檻跳過增量比對：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_reuse_001/RECEIPT.json`
+- 同一 347／0 實體參考的元件匹配 99.91%、網路匹配 99.96%：MEASURED_INCREMENTAL_MATCH_WITH_SAME_BRAM_PARTITION_AND_UDP_CANDIDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_reuse_002/RECEIPT.json`
+- 相同 SID1 與 FFT 的 UDP 整字整板，完整繞線 191 個 setup／0 hold／0 pulse：MEASURED_ROUTED_COHERENT_UDP_FCG1_FFT_AND_SID1_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_impl_001/RECEIPT.json`
+- 027 原生 UDP、雙輸入 FFT 與 FCG1 同批兩格：PASS_COHERENT_UDP_NATIVE_FFT_FCG1_MAC_TWO_GRIDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_027/RECEIPT.json`
+- 027 同批 raw 的 Host CB/TB CRC、完整 TB 與 JPEG：PASS_COHERENT_UDP_NATIVE_FFT_JOINT_HOST_CB_TB_CRC_AND_JPEG；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_generated_joint_xsim_027_decode_001/RECEIPT.json`
+- 191 版全端點、兩個 RF CLR 與 BRAM 兩支路：MEASURED_191_ROUTED_ENDPOINTS_RESET_FANIN_AND_BRAM_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_census_001/RECEIPT.json`
+- 347 與 191 版 DAC 固定起迄及 RFDC 退步端點：MEASURED_FIXED_DAC_AND_RFDC_ROUTED_PATH_REGRESSIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_udp_coherent_routed_paths_001/RECEIPT.json`
+- 兩個 RF CLR 的映射函數與配置生命期：VERIFIED_MAPPED_RF_CLR_BOOLEAN_DIFFERENCES_AND_STICKY_STORAGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_rf_model_001/QA.json`
+- 限定 8 筆 RF recovery 的 480 筆邊緣核對：MEASURED_EIGHT_CONFIG_LIFETIME_RECOVERIES_AND_PRESERVED_OTHER_RF_EDGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_rf_scope_001/RECEIPT.json`
+- 347／191 的兩個 DAC 起點與用過的實體參考：MEASURED_SAME_LAUNCH_DAC_PATHS_AGC_COMPETING_INPUTS_AND_RESET_ROUTES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_fixed_physical_001/RECEIPT.json`
+- 191 版 CDC 逐列、有效 XDC、13 群與 RF 試套 CDC 更正：VERIFIED_UDP_ROUTE_CDC_CONSTRAINTS_AND_191_CLASSIFIED_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_acceptance_001/QA.json`
+- placed 同步 LUT 分流與 210 端點整板比較：MEASURED_TARGETED_DAC_COMPLETION_CE_REPLICATION_POST_PLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_dac_postplace_001/RECEIPT.json`
+- AGC A[6]／A[8] 及共同輸出三段實體候選：MEASURED_JOINT_AGC_A6_A8_COMMON_OUTPUT_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_agc_three_001/RECEIPT.json`
+- 實際 PFS 12 案，首次 OOC 查詢未辨識 C 起點：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_rf_retained_001/RECEIPT.json`
+- 共用 emergency 記錄整板 189／2，附加查詢未完成：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_rf_retained_route_001/RECEIPT.json`
+- RF 獨立保持原生 12 案與 OOC、局部 ECO 有未繞常數腳：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_terminal_001/RECEIPT.json`
+- 184 版逐端點與實際 setup／recovery：VERIFIED_CURRENT_ROUTED_FAILING_ENDPOINTS_BY_CLOCK_KIND_SOURCE_DESTINATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_191_agc_three_001_census_001/RECEIPT.json`
+- 獨立 RF 保持的 117 子 DCP 原生整板：MEASURED_NATIVE_117_CHILD_RF_TERMINAL_BOARD_POST_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_terminal_clean_001/RECEIPT.json`
+- 最新 RF 整板逐端點時脈與來源：VERIFIED_CURRENT_117_CHILD_RF_BOARD_ENDPOINTS_SAME_BRAM_AND_STOP_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_terminal_clean_001_census_001/RECEIPT.json`
+- RF 繞線 SDF 停止延遲與 PRE 最小脈寬：MEASURED_ROUTED_ASYNCHRONOUS_ASSERTION_DELAYS_AND_CAPTURE_PIN_WIDTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_terminal_sdf_001/QA.json`
+- RF 正式有效 XDC 與 24 組例外覆寫關係：VERIFIED_REPORTED_EXCEPTION_OVERRIDE_RELATIONS_AND_LOCAL_RF_EDGE_COVERAGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_constraint_review_001/QA.json`
+- DAC 分流候選的逐組及 CDC 比對：CHECKED_ROUTED_GROUPS_CDC_XDC_AND_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_route_comparison_001/udp_dac/QA.json`
+- RF 整板前後全部時脈組 與 CDC：CHECKED_ROUTED_GROUPS_CDC_XDC_AND_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_route_comparison_001/udp_rf/QA.json`
+- TX 部分格複合期望式首次中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_epoch_001/RECEIPT.json`
+- RF 停鐘驗證真實 TX owner epoch、已發布與部分格：VERIFIED_RF_STOP_PRESERVES_REAL_OWNER_EPOCH_AND_STALE_GRID_QUARANTINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_epoch_002/RECEIPT.json`
+- 在 BRAM 讀出記格首的 16 案及獨立雙份網表：VERIFIED_COMPILED_TX_GRID_HEAD_LOCKSTEP_AND_PAIRED_NATIVE_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_head_001/RECEIPT.json`
+- 原生 TX 子 DCP 合成完成，首次 net 型別查詢中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_native_001/RECEIPT.json`
+- 原生 TX 子 DCP 的 1036 腳、BRAM、XDC、converter 複核：VERIFIED_PRESERVED_TX_CHILD_PORTS_BRAM_CONVERTER_XDC_AND_NEW_GRID_HEAD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_native_review_001/RECEIPT.json`
+- 保留獨立 RF 停止之 AGC 三段實體整合與所有負端點：MEASURED_THREE_NET_AGC_TRANSFER_ON_FULL_NATIVE_RF_BOARD_AND_ALL_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_rf_agc_joint_001/RECEIPT.json`
+- 可攜的整板時序審查包與 SHA：VERIFIED_PORTABLE_TIMING_REVIEW_ARCHIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_routed_review_pack_001/QA.json`
+- 182 版 ADC packetizer fault 的遠端及本地四項實際 STA：MEASURED_ADC_PACKET_FAULT_TWO_FF_CDC_WITH_BOTH_REAL_RESETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_packet_fault_cdc_001/RECEIPT.json`
+- 四案獨立 ADC／UDP reset 與舊格、新描述器實際接受結果：MEASURED_PACKETIZER_FAULT_SPLIT_RESETS_SOURCE_AND_DESTINATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_packet_fault_reset_split_001/RECEIPT.json`
+- 兩種真實 TX owner/雙 bank 重播 027 兩格、背壓與精確完成拍：VERIFIED_GRID_CANDIDATE_OWNER_SUCCESS_USING_027_CAPTURED_TX_TRACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_owner_trace_001/RECEIPT.json`
+- 實際 RF 停止與 TX 格首聯合的 12 個 epoch／隔離案例：VERIFIED_INTEGRATED_RF_STOP_GRID_HEAD_REAL_EPOCH_AND_OLD_FRAME_FENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_rf_epoch_001/RECEIPT.json`
+- 117 子 DCP 只更換 TX 格首與整板繞線：MEASURED_117_CHILD_TX_HEAD_BOARD_WITH_PAIRED_OWNER_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_owner_board_001/RECEIPT.json`
+- 格首整板的全部負端點、108 個對照腳及 ADC→DAC 256 個 BRAM 腳：VERIFIED_TX_GRID_ROUTE_ALL_ENDPOINTS_TWO_DECODERS_AND_PAIRED_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_route_review_001/RECEIPT.json`
+- 格首整板 AGC 三網 PIP 重用與 6 個負端點的 max/min：MEASURED_TX_ROUTE_AGC_THREE_NET_REUSE_AND_REMAINING_SIX_MAX_MIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_grid_agc_compare_001/RECEIPT.json`
+- 採用版的 ADC fault 首級局部約束試套與全部時脈組比較：MEASURED_SCOPED_FIRST_D_ONLY_PACKETIZER_MODEL_ON_SELECTED_FULL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_packet_fault_model_001/RECEIPT.json`
+- 包括原生 TX 格首整板結果的可攜審查包：VERIFIED_PORTABLE_TIMING_PACKET_WITH_TX_BOARD_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_033_routed_review_pack_002/QA.json`
+- 原生 ARM 對照，直接 owner 合格；首次單側 lane 13 故障注入：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_fields_001/RECEIPT.json`
+- 新舊側同步注入；零 nonce 受 mailbox 拒絕：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_fields_002/RECEIPT.json`
+- 實際 mailbox→owner 的 32 案功能與 reset 對照：VERIFIED_NATIVE_TX_ARM_PRECHECK_AND_DEFAULT_DIRECT_OWNER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_fields_003/RECEIPT.json`
+- 原生 TX child 的 ARM 預比較 FF、約束與 108 腳：MEASURED_NATIVE_ARM_CHECK_REGISTER_AND_SAME_CLOCK_OWNER_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_native_001/RECEIPT.json`
+- 原生 ARM／END／狀態銀行與兩格 027 同批數位重播：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_trace_001/RECEIPT.json`
+- 兩格027重播經實際ARM/END mailbox與狀態銀行：VERIFIED_REAL_ARM_END_STATUS_BANK_AND_027_TWO_GRID_TRANSFERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_trace_002/RECEIPT.json`
+- AGC 路由前 driver 物件查詢中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_agc_a13_001/RECEIPT.json`
+- 83版 AGC A[13] 與 P[17] 原路由及替代路由：MEASURED_AGC_SHARED_A13_AND_P17_BRANCH_ON_83_DCP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_agc_a13_002/RECEIPT.json`
+- 83版同源 ADC→DAC 的 I1 及三條 BRAM DIN：MEASURED_SAME_CLOCK_RX_COMBINER_I1_AND_THREE_DATA_LOADS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_rx_branches_001/RECEIPT.json`
+- 71 版上的 AGC＋RX 同版實體，保存 routed DCP 與 STA；內嵌 Python 報表中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_joint_branches_001/RECEIPT.json`
+- AGC 同拍 PREG 已映射 64 位輸出與實際 OOC 邊界：MEASURED_AGC_MAPPED_REGISTER_BOUNDARIES_ON_FOUR_NATIVE_LANES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_agc_register_review_001/RECEIPT.json`
+- AGC 四顆 DSP 的資料捕捉與 reset 路徑覆蓋：CLASSIFIED_FOUR_DSP_SAMPLE_CAPTURE_AND_CONTROL_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_agc_dsp_arcs_001/RECEIPT.json`
+- 從實際 DCP 匯出 stream manager；首次取樣早於 FDRE 模型輸出延遲：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_stream_reset_001/RECEIPT.json`
+- stream manager 兩級 reset 到真實 FIFO 的 12 案及交替解除：VERIFIED_NATIVE_STREAM_MANAGER_FIFO_RESET_SAMPLED_CLOCK_DOMAIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_stream_reset_002/RECEIPT.json`
+- 完整 ARM 整板的 117 子 DCP、時脈群與 108 腳：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_board_001/RECEIPT.json`
+- 六段合併 routed DCP 逐項核對：VERIFIED_FULLY_ROUTED_BRANCHED_GRID_BOARD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_joint_review_001/RECEIPT.json`
+- 完整 117 子 DCP 的 ARM 候選 237 個負端點、同腳 108 組及擁塞網路：VERIFIED_FULLY_ROUTED_ARM_BOARD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_arm_board_review_001/RECEIPT.json`
+- AGC PREG 完整 OOC route 後四個 lane 的實際捕捉路徑覆蓋：MEASURED_AGC_DSP_POST_ROUTE_OOC_SAMPLE_CAPTURE_COVERAGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_083_agc_dsp_routed_001/RECEIPT.json`
+- TX 序號上限 43 案與 mailbox：VERIFIED_REAL_LAST_SEQUENCE_AND_HELD_ARM_IN_OWNER_AND_MAILBOX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_sequence_limit_001/RECEIPT.json`
+- 同批兩格 TX 資料與完成身分：VERIFIED_TWO_027_GRID_TRANSFERS_AT_SEQUENCE_CANDIDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_sequence_trace_001/RECEIPT.json`
+- 三份 TX 子設計在 108 腳的路徑：MEASURED_THREE_NATIVE_SEQUENCE_CONES_ON_108_FIXED_DESTINATIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_sequence_native_001/RECEIPT.json`
+- 停鐘前原生 FIFO 寫入與讀回：MEASURED_ACCEPTED_MAPPED_FIFO_TRAFFIC_ACROSS_STOPPED_SOURCE_RESET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_fifo_001/RECEIPT.json`
+- 完整 descriptor 停鐘後的反例：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_descriptor_001/RECEIPT.json`
+- 舊資料與新 slot 的逐筆對照：MEASURED_NATIVE_DESCRIPTOR_STALE_WORD_TLAST_AND_COMPLETION_AFTER_RF_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_descriptor_002/RECEIPT.json`
+- 117 子件整板 TX 序號候選，完整 routed 對照：MEASURED_117_CHILD_SEQUENCE_BOARD_VERSUS_SELECTED_68；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_sequence_board_001/RECEIPT.json`
+- 縮小 END 測台，XSim 動態 task 展開受阻：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_end_phase_001/RECEIPT.json`
+- 分離驅動後仍受未使用 rf_tick task 影響：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_end_phase_002/RECEIPT.json`
+- 原生 END 命令與已接受首字三案：VERIFIED_END_CHECK_AT_BOTH_EDGES_WITH_CONCURRENT_REAL_FIRST_WORD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_end_phase_003/RECEIPT.json`
+- 同名 FIFO 模型缺少真實寫入計數接點：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_restart_001/RECEIPT.json`
+- 以實際生成 FIFO 核對六案：TESTED_FIFO_RESTART_ACK_ON_GENERATED_MANAGER_RTL_AND_BOTH_DATA_PORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_restart_002/RECEIPT.json`
+- 兩時脈獨立停止及滿載十二案：VERIFIED_REAL_FIFO_FULL_PARTIAL_REPEATED_RESET_TWO_CLOCKS_AND_SIDE_COMPLETION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_restart_margin_001/RECEIPT.json`
+- 487 接腳 stream manager 原生子 DCP：MEASURED_NATIVE_STREAM_RESTART_ACK_AND_LOCAL_SYNCHRONIZER_STAGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_native_001/RECEIPT.json`
+- 匯出實際合成網表：EXPORTED_VERIFIED_STREAM_RESTART_CHILD_NETLIST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_export_001/RECEIPT.json`
+- 原生網表重置後的資料身分與完成：VERIFIED_POST_SYNTH_NATIVE_MANAGER_DESCRIPTOR_FIFO_RESTART_BOTH_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_mapped_001/RECEIPT.json`
+- 兩格重播測台宣告錯誤保存：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_grid_001/RECEIPT.json`
+- 兩格 raw 的原生 BRAM 寫入與輸出比對：VERIFIED_MAPPED_MANAGER_027_BYTE_IDENTITIES_AND_24_FRAGMENT_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_grid_002/RECEIPT.json`
+- 117 子件獨立 opt 比較與可達 CDC：MEASURED_117_CHILD_STREAM_MANAGER_RESTART_AT_OPT_WITH_REACHABLE_RESET_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_opt_001/RECEIPT.json`
+- 三版完整時序與 388 份審查材料：VERIFIED_ROUTED_PORTFOLIO_AND_REVIEW_ARCHIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_sequence_decision_001/QA.json`
+- 262,144 組 stage 帳本與原生 END 六案：VERIFIED_TRANSACTION_LEDGER_AND_PHASE_COHERENT_COMMANDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_transaction_001/RECEIPT.json`
+- 同批 027 的真正雙 bank 寫入與 DAC 完成：VERIFIED_TWO_027_GRIDS_WITH_TRANSACTION_BOUNDARY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_transaction_trace_001/RECEIPT.json`
+- 新交易裁決三版原生 OOC 108 腳：MEASURED_NATIVE_TRANSACTION_OWNER_ON_FIXED_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_transaction_native_001/RECEIPT.json`
+- 四階段停止握手、真正 FIFO 與兩個時脈十二案：VERIFIED_RESTART_WITH_HANDSHAKE_HELD_ASYNC_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_stop_001/RECEIPT.json`
+- 原生 487 腳停止握手 DCP 與 LUT／FF 圖：MEASURED_NATIVE_HELD_STOP_CONTROL_GRAPH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_stop_native_001/RECEIPT.json`
+- 實際合成後的 reset／格身分十二案：VERIFIED_MAPPED_HELD_STOP_RESTART_AND_DESCRIPTOR_IDENTITIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_stop_mapped_001/RECEIPT.json`
+- 新 STOP 子件同批 027 兩格逐 byte 比對：VERIFIED_MAPPED_MANAGER_027_BYTE_IDENTITIES_AND_24_FRAGMENT_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_stop_grid_001/RECEIPT.json`
+- TX 交易裁決整板 164 端點及 117 顆子件：MEASURED_117_CHILD_TRANSACTION_BOARD_VERSUS_SELECTED_68；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_transaction_board_001/RECEIPT.json`
+- 單一 RF PRE 停止握手的 117 子件 opt：MEASURED_117_CHILD_HELD_STOP_AT_OPT_AND_ALL_RELEASE_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_stop_opt_001/RECEIPT.json`
+- RF 本地 guard 加來源保持的停鐘與描述器驗證：VERIFIED_RESTART_WITH_OVERLAPPING_SOURCE_AND_RF_LOCAL_GUARD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_001/RECEIPT.json`
+- 487 接腳原生 manager 子件及實際合成網表：MEASURED_NATIVE_OVERLAPPING_GUARD_AND_PHYSICAL_RELEASE_CONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_native_001/RECEIPT.json`
+- 本地 guard 合成後十二個停鐘隔離案例：VERIFIED_MAPPED_RF_LOCAL_GUARD_AND_DESCRIPTOR_IDENTITIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_mapped_001/RECEIPT.json`
+- 本地 guard 的兩格 027 真實接受與逐 byte 回讀：VERIFIED_MAPPED_MANAGER_027_BYTE_IDENTITIES_AND_24_FRAGMENT_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_grid_001/RECEIPT.json`
+- 本地 guard 整板 opt 的 44 個 max/min 關係：MEASURED_117_CHILD_OVERLAP_GUARD_AND_ALL_SOURCE_LOCAL_CLR_LEGS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_opt_001/RECEIPT.json`
+- 單週期重觸發測台編譯中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_retrigger_001/RECEIPT.json`
+- 單週期重觸發，八相位各部分／滿載共十六案：VERIFIED_ONE_UDP_CYCLE_STOP_ACROSS_HOLD_ACK_AND_FIFO_RESTART；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_retrigger_002/RECEIPT.json`
+- 311 整板完成，初次控制網表匯出遇 Tcl 名稱碰撞：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_board_001/RECEIPT.json`
+- 同一 311 routed DCP 補齊控制錐和五個實際 CLR：MEASURED_ROUTED_117_CHILD_RF_GUARD_STREAM_MANAGER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_board_query_001/RECEIPT.json`
+- 資料 valid 的首個唯讀查詢因 net 選取中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_164_profile_cone_001/RECEIPT.json`
+- 164 版 12 個 profile 來源經共用 valid 的 2,592 條 max/min：MEASURED_ALTERNATIVE_PROFILE_SOURCES_AT_108_ROUTED_TX_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_164_profile_cone_002/RECEIPT.json`
+- 單一 PRE 的數位可達狀態：VERIFIED_NATIVE_ASYNC_PRE_REMOVAL_WITH_RF_CE_LOW_IN_ALL_REACHABLE_DIGITAL_STATES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_stop_graph_001/QA.json`
+- 本地 guard 的 160 個可達狀態：VERIFIED_NATIVE_REMOTE_HOLD_FALL_CANNOT_DEASSERT_REAL_FIFO_CLR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_graph_001/QA.json`
+- 五個實際 CLR 與 16,384 個邏輯指派：VERIFIED_ROUTED_CONTROL_TRANSITION_FUNCTIONS_AND_FIVE_FIFO_CLR_COFACTORS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_stream_guard_routed_proof_001/QA.json`
+- 四版同階段選版、408 個審查檔及同批 raw／TB／JPEG：VERIFIED_ROUTED_NATIVE_TRANSACTION_AND_MANAGER_SELECTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_transaction_portfolio_001/QA.json`
+- 真實 bank 收據與滿載、當拍歸還 credit 的十種案例：VERIFIED_BANK_WRITE_RECEIPT_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_receipt_edge_001/RECEIPT.json`
+- 兩格 TX 收據首次 elaboration 缺少 XPM library：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_receipt_trace_001/RECEIPT.json`
+- 首個 bank 候選的 24,360 筆同批資料逐位址比對：VERIFIED_BANK_WRITE_RECEIPT_TRACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_receipt_trace_002/RECEIPT.json`
+- 首個 bank 候選的十二種 PFS 停鐘及舊 epoch：VERIFIED_BANK_RECEIPT_ACROSS_ACTUAL_RF_STOP_AND_RESTART；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_receipt_reset_001/RECEIPT.json`
+- 首個 bank 候選的六種 mailbox END 與實際 BRAM：VERIFIED_BANK_RECEIPT_REAL_MAILBOX_END_AND_FINAL_RETIREMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_receipt_end_001/RECEIPT.json`
+- 首個 bank 候選與既有兩份 TX 原生網表 108 個同腳 max/min：MEASURED_NATIVE_BANK_RECEIPT_TX_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_receipt_native_001/RECEIPT.json`
+- 實際選版與新同拍 F_ORDER 判斷的 262,144 組二值等價：EXHAUSTIVE_SELECTED_OWNER_NEXT_EDGE_FAULT_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_prestate_proof_001/RECEIPT.json`
+- 新 TX 的十種 bank、六種 END 與十二種 PFS 停鐘：VERIFIED_JOINT_OWNER_10_WRITE_6_END_AND_12_PFS_CASES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_edges_001/RECEIPT.json`
+- 滿載退休、有效／過期 END 與複數故障同拍的 24 案：VERIFIED_SAME_EDGE_FULL_RETIREMENT_END_AND_COMBINED_FAULTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_coincidence_001/RECEIPT.json`
+- 聯合測台前端編譯限制與修正前收據 1：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_boundary_001/RECEIPT.json`
+- 聯合測台前端編譯限制與修正前收據 2：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_boundary_002/RECEIPT.json`
+- 聯合測台前端編譯限制與修正前收據 3：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_boundary_003/RECEIPT.json`
+- 聯合測台前端編譯限制與修正前收據 4：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_boundary_004/RECEIPT.json`
+- 311 原生 manager 與實際 TX bank 接回，停鐘後兩格逐字與身份驗收：VERIFIED_MAPPED_MANAGER_AND_REAL_TX_BANKS_ACROSS_STOPPED_RF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_boundary_005/RECEIPT.json`
+- 同階段 108 腳與 12 個 profile 來源的原生子件測量：MEASURED_NATIVE_COMBINED_TX_ON_FIXED_ENDPOINTS_AND_12_PROFILE_SOURCES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_native_001/RECEIPT.json`
+- 三個 TX child 真實 valid 與 68／311 同源 121 個 BRAM 腳的 max/min：MEASURED_BANK_VALID_12_LAUNCHES_AND_121_IDENTICAL_ROUTED_BRAM_PINS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_pair_001/RECEIPT.json`
+- 同源 XBAR 到 121 個 BRAM 的逐腳資料網支路配對：PAIRED_ROUTED_DATA_NET_INCREMENTS_ON_THE_SAME_121_BRAM_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_branch_001/QA.json`
+- 聯合停鐘與 TX 實際寫入的選版和審查包：PRESERVE_TIMING_68_AND_ISOLATION_311_JOINT_TX_NOT_PROMOTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_bank_joint_review_001/QA.json`
+- TX 描述器 001 edges 實際結果：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_edges_001/RECEIPT.json`
+- TX 描述器 001 matrix 實際結果：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_matrix_001/RECEIPT.json`
+- TX 描述器 001 reuse 實際結果：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_reuse_001/RECEIPT.json`
+- TX 描述器 001 joint 實際結果：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_joint_001/RECEIPT.json`
+- TX 描述器 002 edges 實際結果：VERIFIED_REGISTERED_BANK_DESCRIPTOR_EDGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_edges_002/RECEIPT.json`
+- TX 描述器 002 matrix 實際結果：VERIFIED_REGISTERED_BANK_DESCRIPTOR_MATRIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_matrix_002/RECEIPT.json`
+- TX 描述器 002 reuse 實際結果：VERIFIED_REGISTERED_BANK_DESCRIPTOR_REUSE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_reuse_002/RECEIPT.json`
+- TX 描述器 002 joint 實際結果：VERIFIED_REGISTERED_BANK_DESCRIPTOR_JOINT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_joint_002/RECEIPT.json`
+- 原生 TX 實際 CE、D、BRAM、十二個來源、兩組描述器：VERIFIED_DESCRIPTOR_NATIVE_BINDINGS_AND_TIMING_ENDPOINT_CLASSIFICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_map_001/RECEIPT.json`
+- 原生合成與最初未通過的固定 BRAM 數量審查：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_native_002/RECEIPT.json`
+- 四格 48,720 個字於 44 顆已映射 RAMB36 完整深度比對：VERIFIED_NATIVE_DESCRIPTOR_RAM_44_PRIMITIVES_FULL_DEPTH_027_AND_ADDRESS_IDENTITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_ram_001/RECEIPT.json`
+- 八相位、128 個停鐘重置資料案例及 336 次來源撤回：MEASURED_NATIVE_FF_C_Q_HANDOVERS_AGAINST_311_ROUTED_SDF_BOUNDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_phase_003/RECEIPT.json`
+- 80 個保持 RF 運轉的合法單週期再次停止與 CLR 路徑比較：MEASURED_LIVE_RF_FRESH_SOURCE_ASSERTION_ON_EITHER_SIDE_OF_LOCAL_RELEASE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_reassert_001/RECEIPT.json`
+- 雙網繞線完成；Vivado 內的 Python 報告彙整失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_001/RECEIPT.json`
+- 相同 193 DCP 唯讀完整 STA、CDC、XDC 及 121 腳：ROUTED_311_SHARED_BRANCH_MEASUREMENT_COMPLETE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_QUERY_001/RECEIPT.json`
+- 68 上相同 51 個 ADC 來源及 BRAM 端點：REFERENCE_68_MATCHED_ADC_DAC_MAX_MIN_ON_169_311_PAIRS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_REF68_001/RECEIPT.json`
+- 51 個 ADC→DAC 殘餘三版同腳逐段配對：RESIDUAL_51_EXACT_ADC_DAC_PAIRS_REREAD_ON_68_311_193；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_RESIDUAL_001/QA.json`
+- 僅供後續設計的 profile 放行狀態數位等價條件：ABSTRACT_INDUCTIVE_PROFILE_ADMISSION_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_profile_admission_proof_001/QA.json`
+- 117 子 DCP、68/311/聯合版 opt 同階段驗收：MEASURED_REGISTERED_DESCRIPTOR_WHOLE_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_board_opt_002/RECEIPT.json`
+- 12 個實際 launch 經 bank valid 至固定動態腳的同腳比較：PAIRED_FIXED_PROFILE_LAUNCH_AND_BANK_VALID_PATH_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_native_pair_001/QA.json`
+- 七條 ADC 資料網 224 個 BRAM 腳雙時序與條件預算：MEASURED_ALL_LOADS_OF_SEVEN_ROUTED_ADC_DATAPATH_NETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_193_adc_data_loads_001/RECEIPT.json`
+- 兩個 UDP 來源到 PRE assertion 外部實體延遲：MEASURED_311_REAL_EXTERNAL_SOURCE_ASSERTION_FLIGHTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_reassert_flight_002/RECEIPT.json`
+- 32 個含實際外部 flight 的 ADC/RF 持續時脈再次停止案例：MEASURED_311_ACTIVE_RF_FRESH_ASSERTION_WITH_EXTERNAL_FF_TO_PRE_FLIGHT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_reassert_source_002/RECEIPT.json`
+- 002 實際 mount、ATB、PFS、DAC 故障後交付窗口：MEASURED_ACTUAL_MOUNT_AND_PFS_FAULT_EDGE_CONTAINMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_fault_fence_002/RECEIPT.json`
+- 獨立 manager 原生五個 CLR、兩個 PRE 與 CDC：MEASURED_NATIVE_SINGLE_RF_FF_CLAMP_AND_SYNCHRONOUS_RELEASE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_sync_release_native_001/RECEIPT.json`
+- 獨立 manager 12 個停鐘回歸：VERIFIED_SYNC_RELEASE_TWO_CLOCK_STOP_ABNORMAL_EPOCH_AND_PARTIAL_FULL_TRAFFIC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_sync_stop_001/RECEIPT.json`
+- 獨立 manager 24 個邊緣與全部五個同步解除：MEASURED_MAPPED_SINGLE_LOCAL_CLR_RELEASE_AT_PREVIOUS_AND_SHIFTED_REASSERTIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_sync_phase_001/RECEIPT.json`
+- 獨立 manager／TX 002 的 027 雙格與寫入身分：VERIFIED_027_NATIVE_SINGLE_RF_RELEASE_MANAGER_WITH_TX_DESCRIPTOR_002；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_guard_sync_joint_001/RECEIPT.json`
+- 支援 CDC 第一級延後的 311 與同步解除安全模型：MEASURED_BINARY_READY_HANDSHAKE_WITH_INDEPENDENT_FIRST_STAGE_DELAY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_311_ready_epoch_model_001/QA.json`
+- 002 同階段整板 placement 與實體重用：JOINT_DESCRIPTOR_POST_PLACE_SCREEN_MEASURED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_001/RECEIPT.json`
+- 002 實際放置 172 個負檢查逐端點對帳：PLACE_112_SETUP_RECOVERY_60_HOLD_REMOVAL_FULL_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_PATHS_001/RECEIPT.json`
+- 003 舊八案、三個新增案與健康長交易：VERIFIED_003_ACTUAL_PFS_POST_FAULT_FENCE_AND_HEALTHY_TRANSACTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_fault_fence_004/RECEIPT.json`
+- 003 已分域直接驅動資料停止的 027、實際 TX mount 及硬體模擬資料入口：VERIFIED_003_MOUNT_REAL_DAC_AND_311_STOPPED_RF_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_joint_004/RECEIPT.json`
+- 003 原生同階段 RF retained FF 與 108 接腳：MEASURED_TX_FAULT_EDGE_STOP_NATIVE_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_native_003/RECEIPT.json`
+- 003 所有 66 顆映射 RAM 的地址、資料、寫入與停滯：VERIFIED_003_NATIVE_66_RAM_PRIMITIVES_FULL_DEPTH_ADDRESS_DATA_AND_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_ram_003/RECEIPT.json`
+- 193 兩個 CLR assertion 的實際路線與來源/目的端：EXTRACTED_193_OWNER_RF_STOP_ASSERTION_GRAPH_CORNERS_AND_CLOCK_EVIDENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_193_tx_stop_assertion_001/RECEIPT.json`
+- 193 RFDC 硬 DATA 64 腳的條件歸零時間：CLASSIFIED_193_REFERENCE_ONLY_NEXT_EDGE_NOT_SIGNED_OFF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_193_tx_stop_aperture_001/QA.json`
+- 003 整板不進 APR；選 004 直接資料隔離：SELECTED_004_FOR_CONTROLLED_BOARD_SCREEN_NO_003_APR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_003_selection_001/QA.json`
+- 193 實際 capture clock 及硬資料與 grid 窗口：CLASSIFIED_193_HARD_DAC_AND_GRID_CAPTURE_WINDOWS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_193_tx_capture_aperture_001/APERTURE_RECEIPT.json`
+- 004 原生 7 份編譯 RTL、77 個直接訊號、retained FF：MEASURED_LOCAL_REGISTERED_STOP_TX_NATIVE_004；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_native_004/RECEIPT.json`
+- 004 末級資料 LUT、KEEP/握手和 sticky 生命期真值：PROVED_004_NATIVE_RETAINED_Q_FINAL_DATA_COFACTORS_AND_STICKY_STATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_output_proof_005/RECEIPT.json`
+- 004 映射 RAM 的完整地址、資料及故障阻止：VERIFIED_004_NATIVE_66_RAM_ALL_WRITE_AND_READ_PORTS_AND_LOCAL_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_ram_004/RECEIPT.json`
+- 004 故障當拍、後續禁止、獨立本地及遠端控制：VERIFIED_004_RETAINED_LOCAL_AND_STOPPED_CLOCK_REMOTE_FENCES_WITH_HEALTHY_FRAME；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_fault_fence_007/RECEIPT.json`
+- 003 真正 PFS 資料與停鐘生命期：VERIFIED_NATIVE_PFS_003_CONSTANT_TX_EPOCH_027_RX_GPIO_AND_TERMINAL_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_pfs_session_003/RECEIPT.json`
+- 004 實際 PFS／311 manager／TX mount 同配置兩格：VERIFIED_NATIVE_PFS_004_CONSTANT_TX_EPOCH_027_RX_GPIO_AND_TERMINAL_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_004_pfs_session_002/RECEIPT.json`
+- 004 整板 opt 與 117 個子 DCP：MEASURED_DESCRIPTOR_004_NATIVE_LOCAL_STOP_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_board_opt_004/RECEIPT.json`
+- 004 整板 opt 的實際 fault／raw／release 到硬接收腳時序：CAPTURE_TIMING_NEGATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_capture_opt_004/QA.json`
+- 004 正式格長六組滿載退休與中止：VERIFIED_004_MOUNT_FULL_DEPTH_RETIREMENT_END_FAULT_AND_HEAD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_004_mount_turnover_003/RECEIPT.json`
+- RFDC clock-valid 真實網路與三組級間 max/min：MEASURED_004_OPTDCP_RFDC_STATUS_SYNCHRONIZER_AND_FANOUT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_004_rfdc_clock_valid_003/RECEIPT.json`
+- 005 PFS／311／真 RFDC 同步器與兩格資料：VERIFIED_005_PFS_027_REGISTERED_RFDC_STATUS_AND_STOPPED_CLOCK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_005_pfs_session_001/RECEIPT.json`
+- 005 正式格長滿載退休以及 clock-valid 同拍裁決：VERIFIED_005_STATUS_ON_MOUNTED_FULL_TWO_BANK_RETIREMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_005_mount_turnover_001/RECEIPT.json`
+- 006 四組同版功能回歸：VERIFIED_006_LOCAL_COMMON_RELEASE_COLD_STOP_TURNOVER_AND_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_common_release_local_001/RECEIPT.json`
+- 004 實際放置的冷啟動目的腳和兩個角落：MEASURED_004_PLACED_PER_RECEIVER_WIDTH_AND_HARD_DATA_COLD_SPLIT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_004_cold_reset_per_pin_001/RECEIPT.json`
+- 004 與 002 放置的每一個違例及起訖時鐘：MEASURED_PAIRED_002_004_ALL_PLACED_VIOLATIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_place_pairs_004/RECEIPT.json`
+- 005 RFDC 生成狀態、READY 與 027：VERIFIED_005_GENERATED_RFDC_FINAL_POR_AND_DAC_READY_FEEDBACK_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_005_rfdc_return_001/RECEIPT.json`
+- 005 的 66 個原生 BRAM 與讀取邏輯等價：PROVED_005_CHANGED_MAPPED_READ_ADDRESS_LOGIC_AT_ALL_CONE_OUTPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_005_ram_logic_001/QA.json`
+- 004 暫停完整 route 的依據：STOP_004_FULL_ROUTE_AFTER_REACHABLE_MANAGEMENT_CDC_RECONVERGENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_004_route_decision_001/QA.json`
+- 004 正式整板 placement 與實際重用率：MEASURED_DESCRIPTOR_004_NATIVE_LOCAL_STOP_POST_PLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_004/RECEIPT.json`
+- 004 64 個硬 DAC 腳及 48 條 grid 目的支路：NONROUTED_CAPTURE_SCREEN_CLEAR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_capture_place_004/QA.json`
+- 005 真實整板 opt、CDC、XDC、DRC：MEASURED_005_NATIVE_REGISTERED_RFDC_STATUS_WHOLE_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_board_opt_005r4/RECEIPT.json`
+- 006 原生單一放行 FF 及 107 個 TX 動態腳：MEASURED_006_COMMON_REGISTERED_RELEASE_NATIVE_TX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_native_006/RECEIPT.json`
+- 68/005/006 同源同端點配對與完整時脈：MEASURED_FIXED_68_005_006_NATIVE_PROFILE_AND_PHYSICAL_BANK_CONTROL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_profile_compare_001/RECEIPT.json`
+- 006 真值與本地 FF 回授可達邊緣：PROVED_006_COMPLEMENTARY_D_AND_CLASSIFIED_PUBLIC_FF_FEEDBACK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_common_feedback_logic_001/RECEIPT.json`
+- 006 真實 44 顆原語完整深度、接受、讀回與 TLAST：VERIFIED_NATIVE_006_MAPPED_TWO_BANK_44_PRIMITIVES_FULL_DEPTH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_ram_006_003/RECEIPT.json`
+- 006 同一實際頂層 117 個子件、公共放行、完整扇出與時序：MEASURED_006_SHARED_REGISTER_BOARD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_board_opt_006/RECEIPT.json`
+- 006 的 28 個 RAM 未啟用腳與兩個 XPM 首級 D：CLASSIFIED_006_30_UNLISTED_FANOUT_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_006_pin_review/RECEIPT.json`
+- 005／006 的 39 個同步 FF、有效 XDC 及 exception：VERIFIED_005_006_COMPILED_ASYNC_REG_AND_TIMING_CONSTRAINT_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_006_xdc_semantics/RECEIPT.json`
+- 006 同一完整原生網表的 AXI、BRAM、交易身分、完成及停鐘：VERIFIED_FULL_MAPPED_006_TGP_TCC_PHYSICAL_WRITE_DESCRIPTOR_COMPLETION_AND_CLOCK_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_mapped_session_006_002/RECEIPT.json`
+- 005 保存管理狀態成果並停止在 opt：NO_GO_005_PLACEMENT_EARLY_PUBLIC_RELEASE_REFER_006；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_005_place_selection_001/QA.json`
+- 006 正式 post-place 實作與含未計時路徑的完整補收：VERIFIED_006_POST_PLACE_WITH_EXPLICIT_UNTIMED_CDC_ROWS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_006_placed_recovery_002/RECEIPT.json`
+- 004 與 006 當前 clock pair、234 端點聯集及固定腳配對：VERIFIED_PAIRED_004_006_POST_PLACE_FULL_CENSUS_SOURCE_PROFILE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_place_pairs_006/RECEIPT.json`
+- 006 放置後遠端 FDCE CLR 與各接收腳傳播模型：MEASURED_006_REMOTE_CLEAR_PLACE_NATIVE_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_remote_assert_place/RECEIPT.json`
+- 006 單次整板繞線原報告補收與 fixed121 完整比對：VERIFIED_SINGLE_006_ROUTED_RESULT_AND_COMPARABLE_FIXED_RECEIVERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_006_routed_recovery/RECEIPT.json`
+- 006 routed 12 個 profile 起點對 107 個固定腳：VERIFIED_ROUTED_006_PROFILE_SOURCE_AND_RFDC_AGC_HOLD_COVERAGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_routed_profile_check_001/RECEIPT.json`
+- 006 完整線路上的遠端停止與本地解除分項：MEASURED_ROUTED_006_REMOTE_ASSERTION_AND_LOCAL_RELEASE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_remote_assert_routed/RECEIPT.json`
+- 006 與 68／193 同階段、真實 PIP 與 116 個 placed 端點：MEASURED_ROUTED_006_AGAINST_68_193_AND_TARGETED_PLACED_ARCS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_006_routed_comparison_001/RECEIPT.json`
+- 006 雙 bank 與停鐘隔離整板選版：RECORDED_JOINT_TRANSACTION_AND_RESET_PHYSICAL_SELECTION_006；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_selection_006/QA.json`
+- 006 完整可攜審查資料逐檔驗證：VERIFIED_DESCRIPTOR_AND_ROUTED_PHYSICAL_REVIEW_PACKAGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_review_001/QA.json`
+- 006 精簡審查包與編譯、約束和端點來源：VERIFIED_FOCUSED_006_ENGINEERING_PACKAGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_review_001/FOCUSED_QA.json`
+- 007 受限環境 XSim 啟動失敗歷史：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_007_bank_001/RECEIPT.json`
+- 007 BRAM 實寫及格尾五種格長逐拍對照：VERIFIED_007_TAIL_BANK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_007_bank_002/RECEIPT.json`
+- 007 36 個冷啟動事件與 006 一致：VERIFIED_007_TAIL_COLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_007_cold_001/RECEIPT.json`
+- 007 實際 fault／停鐘邊界與 006 一致：VERIFIED_007_TAIL_FAULT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_007_fault_001/RECEIPT.json`
+- 007 六個滿載退休與首字交接對照：VERIFIED_007_TAIL_TURNOVER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_007_turnover_001/RECEIPT.json`
+- 007 027 同批 24,360 次寫入、退休及 Host raw 對照：VERIFIED_007_TAIL_SESSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_007_session_001/RECEIPT.json`
+- 007 原生 35／107 腳、公共 FF 與 RAM 重映射：MEASURED_007_ACCEPTED_WRITE_TAIL_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_007_native_001/RECEIPT.json`
+- 008 RAM 局部比較保留的 BRAM 逐拍對照：VERIFIED_008_TAIL_BANK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_008_bank_001/RECEIPT.json`
+- 008 單一對外旗標的原生時序和物理映射比較：MEASURED_008_ISOLATED_TAIL_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_008_native_001/RECEIPT.json`
+- 009 通用 commit 異常與三個 inactive 故障輸入：VERIFIED_009_COMMIT_PROBE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_probe_001/RECEIPT.json`
+- 009 正式 mount 冷啟動 36 案：VERIFIED_009_COMMIT_COLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_cold_001/RECEIPT.json`
+- 009 正式 mount 故障與停止 14 案：VERIFIED_009_COMMIT_FAULT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_fault_001/RECEIPT.json`
+- 009 六個滿載交接：VERIFIED_009_COMMIT_TURNOVER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_turnover_001/RECEIPT.json`
+- 009 同批 027 寫入與 raw：VERIFIED_009_COMMIT_SESSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_session_001/RECEIPT.json`
+- 009 原生 35 與 107 setup／hold：MEASURED_009_MOUNT_COMMIT_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_native_001/RECEIPT.json`
+- 009 網表別名查詢原始失敗收據：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_native_cut_review_001/RECEIPT.json`
+- 009 以實際 net segments 查提交與寫入切點：MEASURED_009_NATIVE_HIERARCHICAL_COMMIT_AND_WRITE_CUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_009_native_cut_review_002/RECEIPT.json`
+- 010 五種格長及實際寫入／讀出資料逐拍對照：VERIFIED_010_EXPLICIT_RAM_LANE_RTL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_010_ram_lanes_001/RECEIPT.json`
+- 010 的 006 控制原生合成：MEASURED_010_EXPLICIT_RAM_GEOMETRY_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_010_006_native_001/RECEIPT.json`
+- 010 的 009 控制原生合成：MEASURED_010_EXPLICIT_RAM_GEOMETRY_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_010_009_native_001/RECEIPT.json`
+- 010 相同記憶體映射及同腳時序配對：COMPARED_010_EXPLICIT_RAM_GEOMETRY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_010_compare_001/QA.json`
+- 011 基線實際 BRAM WE 和 DAC 末拍九組因果對照：VERIFIED_011_DAC_TERMINAL_BASELINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_011_baseline_trace_001/RECEIPT.json`
+- 011 當拍否決逐列相同：VERIFIED_011_DAC_TERMINAL_FACTORED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_011_factored_trace_001/RECEIPT.json`
+- 011 36 個全尺寸冷啟動：VERIFIED_011_PHYSICAL_RETIRE_COLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_011_cold_001/RECEIPT.json`
+- 011 14 個故障與停鐘：VERIFIED_011_PHYSICAL_RETIRE_FAULT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_011_fault_001/RECEIPT.json`
+- 011 六個滿載首字與同拍退休：VERIFIED_011_PHYSICAL_RETIRE_TURNOVER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_011_turnover_001/RECEIPT.json`
+- 011 同批 027 實際寫入和 raw 對照：VERIFIED_011_PHYSICAL_RETIRE_SESSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_011_session_001/RECEIPT.json`
+- 011 等幾何 44 RAM、XDC 與 35／107 腳原生時序：MEASURED_011_PHYSICAL_WRITE_RETIRE_VETO_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_011_native_001/RECEIPT.json`
+- 012 初次故障與 epoch 飽和優先序：VERIFIED_012_FAULT_PUBLICATION_DIRECTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_directed_001/RECEIPT.json`
+- 012 實際 TCC1 mailbox 同緣與下一命令讀回：VERIFIED_012_SAME_EDGE_FIRST_FAULT_TCC1_WORD23；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_mailbox_002/RECEIPT.json`
+- 012 已完成 027 模擬的獨立資料驗證：VERIFIED_012_027_SAME_INPUTS_AND_ACTUAL_MAILBOX_SPLIT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_session_review_002/RECEIPT.json`
+- 012 首故障、word 23 及當拍 stop 原生比較：MEASURED_012_FIRST_FAULT_PAYLOAD_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_native_001/RECEIPT.json`
+- 012 36 個全尺寸冷啟動：VERIFIED_012_FAULT_PUBLICATION_COLD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_cold_001/RECEIPT.json`
+- 012 14 個全尺寸故障／停止：VERIFIED_012_FAULT_PUBLICATION_FAULT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_fault_001/RECEIPT.json`
+- 012 六個滿載交接：VERIFIED_012_FAULT_PUBLICATION_TURNOVER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_turnover_001/RECEIPT.json`
+- 012 mailbox 初版缺 glbl 的保留紀錄：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_mailbox_001/RECEIPT.json`
+- 012 027 模型終態與原匯總不足紀錄：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_session_001/RECEIPT.json`
+- 012 同 117 子件整板 post-opt：MEASURED_012_FIRST_FAULT_PAYLOAD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_board_opt_012/RECEIPT.json`
+- 012 整板 post-opt 同名與重映射接收腳：MEASURED_012_BOARD_OPT_ENDPOINT_PAIRS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_post_opt_pairs_001/QA.json`
+- 012 實際三個 CDC-12 CLR 根、錐及 max/min 確認：MEASURED_012_CDC12_CHANGED_REPRESENTATIVE_CONES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_cdc_representatives_001/RECEIPT.json`
+- 311／193／006 精確 routed stream manager 路徑比對：MATCHED_311_193_006_ROUTED_STREAM_RESTART_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_012/MANAGER_ROUTED_CORRELATION.json`
+- 012 映射測台原 006 RAM 觀測名失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_mapped_fault_001/RECEIPT.json`
+- 012 真正 AXI 與物理 RAM 同拍首故障 PASS：VERIFIED_MAPPED_012_ACTUAL_WRITE_STOP_AND_PUBLIC_TCC_WORD23；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_012_mapped_fault_002/RECEIPT.json`
+- 012 單次受控放置及實際搭接完成：MEASURED_SINGLE_012_FIRST_FAULT_POST_PLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_012/RECEIPT.json`
+- 012 逐腳全數 STA 對帳：VERIFIED_012_PLACED_CENSUS_AND_006_FIXED_CLOCK_PAIRS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_place_pairs_012/RECEIPT.json`
+- 012 routed 終態與全部檢查：MEASURED_SINGLE_ROUTED_012_PLACEMENT_AND_FIXED_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_068_descriptor_routing_review_012/RECEIPT.json`
+- 012 非同步停止的同方法角落比較：MEASURED_012_ROUTED_REMOTE_ASSERTION_WITH_006_METHOD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_remote_assert_routed/RECEIPT.json`
+- 012 作離線 routed 基線的選擇及適用範圍：SELECTED_012_OFFLINE_ROUTED_DEVELOPMENT_REFERENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_012/ROUTED_SELECTION.json`
+- 006／012 全數 routed 違例分群：RECONCILED_006_AND_012_ROUTED_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_012/ROUTED_PATH_LEDGER.json`
+- 下一輪 64 個同步接收腳與安全條件：PINNED_012_OFDM_SYNC_RESET_FOLLOWUP_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_311_SHARED_BRANCH_DESCRIPTOR_PLACE_012/NEXT_OFDM_RESET_SCOPE.json`
+- 首次 OFDM reset 匯出保有 012 的實際圖，後段 Tcl 集合轉字串截斷：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_ofdm_reset_tree_001/RECEIPT.json`
+- 012／006 實際 guard PIP、端點、角落與四個 OFDM 出口：MEASURED_ROUTED_PUBLIC_RELEASE_TREE_AND_OFDM_BRANCH_EXITS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_ofdm_reset_tree_002/RECEIPT.json`
+- 四出口路由完成，但 Host 正規式誤判 Tcl 回顯：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_ofdm_reset_pin_route_001/RECEIPT.json`
+- 從原工具終態回收四出口路由、物理證據、STA 與 CDC：REVIEWED_COMPLETED_FOUR_EXIT_ROUTE_WITHOUT_VIVADO_RERUN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_ofdm_reset_pin_route_review_001/RECEIPT.json`
+- 唯讀重開候選核對全部剩餘 89 個負端點：VERIFIED_FOUR_OFDM_EXITS_CLOSED_AND_ALL_REMAINING_ROUTED_CHECKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_ofdm_reset_final_001/RECEIPT.json`
+- 選 012 四出口離線 routed 開發基線：SELECTED_012_FOUR_EXIT_OFFLINE_ROUTED_REFERENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_FINAL_001/SELECTED.json`
+- ADC→DAC 固定端點與 decoder 4 共同資料分支：PINNED_CURRENT_ADC_DAC_DATA_PATH_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_OFDM_RESET_FINAL_001/NEXT_ADC_DATA_SCOPE.json`
+- 四網已完成繞線，巢狀 Python census 環境錯誤：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_adc_data_four_branch_001/RECEIPT.json`
+- 四網原報告補核與兩個實體延遲變動：REVIEWED_COMPLETED_ADC_ROUTE_TWO_COLLATERAL_NEGATIVES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_DATA_FOUR_BRANCH_001/PARTIAL_REVIEW.json`
+- 兩腳修補的實際 Vivado 終態及初版 Host 比對範圍不足：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_adc_data_collateral_001/RECEIPT.json`
+- 四網、兩腳修補及全板端點終態：MEASURED_FOUR_MUX_DATA_BRANCHES_AND_FULL_ROUTED_ENDPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_adc_fixed_competitors_001/RECEIPT.json`
+- 012 ADC 修補版選定離線 routed 基線：SELECTED_012_ADC_DATA_REPAIRED_OFFLINE_BASELINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_FIXED_COMPETITORS_001/SELECTED.json`
+- 下一輪八個 DIN 與三個 BRAM 21 寫控制實際範圍：PINNED_REMAINING_EDGES_ON_ADC_DATA_CANDIDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_FIXED_COMPETITORS_001/NEXT_ADC_REMAINING_SCOPE.json`
+- 八腳重繞 Vivado 正常終止，Host 資料彙整缺 PYTHONPATH：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_adc_last_din_001/RECEIPT.json`
+- 沿用保存輸出補收八腳及唯一新增 hold：HOST_REVIEW_RECOVERED_WITHOUT_REROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_adc_last_din_001/HOST_REVIEW_RECEIPT.json`
+- 單腳 hold 修補與全板時序終態：MEASURED_FINAL_EIGHT_ADC_DIN_WITH_FULL_ROUTED_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_adc_last_din_hold_001/RECEIPT.json`
+- 012 八個 DIN 合格的離線基線：SELECTED_012_ROUTED_DATA_TIMING_OFFLINE_BASELINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_LAST_DIN_HOLD_001/SELECTED.json`
+- 六個 RFDC→AGC 違例與競爭 DSP 輸入範圍：READY_FOR_ROUTED_AGC_COMPETITOR_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_LAST_DIN_HOLD_001/NEXT_AGC_SCOPE.json`
+- BRAM 21 四終端候選和 CDC、UDP 實測：MEASURED_BRAM21_WRITE_CONTROL_AND_FULL_ROUTED_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_bram21_write_control_001/RECEIPT.json`
+- BRAM 21 共用上游分支終態：MEASURED_SHARED_BRAM21_SPLIT_INPUT_AND_ROUTED_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_bram21_split_input_001/RECEIPT.json`
+- Manager 12 組停鐘和已接受資料：VERIFIED_RF_LOCAL_STOP_ACK_DIRECTED_CLOCK_STOP_TRAFFIC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_manager_hold_fanout_xsim_001/RECEIPT.json`
+- Manager 原生實體拓撲、CDC 與保留 PRE STA：MEASURED_NATIVE_RF_LOCAL_ACK_AND_SOURCE_HOLD_PRE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_manager_hold_fanout_native_001/RECEIPT.json`
+- 兩個可達 PRE 邊緣與二值條件：CLASSIFIED_REACHABLE_SOURCE_PRE_FALL_WITH_LOCAL_D_HELD_HIGH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_HOLD_FANOUT_MODEL_001/PRE_RELEASE_EVIDENCE.json`
+- 012 raw 與 027 Host CRC／JPEG 身分：VERIFIED_012_RAW_MATCHES_027_HOST_CRC_JPEG_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_ADC_LAST_DIN_HOLD_001/SAME_BATCH_027_IDENTITY.json`
+- 含 BRAM 21 修補的新離線整板基線：SELECTED_012_ROUTED_DATA_TIMING_OFFLINE_BASELINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_BRAM21_SPLIT_INPUT_001/SELECTED.json`
+- 新基線的六條 AGC 及競爭輸入：READY_FOR_ROUTED_AGC_COMPETITOR_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_BRAM21_SPLIT_INPUT_001/NEXT_AGC_SCOPE.json`
+- 全 2,048 combiner 路徑有號差量及正式選版：VERIFIED_BRAM21_SPLIT_WITH_SIGNED_COMBINER_DELTAS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_BRAM21_SPLIT_INPUT_001/QUALIFICATION_RECEIPT.json`
+- AGC 競爭輸入、共用輸出及 64 腳實體候選終態：MEASURED_012_AGC_COHORT_AND_FULL_ROUTED_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_cohort_001/RECEIPT.json`
+- AGC 同拍暫存 XSim 133,697 拍：VERIFIED_AGC_FABRIC_INPUT_REGISTER_SAME_SAMPLE_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_input_register_xsim_001/RECEIPT.json`
+- AGC 原生 sample 捕捉與 DSP 輸出時序：MEASURED_AGC_FABRIC_REGISTER_INPUT_AND_DSP_OUTPUT_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_input_register_native_001/RECEIPT.json`
+- 可供單子件整板測量的 AGC 原生 DCP：BUILT_012_AGC_CHILD_WITH_NATIVE_ARCHIVED_XDC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_input_register_child_001/RECEIPT.json`
+- 選定 012 routed 的 AGC 實際下游輸出基準：MEASURED_012_BASELINE_AGC_REAL_OUTPUT_CONSUMERS_MAX_MIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_output_scope_001/RECEIPT.json`
+- 實際 guard LUT、PRE max/min 與原生 CDC-10：MEASURED_GUARDED_PRE_NATIVE_ASYNC_AND_LOCAL_ARCS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_manager_guarded_pre_native_001/RECEIPT.json`
+- 兩個 PRE 與 24 個重新停鐘案例：MEASURED_GUARDED_PRE_MAPPED_REASSERTION_AND_LOCAL_RELEASE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_manager_guarded_pre_phase_001/RECEIPT.json`
+- Manager 實體 overlap 和重新停鐘的判定門檻：CLASSIFIED_MANAGER_PRE_LOCAL_ARC_AND_UNVERIFIED_REASSERTION_APERTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_001/PHYSICAL_HANDOFF.json`
+- 同階段整板輸入、僅一子件 SHA 替換與固定 CFO 接點：BOUND_ONE_NATIVE_AGC_CHILD_AND_CFO_OUTPUT_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_AGC_INPUT_REGISTER_PILOT_001/NEXT_BOARD_INPUTS.json`
+- 現行 AGC 單子件實際載入檔案與 117 個 SHA：OBSERVED_117_READ_LINES_EXACTLY_ONE_AGC_SHA_CHANGED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_AGC_INREG_BOARD_OPT_001/LINK_INPUT_OBSERVED.json`
+- Manager 與 012 現行 487 腳及 XDC 身分：VERIFIED_SINGLE_MANAGER_CHILD_IDENTITY_FOR_SEPARATE_PHYSICAL_MEASUREMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_001/BOARD_BINDING_AUDIT.json`
+- 整板 AGC 單一子件 link／opt 與固定兩側時序：MEASURED_012_AGC_INPUT_REGISTER_ONE_NATIVE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_input_register_board_opt_001/RECEIPT.json`
+- 實際 39 個 XDC ASYNC_REG、全板分群與有限放置驗收：VERIFIED_AGC_OPT_SCREEN_FOR_BOUNDED_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_AGC_INREG_BOARD_OPT_001/PLACEMENT_ADMISSION.json`
+- Manager 受限乾淨 RF 取樣的 PRE 低脈衝門檻：CLASSIFIED_NOMINAL_CLEAN_EDGE_PRE_LOW_GAP_MINIMUM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_001/PRE_LOW_GAP_GATE.json`
+- 獨立 manager 實際讀取的 117 子件與 SHA：OBSERVED_SINGLE_MANAGER_REPLACEMENT_IN_117_CHILD_LINK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_BOARD_OPT_001/OBSERVED_LINK.json`
+- AGC 匹配與 027 早期受控里程碑：OBSERVED_AGC_REPLAY_AND_PLACEMENT_MILESTONES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_BOARD_OPT_001/CONCURRENT_STAGE_WITNESS.json`
+- 單一 AGC 子件放置與全組 RFDC／CFO 配對：MEASURED_012_AGC_INPUT_REGISTER_BOUNDED_BOARD_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_input_register_placed_001/RECEIPT.json`
+- 獨立 manager post-opt 恢復時序與 CDC：MEASURED_012_SINGLE_MANAGER_CHILD_BOARD_OPT_PRE_AND_HANDSHAKE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_manager_guarded_pre_board_opt_001/RECEIPT.json`
+- 選定 routed 012 的 TX bank 0 級聯與 bit 23：CHARACTERIZED_TX_BRAM_TO_OFDM_BIT23_ROUTED_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_OFDM_NEXT_SCOPE_001/SCOPE.json`
+- 獨立 guarded-PRE manager 放置與實際 PRE、CDC：MEASURED_012_MANAGER_GUARDED_PRE_BOUNDED_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_manager_guarded_pre_placed_001/RECEIPT.json`
+- 選定 012 雙 bank、全 64 腳與競爭起點的 max/min：MEASURED_SELECTED_012_TX_BRAM_OFDM_ROUTED_BANK_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_OFDM_NEXT_SCOPE_001/BANK_READBACK.json`
+- TX bit 23 兩段重繞的實際 PIP、完整違例及保護檢查：MEASURED_SELECTED_012_TX_BRAM_OFDM_TWO_NET_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_ofdm_bit23_route_001/RECEIPT.json`
+- 獨立 manager routed 原報表兩角 PRE、ADC→DAC 與 CDC：MEASURED_012_ROUTED_MANAGER_GUARDED_PRE_CORNERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_PLACE_001/ROUTED_READBACK.json`
+- guarded-PRE 真正 PRE→Q 兩角與同時起動低間隙：MEASURED_SOURCE_PRE_ASSERTION_AND_GUARD_CLOCK_RELEASE_ENVELOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_PLACE_001/PRE_EDGE_LAUNCH.json`
+- TX bank 0 三個實際輸入與八個空 BEL：MEASURED_TX_BIT23_BRANCH_LUT_AND_SITE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_ofdm_lut_site_scope_001/RECEIPT.json`
+- 單顆 bank 0 LUT3 搬移和整板 43 項配對：MEASURED_TX_BIT23_ONE_BRANCH_LUT_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_ofdm_lut_move_001/RECEIPT.json`
+- 新 AGC 完整 027 的原始雙格與 Host CRC／JPEG 身分：VERIFIED_AGC_INPUT_REGISTER_027_FULL_FRONTEND_EXACT_TWO_GRIDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_AGC_027_REPLAY_001/AGC_027_READBACK.json`
+- TX per-bank read 逐拍、stall、reset 與真寫入測試：VERIFIED_TX_BANK_LOCAL_READ_PIPELINE_LOGICAL_HANDSHAKES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/XSIM_READBACK.json`
+- 新 TX 掛載雙格的實寫與交易時點：VERIFIED_012_BANK_READ_MOUNTED_TRANSACTION_SEQUENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_registered_read_session_001/RECEIPT.json`
+- 唯一更換 buffer 的原生子件與兩段 STA：MEASURED_012_TX_BANK_READ_PIPELINE_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_registered_read_native_001/RECEIPT.json`
+- 實際 manager source PRE 兩來源及本地握手：MEASURED_MANAGER_SOURCE_PRE_FANIN_AND_OWN_CLOCK_RELATIONS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_manager_pre_ingress_001/RECEIPT.json`
+- 正常 manager 交接的實際時脈腳估計：BOUNDED_NORMAL_MANAGER_HANDOFF_WITH_ROUTED_CLOCK_PIN_ESTIMATES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_PLACE_001/NORMAL_HANDOFF_CLOCK_PIN_REVIEW.json`
+- 單一 TX 子件的整板 opt 與實際 117 個載入：MEASURED_012_TX_BANK_READ_PIPELINE_FULL_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_registered_read_board_opt_001/RECEIPT.json`
+- 生成 OFDM／UPS 的已關閉行前綴配對：MEASURED_GENERATED_TX_CLOSED_LINE_PREFIXES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/GENERATED_PREFIX.json`
+- 真實生成 OFDM／UPS 的兩格終態：PASS_GENERATED_012_TX_BANK_PIPELINE_AXM_OFDM_DAC_TWO_GRIDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_registered_read_generated_002/RECEIPT.json`
+- TX 單子件 placed 兩級資料、BRAM、完整 PFS fan-in：MEASURED_012_TX_BANK_READ_PIPELINE_BOUNDED_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_bram_registered_read_placed_001/RECEIPT.json`
+- 同版實際外部 FDRE 到 PRE 的兩角回讀：MEASURED_MANAGER_PRE_REASSERTION_SOURCE_CLOCK_ENVELOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_PLACE_001/REASSERTION_SDF_READBACK.json`
+- PRE 與五個實際下游 CLR 的有條件取樣窗：BOUNDED_REASSERTION_CLEAN_EDGE_BEHAVIOR_FROM_SETTLED_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_MANAGER_GUARDED_PRE_PLACE_001/REASSERTION_SAMPLING_APERTURE.json`
+- 終態 TX routed 補驗，兩級資料、整板 50 筆及 ADC→DAC／CDC：MEASURED_012_TX_BANK_PIPELINE_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/routed_readback/QA.json`
+- 實際 012 wrapper 的 HPM1 INIT0 原生驗證：MEASURED_012_HPM1_MOUNTED_NATIVE_INIT0_STARTUP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_startup_cdc_012_mounted_native_001/RECEIPT.json`
+- 兩版 routed 的 ADC 實際起點、時鐘及逐段對帳：MEASURED_012_TX_READ_ADC_REGRESSION_FIXED_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_read_adc_regression_001/RECEIPT.json`
+- 原 43 與 TX 50 版各 18 個 REC 逐腳對帳：MEASURED_012_ROUTED_RECOVERY_ENDPOINTS_BY_LOGICAL_BOUNDARY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/routed_readback/RECOVERY_GROUPS.json`
+- 單換 HPM1 的整板 post-opt 與完整 CDC：MEASURED_012_HPM1_INIT0_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_startup_cdc_012_board_opt_001/RECEIPT.json`
+- HPM1 的 ASYNC_REG 物件及 default DRC 對帳：MEASURED_012_HPM1_EFFECTIVE_XDC_OBJECTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/HPM1_STARTUP_CDC_012_NATIVE_001/BOARD_XDC_READBACK.json`
+- 讀取兩版 ADC 三網的全部實際負載、BEL、PIP 差集：MEASURED_012_TX_ADC_SELECTIVE_ROUTE_REUSE_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_read_adc_reuse_scope_001/RECEIPT.json`
+- HPM1 七案與實際 012 wrapper 的 warm FDPE 原生映射：MEASURED_012_HPM1_CLOCKLESS_WARM_WITNESS_NATIVE_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_warm_sticky_012_native_001/RECEIPT.json`
+- 暖停止候選的三頁 CSR 和 PFS 回歸：VERIFIED_012_HPM1_CLOCKLESS_WARM_THREE_PAGE_APERTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_warm_sticky_012_aperture_001/RECEIPT.json`
+- 局部 ADC 繞線和全板報告補驗：MEASURED_012_TX_ADC_TARGETED_ROUTED_COPY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_read_adc_directed_readback_001/RECEIPT.json`
+- 新採用 routed 012 離線基線及保護門檻：SELECTED_012_TX_READ_PIPELINE_ADC_PATCH_OFFLINE_BASELINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/adc_directed/SELECTED.json`
+- HPM1 clockless warm 獨立 post-opt 的 117 子件、STA 和 CDC：MEASURED_012_HPM1_CLOCKLESS_WARM_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_warm_sticky_012_board_opt_001/RECEIPT.json`
+- 採用 38 版所有負端點的時脈、起迄腳、實際 DSP／CDC 分群：MEASURED_012_38_REMAINING_PATHS_BY_CLOCK_AND_LOGIC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/adc_directed/REMAINING.json`
+- 50 版 donor 掃描在目標局部繞線通過後合作停止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_tx_read_adc_occupancy_001/RECEIPT.json`
+- 12 個 CDC-3 精確起點、ASYNC_REG、實際 Q 負載和級間時序：MEASURED_012_38_CDC3_FIRST_STAGES_AND_LOCAL_TIMING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_first_stages_001/RECEIPT.json`
+- 12 個 CDC 來源映射與固定相位的實體窗口：MEASURED_012_38_CDC_SOURCE_LIFETIME_AND_PHYSICAL_WINDOWS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_cdc_source_lifetime_001/RECEIPT.json`
+- 四個 manager 握手的短脈衝可見性：MEASURED_012_MANAGER_UNOBSERVED_SOURCE_PULSES_IN_REACHABLE_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/cdc_source_lifetime/MANAGER_OBSERVABILITY.json`
+- 實際 fragmenter／restart／同步器的八個短 active 測例：MEASURED_012_TRANSFER_ACTIVE_ONE_CYCLE_STOPPED_RF_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_transfer_active_pulse_001/RECEIPT.json`
+- 三個黏滯 first-D 6.400 ns 的記憶體內試算：MEASURED_012_38_THREE_FIRST_STAGE_DATA_DELAY_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_retained_bound_001/RECEIPT.json`
+- 原 routed 副本的 TX／RXR 四條實際弧與復鐘相位窗：MEASURED_012_TX_RXR_MAILBOX_FAULT_RESUME_ORDER_WINDOWS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_012_TX_BRAM_REGISTERED_READ_001/cdc_ordering/ORDER_READBACK.json`
+- TX／RXR 實際 mailbox RTL 的六個復鐘相位：MEASURED_012_MAILBOX_PARTIAL_REQUEST_RESUME_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_mailbox_phase_xsim_002/RECEIPT.json`
+- PFS 首次 export 後處理誤判，Vivado 量測已正常終止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_mailbox_pfs_binding_001/RECEIPT.json`
+- 所選 PFS 功能網表、TX／RXR 實際接線與時脈：VERIFIED_PFS_BINDING_FROM_COMPLETED_VIVADO_OUTPUT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_mailbox_pfs_binding_001/BINDING_READBACK.json`
+- 38 版 RXR fence、RAM 與 FIFO 的實際復鐘交易：MEASURED_SELECTED_38_RXR_OWNER_RESUME_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_owner_resume_001/RECEIPT.json`
+- TX 首次測台錯驗 provider watchdog 狀態：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_tx_owner_resume_001/RECEIPT.json`
+- 38 版 TX 雙 bank 與 PFS 的 11 個復鐘情境：MEASURED_SELECTED_38_TX_OWNER_PFS_RESUME_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_tx_owner_resume_002/RECEIPT.json`
+- RXR START 來源授權原型的 8 個情境：MEASURED_RXR_START_SOURCE_AUTHORITY_CANDIDATE_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_start_authority_001/RECEIPT.json`
+- 兩次同 epoch 開窗及完整 payload，已授權部分格晚取消：MEASURED_RXR_AUTHORITY_WINDOWS_AND_LATE_CANCEL_XSIM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_windows_001/RECEIPT.json`
+- 已授權 case 的 LAST 競速，實際 commit 與封包：MEASURED_RXR_GRANTED_GRID_LAST_CANCEL_WINDOW；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_near_last_001/RECEIPT.json`
+- 僅改一份 RTL 的 RXR 原生子件：MEASURED_RXR_START_AUTHORITY_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_native_001/RECEIPT.json`
+- 名目子件比較的後處理進入錯誤，Vivado 報告完整：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_nominal_001/RECEIPT.json`
+- 兩個 OOC 預設資料上限與 33 對 33 個違例：VERIFIED_RXR_NOMINAL_CHILD_SCREEN_WITH_FALLBACK_XPM_BUDGET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_nominal_001/NOMINAL_READBACK.json`
+- 保存的 027 兩格在新 RXR 的原始字節比對：VERIFIED_027_SAVED_PAIR_THROUGH_RXR_START_AUTHORITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_027_001/RECEIPT.json`
+- 整板 post-opt 已完成 DCP，報表階段初始化失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_board_opt_001/RECEIPT.json`
+- RXR 單子件整板 post-opt 完成及有效 CDC／XDC／固定路徑比較：MEASURED_RXR_START_AUTHORITY_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_authority_board_readback_001/RECEIPT.json`
+- 首輪發布台架的同時間刺激競速：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grid_publication_001/RECEIPT.json`
+- 初版 8 案及尚未清除的 producer valid：MEASURED_RXR_CTRL_GRID_PUBLICATION_ARBITRATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grid_publication_002/RECEIPT.json`
+- 11 案整格發布與 reset 回歸：MEASURED_RXR_CTRL_GRID_PUBLICATION_ARBITRATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grid_publication_003/RECEIPT.json`
+- 早期發布原生子件：MEASURED_RXR_GRID_PUBLICATION_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_native_001/RECEIPT.json`
+- 早期發布原生名目時脈與資源比較：MEASURED_RXR_PUBLICATION_WITH_NOMINAL_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_nominal_001/RECEIPT.json`
+- 早期發布兩格 raw 和 161 緣實際 FIFO 回壓：VERIFIED_027_SAVED_PAIR_AND_STOP_WITH_RXR_PUBLICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_027_001/RECEIPT.json`
+- 舊排空診斷台架宣告順序錯誤：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_route_count_001/RECEIPT.json`
+- 重現舊 PFS 排空目標含已拒絕格：REPRODUCED_RXR_DRAIN_TARGET_INCLUDES_DENIED_GRID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_route_count_002/RECEIPT.json`
+- 發布排空修正的六個情境：MEASURED_RXR_ROUTE_DRAIN_WITH_PUBLICATION_WATERMARK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_route_drain_001/RECEIPT.json`
+- 原生 AXI／序列器的取消與 027 重播：VERIFIED_MOUNTED_RXR_PUBLICATION_AXI_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_route_publication_mount_001/RECEIPT.json`
+- 早期發布單子件整板 post-opt 1,761：MEASURED_RXR_GRID_PUBLICATION_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_board_opt_001/RECEIPT.json`
+- 窄化 reset 與輸出壽命的 11 案：MEASURED_RXR_SPLIT_STORAGE_RESET_AND_DRAIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_route_split_lifetime_001/RECEIPT.json`
+- 窄化 reset 的原生 RXR 子件：MEASURED_RXR_SPLIT_LIFETIME_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_route_split_native_001/RECEIPT.json`
+- 窄化 reset 版掛載 027、AXI 與序列器驗證：VERIFIED_MOUNTED_RXR_SPLIT_LIFETIME_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_route_split_mount_001/RECEIPT.json`
+- 廣域壽命門控的 1530 個新增端點：MEASURED_RXR_PUBLICATION_POST_OPT_ENDPOINT_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_opt_census_001/RECEIPT.json`
+- 窄化前後名目子模組時序：MEASURED_RXR_SPLIT_LIFETIME_NOMINAL_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_route_split_nominal_001/RECEIPT.json`
+- 窄化 storage reset 的 117 子件整板 post-opt：MEASURED_RXR_SPLIT_LIFETIME_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_route_split_board_opt_001/RECEIPT.json`
+- 窄化版 687 項逐條對帳：MEASURED_RXR_SPLIT_LIFETIME_POST_OPT_ENDPOINT_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_route_split_opt_census_001/RECEIPT.json`
+- 實際 AXI CANCEL 與發布同緣的修正前後：MEASURED_LEGAL_AXI_CANCEL_DECODE_EDGE_PUBLICATION_VETO；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_axi_cancel_edge_001/RECEIPT.json`
+- 最新實際 AXI 同拍修正原生子件：MEASURED_RXR_LEGAL_AXI_CANCEL_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_axi_cancel_native_001/RECEIPT.json`
+- AXI decode 與發布的名目 max／min：MEASURED_RXR_LEGAL_AXI_CANCEL_NOMINAL_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_axi_cancel_nominal_001/RECEIPT.json`
+- 最新候選四案、序列化資料與排空時間：VERIFIED_MOUNTED_RXR_LEGAL_AXI_CANCEL_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_axi_cancel_mount_001/RECEIPT.json`
+- 已驗證的本機精簡審查包：VERIFIED_RXR_PUBLICATION_REVIEW_ARCHIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_publication_review_001/QA.json`
+- 原始 SOF／LAST 寫入接受、首字與故障逐緣：MEASURED_RXR_ACCEPTED_SOF_LAST_BOUNDARY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_001/RECEIPT.json`
+- RXR 原生綜合及事件暫存器映射：MEASURED_RXR_ACCEPTED_RF_EVENTS_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_native_001/RECEIPT.json`
+- 實際 AXI 同拍、四案掛載與 027 相同 raw：VERIFIED_MOUNTED_RXR_ACCEPTED_EVENTS_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_mount_001/RECEIPT.json`
+- RXR 事件版同名目時脈與各事件的 max/min：MEASURED_RXR_ACCEPTED_EVENTS_NOMINAL_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_nominal_001/RECEIPT.json`
+- RXR 事件版 117 子件單一替換 post-opt：MEASURED_RXR_ACCEPTED_EVENTS_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_board_opt_001/RECEIPT.json`
+- RXR post-opt 43 項逐腳及兩個基準差異：MEASURED_RXR_ACCEPTED_EVENTS_POST_OPT_ENDPOINT_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_opt_census_001/RECEIPT.json`
+- RXR 同階段 placed 重新讀回及實體重用：MEASURED_RXR_ACCEPTED_EVENTS_PLACEMENT_ARCHIVE_READBACK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_placed_readback_001/RECEIPT.json`
+- 兩份 placed 逐個 setup／hold 負端點對帳：MEASURED_RXR_ACCEPTED_EVENTS_PLACED_FAILURE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_accepted_events_placed_census_001/RECEIPT.json`
+- RXR 序號提交及單水位擷取與排空：MEASURED_RXR_ISSUE_RETIREMENT_AND_SINGLE_WATERMARK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_issue_retirement_001/RECEIPT.json`
+- RXR 序號提交原生 17 份來源及 DCP：MEASURED_RXR_ISSUE_RETIREMENT_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_issue_retirement_native_001/RECEIPT.json`
+- RXR 序號提交真實 AXI 與 027 序列器：VERIFIED_MOUNTED_RXR_ISSUE_RETIREMENT_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_issue_retirement_mount_001/RECEIPT.json`
+- 五個 RXR 目標群同名目 max/min：MEASURED_RXR_ISSUE_RETIREMENT_NOMINAL_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_issue_retirement_nominal_001/RECEIPT.json`
+- 閒置 reservation 四類 fence 逐緣對照：MEASURED_RXR_IDLE_RESERVATION_FENCE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_001/RECEIPT.json`
+- 序號與水位 117 子件整板 post-opt：MEASURED_RXR_ISSUE_RETIREMENT_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_issue_retirement_board_opt_001/RECEIPT.json`
+- 序號與水位 post-opt 43 腳身分：MEASURED_RXR_ISSUE_RETIREMENT_POST_OPT_ENDPOINT_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_issue_retirement_opt_census_001/RECEIPT.json`
+- reservation 單檔差異的原生子件：MEASURED_RXR_IDLE_RESERVATION_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_native_001/RECEIPT.json`
+- reservation 同版實際 AXI 與 027 兩格：VERIFIED_MOUNTED_RXR_IDLE_RESERVATION_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_mount_001/RECEIPT.json`
+- reservation 與原生前版名目 max/min：MEASURED_RXR_IDLE_RESERVATION_NOMINAL_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_nominal_001/RECEIPT.json`
+- reservation 整板單子件 post-opt 對照：MEASURED_RXR_IDLE_RESERVATION_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_board_opt_001/RECEIPT.json`
+- reservation 43 筆端點逐腳比對：MEASURED_RXR_IDLE_RESERVATION_POST_OPT_ENDPOINT_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_opt_census_001/RECEIPT.json`
+- reservation 增量放置與八群時序：MEASURED_RXR_IDLE_RESERVATION_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_placed_001/RECEIPT.json`
+- 三版逐腳對帳 reservation placed：MEASURED_RXR_IDLE_RESERVATION_PLACED_FAILURE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_idle_reservation_placed_census_001/RECEIPT.json`
+- 同拍 SNAPSHOT、順序與首字 abort：MEASURED_RXR_SEQUENCE_RESPONSE_READBACK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_001/RECEIPT.json`
+- 序號回覆已驗原生 RTL 及暫存器：MEASURED_RXR_SEQUENCE_READBACK_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_native_001/RECEIPT.json`
+- 回覆與擷取字序名目 max/min：MEASURED_RXR_SEQUENCE_READBACK_NOMINAL_CLOCKS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_nominal_001/RECEIPT.json`
+- 序號回覆同版 027 與 AXI 掛載：VERIFIED_MOUNTED_RXR_SEQUENCE_READBACK_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_mount_001/RECEIPT.json`
+- 序號回覆整板 post-opt 及 12 個目標群：MEASURED_RXR_SEQUENCE_READBACK_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_board_opt_001/RECEIPT.json`
+- 序號回覆 43 項逐腳對帳：MEASURED_RXR_SEQUENCE_READBACK_POST_OPT_ENDPOINT_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_opt_census_001/RECEIPT.json`
+- ADC→DAC reset 兩源三腳固定 24 對路徑：MEASURED_FIXED_ADC_DAC_RESET_PAIRS_AT_BOTH_CORNERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_adc_dac_reset_donor_001/RECEIPT.json`
+- 序號回覆增量放置及 11 組目標：MEASURED_RXR_SEQUENCE_READBACK_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_placed_001/RECEIPT.json`
+- 序號回覆三版放置端點逐腳差集：MEASURED_RXR_SEQUENCE_READBACK_PLACED_FAILURE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_placed_census_001/RECEIPT.json`
+- 序號回覆整板完整繞線與 36 個新增端點：MEASURED_RXR_SEQUENCE_READBACK_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_routed_001/RECEIPT.json`
+- 繞線延遲的復鐘取消 12 案：MEASURED_RXR_CANCEL_ARBITRATION_AT_ROUTED_REPORTED_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_routed_cancel_phase_001/RECEIPT.json`
+- RXR epoch 單腳 hold 修正與整板守門：MEASURED_RXR_EPOCH_HOLD_PIN_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_sequence_readback_epoch_hold_001/RECEIPT.json`
+- 寫址解耦逐緣 RAM 實寫與排空：MEASURED_RXR_WRITE_ADDRESS_STAGE_FUNCTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_001/RECEIPT.json`
+- 寫址解耦原生編譯與實際 fan-in：MEASURED_RXR_WRITE_ADDRESS_STAGE_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_native_001/RECEIPT.json`
+- 寫址／WEA 同名目 max/min：MEASURED_RXR_WRITE_ADDRESS_STAGE_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_nominal_001/RECEIPT.json`
+- 寫址解耦 027 與 AXI 同拍取消：VERIFIED_MOUNTED_RXR_WRITE_ADDRESS_STAGE_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_mount_001/RECEIPT.json`
+- 寫址單檔版整板 post-opt 43→25：MEASURED_RXR_WRITE_ADDRESS_STAGE_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_board_opt_001/RECEIPT.json`
+- 寫址候選 post-opt 25 項不變、18 項移除，沿用既有 Vivado 表：MEASURED_RXR_WRITE_ADDRESS_POST_OPT_ENDPOINT_CENSUS_RECOVERED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_opt_census_recovery_001/RECEIPT.json`
+- 寫址候選增量放置 37 setup／26 hold 及固定守門：MEASURED_RXR_WRITE_ADDRESS_STAGE_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_placed_001/RECEIPT.json`
+- 寫址候選完整繞線與全板 154 筆負端點：MEASURED_RXR_WRITE_ADDRESS_STAGE_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_write_address_stage_routed_001/RECEIPT.json`
+- START 並行比較十二案逐拍對照：MEASURED_RXR_GRANT_DECODE_EDGE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_decode_001/RECEIPT.json`
+- START 200 位元逐位故障注入：MEASURED_RXR_GRANT_IDENTITY_REJECTION_200_BITS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_identity_faults_001/RECEIPT.json`
+- START 17 組 LUT 原生映射與復原：MEASURED_RXR_GRANT_DECODE_NATIVE_RECOVERED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_decode_native_recovery_001/RECEIPT.json`
+- START 第 1 案固定 99 腳名目 setup／hold：MEASURED_RXR_GRANT_DECODE_NOMINAL_FIXED_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_decode_nominal_001/RECEIPT.json`
+- START 第 1 案 027 與 AXI 同拍：VERIFIED_MOUNTED_RXR_GRANT_DECODE_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_decode_mount_001/RECEIPT.json`
+- 待回覆衝突隔離與重疊 grant 注入：MEASURED_RXR_GRANT_DELIVERY_REPLY_ISOLATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_delivery_001/RECEIPT.json`
+- 待回覆衝突隔離原生合成：MEASURED_RXR_GRANT_DELIVERY_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_delivery_native_001/RECEIPT.json`
+- 隔離候選固定 99 腳名目前後比較：MEASURED_RXR_GRANT_DELIVERY_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_delivery_nominal_001/RECEIPT.json`
+- 隔離候選 027 與真實 AXI 回歸：VERIFIED_MOUNTED_RXR_GRANT_DELIVERY_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_delivery_mount_001/RECEIPT.json`
+- 隔離整板 post-opt 99 腳與實際扇入：MEASURED_RXR_GRANT_DELIVERY_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_delivery_board_opt_001/RECEIPT.json`
+- 擷取狀態、實寫與同拍退休 bank：MEASURED_RXR_CAPTURE_STATE_FOLLOWS_WRITE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_accept_state_001/RECEIPT.json`
+- 隔離版 57 腳對帳，32 個 peripheral reset 新腳：MEASURED_RXR_GRANT_DELIVERY_SETUP_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_grant_delivery_opt_census_001/RECEIPT.json`
+- 實寫擷取狀態單檔原生：MEASURED_RXR_CAPTURE_STATE_WRITE_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_accept_state_native_001/RECEIPT.json`
+- 擷取狀態候選名目 setup／hold：MEASURED_RXR_CAPTURE_STATE_WRITE_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_accept_state_nominal_001/RECEIPT.json`
+- 擷取狀態候選 027 與 AXI：VERIFIED_MOUNTED_RXR_CAPTURE_STATE_WRITE_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_accept_state_mount_001/RECEIPT.json`
+- 接受事件索引轉送逐拍等價：MEASURED_RXR_CAPTURE_COUNT_EVENT_FORWARDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_001/RECEIPT.json`
+- 接受事件索引轉送原生單檔：MEASURED_RXR_CAPTURE_FORWARD_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_native_001/RECEIPT.json`
+- 索引轉送名目擷取、WEA、99 腳：MEASURED_RXR_CAPTURE_FORWARD_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_nominal_001/RECEIPT.json`
+- 索引轉送同批 027 與 AXI：VERIFIED_MOUNTED_RXR_CAPTURE_FORWARD_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_mount_001/RECEIPT.json`
+- 索引版整板 post-opt 57→29 與固定 99 腳：MEASURED_RXR_CAPTURE_FORWARD_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_board_opt_001/RECEIPT.json`
+- 索引版 29 腳完整對帳：MEASURED_RXR_CAPTURE_FORWARD_SETUP_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_opt_census_001/RECEIPT.json`
+- 索引轉送重開 placed 99 腳、bank 和守門：MEASURED_RXR_CAPTURE_FORWARD_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_placed_001/RECEIPT.json`
+- 索引轉送 51 筆 routed 和 99 CE 守門：MEASURED_RXR_CAPTURE_FORWARD_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_routed_001/RECEIPT.json`
+- 本版 routed 取消延遲 12 個復鐘回歸：MEASURED_RXR_CANCEL_ARBITRATION_AT_ROUTED_REPORTED_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_capture_count_forward_routed_cancel_phase_001/RECEIPT.json`
+- 逐 bank 同拍優先權與實寫：VERIFIED_RXR_PER_BANK_EVENT_PRIORITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_events_001/RECEIPT.json`
+- 逐 bank 單檔原生合成：MEASURED_RXR_BANK_EVENT_PRIORITY_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_events_native_001/RECEIPT.json`
+- 逐 bank 方案 OOC 時序取捨：MEASURED_RXR_BANK_EVENT_PAIRED_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_events_nominal_001/RECEIPT.json`
+- 逐 bank 方案同批 027 與真實 AXI：VERIFIED_RXR_BANK_EVENT_PRIORITY_MOUNT_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_events_mount_001/RECEIPT.json`
+- 登錄事件保留同拍有效狀態：VERIFIED_RXR_BANK_EVENT_RETIREMENT_AND_FORWARDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_001/RECEIPT.json`
+- 登錄事件原生合成與子 DCP：MEASURED_RXR_BANK_EVENT_RETIREMENT_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_native_001/RECEIPT.json`
+- 登錄事件 OOC 二版同條件：MEASURED_RXR_BANK_EVENT_RETIREMENT_PAIRED_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_nominal_001/RECEIPT.json`
+- 登錄事件版 027 兩格及 AXI 同拍：VERIFIED_RXR_BANK_EVENT_RETIREMENT_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_mount_001/RECEIPT.json`
+- 登錄 bank 事件單 RXR 子件整板 post-opt 29→25：MEASURED_RXR_BANK_EVENT_RETIREMENT_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_board_opt_001/RECEIPT.json`
+- 登錄事件 post-opt 25 個目的腳精確對帳：MEASURED_RXR_BANK_EVENT_RETIREMENT_SETUP_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_opt_census_001/RECEIPT.json`
+- 登錄事件重開 placed 與固定資料守門：MEASURED_RXR_BANK_EVENT_RETIREMENT_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_placed_001/RECEIPT.json`
+- 分段記憶體逐拍行為與雙 bank 回歸：VERIFIED_RXR_SEGMENTED_SERIALIZER_MEMORY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_serializer_segments_001/RECEIPT.json`
+- 分段記憶體原生綜合與子件 XDC：MEASURED_RXR_SEGMENTED_SERIALIZER_MEMORY_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_serializer_segments_native_001/RECEIPT.json`
+- 分段記憶體 RAMB 串接與成對 OOC：MEASURED_RXR_SEGMENTED_SERIALIZER_PAIRED_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_serializer_segments_nominal_001/RECEIPT.json`
+- 分段記憶體同批 027 與 AXI 同拍取消：VERIFIED_RXR_SEGMENTED_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_serializer_segments_mount_001/RECEIPT.json`
+- 分段記憶體單 RXR 整板 post-opt：MEASURED_RXR_SEGMENTED_SERIALIZER_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_serializer_segments_board_opt_001/RECEIPT.json`
+- 登錄事件 49 個 routed 與 132 組固定路徑：MEASURED_RXR_BANK_EVENT_RETIREMENT_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_routed_001/RECEIPT.json`
+- 登錄事件本版 RTL 的 12 個復鐘案例：MEASURED_RXR_CANCEL_ARBITRATION_AT_ROUTED_REPORTED_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_event_retirement_routed_cancel_phase_001/RECEIPT.json`
+- 聯合版的實寫、bank 與 serializer 逐拍比較：VERIFIED_RXR_BANK_EVENTS_AND_SEGMENTED_MEMORY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_001/RECEIPT.json`
+- 聯合版 17 份編譯來源與實際 RAM 映射：MEASURED_RXR_BANK_AND_SERIALIZER_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_native_001/RECEIPT.json`
+- 聯合版原生同條件 max/min：MEASURED_RXR_BANK_AND_SERIALIZER_PAIRED_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_nominal_001/RECEIPT.json`
+- 聯合版同批兩格與 AXI 同拍取消：VERIFIED_RXR_BANK_AND_SERIALIZER_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_mount_001/RECEIPT.json`
+- 聯合版 25 個 post-opt 與 CDC-12 比對：MEASURED_RXR_BANK_AND_SERIALIZER_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_board_opt_001/RECEIPT.json`
+- 三個不同 CDC-12 代表來源的完整 CLK／CLR 及 max/min：MEASURED_JOINT_RXR_CDC_12_CLR_CONNECTIVITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_cdc_cones_001/RECEIPT.json`
+- 四個 PFS CLR 的完整實際來源／生命期與 928 筆邊緣：MEASURED_ROUTED_49_PFS_UDP_RELEASE_EDGE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_49_pfs_udp_release_census_001/RECEIPT.json`
+- 記憶體 28 條不可達 recovery 限縮試算：MEASURED_PFS_UDP_RELEASE_SETUP_ONLY_IN_MEMORY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_49_pfs_udp_release_scope_trial_001/RECEIPT.json`
+- 聯合 RXR placed 35／74／0 與 serializer setup 全正：MEASURED_RXR_BANK_AND_SERIALIZER_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_placed_001/RECEIPT.json`
+- 聯合版 placed 三個 CLR 實體回讀：MEASURED_PLACED_JOINT_RXR_CLR_CONNECTIVITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_placed_cdc_cones_001/RECEIPT.json`
+- 聯合 RXR routed 整板與固定守門：MEASURED_RXR_BANK_AND_SERIALIZER_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_routed_001/RECEIPT.json`
+- 聯合 RXR 實際 routed 取樣延遲復鐘取消：MEASURED_RXR_CANCEL_ARBITRATION_AT_ROUTED_REPORTED_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_routed_cancel_phase_001/RECEIPT.json`
+- 聯合 RXR routed 三個 CLR 實際 fan-in：MEASURED_ROUTED_JOINT_RXR_CLR_CONNECTIVITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_rxr_bank_and_serializer_routed_cdc_cones_001/RECEIPT.json`
+- PFS DDR 解除 Vivado 量測完成，後處理失敗後已用保存報表補驗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_49_pfs_true_release_readback_001/RECEIPT.json`
+- PFS 限制來源 Vivado 量測完成，後處理失敗後已用保存表補驗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_49_pfs_limiting_source_storage_001/RECEIPT.json`
+- RXR quiet 等值拆分逐拍對照五案：MEASURED_RXR_QUIET_START_COMPARISON_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_001/RECEIPT.json`
+- RXR quiet 原生來源、BRAM 與 XDC：MEASURED_RXR_QUIET_START_COMPARE_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_native_001/RECEIPT.json`
+- RXR quiet 同約束 23／99 CE max/min：MEASURED_RXR_QUIET_START_COMPARE_PAIRED_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_nominal_001/RECEIPT.json`
+- RXR quiet 同批 027 與 AXI 同拍取消：VERIFIED_RXR_QUIET_START_COMPARE_MOUNT_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_mount_001/RECEIPT.json`
+- Quiet post-opt 已保存設計，原追加 CE 查詢失敗待另開補驗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_board_opt_001/RECEIPT.json`
+- ADC→DAC 雙輸入及六 BRAM 腳配對時序：MEASURED_DECODER8_ADC_DAC_PAIRED_ROUTED_PATHS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_adc_dac_decoder8_readback_001/RECEIPT.json`
+- Quiet 保存 post-opt 補驗，逐腳核對 23 CE、117 子件及 CDC／XDC：MEASURED_EXISTING_RXR_QUIET_BOARD_POST_OPT_CHECKPOINTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_board_opt_readback_001/RECEIPT.json`
+- PFS UDP actual generated wrapper 14 案停鐘與首因：VERIFIED_PFS_UDP_TERMINAL_WITH_ADOPTED_WRAPPER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_49_pfs_udp_terminal_xsim_001/RECEIPT.json`
+- PFS UDP 原生四個實際 CLR 方程與本地時序：MEASURED_NATIVE_UDP_TERMINAL_AND_LOCAL_RELEASE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_49_pfs_udp_terminal_native_001/RECEIPT.json`
+- Quiet placed 23／99 CE 與固定守門：MEASURED_RXR_QUIET_START_COMPARE_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_placed_001/RECEIPT.json`
+- PFS 單檔修改 027 兩格實寫與復鐘驗證：VERIFIED_012_PFS_UDP_TERMINAL_MOUNTED_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_pfs_udp_terminal_session_001/RECEIPT.json`
+- PFS 原生完整 opt，舊六腳 scope 因四腳斷開退出：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_pfs_udp_terminal_board_opt_001/RECEIPT.json`
+- PFS 保存 opt 補驗四 CLR、兩 PRE、CDC 及固定守門：MEASURED_EXISTING_PFS_UDP_TERMINAL_OPT_WITH_SURVIVING_SCOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_pfs_udp_terminal_board_opt_readback_001/RECEIPT.json`
+- 採用 012 的四 CLR、三 PRE 及 fast/slow SDF：MEASURED_ROUTED_BASELINE_UDP_RELEASE_APERTURE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_pfs_udp_aperture_baseline_001/RECEIPT.json`
+- 獨立 PFS placed 同階段時序、守門與 CDC：MEASURED_PFS_UDP_TERMINAL_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_pfs_udp_terminal_placed_001/RECEIPT.json`
+- Quiet routed 全板對帳及 23 個 CE：MEASURED_RXR_QUIET_START_COMPARE_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_routed_001/RECEIPT.json`
+- 同版 Quiet fence 與 routed 延遲 12 案取消：MEASURED_RXR_QUIET_CANCEL_AT_ROUTED_REPORTED_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_76_rxr_quiet_start_compare_routed_cancel_phase_001/RECEIPT.json`
+- RXR draft bank 七案有效 payload、故障與 ACK：VERIFIED_RXR_DRAFT_BANK_VALID_PAYLOAD_AND_FAULT_DECISION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_xsim_001/RECEIPT.json`
+- RXR 回覆暫存器單檔原生合成：MEASURED_RXR_DRAFT_BANK_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_native_001/RECEIPT.json`
+- RXR 回覆 CE／D 68 腳與控制四腳原生 max/min：MEASURED_RXR_DRAFT_BANK_CE_D_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_nominal_001/RECEIPT.json`
+- RXR 回覆暫存器同批 027 與原生 AXI：VERIFIED_RXR_DRAFT_BANK_MOUNTED_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_mount_001/RECEIPT.json`
+- PFS 終端停止完整繞線及雙角 SDF：MEASURED_PFS_UDP_TERMINAL_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_pfs_udp_terminal_routed_001/RECEIPT.json`
+- 兩原 PRE 保留的真實 max/min 與 AGC 64 腳配對：MEASURED_PFS_ROUTED_PRE_RECOVERY_AND_AGC_PAIRED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_pfs_udp_terminal_routed_followup_001/RECEIPT.json`
+- RXR 兩份整板報表已產出，原 Python 彙整失敗保留：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_board_opt_001/RECEIPT.json`
+- 原 post-opt 報表補驗，實際 68 CE／D 與 117 子件：RECONCILED_RXR_DRAFT_BANK_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_board_opt_readback_001/RECEIPT.json`
+- 兩個 PFS PRE 實際 25／11 支援及 400 邊緣：MEASURED_PFS_SURVIVING_PRE_COMPLETE_EDGE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_pfs_surviving_pre_census_001/RECEIPT.json`
+- PFS 兩個不可達 CTRL setup 的記憶體試算：MEASURED_PFS_SURVIVING_PRE_SETUP_ONLY_IN_MEMORY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_pfs_surviving_pre_scope_trial_001/RECEIPT.json`
+- PRE-only 20 案功能與時鐘相位：VERIFIED_PFS_CLOCKLESS_TWO_PRE_WITH_GENERATED_WRAPPER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_pfs_surviving_pre_xsim_001/RECEIPT.json`
+- 保存 PRE-only 合成結果與原參考 port 查詢失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_pfs_surviving_pre_native_001/RECEIPT.json`
+- 原生 PRE tieoff、原 port、同期 ASYNC_REG 與級間：RECONCILED_NATIVE_TWO_CLOCKLESS_PFS_PRE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_pfs_surviving_pre_native_readback_001/RECEIPT.json`
+- PRE-only 同批 027 兩格及 24,360 實寫：VERIFIED_012_TWO_CLOCKLESS_PRE_MOUNTED_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_pfs_surviving_pre_session_001/RECEIPT.json`
+- PRE-only 整板停於既有 startup 8 ns 入口約束：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_pfs_surviving_pre_board_opt_001/RECEIPT.json`
+- 第一次 AGC 唯讀未命中 I 路徑階層：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_agc_branch_pair_001/RECEIPT.json`
+- AGC 正確時序路徑已輸出，物理網物件查詢中止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_agc_branch_pair_002/RECEIPT.json`
+- AGC 15 組雙版 max/min、五段慢快角與比較：MEASURED_012_AGC_FIXED_SHARED_DSP_BRANCHES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_agc_branch_pair_003/RECEIPT.json`
+- RXR 回覆暫存器同 donor placed 與兩角固定路徑：MEASURED_RXR_DRAFT_BANK_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_placed_001/RECEIPT.json`
+- RXR routed 46 與兩角固定守門和逐腳差集：MEASURED_RXR_DRAFT_BANK_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_routed_001/RECEIPT.json`
+- 本版 12 案復鐘取消與實際兩角資料延遲：MEASURED_RXR_DRAFT_BANK_CANCEL_AT_ROUTED_REPORTED_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_rxr_reply_bank_draft_cancel_phase_001/RECEIPT.json`
+- AGC A1 原路由移用，真實 B4／B6 差異：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_agc_a1_reference_restore_001/RECEIPT.json`
+- AGC A1 原完整腳上限 1.358 ns，本輪改動前停止：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_agc_a1_directed_001/RECEIPT.json`
+- AGC 全板路由指紋換頁終止收據：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_agc_a1_directed_002/RECEIPT.json`
+- AGC 實際 A1 限窗改線與全板 STA／CDC：MEASURED_AGC_DIRECTED_A1_BRANCH_AND_BOARD_GUARDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_37_agc_a1_directed_003/RECEIPT.json`
+- RXR 10 案逐拍等價、進位及飽和：VERIFIED_RXR_SENT_PACKET_COUNTER_FENCE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_xsim_003/RECEIPT.json`
+- RXR 原生單檔封包計數合成：MEASURED_RXR_SENT_PACKET_COUNTER_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_native_001/RECEIPT.json`
+- RXR 同批 027 raw 與同拍取消：VERIFIED_RXR_SENT_PACKET_COUNTER_MOUNTED_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_mount_001/RECEIPT.json`
+- RXR 全源與 observed_sent cookie CE 雙角量測：MEASURED_RXR_SENT_PACKET_COUNTER_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_nominal_002/RECEIPT.json`
+- RXR 整板種子路徑修正前的複製收據：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_board_opt_001/RECEIPT.json`
+- 四段 cookie 排序 14 案及同拍 grant 碰撞：VERIFIED_RXR_COOKIE_ORDER_EDGE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_109_rxr_cookie_order_xsim_001/RECEIPT.json`
+- 四段 cookie 排序原生單檔編譯：MEASURED_RXR_COOKIE_ORDER_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_109_rxr_cookie_order_native_001/RECEIPT.json`
+- 四段 cookie 排序固定 grant 三腳 setup 退步：MEASURED_RXR_COOKIE_ORDER_NOMINAL_GRANT_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_109_rxr_cookie_order_nominal_001/RECEIPT.json`
+- RXR 計數 117 子件整板同階段 post-opt：MEASURED_RXR_SENT_PACKET_COUNTER_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_board_opt_002/RECEIPT.json`
+- 前移 cookie 比較 19 案同拍 veto：VERIFIED_RXR_PREMUX_COOKIE_EDGE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_110_rxr_cookie_before_mux_xsim_001/RECEIPT.json`
+- 前移 cookie 比較原生三檔來源：MEASURED_RXR_PREMUX_COOKIE_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_110_rxr_cookie_before_mux_native_001/RECEIPT.json`
+- 前移 cookie 比較固定 grant 退步：MEASURED_RXR_PREMUX_COOKIE_NOMINAL_GRANT_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_110_rxr_cookie_before_mux_nominal_001/RECEIPT.json`
+- 前移 cookie 比較的 mapped nonce 競爭來源：MEASURED_RXR_PREMUX_COMPETITOR_FANIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_110_rxr_cookie_before_mux_cone_001/RECEIPT.json`
+- 完整 payload 判定 24 案逐拍等價：VERIFIED_RXR_PER_SOURCE_PAYLOAD_VERDICT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_xsim_001/RECEIPT.json`
+- 完整 payload 判定原生三檔來源：MEASURED_RXR_PAYLOAD_VERDICT_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_native_001/RECEIPT.json`
+- 完整 payload 判定三條 grant setup 各改善 0.699 ns：MEASURED_RXR_PAYLOAD_VERDICT_NOMINAL_GRANT_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_nominal_001/RECEIPT.json`
+- 完整 payload 判定的同批 027 掛載與同拍取消：VERIFIED_RXR_PAYLOAD_VERDICT_MOUNTED_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_mount_001/RECEIPT.json`
+- RXR 計數增量 placed 與 62 Local D hold 全正：MEASURED_RXR_SENT_PACKET_COUNTER_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_placed_001/RECEIPT.json`
+- 計數 placed 新增 FFT 與 hold 逐腳對帳：MEASURED_RXR_PACKET_COUNTER_PLACED_FAILURE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_108_rxr_sent_packet_counter_placed_census_001/RECEIPT.json`
+- 完整 payload 的 117 子件 post-opt 及 grant 守門：MEASURED_RXR_PAYLOAD_VERDICT_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_board_opt_001/RECEIPT.json`
+- 完整 payload 的三個 CDC-12 CLR 圖和 timing 一致：MEASURED_RXR_PAYLOAD_VERDICT_CLR_CONNECTIVITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_board_cdc_001/RECEIPT.json`
+- 資料預取 85,264 次 BRAM 實寫逐筆回歸：VERIFIED_RXR_PRIVATE_DATA_STAGING_WRITE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_xsim_001/RECEIPT.json`
+- 資料預取原生只改 producer：MEASURED_RXR_PRIVATE_DATA_STAGING_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_native_001/RECEIPT.json`
+- 64 個 CE 接 VCC，六個控制腳仍計時：MEASURED_RXR_WRITE_DATA_STAGING_NOMINAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_nominal_001/RECEIPT.json`
+- 資料預取 XPM 027 同批與同拍取消：VERIFIED_RXR_PRIVATE_WRITE_DATA_STAGING_MOUNTED_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_mount_001/RECEIPT.json`
+- AGC 保留輸出暫存器與一拍 feedback 的 133,697 拍：VERIFIED_AGC_DELAYED_CLOSED_LOOP_REGISTERED_BOUNDARIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_registered_boundaries_xsim_001/RECEIPT.json`
+- AGC 確認輸入、輸出 FF 及實際 DSP 弧：MEASURED_AGC_REGISTERED_BOUNDARIES_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_registered_boundaries_native_verified_001/RECEIPT.json`
+- FFT 資料 CE 的 128 個 post-opt 路徑退出與六腳守門：MEASURED_RXR_PRIVATE_DATA_STAGING_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_board_opt_001/RECEIPT.json`
+- 111 完整 payload 裁決增量放置及同階段時序：MEASURED_RXR_PAYLOAD_VERDICT_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_placed_001/RECEIPT.json`
+- 111 放置違例完整逐腳交集及起點對帳：MEASURED_RXR_PAYLOAD_VERDICT_PLACED_FAILURE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_111_rxr_payload_verdict_placed_census_001/RECEIPT.json`
+- 112 私有寫入資料完成放置與同 donor 回讀：MEASURED_RXR_WRITE_DATA_STAGING_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_placed_001/RECEIPT.json`
+- 112 放置完整端點差集：MEASURED_RXR_WRITE_DATA_STAGING_PLACED_FAILURE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_placed_census_001/RECEIPT.json`
+- 採用版 SID1 真實四個 CLR 扇入及兩角界線：MEASURED_012_38_SID1_RAW_RELEASE_COMPLETE_EDGE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_sid1_raw_release_census_001/RECEIPT.json`
+- SID1 UDP 保持及 ADC 本地解除 114 次 reset：MEASURED_SID1_SOURCE_HELD_GUARDED_RELEASE_BEHAVIOR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_sid1_guarded_release_xsim_002/RECEIPT.json`
+- SID1 採用 RTL 與封存 XDC 精確原生綁定：MEASURED_SID1_GUARDED_RELEASE_EXACT_ADOPTED_SOURCES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_sid1_guarded_release_native_002/RECEIPT.json`
+- SID1 原生 16 封包及資料與完成信用：VERIFIED_SID1_GUARDED_RELEASE_NATIVE_DATAGRAM_AND_CREDIT_TRACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_sid1_guarded_release_joined_001/RECEIPT.json`
+- 112 實際 placed 私有資料 D 全來源 max/min 與 CE 驅動：MEASURED_112_PLACED_PRIVATE_DATA_PINS_AND_DRIVERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_placed_data_readback_001/RECEIPT.json`
+- 113 合併三項修正的 85,264 次實寫與逐拍案例：VERIFIED_RXR_COMBINED_EDGE_AND_WRITE_REGRESSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_xsim_readback_001/RECEIPT.json`
+- 113 實編原生子 DCP 與嵌入 XDC：MEASURED_RXR_COMBINED_NATIVE_SYNTHESIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_native_001/RECEIPT.json`
+- 113 原生 AXI/XPM/serializer 同批 027 與取消：VERIFIED_RXR_COMBINED_027_AND_AXI_CANCELLATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_mount_001/RECEIPT.json`
+- SID1 117 個整板子件、時序與 CDC 保存報表補驗：MEASURED_SID1_GUARDED_RELEASE_BOARD_POSTOPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_38_sid1_guarded_release_board_readback_001/RECEIPT.json`
+- 113 保存 post-opt 整板補驗，117 原生子件與定向／全源守門：MEASURED_RXR_COMBINED_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_board_readback_001/RECEIPT.json`
+- AGC 實際 027 同刺激閉環，候選 MAC 原始格獨立解碼：MEASURED_AGC_REGISTERED_BOUNDARIES_SAME_REPLAY_MAC_AND_HOST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_registered_boundaries_027_decode_001/RECEIPT.json`
+- 通過閉環的 AGC 精確板級子件與原 369 介面腳：BUILT_012_AGC_REGISTERED_BOUNDARIES_NATIVE_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_registered_boundaries_child_001/RECEIPT.json`
+- 112 placed 實際 RAMB WEA、地址及含 parity 資料兩角：MEASURED_112_PLACED_ACTUAL_RAMB_WRITE_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_112_rxr_write_data_staging_placed_ram_readback_001/RECEIPT.json`
+- 113 用 107 的實際兩角傳播做 12 個復鐘取消案例：MEASURED_MERGED_RXR_CANCEL_WITH_ACTUAL_DELAY_INJECTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_cancel_baseline_delays_001/RECEIPT.json`
+- 113 同 donor 增量放置、回讀及 setup／hold 逐腳對帳：MEASURED_RXR_COMBINED_INCREMENTAL_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_placed_001/RECEIPT.json`
+- 107 routed 原 grant 三腳全來源與 FFT 資料 CE：MEASURED_107_ROUTED_GRANT_AND_PRIVATE_DATA_FIXED_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_107_routed_rxr_endpoint_readback_001/RECEIPT.json`
+- 113 同版最小整合正式 routed：MEASURED_RXR_COMBINED_INCREMENTAL_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_routed_001/RECEIPT.json`
+- 113 同一 routed 版雙段延遲的復鐘取消 12 案：MEASURED_MERGED_RXR_CANCEL_WITH_ACTUAL_DELAY_INJECTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_routed_cancel_phase_001/RECEIPT.json`
+- 107與113同階段三個真實 CDC-12 CLR 的完整 fan-in、代表來源及兩角：MEASURED_113_ROUTED_CLR_FANIN_VS_107；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_combined_routed_cdc_001/RECEIPT.json`
+- AGC 單換整板 64 路入出暫存器及固定 6,936 個 CFO 關係：MEASURED_012_AGC_REGISTERED_BOUNDARIES_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_registered_boundaries_board_opt_001/RECEIPT.json`
+- manager 短 reset 第一個逾時的有限 A/B：MEASURED_MANAGER_FIRST_RETRIGGER_TIMEOUT_DIAGNOSIS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_manager_routed_restart_diagnostic_001/RECEIPT.json`
+- 113 manager 八段實測 Q-to-D 與新格握手通過 256 案：MEASURED_MANAGER_ROUTED_RESTART_WITH_STABLE_OFFERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_manager_routed_restart_stable_offer_002/RECEIPT.json`
+- 同 donor AGC 兩份 placed 與全部固定守門：MEASURED_012_AGC_REGISTERED_BOUNDARIES_MATCHED_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_registered_boundaries_matched_placed_001/RECEIPT.json`
+- 新 AGC 本地估測器 hold 完整雙角：MEASURED_PLACED_AGC_ESTIMATOR_LOCAL_HOLD_PAIR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_agc_registered_boundaries_local_hold_001/RECEIPT.json`
+- 113 RXR 實際重播新 AGC 閉環兩格及 24 封包：VERIFIED_113_RXR_MOUNT_ON_REGISTERED_AGC_RECOVERED_GRIDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_rxr_with_registered_agc_grids_mount_001/RECEIPT.json`
+- 113 manager 精確 ready 首級的限時試算：MEASURED_113_MANAGER_READY_FIRST_STAGE_TIMING_TRIAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_manager_ready_bound_trial_002/RECEIPT.json`
+- ready 4.069 ns 的有界 256 個復鐘測例：MEASURED_MANAGER_RESTART_AT_PROPOSED_READY_BUDGET；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_manager_ready_budget_xsim_001/RECEIPT.json`
+- 113 manager ready／ACK 同時達測試上限的 256 案：MEASURED_MANAGER_RESTART_AT_PROPOSED_READY_AND_ACK_BOUNDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_manager_ready_ack_budget_xsim_001/RECEIPT.json`
+- 113 單換 AGC 的同來源 post-opt 唯讀補驗：MEASURED_113_WITH_REGISTERED_AGC_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_with_registered_agc_board_readback_001/RECEIPT.json`
+- 113＋AGC 的同 donor 放置與全部端點差集：MEASURED_113_WITH_REGISTERED_AGC_SAME_DONOR_PLACEMENT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_with_registered_agc_placed_001/RECEIPT.json`
+- 113 manager 精確 ready／ACK 首級雙端點唯讀 STA：MEASURED_113_MANAGER_READY_ACK_FIRST_STAGE_TIMING_TRIAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_manager_ready_ack_bound_trial_001/RECEIPT.json`
+- 113 實際 SID1 fault 首級導線與四個獨立 reset 共 48 案：MEASURED_113_SID1_FAULT_FLIGHT_SPLIT_RESET_MATRIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_sid1_fault_flight_001/RECEIPT.json`
+- 113 SID1 與 manager 三個精確首級唯讀 STA：MEASURED_113_SID1_AND_MANAGER_EXACT_FIRST_STAGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_sid1_and_manager_fault_bound_trial_001/RECEIPT.json`
+- 113＋AGC 實際完整 route 與同 donor 逐腳對照：MEASURED_113_WITH_REGISTERED_AGC_SAME_DONOR_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_with_registered_agc_routed_001/RECEIPT.json`
+- 113＋AGC 本版兩階段實測延遲的 12 案取消：MEASURED_MERGED_RXR_CANCEL_WITH_ACTUAL_DELAY_INJECTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_with_registered_agc_routed_cancel_phase_001/RECEIPT.json`
+- FFT 閒置 SOF 逐拍及定向 OOC 雙角：MEASURED_113_FFT_INACTIVE_SOF_XSIM_AND_OOC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_fft_inactive_sof_ooc_001/RECEIPT.json`
+- 實際 113 RXR 掛載的逐拍 WEA、兩格排空與同拍 reset：VERIFIED_113_NATIVE_RXR_WRITE_WITH_INACTIVE_SOF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_fft_inactive_sof_mounted_001/RECEIPT.json`
+- FFT 八份實編來源與嵌入 XDC：VERIFIED_113_NATIVE_FFT_INACTIVE_SOF_CHILD；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_fft_inactive_sof_native_001/RECEIPT.json`
+- FFT 整板五腳同階段全來源、I4/I5 及固定守門：MEASURED_113_FFT_INACTIVE_SOF_SINGLE_CHILD_BOARD_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_fft_inactive_sof_board_opt_001/RECEIPT.json`
+- 113＋AGC 實際 027 兩格、MAC 排空與同批 Host 身分：VERIFIED_113_RXR_AND_REGISTERED_AGC_CLOSED_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_012_113_with_registered_agc_027_006/RECEIPT.json`
+- 113＋AGC 單換 PFS 整板 post-opt、四個 CLR 與原兩 PRE：MEASURED_113_AGC_PFS_UDP_TERMINAL_SINGLE_CHILD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_board_opt_001/RECEIPT.json`
+- PFS 兩份保存整板同一 DAC CLR 的映射扇入及雙角：MEASURED_PFS_INTEGRATION_DAC_CLR_CDC_REPRESENTATIVES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_cdc_readback_001/RECEIPT.json`
+- PFS 同 donor placed 終態、兩 PRE 與本地 CLR，以及 78 個 RXR 退步逐腳對帳：MEASURED_113_AGC_PFS_UDP_TERMINAL_SAME_DONOR_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_placed_001/RECEIPT.json`
+- PFS 直接 donor 002 同階段放置與全部 RXR／固定守門：MEASURED_113_AGC_PFS_UDP_TERMINAL_DIRECT_DONOR_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_placed_002/RECEIPT.json`
+- RXR 私有 reservation slot 逐拍 XSim 補驗：VERIFIED_113_RXR_RESERVATION_PRIVATE_DRAFT_AND_SAME_EDGE_COMMIT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_rxr_reservation_slots_xsim_readback_001/RECEIPT.json`
+- RXR 私有 slot 原生子 DCP 與 17 來源身分：MEASURED_113_RXR_RESERVATION_SLOTS_NATIVE_SOURCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_rxr_reservation_slots_native_001/RECEIPT.json`
+- RXR 128／256 reservation CE、提交槽與固定名目兩角：MEASURED_113_RXR_RESERVATION_SLOT_NOMINAL_AND_FIXED_GUARDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_rxr_reservation_slots_nominal_readback_001/RECEIPT.json`
+- 私有 slot 實編 AXI、AGC 兩格、排空與新同拍取消：VERIFIED_113_RXR_RESERVATION_SLOT_WITH_AGC_GRIDS_AND_EDGE_CANCEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_rxr_reservation_slots_agc_mount_001/RECEIPT.json`
+- 實編新 PFS 的兩格同版 027、STOP 鎖存與 MAC FCS 終態：VERIFIED_113_AGC_PFS_EXACT_SOURCE_JOINT_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_027_readback_001/RECEIPT.json`
+- 實際整板 FFT、OFDM、ADC reset 對私有槽 CE／提交位元的 post-opt 比較：MEASURED_113_BOARD_RXR_RESERVATION_SLOTS_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_rxr_reservation_slots_opt_001/RECEIPT.json`
+- 113＋AGC＋PFS 首次繞線的 Vivado signal 11 終態：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_routed_001/RECEIPT.json`
+- 113＋AGC＋PFS TimingClosure 完整 routed 與同階段固定路徑比較：MEASURED_113_AGC_PFS_UDP_TERMINAL_TIMING_CLOSURE_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_routed_002/RECEIPT.json`
+- 最新 routed 兩個 CTRL PRE 的完整 25 源、400 邊緣及窄範圍唯讀 STA：MEASURED_CURRENT_PFS_CTRL_PRE_SCOPE_IN_MEMORY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_udp_terminal_pre_scope_001/RECEIPT.json`
+- 現版 manager 雙端點的原始 Vivado 量測與 Python 端點比較缺失：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_manager_ready_ack_scope_001/RECEIPT.json`
+- 現版 manager 4.069 ns 兩端點引腳、功能身分及完整報表補驗：MEASURED_CURRENT_MANAGER_READY_ACK_FIRST_STAGE_REPORT_READBACK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_manager_ready_ack_scope_readback_001/RECEIPT.json`
+- 四條 XDC 載入、DCP 保存與重開的原始工具終態：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_qualified_constraints_001/RECEIPT.json`
+- 原 DCP 重開兩組實體 checksum、24 個剩餘負端點及精確四條 XDC 的補驗：MEASURED_REOPENED_ROUTED_MANAGER_AND_PFS_CONSTRAINT_CANDIDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_qualified_constraints_readback_001/RECEIPT.json`
+- 現版 SID1 fault exact first-stage STA、重置同線與兩級映射：MEASURED_CURRENT_SID1_FAULT_FIRST_STAGE_AND_RESET_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_sid1_fault_scope_001/RECEIPT.json`
+- 首個 PFS／SID1 定向測台的 EMIO 輸出方向問題：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_sid1_fault_stop_xsim_001/RECEIPT.json`
+- 新版原生 PFS 輸出直接接 SID1 的四種停鐘事件 48 案：MEASURED_CURRENT_PFS_STOP_RETAINS_SID1_BAD_LIFETIME_ISOLATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_sid1_fault_stop_xsim_002/RECEIPT.json`
+- 實際 100 MHz PFS PS 時脈和 48 個定向 SID1 停鐘案例：MEASURED_CURRENT_PFS_STOP_RETAINS_SID1_BAD_LIFETIME_ISOLATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_sid1_fault_stop_xsim_003/RECEIPT.json`
+- 重開同 route SID1 單腳約束候選與全板範圍：MEASURED_REOPENED_ROUTED_SID1_FAULT_CONSTRAINT_CANDIDATE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_sid1_qualified_routed_001/RECEIPT.json`
+- 新版 PFS 的 TX 15 個在途取消案例及 12,180 字正控制：MEASURED_CURRENT_PFS_TX_MAILBOX_CANCEL_AND_WRITE_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_owner_resume_001/RECEIPT.json`
+- 現版兩個 ARM 相位十種條件的真實寫入探測：MEASURED_TX_ACTUAL_WRITE_EDGES_UNDER_DAC_STOP_DELAY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_stop_sensitivity_001/RECEIPT.json`
+- 原 Vivado 停止路徑匯出與首輪 Python 極性假設失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_stop_flight_001/RECEIPT.json`
+- 同一匯出資料的極性修正、同步鏈、二值停止與 SDF 覆蓋補驗：MEASURED_TX_STOP_FLIGHT_WITH_INVERTED_CLR_GAPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_stop_flight_readback_001/RECEIPT.json`
+- mailbox 取樣晚一至兩拍的八案與真實寫入孔徑：MEASURED_WRITE_VETO_WITH_MODELED_MAILBOX_CAPTURE_SLIP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_stop_capture_slip_001/RECEIPT.json`
+- 實際兩個反相 CLR 的 Vivado 原生弧、timesim netlist、STA SDF 及末級負載：INSPECTED_SCOPED_ACTIVE_LOW_CLR_EXPORTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_clr_model_001/RECEIPT.json`
+- 實繞原始 44 RAMB 的寫入孔徑測量及首輪 Tcl pin 清單讀取失敗：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_bram_aperture_001/RECEIPT.json`
+- 同一關閉報表補驗所有 ENARDEN、WEA、WEBWE 和兩角捕獲：MEASURED_ROUTED_TX_PRIVATE_BRAM_WRITE_PINS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_bram_aperture_readback_001/RECEIPT.json`
+- 相同晚到壓力條件的八案零寫入及正常正控制：TX_PRIVATE_WRITE_VETO_FUNCTIONAL_STRESS_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_001/RECEIPT.json`
+- 原生合成及完整保存，首輪 Python 檢查比錯 module 名稱：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_native_001/RECEIPT.json`
+- 保存原生 DCP 的正極性 PRE、44 RAMB、來源、port、XDC 與固定 capture 比較：MEASURED_NATIVE_TX_PRIVATE_WRITE_VETO_MAPPING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_native_readback_001/RECEIPT.json`
+- 停鐘 LAST、暖重置及已提交雙 bank 背壓排空：TX_VETO_LAST_AND_COMMITTED_DRAIN_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_drain_001/RECEIPT.json`
+- 117 子件只換 TX、兩份同階段 DCP、44 ENARDEN 關閉與 PRE／CDC 代價：MEASURED_113_AGC_PFS_SINGLE_TX_WRITE_VETO_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_board_opt_001/RECEIPT.json`
+- C 接常數的八案壓力、健康及三案排空逐條等同：TX_CLOCKLESS_STICKY_WRITE_VETO_FUNCTION_MATCH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_clockless_001/RECEIPT.json`
+- C 接 GND 實際正極性 PRE、44 RAMB 與 520 捕獲子件結果：MEASURED_NATIVE_CLOCKLESS_TX_WRITE_VETO；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_clockless_native_001/RECEIPT.json`
+- C 接地 TX 的整板 post-opt、44 腳、PRE、CDC 與時序對照終態：MEASURED_113_AGC_PFS_CLOCKLESS_TX_WRITE_VETO_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_clockless_board_opt_001/RECEIPT.json`
+- 原接時脈版隔離 44 腳充分阻寫條件：PROVEN_MAPPED_TX_VETO_FORCING_CONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_veto_clocked_forcing_cone_001/RECEIPT.json`
+- C 接地版實際 44 腳扇入及必要線段逐項保持：PROVEN_MAPPED_TX_VETO_FORCING_CONE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_veto_clockless_forcing_cone_001/RECEIPT.json`
+- 同 donor placement 終態、36 max 與 11 min、CDC/XDC 及固定端點對帳：MEASURED_113_CLOCKLESS_TX_VETO_SAME_DONOR_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_clockless_placed_001/RECEIPT.json`
+- C 接地 TX 同 donor 整板繞線終態：MEASURED_113_CLOCKLESS_TX_VETO_SAME_DONOR_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_clockless_routed_001/RECEIPT.json`
+- 44 腳實繞阻寫傳播與兩相位復鐘孔徑：VERIFIED_113_CLOCKLESS_TX_BOUNDED_CAPTURE_TWO_PHASES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_tx_capture_readback_001/RECEIPT.json`
+- 135 個 ADC→DAC 新負腳的共用分段及實際時脈：MEASURED_113_CLOCKLESS_ADC_DAC_COMMON_CONTROL_PAIRED_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_adc_dac_regression_readback_001/RECEIPT.json`
+- ADC 共用 valid 的三個實體接腳與 PIP 比對：MEASURED_113_CLOCKLESS_ADC_DAC_VALID_ROUTE_IDENTITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_adc_dac_valid_physical_001/RECEIPT.json`
+- ADC 單網復原原操作與彙整錯誤保存：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_adc_valid_restore_001/RECEIPT.json`
+- ADC 單網復原的 135 個負腳移除及 CDC/XDC/整板驗收補驗：MEASURED_113_CLOCKLESS_ADC_VALID_ROUTE_RESTORED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_adc_valid_restore_readback_001/RECEIPT.json`
+- 同源 C 接地 027 原終態與彙整判名差異：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_clockless_027_001/RECEIPT.json`
+- 同源 TX/RX 027 保存產物、兩 raw 與原 Host 身分：VERIFIED_113_CLOCKLESS_TX_EXACT_SOURCE_JOINT_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_agc_pfs_tx_local_write_veto_clockless_027_readback_001/RECEIPT.json`
+- 33 個 OFDM reset 正反角同源實繞配對：MEASURED_113_OFDM_RESET_SYNC_LOADS_PAIRED_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_ofdm_reset_pair_001/RECEIPT.json`
+- OFDM post-place 首次停於矩陣集合讀取：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_ofdm_reset_replication_placed_001/RECEIPT.json`
+- OFDM 強制分流 placed 終態與 44 個複本 D 退步：MEASURED_113_OFDM_RESET_TARGETED_POST_PLACE_REPLICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_clockless_ofdm_reset_replication_placed_002/RECEIPT.json`
+- 收據與帳務預解碼的停鐘、LAST、排空：VERIFIED_TX_COMMIT_RECEIPT_PREDECODE_SAME_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_predecode_001/RECEIPT.json`
+- 現版與預解碼版的 376 拍交易 trace：VERIFIED_TX_COMMIT_EDGE_AND_RETIREMENT_TRACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_predecode_directed_001/RECEIPT.json`
+- 複合候選原生定向與全來源 timing：MEASURED_TX_COMMIT_PREDECODE_EXACT_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_predecode_native_001/RECEIPT.json`
+- 只改 receipt 的停鐘、LAST、排空：VERIFIED_TX_COMMIT_RECEIPT_ONLY_SAME_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_only_001/RECEIPT.json`
+- 只改 receipt 的 376 拍交易 trace：VERIFIED_TX_COMMIT_EDGE_AND_RETIREMENT_TRACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_only_directed_001/RECEIPT.json`
+- 只改 receipt 的原生 DCP 與 A/B 時序：MEASURED_TX_COMMIT_RECEIPT_ONLY_EXACT_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_only_native_001/RECEIPT.json`
+- 只改 receipt 的整板 117 子件 post-opt 與 44 個阻寫端：MEASURED_113_TX_COMMIT_RECEIPT_ONLY_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_only_board_opt_001/RECEIPT.json`
+- 113 僅收據 TX 同 donor placed 及 DAC CLR 配對：MEASURED_113_TX_COMMIT_RECEIPT_ONLY_PAIRED_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_only_placed_001/RECEIPT.json`
+- 113 收據版的 ADC valid 既有 21 PIP 與實體腳位：MEASURED_ADC_VALID_ROUTE_COMPATIBILITY_ON_RECEIPT_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_adc_valid_placed_001/RECEIPT.json`
+- 113 只改 TX receipt 的同源 027 完整驗收：VERIFIED_113_TX_COMMIT_RECEIPT_ONLY_EXACT_SOURCE_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_only_027_001/RECEIPT.json`
+- 113 收據版唯一整板繞線終態：MEASURED_113_TX_COMMIT_RECEIPT_ONLY_PAIRED_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_only_routed_001/RECEIPT.json`
+- 113 收據版 OFDM reset 33 腳定向與全來源：MEASURED_113_RECEIPT_ROUTED_33_RESET_LOADS_MAX_MIN；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_reset_loads_001/RECEIPT.json`
+- 113 收據版雙角兩復鐘相位阻寫證據：VERIFIED_113_RECEIPT_ROUTED_BOUNDED_CAPTURE_TWO_PHASES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_commit_receipt_capture_readback_001/RECEIPT.json`
+- 收據整板五條精確約束重開及 ADC 固定路由證據：MEASURED_REOPENED_RECEIPT_ROUTED_FIVE_QUALIFIED_ARCS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_receipt_qualified_constraints_readback_001/RECEIPT.json`
+- manager 雙鏈的局部映射及 CDC-11 對照：MEASURED_MANAGER_LOCAL_RELEASE_NATIVE_MAPPING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_local_release_native_readback_001/RECEIPT.json`
+- manager 單鏈週期反例：SHARED_HOLD_CHANGES_RESTART_CYCLE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_shared_hold_model_001/RECEIPT.json`
+- manager 單鏈復歸模型：SHARED_HOLD_ABSTRACT_FENCE_AND_RESTART_VERIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_shared_hold_fence_001/RECEIPT.json`
+- manager 單鏈原 12 案：VERIFIED_SHARED_HOLD_CLOCK_STOP_AND_FRESH_EPOCH；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_shared_hold_xsim_001/RECEIPT.json`
+- manager 單鏈原生 OOC 及 CDC-9：MEASURED_SHARED_HOLD_NATIVE_MAPPING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_shared_hold_native_001/RECEIPT.json`
+- manager 單鏈整板同階段 post-opt：MEASURED_SHARED_HOLD_MANAGER_SAME_BOARD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_shared_hold_board_opt_readback_001/RECEIPT.json`
+- 既有 027 與原生 manager 接線身分差異：MEASURED_027_LEGACY_MANAGER_FIXTURE_AND_BOARD_BINDINGS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_027_binding_audit_001/RECEIPT.json`
+- 同版 TX 停鐘的首寫緣 SDF 門檻：MEASURED_CONDITIONAL_WRITE_EDGE_THRESHOLD_ON_RECEIPT_ROUTE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_receipt_capture_edge_budget_001/RECEIPT.json`
+- 單鏈 manager 板級 switch 與 SID1 兩格重組及 AXI／descriptor：MAPPED_MANAGER_SID1_027_PAYLOAD_AND_DESCRIPTOR_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_shared_hold_sid1_027_003/RECEIPT.json`
+- 收據版 TX 停鐘前狀態與第 1／2／3 緣實際私有寫入：TX_RECEIPT_RESUME_EDGES_MEASURED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_receipt_resume_edges_002/RECEIPT.json`
+- 收據版 TX 末字取消及合規寫入／發布時間差：TX_RECEIPT_RESUME_LAST_AND_VETO_SENSITIVITY_MEASURED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_receipt_resume_last_001/RECEIPT.json`
+- 實際 TCR AXI-Lite 末字取消的可達性和邊界：TX_RECEIPT_AXI_CANCEL_REACHABILITY_MEASURED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_receipt_resume_axi_001/RECEIPT.json`
+- TX 兩 bank 的實寫、取消及發布順序模型：TX_ORDERED_PUBLICATION_CONTRACT_MODELED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_publication_order_model_001/QA.json`
+- TX CTRL 發布裁決的局部逐拍驗收：ISOLATED_TX_PUBLICATION_VERDICT_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_publication_verdict_xsim_002/RECEIPT.json`
+- manager 單 PRE 的 CE 遮蔽和恢復模型：MANAGER_PRE_WITHDRAWAL_MASKED_WHILE_CE_LOW_IN_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_local_clear_ce_model_001/QA.json`
+- manager 單 PRE 的停鐘、短 reset 和 fresh epoch 原案例：MANAGER_LOCAL_CLEAR_CE_RESTART_VERIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_local_clear_ce_xsim_001/RECEIPT.json`
+- manager 單 PRE、本地 CE 的原生真值表與 STA：MEASURED_MANAGER_LOCAL_CLEAR_CE_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_local_clear_ce_native_001/RECEIPT.json`
+- manager 單 PRE 原生網表掛載與兩格 UDP 回收：MAPPED_MANAGER_LOCAL_CLEAR_CE_SID1_027_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_local_clear_ce_sid1_027_001/RECEIPT.json`
+- 雙 PRE manager 同 donor placed 補驗、全板 STA 與 CDC 差異：MEASURED_113_SHARED_HOLD_MANAGER_PAIRED_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_shared_hold_placed_review_001/RECEIPT.json`
+- 單 PRE manager 整板 post-opt 與 PRE／CE 因果弧：MEASURED_MANAGER_LOCAL_CLEAR_CE_SAME_BOARD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_local_clear_ce_board_opt_001/RECEIPT.json`
+- TX 原 AXI 取消與三格物理雙 bank 發布：TX_ORDERED_GRID_CANCEL_AND_CONTINUOUS_TESTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_xsim_002/RECEIPT.json`
+- TX 發布版原生子件與真實 token RAM 回讀：MEASURED_TX_ORDERED_GRID_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_native_readback_001/RECEIPT.json`
+- TX 兩方向 CDC 位元身分與捕獲預算：TX_CDC_ENDPOINTS_AND_IDEAL_CAPTURE_WINDOW_BOUND；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_cdc_contract_001/QA.json`
+- TX 真實 XPM 的順序、取消、過期 epoch 與本地否決：TX_ORDERED_TRANSPORT_BOUNDARY_CASES_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_transport_cases_001/RECEIPT.json`
+- 單 PRE manager 同 donor placed 的完整回讀與固定端點：MEASURED_MANAGER_LOCAL_CLEAR_CE_SAME_DONOR_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_local_clear_ce_placed_001/RECEIPT.json`
+- 保留式 CE 的漏取樣恢復模型：MANAGER_HELD_CE_RECOVERS_MISSED_RELEASE_SAMPLE_IN_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_held_release_ce_model_001/QA.json`
+- 保留式 CE 的 12 案逐案復鐘：MANAGER_HELD_RELEASE_CE_RESTART_VERIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_held_release_ce_xsim_001/RECEIPT.json`
+- 保留式 CE 原生接腳、真值表與定向時序：MEASURED_MANAGER_HELD_RELEASE_CE_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_held_release_ce_native_readback_001/QA.json`
+- 保留式 CE 原生 manager 掛載的同批 SID1／UDP 兩格：MAPPED_MANAGER_HELD_RELEASE_CE_SID1_027_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_held_release_ce_sid1_027_001/RECEIPT.json`
+- 保留式 CE 的同版 post-opt、PRE／CE 及固定端點：MEASURED_MANAGER_HELD_RELEASE_CE_SAME_BOARD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_held_release_ce_board_opt_001/RECEIPT.json`
+- 同步清空原生跨域 FIFO 寫入增量與停用依據：MEASURED_MANAGER_SYNC_FLUSH_NATIVE_MAPPING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_sync_flush_native_001/RECEIPT.json`
+- 本地 PRE 下降與遠端撤回遮蔽的可達模型：MANAGER_PRE_FALL_ORIGIN_PROVED_IN_EDGE_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_model_001/QA.json`
+- 本地 PRE 原 12 案復鐘回歸：MANAGER_PRE_MASK_RESTART_VERIFIED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_xsim_001/RECEIPT.json`
+- 本地 PRE 的原生真值、兩類邊緣與時序：MEASURED_MANAGER_PRE_MASK_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_native_readback_001/QA.json`
+- 遮蔽期間第二次短重置的原語見證：MANAGER_PRE_MASK_REASSERT_EDGE_CASE_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_reassert_002/RECEIPT.json`
+- 本地 PRE 原生網表與同批兩格 SID1／UDP：MAPPED_MANAGER_PRE_MASK_SID1_027_PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_sid1_027_001/RECEIPT.json`
+- 保留式 CE 同 donor 放置整板終態：MEASURED_MANAGER_HELD_RELEASE_CE_SAME_DONOR_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_held_release_ce_placed_001/RECEIPT.json`
+- 實寫後發布使用原刺激的完整 027：VERIFIED_ORDERED_TX_EXACT_SOURCE_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_027_001/RECEIPT.json`
+- 兩格 TX 全資料與固定 17 週期波形偏移：MEASURED_ORDERED_TX_027_WAVEFORM_CADENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_waveform_cadence_001/QA.json`
+- 新 RX raw 和原 Host CRC/JPEG 的逐 byte 身分：VERIFIED_ORDERED_TX_RX_RAW_HOST_CRC_JPEG_BINDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_waveform_cadence_001/HOST_BINDING.json`
+- 本地 PRE 同版整板 post-opt 和實際資料／控制守門：MEASURED_MANAGER_PRE_MASK_SAME_BOARD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_board_opt_001/RECEIPT.json`
+- TX 板級查詢於同一保存原生 DCP 的實際準備驗收：VERIFIED_ORDERED_TX_BOARD_SCOPE_ON_SAVED_NATIVE_DCP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_cdc_scope_precheck_002/QA.json`
+- TX 板級的實際兩向 max／min 與 CDC：MEASURED_ORDERED_TX_BOARD_POST_OPT_CDC_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_board_opt_001/RECEIPT.json`
+- TX 同板 DCP 的捕獲、bus skew 試算及 47 個負終點：MEASURED_ORDERED_TX_BOARD_CAPTURE_AND_BUDGET_TRIAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_ordered_grid_capture_board_opt_001/RECEIPT.json`
+- TX watchdog 結束回覆重置的等價證明：PROVED_TX_WAIT_COUNTER_OBSERVATIONAL_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_equivalence_001/QA.json`
+- watchdog 單行修正的原取消與三格回歸：VERIFIED_TX_WAIT_CLEARS_ON_TERMINAL_REPLY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_xsim_001/RECEIPT.json`
+- watchdog 原兩子 DCP 及實體快照比較：MEASURED_TX_WAIT_RECEIPT_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_native_readback_001/RECEIPT.json`
+- 本地 PRE 正常遮蔽的條件式時脈腳窗：MEASURED_CONDITIONAL_PRE_MASK_HANDOFF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_board_opt_001/NORMAL_HANDOFF.json`
+- 依兩支路 post-opt 延遲估值的 52 案雙重短重置相位驗證：VERIFIED_PRE_MASK_REASSERTION_PHASE_SWEEP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_phase_board_opt_001/RECEIPT.json`
+- 相同兩支路延遲取點的 48 案實際 FIFO、AXI descriptor 與逐字帳本：VERIFIED_PRE_MASK_FIFO_DATA_UNDER_BRANCH_ENVELOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_phase_fifo_board_opt_001/RECEIPT.json`
+- 本地 PRE 同 donor 放置回讀、五個本地 CLR 與全部時序差異：MEASURED_MANAGER_PRE_MASK_SAME_DONOR_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_placed_001/RECEIPT.json`
+- 本地 PRE placed 遮蔽模型的條件式時脈腳窗：MEASURED_CONDITIONAL_PRE_MASK_HANDOFF；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_placed_001/NORMAL_HANDOFF.json`
+- 取同版放置估值四組延遲點的 52 案雙重短重置：VERIFIED_PRE_MASK_REASSERTION_PHASE_SWEEP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_phase_placed_001/RECEIPT.json`
+- 同版放置估值下 48 案 FIFO 資料及 AXI descriptor 帳本：VERIFIED_PRE_MASK_FIFO_DATA_UNDER_BRANCH_ENVELOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_pre_mask_phase_fifo_placed_001/RECEIPT.json`
+- 三份 manager placed 的實際基準 DCP 與 69 份複製報告 SHA 對帳：CORRECTED_MANAGER_PLACED_BASELINE_PROVENANCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_manager_placed_reference_audit_001/QA.json`
+- 原廠 XPM 的到期回覆、拒絕、晚一拍、reset 與實際 1,048,576 拍 timeout：MEASURED_TX_WAIT_RECEIPT_ACTUAL_XPM_DEADLINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_deadline_001/RECEIPT.json`
+- 僅換 TX 的整板 post-opt 與 21 目標腳定向／全來源時序：MEASURED_TX_WAIT_RECEIPT_BOARD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_board_opt_001/RECEIPT.json`
+- watchdog 修正版實載 117 子件、固定守門、有效 XDC 與逐列 CDC：VERIFIED_TX_WATCHDOG_PAIRED_POST_OPT_GUARDS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_board_opt_001/PAIRED_GUARDS.json`
+- watchdog 21 個負端點退出、26 個逐列一致及 2,322 筆捕獲量測：MEASURED_TX_WAIT_RECEIPT_SAME_STAGE_BOARD_COMPARISON；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_board_compare_001/RECEIPT.json`
+- 針對 AXM→序號 CE 的單位元推進，78 筆局部逐拍結果：VERIFIED_TX_VERDICT_REGISTERED_ADVANCE_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_verdict_advance_module_001/RECEIPT.json`
+- 放置已完成，回讀末段的 Python import 中斷，原報表可重用：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_placed_001/RECEIPT.json`
+- 同一 placed DCP 的唯讀補驗與全部固定端點、捕獲及守門：MEASURED_TX_WAIT_RECEIPT_SAME_DONOR_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_placed_readback_001/RECEIPT.json`
+- 正式 placed 違例依 clock pair、來源與目的腳分組：MEASURED_TX_PLACED_RESIDUAL_GROUPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_placed_readback_001/PLACED_RESIDUAL_GROUPS.json`
+- 原生 RTL 停鐘前已 grant 的 18 案與修正首字 release 檢查：MEASURED_ORDERED_TX_PAUSED_RF_WITH_PRIOR_GRANT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_stopped_grant_002/RECEIPT.json`
+- 局部發布 veto 在 18 案中阻止 2 次新發布：MEASURED_TX_LOCAL_VETO_BEFORE_NEW_PUBLICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_publication_veto_stopped_001/RECEIPT.json`
+- 發布 veto 候選的原取消與健康雙 bank 連續帳本：MEASURED_TX_LOCAL_VETO_BEFORE_NEW_PUBLICATION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_publication_veto_normal_001/RECEIPT.json`
+- TX watchdog 與實寫後發布完整繞線：MEASURED_TX_WAIT_RECEIPT_SAME_DONOR_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_routed_001/RECEIPT.json`
+- 整板逐腳與共同來源對帳：MEASURED_ROUTED_TX_RESIDUAL_GROUPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_routed_001/ROUTED_RESIDUAL_GROUPS.json`
+- XPM 兩角與拓撲補驗：MEASURED_ROUTED_CAPTURE_TOPOLOGY_FROM_TCL_LIST；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_routed_001/ORDERED_CAPTURE_ALLOCATION_READBACK.json`
+- 實繞的五個復鐘緣阻寫界線：MEASURED_ROUTED_CONDITIONAL_WRITE_STOP_BY_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_routed_001/TX_STOP_EDGE_BOUND.json`
+- 同版實繞傳播的 36 案停鐘取消：MEASURED_TX_STOPPED_GRANTS_WITH_ROUTED_FLIGHTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_stopped_grant_routed_001/RECEIPT.json`
+- profile 讀回故障精確 RTL 六案：MEASURED_TX_PROFILE_SEAL_RTL_EQUIVALENCE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_profile_seal_miter_002/RECEIPT.json`
+- RXR 兩段延遲完全相同：REUSE_IDENTICAL_ROUTED_CANCEL_PAIR；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_113_AGC_PFS_UDP_TERMINAL_001/tx_publication_order/grid/wait_receipt/RXR_CANCEL_DECISION.json`
+- F_READBACK 封存互斥與單行候選：MEASURED_TX_PROFILE_READBACK_REACHABILITY_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_113_AGC_PFS_UDP_TERMINAL_001/tx_publication_order/grid/wait_receipt/profile_readback_fault/QA.json`
+- 137 個 hold、25 個 setup 及四組兩版共因的定向全來源：MEASURED_ROUTED_PLACED_TARGETS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_routed_placed_targets_001/RECEIPT.json`
+- 保留 F_READBACK 診斷的 profile 原生候選：MEASURED_TX_PROFILE_READBACK_ONE_SOURCE_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_profile_native_001/RECEIPT.json`
+- AXM 寬 context 私有取樣模型：MEASURED_TX_CONTEXT_PRIVATE_BIND_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_113_AGC_PFS_UDP_TERMINAL_001/tx_publication_order/grid/wait_receipt/context_bind_private/QA.json`
+- AXM 並列三份 RTL 實際 XPM 的八案對照：MEASURED_TX_CONTEXT_BIND_AND_ADVANCE_XPM；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_context_bind_private_xsim_002/RECEIPT.json`
+- AXM 兩檔聯合候選原生與兩角對照：MEASURED_TX_AXM_PRIVATE_CONTEXT_SEQUENCE_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_context_bind_private_native_readback_002/RECEIPT.json`
+- DAC clock-valid 181 腳上下降與延遲分解：MEASURED_DAC_CLOCK_VALID_ROUTED_ENDPOINT_GROUPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_routed_001/DAC_CLOCK_VALID_GROUPS.json`
+- DAC clock-valid 驅動、負載與 181 腳雙版實體對照：MEASURED_ROUTED_DAC_CLOCK_VALID_NET_BINDING；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_dac_clock_valid_binding_001/RECEIPT.json`
+- DAC clock-valid 兩個 FDCE 分流：MEASURED_DAC_CLOCK_VALID_TWO_SCOPED_COPIES_POST_PLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_dac_clock_valid_split_placed_001/RECEIPT.json`
+- FDCE 分流同次回讀與 194 腳對帳：MEASURED_DAC_CLOCK_VALID_SCOPED_COPIES_PLACED_FAILURE_CENSUS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_dac_clock_valid_split_census_002/RECEIPT.json`
+- 相同位置兩個 LUT1 的 DAC 分流：MEASURED_DAC_CLOCK_VALID_COMBINATIONAL_BUFFER_POST_PLACE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_dac_clock_valid_buffer_placed_001/RECEIPT.json`
+- Profile 027 原程序首格與 15 個完整 MAC frame：OBSERVED_PROFILE_027_MATCHED_COMPLETE_FRAMES_IN_LIVE_PREFIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_113_AGC_PFS_UDP_TERMINAL_001/tx_publication_order/grid/wait_receipt/PROFILE_027_GRID1_PREFIX.json`
+- 同源 TX profile 027 正常終收、兩格及逐字 QA：VERIFIED_TX_PROFILE_READBACK_NATIVE_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_profile_native_027_001/RECEIPT.json`
+- Profile 單換整板 post-opt 的全來源終態：MEASURED_TX_PROFILE_SAME_FUNCTION_BOARD_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_wait_receipt_profile_board_opt_001/RECEIPT.json`
+- 合併 TX 的 AXM／publication 停鐘取消：VERIFIED_TX_CONTROL_INTEGRATION_LOCAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_control_integration_stopped_001/RECEIPT.json`
+- 合併 TX 的三格連續與滿載重用：VERIFIED_TX_CONTROL_INTEGRATION_LOCAL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_control_integration_normal_001/RECEIPT.json`
+- 實際 14 個來源的合併 TX native：MEASURED_TX_CONTROL_INTEGRATION_NATIVE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_control_integration_native_001/RECEIPT.json`
+- 唯一 TX＋manager 整合 117 子件輸入：FROZEN_CONTROL_INTEGRATION_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_113_AGC_PFS_UDP_TERMINAL_001/tx_publication_order/grid/wait_receipt/control_integration/BOARD_SOURCES.json`
+- 整合 117 個子 DCP post-opt、AXM 與 PRE：MEASURED_TX_MANAGER_CONTROL_INTEGRATION_POST_OPT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_board_opt_001/RECEIPT.json`
+- 合併 AXM 與實際 XPM 到期五案：VERIFIED_INTEGRATED_AXM_XPM_DEADLINE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_tx_control_integration_deadline_001/RECEIPT.json`
+- 整合網表兩個 published bank 的穩態 veto 證明：MEASURED_CONTROL_INTEGRATION_MAPPED_PUBLICATION_VETO；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_publication_review_001/QA.json`
+- 選定控制整合版 027 原程序資料前綴：OBSERVED_CONTROL_INTEGRATION_027_PAYLOAD_PREFIXES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_113_AGC_PFS_UDP_TERMINAL_001/tx_publication_order/grid/wait_receipt/control_integration/REPLAY_PREFIX.json`
+- 選定整合版 027 第一格 97,440 B 與原 Host raw 身分：OBSERVED_CONTROL_INTEGRATION_027_RAW_GRID1_PREFIX；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_time_tx_bram_preparation_001/BOARD_113_AGC_PFS_UDP_TERMINAL_001/tx_publication_order/grid/wait_receipt/control_integration/REPLAY_GRID1_PREFIX.json`
+- TX＋manager 同源 027、完整兩格及逐交易退休補驗：VERIFIED_TX_MANAGER_CONTROL_INTEGRATION_027；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_027_review_001/RECEIPT.json`
+- 同源整合放置與 684／115／181 腳：MEASURED_TX_MANAGER_CONTROL_INTEGRATION_PLACED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_placed_001/RECEIPT.json`
+- 同階段端點、CDC 與有效 XDC 對帳：MEASURED_CONTROL_PLACED_1_TO_1；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_placed_001/SAME_REFERENCE_COMPARISON.json`
+- 同一 117 子件完整實繞，20 setup 與 10 recovery：MEASURED_TX_MANAGER_CONTROL_INTEGRATION_ROUTED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_routed_001/RECEIPT.json`
+- Profile、AXM、DAC 三群配對雙角與原跨域：MEASURED_ROUTED_CONTROL_GROUPS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_routed_001/CONTROL_GROUPS.json`
+- 同 DCP 實際 44 腳與條件式復鐘首五緣：MEASURED_ROUTED_CONDITIONAL_WRITE_STOP_BY_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_routed_001/TX_STOP_EDGE_BOUND.json`
+- TX 停鐘取消 36 案同版延遲：MEASURED_INTEGRATED_TX_CANCEL_ROUTED_FLIGHTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_tx_cancel_001/RECEIPT.json`
+- RXR 兩段同版延遲的 12 案：MEASURED_MERGED_RXR_CANCEL_WITH_ACTUAL_DELAY_INJECTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_rxr_cancel_001/RECEIPT.json`
+- Manager 舊觀察窗的同版回填結果：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_manager_phase_001/RECEIPT.json`
+- 同版 bank 發布兩角、DAC 缺弧與 ADC 五腳三來源：MEASURED_INTEGRATED_ROUTED_PUBLICATION_AND_DAC_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_stop_readback_001/RECEIPT.json`
+- 同版 manager 主動斷言雙角 SDF 到五個本地 Q：MEASURED_ROUTED_MANAGER_ACTIVE_ASSERTION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_manager_assertion_001/RECEIPT.json`
+- 同版 manager 精確斷言與解除估值的 52 個相位：VERIFIED_PRE_MASK_REASSERTION_PHASE_SWEEP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_manager_phase_002/RECEIPT.json`
+- 同版 manager 四組實際時距的 48 個 FIFO／descriptor 帳：VERIFIED_PRE_MASK_FIFO_DATA_UNDER_BRANCH_ENVELOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_control_integration_manager_fifo_001/RECEIPT.json`
+- 十一個跨域首級、24 級接點與兩個 BRAM 的相同來源對照：MEASURED_INTEGRATED_FIRST_STAGE_AND_PAIRED_ADC；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_cdc_adc_readback_001/RECEIPT.json`
+- 完整 req／ACK／ready 時距的 936 個維持與復鐘案例：MEASURED_MANAGER_HANDOFF_WITH_FIRST_STAGE_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_manager_cdc_phase_001/RECEIPT.json`
+- 實際 FIFO／descriptor 的 48 個實繞時距案例：VERIFIED_PRE_MASK_FIFO_DATA_UNDER_BRANCH_ENVELOPES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_manager_cdc_fifo_001/RECEIPT.json`
+- SID1 可程式化連線部分兩角的停止案例：MEASURED_INTEGRATED_SID1_PFS_TWO_ROUTED_CORNERS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_sid1_fault_corners_001/RECEIPT.json`
+- BRAM 21 局部路由改善與 BRAM 20 殘留：MEASURED_TWO_ADC_BRAM_BRANCHES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_adc_bram_branch_001/RECEIPT.json`
+- 同版三個首級預算與完整實繞 16 setup／10 recovery：VERIFIED_INTEGRATED_THREE_BOUNDED_FIRST_STAGES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_three_first_stages_001/RECEIPT.json`
+- DAC 診斷用計時弧反相屬性與預設模型對照：MEASURED_QUALIFIED_DAC_ASSERTION_TIMER_SCOPE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_dac_assertion_arcs_001/RECEIPT.json`
+- 整合版十張固定表與十一條完整 Q→D：MEASURED_FINAL_FIXED_COHORTS_AND_TOTAL_CDC_WIRES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_final_fixed_guards_001/RECEIPT.json`
+- SID1 完整 66／178 ps 雙角的 32 案：VERIFIED_SID1_STOP_AT_COMPLETE_ROUTED_PIN_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_sid1_total_pin_flight_001/RECEIPT.json`
+- 六條 DAC 停止路徑與 64 個動態 RFDC 腳的雙角：MEASURED_DAC_STOP_PROPAGATION_WITH_MAPPED_PIN_POLARITY；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_dac_physical_polarity_001/RECEIPT.json`
+- 36 個實繞停止時距 TX 取消與 RFDC 條件式取樣界線：MEASURED_TX_CANCEL_AT_MAPPED_DAC_VALID_DELAYS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_tx_stop_at_measured_clamp_001/RECEIPT.json`
+- 實際 AXI 設定、健康雙 bank 與原生 PFS 的三案：MEASURED_SHARED_CTRL_RESET_WITH_INFLIGHT_MOUNTED_GRANT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_profile_reset_order_smoke005/RECEIPT.json`
+- 舊 AXI 測台 XSim 核心錯誤（診斷）：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_profile_reset_order_sweep001/RECEIPT.json`
+- 舊 AXI 握手驅動器分批仍失敗（診斷）：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_profile_reset_order_sharded_001/RECEIPT.json`
+- 修正 AXI 握手驅動器後的原失敗三案：MEASURED_SHARED_CTRL_RESET_WITH_INFLIGHT_MOUNTED_GRANT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_profile_reset_order_smoke006/RECEIPT.json`
+- 共享 CTRL 與在途授權、兩角兩 bank 的 60 案：MEASURED_SHARED_CTRL_RESET_WITH_INFLIGHT_MOUNTED_GRANT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_profile_reset_order_sharded_002/RECEIPT.json`
+- 原始 UDP 事件到 UDP／RF 及 DAC 的實際兩角：MEASURED_COMMON_RAW_EVENT_TO_UDP_AND_DAC_BRANCHES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_raw_event_stop_branches_001/RECEIPT.json`
+- 原始 UDP 停止分支兩角與首個 RF 緣 72 案：MEASURED_RAW_UDP_BRANCH_ORDER_AT_FIRST_RESUMED_RF_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_raw_branch_phase_001/RECEIPT.json`
+- 兩個 CTRL sticky 實際 PRE、Q 及 D 的升降緣：MEASURED_RAW_EVENT_TO_ACTUAL_CTRL_STICKY_INPUTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_raw_event_ctrl_loads_001/RECEIPT.json`
+- 其他四個暖停止來源、44 個 RAM 和兩個發布位元：MEASURED_ROUTED_WARM_STOP_ORIGIN_FAMILIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_warm_stop_origins_001/RECEIPT.json`
+- MAC RX 與 terminal RF／DAC 的四個 Fast min：MEASURED_FAST_CORNER_WARM_STOP_BRANCHES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_warm_fast_corners_001/RECEIPT.json`
+- 私有殘值測台宣告順序錯誤（編譯診斷）：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_terminal_private_residue_001/RECEIPT.json`
+- 雙 bank 四 lane 的終止殘值測試 12 案：MEASURED_PRIVATE_RESIDUE_VISIBILITY_AFTER_TERMINAL_RAW_STOP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_terminal_private_residue_002/RECEIPT.json`
+- 一般故障 4.214 ns 與第一、二個 RF 緣的 36 案：MEASURED_ORDINARY_PFS_FIRST_AND_SECOND_RF_EDGE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_ordinary_restart_window_001/RECEIPT.json`
+- RECEIPT：MEASURED_MOUNTED_MAILBOX_ARBITRATION_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_verdict_baseline001/RECEIPT.json`
+- RECEIPT：MEASURED_MOUNTED_MAILBOX_ARBITRATION_ORDER；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_verdict_route001/RECEIPT.json`
+- RECEIPT：PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_pfs_hold_001/RECEIPT.json`
+- RECEIPT：PASS_HPM1_INIT0_SRC_REGRESSION；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_init0_regression_001/RECEIPT.json`
+- RECEIPT：PASS_SAME_HSC_HFS_HMS_FULL_SDK_TX_GUARDED_CONTEXT_RX_COEXISTENCE_MODEL；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_init0_combined_001/RECEIPT.json`
+- COMPARISON_NOTE：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_hpm1_init0_combined_001/COMPARISON_NOTE.json`
+- QA：PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_pfs_hold_001/regress_init0_001/QA.json`
+- RECEIPT：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_cdc_reset_closure_008/RECEIPT.json`
+- RECEIPT：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004/RECEIPT.json`
+- RECEIPT：FAILED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_review_001/RECEIPT.json`
+- RECEIPT：COMPLETED_REVIEW_MEASUREMENTS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_review_002/RECEIPT.json`
+- QA：PASS_MAILBOX_LOCAL_VETO_ORDER_WITH_PFS_VALID；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_mailbox_pfs_hold_001/rebuild004_001/QA.json`
+- RECEIPT：COMPLETED_WEA_AND_WAIVER_REVIEW；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_wea_waiver_001/RECEIPT.json`
+- RECEIPT：COMPLETED_CDC_CRITICAL_REVIEW_DCP；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_cdc_review_001/RECEIPT.json`
+- PROVENANCE：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_provenance_002/PROVENANCE.json`
+- RECEIPT：COMPLETED_REFERENCE_FREEZE_CHECK；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ps_board_113_integrated_rtl_rebuild_004_freeze_check_001/RECEIPT.json`
+- P3_SESSION_TEST_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_session_test_002/P3_SESSION_TEST_RECEIPT.json`
+- P3_REPLAY_TEST_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_replay_test_003/P3_REPLAY_TEST_RECEIPT.json`
+- BOOT_MANIFEST：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p31_build_001/build/BOOT_MANIFEST.json`
+- final_result：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_test_001/final_result.json`
+- LINK_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/LINK_RECEIPT.json`
+- REGRESSION_P31：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/REGRESSION_P31.json`
+- BOOT_MANIFEST：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/BOOT_MANIFEST.json`
+- REGRESSION_P31_P3P：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/REGRESSION_P31_P3P.json`
+- P3_SESSION_TEST_RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_card_tests_001/native_final/P3_SESSION_TEST_RECEIPT.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_burst_test_002/RECEIPT.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_rd_test_002/RECEIPT.json`
+- BUDGET：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_goodput_001/BUDGET.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_burst_test_002/RECEIPT.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_rd_test_002/RECEIPT.json`
+- BUDGET：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_camera_goodput_001/BUDGET.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_staged_lab_review_001/RECEIPT.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/REVIEW.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_v3_perf_001/REVIEW.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/rehearsal1/VERIFIED.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/role_schedule_normal_003/VERIFIED.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/role_schedule_late_003/VERIFIED.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_125446/TDM_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_role_20261208_150124/TDM_RECEIPT.json`
+- VERIFIED：VERIFIED_WITH_DISCREPANCIES；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_role_20261208_150124/VERIFIED.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fullgrid_rd_20261207_001/REVIEW.json`
+- NUMBERS：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/results/papr_scrambling_001/NUMBERS.json`
+- SUMMARY：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/results/v3_camera_quality_001/SUMMARY.json`
+- BOOT_GATE：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json`
+- P3_SESSION_RECEIPT：COMPLETE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/TDM_RECEIPT.json`
+- 0013：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/events/0013.json`
+- TIMING：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_20261208_195713/TIMING.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_200356/TDM_RECEIPT.json`
+- TDM_RECEIPT：FAULT；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_201003/TDM_RECEIPT.json`
+- VERIFIED：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/VERIFIED.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_release_20261208_214954/TDM_RECEIPT.json`
+- P3_EMULATOR_RECEIPT：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_release_20261208_214954/P3_EMULATOR_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215546/TDM_RECEIPT.json`
+- TDM_RECEIPT：STOPPED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/TDM_RECEIPT.json`
+- TIMING：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/TIMING.json`
+- renew_1：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/authorizations/renew_1.json`
+- declined_2：RECEIPT_SAVED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_20261208_215813/authorizations/declined_2.json`
+- WAIT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_wait/WAIT.json`
+- UPLOAD：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_04/rehearsal_full/UPLOAD.json`
+- REVIEW：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ila_host_env_001/REVIEW.json`
+- WAIT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_wait/WAIT.json`
+- UPLOAD：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_full/UPLOAD.json`
+- P3_SESSION_RECEIPT：COMPLETE；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json`
+- UPLOAD：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json`
+- CALIBRATION：CONFIRMED；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json`
+- RECEIPT：PASS；`/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pd_rd_cleanup_20261208_headless_001/RECEIPT.json`
+
+未完成與限制：
+
+- P0、P31 與 P3P 的實體 S1／S2 尚待逐層驗證，實體 grid rate 未知。
+- P3P 的 UDP IQ 未攜帶開窗序號，實板跨窗配對與相位仍需獨立證據。
+- Camera 長時間吞吐仍受 12 TB session 上限及 codec 速度限制。
+- 五次實機 SENSE 降級、暖機後更新間隔的長尾，以及 ILA marker 與 demod 的時序仍待分析。
+- OTA 風扇測試尚待安排與當次授權。
+- P3PD 獨立 GTK RDGUI 繪圖仍會停滯，列低優先。V3 網頁 dashboard 使用獨立顯示路徑。
+- 報告後再評估 V3 多 TB JPEG 畫質與低優先的 matched-filter 估計。
+
+下一個安全動作：推送 GitHub（由操作者執行） → DEGRADED／延遲／ILA 時序分析 → OTA 風扇測試 → 向老師報告 → 論文 rev3。
+
+硬體：本輪沒有新 RF、BOOT 部署、板卡命令或接線變更。當前實體板卡狀態 UNKNOWN；歷史 session 不等於當前資格。
+11/11 已完成 47-chunk campaigns、11/12 `_001`～`_004` single JPEG claims 不重跑、不繼承授權。
+新 RF 需要本次有界授權、lease、BOOT/session/recovery 與 P3 完成／fault 契約。
+
+本輪追蹤程序：0。詳細身份／SHA／Git dirty list 見 CHECKPOINT.json。
+
+暫停：停止展開新工作，使用 `scripts/helix-isac pause` 保存；無法確認的操作標記 INTERRUPTED_OR_UNKNOWN。
+後續對話只須說「讀取 `HELIX_REALTIME_SISO_ISAC/docs/HANDOFF_CURRENT.md` 並繼續」。
