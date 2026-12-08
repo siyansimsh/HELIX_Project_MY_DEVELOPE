@@ -29,6 +29,8 @@ OPENBLAS_NUM_THREADS=1 "$PY" -B "$D/demo.py" "$PWD/results/tdm3_$(date +%Y%m%d_%
 
 ## 續期、停止與收尾
 
+Dashboard 會顯示本場的 RD 極性校正狀態。預設關閉，啟動時加 `--polarity-correct` 可同時保留原圖與可計算的校正圖。兩種設定都在 `TDM_RECEIPT.json` 的 `polarity_bursts` 記錄每個 SENSE／COMM burst 相對 w1 的正、負、無法判定窗數。[iPhone 交接與極性重測步驟](../v3_release_handoff_001/IPHONE_RETEST.md)
+
 - 剩 60 秒內終端與 dashboard 顯示續期提示。在同一個操作者終端輸入小寫 `yes` 再按 Enter，待「續期已生效」後核對 `authorizations/renew_N.json` 與 `accepted_N.json`。每次只增加一段，保留原來尚餘的秒數。輸入 `no` 會留下拒絕收據，原期限內可繼續。未回答或終端 EOF 會在原期限停止。
 - Dashboard「停止本場」或終端 Ctrl-C 都寫本場 `STOP_REQUEST.json`。現場也可在本場根目錄手動建立同名檔。等待已提交的有限 replay 收尾。核對 `TDM_RECEIPT.json`、`p3_run/P3_SESSION_RECEIPT.json`、`rx_enabled_after=false`、空的 `cleanup_error` 與實際終止原因。若清理失敗，保留現場，不接續下一段。維持原本現場緊急斷電流程。
 - 少送可繼續的條件與停場故障見 [REPORT.md](REPORT.md)。遇到 `DEGRADED` 時對照該 event 的 `window_census`。不在另一個 socket 上手動 POP，不以同一筆授權重送。下一場取新的目錄與授權。

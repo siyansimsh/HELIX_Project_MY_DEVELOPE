@@ -1,5 +1,6 @@
 """One warm native session, local dashboard and the existing camera HTTP ingress."""
 import argparse
+import csv
 from contextlib import ExitStack
 from concurrent.futures import ThreadPoolExecutor
 import getpass
@@ -11,6 +12,7 @@ import signal
 import sys
 import threading
 import time
+import traceback
 
 from base import D,R,v23
 from controller import CameraGate,checked,descriptor,load,atomic_json
@@ -150,6 +152,21 @@ def summarize(root,products,result):
         jpeg_interval_s=stats(periods),jpeg_intervals_s=periods))
     result.update(events=len(events),degraded=sum(e['state']=='DEGRADED' for e in events),
                   jpeg_frames=len(successful),rd_maps=products.maps if products else 0)
+    measured={}
+    for item in events:
+        if item['role'] in ('COMM','SENSE'):
+            row=load(root/'events'/f"{item['number']:04d}.json")['polarity']
+            measured[row['burst']]=row
+    rows=[]
+    ledger=root/'RF_RESERVATIONS.tsv'
+    if ledger.exists():
+        with ledger.open() as stream:
+            for entry in csv.DictReader(stream,delimiter='\t'):
+                burst,n=int(entry['burst']),int(entry['copies'])
+                rows.append(measured.get(burst,dict(burst=burst,role=entry['role'],windows=n,
+                    positive=0,negative=0,undetermined=n,quality='NO_PUBLISHED_MEASUREMENT',
+                    reference_seq=None,signed_mask=None)))
+    result['polarity_bursts']=rows
 
 
 def run(a):
@@ -167,7 +184,7 @@ def run(a):
         logs.extend(p for p in (a.boot_dir/'session.pcap',a.boot_dir/'uart.tsv') if p.is_file())
     cfg=dict(schema='P3_TDM_HOST_V2',version=3,mode='PHYSICAL_CONDUCTED' if real else 'OFFLINE_SHIM',
         run_id='TDM3_'+str(time.time_ns()),limits=v23.limits(a.seconds,a.seconds,a.windows,(a.windows+2)*a.seconds,a.seconds),
-        extension_seconds=a.extend,waveform=descriptor(v23.rd.historical_tx()),polarity_enabled=False,
+        extension_seconds=a.extend,waveform=descriptor(v23.rd.historical_tx()),polarity_enabled=a.polarity_correct,
         camera_source='LOCAL_HTTP_FILE_PRODUCER' if files else 'EXTERNAL_CAMERA_HTTP',
         charged_external_logs=sorted(set(str(p.resolve(strict=True)) for p in logs)),
         comm_persistence='P3_COMM_GROUP_V1',storage_format='P3_IQ_PACK_V1',keep=a.keep,cap_bytes=a.disk_mib*1024**2,
@@ -183,7 +200,8 @@ def run(a):
     root.mkdir(exist_ok=False)
     config=root/'TDM_CONFIG.json';atomic_json(config,cfg)
     began=now()
-    result=dict(mode=cfg['mode'],run_id=cfg['run_id'],status='STARTING',started_ns=began)
+    result=dict(mode=cfg['mode'],run_id=cfg['run_id'],status='STARTING',started_ns=began,
+                polarity_enabled=cfg['polarity_enabled'])
     store=Retention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'])
     radio=products=lease=gate=None
     previous=signal.signal(signal.SIGINT,lambda *_:request_stop(root,'CTRL_C'))
@@ -244,6 +262,7 @@ def run(a):
             board=None if real else stack.enter_context(InjectionBoard(root,a.drop_seq,a.extra_burst,a.fault_burst))
             radio=Radio(root,cfg,deadline,auth,board);stack.callback(radio.close)
             lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
+            enc.lease_deadline_ns=lambda:lease.deadline
             products=RollingProducts(root,config,dec,began,timing)
             gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,renewable=True))
             camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
@@ -363,6 +382,12 @@ def run(a):
                                 with store.lock:budget.encoding_tbs-=len(txns)-offset-int(event is not None)
                                 break
             except v23.NativeEnded:pass
+            except InterruptedError as exc:
+                # The worker can observe an operator STOP or the acknowledged
+                # lease deadline before the scheduler sees native's terminal receipt.
+                if not stopping() and now()<lease.deadline:
+                    request_stop(root,'CONTROLLER_STOP')
+                    raise RuntimeError('unexpected I/O interruption') from exc
             except DiskLimit:
                 request_stop(root,'DISK_LIMIT')
                 raise
@@ -380,7 +405,7 @@ def run(a):
         request_stop(root,'DISK_LIMIT');result.update(status='STOPPED',detail=str(exc))
     except InterruptedError as exc:result.update(status='STOPPED',detail=str(exc))
     except BaseException as exc:
-        result.update(status='FAULT',first_error=f'{type(exc).__name__}: {exc}')
+        result.update(status='FAULT',first_error=f'{type(exc).__name__}: {exc}',traceback=traceback.format_exc())
     finally:
         signal.signal(signal.SIGINT,previous)
         term=root/'p3_run/P3_SESSION_RECEIPT.json'
@@ -412,6 +437,7 @@ def parser():
     p.add_argument('output',type=Path);p.add_argument('--boot-dir',type=Path)
     p.add_argument('--seconds',type=int,default=300);p.add_argument('--extend',type=int,default=300)
     p.add_argument('--windows',type=int,choices=(16,64),default=16)
+    p.add_argument('--polarity-correct',action='store_true',help='also publish the signed-window SENSE RD map')
     p.add_argument('--keep',type=int,default=8);p.add_argument('--disk-mib',type=int,default=2048)
     p.add_argument('--evidence-log',type=Path,action='append',default=[],
                    help='also charge growth of this operator-owned capture log to the session disk limit')

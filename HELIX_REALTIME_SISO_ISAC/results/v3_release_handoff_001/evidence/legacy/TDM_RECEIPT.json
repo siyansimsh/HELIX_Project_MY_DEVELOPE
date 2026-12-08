@@ -1,0 +1,371 @@
+{
+  "mode": "OFFLINE_SHIM",
+  "run_id": "TDM3_1796734145677141719",
+  "status": "FAULT",
+  "started_ns": 3459360872939266,
+  "polarity_enabled": false,
+  "first_error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/legacy/encoder/RELEASE_1.json'",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 366, in run\n    encoded=prepared.result()\n  File \"/usr/lib/python3.10/concurrent/futures/_base.py\", line 451, in result\n    return self.__get_result()\n  File \"/usr/lib/python3.10/concurrent/futures/_base.py\", line 403, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.10/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 276, in prepare_camera\n    return v23.encode(gate,enc,None,cycle-1,root,timing,cfg['run_id'])\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002b/controller.py\", line 164, in encode\n    with timing.phase('encoder.wait_verify_ack'):job=encoder.collect()\n  File \"/tmp/v3-release-legacy-408xj6e6/encoder.py\", line 70, in collect\n    res=self.wait(self.root/f'RELEASE_{number%2}.json',lambda r:r['generation']==number)\n  File \"/tmp/v3-release-legacy-408xj6e6/encoder.py\", line 30, in wait\n    record=load(path)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/helix_isac/storage.py\", line 102, in load\n    return json.loads(path.read_text())\n  File \"/usr/lib/python3.10/pathlib.py\", line 1134, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/test_shim.py\", line 112, in opened\n    return real_open(path, *args, **kwargs)\n  File \"/usr/lib/python3.10/pathlib.py\", line 1119, in open\n    return self._accessor.open(self, mode, buffering, encoding, errors,\nFileNotFoundError: [Errno 2] No such file or directory: '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/legacy/encoder/RELEASE_1.json'\n",
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/legacy/p3_run/P3_SESSION_RECEIPT.json",
+    "size_bytes": 2948,
+    "sha256": "5e41f74c66d21b7050a9545ea9c39897894977804b4697995c8e0f23d6faba30"
+  },
+  "usage": {
+    "limits": {
+      "sensing_bursts": "120",
+      "communication_tbs": "120",
+      "sensing_copies": "16",
+      "communication_copies": "2",
+      "total_grids": "2160",
+      "seconds": "120"
+    },
+    "used": {
+      "sensing_bursts": "8",
+      "communication_tbs": "7",
+      "total_grids": "142"
+    },
+    "started_ns": "3459369267662785",
+    "observed_ns": "3459399752366553",
+    "deadline_ns": "3459489267662785",
+    "terminal": "true",
+    "reason": "OPERATOR_STOP"
+  },
+  "rx_enabled_after": "false",
+  "end_reason": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/legacy/encoder/RELEASE_1.json'",
+  "events": 15,
+  "degraded": 0,
+  "jpeg_frames": 7,
+  "rd_maps": 8,
+  "polarity_bursts": [
+    {
+      "burst": 1,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 2,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 2,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 2,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "SIGNS_ONLY",
+      "reference_seq": 18,
+      "signed_mask": [
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 3,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 20,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 4,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 2,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "SIGNS_ONLY",
+      "reference_seq": 36,
+      "signed_mask": [
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 5,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 38,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 6,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 2,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "SIGNS_ONLY",
+      "reference_seq": 54,
+      "signed_mask": [
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 7,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 56,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 8,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 2,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "SIGNS_ONLY",
+      "reference_seq": 72,
+      "signed_mask": [
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 9,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 74,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 10,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 2,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "SIGNS_ONLY",
+      "reference_seq": 90,
+      "signed_mask": [
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 11,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 92,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 12,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 2,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "SIGNS_ONLY",
+      "reference_seq": 108,
+      "signed_mask": [
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 13,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 110,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 14,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 2,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "SIGNS_ONLY",
+      "reference_seq": 126,
+      "signed_mask": [
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 15,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 128,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "terminal_ns": 3459410916925380,
+  "elapsed_s": 50.043986199,
+  "storage_peak_observed": 8761360,
+  "retired_payloads": 62,
+  "session_bytes_before_terminal": 9359376,
+  "disk_limit_bytes": 2147483648,
+  "external_logs": {}
+}

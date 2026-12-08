@@ -49,6 +49,8 @@ class FastDecoder(Notify,Decoder):
 
 
 class FastProducts(Products):
+    measure_signs = False
+
     def publish(self,receipt,txn=None):
         record=load(receipt)
         if record['role']=='COMM':
@@ -63,7 +65,7 @@ class FastProducts(Products):
         with self.timing.phase('rd.verify_compute_save'):
             out=self.root/'maps'/name
             original,corrected,meta=compute(receipt.parent,n,self.settings['polarity_enabled'],
-                                           conducted=True,packed=Packed(receipt.parent))
+                                           conducted=True,packed=Packed(receipt.parent),measure_signs=self.measure_signs)
             out.mkdir(parents=True,exist_ok=False)
             meta['burst_receipt']=descriptor(receipt)
             for key,value in [('original',original),('corrected',corrected)]:

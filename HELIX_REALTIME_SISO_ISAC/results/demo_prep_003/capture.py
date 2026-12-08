@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from base import v23
-from controller import load,checked,descriptor,atomic_json,Products
+from controller import load,checked,descriptor,atomic_json,compute
 from comm_group import GroupProducts,sync_path
 from packed import Packed
 
@@ -52,6 +52,8 @@ class Radio(v23.Radio):
 
 
 class RollingProducts(GroupProducts):
+    measure_signs = True
+
     def publish(self,receipt,txn=None):
         b=load(receipt)
         census=load(receipt.parent/'WINDOWS.json')
@@ -76,8 +78,23 @@ class RollingProducts(GroupProducts):
             sync_path(self.root/'maps')
             self.map_barrier.close()
         if event.get('receipt'):
-            path=Path(event['receipt']['path']).parent/'WINDOWS.json'
-            event.update(window_census=descriptor(path),missing_iq=int(load(path)['missing_iq']))
+            receipt=Path(event['receipt']['path'])
+            path=receipt.parent/'WINDOWS.json'
+            census=load(path)
+            event.update(window_census=descriptor(path),missing_iq=int(census['missing_iq']))
+            n=event['aperture']
+            if event['missing_iq'] or int(census['raw_count'])<2:
+                meta=dict(quality='UNPAIRED_OR_INSUFFICIENT_IQ')
+            elif event['role']=='SENSE':
+                meta=load(checked(self.latest_rd))
+            else:
+                pack=Packed(receipt.parent,receipt_path=receipt)
+                _,_,meta=compute(receipt.parent,n,conducted=True,packed=pack,measure_signs=True)
+            signs=meta.get('signed_mask',[])
+            positive,negative=signs.count(1),signs.count(-1)
+            event['polarity']=dict(burst=int(census['burst']),role=event['role'],windows=n,
+                positive=positive,negative=negative,undetermined=n-positive-negative,
+                quality=meta['quality'],reference_seq=meta.get('reference_seq'),signed_mask=signs or None)
         if event['state']=='PARTIAL':event['state']='DEGRADED'
         if event.get('crc') is False:event['state']='FAULT'
         super().event(event,began)

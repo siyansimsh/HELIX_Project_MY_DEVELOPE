@@ -15,12 +15,32 @@ while true
     assert(strcmp(job.config.path,config) && strcmp(p0_sha256_file(config),job.config.sha256));
     helix_realtime_encode_worker(config);
     exit_path=fullfile(fileparts(config),'WORKER_EXIT.json');
-    publish(fullfile(root,sprintf('RELEASE_%d.json',slot)),struct('generation',generation, ...
-        'slot',slot,'config_sha256',job.config.sha256,'exit_sha256',p0_sha256_file(exit_path)));
+    exited=jsondecode(fileread(exit_path));
+    release=struct('generation',generation,'slot',slot,'config_sha256',job.config.sha256, ...
+        'exit_sha256',p0_sha256_file(exit_path),'accepted_count',exited.accepted_count);
+    % The two slot summaries are for archive readers. Only this worker owns the
+    % fresh generation directory; its immutable record is the Host handoff.
+    publish(fullfile(root,sprintf('RELEASE_%d.json',slot)),release);
+    publish(fullfile(fileparts(config),'WORKER_RELEASE.json'),release,true);
     generation=generation+1;
 end
 end
-function publish(path,data)
-tmp=[path '.tmp']; f=fopen(tmp,'w'); assert(f>=0);
-fwrite(f,jsonencode(data),'char'); assert(fclose(f)==0); [ok,msg]=movefile(tmp,path,'f'); assert(ok,msg);
+function publish(path,data,immutable)
+tmp=[path '.tmp']; payload=jsonencode(data);
+source=java.io.File(tmp); target=java.io.File(path);
+if nargin==3 && immutable
+    % Claim the staging name exclusively before checking the final name. A
+    % duplicate publisher can never replace a completed generation receipt.
+    assert(source.createNewFile(),'generation release staging file already exists');
+    if target.exists()
+        assert(source.delete());
+        error('generation release already published: %s',path);
+    end
+end
+f=fopen(tmp,'w'); assert(f>=0);
+count=fwrite(f,payload,'char'); assert(fclose(f)==0 && count==numel(payload));
+% Linux NIO uses same-filesystem rename. Fail if atomic move is unsupported.
+options=javaArray('java.nio.file.CopyOption',1);
+options(1)=java.nio.file.StandardCopyOption.ATOMIC_MOVE;
+java.nio.file.Files.move(source.toPath(),target.toPath(),options);
 end

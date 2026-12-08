@@ -54,8 +54,11 @@ def serve(root,port):
         def do_GET(self):
             path=urlsplit(self.path).path
             if path=='/':
+                config=root/'TDM_CONFIG.json'
+                correction=('開啟' if load(config)['polarity_enabled'] else '關閉') if config.is_file() else '未知'
                 page=(viewer.v2.V1/'web/index.html').read_text().replace('</nav>',
                     '<button id="stop" type="button">停止本場</button></nav><p role="status" id="lease"></p>'
+                    f'<p id="polarity-status">RD 極性校正：{correction}</p>'
                     '<strong id="session-fault" role="alert" hidden></strong><p id="rf-usage"></p>')
                 page=page.replace('</head>','<script defer src="/usage.js"></script><script defer src="/lease.js"></script></head>')
                 return self.send_body(page.encode(),'text/html; charset=utf-8')

@@ -49,13 +49,17 @@ def spectrum(profiles, n):
     return db.astype('float32'), dict(peak_range_bin=int(r), peak_doppler_hz=float(freq[d]))
 
 
-def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None, packed=None):
-    if n not in (16, 64) or leakage_bin is not None and not 0 <= leakage_bin < rd.NSC:
+def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None, packed=None, measure_signs=False):
+    # V3 also measures the two copies of each COMM TB; these never produce a map.
+    comm = n == 2 and measure_signs and not enabled and packed is not None
+    if (n not in (16, 64) and not comm) or leakage_bin is not None and not 0 <= leakage_bin < rd.NSC:
         raise ValueError('invalid aperture or leakage bin')
-    if enabled and not conducted and leakage_bin is None:
+    if (enabled or measure_signs) and not conducted and leakage_bin is None:
         raise ValueError('OTA correction requires a calibrated stationary leakage bin')
-    burst_path = folder / 'BURST.json'
+    burst_path = packed.source if comm else folder / 'BURST.json'
     burst = load(burst_path if burst_path.is_file() else folder / 'P3_SESSION_RECEIPT.json')
+    if comm and burst['role'] != 'COMM':
+        raise ValueError('two-window sign measurement requires COMM')
     if 'replay_copies' in burst and int(burst['replay_copies']) != n:
         raise ValueError('aperture differs from session replay')
     count = int(burst['drain_received'])
@@ -104,10 +108,12 @@ def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None, pack
                                 quality='IRREGULAR_TICKS_NO_DOPPLER')
     if len(slots) < 2:
         return None, None, dict(meta, quality='INSUFFICIENT_SLOW_TIME')
-    original, meta['original'] = spectrum(profiles, n)
-    if not enabled:
+    original = None
+    if not comm:
+        original, meta['original'] = spectrum(profiles, n)
+    if not (enabled or measure_signs):
         return original, None, dict(meta, quality='ORIGINAL')
-    if windows[1]['within_flip'] is not False:
+    if windows[1]['within_flip'] is not False or (measure_signs and slots[1] != 1):
         return original, None, dict(meta, quality='UNUSABLE_W1_REFERENCE')
     w1 = profiles[slots[1]]
     tap = int(np.argmax(abs(w1))) if leakage_bin is None else leakage_bin
@@ -129,6 +135,8 @@ def compute(folder, n, enabled=False, *, conducted=False, leakage_bin=None, pack
         signs[slot] = sign
         row.update(tap_phase_vs_w1_deg=angle, tap_relative_amplitude=float(abs(ratio)), sign=sign)
     meta.update(mask=(signs != 0).tolist(), signed_mask=signs.tolist())
+    if not enabled:
+        return original, None, dict(meta, quality='SIGNS_ONLY' if comm else 'ORIGINAL')
     if np.count_nonzero(signs) < 2:
         return original, None, dict(meta, quality='INSUFFICIENT_STABLE_WINDOWS')
     corrected, meta['corrected'] = spectrum(profiles * signs[:, None], n)

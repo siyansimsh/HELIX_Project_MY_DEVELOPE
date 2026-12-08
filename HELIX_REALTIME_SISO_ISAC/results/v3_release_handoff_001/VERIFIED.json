@@ -1,0 +1,1030 @@
+{
+  "status": "PASS",
+  "scope": "OFFLINE_SHIM",
+  "hardware_accessed": false,
+  "rf_operations": 0,
+  "production_sha256": {
+    "demo_prep_003/encoder.py": "4cc2fe452e100978efa6e411830046291104fdfc9afd23ca30ec9f9cc7874518",
+    "demo_prep_003/ring_worker.m": "ee3f98d5e8f6996e6cbc3dc7f071d1ab99789b04382239656b4f170d7b0cc294",
+    "demo_prep_003/demo.py": "97ad2f3d94fcbb7008bced9854d3fbe6f393c81090cf63f722014fcf57c94364",
+    "demo_prep_003/capture.py": "82cd240134b2426398d9c07e8ebca8bd79e86bf2ef00eb4f93160975a2b40fe7",
+    "demo_prep_003/viewer.py": "3f7c9ee9e11f1b75df775160666ed674cc63d3336e45732cb15cdb1483cfd43d",
+    "demo_prep_001/polarity.py": "39ed4a1cbb9385525d95e5208faf2705b27225dc14b1b9181a56d00b90766fca",
+    "demo_prep_002c/workers.py": "cd9637dd93e8b6d78bb9aedb4075d389fc215ff2d5b35541e288eb79671d05bf"
+  },
+  "test_shim_sha256": "c14fb3aef2040dd1b55edf8782b236c05bd28405d95ec038713383d627ac4190",
+  "qualified_session_root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS",
+  "cases": [
+    {
+      "case": "legacy",
+      "outcome": "FAULT",
+      "reason": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/legacy/encoder/RELEASE_1.json'",
+      "dashboard": "關閉",
+      "reservations": 15,
+      "comm": 7,
+      "polarity": {
+        "enabled": false,
+        "bursts": 15,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": null,
+        "error": null,
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": null,
+        "stale_retries": null,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "WITHDRAW_AT_OPEN",
+          "errno": 2,
+          "filename": "RELEASE_1.json"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734145677141719",
+      "proofs": {
+        "native": "5e41f74c66d21b7050a9545ea9c39897894977804b4697995c8e0f23d6faba30",
+        "emulator": "43fab723e09feba0ecbcded069a53daed1d659de0222829a44a33e1ff5858d5f",
+        "terminal": "cb0ac4769e7431af71fbc79e1ad287db7bd2f28dd77bc61be880ccb5126fd85c"
+      },
+      "assertion_receipt_sha256": "a5c503399ddfb97d2ee662ec8a4d6165731fee95531f544289a0bbc3b0a4d680",
+      "delivered": [
+        {
+          "frame": 1,
+          "generation": 0,
+          "burst": 2,
+          "jpeg_sha256": "95232c0e804cb0af13d849b1db9a09e0df0ccd60b2b2b018a67ac15186025ec6",
+          "crc": true
+        },
+        {
+          "frame": 2,
+          "generation": 1,
+          "burst": 4,
+          "jpeg_sha256": "3cce126a14d18e34241ec9d8b930b728fcf4636aa005687923cca45246cc862e",
+          "crc": true
+        },
+        {
+          "frame": 3,
+          "generation": 2,
+          "burst": 6,
+          "jpeg_sha256": "4adc1efc257ab906bb4312f63243da39dd487de1b2cc13ddea986235da93f82c",
+          "crc": true
+        },
+        {
+          "frame": 4,
+          "generation": 3,
+          "burst": 8,
+          "jpeg_sha256": "3bb6909a60c9d5ae9cf297fb4093dd186cf42d135e2a0c2ffea9fff6346343a3",
+          "crc": true
+        },
+        {
+          "frame": 5,
+          "generation": 4,
+          "burst": 10,
+          "jpeg_sha256": "0da65413d53abcce876343f54e31bf6ebdb439ae1238edc41980e2be23812c33",
+          "crc": true
+        },
+        {
+          "frame": 6,
+          "generation": 5,
+          "burst": 12,
+          "jpeg_sha256": "fa1d054b1b3c84e1421236dbbcd05a43cce99aaf0fa86c9ad5e9de0d2b762d68",
+          "crc": true
+        },
+        {
+          "frame": 7,
+          "generation": 6,
+          "burst": 14,
+          "jpeg_sha256": "f1586850a30104bf700fae44b58586cad0df3a57625c0373365a26bf5ba69e02",
+          "crc": true
+        }
+      ],
+      "terminal_file": "evidence/legacy/TDM_RECEIPT.json",
+      "baseline": "3c2fc83b65b452c7f1a27dee56210563f7578126"
+    },
+    {
+      "case": "fixed",
+      "outcome": "STOPPED",
+      "reason": "TEST_COMPLETE",
+      "dashboard": "開啟",
+      "reservations": 20,
+      "comm": 10,
+      "polarity": {
+        "enabled": true,
+        "bursts": 20,
+        "negative": 19,
+        "undetermined": 25
+      },
+      "wait": {
+        "status": "VERIFIED",
+        "error": null,
+        "errno": 2,
+        "failure_errno": null,
+        "missing_retries": 1,
+        "stale_retries": 1,
+        "last_stale_generation": 5
+      },
+      "injected": [
+        {
+          "kind": "WITHDRAW_AT_OPEN",
+          "errno": 2,
+          "filename": "WORKER_RELEASE.json"
+        },
+        {
+          "kind": "OLDEST_SLOT_RECORD",
+          "generation": 5
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734086374657224",
+      "proofs": {
+        "native": "5e491ecc2f97931baeb84886b72ac188cd121da15c39c2f2dc17cf4c1aaded73",
+        "emulator": "dcfa8bed52dec6a590789c68c35831951017c8cefb0e6547995316676a2c4857",
+        "terminal": "ba1e34c8a58a84aec2953b28f84d177653d252d553ff3e98fa024383068d8c25"
+      },
+      "assertion_receipt_sha256": "2f95f564a1e2e082ce8fd9383ad6be319d0d99c5e26ff3206c1a80cba4f7f032",
+      "delivered": [
+        {
+          "frame": 1,
+          "generation": 0,
+          "burst": 2,
+          "jpeg_sha256": "95232c0e804cb0af13d849b1db9a09e0df0ccd60b2b2b018a67ac15186025ec6",
+          "crc": true
+        },
+        {
+          "frame": 2,
+          "generation": 1,
+          "burst": 4,
+          "jpeg_sha256": "3cce126a14d18e34241ec9d8b930b728fcf4636aa005687923cca45246cc862e",
+          "crc": true
+        },
+        {
+          "frame": 3,
+          "generation": 2,
+          "burst": 6,
+          "jpeg_sha256": "4adc1efc257ab906bb4312f63243da39dd487de1b2cc13ddea986235da93f82c",
+          "crc": true
+        },
+        {
+          "frame": 4,
+          "generation": 3,
+          "burst": 8,
+          "jpeg_sha256": "3bb6909a60c9d5ae9cf297fb4093dd186cf42d135e2a0c2ffea9fff6346343a3",
+          "crc": true
+        },
+        {
+          "frame": 5,
+          "generation": 4,
+          "burst": 10,
+          "jpeg_sha256": "0da65413d53abcce876343f54e31bf6ebdb439ae1238edc41980e2be23812c33",
+          "crc": true
+        },
+        {
+          "frame": 6,
+          "generation": 5,
+          "burst": 12,
+          "jpeg_sha256": "fa1d054b1b3c84e1421236dbbcd05a43cce99aaf0fa86c9ad5e9de0d2b762d68",
+          "crc": true
+        },
+        {
+          "frame": 7,
+          "generation": 6,
+          "burst": 14,
+          "jpeg_sha256": "f1586850a30104bf700fae44b58586cad0df3a57625c0373365a26bf5ba69e02",
+          "crc": true
+        },
+        {
+          "frame": 8,
+          "generation": 7,
+          "burst": 16,
+          "jpeg_sha256": "a2fe57bad741b7b7ef95bf0ed545bd6d19416ca46827dab5b8e727e8073a5e52",
+          "crc": true
+        },
+        {
+          "frame": 9,
+          "generation": 8,
+          "burst": 18,
+          "jpeg_sha256": "d77fbec20211c4d9d159575bb567b9cff4f569be474406903f0afe2ed5974f38",
+          "crc": true
+        },
+        {
+          "frame": 10,
+          "generation": 9,
+          "burst": 20,
+          "jpeg_sha256": "4973e1ccbd30a779df3d315b3a8ef79c268db5023c442e92a446155aba47a866",
+          "crc": true
+        }
+      ],
+      "terminal_file": "evidence/fixed/TDM_RECEIPT.json",
+      "generation_7_release_sha256": "1e0b86e8765e087270d71ecab5e27782e2599381601f3ee12524e2d1a81e5874"
+    },
+    {
+      "case": "fixed_off",
+      "outcome": "STOPPED",
+      "reason": "TEST_COMPLETE",
+      "dashboard": "關閉",
+      "reservations": 20,
+      "comm": 10,
+      "polarity": {
+        "enabled": false,
+        "bursts": 20,
+        "negative": 19,
+        "undetermined": 25
+      },
+      "wait": {
+        "status": "VERIFIED",
+        "error": null,
+        "errno": 2,
+        "failure_errno": null,
+        "missing_retries": 1,
+        "stale_retries": 1,
+        "last_stale_generation": 5
+      },
+      "injected": [
+        {
+          "kind": "WITHDRAW_AT_OPEN",
+          "errno": 2,
+          "filename": "WORKER_RELEASE.json"
+        },
+        {
+          "kind": "OLDEST_SLOT_RECORD",
+          "generation": 5
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734086370102858",
+      "proofs": {
+        "native": "f26155fc55e2ac3e9cb4aef0bad3c2f096c512460e914cd3f4cb8b51c4d4cfc7",
+        "emulator": "c1859d65ae659de2f6afa2c6154417f2cd471c8f76e93f41762b33bf9df5c173",
+        "terminal": "2f519a30f7e63fc5f08201a26757c7d3c10deee50c3ed5dfd113e1053d6a3da0"
+      },
+      "assertion_receipt_sha256": "f347a753b209a122f9f96b33628009f85453f2016d236f784013c277c6918676",
+      "delivered": [
+        {
+          "frame": 1,
+          "generation": 0,
+          "burst": 2,
+          "jpeg_sha256": "95232c0e804cb0af13d849b1db9a09e0df0ccd60b2b2b018a67ac15186025ec6",
+          "crc": true
+        },
+        {
+          "frame": 2,
+          "generation": 1,
+          "burst": 4,
+          "jpeg_sha256": "3cce126a14d18e34241ec9d8b930b728fcf4636aa005687923cca45246cc862e",
+          "crc": true
+        },
+        {
+          "frame": 3,
+          "generation": 2,
+          "burst": 6,
+          "jpeg_sha256": "4adc1efc257ab906bb4312f63243da39dd487de1b2cc13ddea986235da93f82c",
+          "crc": true
+        },
+        {
+          "frame": 4,
+          "generation": 3,
+          "burst": 8,
+          "jpeg_sha256": "3bb6909a60c9d5ae9cf297fb4093dd186cf42d135e2a0c2ffea9fff6346343a3",
+          "crc": true
+        },
+        {
+          "frame": 5,
+          "generation": 4,
+          "burst": 10,
+          "jpeg_sha256": "0da65413d53abcce876343f54e31bf6ebdb439ae1238edc41980e2be23812c33",
+          "crc": true
+        },
+        {
+          "frame": 6,
+          "generation": 5,
+          "burst": 12,
+          "jpeg_sha256": "fa1d054b1b3c84e1421236dbbcd05a43cce99aaf0fa86c9ad5e9de0d2b762d68",
+          "crc": true
+        },
+        {
+          "frame": 7,
+          "generation": 6,
+          "burst": 14,
+          "jpeg_sha256": "f1586850a30104bf700fae44b58586cad0df3a57625c0373365a26bf5ba69e02",
+          "crc": true
+        },
+        {
+          "frame": 8,
+          "generation": 7,
+          "burst": 16,
+          "jpeg_sha256": "a2fe57bad741b7b7ef95bf0ed545bd6d19416ca46827dab5b8e727e8073a5e52",
+          "crc": true
+        },
+        {
+          "frame": 9,
+          "generation": 8,
+          "burst": 18,
+          "jpeg_sha256": "d77fbec20211c4d9d159575bb567b9cff4f569be474406903f0afe2ed5974f38",
+          "crc": true
+        },
+        {
+          "frame": 10,
+          "generation": 9,
+          "burst": 20,
+          "jpeg_sha256": "4973e1ccbd30a779df3d315b3a8ef79c268db5023c442e92a446155aba47a866",
+          "crc": true
+        }
+      ],
+      "terminal_file": "evidence/fixed_off/TDM_RECEIPT.json"
+    },
+    {
+      "case": "timeout",
+      "outcome": "FAULT",
+      "reason": "TimeoutError: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/timeout/encoder/generation_00000000/WORKER_RELEASE.json",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "TimeoutError",
+        "errno": 2,
+        "failure_errno": null,
+        "missing_retries": 46,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "timeout"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734221524510259",
+      "proofs": {
+        "native": "75865d0db1ff762feb1820cb997c44e7893e256616263fb12f2318e57f3bbbc5",
+        "emulator": "53df0bca40199e8de5cc9d42ab950708d6dcd6bbe3d2d2103c60c094fa4eb982",
+        "terminal": "65f5689dd62e69d00266c14802afef5fdfead45b59118fc6ce5c7acd74306971"
+      },
+      "assertion_receipt_sha256": "e487f6e03b9b46f1f074cec655daee78d2bcc287626c9c1f2d51a5bc53d2b802",
+      "wait_seconds": 0.500195646
+    },
+    {
+      "case": "stop",
+      "outcome": "STOPPED",
+      "reason": "TEST_STOP",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "InterruptedError",
+        "errno": 2,
+        "failure_errno": null,
+        "missing_retries": 1,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "stop"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734196150861055",
+      "proofs": {
+        "native": "a359b6ef0aa0d42d961fe93819221282853d4117d9efdebb051c6aca4d4316f8",
+        "emulator": "ba8b8d8899badd6a10d43bae4b211c8a0e66e29ee0e74d136b1fed0e059169b2",
+        "terminal": "f47b843b62b04aa51e6e1aba4cd14fe6c5679c905a0cfc698b62bac38d4e287e"
+      },
+      "assertion_receipt_sha256": "daba504f519a9078faf164d6a1e811b24d67e9290f1f17060f209277190f4db6"
+    },
+    {
+      "case": "deadline",
+      "outcome": "STOPPED",
+      "reason": "SECONDS_LIMIT",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "InterruptedError",
+        "errno": 2,
+        "failure_errno": null,
+        "missing_retries": 1381,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "deadline"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734257008512383",
+      "proofs": {
+        "native": "4a72c9169da49789881db0229aff1b21fb5420c511e7d57f7b91fee4d6a04229",
+        "emulator": "41752d92a4a6244d2f60385faac7f430fdf5e52162c52de2172b45a70ebd37a3",
+        "terminal": "9086f5d1d08857d6cff9016846e2f8698e365e408ef92b369aa5c5e524303fde"
+      },
+      "assertion_receipt_sha256": "85287848bb4354af3716d139160a60f8a4925da0f84f9b6476a58c6dbfe7a99c"
+    },
+    {
+      "case": "worker_exit",
+      "outcome": "FAULT",
+      "reason": "RuntimeError: MATLAB encoder exited: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/worker_exit/encoder/matlab.log",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "RuntimeError",
+        "errno": 2,
+        "failure_errno": null,
+        "missing_retries": 447,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "worker_exit"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734246141312476",
+      "proofs": {
+        "native": "397c600ec88b3c78e3e43f3aa7757ab8e947444b270c8d15da7194c7cf033ed6",
+        "emulator": "1b5674c690f6c6cdbf2bf038ce89ed72c07184cb882b81fd7b932eeccf92cd44",
+        "terminal": "1416823bb64f0fb604d53c22f881dcc23651b84dabdf01a11b832b9a93bf32eb"
+      },
+      "assertion_receipt_sha256": "4a273d4a60ffff91735237b9bc8bedae7563acb762235c1a3904c2995c7c105c"
+    },
+    {
+      "case": "future",
+      "outcome": "FAULT",
+      "reason": "ValueError: unexpected encoder release generation",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "ValueError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "future"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734271646081829",
+      "proofs": {
+        "native": "e7053f9e2354dae6dceb829c112762b6ae77cd312d220c7c39412c2830e4b20f",
+        "emulator": "5eeccbbd6d86694ad684ddfe4eb1430ce437edb11ae54650265778bf8d2811c0",
+        "terminal": "0ba7a66f48dca708840339b0cca9572b5bb58f2685daee434b929e41fe195d95"
+      },
+      "assertion_receipt_sha256": "271671d863b315d6c627717674096663157c66ef127ce0a4d2251e829a13d8f5"
+    },
+    {
+      "case": "slot",
+      "outcome": "FAULT",
+      "reason": "ValueError: encoder slot release identity",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "ValueError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "slot"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734294435430976",
+      "proofs": {
+        "native": "e744e812c6c67c624a04347440c51fc6ab08af97dd5894415ef6b7a5769a13d1",
+        "emulator": "1725d4229a50105324a7274e641b401ca903d24c7ce48f13fd37828b0bb434f4",
+        "terminal": "72d4cb1bbc39a8480cf04c2b55953a73178e024ce88df7e96774c5ad80c933f7"
+      },
+      "assertion_receipt_sha256": "25d0307e6981da862c709392b61d4936f01c7f93349d625662e7e84c5ef4e0c0"
+    },
+    {
+      "case": "config_sha",
+      "outcome": "FAULT",
+      "reason": "ValueError: encoder slot release identity",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "ValueError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "config_sha"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734319404599793",
+      "proofs": {
+        "native": "cec915e1de7e496bd0fde2fb8e04125989b16362dbb069b3409ea6d804fc7bcd",
+        "emulator": "6ad3fe057ad7b342f38281ee6d6bf46135addc388f7c3289895b167fb8817e3b",
+        "terminal": "405337097a9a65a7a09e8ae70f596f709ddb29a9f4d999ad300790d18aead66f"
+      },
+      "assertion_receipt_sha256": "dbe3a517edcacefd6a5c43286b04827bd0a209d94446a154952aa4b19689f3c5"
+    },
+    {
+      "case": "exit_sha",
+      "outcome": "FAULT",
+      "reason": "ValueError: encoder slot release identity",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "ValueError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "exit_sha"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734295139220454",
+      "proofs": {
+        "native": "0108a9e0c4568e235a3ca7cf07fb9f9a280d89a5e7a87db6d9e04c3d6c7d9bce",
+        "emulator": "63cd5d57da83dbc89c36ab7b811bd5f24773690c445c3581b4d833d258634363",
+        "terminal": "34d4d9a63c68d3680b5e5b5d964d688d5abb31a13b68b471893c531223bcf878"
+      },
+      "assertion_receipt_sha256": "6672ad5c3da92df13b7d92e5648142418b245a9739aae3bac482f60773139b60"
+    },
+    {
+      "case": "accepted_count",
+      "outcome": "FAULT",
+      "reason": "ValueError: encoder slot release identity",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "ValueError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "accepted_count"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734342398599635",
+      "proofs": {
+        "native": "92fff8ae41efa818164ef22d8c5211efbd4a00696753fe5ebffa82773688810c",
+        "emulator": "1941570a6a4ba8d7b1284f56f6d0941e1bba6aab587c882da42114732f28f5d2",
+        "terminal": "2eaddd08979fd6e3e8b7f13fa983922538e684574a41519eaf78135f857b825d"
+      },
+      "assertion_receipt_sha256": "fda16e1ecb33b3476cace92ddc8c87ce742cb66804d79ae15c015452c100d1ee"
+    },
+    {
+      "case": "exit_count",
+      "outcome": "FAULT",
+      "reason": "ValueError: encoder slot release identity",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "ValueError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "exit_count"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734179738232181",
+      "proofs": {
+        "native": "49ad9528fbac0d81b84264581c564cc96fb0469a59febcc4b30072084f28136c",
+        "emulator": "a2b66dd706b6e34d98fd91c06da49801d5e13646a2c98dd1d8634b026d79b019",
+        "terminal": "4de9386883bbc519939549422d711466eb3002a8aa590c58f84d3b5d02c75b6e"
+      },
+      "assertion_receipt_sha256": "70cb294a401e1e24ebb32e6f380304bbdaddb280191cbed7991e8524af950d08"
+    },
+    {
+      "case": "missing_exit",
+      "outcome": "FAULT",
+      "reason": "FileNotFoundError: [Errno 2] missing exit proof: '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/missing_exit/encoder/generation_00000000/WORKER_EXIT.json'",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "FileNotFoundError",
+        "errno": null,
+        "failure_errno": 2,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "missing_exit"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734207933489907",
+      "proofs": {
+        "native": "1bb001558bd0c14e0c591fcc66a3a0d88ff5f853bb8870b32ba7b9065f9af84e",
+        "emulator": "6232eebbd006a8cfb7413fb7ec7f85b8c7866f428fe49ab8adf27cea52d80151",
+        "terminal": "40454a4e2a11fa68faabe429ca3898012bf0da34b0d349ef59f8323c243390a9"
+      },
+      "assertion_receipt_sha256": "a558132b18f1d91803cbd8598120714669f0cd42aac06836a4618cd3011a292a"
+    },
+    {
+      "case": "malformed",
+      "outcome": "FAULT",
+      "reason": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "JSONDecodeError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "malformed"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734367037065005",
+      "proofs": {
+        "native": "c36fa3f460c527f4b7d7bacc33a3babaf21d10351767bdaad2eee7fc957c08e9",
+        "emulator": "5e1c77bd9d806d1de31c2d7cced1b6a4b19ff989f974e567f31ed95fe73cb27b",
+        "terminal": "7fc52e9f0525f59cebefe09c74bacedc370c4246ea883d30a3151b9c4e751721"
+      },
+      "assertion_receipt_sha256": "d57f20e9d29ad453d29ad2c71ccfa7a69a220d80cbd676117f13cbb20f884b40"
+    },
+    {
+      "case": "foreign_enoent",
+      "outcome": "FAULT",
+      "reason": "FileNotFoundError: [Errno 2] unrelated path: '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/foreign_enoent/encoder/generation_00000000/OTHER.json'",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "FileNotFoundError",
+        "errno": null,
+        "failure_errno": 2,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "foreign_enoent"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734321927669257",
+      "proofs": {
+        "native": "0eb464263bc7ca517f3682013ac3c3794f1a93dc61ccb43741ef58d6d741bd3f",
+        "emulator": "b0eb4becb6297533777491996e40793079bed52cf0e5148cd7364988b68b2c73",
+        "terminal": "61a992c0df82adbd727ea1914e09dac86920b6143a59565f2552ef221cb4f259"
+      },
+      "assertion_receipt_sha256": "0e46b12669647dd10f6a231d70afa8b24f5fc73e2176a65274f81014511529df"
+    },
+    {
+      "case": "eio",
+      "outcome": "FAULT",
+      "reason": "OSError: [Errno 5] injected release I/O error: '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/eio/encoder/generation_00000000/WORKER_RELEASE.json'",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "OSError",
+        "errno": null,
+        "failure_errno": 5,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "eio"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734344692479885",
+      "proofs": {
+        "native": "d4969ef35bff5682fe039aa187494a9cfe580589e56a6865e1df94d4eab905aa",
+        "emulator": "7eb8441305343d265989febf78799a35c7e62ecd332faccfedd25806e101df89",
+        "terminal": "efded985067de54bea511cedfd4ec1411e72d76212c82bcc8333333ea992c78e"
+      },
+      "assertion_receipt_sha256": "e0bd0a24e4148a2b4afbd90a44abac66d83686fa8c81a8166a92430557e44670"
+    },
+    {
+      "case": "eintr",
+      "outcome": "FAULT",
+      "reason": "RuntimeError: unexpected I/O interruption",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "InterruptedError",
+        "errno": null,
+        "failure_errno": 4,
+        "missing_retries": 0,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "eintr"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734231678334980",
+      "proofs": {
+        "native": "881e3f23cc30639cc76acfa640cca882b713e7ce75615c9a1fded0ed67247716",
+        "emulator": "ad9c9303df4ba5b4f3bb655649e069a75afaaaa9b1793cbb95873535f53fc535",
+        "terminal": "b548c85e489d55b645157ab70868efc1c435d12b63deb7b4e57374f0c361f67f"
+      },
+      "assertion_receipt_sha256": "67ea92168bf948e7d035aac5949b6d76a302675b41ec829e02478e3112cdf27b"
+    },
+    {
+      "case": "fsync",
+      "outcome": "FAULT",
+      "reason": "OSError: [Errno 5] group release fsync",
+      "dashboard": "關閉",
+      "reservations": 1,
+      "comm": 0,
+      "polarity": {
+        "enabled": false,
+        "bursts": 1,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "VERIFIED",
+        "error": null,
+        "errno": 2,
+        "failure_errno": null,
+        "missing_retries": 2,
+        "stale_retries": 0,
+        "last_stale_generation": null
+      },
+      "injected": [
+        {
+          "kind": "group_fsync",
+          "errno": 5
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734370616320087",
+      "proofs": {
+        "native": "91a6ff38d969dd87259d206c72e3883f7f9d68ce5ab13661216d33d87296e87a",
+        "emulator": "76f275e827bca4187a5d7380ccebedccad1a73afa6337bbd504fe086b4214ffd",
+        "terminal": "7a8548cb521d0fd8314f919325be22a5ec33f32dc39bff0131ad8feee317af8e"
+      },
+      "assertion_receipt_sha256": "5d39c77deaa620b572239420885c47f7936420eb65c31609292f5cebe9c5952d"
+    },
+    {
+      "case": "duplicate",
+      "outcome": "FAULT",
+      "reason": "RuntimeError: MATLAB encoder exited: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/duplicate/encoder/matlab.log",
+      "dashboard": "關閉",
+      "reservations": 5,
+      "comm": 2,
+      "polarity": {
+        "enabled": false,
+        "bursts": 5,
+        "negative": 0,
+        "undetermined": 0
+      },
+      "wait": {
+        "status": "FAILED",
+        "error": "RuntimeError",
+        "errno": null,
+        "failure_errno": null,
+        "missing_retries": 0,
+        "stale_retries": 420,
+        "last_stale_generation": 0
+      },
+      "injected": [
+        {
+          "kind": "preexisting_generation_marker",
+          "preserved": "093713760ab0381b97b1f53221e4401cb6b4dbf7ffcd76f616bd8c848acb6419"
+        }
+      ],
+      "rx_enabled_after": false,
+      "cleanup_error": "",
+      "run_id": "TDM3_1796734145704351503",
+      "proofs": {
+        "native": "638a7970194bb566065e9d94f14440a0e9939b897cd4fb2e9c5462970fe16965",
+        "emulator": "6e6a6f45ce3ef3fdef9133022622b1d82476ea36cc71d24cf8e7e5416939fe7a",
+        "terminal": "b75c3bd984ddbd5b039ee4b3aabf044394df8c6c55f9c10da6a9ec9a56b0194c"
+      },
+      "assertion_receipt_sha256": "1bfd80d0e6672866aa341cfcf468454d22842a924d1a9bf0247b964709f55dc9"
+    }
+  ],
+  "matched_sense_maps": {
+    "identity": "TX SHA and ordered RX window SHA, sequence, tick",
+    "matches": 9,
+    "enabled": 9,
+    "disabled": 9,
+    "original_sha_and_signs_equal": true,
+    "only_enabled_has_corrected": true
+  },
+  "no_published_measurement": {
+    "terminal": {
+      "file": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_release_handoff_001/qualified_bu0pFTvS/native/extra_sense/TDM_RECEIPT.json",
+      "bytes": 2422,
+      "sha256": "1f5bb54c540a6560043016a44121d2ceb4860d13a87d4add078ea36e4d11ac9d"
+    },
+    "outcome": "BURST_EXTRA_WINDOW_OR_LOSS",
+    "polarity": [
+      {
+        "burst": 1,
+        "role": "SENSE",
+        "windows": 16,
+        "positive": 0,
+        "negative": 0,
+        "undetermined": 16,
+        "quality": "NO_PUBLISHED_MEASUREMENT",
+        "reference_seq": null,
+        "signed_mask": null
+      }
+    ]
+  },
+  "desktop": {
+    "status": "PASS",
+    "scope": "OFFLINE_SHIM",
+    "run_id": "TDM3_1796734404100197452",
+    "jpeg": 4,
+    "comm": 4,
+    "polarity_enabled": false,
+    "polarity_bursts": 8,
+    "end": "CTRL_C",
+    "rx_enabled_after": false,
+    "cleanup_error": "",
+    "rf_operations": 0,
+    "test": {
+      "file": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/release_handoff_final_001/VERIFIED.json",
+      "bytes": 1729,
+      "sha256": "58c85b0ea40a1509999542ddc6a09c7e5b77c3c78784213c6d44dfe237696667"
+    },
+    "ready_http": 409,
+    "closed_http": 410,
+    "terminal": {
+      "file": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/v3_phone_https_001/release_handoff_final_001/session/TDM_RECEIPT.json",
+      "bytes": 3950,
+      "sha256": "34e7bc7bc84dac135594efded605b2024602e2643d6aa9ea08c2777c53eaec0b"
+    }
+  }
+}
