@@ -1,0 +1,29 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/edge/xsim_script.tcl
+# xsim {edge} -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. compare_fifo_tb.\output_fifo[0].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /compare_fifo_tb/output_fifo[0].records/events/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_61  Scope: compare_fifo_tb.\output_fifo[0].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. compare_fifo_tb.\output_fifo[1].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /compare_fifo_tb/output_fifo[1].records/events/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_61  Scope: compare_fifo_tb.\output_fifo[1].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+POP id=0 mode=0 seq=1 tick=123876
+POP id=0 mode=1 seq=1 tick=123908
+CLOSED id=0 origin=100 n1=1 n2=1 lost=0
+POP id=1 mode=0 seq=2 tick=495272
+POP id=1 mode=0 seq=3 tick=619048
+POP id=1 mode=1 seq=2 tick=495304
+CLOSED id=1 origin=371496 n1=2 n2=1 lost=0
+POP id=2 mode=0 seq=4 tick=866673
+POP id=2 mode=1 seq=3 tick=866705
+CLOSED id=2 origin=742897 n1=1 n2=1 lost=0
+COMPARISON_FIFO_END
+$finish called at time : 4534468400 ps : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/compare_fifo_tb.sv" Line 104
+## quit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 13:41:16 2026...

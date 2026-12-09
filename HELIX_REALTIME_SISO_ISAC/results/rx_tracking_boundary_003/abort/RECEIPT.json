@@ -1,0 +1,98 @@
+{
+  "status": "COUNTEREXAMPLE_A1_ON_UNANNOUNCED_TX_ABORT",
+  "rows": [
+    {
+      "name": "finite_N2",
+      "effective_N": 2,
+      "actual_TX_slots": 2,
+      "source_interval": [
+        -3,
+        247549
+      ],
+      "gate_fall": 247553,
+      "A1": {
+        "physical": [
+          123776
+        ],
+        "logical": [
+          123776
+        ],
+        "quiet": []
+      },
+      "A2": {
+        "physical": [
+          123808
+        ],
+        "logical": [
+          123776
+        ],
+        "quiet": []
+      }
+    },
+    {
+      "name": "TX_aborts_after_two_of_four",
+      "effective_N": 4,
+      "actual_TX_slots": 2,
+      "source_interval": [
+        -3,
+        247549
+      ],
+      "gate_fall": 247553,
+      "A1": {
+        "physical": [
+          123776,
+          247552
+        ],
+        "logical": [
+          123776,
+          247552
+        ],
+        "quiet": [
+          247552
+        ]
+      },
+      "A2": {
+        "physical": [
+          123808
+        ],
+        "logical": [
+          123776
+        ],
+        "quiet": []
+      }
+    },
+    {
+      "name": "common_stop_visible_before_quiet_center",
+      "effective_N": 4,
+      "actual_TX_slots": 2,
+      "source_interval": [
+        -3,
+        247549
+      ],
+      "gate_fall": 247553,
+      "A1": {
+        "physical": [
+          123776
+        ],
+        "logical": [
+          123776
+        ],
+        "quiet": []
+      },
+      "A2": {
+        "physical": [
+          123808
+        ],
+        "logical": [
+          123776
+        ],
+        "quiet": []
+      }
+    }
+  ],
+  "original_commit_intact": true,
+  "first_PSS_lost_to_32_tick_qualification": true,
+  "classification": "off-contract unannounced TX abort while RX enabled vs common stop already visible",
+  "log_sha256": "3b6c5f054f1c2ffafa553211bdf332912d629ab783a8eda64be71e72fad67957",
+  "stimulus_sha256": "7932360f8b62e92a02a5be61a2942e578d2912fb2488c06cedd4f2ba10bcbd42"
+}

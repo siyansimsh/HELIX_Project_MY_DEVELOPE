@@ -1,0 +1,192 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tags/xsim_script.tcl
+# xsim {tags} -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+Block Memory Generator module compare_tagged_tb.\lane[0].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Block Memory Generator module compare_tagged_tb.\lane[1].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. compare_tagged_tb.\lane[0].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /compare_tagged_tb/lane[0].records/events/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_83  Scope: compare_tagged_tb.\lane[0].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. compare_tagged_tb.\lane[1].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /compare_tagged_tb/lane[1].records/events/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_83  Scope: compare_tagged_tb.\lane[1].records .events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+blk_mem_gen_v8_4_5 collision detected at time: 543211, Instance: compare_tagged_tb.\lane[0].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+blk_mem_gen_v8_4_5 collision detected at time: 543211, Instance: compare_tagged_tb.\lane[1].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+TAG_POP burst=0 lane=0 tx_ordinal=1 role=81 words=15472 seq=1 tick=207938 opened=207937
+TAG_POP burst=0 lane=0 tx_ordinal=2 role=81 words=15472 seq=2 tick=331714 opened=331713
+TAG_POP burst=0 lane=0 tx_ordinal=3 role=81 words=15472 seq=3 tick=455490 opened=455489
+TAG_POP burst=0 lane=0 tx_ordinal=4 role=81 words=15472 seq=4 tick=579266 opened=579265
+TAG_POP burst=0 lane=0 tx_ordinal=5 role=81 words=15472 seq=5 tick=703042 opened=703041
+TAG_POP burst=0 lane=0 tx_ordinal=6 role=81 words=15472 seq=6 tick=826818 opened=826817
+TAG_POP burst=0 lane=0 tx_ordinal=7 role=81 words=15472 seq=7 tick=950594 opened=950593
+TAG_POP burst=0 lane=0 tx_ordinal=8 role=81 words=15472 seq=8 tick=1074370 opened=1074369
+TAG_POP burst=0 lane=0 tx_ordinal=9 role=81 words=15472 seq=9 tick=1198146 opened=1198145
+TAG_POP burst=0 lane=0 tx_ordinal=10 role=81 words=15472 seq=10 tick=1321922 opened=1321921
+TAG_POP burst=0 lane=0 tx_ordinal=11 role=81 words=15472 seq=11 tick=1445698 opened=1445697
+TAG_POP burst=0 lane=0 tx_ordinal=12 role=81 words=15472 seq=12 tick=1569474 opened=1569473
+TAG_POP burst=0 lane=0 tx_ordinal=13 role=81 words=15472 seq=13 tick=1693250 opened=1693249
+TAG_POP burst=0 lane=0 tx_ordinal=14 role=81 words=15472 seq=14 tick=1817026 opened=1817025
+TAG_POP burst=0 lane=0 tx_ordinal=15 role=81 words=15472 seq=15 tick=1940802 opened=1940801
+TAG_POP burst=0 lane=1 tx_ordinal=1 role=81 words=15472 seq=1 tick=207970 opened=207969
+TAG_POP burst=0 lane=1 tx_ordinal=2 role=81 words=15472 seq=2 tick=331746 opened=331745
+TAG_POP burst=0 lane=1 tx_ordinal=3 role=81 words=15472 seq=3 tick=455522 opened=455521
+TAG_POP burst=0 lane=1 tx_ordinal=4 role=81 words=15472 seq=4 tick=579298 opened=579297
+TAG_POP burst=0 lane=1 tx_ordinal=5 role=81 words=15472 seq=5 tick=703074 opened=703073
+TAG_POP burst=0 lane=1 tx_ordinal=6 role=81 words=15472 seq=6 tick=826850 opened=826849
+TAG_POP burst=0 lane=1 tx_ordinal=7 role=81 words=15472 seq=7 tick=950626 opened=950625
+TAG_POP burst=0 lane=1 tx_ordinal=8 role=81 words=15472 seq=8 tick=1074402 opened=1074401
+TAG_POP burst=0 lane=1 tx_ordinal=9 role=81 words=15472 seq=9 tick=1198178 opened=1198177
+TAG_POP burst=0 lane=1 tx_ordinal=10 role=81 words=15472 seq=10 tick=1321954 opened=1321953
+TAG_POP burst=0 lane=1 tx_ordinal=11 role=81 words=15472 seq=11 tick=1445730 opened=1445729
+TAG_POP burst=0 lane=1 tx_ordinal=12 role=81 words=15472 seq=12 tick=1569506 opened=1569505
+TAG_POP burst=0 lane=1 tx_ordinal=13 role=81 words=15472 seq=13 tick=1693282 opened=1693281
+TAG_POP burst=0 lane=1 tx_ordinal=14 role=81 words=15472 seq=14 tick=1817058 opened=1817057
+TAG_POP burst=0 lane=1 tx_ordinal=15 role=81 words=15472 seq=15 tick=1940834 opened=1940833
+blk_mem_gen_v8_4_5 collision detected at time: 8905773506, Instance: compare_tagged_tb.\lane[0].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+blk_mem_gen_v8_4_5 collision detected at time: 8905773506, Instance: compare_tagged_tb.\lane[1].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+TAG_POP burst=1 lane=0 tx_ordinal=0 role=194 words=15472 seq=16 tick=2272717 opened=84161
+TAG_POP burst=1 lane=0 tx_ordinal=1 role=194 words=15472 seq=17 tick=2396493 opened=207937
+TAG_POP burst=1 lane=1 tx_ordinal=0 role=194 words=15472 seq=16 tick=2272749 opened=84193
+TAG_POP burst=1 lane=1 tx_ordinal=1 role=194 words=15472 seq=17 tick=2396525 opened=207969
+blk_mem_gen_v8_4_5 collision detected at time: 10759593630, Instance: compare_tagged_tb.\lane[0].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+blk_mem_gen_v8_4_5 collision detected at time: 10759593630, Instance: compare_tagged_tb.\lane[1].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+TAG_POP burst=2 lane=0 tx_ordinal=1 role=81 words=15472 seq=18 tick=2852089 opened=207937
+TAG_POP burst=2 lane=0 tx_ordinal=2 role=81 words=15472 seq=19 tick=2975865 opened=331713
+TAG_POP burst=2 lane=0 tx_ordinal=3 role=81 words=15472 seq=20 tick=3099641 opened=455489
+TAG_POP burst=2 lane=0 tx_ordinal=4 role=81 words=15472 seq=21 tick=3223417 opened=579265
+TAG_POP burst=2 lane=0 tx_ordinal=5 role=81 words=15472 seq=22 tick=3347193 opened=703041
+TAG_POP burst=2 lane=0 tx_ordinal=6 role=81 words=15472 seq=23 tick=3470969 opened=826817
+TAG_POP burst=2 lane=0 tx_ordinal=7 role=81 words=15472 seq=24 tick=3594745 opened=950593
+TAG_POP burst=2 lane=0 tx_ordinal=8 role=81 words=15472 seq=25 tick=3718521 opened=1074369
+TAG_POP burst=2 lane=0 tx_ordinal=9 role=81 words=15472 seq=26 tick=3842297 opened=1198145
+TAG_POP burst=2 lane=0 tx_ordinal=10 role=81 words=15472 seq=27 tick=3966073 opened=1321921
+TAG_POP burst=2 lane=0 tx_ordinal=11 role=81 words=15472 seq=28 tick=4089849 opened=1445697
+TAG_POP burst=2 lane=0 tx_ordinal=12 role=81 words=15472 seq=29 tick=4213625 opened=1569473
+TAG_POP burst=2 lane=0 tx_ordinal=13 role=81 words=15472 seq=30 tick=4337401 opened=1693249
+TAG_POP burst=2 lane=0 tx_ordinal=14 role=81 words=15472 seq=31 tick=4461177 opened=1817025
+TAG_POP burst=2 lane=0 tx_ordinal=15 role=81 words=15472 seq=32 tick=4584953 opened=1940801
+TAG_POP burst=2 lane=0 tx_ordinal=16 role=81 words=15472 seq=33 tick=4708729 opened=2064577
+TAG_POP burst=2 lane=0 tx_ordinal=17 role=81 words=15472 seq=34 tick=4832505 opened=2188353
+TAG_POP burst=2 lane=0 tx_ordinal=18 role=81 words=15472 seq=35 tick=4956281 opened=2312129
+TAG_POP burst=2 lane=0 tx_ordinal=19 role=81 words=15472 seq=36 tick=5080057 opened=2435905
+TAG_POP burst=2 lane=0 tx_ordinal=20 role=81 words=15472 seq=37 tick=5203833 opened=2559681
+TAG_POP burst=2 lane=0 tx_ordinal=21 role=81 words=15472 seq=38 tick=5327609 opened=2683457
+TAG_POP burst=2 lane=0 tx_ordinal=22 role=81 words=15472 seq=39 tick=5451385 opened=2807233
+TAG_POP burst=2 lane=0 tx_ordinal=23 role=81 words=15472 seq=40 tick=5575161 opened=2931009
+TAG_POP burst=2 lane=0 tx_ordinal=24 role=81 words=15472 seq=41 tick=5698937 opened=3054785
+TAG_POP burst=2 lane=0 tx_ordinal=25 role=81 words=15472 seq=42 tick=5822713 opened=3178561
+TAG_POP burst=2 lane=0 tx_ordinal=26 role=81 words=15472 seq=43 tick=5946489 opened=3302337
+TAG_POP burst=2 lane=0 tx_ordinal=27 role=81 words=15472 seq=44 tick=6070265 opened=3426113
+TAG_POP burst=2 lane=0 tx_ordinal=28 role=81 words=15472 seq=45 tick=6194041 opened=3549889
+TAG_POP burst=2 lane=0 tx_ordinal=29 role=81 words=15472 seq=46 tick=6317817 opened=3673665
+TAG_POP burst=2 lane=0 tx_ordinal=30 role=81 words=15472 seq=47 tick=6441593 opened=3797441
+TAG_POP burst=2 lane=0 tx_ordinal=31 role=81 words=15472 seq=48 tick=6565369 opened=3921217
+TAG_POP burst=2 lane=0 tx_ordinal=32 role=81 words=15472 seq=49 tick=6689145 opened=4044993
+TAG_POP burst=2 lane=0 tx_ordinal=33 role=81 words=15472 seq=50 tick=6812921 opened=4168769
+TAG_POP burst=2 lane=0 tx_ordinal=34 role=81 words=15472 seq=51 tick=6936697 opened=4292545
+TAG_POP burst=2 lane=0 tx_ordinal=35 role=81 words=15472 seq=52 tick=7060473 opened=4416321
+TAG_POP burst=2 lane=0 tx_ordinal=36 role=81 words=15472 seq=53 tick=7184249 opened=4540097
+TAG_POP burst=2 lane=0 tx_ordinal=37 role=81 words=15472 seq=54 tick=7308025 opened=4663873
+TAG_POP burst=2 lane=0 tx_ordinal=38 role=81 words=15472 seq=55 tick=7431801 opened=4787649
+TAG_POP burst=2 lane=0 tx_ordinal=39 role=81 words=15472 seq=56 tick=7555577 opened=4911425
+TAG_POP burst=2 lane=0 tx_ordinal=40 role=81 words=15472 seq=57 tick=7679353 opened=5035201
+TAG_POP burst=2 lane=0 tx_ordinal=41 role=81 words=15472 seq=58 tick=7803129 opened=5158977
+TAG_POP burst=2 lane=0 tx_ordinal=42 role=81 words=15472 seq=59 tick=7926905 opened=5282753
+TAG_POP burst=2 lane=0 tx_ordinal=43 role=81 words=15472 seq=60 tick=8050681 opened=5406529
+TAG_POP burst=2 lane=0 tx_ordinal=44 role=81 words=15472 seq=61 tick=8174457 opened=5530305
+TAG_POP burst=2 lane=0 tx_ordinal=45 role=81 words=15472 seq=62 tick=8298233 opened=5654081
+TAG_POP burst=2 lane=0 tx_ordinal=46 role=81 words=15472 seq=63 tick=8422009 opened=5777857
+TAG_POP burst=2 lane=0 tx_ordinal=47 role=81 words=15472 seq=64 tick=8545785 opened=5901633
+TAG_POP burst=2 lane=0 tx_ordinal=48 role=81 words=15472 seq=65 tick=8669561 opened=6025409
+TAG_POP burst=2 lane=0 tx_ordinal=49 role=81 words=15472 seq=66 tick=8793337 opened=6149185
+TAG_POP burst=2 lane=0 tx_ordinal=50 role=81 words=15472 seq=67 tick=8917113 opened=6272961
+TAG_POP burst=2 lane=0 tx_ordinal=51 role=81 words=15472 seq=68 tick=9040889 opened=6396737
+TAG_POP burst=2 lane=0 tx_ordinal=52 role=81 words=15472 seq=69 tick=9164665 opened=6520513
+TAG_POP burst=2 lane=0 tx_ordinal=53 role=81 words=15472 seq=70 tick=9288441 opened=6644289
+TAG_POP burst=2 lane=0 tx_ordinal=54 role=81 words=15472 seq=71 tick=9412217 opened=6768065
+TAG_POP burst=2 lane=0 tx_ordinal=55 role=81 words=15472 seq=72 tick=9535993 opened=6891841
+TAG_POP burst=2 lane=0 tx_ordinal=56 role=81 words=15472 seq=73 tick=9659769 opened=7015617
+TAG_POP burst=2 lane=0 tx_ordinal=57 role=81 words=15472 seq=74 tick=9783545 opened=7139393
+TAG_POP burst=2 lane=0 tx_ordinal=58 role=81 words=15472 seq=75 tick=9907321 opened=7263169
+TAG_POP burst=2 lane=0 tx_ordinal=59 role=81 words=15472 seq=76 tick=10031097 opened=7386945
+TAG_POP burst=2 lane=0 tx_ordinal=60 role=81 words=15472 seq=77 tick=10154873 opened=7510721
+TAG_POP burst=2 lane=0 tx_ordinal=61 role=81 words=15472 seq=78 tick=10278649 opened=7634497
+TAG_POP burst=2 lane=0 tx_ordinal=62 role=81 words=15472 seq=79 tick=10402425 opened=7758273
+TAG_POP burst=2 lane=0 tx_ordinal=63 role=81 words=15472 seq=80 tick=10526201 opened=7882049
+TAG_POP burst=2 lane=1 tx_ordinal=1 role=81 words=15472 seq=18 tick=2852121 opened=207969
+TAG_POP burst=2 lane=1 tx_ordinal=2 role=81 words=15472 seq=19 tick=2975897 opened=331745
+TAG_POP burst=2 lane=1 tx_ordinal=3 role=81 words=15472 seq=20 tick=3099673 opened=455521
+TAG_POP burst=2 lane=1 tx_ordinal=4 role=81 words=15472 seq=21 tick=3223449 opened=579297
+TAG_POP burst=2 lane=1 tx_ordinal=5 role=81 words=15472 seq=22 tick=3347225 opened=703073
+TAG_POP burst=2 lane=1 tx_ordinal=6 role=81 words=15472 seq=23 tick=3471001 opened=826849
+TAG_POP burst=2 lane=1 tx_ordinal=7 role=81 words=15472 seq=24 tick=3594777 opened=950625
+TAG_POP burst=2 lane=1 tx_ordinal=8 role=81 words=15472 seq=25 tick=3718553 opened=1074401
+TAG_POP burst=2 lane=1 tx_ordinal=9 role=81 words=15472 seq=26 tick=3842329 opened=1198177
+TAG_POP burst=2 lane=1 tx_ordinal=10 role=81 words=15472 seq=27 tick=3966105 opened=1321953
+TAG_POP burst=2 lane=1 tx_ordinal=11 role=81 words=15472 seq=28 tick=4089881 opened=1445729
+TAG_POP burst=2 lane=1 tx_ordinal=12 role=81 words=15472 seq=29 tick=4213657 opened=1569505
+TAG_POP burst=2 lane=1 tx_ordinal=13 role=81 words=15472 seq=30 tick=4337433 opened=1693281
+TAG_POP burst=2 lane=1 tx_ordinal=14 role=81 words=15472 seq=31 tick=4461209 opened=1817057
+TAG_POP burst=2 lane=1 tx_ordinal=15 role=81 words=15472 seq=32 tick=4584985 opened=1940833
+TAG_POP burst=2 lane=1 tx_ordinal=16 role=81 words=15472 seq=33 tick=4708761 opened=2064609
+TAG_POP burst=2 lane=1 tx_ordinal=17 role=81 words=15472 seq=34 tick=4832537 opened=2188385
+TAG_POP burst=2 lane=1 tx_ordinal=18 role=81 words=15472 seq=35 tick=4956313 opened=2312161
+TAG_POP burst=2 lane=1 tx_ordinal=19 role=81 words=15472 seq=36 tick=5080089 opened=2435937
+TAG_POP burst=2 lane=1 tx_ordinal=20 role=81 words=15472 seq=37 tick=5203865 opened=2559713
+TAG_POP burst=2 lane=1 tx_ordinal=21 role=81 words=15472 seq=38 tick=5327641 opened=2683489
+TAG_POP burst=2 lane=1 tx_ordinal=22 role=81 words=15472 seq=39 tick=5451417 opened=2807265
+TAG_POP burst=2 lane=1 tx_ordinal=23 role=81 words=15472 seq=40 tick=5575193 opened=2931041
+TAG_POP burst=2 lane=1 tx_ordinal=24 role=81 words=15472 seq=41 tick=5698969 opened=3054817
+TAG_POP burst=2 lane=1 tx_ordinal=25 role=81 words=15472 seq=42 tick=5822745 opened=3178593
+TAG_POP burst=2 lane=1 tx_ordinal=26 role=81 words=15472 seq=43 tick=5946521 opened=3302369
+TAG_POP burst=2 lane=1 tx_ordinal=28 role=81 words=15472 seq=44 tick=6194073 opened=3549921
+TAG_POP burst=2 lane=1 tx_ordinal=29 role=81 words=15472 seq=45 tick=6317849 opened=3673697
+TAG_POP burst=2 lane=1 tx_ordinal=30 role=81 words=15472 seq=46 tick=6441625 opened=3797473
+TAG_POP burst=2 lane=1 tx_ordinal=31 role=81 words=15472 seq=47 tick=6565401 opened=3921249
+TAG_POP burst=2 lane=1 tx_ordinal=32 role=81 words=15472 seq=48 tick=6689177 opened=4045025
+TAG_POP burst=2 lane=1 tx_ordinal=33 role=81 words=15472 seq=49 tick=6812953 opened=4168801
+TAG_POP burst=2 lane=1 tx_ordinal=34 role=81 words=15472 seq=50 tick=6936729 opened=4292577
+TAG_POP burst=2 lane=1 tx_ordinal=35 role=81 words=15472 seq=51 tick=7060505 opened=4416353
+TAG_POP burst=2 lane=1 tx_ordinal=36 role=81 words=15472 seq=52 tick=7184281 opened=4540129
+TAG_POP burst=2 lane=1 tx_ordinal=37 role=81 words=15472 seq=53 tick=7308057 opened=4663905
+TAG_POP burst=2 lane=1 tx_ordinal=38 role=81 words=15472 seq=54 tick=7431833 opened=4787681
+TAG_POP burst=2 lane=1 tx_ordinal=39 role=81 words=15472 seq=55 tick=7555609 opened=4911457
+TAG_POP burst=2 lane=1 tx_ordinal=40 role=81 words=15472 seq=56 tick=7679385 opened=5035233
+TAG_POP burst=2 lane=1 tx_ordinal=41 role=81 words=15472 seq=57 tick=7803161 opened=5159009
+TAG_POP burst=2 lane=1 tx_ordinal=42 role=81 words=15472 seq=58 tick=7926937 opened=5282785
+TAG_POP burst=2 lane=1 tx_ordinal=43 role=81 words=15472 seq=59 tick=8050713 opened=5406561
+TAG_POP burst=2 lane=1 tx_ordinal=44 role=81 words=15472 seq=60 tick=8174489 opened=5530337
+TAG_POP burst=2 lane=1 tx_ordinal=45 role=81 words=15472 seq=61 tick=8298265 opened=5654113
+TAG_POP burst=2 lane=1 tx_ordinal=46 role=81 words=15472 seq=62 tick=8422041 opened=5777889
+TAG_POP burst=2 lane=1 tx_ordinal=47 role=81 words=15472 seq=63 tick=8545817 opened=5901665
+TAG_POP burst=2 lane=1 tx_ordinal=48 role=81 words=15472 seq=64 tick=8669593 opened=6025441
+TAG_POP burst=2 lane=1 tx_ordinal=49 role=81 words=15472 seq=65 tick=8793369 opened=6149217
+TAG_POP burst=2 lane=1 tx_ordinal=50 role=81 words=15472 seq=66 tick=8917145 opened=6272993
+TAG_POP burst=2 lane=1 tx_ordinal=51 role=81 words=15472 seq=67 tick=9040921 opened=6396769
+TAG_POP burst=2 lane=1 tx_ordinal=52 role=81 words=15472 seq=68 tick=9164697 opened=6520545
+TAG_POP burst=2 lane=1 tx_ordinal=53 role=81 words=15472 seq=69 tick=9288473 opened=6644321
+TAG_POP burst=2 lane=1 tx_ordinal=54 role=81 words=15472 seq=70 tick=9412249 opened=6768097
+TAG_POP burst=2 lane=1 tx_ordinal=55 role=81 words=15472 seq=71 tick=9536025 opened=6891873
+TAG_POP burst=2 lane=1 tx_ordinal=56 role=81 words=15472 seq=72 tick=9659801 opened=7015649
+TAG_POP burst=2 lane=1 tx_ordinal=57 role=81 words=15472 seq=73 tick=9783577 opened=7139425
+TAG_POP burst=2 lane=1 tx_ordinal=58 role=81 words=15472 seq=74 tick=9907353 opened=7263201
+TAG_POP burst=2 lane=1 tx_ordinal=59 role=81 words=15472 seq=75 tick=10031129 opened=7386977
+TAG_POP burst=2 lane=1 tx_ordinal=60 role=81 words=15472 seq=76 tick=10154905 opened=7510753
+TAG_POP burst=2 lane=1 tx_ordinal=61 role=81 words=15472 seq=77 tick=10278681 opened=7634529
+TAG_POP burst=2 lane=1 tx_ordinal=62 role=81 words=15472 seq=78 tick=10402457 opened=7758305
+TAG_POP burst=2 lane=1 tx_ordinal=63 role=81 words=15472 seq=79 tick=10526233 opened=7882081
+blk_mem_gen_v8_4_5 collision detected at time: 43841169911, Instance: compare_tagged_tb.\lane[0].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+blk_mem_gen_v8_4_5 collision detected at time: 43841169911, Instance: compare_tagged_tb.\lane[1].dut .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+TAG_POP burst=3 lane=0 tx_ordinal=1 role=194 words=15472 seq=81 tick=10982238 opened=207937
+TAG_POP burst=3 lane=1 tx_ordinal=1 role=194 words=15472 seq=80 tick=10982270 opened=207969
+TAGGED_SLOT_END
+$finish called at time : 45694829800 ps : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/compare_tagged_tb.sv" Line 93
+run: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:51 . Memory (MB): peak = 1247.168 ; gain = 0.000 ; free physical = 1289 ; free virtual = 29750
+## quit
+INFO: xsimkernel Simulation Memory Usage: 105960 KB (Peak: 163036 KB), Simulation CPU Usage: 50760 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 13:49:48 2026...

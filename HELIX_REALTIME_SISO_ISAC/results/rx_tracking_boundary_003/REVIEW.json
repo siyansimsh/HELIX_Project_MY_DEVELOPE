@@ -1,0 +1,198 @@
+{
+  "boundary_xsim_completed_local": "2026-12-09T14:42:34+08:00",
+  "stage": "DESIGN_EVALUATION_BOUNDARY_ONLY",
+  "selected": "A2",
+  "grade": "PASS_SLOT_IDENTITY_FOR_TESTED_FINITE_BURSTS",
+  "stop_before": "production tracking RTL",
+  "baseline_boot_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+  "baseline_routed_sha256": "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb",
+  "t0": "2026-12-09T02:18:43+08:00",
+  "intermediate_deadline": "2026-12-10T12:00:00+08:00",
+  "final_deadline": "2026-12-13T02:18:43+08:00",
+  "condition": "acquire after 32 prior high; own the same envelope through M+5 with bounded fall latency <=5, distinct finite bursts have an observable intervening low; invalidate pending on a new observed rise through inclusive PSS close; current-epoch RAM history (10397 paired writes in LOW after reset); four aligned pair advances; one issue per logical slot; K2 skips every unconfirmed slot",
+  "trials": 117,
+  "real_fifo_pops": {
+    "A1": 1035,
+    "A2": 1026
+  },
+  "claimed_stable_interval_ticks": 123776,
+  "extra_A1_on_unannounced_abort": [
+    247552
+  ],
+  "extra_A2_on_same_abort": [],
+  "A2_center_gate_uncertain_last_ticks": [
+    -3,
+    -2,
+    -1
+  ],
+  "outside_budget_example": "M=E, F=E+6 permits high at M+5; ownership no longer follows",
+  "negative_control_A2_only_check_at_center": [
+    247552
+  ],
+  "A2_strict_last_center_16_before_end": "skipped; static gate must outlast inclusive aperture",
+  "A2_selected_last_center_16_before_end": "retained; matched original frame101 raw; PSS only at M+32",
+  "A2_interburst_XPM_gap": [
+    4,
+    8,
+    48
+  ],
+  "archived_RF_idle_lower_bound": {
+    "with_first_archived_PSS_masked": {
+      "SENSE": {
+        "0": 3359,
+        "-32": 24,
+        "32": 7
+      },
+      "COMM": {
+        "0": 225
+      }
+    },
+    "n": 449,
+    "minimum": {
+      "run": "tdm3_20261208_195713",
+      "before": 33,
+      "after": 34,
+      "roles": "SENSE-COMM",
+      "lower_ticks": 115722891
+    },
+    "roles": {
+      "COMM-SENSE": 183690339,
+      "SENSE-COMM": 115722891
+    },
+    "assumes": "saved w0 at or after DAC start; finite DAC-valid of N*T ticks; pcap w0 upper; 10 extra ticks allowed"
+  },
+  "A2_tail_witness_trials": 130,
+  "A2_tail_witness_POPS": 1048,
+  "closed_loop_AGC_with_retimed_feedback": "UNTESTED",
+  "new_route": "NOT_RUN",
+  "board": "NOT_RUN",
+  "tracked_mode_300_contiguous_sense": "NOT_RUN",
+  "range_origin_across_bursts": "report-only",
+  "role_bindings": [
+    {
+      "burst": 119,
+      "n": 16,
+      "role": "SENSE",
+      "seq": [
+        1079,
+        1094
+      ],
+      "tx_sha256": "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2",
+      "index_sha256": "8e21f6fe61cbd5e395d438ec27705534118d8962ae92c8b0e11e9c1c7c9ccd79",
+      "container_sha256": "2de080f9523bd5c4327f31f0f2521b8f7bff3c0ef42eb392ed87d51e7d51c80d"
+    },
+    {
+      "burst": 120,
+      "n": 2,
+      "role": "COMM",
+      "seq": [
+        1095,
+        1096
+      ],
+      "tx_sha256": "e92ba82875a6dcfd18a4e011505a4f2dc1046e794c8412781fe853f585536ac3",
+      "index_sha256": "2737290900296ce7ecc6ec84d5be8d6f4e811704bf4add211751722afbb1638d",
+      "container_sha256": "9f1dbaf083c02697bce21357209e91918a0c7bb2efc1a5257164af9ef2952173"
+    },
+    {
+      "burst": 121,
+      "n": 16,
+      "role": "SENSE",
+      "seq": [
+        1097,
+        1112
+      ],
+      "tx_sha256": "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2",
+      "index_sha256": "7747bb1f21fb780002277ce55eb24a3a18081a86b030291a2c3447af65d6d81f",
+      "container_sha256": "414332a8b935ee8a7581aa159dca09b43436497f5d73b75c6503ccc4e148a8d1"
+    }
+  ],
+  "tail_payload": {
+    "SENSE": {
+      "tx_sha256": "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2",
+      "wire_sha256": [
+        "d7e8364f5a1a0847292709cfb2dcd88742e89724d23d482aa5f45955fb7d2ff1",
+        "decb1c6d1b9d7075f50abff8a337f7e7097d355d098b0d5a16017aa6eabc57ee"
+      ],
+      "close": 228741,
+      "right_margin": 40443,
+      "late_sync_only_mismatched_words": 30944,
+      "A2_last": {
+        "source_slot_0based": 1,
+        "fifo_tick": 228740,
+        "logical_center": 228709,
+        "fft_last_tick": 355104,
+        "fft_last_word": "ff9aff9eff14ff10",
+        "wire_bytes": 97440,
+        "wire_sha256": "decb1c6d1b9d7075f50abff8a337f7e7097d355d098b0d5a16017aa6eabc57ee",
+        "last8": "9eff9aff10ff14ff"
+      }
+    },
+    "COMM": {
+      "tx_sha256": "e92ba82875a6dcfd18a4e011505a4f2dc1046e794c8412781fe853f585536ac3",
+      "wire_sha256": [
+        "1a6ec9181807f0ad62ae1f02ee450d6dfd441b6930cf8960cc557fa5820c7a27",
+        "34b8b0166a364d13899b07020678f645bd31c745a7222426efe3d254e29558a0"
+      ],
+      "close": 228741,
+      "right_margin": 40443,
+      "late_sync_only_mismatched_words": 30943,
+      "A2_last": {
+        "source_slot_0based": 1,
+        "fifo_tick": 228740,
+        "logical_center": 228709,
+        "fft_last_tick": 355104,
+        "fft_last_word": "01090073ff90010b",
+        "wire_bytes": 97440,
+        "wire_sha256": "34b8b0166a364d13899b07020678f645bd31c745a7222426efe3d254e29558a0",
+        "last8": "720008010b0190ff"
+      }
+    }
+  },
+  "tagged_IQ_words": 2490992,
+  "archive_replay": {
+    "SENSE": {
+      "bursts": 226,
+      "stamps": 3616,
+      "missing_iq": 20,
+      "offset_counts": {
+        "0": 3568,
+        "32": 23,
+        "-32": 25
+      },
+      "minimum_right_margin_ticks": 2361,
+      "case_checks_per_method": 904
+    },
+    "COMM": {
+      "bursts": 225,
+      "stamps": 450,
+      "missing_iq": 0,
+      "offset_counts": {
+        "0": 450
+      },
+      "minimum_right_margin_ticks": 973,
+      "case_checks_per_method": 900
+    }
+  },
+  "receipts_sha256": {
+    "cdc/ATTEMPT.json": "f279c5f0aeda48ce731625c86a3d0daa26426b69c5781e78509b4a8621afc76c",
+    "role_gap/ATTEMPT.json": "3dbf528a4e26c0662980dd4f4603517c123b2e06b55f25c2508a267e740c1c72",
+    "tx_start/RECEIPT.json": "4234cacdbc6cd164a43cdafabfc85de7a28f99027159c986cdaf8b80946dd50d",
+    "cdc_002/RECEIPT.json": "fba1ab054d0d9135d2eaadb22bcc5095f1c0e306e7c6233995e9a30a0a53286c",
+    "slot_identity/RECEIPT.json": "e1236f1e03307e3b840b80fc8f840b6abb637bea8a827ce088ebc2ba52d79aab",
+    "abort/RECEIPT.json": "8489b00fd431fad88dea2f34056adc0b54f146f02e2f9556bf66bf4e724905bb",
+    "ram_edges/RECEIPT.json": "7c0c21fa88064f97c9e1fd887ec8865eab7dba706bb765c4f8cf12598f641e67",
+    "tagged_iq/RECEIPT.json": "2e6231aee1835513d55e1eab2525f83ae94cb996923ac42ab44cb4aaf388770a",
+    "archive_replay/RECEIPT.json": "9c61e2c75bf3cfe6e3eb07bf81796c8ef9c7ff9ded30c6988be3196c5e2d5fa5",
+    "reset_history/RECEIPT.json": "e61cb2a7b8c701b85ea71bd8ddc8c74b7491247724bfd3394d09219fb019e866",
+    "tail_witness/RECEIPT.json": "87fc78a66e56c98f8ae5c33a199425eadd522fe0a407060e2dca41ceade36f7c",
+    "tight_frame101/RECEIPT.json": "6c553152b2cbde092f13f1ff85738fda6b38f53cb0859f0936160f7097ccd469",
+    "role_gap_002/RECEIPT.json": "bbf034d99846ee1b9edb064ae75739d41e25911554140fe0ffd7c48b0279eba3",
+    "frame101_front/RECEIPT.json": "bd44c5dde42dbaec5a3d7bc03505a210b2a491d850d9a1753a8981bc9ce58442",
+    "frame101_payload/RECEIPT.json": "946c54899b2518cbd588319c72ab365cd02ef3381f3ad481f07963a1e7cfc857",
+    "tx_comm2/RECEIPT.json": "d68fe3af452f9f8290d4e74f9ca6fbf5807ec6c4b9f7edb20d6522f6eff182d7",
+    "comm_front/RECEIPT.json": "9f36f16f3768733c3f640ca8129604fcbcb52f546a0733660a94aae682229380",
+    "comm_payload/RECEIPT.json": "e045085c8d8616567d3f2af3080329e4089eb08920195e22da43d6acf6cc2a1f"
+  },
+  "pop_sha256": "e75d3be4d4050fae882c3bb2ac5ba66c2404bf49b28d784908ea138cdcd90e80",
+  "role_table_sha256": "0f30bf7d15df74ecbd697cf3a109268de12d8c89d16ef317fac9904622d4c812"
+}

@@ -3752,3 +3752,7 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 ### 2026-12-09　RX tracking 第一關複驗（P3PDUA 基線，離線 XSim）
 
 舊五組 admission 反例加入 32 拍資格後實讀 2、2、2、16、64 筆，全部 lost=0。展寬一拍且第一槽只有首拍候選時，N=16／64 的最後一筆落入靜默槽，第一關未通過。另有 frame101 雙框尾端逐字比對、漏首 PSS、SENSE↔COMM 與 RX reset 收據。[報告](../results/rx_tracking_boundary_002/REPORT.md) · [機器判定](../results/rx_tracking_boundary_002/REVIEW.json)
+
+### 2026-12-09　RX tracking A1／A2 邊界對照（P3PDUA，離線 XSim）
+
+P3PDUA BOOT `af817d3b…`。共同試驗 117 組，A1／保守 A2 在完整有限 burst 各讀 1,035／1,026 筆。A1 遇未通知的 TX 提前中止時有靜默 POP。A2 尾端細化後 130 組、1,048 筆皆對上真槽，另核對 N=64 的逐字槽身分、reset、角色切換和 PSS 確認區間右端的真正尾窗。結論為邊界測台選 A2。原 43d812709 的 FAIL 保留。[報告](../results/rx_tracking_boundary_003/REPORT.md) · [收據](../results/rx_tracking_boundary_003/REVIEW.json)

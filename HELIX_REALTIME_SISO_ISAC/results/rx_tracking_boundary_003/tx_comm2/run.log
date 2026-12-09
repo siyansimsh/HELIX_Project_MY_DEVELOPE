@@ -1,0 +1,24 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/p3p_replay/xsim_script.tcl
+# xsim {p3p_replay} -testplusarg QUALIFY=2 -testplusarg CAPTURE_IDLE=247552 -autoloadwcfg -tclbatch {/tmp/claude-p3p-xsim-5bio6t9s/run.tcl}
+Time resolution is 1 ps
+source /tmp/claude-p3p-xsim-5bio6t9s/run.tcl
+## run all
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. replay_tb.buffer_dut.uut.inst.\gen_fifo.xpm_fifo_axis_inst .xpm_fifo_base_inst.\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /replay_tb/buffer_dut/uut/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_18  Scope: replay_tb.buffer_dut.uut.inst.\gen_fifo.xpm_fifo_axis_inst .xpm_fifo_base_inst.\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. replay_tb.ofdm_dut.OutFIFO.inst.\gen_fifo.xpm_fifo_axis_inst .xpm_fifo_base_inst.\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /replay_tb/ofdm_dut/OutFIFO/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_347  Scope: replay_tb.ofdm_dut.OutFIFO.inst.\gen_fifo.xpm_fifo_axis_inst .xpm_fifo_base_inst.\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+DAC_END frame=1 cycle=145504 cp=23668 valid=1 ready=1
+DAC_END frame=2 cycle=269280 cp=30944 valid=1 ready=1
+P1_TX copies=2 commit=1 releases=2 grid=24360 cp=30944 dac=247552 first=21729 last=269280 holes=0 nonzero=247550 steady_iq=0 status=d3011222 done32=2
+P1_TX_PASS
+$finish called at time : 2103045 ns : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/p3plus/replay_tb.sv" Line 177
+run: Time (s): cpu = 00:00:00.12 ; elapsed = 00:21:02 . Memory (MB): peak = 1247.172 ; gain = 0.000 ; free physical = 1023 ; free virtual = 29505
+## quit
+INFO: xsimkernel Simulation Memory Usage: 163856 KB (Peak: 197636 KB), Simulation CPU Usage: 1261440 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 14:04:37 2026...
