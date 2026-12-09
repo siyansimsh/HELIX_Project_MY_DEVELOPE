@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "analyzer": "helix_host_backend",
+  "configuration": {
+    "active_subcarriers": 1740,
+    "bandwidth_mode": "BW_MODE_LOW",
+    "canonical_generation_gate": "PASS",
+    "code_blocks": 3,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "derivation": "MATLAB nrTBS/nrDLSCHInfo from public simParameters; exact golden coded bits/grid/packing",
+    "dmrs_re_count": 580,
+    "expected_rx_bytes": 97440,
+    "grid_bytes": 97440,
+    "grid_dimensions": [
+      1740,
+      14
+    ],
+    "grid_format": "LE_int16_I0_I1_Q0_Q1",
+    "layers": 1,
+    "ldpc_K": 7744,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "ncellid": 225,
+    "pdsch_symbol_allocation": [
+      0,
+      14
+    ],
+    "ptrs_re_count": 905,
+    "rnti": 1,
+    "rx_format": "LE_int16_I0_I1_Q0_Q1",
+    "rx_scale": 1024,
+    "rx_split": "SPLIT7_2x",
+    "subcarrier_spacing_khz": 30,
+    "symbols_per_slot": 14,
+    "tbs_bits": 21504,
+    "tbs_bytes": 2688,
+    "tx_scale": 16384,
+    "tx_split": "SPLIT7_2x",
+    "expected_grid_bytes": 97440,
+    "grid_scaling": 1024
+  },
+  "packets": [
+    {
+      "packet_index": 0,
+      "attempt_id": "XSIM_0",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "1eed78c80dd13b529c9b957a11d2aac1c8d4475d1d51087c88556bceca9522f5",
+      "crc_pass": true,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        0,
+        0,
+        0
+      ],
+      "nr_tb_crc_remainder": 0,
+      "nr_tb_crc_pass": true,
+      "decoder_crc_error": false,
+      "ldpc_iterations": [
+        1,
+        1,
+        1
+      ],
+      "final_parity_check_errors": 0,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 32.647849728301516,
+      "dmrs_correlation": 0.02068152580478113,
+      "evm_rms_percent": 18.688656325156671,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "decoded_tb": {
+        "path": "decoded_tbs/Attempt_0.tb",
+        "sha256": "f1ce9f6271887e93f0b4c29cb5c9ed0217fff9ccfc8460ec92ee55c1c0291415",
+        "size_bytes": 2688
+      },
+      "channel_product": "channel/Packet_0_channel.mat"
+    },
+    {
+      "packet_index": 1,
+      "attempt_id": "XSIM_1",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "7bcf7824ca8a15683f2ca87abda89db4bec912ebec7f4b52a6ebb6e44d1b53dd",
+      "crc_pass": true,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        0,
+        0,
+        0
+      ],
+      "nr_tb_crc_remainder": 0,
+      "nr_tb_crc_pass": true,
+      "decoder_crc_error": false,
+      "ldpc_iterations": [
+        1,
+        1,
+        1
+      ],
+      "final_parity_check_errors": 0,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 38.744289539847962,
+      "dmrs_correlation": 0.021773760153204817,
+      "evm_rms_percent": 2.7960854867746763,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "decoded_tb": {
+        "path": "decoded_tbs/Attempt_1.tb",
+        "sha256": "f1ce9f6271887e93f0b4c29cb5c9ed0217fff9ccfc8460ec92ee55c1c0291415",
+        "size_bytes": 2688
+      },
+      "channel_product": "channel/Packet_1_channel.mat"
+    },
+    {
+      "packet_index": 2,
+      "attempt_id": "XSIM_2",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "1eed78c80dd13b529c9b957a11d2aac1c8d4475d1d51087c88556bceca9522f5",
+      "crc_pass": true,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        0,
+        0,
+        0
+      ],
+      "nr_tb_crc_remainder": 0,
+      "nr_tb_crc_pass": true,
+      "decoder_crc_error": false,
+      "ldpc_iterations": [
+        1,
+        1,
+        1
+      ],
+      "final_parity_check_errors": 0,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 32.647849728301516,
+      "dmrs_correlation": 0.02068152580478113,
+      "evm_rms_percent": 18.688656325156671,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "decoded_tb": {
+        "path": "decoded_tbs/Attempt_2.tb",
+        "sha256": "f1ce9f6271887e93f0b4c29cb5c9ed0217fff9ccfc8460ec92ee55c1c0291415",
+        "size_bytes": 2688
+      },
+      "channel_product": "channel/Packet_2_channel.mat"
+    },
+    {
+      "packet_index": 3,
+      "attempt_id": "XSIM_3",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "7bcf7824ca8a15683f2ca87abda89db4bec912ebec7f4b52a6ebb6e44d1b53dd",
+      "crc_pass": true,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        0,
+        0,
+        0
+      ],
+      "nr_tb_crc_remainder": 0,
+      "nr_tb_crc_pass": true,
+      "decoder_crc_error": false,
+      "ldpc_iterations": [
+        1,
+        1,
+        1
+      ],
+      "final_parity_check_errors": 0,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 38.744289539847962,
+      "dmrs_correlation": 0.021773760153204817,
+      "evm_rms_percent": 2.7960854867746763,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "decoded_tb": {
+        "path": "decoded_tbs/Attempt_3.tb",
+        "sha256": "f1ce9f6271887e93f0b4c29cb5c9ed0217fff9ccfc8460ec92ee55c1c0291415",
+        "size_bytes": 2688
+      },
+      "channel_product": "channel/Packet_3_channel.mat"
+    },
+    {
+      "packet_index": 4,
+      "attempt_id": "XSIM_4",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "1eed78c80dd13b529c9b957a11d2aac1c8d4475d1d51087c88556bceca9522f5",
+      "crc_pass": true,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        0,
+        0,
+        0
+      ],
+      "nr_tb_crc_remainder": 0,
+      "nr_tb_crc_pass": true,
+      "decoder_crc_error": false,
+      "ldpc_iterations": [
+        1,
+        1,
+        1
+      ],
+      "final_parity_check_errors": 0,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 32.647849728301516,
+      "dmrs_correlation": 0.02068152580478113,
+      "evm_rms_percent": 18.688656325156671,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "decoded_tb": {
+        "path": "decoded_tbs/Attempt_4.tb",
+        "sha256": "f1ce9f6271887e93f0b4c29cb5c9ed0217fff9ccfc8460ec92ee55c1c0291415",
+        "size_bytes": 2688
+      },
+      "channel_product": "channel/Packet_4_channel.mat"
+    },
+    {
+      "packet_index": 5,
+      "attempt_id": "XSIM_5",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "7bcf7824ca8a15683f2ca87abda89db4bec912ebec7f4b52a6ebb6e44d1b53dd",
+      "crc_pass": true,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        0,
+        0,
+        0
+      ],
+      "nr_tb_crc_remainder": 0,
+      "nr_tb_crc_pass": true,
+      "decoder_crc_error": false,
+      "ldpc_iterations": [
+        1,
+        1,
+        1
+      ],
+      "final_parity_check_errors": 0,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 38.744289539847962,
+      "dmrs_correlation": 0.021773760153204817,
+      "evm_rms_percent": 2.7960854867746763,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "decoded_tb": {
+        "path": "decoded_tbs/Attempt_5.tb",
+        "sha256": "f1ce9f6271887e93f0b4c29cb5c9ed0217fff9ccfc8460ec92ee55c1c0291415",
+        "size_bytes": 2688
+      },
+      "channel_product": "channel/Packet_5_channel.mat"
+    }
+  ],
+  "reference_payload_used_for_decoding": false
+}

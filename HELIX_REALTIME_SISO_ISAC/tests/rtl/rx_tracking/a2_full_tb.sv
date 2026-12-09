@@ -8,7 +8,9 @@ module a2_full_tb;
   reg [31:0] cfo_i=0,cfo_q=0;
   wire [15:0] fi,fq;
   wire fv,pair,natural_pss,marker,valid,last,gv,gl,idle;
-  integer cycle,cycles,rise,fall,mode,shift,perturb,first_pss=-1;
+  integer cycle,cycles,rise,fall,mode,shift,perturb,first_pss=-1,fixed_gain;
+  integer gain_file,previous_gain=256;
+  reg [11:0] effective_gain;
   wire tx_valid=cycle>=rise && cycle<fall;
   wire c = !perturb || first_pss<0 ? natural_pss : (cycle==first_pss+123776+shift);
   automatic_gain_control_v1_0 agc(.aclk(rf),.aresetn(rst),.axi_resetn(rst),
@@ -40,8 +42,15 @@ module a2_full_tb;
        !$value$plusargs("FALL=%d",fall) || !$value$plusargs("MODE=%d",mode) ||
        !$value$plusargs("PERTURB=%d",perturb) || !$value$plusargs("SHIFT=%d",shift)) $fatal(1,"inputs");
     input_fd=$fopen("adc.bin","rb"); output_fd=$fopen("fft.hex","w"); trace=$fopen("events.tsv","w");
-    if(!input_fd || !output_fd || !trace) $fatal(1,"file open");
+    gain_file=$fopen("effective_gain.tsv","w");
+    if(!input_fd || !output_fd || !trace || !gain_file) $fatal(1,"file open");
+    $fdisplay(gain_file,"first_used_tick\told_q8\tnew_q8");
     force agc.control=control;
+    if($value$plusargs("FIXED_GAIN=%d",fixed_gain)) begin
+      if(fixed_gain<1 || fixed_gain>2047) $fatal(1,"fixed test multiplier gain out of range");
+      force agc.gain_b1=fixed_gain[11:0];
+      $display("A2_FIXED_GAIN q8=%0d",fixed_gain);
+    end
     repeat(32) @(negedge rf);
     rst=1;
     for(cycle=0;cycle<cycles;cycle=cycle+1) begin
@@ -49,6 +58,12 @@ module a2_full_tb;
       {adc_i,adc_q}=sample;
       if(cycle==256) control=32'h80000320;
       @(posedge rf);
+      effective_gain=control[31] ? agc.gain_b1 : 12'd256;
+      if((^effective_gain)===1'bx) $fatal(1,"unknown effective gain");
+      if(effective_gain!=previous_gain) begin
+        $fdisplay(gain_file,"%0d\t%0d\t%0d",cycle,previous_gain,effective_gain);
+        previous_gain=effective_gain;
+      end
       if(c) $fdisplay(trace,"C_IN %0d",cycle);
       if(natural_pss) begin
         $fdisplay(trace,"DETECTOR %0d",cycle);
@@ -79,7 +94,7 @@ module a2_full_tb;
       $fdisplay(trace,"FIFO %0d %0d",seq,{hi,lo});
       pop=1; @(negedge axi); pop=0; @(negedge axi);
     end
-    $fclose(trace); $fclose(output_fd); $fclose(input_fd);
+    $fclose(trace); $fclose(output_fd); $fclose(input_fd); $fclose(gain_file);
     if(lost!==0 || words || count || slots!=2 || finished!=slots || grids!=slots || reads!=slots)
       $fatal(1,"events opens=%0d finish=%0d grids=%0d pop=%0d",slots,finished,grids,reads);
     $display("A2_FULL_END opens=%0d finish=%0d grids=%0d pops=%0d",slots,finished,grids,reads);

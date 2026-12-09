@@ -1,0 +1,91 @@
+{
+  "status": "FAIL_CROSS_HARNESS_RAW_COMPARISON",
+  "role": "COMM",
+  "mode": "OFF",
+  "scope": "A2 full SSB AXI wrapper vs direct-component P3PDUA archive; different RF reset preamble and module boundary",
+  "actual_rtl_terminal": "A2_WRAPPER_END N=2 opens=2 finished=2 grids=2 pops=2",
+  "bytes_per_grid": 97440,
+  "different_bytes": [
+    0,
+    113
+  ],
+  "by_ofdm_symbol": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      113,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "candidate_raw_sha256": [
+    "1a6ec9181807f0ad62ae1f02ee450d6dfd441b6930cf8960cc557fa5820c7a27",
+    "3475e5caa292920925dbed65245eacd041408ebe7d6d45ad2e84f90bbf57ba4a"
+  ],
+  "reference_raw_sha256": [
+    "1a6ec9181807f0ad62ae1f02ee450d6dfd441b6930cf8960cc557fa5820c7a27",
+    "34b8b0166a364d13899b07020678f645bd31c745a7222426efe3d254e29558a0"
+  ],
+  "candidate_events": [
+    "DETECTOR 104929",
+    "AGC_START 104932 1",
+    "AGC_FINISH 228700 1",
+    "DETECTOR 228705",
+    "AGC_START 228708 2",
+    "GRID 231295 1",
+    "AGC_FINISH 352476 2",
+    "GRID 355071 2",
+    "FIFO 1 104931",
+    "FIFO 2 228707",
+    "COUNT 0",
+    "OFFSET 0"
+  ],
+  "component_events": [
+    "C_IN 104929",
+    "DETECTOR 104929",
+    "AGC_START 104933 1",
+    "AGC_FINISH 228701 1",
+    "C_IN 228705",
+    "DETECTOR 228705",
+    "AGC_START 228709 2",
+    "GRID 231296 1",
+    "AGC_FINISH 352477 2",
+    "GRID 355072 2",
+    "FIFO 1 104932",
+    "FIFO 2 228708"
+  ],
+  "originals_compared_with_matched_axi_reset_in": "wrapper_comm_parent",
+  "evidence": {
+    "INPUTS.json": "71c6b4e135529acc8bb9171c6a9ca096478610133af1c96ef844034097a20f9e",
+    "events.tsv": "c41e82966f3fe04d81cd1b7017bd63e49be20efeb59ea200d2c27646ecc9068c",
+    "xvhdl.stdout": "d9a2b6e55e0dc62936f5e976af4b1bee637a531b092a63fc0720ee6fcbc23479",
+    "xvlog.stdout": "4d9353c69a40fbb0bfbdd884f97c90032ceca644bb349368d7f67a4820ddb156",
+    "xelab.stdout": "07aad84ea989d37b5c2a390c1441ea06e6f7381296065f8c403df69e2e625b67",
+    "xsim.stdout": "6c901da04f86a706e0c1898e4f5e999f33b216cd970d95b20684bee2eb755dc1"
+  }
+}

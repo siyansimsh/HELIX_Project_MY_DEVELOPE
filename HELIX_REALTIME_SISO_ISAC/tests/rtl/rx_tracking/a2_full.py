@@ -1,5 +1,6 @@
 """Run a matched ADC vector through the actual closed-loop RX components."""
 import argparse
+import gzip
 import hashlib
 import json
 import shutil
@@ -16,8 +17,11 @@ def main():
     parser.add_argument("mode", choices=["OFF", "ON"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--shift", type=int, choices=[-32, 0, 32])
+    parser.add_argument("--fixed-gain", type=int, help="freeze the actual multiplier gain_b1 in this XSim only (positive Q8)")
     parser.add_argument("--adc", type=Path, required=True)
     a = parser.parse_args()
+    if a.fixed_gain is not None and not 1 <= a.fixed_gain <= 2047:
+        parser.error("fixed Q8 must be in 1..2047")
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     wrk = Path(tempfile.mkdtemp(prefix="claude-rxtrack-a2-full-"))
@@ -33,9 +37,14 @@ def main():
     (wrk / "run.tcl").write_text("run all\nquit\n")
     args = [f"CYCLES={rec['ticks']}", f"RISE={rec['tx_source_rise']+3}", f"FALL={rec['tx_source_fall']+3}",
             f"MODE={int(a.mode=='ON')}", f"PERTURB={int(a.shift is not None)}", f"SHIFT={a.shift or 0}"]
+    if a.fixed_gain is not None:
+        args.append(f"FIXED_GAIN={a.fixed_gain}")
     rx.sim(wrk, "xsim", "rx", "-tclbatch", "run.tcl", *[x for arg in args for x in ("-testplusarg", arg)])
     for name in ["xvhdl.stdout", "xvlog.stdout", "xelab.stdout", "xsim.stdout", "events.tsv"]:
         shutil.copyfile(wrk / name, out / name)
+    with (wrk / "effective_gain.tsv").open("rb") as source, (out / "effective_gain.tsv.gz").open("xb") as packed:
+        with gzip.GzipFile(fileobj=packed, mode="wb", mtime=0) as compressed:
+            shutil.copyfileobj(source, compressed)
     if "A2_FULL_END " not in (out / "xsim.stdout").read_text():
         raise ValueError(f"simulation did not reach clean terminal: {out}")
     raw = []
@@ -57,13 +66,21 @@ def main():
         assert inputs[1]-inputs[0] == 123776+a.shift
     if a.mode == "ON":
         assert opens[1]-opens[0] == 123776
-    if a.mode == "OFF":
+    if a.mode == "OFF" and a.fixed_gain is None:
         assert all(x["baseline_equal"] for x in raw)
+    if a.fixed_gain is not None:
+        if f"A2_FIXED_GAIN q8={a.fixed_gain}" not in (out / "xsim.stdout").read_text():
+            raise ValueError("Fixed gain was not enabled")
+        changes=(wrk/"effective_gain.tsv").read_text().splitlines()[1:]
+        expected=[] if a.fixed_gain==256 else [f"256\t256\t{a.fixed_gain}"]
+        if changes != expected:
+            raise ValueError(f"Actual multiplier did not retain the fixed gain: {changes[:5]}")
     fifo = [int(row[2]) for row in events if row[0] == "FIFO"]
     assert len(fifo)==len(opens) and fifo[1]-fifo[0] == opens[1]-opens[0]
     dump(out/"RECEIPT.json", dict(status="PASS", role=a.role, mode=a.mode, injected_second_C_offset=a.shift,
         tx_sha256=rec["waveform_sha256"], adc_sha256=rec["adc_sha256"], baseline_receipt_sha256=sha(old/"RECEIPT.json"),
-        source_hashes=sources, inputs=inputs, agc_starts=opens, agc_finishes=ticks("AGC_FINISH"), stamps=fifo, raw=raw,
+        source_hashes=sources, fixed_gain_q8=a.fixed_gain, frozen_effective_gain=a.fixed_gain is not None,
+        effective_trace_sha256=sha(out/"effective_gain.tsv.gz"), inputs=inputs, agc_starts=opens, agc_finishes=ticks("AGC_FINISH"), stamps=fifo, raw=raw,
         observed_open=2, missing_window=0, missing_iq=0, degraded_bursts=0, xsim_stdout_sha256=sha(out/"xsim.stdout")))
     print(a.role, a.mode, raw, flush=True)
 
