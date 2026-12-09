@@ -1,0 +1,120 @@
+{
+  "status": "CDC_NOT_PROVEN_STOP",
+  "conclusion": "Route closes. CDC classification unchanged from P3PDUA (only TX-valid added, CDC-3 Info, no new Critical, no severity increase). But the max-delay bounds a2_route.tcl added for the 20 command lanes (stage0 input, stage1->2, stage2->RF consumers) and for the TX-valid first stage are all overridden by pre-existing false paths, so these paths are untimed; checkpoint-2 CDC timing gates cannot be proven. Stopped without RTL, constraint or waiver changes.",
+  "cdc_review_status": "REVIEW_REQUIRED",
+  "cdc_review_gates": {
+    "only_added_endpoint_is_envelope": true,
+    "one_info_single_bit": true,
+    "three_async_reg_stages": false,
+    "rf_stages_setup_and_hold": true,
+    "same_envelope_endpoint": true,
+    "no_new_critical": true,
+    "no_increased_severity_on_existing_endpoints": true,
+    "first_stages_covered": false,
+    "rf_consumers_normally_timed": false
+  },
+  "a2_route_constraints_overridden": {
+    "743": "path by FP 67",
+    "745": "path by FP 68",
+    "746": "path by FP 68",
+    "747": "path by FP 68",
+    "748": "path by FP 68",
+    "749": "path by FP 68",
+    "750": "path by FP 68",
+    "751": "path by FP 68",
+    "752": "path by FP 68",
+    "753": "path by FP 68",
+    "754": "path by FP 68",
+    "755": "path by FP 68",
+    "756": "path by FP 68",
+    "757": "path by FP 68",
+    "758": "path by FP 68",
+    "759": "path by FP 68",
+    "760": "path by FP 68",
+    "761": "path by FP 68",
+    "762": "path by FP 68",
+    "763": "path by FP 68",
+    "764": "path by FP 68",
+    "765": "path by FP 68",
+    "766": "path by FP 594"
+  },
+  "overriding_false_paths": {
+    "67": "set_false_path -to [get_cells -hierarchical -filter {NAME =~ *vt_single_sync*/dff* && IS_SEQUENTIAL}] (parent design constraint; also present in P3PDUA)",
+    "68": "set_false_path -from [get_cells -hierarchical -filter {NAME =~ *vt_single_sync*/dff* && IS_SEQUENTIAL}] (parent design constraint; also present in P3PDUA)",
+    "594": "xpm_cdc_single scoped constraint set_false_path -to [get_cells syncstages_ff_reg[0]] (Vivado data/ip/xpm/xpm_cdc/tcl/xpm_cdc_single.tcl)"
+  },
+  "candidate_lane_paths": {
+    "first into max: False Path slack=none": 20,
+    "first into min: False Path slack=none": 20,
+    "first out max: False Path slack=none": 20,
+    "first out min: False Path slack=none": 20,
+    "second into max: False Path slack=none": 20,
+    "second into min: False Path slack=none": 20,
+    "second out max: False Path slack=none": 20,
+    "second out min: False Path slack=none": 20,
+    "envelope_first into max: False Path slack=none": 1,
+    "envelope_first into min: False Path slack=none": 1,
+    "envelope_first out max: NONE slack=3.728": 1,
+    "envelope_first out min: NONE slack=0.071": 1
+  },
+  "command_bundle_bus_skew": {
+    "id": 68,
+    "position": 744,
+    "corner": "Slow",
+    "requirement_ns": 3.869,
+    "actual_ns": 0.783,
+    "slack_ns": 3.086
+  },
+  "envelope_chain": [
+    {
+      "stage": "0",
+      "async_reg": "1",
+      "source_clock": "clk_out1_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "setup_slack_ns": "",
+      "hold_slack_ns": "ASYNC_FIRST_STAGE"
+    },
+    {
+      "stage": "1",
+      "async_reg": "1",
+      "source_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "setup_slack_ns": "3.728",
+      "hold_slack_ns": "0.071"
+    },
+    {
+      "stage": "2",
+      "async_reg": "1",
+      "source_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "setup_slack_ns": "3.652",
+      "hold_slack_ns": "0.109"
+    }
+  ],
+  "ssb_cdc_rows": {
+    "parent": {
+      "CDC-3 / Info / False Path": 31
+    },
+    "candidate": {
+      "CDC-3 / Info / False Path": 21
+    }
+  },
+  "removed_parent_endpoints": 11,
+  "probe_note": "a2_exception_probe.tcl run 2026-12-10 00:12 completed the candidate; for the parent it wrote parent_ignored.rpt then stopped (no TX-valid cell -> get_property on empty set). Script guarded afterwards; not re-run.",
+  "files": {
+    "route_001/post_001/CDC_REVIEW.json": "59fa90d0965a619c7abb6f1e2b1f2682b1d589a2139eb1baa0daa14adb3270ba",
+    "route_001/post_001/CDC_PATHS.tsv": "e5d8a0af3c61a66d3d9946595a1e8bfd7cbf9e2f55bf98804fb9b0b1172a8c74",
+    "route_001/post_001/COMMAND_RF_PATHS.tsv": "346109b39d2f012e875f6c2be55cf05127a60dc9d207e304ec5c3555765a9d25",
+    "route_001/post_001/ENVELOPE_CHAIN.tsv": "17bea0130a55844dce65dfa835626a8c3eb0b8f740f64fe4f50cd6ce777d503c",
+    "route_001/post_001/cdc_compare.rpt": "ddd5ed2fc9249352b62f204f7940205e5b067ca78dbaff7a420513935df4b8ed",
+    "parent_cdc/cdc_compare.rpt": "9a621778eb47e6bc5a46d9e585be8755f1d492469fa6a04350cc015755e6406a",
+    "route_001/post_001/exception_probe/candidate_ignored.rpt": "631ed3f3fc664d2458824fa06453e8211f39fd919b6d00a42850fd48afe7ef3b",
+    "route_001/post_001/exception_probe/candidate_LANES.tsv": "4bf926bb44d30b3939768e11e5ea3d8bed0b4f6c8cb0b145ecbe3ae01e9f4d7b",
+    "route_001/post_001/exception_probe/candidate_lanes.rpt": "88f8cd03b84c9915b0ad7bfc630b7729f386c8c952ff84b7f5351706275ee91c",
+    "route_001/post_001/exception_probe/parent_ignored.rpt": "7faee7d689740d89af720986ab61675afbce1bccfa95d56992b56cb4bd286d1b",
+    "route_001/bus_skew.rpt": "4fdeaead89683172b308c9665149782fbe4aef77719dc173a43be259fda619a8",
+    "route_001/exceptions.rpt": "6590aac203cabf766e82f17243715439b9248079349a7e68473895d47c373f8b"
+  },
+  "routed_dcp_sha256": "042bd937b4a8827c840ef09e350263105d4151bb63af60515d95244a9343cbad",
+  "parent_routed_sha256": "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb"
+}

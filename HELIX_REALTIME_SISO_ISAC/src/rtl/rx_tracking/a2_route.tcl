@@ -100,9 +100,12 @@ foreach {delay name} {max worst_setup min worst_hold} {
 }
 # Record both intra-domain stages, as well as the max delay into each first stage.
 # A pre-existing broad exception must not silently mask the collection.
+# regexp in first_stages and in the stage-2 check turns Vivado objects into
+# plain names; get_property needs a cell object, so resolve each name again.
 set f [open $out/CDC_PATHS.tsv {WRONLY CREAT EXCL}]
 puts $f "first_stage\tasync_reg\tfirst_slack\tdestination_slack"
-foreach ff [concat $vt_first $tx_first] {
+foreach name [concat $vt_first $tx_first] {
+    set ff [one [get_cells $name] first_stage_cell]
     set d [get_pins $ff/D]
     set from [get_cells -of_objects [all_fanin -flat -startpoints_only -to $d]]
     set first_path [get_timing_paths -quiet -from $from -to $d -delay_type max -max_paths 1]
@@ -114,7 +117,8 @@ foreach ff [concat $vt_first $tx_first] {
 close $f
 set f [open $out/COMMAND_RF_PATHS.tsv {WRONLY CREAT EXCL}]
 puts $f "second_stage\tsetup_slack_ns\thold_slack_ns"
-foreach ff $seconds {
+foreach name $seconds {
+    set ff [one [get_cells $name] second_stage_cell]
     set setup [get_timing_paths -quiet -from $ff -to $rfclk -delay_type max -max_paths 1]
     set hold [get_timing_paths -quiet -from $ff -to $rfclk -delay_type min -max_paths 1]
     set sm [expr {[llength $setup] ? [get_property SLACK $setup] : "UNCOVERED"}]

@@ -86,14 +86,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parent", type=Path, help="comparison report directory for the frozen DCP")
     parser.add_argument("implementation", type=Path)
+    parser.add_argument("--routed-dcp", type=Path,
+                        help="routed candidate checkpoint, if not <implementation>/a2_routed.dcp")
     args = parser.parse_args()
     base = Path(__file__).resolve().parents[3] / "results/p3pduA_agc_fix_001/p3pdua_routed.dcp"
     out = args.implementation.resolve()
     if sha(base) != ROUTED_P3PDUA:
         raise ValueError("Wrong parent routed checkpoint")
-    routed_sha = sha(out/"a2_routed.dcp")
+    routed = args.routed_dcp.resolve() if args.routed_dcp else out/"a2_routed.dcp"
+    routed_sha = sha(routed)
     for role, folder, dcp, pin in (("parent",args.parent,base,ROUTED_P3PDUA),
-                                   ("candidate",out,out/"a2_routed.dcp",routed_sha)):
+                                   ("candidate",out,routed,routed_sha)):
         if table(folder/"CDC_SOURCE.tsv") != [dict(role=role,dcp=str(dcp.resolve()),sha256=pin)]:
             raise ValueError(f"{role} report did not open the expected checkpoint")
     before, unexpected = read_cdc(args.parent / "cdc_compare.rpt")
@@ -132,7 +135,7 @@ def main():
               args.parent/"CDC_SOURCE.tsv", out/"CDC_SOURCE.tsv"]
     receipt = dict(status="PASS" if all(gates.values()) else "REVIEW_REQUIRED", gates=gates,
                    scope="routed clock pair and capture endpoint comparison without waivers",
-                   parent_routed_sha256=ROUTED_P3PDUA, routed_dcp_sha256=routed_sha,
+                   parent_routed_sha256=ROUTED_P3PDUA, routed_dcp=str(routed), routed_dcp_sha256=routed_sha,
                    parent_endpoints=len(before), candidate_endpoints=len(after),
                    added=added, removed=removed, reclassified=changed, new_critical=new_critical,
                    increased_severity=worsened,

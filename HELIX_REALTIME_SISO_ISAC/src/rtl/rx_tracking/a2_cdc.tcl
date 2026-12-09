@@ -31,12 +31,16 @@ if {$role eq "candidate"} {
     if {[llength $cells] != 3 || $tx eq $rf} {error "Unexpected TX-valid clock or synchronizer length"}
     set prev ""
     set i 0
-    foreach c $cells {
+    # stages runs regexp on each cell, which leaves plain names; resolve each to
+    # a cell object before get_property, and compare cells by their NAME property.
+    foreach name $cells {
+        set c [one [get_cells $name] stage_cell]
         set d [one [get_pins $c/D] stage_data]
         set launch [one [all_fanin -flat -startpoints_only -to $d] stage_source]
         set upstream [one [get_cells -of_objects $launch] source_ff]
-        if {$prev ne "" && $upstream ne $prev} {error "Broken TX-valid synchronizer at $c"}
-        if {$i == 0 && (![string match "$ssb/*tx_observer/*" $upstream] || ![get_property IS_SEQUENTIAL $upstream])} {
+        set upstream_name [get_property NAME $upstream]
+        if {$prev ne "" && $upstream_name ne $prev} {error "Broken TX-valid synchronizer at $c"}
+        if {$i == 0 && (![string match "$ssb/*tx_observer/*" $upstream_name] || ![get_property IS_SEQUENTIAL $upstream])} {
             error "TX-valid must launch from its source-domain register"
         }
         set source_clock [one [get_clocks -of_objects [get_pins $upstream/C]] launch_clock]
@@ -49,14 +53,15 @@ if {$role eq "candidate"} {
             set path [get_timing_paths -quiet -from $upstream -to $d -delay_type min -max_paths 1]
             set hold [expr {[llength $path] ? [get_property SLACK $path] : "UNCOVERED"}]
         }
-        puts $f "$i\t$c\t[get_property ASYNC_REG $c]\t$upstream\t$source_clock\t$dest_clock\t$slack\t$hold"
+        puts $f "$i\t[get_property NAME $c]\t[get_property ASYNC_REG $c]\t$upstream_name\t$source_clock\t$dest_clock\t$slack\t$hold"
         if {$i < 2} {
             set loads [all_fanout -flat -endpoints_only -from [get_pins $c/Q]]
-            if {[llength $loads]!=1 || [get_cells -of_objects $loads] ne [lindex $cells [expr {$i+1}]]} {
+            if {[llength $loads]!=1 || [get_property NAME [one [get_cells -of_objects $loads] stage_load]]
+                    ne [get_property NAME [one [get_cells [lindex $cells [expr {$i+1}]]] next_stage]]} {
                 error "Intermediate synchronizer stage drives another endpoint: $c"
             }
         }
-        set prev $c
+        set prev [get_property NAME $c]
         incr i
     }
 } elseif {[llength $cells]} {error "Frozen parent already contains candidate TX-valid observer"}

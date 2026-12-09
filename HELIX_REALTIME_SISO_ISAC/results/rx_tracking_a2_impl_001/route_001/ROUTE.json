@@ -1,0 +1,55 @@
+{
+  "timing_ns": {
+    "wns": 0.045,
+    "tns": 0.0,
+    "setup_failing": 0.0,
+    "setup_total": 491908.0,
+    "whs": 0.008,
+    "ths": 0.0,
+    "hold_failing": 0.0,
+    "hold_total": 490679.0,
+    "wpws": 0.129,
+    "tpws": 0.0,
+    "pw_failing": 0.0,
+    "pw_total": 140467.0
+  },
+  "route": {
+    "routable nets": 214686,
+    "fully routed nets": 214686,
+    "nets with routing errors": 0
+  },
+  "paths": {
+    "worst_setup": [
+      "ENDPOINT_PIN                 pin     true       design_1_i/rx_controlled_buffer_0/inst/fifo_0/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_bram_48/ENARDEN",
+      "SLACK                        double  true       0.045",
+      "STARTPOINT_PIN               pin     true       design_1_i/rx_blocks/axis_interconnect_0/xbar/inst/gen_decoder[3].axisc_decoder_0/gen_static_routing.inst_decoder_pipeline/gen_AB_reg_slice.state_reg[0]/C"
+    ],
+    "worst_hold": [
+      "ENDPOINT_PIN                 pin     true       design_1_i/rx_blocks/SSB_TOP_v3_0/U0/records/losses/hold_reg[10]/D",
+      "SLACK                        double  true       0.008",
+      "STARTPOINT_PIN               pin     true       design_1_i/rx_blocks/SSB_TOP_v3_0/U0/records/losses/word_id_reg[0]/C"
+    ]
+  },
+  "reuse": [
+    "| Cells |                        99.55 |                              99.52 |                      99.50 |               0.01 | 230914 |",
+    "| Nets  |                        99.88 |                              99.40 |                      99.23 |               0.00 | 206648 |"
+  ],
+  "resources": {
+    "CLB LUTs": 77604.0,
+    "CLB Registers": 116989.0,
+    "Block RAM Tile": 859.0,
+    "URAM": 2.0,
+    "DSPs": 947.0
+  },
+  "resources_delta": {
+    "CLB LUTs": 367.0,
+    "CLB Registers": 427.0,
+    "Block RAM Tile": 0.0,
+    "URAM": 0.0,
+    "DSPs": 0.0
+  },
+  "closed": true,
+  "attempt": 1,
+  "parent_sha256": "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb",
+  "candidate_sha256": "042bd937b4a8827c840ef09e350263105d4151bb63af60515d95244a9343cbad"
+}

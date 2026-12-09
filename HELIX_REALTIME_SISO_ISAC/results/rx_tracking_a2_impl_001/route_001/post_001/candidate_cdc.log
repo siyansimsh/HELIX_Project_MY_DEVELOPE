@@ -1,0 +1,144 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Thu Dec 10 00:07:56 2026
+# Process ID: 1072467
+# Current directory: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001
+# Command line: vivado -mode batch -log candidate_cdc.log -journal candidate_cdc.jou -source /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_cdc.tcl -tclargs /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/a2_routed.dcp /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001 candidate
+# Log file: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001/candidate_cdc.log
+# Journal file: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001/candidate_cdc.jou
+# Running On: EECSlab609, OS: Linux, CPU Frequency: 753.403 MHz, CPU Physical cores: 4, Host memory: 66734 MB
+#-----------------------------------------------------------
+source /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_cdc.tcl
+# set_param general.maxThreads 2
+# set dcp [file normalize [lindex $argv 0]]
+# set out [file normalize [lindex $argv 1]]
+# set role [lindex $argv 2]
+# if {$role ni {parent candidate}} {error "Expected parent or candidate"}
+# open_checkpoint $dcp
+Command: open_checkpoint /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/a2_routed.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 1270.344 ; gain = 0.000 ; free physical = 12582 ; free virtual = 29764
+INFO: [Device 21-403] Loading part xczu48dr-fsvg1517-2-e
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 2764.992 ; gain = 4.000 ; free physical = 10668 ; free virtual = 27846
+INFO: [Netlist 29-17] Analyzing 7257 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 77 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_0/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Constraints 18-5170] The checkpoint was created with non-default parameter values which do not match the current Vivado settings.  Mismatching parameters are:
+  general.maxThreads
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading placer database...
+Read XDEF Files: Time (s): cpu = 00:00:18 ; elapsed = 00:00:18 . Memory (MB): peak = 4874.762 ; gain = 234.680 ; free physical = 7941 ; free virtual = 25080
+Finished XDEF File Restore: Time (s): cpu = 00:00:22 ; elapsed = 00:00:22 . Memory (MB): peak = 4874.762 ; gain = 234.680 ; free physical = 11844 ; free virtual = 28983
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+INFO: [Project 1-837] Checkpoint contains data reused from an Incremental Compile. Run report_incremental_reuse for further information about reused data.
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.02 . Memory (MB): peak = 5102.574 ; gain = 0.000 ; free physical = 10452 ; free virtual = 27591
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 2209 instances were transformed.
+  CFGLUT5 => CFGLUT5 (SRL16E, SRLC32E): 456 instances
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 934 instances
+  DSP48E2 => DSP48E2 (inverted pins: OPMODE[4]) (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 2 instances
+  DSP48E2 => DSP48E2 (inverted pins: RSTA) (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 4 instances
+  DSP48E2 => DSP48E2 (inverted pins: RSTB) (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 4 instances
+  DSP48E2 => DSP48E2 (inverted pins: RSTM, RSTP) (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 1 instance 
+  DSP48E2 => DSP48E2 (inverted pins: RSTP) (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 2 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 1 instance 
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+  RAM16X1S => RAM32X1S (RAMS32): 208 instances
+  RAM256X1D => RAM256X1D (MUXF7(x4), MUXF8(x2), RAMD64E(x8)): 2 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 4 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 364 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 6 instances
+  RAM64M8 => RAM64M8 (RAMD64E(x8)): 72 instances
+  SRLC32E => SRL16E: 148 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2022.2 (64-bit) build 3671981
+OpenCheckpoint Checksum | Checksum: 18fadc48f
+----- Checksum: PlaceDB: ce85c27e ShapeSum: becb8419 RouteDB: 025c7df8 
+open_checkpoint: Time (s): cpu = 00:02:31 ; elapsed = 00:02:30 . Memory (MB): peak = 5102.574 ; gain = 3836.199 ; free physical = 10039 ; free virtual = 27178
+# set ssb design_1_i/rx_blocks/SSB_TOP_v3_0
+# proc one {collection name} {
+#     if {[llength $collection] != 1} {error "$name: expected one, found [llength $collection]"}
+#     return [lindex $collection 0]
+# }
+# proc stages {ssb} {
+#     set by_index {}
+#     foreach c [get_cells -quiet -hier -filter "IS_SEQUENTIAL && NAME =~ $ssb/*tx_observer*"] {
+#         if {[regexp {syncstages_ff_reg\[([0-9]+)\]$} $c -> i]} {dict lappend by_index $i $c}
+#     }
+#     set result {}
+#     foreach i [lsort -integer [dict keys $by_index]] {lappend result [one [dict get $by_index $i] stage_$i]}
+#     return $result
+# }
+# report_cdc -details -no_waiver -file $out/cdc_compare.rpt
+INFO: [Timing 38-91] UpdateTimingParams: No interconnect No Cell Dly, Speed grade: -2, Temperature grade: E, Delay Type: max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+INFO: [Timing 38-433] Consider using Xilinx recommended XPM_CDC modules to avoid Critical severities
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+report_cdc: Time (s): cpu = 00:00:13 ; elapsed = 00:00:07 . Memory (MB): peak = 5102.574 ; gain = 0.000 ; free physical = 9908 ; free virtual = 27049
+# if {$role eq "parent"} {report_utilization -cells [get_cells $ssb] -file $out/ssb_util.rpt}
+# set cells [stages $ssb]
+# set f [open $out/ENVELOPE_CHAIN.tsv {WRONLY CREAT EXCL}]
+# puts $f "stage\treceiving_ff\tasync_reg\tsource_ff\tsource_clock\tdestination_clock\tsetup_slack_ns\thold_slack_ns"
+# if {$role eq "candidate"} {
+#     set tx [one [get_clocks -of_objects [get_pins $ssb/tx_clock]] envelope_tx_clock]
+#     set rf [one [get_clocks -of_objects [get_pins $ssb/s00_axis_aclk]] envelope_rx_clock]
+#     if {[llength $cells] != 3 || $tx eq $rf} {error "Unexpected TX-valid clock or synchronizer length"}
+#     set prev ""
+#     set i 0
+#     # stages runs regexp on each cell, which leaves plain names; resolve each to
+#     # a cell object before get_property, and compare cells by their NAME property.
+#     foreach name $cells {
+#         set c [one [get_cells $name] stage_cell]
+#         set d [one [get_pins $c/D] stage_data]
+#         set launch [one [all_fanin -flat -startpoints_only -to $d] stage_source]
+#         set upstream [one [get_cells -of_objects $launch] source_ff]
+#         set upstream_name [get_property NAME $upstream]
+#         if {$prev ne "" && $upstream_name ne $prev} {error "Broken TX-valid synchronizer at $c"}
+#         if {$i == 0 && (![string match "$ssb/*tx_observer/*" $upstream_name] || ![get_property IS_SEQUENTIAL $upstream])} {
+#             error "TX-valid must launch from its source-domain register"
+#         }
+#         set source_clock [one [get_clocks -of_objects [get_pins $upstream/C]] launch_clock]
+#         set dest_clock [one [get_clocks -of_objects [get_pins $c/C]] capture_clock]
+#         if {$dest_clock ne $rf || $source_clock ne [expr {$i==0 ? $tx : $rf}]} {error "Envelope stage clock mismatch"}
+#         set path [get_timing_paths -quiet -from $upstream -to $d -delay_type max -max_paths 1]
+#         set slack [expr {[llength $path] ? [get_property SLACK $path] : "UNCOVERED"}]
+#         set hold "ASYNC_FIRST_STAGE"
+#         if {$i != 0} {
+#             set path [get_timing_paths -quiet -from $upstream -to $d -delay_type min -max_paths 1]
+#             set hold [expr {[llength $path] ? [get_property SLACK $path] : "UNCOVERED"}]
+#         }
+#         puts $f "$i\t[get_property NAME $c]\t[get_property ASYNC_REG $c]\t$upstream_name\t$source_clock\t$dest_clock\t$slack\t$hold"
+#         if {$i < 2} {
+#             set loads [all_fanout -flat -endpoints_only -from [get_pins $c/Q]]
+#             if {[llength $loads]!=1 || [get_property NAME [one [get_cells -of_objects $loads] stage_load]]
+#                     ne [get_property NAME [one [get_cells [lindex $cells [expr {$i+1}]]] next_stage]]} {
+#                 error "Intermediate synchronizer stage drives another endpoint: $c"
+#             }
+#         }
+#         set prev [get_property NAME $c]
+#         incr i
+#     }
+# } elseif {[llength $cells]} {error "Frozen parent already contains candidate TX-valid observer"}
+# close $f
+# set f [open $out/CDC_SOURCE.tsv {WRONLY CREAT EXCL}]
+# puts $f "role\tdcp\tsha256"
+# puts $f "$role\t$dcp\t[lindex [exec sha256sum -- $dcp] 0]"
+# close $f
+# exit
+INFO: [Common 17-206] Exiting Vivado at Thu Dec 10 00:11:31 2026...

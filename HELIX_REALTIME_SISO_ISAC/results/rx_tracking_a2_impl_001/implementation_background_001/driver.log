@@ -1,0 +1,15 @@
+{'time': '2026-12-09T23:16:19.370254+08:00', 'stage': 'a2_link', 'directory': '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002', 'command': ['/home/lab609/Xilinx/Vivado/2022.2/bin/vivado', '-mode', 'batch', '-log', 'a2_link.log', '-journal', 'a2_link.jou', '-source', '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_link.tcl', '-tclargs', '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board']}
+{'time': '2026-12-09T23:25:42.612316+08:00', 'stage': 'a2_route', 'directory': '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001', 'command': ['/home/lab609/Xilinx/Vivado/2022.2/bin/vivado', '-mode', 'batch', '-log', 'a2_route.log', '-journal', 'a2_route.jou', '-source', '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_route.tcl', '-tclargs', '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002', '1']}
+{'time': '2026-12-09T23:47:50.236789+08:00', 'stage': 'STOPPED', 'reason': "Command '['timeout', '--kill-after=30s', '239657', '/home/lab609/Xilinx/Vivado/2022.2/bin/vivado', '-mode', 'batch', '-log', 'a2_route.log', '-journal', 'a2_route.jou', '-source', PosixPath('/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_route.tcl'), '-tclargs', PosixPath('/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002'), '1']' returned non-zero exit status 1."}
+Traceback (most recent call last):
+  File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_implement.py", line 94, in <module>
+    result = main()
+  File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_implement.py", line 67, in main
+    vivado(route, "a2_route", "a2_route.tcl", LINK, str(attempt))
+  File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_implement.py", line 48, in vivado
+    execute(folder, name, [VIVADO, "-mode", "batch", "-log", name + ".log", "-journal",
+  File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_implement.py", line 43, in execute
+    subprocess.run(["timeout", "--kill-after=30s", str(remaining), *command],
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['timeout', '--kill-after=30s', '239657', '/home/lab609/Xilinx/Vivado/2022.2/bin/vivado', '-mode', 'batch', '-log', 'a2_route.log', '-journal', 'a2_route.jou', '-source', PosixPath('/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_route.tcl'), '-tclargs', PosixPath('/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002'), '1']' returned non-zero exit status 1.

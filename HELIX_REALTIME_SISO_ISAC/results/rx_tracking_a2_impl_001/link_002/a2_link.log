@@ -1,0 +1,477 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Wed Dec  9 23:16:20 2026
+# Process ID: 1056300
+# Current directory: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002
+# Command line: vivado -mode batch -log a2_link.log -journal a2_link.jou -source /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_link.tcl -tclargs /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board
+# Log file: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/a2_link.log
+# Journal file: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/a2_link.jou
+# Running On: EECSlab609, OS: Linux, CPU Frequency: 633.592 MHz, CPU Physical cores: 4, Host memory: 66734 MB
+#-----------------------------------------------------------
+source /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_link.tcl
+# set_param general.maxThreads 4
+# set here [file dirname [file normalize [info script]]]
+# set sub [file normalize $here/../../..]
+# set board [file normalize [lindex $argv 0]]
+# set out [pwd]
+# set parent $sub/results/p3pdu_build_001/p3p_linked.dcp
+# set agc_top design_1_automatic_gain_contr_0_0
+# set agc design_1_i/rx_blocks/automatic_gain_contr_0
+# set ssb design_1_i/rx_blocks/SSB_TOP_v3_0
+# set ups design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0
+# set agc_file $sub/results/p3pduA_agc_fix_001/$agc_top.dcp
+# set ssb_file $board/design_1_SSB_TOP_v3_0_0.dcp
+# proc one {collection label} {
+#     if {[llength $collection]!=1} {error "$label count=[llength $collection] ($collection)"}
+#     return [lindex $collection 0]
+# }
+# proc boundary {cell} {
+#     set result [dict create]
+#     foreach p [get_pins -of_objects [get_cells $cell]] {
+#         set names {}
+#         foreach n [get_nets -quiet -of_objects $p -boundary_type upper] {
+#             lappend names [get_property NAME $n]
+#         }
+#         dict set result [get_property NAME $p] [list [get_property DIRECTION $p] \
+#             [lsort $names]]
+#     }
+#     return $result
+# }
+# proc driver {net} {
+#     set p [one [get_pins -leaf -quiet -of_objects [get_nets -segments $net] -filter {DIRECTION == OUT}] driver]
+#     return [get_property NAME $p]
+# }
+# proc attach_debug {p3 out} {
+#     file mkdir $out
+#     source $p3/scripts/input_ila.tcl
+#     source $p3/scripts/frequency_ila.tcl
+# }
+# set f [open $out/LINK_INPUTS.tsv {WRONLY CREAT EXCL}]
+# puts $f "role\tpath\tsha256"
+# foreach {role file expected} [list \
+#     parent $parent b79cef0a8db2d145696127d169d1b4f71388d76f230a64286a160c9554797af7 \
+#     agc $agc_file 1454c5cfc47e2ef188c08f040b9ac826dbafaeeb30f495cdae918b9476697bbf \
+#     ssb $ssb_file ""] {
+#     set actual [lindex [exec sha256sum -- $file] 0]
+#     if {$expected ne "" && $actual ne $expected} {error "P3PDUA $role identity changed: $actual"}
+#     puts $f "$role\t$file\t$actual"
+# }
+# close $f
+# open_checkpoint $parent
+Command: open_checkpoint /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pdu_build_001/p3p_linked.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 1326.895 ; gain = 0.000 ; free physical = 15172 ; free virtual = 31889
+INFO: [Device 21-403] Loading part xczu48dr-fsvg1517-2-e
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 2675.340 ; gain = 5.000 ; free physical = 12650 ; free virtual = 29340
+INFO: [Netlist 29-17] Analyzing 6348 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 73 CPU seconds
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/util_ds_buf_0/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_1/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_0/U0/<const0>.
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_0/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_1/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:00.21 ; elapsed = 00:00:00.22 . Memory (MB): peak = 4517.883 ; gain = 0.000 ; free physical = 10725 ; free virtual = 27496
+Restored from archive | CPU: 0.220000 secs | Memory: 2.039978 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.21 ; elapsed = 00:00:00.22 . Memory (MB): peak = 4517.883 ; gain = 0.000 ; free physical = 10725 ; free virtual = 27496
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.02 . Memory (MB): peak = 4613.148 ; gain = 0.000 ; free physical = 10185 ; free virtual = 27073
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1603 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 947 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 2 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+  RAM16X1S => RAM32X1S (RAMS32): 208 instances
+  RAM256X1D => RAM256X1D (MUXF7(x4), MUXF8(x2), RAMD64E(x8)): 2 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 4 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 365 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 2 instances
+  RAM64M8 => RAM64M8 (RAMD64E(x8)): 72 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2022.2 (64-bit) build 3671981
+OpenCheckpoint Checksum | Checksum: d3e1dd7e
+----- Checksum: PlaceDB: 8e5f344b ShapeSum: 4582a933 RouteDB: 00000000 
+open_checkpoint: Time (s): cpu = 00:01:55 ; elapsed = 00:01:50 . Memory (MB): peak = 4613.148 ; gain = 3286.254 ; free physical = 10169 ; free virtual = 27063
+# set old_agc [boundary $agc]
+# set old_ssb [boundary $ssb]
+# set tx_data [one [get_nets -of_objects [get_pins $ups/m00_axis_tvalid] -boundary_type upper] tx_valid]
+# set tx_clk [one [get_nets -of_objects [get_pins $ups/aclk] -boundary_type upper] tx_clk]
+# set rx_enable [one [get_nets -quiet -hier -filter {NAME == design_1_i/rx_blocks/enable_recv/sync_0_dest_out}] rx_enable]
+# set taps [dict create tx_stream_valid [get_property NAME $tx_data] \
+#     tx_clock [get_property NAME $tx_clk] rx_capture_enable [get_property NAME $rx_enable]]
+# set required [dict create tx_stream_valid "$ups/U0/B2/validOut_INST_0/O" \
+#     tx_clock design_1_i/MTS_Block/clk_wiz_0/inst/clkout1_buf/O \
+#     rx_capture_enable {design_1_i/rx_blocks/enable_recv/sync_0/inst/xpm_cdc_single_inst/syncstages_ff_reg[3]/Q}]
+# dict for {port name} $taps {
+#     set net [one [get_nets -quiet $name] $port]
+#     if {[driver $net] ne [dict get $required $port]} {error "$port changed source"}
+# }
+# update_design -cell $agc -black_box
+update_design: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 4629.148 ; gain = 0.000 ; free physical = 10089 ; free virtual = 27149
+# read_checkpoint -cell $agc $agc_file
+Command: read_checkpoint -cell design_1_i/rx_blocks/automatic_gain_contr_0 /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/design_1_automatic_gain_contr_0_0.dcp
+WARNING: [Vivado 12-12435] Any Tcl variable pointing to design objects become invalid when read_checkpoint is executed subsequently after open_checkpoint. The content of those variables need to be rebuilt after read_checkpoint. Otherwise this could result in unwanted behavior due to referencing objects that do not exist anymore.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:00.31 ; elapsed = 00:00:00.09 . Memory (MB): peak = 4669.168 ; gain = 0.000 ; free physical = 10074 ; free virtual = 27140
+INFO: [Project 1-454] Reading design checkpoint '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/design_1_automatic_gain_contr_0_0.dcp' for cell 'design_1_i/rx_blocks/automatic_gain_contr_0'
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 4709.188 ; gain = 0.000 ; free physical = 10007 ; free virtual = 27103
+INFO: [Netlist 29-17] Analyzing 6348 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 73 CPU seconds
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/util_ds_buf_0/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_1/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_0/U0/<const0>.
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_0/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_1/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_board.xdc]
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_board.xdc]
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_early.xdc]
+INFO: [Timing 38-35] Done setting XDC timing constraints. [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ip/design_1_usp_rf_data_converter_0_0/synth/design_1_usp_rf_data_converter_0_0_clocks.xdc:58]
+get_clocks: Time (s): cpu = 00:00:35 ; elapsed = 00:00:11 . Memory (MB): peak = 4709.188 ; gain = 0.000 ; free physical = 8583 ; free virtual = 25651
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_early.xdc]
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper.xdc]
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results. [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.srcs/constrs_1/imports/src/mts.xdc:12]
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results. [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.srcs/constrs_1/imports/src/mts.xdc:24]
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper.xdc]
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/design_1_automatic_gain_contr_0_0/design_1_automatic_gain_contr_0_0.xdc] for cell 'design_1_i/rx_blocks/automatic_gain_contr_0'
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/design_1_automatic_gain_contr_0_0/design_1_automatic_gain_contr_0_0.xdc] for cell 'design_1_i/rx_blocks/automatic_gain_contr_0'
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_late.xdc]
+INFO: [Timing 38-2] Deriving generated clocks [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ip/design_1_usp_rf_data_converter_0_0/synth/design_1_usp_rf_data_converter_0_0.xdc:273]
+get_clocks: Time (s): cpu = 00:00:25 ; elapsed = 00:00:09 . Memory (MB): peak = 4740.809 ; gain = 10.555 ; free physical = 8021 ; free virtual = 25083
+WARNING: [Constraints 18-401] set_false_path: 'design_1_i/eth_dma_internal/axi_smc/inst/s01_nodes/s01_w_node/inst/inst_mi_handler/gen_normal_area.gen_fifo_req.inst_fifo_req/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst/gen_rd_b.gen_rd_b_synth_template.gen_rf_narrow_reg.doutb_reg[0]_i_1' is not a valid endpoint. [/home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/tcl/xpm_memory_xdc.tcl:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_late.xdc]
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:00.19 ; elapsed = 00:00:00.2 . Memory (MB): peak = 4740.809 ; gain = 0.000 ; free physical = 7992 ; free virtual = 25054
+Restored from archive | CPU: 0.190000 secs | Memory: 0.000916 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.19 ; elapsed = 00:00:00.2 . Memory (MB): peak = 4740.809 ; gain = 0.000 ; free physical = 7992 ; free virtual = 25054
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 4740.809 ; gain = 0.000 ; free physical = 8024 ; free virtual = 25086
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1603 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 947 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 2 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+  RAM16X1S => RAM32X1S (RAMS32): 208 instances
+  RAM256X1D => RAM256X1D (MUXF7(x4), MUXF8(x2), RAMD64E(x8)): 2 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 4 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 365 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 2 instances
+  RAM64M8 => RAM64M8 (RAMD64E(x8)): 72 instances
+
+read_checkpoint: Time (s): cpu = 00:03:00 ; elapsed = 00:02:13 . Memory (MB): peak = 4740.809 ; gain = 111.660 ; free physical = 8066 ; free virtual = 25072
+# update_design -cell $ssb -black_box
+update_design: Time (s): cpu = 00:00:06 ; elapsed = 00:00:06 . Memory (MB): peak = 4740.809 ; gain = 0.000 ; free physical = 8669 ; free virtual = 25675
+# dict for {port name} $taps {create_pin -direction IN $ssb/$port}
+# read_checkpoint -cell $ssb $ssb_file
+Command: read_checkpoint -cell design_1_i/rx_blocks/SSB_TOP_v3_0 /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board/design_1_SSB_TOP_v3_0_0.dcp
+WARNING: [Vivado 12-12435] Any Tcl variable pointing to design objects become invalid when read_checkpoint is executed subsequently after open_checkpoint. The content of those variables need to be rebuilt after read_checkpoint. Otherwise this could result in unwanted behavior due to referencing objects that do not exist anymore.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:00.36 ; elapsed = 00:00:00.11 . Memory (MB): peak = 4780.828 ; gain = 0.000 ; free physical = 8654 ; free virtual = 25668
+INFO: [Project 1-454] Reading design checkpoint '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board/design_1_SSB_TOP_v3_0_0.dcp' for cell 'design_1_i/rx_blocks/SSB_TOP_v3_0'
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 4788.832 ; gain = 0.000 ; free physical = 12226 ; free virtual = 29281
+INFO: [Netlist 29-17] Analyzing 6367 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 64 CPU seconds
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/util_ds_buf_0/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_1/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_0/U0/<const0>.
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_0/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_1/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_board.xdc]
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_board.xdc]
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_early.xdc]
+INFO: [Timing 38-35] Done setting XDC timing constraints. [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ip/design_1_usp_rf_data_converter_0_0/synth/design_1_usp_rf_data_converter_0_0_clocks.xdc:58]
+get_clocks: Time (s): cpu = 00:00:37 ; elapsed = 00:00:12 . Memory (MB): peak = 4788.832 ; gain = 0.000 ; free physical = 11409 ; free virtual = 28462
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_early.xdc]
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board/design_1_SSB_TOP_v3_0_0/design_1_SSB_TOP_v3_0_0_early.xdc] for cell 'design_1_i/rx_blocks/SSB_TOP_v3_0'
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board/design_1_SSB_TOP_v3_0_0/design_1_SSB_TOP_v3_0_0_early.xdc] for cell 'design_1_i/rx_blocks/SSB_TOP_v3_0'
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper.xdc]
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results. [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.srcs/constrs_1/imports/src/mts.xdc:12]
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results. [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.srcs/constrs_1/imports/src/mts.xdc:24]
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper.xdc]
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_late.xdc]
+INFO: [Timing 38-2] Deriving generated clocks [/home/lab609/HELIX_Project_My_Develope/research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ip/design_1_usp_rf_data_converter_0_0/synth/design_1_usp_rf_data_converter_0_0.xdc:273]
+get_clocks: Time (s): cpu = 00:00:26 ; elapsed = 00:00:09 . Memory (MB): peak = 4788.832 ; gain = 0.000 ; free physical = 10287 ; free virtual = 27341
+WARNING: [Constraints 18-401] set_false_path: 'design_1_i/eth_dma_internal/axi_smc/inst/s01_nodes/s01_w_node/inst/inst_mi_handler/gen_normal_area.gen_fifo_req.inst_fifo_req/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst/gen_rd_b.gen_rd_b_synth_template.gen_rf_narrow_reg.doutb_reg[0]_i_1' is not a valid endpoint. [/home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/tcl/xpm_memory_xdc.tcl:4]
+Resolution: A valid end point is a data pin of a sequential cell or a primary output or inout port. Please validate that all the objects returned by your query belong to this list.
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/.Xil/Vivado-1056300-EECSlab609/readCheckpointCellTempDcp/temp/design_1_wrapper_late.xdc]
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:00.2 ; elapsed = 00:00:00.2 . Memory (MB): peak = 4788.832 ; gain = 0.000 ; free physical = 10132 ; free virtual = 27186
+Restored from archive | CPU: 0.200000 secs | Memory: 0.000916 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.2 ; elapsed = 00:00:00.2 . Memory (MB): peak = 4788.832 ; gain = 0.000 ; free physical = 10132 ; free virtual = 27186
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board/design_1_SSB_TOP_v3_0_0/design_1_SSB_TOP_v3_0_0_late.xdc] for cell 'design_1_i/rx_blocks/SSB_TOP_v3_0'
+Finished Parsing XDC File [/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board/design_1_SSB_TOP_v3_0_0/design_1_SSB_TOP_v3_0_0_late.xdc] for cell 'design_1_i/rx_blocks/SSB_TOP_v3_0'
+Netlist sorting complete. Time (s): cpu = 00:00:00.04 ; elapsed = 00:00:00.04 . Memory (MB): peak = 4788.832 ; gain = 0.000 ; free physical = 10159 ; free virtual = 27212
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1603 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 947 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 2 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+  RAM16X1S => RAM32X1S (RAMS32): 208 instances
+  RAM256X1D => RAM256X1D (MUXF7(x4), MUXF8(x2), RAMD64E(x8)): 2 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 4 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 365 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 2 instances
+  RAM64M8 => RAM64M8 (RAMD64E(x8)): 72 instances
+
+read_checkpoint: Time (s): cpu = 00:02:54 ; elapsed = 00:02:06 . Memory (MB): peak = 4788.832 ; gain = 48.023 ; free physical = 10215 ; free virtual = 27219
+# set f [open $out/TAPS.tsv {WRONLY CREAT EXCL}]
+# puts $f "port\tnet\tsource"
+# dict for {port name} $taps {
+#     set net [one [get_nets -quiet $name] $port]
+#     if {[driver $net] ne [dict get $required $port]} {error "$port changed source after linking"}
+#     set p [one [get_pins $ssb/$port] $port]
+#     connect_net -hierarchical -net $net -objects $p
+#     set sink_net [one [get_nets -of_objects [get_pins $ssb/$port] -boundary_type upper] "new sink net"]
+#     set src [driver $sink_net]
+#     if {$src ne [dict get $required $port]} {error "$port connectivity changed"}
+#     puts $f "$port\t$name\t$src"
+# }
+# close $f
+# set f [open $out/PARENT_BOUNDARY.tsv {WRONLY CREAT EXCL}]
+# puts $f "pin\tdirection\tparent_net_before\tparent_net_after"
+# foreach {cell old extra} [list $agc $old_agc 0 $ssb $old_ssb [dict size $taps]] {
+#     set now [boundary $cell]
+#     if {[dict size $now] != [dict size $old]+$extra} {error "Unexpected pin count on $cell"}
+#     dict for {p before} $old {
+#         if {![dict exists $now $p] || [dict get $now $p] ne $before} {error "Parent boundary changed: $p"}
+#         lassign $before direction net
+#         puts $f "$p\t$direction\t$net\t[lindex [dict get $now $p] 1]"
+#     }
+# }
+# close $f
+# if {[llength [get_cells -hier -quiet -filter IS_BLACKBOX]]} {error "Unresolved board leaf"}
+# attach_debug [file dirname $sub]/research/HELIX_P3_INTEGRATED_BUILD_20261110_001 $out/debug
+## proc unique {objects label} {
+##     if {[llength $objects] != 1} {error "$label count=[llength $objects]: $objects"}
+##     return [lindex $objects 0]
+## }
+## proc exact_net {name} {
+##     return [unique [get_nets -quiet -hier -filter "NAME == $name"] $name]
+## }
+## proc pin_net {name} {
+##     set p [unique [get_pins -quiet -hier -filter "NAME == $name"] $name]
+##     return [unique [get_nets -quiet -of_objects $p] "$name net"]
+## }
+## proc vec_nets {base width} {
+##     set result {}
+##     for {set b 0} {$b < $width} {incr b} {lappend result [exact_net [format {%s[%d]} $base $b]]}
+##     return $result
+## }
+## proc reg_nets {base width} {
+##     set result {}
+##     for {set b 0} {$b < $width} {incr b} {lappend result [pin_net [format {%s[%d]/Q} $base $b]]}
+##     return $result
+## }
+## set base design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1
+## set mapping [list \
+##     [list input_i 32 [vec_nets $base/s00_axis_tdata 32]] \
+##     [list input_q 32 [vec_nets $base/s01_axis_tdata 32]] \
+##     [list valid_in 1 [list [exact_net $base/s00_axis_tvalid]]] \
+##     [list cp_fifo_rd 1 [list [pin_net $base/b0_FIFO_rd_reg/Q]]] \
+##     [list rstn 1 [list [exact_net design_1_i/S02_AXIS_ARESETN_1]]] \
+##     [list rx_enable 1 [list [exact_net design_1_i/rx_blocks/enable_recv/sync_0_dest_out]]] \
+##     [list processing 1 [list [pin_net $base/b0_state_reg/Q]]] \
+##     [list count_sym 12 [reg_nets $base/b0_countSym_reg 12]] \
+##     [list count_ofdm 7 [reg_nets $base/b0_countOFDMsyms_reg 7]] \
+##     [list fifo_error 1 [list [pin_net $base/b0_force_rst_reg/Q]]] \
+##     [list fifo_empty 1 [list [pin_net $base/b1_re/empty]]] \
+##     [list cp_fifo_wr 1 [list [pin_net $base/b0_FIFO_wr_reg/Q]]] \
+##     [list fifo_reset 1 [list [pin_net $base/b1_re/srst]]] \
+##     [list grid_marker 1 [list [exact_net design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_triggerOut]]] \
+##     [list grid_valid 1 [list [exact_net design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TVALID]]] \
+##     [list grid_last 1 [list [exact_net design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TLAST]]] \
+##     [list fft_valid 1 [list [exact_net $base/b2_validOut]]] \
+##     [list grid_counting 1 [list [pin_net $base/b3_state_reg/Q]]] \
+##     [list cp_direct_valid 1 [list [pin_net $base/b0_valid_reg/Q]]]]
+## set width 0
+## foreach spec $mapping {incr width [lindex $spec 1]}
+## if {$width != 98} {error "input observer width $width != 98"}
+## create_debug_core u_ila_ofdm_input ila
+## set core [get_debug_cores u_ila_ofdm_input]
+## foreach {key value} {
+##     C_ADV_TRIGGER false C_DATA_DEPTH 131072 C_EN_STRG_QUAL false
+##     C_INPUT_PIPE_STAGES 1 C_TRIGIN_EN false C_TRIGOUT_EN false
+##     ALL_PROBE_SAME_MU true ALL_PROBE_SAME_MU_CNT 2
+## } {set_property $key $value $core}
+## connect_debug_port ${core}/clk [exact_net design_1_i/MTS_Block_adc_clk]
+## set f [open [file join $out INPUT_PROBES.tsv] {WRONLY CREAT EXCL}]
+## puts $f "index\tname\twidth\tnets_lsb_first"
+## set index 0
+## foreach spec $mapping {
+##     lassign $spec name width nets
+##     if {$index > 0} {create_debug_port $core probe}
+##     set port [unique [get_debug_ports ${core}/probe$index] probe$index]
+##     set_property PORT_WIDTH $width $port
+##     connect_debug_port $port $nets
+##     puts $f "$index\t$name\t$width\t[join $nets ,]"
+##     incr index
+## }
+## close $f
+## puts "INPUT_ILA_CREATED_FROM_PARENT_MAPPING depth=131072 width=98"
+INPUT_ILA_CREATED_FROM_PARENT_MAPPING depth=131072 width=98
+## proc helix_one {objects label} {
+##     if {[llength $objects] != 1} {
+##         error "HELIX_UPSTREAM_OBSERVER: $label count=[llength $objects]: $objects"
+##     }
+##     return [lindex $objects 0]
+## }
+## proc helix_scalar {candidates label} {
+##     foreach name $candidates {
+##         set matches [get_nets -quiet -hier -filter "NAME == $name"]
+##         if {[llength $matches] == 1} {return [lindex $matches 0]}
+##         if {[llength $matches] > 1} {
+##             error "HELIX_UPSTREAM_OBSERVER: $label ambiguous exact net $name: $matches"
+##         }
+##     }
+##     error "HELIX_UPSTREAM_OBSERVER: $label not found in exact candidates: $candidates"
+## }
+## proc helix_vector {bases width label} {
+##     set result {}
+##     for {set bit 0} {$bit < $width} {incr bit} {
+##         set names {}
+##         foreach base $bases {lappend names [format {%s[%d]} $base $bit]}
+##         lappend result [helix_scalar $names "$label\[$bit\]"]
+##     }
+##     return $result
+## }
+## proc helix_probe {core index width nets} {
+##     if {$index > 0} {create_debug_port $core probe}
+##     set port [helix_one [get_debug_ports -quiet ${core}/probe${index}] "probe$index"]
+##     if {[llength $nets] != $width} {
+##         error "HELIX_UPSTREAM_OBSERVER: probe$index width=[llength $nets] expected=$width"
+##     }
+##     set_property PORT_WIDTH $width $port
+##     connect_debug_port $port $nets
+## }
+## set downstream [helix_one [get_debug_cores -quiet u_ila_ofdm_input] downstream_ila]
+## set downstream_qual [string tolower [get_property C_EN_STRG_QUAL $downstream]]
+## if {[get_property C_DATA_DEPTH $downstream] != 131072 ||
+##     $downstream_qual ni {false 0}} {
+##     error "HELIX_UPSTREAM_OBSERVER: downstream ILA contract changed"
+## }
+## set core u_ila_rx72_s02s03
+## if {[llength [get_debug_cores -quiet $core]] != 0} {
+##     error "HELIX_UPSTREAM_OBSERVER: debug core already exists: $core"
+## }
+## create_debug_core $core ila
+## set_property C_ADV_TRIGGER false [get_debug_cores $core]
+## set_property C_DATA_DEPTH 16384 [get_debug_cores $core]
+## set_property C_EN_STRG_QUAL true [get_debug_cores $core]
+## set_property C_INPUT_PIPE_STAGES 1 [get_debug_cores $core]
+## set_property C_TRIGIN_EN false [get_debug_cores $core]
+## set_property C_TRIGOUT_EN false [get_debug_cores $core]
+## set_property ALL_PROBE_SAME_MU true [get_debug_cores $core]
+## set_property ALL_PROBE_SAME_MU_CNT 2 [get_debug_cores $core]
+## connect_debug_port ${core}/clk [helix_scalar \
+##     {design_1_i/MTS_Block_adc_clk} adc_observer_clock]
+## set s02_data_bases {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TDATA
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s02_couplers_TDATA
+## }
+## set s03_data_bases {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m01_axis_TDATA
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s03_couplers_TDATA
+## }
+## set s02_keep_bases {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TKEEP
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s02_couplers_TKEEP
+## }
+## set s03_keep_bases {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m01_axis_TKEEP
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s03_couplers_TKEEP
+## }
+## helix_probe $core 0 32 [helix_vector $s02_data_bases 32 s02_tdata]
+## helix_probe $core 1 32 [helix_vector $s03_data_bases 32 s03_tdata]
+## helix_probe $core 2 4  [helix_vector $s02_keep_bases 4 s02_tkeep]
+## helix_probe $core 3 4  [helix_vector $s03_keep_bases 4 s03_tkeep]
+## helix_probe $core 4 1 [list [helix_scalar {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TVALID
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s02_couplers_TVALID
+## } s02_tvalid]]
+## helix_probe $core 5 1 [list [helix_scalar {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m01_axis_TVALID
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s03_couplers_TVALID
+## } s03_tvalid]]
+## helix_probe $core 6 1 [list [helix_scalar {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TREADY
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s02_couplers_TREADY
+## } s02_tready]]
+## helix_probe $core 7 1 [list [helix_scalar {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m01_axis_TREADY
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s03_couplers_TREADY
+## } s03_tready]]
+## helix_probe $core 8 1 [list [helix_scalar {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TLAST
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s02_couplers_TLAST
+## } s02_tlast]]
+## helix_probe $core 9 1 [list [helix_scalar {
+##     design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m01_axis_TLAST
+##     design_1_i/rx_blocks/axis_interconnect_0_to_s03_couplers_TLAST
+## } s03_tlast]]
+## helix_probe $core 10 1 [list [helix_scalar {
+##     design_1_i/S02_AXIS_ARESETN_1
+## } rx_axis_aresetn]]
+## helix_probe $core 11 1 [list [helix_scalar {
+##     design_1_i/rx_blocks/enable_recv/sync_0_dest_out
+## } rx_enable_sync]]
+## set width 0
+## foreach port [get_debug_ports -quiet ${core}/probe*] {
+##     incr width [get_property PORT_WIDTH $port]
+## }
+## if {$width != 80} {error "HELIX_UPSTREAM_OBSERVER: probe width=$width expected=80"}
+## puts "HELIX_RX72_S02S03_OBSERVER_INSERTED depth=16384 width=80 storage_qualification=1 match_units=2"
+HELIX_RX72_S02S03_OBSERVER_INSERTED depth=16384 width=80 storage_qualification=1 match_units=2
+# write_checkpoint $out/a2_linked.dcp
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:00.52 ; elapsed = 00:00:00.17 . Memory (MB): peak = 4922.828 ; gain = 0.000 ; free physical = 8132 ; free virtual = 25133
+INFO: [Common 17-1381] The checkpoint '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/a2_linked.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:21 ; elapsed = 00:00:14 . Memory (MB): peak = 4930.832 ; gain = 48.023 ; free physical = 11769 ; free virtual = 28828
+# exit
+INFO: [Common 17-206] Exiting Vivado at Wed Dec  9 23:25:39 2026...

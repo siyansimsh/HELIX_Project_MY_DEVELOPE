@@ -1,0 +1,1252 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Wed Dec  9 23:25:43 2026
+# Process ID: 1059923
+# Current directory: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001
+# Command line: vivado -mode batch -log a2_route.log -journal a2_route.jou -source /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_route.tcl -tclargs /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002 1
+# Log file: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/a2_route.log
+# Journal file: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/a2_route.jou
+# Running On: EECSlab609, OS: Linux, CPU Frequency: 800.707 MHz, CPU Physical cores: 4, Host memory: 66734 MB
+#-----------------------------------------------------------
+source /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_route.tcl
+# set_param general.maxThreads 4
+# set here [file dirname [file normalize [info script]]]
+# set sub [file normalize $here/../../..]
+# set board [file normalize [lindex $argv 0]]
+# set attempt [lindex $argv 1]
+# set out [pwd]
+# set strategies {{ExtraTimingOpt NoTimingRelaxation} {ExtraTimingOpt Explore} {Explore AggressiveExplore}}
+# if {![string is integer -strict $attempt] || $attempt<1 || $attempt>3} {error "Expected strategy number 1..3"}
+# lassign [lindex $strategies [expr {$attempt-1}]] place_directive route_directive
+# set ssb design_1_i/rx_blocks/SSB_TOP_v3_0
+# proc one {objects what} {
+#     if {[llength $objects]!=1} {error "$what count=[llength $objects]: $objects"}
+#     return [lindex $objects 0]
+# }
+# proc first_stages {pattern expression} {
+#     set answer {}
+#     foreach c [get_cells -hier -quiet -filter "IS_SEQUENTIAL && NAME =~ $pattern"] {
+#         if {[regexp $expression $c]} {lappend answer $c}
+#     }
+#     return $answer
+# }
+# set linked $board/a2_linked.dcp
+# set reference $sub/results/p3pduA_agc_fix_001/p3pdua_routed.dcp
+# set reference_sha [lindex [exec sha256sum -- $reference] 0]
+# if {$reference_sha ne "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb"} {
+#     error "Incremental reference identity changed"
+# }
+# set f [open $out/ROUTE_INPUTS.tsv {WRONLY CREAT EXCL}]
+# puts $f "role\tpath\tsha256"
+# puts $f "linked\t$linked\t[lindex [exec sha256sum -- $linked] 0]"
+# puts $f "incremental_reference\t$reference\t$reference_sha"
+# close $f
+# open_checkpoint $linked
+Command: open_checkpoint /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/link_002/a2_linked.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 1328.035 ; gain = 0.000 ; free physical = 14257 ; free virtual = 31313
+INFO: [Device 21-403] Loading part xczu48dr-fsvg1517-2-e
+Netlist sorting complete. Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 2681.527 ; gain = 7.000 ; free physical = 12033 ; free virtual = 29090
+INFO: [Netlist 29-17] Analyzing 6367 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 77 CPU seconds
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/util_ds_buf_0/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_1/U0/<const0>.
+WARNING: [Netlist 29-1115] Found multi-term driver net: design_1_i/MTS_Block/util_ds_buf_0/U0/<const0>.
+INFO: [Project 1-479] Netlist was created with Vivado 2022.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_0/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+WARNING: [Constraints 18-550] Could not create 'IBUF_LOW_PWR' constraint because net 'design_1_i/MTS_Block/util_ds_buf_1/IBUF_OUT[0]' is not directly connected to top level port. Synthesis is ignored for IBUF_LOW_PWR but preserved for implementation.
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+INFO: [Project 1-853] Binary constraint restore complete.
+Reading XDEF placement.
+Reading placer database...
+Reading XDEF routing.
+Read XDEF Files: Time (s): cpu = 00:00:00.21 ; elapsed = 00:00:00.22 . Memory (MB): peak = 4526.047 ; gain = 0.000 ; free physical = 9477 ; free virtual = 26535
+Restored from archive | CPU: 0.220000 secs | Memory: 2.040131 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:00.21 ; elapsed = 00:00:00.22 . Memory (MB): peak = 4526.047 ; gain = 0.000 ; free physical = 9477 ; free virtual = 26535
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_HDIO_X0Y3'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+WARNING: [Constraints 18-4434] Global Clock Buffer 'design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U' is LOCed to site 'BUFGCE_X0Y89'. Using a LOC constraint to assign the placement of a Global Clock Buffer can result in sub-optimal placement results.
+Resolution: Remove the LOC constraint and use the CLOCK_REGION constraint to assign a Global Clock Buffer to a CLOCK_REGION.
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.02 . Memory (MB): peak = 4621.312 ; gain = 0.000 ; free physical = 9062 ; free virtual = 26121
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1603 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 947 instances
+  IBUFDS => IBUFDS (DIFFINBUF, IBUFCTRL): 2 instances
+  RAM16X1D => RAM32X1D (RAMD32(x2)): 1 instance 
+  RAM16X1S => RAM32X1S (RAMS32): 208 instances
+  RAM256X1D => RAM256X1D (MUXF7(x4), MUXF8(x2), RAMD64E(x8)): 2 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 4 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 365 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 2 instances
+  RAM64M8 => RAM64M8 (RAMD64E(x8)): 72 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2022.2 (64-bit) build 3671981
+OpenCheckpoint Checksum | Checksum: 10a2b00bc
+----- Checksum: PlaceDB: 8e5f344b ShapeSum: 7bcbcc71 RouteDB: 00000000 
+open_checkpoint: Time (s): cpu = 00:01:57 ; elapsed = 00:01:53 . Memory (MB): peak = 4621.312 ; gain = 3293.277 ; free physical = 9062 ; free virtual = 26121
+# opt_design
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu48dr'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu48dr'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.93 . Memory (MB): peak = 4664.234 ; gain = 42.922 ; free physical = 9054 ; free virtual = 26115
+
+Starting Cache Timing Information Task
+Ending Cache Timing Information Task | Checksum: 1dbcd94c5
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.55 . Memory (MB): peak = 4664.234 ; gain = 0.000 ; free physical = 9040 ; free virtual = 26101
+
+Starting Logic Optimization Task
+
+Phase 1 Generate And Synthesize Debug Cores
+INFO: [Chipscope 16-329] Generating Script for core instance : dbg_hub 
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/home/lab609/Xilinx/Vivado/2022.2/data/ip'.
+INFO: [IP_Flow 19-3806] Processing IP xilinx.com:ip:xsdbm:3.0 for cell dbg_hub_CV.
+INFO: [Chipscope 16-329] Generating Script for core instance : u_ila_ofdm_input 
+INFO: [IP_Flow 19-3806] Processing IP xilinx.com:ip:ila:6.2 for cell u_ila_ofdm_input_CV.
+INFO: [Chipscope 16-329] Generating Script for core instance : u_ila_rx72_s02s03 
+INFO: [IP_Flow 19-3806] Processing IP xilinx.com:ip:ila:6.2 for cell u_ila_rx72_s02s03_CV.
+get_clocks: Time (s): cpu = 00:00:43 ; elapsed = 00:00:13 . Memory (MB): peak = 5107.438 ; gain = 171.547 ; free physical = 11179 ; free virtual = 27515
+Netlist sorting complete. Time (s): cpu = 00:00:00.15 ; elapsed = 00:00:00.16 . Memory (MB): peak = 5107.438 ; gain = 0.000 ; free physical = 11166 ; free virtual = 27502
+Phase 1 Generate And Synthesize Debug Cores | Checksum: 1fa3c5f86
+
+Time (s): cpu = 00:04:12 ; elapsed = 00:02:22 . Memory (MB): peak = 5107.438 ; gain = 191.391 ; free physical = 11163 ; free virtual = 27498
+
+Phase 2 Retarget
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/axi_interconnect_7/s00_couplers/auto_ds/inst/gen_downsizer.gen_simple_downsizer.axi_downsizer_inst/USE_READ.read_addr_inst/cmd_queue/inst/current_word_1[3]_i_1 into driver instance design_1_i/axi_interconnect_7/s00_couplers/auto_ds/inst/gen_downsizer.gen_simple_downsizer.axi_downsizer_inst/USE_READ.read_addr_inst/cmd_queue/inst/s_axi_rvalid_INST_0_i_3, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/axi_interconnect_7/s00_couplers/auto_ds/inst/gen_downsizer.gen_simple_downsizer.axi_downsizer_inst/USE_WRITE.USE_SPLIT.write_resp_inst/first_mi_word_i_2 into driver instance design_1_i/axi_interconnect_7/s00_couplers/auto_ds/inst/gen_downsizer.gen_simple_downsizer.axi_downsizer_inst/USE_WRITE.USE_SPLIT.write_resp_inst/s_axi_bvalid_INST_0_i_1, which resulted in an inversion of 5 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/axi_interconnect_7/tier2_xbar_0/inst/gen_sasd.crossbar_sasd_0/addr_arbiter_inst/m_ready_d[2]_i_2 into driver instance design_1_i/axi_interconnect_7/tier2_xbar_0/inst/gen_sasd.crossbar_sasd_0/addr_arbiter_inst/m_ready_d[2]_i_4, which resulted in an inversion of 3 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/axi_interconnect_7/tier2_xbar_0/inst/gen_sasd.crossbar_sasd_0/addr_arbiter_inst/m_ready_d[0]_i_1 into driver instance design_1_i/axi_interconnect_7/tier2_xbar_0/inst/gen_sasd.crossbar_sasd_0/addr_arbiter_inst/m_ready_d[2]_i_3, which resulted in an inversion of 3 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/axi_interconnect_7/tier2_xbar_2/inst/gen_sasd.crossbar_sasd_0/splitter_ar/m_ready_d[1]_i_2 into driver instance design_1_i/axi_interconnect_7/tier2_xbar_2/inst/gen_sasd.crossbar_sasd_0/splitter_ar/m_ready_d[1]_i_4, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_CMD_STATUS/GEN_INCLUDE_STATUS_FIFO.I_STS_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_CMD_STATUS/GEN_INCLUDE_STATUS_FIFO.I_STS_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_CMD_STATUS/I_CMD_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_CMD_STATUS/I_CMD_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_realign_cmd_cmplt_reg_i_1 into driver instance design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_IBTTCC.I_S2MM_MSTR_IBTTCC/sig_realigner_btt2[25]_i_2, which resulted in an inversion of 19 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_CMD_STATUS/GEN_INCLUDE_STATUS_FIFO.I_STS_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_CMD_STATUS/GEN_INCLUDE_STATUS_FIFO.I_STS_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_CMD_STATUS/I_CMD_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/eth_dma_internal/axi_eth_dma_internal/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_CMD_STATUS/I_CMD_FIFO/USE_ASYNC_FIFO.I_ASYNC_FIFO/I_ASYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.CDC_I/CTRL_IF_SYNC_I/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.CDC_I/CTRL_IF_SYNC_I/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.CDC_I/STATUS_IF_SYNC_I/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.CDC_I/STATUS_IF_SYNC_I/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.SD_FEC_5G_CODE_GEN_I/QC_UNPACK_I/BUFF_UNPACK_I/rd_valid_2_i_1__0 into driver instance design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.SD_FEC_5G_CODE_GEN_I/QC_UNPACK_I/BUFF_UNPACK_I/add_1[3]_i_2, which resulted in an inversion of 8 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.SD_FEC_5G_MANAGER_I/code_gen_cmd_r[pf][1]_i_1 into driver instance design_1_i/rx_blocks/LDPCdecoder_v2_0/U0/LDPCtop/b5_LDPCblock/inst/STD_5G_G.STD_5G_I/SDFEC_5G_IP.SD_FEC_5G_MANAGER_I/table_size[axi_size][1]_i_2, which resulted in an inversion of 14 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/PTRS_5G_IP_0/U0/PTRS_block/b7/U0/i_synth/i_synth/gen_cordic.cordic_engine/gen_wser_arch.eng/data_acc/x_plus_y_shift/inst/i_baseblox.i_baseblox_addsub/no_pipelining.the_addsub/i_lut6.i_lut6_addsub/i_simple_model.carrymux0_i_2 into driver instance design_1_i/rx_blocks/PTRS_5G_IP_0/U0/PTRS_block/b7/U0/i_synth/i_synth/gen_cordic.cordic_engine/gen_wser_arch.eng/cntrl/gen_nd_tmp/inst_i_40__0, which resulted in an inversion of 41 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/PTRS_5G_IP_0/U0/PTRS_block/b7/U0/i_synth/i_synth/gen_cordic.cordic_engine/gen_wser_arch.eng/data_acc/y_plus_x_shift/inst/i_baseblox.i_baseblox_addsub/no_pipelining.the_addsub/i_lut6.i_lut6_addsub/i_simple_model.carrymux0_i_2 into driver instance design_1_i/rx_blocks/PTRS_5G_IP_0/U0/PTRS_block/b7/U0/i_synth/i_synth/gen_cordic.cordic_engine/gen_wser_arch.eng/phase_acc/phase_acc/inst_i_38, which resulted in an inversion of 21 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/SSB_TOP_v3_0/U0/records/events/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/rx_blocks/SSB_TOP_v3_0/U0/records/events/gnuram_async_fifo.xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/rx_blocks/packetizer_RT_0/U0/b3/inst/gen_fifo.xpm_fifo_axis_inst/gaxis_rst_sync.xpm_cdc_sync_rst_inst_i_1 into driver instance design_1_i/rx_blocks/packetizer_RT_0/U0/b3_i_1, which resulted in an inversion of 1 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/stream_manager_0/inst/fifo_CCD_RX/inst/gen_fifo.xpm_fifo_axis_inst/gaxis_rst_sync.xpm_cdc_sync_rst_inst_i_1 into driver instance design_1_i/stream_manager_0/inst/fifo_CCD_RX_i_1, which resulted in an inversion of 1 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/stream_manager_0/inst/fifo_CCD_RX/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/stream_manager_0/inst/fifo_CCD_RX/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/stream_manager_0/inst/fifo_CCD_TX/inst/gen_fifo.xpm_fifo_axis_inst/gaxis_rst_sync.xpm_cdc_sync_rst_inst_i_1 into driver instance design_1_i/stream_manager_0/inst/fifo_CCD_TX_i_1, which resulted in an inversion of 1 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/stream_manager_0/inst/fifo_CCD_TX/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/stream_manager_0/inst/fifo_CCD_TX/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/OFDM_MOD_0/U0/OutFIFO/inst/gen_fifo.xpm_fifo_axis_inst/gaxis_rst_sync.xpm_cdc_sync_rst_inst_i_1 into driver instance design_1_i/tx_blocks/soft_reset/util_vector_logic_0/Res[0]_INST_0, which resulted in an inversion of 65 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/SSB_LBM_0/U0/b2/b0/b1_CDC_FIFO/inst/gen_fifo.xpm_fifo_axis_inst/gaxis_rst_sync.xpm_cdc_sync_rst_inst_i_1 into driver instance design_1_i/tx_blocks/SSB_LBM_0/U0/b1_fg2[0].vt_single_sync_inst_1/b1_CDC_FIFO_i_1, which resulted in an inversion of 1 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/SSB_LBM_0/U0/b2/b0/b1_CDC_FIFO/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/xpm_fifo_rst_inst/FSM_onehot_gen_rst_ic.curr_wrst_state[4]_i_1 into driver instance design_1_i/tx_blocks/SSB_LBM_0/U0/b2/b0/b1_CDC_FIFO/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/xpm_fifo_rst_inst//i_, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/SSB_LBM_0/U0/b2/b0/b3_DATA_FIFO/inst/gen_fifo.xpm_fifo_axis_inst/gaxis_rst_sync.xpm_cdc_sync_rst_inst_i_1 into driver instance design_1_i/tx_blocks/SSB_LBM_0/U0/b1_fg2[0].vt_single_sync_inst_2/rstnOut_INST_0, which resulted in an inversion of 4 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/U0/p3_events/burst_i_1 into driver instance design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/U0/p3_events/burst_i_2, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/INCLUDE_DRE_CNTL.I_DRE_CNTL_FIFO/USE_SRL_FIFO.I_SYNC_FIFO/I_SRL_FIFO_RBU_F/CNTR_INCR_DECR_ADDN_F_I/INCLUDE_DRE_CNTL.sig_dre_align_valid_reg_i_1 into driver instance design_1_i/tx_blocks/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/INCLUDE_DRE_CNTL.I_DRE_CNTL_FIFO/USE_SRL_FIFO.I_SYNC_FIFO/I_SRL_FIFO_RBU_F/CNTR_INCR_DECR_ADDN_F_I/INFERRED_GEN.cnt_i[1]_i_2, which resulted in an inversion of 10 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/GEN_INPUT_REG[1].sig_input_data_reg[1][9]_i_3 into driver instance design_1_i/tx_blocks/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/GEN_INCLUDE_MM2S_SF.I_RD_SF/I_DATA_FIFO/BLK_MEM.I_SYNC_FIFOGEN_FIFO/GEN_INPUT_REG[0].sig_input_data_reg[0][9]_i_5, which resulted in an inversion of 2 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/tx_blocks/txBuildGrid_wrp_v2_5_0/U0/TXbuildGrid_UUT/U0/usedD_V[0]_i_1 into driver instance design_1_i/tx_blocks/txBuildGrid_wrp_v2_5_0/U0/TXbuildGrid_UUT/U0/regslice_both_gridOut_V_data_V_U/B_V_data_1_payload_A[46]_i_3, which resulted in an inversion of 68 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/udp_stack_0/inst/eth_10g_0_inst/inst/phy_inst/eth_phy_10g_rx_inst/eth_phy_10g_rx_if_inst/eth_phy_10g_rx_watchdog_inst/error_count_reg[3]_i_2 into driver instance design_1_i/udp_stack_0/inst/eth_10g_0_inst/inst/phy_inst/eth_phy_10g_rx_inst/eth_phy_10g_rx_if_inst/eth_phy_10g_rx_watchdog_inst/serdes_rx_reset_req_reg_i_2, which resulted in an inversion of 5 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/udp_stack_0/inst/eth_mac_10g_fifo_inst/rx_fifo/fifo_inst/mem_reg_bram_4_i_1__1 into driver instance design_1_i/udp_stack_0/inst/eth_mac_10g_fifo_inst/rx_fifo/fifo_inst/mem_reg_bram_0_i_4__0, which resulted in an inversion of 17 pins
+INFO: [Opt 31-1287] Pulled Inverter design_1_i/udp_stack_0/inst/udp_complete_inst/ip_complete_64_inst/arp_inst/arp_eth_rx_inst/cache_write_request_ip_reg[31]_i_1 into driver instance design_1_i/udp_stack_0/inst/udp_complete_inst/ip_complete_64_inst/arp_inst/arp_eth_rx_inst/outgoing_eth_dest_mac_reg[47]_i_5, which resulted in an inversion of 4 pins
+INFO: [Opt 31-1287] Pulled Inverter u_ila_ofdm_input/inst/ila_core_inst/xsdb_memory_read_inst/current_state[0]_i_1 into driver instance u_ila_ofdm_input/inst/ila_core_inst/xsdb_memory_read_inst/read_addr[16]_i_4, which resulted in an inversion of 20 pins
+INFO: [Opt 31-138] Pushed 144 inverter(s) to 18228 load pin(s).
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[0].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[100].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[101].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[102].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[103].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[104].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[105].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[106].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[107].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[108].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[109].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[10].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[110].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[111].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[112].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[113].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[114].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[115].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[116].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[117].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[118].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[119].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[11].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[120].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[121].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[122].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[123].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[124].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[125].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[126].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[127].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[128].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[129].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[12].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[130].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[131].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[132].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[133].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[134].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[135].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[136].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[137].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[138].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[139].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[13].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[140].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[141].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[142].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[143].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[144].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[145].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[146].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[147].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[148].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[149].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[14].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[150].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[151].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[152].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[153].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[154].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[155].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[156].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[157].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[158].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[159].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[15].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[160].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[161].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[162].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[163].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[164].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[165].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[166].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[167].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[168].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[169].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[16].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[170].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[171].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[172].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[173].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[174].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[175].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[176].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[177].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[178].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[179].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[17].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[180].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[181].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[182].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[183].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[184].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[185].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[186].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[187].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[188].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[189].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell u_ila_ofdm_input/inst/ila_core_inst/ila_trace_memory_inst/SUBCORE_RAM_BLK_MEM_1.trace_block_memory/inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[18].ram.r/prim_noinit.ram/DEVICE_8SERIES.NO_BMM_INFO.SDP.SIMPLE_PRIM36.ram has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Common 17-14] Message 'Opt 31-422' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 2 Retarget | Checksum: 1440fff59
+
+Time (s): cpu = 00:04:34 ; elapsed = 00:02:33 . Memory (MB): peak = 5243.500 ; gain = 327.453 ; free physical = 11347 ; free virtual = 27683
+INFO: [Opt 31-389] Phase Retarget created 676 cells and removed 1567 cells
+INFO: [Opt 31-1021] In phase Retarget, 181 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 3 Constant propagation
+INFO: [Opt 31-138] Pushed 2 inverter(s) to 2 load pin(s).
+Phase 3 Constant propagation | Checksum: 12e0b2dc9
+
+Time (s): cpu = 00:04:35 ; elapsed = 00:02:33 . Memory (MB): peak = 5243.500 ; gain = 327.453 ; free physical = 11261 ; free virtual = 27597
+INFO: [Opt 31-389] Phase Constant propagation created 487 cells and removed 1717 cells
+INFO: [Opt 31-1021] In phase Constant propagation, 236 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 4 Sweep
+Phase 4 Sweep | Checksum: 1a6ae0110
+
+Time (s): cpu = 00:04:42 ; elapsed = 00:02:40 . Memory (MB): peak = 5243.500 ; gain = 327.453 ; free physical = 10577 ; free virtual = 26914
+INFO: [Opt 31-389] Phase Sweep created 2 cells and removed 9207 cells
+INFO: [Opt 31-1021] In phase Sweep, 2319 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 5 BUFG optimization
+INFO: [Opt 31-1077] Phase BUFG optimization inserted 0 global clock buffer(s) for CLOCK_LOW_FANOUT.
+WARNING: [Opt 31-278] Could not optimize cascaded clock buffer cell: design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U
+Resolution: Make sure the cell is not constrained to prevent optimization (DONT_TOUCH, MARK_DEBUG) or the cell has timing constraints attached. If possible, remove the constraints to allow the optimization.
+WARNING: [Opt 31-278] Could not optimize cascaded clock buffer cell: design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U
+Resolution: Make sure the cell is not constrained to prevent optimization (DONT_TOUCH, MARK_DEBUG) or the cell has timing constraints attached. If possible, remove the constraints to allow the optimization.
+WARNING: [Opt 31-278] Could not optimize cascaded clock buffer cell: design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U
+Resolution: Make sure the cell is not constrained to prevent optimization (DONT_TOUCH, MARK_DEBUG) or the cell has timing constraints attached. If possible, remove the constraints to allow the optimization.
+WARNING: [Opt 31-278] Could not optimize cascaded clock buffer cell: design_1_i/MTS_Block/pl_clk_cmt_bufg_0/U0/USE_BUFG.GEN_BUFG[0].BUFG_U
+Resolution: Make sure the cell is not constrained to prevent optimization (DONT_TOUCH, MARK_DEBUG) or the cell has timing constraints attached. If possible, remove the constraints to allow the optimization.
+Phase 5 BUFG optimization | Checksum: 1a6ae0110
+
+Time (s): cpu = 00:04:47 ; elapsed = 00:02:43 . Memory (MB): peak = 5267.512 ; gain = 351.465 ; free physical = 10560 ; free virtual = 26896
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+INFO: [Opt 31-1021] In phase BUFG optimization, 2 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+
+Phase 6 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 6 Shift Register Optimization | Checksum: 18557c645
+
+Time (s): cpu = 00:04:48 ; elapsed = 00:02:43 . Memory (MB): peak = 5267.512 ; gain = 351.465 ; free physical = 10559 ; free virtual = 26895
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 7 Post Processing Netlist
+Phase 7 Post Processing Netlist | Checksum: 120568df1
+
+Time (s): cpu = 00:04:49 ; elapsed = 00:02:44 . Memory (MB): peak = 5267.512 ; gain = 351.465 ; free physical = 10535 ; free virtual = 26872
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+INFO: [Opt 31-1021] In phase Post Processing Netlist, 225 netlist objects are constrained preventing optimization. Please run opt_design with -debug_log to get more detail. 
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |             676  |            1567  |                                            181  |
+|  Constant propagation         |             487  |            1717  |                                            236  |
+|  Sweep                        |               2  |            9207  |                                           2319  |
+|  BUFG optimization            |               0  |               0  |                                              2  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                            225  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:00.24 ; elapsed = 00:00:00.23 . Memory (MB): peak = 5267.512 ; gain = 0.000 ; free physical = 10556 ; free virtual = 26893
+Ending Logic Optimization Task | Checksum: fed35757
+
+Time (s): cpu = 00:04:51 ; elapsed = 00:02:47 . Memory (MB): peak = 5267.512 ; gain = 351.465 ; free physical = 10556 ; free virtual = 26893
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 92 BRAM(s) out of a total of 876 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Pwropt 34-201] Structural ODC has moved 275 WE to EN ports
+Number of BRAM Ports augmented: 924 newly gated: 318 Total Ports: 1752
+Ending PowerOpt Patch Enables Task | Checksum: 1eabf71c8
+
+Time (s): cpu = 00:00:44 ; elapsed = 00:00:16 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 9487 ; free virtual = 25992
+Ending Power Optimization Task | Checksum: 1eabf71c8
+
+Time (s): cpu = 00:03:20 ; elapsed = 00:01:28 . Memory (MB): peak = 8860.117 ; gain = 3592.605 ; free physical = 9675 ; free virtual = 26180
+
+Starting Final Cleanup Task
+
+Starting Logic Optimization Task
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Ending Logic Optimization Task | Checksum: c6fdd20d
+
+Time (s): cpu = 00:01:04 ; elapsed = 00:00:23 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8802 ; free virtual = 25305
+Ending Final Cleanup Task | Checksum: c6fdd20d
+
+Time (s): cpu = 00:01:06 ; elapsed = 00:00:26 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8818 ; free virtual = 25321
+
+Starting Netlist Obfuscation Task
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8816 ; free virtual = 25319
+Ending Netlist Obfuscation Task | Checksum: c6fdd20d
+
+Time (s): cpu = 00:00:00.05 ; elapsed = 00:00:00.05 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8816 ; free virtual = 25319
+INFO: [Common 17-83] Releasing license: Implementation
+183 Infos, 20 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:09:23 ; elapsed = 00:04:44 . Memory (MB): peak = 8860.117 ; gain = 4238.805 ; free physical = 8815 ; free virtual = 25318
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+get_clocks: Time (s): cpu = 00:00:45 ; elapsed = 00:00:14 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 7563 ; free virtual = 24064
+# set txclk [one [get_clocks -of_objects [get_pins $ssb/tx_clock]] tx_clock]
+# set rfclk [one [get_clocks -of_objects [get_pins $ssb/s00_axis_aclk]] rf_clock]
+# set axiclk [one [get_clocks -of_objects [get_pins $ssb/s00_axi_aclk]] axi_clock]
+# set rf_period [get_property PERIOD $rfclk]
+# set axi_period [get_property PERIOD $axiclk]
+# set vt_first [first_stages "$ssb/*vt_single_sync*" {dff_reg\[0\]$}]
+# if {[llength $vt_first]!=20} {error "Expected 20 existing command lanes, found [llength $vt_first]"}
+# set bundle_budget [expr {min($rf_period,$axi_period-$rf_period)-0.20}]
+# if {$bundle_budget<=0} {error "Control clock relationship changed"}
+# set starts {}
+# set endpoints {}
+# foreach ff $vt_first {
+#     set d [one [get_pins $ff/D] command_first_D]
+#     set launch [one [all_fanin -flat -startpoints_only -to $d] command_launch]
+#     set reg [one [get_cells -of_objects $launch] command_register]
+#     if {![get_property IS_SEQUENTIAL $reg]} {error "Unregistered command $launch"}
+#     lappend starts $reg
+#     lappend endpoints $d
+# }
+# set_max_delay -reset_path -datapath_only $bundle_budget -from $starts -to $endpoints
+# set_bus_skew $bundle_budget -from $starts -to $endpoints
+# set seconds {}
+# foreach ff $vt_first {
+#     set sink [one [all_fanout -flat -endpoints_only -from [get_pins $ff/Q]] command_stage2_D]
+#     set second [one [get_cells -of_objects $sink] command_stage2]
+#     if {![regexp {dff_reg\[1\]$} $second] || [get_clocks -of_objects [get_pins $second/C]] ne $rfclk} {
+#         error "Unexpected local synchronizer stage: $ff -> $second"
+#     }
+#     lappend seconds $second
+#     set_max_delay -reset_path $rf_period -from $ff -to $sink
+# }
+# set_max_delay -reset_path $rf_period -from $seconds -to $rfclk
+# set tx_first [one [first_stages "$ssb/*tx_observer*" {syncstages_ff_reg\[0\]$}] envelope_first]
+# set tx_launch [one [all_fanin -flat -startpoints_only -to [get_pins $tx_first/D]] envelope_launch]
+# set_max_delay -reset_path -datapath_only $rf_period -from [get_cells -of_objects $tx_launch] -to [get_pins $tx_first/D]
+# set hs [one [get_cells -hier -quiet -filter "NAME =~ $ssb/*records/losses/x && (REF_NAME =~ xpm_cdc_handshake* || ORIG_REF_NAME == xpm_cdc_handshake)"] loss_snapshot]
+# set data_src [get_cells -hier -quiet -filter "NAME =~ $hs/src_hsdata_ff_reg* && IS_SEQUENTIAL"]
+# set data_dst [get_cells -hier -quiet -filter "NAME =~ $hs/dest_hsdata_ff_reg* && IS_SEQUENTIAL"]
+# if {![llength $data_src] || ![llength $data_dst]} {error "No snapshot data endpoints"}
+# set_max_delay -datapath_only [expr {3*$axi_period}] -from $data_src -to $data_dst
+# set_bus_skew [expr {3*$axi_period}] -from $data_src -to $data_dst
+# read_checkpoint -incremental $reference
+Command: read_checkpoint -incremental /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/p3pdua_routed.dcp
+INFO: [Vivado 12-9151] Incremental flow is being run with directive 'RuntimeOptimized'. This will override place_design, post-place phys_opt_design and route_design directives being called in high reuse mode.
+
+Starting Incremental read checkpoint Task
+
+Phase 1 Process Reference Checkpoint Netlist
+INFO: [Netlist 29-17] Analyzing 7238 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 3 CPU seconds
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 10332 ; free virtual = 26834
+
+Phase 2 Initialization
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8825 ; free virtual = 25324
+Netlist sorting complete. Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.03 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8803 ; free virtual = 25302
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:35 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8803 ; free virtual = 25302
+
+Phase 3 Replay Physical Synthesis Transforms
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 4 CPUs
+INFO: [Physopt 32-1329] 94 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 155 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 131 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 19 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 116 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 92 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 48 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 93 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 97 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 57 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 44 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 80 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 75 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 85 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 76 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 67 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 85 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 48 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 93 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 70 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 100 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 81 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 76 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 123 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 100 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 4 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 195 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 332 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 342 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 43 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 127 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 149 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 451 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 806 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 916 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 88 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 41 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 40 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 63 loads have been equivalently rewired.
+INFO: [Physopt 32-1329] 494 loads have been equivalently rewired.
+INFO: [Physopt 32-665] Processed cell design_1_i/rx_blocks/demapper_top_0/U0/demapper_block/b0_MSB1_reg. 0 register was pushed in.
+INFO: [Physopt 32-665] Processed cell design_1_i/rx_blocks/demapper_top_0/U0/demapper_block/b0_MSB2_reg. 0 register was pushed in.
+INFO: [Physopt 32-665] Processed cell design_1_i/rx_blocks/demapper_top_0/U0/demapper_block/b0_LSB2_reg. 0 register was pushed in.
+INFO: [Physopt 32-665] Processed cell design_1_i/rx_blocks/demapper_top_0/U0/demapper_block/b0_LSB1_reg. 0 register was pushed in.
+INFO: [Vivado_Tcl 4-521] iPhys_opt_design summary: tried 50 changes and 50 changes are successfully applied
+iphys_opt_design: Time (s): cpu = 00:00:11 ; elapsed = 00:00:11 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8228 ; free virtual = 24728
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+
+Time (s): cpu = 00:00:49 ; elapsed = 00:00:46 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8228 ; free virtual = 24728
+
+Phase 4 Build Reuse DB
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 4 CPUs
+Netlist sorting complete. Time (s): cpu = 00:00:00.18 ; elapsed = 00:00:00.18 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 7411 ; free virtual = 23903
+Reading placer database...
+Read XDEF Files: Time (s): cpu = 00:00:18 ; elapsed = 00:00:18 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 10089 ; free virtual = 26582
+Finished XDEF File Restore: Time (s): cpu = 00:00:31 ; elapsed = 00:00:31 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8824 ; free virtual = 25317
+INFO: [Designutils 20-2297] Reference Design: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/p3pdua_routed.dcp, Summary | WNS = 0.004 | WHS = 0.009 | State = POST_ROUTE |
+WARNING: [Designutils 20-4181] Placement from XDEF will be used for instance dbg_hub/inst/BSCANID.u_xsdbm_id/SWITCH_N_EXT_BSCAN.bscan_inst/SERIES7_BSCAN.bscan_inst of type CONFIG_SITE.
+
+Time (s): cpu = 00:02:16 ; elapsed = 00:02:04 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 7543 ; free virtual = 24036
+
+Phase 5 Checking legality
+Phase 5 Checking legality | Checksum: 11d1fafcb
+
+Time (s): cpu = 00:03:35 ; elapsed = 00:02:47 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 5686 ; free virtual = 22181
+
+Phase 6 Reporting
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2022.2 (lin64) Build 3671981 Fri Oct 14 04:59:54 MDT 2022
+| Date         : Wed Dec  9 23:35:30 2026
+| Host         : EECSlab609 running 64-bit Ubuntu 22.04.5 LTS
+| Design       : design_1_wrapper
+| Device       : xczu48dr
+| Design State : Unknown
+------------------------------------------------------------------------------------
+
+Incremental Implementation Information
+
+Table of Contents
+-----------------
+1. Incremental Flow Summary
+2. Reuse Summary
+3. Reference Checkpoint Information
+4. Comparison with Reference Run
+5. Optimization Comparison With Reference Run
+5.1 iphys_opt_replay Optimizations
+5.2 QoR Suggestion Optimizations
+6. Command Comparison with Reference Run
+6.1 Reference:
+6.2 Incremental:
+7. Non Reuse Information
+
+1. Incremental Flow Summary
+---------------------------
+
++-----------------------+------------------+
+|    Flow Information   |       Value      |
++-----------------------+------------------+
+| Synthesis Flow        |          Default |
+| Auto Incremental      |               No |
+| Incremental Directive | RuntimeOptimized |
+| Reuse mode            |             High |
+| Target WNS            |              0.0 |
+| QoR Suggestions       |                0 |
++-----------------------+------------------+
+
+
+2. Reuse Summary
+----------------
+
++-------+----------------------+----------------------------+--------------------+--------+
+|  Type | Matched % (of Total) | Current Reuse % (of Total) | Fixed % (of Total) |  Total |
++-------+----------------------+----------------------------+--------------------+--------+
+| Cells |                99.55 |                      99.52 |               0.01 | 230914 |
+| Nets  |                99.88 |                      99.40 |               0.00 | 206348 |
+| Pins  |                    - |                      99.39 |                  - | 931643 |
+| Ports |               100.00 |                     100.00 |             100.00 |     12 |
++-------+----------------------+----------------------------+--------------------+--------+
+
+
+3. Reference Checkpoint Information
+-----------------------------------
+
++----------------+--------------------------------------------------------------------------------------------------------------+
+| DCP Location:  | /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/p3pdua_routed.dcp |
++----------------+--------------------------------------------------------------------------------------------------------------+
+
+
++--------------------------------+----------------------------+
+|         DCP Information        |            Value           |
++--------------------------------+----------------------------+
+| Vivado Version                 |                     2022.2 |
+| DCP State                      |                 POST_ROUTE |
+| Recorded WNS                   |                      0.004 |
+| Recorded WHS                   |                      0.009 |
+| Reference Speed File Version   | PRODUCTION 1.32 01-31-2021 |
+| Incremental Speed File Version | PRODUCTION 1.32 01-31-2021 |
++--------------------------------+----------------------------+
+* Recorded WNS/WHS timing numbers are estimated timing numbers. They may vary slightly from sign-off timing numbers.
+
+
+4. Comparison with Reference Run
+--------------------------------
+
++-----------------+---------------------------+---------------------------+---------------------------+
+|                 |          WNS(ns)          |  Runtime(elapsed)(hh:mm)  |    Runtime(cpu)(hh:mm)    |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+|      Stage      |  Reference  | Incremental |  Reference  | Incremental |  Reference  | Incremental |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+| synth_design    |             |             |     < 1 min |     < 1 min |     < 1 min |     < 1 min |
+| opt_design      |             |             |       00:04 |       00:04 |       00:09 |       00:09 |
+| read_checkpoint |             |             |       00:02 |             |       00:03 |             |
+| place_design    |       0.004 |             |       00:04 |             |       00:09 |             |
+| route_design    |       0.004 |             |       00:02 |             |       00:05 |             |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+
+
+5. Optimization Comparison With Reference Run
+---------------------------------------------
+
+5.1 iphys_opt_replay Optimizations
+----------------------------------
+
++-------------------------+--------+------------+
+| iphys_opt_design replay | Reused | Not Reused |
++-------------------------+--------+------------+
+| dsp_register_opt        |      4 |          0 |
+| create_bufg             |      4 |          0 |
+| equ_drivers_opt         |     42 |          0 |
++-------------------------+--------+------------+
+
+
+5.2 QoR Suggestion Optimizations
+--------------------------------
+
++-------------------------------------+-------+
+|           QoR Suggestions           | Value |
++-------------------------------------+-------+
+| QoR Suggestions (Recommended)       |     0 |
+|   Suggestions Included In Reference |     0 |
+|     Yet to apply                    |     0 |
+|     Applied                         |     0 |
+|     Failed to apply                 |     0 |
+|   New Suggestions (INCR_FRIENDLY=1) |     0 |
+|     Yet to apply                    |     0 |
+|     Applied                         |     0 |
+|     Failed to apply                 |     0 |
+| QoR Suggestions (Not Recommended)   |     0 |
+|   New Suggestions (INCR_FRIENDLY=0) |     0 |
+|     Yet to apply                    |     0 |
+|     Applied                         |     0 |
+|     Failed to apply                 |     0 |
+| Disabled New Suggestions            |     0 |
++-------------------------------------+-------+
+
+
+6. Command Comparison with Reference Run
+----------------------------------------
+
+6.1 Reference:
+--------------
+synth_design -directive areaoptimized_high -control_set_opt 1 -flatten_hierarchy full -verilog_define default::[not_specified] -top  design_1_wrapper -part  xczu48dr-fsvg1517-2-e 
+opt_design
+read_checkpoint -directive RuntimeOptimized  -incremental /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pdu_build_001/p3pdu_routed.dcp
+place_design -directive Default
+route_design -directive Default
+
+6.2 Incremental:
+----------------
+synth_design -directive areaoptimized_high -control_set_opt 1 -flatten_hierarchy full -verilog_define default::[not_specified] -top  design_1_wrapper -part  xczu48dr-fsvg1517-2-e 
+opt_design
+read_checkpoint -directive RuntimeOptimized  -incremental /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/p3pdua_routed.dcp
+
+7. Non Reuse Information
+------------------------
+
++------------------------------------------------------+------+
+|                         Type                         |   %  |
++------------------------------------------------------+------+
+| Non-Reused Cells                                     | 0.47 |
+|   New                                                | 0.44 |
+|   Discarded illegal placement due to netlist changes | 0.01 |
+|   Discarded to improve timing                        | 0.01 |
+| Partially reused nets                                | 0.06 |
+| Non-Reused nets                                      | 0.52 |
+| Non-Reused Ports                                     | 0.00 |
++------------------------------------------------------+------+
+
+
+
+Time (s): cpu = 00:03:41 ; elapsed = 00:02:52 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 9569 ; free virtual = 26064
+
+Time (s): cpu = 00:03:43 ; elapsed = 00:02:55 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 9930 ; free virtual = 26425
+read_checkpoint: Time (s): cpu = 00:03:43 ; elapsed = 00:02:55 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 9930 ; free virtual = 26425
+# place_design -directive $place_directive
+Command: place_design -directive ExtraTimingOpt
+Attempting to get a license for feature 'Implementation' and/or device 'xczu48dr'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu48dr'
+
+Starting Incremental Placer Task
+INFO: [Vivado_Tcl 4-24] Running Incremental Placer flow for unplaced cells using reference design-checkpoint '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/p3pdua_routed.dcp'.
+INFO: [Place 46-42] Incremental Compile is being run in High Reuse Mode.
+INFO: [Place 46-84] Incremental Directive "RuntimeOptimized" has been set. This will overwrite place_design -directive "ExtraTimingOpt" which was called in this command.
+INFO: [Place 46-44] place_design is using directive Default with target WNS of 0 ns.
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 9446 ; free virtual = 25941
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 11d1fafcb
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 9453 ; free virtual = 25948
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 11d1fafcb
+
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:11 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 8044 ; free virtual = 24544
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 18ab2059d
+
+Time (s): cpu = 00:01:44 ; elapsed = 00:01:06 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 5603 ; free virtual = 22106
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 18ab2059d
+
+Time (s): cpu = 00:01:47 ; elapsed = 00:01:08 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 5554 ; free virtual = 22057
+Phase 1 Placer Initialization | Checksum: 18ab2059d
+
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:09 . Memory (MB): peak = 8860.117 ; gain = 0.000 ; free physical = 5526 ; free virtual = 22030
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+
+Phase 2.1.1 Partition Driven Placement
+
+Phase 2.1.1.1 PBP: Partition Driven Placement
+Phase 2.1.1.1 PBP: Partition Driven Placement | Checksum: 1ed4fa160
+
+Time (s): cpu = 00:02:10 ; elapsed = 00:01:18 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 5276 ; free virtual = 21835
+
+Phase 2.1.1.2 PBP: Clock Region Placement
+Phase 2.1.1.2 PBP: Clock Region Placement | Checksum: 1ed4fa160
+
+Time (s): cpu = 00:02:15 ; elapsed = 00:01:24 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 8950 ; free virtual = 25518
+
+Phase 2.1.1.3 PBP: Compute Congestion
+Phase 2.1.1.3 PBP: Compute Congestion | Checksum: 1ed4fa160
+
+Time (s): cpu = 00:02:19 ; elapsed = 00:01:26 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 8638 ; free virtual = 25205
+
+Phase 2.1.1.4 PBP: UpdateTiming
+Phase 2.1.1.4 PBP: UpdateTiming | Checksum: 15b716c46
+
+Time (s): cpu = 00:02:54 ; elapsed = 00:01:36 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 7573 ; free virtual = 24141
+
+Phase 2.1.1.5 PBP: Add part constraints
+Phase 2.1.1.5 PBP: Add part constraints | Checksum: 15b716c46
+
+Time (s): cpu = 00:02:55 ; elapsed = 00:01:37 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 7462 ; free virtual = 24030
+Phase 2.1.1 Partition Driven Placement | Checksum: 15b716c46
+
+Time (s): cpu = 00:02:57 ; elapsed = 00:01:39 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 7360 ; free virtual = 23928
+Phase 2.1 Floorplanning | Checksum: 15b716c46
+
+Time (s): cpu = 00:02:58 ; elapsed = 00:01:40 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 7373 ; free virtual = 23942
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 15b716c46
+
+Time (s): cpu = 00:02:59 ; elapsed = 00:01:41 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 7383 ; free virtual = 23951
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 15b716c46
+
+Time (s): cpu = 00:03:00 ; elapsed = 00:01:42 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 7389 ; free virtual = 23957
+
+Phase 2.4 Global Placement Core
+Phase 2.4 Global Placement Core | Checksum: 1bf9945f0
+
+Time (s): cpu = 00:05:15 ; elapsed = 00:02:29 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 5322 ; free virtual = 21887
+Phase 2 Global Placement | Checksum: 1bf9945f0
+
+Time (s): cpu = 00:05:16 ; elapsed = 00:02:30 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 5372 ; free virtual = 21937
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 1ec46a16c
+
+Time (s): cpu = 00:05:27 ; elapsed = 00:02:42 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 5217 ; free virtual = 21782
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 106ba37ee
+
+Time (s): cpu = 00:05:46 ; elapsed = 00:02:49 . Memory (MB): peak = 8906.480 ; gain = 46.363 ; free physical = 7489 ; free virtual = 24054
+
+Phase 3.3 Place Remaining
+Phase 3.3 Place Remaining | Checksum: 108ee46c3
+
+Time (s): cpu = 00:06:43 ; elapsed = 00:03:09 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 7162 ; free virtual = 23728
+Phase 3 Detail Placement | Checksum: 1b9f5f86d
+
+Time (s): cpu = 00:07:36 ; elapsed = 00:03:25 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 6464 ; free virtual = 23030
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+
+Phase 4.1.1 Post Placement Optimization
+
+Phase 4.1.1.1 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-0.012. For the most accurate timing information please run report_timing.
+Phase 4.1.1.1 Post Placement Timing Optimization | Checksum: 1a1136867
+
+Time (s): cpu = 00:08:34 ; elapsed = 00:03:46 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 5907 ; free virtual = 22473
+
+Time (s): cpu = 00:08:34 ; elapsed = 00:03:46 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 5909 ; free virtual = 22476
+Phase 4.1 Post Commit Optimization | Checksum: 1a1136867
+
+Time (s): cpu = 00:08:35 ; elapsed = 00:03:47 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 5917 ; free virtual = 22484
+
+Phase 4.2 Sweep Clock Roots: Post-Placement
+Phase 4.2 Sweep Clock Roots: Post-Placement | Checksum: 1a1136867
+
+Time (s): cpu = 00:08:36 ; elapsed = 00:03:48 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 5843 ; free virtual = 22410
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 8382 ; free virtual = 24951
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|      South|                2x2|                1x1|                2x2|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 1a1136867
+
+Time (s): cpu = 00:10:03 ; elapsed = 00:04:25 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 8314 ; free virtual = 24881
+Phase 4.3 Placer Reporting | Checksum: 1a1136867
+
+Time (s): cpu = 00:10:04 ; elapsed = 00:04:26 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 8226 ; free virtual = 24793
+
+Phase 4.4 Post Placement Cleanup
+Phase 4.4 Post Placement Cleanup | Checksum: 1a1136867
+
+Time (s): cpu = 00:10:05 ; elapsed = 00:04:27 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 8161 ; free virtual = 24728
+
+Phase 4.5 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00.03 ; elapsed = 00:00:00.03 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 8132 ; free virtual = 24699
+
+Time (s): cpu = 00:10:05 ; elapsed = 00:04:28 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 8132 ; free virtual = 24699
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 17edbb876
+
+Time (s): cpu = 00:10:06 ; elapsed = 00:04:29 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 8052 ; free virtual = 24619
+INFO: [Place 46-3] During incremental compilation, routing data from the original checkpoint is applied during place_design. As a result, dangling route segments and route conflicts may appear in the post place_design implementation due to changes between the original and incremental netlists. These routes can be ignored as they will be subsequently resolved by route_design. This issue will be cleaned up automatically in place_design in a future software release.
+
++-------------------------------------------------------------------------------+
+|Incremental Placement Summary                                                  |
++-------------------------------------------------------------------------------+
+|                          Type                           | Count  | Percentage |
++-------------------------------------------------------------------------------+
+|  Total instances                                        | 230914 |     100.00 |
+|  Reused instances                                       | 229762 |      99.50 |
+|  Non-reused instances                                   |   1152 |       0.49 |
+|    New                                                  |   1028 |       0.44 |
+|    Discarded illegal placement due to netlist changes   |     33 |       0.01 |
+|    Discarded to improve timing                          |     91 |       0.03 |
++-------------------------------------------------------------------------------+
+|Incremental Placement Runtime Summary                                          |
++-------------------------------------------------------------------------------+
+|  Initialization time(elapsed secs)                                   |  69.20 |
+|  Incremental Placer time(elapsed secs)                               | 199.39 |
++-------------------------------------------------------------------------------+
+
+Reference - Incremental Comparison Summary
+
+1. Comparison with Reference Run
+--------------------------------
+
++-----------------+---------------------------+---------------------------+---------------------------+
+|                 |          WNS(ns)          |  Runtime(elapsed)(hh:mm)  |    Runtime(cpu)(hh:mm)    |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+|      Stage      |  Reference  | Incremental |  Reference  | Incremental |  Reference  | Incremental |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+| synth_design    |             |             |     < 1 min |     < 1 min |     < 1 min |     < 1 min |
+| opt_design      |             |             |       00:04 |       00:04 |       00:09 |       00:09 |
+| read_checkpoint |             |             |       00:02 |       00:02 |       00:03 |       00:03 |
+| place_design    |       0.004 |       0.004 |       00:04 |       00:04 |       00:09 |       00:10 |
+| route_design    |       0.004 |             |       00:02 |             |       00:05 |             |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+
+
+Ending Incremental Placer Task | Checksum: 17afc379c
+
+Time (s): cpu = 00:10:08 ; elapsed = 00:04:30 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 8794 ; free virtual = 25362
+INFO: [Common 17-83] Releasing license: Implementation
+9 Infos, 0 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:10:08 ; elapsed = 00:04:31 . Memory (MB): peak = 8912.484 ; gain = 52.367 ; free physical = 8793 ; free virtual = 25361
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# route_design -directive $route_directive
+Command: route_design -directive NoTimingRelaxation
+Attempting to get a license for feature 'Implementation' and/or device 'xczu48dr'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu48dr'
+Running DRC as a precondition to command route_design
+INFO: [DRC 23-27] Running DRC with 4 threads
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Route 72-6] Incremental Directive "RuntimeOptimized" has been set. This will overwrite route_design -directive "NoTimingRelaxation" which was called in this command.
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 4 CPUs
+
+Starting Incremental Route Task
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: bc30b383 ConstDB: 0 ShapeSum: becb8419 RouteDB: fcae3ee
+Nodegraph reading from file.  Time (s): cpu = 00:00:00.6 ; elapsed = 00:00:00.65 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7161 ; free virtual = 23735
+Phase 1 Build RT Design | Checksum: 7b8d4b30
+
+Time (s): cpu = 00:01:21 ; elapsed = 00:00:28 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6373 ; free virtual = 22948
+Post Restoration Checksum: NetGraph: aed59d65 NumContArr: 6898a8f5 Constraints: 857ce154 Timing: 0
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 19ceb27ae
+
+Time (s): cpu = 00:01:27 ; elapsed = 00:00:34 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6001 ; free virtual = 22577
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: f4c2d5ef
+
+Time (s): cpu = 00:01:28 ; elapsed = 00:00:35 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 5923 ; free virtual = 22499
+--------------------------------------------------------
+|Incremental Routing Reuse Summary                      |
+--------------------------------------------------------
+|Type                     | Count    | Percentage       |
+--------------------------------------------------------
+|Fully reused nets        |    213305|            99.36 |
+|Partially reused nets    |       219|             0.10 |
+|Non-reused nets          |      1146|             0.53 |
+--------------------------------------------------------
+INFO: [Route 35-559] route_design is using directive Default with target WNS of 0.0ns
+
+Phase 2.3 Global Clock Net Routing
+ Number of Nodes with overlaps = 0
+Phase 2.3 Global Clock Net Routing | Checksum: 136cb31d4
+
+Time (s): cpu = 00:01:40 ; elapsed = 00:00:45 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 5287 ; free virtual = 21868
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 8.75411 %
+  Global Horizontal Routing Utilization  = 7.37003 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 1367
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 829
+  Number of Partially Routed Nets     = 538
+  Number of Node Overlaps             = 0
+
+
+Phase 2.4 Update Timing
+Phase 2.4 Update Timing | Checksum: 164548cdf
+
+Time (s): cpu = 00:02:56 ; elapsed = 00:01:17 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7618 ; free virtual = 24200
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.039 | TNS=-0.111 | WHS=-0.250 | THS=-93.612|
+
+
+Phase 2.5 Update Timing for Bus Skew
+
+Phase 2.5.1 Update Timing
+Phase 2.5.1 Update Timing | Checksum: 16cafc894
+
+Time (s): cpu = 00:05:13 ; elapsed = 00:02:09 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 5266 ; free virtual = 21852
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.039 | TNS=-0.083 | WHS=N/A    | THS=N/A    |
+
+WARNING: [Route 35-462] Failed to populate 13 paths in bus skew group (internal name : grp_60). These paths are:
+	design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/U0/p3_events/status_cdc/dest_hsdata_ff_reg[24]/D
+	design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/U0/p3_events/status_cdc/dest_hsdata_ff_reg[28]/D
+	design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/U0/p3_events/status_cdc/dest_hsdata_ff_reg[30]/D
+	design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/U0/p3_events/status_cdc/dest_hsdata_ff_reg[31]/D
+	design_1_i/tx_blocks/TxUpsampleIFS_5G_IP_0/U0/p3_events/status_cdc/dest_hsdata_ff_reg[25]/D
+	.. and 8 more.
+
+Phase 2.5 Update Timing for Bus Skew | Checksum: 2148647b1
+
+Time (s): cpu = 00:05:14 ; elapsed = 00:02:10 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 5240 ; free virtual = 21826
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0.192405 %
+  Global Horizontal Routing Utilization  = 0.231624 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 1367
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 829
+  Number of Partially Routed Nets     = 538
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 16f8144ae
+
+Time (s): cpu = 00:05:19 ; elapsed = 00:02:13 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 4963 ; free virtual = 21549
+
+Phase 3 Initial Routing
+
+Phase 3.1 Global Routing
+Phase 3.1 Global Routing | Checksum: 16f8144ae
+
+Time (s): cpu = 00:05:19 ; elapsed = 00:02:14 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 4904 ; free virtual = 21489
+Phase 3 Initial Routing | Checksum: 1d5667850
+
+Time (s): cpu = 00:05:25 ; elapsed = 00:02:17 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 4838 ; free virtual = 21424
+
+Phase 4 Initial Route for Timing
+
+Phase 4.1 Update Timing
+Phase 4.1 Update Timing | Checksum: 2868a4e33
+
+Time (s): cpu = 00:05:58 ; elapsed = 00:02:29 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 8670 ; free virtual = 25256
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=-0.032 | TNS=-0.083 | WHS=N/A    | THS=N/A    |
+
+Phase 4 Initial Route for Timing | Checksum: 22607a096
+
+Time (s): cpu = 00:05:59 ; elapsed = 00:02:29 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 8568 ; free virtual = 25155
+
+Phase 5 Rip-up And Reroute
+-----------------------------------------
+|    Estimated Hold Detour Summary      |
+-----------------------------------------
+| 0-500 ps         |0                   |
+| 501-1000 ps      |0                   |
+| 1001-1500 ps     |0                   |
+| 1501-2000 ps     |0                   |
+| > 2000 ps        |0                   |
+-----------------------------------------
+setReuseCostOnHoldDetourNodesTime (s): cpu = 00:00:00.3 ; elapsed = 00:00:00.3 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 8263 ; free virtual = 24849
+
+ MaxDiff = -5000 MinDiff = 5000 maxHodDetour = -5000
+
+Phase 5.1 Global Iteration 0
+ Number of Nodes with overlaps = 378
+ Number of Nodes with overlaps = 44
+INFO: [Route 35-443] CLB routing congestion detected. Several CLBs have high routing utilization, which can impact timing closure. Congested CLBs and Nets are dumped in: iter_11_CongestedCLBsAndNets.txt
+ Number of Nodes with overlaps = 10
+ Number of Nodes with overlaps = 7
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 3
+INFO: [Route 35-443] CLB routing congestion detected. Several CLBs have high routing utilization, which can impact timing closure. Congested CLBs and Nets are dumped in: iter_32_CongestedCLBsAndNets.txt
+ Number of Nodes with overlaps = 3
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.032  | TNS=0.000  | WHS=0.008  | THS=0.000  |
+
+Phase 5.1 Global Iteration 0 | Checksum: 15d70ad2a
+
+Time (s): cpu = 00:08:10 ; elapsed = 00:04:06 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7190 ; free virtual = 23775
+-----------------------------------------
+|      Final Hold Detour Summary        |
+-----------------------------------------
+| 0-500 ps         |0                   |
+| 501-1000 ps      |0                   |
+| 1001-1500 ps     |0                   |
+| 1501-2000 ps     |0                   |
+| > 2000 ps        |0                   |
+-----------------------------------------
+
+Phase 5.2 Additional Iteration for Hold
+Phase 5.2 Additional Iteration for Hold | Checksum: 1fe365afc
+
+Time (s): cpu = 00:08:11 ; elapsed = 00:04:07 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7203 ; free virtual = 23788
+Phase 5 Rip-up And Reroute | Checksum: 1fe365afc
+
+Time (s): cpu = 00:08:12 ; elapsed = 00:04:08 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7208 ; free virtual = 23793
+
+Phase 6 Delay and Skew Optimization
+
+Phase 6.1 Delay CleanUp
+Phase 6.1 Delay CleanUp | Checksum: 1fe365afc
+
+Time (s): cpu = 00:08:13 ; elapsed = 00:04:09 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7210 ; free virtual = 23795
+
+Phase 6.2 Clock Skew Optimization
+Phase 6.2 Clock Skew Optimization | Checksum: 1fe365afc
+
+Time (s): cpu = 00:08:13 ; elapsed = 00:04:09 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7223 ; free virtual = 23808
+Phase 6 Delay and Skew Optimization | Checksum: 1fe365afc
+
+Time (s): cpu = 00:08:14 ; elapsed = 00:04:10 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 7224 ; free virtual = 23809
+
+Phase 7 Post Hold Fix
+
+Phase 7.1 Hold Fix Iter
+
+Phase 7.1.1 Update Timing
+Phase 7.1.1 Update Timing | Checksum: 153f1a39d
+
+Time (s): cpu = 00:09:00 ; elapsed = 00:04:29 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6420 ; free virtual = 23007
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=0.032  | TNS=0.000  | WHS=0.008  | THS=0.000  |
+
+Phase 7.1 Hold Fix Iter | Checksum: 15b572329
+
+Time (s): cpu = 00:09:00 ; elapsed = 00:04:30 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6420 ; free virtual = 23005
+Phase 7 Post Hold Fix | Checksum: 15b572329
+
+Time (s): cpu = 00:09:01 ; elapsed = 00:04:30 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6421 ; free virtual = 23006
+
+Phase 8 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 8.79867 %
+  Global Horizontal Routing Utilization  = 7.43093 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 8 Route finalize | Checksum: 211288c81
+
+Time (s): cpu = 00:09:03 ; elapsed = 00:04:31 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6349 ; free virtual = 22934
+
+Phase 9 Verifying routed nets
+
+ Verification completed successfully
+Phase 9 Verifying routed nets | Checksum: 211288c81
+
+Time (s): cpu = 00:09:04 ; elapsed = 00:04:32 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6278 ; free virtual = 22863
+
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 211288c81
+
+Time (s): cpu = 00:09:12 ; elapsed = 00:04:38 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 6093 ; free virtual = 22678
+
+Phase 11 Route finalize
+Phase 11 Route finalize | Checksum: 211288c81
+
+Time (s): cpu = 00:10:25 ; elapsed = 00:05:09 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 5001 ; free virtual = 21587
+
+Phase 12 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=0.032  | TNS=0.000  | WHS=0.008  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 12 Post Router Timing | Checksum: 211288c81
+
+Time (s): cpu = 00:10:50 ; elapsed = 00:05:16 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 9037 ; free virtual = 25623
+--------------------------------------------------------
+|Incremental Routing Reuse Summary                      |
+--------------------------------------------------------
+|Type                     | Count    | Percentage       |
+--------------------------------------------------------
+|Fully reused nets        |    213030|            99.24 |
+|Partially reused nets    |         0|             0.00 |
+|Non-reused nets          |      1640|             0.76 |
+--------------------------------------------------------
+INFO: [Route 35-16] Router Completed Successfully
+Ending Incremental Route Task | Checksum: 211288c81
+
+Time (s): cpu = 00:10:50 ; elapsed = 00:05:17 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 9721 ; free virtual = 26307
+------------------------------------
+Incremental Router Runtime Summary: 
+------------------------------------
+   Initialization time: 172.82 Secs
+   Incremental Router time: 145.19 Secs
+
+Reference - Incremental Comparison Summary
+
+1. Comparison with Reference Run
+--------------------------------
+
++-----------------+---------------------------+---------------------------+---------------------------+
+|                 |          WNS(ns)          |  Runtime(elapsed)(hh:mm)  |    Runtime(cpu)(hh:mm)    |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+|      Stage      |  Reference  | Incremental |  Reference  | Incremental |  Reference  | Incremental |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+| synth_design    |             |             |     < 1 min |     < 1 min |     < 1 min |     < 1 min |
+| opt_design      |             |             |       00:04 |       00:04 |       00:09 |       00:09 |
+| read_checkpoint |             |             |       00:02 |       00:02 |       00:03 |       00:03 |
+| place_design    |       0.004 |       0.004 |       00:04 |       00:04 |       00:09 |       00:10 |
+| route_design    |       0.004 |       0.032 |       00:02 |       00:05 |       00:05 |       00:11 |
++-----------------+-------------+-------------+-------------+-------------+-------------+-------------+
+
+
+INFO: [Common 17-83] Releasing license: Implementation
+18 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:11:17 ; elapsed = 00:05:35 . Memory (MB): peak = 8912.484 ; gain = 0.000 ; free physical = 9720 ; free virtual = 26305
+INFO: [Common 17-600] The following parameters have non-default value.
+general.maxThreads
+# write_checkpoint $out/a2_routed.dcp
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Write XDEF Complete: Time (s): cpu = 00:00:32 ; elapsed = 00:00:16 . Memory (MB): peak = 8960.504 ; gain = 40.020 ; free physical = 7363 ; free virtual = 24410
+INFO: [Common 17-1381] The checkpoint '/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/a2_routed.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:47 ; elapsed = 00:00:31 . Memory (MB): peak = 8960.504 ; gain = 48.020 ; free physical = 6989 ; free virtual = 23717
+# report_timing_summary -delay_type min_max -report_unconstrained -file $out/route_timing.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+WARNING: [Timing 38-436] There are set_bus_skew constraint(s) in this design. Please run report_bus_skew to ensure that bus skew requirements are met.
+report_timing_summary: Time (s): cpu = 00:01:19 ; elapsed = 00:00:25 . Memory (MB): peak = 8960.504 ; gain = 0.000 ; free physical = 5977 ; free virtual = 22706
+# report_route_status -file $out/route_status.rpt
+# report_utilization -file $out/util.rpt
+# report_utilization -cells [get_cells $ssb] -file $out/ssb_util.rpt
+# report_incremental_reuse -file $out/reuse.rpt
+# report_cdc -details -no_waiver -file $out/cdc.rpt
+INFO: [Timing 38-91] UpdateTimingParams: No interconnect No Cell Dly, Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+INFO: [Timing 38-433] Consider using Xilinx recommended XPM_CDC modules to avoid Critical severities
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+report_cdc: Time (s): cpu = 00:00:21 ; elapsed = 00:00:07 . Memory (MB): peak = 8960.504 ; gain = 0.000 ; free physical = 5598 ; free virtual = 22327
+# report_cdc -from $txclk -to $rfclk -details -no_waiver -file $out/tx_to_rx_cdc.rpt
+INFO: [Timing 38-91] UpdateTimingParams: No interconnect No Cell Dly, Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+# report_bus_skew -file $out/bus_skew.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+report_bus_skew: Time (s): cpu = 00:01:03 ; elapsed = 00:00:18 . Memory (MB): peak = 8960.504 ; gain = 0.000 ; free physical = 5275 ; free virtual = 22012
+# report_exceptions -coverage -file $out/exceptions.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 4 CPUs
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+report_exceptions: Time (s): cpu = 00:01:01 ; elapsed = 00:00:22 . Memory (MB): peak = 8960.504 ; gain = 0.000 ; free physical = 7444 ; free virtual = 24210
+# foreach {delay name} {max worst_setup min worst_hold} {
+#     report_property -all [one [get_timing_paths -delay_type $delay -max_paths 1] $name] -file $out/$name.rpt
+# }
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+get_timing_paths: Time (s): cpu = 00:00:52 ; elapsed = 00:00:17 . Memory (MB): peak = 8960.504 ; gain = 0.000 ; free physical = 6456 ; free virtual = 23226
+# set f [open $out/CDC_PATHS.tsv {WRONLY CREAT EXCL}]
+# puts $f "first_stage\tasync_reg\tfirst_slack\tdestination_slack"
+# foreach ff [concat $vt_first $tx_first] {
+#     set d [get_pins $ff/D]
+#     set from [get_cells -of_objects [all_fanin -flat -startpoints_only -to $d]]
+#     set first_path [get_timing_paths -quiet -from $from -to $d -delay_type max -max_paths 1]
+#     set next_path [get_timing_paths -quiet -from $ff -delay_type max -max_paths 1]
+#     set sf [expr {[llength $first_path] ? [get_property SLACK $first_path] : "UNCOVERED"}]
+#     set sn [expr {[llength $next_path] ? [get_property SLACK $next_path] : "UNCOVERED"}]
+#     puts $f "$ff\t[get_property ASYNC_REG $ff]\t$sf\t$sn"
+# }
+ERROR: [Common 17-161] Invalid option value 'design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[0].vt_single_sync_inst_1/dff_reg[0]' specified for 'object'.
+INFO: [Common 17-206] Exiting Vivado at Wed Dec  9 23:47:46 2026...

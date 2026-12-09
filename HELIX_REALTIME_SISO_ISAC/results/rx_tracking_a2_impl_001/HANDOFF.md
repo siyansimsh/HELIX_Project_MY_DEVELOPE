@@ -1,6 +1,6 @@
 # RX tracking A2 交接　2026-12-09 23:16 台北
 
-**檢查點 1 與 SSB OOC 已通過。整板 link 已交給獨立背景程序，PID `1056255`。** 交接時尚無 routed 時序結果或候選 BOOT。基線是 P3PDUA，BOOT SHA-256 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。[啟動收據](implementation_background_001/LAUNCH.json) · [功能報告](REPORT.md)
+**檢查點 1 與 SSB OOC 已通過。整板 link 已交給獨立背景程序，PID `1056255`。** 交接時尚無 routed 時序結果或候選 BOOT。（12/10 00:40 註：背景程序已結束，route_001 收斂但 CDC 定時無法證明，方案 A 停在檢查點 2；以文末「12/10 接手：route_001 後段報告」為準。）基線是 P3PDUA，BOOT SHA-256 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。[啟動收據](implementation_background_001/LAUNCH.json) · [功能報告](REPORT.md)
 
 ## 已通過的階段
 
@@ -41,7 +41,20 @@ nohup nice -n 10 taskset -c 10,11,12,13 /home/lab609/.venv/bin/python3 -B /home/
 1. 先讀 `IMPLEMENTATION_RESULT.json` 指定的實際輪次。整板須完整佈線且 routing errors=0，**WNS/WHS ≥0、TNS/THS=0**。同時核對最差路徑與時脈、資源差及 cell/net 重用率。比較基線 routed DCP SHA-256 為 `8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb`。
 2. 同設定比較原版與候選的無 waiver CDC。**新增跨域只有 TX-valid 一條**，預期為單位元 `CDC-3 Info`、三個 ASYNC_REG 接收級、無新 Critical 或原路徑惡化；確認同步後兩級 setup/hold，以及既有 20 條控制線的定時。若 CDC 無法證明即停止。
 3. 完整 route 的純時序失敗才自動換策略。三輪依序為 place/route 的 `ExtraTimingOpt/NoTimingRelaxation`、`ExtraTimingOpt/Explore`、`Explore/AggressiveExplore`。工具、接線或 CDC 錯誤直接寫 STOPPED；三輪時序均不過即保留失敗路徑、停止方案 A、列 future work。其他模組與約束沒有放寬授權。
-4. N=1、2 的完整 AXI/SSB/AGC 已有 [N=1](sense1_on/RECEIPT.json)、[N=2](sense2_on/RECEIPT.json)。原先就已啟動的 N=64 ON XSim（PID 982857）及 16 窗原版 wrapper 對照（PID 1016152）各自寫入 `sense64_on_002/RECEIPT.json` 與 `wrapper_sense_parent/RECEIPT.json`。交接時兩者為執行中；接手時讀實際收據後再評分。本次收尾沒有另開模擬。
+4. N=1、2 的完整 AXI/SSB/AGC 已有 [N=1](sense1_on/RECEIPT.json)、[N=2](sense2_on/RECEIPT.json)。原先就已啟動的 N=64 ON XSim（PID 982857）及 16 窗原版 wrapper 對照（PID 1016152）各自寫入 `sense64_on_002/RECEIPT.json` 與 `wrapper_sense_parent/RECEIPT.json`。交接時兩者為執行中；接手時讀實際收據後再評分。（12/10 00:40 仍執行中、尚無收據，見文末。）本次收尾沒有另開模擬。
 5. **尚待產生** `a2.bit`、`a2.ltx`、`BOOT_P3PDUA_A2.bin`、BOOT SHA-256 與 `BOOT_MANIFEST.json`。背景工作終點是 route/CDC。接手者核對前四項後，用 [有限長度彙整](../../tests/rtl/rx_tracking/a2_nominal.py)、[位元流 Tcl](../../src/rtl/rx_tracking/a2_bit.tcl) 與 [封裝程式](../../src/rtl/rx_tracking/a2_package.py)；封裝參數 `--link-dir` 指向本次的 `link_002`。核對抽出之 PL 與 bitstream、FSBL／PMUFW／APP 與基線逐 byte 一致後，才能把檢查點 2 記為通過。檢查點 2 截止 **12/12 18:00 台北**，最終停損 **12/13 02:18:43 台北**。
 
 實板另候授權。一場連續 ≥300 個 ON SENSE、0 DEGRADED 與全部 burst 內間隔 123,776 拍是實板驗收；跨 burst 的 range 原點另作報告。OFF 的 300 段選做，已存基線為 226 段、6 次 DEGRADED、20 份缺 IQ。
+
+## 12/10 接手：route_001 後段報告（00:40 台北）
+
+**結論：佈線時序收斂；CDC 分類與基線相同，但定時無法證明，依規則停止。** 沒有重跑 place/route，沒有改 RTL、約束或 waiver，沒有產生 bitstream／BOOT。
+
+- **原失敗**：`a2_route.tcl` 的 `first_stages` 與第二級檢查會對 cell 物件執行 `regexp`，物件因此變成名稱字串，接著 `get_property ASYNC_REG` 報 Common 17-161。現已修正 `a2_route.tcl` 末段，同樣的問題也修正在 `a2_cdc.tcl` 的 `stages`／候選迴圈（若未修，候選 CDC 會在同類 `get_property` 失敗）。
+- **後段報告**：`a2_route_post.py` 依序跑了三次 Vivado，每次只有一個：`a2_route_post.tcl`（重開 `route_001/a2_routed.dcp`），以及 `a2_cdc.tcl` 的 parent、candidate 各一次。接著跑 `a2_cdc_review.py`（新增 `--routed-dcp`）。重開後的時序摘要與 `route_timing.rpt` 逐欄相同，可見約束已存在 DCP 內。輸出：[ROUTE.json](route_001/ROUTE.json)、[post_001/](route_001/post_001/POST_RESULT.json)、[parent_cdc/](parent_cdc/)。
+- **檢查點 2 佈線**：routing errors 0（214,686/214,686）。WNS +0.045、TNS 0、WHS +0.008、THS 0，基線為 +0.004／+0.009。最差 setup 是 clk_out2→clk_out1，axis_interconnect→rx_controlled_buffer FIFO ENARDEN，6 級；最差 hold 是 clk_out2 內部的 SSB records/losses word_id→hold_reg。整板 LUT +367、FF +427，BRAM／URAM／DSP 不變；SSB 本身 LUT +364、FF +427。增量重用率：cells 99.50%、nets 99.23%。候選 routed DCP SHA-256 `042bd937b4a8827c840ef09e350263105d4151bb63af60515d95244a9343cbad`。
+- **CDC（無 waiver）**：新增的跨域只有 TX-valid 一條，為 CDC-3 Info、三級 ASYNC_REG。沒有新的 Critical，既有端點的嚴重度也沒有上升。第 1、2 級 setup／hold 為 3.728／0.071、3.652／0.109 ns。移除 11 個 parent 端點，都是 A2 不再使用的 SSB 命令線（CDC-3 Info）。[CDC_REVIEW.json](route_001/post_001/CDC_REVIEW.json) 判為 REVIEW_REQUIRED。
+- **無法證明的原因**：`report_exceptions -ignored` 顯示，`a2_route.tcl` 在佈線前加入的 max delay 都被既有 false path 覆蓋：第 743 項（命令束 3.869 ns DPO）被 FP 67 覆蓋，第 745–765 項（20 條線的 1→2 級與 2 級→RF consumer）被 FP 68 覆蓋。FP 67／68 是 `set_false_path -to/-from [get_cells -hier -filter {NAME =~ *vt_single_sync*/dff*}]`，P3PDUA 本來就有。第 766 項（TX-valid 第 0 級）被 FP 594 覆蓋，即 xpm_cdc_single 內建的 `set_false_path -to syncstages_ff_reg[0]`。因此 20 條控制線的三段路徑與 TX-valid 第 0 級都沒有 slack；基線的 31 條同樣是 False Path。唯一生效的是命令束 bus skew（第 744 項，需求 3.869、實際 0.783、slack +3.086 ns，MET）。[收據](route_001/post_001/CDC_TIMING_COVERAGE.json) · [探針](route_001/post_001/exception_probe/)
+- **待決定**（不在本次授權內）：要讓這 20 條線真的被定時，必須限縮或移除 parent 的 FP 67／68（屬於約束修改），再重新 place/route；或者依 XPM 慣例，接受 TX-valid 第 0 級為 false path、只以 bus skew 加上後兩級定時作為判準，並據此修改 `a2_cdc_review.py` 的閘門。
+- **XSim**：`sense64_on_002`（N=64 ON）到 00:30 時完成 17/64 grid，`wrapper_sense_parent`（N=16 原版）完成 6/16 grid，兩者都還沒有 RECEIPT.json。以速度推算，約 12/10 10:00 與 04:30 完成。
+
