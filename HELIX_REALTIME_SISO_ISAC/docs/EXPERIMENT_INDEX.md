@@ -3772,3 +3772,7 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 ### 2026-12-09　A2 獨立重現 RF 105,051 拍 FIR 差異
 
 以同一個 XSim 的兩條 LOW FIR 和相同 ADC 並排重播。舊測台 104934 拍先取到 144，實際 OFF 仍取 143，117 拍後重現舊錯字。直接增益史還原原字，兩段各 245 個有效字全部對上。外部 start 輸入只提前一拍，OFF、ON 各 352,637 拍 gain 與完整鏈相同。資料端位置容許量未用於此判定。[FIR 逐字](../results/rx_tracking_a2_impl_001/filter_105051/RECEIPT.json) · [回授時序對照](../results/rx_tracking_a2_impl_001/feedback_phase/RECEIPT.json)
+
+### 2026-12-09　A2 SENSE 16 窗與檢查點 1（離線 XSim）
+
+在相同的 frame101 數位 TX／ADC 下，OFF／ON 各保存 16 份 raw、16 筆實讀 stamp。兩張 RD 均為 bin 5、0 Hz，ON Doppler 底較高 1.061 dB。每張的 27,840 個 dB 值與 Host 產品函式一致。保守邊界 130 例、1,039 筆 FIFO，以及三種 COMM 確認位置 6/6 CRC 同列入本次判定。[逐窗表](../results/rx_tracking_a2_impl_001/sense16_rd/SENSE_WINDOWS.tsv) · [檢查點 1](../results/rx_tracking_a2_impl_001/CHECKPOINT1_REVISED.json)

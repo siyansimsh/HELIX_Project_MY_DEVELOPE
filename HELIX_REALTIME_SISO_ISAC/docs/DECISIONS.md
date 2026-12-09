@@ -149,3 +149,7 @@
 ### 2026-12-09　A2 四字位移及 FIR 原始差異分開驗收
 
 操作者核准資料端階躍位於相同 symbol、扣除四字後殘差絕對值最多 1 字，幅度與 OFF 同一等級。RF 105,051 拍須獨立追到完整閉迴路的增益和 IQ，來源不明即未通過檢查點 1。兩項各自的 XSim 證據已通過，整體檢查點仍涵蓋 SENSE 16 窗的 RD。[位置與幅度](../results/rx_tracking_a2_impl_001/DATA_END_ASSESSMENT.json) · [FIR 原因](../results/rx_tracking_a2_impl_001/filter_105051/RECEIPT.json)
+
+### 2026-12-09　A2 完整閉迴路通過檢查點 1
+
+23:04 台北，依核准的資料端字序與幅度、獨立 FIR 定位及 SENSE 16 窗結果，撤回 `54e8d520e` 的停損，保留舊收據。開放原定的 SSB OOC 與整板增量實作，沿用 12/12 18:00 的檢查點 2。上板驗收另案。[檢查點 1](../results/rx_tracking_a2_impl_001/CHECKPOINT1_REVISED.json)

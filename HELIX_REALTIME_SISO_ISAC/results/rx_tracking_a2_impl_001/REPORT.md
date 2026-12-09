@@ -1,5 +1,17 @@
 # P3PDUA RX tracking 方案 A2　檢查點 1
 
+**2026-12-09 23:04 台北，檢查點 1 的 11 項離線判定全部通過。** 原停損 `54e8d520e` 已依核准的新判準撤回。130 例實際 FIFO 有 1,039 筆，9 例各少指定的一筆真尾窗，保留槽的 15,982,591 個 IQ／marker／TLAST 字均與原對照相符。COMM 的早、中、晚三種 PSS 位置共 6/6 CRC 與獨立 TX TB 相符。原始 ON/OFF 的 17,974、50,216 B 差異與第 105,051 拍的診斷分別留存。[檢查點總收據](CHECKPOINT1_REVISED.json) · [逐槽](TAIL_COMPARISON.tsv) · [解碼](crc_phase_sweep/RECEIPT.json) · [獨立 FIR 定位](filter_105051/RECEIPT.json)
+
+| SENSE N=16，完整 SSB/AXI、AGC 與 demod | OFF | ON |
+|---|---:|---:|
+| 實讀 stamp／完整 97,440 B raw | 16／16 | 16／16 |
+| 逐窗 range 峰值（平移前，從 0 起算） | 16/16 在 bin 5 | 16/16 在 bin 5 |
+| 整張 RD 峰值 | bin 5、0 Hz | bin 5、0 Hz |
+| 峰值振幅／Doppler 底振幅 | 0.506439／0.00115421 | 0.522906／0.00134655 |
+| Doppler 底相對該圖峰值 | −52.845 dBc | −51.784 dBc |
+
+同一份 frame101 數位 TX／ADC 輸入下，ON 的 16 筆 stamp 相對各自的 OFF 全部晚 32 個 RF 拍，兩邊各 15 個窗間距均為 123,776 拍。每張圖有 27,840 個 dB 值與現行 Host RD 函式逐值相符。Doppler 底取 bin 5 排除峰值與左右鄰點後其餘 13 個 Doppler bin 的振幅中位數，ON 比 OFF 高 1.061 dB。逐窗表列出 32 窗的 Q8、RF 起迄、range 峰值和 raw SHA。此量測的底來自數位閉迴路的頻譜。[每窗 Q8 與 range](sense16_rd/SENSE_WINDOWS.tsv) · [RD 數值與來源 SHA](sense16_rd/RECEIPT.json) · [OFF](sense16_off/RECEIPT.json) · [ON](sense16_on_002/RECEIPT.json)
+
 **完整 COMM 鏈量到兩個階躍都出現在第 10 個 OFDM symbol。** 以 demod 接受的雙樣點字計，w0 的階躍由 OFF 的字 416 移到 ON 的字 419，w1 由字 414 移到 418。兩者的原始字序差為 +3、+4。每字含 8 個 RF 拍，計入已知的 32 拍回授位移後，殘差為 −1、0 字。下表保留兩套座標。基線 BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。舊停損 `54e8d520e` 依當時判準保存。[資料端 XSim 收據](gain_data_words_002/RECEIPT.json) · [原停損](CHECKPOINT1_STOP.json) · [判準歷程](CHECKPOINT1_DECISION.md)
 
 固定實際乘法器增益為 Q8 128 後，SENSE 兩窗及 COMM 兩窗各 194,880 bytes，ON/OFF 共 389,760 bytes 逐 byte 相同。原版 SSB/AXI 與候選 OFF 在相同的 3,116,854 ps RF reset 釋放時刻執行 COMM，兩窗 raw、detector、AGC 起迄、FFT 與 FIFO 回讀也相同。先前不同測台之間的第二窗 113-byte 差異另存。[固定增益 SENSE](FIXED_SENSE.json) · [固定增益 COMM](FIXED_COMM.json) · [原版與 OFF 同條件](wrapper_comm_parent/RECEIPT.json) · [跨測台比較](wrapper_comm_off_002/RECEIPT.json)
@@ -76,7 +88,7 @@ COMM 的首個 C 取自自然 PSS。對同一 ADC 串流，在 detector 輸出�
 
 同一個 COMM ADC 向量有兩種接法。元件測台直接連 PSS、packet_sync 和 demod。整合測台透過 SSB wrapper 與 AXI 寫 R0／R1，再釋放 RF reset。在兩種接法間直接比 A2 OFF 與歷史元件基線，w0 差 0 B，w1 差 **113 B**，全部在 OFDM symbol 9（從 0 起算）。完整 wrapper 均產生兩個 marker、兩次 TLAST、兩份 grid 與兩筆 FIFO POP。該跨測台逐 byte 比較保留為 FAIL。裸元件測台的 OFF 四窗回歸另有各自參考。[跨測台的每個 symbol 差異](wrapper_comm_off_002/RECEIPT.json) · [元件測台的同條件回歸](OFF_REGRESSION.json)
 
-## Future work
+## 原停損當時的待辦
 
 若要同時保留 P3PDUA 的 OFF 逐位元行為與「兩種模式每窗內的實際乘法增益都固定」，需先決定驗收針對的取樣邊界。此次已有 P3PDUA 相容 OFF 的首窗反例。若維持兩模式同一嚴格判準，可另案評估在第一筆目標 ADC 資料之前鎖住有效增益，將受影響的 OFF 輸出重新核定。只修改 ON 的鎖增益時序仍會留下表中的 OFF 反例。每個方案都應重測首窗與尾窗，並保留原 baseline 的接收結果。
 

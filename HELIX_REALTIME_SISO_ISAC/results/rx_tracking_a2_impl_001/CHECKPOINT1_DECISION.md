@@ -39,3 +39,7 @@ K=1 至 4 均在第 K 次 miss 失鎖並可重擷取。四個不同位置缺少�
 **20:33 資料端 XSim 完成。** 完整 COMM 直接觀測取代上節獨立 AGC 邊緣重播的拍位。OFF 的 143→144 與 ON 的 157→155 都在前窗 TLAST+1 進入乘法器，屬下一窗資料的階躍。兩個反事實皆在零起算 OFDM symbol 9 找到首個不同雙樣點字。原始字差為 +3／+4，扣除 32 拍後為 −1／0。原始 IQ 及兩種讀法都保留。OOC 仍由整個檢查點 1 的結論決定。[資料端收據](gain_data_words_002/RECEIPT.json) · [完整 COMM 乘法器](comm_direct_gains/WINDOWS.tsv)
 
 操作者正式採用「同一 symbol，字序差扣除已知 +4 字後，殘差絕對值 ≤1，階躍幅度與 OFF 同一等級」。兩窗通過此項。第 105,051 拍另設獨立判準，必須重現先前差異並對上完整閉迴路的實際增益與 IQ。相同 ADC、相同 FIR 只換增益歷史，重現了失敗字與原始正確字；獨立測台將 start 刺激提前一拍後，兩種模式各 352,637 拍的增益均與直接量測相符。兩項分別給分。[位置與幅度](DATA_END_ASSESSMENT.json) · [FIR 判定](filter_105051/RECEIPT.json)
+
+## 2026-12-09 23:04　檢查點 1 通過
+
+11 項功能判定全部成立，依操作者的資料端判準撤回 `54e8d520e` 的停損。原始 FAIL 及兩個不相同的 COMM raw 維持可查。SENSE 16 窗的 OFF／ON 峰值全在相同的第 5 個 range bin，Doppler 峰值均為 0 Hz。Doppler 底各為 −52.845、−51.784 dBc，16 筆 ON 物理 stamp 全部晚 32 拍。已按原時限進入 SSB OOC。[修訂收據](CHECKPOINT1_REVISED.json) · [逐窗數據](sense16_rd/SENSE_WINDOWS.tsv)
