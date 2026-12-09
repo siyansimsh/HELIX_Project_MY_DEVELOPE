@@ -3776,3 +3776,7 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 ### 2026-12-09　A2 SENSE 16 窗與檢查點 1（離線 XSim）
 
 在相同的 frame101 數位 TX／ADC 下，OFF／ON 各保存 16 份 raw、16 筆實讀 stamp。兩張 RD 均為 bin 5、0 Hz，ON Doppler 底較高 1.061 dB。每張的 27,840 個 dB 值與 Host 產品函式一致。保守邊界 130 例、1,039 筆 FIFO，以及三種 COMM 確認位置 6/6 CRC 同列入本次判定。[逐窗表](../results/rx_tracking_a2_impl_001/sense16_rd/SENSE_WINDOWS.tsv) · [檢查點 1](../results/rx_tracking_a2_impl_001/CHECKPOINT1_REVISED.json)
+
+### 2026-12-09　A2 SSB OOC（Vivado 2022.2）
+
+完整閉迴路通過後，SSB 子件以九份已核對功能來源合成，無未解析 black box。子 DCP SHA `3e16caa39570…`，整板從 P3PDU 的 pre-opt 父件與 P3PDUA 的 AGC 子 DCP 接續。[來源與 DCP 身分](../results/rx_tracking_a2_impl_001/board/OOC_RECEIPT.json) · [實際整合輸入](../results/rx_tracking_a2_impl_001/board/LINK_INPUTS.tsv)

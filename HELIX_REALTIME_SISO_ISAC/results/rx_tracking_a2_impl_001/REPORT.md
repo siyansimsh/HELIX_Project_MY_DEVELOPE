@@ -93,3 +93,7 @@ COMM 的首個 C 取自自然 PSS。對同一 ADC 串流，在 detector 輸出�
 若要同時保留 P3PDUA 的 OFF 逐位元行為與「兩種模式每窗內的實際乘法增益都固定」，需先決定驗收針對的取樣邊界。此次已有 P3PDUA 相容 OFF 的首窗反例。若維持兩模式同一嚴格判準，可另案評估在第一筆目標 ADC 資料之前鎖住有效增益，將受影響的 OFF 輸出重新核定。只修改 ON 的鎖增益時序仍會留下表中的 OFF 反例。每個方案都應重測首窗與尾窗，並保留原 baseline 的接收結果。
 
 本次功能證據只涵蓋離線數位回路。每個 burst 內的 123,776 拍等距可用該 burst 的 FIFO 核對。跨 burst 的 range 原點則隨首次 PSS 重建，須獨立報告。12/07 的 32 對「COMM w1 減前一個 SENSE w15」實測原點差為 −6 至 +5 bin。12/08 現場基線為 226 個 SENSE、6 次 DEGRADED、20 份缺 IQ。候選映像、routed timing 與 ON 的連續 300 段實機驗收皆未執行。[12/08 分母](BASELINE.json) · [跨 burst 定位與原定驗收](../rx_tracking_design_001/PLAN.md)
+
+## SSB OOC　2026-12-09 23:07
+
+以 Vivado 2022.2 合成唯一更動的 SSB 子件。DCP SHA-256 為 `3e16caa395700e95513303d34df8e2ee637b395eb96ddb168e199ac0d3f60480`。九份功能來源逐一比對實際 XSim 的 SHA 與 synthesis transcript，外層 generated wrapper 亦對上 overlay。OOC 有 10,704 LUT、14,265 FF、29 RAMB36、2 RAMB18、228 DSP，三個觀察輸入皆存在且無未解析子件。XDC 解析時的 `Designutils 20-1280` 指向既有的未實例化 `ila_SSB`，P3P 的相同 OOC 記錄亦有該訊息。整板的兩顆 ILA 在 link 階段沿用原整合腳本。[OOC 收據](board/OOC_RECEIPT.json) · [資源](board/ssb_util.rpt) · [候選 log](board/a2_ooc.log) · [基線 log](../p3p_build_001/rx_ooc.log)

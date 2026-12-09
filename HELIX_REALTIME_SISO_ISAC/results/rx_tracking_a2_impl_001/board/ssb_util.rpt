@@ -1,0 +1,116 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2022.2 (lin64) Build 3671981 Fri Oct 14 04:59:54 MDT 2022
+| Date         : Wed Dec  9 23:07:41 2026
+| Host         : EECSlab609 running 64-bit Ubuntu 22.04.5 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/board/ssb_util.rpt
+| Design       : design_1_SSB_TOP_v3_0_0
+| Device       : xczu48dr-fsvg1517-2-e
+| Speed File   : -2
+| Design State : Synthesized
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++---------------------------------------+--------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+|                Instance               |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++---------------------------------------+--------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+| design_1_SSB_TOP_v3_0_0               |              (top) |      10704 |       3759 |       0 | 6945 | 14265 |     29 |      2 |    0 |        228 |
+|   (design_1_SSB_TOP_v3_0_0)           |              (top) |          0 |          0 |       0 |    0 |     0 |      0 |      0 |    0 |          0 |
+|   U0                                  |     SSB_TOP_v2_wrp |      10704 |       3759 |       0 | 6945 | 14265 |     29 |      2 |    0 |        228 |
+|     (U0)                              |     SSB_TOP_v2_wrp |          0 |          0 |       0 |    0 |     0 |      0 |      0 |    0 |          0 |
+|     b0                                |         SSB_TOP_v3 |       9928 |       2983 |       0 | 6945 | 12836 |      0 |      0 |    0 |        228 |
+|       (b0)                            |         SSB_TOP_v3 |         25 |          0 |       0 |   25 |   803 |      0 |      0 |    0 |          0 |
+|       b0                              |            HBF_DS8 |       1628 |       1496 |       0 |  132 |  4201 |      0 |      0 |    0 |         12 |
+|       b1                              |  PSS_DETECTION_TOP |       5121 |        707 |       0 | 4414 |  6845 |      0 |      0 |    0 |        212 |
+|       b2                              | CP_correlation_CFO |       3154 |        780 |       0 | 2374 |   987 |      0 |      0 |    0 |          4 |
+|     b1                                |     a2_packet_sync |        272 |        272 |       0 |    0 |   241 |     28 |      1 |    0 |          0 |
+|       (b1)                            |     a2_packet_sync |         12 |         12 |       0 |    0 |   114 |      0 |      0 |    0 |          0 |
+|       b0                              |    PACKET_SYNC_MEM |         66 |         66 |       0 |    0 |     4 |     28 |      1 |    0 |          0 |
+|       controller                      |         a2_tracker |        194 |        194 |       0 |    0 |   123 |      0 |      0 |    0 |          0 |
+|     b1_sync[0].vt_single_sync_inst_1  |     vt_single_sync |          2 |          2 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[0].vt_single_sync_inst_2  |   vt_single_sync_0 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[10].vt_single_sync_inst_1 |   vt_single_sync_1 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[10].vt_single_sync_inst_2 |   vt_single_sync_2 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[11].vt_single_sync_inst_1 |   vt_single_sync_3 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[11].vt_single_sync_inst_2 |   vt_single_sync_4 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[12].vt_single_sync_inst_1 |   vt_single_sync_5 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[12].vt_single_sync_inst_2 |   vt_single_sync_6 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[13].vt_single_sync_inst_1 |   vt_single_sync_7 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[13].vt_single_sync_inst_2 |   vt_single_sync_8 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[14].vt_single_sync_inst_1 |   vt_single_sync_9 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[14].vt_single_sync_inst_2 |  vt_single_sync_10 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[15].vt_single_sync_inst_1 |  vt_single_sync_11 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[15].vt_single_sync_inst_2 |  vt_single_sync_12 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[16].vt_single_sync_inst_1 |  vt_single_sync_13 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[16].vt_single_sync_inst_2 |  vt_single_sync_14 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[17].vt_single_sync_inst_1 |  vt_single_sync_15 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[17].vt_single_sync_inst_2 |  vt_single_sync_16 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[18].vt_single_sync_inst_1 |  vt_single_sync_17 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[18].vt_single_sync_inst_2 |  vt_single_sync_18 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[19].vt_single_sync_inst_1 |  vt_single_sync_19 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[19].vt_single_sync_inst_2 |  vt_single_sync_20 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[1].vt_single_sync_inst_1  |  vt_single_sync_21 |          2 |          2 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[1].vt_single_sync_inst_2  |  vt_single_sync_22 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[20].vt_single_sync_inst_1 |  vt_single_sync_23 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[20].vt_single_sync_inst_2 |  vt_single_sync_24 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[21].vt_single_sync_inst_1 |  vt_single_sync_25 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[21].vt_single_sync_inst_2 |  vt_single_sync_26 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[22].vt_single_sync_inst_1 |  vt_single_sync_27 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[22].vt_single_sync_inst_2 |  vt_single_sync_28 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[23].vt_single_sync_inst_1 |  vt_single_sync_29 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[23].vt_single_sync_inst_2 |  vt_single_sync_30 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[24].vt_single_sync_inst_1 |  vt_single_sync_31 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[24].vt_single_sync_inst_2 |  vt_single_sync_32 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[25].vt_single_sync_inst_1 |  vt_single_sync_33 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[25].vt_single_sync_inst_2 |  vt_single_sync_34 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[26].vt_single_sync_inst_1 |  vt_single_sync_35 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[26].vt_single_sync_inst_2 |  vt_single_sync_36 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[27].vt_single_sync_inst_1 |  vt_single_sync_37 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[27].vt_single_sync_inst_2 |  vt_single_sync_38 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[28].vt_single_sync_inst_1 |  vt_single_sync_39 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[28].vt_single_sync_inst_2 |  vt_single_sync_40 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[29].vt_single_sync_inst_1 |  vt_single_sync_41 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[29].vt_single_sync_inst_2 |  vt_single_sync_42 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[2].vt_single_sync_inst_1  |  vt_single_sync_43 |          2 |          2 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[2].vt_single_sync_inst_2  |  vt_single_sync_44 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[30].vt_single_sync_inst_1 |  vt_single_sync_45 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[30].vt_single_sync_inst_2 |  vt_single_sync_46 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[31].vt_single_sync_inst_1 |  vt_single_sync_47 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[31].vt_single_sync_inst_2 |  vt_single_sync_48 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[3].vt_single_sync_inst_1  |  vt_single_sync_49 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[3].vt_single_sync_inst_2  |  vt_single_sync_50 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[4].vt_single_sync_inst_1  |  vt_single_sync_51 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[4].vt_single_sync_inst_2  |  vt_single_sync_52 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[5].vt_single_sync_inst_1  |  vt_single_sync_53 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[5].vt_single_sync_inst_2  |  vt_single_sync_54 |         25 |         25 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[6].vt_single_sync_inst_1  |  vt_single_sync_55 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[6].vt_single_sync_inst_2  |  vt_single_sync_56 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[7].vt_single_sync_inst_1  |  vt_single_sync_57 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[7].vt_single_sync_inst_2  |  vt_single_sync_58 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[8].vt_single_sync_inst_1  |  vt_single_sync_59 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[8].vt_single_sync_inst_2  |  vt_single_sync_60 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[9].vt_single_sync_inst_1  |  vt_single_sync_61 |          1 |          1 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b1_sync[9].vt_single_sync_inst_2  |  vt_single_sync_62 |          0 |          0 |       0 |    0 |     2 |      0 |      0 |    0 |          0 |
+|     b2                                |       SSB_AXI_LITE |        178 |        178 |       0 |    0 |   216 |      0 |      0 |    0 |          0 |
+|       (b2)                            |       SSB_AXI_LITE |        141 |        141 |       0 |    0 |   189 |      0 |      0 |    0 |          0 |
+|       config_source                   |   a2_config_source |         37 |         37 |       0 |    0 |    27 |      0 |      0 |    0 |          0 |
+|     config_sink                       |     a2_config_sink |         63 |         63 |       0 |    0 |    38 |      0 |      0 |    0 |          0 |
+|     records                           |      a2_rx_records |        214 |        214 |       0 |    0 |   802 |      1 |      1 |    0 |          0 |
+|       (records)                       |      a2_rx_records |          3 |          3 |       0 |    0 |    32 |      0 |      0 |    0 |          0 |
+|       events                          |     xpm_fifo_async |        135 |        135 |       0 |    0 |   239 |      1 |      1 |    0 |          0 |
+|       losses                          |        a2_snapshot |         72 |         72 |       0 |    0 |   370 |      0 |      0 |    0 |          0 |
+|       timer                           | stamp_from_trigger |          4 |          4 |       0 |    0 |   161 |      0 |      0 |    0 |          0 |
+|     tx_observer                       |     a2_tx_envelope |          2 |          2 |       0 |    0 |     4 |      0 |      0 |    0 |          0 |
+|       (tx_observer)                   |     a2_tx_envelope |          2 |          2 |       0 |    0 |     0 |      0 |      0 |    0 |          0 |
+|       envelope                        |     xpm_cdc_single |          0 |          0 |       0 |    0 |     4 |      0 |      0 |    0 |          0 |
++---------------------------------------+--------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+
+
