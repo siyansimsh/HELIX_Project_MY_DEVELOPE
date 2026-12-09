@@ -1,0 +1,39 @@
+{
+  "status": "FAIL_GAIN_TRACE_REPLAY",
+  "scope": "Offline testbench comparison to unchanged receiver, before packet RAM",
+  "source": "AGC driven by externally replayed marker and TLAST edges",
+  "reason": "Original full receiver FIR output did not match the isolated AGC gain replay, although both finite FIR prerolls agreed.",
+  "episodes": [
+    {
+      "episode": 0,
+      "compared": 245,
+      "different": 213,
+      "first": {
+        "rf_tick": 105051,
+        "feedback_replay_iq": "000efe96ffae002a",
+        "original_iq": "000dfe96ffad002a",
+        "held_gain_iq": "000dfe96ffad002a"
+      }
+    },
+    {
+      "episode": 1,
+      "compared": 245,
+      "different": 32,
+      "first": {
+        "rf_tick": 228571,
+        "feedback_replay_iq": "ffbcff9cff110011",
+        "original_iq": "ffbcff9eff130011",
+        "held_gain_iq": "ffbcff9cff110011"
+      }
+    }
+  ],
+  "phase": "DATA_END_INPUT_VALIDATION",
+  "decision": "Use gain and IQ sampled in the actual closed loop; no grade from this testbench.",
+  "identities": {
+    "results/rx_tracking_boundary_003/comm_front/front.tsv.gz": "a7fcffad76e1994d0548fcbcfe6238252fce56de03392d466c0edbb9199f70b9",
+    "results/rx_tracking_a2_impl_001/agc_feedback/RECEIPT.json": "1e4f3bd6207445e14bbaaf8f5144be4d600ac5631d283ecc922fc16c80f83236",
+    "results/rx_tracking_a2_impl_001/gain_data_words/replay_driver.py": "e1f06af92a3947e517cddaabca0be9a12e7c9f5565c7d7e6d9729a63c83d45ec",
+    "results/rx_tracking_a2_impl_001/gain_data_words/filter_pairs.tsv": "24eab5fda4edaa1d58964acf6492b65376a6ad29ace41f3eaeedbc39da40fb43",
+    "results/rx_tracking_a2_impl_001/gain_data_words/filter_xsim.stdout": "f70b9a868b710c1abb36176f10192c253e505dbc17a6e9d5cc4efce88acee061"
+  }
+}

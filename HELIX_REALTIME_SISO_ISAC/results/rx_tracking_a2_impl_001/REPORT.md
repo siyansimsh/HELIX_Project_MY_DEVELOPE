@@ -1,6 +1,10 @@
 # P3PDUA RX tracking 方案 A2　檢查點 1
 
-**12/09 晚間按操作者修訂的第一個 CP 判準重審。** 完成的 COMM 兩窗 × ON/OFF 皆符合，首窗的有效增益只在起點 +0 或 +1 拍變動。SENSE 與相同 AXI 條件的原版 wrapper 比對尚在驗證。2026-12-09 17:55（台北）的 `54e8d520e` 記錄的是舊判準「首拍至 TLAST 一律不可變」的實測失敗，保留原收據供追溯。P3PDUA 基線 BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。[原停損收據](CHECKPOINT1_STOP.json) · [判準歷程](CHECKPOINT1_DECISION.md) · [新判準的 COMM 收據](comm_first_cp/RECEIPT.json)
+**12/09 晚間依最新決策，增益階躍的位置以 packet RAM 後、demod 接受的實際 IQ 字序評定。** 乘法器端的 +0、+1 拍仍作為來源追蹤。COMM 原始 w0 的 symbol 0–8 兩模式完全相同，差異從 symbol 9 開始。逐字定位將分開報告零起算的 symbol、窗內及 symbol 內雙樣點字序，以及因個別增益動作造成的 IQ 差異。2026-12-09 17:55（台北）的 `54e8d520e` 保存當時的確認失敗。P3PDUA 基線 BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。[原停損收據](CHECKPOINT1_STOP.json) · [判準歷程](CHECKPOINT1_DECISION.md) · [乘法器端收據](comm_first_cp/RECEIPT.json) · [真實動態 raw 的逐 symbol 比對](COMM_SYMBOL_DIFFERENCE.json)
+
+固定實際乘法器增益為 Q8 128 後，SENSE 兩窗及 COMM 兩窗各 194,880 bytes，ON/OFF 共 389,760 bytes 逐 byte 相同。原版 SSB/AXI 與候選 OFF 在相同的 3,116,854 ps RF reset 釋放時刻執行 COMM，兩窗 raw、detector、AGC 起迄、FFT 與 FIFO 回讀也相同。先前不同測台之間的第二窗 113-byte 差異另存。[固定增益 SENSE](FIXED_SENSE.json) · [固定增益 COMM](FIXED_COMM.json) · [原版與 OFF 同條件](wrapper_comm_parent/RECEIPT.json) · [跨測台比較](wrapper_comm_off_002/RECEIPT.json)
+
+19:52 的資料端反事實試驗發現，下表來自獨立 AGC 邊緣重播的 Q8 尚不能直接套入原接收鏈。雖然 2,048、4,096 拍兩種預熱的濾波輸出逐字一致，第一段 245 個字中有 213 個與原版不同，首個為 RF 第 105,051 拍。另一段為 32/245。新量測直接在完整閉迴路讀出 Q8、ADC、已註冊乘積、RAM 輸入及 demod 收到的 IQ，供資料端逐字比對。以直接量測作為檢查點 1 的依據。[原始濾波反例](gain_data_words/RECEIPT.json)
 
 ## 增益實際作用在哪一拍
 
@@ -14,6 +18,8 @@
 | ON w0 | [104965, 228733] | 158／157／155 | 104965，+0，158→157，104966，+1，157→155 |
 | OFF w1 | [228709, 352477] | 144／144／144 | 0 |
 | ON w1 | [228741, 352509] | 152／152／152 | 0 |
+
+完整有限 burst 中，每窗含 15,472 個雙樣點有效拍。首拍至 TLAST 相隔 `8 × (15,472 − 1) = 123,768` 個 RF 拍。首個 slot_detected 之後，AGC 的 lock 保持到 reset；其後只有 slot_finished 會寫有效增益庫，乘法器於 TLAST+1 才取新值。在 123,776 拍等距的相鄰窗中，這是下一窗的 S−7 拍。這個關係說明後續窗如何保持固定增益，也指出必須獨立量首窗。逐窗驗證仍對照實際 marker、TLAST 與完整增益 trace。
 
 完整接收鏈保存了各自的 slot_detected／slot_finished。把兩組實測邊緣送入相同 P3PDUA AGC RTL、相同 ADC、相同 Vref=800，兩條路第一次出現不同的實際乘法碼是 104938 拍，第一個不同的已註冊 IQ 輸出在 104939 拍。原始逐拍檔另列首拍前及窗外的所有增益變化，並對兩個窗各自提供距首拍、距 TLAST 的有號差。[全部變化與兩個窗的相對座標](comm_gains/ALL_CHANGES.tsv.gz) · [逐窗增益](comm_gains/WINDOWS.tsv) · [兩顆實際 AGC 的比對](agc_feedback/RECEIPT.json)
 

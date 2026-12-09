@@ -1,0 +1,29 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/rx/xsim_script.tcl
+# xsim {rx} -testplusarg CYCLES=392958 -testplusarg RISE=21633 -testplusarg FALL=269185 -testplusarg MODE=0 -testplusarg PERTURB=0 -testplusarg SHIFT=0 -testplusarg FIXED_GAIN=128 -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+Block Memory Generator module a2_full_tb.dut.b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+A2_FIXED_GAIN q8=128
+Note: Actual FIFO Depth = 2050
+Time: 0 ps  Iteration: 0
+Note:  DEPTH = 1024 WIDTH = 36 C_RD_PRIM_WIDTH = 36 C_RD_PRIM_DEPTH = 1024 DEEP = 2 WIDE = 1
+Time: 0 ps  Iteration: 0
+Note: Actual FIFO Depth = 2050
+Time: 0 ps  Iteration: 0
+Note:  DEPTH = 1024 WIDTH = 36 C_RD_PRIM_WIDTH = 36 C_RD_PRIM_DEPTH = 1024 DEEP = 2 WIDE = 1
+Time: 0 ps  Iteration: 0
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. a2_full_tb.records.events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /a2_full_tb/records/events/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_233  Scope: a2_full_tb.records.events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+A2_FULL_END opens=2 finish=2 grids=2 pops=2
+$finish called at time : 1599270 ns : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/a2_full_tb.sv" Line 101
+run: Time (s): cpu = 00:00:00.24 ; elapsed = 00:39:09 . Memory (MB): peak = 1247.176 ; gain = 0.000 ; free physical = 5041 ; free virtual = 31920
+## quit
+INFO: xsimkernel Simulation Memory Usage: 172084 KB (Peak: 230452 KB), Simulation CPU Usage: 2349100 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 19:14:14 2026...

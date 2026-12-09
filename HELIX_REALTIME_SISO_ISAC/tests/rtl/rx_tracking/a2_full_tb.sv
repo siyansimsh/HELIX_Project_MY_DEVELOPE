@@ -10,6 +10,7 @@ module a2_full_tb;
   wire fv,pair,natural_pss,marker,valid,last,gv,gl,idle;
   integer cycle,cycles,rise,fall,mode,shift,perturb,first_pss=-1,fixed_gain;
   integer gain_file,previous_gain=256;
+  integer data_probe=0;
   reg [11:0] effective_gain;
   wire tx_valid=cycle>=rise && cycle<fall;
   wire c = !perturb || first_pss<0 ? natural_pss : (cycle==first_pss+123776+shift);
@@ -43,6 +44,10 @@ module a2_full_tb;
        !$value$plusargs("PERTURB=%d",perturb) || !$value$plusargs("SHIFT=%d",shift)) $fatal(1,"inputs");
     input_fd=$fopen("adc.bin","rb"); output_fd=$fopen("fft.hex","w"); trace=$fopen("events.tsv","w");
     gain_file=$fopen("effective_gain.tsv","w");
+    if($test$plusargs("DATA_PROBE")) begin
+      data_probe=$fopen("data_probe.tsv","w");
+      if(!data_probe) $fatal(1,"data probe file");
+    end
     if(!input_fd || !output_fd || !trace || !gain_file) $fatal(1,"file open");
     $fdisplay(gain_file,"first_used_tick\told_q8\tnew_q8");
     force agc.control=control;
@@ -63,6 +68,13 @@ module a2_full_tb;
       if(effective_gain!=previous_gain) begin
         $fdisplay(gain_file,"%0d\t%0d\t%0d",cycle,previous_gain,effective_gain);
         previous_gain=effective_gain;
+      end
+      if(data_probe) begin
+        if(pair) $fdisplay(data_probe,"F %0d %08h%08h",cycle,wide_i,wide_q);
+        if(valid) $fdisplay(data_probe,"P %0d %08h%08h %0d %0d",cycle,pi,pq,marker,last);
+        if((cycle>=104890 && cycle<=105050) || (cycle>=228660 && cycle<=228810))
+          $fdisplay(data_probe,"G %0d %0d %0d %0d %0d %08h%08h %08h%08h",cycle,agc.gain_b0,
+                    effective_gain,marker,last,adc_i,adc_q,agc_i,agc_q);
       end
       if(c) $fdisplay(trace,"C_IN %0d",cycle);
       if(natural_pss) begin
@@ -95,6 +107,7 @@ module a2_full_tb;
       pop=1; @(negedge axi); pop=0; @(negedge axi);
     end
     $fclose(trace); $fclose(output_fd); $fclose(input_fd); $fclose(gain_file);
+    if(data_probe) $fclose(data_probe);
     if(lost!==0 || words || count || slots!=2 || finished!=slots || grids!=slots || reads!=slots)
       $fatal(1,"events opens=%0d finish=%0d grids=%0d pop=%0d",slots,finished,grids,reads);
     $display("A2_FULL_END opens=%0d finish=%0d grids=%0d pops=%0d",slots,finished,grids,reads);

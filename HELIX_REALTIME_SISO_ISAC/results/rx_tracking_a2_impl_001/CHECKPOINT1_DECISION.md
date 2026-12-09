@@ -31,3 +31,7 @@ K=1 至 4 均在第 K 次 miss 失鎖並可重擷取。四個不同位置缺少�
 操作者保留 OFF（P3PDUA）原本的首窗行為。驗收改看「實際 IQ 乘法取用新碼的 RF 邊緣」相對於該次發布起點 S。首 CP 長 1,600 RF 拍。允許與 OFF 同類的窗起點暫態；另行統計閉區間 [S+1600, TLAST]。COMM 第一窗中 OFF 的 143→144 在 S+1、TLAST−123767，ON 的 158→157 在 S+0、TLAST−123768，157→155 在 S+1、TLAST−123767。兩個第二窗皆沒有窗內變動。固定增益反事實、SENSE range 峰值與 Doppler 底、三種 COMM 相位、保守尾窗及原版同條件比較仍須各有實測收據。原停損記錄保留；正式判定以另外生成的修訂收據為準。[COMM 首 CP 驗證](comm_first_cp/RECEIPT.json) · [原判定](CHECKPOINT1_STOP.json)
 
 同一時間軸上的 AGC 動作，與該 ADC 資料通過 RAM 後的 OFDM symbol 歸屬分開記錄。使用 wire-format 每 symbol 6,960 B 對照兩個動態 COMM 窗，w0 的 symbol 0–8 差 0 B，9–13 依序差 3,562、3,607、3,593、3,606、3,606 B。這份比對無法單獨歸因到某一次增益跳變。[逐 symbol 差異與輸入 SHA](COMM_SYMBOL_DIFFERENCE.json)
+
+## 12/09 晚間補充　以資料端判定
+
+操作者將條件 2 指定為 packet RAM 輸出至 demod 的資料端，須比較實際 OFDM symbol 與窗內雙樣點字序，再列出階躍幅度。上節首 CP 收據只保留乘法器端時序。以幅度比的 20 log₁₀ 換算，143→144 為 +0.060529 dB，158→157 為 −0.055149 dB，157→155 為 −0.111359 dB，兩步合計 −0.166508 dB。以同一份複數 ADC 和有效增益 trace 做有／無階躍的反事實，分別將結果送入原版和 A2 的 packet RAM，讀取送往 demod 的第一個不同 IQ 字。原字序與扣除已知四字後的差分開列出。[乘法器觀測](comm_first_cp/RECEIPT.json) · [COMM 增益與原始碼身分](agc_feedback/RECEIPT.json)

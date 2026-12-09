@@ -19,6 +19,8 @@ def main():
     parser.add_argument("--shift", type=int, choices=[-32, 0, 32])
     parser.add_argument("--fixed-gain", type=int, help="freeze the actual multiplier gain_b1 in this XSim only (positive Q8)")
     parser.add_argument("--adc", type=Path, required=True)
+    parser.add_argument("--data-probe", action="store_true",
+                        help="record actual AGC, paired FIR and demod input words on the same RF clock")
     a = parser.parse_args()
     if a.fixed_gain is not None and not 1 <= a.fixed_gain <= 2047:
         parser.error("fixed Q8 must be in 1..2047")
@@ -39,12 +41,18 @@ def main():
             f"MODE={int(a.mode=='ON')}", f"PERTURB={int(a.shift is not None)}", f"SHIFT={a.shift or 0}"]
     if a.fixed_gain is not None:
         args.append(f"FIXED_GAIN={a.fixed_gain}")
+    if a.data_probe:
+        args.append("DATA_PROBE")
     rx.sim(wrk, "xsim", "rx", "-tclbatch", "run.tcl", *[x for arg in args for x in ("-testplusarg", arg)])
     for name in ["xvhdl.stdout", "xvlog.stdout", "xelab.stdout", "xsim.stdout", "events.tsv"]:
         shutil.copyfile(wrk / name, out / name)
     with (wrk / "effective_gain.tsv").open("rb") as source, (out / "effective_gain.tsv.gz").open("xb") as packed:
         with gzip.GzipFile(fileobj=packed, mode="wb", mtime=0) as compressed:
             shutil.copyfileobj(source, compressed)
+    if a.data_probe:
+        with (wrk/"data_probe.tsv").open("rb") as src, (out/"data_probe.tsv.gz").open("xb") as dst:
+            with gzip.GzipFile(fileobj=dst,mode="wb",mtime=0) as packed:
+                shutil.copyfileobj(src,packed)
     if "A2_FULL_END " not in (out / "xsim.stdout").read_text():
         raise ValueError(f"simulation did not reach clean terminal: {out}")
     raw = []
@@ -80,7 +88,9 @@ def main():
     dump(out/"RECEIPT.json", dict(status="PASS", role=a.role, mode=a.mode, injected_second_C_offset=a.shift,
         tx_sha256=rec["waveform_sha256"], adc_sha256=rec["adc_sha256"], baseline_receipt_sha256=sha(old/"RECEIPT.json"),
         source_hashes=sources, fixed_gain_q8=a.fixed_gain, frozen_effective_gain=a.fixed_gain is not None,
-        effective_trace_sha256=sha(out/"effective_gain.tsv.gz"), inputs=inputs, agc_starts=opens, agc_finishes=ticks("AGC_FINISH"), stamps=fifo, raw=raw,
+        effective_trace_sha256=sha(out/"effective_gain.tsv.gz"),
+        data_probe_sha256=sha(out/"data_probe.tsv.gz") if a.data_probe else None,
+        inputs=inputs, agc_starts=opens, agc_finishes=ticks("AGC_FINISH"), stamps=fifo, raw=raw,
         observed_open=2, missing_window=0, missing_iq=0, degraded_bursts=0, xsim_stdout_sha256=sha(out/"xsim.stdout")))
     print(a.role, a.mode, raw, flush=True)
 
