@@ -25,3 +25,9 @@ K=1 至 4 均在第 K 次 miss 失鎖並可重擷取。四個不同位置缺少�
 無抖動 COMM 閉迴路中，ON 相對 OFF 的兩份 97,440-byte raw 分別有 17,974、50,216 個位元組不同。兩個實際 PSS 候選均在同一拍，兩個 start 與 TLAST 均延後 32 拍。兩份 ON 輸入獨立解碼器皆通過 CRC，內容與送端 TB 逐 byte 相符。[OFF 時序](comm_off/events.tsv) · [ON 時序](comm_on_center/events.tsv) · [中心相位的 CRC 與 TB](crc_center/RECEIPT.json)
 
 操作者要求以實際 `gain_b1` 進入 IQ 乘法器的有效拍判定窗內穩定性，區間含首拍及 TLAST。ON 與 OFF 均須列出各窗的 Q8 碼、實際變更拍與相對座標；任何有效增益變更落在上述區間即為 FAIL。相同 ADC、相同固定增益的完整閉迴路 ON/OFF 必須實讀到完整 grid 並逐 byte 相同。另須檢查 SENSE 的原始 range 峰值 bin 一致，記錄 Doppler 底。只有這些條件、COMM 三種相位 CRC、保守尾界及其餘功能條件全部通過，才可把動態 raw 差異歸因為預期回授延遲。
+
+## 12/09 晚間修訂　依第一個 CP 評分
+
+操作者保留 OFF（P3PDUA）原本的首窗行為。驗收改看「實際 IQ 乘法取用新碼的 RF 邊緣」相對於該次發布起點 S。首 CP 長 1,600 RF 拍。允許與 OFF 同類的窗起點暫態；另行統計閉區間 [S+1600, TLAST]。COMM 第一窗中 OFF 的 143→144 在 S+1、TLAST−123767，ON 的 158→157 在 S+0、TLAST−123768，157→155 在 S+1、TLAST−123767。兩個第二窗皆沒有窗內變動。固定增益反事實、SENSE range 峰值與 Doppler 底、三種 COMM 相位、保守尾窗及原版同條件比較仍須各有實測收據。原停損記錄保留；正式判定以另外生成的修訂收據為準。[COMM 首 CP 驗證](comm_first_cp/RECEIPT.json) · [原判定](CHECKPOINT1_STOP.json)
+
+同一時間軸上的 AGC 動作，與該 ADC 資料通過 RAM 後的 OFDM symbol 歸屬分開記錄。使用 wire-format 每 symbol 6,960 B 對照兩個動態 COMM 窗，w0 的 symbol 0–8 差 0 B，9–13 依序差 3,562、3,607、3,593、3,606、3,606 B。這份比對無法單獨歸因到某一次增益跳變。[逐 symbol 差異與輸入 SHA](COMM_SYMBOL_DIFFERENCE.json)

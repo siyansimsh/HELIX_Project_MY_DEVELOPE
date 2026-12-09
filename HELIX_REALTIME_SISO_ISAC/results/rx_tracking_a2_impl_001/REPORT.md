@@ -1,10 +1,12 @@
-# P3PDUA RX tracking 方案 A2　檢查點 1 停損報告
+# P3PDUA RX tracking 方案 A2　檢查點 1
 
-**FAIL，方案 A 停在功能 XSim。** 2026-12-09 17:55（台北），第一個相機 COMM 窗在發布後第 1 個 RF 拍改變了 IQ 乘法增益。OFF 與 ON 都出現。操作者的驗收區間包含首拍與 TLAST，每一窗都適用。因此整板流程停在 OOC 之前，routed 嘗試 0 次。沿用 P3PDUA，BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。[停損收據](CHECKPOINT1_STOP.json) · [判準歷程](CHECKPOINT1_DECISION.md)
+**12/09 晚間按操作者修訂的第一個 CP 判準重審。** 完成的 COMM 兩窗 × ON/OFF 皆符合，首窗的有效增益只在起點 +0 或 +1 拍變動。SENSE 與相同 AXI 條件的原版 wrapper 比對尚在驗證。2026-12-09 17:55（台北）的 `54e8d520e` 記錄的是舊判準「首拍至 TLAST 一律不可變」的實測失敗，保留原收據供追溯。P3PDUA 基線 BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。[原停損收據](CHECKPOINT1_STOP.json) · [判準歷程](CHECKPOINT1_DECISION.md) · [新判準的 COMM 收據](comm_first_cp/RECEIPT.json)
 
 ## 增益實際作用在哪一拍
 
 表中 Q8 為有號乘法器實際使用的正值，256 代表 1.0。時間以同一 ADC 向量的 RF 上升緣計數。每筆變化記在**第一個用新碼乘 IQ 的 RF 拍**。首個 marker 前 `lock=0`。在首個 marker 的上升緣，舊的 `lock=0` 仍允許 `gain_b1 <= gain_b0`。同一緣的 IQ 乘法使用更新前的 `gain_b1`，新值在下一緣生效。這解釋了首窗 +1 拍的反例。TLAST 時鎖存的增益要到 TLAST+1 才作用。本次所列增益碼均維持正值。[P3PDUA AGC 的增益與鎖定](../../src/rtl/p3pdua/automatic_gain_control_v1_0.v#L126) · [乘法與輸出暫存器](../../src/rtl/p3pdua/automatic_gain_control_v1_0.v#L156)
+
+12/08 保存的 demod 控制字 `0xB0007000 = 0x00392190`，低兩個 9-bit 欄位依序解為 400 與 144。demod 在第一個被接受的 trigger 載入 CP1，首 symbol 結束後改用 CP2。61.44 MS/s 對 245.76 MHz 是每個複數樣點 4 RF 拍。**首 CP 為 1,600 RF 拍**，即以實際發布起點 S 為零的 +0 至 +1,599 拍，其他 symbol 的 CP 為 576 拍。首 CP 前半段捨棄，後半段進 OFDM 的 FIFO。下表判準使用發布時鐘與 AGC 乘法取碼的 RF 邊緣。若要將特定 ADC 樣點映射到 FFT 輸入，還要另外計入濾波及 packet RAM 延遲。[12/08 UART](../p3_lab_20261208_P3PDUA_boot1/uart.tsv#L25) · [實際 demod 狀態機](../p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/981b/src/OFDM_demod_TOP_v3.vhd#L204) · [完整鏈測台設定](../../tests/rtl/rx_tracking/a2_wrapper_tb.sv#L47)
 
 | 閉迴路 COMM | [首拍, TLAST] | 首拍前／首拍／尾拍 Q8 | 窗內發生的變化 |
 |---|---|---|---|
