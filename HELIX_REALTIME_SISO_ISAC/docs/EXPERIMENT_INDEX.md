@@ -3760,3 +3760,7 @@ P3PDUA BOOT `af817d3b…`。共同試驗 117 組，A1／保守 A2 在完整有�
 ### 2026-12-09　A2 保守尾界、OFF 回歸與缺窗計數（離線 XSim）
 
 P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−16／E−4 尾窗被略過。OFF 的 frame101 SENSE 及相機 COMM 各兩窗，共 389,760 bytes，與原版逐 byte 相同。另以同一份前端 IQ 分別重現未開窗及已有 stamp 而缺 IQ 的 DEGRADED。完整鏈其餘條件與候選映像另依檢查點驗收。[邊界](../results/rx_tracking_a2_impl_001/BOUNDARY.md) · [OFF](../results/rx_tracking_a2_impl_001/OFF_REGRESSION.json) · [缺窗分母](../results/rx_tracking_a2_impl_001/gaps/RECEIPT.json)
+
+### 2026-12-09　A2 檢查點 1 首窗增益反例（離線 XSim）
+
+130 例中實讀 1,039 筆，15,982,591 拍配對 IQ 均相符。COMM 動態閉迴路的 OFF 與 ON 首窗出現增益變更，檢查點 1 FAIL。整板實作與映像階段依停損未啟動。[增益逐窗與 RF 拍](../results/rx_tracking_a2_impl_001/comm_gains/WINDOWS.tsv) · [報告](../results/rx_tracking_a2_impl_001/REPORT.md)

@@ -137,3 +137,7 @@
 ### 2026-12-09　A2 正式 RTL 採保守尾界
 
 操作者核准同一段同步 TX-valid 連續保持至 M+32 才發布，timestamp 保留物理 tick。130 例以 1,039 筆驗收，121 例全同、9 例各限略去指定真尾窗。M+5 的 1,048 筆保留為備案。OFF 繼續用 10,392 字 RAM 延遲。原定檢查點與停損時間沿用。[逐例口徑與下降沿上界](../results/rx_tracking_a2_impl_001/CHECKPOINT1_DECISION.md)
+
+### 2026-12-09　A2 在有效增益窗內變更時停損
+
+操作者規定每個已發布窗從首拍到 TLAST 的閉區間內，實際 IQ 乘法增益不能改變。動態 COMM 的 OFF 首窗 +1 拍為 143→144；ON 首拍與 +1 拍為 158→157→155。檢查點 1 判 FAIL，停在 XSim，保留 P3PDUA。後續反事實與 SENSE 統計屬失敗定位。[停損收據](../results/rx_tracking_a2_impl_001/CHECKPOINT1_STOP.json) · [報告](../results/rx_tracking_a2_impl_001/REPORT.md)

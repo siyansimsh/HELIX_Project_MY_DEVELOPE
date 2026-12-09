@@ -19,3 +19,9 @@ E 是實際 TX 的第一個低拍，F 是同步輸出的第一個低拍。保守
 K=1 至 4 均在第 K 次 miss 失鎖並可重擷取。四個不同位置缺少配對 IQ 時皆未發布。314 次 AXI 檢查涵蓋舊位址、WSTRB、套用時機、九種未完成指令的 reset、FIFO 滿與清空。9,244 個 RF 拍上的兩個既有設定值與舊同步路徑相同；6,272 次快照對照未見拆字。第一次 CSR 測台混用有初值和無初值的 net 宣告，編譯器拒絕，修正測台宣告後才取得執行結果。[控制單元](controls/RECEIPT.json) · [CSR 測台編譯紀錄](csr/RECEIPT.json) · [CSR 與 FIFO XSim](csr_002/RECEIPT.json)
 
 同一份前端 IQ 的缺窗試驗中，ON 漏第二個 PSS 時為 1 stamp、1 raw、缺窗 1、DEGRADED 0；OFF 第二個 PSS 早 32 拍時為 2 stamps、1 raw、缺窗 0、DEGRADED 1。[逐路計數](gaps/RECEIPT.json)
+
+## 閉迴路增益的追加判準
+
+無抖動 COMM 閉迴路中，ON 相對 OFF 的兩份 97,440-byte raw 分別有 17,974、50,216 個位元組不同。兩個實際 PSS 候選均在同一拍，兩個 start 與 TLAST 均延後 32 拍。兩份 ON 輸入獨立解碼器皆通過 CRC，內容與送端 TB 逐 byte 相符。[OFF 時序](comm_off/events.tsv) · [ON 時序](comm_on_center/events.tsv) · [中心相位的 CRC 與 TB](crc_center/RECEIPT.json)
+
+操作者要求以實際 `gain_b1` 進入 IQ 乘法器的有效拍判定窗內穩定性，區間含首拍及 TLAST。ON 與 OFF 均須列出各窗的 Q8 碼、實際變更拍與相對座標；任何有效增益變更落在上述區間即為 FAIL。相同 ADC、相同固定增益的完整閉迴路 ON/OFF 必須實讀到完整 grid 並逐 byte 相同。另須檢查 SENSE 的原始 range 峰值 bin 一致，記錄 Doppler 底。只有這些條件、COMM 三種相位 CRC、保守尾界及其餘功能條件全部通過，才可把動態 raw 差異歸因為預期回授延遲。

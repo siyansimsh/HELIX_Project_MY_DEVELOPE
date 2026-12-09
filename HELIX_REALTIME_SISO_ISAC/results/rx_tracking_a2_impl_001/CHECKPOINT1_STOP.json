@@ -1,0 +1,43 @@
+{
+  "checkpoint": 1,
+  "status": "FAIL_STOP",
+  "baseline_boot_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+  "recorded_failure_time_taipei": "2026-12-09T17:55:12+08:00",
+  "test": "effective gain must be unchanged on every closed interval [accepted start, TLAST], including w0",
+  "observation_sha256": "1e4f3bd6207445e14bbaaf8f5144be4d600ac5631d283ecc922fc16c80f83236",
+  "observed": {
+    "OFF": [
+      {
+        "first_used_tick": 104934,
+        "lane": 0,
+        "old_q8": 143,
+        "new_q8": 144,
+        "relative_to_start": 1,
+        "relative_to_tlast": -123767
+      }
+    ],
+    "ON": [
+      {
+        "first_used_tick": 104965,
+        "lane": 1,
+        "old_q8": 158,
+        "new_q8": 157,
+        "relative_to_start": 0,
+        "relative_to_tlast": -123768
+      },
+      {
+        "first_used_tick": 104966,
+        "lane": 1,
+        "old_q8": 157,
+        "new_q8": 155,
+        "relative_to_start": 1,
+        "relative_to_tlast": -123767
+      }
+    ]
+  },
+  "post_stop_scope": "offline forensic measurements required by the operator; no design changes or implementation",
+  "ooc_started": false,
+  "routed_attempts": 0,
+  "checkpoint_2": "NOT_RUN",
+  "candidate_boot": null
+}

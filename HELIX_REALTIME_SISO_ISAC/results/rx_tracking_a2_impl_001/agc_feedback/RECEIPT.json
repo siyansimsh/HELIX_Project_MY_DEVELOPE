@@ -1,0 +1,91 @@
+{
+  "status": "OBSERVED",
+  "role": "COMM",
+  "scope": "same ADC and actual AGC; only measured closed-loop feedback edges changed",
+  "effective_gain_definition": "The pre-NBA gain_b1 sampled by the registered IQ multipliers on the listed RF edge; bypass=Q8 256. An NBA register update first affects IQ on the following edge.",
+  "interval": "closed [AGC_START,AGC_FINISH], both edges included",
+  "windows": {
+    "OFF": [
+      {
+        "ordinal": 0,
+        "start": 104933,
+        "tlast": 228701,
+        "start_q8": 143,
+        "end_q8": 144,
+        "inside": [
+          {
+            "first_used_tick": 104934,
+            "lane": 0,
+            "old_q8": 143,
+            "new_q8": 144,
+            "relative_to_start": 1,
+            "relative_to_tlast": -123767
+          }
+        ]
+      },
+      {
+        "ordinal": 1,
+        "start": 228709,
+        "tlast": 352477,
+        "start_q8": 144,
+        "end_q8": 144,
+        "inside": []
+      }
+    ],
+    "ON": [
+      {
+        "ordinal": 0,
+        "start": 104965,
+        "tlast": 228733,
+        "start_q8": 157,
+        "end_q8": 155,
+        "inside": [
+          {
+            "first_used_tick": 104965,
+            "lane": 1,
+            "old_q8": 158,
+            "new_q8": 157,
+            "relative_to_start": 0,
+            "relative_to_tlast": -123768
+          },
+          {
+            "first_used_tick": 104966,
+            "lane": 1,
+            "old_q8": 157,
+            "new_q8": 155,
+            "relative_to_start": 1,
+            "relative_to_tlast": -123767
+          }
+        ]
+      },
+      {
+        "ordinal": 1,
+        "start": 228741,
+        "tlast": 352509,
+        "start_q8": 152,
+        "end_q8": 152,
+        "inside": []
+      }
+    ]
+  },
+  "any_in_window_transitions": 3,
+  "stability_status": "FAIL",
+  "changes_sha256": "cc6336b0e700edd0bedc8cbcb77d0faf7433000d1712f13cdf8bd428e8ec5914",
+  "adc_sha256": "b5c9d212b52f954adbae235b058aced839bea4a93599b255713c28220236a080",
+  "counterfactual": {
+    "first_gain": 104938,
+    "first_iq": 104939,
+    "different_gain_ticks": 247699,
+    "different_iq_ticks": 247698
+  },
+  "off_events": "c7bbcbffcfc0a8f5122e6346e9ded2de2f589aa725c685013785026d51b409f1",
+  "on_events": "52d3beebeb66c022b5f82f2fb202a254dcd981dd5bf50c6c92a2ba9a68f1920e",
+  "source_hashes": {
+    "agc.v": "6dc1494b38d7398ef5b46de3cdc4af5512ac812583e4b8d78556054f77de8eb8",
+    "agc_S00_AXI.v": "f1811cae4216b3af81e0957567e5ab2023fb36e3c15c5689223d90f62b3d7d95",
+    "automatic_gain_control_v1_0.v": "3cdb053ee810b7f8467bb2e2def3bf3b16aa1bc9b3948e597745f2202e14491c",
+    "agc_tb.sv": "0729a67b2ebd679e35244bcfc1df5bd71306de37d6bc7cf6534041a3d082a11a",
+    "a2_feedback_tb.sv": "32d762aa181b0287629a3651a069f00a4faf8633f33ba81bab5aa34f999f8918",
+    "div_gen_0.vhd": "36d186b21e0b3ff665c1525e06ab771722356c1891cb3e926d7abc89b2dcb6c1"
+  }
+}
