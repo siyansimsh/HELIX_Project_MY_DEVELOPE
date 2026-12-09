@@ -1,0 +1,72 @@
+{
+  "status": "BITSTREAM_DONE_PACKAGE_BLOCKED",
+  "blocker": "a2_package.py requires REPLAY_LENGTHS.json (tests/rtl/rx_tracking/a2_nominal.py) with N=1,2,16,64 PASS; N=64 needs sense64_on_002/RECEIPT.json from the XSim still running (PID 982857). Not bypassed.",
+  "checks": {
+    "parent_boot_sha256_ok": true,
+    "parent_routed_sha256_ok": true,
+    "checkpoint1_pass": true,
+    "cdc_receipt_pass_and_same_dcp": true,
+    "ooc_receipt": true,
+    "link_inputs": true,
+    "route_inputs": true,
+    "ila_same_core_names": true,
+    "route_closed": true,
+    "no_package_outputs_yet": true,
+    "replay_lengths_pass": false
+  },
+  "bitstream": {
+    "a2_bit": "137a9254ff8587b390a64c19a25e5271611b84066246054e1eec20207a0e137c",
+    "a2_ltx": "53ba730143924d49da0b16567194c5e865c3b3ab428af89990db48f0c6ba53f2",
+    "routed_dcp": "042bd937b4a8827c840ef09e350263105d4151bb63af60515d95244a9343cbad",
+    "bytes": 34437478,
+    "tcl": "2b9a783d275fbb9954d9a29a17dc8b81fa4a1b4ef745f8c52161fb20b7c58386",
+    "drc": [
+      "INFO: [Vivado 12-3199] DRC finished with 0 Errors, 161 Warnings, 4 Advisories"
+    ],
+    "drc_warning_categories": {
+      "DPIP-2": 92,
+      "DPOP-3": 10,
+      "DPOP-4": 17,
+      "PDCN-1569": 14,
+      "REQP-1852": 1,
+      "REQP-1857": 2,
+      "REQP-1858": 11,
+      "REQP-1934": 3,
+      "REQP-1935": 10,
+      "RTSTAT-10": 1
+    },
+    "parent_drc_warning_categories": {
+      "DPIP-2": 92,
+      "DPOP-3": 10,
+      "DPOP-4": 17,
+      "PDCN-1569": 14,
+      "REQP-1852": 1,
+      "REQP-1857": 2,
+      "REQP-1858": 11,
+      "REQP-1934": 3,
+      "REQP-1935": 10,
+      "RTSTAT-10": 1
+    },
+    "drc_categories_equal_parent": true
+  },
+  "ila_observation": {
+    "same_core_names": [
+      "u_ila_ofdm_input",
+      "u_ila_rx72_s02s03"
+    ],
+    "probes": {
+      "u_ila_ofdm_input": 20,
+      "u_ila_rx72_s02s03": 16
+    },
+    "parent_probes": {
+      "u_ila_ofdm_input": 21,
+      "u_ila_rx72_s02s03": 18
+    },
+    "note": "a2_link.tcl re-attaches both ILAs from the original P3 scripts (input_ila.tcl, frequency_ila.tcl) on the newly linked netlist; a2 probes use the hierarchical nets of link_002/debug/INPUT_PROBES.tsv with whole buses, the P3PDUA LTX uses post-opt alias nets with split buses. Probe grouping and indices differ; use a2.ltx with a2.bit."
+  },
+  "cdc_review": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_002/CDC_REVIEW.json",
+    "sha256": "884cb376aea185d3f9ffa13a72729b1cd5e025cb3fa6379f7b635144ebf995e5",
+    "criteria": "xpm_bus_skew_20261210"
+  }
+}

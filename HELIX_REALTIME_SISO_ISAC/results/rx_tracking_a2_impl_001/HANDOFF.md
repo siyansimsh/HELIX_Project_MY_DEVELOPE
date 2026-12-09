@@ -48,7 +48,7 @@ nohup nice -n 10 taskset -c 10,11,12,13 /home/lab609/.venv/bin/python3 -B /home/
 
 ## 12/10 接手：route_001 後段報告（00:40 台北）
 
-**結論：佈線時序收斂；CDC 分類與基線相同，但定時無法證明，依規則停止。** 沒有重跑 place/route，沒有改 RTL、約束或 waiver，沒有產生 bitstream／BOOT。
+**結論：佈線時序收斂；CDC 分類與基線相同，但定時無法證明，依規則停止。**（01:40 註：判準已由使用者改為選項 2，CDC 依新判準 PASS，見下一節。） 沒有重跑 place/route，沒有改 RTL、約束或 waiver，沒有產生 bitstream／BOOT。
 
 - **原失敗**：`a2_route.tcl` 的 `first_stages` 與第二級檢查會對 cell 物件執行 `regexp`，物件因此變成名稱字串，接著 `get_property ASYNC_REG` 報 Common 17-161。現已修正 `a2_route.tcl` 末段，同樣的問題也修正在 `a2_cdc.tcl` 的 `stages`／候選迴圈（若未修，候選 CDC 會在同類 `get_property` 失敗）。
 - **後段報告**：`a2_route_post.py` 依序跑了三次 Vivado，每次只有一個：`a2_route_post.tcl`（重開 `route_001/a2_routed.dcp`），以及 `a2_cdc.tcl` 的 parent、candidate 各一次。接著跑 `a2_cdc_review.py`（新增 `--routed-dcp`）。重開後的時序摘要與 `route_timing.rpt` 逐欄相同，可見約束已存在 DCP 內。輸出：[ROUTE.json](route_001/ROUTE.json)、[post_001/](route_001/post_001/POST_RESULT.json)、[parent_cdc/](parent_cdc/)。
@@ -57,4 +57,34 @@ nohup nice -n 10 taskset -c 10,11,12,13 /home/lab609/.venv/bin/python3 -B /home/
 - **無法證明的原因**：`report_exceptions -ignored` 顯示，`a2_route.tcl` 在佈線前加入的 max delay 都被既有 false path 覆蓋：第 743 項（命令束 3.869 ns DPO）被 FP 67 覆蓋，第 745–765 項（20 條線的 1→2 級與 2 級→RF consumer）被 FP 68 覆蓋。FP 67／68 是 `set_false_path -to/-from [get_cells -hier -filter {NAME =~ *vt_single_sync*/dff*}]`，P3PDUA 本來就有。第 766 項（TX-valid 第 0 級）被 FP 594 覆蓋，即 xpm_cdc_single 內建的 `set_false_path -to syncstages_ff_reg[0]`。因此 20 條控制線的三段路徑與 TX-valid 第 0 級都沒有 slack；基線的 31 條同樣是 False Path。唯一生效的是命令束 bus skew（第 744 項，需求 3.869、實際 0.783、slack +3.086 ns，MET）。[收據](route_001/post_001/CDC_TIMING_COVERAGE.json) · [探針](route_001/post_001/exception_probe/)
 - **待決定**（不在本次授權內）：要讓這 20 條線真的被定時，必須限縮或移除 parent 的 FP 67／68（屬於約束修改），再重新 place/route；或者依 XPM 慣例，接受 TX-valid 第 0 級為 false path、只以 bus skew 加上後兩級定時作為判準，並據此修改 `a2_cdc_review.py` 的閘門。
 - **XSim**：`sense64_on_002`（N=64 ON）到 00:30 時完成 17/64 grid，`wrapper_sense_parent`（N=16 原版）完成 6/16 grid，兩者都還沒有 RECEIPT.json。以速度推算，約 12/10 10:00 與 04:30 完成。
+
+## 12/10 01:40：判準變更、CDC 通過、bitstream 完成，BOOT 待 N=64
+
+**使用者在 12/10 01:10 決定採選項 2**：接受 XPM 慣例，CDC 改以「bus skew 加 TX-valid 後兩級定時」為判準；不改約束、不重跑 place/route。舊判準保留在 `a2_cdc_review.py` 中當作預設，並記錄在收據的 `original_checkpoint2_gates`（結果仍是 REVIEW_REQUIRED）。新判準必須以 `--criteria xpm_bus_skew_20261210` 明確指定，收據內 `criteria_record` 記下決定者、時間、理由與被取代的三個閘門。[CDC_REVIEW（新判準，PASS）](route_001/post_002/CDC_REVIEW.json)
+
+| 閘門 | 結果 |
+|---|---|
+| 新增跨域只有 TX-valid；CDC-3 Info；端點一致 | PASS |
+| TX-valid 三級 ASYNC_REG | PASS |
+| TX-valid 第 0 級：xpm_cdc_single 的 False Path（第 766 項被 FP 594 覆蓋，594 = False Path，To 1 cells） | PASS（依 XPM 慣例接受） |
+| TX-valid 第 1、2 級 setup／hold | 3.728／0.071、3.652／0.109 ns，PASS |
+| 20 條既有命令線的 CDC 分類與例外和基線逐條相同（CDC-3 Info／False Path） | PASS |
+| bus skew | 69/69 MET；命令束 3.869 → 0.783（+3.086），loss snapshot 30 → 1.978（+28.022） |
+| 無新 Critical、既有端點嚴重度沒有上升 | PASS |
+
+**移除的 11 條命令線**：`b1_sync[6..16].vt_single_sync_inst_2`，在 P3PDUA 中是 slv_reg1[6..16] → R1_s → slotLength[5..15]。A2 改以 20 位元 carrier（payload 17、tag 2、request 1）分時傳送所有 CSR 寫入，接收端 `a2_config_sink` 重建 profile_rf = slv_reg1[16:0]，因此 R1[6..16] 變成常數 0，同步器被合成移除。OFF 行為的證據是 [wrapper_comm_parent](wrapper_comm_parent/RECEIPT.json)：原版與 A2 OFF 的 SSB/AXI wrapper 吃同一份 ADC，R1=30945（其中 6 條被移除的線位元值為 1），兩個 grid 共 194,880 byte 差異為 0，事件相同。檢查點 1 收據 `off_vs_original.comm_same_axi_wrapper_*` 有同樣結果。[說明收據](route_001/post_002/REMOVED_COMMAND_LANES.json)
+
+**Bitstream**：`a2_bit.tcl` 從 `route_001/a2_routed.dcp`（`042bd937…`，執行前後 SHA 相同）產生 `route_001/a2.bit`（SHA-256 `137a9254ff8587b390a64c19a25e5271611b84066246054e1eec20207a0e137c`）與 `a2.ltx`（`53ba730143924d49da0b16567194c5e865c3b3ab428af89990db48f0c6ba53f2`）。DRC 為 0 errors、161 warnings，類別與數量和 P3PDUA 完全相同。ILA 核心名稱相同，但 probe 分組不同（20／16 對 21／18），因為 A2 link 是在新網表上以原始網名重新掛上 ILA，所以必須用 a2.ltx。[封裝前檢查](route_001/post_002/PACKAGE_PRECHECK.json)
+
+**BOOT 尚未產生**：`a2_package.py` 要求 `REPLAY_LENGTHS.json`（`tests/rtl/rx_tracking/a2_nominal.py`，N=1/2/16/64 全 PASS），而 N=64 依賴仍在執行的 `sense64_on_002`（PID 982857，預估 12/10 10:00 左右）。除此之外，封裝前的身分、CDC、OOC、link／route 輸入、route closed 都已核對通過。這個閘門沒有被繞過。N=64 收據出來後，接手順序為：
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+/home/lab609/.venv/bin/python3 -B tests/rtl/rx_tracking/a2_nominal.py results/rx_tracking_a2_impl_001
+/home/lab609/.venv/bin/python3 -B src/rtl/rx_tracking/a2_package.py results/rx_tracking_a2_impl_001/route_001 \
+  results/rx_tracking_a2_impl_001/CHECKPOINT1_REVISED.json results/rx_tracking_a2_impl_001/route_001/post_002/CDC_REVIEW.json \
+  --link-dir results/rx_tracking_a2_impl_001/link_002
+```
+
+封裝程式會自行核對抽出的 PL 與 a2.bit 一致，以及 FSBL／PMUFW／APP 與 `af817d3b…` 逐 byte 一致，結果寫入 `route_001/BOOT_MANIFEST.json`。
 

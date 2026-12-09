@@ -1,0 +1,758 @@
+{
+  "status": "PASS",
+  "criteria": "xpm_bus_skew_20261210",
+  "criteria_record": {
+    "decided_by": "user",
+    "decided_at": "2026-12-10 01:10 +08:00 (Taipei; user message in the session, first follow-up command at 01:10:54)",
+    "decision": "Option 2: accept the XPM convention; grade on bus skew plus the two timed TX-valid stages. No constraint change, no new place/route.",
+    "reason": "report_exceptions -ignored on the routed DCP shows every max-delay bound a2_route.tcl added (positions 743, 745-765) is overridden by the P3PDUA false paths 67/68 on *vt_single_sync*/dff*, and the TX-valid first-stage bound (766) by the xpm_cdc_single scoped false path. The parent's 31 command lanes were already CDC-3 Info / False Path, so the original numeric-slack gates cannot be met without changing constraints.",
+    "supersedes": [
+      "three_async_reg_stages (stage-0 setup slack)",
+      "first_stages_covered",
+      "rf_consumers_normally_timed"
+    ],
+    "rule": "TX-valid: stage 0 is the xpm_cdc_single False Path (accepted), stages 1 and 2 setup/hold >= 0, all three ASYNC_REG. Existing command lanes: CDC classification and exception identical to the parent, and every bus-skew constraint MET. Unchanged: only TX-valid added, no new Critical, no severity increase."
+  },
+  "gates": {
+    "only_added_endpoint_is_envelope": true,
+    "one_info_single_bit": true,
+    "same_envelope_endpoint": true,
+    "envelope_three_async_reg": true,
+    "envelope_stage0_xpm_false_path": true,
+    "envelope_stages_1_2_setup_hold": true,
+    "command_lanes_identical_to_parent": true,
+    "bus_skew_all_met": true,
+    "no_new_critical": true,
+    "no_increased_severity_on_existing_endpoints": true
+  },
+  "original_checkpoint2_gates": {
+    "results": {
+      "only_added_endpoint_is_envelope": true,
+      "one_info_single_bit": true,
+      "three_async_reg_stages": false,
+      "rf_stages_setup_and_hold": true,
+      "same_envelope_endpoint": true,
+      "no_new_critical": true,
+      "no_increased_severity_on_existing_endpoints": true,
+      "first_stages_covered": false,
+      "rf_consumers_normally_timed": false
+    },
+    "binding": false
+  },
+  "command_lanes": [
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[0].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[0].vt_single_sync_inst_2/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[10].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[11].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[12].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[13].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[1].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[1].vt_single_sync_inst_2/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[2].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[2].vt_single_sync_inst_2/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[3].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[3].vt_single_sync_inst_2/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[4].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[4].vt_single_sync_inst_2/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[5].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[5].vt_single_sync_inst_2/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[6].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[7].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[8].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[9].vt_single_sync_inst_1/dff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ],
+      "candidate_exception": [
+        "False Path"
+      ],
+      "parent_exception": [
+        "False Path"
+      ]
+    }
+  ],
+  "bus_skew": {
+    "constraints": 69,
+    "met": 69,
+    "violated": 0,
+    "worst_slack_ns": 3.086,
+    "named": {
+      "command_bundle": {
+        "id": 68,
+        "position": 744,
+        "corner": "Slow",
+        "requirement_ns": 3.869,
+        "actual_ns": 0.783,
+        "slack_ns": 3.086
+      },
+      "loss_snapshot": {
+        "id": 69,
+        "position": 768,
+        "corner": "Slow",
+        "requirement_ns": 30.0,
+        "actual_ns": 1.978,
+        "slack_ns": 28.022
+      }
+    }
+  },
+  "envelope_stage0": {
+    "overridden_position": 766,
+    "false_path_position": 594,
+    "false_path_coverage_row": "594 False Path false false 1 cells 1 33.33",
+    "cdc_row": "1  CDC-3   Info      1-bit synchronized with ASYNC_REG property          3  False Path  design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/src_ff_reg/C                                                                                                                                                                                            design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]/D",
+    "probe": [
+      {
+        "kind": "envelope_first",
+        "cell": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]",
+        "path": "into",
+        "delay_type": "max",
+        "slack": "",
+        "exception": "False Path",
+        "start_clock": "clk_out1_design_1_clk_wiz_0_0",
+        "end_clock": "clk_out2_design_1_clk_wiz_0_0"
+      },
+      {
+        "kind": "envelope_first",
+        "cell": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]",
+        "path": "into",
+        "delay_type": "min",
+        "slack": "",
+        "exception": "False Path",
+        "start_clock": "clk_out1_design_1_clk_wiz_0_0",
+        "end_clock": "clk_out2_design_1_clk_wiz_0_0"
+      }
+    ]
+  },
+  "scope": "routed clock pair and capture endpoint comparison without waivers",
+  "parent_routed_sha256": "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb",
+  "routed_dcp": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/a2_routed.dcp",
+  "routed_dcp_sha256": "042bd937b4a8827c840ef09e350263105d4151bb63af60515d95244a9343cbad",
+  "parent_endpoints": 1915,
+  "candidate_endpoints": 1905,
+  "added": [
+    {
+      "source_clock": "clk_out1_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]/D",
+      "candidate": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    }
+  ],
+  "removed": [
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[10].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[11].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[12].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[13].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[14].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[15].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[16].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[6].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[7].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[8].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    },
+    {
+      "source_clock": "clk_pl_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "endpoint": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/b1_sync[9].vt_single_sync_inst_2/dff_reg[0]/D",
+      "parent": [
+        [
+          "CDC-3",
+          "Info"
+        ]
+      ]
+    }
+  ],
+  "reclassified": [],
+  "new_critical": [],
+  "increased_severity": [],
+  "envelope": [
+    {
+      "rule": "CDC-3",
+      "severity": "Info",
+      "source_clock": "clk_out1_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "launch": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/src_ff_reg/C",
+      "dest": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]/D",
+      "text": "1  CDC-3   Info      1-bit synchronized with ASYNC_REG property          3  False Path  design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/src_ff_reg/C                                                                                                                                                                                            design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]/D"
+    }
+  ],
+  "physical_chain": [
+    {
+      "stage": "0",
+      "receiving_ff": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]",
+      "async_reg": "1",
+      "source_ff": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/src_ff_reg",
+      "source_clock": "clk_out1_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "setup_slack_ns": "",
+      "hold_slack_ns": "ASYNC_FIRST_STAGE"
+    },
+    {
+      "stage": "1",
+      "receiving_ff": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[1]",
+      "async_reg": "1",
+      "source_ff": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[0]",
+      "source_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "setup_slack_ns": "3.728",
+      "hold_slack_ns": "0.071"
+    },
+    {
+      "stage": "2",
+      "receiving_ff": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[2]",
+      "async_reg": "1",
+      "source_ff": "design_1_i/rx_blocks/SSB_TOP_v3_0/U0/tx_observer/envelope/syncstages_ff_reg[1]",
+      "source_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "destination_clock": "clk_out2_design_1_clk_wiz_0_0",
+      "setup_slack_ns": "3.652",
+      "hold_slack_ns": "0.109"
+    }
+  ],
+  "files": {
+    "results/rx_tracking_a2_impl_001/parent_cdc/cdc_compare.rpt": "9a621778eb47e6bc5a46d9e585be8755f1d492469fa6a04350cc015755e6406a",
+    "results/rx_tracking_a2_impl_001/parent_cdc/ENVELOPE_CHAIN.tsv": "172599fa29e5e98c9f9df4db5e3127526831dc79f5b2a5e1e729c55817fb4944",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001/cdc_compare.rpt": "ddd5ed2fc9249352b62f204f7940205e5b067ca78dbaff7a420513935df4b8ed",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001/ENVELOPE_CHAIN.tsv": "17bea0130a55844dce65dfa835626a8c3eb0b8f740f64fe4f50cd6ce777d503c",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001/CDC_PATHS.tsv": "e5d8a0af3c61a66d3d9946595a1e8bfd7cbf9e2f55bf98804fb9b0b1172a8c74",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001/COMMAND_RF_PATHS.tsv": "346109b39d2f012e875f6c2be55cf05127a60dc9d207e304ec5c3555765a9d25",
+    "results/rx_tracking_a2_impl_001/parent_cdc/CDC_SOURCE.tsv": "4b93c61523375950ab521e085130bfd79aba0969dceec1a72ba306d6905b8774",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/post_001/CDC_SOURCE.tsv": "78cda74f0be16ad6c0bf164798895ea00b7c84e10d05848d4655392be62df58b",
+    "results/rx_tracking_a2_impl_001/route_001/bus_skew.rpt": "4fdeaead89683172b308c9665149782fbe4aef77719dc173a43be259fda619a8",
+    "results/rx_tracking_a2_impl_001/route_001/exceptions.rpt": "6590aac203cabf766e82f17243715439b9248079349a7e68473895d47c373f8b",
+    "results/rx_tracking_a2_impl_001/route_001/post_001/exception_probe/candidate_LANES.tsv": "4bf926bb44d30b3939768e11e5ea3d8bed0b4f6c8cb0b145ecbe3ae01e9f4d7b",
+    "results/rx_tracking_a2_impl_001/route_001/post_001/exception_probe/candidate_ignored.rpt": "631ed3f3fc664d2458824fa06453e8211f39fd919b6d00a42850fd48afe7ef3b"
+  }
+}
