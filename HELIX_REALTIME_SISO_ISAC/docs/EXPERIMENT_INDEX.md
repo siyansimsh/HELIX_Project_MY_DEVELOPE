@@ -3749,6 +3749,10 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 
 **收工 SHA-256。** `uart.tsv`、`control.pcap`、`put_K1.json` 逐檔重算，與舊清單完全相同。`BOOT_NOTES.txt` 由 `274f552477af3a024d953b63bd42cbd14acc563e9847072c092f7bdc63938e11` 變為 `87cc5439398c692c204a2b1ea7c4db4bada881ad116d598302212b04b57e3a64`。僅取 22:11:35 斷電末行之前的位元組重算，恰為舊 SHA。[舊清單](../results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final.txt) · [斷電後四檔清單](../results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final2.txt)
 
+### 2026-12-09　P3PDUA RX tracking（方案 A，設計審查）
+
+重算 12/08 兩場 226 個 SENSE 的 3,616 筆 stamp，以每個 burst 首窗為基準，偏差全在 0 或 ±32 ticks。設計定義固定節拍、有限 replay 的尾窗邊界、同卡 300 個 SENSE 的驗收分母及 96 小時停損。狀態為待核准，沿用 12/08 既有收據。[設計與依據](../results/rx_tracking_design_001/PLAN.md)、[12/08 缺 IQ 配對](../../results/analysis_20261208_001/DEGRADED.json)
+
 ### 2026-12-09　RX tracking 第一關複驗（P3PDUA 基線，離線 XSim）
 
 舊五組 admission 反例加入 32 拍資格後實讀 2、2、2、16、64 筆，全部 lost=0。展寬一拍且第一槽只有首拍候選時，N=16／64 的最後一筆落入靜默槽，第一關未通過。另有 frame101 雙框尾端逐字比對、漏首 PSS、SENSE↔COMM 與 RX reset 收據。[報告](../results/rx_tracking_boundary_002/REPORT.md) · [機器判定](../results/rx_tracking_boundary_002/REVIEW.json)
@@ -3780,3 +3784,7 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 ### 2026-12-09　A2 SSB OOC（Vivado 2022.2）
 
 完整閉迴路通過後，SSB 子件以九份已核對功能來源合成，無未解析 black box。子 DCP SHA `3e16caa39570…`，整板從 P3PDU 的 pre-opt 父件與 P3PDUA 的 AGC 子 DCP 接續。[來源與 DCP 身分](../results/rx_tracking_a2_impl_001/board/OOC_RECEIPT.json) · [實際整合輸入](../results/rx_tracking_a2_impl_001/board/LINK_INPUTS.tsv)
+
+### 2026-12-09　A2 整板背景實作交接
+
+第一場 link 在子 DCP 替換後失去 net 物件，停在佈局之前。23:16 第二場改用名稱重新解析同一驅動端，交由獨立程序完成整板路由及 CDC 比對。時序判定、各輪報表路徑及待封裝的映像列在交接檔。[交接](../results/rx_tracking_a2_impl_001/HANDOFF.md) · [背景啟動](../results/rx_tracking_a2_impl_001/implementation_background_001/LAUNCH.json)

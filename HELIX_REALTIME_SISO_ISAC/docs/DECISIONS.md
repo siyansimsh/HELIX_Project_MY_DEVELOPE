@@ -126,6 +126,10 @@
 
 **報告後再評估的待辦。** V3 畫質保留「一張 JPEG 拆多個 TB」的 `--jpeg-tbs` 選項提案，依既有大小上限與更新時間研究決定是否實作。感測的 matched-filter 估計列低優先，報告後再決定是否投入。[畫質研究 · 3c2fc83b6](../../results/v3_camera_quality_001/REPORT.md) · [今晚完整量測及收工 SHA](EXPERIMENT_INDEX.md#p3pdua-20261208-boot01-evening)
 
+### 2026-12-09　RX tracking 方案 A 的核准邊界
+
+本輪交付設計。建議預設 OFF、K=2，以首次 PSS 錨定 123,776 ticks，各 burst 獨立擷取。申請施工前須明列有限 replay 結束時如何阻止額外開窗。施工以操作者後續明確核准為起點，屆時開始計算四天停損。[方案 A 設計審查稿](../results/rx_tracking_design_001/PLAN.md)
+
 ### 2026-12-09　方案 A 第一關修訂與停損
 
 操作者核准 ACQUIRE 要求同步後 TX-valid 已連續為高至少 32 個 RX 拍，首窗仍取實際 C。施工 T0 是 12/09 02:18:43，停損維持 12/13 02:18:43（台北）。離線逐筆核對在 N=16 與 64 仍有靜默尾窗，依核准條件停在第一關。傳遞 TX 已提交的有效槽數是待決提案。[第一關複驗](../results/rx_tracking_boundary_002/REPORT.md)
