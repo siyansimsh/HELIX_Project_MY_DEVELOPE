@@ -1,0 +1,88 @@
+{
+  "status": "MEASURED",
+  "role": "diagnostic external-pulse experiment only",
+  "sampled_rf_edges_per_mode": 352637,
+  "adc_sha256": "b5c9d212b52f954adbae235b058aced839bea4a93599b255713c28220236a080",
+  "source_hashes": {
+    "agc.v": "6dc1494b38d7398ef5b46de3cdc4af5512ac812583e4b8d78556054f77de8eb8",
+    "agc_S00_AXI.v": "f1811cae4216b3af81e0957567e5ab2023fb36e3c15c5689223d90f62b3d7d95",
+    "automatic_gain_control_v1_0.v": "3cdb053ee810b7f8467bb2e2def3bf3b16aa1bc9b3948e597745f2202e14491c",
+    "agc_tb.sv": "0729a67b2ebd679e35244bcfc1df5bd71306de37d6bc7cf6534041a3d082a11a",
+    "a2_feedback_tb.sv": "32d762aa181b0287629a3651a069f00a4faf8633f33ba81bab5aa34f999f8918",
+    "div_gen_0.vhd": "36d186b21e0b3ff665c1525e06ab771722356c1891cb3e926d7abc89b2dcb6c1"
+  },
+  "original_feedback_receipt": "1e4f3bd6207445e14bbaaf8f5144be4d600ac5631d283ecc922fc16c80f83236",
+  "direct_receipts": [
+    "1ff52a21941e340acaf918e136e5d014126be2b2ee5c6dcbe2ce8c086ebad311",
+    "ff22db4c3d4fb2dc7bbab872b9eced542438dcf028776987fa07751d32b58df7"
+  ],
+  "variants": {
+    "published_edge": {
+      "start_shift_rf_ticks": 0,
+      "finish_shift_rf_ticks": 0,
+      "schedule": [
+        "104933 228701",
+        "228709 352477",
+        "104965 228733",
+        "228741 352509"
+      ],
+      "changes_sha256": "cc6336b0e700edd0bedc8cbcb77d0faf7433000d1712f13cdf8bd428e8ec5914",
+      "modes": {
+        "OFF": {
+          "differing_ticks": 123768,
+          "first_difference": 104934,
+          "differences_up_to_filter_witness": 118,
+          "differences_through_published_windows": 123768,
+          "at_104934": {
+            "actual_q8": 143,
+            "replayed_q8": 144
+          }
+        },
+        "ON": {
+          "differing_ticks": 247671,
+          "first_difference": 104966,
+          "differences_up_to_filter_witness": 86,
+          "differences_through_published_windows": 247544,
+          "at_104934": {
+            "actual_q8": 144,
+            "replayed_q8": 144
+          }
+        }
+      }
+    },
+    "start_one_edge_earlier": {
+      "start_shift_rf_ticks": -1,
+      "finish_shift_rf_ticks": 0,
+      "schedule": [
+        "104932 228701",
+        "228708 352477",
+        "104964 228733",
+        "228740 352509"
+      ],
+      "changes_sha256": "eb81df508d6f32b18e2fc3a6fdf60a5a9b1e22e1625067ea29671255269a961a",
+      "modes": {
+        "OFF": {
+          "differing_ticks": 0,
+          "first_difference": null,
+          "differences_up_to_filter_witness": 0,
+          "differences_through_published_windows": 0,
+          "at_104934": {
+            "actual_q8": 143,
+            "replayed_q8": 143
+          }
+        },
+        "ON": {
+          "differing_ticks": 0,
+          "first_difference": null,
+          "differences_up_to_filter_witness": 0,
+          "differences_through_published_windows": 0,
+          "at_104934": {
+            "actual_q8": 144,
+            "replayed_q8": 144
+          }
+        }
+      }
+    }
+  },
+  "driver_sha256": "38aca34f936a9d9118c149a1e4dc250c9bbf6b577888ca2a0b0dda78a998514d"
+}

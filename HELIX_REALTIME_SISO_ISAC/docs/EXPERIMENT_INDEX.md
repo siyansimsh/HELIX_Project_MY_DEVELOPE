@@ -3768,3 +3768,7 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 ### 2026-12-09　A2 的 COMM 增益階躍追至 OFDM 輸入（離線 XSim）
 
 每個模式核對完整兩窗 30,944 個 IQ 字及 310 個 RF 拍的註冊乘積。同一份 ADC 下，兩模式的階躍都落在第 10 個 OFDM symbol。w0 的 symbol 內字序由 416 移到 419，w1 由 414 移到 418。固定乘法增益後 COMM、SENSE 共 389,760 B 相同。前次獨立重播的增益歷史未能重現原 FIR，另存該反例。[逐字與增益資料](../results/rx_tracking_a2_impl_001/gain_data_words_002/RECEIPT.json) · [失敗重播](../results/rx_tracking_a2_impl_001/gain_data_words/RECEIPT.json) · [報告](../results/rx_tracking_a2_impl_001/REPORT.md)
+
+### 2026-12-09　A2 獨立重現 RF 105,051 拍 FIR 差異
+
+以同一個 XSim 的兩條 LOW FIR 和相同 ADC 並排重播。舊測台 104934 拍先取到 144，實際 OFF 仍取 143，117 拍後重現舊錯字。直接增益史還原原字，兩段各 245 個有效字全部對上。外部 start 輸入只提前一拍，OFF、ON 各 352,637 拍 gain 與完整鏈相同。資料端位置容許量未用於此判定。[FIR 逐字](../results/rx_tracking_a2_impl_001/filter_105051/RECEIPT.json) · [回授時序對照](../results/rx_tracking_a2_impl_001/feedback_phase/RECEIPT.json)

@@ -145,3 +145,7 @@
 ### 2026-12-09　A2 的增益判準改以 demod 接受的 IQ 為準
 
 操作者指定保留基線原有的窗內增益階躍，改看階躍的資料端 symbol、雙樣點字序與幅度，並核對 COMM CRC 和 SENSE 未平移 range 峰值。先前的首 CP 與停損紀錄按原測試方法保存。完整 COMM 的直接探針追到兩個對應階躍都在 symbol 9，原始字差為 +3、+4，另列已知 32 拍後的殘差 −1、0 字。[逐字收據](../results/rx_tracking_a2_impl_001/gain_data_words_002/RECEIPT.json) · [判準歷程](../results/rx_tracking_a2_impl_001/CHECKPOINT1_DECISION.md)
+
+### 2026-12-09　A2 四字位移及 FIR 原始差異分開驗收
+
+操作者核准資料端階躍位於相同 symbol、扣除四字後殘差絕對值最多 1 字，幅度與 OFF 同一等級。RF 105,051 拍須獨立追到完整閉迴路的增益和 IQ，來源不明即未通過檢查點 1。兩項各自的 XSim 證據已通過，整體檢查點仍涵蓋 SENSE 16 窗的 RD。[位置與幅度](../results/rx_tracking_a2_impl_001/DATA_END_ASSESSMENT.json) · [FIR 原因](../results/rx_tracking_a2_impl_001/filter_105051/RECEIPT.json)

@@ -4,6 +4,8 @@
 
 固定實際乘法器增益為 Q8 128 後，SENSE 兩窗及 COMM 兩窗各 194,880 bytes，ON/OFF 共 389,760 bytes 逐 byte 相同。原版 SSB/AXI 與候選 OFF 在相同的 3,116,854 ps RF reset 釋放時刻執行 COMM，兩窗 raw、detector、AGC 起迄、FFT 與 FIFO 回讀也相同。先前不同測台之間的第二窗 113-byte 差異另存。[固定增益 SENSE](FIXED_SENSE.json) · [固定增益 COMM](FIXED_COMM.json) · [原版與 OFF 同條件](wrapper_comm_parent/RECEIPT.json) · [跨測台比較](wrapper_comm_off_002/RECEIPT.json)
 
+**依操作者 12/09 的正式判準，資料端位置與幅度 PASS；RF 105,051 拍的 FIR 差異另外驗證，也 PASS。** 位置規則為相同 symbol、原始字差減 4 後的絕對值最多 1 字，並保留與 OFF 同等級的階躍。基線原有窗內階躍；A2 保留此機制，32 拍是設計預期的時間平移。105,051 拍則由下節獨立的回授重播及同一 FIR 對照解釋，這項判定沒有用到四字的容許量。[位置與幅度判定](DATA_END_ASSESSMENT.json) · [獨立 FIR 判定](filter_105051/RECEIPT.json)
+
 19:52 的資料端反事實試驗發現，下表來自獨立 AGC 邊緣重播的 Q8 尚不能直接套入原接收鏈。雖然 2,048、4,096 拍兩種預熱的濾波輸出逐字一致，第一段 245 個字中有 213 個與原版不同，首個為 RF 第 105,051 拍。另一段為 32/245。新量測直接在完整閉迴路讀出 Q8、ADC、已註冊乘積、RAM 輸入及 demod 收到的 IQ，供資料端逐字比對。以直接量測作為檢查點 1 的依據。[原始濾波反例](gain_data_words/RECEIPT.json)
 
 ## 完整 COMM 閉迴路的直接讀值
@@ -27,6 +29,12 @@ ON 的 158→157→155 合計 −0.1665 dB，分兩個回授事件發生。OFF �
 | w1 | 10406／414 | 10410／418 | +4／0 字 | +0.0608／−0.1110 dB |
 
 資料端量到 RAM 輸入到 demod 的延遲為 OFF 83,138、ON 83,170 個 RF 拍。窗口的物理發布時間也移後 32 拍。另以同序號直接比較兩個模式的完整輸出，w0 第一次不同在窗內字 10,407（symbol 9 內字 415），w1 從窗內字 0 即不同，當時已承接各模式自己的增益。這項比較包含先前全部增益歷史，表中的單步對照則保留其餘輸入相同。[實際觀測與反事實](gain_data_words_002/RECEIPT.json) · [各 symbol 的 raw RMS](gain_data_words_002/COMM_RAW_LEVELS.tsv)
+
+### RF 105,051 拍的獨立根因
+
+1. 在原來的獨立 AGC 測台，把記錄的發布 tick 當成外部 start 輸入，完全重現舊變更檔 SHA `cc6336b0…`。OFF 在 104934 拍從此重播得到 144；同一拍完整閉迴路的待用碼是 144，實際乘法碼仍是 143。該拍 ADC 字為 `fb1605adff60ff1d`，下一拍的已註冊乘積是 `fd41032bffa6ff81`，四個有號樣點都符合 Q8=143。AGC 的非阻塞更新分別保存待用碼、乘法碼與 lock；首個已發布 marker 的記錄拍，與在外部測台驅動同等鎖定歷史所需的邊緣，相差一拍。[直接量測](comm_data_off/RECEIPT.json) · [AGC 暫存器](../../src/rtl/p3pdua/automatic_gain_control_v1_0.v#L126)
+2. 在同一份已編譯的 AGC 測台、同一份 ADC、相同 TLAST 下，僅將外部 start 刺激提前一拍。OFF 與 ON 各 352,637 拍的有效增益與各自完整鏈逐拍相同，差異均為 0。這項移動只用於查明測台刺激和原始記錄的對應，原始發布、FIFO 及資料字序維持原觀測。[兩組刺激、收據與分母](feedback_phase/RECEIPT.json)
+3. 再於同一次 XSim 把兩種 Q8 歷史送進相同的乘法器、LOW FIR 與雙樣點重組器。RF 105051 拍，外部重播的 OFF 輸出為 `000efe96ffae002a`；完整鏈增益重建為 `000dfe96ffad002a`，與原版和直接探針都逐位相同。這是該輸入在第一個錯誤增益後 117 拍出現的首對相異 FIR 樣點。首段、次段各 245 對，舊 OFF 分別有 213、32 對相異，新 OFF 兩段均為 0；兩種預熱長度（2,048、4,096 拍）結果相同。ON 也逐對重現其自身的完整閉迴路。舊 FIR 失敗收據保留。[獨立判定](filter_105051/RECEIPT.json) · [逐對資料](filter_105051/FIR_AB.tsv) · [原失敗](gain_data_words/RECEIPT.json)
 
 ## 先前獨立重播的乘法器觀測
 

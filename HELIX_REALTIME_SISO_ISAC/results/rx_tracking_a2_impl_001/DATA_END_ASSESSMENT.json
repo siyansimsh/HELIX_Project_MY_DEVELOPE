@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "scope": "data-end step position and magnitude only",
+  "rule": "Same zero-based OFDM symbol. Absolute residual <= 1 paired word after subtracting the known +4; retain raw positions.",
+  "rf_ticks_per_paired_word": 8,
+  "measured_ram_delays_rf_ticks": {
+    "OFF": 83138,
+    "ON": 83170
+  },
+  "known_physical_offset_rf_ticks": 32,
+  "same_order_of_magnitude_accepted": true,
+  "measured_q8_by_mode": {
+    "OFF": [
+      [
+        142,
+        143
+      ],
+      [
+        143,
+        144
+      ]
+    ],
+    "ON": [
+      [
+        158,
+        157
+      ],
+      [
+        157,
+        155
+      ]
+    ]
+  },
+  "q8_unity": 256,
+  "off_143_to_144_db": 0.06052909260375773,
+  "on_158_to_155_total_db": -0.16650777568262265,
+  "assessment": "The baseline already steps inside the accepted data window. A2 shifts the existing feedback by 32 RF ticks.",
+  "windows": [
+    {
+      "ordinal": 0,
+      "off": {
+        "slot_word": 10408,
+        "ofdm_symbol": 9,
+        "symbol_word": 416,
+        "in_cyclic_prefix": false,
+        "rf_tick": 188197,
+        "actual_iq_hex": "001400d400c60159",
+        "counterfactual_iq_hex": "001400d400c40155",
+        "source_fir_tick": 105059
+      },
+      "on": {
+        "slot_word": 10411,
+        "ofdm_symbol": 9,
+        "symbol_word": 419,
+        "in_cyclic_prefix": false,
+        "rf_tick": 188253,
+        "actual_iq_hex": "ffe0ffcc01f5008a",
+        "counterfactual_iq_hex": "ffdeffcc01f7008b",
+        "source_fir_tick": 105083
+      },
+      "raw_difference_paired_words": 3,
+      "residual_paired_words": -1,
+      "symbol_equal": true,
+      "residual_within_one": true,
+      "multiplier_changes_db": {
+        "off": [
+          0.060953861640106494
+        ],
+        "on": [
+          -0.05514869090377802
+        ]
+      },
+      "data_plateau_rms_db": {
+        "off": 0.05767196195088153,
+        "on": -0.055304706082162314
+      }
+    },
+    {
+      "ordinal": 1,
+      "off": {
+        "slot_word": 10406,
+        "ofdm_symbol": 9,
+        "symbol_word": 414,
+        "in_cyclic_prefix": false,
+        "rf_tick": 311957,
+        "actual_iq_hex": "ff04009eff60feb7",
+        "counterfactual_iq_hex": "ff04009eff61feb7",
+        "source_fir_tick": 228819
+      },
+      "on": {
+        "slot_word": 10410,
+        "ofdm_symbol": 9,
+        "symbol_word": 418,
+        "in_cyclic_prefix": false,
+        "rf_tick": 312021,
+        "actual_iq_hex": "ff06feaefe8dff78",
+        "counterfactual_iq_hex": "ff06feaefe8aff78",
+        "source_fir_tick": 228851
+      },
+      "raw_difference_paired_words": 4,
+      "residual_paired_words": 0,
+      "symbol_equal": true,
+      "residual_within_one": true,
+      "multiplier_changes_db": {
+        "off": [
+          0.06052909260375773
+        ],
+        "on": [
+          -0.11135908477884503
+        ]
+      },
+      "data_plateau_rms_db": {
+        "off": 0.060836738985846316,
+        "on": -0.11096776202745212
+      }
+    }
+  ],
+  "measurement_file": "gain_data_words_002/RECEIPT.json",
+  "measurement_sha256": "10778ba68853e1cd0022f7ba890771ce87f7c1ed847ec06ae7a5a994c40ff2cd"
+}
