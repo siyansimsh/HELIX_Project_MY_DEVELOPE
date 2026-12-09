@@ -1,14 +1,36 @@
 # P3PDUA RX tracking 方案 A2　檢查點 1
 
-**12/09 晚間依最新決策，增益階躍的位置以 packet RAM 後、demod 接受的實際 IQ 字序評定。** 乘法器端的 +0、+1 拍仍作為來源追蹤。COMM 原始 w0 的 symbol 0–8 兩模式完全相同，差異從 symbol 9 開始。逐字定位將分開報告零起算的 symbol、窗內及 symbol 內雙樣點字序，以及因個別增益動作造成的 IQ 差異。2026-12-09 17:55（台北）的 `54e8d520e` 保存當時的確認失敗。P3PDUA 基線 BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。[原停損收據](CHECKPOINT1_STOP.json) · [判準歷程](CHECKPOINT1_DECISION.md) · [乘法器端收據](comm_first_cp/RECEIPT.json) · [真實動態 raw 的逐 symbol 比對](COMM_SYMBOL_DIFFERENCE.json)
+**完整 COMM 鏈量到兩個階躍都出現在第 10 個 OFDM symbol。** 以 demod 接受的雙樣點字計，w0 的階躍由 OFF 的字 416 移到 ON 的字 419，w1 由字 414 移到 418。兩者的原始字序差為 +3、+4。每字含 8 個 RF 拍，計入已知的 32 拍回授位移後，殘差為 −1、0 字。下表保留兩套座標。基線 BOOT SHA-256 為 `af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`。舊停損 `54e8d520e` 依當時判準保存。[資料端 XSim 收據](gain_data_words_002/RECEIPT.json) · [原停損](CHECKPOINT1_STOP.json) · [判準歷程](CHECKPOINT1_DECISION.md)
 
 固定實際乘法器增益為 Q8 128 後，SENSE 兩窗及 COMM 兩窗各 194,880 bytes，ON/OFF 共 389,760 bytes 逐 byte 相同。原版 SSB/AXI 與候選 OFF 在相同的 3,116,854 ps RF reset 釋放時刻執行 COMM，兩窗 raw、detector、AGC 起迄、FFT 與 FIFO 回讀也相同。先前不同測台之間的第二窗 113-byte 差異另存。[固定增益 SENSE](FIXED_SENSE.json) · [固定增益 COMM](FIXED_COMM.json) · [原版與 OFF 同條件](wrapper_comm_parent/RECEIPT.json) · [跨測台比較](wrapper_comm_off_002/RECEIPT.json)
 
 19:52 的資料端反事實試驗發現，下表來自獨立 AGC 邊緣重播的 Q8 尚不能直接套入原接收鏈。雖然 2,048、4,096 拍兩種預熱的濾波輸出逐字一致，第一段 245 個字中有 213 個與原版不同，首個為 RF 第 105,051 拍。另一段為 32/245。新量測直接在完整閉迴路讀出 Q8、ADC、已註冊乘積、RAM 輸入及 demod 收到的 IQ，供資料端逐字比對。以直接量測作為檢查點 1 的依據。[原始濾波反例](gain_data_words/RECEIPT.json)
 
-## 增益實際作用在哪一拍
+## 完整 COMM 閉迴路的直接讀值
 
-表中 Q8 為有號乘法器實際使用的正值，256 代表 1.0。時間以同一 ADC 向量的 RF 上升緣計數。每筆變化記在**第一個用新碼乘 IQ 的 RF 拍**。首個 marker 前 `lock=0`。在首個 marker 的上升緣，舊的 `lock=0` 仍允許 `gain_b1 <= gain_b0`。同一緣的 IQ 乘法使用更新前的 `gain_b1`，新值在下一緣生效。這解釋了首窗 +1 拍的反例。TLAST 時鎖存的增益要到 TLAST+1 才作用。本次所列增益碼均維持正值。[P3PDUA AGC 的增益與鎖定](../../src/rtl/p3pdua/automatic_gain_control_v1_0.v#L126) · [乘法與輸出暫存器](../../src/rtl/p3pdua/automatic_gain_control_v1_0.v#L156)
+在同一份 ADC 向量上同時記錄已註冊的乘積、FIR 有效輸出、packet RAM 的 marker 與 demod 收到的 IQ。兩種模式各自重現加探針前的兩份 raw、PSS、TLAST 與 FIFO stamp。下表列出有效乘法碼真正變更的 RF 拍。兩種模式的 w1 在發布首拍前已取用新碼，先前送入 RAM 的 IQ 仍會進入 w1。[OFF 原始收據](comm_data_off/RECEIPT.json) · [ON 原始收據](comm_data_on/RECEIPT.json) · [實際乘法 Q8 逐窗表](comm_direct_gains/WINDOWS.tsv)
+
+| 使用該 IQ 的窗 | OFF 變化／RF 拍 | ON 變化／RF 拍 | OFF／ON 幅度變化 |
+|---|---|---|---|
+| w0，取得首窗時的最後一步 | 142→143，104932，首 marker 前 1 拍 | 158→157，104965，首 marker 同拍 | +0.0610／−0.0551 dB |
+| w1，前窗結束後的第一步 | 143→144，228702，w0 TLAST 後 1 拍 | 157→155，228734，w0 TLAST 後 1 拍 | +0.0605／−0.1114 dB |
+
+ON 的 158→157→155 合計 −0.1665 dB，分兩個回授事件發生。OFF 的 w0／w1 乘法碼在各自首拍至 TLAST 依序保持 143／144。ON 的 w0 首拍取用 157，保持至 TLAST；w1 全段取用 155。原始時間軸都保留於直接量測的資料。下節另列早先用獨立 AGC 重播所得的數字。[逐次變更與 RF 拍](comm_direct_gains/ALL_CHANGES.tsv.gz) · [直接量測的 CP 診斷](comm_direct_first_cp/RECEIPT.json)
+
+### 同一份 ADC 在資料端的階躍位置
+
+各模式分別以真實閉迴路的有效增益和保持變更前增益的對照跑同一個 FIR／packet RAM。對每次變更找出「兩路被 demod 接受、IQ 值首次不同」的 64-bit 字，每字含兩個複數樣點。首 symbol 為 1,224 字，此後各 1,096 字。表內從 0 編號，第 9 號 symbol 的首字是窗內字 9,992。以該階躍後第 64–127 字的 IQ 功率計算實測 RMS 階差。完整閉迴路的 30,944 對 IQ 字在兩個模式各自重現，兩種預熱長度下的 FIR 輸出相同，每個模式另由 310 組 ADC 與 Q8 重算並核對四個有號乘積。[逐字收據與輸入 SHA](gain_data_words_002/RECEIPT.json) · [demod 逐字觀測](gain_data_words_002/packet_words.tsv.gz)
+
+| 窗 | OFF 窗內字／symbol 內字 | ON 窗內字／symbol 內字 | 原始差／扣除四字後 | 資料端量得 RMS 階差 OFF／ON |
+|---|---|---|---|---|
+| w0 | 10408／416 | 10411／419 | +3／−1 字 | +0.0577／−0.0553 dB |
+| w1 | 10406／414 | 10410／418 | +4／0 字 | +0.0608／−0.1110 dB |
+
+資料端量到 RAM 輸入到 demod 的延遲為 OFF 83,138、ON 83,170 個 RF 拍。窗口的物理發布時間也移後 32 拍。另以同序號直接比較兩個模式的完整輸出，w0 第一次不同在窗內字 10,407（symbol 9 內字 415），w1 從窗內字 0 即不同，當時已承接各模式自己的增益。這項比較包含先前全部增益歷史，表中的單步對照則保留其餘輸入相同。[實際觀測與反事實](gain_data_words_002/RECEIPT.json) · [各 symbol 的 raw RMS](gain_data_words_002/COMM_RAW_LEVELS.tsv)
+
+## 先前獨立重播的乘法器觀測
+
+以下表格保留以外部事件驅動兩顆獨立 AGC 時的結果。Q8 的 256 代表 1.0；每列列出此重播中首次以新碼乘 IQ 的 RF 拍。AGC 的 `gain_b0` 保存待用碼，`gain_b1` 供乘法器取用，首窗鎖定與 TLAST 更新分別控制這兩個暫存器。實際混合語言閉迴路的回授直接來自 packet RAM，必須在同一測台上追蹤至資料端。兩個試驗有獨立的原始收據。[P3PDUA AGC 的增益與鎖定](../../src/rtl/p3pdua/automatic_gain_control_v1_0.v#L126) · [IQ 乘法與輸出暫存器](../../src/rtl/p3pdua/automatic_gain_control_v1_0.v#L156) · [重播反例](gain_data_words/RECEIPT.json)
 
 12/08 保存的 demod 控制字 `0xB0007000 = 0x00392190`，低兩個 9-bit 欄位依序解為 400 與 144。demod 在第一個被接受的 trigger 載入 CP1，首 symbol 結束後改用 CP2。61.44 MS/s 對 245.76 MHz 是每個複數樣點 4 RF 拍。**首 CP 為 1,600 RF 拍**，即以實際發布起點 S 為零的 +0 至 +1,599 拍，其他 symbol 的 CP 為 576 拍。首 CP 前半段捨棄，後半段進 OFDM 的 FIFO。下表判準使用發布時鐘與 AGC 乘法取碼的 RF 邊緣。若要將特定 ADC 樣點映射到 FFT 輸入，還要另外計入濾波及 packet RAM 延遲。[12/08 UART](../p3_lab_20261208_P3PDUA_boot1/uart.tsv#L25) · [實際 demod 狀態機](../p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/981b/src/OFDM_demod_TOP_v3.vhd#L204) · [完整鏈測台設定](../../tests/rtl/rx_tracking/a2_wrapper_tb.sv#L47)
 

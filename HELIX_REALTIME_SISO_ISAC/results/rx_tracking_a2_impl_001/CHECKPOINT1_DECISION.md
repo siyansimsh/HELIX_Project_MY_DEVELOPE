@@ -35,3 +35,5 @@ K=1 至 4 均在第 K 次 miss 失鎖並可重擷取。四個不同位置缺少�
 ## 12/09 晚間補充　以資料端判定
 
 操作者將條件 2 指定為 packet RAM 輸出至 demod 的資料端，須比較實際 OFDM symbol 與窗內雙樣點字序，再列出階躍幅度。上節首 CP 收據只保留乘法器端時序。以幅度比的 20 log₁₀ 換算，143→144 為 +0.060529 dB，158→157 為 −0.055149 dB，157→155 為 −0.111359 dB，兩步合計 −0.166508 dB。以同一份複數 ADC 和有效增益 trace 做有／無階躍的反事實，分別將結果送入原版和 A2 的 packet RAM，讀取送往 demod 的第一個不同 IQ 字。原字序與扣除已知四字後的差分開列出。[乘法器觀測](comm_first_cp/RECEIPT.json) · [COMM 增益與原始碼身分](agc_feedback/RECEIPT.json)
+
+**20:33 資料端 XSim 完成。** 完整 COMM 直接觀測取代上節獨立 AGC 邊緣重播的拍位。OFF 的 143→144 與 ON 的 157→155 都在前窗 TLAST+1 進入乘法器，屬下一窗資料的階躍。兩個反事實皆在零起算 OFDM symbol 9 找到首個不同雙樣點字。原始字差為 +3／+4，扣除 32 拍後為 −1／0。原始 IQ 及兩種讀法都保留。OOC 仍由整個檢查點 1 的結論決定。[資料端收據](gain_data_words_002/RECEIPT.json) · [完整 COMM 乘法器](comm_direct_gains/WINDOWS.tsv)

@@ -3764,3 +3764,7 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 ### 2026-12-09　A2 檢查點 1 首窗增益反例（離線 XSim）
 
 130 例中實讀 1,039 筆，15,982,591 拍配對 IQ 均相符。COMM 動態閉迴路的 OFF 與 ON 首窗出現增益變更，檢查點 1 FAIL。整板實作與映像階段依停損未啟動。[增益逐窗與 RF 拍](../results/rx_tracking_a2_impl_001/comm_gains/WINDOWS.tsv) · [報告](../results/rx_tracking_a2_impl_001/REPORT.md)
+
+### 2026-12-09　A2 的 COMM 增益階躍追至 OFDM 輸入（離線 XSim）
+
+每個模式核對完整兩窗 30,944 個 IQ 字及 310 個 RF 拍的註冊乘積。同一份 ADC 下，兩模式的階躍都落在第 10 個 OFDM symbol。w0 的 symbol 內字序由 416 移到 419，w1 由 414 移到 418。固定乘法增益後 COMM、SENSE 共 389,760 B 相同。前次獨立重播的增益歷史未能重現原 FIR，另存該反例。[逐字與增益資料](../results/rx_tracking_a2_impl_001/gain_data_words_002/RECEIPT.json) · [失敗重播](../results/rx_tracking_a2_impl_001/gain_data_words/RECEIPT.json) · [報告](../results/rx_tracking_a2_impl_001/REPORT.md)

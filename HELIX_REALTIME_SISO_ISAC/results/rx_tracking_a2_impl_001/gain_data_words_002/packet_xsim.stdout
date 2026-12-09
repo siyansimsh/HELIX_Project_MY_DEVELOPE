@@ -1,0 +1,20 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/rx/xsim_script.tcl
+# xsim {rx} -testplusarg CYCLES=392958 -testplusarg RISE=21633 -testplusarg FALL=269185 -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+Block Memory Generator module a2_gain_packet_tb.\lane[0].genblk1.packet .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Block Memory Generator module a2_gain_packet_tb.\lane[1].genblk1.packet .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Block Memory Generator module a2_gain_packet_tb.\lane[2].genblk1.packet .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Block Memory Generator module a2_gain_packet_tb.\lane[3].genblk1.packet .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Block Memory Generator module a2_gain_packet_tb.\lane[4].genblk1.packet .b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+GAIN_PACKET_END lanes=5 windows=2 words_per_window=15472
+$finish called at time : 1599076310 ps : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/a2_gain_packet_tb.sv" Line 67
+## quit
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 20:33:42 2026...

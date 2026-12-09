@@ -141,3 +141,7 @@
 ### 2026-12-09　A2 在有效增益窗內變更時停損
 
 操作者規定每個已發布窗從首拍到 TLAST 的閉區間內，實際 IQ 乘法增益不能改變。動態 COMM 的 OFF 首窗 +1 拍為 143→144；ON 首拍與 +1 拍為 158→157→155。檢查點 1 判 FAIL，停在 XSim，保留 P3PDUA。後續反事實與 SENSE 統計屬失敗定位。[停損收據](../results/rx_tracking_a2_impl_001/CHECKPOINT1_STOP.json) · [報告](../results/rx_tracking_a2_impl_001/REPORT.md)
+
+### 2026-12-09　A2 的增益判準改以 demod 接受的 IQ 為準
+
+操作者指定保留基線原有的窗內增益階躍，改看階躍的資料端 symbol、雙樣點字序與幅度，並核對 COMM CRC 和 SENSE 未平移 range 峰值。先前的首 CP 與停損紀錄按原測試方法保存。完整 COMM 的直接探針追到兩個對應階躍都在 symbol 9，原始字差為 +3、+4，另列已知 32 拍後的殘差 −1、0 字。[逐字收據](../results/rx_tracking_a2_impl_001/gain_data_words_002/RECEIPT.json) · [判準歷程](../results/rx_tracking_a2_impl_001/CHECKPOINT1_DECISION.md)
