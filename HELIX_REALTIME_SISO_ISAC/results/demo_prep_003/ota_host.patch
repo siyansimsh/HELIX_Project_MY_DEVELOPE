@@ -1,0 +1,45 @@
+--- p3_session_main.cpp
++++ p3_session_main.cpp
+@@ -124,9 +124,9 @@
+          require(!b.empty()&&b.size()<=1024*1024,"CONFIG_SIZE");config_sha=sha_bytes(b.data(),b.size());}
+         require(config.get<std::string>("schema")=="P3_DEMO_NATIVE_V3","CONFIG_SCHEMA");
+         mode=config.get<std::string>("mode");
+-        require((cli_mode=="--physical"&&mode=="PHYSICAL_CONDUCTED")||(cli_mode=="--offline-shim"&&mode=="OFFLINE_SHIM"),
++        require((cli_mode=="--physical"&&mode=="PHYSICAL_OTA")||(cli_mode=="--offline-shim"&&mode=="OFFLINE_SHIM"),
+             "CLI_MODE_CONFIG_MISMATCH");
+-        if(mode=="PHYSICAL_CONDUCTED")
++        if(mode=="PHYSICAL_OTA")
+             require(std::getenv("LD_PRELOAD")==nullptr && !dlsym(RTLD_DEFAULT,"helix_p3_offline_shim_active"),
+                 "PHYSICAL_MODE_REFUSES_PRELOAD_OR_SHIM");
+         else {
+@@ -186,7 +186,7 @@
+         }
+         run=config_path.parent_path();root=run/"p3_run";campaign_a::new_directory(root);
+         previous_grant=config_sha;
+-        if(mode=="PHYSICAL_CONDUCTED")authorize();
++        if(mode=="PHYSICAL_OTA")authorize();
+     }
+     void authorize(){
+         const fs::path auth_path=config.get<std::string>("authorization.path");
+@@ -223,8 +223,10 @@
+         require(a.get<bool>(original?"confirmations.original_card_867e2b05_confirmed":"confirmations.k1_card_confirmed"),
+                 "P3_CARD_CONFIRMATION");
+         require(a.get<std::string>("schema")== (tdm ? "P3_TDM_RF_AUTH_V3" : "HELIX_P3_RF_AUTHORIZATION_V1")&&a.get<bool>("rf_authorized")&&
+-                a.get<std::string>("rf_environment")=="CONDUCTED"&&
+-                a.get<int>("total_attenuation_db")==10&&!a.get<bool>("antenna_or_amplifier_connected")&&
++                a.get<std::string>("rf_environment")=="OTA"&&
++                a.get<bool>("confirmations.ota_wiring_same_boot")&&
++                a.get<std::string>("boot_gate.sha256")==config.get<std::string>("boot_gate.sha256")&&
++                a.get<int>("external_attenuation_db")==0&&a.get<bool>("antenna_or_amplifier_connected")&&!a.get<bool>("external_amplifier")&&
+                 a.get<int>("max_seconds")>=config.get<int>("max_seconds")&&a.get<unsigned>("max_grids")>=max_grids&&
+                 a.get<std::string>("run_id")==run_id,"RF_AUTHORIZATION_MISMATCH");
+         for(const std::string k:{"board_exclusive","uart_logger_running",
+@@ -489,7 +491,7 @@
+     r.put("replay_copies",S.copies); r.put("burst_drain",S.burst_drain);
+     r.put("initializations",1);r.put("rx_enabled_after",S.rx_enabled);r.put("session_seconds",(mono()-S.started)/1e9);
+     r.put("policy.priming",S.priming_policy);r.put("policy.rx_flush_per_grid",S.rx_flush);r.put("policy.fragmenter_wait_per_grid",S.fragmenter_wait);
+-    r.put("hardware_accessed",S.mode=="PHYSICAL_CONDUCTED");r.put("boot_sha256_pinned",S.session_boot);r.put("historical_plan_boot_sha256",kP3Boot);
++    r.put("hardware_accessed",S.mode=="PHYSICAL_OTA");r.put("boot_sha256_pinned",S.session_boot);r.put("historical_plan_boot_sha256",kP3Boot);
+     r.add_child("stats",S.stats);
+     Json samples;for(const auto& x:status_samples)samples.push_back({"",x});r.add_child("p3_status_samples_unflushed",samples);
+     r.put("deviations_from_11_11",S.rd_bursts ? "one finite upload per RD map, cumulative DONE32, no priming" : S.copies ? "one finite upload, no priming, separate RX stamp FIFO and DONE32" : "single initialization per session; P3 counters read modulo 16 (no two-TX cap); "

@@ -15,11 +15,14 @@ class Radio(v23.Radio):
         path=v23.v2.make_native_config(root,cfg,deadline,auth)
         c=load(path)
         c.update(schema='P3_DEMO_NATIVE_V3',extension_seconds=cfg['extension_seconds'])
+        if cfg['mode']=='PHYSICAL_OTA':c['boot_gate']=cfg['boot_gate']
         atomic_json(path,c)
         self.sha=descriptor(path)['sha256']
         release=load(checked(cfg['build']))
         if release.get('continuous_abi')!=3 or release['status']!='PASS':
             raise ValueError('requires V3 native')
+        if cfg.get('rf_setup')=='VERT2450_OTA' and release.get('physical_mode')!='PHYSICAL_OTA':
+            raise ValueError('OTA Host build receipt required')
         if bool(board)!=(cfg['mode']=='OFFLINE_SHIM'):raise ValueError('native mode')
         env=dict(os.environ,HELIX_TDM_SYNC_TRACE=str(root/'native_sync.tsv'))
         if board:env.update(LD_PRELOAD=str(checked(release['shim'])),HELIX_P3_OFFLINE_SHIM_MAP=board.shim_map)
@@ -85,6 +88,8 @@ class RollingProducts(GroupProducts):
             n=event['aperture']
             if event['missing_iq'] or int(census['raw_count'])<2:
                 meta=dict(quality='UNPAIRED_OR_INSUFFICIENT_IQ')
+            elif not self.measure_signs:
+                meta=dict(quality='OTA_NO_CALIBRATED_POLARITY_REFERENCE')
             elif event['role']=='SENSE':
                 meta=load(checked(self.latest_rd))
             else:

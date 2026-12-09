@@ -43,7 +43,9 @@ def authorize(a, *, ila_arm_sha256=None):
     out = results_path(a.output)
     if out.exists():
         raise SystemExit('authorization file already exists; each session needs a new one')
-    print('P3 RF 授權（conducted、總衰減 10 dB、不接天線或放大器）。每項輸入 yes 才通過。')
+    ota_gate = getattr(a, 'ota_boot_gate', None)
+    wiring = 'OTA、雙 VERT2450、外接衰減 0 dB、無放大器' if ota_gate else 'conducted、總衰減 10 dB、不接天線或放大器'
+    print(f'P3 RF 授權（{wiring}）。每項輸入 yes 才通過。')
     prompts = dict(CONFIRMATIONS)
     boot = P3_BOOT
     identity = {}
@@ -59,6 +61,23 @@ def authorize(a, *, ila_arm_sha256=None):
         identity = dict(card_readback=descriptor(k1_path))
         del prompts['original_card_867e2b05_confirmed']
         prompts['k1_card_confirmed'] = f'此卡已完成 {k1["image"]} K1 讀回、sudo umount 與冷開機，本次中途沒有換卡'
+    if ota_gate:
+        if (not a.card_readback or not a.demo_bounds or not a.demo_extension_seconds
+                or a.day_recorders or ila_arm_sha256):
+            raise SystemExit('OTA requires standalone V3 and its conducted boot gate')
+        gate_path = results_path(ota_gate)
+        gate = load(gate_path)
+        if (gate_path != k1_path.parent/'BOOT_GATE/BOOT_GATE.json' or gate['verdict'] != 'PASS'
+                or gate['session'] != a.session_id or gate['boot_sha256'] != boot or gate['image'] != k1['image']):
+            raise SystemExit('OTA boot gate/session/K1 mismatch')
+        s4 = load(checked(gate['receipt']))
+        if (s4['mode'] != 'PHYSICAL_CONDUCTED' or s4['status'] != 'COMPLETE' or
+                s4['run_id'] != gate['run_id'] or s4['boot_sha256_pinned'] != boot or
+                str(s4['rx_enabled_after']).lower() != 'false' or s4['first_error'] or s4['cleanup_error']):
+            raise SystemExit('OTA needs clean conducted S4 termination')
+        identity['boot_gate'] = descriptor(gate_path)
+        prompts['ota_wiring_same_boot'] = (f'{a.session_id} 通過 conducted gate 後持續供電，換線前 RF 已停；'
+                                           '目前雙 VERT2450 約 13 cm、外接衰減 0 dB、無放大器')
     if a.rd_bursts and (not 1 <= a.rd_bursts <= 6250 or a.replay_copies != 16 or
                         not a.card_readback or k1['image'] not in DRAIN_IMAGES):
         raise SystemExit('live RD needs P3PD/P3PDU/P3PDUA K1 and 16 copies per burst')
@@ -71,7 +90,7 @@ def authorize(a, *, ila_arm_sha256=None):
         identity["tdm"] = budget
         prompts["finite_replay"] = (f"整場最多 {demo[0]} 個感測 burst（每個 {demo[2]} grids）、"
                                     f"{demo[1]} 個通訊 TB（每個 2 grids）、合計 {a.max_grids} grids、"
-                                    f"{a.max_seconds} 秒，conducted 10 dB，無天線及放大器")
+                                    f"{a.max_seconds} 秒，{wiring}")
     if a.replay_copies and (not a.card_readback or k1['image'] not in ('P3P', *DRAIN_IMAGES) or
                             a.max_grids != a.replay_copies*(a.rd_bursts or 1) or not 2 <= a.replay_copies <= 256):
         raise SystemExit('replay requires P3P/P3PD/P3PDU/P3PDUA K1 and an exact finite copy budget')
@@ -115,8 +134,11 @@ def authorize(a, *, ila_arm_sha256=None):
         identity.update(ila_arm_sha256=ila_arm_sha256, deadline_monotonic_ns=time.monotonic_ns()+60_000_000_000)
     if extension is not None:
         identity['deadline_ns'] = time.monotonic_ns() + a.max_seconds * 1_000_000_000
+    environment = (dict(rf_environment='OTA', external_attenuation_db=0, external_amplifier=False,
+                        antenna_or_amplifier_connected=True) if ota_gate else
+                   dict(rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False))
     auth = dict(schema=schema, rf_authorized=True, boot_sha256=boot, **identity,
-                          rf_environment='CONDUCTED', total_attenuation_db=10, antenna_or_amplifier_connected=False,
+                          **environment,
                           run_id=a.run_id, session_id=a.session_id, operator=a.operator,
                 max_seconds=a.max_seconds, max_grids=a.max_grids, replay_copies=a.replay_copies, rd_bursts=a.rd_bursts, confirmations=confirmations)
     if ila_arm_sha256 is None:
@@ -265,6 +287,7 @@ s.add_argument('--card-readback', help='put_K1.json for a P31/P3P/P3PD/P3PDU/P3P
 s.add_argument('--replay-copies', type=int, default=0)
 s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD/P3PDU/P3PDUA RD bursts')
 s.add_argument('--demo-bounds', nargs=3, type=int, metavar=('SENSE_BURSTS','COMM_TBS','SENSE_N'))
+s.add_argument('--ota-boot-gate',type=Path,help='standalone V3 OTA on the same powered boot')
 s.add_argument('--day-recorders',type=Path)
 s.add_argument('--demo-extension-seconds', type=int, help='continuous demo, terminal-only V3 renewal')
 s.set_defaults(fn=authorize)

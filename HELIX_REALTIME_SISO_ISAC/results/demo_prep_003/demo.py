@@ -115,6 +115,8 @@ def physical(root,cfg,recorders=None):
         '--card-readback',checked(cfg['k1']),'--max-seconds',str(b['seconds']),'--max-grids',str(b['total_grids']),
         '--demo-bounds',str(b['sensing_bursts']),str(b['communication_tbs']),str(b['sensing_copies']),
         '--demo-extension-seconds',str(cfg['extension_seconds'])]
+    if cfg['mode']=='PHYSICAL_OTA':
+        argv.extend(['--ota-boot-gate',checked(cfg['boot_gate'])])
     if recorders:argv.extend(['--day-recorders',recorders])
     with subprocess.Popen(argv) as prompt:
         while prompt.poll() is None:
@@ -203,7 +205,10 @@ def run(a):
         raise ValueError('fresh results path, initial 1..900 s, renewal 1..300 s, positive retention and disk budget')
     if a.sense_every < 1 or not math.isfinite(a.upload_period) or a.upload_period < .05:
         raise ValueError('sense-every must be positive and upload-period at least 0.05 s')
+    if a.ota and (a.day_recorders or a.polarity_correct):
+        raise ValueError('standalone OTA uses the antenna questionnaire and uncorrected RD')
     real=a.boot_dir is not None
+    physical_mode='PHYSICAL_OTA' if a.ota else 'PHYSICAL_CONDUCTED'
     if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or not sys.stdin.isatty()):
         raise ValueError('physical mode requires a terminal and live camera, without shim injection')
     if a.fixture and a.producer_jpeg:raise ValueError('select one HTTP producer input list')
@@ -212,14 +217,15 @@ def run(a):
     logs=list(a.evidence_log)
     if real:
         logs.extend(p for p in (a.boot_dir/'session.pcap',a.boot_dir/'uart.tsv') if p.is_file())
-    cfg=dict(schema='P3_TDM_HOST_V2',version=3,mode='PHYSICAL_CONDUCTED' if real else 'OFFLINE_SHIM',
+    cfg=dict(schema='P3_TDM_HOST_V2',version=3,mode=physical_mode if real else 'OFFLINE_SHIM',
         run_id='TDM3_'+str(time.time_ns()),limits=v23.limits(a.seconds,a.seconds,a.windows,(a.windows+2)*a.seconds,a.seconds),
         sense_every=a.sense_every,upload_period_s=a.upload_period,camera_profile=jpeg_capture_profile(a.jpeg_tbs),
         extension_seconds=a.extend,waveform=descriptor(v23.rd.historical_tx()),polarity_enabled=a.polarity_correct,
         camera_source='LOCAL_HTTP_FILE_PRODUCER' if files else 'EXTERNAL_CAMERA_HTTP',
         charged_external_logs=sorted(set(str(p.resolve(strict=True)) for p in logs)),
         comm_persistence='P3_COMM_GROUP_V1',storage_format='P3_IQ_PACK_V1',keep=a.keep,cap_bytes=a.disk_mib*1024**2,
-        build=descriptor(D/'native_final/BUILD_RECEIPT.json'))
+        build=descriptor(D/('native_ota' if a.ota else 'native_final')/'BUILD_RECEIPT.json'))
+    if a.ota:cfg.update(rf_setup='VERT2450_OTA',sense_retention='ALL')
     if real:
         gate_path=a.boot_dir/'BOOT_GATE/BOOT_GATE.json'; k1=a.boot_dir/'put_K1.json'; proof=load(gate_path)
         if (proof['verdict']!='PASS' or proof['image'] not in ('P3PDU','P3PDUA') or
@@ -233,7 +239,7 @@ def run(a):
     began=now()
     result=dict(mode=cfg['mode'],run_id=cfg['run_id'],status='STARTING',started_ns=began,
                 polarity_enabled=cfg['polarity_enabled'])
-    store=Retention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'])
+    store=Retention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'],keep_all_sense=a.ota)
     radio=products=lease=gate=None
     previous=signal.signal(signal.SIGINT,lambda *_:request_stop(root,'CTRL_C'))
     def stopping():return (root/'STOP_REQUEST.json').exists()
@@ -314,6 +320,7 @@ def run(a):
             lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
             enc.lease_deadline_ns=lambda:lease.deadline
             products=RollingProducts(root,config,dec,began,timing)
+            if a.ota:products.measure_signs=False
             gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,
                                                       renewable=True,camera_profile=cfg['camera_profile']))
             camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
@@ -497,6 +504,7 @@ def parser():
     p.add_argument('output',type=Path);p.add_argument('--boot-dir',type=Path)
     p.add_argument('--seconds',type=int,default=300);p.add_argument('--extend',type=int,default=300)
     p.add_argument('--windows',type=int,choices=(16,64),default=16)
+    p.add_argument('--ota',action='store_true',help='two VERT2450 antennas after the same conducted gate; without --boot-dir, rehearse with the shim')
     p.add_argument('--day-recorders',type=Path,help=argparse.SUPPRESS)
     p.add_argument('--sense-every',type=int,default=1)
     p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,

@@ -16,8 +16,9 @@ class DiskLimit(Exception):
 
 
 class Retention:
-    def __init__(self,root,keep,cap,external=()):
+    def __init__(self,root,keep,cap,external=(),*,keep_all_sense=False):
         self.root=root
+        self.keep_all_sense=keep_all_sense
         self.keep=keep
         self.cap=cap
         self.lock=threading.RLock()
@@ -119,6 +120,8 @@ class Retention:
             if role=='COMM' and q and q[-1][0]==frame:
                 q[-1][2].extend(paths)
             else:q.append((frame,label,list(paths)))
+            if role=='SENSE' and self.keep_all_sense:
+                return
             while len(q)>self.keep:
                 _,old,items=q.popleft()
                 held={p for group in self.groups.values() for _,_,ps in group for p in ps}

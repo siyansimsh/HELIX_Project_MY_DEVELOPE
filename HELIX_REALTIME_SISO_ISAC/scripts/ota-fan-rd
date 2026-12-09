@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Compare two finite 16-window V3 SENSE runs. All inputs are read-only."""
+import argparse
+import csv
+import json
+import shutil
+import struct
+import sys
+import tempfile
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(PROJECT/'src'), str(PROJECT.parent)]
+from helix_isac.capture.p3.packed_grid import Packed, verified, digest, SIZE
+from helix_isac.sensing.p3p_replay import TX_101, NSC, SCS, HZ, C, grid
+from helix_isac.storage import checked, descriptor, load
+
+N, STEP = 16, 123776
+FREQ = np.fft.fftshift(np.fft.fftfreq(N, STEP/HZ))
+NONZERO = FREQ != 0
+
+
+def recover_archived(pcap, wanted, scratch):
+    """Recover only SHA-pinned, retired grids from a historical Ethernet capture."""
+    fragments = []
+    with pcap.open('rb') as f:
+        header = f.read(24)
+        if header[:4] != bytes.fromhex('d4c3b2a1') or int.from_bytes(header[20:], 'little') != 1:
+            raise ValueError('expected little-endian Ethernet pcap')
+        while record := f.read(16):
+            _, _, cap, length = struct.unpack('<IIII', record)
+            frame = f.read(cap)
+            if len(frame) != length:
+                raise ValueError('truncated pcap')
+            if (frame[12:14] != b'\x08\x00' or frame[23] != 17 or
+                    frame[26:34] != bytes([192,168,5,128,192,168,5,1])):
+                continue
+            start = 14 + 4*(frame[14] & 15)
+            _, port, udp_len = struct.unpack_from('!HHH', frame, start)
+            if port != 10001:
+                continue
+            payload = frame[start+8:start+udp_len]
+            if len(payload) == 8192:
+                fragments.append(payload)
+                fragments = fragments[-11:]
+            elif len(payload) == 7328:
+                data = b''.join(fragments) + payload
+                sha = digest(data)
+                if len(data) == SIZE and sha in wanted:
+                    (scratch/sha).write_bytes(data)
+                    wanted.remove(sha)
+                fragments.clear()
+    if wanted:
+        raise ValueError(f'{len(wanted)} indexed grid SHA missing from pcap')
+
+
+def packed(folder, scratch):
+    if (folder/'raw/iq.bin').is_file():
+        return Packed(folder)
+    if scratch is None:
+        raise FileNotFoundError(folder/'raw/iq.bin')
+    # Packed verifies the original whole-container hash, ordered offsets and each grid.
+    out = scratch/folder.name
+    (out/'raw').mkdir(parents=True)
+    for name in ('BURST.json','Grid.index.json'):
+        shutil.copyfile(folder/name, out/name)
+    with (out/'raw/iq.bin').open('xb') as f:
+        for row in load(out/'Grid.index.json')['rows']:
+            f.write((scratch/row['raw']['sha256']).read_bytes())
+    return Packed(out)
+
+
+def range_doppler(channel):
+    profiles = np.fft.ifft(channel,axis=1)
+    stationary = profiles.mean(axis=0)
+    residual = profiles - stationary
+    power = abs(np.fft.fftshift(np.fft.fft(residual,axis=0),axes=0)/N)**2
+    return stationary, power
+
+
+def analyze(run, expected_mode, pcap, scratch):
+    cfg = load(run/'TDM_CONFIG.json')
+    receipt = load(run/'TDM_RECEIPT.json')
+    if (receipt['mode'] != expected_mode or cfg['mode'] != expected_mode or
+            cfg['run_id'] != receipt['run_id'] or cfg['limits']['sensing_copies'] != N):
+        raise ValueError(f'{run}: need {expected_mode}, same run and 16 slots')
+    native = load(checked(receipt['native']))
+    if native['run_id'] != cfg['run_id'] or native['mode'] != expected_mode:
+        raise ValueError(f'{run}: native and Host identity differ')
+    if cfg['waveform']['sha256'] != TX_101:
+        raise ValueError('expected frame101')
+    x = grid(checked(cfg['waveform'],size=SIZE), 16384)
+    weight = np.sum(abs(x)**2, axis=1)
+    if np.any(weight == 0):
+        raise ValueError('unilluminated subcarrier')
+    matched = x.conj()/weight[:,None]
+    dirs = []
+    wanted = set()
+    with (run/'RF_RESERVATIONS.tsv').open() as stream:
+        reserved={int(r['burst']) for r in csv.DictReader(stream,delimiter='\t')
+                  if r['role']=='SENSE' and r['run_id']==cfg['run_id']}
+    paths=sorted((run/'p3_run').glob('Burst_*/BURST.json'),key=lambda p:int(p.parent.name[6:]))
+    if len(paths)!=int(native['bursts_finished']):
+        raise ValueError('native completed burst receipts missing or duplicated')
+    for path in paths:
+        burst = load(path)
+        if burst['role'] != 'SENSE':
+            continue
+        if burst['run_id'] != cfg['run_id'] or burst['mode'] != expected_mode:
+            raise ValueError(f'{path}: burst identity')
+        dirs.append((path.parent,burst))
+        if pcap and not (path.parent/'raw/iq.bin').exists():
+            idx = json.loads(verified(path.parent/'Grid.index.json',burst['grid_index']))
+            wanted.update(row['raw']['sha256'] for row in idx['rows'])
+    completed={int(b['burst']) for _,b in dirs}
+    if len(reserved)!=int(receipt['usage']['used']['sensing_bursts']) or not completed<=reserved:
+        raise ValueError('SENSE reservation identity/count mismatch')
+    if wanted:
+        recover_archived(pcap,wanted,scratch)
+    rd_sum = np.zeros((N,NSC))
+    static_sum = np.zeros(NSC)
+    rows=[]
+    skipped=[dict(burst=n,reason='reserved without a completed native burst receipt')
+             for n in sorted(reserved-completed)]
+    for folder,b in dirs:
+        pack = packed(folder, scratch if pcap else None)
+        windows = load(folder/'WINDOWS.json')
+        if (windows['burst'] != b['burst'] or windows['role'] != 'SENSE' or
+                windows['run_id'] != cfg['run_id'] or int(windows['requested']) != N or
+                int(windows['raw_count']) != len(pack.rows) or len(windows['stamps']) != int(windows['stamp_count'])):
+            raise ValueError(f'{folder}: census identity/count')
+        if (b['status'] != 'COMPLETE' or len(pack.rows) != N or int(windows['missing_iq']) or
+                len(windows['stamps']) != N):
+            skipped.append(dict(burst=b['burst'],reason='incomplete aperture',iq=len(pack.rows),stamps=len(windows['stamps'])))
+            continue
+        stamps = windows['stamps']
+        if any((int(t['seq'])-int(s['seq'])) % 2**32 != 1 or
+               (int(t['tick'])-int(s['tick'])) % 2**64 != STEP for s,t in zip(stamps,stamps[1:])):
+            skipped.append(dict(burst=b['burst'],reason='irregular seq/ticks'))
+            continue
+        h = []
+        for i,(row,stamp) in enumerate(zip(pack.rows,stamps)):
+            obs = row['stamp']
+            if (int(obs['lost']) or int(obs['tick_hz']) != HZ or
+                    any(int(obs[k]) != int(stamp[k]) for k in ('seq','tick')) or
+                    row['tx_waveform']['sha256'] != TX_101 or row['capture']['complete'] not in (True,'true')):
+                raise ValueError(f'{folder}: window identity {i}')
+            quad = np.frombuffer(pack.window(i),dtype='<i2').reshape(-1,4)
+            samples = quad[:,:2].ravel() + 1j*quad[:,2:].ravel()
+            y = samples.reshape(NSC,14,order='F')/1024
+            h.append(np.sum(matched*y,axis=1))
+        stationary,power = range_doppler(h)
+        static_sum += abs(stationary)**2
+        rd_sum += power
+        rows.append(dict(burst=int(b['burst']),seq0=int(stamps[0]['seq']),tick0=int(stamps[0]['tick']),
+                         raw_sha256=load(folder/'Grid.index.json')['container']['sha256'],
+                         census_sha256=descriptor(folder/'WINDOWS.json')['sha256'],
+                         iq_source='run' if (folder/'raw/iq.bin').exists() else 'verified_pcap',
+                         nonzero_energy=float(power[NONZERO].sum())))
+    if not rows:
+        raise ValueError(f'{run}: no complete uniformly timed aperture')
+    info=dict(run=run.name,run_id=cfg['run_id'],mode=expected_mode,source=descriptor(run/'TDM_RECEIPT.json'),
+              boot_gate_sha256=cfg['boot_gate']['sha256'],terminal=receipt['end_reason'],
+              pcap=descriptor(pcap) if pcap else None,reserved=len(reserved),bursts_seen=len(dirs),used=len(rows),skipped=skipped,bursts=rows)
+    return info,rd_sum/len(rows),static_sum/len(rows)
+
+
+def db(x):
+    return 10*np.log10(np.maximum(x,np.finfo(float).tiny))
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('baseline',type=Path);p.add_argument('comparison',type=Path);p.add_argument('output',type=Path)
+    p.add_argument('--conducted-check',action='store_true',help='label both historical inputs as conducted controls')
+    p.add_argument('--conducted-pcaps',nargs=2,type=Path,metavar=('BASE_PCAP','COMPARISON_PCAP'),
+                   help='recover retired historical raw payloads by exact SHA')
+    a=p.parse_args()
+    if a.baseline.resolve()==a.comparison.resolve() or a.output.exists():
+        p.error('use two distinct runs and a fresh output')
+    if a.conducted_pcaps and not a.conducted_check:
+        p.error('OTA runs require raw evidence in their session directories')
+    mode='PHYSICAL_CONDUCTED' if a.conducted_check else 'PHYSICAL_OTA'
+    labels=('Conducted A','Conducted B') if a.conducted_check else ('Fan OFF','Fan ON')
+    results=[]
+    for run,pcap in zip([a.baseline,a.comparison],a.conducted_pcaps or [None,None]):
+        with tempfile.TemporaryDirectory() as tmp:
+            results.append(analyze(run.resolve(),mode,pcap,Path(tmp)))
+    first,second=(result[0] for result in results)
+    if first['run_id']==second['run_id']:
+        raise ValueError('baseline and comparison have the same run ID')
+    if not a.conducted_check and first['boot_gate_sha256']!=second['boot_gate_sha256']:
+        raise ValueError('fan OFF and ON must share the conducted boot gate')
+    tap=int(np.argmax(results[0][2]))
+    fig,axes=plt.subplots(1,2,figsize=(10,4),layout='constrained')
+    totals=[]
+    for label,(info,power,static) in zip(labels,results):
+        spectrum=power[NONZERO].sum(axis=1)
+        at_tap=power[NONZERO,tap]
+        for ax,values in zip(axes,(spectrum,at_tap)):
+            ax.plot(FREQ[NONZERO],db(values),'o',label=label,ms=4)
+        info.update(label=label,spectrum_all_ranges=spectrum.tolist(),spectrum_baseline_bin=at_tap.tolist(),
+                    mean_nonzero_energy=float(spectrum.sum()),mean_nonzero_energy_baseline_bin=float(at_tap.sum()))
+        totals.append(info)
+    for ax,title in zip(axes,('All range bins',f'Fixed baseline range bin {tap}')):
+        ax.set(title=title,xlabel='Doppler (Hz)',ylabel='Mean power per bin (dB re 1 scaled |H|²)')
+        ax.grid(alpha=.25);ax.legend()
+    source_labels = [f"{label}: {item['used']}/{item['reserved']} bursts, {item['source']['sha256'][:12]}"
+                     for label,item in zip(labels,totals)]
+    fig.suptitle('Full grid · 16-slot mean removed\n'+'    '.join(source_labels),fontsize=11)
+    a.output.mkdir(parents=True,exist_ok=False)
+    fig.savefig(a.output/'nonzero_doppler.png',dpi=170);plt.close(fig)
+    report=dict(mode=mode,frequency_hz=FREQ[NONZERO].tolist(),fixed_range_bin=tap,
+                range_resolution_m=C/(2*NSC*SCS),slot_s=STEP/HZ,tx_sha256=TX_101,conditions=totals)
+    for key in ('mean_nonzero_energy','mean_nonzero_energy_baseline_bin'):
+        base,comp=(t[key] for t in totals)
+        report[key+'_ratio_db']=float(10*np.log10(comp/base)) if min(base,comp)>0 else None
+    (a.output/'energy.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+
+if __name__=='__main__':
+    main()
