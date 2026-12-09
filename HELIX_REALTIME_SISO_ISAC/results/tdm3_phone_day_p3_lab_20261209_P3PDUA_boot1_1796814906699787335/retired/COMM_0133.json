@@ -1,0 +1,673 @@
+{
+  "group": "COMM_0133",
+  "payloads": [
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decode_proof/0037.zip",
+      "size_bytes": 1428606,
+      "sha256": "8ef289907277504a242d067ed2b73f93f3879a63c861ec267558810a134ea6c7",
+      "archived_receipts": {
+        "JOB.json": {
+          "contract": "HELIX_HOST_JOB_V1",
+          "operation": "decode",
+          "ordinal": 37,
+          "job_id": "JOB_0000000000000037",
+          "profile_id": "QPSK_490_RX72X",
+          "public_dir": "/home/lab609/HELIX_Project_My_Develope/results/isac_jpeg_offline_20261112_003/plan/profile",
+          "phy": {
+            "active_subcarriers": 1740,
+            "bandwidth_mode": "BW_MODE_LOW",
+            "canonical_generation_gate": "PASS",
+            "code_blocks": 3,
+            "code_rate": "490/1024",
+            "code_rate_x1024": 490,
+            "derivation": "MATLAB nrTBS/nrDLSCHInfo from public simParameters; exact golden coded bits/grid/packing",
+            "dmrs_re_count": 580,
+            "expected_rx_bytes": 97440,
+            "grid_bytes": 97440,
+            "grid_dimensions": [
+              1740,
+              14
+            ],
+            "grid_format": "LE_int16_I0_I1_Q0_Q1",
+            "layers": 1,
+            "ldpc_K": 7744,
+            "modulation": "QPSK",
+            "n_re": 145,
+            "ncellid": 225,
+            "pdsch_symbol_allocation": [
+              0,
+              14
+            ],
+            "ptrs_re_count": 905,
+            "rnti": 1,
+            "rx_format": "LE_int16_I0_I1_Q0_Q1",
+            "rx_scale": 1024,
+            "rx_split": "SPLIT7_2x",
+            "subcarrier_spacing_khz": 30,
+            "symbols_per_slot": 14,
+            "tbs_bits": 21504,
+            "tbs_bytes": 2688,
+            "tx_scale": 16384,
+            "tx_split": "SPLIT7_2x"
+          },
+          "inputs": [
+            {
+              "index": 0,
+              "attempt_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/receiver/Grid_0.bin",
+              "sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844"
+            }
+          ],
+          "output": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x"
+        },
+        "SLOT_OWNER.json": {
+          "schema": "HELIX_ROLLING_SLOT_OWNER_V1",
+          "session_id": "ROLL_6383c8457bcb4759",
+          "ordinal": 37,
+          "slot": 1,
+          "config_sha256": "86bd3163a91cd26d0a4a4ff1f124163ea4546e45a8824601139f49f5cc58e9a2"
+        },
+        "DONE.json": {
+          "status": "JOB_DECODE_PASS",
+          "ordinal": 37,
+          "job_id": "JOB_0000000000000037",
+          "profile_id": "QPSK_490_RX72X",
+          "attempt_count": 38,
+          "backend_summary": {
+            "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/backend_summary.json",
+            "sha256": "311cad2e208660a32bd1ff76ed1990cde476681c6b2e5b6e5ff2237e1cdcd070",
+            "size_bytes": 2276
+          },
+          "events": {
+            "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/PERSISTENT_EVENTS.json",
+            "sha256": "92afde383ed036080f29916fbc01e37ce2e87f97c1325c8651e7d3bbfb1b067b",
+            "size_bytes": 2340
+          },
+          "dmrs_export": {
+            "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/DMRS_EXPORT.json",
+            "sha256": "78d0b66e8756fcd98797a296e262fc03adddab9462b7b5fb0b6b4ed9677f08ff",
+            "size_bytes": 916
+          },
+          "error": "",
+          "no_reference_used_for_decoding": true,
+          "hardware_accessed": false
+        },
+        "analysis/split7_2x/DMRS_EXPORT.json": {
+          "contract": "HELIX_ISAC_DMRS_EXPORT_V1",
+          "source": "SAVED_RX72X_GRID",
+          "public_phy_sha256": "8856b5c18a686f9920e227f2e056698a0a4e7758dd8f18c153cbf57c637c05a0",
+          "grid_shape": [
+            1740,
+            14
+          ],
+          "grid_scale": 1024,
+          "subcarrier_spacing_hz": 30000,
+          "time_source": "NONE_IN_GRID",
+          "cross_acquisition_phase_comparable": false,
+          "tb_crc_required": false,
+          "rows": [
+            {
+              "wire_index": 0,
+              "acquisition_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+              "raw_sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844",
+              "pilot_count": 580,
+              "product": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/dmrs/Packet_0_dmrs.mat",
+              "product_sha256": "d3b428fed4f23856e12bac65e5e049bc4d925c56a6515bf4f9be64b8cfd70b23"
+            }
+          ]
+        },
+        "analysis/split7_2x/summary.json": {
+          "contract": "HELIX_ANALYSIS_V1",
+          "run_manifest_sha256": "ee4e30dad7cfda9fa4adcdd686f61705b74bd77f7e907f43c66c8282ed53b9e0",
+          "packets": [
+            {
+              "packet_index": 0,
+              "attempt_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+              "status": "decoded",
+              "error": "",
+              "expected_bytes": 97440,
+              "raw_sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844",
+              "crc_pass": true,
+              "bytes": 97440,
+              "complex_samples": 24360,
+              "decoded_bits": 21504,
+              "code_block_crc_errors": [
+                0,
+                0,
+                0
+              ],
+              "nr_tb_crc_remainder": 0,
+              "nr_tb_crc_pass": true,
+              "decoder_crc_error": false,
+              "ldpc_iterations": [
+                1,
+                1,
+                1
+              ],
+              "final_parity_check_errors": 0,
+              "ber": [],
+              "snr_db_unit_signal_assumption": 28.016621368556585,
+              "dmrs_correlation": 0.017098161505289314,
+              "evm_rms_percent": 5.774446885461009,
+              "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+              "decoded_tb": {
+                "path": "decoded_tbs/Attempt_0.tb",
+                "sha256": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f",
+                "size_bytes": 2688
+              },
+              "channel_product": "channel/Packet_0_channel.mat"
+            }
+          ]
+        },
+        "analysis/split7_2x/dmrs_job.json": {
+          "contract": "HELIX_ISAC_DMRS_JOB_V1",
+          "public_phy": "/home/lab609/HELIX_Project_My_Develope/results/isac_jpeg_offline_20261112_003/plan/profile/public_phy.mat",
+          "output_dir": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/dmrs",
+          "output_summary": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/DMRS_EXPORT.json",
+          "inputs": {
+            "wire_index": 0,
+            "acquisition_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+            "raw": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/receiver/Grid_0.bin",
+            "raw_sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844"
+          }
+        },
+        "analysis/split7_2x/PERSISTENT_EVENTS.json": {
+          "contract": "HELIX_PERF_MONOTONIC_EVENTS_V1",
+          "clock": "java.lang.System.nanoTime; process-local duration comparisons only",
+          "events": [
+            {
+              "label": "dmrs.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351238542389"
+            },
+            {
+              "label": "dmrs.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351247122101"
+            },
+            {
+              "label": "job.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351247178622"
+            },
+            {
+              "label": "unpack.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351247207300"
+            },
+            {
+              "label": "unpack.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351248121131"
+            },
+            {
+              "label": "ce_eq_ptrs.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351248146788"
+            },
+            {
+              "label": "ce_eq_ptrs.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351352197150"
+            },
+            {
+              "label": "demap.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351352257963"
+            },
+            {
+              "label": "demap.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351353223715"
+            },
+            {
+              "label": "ldpc_highlevel.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351353261577"
+            },
+            {
+              "label": "ldpc_highlevel.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351361620654"
+            },
+            {
+              "label": "ldpc_crosscheck.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351361699766"
+            },
+            {
+              "label": "ldpc_crosscheck.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351369582725"
+            },
+            {
+              "label": "metrics.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351369656004"
+            },
+            {
+              "label": "metrics.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351371700928"
+            },
+            {
+              "label": "save.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351371882619"
+            },
+            {
+              "label": "save.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351387850948"
+            },
+            {
+              "label": "summary.begin",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351387980611"
+            },
+            {
+              "label": "summary.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351388456555"
+            },
+            {
+              "label": "job.end",
+              "chunk_index": 0,
+              "monotonic_ns": "3540351388480219"
+            }
+          ]
+        },
+        "analysis/split7_2x/backend_summary.json": {
+          "schema_version": 1,
+          "analyzer": "helix_host_backend",
+          "configuration": {
+            "active_subcarriers": 1740,
+            "bandwidth_mode": "BW_MODE_LOW",
+            "canonical_generation_gate": "PASS",
+            "code_blocks": 3,
+            "code_rate": "490/1024",
+            "code_rate_x1024": 490,
+            "derivation": "MATLAB nrTBS/nrDLSCHInfo from public simParameters; exact golden coded bits/grid/packing",
+            "dmrs_re_count": 580,
+            "expected_rx_bytes": 97440,
+            "grid_bytes": 97440,
+            "grid_dimensions": [
+              1740,
+              14
+            ],
+            "grid_format": "LE_int16_I0_I1_Q0_Q1",
+            "layers": 1,
+            "ldpc_K": 7744,
+            "modulation": "QPSK",
+            "n_re": 145,
+            "ncellid": 225,
+            "pdsch_symbol_allocation": [
+              0,
+              14
+            ],
+            "ptrs_re_count": 905,
+            "rnti": 1,
+            "rx_format": "LE_int16_I0_I1_Q0_Q1",
+            "rx_scale": 1024,
+            "rx_split": "SPLIT7_2x",
+            "subcarrier_spacing_khz": 30,
+            "symbols_per_slot": 14,
+            "tbs_bits": 21504,
+            "tbs_bytes": 2688,
+            "tx_scale": 16384,
+            "tx_split": "SPLIT7_2x",
+            "expected_grid_bytes": 97440,
+            "grid_scaling": 1024
+          },
+          "packets": [
+            {
+              "packet_index": 0,
+              "attempt_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+              "status": "decoded",
+              "error": "",
+              "expected_bytes": 97440,
+              "raw_sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844",
+              "crc_pass": true,
+              "bytes": 97440,
+              "complex_samples": 24360,
+              "decoded_bits": 21504,
+              "code_block_crc_errors": [
+                0,
+                0,
+                0
+              ],
+              "nr_tb_crc_remainder": 0,
+              "nr_tb_crc_pass": true,
+              "decoder_crc_error": false,
+              "ldpc_iterations": [
+                1,
+                1,
+                1
+              ],
+              "final_parity_check_errors": 0,
+              "ber": [],
+              "snr_db_unit_signal_assumption": 28.016621368556585,
+              "dmrs_correlation": 0.017098161505289314,
+              "evm_rms_percent": 5.774446885461009,
+              "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+              "decoded_tb": {
+                "path": "decoded_tbs/Attempt_0.tb",
+                "sha256": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f",
+                "size_bytes": 2688
+              },
+              "channel_product": "channel/Packet_0_channel.mat"
+            }
+          ],
+          "reference_payload_used_for_decoding": false
+        },
+        "source_archive/manifest.json": {
+          "contract": "HELIX_RUN_ARCHIVE_V1",
+          "schema_version": 6,
+          "provenance_kind": "P3_CONTINUOUS_SESSION",
+          "hardware_accessed": false,
+          "actual_tx_reservations": 0,
+          "phy": {
+            "active_subcarriers": 1740,
+            "bandwidth_mode": "BW_MODE_LOW",
+            "canonical_generation_gate": "PASS",
+            "code_blocks": 3,
+            "code_rate": "490/1024",
+            "code_rate_x1024": 490,
+            "derivation": "MATLAB nrTBS/nrDLSCHInfo from public simParameters; exact golden coded bits/grid/packing",
+            "dmrs_re_count": 580,
+            "expected_rx_bytes": 97440,
+            "grid_bytes": 97440,
+            "grid_dimensions": [
+              1740,
+              14
+            ],
+            "grid_format": "LE_int16_I0_I1_Q0_Q1",
+            "layers": 1,
+            "ldpc_K": 7744,
+            "modulation": "QPSK",
+            "n_re": 145,
+            "ncellid": 225,
+            "pdsch_symbol_allocation": [
+              0,
+              14
+            ],
+            "ptrs_re_count": 905,
+            "rnti": 1,
+            "rx_format": "LE_int16_I0_I1_Q0_Q1",
+            "rx_scale": 1024,
+            "rx_split": "SPLIT7_2x",
+            "subcarrier_spacing_khz": 30,
+            "symbols_per_slot": 14,
+            "tbs_bits": 21504,
+            "tbs_bytes": 2688,
+            "tx_scale": 16384,
+            "tx_split": "SPLIT7_2x"
+          },
+          "source_capture_id": "TDM3_1796814948057864661_B133_G1",
+          "source_documents": {
+            "p3_tdm_config": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/TDM_CONFIG.json",
+              "size_bytes": 2180,
+              "sha256": "818bdaad059d43acc07de3e0621564b18ecacfa081712dfd53f52c9b1d68f9cd"
+            },
+            "decoder_profile": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/results/isac_conducted_web_20261112_003/WORKER_CONFIG.json",
+              "size_bytes": 2164,
+              "sha256": "c30d6543e6b6fc6633fb6c4a2877fa4273e6114b9af5636924187ecdbc67ef2d"
+            }
+          },
+          "inputs": [
+            {
+              "index": 0,
+              "attempt_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+              "expected_chunk_index": 0,
+              "raw": {
+                "path": "raw/Packet_0.bin",
+                "size_bytes": 97440,
+                "sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844"
+              }
+            }
+          ],
+          "tdm_decode_index": 37,
+          "tdm_input": {
+            "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decode_inputs/0037.json",
+            "size_bytes": 331,
+            "sha256": "d73395b71af9d8bf0ee098ae9e4280a71f2c6f383b5a7f64484d291058404558"
+          },
+          "upstream_grid_receipt": {
+            "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/p3_run/Burst_133/Grid.index.json",
+            "size_bytes": 1527,
+            "sha256": "dd42404c7ee625850a1f04d83513575202e4ce289747770456ae5e73b5843b5d"
+          },
+          "grid_ordinal": 1
+        },
+        "COMMIT.json": {
+          "schema": "HELIX_ROLLING_COMMIT_V1",
+          "ordinal": 37,
+          "config_sha256": "86bd3163a91cd26d0a4a4ff1f124163ea4546e45a8824601139f49f5cc58e9a2",
+          "request_sha256": "3e44319c0cdd6f0a272e0cb8fec7fef74fcada491ce340226fd23436bc8fb1d9",
+          "previous_commit_sha256": "5087cbeb03ff7feb400ddce7402c3d8ab654c45d40676d843362c80ac3a0033c",
+          "done_sha256": "1cc20b09c5965e7226759a749f29b8528ef054c8a96115264877dd12008ed690",
+          "result": {
+            "ordinal": 37,
+            "decode_job_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+            "source_capture_id": "TDM3_1796814948057864661_B133_G1",
+            "raw_sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844",
+            "jpeg_sha256": "bade51eab3cc154755a897c7419ce97a95e4b6e71be5877fd73a88135d8725ff",
+            "tb_sha256": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f",
+            "frame_state": "COMPLETE",
+            "frame_id": 74,
+            "host_job_to_validated_ms": 193.663194,
+            "crc_pass": true
+          },
+          "entry": {
+            "acquisition_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+            "packet_index": 0,
+            "source_capture_id": "TDM3_1796814948057864661_B133_G1",
+            "source_kind": "P3_CONTINUOUS_SESSION",
+            "raw": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/source_archive/raw/Packet_0.bin",
+              "size_bytes": 97440,
+              "sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844"
+            },
+            "archive_manifest": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/source_archive/manifest.json",
+              "size_bytes": 2755,
+              "sha256": "ee4e30dad7cfda9fa4adcdd686f61705b74bd77f7e907f43c66c8282ed53b9e0"
+            },
+            "analysis_summary": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/summary.json",
+              "size_bytes": 1282,
+              "sha256": "1e109912d5c95f5ef7e20a31dbac44852d4ec5fe86e83f394bfb8336ec726a44"
+            },
+            "dmrs_export": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/DMRS_EXPORT.json",
+              "sha256": "78d0b66e8756fcd98797a296e262fc03adddab9462b7b5fb0b6b4ed9677f08ff",
+              "size_bytes": 916
+            },
+            "dmrs": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/dmrs/Packet_0_dmrs.mat",
+              "size_bytes": 11415,
+              "sha256": "d3b428fed4f23856e12bac65e5e049bc4d925c56a6515bf4f9be64b8cfd70b23"
+            },
+            "rf_ticks": null,
+            "phase_epoch": null,
+            "jpeg": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/frame.jpg",
+              "size_bytes": 2365,
+              "sha256": "bade51eab3cc154755a897c7419ce97a95e4b6e71be5877fd73a88135d8725ff"
+            },
+            "frame_sources": [
+              {
+                "acquisition_id": "ROLL_6383c8457bcb4759_J0000000000000037",
+                "raw_sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844",
+                "decoded_tb_sha256": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f",
+                "p0_file_id": "33d7d46eb5d450f21b2c1592c40d7c6b",
+                "p0_chunk_index": 0,
+                "p0_total_chunks": 1,
+                "source_capture_id": "TDM3_1796814948057864661_B133_G1"
+              }
+            ]
+          },
+          "payload_inventory": {
+            "JOB.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/JOB.json",
+              "size_bytes": 1803,
+              "sha256": "1c28845a6bded092ec62e7831c18ac57eef7969019d82e7d01d785efe61c6b4b"
+            },
+            "SLOT_OWNER.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/SLOT_OWNER.json",
+              "size_bytes": 204,
+              "sha256": "842f6553e60558d41c21da9b62dcd72db72a3c1500dc1bf8963d34bfd8f5aacb"
+            },
+            "frame.jpg": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/frame.jpg",
+              "size_bytes": 2365,
+              "sha256": "bade51eab3cc154755a897c7419ce97a95e4b6e71be5877fd73a88135d8725ff"
+            },
+            "DONE.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/DONE.json",
+              "size_bytes": 1250,
+              "sha256": "1cc20b09c5965e7226759a749f29b8528ef054c8a96115264877dd12008ed690"
+            },
+            "analysis/split7_2x/DMRS_EXPORT.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/DMRS_EXPORT.json",
+              "size_bytes": 916,
+              "sha256": "78d0b66e8756fcd98797a296e262fc03adddab9462b7b5fb0b6b4ed9677f08ff"
+            },
+            "analysis/split7_2x/summary.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/summary.json",
+              "size_bytes": 1282,
+              "sha256": "1e109912d5c95f5ef7e20a31dbac44852d4ec5fe86e83f394bfb8336ec726a44"
+            },
+            "analysis/split7_2x/dmrs_job.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/dmrs_job.json",
+              "size_bytes": 984,
+              "sha256": "47d3a921694cbedb7f2fcc3a2874c8af9e693da1bdfcf42f0070ca31b71aa764"
+            },
+            "analysis/split7_2x/PERSISTENT_EVENTS.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/PERSISTENT_EVENTS.json",
+              "size_bytes": 2340,
+              "sha256": "92afde383ed036080f29916fbc01e37ce2e87f97c1325c8651e7d3bbfb1b067b"
+            },
+            "analysis/split7_2x/backend_summary.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/backend_summary.json",
+              "size_bytes": 2276,
+              "sha256": "311cad2e208660a32bd1ff76ed1990cde476681c6b2e5b6e5ff2237e1cdcd070"
+            },
+            "analysis/split7_2x/decoded_tbs/Attempt_0.tb": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/decoded_tbs/Attempt_0.tb",
+              "size_bytes": 2688,
+              "sha256": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f"
+            },
+            "analysis/split7_2x/channel/Packet_0_channel.mat": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/channel/Packet_0_channel.mat",
+              "size_bytes": 1190772,
+              "sha256": "c7cf701e0daa5212fe66ae4a11fddb0c22f7141af797256b9a946171c63e1c3b"
+            },
+            "analysis/split7_2x/dmrs/Packet_0_dmrs.mat": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/dmrs/Packet_0_dmrs.mat",
+              "size_bytes": 11415,
+              "sha256": "d3b428fed4f23856e12bac65e5e049bc4d925c56a6515bf4f9be64b8cfd70b23"
+            },
+            "analysis/split7_2x/receiver/Grid_0.bin": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/analysis/split7_2x/receiver/Grid_0.bin",
+              "size_bytes": 97440,
+              "sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844"
+            },
+            "source_archive/manifest.json": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/source_archive/manifest.json",
+              "size_bytes": 2755,
+              "sha256": "ee4e30dad7cfda9fa4adcdd686f61705b74bd77f7e907f43c66c8282ed53b9e0"
+            },
+            "source_archive/raw/Packet_0.bin": {
+              "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/source_archive/raw/Packet_0.bin",
+              "size_bytes": 97440,
+              "sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844"
+            }
+          }
+        },
+        "ACK.json": {
+          "ordinal": 37,
+          "job_id": "JOB_0000000000000037",
+          "done_sha256": "1cc20b09c5965e7226759a749f29b8528ef054c8a96115264877dd12008ed690",
+          "decision": "ACCEPT",
+          "request_sha256": "3e44319c0cdd6f0a272e0cb8fec7fef74fcada491ce340226fd23436bc8fb1d9",
+          "commit": {
+            "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/COMMIT.json",
+            "size_bytes": 9169,
+            "sha256": "36a1a3d02be4f78a2045aa7f4c94460d64aba139cfb8d18922c507393b4ddfb1"
+          }
+        },
+        "REQUEST.json": {
+          "schema": "HELIX_ROLLING_REQUEST_V1",
+          "session_id": "ROLL_6383c8457bcb4759",
+          "ordinal": 37,
+          "slot": 1,
+          "config_sha256": "86bd3163a91cd26d0a4a4ff1f124163ea4546e45a8824601139f49f5cc58e9a2",
+          "previous_request_sha256": "531df68a36cf18291e4629a997c83601c10d006862f4a51ac5a53f5e5bb5dd2c",
+          "job": {
+            "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/jobs/SLOT_01/JOB.json",
+            "size_bytes": 1803,
+            "sha256": "1c28845a6bded092ec62e7831c18ac57eef7969019d82e7d01d785efe61c6b4b"
+          }
+        }
+      },
+      "members": {
+        "JOB.json": "1c28845a6bded092ec62e7831c18ac57eef7969019d82e7d01d785efe61c6b4b",
+        "SLOT_OWNER.json": "842f6553e60558d41c21da9b62dcd72db72a3c1500dc1bf8963d34bfd8f5aacb",
+        "frame.jpg": "bade51eab3cc154755a897c7419ce97a95e4b6e71be5877fd73a88135d8725ff",
+        "DONE.json": "1cc20b09c5965e7226759a749f29b8528ef054c8a96115264877dd12008ed690",
+        "analysis/split7_2x/DMRS_EXPORT.json": "78d0b66e8756fcd98797a296e262fc03adddab9462b7b5fb0b6b4ed9677f08ff",
+        "analysis/split7_2x/summary.json": "1e109912d5c95f5ef7e20a31dbac44852d4ec5fe86e83f394bfb8336ec726a44",
+        "analysis/split7_2x/dmrs_job.json": "47d3a921694cbedb7f2fcc3a2874c8af9e693da1bdfcf42f0070ca31b71aa764",
+        "analysis/split7_2x/PERSISTENT_EVENTS.json": "92afde383ed036080f29916fbc01e37ce2e87f97c1325c8651e7d3bbfb1b067b",
+        "analysis/split7_2x/backend_summary.json": "311cad2e208660a32bd1ff76ed1990cde476681c6b2e5b6e5ff2237e1cdcd070",
+        "analysis/split7_2x/decoded_tbs/Attempt_0.tb": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f",
+        "analysis/split7_2x/channel/Packet_0_channel.mat": "c7cf701e0daa5212fe66ae4a11fddb0c22f7141af797256b9a946171c63e1c3b",
+        "analysis/split7_2x/dmrs/Packet_0_dmrs.mat": "d3b428fed4f23856e12bac65e5e049bc4d925c56a6515bf4f9be64b8cfd70b23",
+        "analysis/split7_2x/receiver/Grid_0.bin": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844",
+        "source_archive/manifest.json": "ee4e30dad7cfda9fa4adcdd686f61705b74bd77f7e907f43c66c8282ed53b9e0",
+        "source_archive/raw/Packet_0.bin": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844",
+        "COMMIT.json": "36a1a3d02be4f78a2045aa7f4c94460d64aba139cfb8d18922c507393b4ddfb1",
+        "ACK.json": "f303a4bec14e91e18fb5f12aa4310a18cbeeec8d9c7008d14ef2a55b1b2cdb63",
+        "REQUEST.json": "3e44319c0cdd6f0a272e0cb8fec7fef74fcada491ce340226fd23436bc8fb1d9"
+      }
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/decoder/w1_cache/fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844.bin",
+      "size_bytes": 97440,
+      "sha256": "fed047589125c717c84b75fcaa7770a878803692fecbedb6bcf943e4d84ca844"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/encoder/generation_00000037/inputs/F000/TB_000.tb",
+      "size_bytes": 2688,
+      "sha256": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/encoder/generation_00000037/jobs/JOB_000/Waveform_0.bin",
+      "size_bytes": 97440,
+      "sha256": "ac0d71e1e5e80a9326b5b0f6127ad513ddc753f36993380130abc3dc7bd0a970"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/frames/000074.jpg",
+      "size_bytes": 2365,
+      "sha256": "bade51eab3cc154755a897c7419ce97a95e4b6e71be5877fd73a88135d8725ff"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/ingress/camera/tdm-phone-2faf18c1476fdbc1/0000000000000074/TB_0000.tb",
+      "size_bytes": 2688,
+      "sha256": "fcaa539b38c3216bb477a8c2ecd4de9924f2a22fc29ecf01b431e8e5748ba61f"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/ingress/camera/tdm-phone-2faf18c1476fdbc1/0000000000000074/camera.jpg",
+      "size_bytes": 2365,
+      "sha256": "bade51eab3cc154755a897c7419ce97a95e4b6e71be5877fd73a88135d8725ff"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335/p3_run/Burst_133/raw/iq.bin",
+      "size_bytes": 194880,
+      "sha256": "00775ff16d8247c24bc4831f7098056d094b0f8ada5d3b992b6eeb97d30c40bc"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 4,
+  "packet_role": "measured",
+  "payload_persistence": "saved_on_complete_receive",
+  "packet_index_zero_based": 14,
+  "packet_position_one_based": 15,
+  "profile": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re": 145,
+    "udp_rx_mss": 8192
+  },
+  "control_timeline": {
+    "clock": "host_monotonic",
+    "host_command_timestamps_only": true,
+    "rearm_applied": false,
+    "rx_disable_command_ns": 0,
+    "rx_disable_return_ns": 0,
+    "rx_enable_command_ns": 0,
+    "rx_enable_return_ns": 0,
+    "rx_stream_prearm_applied": false,
+    "rx_stream_arm_command_ns": 0,
+    "rx_stream_arm_return_ns": 0,
+    "tx_start_ns": 3463728841592200,
+    "tx_complete_ns": 3463728842393614,
+    "receive_start_ns": 3463728850992458,
+    "receive_complete_ns": 3463729056190764,
+    "first_datagram_ns": 0,
+    "rx_enable_return_to_tx_start_ns": 0,
+    "rx_stream_arm_return_to_tx_start_ns": 0,
+    "tx_complete_to_first_datagram_ns": 0
+  },
+  "receive": {
+    "status": "timeout_no_data",
+    "error": "receive timeout before the first datagram",
+    "errno": 11,
+    "desynchronized": false,
+    "expected_bytes": 97440,
+    "received_bytes": 0,
+    "expected_datagram_count": 12,
+    "observed_datagram_count": 0,
+    "expected_fragment_lengths": [8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 7328],
+    "socket_counters": {
+      "so_rcvbuf_bytes": 134217728,
+      "so_rxq_ovfl_enabled": true,
+      "so_rxq_ovfl_start": 0,
+      "so_rxq_ovfl_end": 0,
+      "so_rxq_ovfl_delta": 0
+    }
+  },
+  "datagrams": [
+  ],
+  "nic": {
+    "before": {"valid": true, "interface": "enp2s0", "error": "", "monotonic_timestamp_ns": 3463728840986145, "counters": {"collisions": 0, "rx_bytes": 56946387452, "rx_dropped": 0, "rx_errors": 0, "rx_fifo_errors": 0, "rx_missed_errors": 0, "rx_packets": 51529193, "tx_bytes": 56289933973, "tx_dropped": 0, "tx_errors": 0, "tx_fifo_errors": 0, "tx_packets": 51524019}},
+    "after": {"valid": true, "interface": "enp2s0", "error": "", "monotonic_timestamp_ns": 3463729074336201, "counters": {"collisions": 0, "rx_bytes": 56947758848, "rx_dropped": 0, "rx_errors": 0, "rx_fifo_errors": 0, "rx_missed_errors": 0, "rx_packets": 51529364, "tx_bytes": 56290032030, "tx_dropped": 0, "tx_errors": 0, "tx_fifo_errors": 0, "tx_packets": 51524033}},
+    "delta": {"collisions": 0, "rx_bytes": 1371396, "rx_dropped": 0, "rx_errors": 0, "rx_fifo_errors": 0, "rx_missed_errors": 0, "rx_packets": 171, "tx_bytes": 98057, "tx_dropped": 0, "tx_errors": 0, "tx_fifo_errors": 0, "tx_packets": 14}
+  }
+}

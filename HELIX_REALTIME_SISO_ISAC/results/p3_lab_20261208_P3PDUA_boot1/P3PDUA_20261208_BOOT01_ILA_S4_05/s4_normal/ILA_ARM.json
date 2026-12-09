@@ -1,0 +1,127 @@
+{
+  "schema": "P3_ILA_ARM_V1",
+  "profile": "s4_normal",
+  "run_id": "P3PDUA_20261208_BOOT01_ILA_S4_05",
+  "session_id": "P3PDUA_20261208_BOOT01",
+  "boot_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+  "boot_gate": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/BOOT_GATE.json",
+    "size_bytes": 7207,
+    "sha256": "8a24335aea6b3ade251628ad45c9e1d0e10867df2159f06ff0985f137d12b5c6"
+  },
+  "manager": "329727-1796737031758698",
+  "server_pid": 237928,
+  "target": "127.0.0.1:43121/xilinx_tcf/Xilinx/582512176741A",
+  "device": "xczu48dr_0",
+  "ltx_sha256": "0648ec42653dd6fbde5bcd8b589f2685e7e3506552fda2bfd172c1808a30febe",
+  "core_uuids": {
+    "u_ila_ofdm_input": "DD8886AE9AB355ACBFAC2AFA1DE3C9DF",
+    "u_ila_rx72_s02s03": "B4C0FE667DFC58F39538D3022463CEEF"
+  },
+  "armed_core": "u_ila_ofdm_input",
+  "arm_unix_ms": 1796737368789,
+  "status": "WAITING FOR TRIGGER",
+  "position": 1024,
+  "depth": 131072,
+  "window_count": 1,
+  "trigger": "AND",
+  "capture": "ALWAYS",
+  "probes": {
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/b0_FIFO_wr": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/b0_countOFDMsyms_reg": {
+      "width": 6,
+      "compare": "eq6'bxxxxxx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/b0_countOFDMsyms_reg[6]_0": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/b0_countSym_reg": {
+      "width": 12,
+      "compare": "eq12'bxxxxxxxxxxxx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/b0_valid": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/b2_validOut": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/empty": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/s00_axis_tdata": {
+      "width": 31,
+      "compare": "eq31'bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/s01_axis_tdata": {
+      "width": 32,
+      "compare": "eq32'bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TLAST_1": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0_triggerOut": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "design_1_i/rx_blocks/enable_recv/sync_0_dest_out_1": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "u_ila_ofdm_input_S02_AXIS_ARESETN_1_1": {
+      "width": 1,
+      "compare": "eq1'b1"
+    },
+    "u_ila_ofdm_input_b0_FIFO_rd_reg_n_0": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "u_ila_ofdm_input_b0_state_reg_0": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "u_ila_ofdm_input_b3_state_reg_n_0": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "u_ila_ofdm_input_fifoErrorOut": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "u_ila_ofdm_input_rx_blocks/OFDM_demod_TOP_v3_wr_0_m00_axis_TVALID_1": {
+      "width": 1,
+      "compare": "eq1'bx"
+    },
+    "u_ila_ofdm_input_s00_axis_tdata": {
+      "width": 1,
+      "compare": "eq1'b1"
+    },
+    "u_ila_ofdm_input_s00_axis_tvalid": {
+      "width": 1,
+      "compare": "eq1'b1"
+    },
+    "u_ila_ofdm_input_srst": {
+      "width": 1,
+      "compare": "eq1'bx"
+    }
+  },
+  "rehearsals": {
+    "rehearsal_wait": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_wait/WAIT.json",
+      "size_bytes": 690,
+      "sha256": "9141c37440ab96da1b1286575ef6e474d0b709bee0acf0000866a6723d70f097"
+    },
+    "rehearsal_full": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/rehearsal_full/UPLOAD.json",
+      "size_bytes": 1004,
+      "sha256": "894e1d255cb50d7f38d2bd81d4508b9da996b9d7193d4060753e95cb174501c4"
+    }
+  }
+}
