@@ -1,0 +1,49 @@
+{
+  "baseline_packet_sync_sha256": "3bf8f186c46808101a2d95341f7d559a44d5943b0eb005b0a4c8db626575089c",
+  "reset_witness_sha256": "e61cb2a7b8c701b85ea71bd8ddc8c74b7491247724bfd3394d09219fb019e866",
+  "original_last_stale_pair": 10392,
+  "original_first_new_pair": 10393,
+  "on_last_stale_pair": 10396,
+  "on_first_new_pair": 10397,
+  "direct_observability": "The 12/08 wire records contain seq/tick and post-FFT IQ, without write-epoch or RAM producer tags.",
+  "observed_attributable_incidents": 0,
+  "physical_occurrence": "UNKNOWN",
+  "extra_epoch_qualifier": false,
+  "evidence_20261208": {
+    "SENSE": {
+      "bursts": 226,
+      "requested": 3616,
+      "stamps": 3616,
+      "raw": 3596,
+      "missing_window": 0,
+      "missing_iq": 20,
+      "degraded": 6
+    },
+    "COMM": {
+      "bursts": 225,
+      "requested": 450,
+      "stamps": 450,
+      "raw": 450,
+      "missing_window": 0,
+      "missing_iq": 0,
+      "degraded": 0
+    }
+  },
+  "ledger_sha256": "3fafbd11cf5bb400a71eaf851bbf957800c8342fbf9aa252a11980148a775e9d",
+  "physical_tail_right_margin_ticks": {
+    "SENSE": 2361,
+    "COMM": 973
+  },
+  "margin_scope": "Bounds from archived stamps and pcap, conditional on true first PSS.",
+  "tail_proof": "E first source low, F first synchronized low. M+32<F and F-E<=32 imply M<E. F=E+33 admits M=E if C and paired data exist.",
+  "xpm_observed_fall_ticks": [
+    3,
+    4
+  ],
+  "prior_analysis_fall_range": [
+    2,
+    5
+  ],
+  "timestamp_definition": "Keep the original stamp_from_trigger physical edge convention. In ON, the output marker and FIFO tick both move +32 relative to the corresponding aligned legacy marker. No PL subtraction.",
+  "inter_burst_origin": "Each burst independently acquires its first accepted C; absolute range origin across bursts is a report-only measurement."
+}
