@@ -3748,3 +3748,7 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 | [ILA _05 · vivado_05.log](../results/p3_lab_20261208_P3PDUA_boot1/ila05_log_AbgaFjbp/vivado_05.log) | 實機 ILA，A/E 零 RF，診斷 S4 conducted | **A/E PASS，S4 COMPLETE 16/16，capture FULL，校準 CONFIRMED**。p6 IDLE=0、PROCESS=1，sym 13、count 1088..1095，marker 位於 capture sample 1024、124800。S4 收尾 RX 關閉。[S4](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/S4/p3_run/P3_SESSION_RECEIPT.json) · [上傳](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/s4_normal/UPLOAD.json) · [校準](../results/p3_lab_20261208_P3PDUA_boot1/P3PDUA_20261208_BOOT01_ILA_S4_05/CALIBRATION.json) | `226ae8ec9` 診斷 S4、`6b77b35ca` loader 自檢 |
 
 **收工 SHA-256。** `uart.tsv`、`control.pcap`、`put_K1.json` 逐檔重算，與舊清單完全相同。`BOOT_NOTES.txt` 由 `274f552477af3a024d953b63bd42cbd14acc563e9847072c092f7bdc63938e11` 變為 `87cc5439398c692c204a2b1ea7c4db4bada881ad116d598302212b04b57e3a64`。僅取 22:11:35 斷電末行之前的位元組重算，恰為舊 SHA。[舊清單](../results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final.txt) · [斷電後四檔清單](../results/p3_lab_20261208_P3PDUA_boot1/SHA256SUMS_final2.txt)
+
+### 2026-12-09　RX tracking 第一關複驗（P3PDUA 基線，離線 XSim）
+
+舊五組 admission 反例加入 32 拍資格後實讀 2、2、2、16、64 筆，全部 lost=0。展寬一拍且第一槽只有首拍候選時，N=16／64 的最後一筆落入靜默槽，第一關未通過。另有 frame101 雙框尾端逐字比對、漏首 PSS、SENSE↔COMM 與 RX reset 收據。[報告](../results/rx_tracking_boundary_002/REPORT.md) · [機器判定](../results/rx_tracking_boundary_002/REVIEW.json)

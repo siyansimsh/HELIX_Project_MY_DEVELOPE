@@ -1,0 +1,137 @@
+{
+  "stage": "first_gate",
+  "decision": "STOP_BEFORE_TRACKING_RTL",
+  "grade": "FAIL_SLOT_IDENTITY",
+  "t0": "2026-12-09T02:18:43+08:00",
+  "deadline": "2026-12-13T02:18:43+08:00",
+  "baseline_image_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+  "baseline_routed_sha256": "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb",
+  "scope": "offline XSim, reference scheduler; no implemented tracking candidate or new board result",
+  "original_five": [
+    {
+      "n": 2,
+      "width": 247553,
+      "original_pops": 2,
+      "revised_pops": 2,
+      "valid_slot_pops": 2,
+      "first_tick": 83271,
+      "last_tick": 207047,
+      "quiet_ticks": []
+    },
+    {
+      "n": 2,
+      "width": 247552,
+      "original_pops": 2,
+      "revised_pops": 2,
+      "valid_slot_pops": 2,
+      "first_tick": 83272,
+      "last_tick": 207048,
+      "quiet_ticks": []
+    },
+    {
+      "n": 2,
+      "width": 247553,
+      "original_pops": 3,
+      "revised_pops": 2,
+      "valid_slot_pops": 2,
+      "first_tick": 83272,
+      "last_tick": 207048,
+      "quiet_ticks": []
+    },
+    {
+      "n": 16,
+      "width": 1980417,
+      "original_pops": 17,
+      "revised_pops": 16,
+      "valid_slot_pops": 15,
+      "first_tick": 123776,
+      "last_tick": 1980416,
+      "quiet_ticks": [
+        1980416
+      ]
+    },
+    {
+      "n": 64,
+      "width": 7921665,
+      "original_pops": 65,
+      "revised_pops": 64,
+      "valid_slot_pops": 63,
+      "first_tick": 123776,
+      "last_tick": 7921664,
+      "quiet_ticks": [
+        7921664
+      ]
+    }
+  ],
+  "revised_cases": 20,
+  "classification_failures": [
+    "original_4",
+    "original_5",
+    "two_edge_only_width_plus_1"
+  ],
+  "static_width_and_archived_cases": 5,
+  "historical_source_seq": [
+    1079,
+    1112
+  ],
+  "packet_lifecycle": {
+    "opens": 39,
+    "completed": 38,
+    "reset_aborted": 1,
+    "words_before_abort": 8
+  },
+  "matched_frame101": {
+    "frames": 2,
+    "final": {
+      "ordinal": 2,
+      "marker": 228709,
+      "packet_tlast_tick": 352477,
+      "packet_last_IQ_word": "003a003a00f300f2",
+      "fft_tlast_tick": 355072,
+      "fft_last_IQ_word": "ff9aff9eff14ff10",
+      "wire_last_8_bytes": "9eff9aff10ff14ff",
+      "raw_bytes": 97440,
+      "reference_fft_sha256": "5986e4ae42183856fa400c2434a42541f2bc3f334d42ae6e1118cc109a65ea44",
+      "scheduled_fft_sha256": "5986e4ae42183856fa400c2434a42541f2bc3f334d42ae6e1118cc109a65ea44",
+      "wire_sha256": "decb1c6d1b9d7075f50abff8a337f7e7097d355d098b0d5a16017aa6eabc57ee"
+    },
+    "last_confirmation": 228741,
+    "right_margin_ticks": 40442,
+    "post_fall_packet_words": 10412,
+    "shared_source_files_checked": 171
+  },
+  "archived_baseline_tails_before_tracking": [
+    {
+      "n": 16,
+      "last_wire_sha256": "5f68b72bb97c54d552b2093acf14663529b75fbb7f9dbc6a12693f0550334f63",
+      "last_wire_8_bytes": "26ff04ff85ffdcff",
+      "source": "results/p3pduA_agc_fix_001/normal16_raw/Packet_15.bin"
+    },
+    {
+      "n": 64,
+      "last_wire_sha256": "a9c1d1a5b235d738ef41b8751ca85010b4427f31d0d9b0517d3ba6d4fe7ec2d3",
+      "last_wire_8_bytes": "22ff08ff85ffd8ff",
+      "source": "results/p3pduA_agc_fix_001/normal64_raw/Packet_63.bin"
+    }
+  ],
+  "future_board_acceptance": {
+    "on_min_consecutive_sense_bursts_in_one_run": 300,
+    "on_max_degraded": 0,
+    "intra_burst_interval_ticks": 123776,
+    "off_300_optional": true,
+    "historical_off": {
+      "date": "2026-12-08",
+      "sense": 226,
+      "degraded": 6,
+      "missing_iq": 20
+    },
+    "inter_burst_range_origin": "report_only"
+  },
+  "evidence_sha256": {
+    "original/FIXTURES.json": "eaf1348f01ae575fdcef995445cd78dad90a241a37e349e08d38586feaf26f3d",
+    "admission_edges/RECEIPT.json": "0f8ed4a4193b5d733f6ab273fdb0fc1621de527913e79d492f96a21e16c77745",
+    "controls_002/RECEIPT.json": "bdda5293c36bc8eedbbc797871b5f2b39bdbd1e32fa55352ee1a67e7ffa8960d",
+    "packet_lifecycle/RECEIPT.json": "815324eb8b20b33820588f461c5461e3f2f8713dac2c87cc64c8a504ce05c66b",
+    "frame101_tail/RECEIPT.json": "cd7f8d8abba03345a133bf437c48419500b16ad9acab122d50372c144cfd2f2f"
+  }
+}

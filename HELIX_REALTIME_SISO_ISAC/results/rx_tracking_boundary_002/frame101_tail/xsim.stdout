@@ -1,0 +1,43 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/rx/xsim_script.tcl
+# xsim {rx} -testplusarg RF_PERIOD -testplusarg CFO_BYPASS_REG -testplusarg GATE_MITER -testplusarg EXPECTED=2 -testplusarg RISE=21635 -testplusarg FALL=269184 -testplusarg CYCLES=392958 -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+Block Memory Generator module guard32_tail_tb.b.packet.b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Block Memory Generator module guard32_tail_tb.b.checked_packet.b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Block Memory Generator module guard32_tail_tb.scheduled_packet.b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Note: Actual FIFO Depth = 2050
+Time: 0 ps  Iteration: 0
+Note:  DEPTH = 1024 WIDTH = 36 C_RD_PRIM_WIDTH = 36 C_RD_PRIM_DEPTH = 1024 DEEP = 2 WIDE = 1
+Time: 0 ps  Iteration: 0
+Note: Actual FIFO Depth = 2050
+Time: 0 ps  Iteration: 0
+Note:  DEPTH = 1024 WIDTH = 36 C_RD_PRIM_WIDTH = 36 C_RD_PRIM_DEPTH = 1024 DEEP = 2 WIDE = 1
+Time: 0 ps  Iteration: 0
+Note: Actual FIFO Depth = 2050
+Time: 0 ps  Iteration: 0
+Note:  DEPTH = 1024 WIDTH = 36 C_RD_PRIM_WIDTH = 36 C_RD_PRIM_DEPTH = 1024 DEEP = 2 WIDE = 1
+Time: 0 ps  Iteration: 0
+Note: Actual FIFO Depth = 2050
+Time: 0 ps  Iteration: 0
+Note:  DEPTH = 1024 WIDTH = 36 C_RD_PRIM_WIDTH = 36 C_RD_PRIM_DEPTH = 1024 DEEP = 2 WIDE = 1
+Time: 0 ps  Iteration: 0
+TAIL_OPEN t=104933
+TAIL_OPEN t=228709
+TAIL_RIGHT t=228741 remaining_high=40442
+TAIL_GRID t=231296 ordinal=1 word=ff94ff9aff15ff12
+TAIL_GRID t=355072 ordinal=2 word=ff9aff9eff14ff10
+TAIL_VERIFIED packet_words=30944 after_fall=10412 grids=2
+GATE_PACKET_PASS words=30944 after_fall=10412 quiet_requests=1
+BOUNDARY_CAPTURE_END
+$finish called at time : 1599076310 ps : File "/tmp/claude-rxtrack32-tail-60zym17v/guard32_compilation.sv" Line 103
+run: Time (s): cpu = 00:00:00.2 ; elapsed = 00:36:09 . Memory (MB): peak = 1247.176 ; gain = 0.000 ; free physical = 1580 ; free virtual = 29941
+## quit
+INFO: xsimkernel Simulation Memory Usage: 178032 KB (Peak: 236400 KB), Simulation CPU Usage: 2168170 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 13:14:03 2026...

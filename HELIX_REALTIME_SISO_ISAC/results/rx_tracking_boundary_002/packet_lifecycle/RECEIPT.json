@@ -1,0 +1,75 @@
+{
+  "result": "PASS",
+  "scope": "XSim: deployed packet_sync, block memory and stamp FIFO; tagged dual-IQ and C stimuli",
+  "inputs": {
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3p_build_001/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.gen/sources_1/bd/design_1/ipshared/9ecb/src/packet_sync.vhd": "3bf8f186c46808101a2d95341f7d559a44d5943b0eb005b0a4c8db626575089c",
+    "/home/lab609/HELIX_Project_My_Develope/research/helix_tx_idle_rx_shadow/simulation/runs/idle_001/zero_idle/model/ip_generated/PACKET_SYNC_MEM/sim/PACKET_SYNC_MEM.v": "4cc8ec4ae37f7e9bec9ff4fd51f6dddbcb146446c8c57ad56535c4f958b203c5",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/stamp_from_trigger.sv": "c49439ad652f9e9caf665aeac200af4e8a209310508e8b9abde499dd7188ca30",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/telemetry.sv": "1870f6e7a95c02c3eb0400519102d2aad9215cd4de344f039ecd989bc1e77feb",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/packet_lifecycle_tb.sv": "6dd87788aaf6750ed00e5630c5e5c797e42fe5881ed85feb721b61c16cbff8b1"
+  },
+  "ordering": "All valid Q words checked for consecutive serial number within each actual window; I carries role twice",
+  "reset": "RX enable blocks new requests. Packet soft reset asserted in flight; stamp epoch continuously released.",
+  "rows": [
+    {
+      "id": 1,
+      "opens": 16,
+      "full": 16,
+      "aborted": 0,
+      "after_fall": 12500,
+      "last_seq": 16,
+      "lost": 0
+    },
+    {
+      "id": 2,
+      "opens": 2,
+      "full": 2,
+      "aborted": 0,
+      "after_fall": 12500,
+      "last_seq": 18,
+      "lost": 0
+    },
+    {
+      "id": 3,
+      "opens": 16,
+      "full": 16,
+      "aborted": 0,
+      "after_fall": 12500,
+      "last_seq": 34,
+      "lost": 0
+    },
+    {
+      "id": 4,
+      "opens": 1,
+      "full": 1,
+      "aborted": 0,
+      "after_fall": 12500,
+      "last_seq": 35,
+      "lost": 0
+    },
+    {
+      "id": 5,
+      "opens": 2,
+      "full": 1,
+      "aborted": 1,
+      "after_fall": 12500,
+      "last_seq": 37,
+      "lost": 0
+    },
+    {
+      "id": 6,
+      "opens": 2,
+      "full": 2,
+      "aborted": 0,
+      "after_fall": 12500,
+      "last_seq": 39,
+      "lost": 0
+    }
+  ],
+  "truncated": {
+    "id": 5,
+    "words": 8,
+    "t": 100064
+  },
+  "log_sha256": "20eaf4496e784f6fc0a3916d67718ac73b980de25ac07e9cdf4ab5ff772728d7"
+}

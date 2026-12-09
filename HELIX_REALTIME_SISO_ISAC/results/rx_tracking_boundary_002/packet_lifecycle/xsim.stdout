@@ -1,0 +1,72 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/packet/xsim_script.tcl
+# xsim {packet} -autoloadwcfg -tclbatch {run.tcl}
+Time resolution is 1 ps
+source run.tcl
+## run all
+Block Memory Generator module packet_lifecycle_tb.packet.b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst  is using a behavioral model for simulation which will not precisely model memory collision behavior.
+Info: [XPM_MEMORY 20-1] MEMORY_PRIMITIVE (0) instructs Vivado Synthesis to choose the memory primitive type. Depending on their values, other XPM_MEMORY parameters may preclude the choice of certain memory primitive types. Review XPM_MEMORY documentation and parameter values to understand any limitations, or set MEMORY_PRIMITIVE to a different value. packet_lifecycle_tb.fifo.events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc
+Time: 1 ps  Iteration: 0  Process: /packet_lifecycle_tb/fifo/events/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/Initial299_83  Scope: packet_lifecycle_tb.fifo.events.\gnuram_async_fifo.xpm_fifo_base_inst .\gen_sdpram.xpm_memory_base_inst .config_drc  File: /home/lab609/Xilinx/Vivado/2022.2/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv Line: 493
+PACKET_CASE id=1 copies=16 tag=51
+LAST_IQ id=1 ordinal=1 t=223769 word=51545122000044ac
+LAST_IQ id=1 ordinal=2 t=347545 word=515451220000811c
+LAST_IQ id=1 ordinal=3 t=471321 word=515451220000bd8c
+LAST_IQ id=1 ordinal=4 t=595097 word=515451220000f9fc
+LAST_IQ id=1 ordinal=5 t=718873 word=515451220001366c
+LAST_IQ id=1 ordinal=6 t=842649 word=51545122000172dc
+LAST_IQ id=1 ordinal=7 t=966425 word=515451220001af4c
+LAST_IQ id=1 ordinal=8 t=1090201 word=515451220001ebbc
+LAST_IQ id=1 ordinal=9 t=1213977 word=515451220002282c
+LAST_IQ id=1 ordinal=10 t=1337753 word=515451220002649c
+LAST_IQ id=1 ordinal=11 t=1461529 word=515451220002a10c
+LAST_IQ id=1 ordinal=12 t=1585305 word=515451220002dd7c
+LAST_IQ id=1 ordinal=13 t=1709081 word=51545122000319ec
+LAST_IQ id=1 ordinal=14 t=1832857 word=515451220003565c
+LAST_IQ id=1 ordinal=15 t=1956633 word=51545122000392cc
+LAST_IQ id=1 ordinal=16 t=2080409 word=515451220003cf3c
+LIFECYCLE id=1 opens=16 full=16 aborted=0 after_fall=12500 last_seq=16 lost=0
+PACKET_CASE id=2 copies=2 tag=c2
+LAST_IQ id=2 ordinal=1 t=223769 word=c254c22200043c84
+LAST_IQ id=2 ordinal=2 t=347545 word=c254c222000478f4
+LIFECYCLE id=2 opens=2 full=2 aborted=0 after_fall=12500 last_seq=18 lost=0
+PACKET_CASE id=3 copies=16 tag=51
+LAST_IQ id=3 ordinal=1 t=223769 word=515451220004e63c
+LAST_IQ id=3 ordinal=2 t=347545 word=51545122000522ac
+LAST_IQ id=3 ordinal=3 t=471321 word=5154512200055f1c
+LAST_IQ id=3 ordinal=4 t=595097 word=5154512200059b8c
+LAST_IQ id=3 ordinal=5 t=718873 word=515451220005d7fc
+LAST_IQ id=3 ordinal=6 t=842649 word=515451220006146c
+LAST_IQ id=3 ordinal=7 t=966425 word=51545122000650dc
+LAST_IQ id=3 ordinal=8 t=1090201 word=5154512200068d4c
+LAST_IQ id=3 ordinal=9 t=1213977 word=515451220006c9bc
+LAST_IQ id=3 ordinal=10 t=1337753 word=515451220007062c
+LAST_IQ id=3 ordinal=11 t=1461529 word=515451220007429c
+LAST_IQ id=3 ordinal=12 t=1585305 word=5154512200077f0c
+LAST_IQ id=3 ordinal=13 t=1709081 word=515451220007bb7c
+LAST_IQ id=3 ordinal=14 t=1832857 word=515451220007f7ec
+LAST_IQ id=3 ordinal=15 t=1956633 word=515451220008345c
+LAST_IQ id=3 ordinal=16 t=2080409 word=51545122000870cc
+LIFECYCLE id=3 opens=16 full=16 aborted=0 after_fall=12500 last_seq=34 lost=0
+PACKET_CASE id=4 copies=2 tag=c2
+LAST_IQ id=4 ordinal=1 t=347545 word=c254c22200091a84
+LIFECYCLE id=4 opens=1 full=1 aborted=0 after_fall=12500 last_seq=35 lost=0
+PACKET_CASE id=5 copies=2 tag=51
+ABORTED id=5 words=8 t=100064
+blk_mem_gen_v8_4_5 collision detected at time: 20168415572, Instance: packet_lifecycle_tb.packet.b0.inst.\native_mem_module.blk_mem_gen_v8_4_5_inst , A write address: 0, B  read address: 0
+LAST_IQ id=5 ordinal=1 t=347545 word=515451220009c43c
+LIFECYCLE id=5 opens=2 full=1 aborted=1 after_fall=12500 last_seq=37 lost=0
+PACKET_CASE id=6 copies=2 tag=c2
+LAST_IQ id=6 ordinal=1 t=223769 word=c254c222000a3184
+LAST_IQ id=6 ordinal=2 t=347545 word=c254c222000a6df4
+LIFECYCLE id=6 opens=2 full=2 aborted=0 after_fall=12500 last_seq=39 lost=0
+PACKET_LIFECYCLE_END
+$finish called at time : 22590054 ns : File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/rtl/rx_tracking/packet_lifecycle_tb.sv" Line 94
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:13 . Memory (MB): peak = 1247.168 ; gain = 0.000 ; free physical = 4275 ; free virtual = 32598
+## quit
+INFO: xsimkernel Simulation Memory Usage: 105116 KB (Peak: 162192 KB), Simulation CPU Usage: 12800 ms
+INFO: [Common 17-206] Exiting xsim at Wed Dec  9 12:40:54 2026...

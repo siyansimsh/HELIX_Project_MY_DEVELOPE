@@ -125,3 +125,7 @@
 **ILA 工具首次上板前必須在真實 Vivado 環境乾跑。** 先以實際版本、啟動包裝與子程序入口，在無板 batch 確認 Host Python 匯入、native loader/ABI 與無參數停止。現場 discover 後以同一 interpreter 執行唯讀 `p3ila::dryrun`，核對實際核的屬性權限、現值及預定值，再進入第一次 arm。這兩道檢查分別對應今晚的環境錯誤與唯讀屬性錯誤。[真實 Vivado 離線自檢](../results/ila_host_env_001/REVIEW.json) · [現場程序](../runbooks/p3_p0/ILA_DIAGNOSTIC.md)
 
 **報告後再評估的待辦。** V3 畫質保留「一張 JPEG 拆多個 TB」的 `--jpeg-tbs` 選項提案，依既有大小上限與更新時間研究決定是否實作。感測的 matched-filter 估計列低優先，報告後再決定是否投入。[畫質研究 · 3c2fc83b6](../../results/v3_camera_quality_001/REPORT.md) · [今晚完整量測及收工 SHA](EXPERIMENT_INDEX.md#p3pdua-20261208-boot01-evening)
+
+### 2026-12-09　方案 A 第一關修訂與停損
+
+操作者核准 ACQUIRE 要求同步後 TX-valid 已連續為高至少 32 個 RX 拍，首窗仍取實際 C。施工 T0 是 12/09 02:18:43，停損維持 12/13 02:18:43（台北）。離線逐筆核對在 N=16 與 64 仍有靜默尾窗，依核准條件停在第一關。傳遞 TX 已提交的有效槽數是待決提案。[第一關複驗](../results/rx_tracking_boundary_002/REPORT.md)
