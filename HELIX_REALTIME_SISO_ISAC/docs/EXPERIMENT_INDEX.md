@@ -3756,3 +3756,7 @@ BD 重試已保存 FIFO 命名、RX 階層重複 endpoint、返回根階層及 T
 ### 2026-12-09　RX tracking A1／A2 邊界對照（P3PDUA，離線 XSim）
 
 P3PDUA BOOT `af817d3b…`。共同試驗 117 組，A1／保守 A2 在完整有限 burst 各讀 1,035／1,026 筆。A1 遇未通知的 TX 提前中止時有靜默 POP。A2 尾端細化後 130 組、1,048 筆皆對上真槽，另核對 N=64 的逐字槽身分、reset、角色切換和 PSS 確認區間右端的真正尾窗。結論為邊界測台選 A2。原 43d812709 的 FAIL 保留。[報告](../results/rx_tracking_boundary_003/REPORT.md) · [收據](../results/rx_tracking_boundary_003/REVIEW.json)
+
+### 2026-12-09　A2 保守尾界、OFF 回歸與缺窗計數（離線 XSim）
+
+P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−16／E−4 尾窗被略過。OFF 的 frame101 SENSE 及相機 COMM 各兩窗，共 389,760 bytes，與原版逐 byte 相同。另以同一份前端 IQ 分別重現未開窗及已有 stamp 而缺 IQ 的 DEGRADED。完整鏈其餘條件與候選映像另依檢查點驗收。[邊界](../results/rx_tracking_a2_impl_001/BOUNDARY.md) · [OFF](../results/rx_tracking_a2_impl_001/OFF_REGRESSION.json) · [缺窗分母](../results/rx_tracking_a2_impl_001/gaps/RECEIPT.json)

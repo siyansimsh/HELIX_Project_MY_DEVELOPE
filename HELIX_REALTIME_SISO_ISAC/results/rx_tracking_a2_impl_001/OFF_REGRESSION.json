@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "scope": "closed-loop functional XSim, packet-level OFF, N=2 per role",
+  "bytes_compared": 389760,
+  "different_bytes": 0,
+  "roles": [
+    {
+      "role": "SENSE",
+      "tx_sha256": "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2",
+      "adc_sha256": "ceadcc199f50da49906591debf9725cceb6e94fb4e27f6d2d98a470ffb2fbb5c",
+      "baseline_directory": "results/rx_tracking_boundary_002/frame101_tail",
+      "candidate_directory": "results/rx_tracking_a2_impl_001/sense_off",
+      "reference_events_sha256": "2a7fbd6a2e7ac5f744930f7bce9b77d86d9eab2354c60171e2fe5b039c586ead",
+      "candidate_events_sha256": "c7bbcbffcfc0a8f5122e6346e9ded2de2f589aa725c685013785026d51b409f1",
+      "reference_receipt_sha256": "cd7f8d8abba03345a133bf437c48419500b16ad9acab122d50372c144cfd2f2f",
+      "candidate_receipt_sha256": "bc8e5edb5b5f03a842b8a2fdaf1b4b9c701f1c087a67e0623954c1865e4c7d9c",
+      "source_receipt_sha256": "bd44c5dde42dbaec5a3d7bc03505a210b2a491d850d9a1753a8981bc9ce58442",
+      "common_edges": {
+        "PSS": [
+          104929,
+          228705
+        ],
+        "MARKER": [
+          104933,
+          228709
+        ],
+        "PACKET_LAST": [
+          228701,
+          352477
+        ],
+        "GRID_LAST": [
+          231296,
+          355072
+        ]
+      },
+      "fifo_physical_ticks": [
+        104932,
+        228708
+      ],
+      "grids": [
+        {
+          "ordinal": 0,
+          "bytes_compared": 97440,
+          "different_bytes": 0,
+          "common_sha256": "d7e8364f5a1a0847292709cfb2dcd88742e89724d23d482aa5f45955fb7d2ff1"
+        },
+        {
+          "ordinal": 1,
+          "bytes_compared": 97440,
+          "different_bytes": 0,
+          "common_sha256": "decb1c6d1b9d7075f50abff8a337f7e7097d355d098b0d5a16017aa6eabc57ee"
+        }
+      ]
+    },
+    {
+      "role": "COMM",
+      "tx_sha256": "e92ba82875a6dcfd18a4e011505a4f2dc1046e794c8412781fe853f585536ac3",
+      "adc_sha256": "b5c9d212b52f954adbae235b058aced839bea4a93599b255713c28220236a080",
+      "baseline_directory": "results/rx_tracking_boundary_003/comm_front",
+      "candidate_directory": "results/rx_tracking_a2_impl_001/comm_off",
+      "reference_events_sha256": "2a7fbd6a2e7ac5f744930f7bce9b77d86d9eab2354c60171e2fe5b039c586ead",
+      "candidate_events_sha256": "c7bbcbffcfc0a8f5122e6346e9ded2de2f589aa725c685013785026d51b409f1",
+      "reference_receipt_sha256": "9f36f16f3768733c3f640ca8129604fcbcb52f546a0733660a94aae682229380",
+      "candidate_receipt_sha256": "b725bccc2ee1c63dfecd0afe1ed131fbd01c5c401123e59d590a70d868aefe07",
+      "source_receipt_sha256": "9f36f16f3768733c3f640ca8129604fcbcb52f546a0733660a94aae682229380",
+      "common_edges": {
+        "PSS": [
+          104929,
+          228705
+        ],
+        "MARKER": [
+          104933,
+          228709
+        ],
+        "PACKET_LAST": [
+          228701,
+          352477
+        ],
+        "GRID_LAST": [
+          231296,
+          355072
+        ]
+      },
+      "fifo_physical_ticks": [
+        104932,
+        228708
+      ],
+      "grids": [
+        {
+          "ordinal": 0,
+          "bytes_compared": 97440,
+          "different_bytes": 0,
+          "common_sha256": "1a6ec9181807f0ad62ae1f02ee450d6dfd441b6930cf8960cc557fa5820c7a27"
+        },
+        {
+          "ordinal": 1,
+          "bytes_compared": 97440,
+          "different_bytes": 0,
+          "common_sha256": "34b8b0166a364d13899b07020678f645bd31c745a7222426efe3d254e29558a0"
+        }
+      ]
+    }
+  ]
+}

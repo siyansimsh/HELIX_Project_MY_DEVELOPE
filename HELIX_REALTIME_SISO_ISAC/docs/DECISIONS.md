@@ -133,3 +133,7 @@
 ### 2026-12-09　RX tracking 兩案的邊界設計評估
 
 離線測台推薦逐窗確認的 A2。每筆 timestamp 都須能對上真 TX 槽。RX 在 M+5 取樣同一段 TX-valid，在 M+32 收齊 PSS 確認與當期 RAM 的 IQ 才發布。K=2，漏確認就跳過該槽。此規格依賴可分辨的 burst 邊界與 CDC 下緣最多晚 5 拍。A1 在宣告 4 槽、實播 2 槽後獨立中止的反例多出一筆。此為設計建議，正式 RTL 施工待決，原 96 小時停損照舊。[設計與反例](../results/rx_tracking_boundary_003/REPORT.md)
+
+### 2026-12-09　A2 正式 RTL 採保守尾界
+
+操作者核准同一段同步 TX-valid 連續保持至 M+32 才發布，timestamp 保留物理 tick。130 例以 1,039 筆驗收，121 例全同、9 例各限略去指定真尾窗。M+5 的 1,048 筆保留為備案。OFF 繼續用 10,392 字 RAM 延遲。原定檢查點與停損時間沿用。[逐例口徑與下降沿上界](../results/rx_tracking_a2_impl_001/CHECKPOINT1_DECISION.md)
