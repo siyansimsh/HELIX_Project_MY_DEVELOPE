@@ -1,0 +1,26 @@
+{
+ "schema": "C6_OTA_GEOMETRY_REGRESSION_V1",
+ "method": "scripts/p3-session authorize() called in memory before and after the change (atomic_json and input patched, no file written, no RF); inputs: results/p3_lab_20261209_P3PDUA_boot1 K1 and gate, run id TEST_MEM, operator offline; deadline_ns dropped",
+ "p3_session_sha256": "2edde8c190cfcc2d5885537dab6ebfb56ad11cf538949bcdd409a25a6a867188",
+ "conducted_questions_identical": true,
+ "conducted_auth_identical": true,
+ "ota_questions_identical": true,
+ "ota_auth_identical": true,
+ "with_geometry": {
+  "argument": "雙 VERT2450 相距 0.5 m、RX 經 2 m SMA 延長線",
+  "auth_keys_differing_from_default_ota": [
+   "ota_geometry"
+  ],
+  "questions_differing": [
+   {
+    "index": 6,
+    "default": "P3PDUA_20261209_BOOT01 通過 conducted gate 後持續供電，換線前 RF 已停；目前雙 VERT2450 約 13 cm、外接衰減 0 dB、無放大器？ (yes/no) ",
+    "with_geometry": "P3PDUA_20261209_BOOT01 通過 conducted gate 後持續供電，換線前 RF 已停；目前雙 VERT2450 相距 0.5 m、RX 經 2 m SMA 延長線、外接衰減 0 dB、無放大器？ (yes/no) "
+   }
+  ],
+  "auth_ota_geometry_value": "雙 VERT2450 相距 0.5 m、RX 經 2 m SMA 延長線"
+ },
+ "test_policy_output_identical": true,
+ "unit_tests": "results/demo_prep_003/test_ota_auth.py: 6 tests OK (test_geometry, test_default_geometry_not_recorded, test_geometry_needs_ota added)",
+ "status": "PASS"
+}

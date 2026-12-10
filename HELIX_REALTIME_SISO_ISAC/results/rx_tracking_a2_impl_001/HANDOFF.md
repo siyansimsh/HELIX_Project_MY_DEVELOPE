@@ -191,9 +191,29 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 - **系統改進項（未實作）：**
   - 同步依賴直達路徑；
   - 一個空 burst 即整場 FAULT（`demo_prep_003/native_ota/window_census.inc:24`）在 OTA 下過嚴；
-  - SMA 延長線疑似不導通，天線端是否 RP-SMA 待確認，下次先量導通；
+  - ~~SMA 延長線疑似不導通，天線端是否 RP-SMA 待確認，下次先量導通~~（已更正：延長線是標準 SMA、可導通；遠距失敗歸因直達路徑減弱、PSS 同步失敗）；
   - `scripts/p3-session:80` 授權題寫死「約 13 cm」，應改為參數。
 - **ota-fan-rd2 升到 V2：**
   - FAULT 場次預設拒收，加 `--allow-fault` 才讀；
   - 新增 `--burst-range`（必須附理由）、`--cells`／`--pairs` 逐格 bootstrap、單步拆解方法、逐 burst 記錄與 S_b 變點檢定。
 - **卡片：** 仍是 P3PDUA（af817d3b）。
+
+## 12/10 深夜：OTA 下一步（離線）與 A2 OTA 準備
+
+全程沒有連板、沒有寫 SD、沒有發射 RF。總報告：[ota_next_20261210_001/REPORT.md](../ota_next_20261210_001/REPORT.md)。
+
+- **A2 OTA native**：`results/a2_host_001/ota/p3_continuous_session`，`decdd573…`，由 `a2_native.py tdm --ota` 建置。
+  - `demo.py --ota --image P3PDUA_A2` 會選用它；
+  - P3PDUA 的 OTA 路徑重建後逐 byte 相同（`0cc781f7…`）。
+- **Runbook**：[A2_ONBOARD.md](../../runbooks/p3_p0/A2_ONBOARD.md) 第 2B 節，順序是：寫卡 → conducted 開機關卡 → a2_track ON → 換天線（13 cm 直接接板）→ OFF／WALK／OFF 三場 64 窗 → 讀回 → 斷電並還原卡。
+  - 卡片起點是 `p3_card_p3pdua_20261210_001`；
+  - 新目錄 `C=p3_card_a2_ota_<日期>_001`、`CR=p3_card_p3pdua_<日期>_002`。
+- **乾跑**：[A2_OTA_SHIM_DRYRUN.json](../a2_host_001/ota_dryrun_002/A2_OTA_SHIM_DRYRUN.json) PASS。
+- **對 A2 OTA 的預期**：
+  - A2 不會補回 PSS 漏檢的窗；
+  - 預期消除 ±32 tick 與缺 IQ 這類 burst；
+  - OTA 缺窗主因是外部窄頻干擾，同步餘裕約 3–4 dB；
+  - K=2 時，連續缺 3 窗會觸發 loss。報告列了 K=4 選項，runbook 仍用 K=2。
+- **AGC**：沒有凍結或固定增益模式，增益不可讀。推論 OTA 下增益頂在 ×8 上限，最有效的 PL 改動是放寬上限（REPORT §5 P-1，未授權）。
+- **ota-fan-rd2 升到 V3**：amp_mean 列為正式方法，BOOT02 數值不變。
+- **風扇錄音**：167.72 Hz，與雷達 ±155–186 Hz 相符。

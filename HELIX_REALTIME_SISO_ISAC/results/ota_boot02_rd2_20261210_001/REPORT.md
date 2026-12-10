@@ -1,5 +1,7 @@
 # 12/10 第二輪 OTA（P3PDUA_20261210_BOOT02）離線分析
 
+> **更正（12/10 晚，使用者確認）**：BOOT02 用的 SMA 延長線是標準 SMA（不是 RP-SMA），其他人用它做實驗可以正常導通。off_w64（1.56 m）與 off_w64_r2（0.5 m）的 NO_IQ_OR_WINDOWS 因此歸因於直達路徑減弱、PSS 同步失敗；0.5 m 就失敗，表示 OTA 下同步餘裕很小。原先「延長線疑似不導通」的推論與「量導通／確認 RP-SMA」待辦已刪除，見第 1、4 節。
+
 - **範圍：** 只讀 results/ 內 13 場 V3 收據與 raw IQ，沒有連板、寫 SD 或發射 RF。
 - **幾何與事件：** 以 [GEOMETRY_NOTE.md](../p3_lab_P3PDUA_20261210_BOOT02/GEOMETRY_NOTE.md) 為準。走動與風扇場次都是 RX 天線直接接板，TX–RX 約 13 cm，外接衰減 0 dB，無放大器。
 - **分析工具：** `scripts/ota-fan-rd2`，本次升到 V2，原 `scripts/ota-fan-rd` 未修改。
@@ -25,7 +27,6 @@
 3. **系統面發現（列為改進項，本次不實作）：**
    - 感測同步依賴直達路徑；
    - 一個空 burst 就讓整場 FAULT 的規則在 OTA 下過嚴；
-   - SMA 延長線疑似不導通；
    - OTA 授權題寫死「約 13 cm」。
 
    見第 4 節。
@@ -36,8 +37,8 @@
 
 | 場次 | 設定 | 狀態 | 結束原因 | 時間（s） | burst（完整／已跑） | 收據時間 | 用途 |
 |---|---|---|---|---|---|---|---|
-| off_w64 | RX 經 1.56 m 延長線，TX–RX 1.56 m | FAULT | NO_IQ_OR_WINDOWS | 77.1 | 0／0（TX 1 次、收 0 窗，native 1.56 s） | 20:25 | 不可分析 |
-| off_w64_r2 | 延長線，TX–RX 0.5 m | FAULT | NO_IQ_OR_WINDOWS | 55.0 | 0／0（TX 1 次、收 0 窗，1.63 s） | 20:38 | 不可分析 |
+| off_w64 | RX 經約 2 m SMA 延長線，TX–RX 1.56 m | FAULT | NO_IQ_OR_WINDOWS | 77.1 | 0／0（TX 1 次、收 0 窗，native 1.56 s） | 20:25 | 不可分析 |
+| off_w64_r2 | 同一條延長線，TX–RX 0.5 m | FAULT | NO_IQ_OR_WINDOWS | 55.0 | 0／0（TX 1 次、收 0 窗，1.63 s） | 20:38 | 不可分析 |
 | diag_direct_w64 | 拆延長線、直接接板（13 cm）診斷 | STOPPED | DASHBOARD_STOP（native OPERATOR_STOP） | 46.7 | 8／18 | 20:42 | 只作診斷：直接接板可收到窗 |
 | off_w64_direct | 直接接板，無人、靜止 | STOPPED | SECONDS_LIMIT | 154.2 | 69／120 | 20:47 | 走動 OFF 基準 |
 | walk_w64_direct | 人走動，過度靠近天線 | FAULT | NO_IQ_OR_WINDOWS | 84.2 | 26／46（另 1 個保留未完成） | 20:50 | 補充（--allow-fault） |
@@ -190,14 +191,11 @@ amp_mean 的結果與 amp_slot 一致：ON +6.5、BOOK +7.2、METAL +0.5 dB，ON
      - 鍋子太靠近：shield_w64 立即 FAULT；
      - 鍋子被移近：shield_w64_r2 在第 90 個 burst FAULT。
    - 即使正常場次也有 36–48% 的 burst 缺 1–3 窗，conducted 則全數完整，表示 OTA 下的同步餘裕本來就偏低。
-   - 注意：兩次遠距失敗都用了延長線，「距離」與「延長線不導通」兩個因素沒有分開。直接接板後，以 13 cm 收資料正常（diag_direct_w64）。
+   - 延長線已確認是標準 SMA 且可導通（更正），所以兩次遠距失敗歸因於直達路徑減弱、PSS 同步失敗。TX–RX 從 13 cm 拉到 0.5 m，自由空間損耗約多 12 dB（20·log10(50/13) ≈ 11.7 dB），同步就失敗，表示 13 cm 配置下的同步餘裕小於約 12 dB；延長線本身的插入損耗（約 2 m，4.9 GHz）也算在這段差距內，沒有分開量測。直接接板 13 cm 收資料正常（diag_direct_w64）。
 2. **一個空 burst 即整場 FAULT，在 OTA 下過嚴。**
    - 規則位置：[window_census.inc:24](../demo_prep_003/native_ota/window_census.inc) 的 `require(!stamp_list.empty(),"NO_IQ_OR_WINDOWS")` 丟出例外，native 結束；Host 的 `demo_prep_002/demo.py` `wait_for`（第 95 行）把 native 的 `first_error` 改丟成 RuntimeError，整場判為 FAULT。
    - 改進方向（只列出）：OTA 模式下把空 burst 記為 degraded 並跳過，連續 K 個空 burst 或空 burst 比例超過上限才停止。conducted 模式保留原規則。
-3. **SMA 延長線疑似不導通。**
-   - 依據：接延長線時 0.5 m 也收 0 窗，拆掉後直接接板（13 cm）正常（20:40–20:43）。
-   - 板端是標準 SMA 公頭；天線端待確認是否為 RP-SMA，若公母或極性不合就會缺中心針。
-   - 下次上板前用三用電表量中心導體與外殼的導通，並目視接頭。
+3. ~~SMA 延長線疑似不導通~~：已更正。延長線是標準 SMA，可正常導通；遠距失敗屬第 1 項（同步依賴直達路徑）。量導通／確認 RP-SMA 的待辦已刪除。
 4. **OTA 授權題的「約 13 cm」寫死在程式裡。**
    - 位置：`scripts/p3-session:80` 的 `ota_wiring_same_boot` 提示固定是「目前雙 VERT2450 約 13 cm、外接衰減 0 dB、無放大器」。這次前兩場實際是 1.56 m 與 0.5 m，與作答內容不符；實際幾何以 GEOMETRY_NOTE 為準。
    - 改進方向（只列出）：距離、衰減、放大器改成參數，並寫入授權收據。

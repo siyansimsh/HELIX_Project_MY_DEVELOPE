@@ -1,0 +1,209 @@
+{
+  "schema": "A2_OTA_SHIM_DRYRUN_V1",
+  "status": "PASS",
+  "checks": {
+    "card_chain": true,
+    "gate_score_pass": true,
+    "gate_identity_a2": true,
+    "no_udp_1000x_before_track": true,
+    "no_native_before_track": true,
+    "track_pre_off": true,
+    "track_set_on": true,
+    "physical_gate_accepted_for_a2": true,
+    "physical_gate_p3pdua_refused": true,
+    "a2_off_w64_exit_0": true,
+    "a2_off_w64_shim": true,
+    "a2_off_w64_a2_ota_native": true,
+    "a2_off_w64_ota_setup": true,
+    "a2_off_w64_stopped": true,
+    "a2_off_w64_sense": true,
+    "a2_walk_w64_exit_0": true,
+    "a2_walk_w64_shim": true,
+    "a2_walk_w64_a2_ota_native": true,
+    "a2_walk_w64_ota_setup": true,
+    "a2_walk_w64_stopped": true,
+    "a2_walk_w64_sense": true,
+    "a2_off_w64_r2_exit_0": true,
+    "a2_off_w64_r2_shim": true,
+    "a2_off_w64_r2_a2_ota_native": true,
+    "a2_off_w64_r2_ota_setup": true,
+    "a2_off_w64_r2_stopped": true,
+    "a2_off_w64_r2_sense": true,
+    "track_post_on": true,
+    "no_udp_1000x_after": true,
+    "a2_ota_build_physical_ota": true
+  },
+  "scope": "OFFLINE_SHIM demo.py, archived A2 S4 offline score, loopback TRACK_CFG model and a scratch card copy; no board, no SD card, no RF, no UDP 10000-10002.",
+  "not_covered": "step 4 (antenna swap with the board powered) and real a2_track on the board",
+  "order": [
+    "card",
+    "gate",
+    "a2_track_on",
+    "gate_probe",
+    "ota_sessions",
+    "a2_track_read"
+  ],
+  "card_chain": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/CARD_CHAIN_OFFLINE.json",
+  "boot": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/boot_shim",
+  "gate": {
+    "mode": "OFFLINE_SHIM",
+    "session": "P3PDUA_A2_20261210_BOOT01",
+    "verdict": "PASS",
+    "image": "P3PDUA_A2",
+    "boot_sha256": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+    "receipt": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261210_P3PDUA_A2_boot1/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json",
+      "size_bytes": 2375,
+      "sha256": "411f57f890767c9dfa5eab9b273f5e32de0e39dd09f4ddeaa4033abfc32ebf7e"
+    },
+    "source": "archived A2 S4 offline score",
+    "rf_operations": 0
+  },
+  "gate_probes": {
+    "a2": {
+      "result": "GATE_ACCEPTED",
+      "root_created": false
+    },
+    "p3pdua_gate": {
+      "result": "REFUSED",
+      "error": "current boot gate/K1 mismatch",
+      "root_created": false
+    }
+  },
+  "a2_track": {
+    "pre": {
+      "argv": [
+        "read",
+        "--expect",
+        "off",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "stdout": "PASS {\"requested\": {\"enable\": false, \"k\": 2}, \"applied\": {\"enable\": false, \"k\": 2}, \"tracker_state\": \"DISABLED\", \"miss_streak\": 0, \"cadence_fault\": false, \"misses\": 0, \"losses\": 0, \"early\": 0, \"late\": 0, \"profile_nominal\": true}",
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/boot_shim/A2_TRACK_OFF_pre.json",
+      "verdict": "PASS"
+    },
+    "set": {
+      "argv": [
+        "set",
+        "--mode",
+        "on",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "stdout": "PASS {\"requested\": {\"enable\": true, \"k\": 2}, \"applied\": {\"enable\": true, \"k\": 2}, \"tracker_state\": \"SEARCH\", \"miss_streak\": 0, \"cadence_fault\": false, \"misses\": 0, \"losses\": 0, \"early\": 0, \"late\": 0, \"profile_nominal\": true}",
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/boot_shim/A2_TRACK_ON_set.json",
+      "verdict": "PASS"
+    },
+    "post": {
+      "argv": [
+        "read",
+        "--expect",
+        "on",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "stdout": "PASS {\"requested\": {\"enable\": true, \"k\": 2}, \"applied\": {\"enable\": true, \"k\": 2}, \"tracker_state\": \"SEARCH\", \"miss_streak\": 0, \"cadence_fault\": false, \"misses\": 0, \"losses\": 0, \"early\": 0, \"late\": 0, \"profile_nominal\": true}",
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/boot_shim/A2_TRACK_ON_post.json",
+      "verdict": "PASS"
+    }
+  },
+  "sessions": [
+    {
+      "label": "a2_off_w64",
+      "returncode": 0,
+      "root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/a2_off_w64",
+      "mode": "OFFLINE_SHIM",
+      "image": "P3PDUA_A2",
+      "rf_setup": "VERT2450_OTA",
+      "ota_geometry": "雙 VERT2450 直接接板約 13 cm（乾跑）",
+      "build": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota/BUILD_RECEIPT.json",
+        "size_bytes": 7297,
+        "sha256": "1efadebd50894a2af05f79f645891e64b2d2da1fcc610f4b4e6cf1898cff0952"
+      },
+      "windows": {
+        "sensing_bursts": 15,
+        "communication_tbs": 15,
+        "sensing_copies": 64,
+        "communication_copies": 2,
+        "total_grids": 990,
+        "seconds": 15
+      },
+      "end_reason": "SECONDS_LIMIT",
+      "rx_enabled_after": "false",
+      "sense": 15
+    },
+    {
+      "label": "a2_walk_w64",
+      "returncode": 0,
+      "root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/a2_walk_w64",
+      "mode": "OFFLINE_SHIM",
+      "image": "P3PDUA_A2",
+      "rf_setup": "VERT2450_OTA",
+      "ota_geometry": "雙 VERT2450 直接接板約 13 cm（乾跑）",
+      "build": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota/BUILD_RECEIPT.json",
+        "size_bytes": 7297,
+        "sha256": "1efadebd50894a2af05f79f645891e64b2d2da1fcc610f4b4e6cf1898cff0952"
+      },
+      "windows": {
+        "sensing_bursts": 15,
+        "communication_tbs": 15,
+        "sensing_copies": 64,
+        "communication_copies": 2,
+        "total_grids": 990,
+        "seconds": 15
+      },
+      "end_reason": "SECONDS_LIMIT",
+      "rx_enabled_after": "false",
+      "sense": 15
+    },
+    {
+      "label": "a2_off_w64_r2",
+      "returncode": 0,
+      "root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota_dryrun_002/a2_off_w64_r2",
+      "mode": "OFFLINE_SHIM",
+      "image": "P3PDUA_A2",
+      "rf_setup": "VERT2450_OTA",
+      "ota_geometry": "雙 VERT2450 直接接板約 13 cm（乾跑）",
+      "build": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota/BUILD_RECEIPT.json",
+        "size_bytes": 7297,
+        "sha256": "1efadebd50894a2af05f79f645891e64b2d2da1fcc610f4b4e6cf1898cff0952"
+      },
+      "windows": {
+        "sensing_bursts": 15,
+        "communication_tbs": 15,
+        "sensing_copies": 64,
+        "communication_copies": 2,
+        "total_grids": 990,
+        "seconds": 15
+      },
+      "end_reason": "SECONDS_LIMIT",
+      "rx_enabled_after": "false",
+      "sense": 15
+    }
+  ],
+  "a2_ota_build": {
+    "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota/BUILD_RECEIPT.json",
+    "sha256": "1efadebd50894a2af05f79f645891e64b2d2da1fcc610f4b4e6cf1898cff0952",
+    "binary": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/ota/p3_continuous_session",
+      "size_bytes": 1327800,
+      "sha256": "decdd573d98c4e7c92e438899d930148e934c526fd3fcf1115c46abee24adb17"
+    },
+    "physical_mode": "PHYSICAL_OTA"
+  },
+  "udp_before": {
+    "udp": [],
+    "natives": []
+  },
+  "udp_after": {
+    "udp": [],
+    "natives": []
+  }
+}

@@ -3842,11 +3842,32 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 
 | 項目 | 結果 | 收據 |
 |---|---|---|
-| 場次 | 13 場，其中：<br>• 正常 7 場：SECONDS_LIMIT 6 場、diag OPERATOR_STOP 1 場；<br>• FAULT NO_IQ_OR_WINDOWS 5 場：延長線 1.56 m／0.5 m、鍋子太近各 0 burst，walk 第一次 26／46 完整，shield_r2 48／89 完整；<br>• fan_off_w64 在授權階段 Ctrl-C，未發射 RF。<br>正常場次有 36–48% 的 burst 為 PARTIAL | [REPORT §1](../results/ota_boot02_rd2_20261210_001/REPORT.md) |
+| 場次 | 13 場，其中：<br>• 正常 7 場：SECONDS_LIMIT 6 場、diag OPERATOR_STOP 1 場；<br>• FAULT NO_IQ_OR_WINDOWS 5 場：延長線 1.56 m／0.5 m（直達路徑減弱、PSS 同步失敗，見更正）、鍋子太近各 0 burst，walk 第一次 26／46 完整，shield_r2 48／89 完整；<br>• fan_off_w64 在授權階段 Ctrl-C，未發射 RF。<br>正常場次有 36–48% 的 burst 為 PARTIAL | [REPORT §1](../results/ota_boot02_rd2_20261210_001/REPORT.md) |
 | 人走動（OFF／WALK／OFF_b） | **偵測成立**。原方法下：<br>• 直達 tap ±31 Hz：+10.7 (+4.6, +13.6)／+10.5 (+4.8, +13.5) dB；<br>• 全 range：+2.9 (+1.0, +4.6)／+2.8 (+0.9, +4.5) dB；<br>• 對照 OFF→OFF_b：+1.1／+0.4 dB；OFF_b→WALK 與 FAULT 場次 WALK_r1 重現；<br>• 徑向速度在 1 bin 內（≤約 1.4 m/s，bin 中心 0.95 m/s）；<br>• new 方法 −1.4／−0.9 dB，被消去：中位數、同 tap 相位扣除、Hann 三者疊加 | [walk/ANALYSIS.json](../results/ota_boot02_rd2_20261210_001/walk/ANALYSIS.json) |
 | 風扇遮擋（FAN_OFF／ON／BOOK／METAL） | **初步證據**。amp_slot ±155～186 Hz 四格合計：<br>• ON +8.6 (+7.3, +10.3)、BOOK +9.4 (+8.1, +11.0)、METAL +1.5 (−0.7, +3.1) dB；<br>• ON→METAL −7.2 dB；對照 −0.6～+0.9 dB；<br>• 全 range 不變，屬乘性調變；<br>• 原方法下 BOOK 比 ON 低 2.2 dB；<br>• 待驗證：轉速與 BPF = 5×RPM/60、換檔位 | [fan_block/ANALYSIS.json](../results/ota_boot02_rd2_20261210_001/fan_block/ANALYSIS.json)、[未截取版](../results/ota_boot02_rd2_20261210_001/fan_block_uncut/ANALYSIS.json) |
 | shield_r2 截取 | 只用 burst 1–71（35 個）。依據：<br>• S_b 單一變點在 burst 72，+1.46 dB，p = 0.002，其他 9 場 p ≥ 0.08；<br>• burst 72 的全 range 非零能量為全場最高；<br>• 與紀錄「>60 s」相符 | REPORT §3 |
 | ota-fan-rd2 V2 | 新增：<br>• `--allow-fault`（FAULT 預設拒收）；<br>• `--burst-range` 與理由；<br>• `--cells`／`--pairs` 逐格 bootstrap；<br>• 五種單步拆解方法；<br>• `per_burst` 與 `static_tap_changepoint`。<br>BOOT01 w64 與 lab V1 三份分析在共同場次逐值相同 | [scripts/ota-fan-rd2](../scripts/ota-fan-rd2) |
-| 系統發現（改進項，未實作） | • 同步依賴直達路徑；<br>• 一個空 burst 即整場 FAULT（`window_census.inc:24`）在 OTA 下過嚴；<br>• SMA 延長線疑似不導通（天線端是否 RP-SMA 待確認）；<br>• 授權題「約 13 cm」寫死（`scripts/p3-session:80`），應改為參數 | REPORT §4 |
+| 系統發現（改進項，未實作） | • 同步依賴直達路徑；<br>• 一個空 burst 即整場 FAULT（`window_census.inc:24`）在 OTA 下過嚴；<br>• ~~SMA 延長線疑似不導通（天線端是否 RP-SMA 待確認）~~（已被下方「12/10 更正」取代：延長線為標準 SMA、可導通）；<br>• 授權題「約 13 cm」寫死（`scripts/p3-session:80`），應改為參數 | REPORT §4 |
 
 lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_rd2,fan_block_rd2}` 原樣保留。其中 walk_rd 與 walk_drift_rd 是固定 bin 9 的舊方法。[交接](../results/rx_tracking_a2_impl_001/HANDOFF.md)
+
+**12/10 更正（BOOT02 延長線）**：使用者確認 BOOT02 的 SMA 延長線是標準 SMA（非 RP-SMA），其他人用它實驗可正常導通。off_w64（1.56 m）與 off_w64_r2（0.5 m）的 NO_IQ_OR_WINDOWS 改歸因於直達路徑減弱、PSS 同步失敗；0.5 m 就失敗表示 OTA 同步餘裕很小。「量導通／確認 RP-SMA」待辦刪除。REPORT.md 與 GEOMETRY_NOTE.md 已就地加註更正。
+
+### 2026-12-10 晚　OTA 感測下一步：唯讀調查、小改動、A2 OTA Host build（全離線）
+
+- **範圍：** 沒有連板、沒有寫 SD、沒有發射 RF，也沒有碰 UDP 10000–10002。只讀 BOOT01／BOOT02 收據與 raw IQ。
+- **總報告：** [ota_next_20261210_001/REPORT.md](../results/ota_next_20261210_001/REPORT.md)
+
+| 項目 | 結果 | 收據 |
+|---|---|---|
+| AGC 模式 | 沒有 Host 可設的固定增益或凍結模式。`0xB0016000`：bit31 使能（0＝直通 ×1）、bit[14:0] Vref；slv_reg1–3 未使用；套用的增益不可讀，收據也沒有記錄。以資料域逐 slot 振幅去除（amp_mean）替代，OFF 底降 6.7–8.2 dB，降到白雜訊底。逐 slot 振幅變動是緩慢的（相鄰 slot 相關 0.65–0.79），不像 AGC 每次重新鎖存造成的 | REPORT §2、[LEVELS_AND_GAPS.json](../results/ota_next_20261210_001/LEVELS_AND_GAPS.json) |
+| OTA 缺窗 | 未開窗＝PSS 漏檢，占 1.3–2.8%（BOOK 5.2%）；92% 在 burst 內部，位置均勻；場內與 burst 位準無關。缺口兩側的窗只有靠近缺口的 symbol 被汙染（+8～+19 dB，約 330 個子載波、子載波 index 約 627），判斷是 0.7–2 ms 的外部窄頻干擾，來源未知。缺 IQ 的 burst（11–20%）全部同時有 ±32 tick 抖動 | [WINDOW_CENSUS.json](../results/ota_next_20261210_001/WINDOW_CENSUS.json)、REPORT §3 |
+| A2 能否補窗 | 不能：candidate 就是原 PSS 偵測，沒有 candidate 就不發布窗。預期能消除 ±32／缺 IQ 這一類（OTA 未驗證）。OTA 預期缺窗率 1.3–2.8%（P3PDUA 現況 2.5–6.8%）。連續缺 3 窗在 K=2 會觸發 loss，可改用 K=4 | REPORT §3.4 |
+| 同步餘裕 | OTA grid 位準比 conducted 低 13.9–14.1 dB。12/03 的 Vref A/B 顯示 conducted 下 AGC 有作用，推論 OTA 下增益頂在上限。PSS 入口約 141 codes，RTL 模型的低側失效在 90–100 codes，所以餘裕約 3–4 dB。BOOK −2.1 dB 時漏檢約 2.5 倍；0.5 m（−11.7 dB）全失敗。三者一致 | REPORT §4 |
+| 改進分類 | 需改 PL 4 項（AGC 上限放寬最關鍵）、只需改 Host 4 項（另列 3 項無效）、只需離線分析 4 項，各附工作量估計，都沒有實作 | REPORT §5 |
+| `--ota-geometry` | 新增於 p3-session 與 demo.py，寫進 RF_AUTH.json。不帶參數時題目與授權逐項不變 | [C6_AUTH_REGRESSION.json](../results/ota_next_20261210_001/C6_AUTH_REGRESSION.json) |
+| ota-fan-rd2 V3 | amp_mean 列為正式方法（圖第三列、SUMMARY.tsv），適用於與直達路徑同 bin 的目標。BOOT02 三份分析重跑，ANALYSIS.json 數值 0 差異 | [REGRESSION.json](../results/ota_rd2_v3_regression_20261210_001/REGRESSION.json) |
+| A2 OTA native | `results/a2_host_001/ota`，`decdd573…`。`--control` 與 `build.py --ota` 照原設定重建都等於 `native_ota`（`0cc781f7…`）。`demo.py --ota --image P3PDUA_A2` 選用這份 native。OTA shim 乾跑 PASS（001 因乾跑腳本缺欄位 FAIL，收據保留）。A2_ONBOARD.md 新增第 2B 節 | [A2_OTA_SHIM_DRYRUN.json](../results/a2_host_001/ota_dryrun_002/A2_OTA_SHIM_DRYRUN.json) |
+| 風扇錄音 | 48 kHz、2 聲道，ON 31.47 s、OFF 30.53 s。只在 ON 出現的穩定峰值在 167.72 Hz（突出 24.7 dB、ON−OFF 33.0 dB），落在雷達 ±155–186 Hz 範圍內。若為 5 片葉的 BPF，約 2,013 RPM。結論：**相符** | [AUDIO_WELCH.json](../results/fan_audio_welch_20261210_001/AUDIO_WELCH.json) |
+
+上一節「系統發現」裡的「授權題寫死約 13 cm」已由 `--ota-geometry` 處理。「一個空 burst 即整場 FAULT」仍未改，列在 REPORT §5 的 H-2。

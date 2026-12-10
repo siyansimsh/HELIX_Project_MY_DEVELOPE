@@ -1,0 +1,126 @@
+{
+  "schema": "FAN_AUDIO_WELCH_V1",
+  "script": {
+    "path": "scripts/fan-audio-welch",
+    "sha256": "5304e205d22cf84f36405f69eac94a615553d36e10d59a9a4ca10aafa6526b03"
+  },
+  "recordings": {
+    "fan_on": {
+      "file": "results/fan_audio_20261210/fan_on.m4a",
+      "sha256": "2e5cc8fe6aaf5dc550892133374cf31ca5dc3cd1edacf13aa4449de0c6734f2f",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "frames": 1510400,
+      "duration_s": 31.466666666666665,
+      "decoder_caps": [
+        "audio/mpeg, mpegversion=(int)4, framed=(boolean)true, stream-format=(string)raw, level=(string)2, base-profile=(string)lc, profile=(string)lc, codec_data=(buffer)1190, rate=(int)48000, channels=(int)2",
+        "audio/x-raw, format=(string)F32LE, layout=(string)non-interleaved, rate=(int)48000, channels=(int)2, channel-mask=(bitmask)0x0000000000000003"
+      ]
+    },
+    "fan_off": {
+      "file": "results/fan_audio_20261210/fan_off.m4a",
+      "sha256": "5ba66db37d1a28434169ab66568331b6722b74663a00b8735df7b3e36e92ac26",
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "frames": 1465344,
+      "duration_s": 30.528,
+      "decoder_caps": [
+        "audio/mpeg, mpegversion=(int)4, framed=(boolean)true, stream-format=(string)raw, level=(string)2, base-profile=(string)lc, profile=(string)lc, codec_data=(buffer)1190, rate=(int)48000, channels=(int)2",
+        "audio/x-raw, format=(string)F32LE, layout=(string)non-interleaved, rate=(int)48000, channels=(int)2, channel-mask=(bitmask)0x0000000000000003"
+      ]
+    }
+  },
+  "welch": {
+    "nfft": 65536,
+    "overlap": 0.5,
+    "window": "periodic Hann",
+    "resolution_hz": 0.732421875,
+    "segments_on": 45,
+    "segments_off": 43,
+    "channels": "mean of L and R"
+  },
+  "peak_rule": {
+    "band_hz": [
+      20.0,
+      1000.0
+    ],
+    "prominence_db": 8.0,
+    "excess_db": 8.0,
+    "neighbourhood_hz": [
+      2,
+      20
+    ],
+    "stability": "4 pieces, within one Welch bin"
+  },
+  "on_only_peaks": [
+    {
+      "frequency_hz": 167.724609375,
+      "prominence_db": 24.744673606504158,
+      "on_minus_off_db": 33.02895456540505,
+      "on_level_db": -45.09708489209047,
+      "piece_peak_hz": [
+        167.724609375,
+        166.9921875,
+        167.724609375,
+        167.724609375
+      ],
+      "stable": true
+    },
+    {
+      "frequency_hz": 268.798828125,
+      "prominence_db": 13.09437446545077,
+      "on_minus_off_db": 19.81116318423308,
+      "on_level_db": -58.3142004618352,
+      "piece_peak_hz": [
+        268.798828125,
+        267.333984375,
+        268.798828125,
+        268.798828125
+      ],
+      "stable": false
+    },
+    {
+      "frequency_hz": 67.3828125,
+      "prominence_db": 10.460687142971942,
+      "on_minus_off_db": 10.290897599862747,
+      "on_level_db": -58.2739548862472,
+      "piece_peak_hz": [
+        67.3828125,
+        66.650390625,
+        67.3828125,
+        67.3828125
+      ],
+      "stable": true
+    }
+  ],
+  "comparison": {
+    "radar_analysis": "results/ota_boot02_rd2_20261210_001/fan_block/ANALYSIS.json",
+    "radar_sha256": "8c64feeb43fd39cac7923102dbb6dfc9bab7abc4a556ec92d6a68e99573c801b",
+    "method": "amp_slot",
+    "windows": 64,
+    "radar_bin_hz": 31.023784901758013,
+    "radar_cells_hz": [
+      155.11892450879006,
+      186.1427094105481
+    ],
+    "radar_band_hz": [
+      139.588107549121,
+      201.611892450879
+    ],
+    "radar_on_minus_off_db": {
+      "155.1": 8.165370516357854,
+      "186.1": 8.48505033882168
+    },
+    "audio_peak_hz": 167.724609375,
+    "audio_peak_in_radar_bins": 5.4063232421875,
+    "nearest_radar_bin_hz": 155.11892450879006,
+    "predicted_hann_response_db": {
+      "155.1": -0.9348310852941208,
+      "186.1": -2.021132472391968
+    },
+    "predicted_cell_difference_db": 1.086301387097847,
+    "measured_cell_difference_on_db": 2.21114786675588,
+    "rpm_if_bpf_5_blades": 2012.6953125
+  },
+  "verdict": "相符"
+}

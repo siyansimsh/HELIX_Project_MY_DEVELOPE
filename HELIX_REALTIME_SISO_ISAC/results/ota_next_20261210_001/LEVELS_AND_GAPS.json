@@ -1,0 +1,787 @@
+{
+ "schema": "OTA_LEVEL_AND_GAPS_V1",
+ "script": {
+  "path": "results/ota_next_20261210_001/scripts/level_and_gaps.py",
+  "sha256": "9824735f822c2e2712d1f78168d1dfd95e1ca5ab2b219628491aa7286eb93664"
+ },
+ "conducted": {
+  "S4_BOOT01": {
+   "windows": 16,
+   "signal_db": 58.42520629278707,
+   "noise_db": 33.76812838493264,
+   "snr_re_db": 24.657077907854436,
+   "amplitude": {
+    "slot_std_db": 0.25662070161574274,
+    "within_slot_std_db": 0.15416212951697722,
+    "lag1_corr": 0.4639548395978753
+   },
+   "source": "results/p3_lab_P3PDUA_20261210_BOOT01/BOOT_GATE/S4/p3_run/engine/raw/Packet_*.bin"
+  },
+  "S4_BOOT02": {
+   "windows": 16,
+   "signal_db": 58.29510865730743,
+   "noise_db": 31.619988928875582,
+   "snr_re_db": 26.675119728431845,
+   "amplitude": {
+    "slot_std_db": 0.10545248294222877,
+    "within_slot_std_db": 0.07304384160592307,
+    "lag1_corr": 0.29794072175222097
+   },
+   "source": "results/p3_lab_P3PDUA_20261210_BOOT02/BOOT_GATE/S4/p3_run/engine/raw/Packet_*.bin"
+  }
+ },
+ "agc_ab_20261203": {
+  "A1": {
+   "windows": 16,
+   "signal_db": 46.51407511853397,
+   "noise_db": 58.63645624819811,
+   "snr_re_db": -12.122381129664143,
+   "amplitude": {
+    "slot_std_db": 0.4438907484945913,
+    "within_slot_std_db": 1.8520220223381347,
+    "lag1_corr": -0.16891693365545485
+   },
+   "source": "results/p3pd_agc_ab_tM7BP9k0/A1/p3_run/engine/raw/Packet_*.bin",
+   "vref": 800
+  },
+  "A2": {
+   "windows": 16,
+   "signal_db": 57.91537963011837,
+   "noise_db": 37.762413599023354,
+   "snr_re_db": 20.152966031095016,
+   "amplitude": {
+    "slot_std_db": 0.10809881359412038,
+    "within_slot_std_db": 0.1137804878604291,
+    "lag1_corr": -0.056797873899606
+   },
+   "source": "results/p3pd_agc_ab_tM7BP9k0/A2/p3_run/engine/raw/Packet_*.bin",
+   "vref": 800
+  },
+  "A3": {
+   "windows": 16,
+   "signal_db": 57.70087088583223,
+   "noise_db": 38.70503729595698,
+   "snr_re_db": 18.995833589875247,
+   "amplitude": {
+    "slot_std_db": 0.17651482973564744,
+    "within_slot_std_db": 0.08939847184879932,
+    "lag1_corr": 0.5024151937116083
+   },
+   "source": "results/p3pd_agc_ab_tM7BP9k0/A3/p3_run/engine/raw/Packet_*.bin",
+   "vref": 800
+  },
+  "B1": {
+   "windows": 16,
+   "signal_db": 54.50712508332792,
+   "noise_db": 37.092409491854056,
+   "snr_re_db": 17.414715591473872,
+   "amplitude": {
+    "slot_std_db": 0.11988082078439209,
+    "within_slot_std_db": 0.10442938816307885,
+    "lag1_corr": 0.45776551489717116
+   },
+   "source": "results/p3pd_agc_ab_tM7BP9k0/B1/p3_run/engine/raw/Packet_*.bin",
+   "vref": 512
+  },
+  "B2": {
+   "windows": 16,
+   "signal_db": 55.36872496207472,
+   "noise_db": 35.65730468549556,
+   "snr_re_db": 19.71142027657916,
+   "amplitude": {
+    "slot_std_db": 0.11725244184621836,
+    "within_slot_std_db": 0.11543633362926321,
+    "lag1_corr": 0.30111001793186937
+   },
+   "source": "results/p3pd_agc_ab_tM7BP9k0/B2/p3_run/engine/raw/Packet_*.bin",
+   "vref": 512
+  },
+  "B3": {
+   "windows": 16,
+   "signal_db": 54.68579785086951,
+   "noise_db": 35.59404078135423,
+   "snr_re_db": 19.091757069515275,
+   "amplitude": {
+    "slot_std_db": 0.1537163347895034,
+    "within_slot_std_db": 0.1350109795299297,
+    "lag1_corr": -0.13660719311296646
+   },
+   "source": "results/p3pd_agc_ab_tM7BP9k0/B3/p3_run/engine/raw/Packet_*.bin",
+   "vref": 512
+  },
+  "S4": {
+   "windows": 16,
+   "signal_db": 57.817322396366094,
+   "noise_db": 36.705916342221634,
+   "snr_re_db": 21.111406054144464,
+   "amplitude": {
+    "slot_std_db": 0.12716228558819662,
+    "within_slot_std_db": 0.07387002526325163,
+    "lag1_corr": 0.5770765911694891
+   },
+   "source": "results/p3pd_agc_ab_tM7BP9k0/S4/p3_run/engine/raw/Packet_*.bin",
+   "vref": 800
+  }
+ },
+ "agc_ab_note": "A1 had 6 sign-inverted windows (results/p3pd_boot_variation_001), so its burst mean is not a level",
+ "ota": {
+  "P3PDUA_20261210_BOOT01_fan_off_10cm_w64": {
+   "bursts": 15,
+   "signal_db": 44.46836883377749,
+   "noise_db": 31.07826781339224,
+   "snr_re_db": 13.344616201745385,
+   "signal_db_std_across_bursts": 0.03574294170632638,
+   "amplitude": {
+    "slot_std_db": 0.07535039211622788,
+    "within_slot_std_db": 0.05024778228460001,
+    "lag1_corr": 0.7402910283965151
+   }
+  },
+  "P3PDUA_20261210_BOOT02_off_w64_direct": {
+   "bursts": 15,
+   "signal_db": 44.24639591042368,
+   "noise_db": 31.386464668394694,
+   "snr_re_db": 12.847583778111971,
+   "signal_db_std_across_bursts": 0.3856431946925071,
+   "amplitude": {
+    "slot_std_db": 0.05773614637113976,
+    "within_slot_std_db": 0.044427938800155824,
+    "lag1_corr": 0.7329824388584634
+   }
+  },
+  "P3PDUA_20261210_BOOT02_walk_w64_direct_r2": {
+   "bursts": 15,
+   "signal_db": 44.22298602004421,
+   "noise_db": 31.51121330347724,
+   "snr_re_db": 12.692448758506137,
+   "signal_db_std_across_bursts": 0.5439506521552842,
+   "amplitude": {
+    "slot_std_db": 0.049715817817742446,
+    "within_slot_std_db": 0.04335182101221354,
+    "lag1_corr": 0.6578152989852244
+   }
+  },
+  "P3PDUA_20261210_BOOT02_off_w64_direct_b": {
+   "bursts": 15,
+   "signal_db": 44.32793994148945,
+   "noise_db": 31.0396522714571,
+   "snr_re_db": 13.286698027950779,
+   "signal_db_std_across_bursts": 0.03746502313269731,
+   "amplitude": {
+    "slot_std_db": 0.053131960051843036,
+    "within_slot_std_db": 0.045694157221934976,
+    "lag1_corr": 0.7886619541019025
+   }
+  },
+  "P3PDUA_20261210_BOOT02_fan_off_w64_r2": {
+   "bursts": 15,
+   "signal_db": 44.38544127092807,
+   "noise_db": 31.3361754623881,
+   "snr_re_db": 13.088045606691756,
+   "signal_db_std_across_bursts": 0.15549607632984896,
+   "amplitude": {
+    "slot_std_db": 0.061632635932887085,
+    "within_slot_std_db": 0.03990046082510216,
+    "lag1_corr": 0.7200540288781258
+   }
+  },
+  "P3PDUA_20261210_BOOT02_fan_g4_book_w64": {
+   "bursts": 15,
+   "signal_db": 42.22641770518009,
+   "noise_db": 31.534608695118692,
+   "snr_re_db": 10.691809010061403,
+   "signal_db_std_across_bursts": 0.025685213643418636,
+   "amplitude": {
+    "slot_std_db": 0.05940148026867762,
+    "within_slot_std_db": 0.04916412868542887,
+    "lag1_corr": 0.6459298521217143
+   }
+  }
+ },
+ "gaps": {
+  "P3PDUA_20261210_BOOT01_fan_off_10cm_w64": {
+   "gap_tick_deviation": {
+    "1:+0": 7082,
+    "1:+32": 99,
+    "1:-32": 96,
+    "4:+0": 31,
+    "3:+0": 27,
+    "2:+0": 12,
+    "5:+0": 5,
+    "6:+0": 2
+   },
+   "gaps_per_burst": {
+    "0": 80,
+    "1": 33,
+    "2": 2,
+    "4": 2,
+    "11": 2,
+    "12": 1
+   },
+   "gap_spacing_slots": {
+    "3": 11,
+    "6": 5,
+    "2": 5,
+    "5": 4,
+    "7": 3,
+    "13": 2,
+    "15": 2,
+    "8": 2
+   },
+   "windows_next_to_gap": 127,
+   "windows_next_to_gap_residual_gt3db": 0.5826771653543307,
+   "other_windows": 6219,
+   "other_windows_residual_gt3db": 0.002894356005788712,
+   "before_gap_residual_by_symbol_db": [
+    -0.01,
+    0.03,
+    -0.02,
+    0.0,
+    -0.01,
+    -0.03,
+    -0.02,
+    -0.0,
+    0.02,
+    -0.02,
+    0.0,
+    0.02,
+    0.06,
+    0.07
+   ],
+   "after_gap_residual_by_symbol_db": [
+    18.88,
+    18.51,
+    12.35,
+    0.19,
+    0.09,
+    -0.02,
+    -0.0,
+    -0.0,
+    -0.01,
+    -0.01,
+    -0.06,
+    -0.07,
+    -0.05,
+    -0.06
+   ],
+   "corrupted_windows": 89,
+   "subcarriers_holding_90pct_median": 326.0,
+   "residual_peak_subcarrier_median": 635.0,
+   "residual_peak_subcarrier_iqr": [
+    621.0,
+    643.0
+   ]
+  },
+  "P3PDUA_20261210_BOOT01_fan_on_g4_10cm_w64": {
+   "gap_tick_deviation": {
+    "1:+0": 7162,
+    "1:+32": 92,
+    "1:-32": 90,
+    "2:+0": 26,
+    "3:+0": 14,
+    "4:+0": 10,
+    "4:-32": 1,
+    "2:+32": 1
+   },
+   "gaps_per_burst": {
+    "0": 89,
+    "1": 20,
+    "2": 7,
+    "3": 1,
+    "8": 2
+   },
+   "gap_spacing_slots": {
+    "2": 11,
+    "4": 4,
+    "3": 3,
+    "6": 3,
+    "5": 1,
+    "28": 1
+   },
+   "windows_next_to_gap": 72,
+   "windows_next_to_gap_residual_gt3db": 0.7083333333333334,
+   "other_windows": 6313,
+   "other_windows_residual_gt3db": 0.006652938381118328,
+   "before_gap_residual_by_symbol_db": [
+    0.03,
+    0.14,
+    0.48,
+    0.28,
+    0.26,
+    0.31,
+    14.08,
+    17.57,
+    15.64,
+    17.68,
+    17.55,
+    17.77,
+    17.79,
+    17.94
+   ],
+   "after_gap_residual_by_symbol_db": [
+    18.2,
+    18.22,
+    18.2,
+    18.13,
+    18.01,
+    18.03,
+    17.93,
+    17.96,
+    15.64,
+    17.54,
+    17.04,
+    17.68,
+    17.69,
+    17.68
+   ],
+   "corrupted_windows": 61,
+   "subcarriers_holding_90pct_median": 297.0,
+   "residual_peak_subcarrier_median": 608.0,
+   "residual_peak_subcarrier_iqr": [
+    607.0,
+    610.0
+   ]
+  },
+  "P3PDUA_20261210_BOOT02_off_w64_direct": {
+   "gap_tick_deviation": {
+    "1:+0": 7150,
+    "1:-32": 98,
+    "1:+32": 90,
+    "2:+0": 23,
+    "3:+0": 18,
+    "4:+0": 11,
+    "3:+32": 5,
+    "2:+32": 5
+   },
+   "gaps_per_burst": {
+    "0": 77,
+    "1": 31,
+    "2": 9,
+    "3": 1,
+    "9": 1,
+    "12": 1
+   },
+   "gap_spacing_slots": {
+    "3": 10,
+    "2": 9,
+    "4": 4,
+    "8": 2,
+    "10": 2,
+    "5": 2,
+    "41": 1
+   },
+   "windows_next_to_gap": 88,
+   "windows_next_to_gap_residual_gt3db": 0.5113636363636364,
+   "other_windows": 6201,
+   "other_windows_residual_gt3db": 0.0020964360587002098,
+   "before_gap_residual_by_symbol_db": [
+    0.07,
+    0.1,
+    0.09,
+    0.06,
+    0.06,
+    0.04,
+    0.05,
+    0.1,
+    0.18,
+    0.09,
+    0.14,
+    7.79,
+    15.57,
+    15.65
+   ],
+   "after_gap_residual_by_symbol_db": [
+    16.72,
+    7.99,
+    8.09,
+    0.17,
+    0.11,
+    0.05,
+    0.02,
+    -0.0,
+    -0.02,
+    0.0,
+    -0.03,
+    -0.03,
+    -0.02,
+    -0.01
+   ],
+   "corrupted_windows": 52,
+   "subcarriers_holding_90pct_median": 328.0,
+   "residual_peak_subcarrier_median": 627.0,
+   "residual_peak_subcarrier_iqr": [
+    622.0,
+    629.25
+   ]
+  },
+  "P3PDUA_20261210_BOOT02_walk_w64_direct_r2": {
+   "gap_tick_deviation": {
+    "1:+0": 7107,
+    "1:+32": 110,
+    "1:-32": 109,
+    "4:+0": 22,
+    "3:+0": 21,
+    "2:+0": 12,
+    "5:+0": 7,
+    "7:+0": 1
+   },
+   "gaps_per_burst": {
+    "0": 74,
+    "1": 38,
+    "2": 5,
+    "4": 2,
+    "11": 1
+   },
+   "gap_spacing_slots": {
+    "4": 6,
+    "3": 5,
+    "5": 3,
+    "2": 3,
+    "10": 1,
+    "7": 1,
+    "8": 1,
+    "6": 1
+   },
+   "windows_next_to_gap": 103,
+   "windows_next_to_gap_residual_gt3db": 0.6019417475728155,
+   "other_windows": 6284,
+   "other_windows_residual_gt3db": 0.0038192234245703373,
+   "before_gap_residual_by_symbol_db": [
+    -0.05,
+    0.04,
+    -0.07,
+    -0.01,
+    -0.04,
+    -0.02,
+    -0.04,
+    0.0,
+    -0.01,
+    -0.03,
+    0.02,
+    0.11,
+    7.4,
+    15.62
+   ],
+   "after_gap_residual_by_symbol_db": [
+    17.28,
+    17.12,
+    16.97,
+    0.42,
+    0.47,
+    0.07,
+    -0.01,
+    0.0,
+    -0.01,
+    -0.01,
+    0.06,
+    0.05,
+    0.02,
+    -0.0
+   ],
+   "corrupted_windows": 69,
+   "subcarriers_holding_90pct_median": 321.0,
+   "residual_peak_subcarrier_median": 628.0,
+   "residual_peak_subcarrier_iqr": [
+    619.0,
+    642.0
+   ]
+  },
+  "P3PDUA_20261210_BOOT02_off_w64_direct_b": {
+   "gap_tick_deviation": {
+    "1:+0": 7157,
+    "1:+32": 101,
+    "1:-32": 100,
+    "2:+0": 21,
+    "4:+0": 19,
+    "3:+0": 16,
+    "2:-32": 3,
+    "3:+32": 2
+   },
+   "gaps_per_burst": {
+    "0": 80,
+    "1": 32,
+    "2": 4,
+    "5": 1,
+    "6": 2,
+    "9": 1
+   },
+   "gap_spacing_slots": {
+    "4": 8,
+    "3": 4,
+    "2": 4,
+    "6": 2,
+    "12": 2,
+    "8": 2,
+    "5": 1,
+    "42": 1
+   },
+   "windows_next_to_gap": 109,
+   "windows_next_to_gap_residual_gt3db": 0.6238532110091743,
+   "other_windows": 6430,
+   "other_windows_residual_gt3db": 0.003110419906687403,
+   "before_gap_residual_by_symbol_db": [
+    -0.06,
+    -0.04,
+    -0.05,
+    -0.02,
+    -0.08,
+    -0.01,
+    -0.11,
+    -0.08,
+    -0.05,
+    -0.02,
+    0.01,
+    0.0,
+    0.06,
+    0.13
+   ],
+   "after_gap_residual_by_symbol_db": [
+    17.04,
+    17.07,
+    17.06,
+    16.91,
+    16.81,
+    16.1,
+    0.39,
+    0.13,
+    0.05,
+    0.11,
+    0.04,
+    0.05,
+    -0.03,
+    0.01
+   ],
+   "corrupted_windows": 72,
+   "subcarriers_holding_90pct_median": 333.5,
+   "residual_peak_subcarrier_median": 626.5,
+   "residual_peak_subcarrier_iqr": [
+    619.0,
+    632.0
+   ]
+  },
+  "P3PDUA_20261210_BOOT02_fan_off_w64_r2": {
+   "gap_tick_deviation": {
+    "1:+0": 7232,
+    "1:+32": 81,
+    "1:-32": 80,
+    "2:+0": 23,
+    "3:+0": 12,
+    "4:+0": 12,
+    "5:+0": 3,
+    "3:-32": 2
+   },
+   "gaps_per_burst": {
+    "0": 88,
+    "1": 24,
+    "2": 5,
+    "3": 1,
+    "5": 1,
+    "13": 1
+   },
+   "gap_spacing_slots": {
+    "4": 7,
+    "3": 7,
+    "2": 3,
+    "10": 2,
+    "5": 2,
+    "6": 1,
+    "12": 1
+   },
+   "windows_next_to_gap": 83,
+   "windows_next_to_gap_residual_gt3db": 0.6626506024096386,
+   "other_windows": 6545,
+   "other_windows_residual_gt3db": 0.005653170359052712,
+   "before_gap_residual_by_symbol_db": [
+    0.33,
+    0.06,
+    0.29,
+    0.13,
+    0.02,
+    0.01,
+    0.11,
+    0.03,
+    0.05,
+    0.13,
+    0.16,
+    0.21,
+    0.49,
+    10.61
+   ],
+   "after_gap_residual_by_symbol_db": [
+    17.01,
+    17.06,
+    16.84,
+    16.9,
+    16.31,
+    0.64,
+    0.04,
+    0.07,
+    -0.01,
+    -0.02,
+    -0.0,
+    -0.01,
+    0.06,
+    0.01
+   ],
+   "corrupted_windows": 65,
+   "subcarriers_holding_90pct_median": 328.0,
+   "residual_peak_subcarrier_median": 628.0,
+   "residual_peak_subcarrier_iqr": [
+    623.0,
+    632.0
+   ]
+  },
+  "P3PDUA_20261210_BOOT02_fan_g4_w64": {
+   "gap_tick_deviation": {
+    "1:+0": 7018,
+    "1:-32": 175,
+    "1:+32": 174,
+    "2:+0": 18,
+    "3:+0": 15,
+    "4:+0": 14,
+    "2:+32": 3,
+    "2:-32": 3
+   },
+   "gaps_per_burst": {
+    "0": 78,
+    "1": 33,
+    "2": 6,
+    "3": 1,
+    "5": 1,
+    "8": 1
+   },
+   "gap_spacing_slots": {
+    "2": 6,
+    "3": 4,
+    "4": 2,
+    "15": 1,
+    "19": 1,
+    "5": 1,
+    "6": 1,
+    "45": 1
+   },
+   "windows_next_to_gap": 76,
+   "windows_next_to_gap_residual_gt3db": 0.5789473684210527,
+   "other_windows": 5973,
+   "other_windows_residual_gt3db": 0.0051900217646074,
+   "before_gap_residual_by_symbol_db": [
+    0.03,
+    0.0,
+    0.1,
+    0.04,
+    -0.12,
+    -0.05,
+    0.02,
+    0.0,
+    -0.01,
+    0.0,
+    0.18,
+    0.1,
+    0.24,
+    16.08
+   ],
+   "after_gap_residual_by_symbol_db": [
+    16.42,
+    16.61,
+    13.99,
+    0.12,
+    0.05,
+    0.14,
+    0.03,
+    0.13,
+    0.05,
+    -0.08,
+    0.04,
+    0.11,
+    0.03,
+    -0.02
+   ],
+   "corrupted_windows": 48,
+   "subcarriers_holding_90pct_median": 319.0,
+   "residual_peak_subcarrier_median": 626.0,
+   "residual_peak_subcarrier_iqr": [
+    617.0,
+    644.5
+   ]
+  },
+  "P3PDUA_20261210_BOOT02_fan_g4_book_w64": {
+   "gap_tick_deviation": {
+    "1:+0": 6761,
+    "1:+32": 128,
+    "1:-32": 123,
+    "2:+0": 54,
+    "4:+0": 35,
+    "3:+0": 17,
+    "5:+0": 15,
+    "2:-32": 8
+   },
+   "gaps_per_burst": {
+    "0": 69,
+    "1": 32,
+    "2": 6,
+    "3": 3,
+    "4": 1,
+    "5": 2,
+    "6": 1,
+    "11": 1,
+    "12": 1,
+    "13": 1,
+    "14": 2,
+    "15": 1
+   },
+   "gap_spacing_slots": {
+    "3": 22,
+    "2": 21,
+    "4": 11,
+    "6": 9,
+    "7": 8,
+    "8": 6,
+    "5": 6,
+    "21": 3
+   },
+   "windows_next_to_gap": 168,
+   "windows_next_to_gap_residual_gt3db": 0.18452380952380953,
+   "other_windows": 6122,
+   "other_windows_residual_gt3db": 0.0022868343678536427,
+   "before_gap_residual_by_symbol_db": [
+    -0.08,
+    -0.13,
+    -0.11,
+    -0.17,
+    -0.13,
+    -0.09,
+    -0.12,
+    -0.12,
+    -0.16,
+    -0.11,
+    -0.12,
+    -0.03,
+    -0.04,
+    0.01
+   ],
+   "after_gap_residual_by_symbol_db": [
+    0.0,
+    0.0,
+    0.01,
+    0.0,
+    0.01,
+    -0.0,
+    -0.12,
+    -0.08,
+    -0.03,
+    -0.07,
+    -0.11,
+    -0.06,
+    -0.05,
+    -0.0
+   ],
+   "corrupted_windows": 34,
+   "subcarriers_holding_90pct_median": 304.0,
+   "residual_peak_subcarrier_median": 751.0,
+   "residual_peak_subcarrier_iqr": [
+    617.0,
+    761.0
+   ]
+  }
+ }
+}

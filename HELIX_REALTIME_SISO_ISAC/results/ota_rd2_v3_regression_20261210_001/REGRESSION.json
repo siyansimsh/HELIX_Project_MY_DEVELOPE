@@ -1,0 +1,60 @@
+{
+  "schema": "OTA_FAN_RD2_V3_REGRESSION_V1",
+  "status": "PASS",
+  "question": "ota-fan-rd2 V3 (amp_mean formal: figure row, SUMMARY.tsv, method note) leaves every BOOT02 number unchanged",
+  "v2": {
+    "path": "scripts/ota-fan-rd2 at commit 504df9045",
+    "sha256": "ae30cb4c925d3055d72edef59088004b8eb47d76461f0db3b672b53c46f8c265"
+  },
+  "v3": {
+    "path": "scripts/ota-fan-rd2",
+    "sha256": "5fa13193e503041fe12774304c7a043437151a4695c9ae057a447f40ab32e528"
+  },
+  "reference": "results/ota_boot02_rd2_20261210_001/{walk,fan_block,fan_block_uncut}/ANALYSIS.json (committed, unchanged)",
+  "compared": "every key of ANALYSIS.json, recursively, exact equality; top-level keys excluded: schema, script, method_notes, formal_methods",
+  "commands": "same three commands as results/ota_boot02_rd2_20261210_001/REPORT.md 「重現」, --out into this directory; fan_block uses the recorded burst_range_reason verbatim",
+  "results": {
+    "walk": {
+      "differences": 0,
+      "first": [],
+      "schema": [
+        "OTA_FAN_RD2_V2",
+        "OTA_FAN_RD2_V3"
+      ],
+      "ignored_top_keys_changed": [
+        "formal_methods",
+        "method_notes",
+        "schema",
+        "script"
+      ]
+    },
+    "fan_block": {
+      "differences": 0,
+      "first": [],
+      "schema": [
+        "OTA_FAN_RD2_V2",
+        "OTA_FAN_RD2_V3"
+      ],
+      "ignored_top_keys_changed": [
+        "formal_methods",
+        "method_notes",
+        "schema",
+        "script"
+      ]
+    },
+    "fan_block_uncut": {
+      "differences": 0,
+      "first": [],
+      "schema": [
+        "OTA_FAN_RD2_V2",
+        "OTA_FAN_RD2_V3"
+      ],
+      "ignored_top_keys_changed": [
+        "formal_methods",
+        "method_notes",
+        "schema",
+        "script"
+      ]
+    }
+  }
+}

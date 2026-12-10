@@ -1,0 +1,99 @@
+{
+  "schema": "A2_SHIM_DRYRUN_V1",
+  "status": "PASS",
+  "checks": {
+    "supervisor_exit_0": true,
+    "answers_8": true,
+    "boot_named_for_image": true,
+    "k1_fixture_copied": true,
+    "gate_before_track": true,
+    "native_not_started_before_answers": true,
+    "no_udp_10000_listener_before_answers": true,
+    "track_pre_off": true,
+    "track_set_on": true,
+    "track_post_on": true,
+    "image_in_config": true,
+    "a2_native_selected": true,
+    "session_ended": true,
+    "judge_reads_session": true,
+    "sha256sums": true
+  },
+  "scope": "OFFLINE_SHIM demo-day and a loopback TRACK_CFG model; no board, no RF.",
+  "boot": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261210_P3PDUA_A2_boot3",
+  "root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_phone_day_demo_day_shim_20261210_P3PDUA_A2_boot3_1796917543947411752",
+  "order": [
+    {
+      "step": "before_v3_answers",
+      "boot_gate": true,
+      "serve_ready": true,
+      "native_log": false,
+      "native_config": false,
+      "udp_10000": []
+    },
+    {
+      "step": "a2_track",
+      "native_log": false
+    }
+  ],
+  "a2_track": {
+    "pre": {
+      "argv": [
+        "read",
+        "--expect",
+        "off",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "stdout": "PASS {\"requested\": {\"enable\": false, \"k\": 2}, \"applied\": {\"enable\": false, \"k\": 2}, \"tracker_state\": \"DISABLED\", \"miss_streak\": 0, \"cadence_fault\": false, \"misses\": 0, \"losses\": 0, \"early\": 0, \"late\": 0, \"profile_nominal\": true}",
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261210_P3PDUA_A2_boot3/A2_TRACK_pre.json",
+      "verdict": "PASS"
+    },
+    "set": {
+      "argv": [
+        "set",
+        "--mode",
+        "on",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "stdout": "PASS {\"requested\": {\"enable\": true, \"k\": 2}, \"applied\": {\"enable\": true, \"k\": 2}, \"tracker_state\": \"SEARCH\", \"miss_streak\": 0, \"cadence_fault\": false, \"misses\": 0, \"losses\": 0, \"early\": 0, \"late\": 0, \"profile_nominal\": true}",
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261210_P3PDUA_A2_boot3/A2_TRACK_ON_set.json",
+      "verdict": "PASS"
+    },
+    "post": {
+      "argv": [
+        "read",
+        "--expect",
+        "on",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "stdout": "PASS {\"requested\": {\"enable\": true, \"k\": 2}, \"applied\": {\"enable\": true, \"k\": 2}, \"tracker_state\": \"SEARCH\", \"miss_streak\": 0, \"cadence_fault\": false, \"misses\": 0, \"losses\": 0, \"early\": 0, \"late\": 0, \"profile_nominal\": true}",
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261210_P3PDUA_A2_boot3/A2_TRACK_ON_post.json",
+      "verdict": "PASS"
+    }
+  },
+  "judge": {
+    "stdout": "on: A2_ON PASS SENSE 30 (DEGRADED 0: PL_TRACKING 0, HOST_SHORT 0), intervals 450/450 exact, Doppler floor -53.623008728027344 dB (8 maps)",
+    "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261210_P3PDUA_A2_boot3/A2_JUDGE_SHIM.json"
+  },
+  "tdm": {
+    "end_reason": "SECONDS_LIMIT",
+    "sense": 30,
+    "degraded": 0,
+    "usage": {
+      "sensing_bursts": "30",
+      "communication_tbs": "0",
+      "total_grids": "480"
+    }
+  },
+  "native_build": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/tdm/BUILD_RECEIPT.json",
+    "size_bytes": 7021,
+    "sha256": "8532b4e7cac17711870658fd9a70ed9ff14e17ba9688288975879ad14c22696a"
+  },
+  "terminal_tail": "no) yes\r\n[OFFLINE_SHIM V3] 預演 30 秒，SENSE/COMM 30/30，540 grids 續期每次另答 yes，增加 300 秒？ (yes/no) yes\r\n續期提示：剩餘 29.7 秒。延長 300 秒，另加 300 SENSE、300 COMM。請在此終端輸入 yes 或 no。\r\nSTOPPED SECONDS_LIMIT\r\n# SHIM_20261210_BOOT03\r\n\r\nOFFLINE_SHIM · gate PASS · COMPLETE\r\n\r\nV3 tdm3_phone_day_demo_day_shim_20261210_P3PDUA_A2_boot3_1796917543947411752 · 終因 SECONDS_LIMIT\r\n\r\nJPEG 0／RD 30／DEGRADED 0／取代 0\r\n\r\nJPEG ingress → 發布總年齡 N/A (n=0)，未配對 0 張\r\n\r\n全場 JPEG 發布間隔 N/A (n=0)\r\n\r\n暖態 JPEG 發布間隔 N/A (n=0)\r\n\r\nRX enabled after False · Serve RESTORED\r\n\r\n記錄器退出 {'uart': 0, 'pcap': 0}\r\n\r\n/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261210_P3PDUA_A2_boot3/SUMMARY.md\r\n/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261210_P3PDUA_A2_boot3/SHA256SUMS.txt\r\n"
+}
