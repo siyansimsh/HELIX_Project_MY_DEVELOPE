@@ -3871,3 +3871,19 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 | 風扇錄音 | 48 kHz、2 聲道，ON 31.47 s、OFF 30.53 s。只在 ON 出現的穩定峰值在 167.72 Hz（突出 24.7 dB、ON−OFF 33.0 dB），落在雷達 ±155–186 Hz 範圍內。若為 5 片葉的 BPF，約 2,013 RPM。結論：**相符** | [AUDIO_WELCH.json](../results/fan_audio_welch_20261210_001/AUDIO_WELCH.json) |
 
 上一節「系統發現」裡的「授權題寫死約 13 cm」已由 `--ota-geometry` 處理。「一個空 burst 即整場 FAULT」仍未改，列在 REPORT §5 的 H-2。
+
+### 2026-12-11　AGC／接收增益現況調查（唯讀）
+
+- **範圍：** 沒有改 RTL、沒有開 Vivado、沒有連板、沒有發射 RF。只讀 RTL、XCI、app ELF（反組譯）、Host 原始碼，以及已提交的位準收據。
+- **總報告：** [agc_gain_survey_20261211_001/REPORT.md](../results/agc_gain_survey_20261211_001/REPORT.md)
+
+| 項目 | 結果 | 收據 |
+|---|---|---|
+| RTL | 增益為 Vref ÷（lane 0 最近 64 拍的 \|I\|+\|Q\|），Q8。上限 `0x7FF`（×7.996）寫死，下限 0。Vref 是 L1 的目標值，不是上限。輸出取乘積低 16 位、沒有飽和。I/Q 路徑只有 1 級（組合乘法進輸出暫存器），估計器約 30 拍（其中除法 25 拍）。slv_reg1–3 沒有接線 | REPORT §1 |
+| OTA 是否頂到上限 | 幾乎確定（推論，未讀回）。conducted 所需約 8.0–8.9 倍，OTA 所需 39–45 倍，超出上限 13.9–15.0 dB；PSS 入口 126–144 codes，餘裕 2.0–4.1 dB。直接確認需鎖存 `agc_out`；不改 PL 可在 OTA 做 Vref 800→400→200 階梯，位準不變即代表頂到上限 | [ESTIMATE.json](../results/agc_gain_survey_20261211_001/ESTIMATE.json)、REPORT §2 |
+| Vref／DSA／XM655 | 調 Vref 0 dB；DSA 實讀 0x1B，已是 0 dB 衰減（app 沒有呼叫 SetDSA）；XM655 HFB 路徑只有被動 balun，沒有可調增益 | REPORT §3、[SOURCES.json](../results/agc_gain_survey_20261211_001/SOURCES.json) |
+| 新發現：QMC 增益 | 板上 app 已有 `setQMCsettings` 指令，Host 未使用。QMC 增益 ×[0, 2)，最多 +6.02 dB；13 cm 餘裕可由 2.0–4.1 dB 提高到 8.0–10.1 dB，0.5 m 仍失敗。只改 Host。app 傳入未初始化的 PhaseCorrectionFactor，上板需讀回驗證 | REPORT §3(d) |
+| PL 最小改法（未實作） | 增益改 16 bit 無號 Q8；MAX_GAIN 放在 slv_reg1（寫 0 時等同 0x7FF）；16 bit 飽和；`agc_out` 鎖存讀回；DSP 內部加 3 級，延遲 +3 拍。預估 DSP +0、LUT +80–150、FF +150–250。全板 WNS 基線 +0.004 ns（最差在 ILA），能否收斂為 UNKNOWN | REPORT §4 |
+| 建議順序 | DSA 讀回守門 → OTA Vref 階梯 → QMC ×2 → 外接 LNA（需授權）→ PL | REPORT §5 |
+
+上一節「同步餘裕」與 [ota_next REPORT §5](../results/ota_next_20261210_001/REPORT.md) 的「DSA 已是 0 dB 下限」「改 Vref 無效」得到確認；「Host 可做的增益選項」多了 QMC 一項，前一份報告沒有列。
