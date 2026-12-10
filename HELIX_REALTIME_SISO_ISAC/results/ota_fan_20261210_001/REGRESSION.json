@@ -1,0 +1,89 @@
+{
+  "schema": "OTA_FAN_RD_REGRESSION_V1",
+  "script": {
+    "path": "scripts/ota-fan-rd",
+    "sha256": "815a65d4b0cc16c44b910a7a23488c8927792aaefc2f22f77a6ddcbc86ab1873"
+  },
+  "note": "regenerated with the parameterised script into session scratch; new keys (comparison, windows, doppler_bin_hz, fixed_range_bin_rule, static_peak_bins) excluded from the diff",
+  "cases": [
+    {
+      "case": "fan16",
+      "args": "fan_off fan_on",
+      "receipt": {
+        "path": "results/P3PDUA_20261210_BOOT01_fan_rd/energy.json",
+        "sha256": "c1ff19b0abb921ef09f526d7765ceacca717a8bee7f4ac460a2bd1e1682f7267"
+      },
+      "regenerated_sha256": "96f7444525b90e82d0dc36aa0e3bf631de19c1e2862efd468e3690f79e7576c1",
+      "differing_top_keys": [],
+      "differing_condition_keys": [],
+      "labels_new": [
+        "Fan OFF",
+        "Fan ON"
+      ],
+      "labels_receipt": [
+        "Fan OFF",
+        "Fan ON"
+      ]
+    },
+    {
+      "case": "drift16",
+      "args": "fan_off fan_off2 --drift-control",
+      "receipt": {
+        "path": "results/P3PDUA_20261210_BOOT01_drift_rd/energy.json",
+        "sha256": "c336675c6975b39a22753afe36ac97964b777ff3983bfcbbd3b5bf2a106edc55"
+      },
+      "regenerated_sha256": "9600a013a7e1e980c726448d728bb5e24e9ec32fe87e460d7d33070161d930fc",
+      "differing_top_keys": [],
+      "differing_condition_keys": [
+        "label"
+      ],
+      "labels_new": [
+        "Fan OFF",
+        "Fan OFF repeat"
+      ],
+      "labels_receipt": [
+        "Fan OFF",
+        "Fan ON"
+      ]
+    },
+    {
+      "case": "fan64",
+      "args": "fan_off_10cm_w64 fan_on_g4_10cm_w64 --windows 64",
+      "receipt": {
+        "path": "results/P3PDUA_20261210_BOOT01_fan_g4_w64_rd/energy.json",
+        "sha256": "d6a6df2d3d5de289b957de879a6104f29f3fa5f4949d7e10a8d178db202eb8dc"
+      },
+      "regenerated_sha256": "5a498c0c7d734c0f339cc8b1fd7382701fac9f27410b7717714bf68aa4934f75",
+      "differing_top_keys": [],
+      "differing_condition_keys": [],
+      "labels_new": [
+        "Fan OFF",
+        "Fan ON"
+      ],
+      "labels_receipt": [
+        "Fan OFF",
+        "Fan ON"
+      ]
+    },
+    {
+      "case": "conducted",
+      "args": "12/09 boot1 boot2 --conducted-check --conducted-pcaps",
+      "receipt": {
+        "path": "results/ota_fan_first_001/energy.json",
+        "sha256": "faca41b1c9262cf9ab127e8c677722f44c2c4336a72adea5888ea77d7cf69ba9"
+      },
+      "regenerated_sha256": "110c393d49c5e0a0234bd84b2e0e9adab4c9a6226d0089b59023d4ee20a96f3b",
+      "differing_top_keys": [],
+      "differing_condition_keys": [],
+      "labels_new": [
+        "Conducted A",
+        "Conducted B"
+      ],
+      "labels_receipt": [
+        "Conducted A",
+        "Conducted B"
+      ]
+    }
+  ],
+  "verdict": "PASS"
+}

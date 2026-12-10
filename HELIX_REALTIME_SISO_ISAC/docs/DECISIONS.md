@@ -199,3 +199,16 @@ V3 與 `scripts/demo-day` 的 `--jpeg-tbs` 預設為 1：手機取景 160×90，
 - **時間不夠**：OTA 優先。A2 至少跑完 300 秒，結論註明實際的 N（例如「N≈145」），不當作 ≥300 的驗收。
 
 原定的時間停損 12/13 02:18:43（台北）不變。
+
+### 2026-12-10　方案 A 實板驗收通過
+
+12/10 晚上用 conducted 單次開機驗收 A2（BOOT `9a90142c…`）。A2_JUDGE 的 ON 閘門判定 PASS：
+- SENSE 318／318，達到 ≥300 的要求；
+- PL_TRACKING DEGRADED 0，HOST_SHORT 0；
+- 間隔 4,770／4,770 全部是 123,776 tick。
+
+0／318 依 three rule 的 95% 上限約 0.94%，低於 12/08 P3PDUA 基線 2.65%。追蹤計數差 early 11、late 22、miss 0、loss 0，只報告、不作閘門。收據中沒有觸發停損的紀錄：開機目錄只有 boot1，開機關卡一次 PASS，a2_track 三份讀回都 PASS。
+
+驗收範圍：conducted 10 dB、一次開機、一場 V3（852.8 s）。OFF 側的檢查是同次開機的開機關卡。A2 在 OTA 或多次開機下的行為沒有測。
+
+結束後卡片已還原，並放回 P3PDUA（`af817d3b…`，K1 PASS）。本次沒有決定是否以 A2 取代 P3PDUA 作為 demo 預設。[A2_JUDGE.json](../results/p3_lab_20261210_P3PDUA_A2_boot1/A2_JUDGE.json) · 收據 `a824251da`

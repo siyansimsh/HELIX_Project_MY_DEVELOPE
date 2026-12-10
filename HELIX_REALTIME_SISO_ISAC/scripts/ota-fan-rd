@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Compare two finite 16-window V3 SENSE runs. All inputs are read-only."""
+"""Compare two finite V3 SENSE runs with N windows per burst (16 or 64). All inputs are read-only.
+
+Fixed range bin: the argmax of the baseline run's mean static (before mean removal)
+|range profile|^2, i.e. the strongest fixed tap of the first positional run. It does
+not depend on N: the range axis is the IFFT over the 1,740 subcarriers of each window,
+and N only sets how many windows are averaged and the Doppler grid (HZ/STEP/N).
+A different bin between comparisons comes from the baseline run itself. In the 12/10
+OTA runs the static energy forms a plateau over bins 4-9 whose taps lie within about
+1.5 dB of each other (direct coupling, multipath and fixed group delay), so the argmax
+lands on different taps of the same plateau: 6 for fan_off (16 windows), 9 for
+fan_off_10cm_w64 (64 windows), and even fan_off2 in the same setup peaks at 7.
+The bin index is not a distance reading.
+"""
 import argparse
 import csv
 import json
@@ -20,9 +32,13 @@ from helix_isac.capture.p3.packed_grid import Packed, verified, digest, SIZE
 from helix_isac.sensing.p3p_replay import TX_101, NSC, SCS, HZ, C, grid
 from helix_isac.storage import checked, descriptor, load
 
-N, STEP = 16, 123776
-FREQ = np.fft.fftshift(np.fft.fftfreq(N, STEP/HZ))
-NONZERO = FREQ != 0
+STEP = 123776
+WINDOWS = (16, 64)
+
+
+def doppler_axis(n):
+    freq = np.fft.fftshift(np.fft.fftfreq(n, STEP/HZ))
+    return freq, freq != 0
 
 
 def recover_archived(pcap, wanted, scratch):
@@ -76,19 +92,20 @@ def packed(folder, scratch):
 
 
 def range_doppler(channel):
+    n = len(channel)
     profiles = np.fft.ifft(channel,axis=1)
     stationary = profiles.mean(axis=0)
     residual = profiles - stationary
-    power = abs(np.fft.fftshift(np.fft.fft(residual,axis=0),axes=0)/N)**2
+    power = abs(np.fft.fftshift(np.fft.fft(residual,axis=0),axes=0)/n)**2
     return stationary, power
 
 
-def analyze(run, expected_mode, pcap, scratch):
+def analyze(run, expected_mode, pcap, scratch, N):
     cfg = load(run/'TDM_CONFIG.json')
     receipt = load(run/'TDM_RECEIPT.json')
     if (receipt['mode'] != expected_mode or cfg['mode'] != expected_mode or
             cfg['run_id'] != receipt['run_id'] or cfg['limits']['sensing_copies'] != N):
-        raise ValueError(f'{run}: need {expected_mode}, same run and 16 slots')
+        raise ValueError(f'{run}: need {expected_mode}, same run and {N} slots')
     native = load(checked(receipt['native']))
     if native['run_id'] != cfg['run_id'] or native['mode'] != expected_mode:
         raise ValueError(f'{run}: native and Host identity differ')
@@ -122,6 +139,7 @@ def analyze(run, expected_mode, pcap, scratch):
         raise ValueError('SENSE reservation identity/count mismatch')
     if wanted:
         recover_archived(pcap,wanted,scratch)
+    _, nonzero = doppler_axis(N)
     rd_sum = np.zeros((N,NSC))
     static_sum = np.zeros(NSC)
     rows=[]
@@ -161,7 +179,7 @@ def analyze(run, expected_mode, pcap, scratch):
                          raw_sha256=load(folder/'Grid.index.json')['container']['sha256'],
                          census_sha256=descriptor(folder/'WINDOWS.json')['sha256'],
                          iq_source='run' if (folder/'raw/iq.bin').exists() else 'verified_pcap',
-                         nonzero_energy=float(power[NONZERO].sum())))
+                         nonzero_energy=float(power[nonzero].sum())))
     if not rows:
         raise ValueError(f'{run}: no complete uniformly timed aperture')
     info=dict(run=run.name,run_id=cfg['run_id'],mode=expected_mode,source=descriptor(run/'TDM_RECEIPT.json'),
@@ -178,6 +196,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('baseline',type=Path);p.add_argument('comparison',type=Path);p.add_argument('output',type=Path)
     p.add_argument('--conducted-check',action='store_true',help='label both historical inputs as conducted controls')
+    p.add_argument('--windows',type=int,choices=WINDOWS,default=16,
+                   help='windows per SENSE burst; must equal both runs\' sensing_copies (default 16)')
+    p.add_argument('--drift-control',action='store_true',
+                   help='both runs are fan OFF (repeat control): label them Fan OFF and Fan OFF repeat')
     p.add_argument('--conducted-pcaps',nargs=2,type=Path,metavar=('BASE_PCAP','COMPARISON_PCAP'),
                    help='recover retired historical raw payloads by exact SHA')
     a=p.parse_args()
@@ -185,12 +207,18 @@ def main():
         p.error('use two distinct runs and a fresh output')
     if a.conducted_pcaps and not a.conducted_check:
         p.error('OTA runs require raw evidence in their session directories')
+    if a.drift_control and a.conducted_check:
+        p.error('--drift-control is for OTA fan OFF repeats')
+    N=a.windows
+    FREQ,NONZERO=doppler_axis(N)
     mode='PHYSICAL_CONDUCTED' if a.conducted_check else 'PHYSICAL_OTA'
-    labels=('Conducted A','Conducted B') if a.conducted_check else ('Fan OFF','Fan ON')
+    comparison='conducted' if a.conducted_check else 'drift_control' if a.drift_control else 'fan_off_on'
+    labels={'conducted':('Conducted A','Conducted B'),'drift_control':('Fan OFF','Fan OFF repeat'),
+            'fan_off_on':('Fan OFF','Fan ON')}[comparison]
     results=[]
     for run,pcap in zip([a.baseline,a.comparison],a.conducted_pcaps or [None,None]):
         with tempfile.TemporaryDirectory() as tmp:
-            results.append(analyze(run.resolve(),mode,pcap,Path(tmp)))
+            results.append(analyze(run.resolve(),mode,pcap,Path(tmp),N))
     first,second=(result[0] for result in results)
     if first['run_id']==second['run_id']:
         raise ValueError('baseline and comparison have the same run ID')
@@ -204,7 +232,9 @@ def main():
         at_tap=power[NONZERO,tap]
         for ax,values in zip(axes,(spectrum,at_tap)):
             ax.plot(FREQ[NONZERO],db(values),'o',label=label,ms=4)
-        info.update(label=label,spectrum_all_ranges=spectrum.tolist(),spectrum_baseline_bin=at_tap.tolist(),
+        order=np.argsort(static)[::-1][:3]
+        info.update(label=label,static_peak_bins=[dict(bin=int(i),db=float(db(static[i]))) for i in order],
+                    spectrum_all_ranges=spectrum.tolist(),spectrum_baseline_bin=at_tap.tolist(),
                     mean_nonzero_energy=float(spectrum.sum()),mean_nonzero_energy_baseline_bin=float(at_tap.sum()))
         totals.append(info)
     for ax,title in zip(axes,('All range bins',f'Fixed baseline range bin {tap}')):
@@ -212,10 +242,12 @@ def main():
         ax.grid(alpha=.25);ax.legend()
     source_labels = [f"{label}: {item['used']}/{item['reserved']} bursts, {item['source']['sha256'][:12]}"
                      for label,item in zip(labels,totals)]
-    fig.suptitle('Full grid · 16-slot mean removed\n'+'    '.join(source_labels),fontsize=11)
+    fig.suptitle(f'Full grid · {N}-slot mean removed\n'+'    '.join(source_labels),fontsize=11)
     a.output.mkdir(parents=True,exist_ok=False)
     fig.savefig(a.output/'nonzero_doppler.png',dpi=170);plt.close(fig)
-    report=dict(mode=mode,frequency_hz=FREQ[NONZERO].tolist(),fixed_range_bin=tap,
+    report=dict(mode=mode,comparison=comparison,windows=N,doppler_bin_hz=float(HZ/STEP/N),
+                frequency_hz=FREQ[NONZERO].tolist(),fixed_range_bin=tap,
+                fixed_range_bin_rule='argmax of the baseline run mean static |range profile|^2; independent of N; not a distance',
                 range_resolution_m=C/(2*NSC*SCS),slot_s=STEP/HZ,tx_sha256=TX_101,conditions=totals)
     for key in ('mean_nonzero_energy','mean_nonzero_energy_baseline_bin'):
         base,comp=(t[key] for t in totals)

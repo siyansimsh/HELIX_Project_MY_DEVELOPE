@@ -3806,3 +3806,17 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 | a2_host_001 | A2 用的 S4 native `8a8ddce0…` 與 TDM native `74912e4d…`，只有映像為 P3PDUA_A2 時選用；P3PDUA 的回歸 PASS；shim 乾跑 PASS（15 項）；judge 加入計數差的報告 | [A2_SHIM_DRYRUN.json](../results/a2_host_001/A2_SHIM_DRYRUN.json)、[host_tests/HOST.json](../results/a2_host_001/host_tests/HOST.json)、[JUDGE_TRACK_SHIM.json](../results/a2_host_001/JUDGE_TRACK_SHIM.json) | `74b7bbebd`，計數差與本節同一個 commit |
 
 [上板 runbook](../runbooks/p3_p0/A2_ONBOARD.md) · [交接](../results/rx_tracking_a2_impl_001/HANDOFF.md)
+
+### 2026-12-10 晚　A2 conducted 實板驗收、換卡鏈與 OTA 風扇（實板）
+
+收據都在 `a824251da` 進 git，只收文字收據；raw IQ、pcap、UART log 與 sd_backup 只留在 results/。分析報告與腳本修正在本節之後的 docs commit。
+
+| 項目 | 結果 | 收據 |
+|---|---|---|
+| A2 單次開機驗收（conducted，P3PDUA_A2_20261210_BOOT01） | **PASS**：SENSE 318／318、DEGRADED 0（PL_TRACKING 0／HOST_SHORT 0）、間隔 4,770／4,770 精確；計數差 early 11／late 22／miss 0／loss 0（只報告）；JPEG 313；852.8 s，DASHBOARD_STOP | [A2_JUDGE.json](../results/p3_lab_20261210_P3PDUA_A2_boot1/A2_JUDGE.json)、[SUMMARY.md](../results/p3_lab_20261210_P3PDUA_A2_boot1/SUMMARY.md)、`results/tdm3_phone_day_p3_lab_20261210_P3PDUA_A2_boot1_1796900310746324879` |
+| 換卡鏈 | 從 12/07 還原 867e2b05 → 放入 A2 9a90142c → 還原 867e2b05 → 放入 P3PDUA af817d3b；K1 全部 PASS。卡片目前是 P3PDUA | `results/p3_lab_20261207_P3PDUA_boot1/restore_K1.json`、[p3_card_a2_20261210_001](../results/p3_card_a2_20261210_001/restore_K1.json)、[p3_card_p3pdua_20261210_001](../results/p3_card_p3pdua_20261210_001/put_K1.json) |
+| OTA 風扇，16 窗（fan_off／fan_on／fan_off2，2 檔，20–40 cm） | 未偵測到：OFF→ON 全 range −0.08 dB、bin 6 +0.85 dB；漂移對照 +0.18／+0.41 dB | `results/P3PDUA_20261210_BOOT01_fan_rd`、`…_drift_rd`（標籤更正版在 ota_fan_20261210_001/drift_rd_relabeled） |
+| OTA 風扇，64 窗（fan_on_g4_10cm_w64／fan_off_10cm_w64，4 檔，10 cm） | 未偵測到：bin 9 −7.87 dB 來自 OFF64 在 0 Hz 附近的漂移洩漏；全 range +0.27 dB | `results/P3PDUA_20261210_BOOT01_fan_g4_w64_rd` |
+| OTA 分析整理 | 固定 bin 6／9 是同一段靜態平台（bin 4–9，差距 <1.5 dB）上的 argmax 跳動，與 N 無關；+840～+870 Hz 單邊 spur 與風扇無關；UART 在開機後才開始記錄；轉速未量測；ota-fan-rd 回歸 PASS | [REPORT.md](../results/ota_fan_20261210_001/REPORT.md)、[REGRESSION.json](../results/ota_fan_20261210_001/REGRESSION.json)、[STATIC_PROFILES.json](../results/ota_fan_20261210_001/STATIC_PROFILES.json) |
+
+[交接](../results/rx_tracking_a2_impl_001/HANDOFF.md)

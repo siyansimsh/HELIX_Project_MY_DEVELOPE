@@ -142,3 +142,33 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 - **卡片現況與還原**：卡片從 12/07 起就是 P3PDUA（`results/p3_lab_20261207_P3PDUA_boot1`，有 put.json 與原卡備份，沒有 restore 收據），12/08、12/09 都沿用。`card.py put` 只接受原卡 867e2b05，所以今晚的順序是：從 12/07 還原 → 放 A2 → 驗收 → 從 A2 的目錄還原 → 放回 P3PDUA。整條鏈在 Host 副本上用真的 `card.py` 演練，全部 PASS（[CARD_CHAIN_OFFLINE.json](../a2_onboard_prep_001/CARD_CHAIN_OFFLINE.json)）。驗證內容包括：直接在 P3PDUA 卡上放 A2 會被拒絕且卡片不變；兩個 K1 都通過 demo-day 的 `check_k1`；最後卡片與 12/07 的狀態 12 檔完全相同。P3PDUA BOOT 為 `results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin`，`af817d3b…f4cb`，已核對。
 - **Runbook**：第 2、2A、5 節改寫為上述換卡鏈，寫卡目錄改用變數 `C`，並提供嚴格版與互動版指令。
 - **docs**：DECISIONS 新增 12/09 的 1 TB 預設，以及 12/10 的 CDC 判準、DEGRADED 分類、≥300 SENSE、單次開機與停損原則；EXPERIMENT_INDEX 新增 12/10 的總表。
+
+## 12/10 晚：實板結果（conducted A2 驗收、換卡鏈、OTA 風扇）
+
+收據統一在 `a824251da` 進 git（只收文字收據，raw 與 pcap 未收）。
+
+- **A2 單次開機驗收：PASS**。
+  - 開機目錄：[p3_lab_20261210_P3PDUA_A2_boot1](../p3_lab_20261210_P3PDUA_A2_boot1/SUMMARY.md)。UART 18:58:36 起有完整 FSBL banner；開機關卡 PASS（A2 S4 native `8a8ddce0…`，16 次 pop）。
+  - 計數讀回：`A2_TRACK_OFF_pre` 為 DISABLED，計數全 0；`A2_TRACK_ON_set` 為 enable、K=2。
+  - V3：`tdm3_phone_day_p3_lab_20261210_P3PDUA_A2_boot1_1796900310746324879`，PHYSICAL_CONDUCTED，852.8 s 後由 DASHBOARD_STOP 結束，RX 結束後關閉。
+  - [A2_JUDGE.json](../p3_lab_20261210_P3PDUA_A2_boot1/A2_JUDGE.json)：
+    - SENSE 318／318 COMPLETE；
+    - DEGRADED 0（PL_TRACKING 0、HOST_SHORT 0），faults 0；
+    - 間隔 4,770／4,770 全部是 123,776 tick；
+    - JPEG 313。
+  - 追蹤計數差（只報告）：early 11、late 22、miss 0、loss 0，沒有回繞。
+  - Doppler 底中位數 −54.1 dB，12/09 P3PDUA boot1 為 −48.1 dB。兩者都只保留 8 張圖，只報告。
+  - 結束後讀回 `tracker_state` 為 SEARCH，沒有 loss。這是預期行為：RTL 的 `live` 含 `rx_enable`，RX 關閉時 `tracking` 直接清零，不計 loss（`a2_tracker.vhd:34`、`:80`）。
+  - 依 three rule，0／318 的 95% 上限約 0.94%，低於 12/08 基線 2.65%。
+- **換卡鏈**：與 runbook 第 2、5 節相同，全部 K1 PASS（O_DIRECT，12 檔）。
+  - 18:55 從 12/07 目錄還原原卡：`p3_lab_20261207_P3PDUA_boot1/restore{,_K1}.json`，867e2b05。
+  - 18:56 放入 A2：[p3_card_a2_20261210_001](../p3_card_a2_20261210_001/put_K1.json)，9a90142c。
+  - 19:16 還原原卡：867e2b05。
+  - 19:17 放入 P3PDUA：[p3_card_p3pdua_20261210_001](../p3_card_p3pdua_20261210_001/put_K1.json)，af817d3b。
+  - **卡片目前是 P3PDUA**。之後跑 P3PDUA demo-day 時，請加 `--k1 results/p3_card_p3pdua_20261210_001/put_K1.json`。
+- **OTA 風扇**（A2 之前，17:42–18:46，P3PDUA 卡，BOOTSESSION P3PDUA_20261210_BOOT01）：未偵測到塑膠扇葉。
+  - 16 窗 OFF→ON：全 range −0.08 dB，bin 6 +0.85 dB；OFF→OFF2 漂移對照：+0.18／+0.41 dB。
+  - 64 窗：bin 9 −7.87 dB，來自 OFF64 在 0 Hz 附近的漂移洩漏。
+  - 全 range 由與風扇無關的 +840～+870 Hz 單邊 spur 主導。
+  - UART 在開機後才開始記錄；轉速未量測。
+  - 詳見 [ota_fan_20261210_001/REPORT.md](../ota_fan_20261210_001/REPORT.md)，含 `scripts/ota-fan-rd` 的修正、回歸測試與改進選項。
