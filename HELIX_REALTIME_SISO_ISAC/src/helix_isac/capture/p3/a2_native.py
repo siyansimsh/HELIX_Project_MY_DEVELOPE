@@ -6,6 +6,9 @@
   tdm  the V3 TDM native: the sources of results/demo_prep_003/native_final (SHA-checked against
        its BUILD_RECEIPT), with P3PDUA_A2 added to has_burst_drain and the TDM image check, and
        the same generated registry next to the main source so that it is found first.
+  tdm --ota  the V3 OTA native: the same A2 edits on the sources of results/demo_prep_003/native_ota
+       (native_final + ota_host.patch, SHA-checked against its BUILD_RECEIPT); the receipt keeps
+       physical_mode PHYSICAL_OTA and the ota_patch descriptor that demo.py/capture.py require.
 Both reuse the recorded compile and link commands with only the output directory and the main
 source path substituted. --control rebuilds without the A2 edits and with the original registry,
 to show that the recorded commands reproduce the released binary.
@@ -27,6 +30,7 @@ S4_BASE = RESULTS / 'p3pduA_agc_fix_001/host'
 S4_BINARY = '36e03ef11640e7a9d3716ab3d2bb7fb4b5f1c79785ec8281ec3659e2dda7b22d'
 S4_COMMIT = '27ef24f40'
 TDM_BASE = RESULTS / 'demo_prep_003/native_final'
+TDM_OTA_BASE = RESULTS / 'demo_prep_003/native_ota'
 IMAGES = SUB / 'runbooks/p3_p0/images.json'
 DRAIN_OLD = 'return qualified_image("P3PD", sha) || qualified_image("P3PDU", sha) || qualified_image("P3PDUA", sha);'
 DRAIN_NEW = ('return qualified_image("P3PD", sha) || qualified_image("P3PDU", sha) || qualified_image("P3PDUA", sha) ||\n'
@@ -107,10 +111,12 @@ def s4(dest, control=False):
     return receipt
 
 
-def tdm(dest, control=False):
-    base = load(TDM_BASE / 'BUILD_RECEIPT.json')
+def tdm(dest, control=False, ota=False):
+    base_dir = TDM_OTA_BASE if ota else TDM_BASE
+    base = load(base_dir / 'BUILD_RECEIPT.json')
     released = base['binary']['sha256']
-    require(sha256(TDM_BASE / 'p3_continuous_session') == released, 'P3PDUA TDM binary')
+    require(sha256(base_dir / 'p3_continuous_session') == released, 'P3PDUA TDM binary')
+    require(not ota or base.get('physical_mode') == 'PHYSICAL_OTA', 'native_ota receipt is not PHYSICAL_OTA')
     dest.mkdir(parents=True, exist_ok=False)
     for pin in base['effective_sources']:
         shutil.copyfile(checked(pin), dest / Path(pin['path']).name)
@@ -121,16 +127,18 @@ def tdm(dest, control=False):
         (dest / 'p3_boot_profiles.hpp').write_text(registry())
 
     def swap(a):
-        return a.replace(str(TDM_BASE) + '/', str(dest) + '/')
+        return a.replace(str(base_dir) + '/', str(dest) + '/')
     steps = run_steps(base['steps'], dest, swap)
     receipt = dict(status='PASS', tdm_abi=base['tdm_abi'], comm_group_abi=base['comm_group_abi'],
                    continuous_abi=base['continuous_abi'], variant='CONTROL_P3PDUA' if control else 'P3PDUA_A2',
                    binary=descriptor(dest / 'p3_continuous_session'), shim=base['shim'],
-                   base=descriptor(TDM_BASE / 'BUILD_RECEIPT.json'), boot_registry=descriptor(IMAGES),
+                   base=descriptor(base_dir / 'BUILD_RECEIPT.json'), boot_registry=descriptor(IMAGES),
                    boot_header=descriptor(dest / 'p3_boot_profiles.hpp') if not control else None,
                    effective_sources=[descriptor(p) for p in sorted(dest.iterdir()) if p.suffix in ('.inc', '.cpp', '.hpp')],
                    steps=steps, reproduces_base_binary=sha256(dest / 'p3_continuous_session') == released,
                    hardware_accessed=False, rf_operations=0)
+    if ota:
+        receipt.update(physical_mode='PHYSICAL_OTA', ota_patch=base['ota_patch'])
     atomic_json(dest / 'BUILD_RECEIPT.json', receipt)
     return receipt
 
@@ -140,8 +148,11 @@ def main():
     p.add_argument('kind', choices=('s4', 'tdm'))
     p.add_argument('output', type=Path, help='new directory')
     p.add_argument('--control', action='store_true', help='rebuild the released P3PDUA binary instead')
+    p.add_argument('--ota', action='store_true', help='tdm only: start from the P3PDUA OTA native (native_ota)')
     a = p.parse_args()
-    r = (s4 if a.kind == 's4' else tdm)(a.output.resolve(), a.control)
+    if a.ota and a.kind != 'tdm':
+        p.error('--ota is for tdm')
+    r = s4(a.output.resolve(), a.control) if a.kind == 's4' else tdm(a.output.resolve(), a.control, a.ota)
     print(r['variant'], r['binary']['sha256'], 'reproduces_base_binary', r['reproduces_base_binary'], flush=True)
 
 

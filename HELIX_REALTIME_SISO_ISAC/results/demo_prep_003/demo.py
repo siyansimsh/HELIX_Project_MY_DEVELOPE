@@ -117,6 +117,7 @@ def physical(root,cfg,recorders=None):
         '--demo-extension-seconds',str(cfg['extension_seconds'])]
     if cfg['mode']=='PHYSICAL_OTA':
         argv.extend(['--ota-boot-gate',checked(cfg['boot_gate'])])
+        if cfg.get('ota_geometry'):argv.extend(['--ota-geometry',cfg['ota_geometry']])
     if recorders:argv.extend(['--day-recorders',recorders])
     with subprocess.Popen(argv) as prompt:
         while prompt.poll() is None:
@@ -207,6 +208,8 @@ def run(a):
         raise ValueError('sense-every must be positive and upload-period at least 0.05 s')
     if a.ota and (a.day_recorders or a.polarity_correct):
         raise ValueError('standalone OTA uses the antenna questionnaire and uncorrected RD')
+    if a.ota_geometry is not None and not a.ota:
+        raise ValueError('--ota-geometry is only for --ota')
     real=a.boot_dir is not None
     physical_mode='PHYSICAL_OTA' if a.ota else 'PHYSICAL_CONDUCTED'
     if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or not sys.stdin.isatty()):
@@ -226,9 +229,10 @@ def run(a):
         comm_persistence='P3_COMM_GROUP_V1',storage_format='P3_IQ_PACK_V1',keep=a.keep,cap_bytes=a.disk_mib*1024**2,
         build=descriptor(D/('native_ota' if a.ota else 'native_final')/'BUILD_RECEIPT.json'))
     if a.image=='P3PDUA_A2':
-        if a.ota:raise ValueError('P3PDUA_A2 has no OTA Host build')
-        cfg.update(image=a.image,build=descriptor(R/'a2_host_001/tdm/BUILD_RECEIPT.json'))
+        # A2 OTA native: results/a2_host_001/ota (native_ota sources + the A2 edits, a2_native.py tdm --ota).
+        cfg.update(image=a.image,build=descriptor(R/('a2_host_001/ota' if a.ota else 'a2_host_001/tdm')/'BUILD_RECEIPT.json'))
     if a.ota:cfg.update(rf_setup='VERT2450_OTA',sense_retention='ALL')
+    if a.ota_geometry is not None:cfg.update(ota_geometry=a.ota_geometry)
     if real:
         gate_path=a.boot_dir/'BOOT_GATE/BOOT_GATE.json'; k1=a.boot_dir/'put_K1.json'; proof=load(gate_path)
         if (proof['verdict']!='PASS' or proof['image'] not in (('P3PDU','P3PDUA') if a.image=='P3PDUA' else (a.image,)) or
@@ -510,7 +514,9 @@ def parser():
     p.add_argument('--ota',action='store_true',help='two VERT2450 antennas after the same conducted gate; without --boot-dir, rehearse with the shim')
     p.add_argument('--day-recorders',type=Path,help=argparse.SUPPRESS)
     p.add_argument('--sense-every',type=int,default=1)
-    p.add_argument('--image',choices=('P3PDUA','P3PDUA_A2'),default='P3PDUA',help='P3PDUA_A2 selects the A2 TDM native')
+    p.add_argument('--image',choices=('P3PDUA','P3PDUA_A2'),default='P3PDUA',help='P3PDUA_A2 selects the A2 TDM native (with --ota: the A2 OTA native)')
+    p.add_argument('--ota-geometry',help='with --ota: actual geometry for the wiring question, recorded in RF_AUTH.json '
+                   '(default question text: 雙 VERT2450 約 13 cm)')
     p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,
                    help='maximum QPSK transport blocks per JPEG; use actual JPEG length for admission')
     p.add_argument('--upload-period',type=float,default=1.0,help='phone capture period in seconds')

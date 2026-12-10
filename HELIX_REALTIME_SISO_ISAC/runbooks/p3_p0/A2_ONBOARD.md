@@ -1,8 +1,9 @@
 # A2（RX tracking）上板驗收
 
-本文件寫給當班操作者，說明 A2 BOOT 上板驗收的流程。本文件的準備工作都在離線完成：沒有連板、沒有寫卡、沒有發射 RF。寫卡、冷開機與每一段 RF 都要另取當次授權。驗收有兩種做法：
+本文件寫給當班操作者，說明 A2 BOOT 上板驗收的流程。本文件的準備工作都在離線完成：沒有連板、沒有寫卡、沒有發射 RF。寫卡、冷開機與每一段 RF 都要另取當次授權。驗收有三種做法：
 
 - **單次開機（第 2A 節）**：只冷開機一次。開機關卡在上電預設的 OFF 下執行，這就是實板的 OFF 檢查。接著在 V3 作答前把 A2 切到 ON 並讀回，然後跑 900 秒、累積至少 300 個 SENSE burst。
+- **A2 OTA（第 2B 節，12/10 晚新增）**：只冷開機一次。在 conducted 下過開機關卡，接著設 ON、換天線，跑 OFF、WALK、OFF 三場 64 窗 OTA。
 - **完整版（第 3、4 節）**：冷開機兩次。
   - 開機 A（OFF）：照 12/09 P3PDUA 的方式跑一整場 session，比對兩者行為一致。
   - 開機 B（ON）：與單次開機相同。
@@ -49,6 +50,8 @@ A2 沒有改動任何 Host 會用到的既有暫存器位址或意義：開機�
 | P3PDUA shim 回歸 | `test-demo-day --case expiry` PASS；V3 `test_leases` PASS；`test_native_wait` 在主機負載 8.9 時第一次以 SECONDS_LIMIT 失敗（45 秒內只跑完 19 個 burst），負載下降後重跑 PASS（[v3_native_wait_002](../../results/a2_host_001/regression/v3_native_wait_002/TDM_RECEIPT.json)，使用 `native_final`）。 |
 | 全套 Host 單元測試 | 1131 項。1 項 FAIL、8 項 ERROR，全部是既有問題：2 項 test_runner 的 cli.py SHA 釘選問題（已列在 unresolved）；6 項是 python3.10 身分不符（12/08 apt 自動升級，3.10.12-1~22.04.19）；1 項是 x86_64-linux-gnu-as 身分不符。這些都與本次改動無關（[收據](../../results/a2_host_001/regression/HOST_TESTS.json)）。 |
 | A2 shim 乾跑 | PASS（[收據](../../results/a2_host_001/A2_SHIM_DRYRUN.json)），共 15 項檢查。這一場是 `demo-day --image P3PDUA_A2` 的 OFFLINE_SHIM，配上 TRACK_CFG 的迴路模型，驗證以下順序：開機關卡結束、SERVE_READY 之後，V3 作答前沒有 native、沒有 P3_SESSION_CONFIG、UDP 10000 沒有人 listen → `a2_track.py read --expect off` → `set --mode on` → 作答 → session 使用 A2 TDM native → 結束後 `read --expect on` → judge。shim 的 SENSE 30 個，間隔 450／450 全部精確。 |
+| A2 OTA native（12/10 晚補） | `results/a2_host_001/ota/p3_continuous_session`，SHA-256 `decdd573d98c4e7c92e438899d930148e934c526fd3fcf1115c46abee24adb17`。由 `a2_native.py tdm --ota` 建置：以 `native_ota` 為基礎，只加上 #3 的修改與新的登錄。`--control` 重建、以及 `build.py --ota` 照原設定重建，產出都與 `native_ota` 逐 byte 相同（`0cc781f7…`）。`demo.py --ota --image P3PDUA_A2` 會選用這份 native；`--image P3PDUA` 的 OTA 路徑不變。 |
+| A2 OTA shim 乾跑 | PASS（[收據](../../results/a2_host_001/ota_dryrun_002/A2_OTA_SHIM_DRYRUN.json)），流程見第 2B 節。001 那次在 `--boot-dir` 探測時 FAIL，原因是 shim 開機關卡缺 `receipt` 欄位，屬於乾跑腳本本身的錯誤，收據保留。 |
 | 實板 conducted | **未驗證**。本節所有結果都只來自 localhost／shim。 |
 
 不需要改的部分：
@@ -227,6 +230,241 @@ cat "$K1"
 - 其餘條件同第 4 節的「ON 的 PASS 條件」。
 
 單次開機**沒有**拿 A2 OFF 跑一整場 session 來比對 P3PDUA。若要補這項比對，就是完整版的開機 A。
+
+## 2B. A2 OTA（13 cm 直接接板；OFF、WALK、OFF）
+
+只冷開機一次，依序做：A2 寫卡 → conducted 開機關卡 → 設 a2_track ON → 板子不斷電換天線 → 三場 OTA（OFF、WALK、OFF）→ a2_track 讀回 → 斷電並還原卡。寫卡、開機關卡與每一場 OTA 都要另取當次授權。
+
+整條流程已用 OTA shim 乾跑，結果 PASS（[收據](../../results/a2_host_001/ota_dryrun_002/A2_OTA_SHIM_DRYRUN.json)，腳本 [a2_ota_shim_dryrun.py](a2_ota_shim_dryrun.py)）。乾跑涵蓋以下步驟：
+
+- 換卡鏈：從 `p3_card_p3pdua_20261210_001` 開始，在副本上用真的 card.py 跑完整條鏈；
+- 封存 A2 S4 的離線評分；
+- UDP 10000–10002 沒有人 listen、也沒有 native 時，執行 `a2_track` read OFF／set ON（迴路模型）；
+- `demo.py --ota --image P3PDUA_A2 --boot-dir` 會接受 A2 的開機關卡，並拒絕 P3PDUA 的開機關卡；
+- 三場 `--ota --image P3PDUA_A2 --windows 64` 的 shim session 都使用 A2 OTA native，都以 SECONDS_LIMIT 結束，且 `rx_enabled_after=false`；
+- 結束後 read ON。
+
+乾跑**沒有**涵蓋：第 4 步的換線、實板上的 TRACK_CFG，以及任何 RF。
+
+**A2 OTA native**：`results/a2_host_001/ota/p3_continuous_session`，SHA-256 `decdd573d98c4e7c92e438899d930148e934c526fd3fcf1115c46abee24adb17`。
+- 由 `a2_native.py tdm --ota` 建置：以 `native_ota` 的來源為基礎，只加上 #3 的兩處 A2 修改和新的映像登錄。
+- 同一支腳本加 `--control` 重建時，產出與 `native_ota` 逐 byte 相同（`0cc781f7…`）。
+- 用 `build.py --ota` 照原設定重建時，產出也與 `native_ota` 逐 byte 相同。
+- `--image P3PDUA`（預設）的 OTA 路徑仍用 `native_ota`，沒有改動。
+
+指令都是互動版，不加 `set -e`。每開一個新終端，先貼「變數」那段，之後每段都可以單獨貼上。看到 `STOP` 或 Traceback 就停在那一步。
+
+**變數**（`DAY` 填當天日期；`CB` 是目前卡上 P3PDUA 的寫卡目錄。若 12/10 之後卡片又換過，`CB` 改成最後一次 put 的目錄）：
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+PY=/home/lab609/.venv/bin/python3; D="$PWD/results/demo_prep_003"; M=/mnt/sd; DAY=YYYYMMDD
+CB=results/p3_card_p3pdua_20261210_001
+C=results/p3_card_a2_ota_${DAY}_001
+CR=results/p3_card_p3pdua_${DAY}_002
+BOOTSESSION=P3PDUA_A2_${DAY}_OTA01
+L="$PWD/results/p3_lab_${BOOTSESSION}"
+GEO="雙 VERT2450 直接接板約 13 cm、垂直"
+show_status() { "$PY" -c 'import json,sys; d=json.load(open(sys.argv[1])); print({k:d[k] for k in ("session","image","verdict","status","end_reason","rx_enabled_after","cleanup_error","first_error") if k in d})' "$1"; }
+```
+
+### 步驟 1：A2 寫卡（板卡斷電）
+
+```bash
+sha256sum results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin
+# 必須依序是 9a90142c…9334、af817d3b…f4cb
+```
+```bash
+ls "$CB"/restore*.json 2>/dev/null && echo "STOP：$CB 已有 restore 收據，卡片不是這個目錄的狀態" || echo ok
+mkdir -- "$C" && echo ok || echo "STOP：$C 已存在"
+```
+```bash
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M" && findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+# 必須看到 UUID 15FA-1B2F、vfat、rw
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA "$M" "$CB"        # 應印出 restore: verified 12 files, BOOT 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA "$M" "$CB"  # 應印出 K1 PASS 867e2b05…
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA_A2 "$M" "$C"          # 應印出 put: verified 12 files, BOOT 9a90142c…
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA_A2 "$M" "$C"    # 應印出 K1 PASS 9a90142c…
+```
+```bash
+sudo umount "$M"; findmnt --mountpoint "$M" && echo "STOP：仍在掛載" || echo unmounted
+cat "$C/put_K1.json"   # status=PASS、method=O_DIRECT、image=P3PDUA_A2、verified_files=12、boot_sha256=9a90142c…
+```
+
+PASS 條件與第 2 節相同。不符就停，保留 `CB`、`C` 與輸出。
+
+### 步驟 2：conducted 開機關卡
+
+接線為 DAC → 10 dB → ADC，不接天線或放大器。確認學弟沒有在用板卡，且 UDP 埠沒有被占用：
+
+```bash
+ps -eo user,pid,etime,cmd | grep -E 'm114064552|run_rf_stream|hw_server|vivado' | grep -v grep
+ss -uanp | grep -E ':1000[012] ' && echo "STOP：UDP 1000x 被占用" || echo free
+```
+```bash
+mkdir -- "$L" && cp "$C/put_K1.json" "$L/put_K1.json" && cmp "$C/put_K1.json" "$L/put_K1.json" && echo ok || echo "STOP：L 已存在或 K1 複製失敗"
+```
+
+在另外兩個記錄終端各貼一次「變數」，再啟動 UART logger 與 tcpdump。兩者一直開著，到步驟 7 斷電後才停（指令沿用 [RUNBOOK 第 1 節](RUNBOOK.md#1-現場檢查板卡斷電)）：
+
+```bash
+ls /dev/serial/by-id                     # 找出 PS UART 的名稱，接著執行 TTY=/dev/serial/by-id/那個名稱
+: "${TTY:?先設定 TTY=/dev/serial/by-id/<PS UART 名稱>}"
+K=results/lab_readiness_20261129_001/kit
+sudo -u lab609 -g dialout "$PY" -IB "$K/uart_timestamp.py" log --dev "$TTY" --out "$L/uart.tsv"
+```
+```bash
+( set -C; sudo tcpdump -p -ni enp2s0 -s 0 -U -w - 'host 192.168.5.128 or ether host 02:00:00:00:00:00' > "$L/session.pcap" )
+```
+
+這時才上電，並在 UART 核對開機訊息。接著在主終端執行開機關卡，現場逐題回答 S4 授權：
+
+```bash
+"$PY" -B runbooks/p3_p0/boot_gate.py run --boot-dir "$L" --session-id "$BOOTSESSION"
+```
+```bash
+show_status "$L/BOOT_GATE/BOOT_GATE.json"                    # session=$BOOTSESSION、image=P3PDUA_A2、verdict=PASS
+show_status "$L/BOOT_GATE/S4/p3_run/P3_SESSION_RECEIPT.json"  # status=COMPLETE、rx_enabled_after=false、cleanup_error 空
+```
+
+開機關卡在上電預設的 OFF 下執行（TRACK_CFG=2），所以 PASS 也就是實板 OFF 檢查通過。FAIL 時依 [BOOT_GATE.md](BOOT_GATE.md) 斷電、冷卻，不要繼續。
+
+### 步驟 3：a2_track 設成 ON（OTA 授權作答前）
+
+開機關卡結束後，到第一場 `ota_run` 啟動前，native 不在執行，UDP 10000 也沒有人占用，在這段時間設定：
+
+```bash
+ss -uanp | grep -E ':1000[012] ' && echo "STOP：UDP 1000x 被占用" || echo free
+ps -eo pid,args | grep p3_continuous_session | grep -v grep && echo "STOP：native 仍在執行" || echo "no native"
+```
+```bash
+"$PY" -B runbooks/p3_p0/a2_track.py read --expect off --k 2 --output "$L/A2_TRACK_OFF_pre.json" || echo "STOP：OFF 讀回 FAIL"
+```
+```bash
+"$PY" -B runbooks/p3_p0/a2_track.py set --mode on --k 2 --output "$L/A2_TRACK_ON_set.json" || echo "STOP：設 ON FAIL，不要重試"
+```
+
+PASS 條件與第 2A 節第 4 步相同：
+- OFF 讀回：`after.applied={enable: false, k: 2}`；
+- 設 ON：`written.value=3`，`after.applied={enable: true, k: 2}`，`after.tracker_state=SEARCH`。
+
+FAIL 時不要跑 OTA，直接跳到步驟 7。
+
+### 步驟 4：板子保持上電，換成天線
+
+S4 已停止、TRACK 已設 ON、還沒有啟動任何 OTA 場次，此時換線：
+1. 拆下同軸線與 10 dB 衰減器；
+2. DAC 與 ADC 各直接接一支 VERT2450，**不用延長線**；
+3. 兩支天線都垂直，相距約 13 cm；
+4. 外接衰減 0 dB，無放大器。
+
+12/10 BOOT02 的紀錄顯示：經 SMA 延長線把 RX 拉到 0.5 m 時，PSS 同步就已失敗（[更正](../../results/ota_boot02_rd2_20261210_001/REPORT.md)），所以這裡固定用 13 cm 直接接板。實際幾何寫進 `GEO`，它會填入授權題，並記在 RF_AUTH.json。
+
+**若換線時斷電或重開**：TRACK_CFG 會回到 OFF。回到步驟 2，用新的 `BOOTSESSION`／`L` 重來，步驟 3 也要重做。
+
+### 步驟 5：三場 OTA（OFF、WALK、OFF）
+
+```bash
+ota_run() {
+  OPENBLAS_NUM_THREADS=1 "$PY" -B "$D/demo.py" "$1" --ota --image P3PDUA_A2 --boot-dir "$L" --ota-geometry "$GEO" \
+    --seconds 120 --windows 64 --sense-every 1 --keep 8 --disk-mib 2048
+}
+```
+
+每場都會詢問 OTA 接線、時間與額度授權，依現場實況作答；續期提示答 `no`。每場結束後先確認清理完成（`rx_enabled_after=false`、`cleanup_error` 空），再讀回 TRACK，然後才開始下一場：
+
+```bash
+ota_run "$PWD/results/${BOOTSESSION}_a2_off_w64"     # OFF：人員離天線 2 m 以上、靜止
+```
+```bash
+show_status "$PWD/results/${BOOTSESSION}_a2_off_w64/p3_run/P3_SESSION_RECEIPT.json"
+"$PY" -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_after_off.json" || echo "STOP：ON 讀回 FAIL"
+```
+```bash
+ota_run "$PWD/results/${BOOTSESSION}_a2_walk_w64"    # WALK：一人在 1.2–1.5 m 以外來回走，不要靠近天線
+```
+```bash
+show_status "$PWD/results/${BOOTSESSION}_a2_walk_w64/p3_run/P3_SESSION_RECEIPT.json"
+"$PY" -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_after_walk.json" || echo "STOP：ON 讀回 FAIL"
+```
+```bash
+ota_run "$PWD/results/${BOOTSESSION}_a2_off_w64_r2"  # OFF：同第一場
+```
+```bash
+show_status "$PWD/results/${BOOTSESSION}_a2_off_w64_r2/p3_run/P3_SESSION_RECEIPT.json"
+```
+
+- 每場 120 秒，上限是 120 SENSE。OTA 會保留全部 SENSE 的原始資料，每場約需 0.5 GiB。
+- 若某場以 FAULT `NO_IQ_OR_WINDOWS` 結束（同步失敗）：
+  - 收據保留；
+  - 確認天線沒有被碰歪；
+  - 先讀一次 TRACK（`--expect on`）再重跑，新目錄名稱加 `_r2`／`_r3`；
+  - 同一場連續 3 次 FAULT 就停止，跳到步驟 7。
+- 若讀回顯示 OFF 或 K 不符：表示 session 初始化重設了 TRACK_CFG，之後的場次不能當作 ON 的證據。停止並回報，不要重設後繼續湊數。
+
+### 步驟 6：a2_track 讀回
+
+第三場結束、清理完成後執行：
+
+```bash
+ss -uanp | grep -E ':1000[012] ' && echo "STOP：UDP 1000x 被占用" || echo free
+"$PY" -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_post.json" || echo "FAIL：ON 讀回不符，這幾場不能當 ON 證據"
+```
+
+PASS 條件：verdict 為 PASS，`after.applied={enable: true, k: 2}`。
+
+`a2_track` 的 misses／losses 計數器是 16-bit，會回繞。前後差值可以用 `a2_session_judge.py` 的 `--track-pre`／`--track-post` 報告（只報告，不作閘門）。
+
+### 步驟 7：斷電並還原卡
+
+1. 板卡斷電；
+2. 在兩個記錄終端按 Ctrl-C 停掉 logger 與 tcpdump，記下 tcpdump 的 captured／received／dropped；
+3. 取卡，然後還原。
+
+這個做法與「還原原卡」那一節相同，只是目錄換成本節的 `C` 與新的 `CR`：
+
+```bash
+sha256sum results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin     # 必須是 af817d3b…f4cb
+mkdir -- "$CR" && echo ok || echo "STOP：$CR 已存在"
+```
+```bash
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M" && findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA_A2 "$M" "$C"        # 應印出 restore: verified 12 files, BOOT 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA_A2 "$M" "$C"  # 應印出 K1 PASS 867e2b05…
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA "$M" "$CR"              # 應印出 put: verified 12 files, BOOT af817d3b…
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA "$M" "$CR"        # 應印出 K1 PASS af817d3b…
+```
+```bash
+sudo umount "$M"; findmnt --mountpoint "$M" && echo "STOP：仍在掛載" || echo unmounted
+cat "$C/restore_K1.json" "$CR/put_K1.json"
+```
+
+PASS 條件與「還原原卡」相同。之後 P3PDUA 的 K1 改用 `$CR/put_K1.json`。
+
+### 離線分析（下板後）
+
+以兩場 OFF 為基準與 WALK 比較，方法與 BOOT02 相同（[REPORT](../../results/ota_boot02_rd2_20261210_001/REPORT.md)）。輸出目錄必須是新目錄：
+
+```bash
+R="results/${BOOTSESSION}_"
+"$PY" scripts/ota-fan-rd2 ${R}a2_off_w64 ${R}a2_walk_w64 ${R}a2_off_w64_r2 --windows 64 \
+  --labels OFF WALK OFF_b --cells 31 62 --pairs OFF_b:WALK --out results/${BOOTSESSION}_walk_rd2
+"$PY" -B results/ota_next_20261210_001/scripts/missing_windows.py ${R}a2_off_w64 ${R}a2_walk_w64 ${R}a2_off_w64_r2 \
+  --output results/${BOOTSESSION}_walk_rd2/WINDOW_CENSUS.json
+```
+
+缺窗普查的輸出可以直接和 BOOT02 的 P3PDUA 比較（[WINDOW_CENSUS.json](../../results/ota_next_20261210_001/WINDOW_CENSUS.json)）。依[缺窗與同步餘裕報告](../../results/ota_next_20261210_001/REPORT.md)的預期：
+- A2 **不會**補回 PSS 沒偵測到的窗。A2 只在 aperture 內出現原本的 PSS candidate 時才發布窗；
+- 預期消失的是「有 stamp、缺 IQ」與 ±32 tick 抖動這一類（BOOT01／BOOT02 的 11–20% burst）；
+- 連續 3 窗缺失（4 slot 缺口）在 K=2 時會觸發 loss 並重新鎖定。報告列了 K=4 的選項，本節仍照預定用 K=2。
 
 ## 3. 完整版：開機 A，OFF（與 12/09 P3PDUA 比對）
 

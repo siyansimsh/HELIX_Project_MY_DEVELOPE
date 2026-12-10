@@ -44,6 +44,9 @@ def authorize(a, *, ila_arm_sha256=None):
     if out.exists():
         raise SystemExit('authorization file already exists; each session needs a new one')
     ota_gate = getattr(a, 'ota_boot_gate', None)
+    geometry = getattr(a, 'ota_geometry', None)
+    if geometry is not None and (not ota_gate or not geometry.strip() or '\n' in geometry or len(geometry) > 200):
+        raise SystemExit('--ota-geometry needs --ota-boot-gate and one non-empty line of at most 200 characters')
     wiring = 'OTA、雙 VERT2450、外接衰減 0 dB、無放大器' if ota_gate else 'conducted、總衰減 10 dB、不接天線或放大器'
     print(f'P3 RF 授權（{wiring}）。每項輸入 yes 才通過。')
     prompts = dict(CONFIRMATIONS)
@@ -76,8 +79,12 @@ def authorize(a, *, ila_arm_sha256=None):
                 str(s4['rx_enabled_after']).lower() != 'false' or s4['first_error'] or s4['cleanup_error']):
             raise SystemExit('OTA needs clean conducted S4 termination')
         identity['boot_gate'] = descriptor(gate_path)
+        # Without --ota-geometry the question keeps its original text; the 0 dB / no-amplifier
+        # part stays fixed because native checks it. The answered geometry goes into RF_AUTH.json.
         prompts['ota_wiring_same_boot'] = (f'{a.session_id} 通過 conducted gate 後持續供電，換線前 RF 已停；'
-                                           '目前雙 VERT2450 約 13 cm、外接衰減 0 dB、無放大器')
+                                           f'目前{geometry.strip() if geometry else "雙 VERT2450 約 13 cm"}、外接衰減 0 dB、無放大器')
+        if geometry:
+            identity['ota_geometry'] = geometry.strip()
     if a.rd_bursts and (not 1 <= a.rd_bursts <= 6250 or a.replay_copies != 16 or
                         not a.card_readback or k1['image'] not in DRAIN_IMAGES):
         raise SystemExit('live RD needs P3PD/P3PDU/P3PDUA K1 and 16 copies per burst')
@@ -288,6 +295,8 @@ s.add_argument('--replay-copies', type=int, default=0)
 s.add_argument('--rd-bursts', type=int, default=0, help='maximum number of finite 16-copy P3PD/P3PDU/P3PDUA RD bursts')
 s.add_argument('--demo-bounds', nargs=3, type=int, metavar=('SENSE_BURSTS','COMM_TBS','SENSE_N'))
 s.add_argument('--ota-boot-gate',type=Path,help='standalone V3 OTA on the same powered boot')
+s.add_argument('--ota-geometry',help='actual OTA geometry for the wiring question, e.g. "雙 VERT2450 相距 0.5 m"; '
+               'recorded in RF_AUTH.json (default text: 雙 VERT2450 約 13 cm)')
 s.add_argument('--day-recorders',type=Path)
 s.add_argument('--demo-extension-seconds', type=int, help='continuous demo, terminal-only V3 renewal')
 s.set_defaults(fn=authorize)

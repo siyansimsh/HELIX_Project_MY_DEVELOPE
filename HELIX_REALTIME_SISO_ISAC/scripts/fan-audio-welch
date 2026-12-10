@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Long-time-average (Welch) spectra of the fan ON/OFF phone recordings, compared with the radar lines.
+
+Offline and read-only. Each .m4a is checked against SHA256SUMS.txt, decoded with GStreamer
+(qtdemux ! aacparse ! avdec_aac, no resampling) to 16-bit PCM in a temporary directory, and
+averaged to mono. Welch: periodic Hann segments of --nfft samples, 50 % overlap, one-sided PSD.
+
+An ON-only peak is a local maximum of the ON spectrum in --band that stands --prominence dB
+above the median of the ON spectrum 2-20 Hz either side and --excess dB above OFF at the same
+frequency. It is stable when the peak frequency in each of --pieces equal consecutive pieces of
+the ON recording (Welch over the piece) stays within one Welch bin of the full-record peak.
+
+Radar comparison. The radar lines are the ota-fan-rd2 amp_slot spectra (Hann over N slots, burst
+median) of FAN_ON and FAN_OFF at each burst's direct-path tap. The radar Doppler bin is HZ/STEP/N;
+the audio peak f is placed on that grid (f / bin) and the periodic-Hann response of a tone at f
+is evaluated at the radar bins, so the predicted relative levels can be set beside the measured
+ON-OFF excess. Verdict rule, fixed before looking at the result:
+  相符      a stable ON-only audio peak f lies in the radar line band [lo - bin/2, hi + bin/2],
+            where lo..hi are the radar cells given by --radar-cells (the radar cannot place a line
+            more finely than one bin; the Hann-predicted vs measured level difference of the two
+            cells is reported as supporting information only)
+  不相符    no stable ON-only audio peak in that band, while the recording has stable ON-only peaks
+  無法判定  no stable ON-only peak anywhere in --band
+"""
+import argparse
+import hashlib
+import json
+import subprocess
+import tempfile
+import wave
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+
+STEP, HZ = 123776, 245.76e6
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def decode(m4a, tmp):
+    out = Path(tmp)/(m4a.stem+'.wav')
+    proc = subprocess.run(['gst-launch-1.0', '-v', 'filesrc', f'location={m4a}', '!', 'qtdemux', '!', 'aacparse', '!',
+                           'avdec_aac', '!', 'audioconvert', '!', 'audio/x-raw,format=S16LE', '!', 'wavenc', '!',
+                           'filesink', f'location={out}'], capture_output=True, text=True, check=True)
+    with wave.open(str(out)) as w:
+        fs, ch, n = w.getframerate(), w.getnchannels(), w.getnframes()
+        x = np.frombuffer(w.readframes(n), '<i2').reshape(-1, ch).astype(float)/32768
+    caps = sorted({line.split('caps = ')[-1] for line in proc.stdout.splitlines() if 'avdec_aac' in line and 'caps = ' in line})
+    return x.mean(axis=1), dict(sample_rate_hz=fs, channels=ch, frames=n, duration_s=n/fs, decoder_caps=caps)
+
+
+def welch(x, fs, n):
+    w = 0.5 - 0.5*np.cos(2*np.pi*np.arange(n)/n)
+    segs = [x[i:i+n] for i in range(0, len(x)-n+1, n//2)]
+    if not segs:
+        raise ValueError('recording shorter than one Welch segment')
+    p = np.mean([abs(np.fft.rfft((s-s.mean())*w))**2 for s in segs], axis=0)/(fs*(w**2).sum())
+    p[1:-1] *= 2
+    return np.fft.rfftfreq(n, 1/fs), p, len(segs)
+
+
+def db(x):
+    return 10*np.log10(x)
+
+
+def peaks(f, on, off, band, prominence, excess):
+    L, d, out = db(on), db(on/off), []
+    for i in np.flatnonzero((f >= band[0]) & (f <= band[1])):
+        if L[i] < L[max(0, i-3):i+4].max():
+            continue
+        near = (abs(f-f[i]) >= 2) & (abs(f-f[i]) <= 20)
+        prom = L[i]-np.median(L[near])
+        if prom >= prominence and d[i] >= excess:
+            out.append(dict(frequency_hz=float(f[i]), prominence_db=float(prom), on_minus_off_db=float(d[i]),
+                            on_level_db=float(L[i])))
+    return sorted(out, key=lambda r: -r['prominence_db'])
+
+
+def hann_response(delta, N):
+    """Power of a unit tone at delta bins off a DFT bin, periodic Hann normalised to sum 1."""
+    k = np.arange(N)
+    w = 0.5-0.5*np.cos(2*np.pi*k/N)
+    return abs(np.sum(w/w.sum()*np.exp(2j*np.pi*delta*k/N)))**2
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('folder', type=Path, help='folder with fan_on.m4a, fan_off.m4a and SHA256SUMS.txt')
+    p.add_argument('--radar', type=Path, required=True, help='ota-fan-rd2 ANALYSIS.json with FAN_ON and FAN_OFF')
+    p.add_argument('--radar-cells', nargs=2, type=float, default=(155.1, 186.1), metavar=('LO', 'HI'))
+    p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--nfft', type=int, default=65536)
+    p.add_argument('--band', nargs=2, type=float, default=(20.0, 1000.0))
+    p.add_argument('--prominence', type=float, default=8.0)
+    p.add_argument('--excess', type=float, default=8.0)
+    p.add_argument('--pieces', type=int, default=4)
+    a = p.parse_args()
+    if a.out.exists():
+        p.error('fresh --out')
+    sums = {}
+    for line in (a.folder/'SHA256SUMS.txt').read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        sums[Path(name.strip()).name] = digest
+    rec = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ('fan_on', 'fan_off'):
+            path = a.folder/f'{name}.m4a'
+            if sha(path) != sums.get(path.name):
+                raise ValueError(f'{path} differs from SHA256SUMS.txt')
+            x, info = decode(path, tmp)
+            rec[name] = (x, dict(file=str(path), sha256=sha(path), **info))
+    fs = rec['fan_on'][1]['sample_rate_hz']
+    if rec['fan_off'][1]['sample_rate_hz'] != fs:
+        raise ValueError('ON and OFF sample rates differ')
+    f, on, n_on = welch(rec['fan_on'][0], fs, a.nfft)
+    _, off, n_off = welch(rec['fan_off'][0], fs, a.nfft)
+    df = f[1]
+    found = peaks(f, on, off, a.band, a.prominence, a.excess)
+    xon = rec['fan_on'][0]
+    size = len(xon)//a.pieces
+    for pk in found:
+        local = []
+        for j in range(a.pieces):
+            fp, pp, _ = welch(xon[j*size:(j+1)*size], fs, a.nfft)
+            win = abs(fp-pk['frequency_hz']) <= 5
+            local.append(float(fp[win][np.argmax(pp[win])]))
+        pk['piece_peak_hz'] = local
+        pk['stable'] = bool(max(abs(np.array(local)-pk['frequency_hz'])) <= df)
+    stable = [pk for pk in found if pk['stable']]
+
+    radar = json.loads(a.radar.read_text())
+    N = radar['windows']
+    rbin = HZ/STEP/N
+    freq = np.array(radar['frequency_hz'])
+    runs = {r['label']: r for r in radar['runs']}
+    rs = {lab: np.array(runs[lab]['methods']['amp_slot']['spectrum_tap_dbc']) for lab in ('FAN_ON', 'FAN_OFF')}
+    pos = freq > 0
+    lo, hi = a.radar_cells
+    band = (lo-rbin/2, hi+rbin/2)
+    cells = [float(freq[np.argmin(abs(freq-c))]) for c in (lo, hi)]
+    excess = {f'{c:.1f}': float(rs['FAN_ON'][np.argmin(abs(freq-c))]-rs['FAN_OFF'][np.argmin(abs(freq-c))]) for c in cells}
+    in_band = [pk for pk in stable if band[0] <= pk['frequency_hz'] <= band[1]]
+    comparison = dict(radar_analysis=str(a.radar), radar_sha256=sha(a.radar), method='amp_slot', windows=N,
+                      radar_bin_hz=rbin, radar_cells_hz=cells, radar_band_hz=list(band), radar_on_minus_off_db=excess)
+    if in_band:
+        top = in_band[0]
+        fa = top['frequency_hz']
+        nearest = float(freq[pos][np.argmin(abs(freq[pos]-fa))])
+        predicted = {f'{c:.1f}': float(db(hann_response((fa-c)/rbin, N))) for c in cells}
+        comparison.update(audio_peak_hz=fa, audio_peak_in_radar_bins=fa/rbin, nearest_radar_bin_hz=nearest,
+                          predicted_hann_response_db=predicted,
+                          predicted_cell_difference_db=predicted[f'{cells[0]:.1f}']-predicted[f'{cells[1]:.1f}'],
+                          measured_cell_difference_on_db=float(rs['FAN_ON'][np.argmin(abs(freq-cells[0]))]
+                                                               - rs['FAN_ON'][np.argmin(abs(freq-cells[1]))]),
+                          rpm_if_bpf_5_blades=fa*60/5)
+        verdict = '相符'
+    else:
+        verdict = '不相符' if stable else '無法判定'
+    out = dict(schema='FAN_AUDIO_WELCH_V1', script=dict(path='scripts/fan-audio-welch', sha256=sha(__file__)),
+               recordings={k: v[1] for k, v in rec.items()},
+               welch=dict(nfft=a.nfft, overlap=0.5, window='periodic Hann', resolution_hz=df, segments_on=n_on,
+                          segments_off=n_off, channels='mean of L and R'),
+               peak_rule=dict(band_hz=list(a.band), prominence_db=a.prominence, excess_db=a.excess,
+                              neighbourhood_hz=[2, 20], stability=f'{a.pieces} pieces, within one Welch bin'),
+               on_only_peaks=found, comparison=comparison, verdict=verdict)
+    a.out.mkdir(parents=True)
+    fig, ax = plt.subplots(2, 1, figsize=(11, 8), layout='constrained')
+    sel = (f >= a.band[0]) & (f <= 400)
+    ax[0].plot(f[sel], db(on[sel]), lw=.8, label='fan ON')
+    ax[0].plot(f[sel], db(off[sel]), lw=.8, label='fan OFF')
+    for pk in found:
+        ax[0].axvline(pk['frequency_hz'], ls=':', color='k', lw=.7)
+    ax[0].axvspan(*band, color='tab:red', alpha=.1, label='radar line band')
+    ax[0].set(xlabel='Hz', ylabel='PSD (dB re 1 full scale²/Hz)', title=f'Phone audio, Welch {a.nfft} pts ({df:.2f} Hz)')
+    ax[0].legend(); ax[0].grid(alpha=.25)
+    ax[1].plot(freq[pos], rs['FAN_ON'][pos], 'o-', ms=3, lw=.8, label='radar FAN_ON (amp_slot)')
+    ax[1].plot(freq[pos], rs['FAN_OFF'][pos], 'o-', ms=3, lw=.8, label='radar FAN_OFF (amp_slot)')
+    for pk in stable:
+        ax[1].axvline(pk['frequency_hz'], ls=':', color='k', lw=.7)
+    ax[1].set(xlim=(0, 400), xlabel='Doppler (Hz)', ylabel='dBc re static tap', title=f'Radar, {N} windows ({rbin:.2f} Hz bins); dotted: stable audio peaks')
+    ax[1].legend(); ax[1].grid(alpha=.25)
+    fig.savefig(a.out/'fan_audio_welch.png', dpi=150)
+    plt.close(fig)
+    (a.out/'AUDIO_WELCH.json').write_text(json.dumps(out, indent=2, ensure_ascii=False)+'\n')
+    print(verdict, json.dumps(comparison, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

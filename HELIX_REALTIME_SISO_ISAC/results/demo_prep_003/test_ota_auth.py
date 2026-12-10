@@ -49,6 +49,27 @@ class OtaAuthorization(unittest.TestCase):
                 self.authorize(self.args)
         self.assertFalse(self.writes)
 
+    def test_geometry(self):
+        self.args.ota_geometry='雙 VERT2450 相距 0.5 m'
+        with patch('builtins.input',self.answers):
+            self.authorize(self.args)
+        [auth] = self.writes
+        self.assertEqual(auth['ota_geometry'],'雙 VERT2450 相距 0.5 m')
+        self.assertTrue(any('目前雙 VERT2450 相距 0.5 m、外接衰減 0 dB、無放大器' in q for q in self.questions))
+        self.assertFalse(any('13 cm' in q for q in self.questions))
+
+    def test_default_geometry_not_recorded(self):
+        with patch('builtins.input',self.answers):
+            self.authorize(self.args)
+        self.assertNotIn('ota_geometry',self.writes[0])
+
+    def test_geometry_needs_ota(self):
+        self.args.ota_boot_gate=None
+        self.args.ota_geometry='雙 VERT2450 相距 0.5 m'
+        with self.assertRaisesRegex(SystemExit,'--ota-geometry needs --ota-boot-gate'):
+            self.authorize(self.args)
+        self.assertFalse(self.writes)
+
     def test_wrong_boot(self):
         self.args.session_id='different_boot'
         with self.assertRaisesRegex(SystemExit,'gate/session/K1 mismatch'):

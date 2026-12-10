@@ -22,6 +22,15 @@ Methods (same loader, matched filter, range IFFT and tap frame):
   new_linear   + per-burst common phase and linear frequency drift removed instead
   amp_slot     DIAGNOSTIC: per-slot common amplitude removed instead (no phase model)
   gain_slot    DIAGNOSTIC ONLY: per-slot complex gain (amplitude + phase) removed
+  amp_mean     FORMAL (V3): per-slot common amplitude removed, rectangular window, mean
+               over bursts. For a target in the direct path's range bin (a person or a
+               fan 10-40 cm to 2 m from the antennas at 2.87 m bins): amplitude-only
+               removal keeps the target's quadrature half, the mean keeps a target present
+               in only some bursts, and the rectangular window avoids the Hann loss (about
+               3 dB on that walk). On 12/10 BOOT02 walking it read about +22 dB at +-31 Hz
+               where 'original' read +10.5/+10.7 dB and 'new' cancelled it. Validated only
+               for same-bin targets; for a target in its own range bin away from the direct
+               path keep 'new', whose median rejects outlier bursts.
 
 Drift estimate. For slot k of burst b with slot-mean profile m, c_k = sum_D p_k conj(m)
 / sum_D |m|^2 over the direct-path bins D = {t_b-1, t_b, t_b+1} (--phase-ref tap: {t_b}).
@@ -45,7 +54,8 @@ Decomposition (V2, diagnostic): one change at a time against 'original', to show
 step of 'new' removes a target.
   rect_median      median over bursts only      hann_mean        Hann window only
   phase_mean       per-slot phase removal only  phase_hann_mean  phase removal + Hann
-  amp_mean         per-slot amplitude removal only (rectangular window, mean)
+  amp_mean         per-slot amplitude removal only (rectangular window, mean); since V3
+                   also a formal method, drawn and tabulated with 'original' and 'new'
 A target present in only a few bursts (a person walking through) is an outlier to the
 burst median, so every *_median method suppresses it whatever its drift model.
 
@@ -86,6 +96,7 @@ base = importlib.util.module_from_spec(_spec)
 _loader.exec_module(base)
 STEP, HZ, NSC, C, SCS = base.STEP, base.HZ, base.NSC, base.C, base.SCS
 SLOT_S = STEP/HZ
+FORMAL = ('original', 'new', 'amp_mean')   # drawn in the figure and SUMMARY.tsv (V3)
 METHODS = ('original', 'hann_median', 'new', 'new_linear', 'amp_slot', 'gain_slot',
            'rect_median', 'hann_mean', 'phase_mean', 'phase_hann_mean', 'amp_mean')
 SPEC = {'original': ('none', 'rect', 'mean'), 'hann_median': ('none', 'hann', 'median'),
@@ -331,7 +342,7 @@ def main():
         extra.append(tuple(pair))
     N, ax = a.windows, Axes(a.windows)
     cells = cell_indices(a.cells, ax) if a.cells else []
-    out = dict(schema='OTA_FAN_RD2_V2', windows=N, doppler_bin_hz=float(HZ/STEP/N), slot_s=SLOT_S,
+    out = dict(schema='OTA_FAN_RD2_V3', windows=N, doppler_bin_hz=float(HZ/STEP/N), slot_s=SLOT_S,
                range_resolution_m=C/(2*NSC*SCS), frequency_hz=ax.freq[ax.nonzero].tolist(),
                script=dict(path='scripts/ota-fan-rd2', sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()),
                loader=dict(path='scripts/ota-fan-rd', sha256=hashlib.sha256((HERE/'ota-fan-rd').read_bytes()).hexdigest()),
@@ -342,7 +353,10 @@ def main():
                method_notes=dict(amp_slot='diagnostic: per-slot amplitude also removes the in-phase half of a same-tap target',
                                  gain_slot='diagnostic only: per-slot complex gain cancels a target sharing the direct-path tap',
                                  decomposition='rect_median, hann_mean, phase_mean, phase_hann_mean, amp_mean change '
-                                               'one step of original at a time (window, aggregation or drift model)'),
+                                               'one step of original at a time (window, aggregation or drift model)',
+                                 amp_mean='formal since V3: per-slot amplitude removal, rectangular window, mean over '
+                                          'bursts; for a target in the same range bin as the direct path'),
+               formal_methods=list(FORMAL),
                allow_fault=a.allow_fault, burst_range_reason=a.burst_range_reason,
                cells_hz=[float(ax.freq[i]) for i in cells],
                cells_rule='Doppler cells nearest +-F; per cell and summed; aggregate as the method; '
@@ -443,9 +457,9 @@ def main():
                                             all_ranges=cell_compare(*sides[1], method, cells, ax, rng))
         out['comparisons'].append(row)
     a.out.mkdir(parents=True)
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8), layout='constrained', sharex=True)
+    fig, axes = plt.subplots(len(FORMAL), 2, figsize=(12, 4*len(FORMAL)), layout='constrained', sharex=True)
     f = ax.freq[ax.nonzero]
-    for row, method in enumerate(('original', 'new')):
+    for row, method in enumerate(FORMAL):
         for col, key in enumerate(('spectrum_tap_dbc', 'spectrum_all_ranges')):
             axis = axes[row, col]
             for entry in out['runs']:
@@ -460,13 +474,28 @@ def main():
                      ylabel='dBc re static tap power' if col == 0 else 'dB re 1 scaled |H|²')
             axis.grid(alpha=.25)
             axis.legend(fontsize=8)
-    for axis in axes[1]:
+    for axis in axes[-1]:
         axis.set_xlabel('Doppler (Hz)')
     fig.suptitle(f'{N} windows · {HZ/STEP/N:.3f} Hz bins · drift ref {a.phase_ref} · '
                  'dotted: far-bin white floor · shaded: spur band', fontsize=11)
     fig.savefig(a.out/'nonzero_doppler_rd2.png', dpi=160)
     plt.close(fig)
     (a.out/'ANALYSIS.json').write_text(json.dumps(out, indent=2, allow_nan=False)+'\n')
+    (a.out/'SUMMARY.tsv').write_text(summary(out))
+
+
+def summary(out):
+    """The formal methods' comparisons as one table (values copied from ANALYSIS.json)."""
+    rows = [['baseline', 'comparison', 'kind', 'method', 'frame', 'cell_hz', 'delta_db', 'ci95_lo_db', 'ci95_hi_db']]
+    for c in out['comparisons']:
+        for method in FORMAL:
+            entries = [('tap', 'band', c['methods'][method])]
+            for frame, cells in c.get('cells', {}).get(method, {}).items():
+                entries += [(frame, k, v) for k, v in cells.items()]
+            for frame, cell, v in entries:
+                rows.append([c['baseline'], c['comparison'], c['kind'], method, frame, cell,
+                             f"{v['delta_db']:.3f}", f"{v['ci95_db'][0]:.3f}", f"{v['ci95_db'][1]:.3f}"])
+    return ''.join('\t'.join(r)+'\n' for r in rows)
 
 
 if __name__ == '__main__':
