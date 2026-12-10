@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Drift-compensated non-zero Doppler analysis of finite V3 OTA SENSE runs (16 or 64 windows).
+
+Offline and read-only. ota-fan-rd is left unchanged: its loader (identity, census,
+timing and per-window checks) is reused as is, and each accepted burst's slow-time
+channel is taken from its range_doppler call. The original method is recomputed here
+and must reproduce ota-fan-rd's averaged map and static profile, or the run stops.
+
+Direct-path tap, per burst. In the 12/10 OTA runs each burst's direct path is one sharp
+tap (about 96 % of the energy within +-1 bin of the peak, the same bin in every slot of
+the burst), but its bin moves between bursts over bins 2-10. The bin 4-9 "plateau" of
+the run-mean static profile is that movement averaged, so a fixed range bin mixes
+bursts whose tap is in it with bursts whose tap is not. Every metric here therefore
+uses the burst's own tap t_b = argmax |slot-mean profile|^2 and normalises by that
+burst's own static tap power S_b (dBc). A target 10-40 cm away shares the direct
+path's 2.87 m range bin and profile, so its echo/direct ratio reads directly in dBc.
+
+Methods (same loader, matched filter, range IFFT and tap frame):
+  original     slow-time mean removed, rectangular window, mean over bursts (as ota-fan-rd)
+  hann_median  + Hann slow-time window + median over bursts (no drift model)
+  new          + per-slot common phase removed                 (the requested method)
+  new_linear   + per-burst common phase and linear frequency drift removed instead
+  amp_slot     DIAGNOSTIC: per-slot common amplitude removed instead (no phase model)
+  gain_slot    DIAGNOSTIC ONLY: per-slot complex gain (amplitude + phase) removed
+
+Drift estimate. For slot k of burst b with slot-mean profile m, c_k = sum_D p_k conj(m)
+/ sum_D |m|^2 over the direct-path bins D = {t_b-1, t_b, t_b+1} (--phase-ref tap: {t_b}).
+'new' multiplies every range bin of slot k by exp(-j arg c_k); this contains any linear
+frequency drift, whose per-burst fit (unwrapped arg c_k = a + 2 pi f_lin t_k) is recorded
+and is all that 'new_linear' removes. 'amp_slot' divides by |c_k|, 'gain_slot' by c_k.
+Because the target shares the direct-path tap, per-slot corrections also act on it:
+phase-only removal keeps only the in-phase half of a target's modulation (about -6 dB
+and a mirror image at -f), amplitude-only removal keeps the quadrature half, gain_slot
+removes it. A synthetic -40 dBc echo injected into the baseline run measures this for
+every method (echo_injection), together with the echo-to-floor ratio that decides
+whether a method helps detection. For a steady echo the median methods read 1.6 dB
+high (the ln 2 scaling is exact for noise, not for a deterministic tone).
+
+Scaling. Hann w is divided by sum(w) so a bin-centred tone keeps its power (white noise
+then reads 10log10(1.5) = 1.76 dB higher than with the rectangular window). The burst
+median is divided by ln 2, which makes it an unbiased estimate of the mean for
+exponentially distributed cell power; without it the median alone would read 1.6 dB low.
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+from collections import Counter
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+_loader = SourceFileLoader('ota_fan_rd', str(HERE/'ota-fan-rd'))
+_spec = importlib.util.spec_from_loader('ota_fan_rd', _loader)
+base = importlib.util.module_from_spec(_spec)
+_loader.exec_module(base)
+STEP, HZ, NSC, C, SCS = base.STEP, base.HZ, base.NSC, base.C, base.SCS
+SLOT_S = STEP/HZ
+METHODS = ('original', 'hann_median', 'new', 'new_linear', 'amp_slot', 'gain_slot')
+SPEC = {'original': ('none', 'rect', 'mean'), 'hann_median': ('none', 'hann', 'median'),
+        'new': ('slot_phase', 'hann', 'median'), 'new_linear': ('linear_phase', 'hann', 'median'),
+        'amp_slot': ('slot_amplitude', 'hann', 'median'), 'gain_slot': ('slot_gain', 'hann', 'median')}
+GUARD_HZ = 150.0            # band excludes |f| below this (residual drift, Hann main lobe)
+SPUR_BAND = (770.0, 900.0)  # positive-frequency spur seen on 12/10 (+838 / +869 Hz)
+FAR = (100, NSC-100)        # range bins with no static path: white floor reference
+INJECT_DBC, INJECT_BINS = -40.0, 3
+BOOT = 1000
+
+
+def load_run(run, N):
+    """Run ota-fan-rd's analyze() and capture every accepted burst's N x NSC channel."""
+    captured = []
+    original_rd = base.range_doppler
+
+    def hook(channel):
+        captured.append(np.asarray(channel))
+        return original_rd(channel)
+    base.range_doppler = hook
+    try:
+        info, rd_mean, static_mean = base.analyze(run, 'PHYSICAL_OTA', None, None, N)
+    finally:
+        base.range_doppler = original_rd
+    if len(captured) != info['used']:
+        raise ValueError(f'{run}: captured {len(captured)} bursts, loader used {info["used"]}')
+    return info, np.fft.ifft(np.array(captured), axis=2), rd_mean, static_mean  # burst, slot, range bin
+
+
+def hann(N):
+    w = 0.5 - 0.5*np.cos(2*np.pi*np.arange(N)/N)   # periodic (DFT-even) Hann
+    return w/w.sum()
+
+
+def tap_mask(taps, phase_ref):
+    mask = np.zeros((len(taps), NSC), bool)
+    for b, t in enumerate(taps):
+        mask[b, [(t+o) % NSC for o in ((-1, 0, 1) if phase_ref == 'tap3' else (0,))]] = True
+    return mask
+
+
+def drift(profiles, mask):
+    """Per-slot complex projection c_k onto the burst-mean direct-path profile; linear fit of its phase."""
+    m = profiles.mean(axis=1, keepdims=True)
+    w = np.where(mask[:, None, :], np.conj(m), 0)
+    c = np.sum(profiles*w, axis=2)/np.sum(abs(w)**2, axis=2)
+    phase = np.unwrap(np.angle(c), axis=1)
+    k = np.arange(profiles.shape[1]) - (profiles.shape[1]-1)/2
+    slope = (phase*k).sum(1)/(k*k).sum()
+    fit = phase.mean(1)[:, None] + slope[:, None]*k
+    return c, phase, fit, slope/(2*np.pi*SLOT_S)
+
+
+def cell_power(profiles, method, mask):
+    """Per-burst Doppler power (fftshifted), shape burst x Doppler x range."""
+    model, window, _ = SPEC[method]
+    N = profiles.shape[1]
+    q = profiles
+    if model != 'none':
+        c, _, fit, _ = drift(profiles, mask)
+        q = {'slot_phase': lambda: profiles*np.exp(-1j*np.angle(c))[:, :, None],
+             'linear_phase': lambda: profiles*np.exp(-1j*fit)[:, :, None],
+             'slot_amplitude': lambda: profiles/abs(c)[:, :, None],
+             'slot_gain': lambda: profiles/c[:, :, None]}[model]()
+    residual = q - q.mean(axis=1, keepdims=True)
+    w = hann(N) if window == 'hann' else np.full(N, 1/N)
+    return abs(np.fft.fftshift(np.fft.fft(residual*w[None, :, None], axis=1), axes=1))**2
+
+
+def aggregate(x, method):
+    return x.mean(axis=0) if SPEC[method][2] == 'mean' else np.median(x, axis=0)/np.log(2)
+
+
+def db(x):
+    return float(10*np.log10(x)) if np.ndim(x) == 0 else (10*np.log10(x)).tolist()
+
+
+class Axes:
+    def __init__(self, N):
+        self.N = N
+        self.freq = np.fft.fftshift(np.fft.fftfreq(N, SLOT_S))
+        self.nonzero = self.freq != 0
+        self.spur = (self.freq >= SPUR_BAND[0]) & (self.freq <= SPUR_BAND[1])
+        self.band = self.nonzero & (abs(self.freq) >= GUARD_HZ) & ~self.spur
+
+
+def tap_frame(power, taps, S):
+    """Burst x Doppler power at each burst's own direct-path tap, relative to its static tap power."""
+    return power[np.arange(len(taps)), :, taps]/S[:, None]
+
+
+def summarize(power, taps, S, method, ax):
+    rel = aggregate(tap_frame(power, taps, S), method)                       # Doppler
+    far = aggregate(power[:, :, FAR[0]:FAR[1]]/S[:, None, None], method)     # Doppler x far bins
+    spec_all = aggregate(power.sum(axis=2), method)                          # Doppler, absolute
+    nz = ax.nonzero
+    spur_i = int(np.flatnonzero(ax.spur)[np.argmax(spec_all[ax.spur])])
+    mirror_i = list(ax.freq).index(-ax.freq[spur_i])
+    rest = ax.nonzero & ~ax.spur
+
+    def prominence(v, i):
+        return db(v[i]/np.median(v[rest]))
+    return dict(
+        floor_cell_median_dbc=db(np.median(rel[nz])),
+        band_energy_dbc=db(rel[ax.band].sum()),
+        nonzero_energy_dbc=db(rel[nz].sum()),
+        near_zero_energy_dbc=db(rel[nz & (abs(ax.freq) < GUARD_HZ)].sum()),
+        white_floor_cell_median_dbc=db(np.median(far[nz])),
+        spectrum_tap_dbc=db(rel[nz]),
+        spectrum_all_ranges=spec_all[nz].tolist(),
+        spur=dict(frequency_hz=float(ax.freq[spur_i]),
+                  all_ranges_prominence_db=prominence(spec_all, spur_i),
+                  all_ranges_mirror_db=prominence(spec_all, mirror_i),
+                  far_bins_prominence_db=prominence(far.mean(axis=1), spur_i),
+                  tap_prominence_db=prominence(rel, spur_i),
+                  tap_level_dbc=db(rel[spur_i])))
+
+
+def band_energy(rel, method, idx, ax):
+    return float(aggregate(rel[idx], method)[ax.band].sum())
+
+
+def compare(ra, rb, method, ax, rng):
+    """b relative to a in dB, with a 95 % burst bootstrap interval (each side resampled independently)."""
+    na, nb = len(ra), len(rb)
+    point = 10*np.log10(band_energy(rb, method, np.arange(nb), ax)/band_energy(ra, method, np.arange(na), ax))
+    draws = [10*np.log10(band_energy(rb, method, rng.integers(0, nb, nb), ax) /
+                         band_energy(ra, method, rng.integers(0, na, na), ax)) for _ in range(BOOT)]
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return dict(delta_db=float(point), ci95_db=[float(lo), float(hi)])
+
+
+def inject(profiles, taps, S, mask, method, ax):
+    """Recovered power of a synthetic -40 dBc echo at +3 Doppler bins and of its mirror, re the injection."""
+    N = profiles.shape[1]
+    f = INJECT_BINS*HZ/STEP/N
+    tone = np.exp(2j*np.pi*f*SLOT_S*np.arange(N))[None, :, None]
+    echo = 10**(INJECT_DBC/20)*profiles.mean(axis=1, keepdims=True)*tone
+    clean = aggregate(tap_frame(cell_power(profiles, method, mask), taps, S), method)
+    dirty = aggregate(tap_frame(cell_power(profiles+echo, method, mask), taps, S), method)
+    out = dict(frequency_hz=float(f), injected_dbc=INJECT_DBC)
+    for name, sign in (('echo', 1), ('mirror', -1)):
+        i = N//2 + sign*INJECT_BINS   # fftshifted index of +-f
+        gain = (dirty[i]-clean[i])/10**(INJECT_DBC/10)
+        out[name+'_db_re_injected'] = db(gain) if gain > 1e-6 else '< -60'
+    floor = float(np.median(clean[ax.nonzero]))
+    out['floor_cell_median_dbc'] = db(floor)
+    out['echo_to_floor_db'] = db((dirty[N//2+INJECT_BINS]-clean[N//2+INJECT_BINS])/floor) \
+        if dirty[N//2+INJECT_BINS] > clean[N//2+INJECT_BINS] else None
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('runs', type=Path, nargs='+', help='baseline (fan OFF) first, then the runs to compare with it')
+    p.add_argument('--out', type=Path, required=True, help='fresh output directory')
+    p.add_argument('--labels', nargs='+', help='one label per run (default: directory names)')
+    p.add_argument('--windows', type=int, choices=base.WINDOWS, default=16)
+    p.add_argument('--phase-ref', choices=('tap3', 'tap'), default='tap3',
+                   help="drift estimate from the burst's tap +-1 bin (default) or the tap bin only")
+    a = p.parse_args()
+    if len(a.runs) < 2 or len({r.resolve() for r in a.runs}) != len(a.runs) or a.out.exists():
+        p.error('need at least two distinct runs and a fresh --out')
+    labels = a.labels or [r.name for r in a.runs]
+    if len(labels) != len(a.runs) or len(set(labels)) != len(labels):
+        p.error('one distinct label per run')
+    N, ax, rng = a.windows, Axes(a.windows), np.random.default_rng(20261210)
+    out = dict(schema='OTA_FAN_RD2_V1', windows=N, doppler_bin_hz=float(HZ/STEP/N), slot_s=SLOT_S,
+               range_resolution_m=C/(2*NSC*SCS), frequency_hz=ax.freq[ax.nonzero].tolist(),
+               script=dict(path='scripts/ota-fan-rd2', sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()),
+               loader=dict(path='scripts/ota-fan-rd', sha256=hashlib.sha256((HERE/'ota-fan-rd').read_bytes()).hexdigest()),
+               phase_ref=a.phase_ref, guard_hz=GUARD_HZ, spur_band_hz=list(SPUR_BAND), far_bins=list(FAR),
+               bootstrap=BOOT, methods={m: SPEC[m] for m in METHODS},
+               metric_frame="each burst's own direct-path tap (argmax of its slot-mean |profile|^2); dBc re that tap's static power",
+               band_rule=f'nonzero Doppler bins with |f| >= {GUARD_HZ} Hz, excluding {SPUR_BAND[0]}-{SPUR_BAND[1]} Hz',
+               method_notes=dict(amp_slot='diagnostic: per-slot amplitude also removes the in-phase half of a same-tap target',
+                                 gain_slot='diagnostic only: per-slot complex gain cancels a target sharing the direct-path tap'),
+               runs=[], comparisons=[])
+    frames, boot_gates, run_ids = {}, set(), set()
+    for label, run in zip(labels, a.runs):
+        info, prof, rd_mean, static = load_run(run.resolve(), N)
+        boot_gates.add(info['boot_gate_sha256'])
+        run_ids.add(info['run_id'])
+        m = prof.mean(axis=1)
+        taps = np.argmax(abs(m)**2, axis=1)
+        S = abs(m[np.arange(len(taps)), taps])**2
+        mask = tap_mask(taps, a.phase_ref)
+        reproduced = cell_power(prof, 'original', mask).mean(axis=0)
+        if not (np.allclose(reproduced, rd_mean, rtol=1e-9, atol=0) and
+                np.allclose(np.mean(abs(m)**2, axis=0), static, rtol=1e-9, atol=0)):
+            raise ValueError(f'{label}: original method does not reproduce ota-fan-rd')
+        c, phase, fit, f_lin = drift(prof, mask)
+        pw = abs(m)**2
+        near = np.array([pw[b, [(t+o) % NSC for o in (-1, 0, 1)]].sum()/pw[b].sum() for b, t in enumerate(taps)])
+        entry = dict(label=label, run=info['run'], run_id=info['run_id'], source=info['source'],
+                     used=info['used'], reserved=info['reserved'], original_matches_ota_fan_rd=True,
+                     direct_path=dict(tap_histogram={str(k): v for k, v in sorted(Counter(taps.tolist()).items())},
+                                      slot_argmax_differs_fraction=float(np.mean(np.argmax(abs(prof)**2, axis=2) != taps[:, None])),
+                                      tap_power_db_median=db(np.median(S)),
+                                      run_mean_static_peak_db=db(static.max()),
+                                      run_mean_static_peak_bin=int(np.argmax(static)),
+                                      energy_within_tap_pm1_median=float(np.median(near))),
+                     drift_diagnostics=dict(
+                         slot_phase_p2p_rad_median=float(np.median(phase.max(1)-phase.min(1))),
+                         slot_phase_rms_after_linear_rad_median=float(np.median(np.sqrt(((phase-fit)**2).mean(1)))),
+                         linear_frequency_hz_median_abs=float(np.median(abs(f_lin))),
+                         linear_frequency_hz_max_abs=float(np.max(abs(f_lin))),
+                         slot_amplitude_std_db_median=float(np.median((20*np.log10(abs(c))).std(1)))),
+                     methods={})
+        for method in METHODS:
+            power = cell_power(prof, method, mask)
+            frames[(label, method)] = tap_frame(power, taps, S)
+            entry['methods'][method] = summarize(power, taps, S, method, ax)
+            del power
+        if label == labels[0]:
+            out['echo_injection'] = {m_: inject(prof, taps, S, mask, m_, ax) for m_ in METHODS}
+            half = len(taps)//2
+        keys = ('floor_cell_median_dbc', 'band_energy_dbc', 'nonzero_energy_dbc', 'near_zero_energy_dbc',
+                'white_floor_cell_median_dbc')
+        entry['improvement_db_vs_original'] = {
+            m_: {k: entry['methods']['original'][k]-entry['methods'][m_][k] for k in keys} for m_ in METHODS[1:]}
+        out['runs'].append(entry)
+        del prof
+    if len(boot_gates) != 1 or len(run_ids) != len(labels):
+        raise ValueError('runs must share one boot gate and have distinct run IDs')
+    pairs = [(f'{labels[0]} first half', f'{labels[0]} second half', 'split_half_control')] + \
+            [(labels[0], lab, 'vs_baseline') for lab in labels[1:]]
+    for a_lab, b_lab, kind in pairs:
+        row = dict(baseline=a_lab, comparison=b_lab, kind=kind,
+                   statistic='band energy at the direct-path tap (dBc), b relative to a', methods={})
+        for method in METHODS:
+            ra = frames[(labels[0], method)]
+            rb = ra[half:] if kind == 'split_half_control' else frames[(b_lab, method)]
+            row['methods'][method] = compare(ra[:half] if kind == 'split_half_control' else ra, rb, method, ax, rng)
+        out['comparisons'].append(row)
+    a.out.mkdir(parents=True)
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8), layout='constrained', sharex=True)
+    f = ax.freq[ax.nonzero]
+    for row, method in enumerate(('original', 'new')):
+        for col, key in enumerate(('spectrum_tap_dbc', 'spectrum_all_ranges')):
+            axis = axes[row, col]
+            for entry in out['runs']:
+                values = entry['methods'][method][key]
+                line, = axis.plot(f, values if col == 0 else db(np.array(values)), 'o-', ms=3, lw=.8,
+                                  label=entry['label'])
+                if col == 0:
+                    axis.axhline(entry['methods'][method]['white_floor_cell_median_dbc'], ls=':', lw=.8,
+                                 color=line.get_color())
+            axis.axvspan(*SPUR_BAND, color='tab:red', alpha=.08)
+            axis.set(title=f'{method} · ' + ('direct-path tap of each burst' if col == 0 else 'sum of all range bins'),
+                     ylabel='dBc re static tap power' if col == 0 else 'dB re 1 scaled |H|²')
+            axis.grid(alpha=.25)
+            axis.legend(fontsize=8)
+    for axis in axes[1]:
+        axis.set_xlabel('Doppler (Hz)')
+    fig.suptitle(f'{N} windows · {HZ/STEP/N:.3f} Hz bins · drift ref {a.phase_ref} · '
+                 'dotted: far-bin white floor · shaded: spur band', fontsize=11)
+    fig.savefig(a.out/'nonzero_doppler_rd2.png', dpi=160)
+    plt.close(fig)
+    (a.out/'ANALYSIS.json').write_text(json.dumps(out, indent=2, allow_nan=False)+'\n')
+
+
+if __name__ == '__main__':
+    main()

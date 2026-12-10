@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Echo-to-direct-path link budget for the 12/10 OTA fan setup, compared with ota-fan-rd2 floors.
+
+Bistatic radar equation over the Friis direct path, same TX power and both antennas
+VERT2450 (3 dBi omni, vertical), so TX power, cable loss, RX gain and AGC cancel:
+
+    P_echo / P_direct = [Gt(th1) Gr(th2) / (Gt(th0) Gr(th0))] * sigma * d0^2 / (4 pi R1^2 R2^2)
+
+d0 TX-RX spacing, R2 target-RX distance, R1 target-TX distance. With the target in the
+horizontal plane of both omni antennas the gain ratio is 0 dB. Nominal geometry puts
+the target on the normal to the baseline through the RX antenna (R1 = sqrt(R2^2 + d0^2));
+the span uses R1 in [max(R2 - d0, 0.05), R2 + d0]. The result is directly comparable with
+ota-fan-rd2's dBc, which is power relative to each burst's static direct-path tap: the
+target (10-40 cm) and the direct path fall in the same 2.87 m range bin.
+
+Read-only: writes only the fresh output JSON.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+
+F0, C = 4.9e9, 299792458.0
+D0 = 0.13
+RANGES = (0.10, 0.20, 0.30, 0.40)
+SIGMAS = (1e-4, 3e-4, 1e-3)
+GAIN_DBI = 3.0
+TIP_SPEED = (10.0, 30.0)   # m/s, assumed blade-tip speed span (fan speed was not measured)
+
+
+def ratio_db(sigma, r1, r2):
+    return 10*math.log10(sigma*D0**2/(4*math.pi*r1**2*r2**2))
+
+
+def doppler_bins(v, analysis):
+    """Doppler bins a micro-Doppler spectrum of +-2v/lambda occupies (capped at the nonzero bins)."""
+    fmax = 2*v*F0/C
+    return min(len(analysis['frequency_hz']), max(1, math.ceil(2*fmax/analysis['doppler_bin_hz'])))
+
+
+def measured(analysis):
+    base = analysis['runs'][0]
+    out = dict(windows=analysis['windows'], doppler_bin_hz=analysis['doppler_bin_hz'], baseline=base['label'],
+               floors={m: {k: base['methods'][m][k] for k in ('floor_cell_median_dbc', 'nonzero_energy_dbc',
+                                                              'band_energy_dbc', 'white_floor_cell_median_dbc')}
+                       for m in ('original', 'new', 'amp_slot')},
+               fan_on_excess={}, controls={})
+    for comp in analysis['comparisons']:
+        for m in ('original', 'new', 'amp_slot'):
+            lo, hi = comp['methods'][m]['ci95_db']
+            if comp['kind'] == 'vs_baseline' and 'ON' in comp['comparison']:
+                on = next(r for r in analysis['runs'] if r['label'] == comp['comparison'])
+                e_on, e_off = (10**(r['methods'][m]['nonzero_energy_dbc']/10) for r in (on, base))
+                out['fan_on_excess'][m] = dict(
+                    comparison=comp['comparison'], band_delta_db=comp['methods'][m]['delta_db'], band_ci95_db=[lo, hi],
+                    nonzero_excess_dbc=10*math.log10(e_on-e_off) if e_on > e_off else None)
+            else:
+                out['controls'].setdefault(m, []).append(dict(comparison=f"{comp['baseline']} -> {comp['comparison']}",
+                                                              delta_db=comp['methods'][m]['delta_db'], ci95_db=[lo, hi]))
+    return out
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('analyses', type=Path, nargs='+', help='ota-fan-rd2 ANALYSIS.json files (16 and/or 64 windows)')
+    p.add_argument('--out', type=Path, required=True, help='fresh JSON path')
+    a = p.parse_args()
+    if a.out.exists():
+        p.error('--out exists')
+    lam = C/F0
+    rows = []
+    for r2 in RANGES:
+        nominal_r1 = math.hypot(r2, D0)
+        for sigma in SIGMAS:
+            span = [ratio_db(sigma, r2+D0, r2), ratio_db(sigma, max(r2-D0, 0.05), r2)]
+            rows.append(dict(range_m=r2, rcs_m2=sigma, r1_m=nominal_r1, echo_dbc=ratio_db(sigma, nominal_r1, r2),
+                             geometry_span_dbc=span))
+    analyses = [json.loads(Path(x).read_text()) for x in a.analyses]
+    comparisons = []
+    for an in analyses:
+        meas = measured(an)
+        spread = [doppler_bins(v, an) for v in TIP_SPEED]
+        floor = meas['floors']['original']['floor_cell_median_dbc']
+        energy = meas['floors']['original']['nonzero_energy_dbc']
+        comparisons.append(dict(
+            measured=meas, micro_doppler_bins_for_tip_speed=dict(zip(map(str, TIP_SPEED), spread)),
+            margins=[dict(range_m=r['range_m'], rcs_m2=r['rcs_m2'], echo_dbc=r['echo_dbc'],
+                          compact_cell_margin_db=r['echo_dbc']-floor,
+                          spread_cell_margin_db=[r['echo_dbc']-10*math.log10(k)-floor for k in spread],
+                          energy_margin_db=r['echo_dbc']-energy) for r in rows]))
+    out = dict(schema='OTA_LINK_BUDGET_V1', frequency_hz=F0, wavelength_m=lam, tx_rx_spacing_m=D0,
+               spacing_wavelengths=D0/lam, antenna=dict(model='VERT2450', gain_dbi=GAIN_DBI, pattern='omni, vertical',
+                                                    gain_ratio_db=0.0,
+                                                    source='Ettus/NI VERT2450 listing: 2.4-2.48 and 4.9-5.9 GHz, 3 dBi, omni'),
+               formula='P_echo/P_direct = sigma d0^2 / (4 pi R1^2 R2^2) (gain ratio 0 dB)',
+               geometry='target on the normal to the baseline through RX: R1 = sqrt(R2^2 + d0^2)',
+               tip_speed_m_s=list(TIP_SPEED), echo=rows,
+               margin_definitions=dict(
+                   compact_cell_margin_db='echo_dbc - original-method median floor per Doppler cell (all echo in one cell)',
+                   spread_cell_margin_db='same, echo spread over the micro-Doppler bins of the assumed tip-speed span',
+                   energy_margin_db='echo_dbc - original-method nonzero-Doppler energy at the tap (energy detector)'),
+               comparisons=comparisons)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(out, indent=2, allow_nan=False)+'\n')
+
+
+if __name__ == '__main__':
+    main()

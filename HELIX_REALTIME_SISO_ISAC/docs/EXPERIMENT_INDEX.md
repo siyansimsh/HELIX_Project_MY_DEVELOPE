@@ -3820,3 +3820,15 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 | OTA 分析整理 | 固定 bin 6／9 是同一段靜態平台（bin 4–9，差距 <1.5 dB）上的 argmax 跳動，與 N 無關；+840～+870 Hz 單邊 spur 與風扇無關；UART 在開機後才開始記錄；轉速未量測；ota-fan-rd 回歸 PASS | [REPORT.md](../results/ota_fan_20261210_001/REPORT.md)、[REGRESSION.json](../results/ota_fan_20261210_001/REGRESSION.json)、[STATIC_PROFILES.json](../results/ota_fan_20261210_001/STATIC_PROFILES.json) |
 
 [交接](../results/rx_tracking_a2_impl_001/HANDOFF.md)
+
+### 2026-12-10 晚　OTA 風扇 link budget 與漂移補償（離線，ota-fan-rd2）
+
+輸入是上一節五場 OTA raw IQ（唯讀），沒有連板、沒有 RF。原 `scripts/ota-fan-rd` 未修改。
+
+| 項目 | 結果 | 收據 |
+|---|---|---|
+| Link budget（4.9 GHz、d0 13 cm、VERT2450 3 dBi、σ 1e-4～1e-3） | 理論回波：10 cm 為 −23～−33 dBc，20–40 cm 為 −32～−53 dBc，理論上可偵測。原方法 ON−OFF 換算的帶內回波上限約 −54 dBc（64 窗，10 cm），比理論低 21–31 dB | [LINK_BUDGET.json](../results/ota_fan_rd2_20261210_001/LINK_BUDGET.json) |
+| 要求的新方法（逐 slot 共同相位＋Hann＋中位數） | 相對原方法（tap 對齊），16 窗每格 +0.4～+2.9 dB、能量 +2.1～+2.6 dB；64 窗 −0.5～−0.7 dB。注入回波的「回波對底噪比」反而差 3.1／5.0 dB。ON−OFF 未超過漂移對照 | [REPORT.md](../results/ota_fan_rd2_20261210_001/REPORT.md)、[w16](../results/ota_fan_rd2_20261210_001/w16/ANALYSIS.json)、[w64](../results/ota_fan_rd2_20261210_001/w64/ANALYSIS.json) |
+| 診斷方法 amp_slot（逐 slot 只扣振幅） | ON−OFF +3.3 dB（16 窗）、+4.8 dB（64 窗），超過對照；譜線在 ±124／±248 Hz 和 ±155～186 Hz。機制（扇葉回波，或振動／氣流造成的直達路徑相位調變）未定，不算偵測成立 | 同上 |
+| spur | +868.7／+837.6 Hz 處理後仍在；跨 range 平坦、單邊、加性 | 同上 |
+| 更正 | bin 4–9「平台」是每個 burst 的單一直達 tap 在 burst 間跳動（bin 2–10）後平均的結果；舊的固定 bin 數字（bin 9 −7.87 dB 等）受到混合影響 | REPORT「更正」一節；原收據不改 |

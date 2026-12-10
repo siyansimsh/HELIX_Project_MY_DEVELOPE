@@ -1,0 +1,625 @@
+{
+  "schema": "OTA_LINK_BUDGET_V1",
+  "frequency_hz": 4900000000.0,
+  "wavelength_m": 0.061182134285714285,
+  "tx_rx_spacing_m": 0.13,
+  "spacing_wavelengths": 2.1248032864122286,
+  "antenna": {
+    "model": "VERT2450",
+    "gain_dbi": 3.0,
+    "pattern": "omni, vertical",
+    "gain_ratio_db": 0.0,
+    "source": "Ettus/NI VERT2450 listing: 2.4-2.48 and 4.9-5.9 GHz, 3 dBi, omni"
+  },
+  "formula": "P_echo/P_direct = sigma d0^2 / (4 pi R1^2 R2^2) (gain ratio 0 dB)",
+  "geometry": "target on the normal to the baseline through RX: R1 = sqrt(R2^2 + d0^2)",
+  "tip_speed_m_s": [
+    10.0,
+    30.0
+  ],
+  "echo": [
+    {
+      "range_m": 0.1,
+      "rcs_m2": 0.0001,
+      "r1_m": 0.16401219466856726,
+      "echo_dbc": -33.010754394108304,
+      "geometry_span_dbc": [
+        -35.94778831443608,
+        -22.692631680804602
+      ]
+    },
+    {
+      "range_m": 0.1,
+      "rcs_m2": 0.0003,
+      "r1_m": 0.16401219466856726,
+      "echo_dbc": -28.23954184691168,
+      "geometry_span_dbc": [
+        -31.176575767239463,
+        -17.92141913360798
+      ]
+    },
+    {
+      "range_m": 0.1,
+      "rcs_m2": 0.001,
+      "r1_m": 0.16401219466856726,
+      "echo_dbc": -23.010754394108307,
+      "geometry_span_dbc": [
+        -25.947788314436085,
+        -12.692631680804604
+      ]
+    },
+    {
+      "range_m": 0.2,
+      "rcs_m2": 0.0001,
+      "r1_m": 0.23853720883753127,
+      "echo_dbc": -42.28495417131456,
+      "geometry_span_dbc": [
+        -45.104110304921605,
+        -31.635792307648988
+      ]
+    },
+    {
+      "range_m": 0.2,
+      "rcs_m2": 0.0003,
+      "r1_m": 0.23853720883753127,
+      "echo_dbc": -37.51374162411794,
+      "geometry_span_dbc": [
+        -40.33289775772498,
+        -26.864579760452365
+      ]
+    },
+    {
+      "range_m": 0.2,
+      "rcs_m2": 0.001,
+      "r1_m": 0.23853720883753127,
+      "echo_dbc": -32.28495417131456,
+      "geometry_span_dbc": [
+        -35.104110304921605,
+        -21.635792307648988
+      ]
+    },
+    {
+      "range_m": 0.3,
+      "rcs_m2": 0.0001,
+      "r1_m": 0.3269556544854363,
+      "echo_dbc": -48.54543374056526,
+      "geometry_span_dbc": [
+        -50.92502580006921,
+        -42.864635116042955
+      ]
+    },
+    {
+      "range_m": 0.3,
+      "rcs_m2": 0.0003,
+      "r1_m": 0.3269556544854363,
+      "echo_dbc": -43.77422119336863,
+      "geometry_span_dbc": [
+        -46.15381325287258,
+        -38.09342256884633
+      ]
+    },
+    {
+      "range_m": 0.3,
+      "rcs_m2": 0.001,
+      "r1_m": 0.3269556544854363,
+      "echo_dbc": -38.54543374056525,
+      "geometry_span_dbc": [
+        -40.92502580006921,
+        -32.864635116042955
+      ]
+    },
+    {
+      "range_m": 0.4,
+      "rcs_m2": 0.0001,
+      "r1_m": 0.4205948168962618,
+      "echo_dbc": -53.2317097497407,
+      "geometry_span_dbc": [
+        -55.23994881265925,
+        -49.38170670382323
+      ]
+    },
+    {
+      "range_m": 0.4,
+      "rcs_m2": 0.0003,
+      "r1_m": 0.4205948168962618,
+      "echo_dbc": -48.460497202544076,
+      "geometry_span_dbc": [
+        -50.46873626546264,
+        -44.6104941566266
+      ]
+    },
+    {
+      "range_m": 0.4,
+      "rcs_m2": 0.001,
+      "r1_m": 0.4205948168962618,
+      "echo_dbc": -43.2317097497407,
+      "geometry_span_dbc": [
+        -45.239948812659264,
+        -39.38170670382322
+      ]
+    }
+  ],
+  "margin_definitions": {
+    "compact_cell_margin_db": "echo_dbc - original-method median floor per Doppler cell (all echo in one cell)",
+    "spread_cell_margin_db": "same, echo spread over the micro-Doppler bins of the assumed tip-speed span",
+    "energy_margin_db": "echo_dbc - original-method nonzero-Doppler energy at the tap (energy detector)"
+  },
+  "comparisons": [
+    {
+      "measured": {
+        "windows": 16,
+        "doppler_bin_hz": 124.09513960703205,
+        "baseline": "Fan OFF",
+        "floors": {
+          "original": {
+            "floor_cell_median_dbc": -58.33645493208308,
+            "nonzero_energy_dbc": -43.20460741688024,
+            "band_energy_dbc": -46.00457668646264,
+            "white_floor_cell_median_dbc": -68.56654460072535
+          },
+          "new": {
+            "floor_cell_median_dbc": -59.64590701086699,
+            "nonzero_energy_dbc": -45.33751305403985,
+            "band_energy_dbc": -47.65414138405335,
+            "white_floor_cell_median_dbc": -67.19833726655496
+          },
+          "amp_slot": {
+            "floor_cell_median_dbc": -68.24173581309094,
+            "nonzero_energy_dbc": -55.79660889014144,
+            "band_energy_dbc": -57.197411119126684,
+            "white_floor_cell_median_dbc": -67.20160709498383
+          }
+        },
+        "fan_on_excess": {
+          "original": {
+            "comparison": "Fan ON",
+            "band_delta_db": 0.006967380044881389,
+            "band_ci95_db": [
+              -1.2975262541818446,
+              1.3983928960966037
+            ],
+            "nonzero_excess_dbc": -48.91794794427837
+          },
+          "new": {
+            "comparison": "Fan ON",
+            "band_delta_db": -0.0011085278561977399,
+            "band_ci95_db": [
+              -2.0415461623557527,
+              2.0074999592278044
+            ],
+            "nonzero_excess_dbc": -53.9693101932353
+          },
+          "amp_slot": {
+            "comparison": "Fan ON",
+            "band_delta_db": 3.3005765411096766,
+            "band_ci95_db": [
+              2.090718077607676,
+              4.33606325867308
+            ],
+            "nonzero_excess_dbc": -49.53220663400293
+          }
+        },
+        "controls": {
+          "original": [
+            {
+              "comparison": "Fan OFF first half -> Fan OFF second half",
+              "delta_db": 1.0231898376846014,
+              "ci95_db": [
+                -0.1599988741992999,
+                2.1669330343044986
+              ]
+            },
+            {
+              "comparison": "Fan OFF -> Fan OFF repeat",
+              "delta_db": -1.162449849384104,
+              "ci95_db": [
+                -2.00673514479158,
+                -0.21502836447133208
+              ]
+            }
+          ],
+          "new": [
+            {
+              "comparison": "Fan OFF first half -> Fan OFF second half",
+              "delta_db": 1.1044713320469053,
+              "ci95_db": [
+                -1.8767308355140913,
+                3.749996784158567
+              ]
+            },
+            {
+              "comparison": "Fan OFF -> Fan OFF repeat",
+              "delta_db": -0.8552603524795944,
+              "ci95_db": [
+                -2.9717989052279474,
+                0.9679106929504104
+              ]
+            }
+          ],
+          "amp_slot": [
+            {
+              "comparison": "Fan OFF first half -> Fan OFF second half",
+              "delta_db": -0.2407953703432725,
+              "ci95_db": [
+                -1.253776323094249,
+                0.9408218460365618
+              ]
+            },
+            {
+              "comparison": "Fan OFF -> Fan OFF repeat",
+              "delta_db": 0.19429075641086144,
+              "ci95_db": [
+                -0.6379464959636292,
+                0.9635022407735168
+              ]
+            }
+          ]
+        }
+      },
+      "micro_doppler_bins_for_tip_speed": {
+        "10.0": 6,
+        "30.0": 15
+      },
+      "margins": [
+        {
+          "range_m": 0.1,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -33.010754394108304,
+          "compact_cell_margin_db": 25.325700537974775,
+          "spread_cell_margin_db": [
+            17.544188034138337,
+            13.564787947417962
+          ],
+          "energy_margin_db": 10.19385302277194
+        },
+        {
+          "range_m": 0.1,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -28.23954184691168,
+          "compact_cell_margin_db": 30.096913085171398,
+          "spread_cell_margin_db": [
+            22.315400581334963,
+            18.336000494614588
+          ],
+          "energy_margin_db": 14.965065569968562
+        },
+        {
+          "range_m": 0.1,
+          "rcs_m2": 0.001,
+          "echo_dbc": -23.010754394108307,
+          "compact_cell_margin_db": 35.32570053797477,
+          "spread_cell_margin_db": [
+            27.544188034138337,
+            23.564787947417962
+          ],
+          "energy_margin_db": 20.193853022771936
+        },
+        {
+          "range_m": 0.2,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -42.28495417131456,
+          "compact_cell_margin_db": 16.05150076076852,
+          "spread_cell_margin_db": [
+            8.26998825693208,
+            4.290588170211706
+          ],
+          "energy_margin_db": 0.9196532455656836
+        },
+        {
+          "range_m": 0.2,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -37.51374162411794,
+          "compact_cell_margin_db": 20.822713307965138,
+          "spread_cell_margin_db": [
+            13.0412008041287,
+            9.061800717408325
+          ],
+          "energy_margin_db": 5.6908657927623025
+        },
+        {
+          "range_m": 0.2,
+          "rcs_m2": 0.001,
+          "echo_dbc": -32.28495417131456,
+          "compact_cell_margin_db": 26.05150076076852,
+          "spread_cell_margin_db": [
+            18.26998825693208,
+            14.290588170211706
+          ],
+          "energy_margin_db": 10.919653245565684
+        },
+        {
+          "range_m": 0.3,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -48.54543374056526,
+          "compact_cell_margin_db": 9.791021191517821,
+          "spread_cell_margin_db": [
+            2.0095086876813824,
+            -1.9698913990389926
+          ],
+          "energy_margin_db": -5.340826323685015
+        },
+        {
+          "range_m": 0.3,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -43.77422119336863,
+          "compact_cell_margin_db": 14.562233738714447,
+          "spread_cell_margin_db": [
+            6.780721234878008,
+            2.8013211481576334
+          ],
+          "energy_margin_db": -0.5696137764883886
+        },
+        {
+          "range_m": 0.3,
+          "rcs_m2": 0.001,
+          "echo_dbc": -38.54543374056525,
+          "compact_cell_margin_db": 19.791021191517828,
+          "spread_cell_margin_db": [
+            12.00950868768139,
+            8.030108600961015
+          ],
+          "energy_margin_db": 4.6591736763149925
+        },
+        {
+          "range_m": 0.4,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -53.2317097497407,
+          "compact_cell_margin_db": 5.104745182342377,
+          "spread_cell_margin_db": [
+            -2.6767673214940615,
+            -6.656167408214436
+          ],
+          "energy_margin_db": -10.027102332860458
+        },
+        {
+          "range_m": 0.4,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -48.460497202544076,
+          "compact_cell_margin_db": 9.875957729539003,
+          "spread_cell_margin_db": [
+            2.0944452257025645,
+            -1.8849548610178104
+          ],
+          "energy_margin_db": -5.2558897856638325
+        },
+        {
+          "range_m": 0.4,
+          "rcs_m2": 0.001,
+          "echo_dbc": -43.2317097497407,
+          "compact_cell_margin_db": 15.104745182342377,
+          "spread_cell_margin_db": [
+            7.3232326785059385,
+            3.3438325917855636
+          ],
+          "energy_margin_db": -0.02710233286045849
+        }
+      ]
+    },
+    {
+      "measured": {
+        "windows": 64,
+        "doppler_bin_hz": 31.023784901758013,
+        "baseline": "Fan OFF 64",
+        "floors": {
+          "original": {
+            "floor_cell_median_dbc": -66.16152987702073,
+            "nonzero_energy_dbc": -41.676229691765045,
+            "band_energy_dbc": -46.366613711219706,
+            "white_floor_cell_median_dbc": -74.98203513819628
+          },
+          "new": {
+            "floor_cell_median_dbc": -65.51558479908084,
+            "nonzero_energy_dbc": -41.60975364990955,
+            "band_energy_dbc": -46.35652068677736,
+            "white_floor_cell_median_dbc": -73.49243260508288
+          },
+          "amp_slot": {
+            "floor_cell_median_dbc": -74.48427832366528,
+            "nonzero_energy_dbc": -55.26885204973333,
+            "band_energy_dbc": -57.23786881373,
+            "white_floor_cell_median_dbc": -73.4949138446569
+          }
+        },
+        "fan_on_excess": {
+          "original": {
+            "comparison": "Fan ON g4 64",
+            "band_delta_db": 0.07309488188974535,
+            "band_ci95_db": [
+              -0.5529727654028832,
+              0.7667435693806917
+            ],
+            "nonzero_excess_dbc": null
+          },
+          "new": {
+            "comparison": "Fan ON g4 64",
+            "band_delta_db": 0.559001255058192,
+            "band_ci95_db": [
+              -0.7283185287049103,
+              1.4695472593626768
+            ],
+            "nonzero_excess_dbc": null
+          },
+          "amp_slot": {
+            "comparison": "Fan ON g4 64",
+            "band_delta_db": 4.811224557743727,
+            "band_ci95_db": [
+              4.3501273411831605,
+              5.277647971301889
+            ],
+            "nonzero_excess_dbc": -53.83216569380967
+          }
+        },
+        "controls": {
+          "original": [
+            {
+              "comparison": "Fan OFF 64 first half -> Fan OFF 64 second half",
+              "delta_db": -0.6106764341459934,
+              "ci95_db": [
+                -1.7286140738380424,
+                0.5740761680363935
+              ]
+            }
+          ],
+          "new": [
+            {
+              "comparison": "Fan OFF 64 first half -> Fan OFF 64 second half",
+              "delta_db": -0.9589941229969577,
+              "ci95_db": [
+                -3.615272419143361,
+                0.6566515088167686
+              ]
+            }
+          ],
+          "amp_slot": [
+            {
+              "comparison": "Fan OFF 64 first half -> Fan OFF 64 second half",
+              "delta_db": -0.316284432162951,
+              "ci95_db": [
+                -1.2008634572428902,
+                0.38354660124444406
+              ]
+            }
+          ]
+        }
+      },
+      "micro_doppler_bins_for_tip_speed": {
+        "10.0": 22,
+        "30.0": 63
+      },
+      "margins": [
+        {
+          "range_m": 0.1,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -33.010754394108304,
+          "compact_cell_margin_db": 33.15077548291242,
+          "spread_cell_margin_db": [
+            19.726548674690363,
+            15.157369988376601
+          ],
+          "energy_margin_db": 8.66547529765674
+        },
+        {
+          "range_m": 0.1,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -28.23954184691168,
+          "compact_cell_margin_db": 37.92198803010905,
+          "spread_cell_margin_db": [
+            24.497761221886982,
+            19.928582535573227
+          ],
+          "energy_margin_db": 13.436687844853363
+        },
+        {
+          "range_m": 0.1,
+          "rcs_m2": 0.001,
+          "echo_dbc": -23.010754394108307,
+          "compact_cell_margin_db": 43.15077548291242,
+          "spread_cell_margin_db": [
+            29.726548674690356,
+            25.1573699883766
+          ],
+          "energy_margin_db": 18.665475297656737
+        },
+        {
+          "range_m": 0.2,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -42.28495417131456,
+          "compact_cell_margin_db": 23.876575705706166,
+          "spread_cell_margin_db": [
+            10.4523488974841,
+            5.883170211170352
+          ],
+          "energy_margin_db": -0.6087244795495153
+        },
+        {
+          "range_m": 0.2,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -37.51374162411794,
+          "compact_cell_margin_db": 28.647788252902785,
+          "spread_cell_margin_db": [
+            15.223561444680726,
+            10.654382758366964
+          ],
+          "energy_margin_db": 4.162488067647104
+        },
+        {
+          "range_m": 0.2,
+          "rcs_m2": 0.001,
+          "echo_dbc": -32.28495417131456,
+          "compact_cell_margin_db": 33.876575705706166,
+          "spread_cell_margin_db": [
+            20.4523488974841,
+            15.883170211170352
+          ],
+          "energy_margin_db": 9.391275520450485
+        },
+        {
+          "range_m": 0.3,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -48.54543374056526,
+          "compact_cell_margin_db": 17.616096136455468,
+          "spread_cell_margin_db": [
+            4.191869328233409,
+            -0.37730935808035326
+          ],
+          "energy_margin_db": -6.8692040488002135
+        },
+        {
+          "range_m": 0.3,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -43.77422119336863,
+          "compact_cell_margin_db": 22.387308683652094,
+          "spread_cell_margin_db": [
+            8.963081875430035,
+            4.393903189116273
+          ],
+          "energy_margin_db": -2.0979915016035875
+        },
+        {
+          "range_m": 0.3,
+          "rcs_m2": 0.001,
+          "echo_dbc": -38.54543374056525,
+          "compact_cell_margin_db": 27.616096136455475,
+          "spread_cell_margin_db": [
+            14.191869328233409,
+            9.622690641919661
+          ],
+          "energy_margin_db": 3.1307959511997936
+        },
+        {
+          "range_m": 0.4,
+          "rcs_m2": 0.0001,
+          "echo_dbc": -53.2317097497407,
+          "compact_cell_margin_db": 12.929820127280024,
+          "spread_cell_margin_db": [
+            -0.4944066809420349,
+            -5.063585367255797
+          ],
+          "energy_margin_db": -11.555480057975657
+        },
+        {
+          "range_m": 0.4,
+          "rcs_m2": 0.0003,
+          "echo_dbc": -48.460497202544076,
+          "compact_cell_margin_db": 17.70103267447665,
+          "spread_cell_margin_db": [
+            4.276805866254591,
+            -0.2923728200591711
+          ],
+          "energy_margin_db": -6.784267510779031
+        },
+        {
+          "range_m": 0.4,
+          "rcs_m2": 0.001,
+          "echo_dbc": -43.2317097497407,
+          "compact_cell_margin_db": 22.929820127280024,
+          "spread_cell_margin_db": [
+            9.505593319057965,
+            4.936414632744203
+          ],
+          "energy_margin_db": -1.5554800579756574
+        }
+      ]
+    }
+  ]
+}
