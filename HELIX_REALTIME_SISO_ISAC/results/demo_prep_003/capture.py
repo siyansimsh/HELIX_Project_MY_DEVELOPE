@@ -16,6 +16,8 @@ class Radio(v23.Radio):
         c=load(path)
         c.update(schema='P3_DEMO_NATIVE_V3',extension_seconds=cfg['extension_seconds'])
         if cfg['mode']=='PHYSICAL_OTA':c['boot_gate']=cfg['boot_gate']
+        # OTA demo only (demo.py --ota-demo): the native tolerates up to N consecutive empty bursts.
+        if cfg.get('ota_demo'):c['ota_demo']=cfg['ota_demo']
         atomic_json(path,c)
         self.sha=descriptor(path)['sha256']
         release=load(checked(cfg['build']))
@@ -23,6 +25,9 @@ class Radio(v23.Radio):
             raise ValueError('requires V3 native')
         if cfg.get('rf_setup')=='VERT2450_OTA' and release.get('physical_mode')!='PHYSICAL_OTA':
             raise ValueError('OTA Host build receipt required')
+        if cfg.get('ota_demo') and (release.get('ota_demo',{}).get('schema')!=cfg['ota_demo']['schema'] or
+                                    cfg.get('rf_setup')!='VERT2450_OTA'):
+            raise ValueError('OTA demo native build receipt required')
         if bool(board)!=(cfg['mode']=='OFFLINE_SHIM'):raise ValueError('native mode')
         env=dict(os.environ,HELIX_TDM_SYNC_TRACE=str(root/'native_sync.tsv'))
         if board:env.update(LD_PRELOAD=str(checked(release['shim'])),HELIX_P3_OFFLINE_SHIM_MAP=board.shim_map)
@@ -56,10 +61,39 @@ class Radio(v23.Radio):
 
 class RollingProducts(GroupProducts):
     measure_signs = True
+    ota_demo = False
+
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.empty_bursts=[]
 
     def publish(self,receipt,txn=None):
         b=load(receipt)
         census=load(receipt.parent/'WINDOWS.json')
+        if census.get('empty_burst') in (True,'true'):
+            # OTA demo only: the native listed this burst (no RX window, no IQ) and continued.
+            if not self.ota_demo or int(census['stamp_count']) or int(b['drain_received']):
+                raise ValueError('empty burst outside OTA demo policy')
+            event=dict(role=b['role'],name=f"{b['role']}_{int(b['burst']):04d}",state='DEGRADED',
+                aperture=int(b['replay_copies']),w0_ordinal=None,receipt=descriptor(receipt),
+                capture_end_ns=int(b['capture_end_ns']),delivery='EMPTY_BURST')
+            if b['role']=='COMM':
+                frame=txn['frame']['frame_id']
+                event.update(frame_id=frame,chunk=txn['chunk_index'],chunks=txn['total_chunks'])
+                self.failed_frames.add(frame)
+                # Same group commit as a decoded COMM capture: verify, sync, then link BURST.json.
+                with ExitStack() as pending:
+                    group=pending.enter_context(self.timing.batch('decoder','decode_inputs','decode_proof','frames',
+                                                                 receipt.parent.relative_to(self.root)))
+                    self.comm_pending=receipt,group,pending
+                    try:self.event(event,time.monotonic_ns())
+                    finally:self.comm_pending=None
+            else:
+                Packed(receipt.parent)  # verifies the empty pack: zero rows, zero-byte iq.bin
+                self.event(event,time.monotonic_ns())
+            self.empty_bursts.append(dict(burst=int(b['burst']),role=b['role'],event=event['number'],
+                                          receipt=event['receipt']['path']))
+            return
         if b['role']=='SENSE' and (int(census['missing_iq']) or int(b['drain_received'])<2):
             score=Packed(receipt.parent)
             if int(census['missing_iq']) and any('stamp' in row for row in score.rows):
@@ -108,12 +142,18 @@ class RollingProducts(GroupProducts):
 
 class InjectionBoard(v23.P3BoardEmulator):
     """Only the loopback emulator creates these events. Firmware supplies no IQ-side seq."""
-    def __init__(self,root,drop=(),extra_at=None,fault_at=None):
+    def __init__(self,root,drop=(),extra_at=None,fault_at=None,empty=()):
         super().__init__(root,faults={'p3_fault_at_tx':fault_at})
         self.drop=set(drop)
         self.extra_at=extra_at
+        self.empty=set(empty)
         self.injected=[]
     def _tick(self):
+        # EMPTY_BURST: the RX window never opens for this triggerTX ordinal (no stamp, no IQ).
+        ordinal=self.commands['triggerTX']
+        self.faults['missing_rx_window_at_tx']=ordinal if ordinal in self.empty else None
+        if ordinal in self.empty and not any(e['kind']=='EMPTY_BURST' and e['burst']==ordinal for e in self.injected):
+            self.injected.append(dict(seq=None,burst=ordinal,kind='EMPTY_BURST'))
         target=self.window_seq+1
         self.faults['drop_grid_seq']=target if target in self.drop else None
         before=self.window_seq

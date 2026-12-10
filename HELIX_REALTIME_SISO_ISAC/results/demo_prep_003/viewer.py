@@ -32,6 +32,44 @@ def summary(root,event,corrected):
             data['rd']=dict(viewer.map_view(viewer.checked(pin),pin['sha256'],corrected),source_burst=folder.name)
     return data
 
+# OTA sessions (TDM_CONFIG rf_setup VERT2450_OTA, OTA demo and OTA runs alike): four main panels
+# (received image, OTA Range-Doppler, direct-tap Doppler waterfall, equalized constellation); CFR
+# magnitude/phase, the V1 RD heat map and the metric row move into a collapsed <details>. Every V1
+# element id stays, so app.js is unchanged; ota.js draws the two new canvases from /api/ota.
+OTA_BOARD='''<div class="board ota4"><article><h2>接收影像</h2>'''
+OTA_RD='''<article id="ota-rd-panel"><h2>Range–Doppler</h2><div class="ota-ctl"><label>顯示 <select id="rdmode">
+<option value="mti_amp">MTI＋amp_mean</option><option value="mti">MTI</option><option value="raw">原始</option></select></label>
+<label><input type="checkbox" id="rdzoom" checked> 直達 tap ±8 bin · ±300 Hz</label></div>
+<canvas id="otard" aria-label="每個 burst 自己的直達 tap 附近 Range–Doppler"></canvas><p id="otardinfo">等待感測 burst</p></article>
+<article><h2>Doppler 瀑布圖 · 直達 tap</h2><canvas id="wf" aria-label="每個 SENSE burst 直達 tap 的 Doppler 剖面，最新在上"></canvas><p id="wfinfo">等待感測 burst</p></article>'''
+OTA_CSS='''<style>.ota4{grid-template-columns:repeat(2,minmax(0,1fr))}.ota4 canvas,.ota4 .photo{height:clamp(220px,22vw,330px)}
+.ota-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:-4px 0 8px;font-size:.9rem}
+.ota-ctl label{display:flex;align-items:center;gap:6px}.ota-ctl input[type=checkbox]{width:16px;height:16px;margin:0}#diag{margin-top:14px}
+#diag summary{cursor:pointer;color:#aebdbf;padding:8px 0}#diag .plots canvas{height:200px}</style>'''
+
+
+def ota_page(page):
+    head=page.index('<div class="board">');tail=page.index('</main>')
+    old=page[head:tail]
+    image=old[old.index('<div class="photo">'):old.index('</article>')+len('</article>')]
+    rd=old[old.index('<article><h2>Range–Doppler</h2>'):]
+    rd=rd[:rd.index('</article>')+len('</article>')]
+    iq=old[old.index('<article><h2>等化星座</h2>'):]
+    iq=iq[:iq.index('</article>')+len('</article>')]
+    mag=old[old.index('<article><h2>CFR 振幅</h2>'):]
+    mag=mag[:mag.index('</article>')+len('</article>')]
+    arg=old[old.index('<article><h2>CFR 相位</h2>'):]
+    arg=arg[:arg.index('</article>')+len('</article>')]
+    metrics='<section class="metrics" id="metrics"></section>'
+    if page.count(metrics)!=1:raise ValueError('dashboard page layout')
+    page=page.replace(metrics,'')
+    head=page.index('<div class="board">');tail=page.index('</main>')
+    new=(OTA_BOARD+image+OTA_RD+iq+'</div><details id="diag"><summary>診斷：CFR 振幅、CFR 相位、V1 RD 熱圖、指標（預設收起）</summary>'
+         +metrics+'<div class="plots">'+mag+arg+rd.replace('<h2>Range–Doppler</h2>','<h2>V1 Range–Doppler（±36 bin）</h2>')+'</div></details>')
+    page=page[:head]+new+page[tail:]
+    return page.replace('</head>',OTA_CSS+'<script defer src="/ota.js"></script></head>')
+
+
 def serve(root,port):
     server=viewer.serve(root,port)
     write_lock=threading.Lock()
@@ -93,7 +131,23 @@ def serve(root,port):
                     '<img id="pair-qr" alt="手機配對 QR"><span id="pair-pin"></span></section>'
                     '<strong id="session-fault" role="alert" hidden></strong><p id="rf-usage"></p>')
                 page=page.replace('</head>','<script defer src="/usage.js"></script><script defer src="/lease.js"></script></head>')
+                if config.is_file() and load(config).get('rf_setup')=='VERT2450_OTA':page=ota_page(page)
                 return self.send_body(page.encode(),'text/html; charset=utf-8')
+            if path=='/ota.js':
+                return self.send_body(Path(__file__).with_name('ota.js').read_bytes(),'text/javascript')
+            if path=='/api/ota' and (root/'LATEST.json').exists():
+                q=parse_qs(urlsplit(self.path).query)
+                try:
+                    if getattr(server,'ota_live',None) is None:
+                        import ota_live
+                        server.ota_live=ota_live.Live(root)
+                    latest=load(root/'LATEST.json')['number']
+                    upto=int(q['event'][0]) if 'event' in q else latest
+                    if not 1<=upto<=latest:raise ValueError('event out of range')
+                    data=server.ota_live.view(upto,q.get('mode',['mti_amp'])[0],q.get('zoom',['1'])[0]!='0')
+                    return self.send_body(json.dumps(data,allow_nan=False).encode(),'application/json')
+                except (OSError,ValueError,KeyError) as exc:
+                    return self.send_error(400,str(exc))
             if path=='/lease.js':
                 return self.send_body(Path(__file__).with_name('lease.js').read_bytes(),'text/javascript')
             if path=='/api/lease':

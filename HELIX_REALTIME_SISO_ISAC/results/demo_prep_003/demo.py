@@ -210,9 +210,11 @@ def run(a):
         raise ValueError('standalone OTA uses the antenna questionnaire and uncorrected RD')
     if a.ota_geometry is not None and not a.ota:
         raise ValueError('--ota-geometry is only for --ota')
+    if a.ota_demo and (not a.ota or not a.ota_geometry or not 1<=a.empty_burst_limit<=1000):
+        raise ValueError('--ota-demo requires --ota, --ota-geometry and an empty-burst limit 1..1000')
     real=a.boot_dir is not None
     physical_mode='PHYSICAL_OTA' if a.ota else 'PHYSICAL_CONDUCTED'
-    if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or not sys.stdin.isatty()):
+    if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or a.empty_burst or not sys.stdin.isatty()):
         raise ValueError('physical mode requires a terminal and live camera, without shim injection')
     if a.fixture and a.producer_jpeg:raise ValueError('select one HTTP producer input list')
     files=a.producer_jpeg or a.fixture
@@ -233,6 +235,11 @@ def run(a):
         cfg.update(image=a.image,build=descriptor(R/('a2_host_001/ota' if a.ota else 'a2_host_001/tdm')/'BUILD_RECEIPT.json'))
     if a.ota:cfg.update(rf_setup='VERT2450_OTA',sense_retention='ALL')
     if a.ota_geometry is not None:cfg.update(ota_geometry=a.ota_geometry)
+    if a.ota_demo:
+        # OTA demo natives: results/ota_demo_001 (the OTA natives above plus the empty-burst policy,
+        # ota_demo_001/scripts/build_native.py). ota_run and conducted keep the builds above.
+        cfg.update(ota_demo=dict(schema='P3_OTA_DEMO_V1',empty_burst_max_consecutive=a.empty_burst_limit),
+                   build=descriptor(R/'ota_demo_001'/('native_a2' if a.image=='P3PDUA_A2' else 'native_p3pdua')/'BUILD_RECEIPT.json'))
     if real:
         gate_path=a.boot_dir/'BOOT_GATE/BOOT_GATE.json'; k1=a.boot_dir/'put_K1.json'; proof=load(gate_path)
         if (proof['verdict']!='PASS' or proof['image'] not in (('P3PDU','P3PDUA') if a.image=='P3PDUA' else (a.image,)) or
@@ -322,12 +329,13 @@ def run(a):
             atomic_json(root/'authorizations/initial.json',dict(run_id=cfg['run_id'],mode=cfg['mode'],
                 deadline_ns=deadline,seconds=a.seconds,extension_seconds=a.extend,limits=cfg['limits'],
                 authorization=descriptor(auth) if auth else None))
-            board=None if real else stack.enter_context(InjectionBoard(root,a.drop_seq,a.extra_burst,a.fault_burst))
+            board=None if real else stack.enter_context(InjectionBoard(root,a.drop_seq,a.extra_burst,a.fault_burst,a.empty_burst))
             radio=Radio(root,cfg,deadline,auth,board);stack.callback(radio.close)
             lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
             enc.lease_deadline_ns=lambda:lease.deadline
             products=RollingProducts(root,config,dec,began,timing)
             if a.ota:products.measure_signs=False
+            products.ota_demo=bool(a.ota_demo)
             gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,
                                                       renewable=True,camera_profile=cfg['camera_profile']))
             camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
@@ -484,6 +492,13 @@ def run(a):
             r=load(term);result.update(native=descriptor(term),usage=r['usage'],rx_enabled_after=r['rx_enabled_after'])
             if r['status']=='FAULT':result.update(status='FAULT',first_error=r['first_error'] or r['cleanup_error'])
             reason=reason or r['end_reason']
+            if 'ota_demo' in r:
+                listed=r['ota_demo'].get('empty_bursts') or []
+                result['ota_demo']=dict(r['ota_demo'],empty_bursts=listed if isinstance(listed,list) else [])
+        if cfg.get('ota_demo'):
+            result.setdefault('ota_demo',dict(cfg['ota_demo'],empty_bursts=[]))
+            result['ota_demo'].update(schema=cfg['ota_demo']['schema'],
+                published_empty_bursts=products.empty_bursts if products else [])
         if isinstance(result.get('detail'),str) and result['detail'].startswith('DISK_LIMIT'):
             reason='DISK_LIMIT'
         result['end_reason']=result.get('first_error') or reason or result.get('detail','INPUT_END')
@@ -530,6 +545,10 @@ def parser():
     p.add_argument('--fixture',type=Path,action='append')
     p.add_argument('--producer-jpeg',type=Path,action='append',help='cycle a JPEG through the existing /api/camera file producer')
     p.add_argument('--drop-seq',type=int,action='append',default=[])
+    p.add_argument('--ota-demo',action='store_true',help='with --ota and --ota-geometry: live demo; an empty burst '
+                   '(no RX window, no IQ) is DEGRADED and the session continues, N consecutive ones stop it')
+    p.add_argument('--empty-burst-limit',type=int,default=10,help='with --ota-demo: consecutive empty bursts that stop the session')
+    p.add_argument('--empty-burst',type=int,action='append',default=[],help='shim only: no RX window at this burst ordinal')
     p.add_argument('--extra-burst',type=int);p.add_argument('--fault-burst',type=int)
     return p
 

@@ -1,0 +1,358 @@
+{
+  "schema": "OTA_DEMO_REGRESSION_V1",
+  "hardware_accessed": false,
+  "rf_operations": 0,
+  "shim_runs": {
+    "shim_isolated_001": {
+      "status": "STOPPED",
+      "end_reason": "SECONDS_LIMIT",
+      "events": 27,
+      "degraded": 2,
+      "build": "ota_demo_001/native_p3pdua/BUILD_RECEIPT.json",
+      "ota_demo": {
+        "schema": "P3_OTA_DEMO_V1",
+        "empty_burst_max_consecutive": 10
+      },
+      "native_status": "STOPPED_BY_REQUEST_OR_BOUND",
+      "native_end": "SECONDS_LIMIT",
+      "native_first_error": "",
+      "rx_enabled_after": "false",
+      "empty_bursts": [
+        {
+          "burst": "3",
+          "role": "SENSE",
+          "consecutive": "1",
+          "observed_ns": "3663369534302382"
+        },
+        {
+          "burst": "6",
+          "role": "COMM",
+          "consecutive": "1",
+          "observed_ns": "3663371945337370"
+        }
+      ],
+      "injections": [
+        {
+          "seq": null,
+          "burst": 3,
+          "kind": "EMPTY_BURST"
+        },
+        {
+          "seq": null,
+          "burst": 6,
+          "kind": "EMPTY_BURST"
+        }
+      ],
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/shim_isolated_001/TDM_RECEIPT.json",
+        "size_bytes": 9646,
+        "sha256": "78ff66cceb9d97c691e3a2851d689e2d2538330ed9748a293b79f3731174355b"
+      }
+    },
+    "shim_consecutive_001": {
+      "status": "STOPPED",
+      "end_reason": "CONSECUTIVE_EMPTY_BURSTS",
+      "events": 7,
+      "degraded": 4,
+      "build": "ota_demo_001/native_p3pdua/BUILD_RECEIPT.json",
+      "ota_demo": {
+        "schema": "P3_OTA_DEMO_V1",
+        "empty_burst_max_consecutive": 3
+      },
+      "native_status": "STOPPED_BY_REQUEST_OR_BOUND",
+      "native_end": "CONSECUTIVE_EMPTY_BURSTS",
+      "native_first_error": "",
+      "rx_enabled_after": "false",
+      "empty_bursts": [
+        {
+          "burst": "2",
+          "role": "COMM",
+          "consecutive": "1",
+          "observed_ns": "3663429360410635"
+        },
+        {
+          "burst": "5",
+          "role": "SENSE",
+          "consecutive": "1",
+          "observed_ns": "3663432664569280"
+        },
+        {
+          "burst": "6",
+          "role": "COMM",
+          "consecutive": "2",
+          "observed_ns": "3663433440736542"
+        },
+        {
+          "burst": "7",
+          "role": "SENSE",
+          "consecutive": "3",
+          "observed_ns": "3663434165786261"
+        }
+      ],
+      "injections": [
+        {
+          "seq": null,
+          "burst": 2,
+          "kind": "EMPTY_BURST"
+        },
+        {
+          "seq": null,
+          "burst": 5,
+          "kind": "EMPTY_BURST"
+        },
+        {
+          "seq": null,
+          "burst": 6,
+          "kind": "EMPTY_BURST"
+        },
+        {
+          "seq": null,
+          "burst": 7,
+          "kind": "EMPTY_BURST"
+        }
+      ],
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/shim_consecutive_001/TDM_RECEIPT.json",
+        "size_bytes": 5328,
+        "sha256": "c82a859561c2293aac8a9dc835dedf42990259a15fa364ba4e2d503ac0d18008"
+      }
+    },
+    "shim_a2_isolated_001": {
+      "status": "STOPPED",
+      "end_reason": "SECONDS_LIMIT",
+      "events": 27,
+      "degraded": 2,
+      "build": "ota_demo_001/native_a2/BUILD_RECEIPT.json",
+      "ota_demo": {
+        "schema": "P3_OTA_DEMO_V1",
+        "empty_burst_max_consecutive": 10
+      },
+      "native_status": "STOPPED_BY_REQUEST_OR_BOUND",
+      "native_end": "SECONDS_LIMIT",
+      "native_first_error": "",
+      "rx_enabled_after": "false",
+      "empty_bursts": [
+        {
+          "burst": "3",
+          "role": "SENSE",
+          "consecutive": "1",
+          "observed_ns": "3664389739231275"
+        },
+        {
+          "burst": "4",
+          "role": "COMM",
+          "consecutive": "2",
+          "observed_ns": "3664390497028670"
+        }
+      ],
+      "injections": [
+        {
+          "seq": null,
+          "burst": 3,
+          "kind": "EMPTY_BURST"
+        },
+        {
+          "seq": null,
+          "burst": 4,
+          "kind": "EMPTY_BURST"
+        }
+      ],
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/shim_a2_isolated_001/TDM_RECEIPT.json",
+        "size_bytes": 9929,
+        "sha256": "b9affbefede058ed0f66b04384965705ef68dff95e58f55e7841b72190e0350a"
+      }
+    },
+    "shim_ota_run_regression_001": {
+      "status": "FAULT",
+      "end_reason": "NO_IQ_OR_WINDOWS",
+      "events": 2,
+      "degraded": 0,
+      "build": "demo_prep_003/native_ota/BUILD_RECEIPT.json",
+      "ota_demo": null,
+      "native_status": "FAULT",
+      "native_end": "FAULT",
+      "native_first_error": "NO_IQ_OR_WINDOWS",
+      "rx_enabled_after": "false",
+      "empty_bursts": null,
+      "injections": [
+        {
+          "seq": null,
+          "burst": 3,
+          "kind": "EMPTY_BURST"
+        }
+      ],
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/shim_ota_run_regression_001/TDM_RECEIPT.json",
+        "size_bytes": 3468,
+        "sha256": "54c3b5a499f90b25416bb51440272923260ec19d6b54e8ab0e81b44f96de3a1c"
+      }
+    },
+    "shim_ota_run_plain_001": {
+      "status": "STOPPED",
+      "end_reason": "SECONDS_LIMIT",
+      "events": 22,
+      "degraded": 0,
+      "build": "demo_prep_003/native_ota/BUILD_RECEIPT.json",
+      "ota_demo": null,
+      "native_status": "STOPPED_BY_REQUEST_OR_BOUND",
+      "native_end": "SECONDS_LIMIT",
+      "native_first_error": "",
+      "rx_enabled_after": "false",
+      "empty_bursts": null,
+      "injections": [],
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/shim_ota_run_plain_001/TDM_RECEIPT.json",
+        "size_bytes": 7504,
+        "sha256": "1f6da557641d559e6a703758200228ae260b17a95bd30b002b97ebf978488578"
+      }
+    },
+    "shim_conducted_regression_001": {
+      "status": "FAULT",
+      "end_reason": "NO_IQ_OR_WINDOWS",
+      "events": 2,
+      "degraded": 0,
+      "build": "demo_prep_003/native_final/BUILD_RECEIPT.json",
+      "ota_demo": null,
+      "native_status": "FAULT",
+      "native_end": "FAULT",
+      "native_first_error": "NO_IQ_OR_WINDOWS",
+      "rx_enabled_after": "false",
+      "empty_bursts": null,
+      "injections": [
+        {
+          "seq": null,
+          "burst": 3,
+          "kind": "EMPTY_BURST"
+        }
+      ],
+      "receipt": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/shim_conducted_regression_001/TDM_RECEIPT.json",
+        "size_bytes": 3614,
+        "sha256": "939f72be7774ad90748c30346e5b47665daffae69230d817085149c90a434910"
+      }
+    }
+  },
+  "original_natives": {
+    "demo_prep_003/native_ota": {
+      "sha256": "0cc781f7b62ac2e60f9e36f20194aed2f0b986a2417dc24e30a9d730db8b22c0",
+      "matches_build_receipt": true
+    },
+    "a2_host_001/ota": {
+      "sha256": "decdd573d98c4e7c92e438899d930148e934c526fd3fcf1115c46abee24adb17",
+      "matches_build_receipt": true
+    },
+    "demo_prep_003/native_final": {
+      "sha256": "103d0ded8e2b4ce5d20a07f13f35dc0d6da8174ec9ef8042c3ea1e7d36c23477",
+      "matches_build_receipt": true
+    },
+    "a2_host_001/tdm": {
+      "sha256": "74912e4d4154e61c6f749b6fe6b85ffcff3895d6d20dadee0f53a10ed1f6f1d8",
+      "matches_build_receipt": true
+    }
+  },
+  "expectations": {
+    "shim_isolated_001": "STOPPED SECONDS_LIMIT with 2 DEGRADED EMPTY_BURST",
+    "shim_consecutive_001": "STOPPED CONSECUTIVE_EMPTY_BURSTS at 3 consecutive (limit 3), native not FAULT",
+    "shim_a2_isolated_001": "A2 OTA demo native: 2 DEGRADED, continues",
+    "shim_ota_run_regression_001": "ota_run (no --ota-demo): FAULT NO_IQ_OR_WINDOWS as before",
+    "shim_ota_run_plain_001": "ota_run without injection: normal end on native_ota",
+    "shim_conducted_regression_001": "conducted: FAULT NO_IQ_OR_WINDOWS as before"
+  },
+  "conducted_demo_day": {
+    "command": "scripts/test-demo-day --case normal --frames 8",
+    "verified": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261211_P3PDUA_boot2/OFFLINE_VERIFIED.json",
+      "size_bytes": 636,
+      "sha256": "3c96a1caed3c807bc1d47f8170072a1782350078293dce0b975bda7cf3cae783"
+    },
+    "result": {
+      "status": "PASS",
+      "scenario": "normal",
+      "mode": "OFFLINE_SHIM",
+      "run": "tdm3_phone_day_demo_day_shim_20261211_P3PDUA_boot2_1796939040589107110",
+      "answers": 8,
+      "supervisor_exit": 0,
+      "summary_sha256": "104fb798b72b358ad3f7f6fc3fa71539acb0e92d6a91ba67d5932bffc171d682",
+      "qr_source": "Chrome screenshot",
+      "qr_decoder": "MATLAB readBarcode",
+      "pin_http": [
+        401,
+        401,
+        401,
+        401,
+        429,
+        429
+      ],
+      "frames_requested": 8,
+      "sense_every": 1,
+      "camera_profile": {
+        "jpeg_tbs": 1,
+        "max_bytes": 2544,
+        "bytes_per_tb": 2544,
+        "width": 160,
+        "height": 90
+      },
+      "jpeg_tbs_argument": null
+    }
+  },
+  "demo_prep_003_tests": {
+    "test_ota_auth": "Ran 6 tests OK",
+    "test_role_budget": "PASS",
+    "test_policy": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/regression_001/POLICY_TEST.json",
+      "size_bytes": 455,
+      "sha256": "fac0eecb2ce43d3114b7b54cb58ac1fde4be3eeb8226e473989838c9ac23aa91"
+    },
+    "test_leases": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/regression_001/leases/VERIFIED.json",
+      "size_bytes": 886,
+      "sha256": "7d1a4ef9dffd7662afab21de4ba66f8043d245d872cb66add88d452ee7a084b6"
+    },
+    "test_native_wait": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/regression_001/native_wait/VERIFIED.json",
+      "size_bytes": 815,
+      "sha256": "154b2a5ea78319edcfaae20d75e9188d8aa4192d180537b5de975bc1a630173b"
+    },
+    "test_dashboard": "FAIL, pre-existing since 44c6adda: /api/lease reads TDM_CONFIG.json, absent in the test fixture (viewer diff of this round does not touch /api/lease; with TDM_CONFIG present /api/lease answers)"
+  },
+  "argument_checks": [
+    "demo.py --ota-demo without --ota / without --ota-geometry / --empty-burst-limit 0: ValueError, no directory",
+    "demo-day ota-offline without --ota-geometry: argparse error",
+    "demo-day --mode ota with --inject-empty-burst: argparse error",
+    "demo-day --mode offline with --ota-geometry: argparse error"
+  ],
+  "host_test": {
+    "receipt": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/HOST_TEST.json",
+      "size_bytes": 1320,
+      "sha256": "0d68f805e5e69a77847b4c38fa254ea27bb41b20cced467bf97f2a35be594206"
+    },
+    "status": "FAIL",
+    "tests_run": 1131,
+    "failures": [
+      "test_saved_persistent_pause_gate_keeps_eight_cases_and_scoped_dependencies (test_runner.RunnerArtifactTests)"
+    ],
+    "errors": [
+      "test_executed_inputs_and_matching_tool_waits_are_pinned (test_control_island.ControlIslandEvidenceTests)",
+      "test_compiled_inputs_and_all_tool_wait_identities_are_exact (test_ps_axi128_integrated.PsAxi128IntegratedEvidenceTests)",
+      "test_frozen_compiled_sources_and_exact_child_terminal_identities (test_ps_control.PsControlEvidenceTests)",
+      "test_execution_sources_tools_and_retained_binary_are_exact (test_ps_island_integrated.PsIslandIntegratedEvidenceTests)",
+      "test_three_real_ip_generations_stay_inside_the_new_result_root (test_ps_mount_cdc.PsMountCdcEvidenceTests)",
+      "test_saved_foreign_observer_remains_unknown_until_origin_wait_witness (test_runner.RunnerArtifactTests)",
+      "test_archived_worker_passes_27_cases_with_matching_terminal_identity (test_rxm1_evidence.RxmEvidenceTests)",
+      "test_compiled_unmodified_sdk_resegments_and_rejects_cross_grid_short_tail (test_rxm1_transport.RxmTransportEvidenceTests)"
+    ],
+    "classification": {
+      "known_unresolved": [
+        "test_runner: 2 (FAIL pause_gate pin, ERROR foreign_observer: pinned cli.py SHA), listed in CLAUDE.md / CHECKPOINT unresolved"
+      ],
+      "environment_tool_pins": [
+        "7 historical evidence tests: identity mismatch of /usr/bin/python3.10 (apt upgrade 3.10.12-1~22.04.19 on 2026-12-08, dpkg.log) or /usr/bin/x86_64-linux-gnu-as (mtime 2026-11-25); they pin system tool binaries of archived runs"
+      ],
+      "caused_by_this_round": [],
+      "note": "none of the 9 references demo_prep_003, demo-day, ota-fan-rd2 or ota_demo_001"
+    }
+  },
+  "status": "PASS"
+}

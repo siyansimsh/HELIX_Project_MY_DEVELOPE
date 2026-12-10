@@ -1,5 +1,11 @@
 #!/home/lab609/.venv/bin/python3
-"""Run one ordinary conducted boot, or a local rehearsal, from a single terminal."""
+"""Run one ordinary conducted boot, or a local rehearsal, from a single terminal.
+
+--mode ota / ota-offline (OTA live demo): the same recorders and conducted boot gate, then the
+operator swaps to the two VERT2450 antennas (typed yes, SWAP.json records --ota-geometry), then one
+standalone V3 OTA demo session (demo.py --ota --ota-demo): decoded camera JPEG and RD on one link.
+Its RF authorization is the ordinary interactive OTA one (p3-session refuses --day-recorders for OTA).
+conducted and offline are unchanged."""
 import argparse
 from contextlib import ExitStack
 from datetime import datetime
@@ -56,7 +62,8 @@ def run_cmd(argv,**kwargs):
 class Day:
     def __init__(self,args,stack):
         self.a,self.stack=args,stack
-        self.real=args.mode=='conducted'
+        self.real=args.mode in ('conducted','ota')
+        self.ota=args.mode in ('ota','ota-offline')
         self.mode='PHYSICAL_CONDUCTED' if self.real else 'OFFLINE_SHIM'
         self.children={}
         self.active=None
@@ -76,12 +83,14 @@ class Day:
             except FileExistsError:continue
         else:raise ValueError('no free boot directory')
         self.session=f'{args.image}_{day}_BOOT{i:02}' if self.real else f'SHIM_{day}_BOOT{i:02}'
-        self.root=RESULTS/f'tdm3_phone_day_{self.boot.name}_{time.time_ns()}'
+        self.root=RESULTS/f'{"tdm3_ota_demo" if self.ota else "tdm3_phone_day"}_{self.boot.name}_{time.time_ns()}'
         self.setup=self.boot/'phone_serve'
         self.setup.mkdir(mode=0o700)
         self.manifest=self.boot/'RECORDERS.json'
         self.started=time.monotonic_ns()
         self.info=dict(mode=self.mode,session_id=self.session,started_ns=self.started,owner=process_identity(os.getpid()))
+        if self.ota:self.info['ota_demo']=dict(geometry=args.ota_geometry,windows=args.windows,
+                                               empty_burst_limit=args.empty_burst_limit)
         self.origin='https://'+SERVE['HOST']+':8443' if self.real else 'https://localhost:8443'
         self.before=None
         self.terminal={}
@@ -182,6 +191,32 @@ class Day:
                         source='archived S4 offline score',rf_operations=0))
             if score['verdict']!='PASS':raise ValueError('offline S4 score failed')
 
+    def swap(self):
+        # The conducted gate ended with RX off and no RF. Only a typed yes in this terminal moves on.
+        self.phase='SWAP'
+        gate=load(self.boot/'BOOT_GATE/BOOT_GATE.json')
+        if gate['verdict']!='PASS':raise ValueError('swap needs a PASS conducted gate')
+        if self.real:
+            s4=load(checked(gate['receipt']))
+            if str(s4['rx_enabled_after']).lower()!='false' or s4['cleanup_error']:raise ValueError('gate RX/cleanup')
+        print(f'conducted gate PASS，RF 已停。現在換線：移除 conducted 衰減路徑，接雙 VERT2450，'
+              f'外接衰減 0 dB、無放大器。幾何：{self.a.ota_geometry}\n'
+              '板卡保持供電、不換卡。換好後輸入 yes（其他輸入或 Ctrl-C 結束本場）：',flush=True)
+        asked=time.monotonic_ns()
+        line=''
+        while not line.endswith('\n'):
+            self.check()
+            if select.select([sys.stdin],[],[],.1)[0]:
+                chunk=os.read(sys.stdin.fileno(),256).decode(errors='replace')
+                if not chunk:raise EOFError('terminal closed during swap')
+                line+=chunk
+        answer=line.strip()
+        record=dict(session_id=self.session,mode=self.mode,gate=descriptor(self.boot/'BOOT_GATE/BOOT_GATE.json'),
+                    geometry=self.a.ota_geometry,question_ns=asked,answer=answer,answer_ns=time.monotonic_ns(),
+                    operator=getpass.getuser(),rf_operations=0)
+        atomic_json(self.boot/'SWAP.json',record)
+        if answer!='yes':raise InterruptedError('antenna swap not confirmed')
+
     def snapshot(self,name):
         value=json.loads(run_cmd(['tailscale','serve','status','--json'],capture_output=True).stdout) if self.real else load(self.setup/'local-state.json')
         atomic_json(self.setup/(name+'.json'),value)
@@ -214,8 +249,13 @@ class Day:
         cmd=[PY,'-B',DEMO,self.root,'--seconds',str(self.a.seconds),'--extend',str(self.a.extend),
              '--sense-every',str(self.a.sense_every),'--upload-period',str(self.a.upload_period),
              '--jpeg-tbs',str(self.a.jpeg_tbs),
-             '--day-recorders',self.manifest,'--phone-origin',self.origin,'--phone-port','18765',
+             *([] if self.ota else ['--day-recorders',self.manifest]),'--phone-origin',self.origin,'--phone-port','18765',
              '--port',str(self.a.port),'--evidence-log',self.boot/'control.pcap']
+        if self.ota:
+            # Standalone V3 OTA: its own interactive OTA authorization in this terminal (no recorder handoff).
+            cmd+=['--ota','--ota-demo','--ota-geometry',self.a.ota_geometry,'--windows',str(self.a.windows),
+                  '--empty-burst-limit',str(self.a.empty_burst_limit)]
+            for k in self.a.inject_empty_burst:cmd+=['--empty-burst',str(k)]
         if self.real:cmd+=['--boot-dir',self.boot]
         if self.a.image!='P3PDUA':cmd+=['--image',self.a.image]
         self.stage(cmd)
@@ -370,7 +410,15 @@ class Day:
                 if e.get('delivery')=='FRAME_COMPLETE':successes.append(row['published_ns'])
         intervals=[(b-a)/1e9 for a,b in zip(successes,successes[1:])]
         summary=self.boot/'SUMMARY.md'
-        message=(f'# {self.session}\n\n{self.mode} · gate {verdict} · {reason}\n\n'
+        ota=''
+        if self.ota:
+            swap=optional(self.boot/'SWAP.json')
+            demo=result.get('ota_demo',{})
+            listed=demo.get('empty_bursts',[])
+            ota=(f'OTA demo · 換線 {swap.get("answer","N/A")} · 幾何 {self.a.ota_geometry} · {self.a.windows} 窗 · '
+                 f'空 burst {len(listed)}（連續上限 {self.a.empty_burst_limit}）'
+                 +(' · '+', '.join(f'#{e["burst"]} {e["role"]}' for e in listed[:20]) if listed else '')+'\n\n')
+        message=(f'# {self.session}\n\n{self.mode} · gate {verdict} · {reason}\n\n'+ota+
                  f'V3 {self.root.name} · 終因 {result.get("end_reason","N/A")}\n\n'
                  f'JPEG {result.get("jpeg_frames","N/A")}／RD {result.get("rd_maps","N/A")}／'
                  f'DEGRADED {result.get("degraded","N/A")}／取代 {result.get("replaced_before_taken","N/A")}\n\n'
@@ -387,7 +435,8 @@ class Day:
                self.boot/'BOOT_NOTES.txt',self.boot/'PRECHECK.json',gate,gate.parent/'PRECHECK.json',
                gate.parent/'AUTH_DECLINED.json',gate.parent/'S4/p3_run/P3_SESSION_RECEIPT.json',
                self.root/'PRECHECK.json',self.root/'AUTH_DECLINED.json',self.root/'TDM_CONFIG.json',
-               self.root/'TDM_RECEIPT.json',self.root/'REPLACED.jsonl',timing_path,self.root/'PUBLICATIONS.json',self.root/'p3_run/P3_SESSION_RECEIPT.json']
+               self.root/'TDM_RECEIPT.json',self.root/'REPLACED.jsonl',timing_path,self.root/'PUBLICATIONS.json',self.root/'p3_run/P3_SESSION_RECEIPT.json',
+               self.boot/'SWAP.json',self.root/'RF_AUTH.json',self.root/'INJECTIONS.json']
         files.extend(self.setup/(name+'.json') for name in ('before','pre_add','added','pre_remove','restored'))
         sums=self.boot/'SHA256SUMS.txt'
         try:
@@ -417,8 +466,9 @@ class Day:
                                                           passed=False,error=str(exc)))
                 raise
             self.gate()
+            if self.ota:self.swap()
             self.v3()
-        except (OSError,ValueError,KeyError,sp.SubprocessError,RuntimeError,KeyboardInterrupt,EOFError) as exc:
+        except (OSError,ValueError,KeyError,sp.SubprocessError,RuntimeError,KeyboardInterrupt,EOFError,InterruptedError) as exc:
             reason=f'{self.phase}: {exc}'
         finally:
             try:self.cleanup()
@@ -443,7 +493,12 @@ def main():
                      session,'OFFLINE_SHIM','零 RF 預演，S4 1 × 16 grids，最多 60 秒')
         return 0
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mode',choices=['conducted','offline'],required=True)
+    p.add_argument('--mode',choices=['conducted','offline','ota','ota-offline'],required=True,
+                   help='ota: conducted gate, antenna swap, OTA demo; ota-offline: the same with the shim')
+    p.add_argument('--ota-geometry',help='ota modes (required): actual antenna geometry, one line')
+    p.add_argument('--windows',type=int,choices=(16,64),default=64,help='ota modes: SENSE windows per burst')
+    p.add_argument('--empty-burst-limit',type=int,default=10,help='ota modes: consecutive empty bursts that stop the session')
+    p.add_argument('--inject-empty-burst',type=int,action='append',default=[],help='ota-offline only: shim burst without RX window')
     p.add_argument('--image',choices=['P3PDUA','P3PDUA_A2'],default='P3PDUA',help='P3PDUA_A2 also needs its own --k1')
     p.add_argument('--k1',type=Path,default=HIST/'put_K1.json')
     p.add_argument('--uart',default=TTY)
@@ -458,10 +513,16 @@ def main():
     import math
     if not (1<=a.seconds<=900 and 1<=a.extend<=300 and a.sense_every>=1 and
             math.isfinite(a.upload_period) and a.upload_period>=.05 and 0<=a.port<=65535):p.error('invalid bounds')
+    if a.mode in ('ota','ota-offline'):
+        g=a.ota_geometry
+        if not g or not g.strip() or '\n' in g or len(g)>200 or not 1<=a.empty_burst_limit<=1000:
+            p.error('ota modes need --ota-geometry (one line, at most 200 characters) and an empty-burst limit 1..1000')
+        if a.mode=='ota' and a.inject_empty_burst:p.error('--inject-empty-burst is shim only')
+    elif a.ota_geometry or a.inject_empty_burst:p.error('--ota-geometry / --inject-empty-burst are for ota modes')
     with ExitStack() as stack:
         lock=stack.enter_context((RESULTS/'.demo-day.lock').open('a'))
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        sudo_status=sp.run(['sudo','-v']).returncode if a.mode=='conducted' else 0
+        sudo_status=sp.run(['sudo','-v']).returncode if a.mode in ('conducted','ota') else 0
         day=Day(a,stack)
         for sig in (signal.SIGINT,signal.SIGTERM,signal.SIGHUP):
             signal.signal(sig,lambda s,_:setattr(day,'stop_reason',signal.Signals(s).name))

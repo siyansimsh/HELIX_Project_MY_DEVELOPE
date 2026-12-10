@@ -3919,3 +3919,32 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - runbook 第 5 節補充了 WARN 出現時的判讀方式。
 
 詳見 [REPORT §7](../results/agc_wrap_qmc_20261211_001/REPORT.md)。
+
+## 2026-12-11 OTA live demo（Host 端）— results/ota_demo_001
+
+目標：老師報告的 live demo 改在 OTA 下進行，同一條鏈路同時顯示解碼影像與感測結果。只改 Host；未連板、未發射 RF、未改 PL／BOOT。
+
+- **入口**：`scripts/demo-day --mode ota --ota-geometry "…"`，離線預演用 `--mode ota-offline`。
+  - 流程：記錄器 → conducted gate → 換線確認（`SWAP.json`）→ 獨立 V3 OTA demo（`demo.py --ota --ota-demo`，手機相機）→ Serve。
+  - OTA 授權照舊在終端互動回答。
+  - 手冊：[runbooks/p3_p0/OTA_DEMO.md](../runbooks/p3_p0/OTA_DEMO.md)。
+- **空 burst**：只在 OTA demo 生效。
+  - 一個零 stamp、零 IQ 的 burst 標 DEGRADED 並繼續；連續 N 個（預設 10）就以 `CONSECUTIVE_EMPTY_BURSTS` 正常結束。
+  - 收據逐筆記錄（native 與 Host 各一份清單）。
+  - 新 native 放在新目錄：`native_p3pdua` d551b068…、`native_a2` 0d2d9499…。控制組重建與原 native 逐 byte 相同；原 native 不改。
+  - ota_run 與 conducted 注入空 burst，仍然 `FAULT NO_IQ_OR_WINDOWS`。
+- **Dashboard**：OTA 場次主頁四格（影像、RD、Doppler 瀑布圖、星座），CFR 等收進「診斷」；conducted 版面不變。
+  - RD 有三種模式：原始、MTI、MTI＋amp_mean，預設最後一種。
+  - 處理直接呼叫 ota-fan-rd2 的同名方法。
+- **數值比對**：與 ota-fan-rd2 V3 的 BOOT02 walk／off 結果，最大差 ≤ 1.4e-14 dB。
+- **截圖**：
+  - 走動時 ±31 Hz 在底噪以上 +45 dB；
+  - 無人時（預設模式）+1 dB，瀑布圖 60 列中 4 列淡淡超過色階底；
+  - 只用 MTI 時，無人也有約 +20 dB 的漂移洩漏。
+- **時間**：dashboard 每個 burst 處理約 5 ms（16 窗）、21 ms（64 窗）。實板 SENSE burst 約 0.15 s（16 窗）、0.46 s（64 窗）。
+  - 建議預設 64 窗：16 窗的 Doppler bin 為 124 Hz，±31 Hz 看不到。
+  - 64 窗下影像間隔估計約 2.4 s，尚無實板量測。
+- **乾跑與回歸**：demo-day ota-offline 乾跑（相機、2 個注入空 burst）16 項 PASS；conducted test-demo-day normal PASS。
+- **既有問題**：demo_prep_003 的 test_dashboard 自 44c6adda 起就失敗（fixture 缺 TDM_CONFIG），不是本輪造成的。
+
+詳見 [REPORT](../results/ota_demo_001/REPORT.md)。

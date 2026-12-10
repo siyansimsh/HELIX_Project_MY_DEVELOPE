@@ -1,0 +1,88 @@
+{
+  "schema": "OTA_DEMO_DRYRUN_V1",
+  "status": "PASS",
+  "checks": {
+    "supervisor_exit_0": true,
+    "browser_pass": true,
+    "swap_answered": true,
+    "gate_pass": true,
+    "ota_demo_config": true,
+    "ota_demo_native": true,
+    "no_day_recorders_handoff": true,
+    "phone_camera": true,
+    "frames": true,
+    "stopped_by_dashboard": true,
+    "native_not_fault": true,
+    "injected": true,
+    "every_empty_listed": true,
+    "every_empty_published_degraded": true,
+    "no_hardware": true,
+    "serve_restored": true
+  },
+  "boot": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261211_P3PDUA_boot1",
+  "run": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261211_P3PDUA_boot1_1796938818231366625",
+  "answers_yes_no": 4,
+  "swap_prompt_answered": true,
+  "injected_empty_bursts": [
+    5,
+    9
+  ],
+  "empty_burst_limit": 10,
+  "windows": 64,
+  "receipt": {
+    "status": "STOPPED",
+    "end_reason": "DASHBOARD_STOP",
+    "events": 16,
+    "degraded": 2,
+    "jpeg_frames": 8,
+    "rd_maps": 6
+  },
+  "empty_bursts": [
+    {
+      "burst": "5",
+      "role": "SENSE",
+      "consecutive": "1",
+      "observed_ns": "3664055143067582"
+    },
+    {
+      "burst": "9",
+      "role": "SENSE",
+      "consecutive": "1",
+      "observed_ns": "3664058531663273"
+    }
+  ],
+  "published_empty_bursts": [
+    {
+      "burst": 5,
+      "role": "SENSE",
+      "event": 5,
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261211_P3PDUA_boot1_1796938818231366625/p3_run/Burst_5/BURST.json"
+    },
+    {
+      "burst": 9,
+      "role": "SENSE",
+      "event": 9,
+      "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261211_P3PDUA_boot1_1796938818231366625/p3_run/Burst_9/BURST.json"
+    }
+  ],
+  "summary_sha256": "e93385b510d739ab24e9f569b7b22fe4a358c88dec3bc1efaad8d575ad287c74",
+  "argv": [
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/scripts/demo-day",
+    "--mode",
+    "ota-offline",
+    "--port",
+    "0",
+    "--seconds",
+    "240",
+    "--ota-geometry",
+    "shim：雙 VERT2450 約 13 cm（離線預演）",
+    "--windows",
+    "64",
+    "--empty-burst-limit",
+    "10",
+    "--inject-empty-burst",
+    "5",
+    "--inject-empty-burst",
+    "9"
+  ]
+}
