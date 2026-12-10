@@ -1,0 +1,136 @@
+{
+  "status": "PACKAGED_OFFLINE",
+  "parent_boot_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+  "physical_validation": "PENDING",
+  "rf_tick_hz": 245760000,
+  "slot_ticks": 123776,
+  "timestamp": "Existing physical stamp_from_trigger edge. Tracking publishes M+32; no PL subtraction.",
+  "ram_words": {
+    "off": 10392,
+    "on": 10396
+  },
+  "track_cfg_reset": 2,
+  "conservatively_omitted_edge_cases": 9,
+  "maximum_assumed_fall_latency_rx_ticks": 32,
+  "reference_dcp_sha256": "8482b8f5a6d29fe92a503cf83c4ceac746dba737d428e4e609a9aced93c34cfb",
+  "route": {
+    "timing_ns": {
+      "wns": 0.045,
+      "tns": 0.0,
+      "setup_failing": 0.0,
+      "setup_total": 491908.0,
+      "whs": 0.008,
+      "ths": 0.0,
+      "hold_failing": 0.0,
+      "hold_total": 490679.0,
+      "wpws": 0.129,
+      "tpws": 0.0,
+      "pw_failing": 0.0,
+      "pw_total": 140467.0
+    },
+    "route": {
+      "routable nets": 214686,
+      "fully routed nets": 214686,
+      "nets with routing errors": 0
+    },
+    "paths": {
+      "worst_setup": [
+        "ENDPOINT_PIN                 pin     true       design_1_i/rx_controlled_buffer_0/inst/fifo_0/inst/gen_fifo.xpm_fifo_axis_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_bram_48/ENARDEN",
+        "SLACK                        double  true       0.045",
+        "STARTPOINT_PIN               pin     true       design_1_i/rx_blocks/axis_interconnect_0/xbar/inst/gen_decoder[3].axisc_decoder_0/gen_static_routing.inst_decoder_pipeline/gen_AB_reg_slice.state_reg[0]/C"
+      ],
+      "worst_hold": [
+        "ENDPOINT_PIN                 pin     true       design_1_i/rx_blocks/SSB_TOP_v3_0/U0/records/losses/hold_reg[10]/D",
+        "SLACK                        double  true       0.008",
+        "STARTPOINT_PIN               pin     true       design_1_i/rx_blocks/SSB_TOP_v3_0/U0/records/losses/word_id_reg[0]/C"
+      ]
+    },
+    "reuse": [
+      "| Cells |                        99.55 |                              99.52 |                      99.50 |               0.01 | 230914 |",
+      "| Nets  |                        99.88 |                              99.40 |                      99.23 |               0.00 | 206648 |"
+    ],
+    "resources": {
+      "CLB LUTs": 77604.0,
+      "CLB Registers": 116989.0,
+      "Block RAM Tile": 859.0,
+      "URAM": 2.0,
+      "DSPs": 947.0
+    },
+    "resources_delta": {
+      "CLB LUTs": 367.0,
+      "CLB Registers": 427.0,
+      "Block RAM Tile": 0.0,
+      "URAM": 0.0,
+      "DSPs": 0.0
+    },
+    "closed": true
+  },
+  "partitions": {
+    "PMUFW": {
+      "bytes": 129760,
+      "equal_parent": true,
+      "sha256": "6f8444250723c4d0681353e5bdb545e0c7a86e38700e081e23b8fd7fdaf25f2f",
+      "parent_sha256": "6f8444250723c4d0681353e5bdb545e0c7a86e38700e081e23b8fd7fdaf25f2f"
+    },
+    "FSBL": {
+      "bytes": 103024,
+      "equal_parent": true,
+      "sha256": "76fcda542d48188b78f0207de35a4640f0a77b99d8d7010524ec876c6821dcd5",
+      "parent_sha256": "76fcda542d48188b78f0207de35a4640f0a77b99d8d7010524ec876c6821dcd5"
+    },
+    "PL": {
+      "bytes": 34437356,
+      "equal_parent": false,
+      "sha256": "6ebd03d31874ecbc8a905243f974fd46645698496dacba1aacfd6da53edad325",
+      "parent_sha256": "da2733ab931704943ce66488dcf172a74cc7dbc009ce9edebea59ca3a48c7af6"
+    },
+    "APP": {
+      "bytes": 430152,
+      "equal_parent": true,
+      "sha256": "2dfb3d34dd5afd9968e7367e408a63a619fe145365a2ebb4e683d1ae7d613c4d",
+      "parent_sha256": "2dfb3d34dd5afd9968e7367e408a63a619fe145365a2ebb4e683d1ae7d613c4d"
+    }
+  },
+  "ila": {
+    "u_ila_ofdm_input": {
+      "parent_uuid": "dd8886ae9ab355acbfac2afa1de3c9df",
+      "uuid": "DD8886AE9AB355ACBFAC2AFA1DE3C9DF",
+      "same_pin_map": false
+    },
+    "u_ila_rx72_s02s03": {
+      "parent_uuid": "b4c0fe667dfc58f39538d3022463ceef",
+      "uuid": "B4C0FE667DFC58F39538D3022463CEEF",
+      "same_pin_map": false
+    }
+  },
+  "artifacts": {
+    "BOOT_P3PDUA_A2.bin": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+    "a2.bif": "e64de7b16126dfbc331d731612c5ae75798fd12cb1b9eb333e4319f74ab35bec",
+    "a2.bit": "137a9254ff8587b390a64c19a25e5271611b84066246054e1eec20207a0e137c",
+    "a2_routed.dcp": "042bd937b4a8827c840ef09e350263105d4151bb63af60515d95244a9343cbad",
+    "a2.ltx": "53ba730143924d49da0b16567194c5e865c3b3ab428af89990db48f0c6ba53f2",
+    "CHECKPOINT1_REVISED.json": "6613343ec44d5987d8274b762006005050f9e9b8edf851f6b13b6b3d7ae2e4ae",
+    "CDC_REVIEW.json": "884cb376aea185d3f9ffa13a72729b1cd5e025cb3fa6379f7b635144ebf995e5",
+    "OOC_RECEIPT.json": "d04fd96551fd1f8135e77155ccb1cbff2c4d5fa8eb8150f35a54ffafb0949081",
+    "REPLAY_LENGTHS.json": "5f158ca3b27c2f946488a8676d0f14371588db19c081b23c94af7f96b175f13f",
+    "design_1_SSB_TOP_v3_0_0.dcp": "3e16caa395700e95513303d34df8e2ee637b395eb96ddb168e199ac0d3f60480",
+    "TAPS.tsv": "614585a24a103a7d9b7728f3d5ff232a1549697bbab976a2631b9e8f4aef93f6",
+    "PARENT_BOUNDARY.tsv": "1c4d360bd93d90d970ad55af3bfe0c3a398df23bdc69b49a440e388d03b2ddbf",
+    "LINK_INPUTS.tsv": "d2e6feca229781f2e2659a3068e45b6c358cf4e6abcb767372c25d14cb863c0c",
+    "ROUTE_INPUTS.tsv": "3389965745218501605bbb921e6c3e4960d6bbd8ef3f9ead0f23e377382fdc8a",
+    "INPUT_PROBES.tsv": "d12d53ff61c6b6710c4da51f9dacd90eff73df213aff6e380a0a08c05ba8c3aa",
+    "a2_linked.dcp": "176765a18a910fcd3ac25acf5bcaa54186b2f49a1c73a7af5778ade4654e1fa4",
+    "design_1_automatic_gain_contr_0_0.dcp": "1454c5cfc47e2ef188c08f040b9ac826dbafaeeb30f495cdae918b9476697bbf",
+    "p3p_linked.dcp": "b79cef0a8db2d145696127d169d1b4f71388d76f230a64286a160c9554797af7"
+  },
+  "worst_clock_pairs": {
+    "worst_setup": {
+      "launch": "clk_out2_design_1_clk_wiz_0_0",
+      "capture": "clk_out1_design_1_clk_wiz_0_0"
+    },
+    "worst_hold": {
+      "launch": "clk_out2_design_1_clk_wiz_0_0",
+      "capture": "clk_out2_design_1_clk_wiz_0_0"
+    }
+  }
+}

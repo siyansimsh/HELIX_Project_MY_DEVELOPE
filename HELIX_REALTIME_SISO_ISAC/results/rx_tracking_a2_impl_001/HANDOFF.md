@@ -88,3 +88,24 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 
 封裝程式會自行核對抽出的 PL 與 a2.bit 一致，以及 FSBL／PMUFW／APP 與 `af817d3b…` 逐 byte 一致，結果寫入 `route_001/BOOT_MANIFEST.json`。
 
+
+## 12/10 14:50：N=64 通過、BOOT 產生，檢查點 2 完成
+
+**XSim 收據**
+- [sense64_on_002](sense64_on_002/RECEIPT.json)（SHA `55cc1df9…6dee`）：PASS，ON／SENSE／N=64。64 個 stamp、AGC open 與 finish 各 64 個。間隔固定 123,776 RF ticks，open 在 stamp 後 1 tick，finish 在 open 後 123,768 tick（SLOT−8）。64 幀 raw 各 97,440 byte，前 16 幀與 sense16_on_002 逐幀 SHA 相同。
+- [wrapper_sense_parent](wrapper_sense_parent/RECEIPT.json)（SHA `abd47afd…eda4`）：PASS，SENSE／N=16。原版 wrapper 與 A2 OFF wrapper 吃同一份 ADC（`a94171fe…`），R0=10392、R1=30945。16 grid 共 1,559,040 byte，差異為 0；80 個事件相同。這份收據把 wrapper_comm_parent 的 OFF 等價證據從 COMM 2 grid 延伸到 SENSE 16 grid。
+- [REPLAY_LENGTHS.json](REPLAY_LENGTHS.json)：PASS。N=1、2、16、64 的 DAC beats 為 123,776、247,552、1,980,416、7,921,664；TX 身分、AXI pop、間隔、AGC 邊界與 raw 都通過。
+
+**BOOT**（`a2_package.py --link-dir link_002`，bootgen，nice 10、taskset 10–13；沒有開 Vivado）
+- `route_001/BOOT_P3PDUA_A2.bin`：SHA-256 `9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334`，35,110,664 byte。
+- [BOOT_MANIFEST.json](route_001/BOOT_MANIFEST.json)：PACKAGED_OFFLINE，physical_validation 為 PENDING。PMUFW `6f844425…`、FSBL `76fcda54…`、APP `2dfb3d34…` 都與基線 `af817d3b…` 逐 byte 相同。PL 是 `6ebd03d3…`，基線為 `da2733ab…`。抽出的 PL 與 a2.bit payload 逐 word 一致（程式內檢查，不一致會中止）。route closed。兩個 ILA 核心的 UUID 與 pin map 都和 P3PDUA 不同，上板必須用 a2.ltx。
+
+**wrapper_comm_off_002 的 FAIL_CROSS_HARNESS_RAW_COMPARISON（grid 1 差 113 byte）**
+- 這個比較是拿 A2 OFF 的完整 SSB/AXI wrapper，去對直接元件測試台的 P3PDUA 存檔。兩者的 RF reset 前導與模組邊界不同：元件版多一個 C_IN 階段，所有事件都晚 1 tick，例如 AGC_START 104933 對 104932、FIFO 104932 對 104931、GRID 231296 對 231295。
+- 閉迴路 AGC 的量測窗因此錯開 1 個取樣，第二個 grid 套用的增益跟著不同。grid 0 用的是初始增益，所以兩邊相同；grid 1 只有 OFDM 符號 9 差 113 byte，其餘 13 個符號為 0。
+- 不影響 OFF 等價結論，理由有三：
+  1. 同一個 wrapper 測試台下，原版 P3PDUA wrapper 的 grid 1 也是 `3475e5ca…`，與 A2 OFF 完全相同（wrapper_comm_parent，0 差異、事件相同）。所以 113 byte 是測試台差異，原版自己對元件存檔也會差這 113 byte。
+  2. 檢查點 1 的固定增益反事實（q8=128）下，COMM 與 SENSE 兩個 grid 都是 0 差異，差異只來自閉迴路增益對 1 tick 相位的敏感度。
+  3. wrapper_sense_parent 在同一測試台下又做了 N=16，結果 0 差異。
+
+**檢查點 2 判定：PASS（離線）**。實板與 RF 資格仍是 UNKNOWN。沒有改 RTL、約束或 waiver，沒有寫 SD、沒有開機、沒有發射 RF。
