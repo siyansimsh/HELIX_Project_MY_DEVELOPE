@@ -34,16 +34,18 @@ FILTER='host 192.168.5.128 or ether host 02:00:00:00:00:00'
 PY=sys.executable
 
 
-def check_k1(source,boot):
-    release=load(PROJECT/'runbooks/p3_p0/images.json')['P3PDUA']
+def check_k1(source,boot,image='P3PDUA',real=True):
+    release=load(PROJECT/'runbooks/p3_p0/images.json')[image]
     pin=descriptor(source)
     target=boot/'put_K1.json'
     shutil.copyfile(source,target)
     k=load(target)
+    # No A2 card has been read yet: an offline A2 rehearsal takes a fixture that says so.
+    status,method=('SHIM','OFFLINE_FIXTURE') if image=='P3PDUA_A2' and not real else ('PASS','O_DIRECT')
     if descriptor(target)['sha256']!=pin['sha256'] or (k['image'],k['uuid'],k['status'],k['method'],
             k['action'],k['verified_files'],k['boot_sha256'])!=(
-            'P3PDUA','15FA-1B2F','PASS','O_DIRECT','put',12,release['sha256']):
-        raise ValueError('K1 does not match the released P3PDUA card')
+            image,'15FA-1B2F',status,method,'put',12,release['sha256']):
+        raise ValueError(f'K1 does not match the released {image} card')
     atomic_json(boot/'K1_COPY.json',dict(source=pin,copy=descriptor(target)))
 
 
@@ -69,11 +71,11 @@ class Day:
         day=datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y%m%d')
         prefix='p3_lab' if self.real else 'demo_day_shim'
         for i in range(1,10000):
-            self.boot=RESULTS/f'{prefix}_{day}_P3PDUA_boot{i}'
+            self.boot=RESULTS/f'{prefix}_{day}_{args.image}_boot{i}'
             try:self.boot.mkdir(mode=0o700);break
             except FileExistsError:continue
         else:raise ValueError('no free boot directory')
-        self.session=f'P3PDUA_{day}_BOOT{i:02}' if self.real else f'SHIM_{day}_BOOT{i:02}'
+        self.session=f'{args.image}_{day}_BOOT{i:02}' if self.real else f'SHIM_{day}_BOOT{i:02}'
         self.root=RESULTS/f'tdm3_phone_day_{self.boot.name}_{time.time_ns()}'
         self.setup=self.boot/'phone_serve'
         self.setup.mkdir(mode=0o700)
@@ -215,6 +217,7 @@ class Day:
              '--day-recorders',self.manifest,'--phone-origin',self.origin,'--phone-port','18765',
              '--port',str(self.a.port),'--evidence-log',self.boot/'control.pcap']
         if self.real:cmd+=['--boot-dir',self.boot]
+        if self.a.image!='P3PDUA':cmd+=['--image',self.a.image]
         self.stage(cmd)
         self.attempted_v3=True
         def phone_ready():
@@ -407,7 +410,7 @@ class Day:
             if self.real:
                 if sudo_status:raise PermissionError('sudo -v declined or failed')
                 self.ticket=sp.Popen([PY,Path(__file__).resolve(),'--renew-ticket'],stdin=sp.PIPE,preexec_fn=os.setpgrp)
-            check_k1(self.a.k1.resolve(strict=True),self.boot)
+            check_k1(self.a.k1.resolve(strict=True),self.boot,self.a.image,self.real)
             try:self.recorders()
             except (OSError,RuntimeError,ValueError) as exc:
                 atomic_json(self.boot/'PRECHECK.json',dict(stage='recorders',mode=self.mode,session_id=self.session,
@@ -441,6 +444,7 @@ def main():
         return 0
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mode',choices=['conducted','offline'],required=True)
+    p.add_argument('--image',choices=['P3PDUA','P3PDUA_A2'],default='P3PDUA',help='P3PDUA_A2 also needs its own --k1')
     p.add_argument('--k1',type=Path,default=HIST/'put_K1.json')
     p.add_argument('--uart',default=TTY)
     p.add_argument('--seconds',type=int,default=300)

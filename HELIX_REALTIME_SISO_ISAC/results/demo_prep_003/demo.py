@@ -225,10 +225,13 @@ def run(a):
         charged_external_logs=sorted(set(str(p.resolve(strict=True)) for p in logs)),
         comm_persistence='P3_COMM_GROUP_V1',storage_format='P3_IQ_PACK_V1',keep=a.keep,cap_bytes=a.disk_mib*1024**2,
         build=descriptor(D/('native_ota' if a.ota else 'native_final')/'BUILD_RECEIPT.json'))
+    if a.image=='P3PDUA_A2':
+        if a.ota:raise ValueError('P3PDUA_A2 has no OTA Host build')
+        cfg.update(image=a.image,build=descriptor(R/'a2_host_001/tdm/BUILD_RECEIPT.json'))
     if a.ota:cfg.update(rf_setup='VERT2450_OTA',sense_retention='ALL')
     if real:
         gate_path=a.boot_dir/'BOOT_GATE/BOOT_GATE.json'; k1=a.boot_dir/'put_K1.json'; proof=load(gate_path)
-        if (proof['verdict']!='PASS' or proof['image'] not in ('P3PDU','P3PDUA') or
+        if (proof['verdict']!='PASS' or proof['image'] not in (('P3PDU','P3PDUA') if a.image=='P3PDUA' else (a.image,)) or
                 proof['boot_sha256']!=load(k1)['boot_sha256']):raise ValueError('current boot gate/K1 mismatch')
         checked(proof['receipt'])
         cfg.update(boot_gate=descriptor(gate_path),k1=descriptor(k1),boot_sha256=proof['boot_sha256'],session_id=proof['session'])
@@ -507,6 +510,7 @@ def parser():
     p.add_argument('--ota',action='store_true',help='two VERT2450 antennas after the same conducted gate; without --boot-dir, rehearse with the shim')
     p.add_argument('--day-recorders',type=Path,help=argparse.SUPPRESS)
     p.add_argument('--sense-every',type=int,default=1)
+    p.add_argument('--image',choices=('P3PDUA','P3PDUA_A2'),default='P3PDUA',help='P3PDUA_A2 selects the A2 TDM native')
     p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,
                    help='maximum QPSK transport blocks per JPEG; use actual JPEG length for admission')
     p.add_argument('--upload-period',type=float,default=1.0,help='phone capture period in seconds')

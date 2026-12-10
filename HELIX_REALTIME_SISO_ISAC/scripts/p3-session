@@ -21,7 +21,7 @@ from helix_isac.capture.p3.session import write_config, plan_waveforms, grid_rec
 
 P3_BOOT = '867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28'
 WORKER_CONFIG = REPO/'results/isac_conducted_web_20261112_003/WORKER_CONFIG.json'
-DRAIN_IMAGES = ('P3PD', 'P3PDU', 'P3PDUA')
+DRAIN_IMAGES = ('P3PD', 'P3PDU', 'P3PDUA', 'P3PDUA_A2')
 CONFIRMATIONS = {
     'original_card_867e2b05_confirmed': 'SD 卡是 12/01 還原過的原卡（867e2b05，12/12），本次沒有寫卡',
     'board_exclusive': '板卡只有本 session 使用（學弟沒有在用板卡、HW Manager 沒連）',
@@ -85,7 +85,7 @@ def authorize(a, *, ila_arm_sha256=None):
     if demo:
         from helix_isac.capture.p3.tdm_limits import limits
         budget = limits(*demo, a.max_grids, a.max_seconds)
-        if (not a.card_readback or k1["image"] not in ("P3PDU", "P3PDUA") or a.rd_bursts or a.replay_copies):
+        if (not a.card_readback or k1["image"] not in ("P3PDU", "P3PDUA", "P3PDUA_A2") or a.rd_bursts or a.replay_copies):
             raise SystemExit("TDM needs a P3PDU/P3PDUA K1 and separate per-role budgets")
         identity["tdm"] = budget
         prompts["finite_replay"] = (f"整場最多 {demo[0]} 個感測 burst（每個 {demo[2]} grids）、"

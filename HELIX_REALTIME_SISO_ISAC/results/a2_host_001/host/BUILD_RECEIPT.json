@@ -1,0 +1,211 @@
+{
+  "schema": "HELIX_P3_CONTINUOUS_BUILD_V1",
+  "status": "PASS",
+  "steps": [
+    {
+      "name": "compile_main",
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-include",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3p_radio_control.h",
+        "-I/home/lab609/HELIX_Project_My_Develope/include",
+        "-I/home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/acquisition_001/build",
+        "-I/home/lab609/HELIX_Project_My_Develope/experiments",
+        "-I/home/lab609/HELIX_Project_My_Develope/lib",
+        "-Wno-subobject-linkage",
+        "-DPROJECT_RESULTS=\"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results\"",
+        "-I",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/host",
+        "-I",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3",
+        "-c",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_session_main.cpp",
+        "-o",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_session_main.o"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "link",
+      "command": [
+        "g++",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_session_main.o",
+        "/home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/acquisition_001/build/udp_transport_observed.o",
+        "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_RX73_PRE_PRIMING_STATUS_READ_ISOLATION_001/candidate/build/runtime_observer.o",
+        "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_RX73_PRE_PRIMING_STATUS_READ_ISOLATION_001/candidate/build/rfdc_runtime_snapshot.o",
+        "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_BATCH_A_A02_RX8_HOST_INTEGRATION_001/candidate/build/radio_control_10392.o",
+        "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_RX73_PRE_PRIMING_STATUS_READ_ISOLATION_001/candidate/build/helpers.o",
+        "/home/lab609/HELIX_Project_My_Develope/research/exact4900_campaign_a_retest_01/builds/build_001/cmake/libHELIX.a",
+        "-lcrypto",
+        "-ldl",
+        "-pthread",
+        "-Wl,-Map=/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/link.map",
+        "-o",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_continuous_session"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "compile_shim",
+      "command": [
+        "gcc",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-fPIC",
+        "-shared",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/p3_offline_shim.c",
+        "-ldl",
+        "-o",
+        "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_offline_shim.so"
+      ],
+      "returncode": 0
+    }
+  ],
+  "adapter_compile_reference": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/receipts/HOST_ADAPTER_COMPILE_002.json",
+    "size_bytes": 1011,
+    "sha256": "664871ad68f131ed4c519b3c2f968775b549594f4b41358e4fe09b1894d87b76"
+  },
+  "radio_control_p3": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/host/radio_control_p3.h",
+    "size_bytes": 15949,
+    "sha256": "3d0277ecc8ade2c679b7f663f047e75a820cec48d5582684cfd16dbdcdf2f792"
+  },
+  "rd_loop_abi": 1,
+  "rd_controller": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py",
+    "size_bytes": 10870,
+    "sha256": "aa9a8af07cf1c822d6d4d0aea9b7ed9071562db6691f95c85202475b7c4626b1"
+  },
+  "rd_entry": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/scripts/p3-session",
+    "size_bytes": 14719,
+    "sha256": "fb927df4274997bf15fb850ea65dfcd384bb9cbbfa9cafe62d5e479fc11bc87a"
+  },
+  "drain_abi": 1,
+  "drain_source": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/drain.hpp",
+    "size_bytes": 4479,
+    "sha256": "f7ba5ea1f21a47a65e3cba2c04cc3467dfe4d00aad4278031da1fed183690017"
+  },
+  "streamer": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/include/streamer.h",
+    "size_bytes": 9610,
+    "sha256": "cb1e611cb06a9f4b1788de816823ade18d0586877ad35ff7e21c890e05de7ca1"
+  },
+  "drain_adapter": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/drain_streamer.inc",
+    "size_bytes": 1047,
+    "sha256": "bca2e53dbefaaffc04b7f424c9d10bb5a4e874bf6d3d4c48457283538fa398c9"
+  },
+  "streamer_candidate": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/streamer.h",
+    "size_bytes": 10658,
+    "sha256": "a2a74bcfdfe2aca265e42a220d87f3e20d1fa73b1eacaa5c4b278102c6721a05"
+  },
+  "burst_abi": 1,
+  "burst_guard": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/burst_guard.inc",
+    "size_bytes": 959,
+    "sha256": "75a8f441260c68d4854064f169db8d2691ab3157ab9e91efe641324d53039daa"
+  },
+  "burst_source": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/burst.hpp",
+    "size_bytes": 6759,
+    "sha256": "ce683e2672999fd95993ef5b31a7c8d92e119725ae9e1a45edc09ea98e2640ac"
+  },
+  "adapter_candidate": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3p_radio_control.h",
+    "size_bytes": 16098,
+    "sha256": "76d101fa5af87f67a45ce568c369f6db6fdc6483a16b46af523ce6fc3d689b60"
+  },
+  "main": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_session_main.cpp",
+    "size_bytes": 31212,
+    "sha256": "8893486ced927647d9c81ed022e138f357241ef7763a78c7944b1ab440e04cc5"
+  },
+  "shim_source": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/p3_offline_shim.c",
+    "size_bytes": 7517,
+    "sha256": "c4a8a388c2f59456e487a03653b898eb8bee5cb20c9a55bd87b9d489b210ffe7"
+  },
+  "boot_registry": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/runbooks/p3_p0/images.json",
+    "size_bytes": 949,
+    "sha256": "ed036788b890ef3193cbb8e10b486da29909df1c13f7d8169eac777844da9d1e"
+  },
+  "boot_header": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_boot_profiles.hpp",
+    "size_bytes": 789,
+    "sha256": "e5de9d8111e349fc30aa6bd7c64c3ce4dbad20b362ab4e3a2fa8c9da77a292e8"
+  },
+  "guard_source": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_LIVE_ENTRY_TIMING_20261111_001/host/p3_contract.hpp",
+    "size_bytes": 5707,
+    "sha256": "e01eee47c6e146cde7807ad4342e16a2225949a5d28e484984c3ae8374125062"
+  },
+  "guard_candidate": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_continuous_guard.hpp",
+    "size_bytes": 5916,
+    "sha256": "750aef0711677c0b89a7f62850bc65907afa4ed8be3bf1bf8d0fe4b01956e999"
+  },
+  "linked_objects": [
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/acquisition_001/build/udp_transport_observed.o",
+      "size_bytes": 93576,
+      "sha256": "dce618af8211294f97208f4db5ee28e89fc004d06d5ae0b7c8cf051dde1d7a0e"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_RX73_PRE_PRIMING_STATUS_READ_ISOLATION_001/candidate/build/runtime_observer.o",
+      "size_bytes": 35008,
+      "sha256": "752020aa0b584260f5271416c8ac633eafa5f6684f5319e3a93c89fc66711899"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_RX73_PRE_PRIMING_STATUS_READ_ISOLATION_001/candidate/build/rfdc_runtime_snapshot.o",
+      "size_bytes": 62968,
+      "sha256": "45e507f9537d90ffe64bb9038f3bbf7dd7f7df76b870652981d7087394ab4a4a"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_BATCH_A_A02_RX8_HOST_INTEGRATION_001/candidate/build/radio_control_10392.o",
+      "size_bytes": 37480,
+      "sha256": "051b39dd293efc05004e76cbcec9f3ec5dc36a25edaff162f5d0fbf52b107125"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_RX73_PRE_PRIMING_STATUS_READ_ISOLATION_001/candidate/build/helpers.o",
+      "size_bytes": 50368,
+      "sha256": "e14ceb9cce32d2341ab331728fb727b6db7ea16023f32e3d796ad23e8a699072"
+    },
+    {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/exact4900_campaign_a_retest_01/builds/build_001/cmake/libHELIX.a",
+      "size_bytes": 944446,
+      "sha256": "2a507486b81822e1d1aa9b5f782851fc930ddfe824b82941d8cd2ccae8a21b3c"
+    }
+  ],
+  "live_binary_reference": "research/HELIX_P3_LIVE_ENTRY_TIMING_20261111_001/p3/acquisition_001/build/mp4_runner 543625934574deec3f777f832a87248e29d1fee62cb550dd85df0e1dcb8af1d4",
+  "binary": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_continuous_session",
+    "size_bytes": 1246112,
+    "sha256": "8a8ddce0a1e11b4d9ce501e8b181b098c1609597a3575efcc5262c98ddeeda8c"
+  },
+  "shim": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/a2_host_001/host/p3_offline_shim.so",
+    "size_bytes": 17032,
+    "sha256": "6ee0c3763ee0f83d66e198917e2e111051fa14165466cc7d10d8c70a01ea27d1"
+  },
+  "hardware_accessed": false,
+  "rf_operations": 0,
+  "variant": "P3PDUA_A2",
+  "base": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3pduA_agc_fix_001/host/BUILD_RECEIPT.json",
+    "size_bytes": 10385,
+    "sha256": "c5d2921617c8692990ceedccf58b929ea03bdc2a57d30fc9a2199f1f371e1b49"
+  },
+  "source_commit": "27ef24f40",
+  "reproduces_base_binary": false
+}

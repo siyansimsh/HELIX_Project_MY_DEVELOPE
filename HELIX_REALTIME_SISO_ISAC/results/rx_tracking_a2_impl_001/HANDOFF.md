@@ -116,3 +116,22 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 - **阻礙**：映像身分有多處白名單，native 主程式還在編譯時寫死映像登錄（`build.py` 產生 `p3_boot_profiles.hpp`），所以 A2 BOOT 目前無法通過 K1／開機關卡／V3。runbook 第 0 節列出 9 項最小改動，包括重建 S4 與 TDM 兩份 native。**這些改動都沒有套用**，需另行授權。
 - **新工具**：[a2_track.py](../../runbooks/p3_p0/a2_track.py)（SHA `63711b5e…`），用來讀寫 TRACK_CFG 0xB0009028 並讀回 0x2C／0x30／0x34。ON 寫入 3（K=2），與 XSim 相同。必須在 V3 四題作答前執行，因為此時 native 尚未占用 UDP 10000。離線測試照 csr_002 的順序跑 18 項，全部 PASS：[TRACK_CLI_TEST.json](../a2_onboard_prep_001/TRACK_CLI_TEST.json)。
 - **判定腳本**：[a2_session_judge.py](../../runbooks/p3_p0/a2_session_judge.py)。用 12/09 兩場 P3PDUA 試跑（[收據](../a2_onboard_prep_001/JUDGE_DRYRUN_20261209_P3PDUA.json)），讀出的數字與當天 SUMMARY.md 一致：boot1 為 SENSE 145／DEGRADED 0，間隔 2,175／2,175 精確；boot2 為 SENSE 59／DEGRADED 2，間隔 869／885，16 個偏 ±32 tick，全部在那 2 個 DEGRADED burst。兩場都通過 OFF 判準；套 ON 判準則都 FAIL，因為 SENSE 不足 300，boot2 另有 DEGRADED 與間隔抖動。Doppler 底的中位數為 −48.1／−46.9 dB，只用於報告，各只保留 8 張圖。
+
+## 12/10 17:00：Host 改動 #1–8 套用、A2 native 建置、shim 乾跑（離線，未連板）
+
+- **使用者決定**：套用 runbook 第 0 節的 #1–8，#9（ILA）不做。P3PDUA 路徑完全不變，新 native 建在新目錄，只有映像名稱為 `P3PDUA_A2` 時才選用。
+- **新 native**：用 [a2_native.py](../../src/helix_isac/capture/p3/a2_native.py) 建置，以原有 build 的來源與建置命令為基礎，只加入 A2 的修改。
+  - S4（開機關卡用）：`results/a2_host_001/host`，binary `8a8ddce0…da8c`；
+  - TDM（V3 用）：`results/a2_host_001/tdm`，binary `74912e4d…f1d8`；
+  - 加 `--control` 重建時，產出與原 binary 逐 byte 相同（S4 `36e03ef1…`、TDM `103d0ded…`）。
+- **測試**（全部在 localhost／shim）：
+  - A2 S4 Host 測試 PASS；
+  - 原 P3PDUA S4 Host 在新程式碼下 PASS，且仍拒絕 A2 的 SHA；
+  - P3PDUA 的 `test-demo-day --case expiry` PASS；
+  - V3 `test_leases` PASS；
+  - V3 `test_native_wait`：負載 8.9 時第一次 FAIL（SECONDS_LIMIT，45 秒內只跑完 19 個 burst），負載下降後重跑 `v3_native_wait_002` PASS，使用 `native_final`；
+  - 全套 Host 單元測試 1131 項，1 項 FAIL、8 項 ERROR，都是既有問題：test_runner 的 cli.py 釘選 2 項；python3.10 在 12/08 經 apt 升級，造成 6 項身分不符；as 身分不符 1 項。
+- **A2 shim 乾跑**：[A2_SHIM_DRYRUN.json](../a2_host_001/A2_SHIM_DRYRUN.json) PASS，15 項檢查。驗證的順序是：開機關卡 → V3 作答前（此時沒有 native、UDP 10000 沒有人 listen）→ `a2_track.py` 讀 OFF、設 ON → V3（使用 A2 TDM native）→ 讀回 ON → judge。
+- **判定腳本**：DEGRADED 依成因分為 `PL_TRACKING`（burst 內至少有一個間隔偏離 123,776）與 `HOST_SHORT`（間隔全部是 123,776）。ON 閘門改成 PL_TRACKING＝0，HOST_SHORT 只報告。12/09 兩場重跑的結果（[收據 _002](../a2_onboard_prep_001/JUDGE_DRYRUN_20261209_P3PDUA_002.json)）：boot1 為 0／0；boot2 為 PL_TRACKING 2（SENSE_0132、SENSE_0173）、HOST_SHORT 0。
+- **Runbook**：新增第 2A 節「單次開機」：冷開機 → 開機關卡（OFF，視為實板 OFF 檢查）→ 讀 OFF、設 ON 並讀回 → V3 `--seconds 900 --sense-every 1`。原本兩次開機的流程保留為完整版。
+- 實板 conducted 行為仍是 UNKNOWN。沒有寫 SD、沒有開機、沒有發射 RF。

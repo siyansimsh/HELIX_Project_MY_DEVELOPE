@@ -8,10 +8,14 @@ The Doppler floor is for the report only. Each array is 16 Doppler rows (fftshif
 range columns in dB relative to its peak. At the peak range column, rows within +-2 bins
 of the peak row (Hamming main lobe) are excluded; the floor is the median of the rest.
 
---gate LABEL (A2 ON): at least --min-sense SENSE bursts, at most --max-degraded DEGRADED, every
-intra-burst interval exactly 123,776 ticks with consecutive seq, no FAULT, RX disabled at the end.
+DEGRADED bursts are split by cause (user decision 2026-12-10):
+  PL_TRACKING  at least one intra-burst interval differs from 123,776 ticks (window timing);
+  HOST_SHORT   every interval is 123,776 but IQ is missing (the Host received fewer grids).
+--gate LABEL (A2 ON): at least --min-sense SENSE bursts, at most --max-pl-degraded PL_TRACKING
+DEGRADED (HOST_SHORT is reported only), every intra-burst interval exactly 123,776 ticks with
+consecutive seq, no FAULT, RX disabled at the end.
 --gate-off LABEL (A2 OFF, P3PDUA behavior as on 12/09): no FAULT, RX disabled, consecutive seq,
-every interval 123,776 or 123,776 +- 32 ticks, and each DEGRADED burst is one with an off-slot interval.
+every interval 123,776 or 123,776 +- 32 ticks. DEGRADED counts are reported by cause.
 """
 import argparse
 from collections import Counter
@@ -64,7 +68,10 @@ def session(root):
         total += len(steps)
         seq_breaks += breaks
         deviations.update(s - SLOT for s in steps)
-        row = dict(name=e['name'], state=e['state'], burst=int(census['burst']), stamps=len(stamps),
+        cause = None
+        if e['state'] == 'DEGRADED':
+            cause = 'PL_TRACKING' if ok != len(steps) else 'HOST_SHORT'
+        row = dict(name=e['name'], state=e['state'], degraded_cause=cause, burst=int(census['burst']), stamps=len(stamps),
                    raw=int(census['raw_count']), missing_iq=int(census['missing_iq']),
                    intervals=len(steps), exact_intervals=ok, seq_breaks=breaks,
                    off_slot_deviations=sorted({s - SLOT for s in steps if s != SLOT}))
@@ -84,6 +91,7 @@ def session(root):
         receipt_counts=dict(degraded=tdm.get('degraded'), rd_maps=tdm.get('rd_maps'), jpeg_frames=tdm.get('jpeg_frames')),
         event_states={f'{r}/{s}': n for (r, s), n in sorted(states.items())},
         sense=len(sense), sense_complete=states[('SENSE', 'COMPLETE')], degraded=states[('SENSE', 'DEGRADED')],
+        degraded_by_cause={c: sum(b['degraded_cause'] == c for b in bursts) for c in ('PL_TRACKING', 'HOST_SHORT')},
         faults=sum(n for (r, s), n in states.items() if s == 'FAULT'),
         intervals=dict(total=total, exact=exact, all_exact=total > 0 and exact == total, seq_breaks=seq_breaks,
                        deviation_histogram={str(k): v for k, v in sorted(deviations.items())}),
@@ -95,12 +103,12 @@ def session(root):
         bursts=bursts)
 
 
-def gate(s, min_sense, max_degraded):
+def gate(s, min_sense, max_pl_degraded):
     reasons = []
     if s['sense'] < min_sense:
         reasons.append(f"SENSE {s['sense']} < {min_sense}")
-    if s['degraded'] > max_degraded:
-        reasons.append(f"DEGRADED {s['degraded']} > {max_degraded}")
+    if s['degraded_by_cause']['PL_TRACKING'] > max_pl_degraded:
+        reasons.append(f"PL_TRACKING DEGRADED {s['degraded_by_cause']['PL_TRACKING']} > {max_pl_degraded}")
     if not s['intervals']['all_exact']:
         reasons.append(f"intra-burst intervals {s['intervals']['exact']}/{s['intervals']['total']} equal {SLOT}")
     if s['intervals']['seq_breaks']:
@@ -125,9 +133,6 @@ def gate_off(s):
         reasons.append(f"FAULT events {s['faults']}")
     if str(s['rx_enabled_after']).lower() != 'false':
         reasons.append('RX not disabled at the end')
-    unexplained = [b['name'] for b in s['bursts'] if b['state'] == 'DEGRADED' and not b['off_slot_deviations']]
-    if unexplained:
-        reasons.append(f'DEGRADED without an off-slot interval: {unexplained}')
     return reasons
 
 
@@ -137,7 +142,7 @@ def main():
     p.add_argument('--gate', action='append', default=[], help='label to judge against the ON gates')
     p.add_argument('--gate-off', action='append', default=[], help='label to judge against the OFF (P3PDUA) checks')
     p.add_argument('--min-sense', type=int, default=300)
-    p.add_argument('--max-degraded', type=int, default=0)
+    p.add_argument('--max-pl-degraded', type=int, default=0, help='PL_TRACKING DEGRADED allowed in --gate sessions')
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
     labels = [label for label, _ in a.session]
@@ -149,20 +154,21 @@ def main():
     sessions = {label: session(Path(root)) for label, root in a.session}
     verdicts = {}
     for label in a.gate:
-        reasons = gate(sessions[label], a.min_sense, a.max_degraded)
+        reasons = gate(sessions[label], a.min_sense, a.max_pl_degraded)
         verdicts[label] = dict(gate='A2_ON', verdict='FAIL' if reasons else 'PASS', reasons=reasons)
     for label in a.gate_off:
         reasons = gate_off(sessions[label])
         verdicts[label + ':off'] = dict(gate='A2_OFF_P3PDUA', verdict='FAIL' if reasons else 'PASS', reasons=reasons)
     floors = {label: s['doppler_floor']['median_db'] for label, s in sessions.items()}
-    result = dict(schema='A2_SESSION_JUDGE_V1', gates=dict(min_sense=a.min_sense, max_degraded=a.max_degraded,
+    result = dict(schema='A2_SESSION_JUDGE_V1', gates=dict(min_sense=a.min_sense, max_pl_degraded=a.max_pl_degraded,
                   slot_ticks=SLOT), verdicts=verdicts, doppler_floor_median_db=floors, sessions=sessions)
     with out.open('x') as f:
         json.dump(result, f, indent=2)
         f.write('\n')
     for label, s in sessions.items():
         v = '/'.join(verdicts[k]['gate'] + ' ' + verdicts[k]['verdict'] for k in (label, label + ':off') if k in verdicts) or 'REPORT'
-        print(f"{label}: {v} SENSE {s['sense']} (DEGRADED {s['degraded']}), intervals "
+        print(f"{label}: {v} SENSE {s['sense']} (DEGRADED {s['degraded']}: PL_TRACKING "
+              f"{s['degraded_by_cause']['PL_TRACKING']}, HOST_SHORT {s['degraded_by_cause']['HOST_SHORT']}), intervals "
               f"{s['intervals']['exact']}/{s['intervals']['total']} exact, Doppler floor {floors[label]} dB "
               f"({s['doppler_floor']['maps']} maps)", *verdicts.get(label, {}).get('reasons', []),
               *verdicts.get(label + ':off', {}).get('reasons', []), flush=True)

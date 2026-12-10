@@ -21,9 +21,14 @@ def test(build,out):
     tree=ast.parse((SUB/'scripts/p3-session').read_text())
     names=next(ast.literal_eval(node.value) for node in tree.body if isinstance(node,ast.Assign)
                and any(isinstance(t,ast.Name) and t.id=='DRAIN_IMAGES' for t in node.targets))
-    assert names==('P3PD','P3PDU','P3PDUA')
-    cpp=(SUB/'src/helix_isac/capture/p3/p3_session_main.cpp').read_text()
+    assert names==('P3PD','P3PDU','P3PDUA','P3PDUA_A2')
+    # Judge each build by its own compiled registry and main source: a P3PDUA build must keep
+    # rejecting images registered after it was built (P3PDUA_A2).
+    own=build/'p3_session_main.cpp'
+    cpp=(own if own.is_file() else SUB/'src/helix_isac/capture/p3/p3_session_main.cpp').read_text()
     fn=re.search(r'static bool has_burst_drain\(.*?\n}',cpp,re.S)[0]
+    registered=set(re.findall(r'name == "([^"]+)" && sha == "([0-9a-f]{64})"',(build/'p3_boot_profiles.hpp').read_text()))
+    drain_names=set(re.findall(r'qualified_image\("([^"]+)"',fn))
     # Offline mode intentionally skips the physical authorization parser. Test
     # its exact compiled image predicates separately, including wrong-SHA pairs.
     with tempfile.TemporaryDirectory(prefix='p3pdua-identity-') as temp:
@@ -36,7 +41,8 @@ def test(build,out):
         for name,row in images.items():
             for other,key in images.items():
                 value=subprocess.check_output([exe,name,key['sha256']],text=True)
-                assert value==str(int(other==name))+str(int(other in names))
+                expected=str(int((name,key['sha256']) in registered))+str(int(any((n,key['sha256']) in registered for n in drain_names)))
+                assert value==expected,(name,other,value,expected)
             assert subprocess.check_output([exe,name,'0'*64],text=True)=='00'
     wave=descriptor(SUB/'results/p3_replay_test_003/inputs/frame101_Waveform_0.bin')
     outcomes=[]
@@ -63,7 +69,8 @@ def test(build,out):
         outcomes.append(dict(case=label,grids=total,receipt=descriptor(folder/'p3_run/P3_SESSION_RECEIPT.json')))
     (out/'HOST.json').write_text(json.dumps(dict(scope='LOCALHOST_SHIM_AND_COMPILED_IMAGE_PREDICATE',
         physical_authorization_exercised=False,build=descriptor(build/'BUILD_RECEIPT.json'),status='PASS',
-        image_names=list(images),unknown_sha_rejected=True,cases=outcomes),indent=2)+'\n')
+        image_names=list(images),registered_in_build=sorted(n for n,_ in registered),
+        drain_names_in_build=sorted(drain_names),unknown_sha_rejected=True,cases=outcomes),indent=2)+'\n')
 
 
 if __name__=='__main__':test(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve())

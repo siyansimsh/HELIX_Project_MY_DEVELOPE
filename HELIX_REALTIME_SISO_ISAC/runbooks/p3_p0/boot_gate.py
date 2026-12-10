@@ -19,7 +19,7 @@ from helix_isac.storage import checked, descriptor, load, sha256
 
 RESULTS = PROJECT / 'results'
 RUNBOOK = Path(__file__).resolve().parent
-PROFILES = {'P3PDU': 'p3pdu_host_001', 'P3PDUA': 'p3pduA_agc_fix_001/host'}
+PROFILES = {'P3PDU': 'p3pdu_host_001', 'P3PDUA': 'p3pduA_agc_fix_001/host', 'P3PDUA_A2': 'a2_host_001/host'}
 N = 16
 LIMITS = dict(min_median_pilot_snr_db=23, max_evm_pct=10, max_abs_phase_deg=20)
 REGISTERS = {
