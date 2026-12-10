@@ -3904,3 +3904,10 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 | PL 設計備忘 | 未來工作（bistatic／MIMO 需要），不實作 | [AGC_PL_GAIN_FUTURE_MEMO.md](AGC_PL_GAIN_FUTURE_MEMO.md) |
 
 **更正上一節：** 上一節「OTA 是否頂到上限」一列寫「不改 PL 可在 OTA 做 Vref 800→400→200 階梯」，這句**已被本節取代**。每場 session 的 preflight 都會把 AGC 字重寫成 `0x80000320`，所以用現有工具做不到；需要 OTA session 端支援在 preflight 之後覆寫 AGC 字，並重建 Host，這部分未實作、需授權。要判斷 AGC 是否頂到上限，改用 QMC ×1／×2／×1 的 A/B：頂到上限時位準約 +6 dB，在範圍內時約 0 dB。上一節「建議順序」中的 Vref 階梯，相應延到 QMC ×2 之後。
+
+**追加（12/11）：時域注入自測。** 上表「回繞跡象」一列所說的注入自測，原本是在頻域 grid 上用解析式注入。現已補做時域注入：在 491.52 MS/s 注入回繞，經 8 倍降採樣（理想低通與 193 tap FIR 兩種替代）、去 CP、FFT 2048，再交給原封不動的 `check()`。閉環誤差 −60.7 dB（FIR）。
+- FFT 視窗內的單點 −65536：conducted、OTA、OTA 加 QMC ×2 都是 108／108 判為類回繞，超量與頻域注入相差 ≤ 0.14 dB。
+- 落在 CP 內（7.3%）：不進 grid。
+- 最保守的孤立尖峰 −32768 在 OTA 加 QMC ×2 時：77／108 判為類回繞；其餘 31 點的超量為 6.0–6.4 dB，被計入干擾符號。因此 QMC2 那一場還應比較 `interference_symbols`。
+
+詳見 [REPORT §6](../results/agc_wrap_qmc_20261211_001/REPORT.md)、[TIMEDOMAIN_INJECTION.json](../results/agc_wrap_qmc_20261211_001/TIMEDOMAIN_INJECTION.json)。
