@@ -172,3 +172,28 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
   - 全 range 由與風扇無關的 +840～+870 Hz 單邊 spur 主導。
   - UART 在開機後才開始記錄；轉速未量測。
   - 詳見 [ota_fan_20261210_001/REPORT.md](../ota_fan_20261210_001/REPORT.md)，含 `scripts/ota-fan-rd` 的修正、回歸測試與改進選項。
+
+## 12/10 晚：第二輪 OTA（BOOT02）整理（離線）
+
+本節只整理收據與離線分析，沒有連板、寫 SD 或發射 RF。
+- **場次：** BOOTSESSION P3PDUA_20261210_BOOT02，共 13 場；狀態與用途見 [REPORT §1](../ota_boot02_rd2_20261210_001/REPORT.md)。幾何以 [GEOMETRY_NOTE.md](../p3_lab_P3PDUA_20261210_BOOT02/GEOMETRY_NOTE.md) 為準：走動與風扇都是 RX 直接接板、TX–RX 13 cm。
+- **人走動：偵測成立，OTA 感測鏈驗證通過**（DECISIONS 已記錄）。
+  - 原方法直達 tap ±31 Hz：+10.7／+10.5 dB，95% 區間下限 +4.6／+4.8。
+  - 全 range：+2.9／+2.8 dB。
+  - OFF 對照都在 ±1.3 dB 內。
+  - 第一輪的 new 方法會消去同 bin 的短暫目標，主因是跨 burst 中位數，加上同 tap 相位扣除約 −7 dB、Hann 約 −3 dB。
+  - 逐 slot 只扣振幅＋平均（amp_mean）可讓 ±31 Hz 的 WALK−OFF 達 +22 dB。
+- **風扇遮擋：初步證據。** amp_slot ±155～186 Hz 四格合計：
+  - ON +8.6 dB；
+  - 書 +9.4 dB（擋氣流，不降）；
+  - 鍋子 +1.5 dB（擋 RF，降回對照；只用鍋子移動前的 burst 1–71）。
+  - 尚未確認：量轉速、確認 BPF = 5×RPM/60、換檔位。
+- **系統改進項（未實作）：**
+  - 同步依賴直達路徑；
+  - 一個空 burst 即整場 FAULT（`demo_prep_003/native_ota/window_census.inc:24`）在 OTA 下過嚴；
+  - SMA 延長線疑似不導通，天線端是否 RP-SMA 待確認，下次先量導通；
+  - `scripts/p3-session:80` 授權題寫死「約 13 cm」，應改為參數。
+- **ota-fan-rd2 升到 V2：**
+  - FAULT 場次預設拒收，加 `--allow-fault` 才讀；
+  - 新增 `--burst-range`（必須附理由）、`--cells`／`--pairs` 逐格 bootstrap、單步拆解方法、逐 burst 記錄與 S_b 變點檢定。
+- **卡片：** 仍是 P3PDUA（af817d3b）。

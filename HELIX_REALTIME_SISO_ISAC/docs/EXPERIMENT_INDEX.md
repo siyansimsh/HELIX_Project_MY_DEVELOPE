@@ -3832,3 +3832,21 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 | 診斷方法 amp_slot（逐 slot 只扣振幅） | ON−OFF +3.3 dB（16 窗）、+4.8 dB（64 窗），超過對照；譜線在 ±124／±248 Hz 和 ±155～186 Hz。機制（扇葉回波，或振動／氣流造成的直達路徑相位調變）未定，不算偵測成立 | 同上 |
 | spur | +868.7／+837.6 Hz 處理後仍在；跨 range 平坦、單邊、加性 | 同上 |
 | 更正 | bin 4–9「平台」是每個 burst 的單一直達 tap 在 burst 間跳動（bin 2–10）後平均的結果；舊的固定 bin 數字（bin 9 −7.87 dB 等）受到混合影響 | REPORT「更正」一節；原收據不改 |
+
+### 2026-12-10 晚　第二輪 OTA（P3PDUA_20261210_BOOT02）：人走動與風扇遮擋（實板收據＋離線分析）
+
+- **實板範圍：** P3PDUA 卡、同一次開機（BOOT02），共 13 場 V3 OTA。
+- **幾何與事件：** 見 [GEOMETRY_NOTE.md](../results/p3_lab_P3PDUA_20261210_BOOT02/GEOMETRY_NOTE.md)。走動與風扇場次都是 RX 天線直接接板，TX–RX 13 cm，0 dB，無放大器。
+- **收據規則：** 同 12/10 第一輪，只收文字收據。
+- **離線分析：** 只讀 raw IQ，沒有連板。
+
+| 項目 | 結果 | 收據 |
+|---|---|---|
+| 場次 | 13 場，其中：<br>• 正常 7 場：SECONDS_LIMIT 6 場、diag OPERATOR_STOP 1 場；<br>• FAULT NO_IQ_OR_WINDOWS 5 場：延長線 1.56 m／0.5 m、鍋子太近各 0 burst，walk 第一次 26／46 完整，shield_r2 48／89 完整；<br>• fan_off_w64 在授權階段 Ctrl-C，未發射 RF。<br>正常場次有 36–48% 的 burst 為 PARTIAL | [REPORT §1](../results/ota_boot02_rd2_20261210_001/REPORT.md) |
+| 人走動（OFF／WALK／OFF_b） | **偵測成立**。原方法下：<br>• 直達 tap ±31 Hz：+10.7 (+4.6, +13.6)／+10.5 (+4.8, +13.5) dB；<br>• 全 range：+2.9 (+1.0, +4.6)／+2.8 (+0.9, +4.5) dB；<br>• 對照 OFF→OFF_b：+1.1／+0.4 dB；OFF_b→WALK 與 FAULT 場次 WALK_r1 重現；<br>• 徑向速度在 1 bin 內（≤約 1.4 m/s，bin 中心 0.95 m/s）；<br>• new 方法 −1.4／−0.9 dB，被消去：中位數、同 tap 相位扣除、Hann 三者疊加 | [walk/ANALYSIS.json](../results/ota_boot02_rd2_20261210_001/walk/ANALYSIS.json) |
+| 風扇遮擋（FAN_OFF／ON／BOOK／METAL） | **初步證據**。amp_slot ±155～186 Hz 四格合計：<br>• ON +8.6 (+7.3, +10.3)、BOOK +9.4 (+8.1, +11.0)、METAL +1.5 (−0.7, +3.1) dB；<br>• ON→METAL −7.2 dB；對照 −0.6～+0.9 dB；<br>• 全 range 不變，屬乘性調變；<br>• 原方法下 BOOK 比 ON 低 2.2 dB；<br>• 待驗證：轉速與 BPF = 5×RPM/60、換檔位 | [fan_block/ANALYSIS.json](../results/ota_boot02_rd2_20261210_001/fan_block/ANALYSIS.json)、[未截取版](../results/ota_boot02_rd2_20261210_001/fan_block_uncut/ANALYSIS.json) |
+| shield_r2 截取 | 只用 burst 1–71（35 個）。依據：<br>• S_b 單一變點在 burst 72，+1.46 dB，p = 0.002，其他 9 場 p ≥ 0.08；<br>• burst 72 的全 range 非零能量為全場最高；<br>• 與紀錄「>60 s」相符 | REPORT §3 |
+| ota-fan-rd2 V2 | 新增：<br>• `--allow-fault`（FAULT 預設拒收）；<br>• `--burst-range` 與理由；<br>• `--cells`／`--pairs` 逐格 bootstrap；<br>• 五種單步拆解方法；<br>• `per_burst` 與 `static_tap_changepoint`。<br>BOOT01 w64 與 lab V1 三份分析在共同場次逐值相同 | [scripts/ota-fan-rd2](../scripts/ota-fan-rd2) |
+| 系統發現（改進項，未實作） | • 同步依賴直達路徑；<br>• 一個空 burst 即整場 FAULT（`window_census.inc:24`）在 OTA 下過嚴；<br>• SMA 延長線疑似不導通（天線端是否 RP-SMA 待確認）；<br>• 授權題「約 13 cm」寫死（`scripts/p3-session:80`），應改為參數 | REPORT §4 |
+
+lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_rd2,fan_block_rd2}` 原樣保留。其中 walk_rd 與 walk_drift_rd 是固定 bin 9 的舊方法。[交接](../results/rx_tracking_a2_impl_001/HANDOFF.md)

@@ -212,3 +212,19 @@ V3 與 `scripts/demo-day` 的 `--jpeg-tbs` 預設為 1：手機取景 160×90，
 驗收範圍：conducted 10 dB、一次開機、一場 V3（852.8 s）。OFF 側的檢查是同次開機的開機關卡。A2 在 OTA 或多次開機下的行為沒有測。
 
 結束後卡片已還原，並放回 P3PDUA（`af817d3b…`，K1 PASS）。本次沒有決定是否以 A2 取代 P3PDUA 作為 demo 預設。[A2_JUDGE.json](../results/p3_lab_20261210_P3PDUA_A2_boot1/A2_JUDGE.json) · 收據 `a824251da`
+
+### 2026-12-10　OTA 感測鏈以人走動驗證通過
+
+12/10 第二輪 OTA（P3PDUA_20261210_BOOT02，P3PDUA 卡，RX 直接接板，TX–RX 13 cm，0 dB）中，人在 1.2–1.5 m 走動：
+- 原方法（ota-fan-rd2 `original`）直達 tap ±31 Hz 升高 +10.7 (+4.6, +13.6)／+10.5 (+4.8, +13.5) dB，全 range 升高 +2.9／+2.8 dB；
+- 兩種對照（同場前後半、走動前後兩場 OFF）都在 ±1.3 dB 內，區間含 0；
+- 換用走動後的 OFF 當基準，以及第一次走動的 FAULT 場次（26 個完整 burst），都重現同樣結果。
+
+因此判定 OTA 感測鏈（TX → 空中 → RX → V3 收據 → 離線 range–Doppler）能看到同 range bin 內的人體運動，**OTA 感測鏈驗證通過**。
+
+範圍與限制：
+- 單次開機、單一走動者、每種條件一場；速度只到 1 個 Doppler bin 的解析度（0.95 m/s）；
+- 即時 Dashboard 的 RD 圖沒有另外評估；
+- 第一輪要求的逐 slot 相位扣除＋Hann＋中位數（new）會把同 bin 的短暫目標消掉，不作為預設。
+
+風扇 ±155～186 Hz 譜線只算初步證據（書擋氣流不降、金屬鍋擋 RF 降回對照），不在這次判定之內。[REPORT](../results/ota_boot02_rd2_20261210_001/REPORT.md)
