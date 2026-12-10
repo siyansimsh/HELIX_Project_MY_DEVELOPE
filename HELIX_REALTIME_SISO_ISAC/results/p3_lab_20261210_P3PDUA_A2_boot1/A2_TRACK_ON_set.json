@@ -1,0 +1,155 @@
+{
+  "schema": "A2_TRACK_CSR_V1",
+  "action": "set",
+  "board": "192.168.5.128:10000",
+  "started_ns": 1796900492967624117,
+  "before": {
+    "requested": {
+      "enable": false,
+      "k": 2
+    },
+    "applied": {
+      "enable": false,
+      "k": 2
+    },
+    "tracker_state": "DISABLED",
+    "miss_streak": 0,
+    "cadence_fault": false,
+    "misses": 0,
+    "losses": 0,
+    "early": 0,
+    "late": 0,
+    "profile_nominal": true
+  },
+  "written": {
+    "address": "0xB0009028",
+    "value": 3,
+    "enable": true,
+    "k": 2
+  },
+  "expected": {
+    "enable": true,
+    "k": 2
+  },
+  "after": {
+    "requested": {
+      "enable": true,
+      "k": 2
+    },
+    "applied": {
+      "enable": true,
+      "k": 2
+    },
+    "tracker_state": "SEARCH",
+    "miss_streak": 0,
+    "cadence_fault": false,
+    "misses": 0,
+    "losses": 0,
+    "early": 0,
+    "late": 0,
+    "profile_nominal": true
+  },
+  "verdict": "PASS",
+  "reasons": [],
+  "transactions": [
+    {
+      "unix_ns": 1796900492967905043,
+      "op": "read",
+      "name": "R0",
+      "address": "0xB0009000",
+      "value": "0x00002898"
+    },
+    {
+      "unix_ns": 1796900492968095755,
+      "op": "read",
+      "name": "R1",
+      "address": "0xB0009004",
+      "value": "0x000078E1"
+    },
+    {
+      "unix_ns": 1796900492968294941,
+      "op": "read",
+      "name": "TRACK_CFG",
+      "address": "0xB0009028",
+      "value": "0x00000002"
+    },
+    {
+      "unix_ns": 1796900492968475163,
+      "op": "read",
+      "name": "TRACK_STATE",
+      "address": "0xB000902C",
+      "value": "0x00000002"
+    },
+    {
+      "unix_ns": 1796900492968708274,
+      "op": "read",
+      "name": "TRACK_COUNT",
+      "address": "0xB0009030",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1796900492968937629,
+      "op": "read",
+      "name": "TRACK_OFFSET",
+      "address": "0xB0009034",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1796900492968947042,
+      "op": "write",
+      "name": "TRACK_CFG",
+      "address": "0xB0009028",
+      "value": "0x00000003"
+    },
+    {
+      "unix_ns": 1796900492969261723,
+      "op": "read",
+      "name": "TRACK_CFG",
+      "address": "0xB0009028",
+      "value": "0x00000003"
+    },
+    {
+      "unix_ns": 1796900492969531284,
+      "op": "read",
+      "name": "R0",
+      "address": "0xB0009000",
+      "value": "0x00002898"
+    },
+    {
+      "unix_ns": 1796900492969767812,
+      "op": "read",
+      "name": "R1",
+      "address": "0xB0009004",
+      "value": "0x000078E1"
+    },
+    {
+      "unix_ns": 1796900492970016106,
+      "op": "read",
+      "name": "TRACK_CFG",
+      "address": "0xB0009028",
+      "value": "0x00000003"
+    },
+    {
+      "unix_ns": 1796900492970052416,
+      "op": "read",
+      "name": "TRACK_STATE",
+      "address": "0xB000902C",
+      "value": "0x0000000B"
+    },
+    {
+      "unix_ns": 1796900492970087099,
+      "op": "read",
+      "name": "TRACK_COUNT",
+      "address": "0xB0009030",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1796900492970146457,
+      "op": "read",
+      "name": "TRACK_OFFSET",
+      "address": "0xB0009034",
+      "value": "0x00000000"
+    }
+  ],
+  "finished_ns": 1796900492970156382
+}

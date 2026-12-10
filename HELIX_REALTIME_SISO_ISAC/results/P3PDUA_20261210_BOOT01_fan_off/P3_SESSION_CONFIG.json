@@ -1,0 +1,52 @@
+{
+  "schema": "P3_DEMO_NATIVE_V3",
+  "mode": "PHYSICAL_OTA",
+  "run_id": "TDM3_1796896154559219649",
+  "plan": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_LIVE_ENTRY_TIMING_20261111_001/p3/acquisition_001/plans/CHUNK_0_PLAN.json",
+    "size_bytes": 6156,
+    "sha256": "2c9a09c6563b8334e5bc481ec2405d41a6dde29045721ddeec4312a4e590aa1f"
+  },
+  "max_seconds": 120,
+  "max_grids": 2160,
+  "input": {
+    "kind": "STATIC",
+    "waveforms": [
+      {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_replay_test_003/inputs/frame101_Waveform_0.bin",
+        "size_bytes": 97440,
+        "sha256": "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2"
+      }
+    ],
+    "repeat": 1
+  },
+  "policy": {
+    "priming": "NO_PRIMING_BURST",
+    "rx_flush_per_grid": false,
+    "fragmenter_wait_per_grid": false
+  },
+  "burst_drain": true,
+  "replay_copies": 16,
+  "tdm": {
+    "sensing_bursts": 120,
+    "communication_tbs": 120,
+    "sensing_copies": 16,
+    "communication_copies": 2,
+    "total_grids": 2160,
+    "seconds": 120
+  },
+  "tdm_deadline_ns": 3621578521644177,
+  "authorization": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/P3PDUA_20261210_BOOT01_fan_off/RF_AUTH.json",
+    "size_bytes": 1547,
+    "sha256": "7f51befc134a0df458fa74a4ef19eb9b4a265e794b8dca0f46818f4d69b4cac6"
+  },
+  "session_id": "P3PDUA_20261210_BOOT01",
+  "boot_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+  "extension_seconds": 300,
+  "boot_gate": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_P3PDUA_20261210_BOOT01/BOOT_GATE/BOOT_GATE.json",
+    "size_bytes": 7209,
+    "sha256": "c348e7b1ebf5f4e5f3ecb4d6967ef24e5ef12d6da8df46d1f6d23b65a13ac894"
+  }
+}

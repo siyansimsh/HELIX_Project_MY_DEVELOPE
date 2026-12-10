@@ -1,0 +1,72 @@
+{
+  "schema_version": 4,
+  "packet_role": "measured",
+  "payload_persistence": "saved_on_complete_receive",
+  "packet_index_zero_based": 29,
+  "packet_position_one_based": 30,
+  "profile": {
+    "rx_split": "SPLIT7_2x",
+    "tx_split": "SPLIT7_2x",
+    "modulation": "QPSK",
+    "code_rate": "490/1024",
+    "n_re": 145,
+    "udp_rx_mss": 8192
+  },
+  "control_timeline": {
+    "clock": "host_monotonic",
+    "host_command_timestamps_only": true,
+    "rearm_applied": false,
+    "rx_disable_command_ns": 0,
+    "rx_disable_return_ns": 0,
+    "rx_enable_command_ns": 0,
+    "rx_enable_return_ns": 0,
+    "rx_stream_prearm_applied": false,
+    "rx_stream_arm_command_ns": 0,
+    "rx_stream_arm_return_ns": 0,
+    "tx_start_ns": 3624457672086819,
+    "tx_complete_ns": 3624457672447568,
+    "receive_start_ns": 3624457687589008,
+    "receive_complete_ns": 3624457688078687,
+    "first_datagram_ns": 3624457687606649,
+    "rx_enable_return_to_tx_start_ns": 0,
+    "rx_stream_arm_return_to_tx_start_ns": 0,
+    "tx_complete_to_first_datagram_ns": 15159081
+  },
+  "receive": {
+    "status": "complete",
+    "error": "",
+    "errno": 0,
+    "desynchronized": false,
+    "expected_bytes": 97440,
+    "received_bytes": 97440,
+    "expected_datagram_count": 12,
+    "observed_datagram_count": 12,
+    "expected_fragment_lengths": [8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 8192, 7328],
+    "socket_counters": {
+      "so_rcvbuf_bytes": 134217728,
+      "so_rxq_ovfl_enabled": true,
+      "so_rxq_ovfl_start": 0,
+      "so_rxq_ovfl_end": 0,
+      "so_rxq_ovfl_delta": 0
+    }
+  },
+  "datagrams": [
+    {"index": 0, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 0, "monotonic_timestamp_ns": 3624457687606649, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 1, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 8192, "monotonic_timestamp_ns": 3624457687682254, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 2, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 16384, "monotonic_timestamp_ns": 3624457687683942, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 3, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 24576, "monotonic_timestamp_ns": 3624457687745182, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 4, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 32768, "monotonic_timestamp_ns": 3624457687746842, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 5, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 40960, "monotonic_timestamp_ns": 3624457687808872, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 6, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 49152, "monotonic_timestamp_ns": 3624457687884625, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 7, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 57344, "monotonic_timestamp_ns": 3624457687886413, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 8, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 65536, "monotonic_timestamp_ns": 3624457687944739, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 9, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 73728, "monotonic_timestamp_ns": 3624457688015829, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 10, "expected_bytes": 8192, "wire_bytes": 8192, "copied_bytes": 8192, "cumulative_offset": 81920, "monotonic_timestamp_ns": 3624457688017501, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0},
+    {"index": 11, "expected_bytes": 7328, "wire_bytes": 7328, "copied_bytes": 7328, "cumulative_offset": 90112, "monotonic_timestamp_ns": 3624457688078249, "source_ip": "192.168.5.128", "source_port": 10001, "truncated": false, "overflow_counter_present": false, "rxq_overflow": 0}
+  ],
+  "nic": {
+    "before": {"valid": true, "interface": "enp2s0", "error": "", "monotonic_timestamp_ns": 3624457672021693, "counters": {"collisions": 0, "rx_bytes": 58432984880, "rx_dropped": 0, "rx_errors": 0, "rx_fifo_errors": 0, "rx_missed_errors": 0, "rx_packets": 51826434, "tx_bytes": 56413483174, "tx_dropped": 0, "tx_errors": 0, "tx_fifo_errors": 0, "tx_packets": 51672992}},
+    "after": {"valid": true, "interface": "enp2s0", "error": "", "monotonic_timestamp_ns": 3624457720433569, "counters": {"collisions": 0, "rx_bytes": 58439253476, "rx_dropped": 0, "rx_errors": 0, "rx_fifo_errors": 0, "rx_missed_errors": 0, "rx_packets": 51827205, "tx_bytes": 56413581231, "tx_dropped": 0, "tx_errors": 0, "tx_fifo_errors": 0, "tx_packets": 51673006}},
+    "delta": {"collisions": 0, "rx_bytes": 6268596, "rx_dropped": 0, "rx_errors": 0, "rx_fifo_errors": 0, "rx_missed_errors": 0, "rx_packets": 771, "tx_bytes": 98057, "tx_dropped": 0, "tx_errors": 0, "tx_fifo_errors": 0, "tx_packets": 14}
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "mode": "PHYSICAL_CONDUCTED",
+  "session_id": "P3PDUA_A2_20261210_BOOT01",
+  "started_ns": 3625525798525781,
+  "owner": {
+    "pid": 1407989,
+    "ppid": 1374168,
+    "start_ticks": 362552575
+  },
+  "uart": {
+    "process": {
+      "pid": 1407992,
+      "ppid": 1407989,
+      "start_ticks": 362552584
+    },
+    "file": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261210_P3PDUA_A2_boot1/uart.tsv",
+    "log": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261210_P3PDUA_A2_boot1/uart.log",
+    "initial_size": 0,
+    "argv": [
+      "sudo",
+      "-n",
+      "-u",
+      "lab609",
+      "-g",
+      "dialout",
+      "/home/lab609/.venv/bin/python3",
+      "-IB",
+      "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/lab_readiness_20261129_001/kit/uart_timestamp.py",
+      "log",
+      "--dev",
+      "/dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0",
+      "--out",
+      "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261210_P3PDUA_A2_boot1/uart.tsv"
+    ],
+    "dev": 66306,
+    "inode": 21645471,
+    "worker": {
+      "pid": 1407994,
+      "ppid": 1407993,
+      "start_ticks": 362552585
+    },
+    "exit": 0
+  },
+  "pcap": {
+    "process": {
+      "pid": 1407995,
+      "ppid": 1407989,
+      "start_ticks": 362552590
+    },
+    "file": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261210_P3PDUA_A2_boot1/control.pcap",
+    "log": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261210_P3PDUA_A2_boot1/pcap.log",
+    "initial_size": 0,
+    "argv": [
+      "sudo",
+      "-n",
+      "tcpdump",
+      "-p",
+      "-n",
+      "-i",
+      "enp2s0",
+      "-s",
+      "0",
+      "-U",
+      "-w",
+      "-",
+      "host 192.168.5.128 or ether host 02:00:00:00:00:00"
+    ],
+    "dev": 66306,
+    "inode": 21645468,
+    "worker": {
+      "pid": 1407997,
+      "ppid": 1407996,
+      "start_ticks": 362552590
+    },
+    "interface": "enp2s0",
+    "exit": 0
+  }
+}
