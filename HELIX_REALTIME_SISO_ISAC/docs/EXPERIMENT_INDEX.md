@@ -3887,3 +3887,20 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 | 建議順序 | DSA 讀回守門 → OTA Vref 階梯 → QMC ×2 → 外接 LNA（需授權）→ PL | REPORT §5 |
 
 上一節「同步餘裕」與 [ota_next REPORT §5](../results/ota_next_20261210_001/REPORT.md) 的「DSA 已是 0 dB 下限」「改 Vref 無效」得到確認；「Host 可做的增益選項」多了 QMC 一項，前一份報告沒有列。
+
+### 2026-12-11　AGC 回繞檢查、QMC ×2 安全條件、增益 CLI（離線）
+
+- **範圍：** 不連板、不寫 SD、不發射 RF、沒有開 Vivado／XSim。只讀既有的 raw grid（12/09 conducted、12/10 BOOT01／BOOT02 OTA）。CLI 只在 loopback 模型上測試。
+- **總報告：** [agc_wrap_qmc_20261211_001/REPORT.md](../results/agc_wrap_qmc_20261211_001/REPORT.md)
+
+| 項目 | 結果 | 收據 |
+|---|---|---|
+| 回繞跡象 | 既有資料中沒有。conducted 368 窗、OTA 74,086 窗（3.61 G 個分量）：≥32000、≥16384、極性突變、類回繞全部為 0。grid 最大 \|v\| 為 3,424。OTA 的寬頻超量分成兩類：空窗 1,058 個；窄頻干擾符號 597 個，n90 ≤ 773、集中在子載波 610–630。單一回繞樣點的注入自測 3/3 被偵測到 | [WRAP_CHECK.json](../results/agc_wrap_qmc_20261211_001/WRAP_CHECK.json) |
+| 峰值裕度 | 實測峰均比最大 4.67（PAPR 15.3 dB）。AGC 輸出端：OTA QMC ×2 為 25.9 dB、conducted 為 19.8 dB。增益頂在上限時，QMC ×2 下 ADC 分量到 −24.1 dBFS 就會回繞；OTA 現況離這個門檻 25.9 dB | 同上 `margins` |
+| QMC ×2 結論 | 有條件安全：只限 OTA、映像為 P3PDUA／A2、DSA 讀回 raw 27、不外接 LNA、寫入後讀回、場後再讀回並 restore、事後 wrap_like = 0 | REPORT §0 |
+| 增益 CLI | `runbooks/p3_p0/agc_gain.py` read／set／restore，每次寫入後讀回並寫收據。setQMCsettings 的未初始化相位參數處理：讀回找出變動的 block，明確寫 PHASE = 0，再讀回。conducted 拒絕 set。loopback 測試 23 項 PASS | [AGC_GAIN_CLI_TEST.json](../results/agc_wrap_qmc_20261211_001/AGC_GAIN_CLI_TEST.json) |
+| 判讀工具 | `agc_gain_judge.py`（qmc／vref 兩種模式）：位準差、參考漂移、缺窗率、同步失敗、wrap 計數。用真實 run 的縮放副本測試，10 項 PASS | [AGC_GAIN_JUDGE_TEST.json](../results/agc_wrap_qmc_20261211_001/AGC_GAIN_JUDGE_TEST.json) |
+| Runbook | OTA_FAN_FIRST.md 新增第 5 節 QMC ×2（QMC1 → QMC2 → QMC1）與第 6 節 Vref 階梯 | [OTA_FAN_FIRST.md](../runbooks/p3_p0/OTA_FAN_FIRST.md) |
+| PL 設計備忘 | 未來工作（bistatic／MIMO 需要），不實作 | [AGC_PL_GAIN_FUTURE_MEMO.md](AGC_PL_GAIN_FUTURE_MEMO.md) |
+
+**更正上一節：** 上一節「OTA 是否頂到上限」一列寫「不改 PL 可在 OTA 做 Vref 800→400→200 階梯」，這句**已被本節取代**。每場 session 的 preflight 都會把 AGC 字重寫成 `0x80000320`，所以用現有工具做不到；需要 OTA session 端支援在 preflight 之後覆寫 AGC 字，並重建 Host，這部分未實作、需授權。要判斷 AGC 是否頂到上限，改用 QMC ×1／×2／×1 的 A/B：頂到上限時位準約 +6 dB，在範圍內時約 0 dB。上一節「建議順序」中的 Vref 階梯，相應延到 QMC ×2 之後。

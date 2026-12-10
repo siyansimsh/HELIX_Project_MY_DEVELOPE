@@ -1,0 +1,198 @@
+{
+  "schema": "AGC_GAIN_JUDGE_TEST_V1",
+  "status": "PASS",
+  "failures": [],
+  "source": "results/P3PDUA_20261210_BOOT02_off_w64_direct_b",
+  "bursts": 12,
+  "source_level_db": 44.330222462011136,
+  "judge_sha256": "fcf425fc353ef132b73f92f916d15238f5d80fb7190460177264f02ea43d4ca0",
+  "test_sha256": "04e2b41099772f61d2b8e289af0701ec349e274cbc8b73b2243131494387ecb7",
+  "scope": "Scaled scratch copies of one real OTA run; offline, the source run is only read.",
+  "cases": [
+    {
+      "case": "QMC 1/2/1 with a x2 grid: CLAMP_CONFIRMED",
+      "verdict": "CLAMP_CONFIRMED",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.020599913279625,
+        "drift_db": 0.0,
+        "reasons": [],
+        "detection": "SAME"
+      }
+    },
+    {
+      "case": "QMC 1/2/1 with an unchanged grid: AGC_IN_RANGE",
+      "verdict": "AGC_IN_RANGE",
+      "ok": true,
+      "detail": {
+        "delta_db": 0.0,
+        "drift_db": 0.0,
+        "reasons": [],
+        "detection": "SAME"
+      }
+    },
+    {
+      "case": "QMC without a 1.0 run after: INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "reasons": [
+          "needs 1.0, g, 1.0 in time order (one g run between two 1.0 runs)"
+        ]
+      }
+    },
+    {
+      "case": "QMC with a drifting reference (x0.5 after): INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "delta_db": 9.030891610811835,
+        "drift_db": 6.0205833950644205,
+        "reasons": [
+          "reference drift 6.02 dB > 1 dB"
+        ],
+        "detection": "SAME"
+      }
+    },
+    {
+      "case": "QMC run carrying a 32100 sample: WRAP_SUSPECT",
+      "verdict": "WRAP_SUSPECT",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.02130299512622,
+        "drift_db": 0.0,
+        "reasons": [
+          "wrap_like or |v| >= 32000 in ['/tmp/claude-1000/s/721398073173/scratchpad/claude-agc-judge-566b3qdt/wrap']"
+        ],
+        "detection": "SAME"
+      }
+    },
+    {
+      "case": "Vref 800/400/200 following the reference: IN_RANGE",
+      "verdict": "IN_RANGE",
+      "ok": true,
+      "detail": {
+        "drift_db": null,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": -6.0205833950644205,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -12.041175758571057,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": []
+      }
+    },
+    {
+      "case": "Vref 800/400/200/800 with a repeated reference: IN_RANGE, drift 0",
+      "verdict": "IN_RANGE",
+      "ok": true,
+      "detail": {
+        "drift_db": 0.0,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": -6.0205833950644205,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -12.041175758571057,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": []
+      }
+    },
+    {
+      "case": "Vref with a drifting reference (800 again at x2): INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "drift_db": 6.020599913279625,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": -3.0102999566398125,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "INCONCLUSIVE",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -3.0102999566398125,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "INCONCLUSIVE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": [
+          "reference drift 6.02 dB > 1 dB"
+        ]
+      }
+    },
+    {
+      "case": "Vref 800/400/200 with an unchanged level: CLAMPED",
+      "verdict": "CLAMPED",
+      "ok": true,
+      "detail": {
+        "drift_db": null,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": 0.0,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "CLAMPED",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": 0.0,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "CLAMPED",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": []
+      }
+    },
+    {
+      "case": "Vref 400 unchanged, 200 at -6 dB (neither 0 nor -12): CLAMPED+INCONCLUSIVE",
+      "verdict": "CLAMPED+INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "drift_db": null,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": 0.0,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "CLAMPED",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -6.0205833950644205,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "INCONCLUSIVE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": []
+      }
+    }
+  ]
+}

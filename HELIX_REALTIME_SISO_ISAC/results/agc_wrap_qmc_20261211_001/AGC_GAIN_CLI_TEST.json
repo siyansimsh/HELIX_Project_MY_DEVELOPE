@@ -1,0 +1,379 @@
+{
+  "schema": "AGC_GAIN_CLI_TEST_V1",
+  "status": "PASS",
+  "failures": [],
+  "cli_sha256": "0c3dd69def3ddd5c664693c5804dc3948e93036ddffa5236a4fc3594fc8e6636",
+  "test_sha256": "b515a94e9b98bde14ce218c0eebbfe740e38068912de61cc29221fa0e2ac895b",
+  "scope": "Loopback model of the app commands, RFDC QMC registers and the AGC CSR; no board, no RF.",
+  "cases": [
+    {
+      "case": "cold read: AGC 0x80000320, DSA raw 27, QMC x1.0 off",
+      "args": [
+        "read",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA"
+      ],
+      "returncode": 0,
+      "verdict": "INFO",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "set refused in conducted",
+      "args": [
+        "set",
+        "--environment",
+        "conducted",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.5"
+      ],
+      "returncode": 2,
+      "verdict": null,
+      "reasons": null,
+      "ok": true
+    },
+    {
+      "case": "QMC refused on P3PD (no gain clamp)",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PD",
+        "--qmc-gain",
+        "1.5"
+      ],
+      "returncode": 2,
+      "verdict": null,
+      "reasons": null,
+      "ok": true
+    },
+    {
+      "case": "QMC 2.0 rejected",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "2.0"
+      ],
+      "returncode": 2,
+      "verdict": null,
+      "reasons": null,
+      "ok": true
+    },
+    {
+      "case": "QMC 0.5 rejected",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "0.5"
+      ],
+      "returncode": 2,
+      "verdict": null,
+      "reasons": null,
+      "ok": true
+    },
+    {
+      "case": "reg method needs --blocks",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.5",
+        "--method",
+        "reg"
+      ],
+      "returncode": 2,
+      "verdict": null,
+      "reasons": null,
+      "ok": true
+    },
+    {
+      "case": "Vref 0 rejected",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--vref",
+        "0"
+      ],
+      "returncode": 2,
+      "verdict": null,
+      "reasons": null,
+      "ok": true
+    },
+    {
+      "case": "app method x1.9998: driver blocks found by readback, phase written 0 and read back",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.9998"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "command bytes match cmd_manager::sendCmd; explicit phase writes",
+      "ok": true,
+      "command": "setQMCsettings 0 2 0 1 1.999800  \n",
+      "phase_writes": [
+        "writeReg 0xB00DE0D8 0  \n",
+        "writeReg 0xB00DE8D8 0  \n"
+      ]
+    },
+    {
+      "case": "read --expect-qmc 1.9998 after the set",
+      "args": [
+        "read",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--expect-qmc",
+        "1.9998"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "restore allowed in conducted and returns every saved register",
+      "args": [
+        "restore",
+        "--environment",
+        "conducted",
+        "--image",
+        "P3PDUA",
+        "--from",
+        "/tmp/claude-1000/s/721398073173/scratchpad/claude-agc-gain-wxutzo_f/07.json"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "read --expect-qmc 1.0 fails after restore (gain disabled)",
+      "args": [
+        "read",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--expect-qmc",
+        "1.0"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "reasons": [
+        "no block carries the expected QMC gain"
+      ],
+      "ok": true
+    },
+    {
+      "case": "Vref 400 written and read back; note says the next preflight rewrites it",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--vref",
+        "400"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "read --expect-vref 400",
+      "args": [
+        "read",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--expect-vref",
+        "400"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "reg method on blocks 0,2 keeps the offset",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.5",
+        "--method",
+        "reg",
+        "--blocks",
+        "0,2"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "restore of the reg set",
+      "args": [
+        "restore",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--from",
+        "/tmp/claude-1000/s/721398073173/scratchpad/claude-agc-gain-wxutzo_f/13.json"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "refuses to overwrite a receipt",
+      "returncode": 1,
+      "ok": true
+    },
+    {
+      "case": "app refuses (uninitialized phase 40.0): FAIL, nothing changed",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.9998"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "reasons": [
+        "the app command changed no QMC block (refused: the uninitialized phase argument may be outside +-26.5, or the tile/block is wrong)"
+      ],
+      "ok": true
+    },
+    {
+      "case": "driver writing blocks 0,1 instead: still found by readback",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.9998"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "DSA not raw 27: FAIL before any write",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.9998"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "reasons": [
+        "RuntimeError: DSA is not raw 27 (0 dB) on both converters; nothing written"
+      ],
+      "ok": true
+    },
+    {
+      "case": "lost gain write on block 2 (reg): FAIL",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.9998",
+        "--method",
+        "reg",
+        "--blocks",
+        "0,2"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "reasons": [
+        "block 2: gain code 8192 enable True, expected 16382 enabled"
+      ],
+      "ok": true
+    },
+    {
+      "case": "lost phase write (app): FAIL on the explicit phase readback",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA",
+        "--qmc-gain",
+        "1.9998"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "reasons": [
+        "block 0: phase register is not 0 after the explicit write",
+        "block 0: phase enable False code 291, expected off and 0"
+      ],
+      "ok": true
+    },
+    {
+      "case": "A2 image accepted",
+      "args": [
+        "set",
+        "--environment",
+        "ota",
+        "--image",
+        "P3PDUA_A2",
+        "--qmc-gain",
+        "1.9998"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "reasons": [],
+      "ok": true
+    }
+  ]
+}

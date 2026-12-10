@@ -58,3 +58,125 @@ show_status "$ON/p3_run/P3_SESSION_RECEIPT.json"
 OPENBLAS_NUM_THREADS=1 "$PY" -B "$D/demo.py" "$PWD/results/ota_shim_$(date +%s%N)" \
   --ota --seconds 15 --windows 16 --sense-every 1 --keep 1 --port 0
 ```
+
+---
+
+## 增益實驗（2026-12-11 追加）
+
+依據：[AGC 調查](../../results/agc_gain_survey_20261211_001/REPORT.md)、[回繞檢查與 QMC ×2 安全條件](../../results/agc_wrap_qmc_20261211_001/REPORT.md)。兩節都在第 2 步 gate PASS、已換成 13 cm 天線之後進行，**只限 OTA**。卡上必須是 P3PDUA 或 P3PDUA_A2（AGC 增益上限 0x7FF）。P3PD／P3PDU 在增益超過 ×8 時會翻轉極性，不做這兩節。
+
+`agc_gain.py` 和 session 使用同一個 UDP 10000，所以只能在兩場之間執行：上一場已清理完畢（`rx_enabled_after=false`、`cleanup_error` 空），下一場還沒開始。每次執行前都先確認埠是空的，也沒有學弟的程序；只看，不對任何程序採取動作：
+
+```bash
+IMG=P3PDUA            # 卡上的映像：P3PDUA 或 P3PDUA_A2
+G="$L/gain"; mkdir -p "$G"
+port_free() { ! ss -uapn | grep -E ':1000[0-2]\b' && ! pgrep -u m114064552 -f run_rf_stream >/dev/null && echo "埠空、無他人程序"; }
+ota_run64() {
+  OPENBLAS_NUM_THREADS=1 "$PY" -B "$D/demo.py" "$1" --ota --image "$IMG" --boot-dir "$L" ${GEO:+--ota-geometry "$GEO"} \
+    --seconds 120 --windows 64 --sense-every 1 --keep 8 --disk-mib 2048
+}
+```
+
+### 5．QMC ×2（判斷 OTA 下 AGC 是否頂到上限）
+
+**原理。** 在 AGC 之前，用 RFDC ADC 的 QMC 把增益加 ×1.9998（+6.02 dB）。
+- AGC 若已頂到 ×8 上限（調查估計 OTA 需要約 40 倍），這 6 dB 會原樣出現在 grid 位準上。
+- AGC 若還沒到上限，它會把多出來的增益吃回去，位準不變。
+
+回繞裕度在 QMC ×2 下仍有 25.9 dB（13 cm 天線、無外接放大器）。最壞情況是 ADC 分量要達到 −24 dBFS 才會回繞，條件見上面的報告連結。QMC 設定不受 session preflight 或 initPlatform 影響，會一直保留，所以這一節結束時一定要 restore。
+
+**順序：QMC1 → QMC2 → QMC1。** 三場使用同一幾何，人員保持靜止，場與場之間不移動天線。
+
+```bash
+ota_run64 "$PWD/results/${BOOTSESSION}_qmc1_w64"
+show_status "$PWD/results/${BOOTSESSION}_qmc1_w64/p3_run/P3_SESSION_RECEIPT.json"
+port_free && "$PY" -B runbooks/p3_p0/agc_gain.py read --environment ota --image "$IMG" --output "$G/before.json"
+port_free && "$PY" -B runbooks/p3_p0/agc_gain.py set  --environment ota --image "$IMG" --qmc-gain 1.9998 --output "$G/set_qmc2.json" \
+  || echo "STOP：set 不是 PASS。不跑 QMC2；若收據有 written，先執行下面的 restore"
+```
+
+讀回時，`set_qmc2.json` 必須同時滿足：
+- `verdict=PASS`；
+- `qmc_blocks` 非空，預期為 `[0, 2]`；
+- 這些 block 都是 `gain_code=16382`、`gain_enable=true`、`phase_enable=false`、`phase_code=0`；
+- `dsa_raw=[27, 27]`；
+- AGC 字仍是 `0x80000320`。
+
+若 app 指令被韌體拒絕（未初始化的相位參數超出 ±26.5），收據會寫 `changed no QMC block`，此時判定為 FAIL，什麼都沒改。遇到這種情況可以改用暫存器法：
+
+```bash
+port_free && "$PY" -B runbooks/p3_p0/agc_gain.py set --environment ota --image "$IMG" --qmc-gain 1.9998 \
+  --method reg --blocks 0,2 --output "$G/set_qmc2_reg.json"
+```
+
+暫存器法的 block 依據是 rfdc_v11_1 對高速 I/Q ADC 的對應 `[0, 2]`。這個對應還沒有在實板觀察過；如果實板讀回不同，就停下來，不要改 block 重試。後面的 restore 要用實際生效的那份 set 收據。
+
+```bash
+ota_run64 "$PWD/results/${BOOTSESSION}_qmc2_w64"
+show_status "$PWD/results/${BOOTSESSION}_qmc2_w64/p3_run/P3_SESSION_RECEIPT.json"
+port_free && "$PY" -B runbooks/p3_p0/agc_gain.py read --environment ota --image "$IMG" --expect-qmc 1.9998 --output "$G/after_qmc2_run.json"
+port_free && "$PY" -B runbooks/p3_p0/agc_gain.py restore --environment ota --image "$IMG" --from "$G/set_qmc2.json" --output "$G/restore.json" \
+  || echo "STOP：restore 不是 PASS，斷電前不要再跑 conducted"
+port_free && "$PY" -B runbooks/p3_p0/agc_gain.py read --environment ota --image "$IMG" --output "$G/after_restore.json"
+ota_run64 "$PWD/results/${BOOTSESSION}_qmc1_w64_r2"
+show_status "$PWD/results/${BOOTSESSION}_qmc1_w64_r2/p3_run/P3_SESSION_RECEIPT.json"
+```
+
+- `after_qmc2_run.json` 為 PASS，表示整場 QMC2 期間設定都在；FAIL 就把 QMC2 這場標為設定不明，仍然照常 restore。
+- `after_restore.json` 的各 block 要回到 `before.json` 的值（冷開機是 gain code 8192、gain 未啟用）。
+- 斷電重開也會回到冷開機值，但仍以 restore 收據為準。
+- conducted（換回同軸）之前必須先有 restore PASS；`set` 在 conducted 一律被拒絕。
+
+**判讀（下板後，離線）：**
+
+```bash
+"$PY" -B runbooks/p3_p0/agc_gain_judge.py qmc \
+  --run 1.0 "$PWD/results/${BOOTSESSION}_qmc1_w64" --run 1.9998 "$PWD/results/${BOOTSESSION}_qmc2_w64" \
+  --run 1.0 "$PWD/results/${BOOTSESSION}_qmc1_w64_r2" --output "$PWD/results/${BOOTSESSION}_qmc_judge.json"
+```
+
+**位準 `delta_db`**：QMC2 相對兩場 QMC1 平均的 grid 位準差。兩場 QMC1 之間的漂移 `drift_db` 必須 ≤ 1 dB，否則判為 INCONCLUSIVE。
+
+| 判定 | 條件 | 意義 |
+|---|---|---|
+| `CLAMP_CONFIRMED` | delta 約 +6 dB（±1.5 dB） | AGC 在上限，Host 端加增益有效 |
+| `AGC_IN_RANGE` | delta 約 0 dB（±1.5 dB） | 調查的上限估計不成立；要回頭查是哪一步估錯了 |
+| `WRAP_SUSPECT` | 任一場 `wrap_like>0`，或出現 \|v\|≥32000 | 優先於上面兩項；不要重做 QMC2，先看收據中的 `wrap` 計數 |
+
+**缺窗率** `missed_rate = (要求窗數 − stamp 數) / 要求窗數`。`detection` 欄位比較 QMC2 與兩場 QMC1 的平均：差距 ≤ −0.02 為 BETTER，≥ +0.02 為 WORSE，其餘為 SAME。若 PSS 偵測受限於絕對幅度門檻（入口 126–144 code，裕度 2–4 dB），CLAMP_CONFIRMED 時應該看到 BETTER。
+
+**同步失敗** `sync_failures` = 完全沒有開窗的 SENSE burst 數，若該場以 FAULT 結束（例如 `NO_IQ_OR_WINDOWS`）再加 1。QMC2 的值比 QMC1 多，就表示增益沒有幫上忙，反而有害；這時停止加增益。
+
+收據中另列 `noise_db`／`snr_re_db`。只做 QMC 時，雜訊和訊號會一起放大，所以 SNR 應該不變；SNR 明顯下降時，要懷疑非線性。
+
+### 6．Vref 階梯（800→400→200）——前置未完成，目前不能執行
+
+**問題。** 每一場 session 在 preflight 都會把 AGC 字重寫成 `0x80000320`（Vref 800）。`agc_gain.py set --vref` 只在兩場之間有效：下一場一開始就被覆蓋，而 session 進行中 CLI 又拿不到 UDP 10000。因此，**現有工具無法讓一整場 OTA 跑在 Vref 400 或 200**。
+
+可以在 preflight 之後寫 AGC 字的只有 `results/p3_session_ab_002` 的 A/B host，但它限 conducted，而且只接受 `0x320`／`0x80000320`／`0x80000200`／`0x80000400`。
+
+**前置條件（需另行授權實作，本次沒有做）：**
+1. OTA native 和 `demo.py` 要能在 preflight 之後寫入指定的 AGC 字，做法同 `p3_session_ab_002` 的覆寫加讀回，並把讀回值記進 session 收據；
+2. 重建 OTA Host build；
+3. 通過 shim 測試。
+
+前置完成後的順序為：800 → 400 → 200 → 800。四場各跑一次 `ota_run64`，每場用自己的目錄；兩場 800 取平均作為參考，兩者差距（漂移）超過 1 dB 就判為 INCONCLUSIVE。判讀指令：
+
+```bash
+"$PY" -B runbooks/p3_p0/agc_gain_judge.py vref \
+  --run 800 "$PWD/results/${BOOTSESSION}_vref800_w64" --run 400 "$PWD/results/${BOOTSESSION}_vref400_w64" \
+  --run 200 "$PWD/results/${BOOTSESSION}_vref200_w64" --run 800 "$PWD/results/${BOOTSESSION}_vref800_w64_r2" \
+  --output "$PWD/results/${BOOTSESSION}_vref_judge.json"
+```
+
+每一階相對 800 會得到下列其中一種判定：
+
+| 判定 | 位準相對 800 | 意義 |
+|---|---|---|
+| `CLAMPED` | 不變（±1.5 dB） | 需要的增益仍超過 ×8 |
+| `IN_RANGE` | 下降 20·log10(V/800)，即 −6 dB／−12 dB | AGC 回到可調範圍 |
+| `INCONCLUSIVE` | 其他 | — |
+
+調查估計 OTA 需要約 40 倍增益，即使 Vref 降到 200 也還需要約 10 倍，所以三階都應該是 CLAMPED。只要出現 IN_RANGE，就表示估計有誤。
+
+Vref 降低只會讓 AGC 往小調，無法補 OTA 不足的增益；這組階梯用來確認是否頂到上限，以及缺窗率對位準是否敏感。缺窗率與同步失敗的判讀同第 5 節。只要確認上限，第 5 節的 QMC A/B 已經足夠，而且不需要新的 build。
