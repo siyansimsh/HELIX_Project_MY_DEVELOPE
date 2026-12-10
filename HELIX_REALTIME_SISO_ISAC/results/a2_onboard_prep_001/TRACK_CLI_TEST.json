@@ -1,0 +1,285 @@
+{
+  "schema": "A2_TRACK_CLI_TEST_V1",
+  "status": "PASS",
+  "failures": [],
+  "cli_sha256": "63711b5e9172d20288e67f1fbd73f465e792d0a0ac64af7d54c4075817d46cab",
+  "test_sha256": "e27288ceb94e1688c990d8b3ff442686aad25ce738d4b2e31f8e35488c7a1494",
+  "csr_002_receipt_sha256": "40cf440b08b4ddcae64f86291e506bde00a6d4fd6e6d1d37d2956be3c5b0b3c1",
+  "scope": "Loopback model of the csr_002-qualified register behavior; no board, no RF.",
+  "cases": [
+    {
+      "case": "cold reset reads OFF K=2 (tb: 0x28=2, 0x2c applied 2)",
+      "args": [
+        "read",
+        "--expect",
+        "off"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": false,
+        "k": 2
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "ON before R0/R1 are written is not applied (tb: R1=16 keeps enable 0)",
+      "args": [
+        "set",
+        "--mode",
+        "on",
+        "--k",
+        "2"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "applied": {
+        "enable": false,
+        "k": 2
+      },
+      "reasons": [
+        "the RF side did not apply the expected value (R0/R1 are not the LOW profile 10392/30945, so enable is cleared)"
+      ],
+      "ok": true
+    },
+    {
+      "case": "ON K=2 after the LOW profile is written (tb: 0x2b)",
+      "args": [
+        "set",
+        "--mode",
+        "on",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": true,
+        "k": 2
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "K=3 written while TX is active is held (tb: gate=1 keeps 0x2b)",
+      "args": [
+        "set",
+        "--mode",
+        "on",
+        "--k",
+        "3"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "applied": {
+        "enable": true,
+        "k": 2
+      },
+      "reasons": [
+        "the RF side did not apply the expected value"
+      ],
+      "ok": true
+    },
+    {
+      "case": "K=3 applies once TX and the packet path are idle (tb: 0x2e analog)",
+      "args": [
+        "read",
+        "--expect",
+        "on",
+        "--k",
+        "3"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": true,
+        "k": 3
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "R0 above 16379 clears enable (tb: R0=16380)",
+      "args": [
+        "read",
+        "--expect",
+        "on",
+        "--k",
+        "3"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "applied": {
+        "enable": false,
+        "k": 3
+      },
+      "reasons": [
+        "the RF side did not apply the expected value (R0/R1 are not the LOW profile 10392/30945, so enable is cleared)"
+      ],
+      "ok": true
+    },
+    {
+      "case": "R0 back to 10392 restores ON (tb: R0=10392)",
+      "args": [
+        "read",
+        "--expect",
+        "on",
+        "--k",
+        "3"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": true,
+        "k": 3
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "ON K=4 and K=1 encodings",
+      "args": [
+        "set",
+        "--mode",
+        "on",
+        "--k",
+        "4"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": true,
+        "k": 4
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "ON K=1",
+      "args": [
+        "set",
+        "--mode",
+        "on",
+        "--k",
+        "1"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": true,
+        "k": 1
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "OFF K=2 returns to the reset value",
+      "args": [
+        "set",
+        "--mode",
+        "off",
+        "--k",
+        "2"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": false,
+        "k": 2
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "ON K=2 again",
+      "args": [
+        "set",
+        "--mode",
+        "on"
+      ],
+      "returncode": 0,
+      "verdict": "PASS",
+      "applied": {
+        "enable": true,
+        "k": 2
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "an AXI reset during a session is caught by the post-session read (tb: 9 resets)",
+      "args": [
+        "read",
+        "--expect",
+        "on"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "applied": {
+        "enable": false,
+        "k": 2
+      },
+      "reasons": [
+        "TRACK_CFG is not the expected value",
+        "the RF side did not apply the expected value (R0/R1 are not the LOW profile 10392/30945, so enable is cleared)"
+      ],
+      "ok": true
+    },
+    {
+      "case": "plain read reports counters without a verdict",
+      "args": [
+        "read"
+      ],
+      "returncode": 0,
+      "verdict": "INFO",
+      "applied": {
+        "enable": false,
+        "k": 2
+      },
+      "reasons": [],
+      "ok": true
+    },
+    {
+      "case": "command bytes match the native session format",
+      "ok": true,
+      "first_write": "writeReg 0xB0009028 3  \n",
+      "writes_only_track_cfg": true
+    },
+    {
+      "case": "refuses to overwrite a receipt",
+      "returncode": 1,
+      "ok": true
+    },
+    {
+      "case": "a non-A2 image (TRACK_CFG reads 0) fails",
+      "args": [
+        "set",
+        "--mode",
+        "on"
+      ],
+      "returncode": 1,
+      "verdict": "FAIL",
+      "applied": {
+        "enable": false,
+        "k": 1
+      },
+      "reasons": [
+        "TRACK_CFG readback differs (not an A2 image, or the write was lost)",
+        "TRACK_CFG is not the expected value",
+        "the RF side did not apply the expected value"
+      ],
+      "ok": true
+    },
+    {
+      "case": "K=0 rejected",
+      "returncode": 2,
+      "ok": true
+    },
+    {
+      "case": "K=5 rejected",
+      "returncode": 2,
+      "ok": true
+    }
+  ]
+}

@@ -109,3 +109,10 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
   3. wrapper_sense_parent 在同一測試台下又做了 N=16，結果 0 差異。
 
 **檢查點 2 判定：PASS（離線）**。實板與 RF 資格仍是 UNKNOWN。沒有改 RTL、約束或 waiver，沒有寫 SD、沒有開機、沒有發射 RF。
+
+## 12/10 16:10：上板驗收準備（離線，未連板）
+
+- **Runbook**：[A2_ONBOARD.md](../../runbooks/p3_p0/A2_ONBOARD.md)。流程是寫卡 → 開機 A：OFF（與 12/09 P3PDUA 比對）→ 開機 B：在 V3 授權前切 ON，連續 ≥300 SENSE。每一步都附指令與 PASS 判準。
+- **阻礙**：映像身分有多處白名單，native 主程式還在編譯時寫死映像登錄（`build.py` 產生 `p3_boot_profiles.hpp`），所以 A2 BOOT 目前無法通過 K1／開機關卡／V3。runbook 第 0 節列出 9 項最小改動，包括重建 S4 與 TDM 兩份 native。**這些改動都沒有套用**，需另行授權。
+- **新工具**：[a2_track.py](../../runbooks/p3_p0/a2_track.py)（SHA `63711b5e…`），用來讀寫 TRACK_CFG 0xB0009028 並讀回 0x2C／0x30／0x34。ON 寫入 3（K=2），與 XSim 相同。必須在 V3 四題作答前執行，因為此時 native 尚未占用 UDP 10000。離線測試照 csr_002 的順序跑 18 項，全部 PASS：[TRACK_CLI_TEST.json](../a2_onboard_prep_001/TRACK_CLI_TEST.json)。
+- **判定腳本**：[a2_session_judge.py](../../runbooks/p3_p0/a2_session_judge.py)。用 12/09 兩場 P3PDUA 試跑（[收據](../a2_onboard_prep_001/JUDGE_DRYRUN_20261209_P3PDUA.json)），讀出的數字與當天 SUMMARY.md 一致：boot1 為 SENSE 145／DEGRADED 0，間隔 2,175／2,175 精確；boot2 為 SENSE 59／DEGRADED 2，間隔 869／885，16 個偏 ±32 tick，全部在那 2 個 DEGRADED burst。兩場都通過 OFF 判準；套 ON 判準則都 FAIL，因為 SENSE 不足 300，boot2 另有 DEGRADED 與間隔抖動。Doppler 底的中位數為 −48.1／−46.9 dB，只用於報告，各只保留 8 張圖。

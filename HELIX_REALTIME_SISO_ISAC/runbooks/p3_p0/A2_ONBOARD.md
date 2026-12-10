@@ -1,0 +1,218 @@
+# A2（RX tracking）上板驗收
+
+本文件寫給當班操作者，說明 A2 BOOT 上板驗收的完整流程。本次只完成離線準備：沒有連板、沒有寫卡、沒有發射 RF。寫卡、冷開機與每一段 RF 都要另取當次授權。驗收分兩次冷開機：
+
+- **開機 A（OFF）**：A2 維持上電預設的 OFF，照 12/09 P3PDUA 的方式跑一場，比對兩者行為一致。
+- **開機 B（ON）**：在 V3 授權前把 A2 切到 ON，連續累積至少 300 個 SENSE burst。
+
+接上 A2 BOOT 之前，Host 端需要先完成第 0 節的改動並重建 native。這些改動**尚未套用**，需另行授權。第 0 節以外的指令都假設這些改動已經完成。
+
+| 項目 | 值 |
+|---|---|
+| BOOT | `results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin`，SHA-256 `9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334` |
+| 與 P3PDUA 的差異 | FSBL／PMUFW／APP 與 P3PDUA `af817d3b…` 逐 byte 相同，只有 PL 不同（[BOOT_MANIFEST.json](../../results/rx_tracking_a2_impl_001/route_001/BOOT_MANIFEST.json)） |
+| ILA 探針檔 | `results/rx_tracking_a2_impl_001/route_001/a2.ltx`，SHA-256 `53ba730143924d49da0b16567194c5e865c3b3ab428af89990db48f0c6ba53f2` |
+| 映像名稱（預定） | `P3PDUA_A2` |
+| 卡片 | 沿用 UUID `15FA-1B2F` 那張卡，流程與 P3PDUA 相同 |
+
+## 0. 接上 A2 的最小改動（未套用）
+
+A2 沒有改動任何 Host 會用到的既有暫存器位址或意義：開機關卡讀的 19 個 CSR、R0／R1、stamp FIFO（0xB0009010–0x24）和 DONE32 都不變。上電後 TRACK_CFG＝2，也就是 OFF、K=2，此時 PL 的行為與 P3PDUA 相同（[OFF 等價證據](../../results/rx_tracking_a2_impl_001/wrapper_sense_parent/RECEIPT.json)）。
+
+阻礙在於「映像身分」：好幾處用映像名稱或 SHA 做白名單，native 主程式還在**編譯時**把映像登錄寫死。下表是讓 A2 BOOT 能通過寫卡、開機關卡與 V3 session 所需的最小改動。
+
+| # | 位置 | 目前寫死的內容 | 最小改動 |
+|---|---|---|---|
+| 1 | [images.json](images.json) | 只登錄 P31～P3PDUA | 新增 `"P3PDUA_A2": {"sha256": "9a90142c…9334", "image": "results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin"}`。card.py 的 `put`／`check-put` 直接讀這份登錄，卡片 UUID 不變，card.py 本身不用改。 |
+| 2 | `src/helix_isac/capture/p3/build.py:83` | 映像名稱白名單 `('P31','P3P','P3PD','P3PDU','P3PDUA')` | 加入 `'P3PDUA_A2'`。只做 #1 不做 #2，之後任何 Host build 都會因 `invalid P3 image registry` 停止。 |
+| 3 | `src/helix_isac/capture/p3/p3_session_main.cpp:67`、`:213`；TDM 副本 `results/demo_prep_003/native_final/p3_session_main.cpp:67`、`:201` | drain 映像只認 P3PD／P3PDU／P3PDUA，TDM 只認 P3PDU／P3PDUA | 這兩處各加 `qualified_image("P3PDUA_A2", sha)`。`:195` 的 ILA 診斷不在驗收路徑上，不需要改。 |
+| 4 | native 二進位檔 | `p3_boot_profiles.hpp` 由 build.py 在**編譯時**從 images.json 產生；現有 build 只認得 `af817d3b…` | 用新登錄重建兩份：開機關卡用的 S4 Host（新目錄，比照 `p3pduA_agc_fix_001/host`，連同 `host_tests/HOST.json`），以及 V3 TDM 用的 native（比照 `demo_prep_003/native_final` 的建置鏈）。要經過原本的 localhost／shim 測試，並放在新目錄。 |
+| 5 | [boot_gate.py:22](boot_gate.py) | `PROFILES` 只有 P3PDU、P3PDUA | 加入 `'P3PDUA_A2': <#4 的 S4 Host 目錄>`。`host_tests/HOST.json` 的路徑規則（:245）沿用。 |
+| 6 | `scripts/p3-session:24`、`:88` | `DRAIN_IMAGES` 與 TDM 檢查只到 P3PDUA | 兩處都加入 `'P3PDUA_A2'`。 |
+| 7 | `scripts/demo-day:38`、`:45`、`:72`、`:76` | `check_k1` 只接受 image＝P3PDUA；開機目錄與 session 名稱寫死 `P3PDUA` | 新增 `--image {P3PDUA,P3PDUA_A2}`（預設 P3PDUA），用在 `check_k1` 和命名上，讓 A2 開機的目錄叫 `p3_lab_<日期>_P3PDUA_A2_boot<i>`。`--k1` 的預設值（`:31`、`:444`）不變，A2 由操作者明確傳入。 |
+| 8 | `results/demo_prep_003/demo.py:227`、`:231` | build 固定為 `native_final`；`proof['image']` 只接受 P3PDU／P3PDUA | `:231` 加入 `'P3PDUA_A2'`；`:227` 指向 #4 的 TDM native。 |
+| 9 | ILA（不在本驗收路徑上） | `ila/ila_discover.tcl:6`、`:53` 寫死 `p3pdua.ltx` 與其 SHA `0648ec42…`；`ila/ila_arm.tcl:22–39` 用的探針名稱是 `u_ila_ofdm_input_s00_axis_tvalid` 這種短名稱；`ila_evidence.py:59` 只接受 P3PDUA | 要做 ILA 時：改指 a2.ltx 與 `53ba7301…`；兩個核心的 UUID 不變（DD8886AE…、B4C0FE66…），但 a2.ltx 的探針名稱全部是完整階層名稱（例如 `design_1_i/rx_blocks/OFDM_demod_TOP_v3_wr_0/U0/b1/s00_axis_tvalid`），觸發條件需要對照改名。a2.ltx **沒有** `s00_axis_tdata[0]` 這條探針（:32 那組觸發無法使用）。u_ila_ofdm_input 探針數 21 → 20，u_ila_rx72_s02s03 探針數 18 → 16。 |
+
+不需要改的部分：
+- `card.py`：映像從 images.json 讀取，UUID 與 12 檔清單不變。
+- `boot_gate.py` 的 19 個 CSR 判準與 S4 品質判準：A2 沒有動到這些位址；OFF 是上電預設值，開機關卡就在 OFF 下執行。
+- R0=10392、R1=30945：由 session 開頭寫入，A2 ON 時在 PL 內部改用 10396 個 RAM word，Host 不用跟著改。
+- stamp 配對與 RD 程式：ON 模式發布的 stamp 是 M+32，Host 只用相對 tick，不受影響。
+
+## 1. A2 追蹤設定（Host 端）
+
+Host 端原本沒有任何程式會寫 0xB0009028–0x34，所以新增了一個最小工具 [a2_track.py](a2_track.py)。它跟 native session 用同一組文字命令（`readReg`／`writeReg`，UDP 10000），只寫 TRACK_CFG 這一個暫存器，結果以新檔收據保存。
+
+| 位址 | 名稱 | 內容 |
+|---|---|---|
+| 0xB0009028 | TRACK_CFG | bit 0＝enable，bit [2:1]＝K−1。上電＝2（OFF、K=2）。讀回值是 AXI 端的 shadow。 |
+| 0xB000902C | TRACK_STATE | [2:0] RF 端已套用的設定；[4:3] 追蹤器狀態（DISABLED／SEARCH／TRACKING／PACKET_BUSY）；[7:5] 連續 miss；[8] cadence fault。上電＝0x002。 |
+| 0xB0009030 | TRACK_COUNT | [31:16] losses，[15:0] misses |
+| 0xB0009034 | TRACK_OFFSET | [31:16] late，[15:0] early |
+
+| 模式 | 寫入值 |
+|---|---|
+| OFF | 2（K=2） |
+| ON | 3（K=2）。XSim N=1／2／16／64 用的就是這個值。 |
+
+RF 端只在 TX 閒置、封包路徑閒置時才套用新設定。另外，若 R1≠30945 或 R0>16379，enable 會被清掉。所以冷開機剛上電（R0=R1=0）時寫 ON 不會生效，要等開機關卡的 S4 寫入 R0／R1 之後再設定。
+
+這個工具必須在**沒有 session 占用 UDP 10000** 時執行；port 被占用時 bind 會直接失敗。PASS 的條件是：TRACK_CFG 讀回等於寫入值，而且 TRACK_STATE[2:0] 等於預期值。
+
+離線測試：[test_a2_track.py](test_a2_track.py) 用迴路模型照 [csr_002](../../results/rx_tracking_a2_impl_001/csr_002/RECEIPT.json) 的測試台順序跑 18 項，全部 PASS（[收據](../../results/a2_onboard_prep_001/TRACK_CLI_TEST.json)）。涵蓋：
+
+- 上電值；
+- R0／R1 寫入前設 ON 不生效；
+- TX 作用中暫不套用，TX 閒置後才套用；
+- R0=16380 清除 enable；
+- K=1–4 的編碼；
+- AXI reset 之後，session 結束後的讀回能抓出設定已被重設；
+- 非 A2 映像會 FAIL；
+- 命令位元組與 native 完全相同。
+
+## 2. 寫卡與 SHA 核對
+
+先完成第 0 節並取得寫卡授權。依[候選卡流程](CANDIDATE_CARDS.md)第 1 節操作，把區塊內的 `IMAGE` 換成 `P3PDUA_A2`，`L` 換成新的目錄：
+
+```bash
+set -euo pipefail
+PY=/home/lab609/.venv/bin/python3
+IMAGE=P3PDUA_A2
+M=/mnt/sd
+L=results/p3_card_a2_$(date +%Y%m%d)_001
+sha256sum results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin   # 必須是 9a90142c…9334
+mkdir -- "$L"
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M"
+findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+"$PY" -B runbooks/p3_p0/card.py put "$IMAGE" "$M" "$L"
+"$PY" -B runbooks/p3_p0/card.py check-put "$IMAGE" "$M" "$L"
+sudo umount "$M"
+if findmnt --mountpoint "$M"; then exit 1; fi
+K1="$L/put_K1.json"
+```
+
+**PASS**：`$K1` 的內容為 `status=PASS`、`method=O_DIRECT`、`image=P3PDUA_A2`、`uuid=15FA-1B2F`、`verified_files=12`、`boot_sha256=9a90142c…9334`，而且 `sudo umount` 成功。任何一項不符就停止，保留輸出與備份。
+
+## 3. 開機 A：OFF（與 12/09 P3PDUA 比對）
+
+1. 上電前確認以下事項：板卡斷電、接線為 DAC → 10 dB → ADC、沒有接天線或放大器、學弟沒有在用板卡、`ss -uanp` 確認 UDP 10000–10002 沒被占用。
+
+2. 在子專案目錄執行 demo-day，參數與 12/09 相同：
+
+   ```bash
+   scripts/demo-day --mode conducted --image P3PDUA_A2 --k1 "$K1" --seconds 300 --sense-every 2 --upload-period 1.0
+   ```
+
+   看到「可以上電」才冷開機。終端會列出 `L`、`R`、`BOOTSESSION`，把這三個值抄到第二個終端。
+
+3. **開機關卡**：判準與 [BOOT_GATE.md](BOOT_GATE.md) 相同。開機關卡在上電預設的 OFF 下執行。FAIL 時依該文件斷電、冷卻，不要繼續往下。
+
+4. **V3 四題出現時先不要作答**。此時 native 還沒啟動。在第二個終端執行：
+
+   ```bash
+   PY=/home/lab609/.venv/bin/python3
+   ss -uanp | grep -E ':1000[0-2]\b' || echo free     # 應印出 free
+   "$PY" -B runbooks/p3_p0/a2_track.py read --expect off --k 2 --output "$L/A2_TRACK_OFF_pre.json"
+   ```
+
+   **PASS** 條件：
+   - 收據 verdict 為 PASS；
+   - `after.requested` 與 `after.applied` 都是 `{enable: false, k: 2}`；
+   - `after.profile_nominal` 為 true（開機關卡的 S4 已寫入 R0／R1）。
+
+   FAIL 就在 V3 四題拒答並停止。
+
+5. 回到原終端作答，跑完 300 秒的 session，等摘要印出。
+
+6. session 結束後讀回一次，確認 session 沒有改到設定：
+
+   ```bash
+   "$PY" -B runbooks/p3_p0/a2_track.py read --expect off --k 2 --output "$L/A2_TRACK_OFF_post.json"
+   "$PY" -B runbooks/p3_p0/a2_session_judge.py --session off "$R" --gate-off off --output "$L/A2_JUDGE_OFF.json"
+   ```
+
+**OFF 的 PASS 條件**（對應 12/09 P3PDUA 的行為）：
+
+- 開機關卡 PASS；`SUMMARY.md` 顯示 `COMPLETE`、終因 `SECONDS_LIMIT`、`RX enabled after False`、Serve RESTORED；記錄器 exit 都是 0。
+- 兩份 `A2_TRACK_OFF_*.json` 都是 PASS。
+- `A2_JUDGE_OFF.json` 的 `off:off` 為 PASS，具體是：
+  - 沒有 FAULT 事件；
+  - seq 全部連續；
+  - 每個 burst 內的間隔只會是 123,776 或 123,776±32 tick；
+  - 每個 DEGRADED burst 都至少有一個偏離 123,776 的間隔。
+
+  這就是 P3PDUA 原有的抖動型態，OFF 不要求間隔全部精確。
+
+12/09 兩場 P3PDUA 用同一支腳本試跑的參考數字（[試跑收據](../../results/a2_onboard_prep_001/JUDGE_DRYRUN_20261209_P3PDUA.json)，兩場都通過 OFF 判準）：
+
+| 場次 | SENSE | DEGRADED | 精確間隔 | 偏 ±32 的間隔 | Doppler 底（中位數，保留的 8 張圖） |
+|---|---|---|---|---|---|
+| 12/09 boot1 | 145 | 0 | 2,175／2,175 | 0 | −48.1 dB |
+| 12/09 boot2 | 59 | 2 | 869／885 | 16（全部在那 2 個 DEGRADED burst） | −46.9 dB |
+
+SENSE 數量取決於手機送圖量，不列為 OFF 的判準。
+
+## 4. 開機 B：ON，連續 ≥300 SENSE
+
+1. 開機 A 結束後，依現場程序斷電，記錄斷電時長與風扇狀態。上電前的檢查與第 3 節相同。
+
+2. 執行 demo-day，最長 900 秒，每次都排 SENSE：
+
+   ```bash
+   scripts/demo-day --mode conducted --image P3PDUA_A2 --k1 "$K1" --seconds 900 --sense-every 1 --upload-period 1.0
+   ```
+
+   12/09 boot1 用 `--sense-every 2` 時，300 秒內有 145 個 SENSE；900 秒的 V3 授權上限為 900 個 SENSE。
+
+3. 開機關卡的判準與第 3 節相同。開機關卡仍在 OFF 下執行，ON 要等開機關卡結束後才設定。
+
+4. **V3 四題出現時先不要作答**。在第二個終端執行：
+
+   ```bash
+   PY=/home/lab609/.venv/bin/python3
+   ss -uanp | grep -E ':1000[0-2]\b' || echo free     # 應印出 free
+   "$PY" -B runbooks/p3_p0/a2_track.py set --mode on --k 2 --output "$L/A2_TRACK_ON_set.json"
+   ```
+
+   **PASS** 條件：
+   - verdict 為 PASS；
+   - `written.value=3`；
+   - `after.requested` 與 `after.applied` 都是 `{enable: true, k: 2}`；
+   - `after.tracker_state` 為 `SEARCH`。
+
+   FAIL 就在 V3 四題拒答並停止，不要重試寫入。
+
+5. 回到原終端作答。dashboard 的 RD 計數就是 SENSE 數。若接近終點時 SENSE 還不到 300，續期時另答 yes，每次最多加 300 秒。RD 計數達到 300 以上後，按「停止本場」或讓它跑到時間上限。
+
+6. session 結束後：
+
+   ```bash
+   "$PY" -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_post.json"
+   "$PY" -B runbooks/p3_p0/a2_session_judge.py --session off "$R_OFF" --session on "$R" \
+     --gate-off off --gate on --output "$L/A2_JUDGE.json"
+   ```
+
+   `R_OFF` 是開機 A 的 `R`。
+
+**ON 的 PASS 條件**：
+
+- 開機關卡 PASS；`SUMMARY.md` 終因為 `SECONDS_LIMIT` 或操作者停止，`RX enabled after False`，Serve RESTORED。
+- `A2_TRACK_ON_set.json` 與 `A2_TRACK_ON_post.json` 都是 PASS。post 那份能證明整場 session 中 ON 沒有被重設。`TRACK_COUNT`、`TRACK_OFFSET` 的 misses／losses／early／late 列入報告，不作判準。
+- `A2_JUDGE.json` 的 `on` 為 PASS：
+  - SENSE ≥ 300；
+  - DEGRADED = 0；
+  - 所有 SENSE burst 內的間隔**全部**等於 123,776 tick；
+  - seq 全部連續；
+  - 沒有 FAULT；
+  - RX 已關閉；
+  - TDM_RECEIPT 的 DEGRADED 數與事件數一致。
+- Doppler 底：`doppler_floor_median_db` 列出 OFF 與 ON 兩邊的中位數，**只用於報告，不作閘門**。demo 預設只保留最後 8 張 RD 陣列，收據會寫明實際用了幾張。
+
+## 5. 停止規則與收尾
+
+- 任何一項 FAIL：停在該段，保留 L、R、UART、pcap 與收據。不要用換模式、重寫設定或重播的方式湊出 PASS。
+- `A2_TRACK_ON_post.json` 顯示 OFF 或 K 不符：這場 ON 不能當作 ON 的證據，停止並回報。這表示 session 初始化重設了 SSB AXI，需要另外查明原因。
+- 需要立即停止時：dashboard 的「停止本場」、終端 Ctrl-C，或由現場操作者斷電，與 [DEMO_DAY_ONE_PAGE.md](DEMO_DAY_ONE_PAGE.md) 相同。
+- 驗收結束後，依[候選卡流程](CANDIDATE_CARDS.md)第 3 節用同一個 `IMAGE`、`L`、備份還原原卡，並核對原卡 BOOT 的完整 SHA 與 12/12。
+
+[判定腳本](a2_session_judge.py) · [追蹤設定 CLI](a2_track.py) · [CLI 離線測試](test_a2_track.py) · [開機關卡](BOOT_GATE.md) · [Demo 當天操作卡](DEMO_DAY_ONE_PAGE.md)
