@@ -237,3 +237,40 @@ TMPDIR=<暫存目錄> "$PY" -B runbooks/p3_p0/test_agc_gain_judge.py --output <�
 既有資料「沒有回繞跡象」的結論不變：
 - 時域與頻域兩種自測都確認，FFT 視窗內 −65536 等級的回繞一定會被偵測到；
 - 既有 OTA 資料的干擾符號都集中在子載波 610–630，n90 ≤ 773，不符合回繞的寬頻特徵。
+
+## 7. 追加（2026-12-11）：判讀工具加入干擾符號 WARN
+
+使用者決定：`agc_gain_judge.py` 的 qmc 模式加入干擾符號數比較，**只發 WARN，不作 FAIL 閘門**。
+
+**規則**：令 n_g 為 QMC2 那一場的 `interference_symbols`。預期值為兩場 QMC1 的計數各自乘上（QMC2 窗數 ÷ 該場窗數）後的平均。以下任一條件成立就判 WARN：
+- n_g > 2 × 預期值；
+- n_g − 預期值 ≥ 3。
+
+兩個門檻都可以用參數調整：`--interference-ratio`、`--interference-excess`。
+
+**收據的變化**：
+- 新增 `warnings`（文字說明）與 `interference`（state、count、windows、各參考場的計數與窗數、預期值、命中的規則）；
+- 每一場另外附上 `broadband_examples`：超量 > 6 dB、非空窗、非第 0 窗的被標記符號，最多 60 筆，含 burst、窗、符號、超量、n90，以及總數 `broadband_examples_total`；
+- 判定（CLAMP_CONFIRMED 等）與結束碼都不受 WARN 影響；
+- vref 模式不做這項比較。
+
+**測試**：[AGC_GAIN_JUDGE_TEST_002.json](AGC_GAIN_JUDGE_TEST_002.json)，14 項 PASS。原有 10 項全部保留（其中 CLAMP_CONFIRMED 一項加驗干擾欄位），另外新增 4 項：
+
+| 案例 | 結果 |
+|---|---|
+| 原本的 CLAMP_CONFIRMED（加驗，不計入新增） | 加驗 `interference` 為 OK、`warnings` 為空 |
+| QMC2 多 6 個干擾符號 | WARN，兩條規則都命中，判定仍為 CLAMP_CONFIRMED |
+| 參考場各 4 個、QMC2 有 7 個（倍數未達 2） | 只命中「多 3 個」規則 → WARN |
+| 參考場 4 個、QMC2 也是 4 個 | OK |
+| 32100 樣點加 6 個干擾符號 | WRAP_SUSPECT，同時保留 WARN |
+
+干擾符號的做法：在前 n 個 burst 的第 10 窗、第 5 符號，於子載波 400–1399 加上比該 burst 殘差高 20 dB 的複數雜訊。這樣是寬頻、但不是白色（n90 < 1000），`wrap_check` 會把它計為干擾符號。第一份測試收據 [AGC_GAIN_JUDGE_TEST.json](AGC_GAIN_JUDGE_TEST.json) 保留不動，它對應的是修改前的腳本。
+
+**腳本雜湊**（SHA-256 前 12 碼）：
+
+| 腳本 | 雜湊 |
+|---|---|
+| agc_gain_judge.py | `fca90a4983b3` |
+| test_agc_gain_judge.py | `6c1ab13f9222` |
+
+**注意**：12/10 BOOT02 OFF 場次之間的干擾符號數本來就在 4、11、36 之間波動，照預設門檻，兩場正常 OFF 互相比較也會出現 WARN。所以這項只能作為「需要人看一下 `broadband_examples`」的提示，不能拿來判斷回繞。runbook 第 5 節的補充段已經寫明這一點。

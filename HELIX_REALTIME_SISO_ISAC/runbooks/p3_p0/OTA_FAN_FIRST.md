@@ -180,3 +180,13 @@ show_status "$PWD/results/${BOOTSESSION}_qmc1_w64_r2/p3_run/P3_SESSION_RECEIPT.j
 調查估計 OTA 需要約 40 倍增益，即使 Vref 降到 200 也還需要約 10 倍，所以三階都應該是 CLAMPED。只要出現 IN_RANGE，就表示估計有誤。
 
 Vref 降低只會讓 AGC 往小調，無法補 OTA 不足的增益；這組階梯用來確認是否頂到上限，以及缺窗率對位準是否敏感。缺窗率與同步失敗的判讀同第 5 節。只要確認上限，第 5 節的 QMC A/B 已經足夠，而且不需要新的 build。
+
+**第 5 節判讀補充（2026-12-11）：干擾符號 WARN。** `agc_gain_judge.py qmc` 會比較 QMC2 那一場與兩場 QMC1 的 `interference_symbols`。兩場 QMC1 各自先按窗數換算到 QMC2 那一場的窗數，再取平均，作為預期值。以下任一條件成立就判 WARN：
+- QMC2 的數量超過預期值的 2 倍（`--interference-ratio`）；
+- QMC2 的數量比預期值多 3 個以上（`--interference-excess`）。
+
+WARN 寫在收據的 `warnings` 與 `interference`，並在終端機印出 `WARN:`。**WARN 不改變判定，也不是 FAIL 閘門**，結束碼仍為 0。
+
+出現 WARN 時，到 QMC2 那一場的 `runs[1].broadband_examples` 逐一檢查被標記的符號：超量約 6 dB、n90 約 1,000、而且不集中在子載波 610–630 附近的，視為疑似回繞。這類情況要記在當次紀錄，不要再做 QMC2。
+
+背景：時域注入顯示，QMC ×2 下的孤立尖峰回繞約有 29% 會被歸成干擾符號，而不是 `wrap_like`（[REPORT §6](../../results/agc_wrap_qmc_20261211_001/REPORT.md)）。另一方面，12/10 BOOT02 同幾何的 OFF 場次，干擾符號數本來就在 4–36 之間波動，所以 WARN 可能只是正常起伏，需要人看過才能判斷。

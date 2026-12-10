@@ -23,6 +23,17 @@ Verdicts
   WRAP_SUSPECT overrides either verdict when any run has wrap_like > 0 or |v| >= 32000.
   detection  missed rate of each changed run against the mean of the references:
              BETTER (<= -0.02), WORSE (>= +0.02), SAME
+  interference (qmc only; a warning, never a FAIL gate and never changes the verdict)
+             interference_symbols of the g run against the mean of the 1.0 runs, each reference
+             scaled to the g run's window count: expected = mean(n_ref * windows_g / windows_ref).
+             WARN when n_g > --interference-ratio (2.0) x expected, or n_g - expected >=
+             --interference-excess (3); the warning goes to 'warnings' and 'interference' in the
+             receipt, with the g run's flagged symbols. Why: the time-domain injection
+             (results/agc_wrap_qmc_20261211_001/REPORT.md section 6) shows that an isolated
+             32768 spike wrapped under OTA QMC x2 sits at the 6 dB threshold and about 29 % of
+             such wraps are counted as interference, not wrap_like. The 12/10 BOOT02 OFF runs
+             varied 4-36 interference symbols, so a WARN asks for a look at the listed symbols
+             (a wrap: excess ~6 dB, n90 ~1000, not concentrated near subcarrier 610-630).
 """
 import argparse
 import hashlib
@@ -47,6 +58,7 @@ def load(name):
 
 
 LG, MW, WC = load('lg'), load('mw'), load('wc')
+MAX_EXAMPLES = 60
 WRAP_KEYS = ('windows', 'components', 'ge_32000', 'ge_16384', 'polarity_flips', 'wrap_like', 'interference_symbols',
              'empty_windows')
 
@@ -58,10 +70,13 @@ def judge_run(path, setting):
     no_window = sum(b['stamps'] == 0 for b in census['bursts'])
     lv = LG.run_levels(path, None) if census['bursts'] else {}
     wrap = dict.fromkeys(WRAP_KEYS, 0)
-    for _, G, raws in WC.bursts(path):
+    examples = []
+    for name, G, raws in WC.bursts(path):
         c = WC.check(G, raws, False)
         for k in WRAP_KEYS:
             wrap[k] += c.get(k, 0)
+        examples += [dict(burst=name, **{k: f[k] for k in ('window', 'symbol', 'excess_db', 'elevated_share', 'n90', 'amp_db')})
+                     for f in c.get('flagged', []) if f['window'] > 0 and f['excess_db'] > 6 and f['amp_db'] > -10]
     return dict(run=str(path.relative_to(SUB)) if path.is_relative_to(SUB) else str(path), setting=setting,
                 status=census['status'], end_reason=census['end_reason'],
                 level_db=lv.get('signal_db'), noise_db=lv.get('noise_db'), snr_re_db=lv.get('snr_re_db'),
@@ -69,7 +84,23 @@ def judge_run(path, setting):
                 sense_bursts=len(census['bursts']), missed_rate=s.get('missed_rate'),
                 bursts_missed_gt3=s.get('bursts_missed_gt3'), bursts_no_window=no_window,
                 missing_iq_windows=s.get('missing_iq_windows'),
-                sync_failures=no_window + (census['status'] == 'FAULT'), wrap=wrap)
+                sync_failures=no_window + (census['status'] == 'FAULT'), wrap=wrap,
+                broadband_examples=examples[:MAX_EXAMPLES], broadband_examples_total=len(examples))
+
+
+def interference(refs, run, ratio, excess):
+    usable = [r for r in refs if r['wrap']['windows'] > 0]
+    n = run['wrap']['interference_symbols']
+    if not usable or run['wrap']['windows'] == 0:
+        return dict(state='UNKNOWN', reason='a run has no grid windows', count=n)
+    expected = float(np.mean([r['wrap']['interference_symbols'] * run['wrap']['windows'] / r['wrap']['windows']
+                              for r in usable]))
+    rules = [f'{n} > {ratio:g} x {expected:.2f}'] if n > ratio * expected else []
+    rules += [f'{n} - {expected:.2f} >= {excess:g}'] if n - expected >= excess else []
+    return dict(state='WARN' if rules else 'OK', count=n, windows=run['wrap']['windows'],
+                reference_counts=[r['wrap']['interference_symbols'] for r in usable],
+                reference_windows=[r['wrap']['windows'] for r in usable], expected=expected,
+                ratio_threshold=ratio, excess_threshold=excess, rules_hit=rules)
 
 
 def detection(ref, r):
@@ -79,8 +110,8 @@ def detection(ref, r):
     return 'BETTER' if d <= -0.02 else 'WORSE' if d >= 0.02 else 'SAME'
 
 
-def verdict(mode, runs):
-    out = dict(mode=mode, reasons=[])
+def verdict(mode, runs, ratio=2.0, excess=3):
+    out = dict(mode=mode, reasons=[], warnings=[])
     if any(r['level_db'] is None for r in runs):
         out.update(verdict='INCONCLUSIVE', reasons=['a run has no level (no SENSE burst with >= 8 windows)'])
         return out
@@ -98,6 +129,13 @@ def verdict(mode, runs):
             out.update(qmc_gain=g, delta_db=delta, expected_if_clamped_db=expected, drift_db=drift,
                        detection=detection([runs[i]['missed_rate'] for i in ones if runs[i]['missed_rate'] is not None],
                                            runs[test[0]]))
+            itf = interference([runs[i] for i in ones], runs[test[0]], ratio, excess)
+            out['interference'] = itf
+            if itf['state'] == 'WARN':
+                out['warnings'].append(f"interference symbols of the x{g:g} run: {itf['count']} against an expected "
+                                       f"{itf['expected']:.2f} from the x1.0 runs ({'; '.join(itf['rules_hit'])}); "
+                                       f"a wrapped spike can hide there: check runs[{test[0]}].broadband_examples "
+                                       f"(excess ~6 dB, n90 ~1000, not near subcarrier 610-630). Warning only, not a FAIL")
             if drift > 1:
                 out.update(verdict='INCONCLUSIVE', reasons=[f'reference drift {drift:.2f} dB > 1 dB'])
             elif abs(delta - expected) <= 1.5:
@@ -135,11 +173,13 @@ def main(argv=None):
     p.add_argument('--run', nargs=2, action='append', metavar=('SETTING', 'RUN_DIR'), required=True,
                    help='QMC gain (qmc) or Vref (vref) and the run directory, in time order')
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--interference-ratio', type=float, default=2.0, help='qmc: WARN when n_g > ratio x expected')
+    p.add_argument('--interference-excess', type=float, default=3, help='qmc: WARN when n_g - expected >= excess')
     a = p.parse_args(argv)
     if a.output.exists():
         p.error('output exists')
     runs = [judge_run(Path(d).resolve(), float(s)) for s, d in a.run]
-    v = verdict(a.mode, runs)
+    v = verdict(a.mode, runs, a.interference_ratio, a.interference_excess)
     out = dict(schema='AGC_GAIN_JUDGE_V1', script=dict(path=str(Path(__file__).resolve().relative_to(SUB)),
                sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                modules={k: hashlib.sha256((SUB/f).read_bytes()).hexdigest() for k, f in MODULES.items()}),
@@ -147,9 +187,10 @@ def main(argv=None):
     with a.output.open('x') as f:
         json.dump(out, f, indent=1)
         f.write('\n')
-    print(v['verdict'], json.dumps({k: v[k] for k in v if k not in ('mode', 'steps')}),
+    print(v['verdict'], *(f'WARN: {w}' for w in v['warnings']),
+          json.dumps({k: v[k] for k in v if k not in ('mode', 'steps', 'warnings', 'interference')}),
           *(f"{r['setting']:g}: level {r['level_db']} missed {r['missed_rate']} sync_fail {r['sync_failures']} "
-            f"wrap {r['wrap']['wrap_like']}" for r in runs), sep='\n')
+            f"wrap {r['wrap']['wrap_like']} interference {r['wrap']['interference_symbols']}" for r in runs), sep='\n')
     return 0
 
 

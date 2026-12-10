@@ -3911,3 +3911,11 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - 最保守的孤立尖峰 −32768 在 OTA 加 QMC ×2 時：77／108 判為類回繞；其餘 31 點的超量為 6.0–6.4 dB，被計入干擾符號。因此 QMC2 那一場還應比較 `interference_symbols`。
 
 詳見 [REPORT §6](../results/agc_wrap_qmc_20261211_001/REPORT.md)、[TIMEDOMAIN_INJECTION.json](../results/agc_wrap_qmc_20261211_001/TIMEDOMAIN_INJECTION.json)。
+
+**追加（12/11）：判讀工具的干擾符號 WARN。** `agc_gain_judge.py` 的 qmc 模式新增一項比較：QMC2 那一場的 `interference_symbols`，對照兩場 QMC1 依窗數換算後的平均。超過 2 倍，或多 3 個以上，就判 WARN。
+- WARN 寫進收據的 `warnings`／`interference`，並附上被標記符號的清單；
+- 判定與結束碼都不受影響（使用者決定：不作 FAIL 閘門）；
+- 測試 14 項 PASS：[AGC_GAIN_JUDGE_TEST_002.json](../results/agc_wrap_qmc_20261211_001/AGC_GAIN_JUDGE_TEST_002.json)；
+- runbook 第 5 節補充了 WARN 出現時的判讀方式。
+
+詳見 [REPORT §7](../results/agc_wrap_qmc_20261211_001/REPORT.md)。

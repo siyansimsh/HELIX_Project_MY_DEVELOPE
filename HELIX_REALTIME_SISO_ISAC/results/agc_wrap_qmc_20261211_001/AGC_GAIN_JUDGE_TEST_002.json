@@ -1,0 +1,320 @@
+{
+  "schema": "AGC_GAIN_JUDGE_TEST_V2",
+  "status": "PASS",
+  "failures": [],
+  "source": "results/P3PDUA_20261210_BOOT02_off_w64_direct_b",
+  "bursts": 12,
+  "source_level_db": 44.330222462011136,
+  "judge_sha256": "fca90a4983b3542e11ed03e4ce3c1539fd6c45106dfdbf75f8022655ea5d4be8",
+  "test_sha256": "6c1ab13f92225131ec0ce17e85a4463130da46360efbe3fd6233bbbb427f5560",
+  "scope": "Scaled scratch copies of one real OTA run; offline, the source run is only read.",
+  "cases": [
+    {
+      "case": "QMC 1/2/1 with a x2 grid: CLAMP_CONFIRMED",
+      "verdict": "CLAMP_CONFIRMED",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.020599913279625,
+        "drift_db": 0.0,
+        "reasons": [],
+        "detection": "SAME",
+        "warnings": [],
+        "interference": {
+          "state": "OK",
+          "count": 0,
+          "expected": 0.0,
+          "rules_hit": []
+        }
+      }
+    },
+    {
+      "case": "QMC x2 run with 6 more interference symbols: WARN, verdict unchanged, exit 0",
+      "verdict": "CLAMP_CONFIRMED",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.0207461401725055,
+        "drift_db": 0.0,
+        "reasons": [],
+        "detection": "SAME",
+        "warnings": [
+          "interference symbols of the x1.9998 run: 6 against an expected 0.00 from the x1.0 runs (6 > 2 x 0.00; 6 - 0.00 >= 3); a wrapped spike can hide there: check runs[1].broadband_examples (excess ~6 dB, n90 ~1000, not near subcarrier 610-630). Warning only, not a FAIL"
+        ],
+        "interference": {
+          "state": "WARN",
+          "count": 6,
+          "expected": 0.0,
+          "rules_hit": [
+            "6 > 2 x 0.00",
+            "6 - 0.00 >= 3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "references with 4, x2 run with 7 (ratio < 2, +3): WARN by the excess rule only",
+      "verdict": "CLAMP_CONFIRMED",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.020627378055323,
+        "drift_db": 0.0,
+        "reasons": [],
+        "detection": "SAME",
+        "warnings": [
+          "interference symbols of the x1.9998 run: 7 against an expected 4.00 from the x1.0 runs (7 - 4.00 >= 3); a wrapped spike can hide there: check runs[1].broadband_examples (excess ~6 dB, n90 ~1000, not near subcarrier 610-630). Warning only, not a FAIL"
+        ],
+        "interference": {
+          "state": "WARN",
+          "count": 7,
+          "expected": 4.0,
+          "rules_hit": [
+            "7 - 4.00 >= 3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "references with 4, x2 run with 4: OK",
+      "verdict": "CLAMP_CONFIRMED",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.020599910203259,
+        "drift_db": 0.0,
+        "reasons": [],
+        "detection": "SAME",
+        "warnings": [],
+        "interference": {
+          "state": "OK",
+          "count": 4,
+          "expected": 4.0,
+          "rules_hit": []
+        }
+      }
+    },
+    {
+      "case": "32100 sample and 6 interference symbols: WRAP_SUSPECT and the WARN both reported",
+      "verdict": "WRAP_SUSPECT",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.021472668197944,
+        "drift_db": 0.0,
+        "reasons": [
+          "wrap_like or |v| >= 32000 in ['/tmp/claude-1000/s/721398073173/scratchpad/claude-agc-judge-d4xr9mx8/wrap_i6']"
+        ],
+        "detection": "SAME",
+        "warnings": [
+          "interference symbols of the x1.9998 run: 6 against an expected 0.00 from the x1.0 runs (6 > 2 x 0.00; 6 - 0.00 >= 3); a wrapped spike can hide there: check runs[1].broadband_examples (excess ~6 dB, n90 ~1000, not near subcarrier 610-630). Warning only, not a FAIL"
+        ],
+        "interference": {
+          "state": "WARN",
+          "count": 6,
+          "expected": 0.0,
+          "rules_hit": [
+            "6 > 2 x 0.00",
+            "6 - 0.00 >= 3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "QMC 1/2/1 with an unchanged grid: AGC_IN_RANGE",
+      "verdict": "AGC_IN_RANGE",
+      "ok": true,
+      "detail": {
+        "delta_db": 0.0,
+        "drift_db": 0.0,
+        "reasons": [],
+        "detection": "SAME",
+        "warnings": [],
+        "interference": {
+          "state": "OK",
+          "count": 0,
+          "expected": 0.0,
+          "rules_hit": []
+        }
+      }
+    },
+    {
+      "case": "QMC without a 1.0 run after: INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "reasons": [
+          "needs 1.0, g, 1.0 in time order (one g run between two 1.0 runs)"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case": "QMC with a drifting reference (x0.5 after): INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "delta_db": 9.030891610811835,
+        "drift_db": 6.0205833950644205,
+        "reasons": [
+          "reference drift 6.02 dB > 1 dB"
+        ],
+        "detection": "SAME",
+        "warnings": [],
+        "interference": {
+          "state": "OK",
+          "count": 0,
+          "expected": 0.0,
+          "rules_hit": []
+        }
+      }
+    },
+    {
+      "case": "QMC run carrying a 32100 sample: WRAP_SUSPECT",
+      "verdict": "WRAP_SUSPECT",
+      "ok": true,
+      "detail": {
+        "delta_db": 6.02130299512622,
+        "drift_db": 0.0,
+        "reasons": [
+          "wrap_like or |v| >= 32000 in ['/tmp/claude-1000/s/721398073173/scratchpad/claude-agc-judge-d4xr9mx8/wrap']"
+        ],
+        "detection": "SAME",
+        "warnings": [],
+        "interference": {
+          "state": "OK",
+          "count": 0,
+          "expected": 0.0,
+          "rules_hit": []
+        }
+      }
+    },
+    {
+      "case": "Vref 800/400/200 following the reference: IN_RANGE",
+      "verdict": "IN_RANGE",
+      "ok": true,
+      "detail": {
+        "drift_db": null,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": -6.0205833950644205,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -12.041175758571057,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": [],
+        "warnings": []
+      }
+    },
+    {
+      "case": "Vref 800/400/200/800 with a repeated reference: IN_RANGE, drift 0",
+      "verdict": "IN_RANGE",
+      "ok": true,
+      "detail": {
+        "drift_db": 0.0,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": -6.0205833950644205,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -12.041175758571057,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "IN_RANGE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": [],
+        "warnings": []
+      }
+    },
+    {
+      "case": "Vref with a drifting reference (800 again at x2): INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "drift_db": 6.020599913279625,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": -3.0102999566398125,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "INCONCLUSIVE",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -3.0102999566398125,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "INCONCLUSIVE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": [
+          "reference drift 6.02 dB > 1 dB"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "case": "Vref 800/400/200 with an unchanged level: CLAMPED",
+      "verdict": "CLAMPED",
+      "ok": true,
+      "detail": {
+        "drift_db": null,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": 0.0,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "CLAMPED",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": 0.0,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "CLAMPED",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": [],
+        "warnings": []
+      }
+    },
+    {
+      "case": "Vref 400 unchanged, 200 at -6 dB (neither 0 nor -12): CLAMPED+INCONCLUSIVE",
+      "verdict": "CLAMPED+INCONCLUSIVE",
+      "ok": true,
+      "detail": {
+        "drift_db": null,
+        "steps": [
+          {
+            "vref": 400.0,
+            "delta_db": 0.0,
+            "expected_if_in_range_db": -6.020599913279624,
+            "state": "CLAMPED",
+            "detection": "SAME"
+          },
+          {
+            "vref": 200.0,
+            "delta_db": -6.0205833950644205,
+            "expected_if_in_range_db": -12.041199826559248,
+            "state": "INCONCLUSIVE",
+            "detection": "SAME"
+          }
+        ],
+        "reasons": [],
+        "warnings": []
+      }
+    }
+  ]
+}
