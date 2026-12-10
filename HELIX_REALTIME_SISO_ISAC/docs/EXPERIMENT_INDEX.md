@@ -3788,3 +3788,21 @@ P3PDUA 基線。130 組的實際 FIFO 讀出 1,039 筆，只有指定 9 個 E−
 ### 2026-12-09　A2 整板背景實作交接
 
 第一場 link 在子 DCP 替換後失去 net 物件，停在佈局之前。23:16 第二場改用名稱重新解析同一驅動端，交由獨立程序完成整板路由及 CDC 比對。時序判定、各輪報表路徑及待封裝的映像列在交接檔。[交接](../results/rx_tracking_a2_impl_001/HANDOFF.md) · [背景啟動](../results/rx_tracking_a2_impl_001/implementation_background_001/LAUNCH.json)
+
+### 2026-12-10　A2 檢查點 1、檢查點 2、BOOT 與上板前準備（離線，未連板）
+
+本節所有結果都是 XSim、Vivado 或 Host 離線結果。實板與 RF 行為仍是 UNKNOWN；沒有寫 SD、沒有開機、沒有發射 RF。
+
+| 項目 | 結果 | 收據 | commit |
+|---|---|---|---|
+| 檢查點 1（修訂） | PASS。依資料端判準撤回 `54e8d520e` 的停損；SENSE 16 窗 OFF／ON 峰值同在 range bin 5、0 Hz | [CHECKPOINT1_REVISED.json](../results/rx_tracking_a2_impl_001/CHECKPOINT1_REVISED.json) | `afd8bcf96` |
+| 檢查點 2：route_001 | route closed；後段報告完成 | [ROUTE.json](../results/rx_tracking_a2_impl_001/route_001/ROUTE.json) | `d0b0dea5a` |
+| 檢查點 2：CDC post_002 | PASS（`xpm_bus_skew_20261210`）；bus skew 69/69 MET | [CDC_REVIEW.json](../results/rx_tracking_a2_impl_001/route_001/post_002/CDC_REVIEW.json) | `27c1c5b4f` |
+| 檢查點 2：a2.bit | SHA-256 `137a9254…0e137c`；a2.ltx `53ba7301…53f2`；DRC 0 errors | [PACKAGE_PRECHECK.json](../results/rx_tracking_a2_impl_001/route_001/post_002/PACKAGE_PRECHECK.json) | `27c1c5b4f` |
+| N=64（sense64_on_002） | PASS；64 個 stamp，間隔固定 123,776 | [RECEIPT.json](../results/rx_tracking_a2_impl_001/sense64_on_002/RECEIPT.json)、[REPLAY_LENGTHS.json](../results/rx_tracking_a2_impl_001/REPLAY_LENGTHS.json) | `e99767d61` |
+| wrapper_sense_parent | PASS；原版與 A2 OFF 的 wrapper 在 SENSE N=16 下 1,559,040 byte 零差異 | [RECEIPT.json](../results/rx_tracking_a2_impl_001/wrapper_sense_parent/RECEIPT.json) | `e99767d61` |
+| BOOT_P3PDUA_A2.bin | SHA-256 `9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334`；FSBL／PMUFW／APP 與 `af817d3b…` 逐 byte 相同，只有 PL 不同 | [BOOT_MANIFEST.json](../results/rx_tracking_a2_impl_001/route_001/BOOT_MANIFEST.json) | `e99767d61` |
+| a2_onboard_prep_001 | 追蹤 CLI 18 項 PASS；12/09 兩場判定乾跑（_002 依成因分類）；換卡鏈離線演練 PASS | [TRACK_CLI_TEST.json](../results/a2_onboard_prep_001/TRACK_CLI_TEST.json)、[JUDGE_DRYRUN_…_002.json](../results/a2_onboard_prep_001/JUDGE_DRYRUN_20261209_P3PDUA_002.json)、[CARD_CHAIN_OFFLINE.json](../results/a2_onboard_prep_001/CARD_CHAIN_OFFLINE.json) | `13bf4d739`、`74b7bbebd`，換卡鏈與本節同一個 commit |
+| a2_host_001 | A2 用的 S4 native `8a8ddce0…` 與 TDM native `74912e4d…`，只有映像為 P3PDUA_A2 時選用；P3PDUA 的回歸 PASS；shim 乾跑 PASS（15 項）；judge 加入計數差的報告 | [A2_SHIM_DRYRUN.json](../results/a2_host_001/A2_SHIM_DRYRUN.json)、[host_tests/HOST.json](../results/a2_host_001/host_tests/HOST.json)、[JUDGE_TRACK_SHIM.json](../results/a2_host_001/JUDGE_TRACK_SHIM.json) | `74b7bbebd`，計數差與本節同一個 commit |
+
+[上板 runbook](../runbooks/p3_p0/A2_ONBOARD.md) · [交接](../results/rx_tracking_a2_impl_001/HANDOFF.md)

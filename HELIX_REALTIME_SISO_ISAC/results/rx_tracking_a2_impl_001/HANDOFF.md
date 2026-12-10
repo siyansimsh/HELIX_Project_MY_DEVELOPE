@@ -135,3 +135,10 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 - **判定腳本**：DEGRADED 依成因分為 `PL_TRACKING`（burst 內至少有一個間隔偏離 123,776）與 `HOST_SHORT`（間隔全部是 123,776）。ON 閘門改成 PL_TRACKING＝0，HOST_SHORT 只報告。12/09 兩場重跑的結果（[收據 _002](../a2_onboard_prep_001/JUDGE_DRYRUN_20261209_P3PDUA_002.json)）：boot1 為 0／0；boot2 為 PL_TRACKING 2（SENSE_0132、SENSE_0173）、HOST_SHORT 0。
 - **Runbook**：新增第 2A 節「單次開機」：冷開機 → 開機關卡（OFF，視為實板 OFF 檢查）→ 讀 OFF、設 ON 並讀回 → V3 `--seconds 900 --sense-every 1`。原本兩次開機的流程保留為完整版。
 - 實板 conducted 行為仍是 UNKNOWN。沒有寫 SD、沒有開機、沒有發射 RF。
+
+## 12/10 17:40：上板前補項（離線，未連板）
+
+- **judge 的計數差**：`a2_session_judge.py --track-pre/--track-post` 讀兩份 a2_track 收據的 `after`，報告 misses／losses／early／late 的差值，只報告、不作閘門。RTL（`a2_tracker.vhd`）的計數器是 16-bit，`+1` 時自然回繞，只在 ADC epoch reset（RFDC `m2_axis_aresetn`，`link.tcl:66`）時歸零，所以差值按 2^16 取模；`post < pre` 標記 `wrapped_or_reset`。用 shim 讀回測試的收據：[JUDGE_TRACK_SHIM.json](../a2_host_001/JUDGE_TRACK_SHIM.json)，四項差值都是 0。用合成值驗證回繞：65530→5 得到 11。
+- **卡片現況與還原**：卡片從 12/07 起就是 P3PDUA（`results/p3_lab_20261207_P3PDUA_boot1`，有 put.json 與原卡備份，沒有 restore 收據），12/08、12/09 都沿用。`card.py put` 只接受原卡 867e2b05，所以今晚的順序是：從 12/07 還原 → 放 A2 → 驗收 → 從 A2 的目錄還原 → 放回 P3PDUA。整條鏈在 Host 副本上用真的 `card.py` 演練，全部 PASS（[CARD_CHAIN_OFFLINE.json](../a2_onboard_prep_001/CARD_CHAIN_OFFLINE.json)）。驗證內容包括：直接在 P3PDUA 卡上放 A2 會被拒絕且卡片不變；兩個 K1 都通過 demo-day 的 `check_k1`；最後卡片與 12/07 的狀態 12 檔完全相同。P3PDUA BOOT 為 `results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin`，`af817d3b…f4cb`，已核對。
+- **Runbook**：第 2、2A、5 節改寫為上述換卡鏈，寫卡目錄改用變數 `C`，並提供嚴格版與互動版指令。
+- **docs**：DECISIONS 新增 12/09 的 1 TB 預設，以及 12/10 的 CDC 判準、DEGRADED 分類、≥300 SENSE、單次開機與停損原則；EXPERIMENT_INDEX 新增 12/10 的總表。

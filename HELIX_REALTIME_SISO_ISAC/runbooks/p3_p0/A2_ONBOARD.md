@@ -90,40 +90,81 @@ RF 端只在 TX 閒置、封包路徑閒置時才套用新設定。另外，若 
 
 ## 2. 寫卡與 SHA 核對
 
-取得寫卡授權後，依[候選卡流程](CANDIDATE_CARDS.md)第 1 節操作，把區塊內的 `IMAGE` 換成 `P3PDUA_A2`，`L` 換成新的目錄：
+**卡片現況**：12/07 在 `results/p3_lab_20261207_P3PDUA_boot1` 把 P3PDUA（`af817d3b…`）寫上卡；那個目錄有 `put.json` 和原卡 867e2b05 的 12 檔備份 `sd_backup`，但沒有 restore 收據。12/08、12/09 都沿用這張卡沒換。`card.py put` 只接受原卡狀態（867e2b05），所以要先從 12/07 的目錄還原原卡，才能放 A2。直接在 P3PDUA 卡上 put A2 會停在 `image/card baseline mismatch`，卡片不會被改動。
+
+本節的整條換卡鏈已在 Host 檔案系統副本上離線演練過，全部 PASS（[收據](../../results/a2_onboard_prep_001/CARD_CHAIN_OFFLINE.json)，腳本 [card_offline.py](../../results/a2_onboard_prep_001/card_offline.py)）。演練用的是真的 `card.py`，只模擬 findmnt 和裝置號；結束時卡片回到與 12/07–12/09 完全相同的 12 檔狀態。
+
+變數說明：`C` 是本次 A2 寫卡的目錄，第 5 節還原時要用；`C7` 是 12/07 的寫卡目錄。restore／check-restore 會在 `C7` 新增 `restore.json` 與 `restore_K1.json`，不會改動既有檔案。這是[候選卡流程](CANDIDATE_CARDS.md)第 3 節的設計：還原時使用同一個目錄。
+
+嚴格版（任何一步失敗即結束 shell）：
 
 ```bash
 set -euo pipefail
 PY=/home/lab609/.venv/bin/python3
-IMAGE=P3PDUA_A2
 M=/mnt/sd
-L=results/p3_card_a2_$(date +%Y%m%d)_001
+C7=results/p3_lab_20261207_P3PDUA_boot1
+C=results/p3_card_a2_20261210_001
 sha256sum results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin   # 必須是 9a90142c…9334
-mkdir -- "$L"
+if ls "$C7"/restore*.json 2>/dev/null; then exit 1; fi
+mkdir -- "$C"
 sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M"
 findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
-"$PY" -B runbooks/p3_p0/card.py put "$IMAGE" "$M" "$L"
-"$PY" -B runbooks/p3_p0/card.py check-put "$IMAGE" "$M" "$L"
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA "$M" "$C7"
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA "$M" "$C7"
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA_A2 "$M" "$C"
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA_A2 "$M" "$C"
 sudo umount "$M"
 if findmnt --mountpoint "$M"; then exit 1; fi
-K1="$L/put_K1.json"
+K1="$C/put_K1.json"
 ```
 
-**PASS**：`$K1` 的內容為 `status=PASS`、`method=O_DIRECT`、`image=P3PDUA_A2`、`uuid=15FA-1B2F`、`verified_files=12`、`boot_sha256=9a90142c…9334`，而且 `sudo umount` 成功。任何一項不符就停止，保留輸出與備份。
+互動版（每步可單獨貼上；失敗時只印出訊息，不會關閉 shell。看到 `STOP` 或 Traceback 就停在那一步）：
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+PY=/home/lab609/.venv/bin/python3; M=/mnt/sd; C7=results/p3_lab_20261207_P3PDUA_boot1; C=results/p3_card_a2_20261210_001; K1="$C/put_K1.json"
+```
+```bash
+sha256sum results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin
+# 必須依序是 9a90142c…9334、af817d3b…f4cb
+```
+```bash
+ls "$C7"/restore*.json 2>/dev/null && echo "STOP：12/07 已有 restore 收據" || echo ok
+mkdir -- "$C" && echo ok || echo "STOP：$C 已存在"
+```
+```bash
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M" && findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+# 必須看到 UUID 15FA-1B2F、vfat、rw
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA "$M" "$C7"        # 應印出 restore: verified 12 files, BOOT 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA "$M" "$C7"  # 應印出 K1 PASS 867e2b05…
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA_A2 "$M" "$C"          # 應印出 put: verified 12 files, BOOT 9a90142c…
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA_A2 "$M" "$C"    # 應印出 K1 PASS 9a90142c…
+```
+```bash
+sudo umount "$M"; findmnt --mountpoint "$M" && echo "STOP：仍在掛載" || echo unmounted
+cat "$K1"
+```
+
+**PASS**：
+- 兩個 check 都印出 `K1 PASS`；
+- `$K1` 的內容為 `status=PASS`、`method=O_DIRECT`、`image=P3PDUA_A2`、`uuid=15FA-1B2F`、`verified_files=12`、`boot_sha256=9a90142c…9334`；
+- `sudo umount` 成功。
+
+任何一項不符就停止，保留輸出與兩個目錄，不要自行重寫。若 restore 成功但 put 失敗，先在卡片仍掛載時用 `sha256sum "$M/BOOT.bin"` 記下卡上的 BOOT，再回報。
 
 ## 2A. 單次開機（今晚用）
 
-只冷開機一次：先在 OFF 下過開機關卡，再在 V3 作答前切到 ON。指令順序與 [shim 乾跑](../../results/a2_host_001/A2_SHIM_DRYRUN.json)相同。第 2 節完成後，在同一個終端接著做（沿用 `PY` 與 `K1`）。
+只冷開機一次：先在 OFF 下過開機關卡，再在 V3 作答前切到 ON。指令順序與 [shim 乾跑](../../results/a2_host_001/A2_SHIM_DRYRUN.json)相同。第 2 節完成後，在同一個終端（終端一）接著做，沿用 `PY`、`C`、`K1`。
 
 1. 上電前確認以下事項：
    - 板卡斷電；
    - 接線為 DAC → 10 dB → ADC，沒有接天線或放大器；
    - 學弟沒有在用板卡；
-   - UDP 10000–10002 沒被占用：
-
-   ```bash
-   ss -uanp | grep -E ':1000[0-2]\b' || echo free     # 應印出 free
-   ```
+   - UDP 10000–10002 沒被占用（`ss -uanp | grep -E ':1000[0-2]\b' || echo free` 應印出 free）。
 
 2. 終端一：
 
@@ -131,22 +172,26 @@ K1="$L/put_K1.json"
    scripts/demo-day --mode conducted --image P3PDUA_A2 --k1 "$K1" --seconds 900 --sense-every 1 --upload-period 1.0
    ```
 
-   終端會印出 `L=…`、`R=…`、`BOOTSESSION=…`，把 L 與 R 抄到終端二。看到「可以上電」才冷開機。
-
-   終端二的 `L` 是這次開機的目錄。終端一的 `L` 仍是第 2 節的寫卡目錄，還原原卡（第 5 節）時要用它，不要覆蓋。
+   終端會印出 `L=…`、`R=…`、`BOOTSESSION=…`。`L` 是這次開機的目錄，`R` 是 session 目錄，把兩者抄到終端二。看到「可以上電」才冷開機。
 
 3. **開機關卡（實板 OFF 檢查）**：判準與 [BOOT_GATE.md](BOOT_GATE.md) 相同。A2 上電時是 OFF，所以開機關卡 PASS 就代表 A2 在 OFF 下的 S4 行為合格。FAIL 時依該文件斷電、冷卻，不要繼續往下。
 
-4. **V3 四題出現時先不要作答**。這時 native 還沒啟動。在終端二執行：
+4. **V3 四題出現時先不要作答**。這時 native 還沒啟動。在終端二逐段執行（互動版，每段可單獨貼上）：
 
    ```bash
    cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
    PY=/home/lab609/.venv/bin/python3
    L=<終端一印出的 L>
    R=<終端一印出的 R>
-   ss -uanp | grep -E ':1000[0-2]\b' || echo free     # 應印出 free
-   "$PY" -B runbooks/p3_p0/a2_track.py read --expect off --k 2 --output "$L/A2_TRACK_OFF_pre.json"
-   "$PY" -B runbooks/p3_p0/a2_track.py set --mode on --k 2 --output "$L/A2_TRACK_ON_set.json"
+   ```
+   ```bash
+   ss -uanp | grep -E ':1000[0-2]\b' && echo "STOP：UDP 1000x 被占用" || echo free
+   ```
+   ```bash
+   "$PY" -B runbooks/p3_p0/a2_track.py read --expect off --k 2 --output "$L/A2_TRACK_OFF_pre.json" || echo "STOP：OFF 讀回 FAIL，V3 拒答"
+   ```
+   ```bash
+   "$PY" -B runbooks/p3_p0/a2_track.py set --mode on --k 2 --output "$L/A2_TRACK_ON_set.json" || echo "STOP：設 ON FAIL，V3 拒答，不要重試"
    ```
 
    **PASS** 條件：
@@ -160,13 +205,19 @@ K1="$L/put_K1.json"
 6. 等摘要印出後，在終端二執行：
 
    ```bash
-   "$PY" -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_post.json"
+   "$PY" -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_post.json" || echo "FAIL：ON 讀回不符，這場不能當 ON 證據"
+   ```
+   ```bash
    "$PY" -B runbooks/p3_p0/a2_session_judge.py --session on "$R" --gate on \
+     --track-pre "$L/A2_TRACK_ON_set.json" --track-post "$L/A2_TRACK_ON_post.json" \
      --session p3pdua_1209_boot1 results/tdm3_phone_day_p3_lab_20261209_P3PDUA_boot1_1796814906699787335 \
      --output "$L/A2_JUDGE.json"
    ```
 
-   12/09 boot1 只作為 Doppler 底的 OFF 對照，不在任何閘門內。
+   - 12/09 boot1 只作為 Doppler 底的 OFF 對照，不在任何閘門內。
+   - `--track-pre`／`--track-post` 取兩份收據的 `after` 讀回，報告 misses／losses／early／late 在 session 前後的差值（結果表第二行 `track delta`），只報告、不作閘門。
+   - 這四個計數器是 16-bit，會回繞，只在 ADC epoch reset 時歸零，所以差值按 2^16 取模計算。`post < pre` 時標記 `wrapped_or_reset`：僅憑數值無法分辨是回繞還是被歸零。
+   - 用 shim 讀回測試的收據：[JUDGE_TRACK_SHIM.json](../../results/a2_host_001/JUDGE_TRACK_SHIM.json)，四項差值都是 0，因為 shim 的模型不會推進計數器。
 
 **單次開機的 PASS 條件**：
 
@@ -276,7 +327,8 @@ SENSE 數量取決於手機送圖量，不列為 OFF 的判準。
    ```bash
    "$PY" -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_post.json"
    "$PY" -B runbooks/p3_p0/a2_session_judge.py --session off "$R_OFF" --session on "$R" \
-     --gate-off off --gate on --output "$L/A2_JUDGE.json"
+     --gate-off off --gate on \
+     --track-pre "$L/A2_TRACK_ON_set.json" --track-post "$L/A2_TRACK_ON_post.json" --output "$L/A2_JUDGE.json"
    ```
 
    `R_OFF` 是開機 A 的 `R`。
@@ -297,9 +349,76 @@ SENSE 數量取決於手機送圖量，不列為 OFF 的判準。
 
 ## 5. 停止規則與收尾
 
-- 任何一項 FAIL：停在該段，保留 L、R、UART、pcap 與收據。不要用換模式、重寫設定或重播的方式湊出 PASS。
+- 任何一項 FAIL：停在該段，保留 C、L、R、UART、pcap 與收據。不要用換模式、重寫設定或重播的方式湊出 PASS。
+- 今晚的停損原則（[DECISIONS 12/10](../../docs/DECISIONS.md)）：
+  - 開機關卡 FAIL：依 12/04 的規則斷電、重開；連續 3 次 FAIL 就停止並還原卡片。
+  - `a2_track.py` FAIL：V3 拒答，停止並還原卡片。
+  - 途中出現 PL_TRACKING DEGRADED：不要中斷，跑滿後再評分。
+  - 時間不夠：OTA 優先。A2 至少跑 300 秒，結論註明實際的 N。
 - `A2_TRACK_ON_post.json` 顯示 OFF 或 K 不符：這場 ON 不能當作 ON 的證據，停止並回報。這表示 session 初始化重設了 SSB AXI，需要另外查明原因。
 - 需要立即停止時：dashboard 的「停止本場」、終端 Ctrl-C，或由現場操作者斷電，與 [DEMO_DAY_ONE_PAGE.md](DEMO_DAY_ONE_PAGE.md) 相同。
-- 驗收結束後，依[候選卡流程](CANDIDATE_CARDS.md)第 3 節用同一個 `IMAGE`、`L`、備份還原原卡，並核對原卡 BOOT 的完整 SHA 與 12/12。
+
+### 還原原卡
+
+驗收結束、板卡斷電並取卡後，分兩步：
+1. 用第 2 節的 `C` 還原成原卡 867e2b05；
+2. 把 P3PDUA 放回（`af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb`，檔案 `results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin`），讓卡片回到 12/07–12/09 的狀態。
+
+兩步都已包含在離線演練中（[收據](../../results/a2_onboard_prep_001/CARD_CHAIN_OFFLINE.json)）。
+
+嚴格版：
+
+```bash
+set -euo pipefail
+PY=/home/lab609/.venv/bin/python3
+M=/mnt/sd
+C=results/p3_card_a2_20261210_001
+CB=results/p3_card_p3pdua_20261210_001
+sha256sum results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin   # 必須是 af817d3b…f4cb
+mkdir -- "$CB"
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M"
+findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA_A2 "$M" "$C"
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA_A2 "$M" "$C"
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA "$M" "$CB"
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA "$M" "$CB"
+sudo umount "$M"
+if findmnt --mountpoint "$M"; then exit 1; fi
+```
+
+互動版：
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+PY=/home/lab609/.venv/bin/python3; M=/mnt/sd; C=results/p3_card_a2_20261210_001; CB=results/p3_card_p3pdua_20261210_001
+```
+```bash
+sha256sum results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin     # 必須是 af817d3b…f4cb
+mkdir -- "$CB" && echo ok || echo "STOP：$CB 已存在"
+```
+```bash
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M" && findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA_A2 "$M" "$C"        # 應印出 restore: verified 12 files, BOOT 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA_A2 "$M" "$C"  # 應印出 K1 PASS 867e2b05…
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA "$M" "$CB"              # 應印出 put: verified 12 files, BOOT af817d3b…
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA "$M" "$CB"        # 應印出 K1 PASS af817d3b…
+```
+```bash
+sudo umount "$M"; findmnt --mountpoint "$M" && echo "STOP：仍在掛載" || echo unmounted
+cat "$C/restore_K1.json" "$CB/put_K1.json"
+```
+
+**PASS**：
+- `$C/restore_K1.json` 為 `boot_sha256=867e2b05…`、`verified_files=12`、`O_DIRECT`；
+- `$CB/put_K1.json` 為 `image=P3PDUA`、`boot_sha256=af817d3b…`、`verified_files=12`、`O_DIRECT`；
+- `sudo umount` 成功。
+
+之後跑 P3PDUA 的 demo-day 時，用 `--k1 "$CB/put_K1.json"` 指向這次的新 K1。不帶 `--k1` 時，預設值會指向 12/08 的 K1 副本：內容相同，但那份不是這次寫卡的讀回。
+
+若只想留下原卡 867e2b05、不放回 P3PDUA，就只做第一步（restore 與 check-restore），並在現場紀錄註明。
 
 [判定腳本](a2_session_judge.py) · [追蹤設定 CLI](a2_track.py) · [CLI 離線測試](test_a2_track.py) · [開機關卡](BOOT_GATE.md) · [Demo 當天操作卡](DEMO_DAY_ONE_PAGE.md)

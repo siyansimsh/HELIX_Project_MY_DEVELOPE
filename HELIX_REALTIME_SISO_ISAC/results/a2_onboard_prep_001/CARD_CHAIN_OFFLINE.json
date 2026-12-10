@@ -1,0 +1,184 @@
+{
+  "schema": "A2_CARD_OFFLINE_V1",
+  "status": "PASS",
+  "scope": "Everything is copied into WORK (a scratch directory outside the repo): the volume starts as the\n12/07 backup with the P3PDUA BOOT, and the 12/07 session is a copy of its put.json and sd_backup.\nSimulated: findmnt (reports UUID 15FA-1B2F vfat for the volume) and the volume's st_dev (+1, since\nthe scratch copies share one filesystem). Real: card.py main() and legacy.transact, the copies,\nSHA checks, fsync, and dd iflag=direct. The K1 files are then fed to demo-day's check_k1.",
+  "sd_card_written": false,
+  "sudo": false,
+  "original": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+  "images": {
+    "P3PDUA": {
+      "sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "image": "results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin"
+    },
+    "P3PDUA_A2": {
+      "sha256": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+      "image": "results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin"
+    }
+  },
+  "session_1207": "results/p3_lab_20261207_P3PDUA_boot1",
+  "checks": {
+    "start_is_1207_card": true,
+    "backup_is_original": true,
+    "direct_a2_put_refused": true,
+    "restore_1207": true,
+    "check_restore_1207": true,
+    "put_a2": true,
+    "check_put_a2": true,
+    "restore_a2": true,
+    "check_restore_a2": true,
+    "put_p3pdua": true,
+    "check_put_p3pdua": true,
+    "end_equals_1207_card": true,
+    "demo_day_check_k1_a2": true,
+    "demo_day_check_k1_p3pdua_back": true,
+    "restore_k1_original": true
+  },
+  "steps": [
+    {
+      "argv": [
+        "put",
+        "P3PDUA_A2",
+        "<work>/volume",
+        "<work>/results/refused"
+      ],
+      "error": "image/card baseline mismatch",
+      "card_boot": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "card_direct": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "restore",
+        "P3PDUA",
+        "<work>/volume",
+        "<work>/results/p3_lab_20261207_P3PDUA_boot1"
+      ],
+      "error": null,
+      "card_boot": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_direct": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "check-restore",
+        "P3PDUA",
+        "<work>/volume",
+        "<work>/results/p3_lab_20261207_P3PDUA_boot1"
+      ],
+      "error": null,
+      "card_boot": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_direct": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "put",
+        "P3PDUA_A2",
+        "<work>/volume",
+        "<work>/results/a2_card"
+      ],
+      "error": null,
+      "card_boot": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+      "card_direct": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "check-put",
+        "P3PDUA_A2",
+        "<work>/volume",
+        "<work>/results/a2_card"
+      ],
+      "error": null,
+      "card_boot": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+      "card_direct": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "restore",
+        "P3PDUA_A2",
+        "<work>/volume",
+        "<work>/results/a2_card"
+      ],
+      "error": null,
+      "card_boot": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_direct": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "check-restore",
+        "P3PDUA_A2",
+        "<work>/volume",
+        "<work>/results/a2_card"
+      ],
+      "error": null,
+      "card_boot": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_direct": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "put",
+        "P3PDUA",
+        "<work>/volume",
+        "<work>/results/p3pdua_back"
+      ],
+      "error": null,
+      "card_boot": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "card_direct": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "card_files": 12
+    },
+    {
+      "argv": [
+        "check-put",
+        "P3PDUA",
+        "<work>/volume",
+        "<work>/results/p3pdua_back"
+      ],
+      "error": null,
+      "card_boot": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "card_direct": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "card_files": 12
+    }
+  ],
+  "k1": {
+    "restore_1207": {
+      "status": "PASS",
+      "method": "O_DIRECT",
+      "uuid": "15FA-1B2F",
+      "action": "restore",
+      "image": "P3PDUA",
+      "boot_sha256": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "verified_files": 12
+    },
+    "a2": {
+      "status": "PASS",
+      "method": "O_DIRECT",
+      "uuid": "15FA-1B2F",
+      "action": "put",
+      "image": "P3PDUA_A2",
+      "boot_sha256": "9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334",
+      "verified_files": 12
+    },
+    "restore_a2": {
+      "status": "PASS",
+      "method": "O_DIRECT",
+      "uuid": "15FA-1B2F",
+      "action": "restore",
+      "image": "P3PDUA_A2",
+      "boot_sha256": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+      "verified_files": 12
+    },
+    "p3pdua_back": {
+      "status": "PASS",
+      "method": "O_DIRECT",
+      "uuid": "15FA-1B2F",
+      "action": "put",
+      "image": "P3PDUA",
+      "boot_sha256": "af817d3bc61ef75b37d3619ee2a5a03fe25e57a03d37dee6b33bc57b272ef4cb",
+      "verified_files": 12
+    }
+  }
+}

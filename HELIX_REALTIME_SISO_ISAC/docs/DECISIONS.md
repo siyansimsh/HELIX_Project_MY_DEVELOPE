@@ -157,3 +157,45 @@
 ### 2026-12-09　A2 完整閉迴路通過檢查點 1
 
 23:04 台北，依核准的資料端字序與幅度、獨立 FIR 定位及 SENSE 16 窗結果，撤回 `54e8d520e` 的停損，保留舊收據。開放原定的 SSB OOC 與整板增量實作，沿用 12/12 18:00 的檢查點 2。上板驗收另案。[檢查點 1](../results/rx_tracking_a2_impl_001/CHECKPOINT1_REVISED.json)
+
+### 2026-12-09　V3 相機 JPEG 預設 1 TB
+
+V3 與 `scripts/demo-day` 的 `--jpeg-tbs` 預設為 1：手機取景 160×90，每張 JPEG 至多 2,544 B，占 1 個 COMM TB／2 grids。`--jpeg-tbs 2`（224×126，至多 5,088 B）只在明確指定時使用。雙 TB 模式上板後的更新率與畫質尚未量測。[報告](../results/v3_jpeg_tbs_001/REPORT.md) · `68da79915`
+
+### 2026-12-10　A2 的 CDC 判準改為 xpm_bus_skew_20261210
+
+使用者在 12/10 01:10（台北）決定採選項 2，接受 XPM 慣例。理由：在 routed DCP 上執行 `report_exceptions -ignored`，結果顯示 `a2_route.tcl` 加的 max-delay 全被既有約束覆蓋：
+- 第 743、745–765 項被 P3PDUA 原有的 false path 67／68（`*vt_single_sync*/dff*`）覆蓋；
+- TX-valid 第 0 級（第 766 項）被 xpm_cdc_single 的 scoped false path 覆蓋。
+
+基線的 31 條命令線原本就是 CDC-3 Info／False Path，所以原本的數值 slack 閘門不改約束就不可能達成。
+
+被取代的三個閘門：`three_async_reg_stages`（第 0 級 setup slack）、`first_stages_covered`、`rf_consumers_normally_timed`。
+
+新判準：
+- TX-valid：三級都是 ASYNC_REG；第 0 級接受 XPM 的 False Path；第 1、2 級 setup／hold ≥ 0。
+- 既有命令線：CDC 分類與例外都和基線相同，所有 bus skew 都 MET。
+- 只新增 TX-valid，沒有新的 Critical，既有端點嚴重度沒有上升。
+
+不改約束、不重跑 place/route。舊判準仍是 `a2_cdc_review.py` 的預設；新判準必須以 `--criteria xpm_bus_skew_20261210` 明確指定，收據的 `criteria_record` 記下決定者、時間、理由與被取代的閘門。[CDC_REVIEW（PASS）](../results/rx_tracking_a2_impl_001/route_001/post_002/CDC_REVIEW.json) · `27c1c5b4f`
+
+### 2026-12-10　A2 上板驗收：DEGRADED 依成因分類、≥300 SENSE、單次開機
+
+- **DEGRADED 分兩類**：
+  - `PL_TRACKING`：burst 內至少一個間隔不是 123,776 tick，屬於 PL 追蹤問題；
+  - `HOST_SHORT`：間隔全部是 123,776，但 Host 收到的少，屬於 Host 端少送。
+
+  ON 閘門只要求 PL_TRACKING＝0，HOST_SHORT 只報告數量。12/09 兩場 P3PDUA 重跑的分類為 boot1 0／0、boot2 2／0。[判定腳本](../runbooks/p3_p0/a2_session_judge.py) · [重跑收據](../results/a2_onboard_prep_001/JUDGE_DRYRUN_20261209_P3PDUA_002.json)
+- **≥300 SENSE**：指連續 300 個 SENSE burst。若 0 事件，95% 上限約為 3/N（three rule），N=300 時約 1%。12/08 兩場 P3PDUA 的基線是每個 SENSE 有 6/226＝2.65% 為 DEGRADED（[12/08 分析](../../results/analysis_20261208_001/REPORT.md)），所以 300 個 0 事件足以說明 A2 低於基線。
+- **單次開機變體**：A2 冷開機 → 開機關卡（此時為上電預設的 OFF，視為實板 OFF 檢查）→ V3 作答前用 `a2_track.py` 設 ON 並讀回 → V3 `--seconds 900`。兩次開機的流程保留為完整版。[runbook 第 2A 節](../runbooks/p3_p0/A2_ONBOARD.md)
+- **Session 前後的追蹤計數差**：misses／losses／early／late 只報告、不作閘門。計數器是 16-bit，差值按 2^16 取模。
+
+### 2026-12-10　方案 A 上板停損原則
+
+使用者在 12/10 上板前決定：
+- **A2 的開機關卡 FAIL**：照 12/04 的規則斷電、稍候、重開。連續 3 次都 FAIL，就判定 A2 有問題，停止並還原卡片。
+- **`a2_track.py` 的 set 或讀回 FAIL**：V3 拒答，停止本場，還原卡片。資料保留作事後分析。
+- **跑的途中出現 PL_TRACKING DEGRADED**：不要中斷，跑滿後再評分。中途停掉會失去數據，而 PL_TRACKING 的次數本身就是結果。
+- **時間不夠**：OTA 優先。A2 至少跑完 300 秒，結論註明實際的 N（例如「N≈145」），不當作 ≥300 的驗收。
+
+原定的時間停損 12/13 02:18:43（台北）不變。

@@ -16,6 +16,12 @@ DEGRADED (HOST_SHORT is reported only), every intra-burst interval exactly 123,7
 consecutive seq, no FAULT, RX disabled at the end.
 --gate-off LABEL (A2 OFF, P3PDUA behavior as on 12/09): no FAULT, RX disabled, consecutive seq,
 every interval 123,776 or 123,776 +- 32 ticks. DEGRADED counts are reported by cause.
+--track-pre/--track-post RECEIPT (report only, no gate): two a2_track.py receipts (read or set);
+the 'after' snapshot of each is used. Reports misses/losses/early/late deltas for the --gate
+session (or --track-label). The PL counters are 16-bit and wrap (+1 modulo 2**16, a2_tracker.vhd);
+they clear only on the ADC epoch reset (RFDC m2_axis_aresetn). delta = (post - pre) mod 2**16 is
+exact if fewer than 65,536 increments and no epoch reset happened between the reads; post < pre
+is marked wrapped_or_reset because the two cases cannot be told apart from the values alone.
 """
 import argparse
 from collections import Counter
@@ -136,6 +142,28 @@ def gate_off(s):
     return reasons
 
 
+TRACK_FIELDS = ('misses', 'losses', 'early', 'late')
+
+
+def track_delta(pre_path, post_path):
+    pre_r, post_r = load(pre_path), load(post_path)
+    for r in (pre_r, post_r):
+        if r.get('schema') != 'A2_TRACK_CSR_V1':
+            raise ValueError('not an a2_track.py receipt')
+    pre, post = pre_r['after'], post_r['after']
+    counters = {}
+    for name in TRACK_FIELDS:
+        a, b = int(pre[name]), int(post[name])
+        counters[name] = dict(pre=a, post=b, delta=(b - a) % 2**16, wrapped_or_reset=b < a)
+    return dict(pre=dict(path=str(Path(pre_path).resolve()), action=pre_r['action'], verdict=pre_r['verdict'],
+                         applied=pre['applied'], tracker_state=pre['tracker_state']),
+                post=dict(path=str(Path(post_path).resolve()), action=post_r['action'], verdict=post_r['verdict'],
+                          applied=post['applied'], tracker_state=post['tracker_state'],
+                          cadence_fault=post['cadence_fault'], miss_streak=post['miss_streak']),
+                counters=counters, counter_bits=16,
+                note='report only, not a gate; delta modulo 2**16 between the after snapshots')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--session', nargs=2, action='append', metavar=('LABEL', 'ROOT'), required=True)
@@ -143,8 +171,16 @@ def main():
     p.add_argument('--gate-off', action='append', default=[], help='label to judge against the OFF (P3PDUA) checks')
     p.add_argument('--min-sense', type=int, default=300)
     p.add_argument('--max-pl-degraded', type=int, default=0, help='PL_TRACKING DEGRADED allowed in --gate sessions')
+    p.add_argument('--track-pre', type=Path, help='a2_track.py receipt before the session (report only)')
+    p.add_argument('--track-post', type=Path, help='a2_track.py receipt after the session (report only)')
+    p.add_argument('--track-label', help='session the track receipts belong to (default: the only --gate label)')
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
+    if (a.track_pre is None) != (a.track_post is None):
+        p.error('--track-pre and --track-post go together')
+    track_label = a.track_label or (a.gate[0] if len(a.gate) == 1 else None)
+    if a.track_pre and track_label is None:
+        p.error('--track-label is needed unless exactly one --gate is given')
     labels = [label for label, _ in a.session]
     if len(set(labels)) != len(labels) or not set(a.gate) | set(a.gate_off) <= set(labels):
         p.error('labels must be unique and --gate must name a session')
@@ -152,6 +188,10 @@ def main():
     if out.exists():
         p.error('output exists')
     sessions = {label: session(Path(root)) for label, root in a.session}
+    if a.track_pre:
+        if track_label not in sessions:
+            p.error('--track-label must name a session')
+        sessions[track_label]['a2_track'] = track_delta(a.track_pre, a.track_post)
     verdicts = {}
     for label in a.gate:
         reasons = gate(sessions[label], a.min_sense, a.max_pl_degraded)
@@ -172,6 +212,11 @@ def main():
               f"{s['intervals']['exact']}/{s['intervals']['total']} exact, Doppler floor {floors[label]} dB "
               f"({s['doppler_floor']['maps']} maps)", *verdicts.get(label, {}).get('reasons', []),
               *verdicts.get(label + ':off', {}).get('reasons', []), flush=True)
+        if 'a2_track' in s:
+            c = s['a2_track']['counters']
+            print(f"{label}: track delta (report only) " + ', '.join(
+                f"{n} {c[n]['delta']}" + (' wrapped_or_reset' if c[n]['wrapped_or_reset'] else '') for n in TRACK_FIELDS),
+                f"| post {s['a2_track']['post']['tracker_state']} applied {s['a2_track']['post']['applied']}", flush=True)
     return 1 if any(v['verdict'] == 'FAIL' for v in verdicts.values()) else 0
 
 
