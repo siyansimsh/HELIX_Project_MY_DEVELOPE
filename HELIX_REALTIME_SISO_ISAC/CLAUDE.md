@@ -8,6 +8,7 @@ PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過；CDC 首級與 rese
 目前主目標（2026-12-02 起，選項 B）：回到 P3 基線加最小改動。現階段是 P0（只改 Host）：實體 P3 adapter、持續 session、
 camera→RF→decoder→Dashboard 串接、saved RF replay 離線驗證，以及 conducted 上板 runbook。
 依據：results/rebaseline_eval_001/REPORT.md；P3 協定依據：results/p3_init_contract_001/INIT_CONTRACT.md。
+OTA live demo 入口（2026-12-11）：scripts/demo-day --mode ota／ota-offline，--ota-geometry 必填；手冊 runbooks/p3_p0/OTA_DEMO.md。
 
 ## 路線與範圍守則（2026-12-02，使用者同意）
 - P3 基線：BOOT 867e2b05（e81 FSBL／PMUFW＋P3 TX 預載 PL aeba6f5a＋app 75bc63fc），來源 research/HELIX_P3_INTEGRATED_BUILD_20261110_001。

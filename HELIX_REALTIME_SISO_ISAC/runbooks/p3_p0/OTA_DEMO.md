@@ -51,3 +51,56 @@
 **零 RF 預演。**
 - 互動：`scripts/demo-day --mode ota-offline --ota-geometry "…"`，可加 `--inject-empty-burst K`。
 - 自動：`results/ota_demo_001/scripts/dryrun_demo_day.py --out <新檔> --empty 5 --empty 9`。
+
+## QMC ×2 與 demo 場次（12/11 追加）
+
+**問題。** `agc_gain.py set --qmc-gain 1.9998` 寫入的 RFDC QMC，能不能留到 OTA demo 場次？場次開始時會不會重新程式化 RFDC，把 QMC 蓋掉？
+
+**結論：會保留，不會被蓋掉。** 這是靜態證據的推論，還沒在板上讀回。只有板子重新上電，QMC 才會回到 ×1.0：app 開機時 `init_drivers` → `conv_init` 會呼叫 `XRFdc_Reset`。
+
+依據（[qmc_persistence_001](../../results/ota_demo_001/qmc_persistence_001/FINDINGS.md)）：
+1. **板上 app（75bc63fc）的呼叫圖。**
+   - 每個 session 會用到的指令：`initPlatform`、`setNyquistZone`、`setNCOfreq`、`configUDPServer`、`changeRX/TXsplit`、`loadSSB`、`enableRX`、`triggerTX`、`writeReg`、`readReg`。
+   - 這些指令都碰不到 QMC 寫入、tile reset／startup／shutdown，也碰不到 RFDC 驅動初始化。
+   - `XRFdc_Reset` 與 `XRFdc_CfgInitialize` 只會從開機時的 `init_drivers` 被呼叫。
+   - `initPlatform` 只對 EMIO GPIO 送出 hard reset 脈衝。
+2. **12/10 BOOT02 的 session.pcap（13 次 session 開始）。**
+   - 每次送往板卡的 RFDC 相關指令只有 `setNyquistZone` ×2 與 `setNCOfreq` ×2。
+   - `writeReg` 沒有任何一筆落在 RFDC 位址空間（0xB00C0000–0xB00DFFFF）。
+   - AGC 控制字 0xB0016000 每次都被改寫為 0x80000320。這就是 Vref 不會保留、QMC 會保留的原因。
+3. **block design。**
+   - EMIO GPIO 只接到 rx/tx 區塊與 reset slice。
+   - RFDC 的 AXI-lite reset 來自 PS `pl_resetn0`。
+   - `m2/s0_axis_aresetn` 只是串流 reset，不會清除 tile 的設定暫存器。
+
+**仍待上板確認。** `setNCOfreq` 內部會用通用的 `XRFdc_ClrSetReg` 寫 mixer 暫存器，沒有逐一列出它寫到的位址。
+
+上板確認的方法：[OTA_FAN_FIRST §5](OTA_FAN_FIRST.md) 的 QMC A/B 跑完 QMC2 那一場後，會執行 `agc_gain.py read --expect-qmc 1.9998`，產出 `after_qmc2_run.json`。這一步就是讀回驗證，不需要另外安排。
+
+**demo-day OTA 的順序限制。** conducted gate 本身也是一個 session，而且 QMC 會一路保留下去。因此 QMC ×2 必須在 gate 之後、換線之後才設定；在 gate 之前設，會帶進 conducted gate。場次結束後一定要 restore；不 restore，同一次開機的下一場會繼續帶著 ×2。
+
+### 最小改法（先不實作，等 QMC A/B 上板結果再決定）
+
+**A. 只改 demo-day（QMC 確實會保留時採用）。**
+1. 新增 `--qmc-gain G`，只允許 `--mode ota`，映像限 P3PDUA／P3PDUA_A2，G 介於 1.0 與 1.9998 之間。conducted 與 offline 模式拒絕這個選項。
+2. 換線題答 yes 之後、OTA 授權之前執行 `agc_gain.py set --environment ota --image IMG --qmc-gain G`，產出 `L/QMC_SET.json`。這時 RF 已停，port 10000 沒有人占用。
+   - 若 A/B 時 app 指令被拒，改成 `--method reg --blocks <A/B 收據記錄的 block>`。
+   - 收據不是 PASS（寫入後讀回不符）就結束本場，不進入 OTA 場次。
+3. `demo.py` 只多記一個被動欄位：TDM_CONFIG 的 `qmc` 記下 `QMC_SET.json` 的描述，dashboard 標示「QMC ×G」。native 與授權邏輯都不改。
+4. 收尾在 native 終端收據 RX off 之後進行：
+   1. `agc_gain.py read --expect-qmc G`，產出 `L/QMC_AFTER.json`，證明整場都保持 ×G；
+   2. `agc_gain.py restore --from QMC_SET.json`，產出 `L/QMC_RESTORE.json`，讀回為 ×1.0。
+   失敗時，把手動指令列進 SUMMARY。
+5. SUMMARY 加一行 QMC 狀態；`SHA256SUMS` 納入上述三份收據；`SWAP.json` 記錄 G。
+6. `ota-offline` 預演的限制：emulator 對 `setQMCsettings` 不做任何動作，`writeReg`／`readReg` 只是一般的暫存器儲存。所以預演只能走 reg 法的寫入與讀回流程，app 法無法預演。
+
+**B. 改 native（只有在板上讀回顯示 session 開始後 QMC 被蓋掉時才用）。**
+1. native 設定的 `ota_demo` 加上 `qmc{gain, blocks}`。
+2. preflight 的 `setNCOfreq` 之後，以 `writeReg` 依 reg 法寫入：CFG 開 gain、關 phase，PHASE 0，GAIN，UPDT=tile，再觸發 tile event。接著逐一 `readReg` 讀回，不符就 fail-closed（`QMC_READBACK_MISMATCH`），RF 不啟動。
+3. 終端清理時寫回 ×1.0 並讀回，兩次讀回都記入 P3_SESSION_RECEIPT。
+4. 用 `ota_demo_001/scripts/build_native.py` 加一處修改，另建新的 native 目錄；原 native 不改。
+
+**判斷。**
+- `after_qmc2_run.json` 讀回 1.9998：用 A。
+- 讀回 1.0：用 B。
+- QMC2 沒有改善位準或 PSS 餘裕：兩者都不做。

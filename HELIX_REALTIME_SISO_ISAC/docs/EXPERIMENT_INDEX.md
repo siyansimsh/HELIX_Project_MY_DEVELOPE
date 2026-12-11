@@ -3948,3 +3948,10 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - **既有問題**：demo_prep_003 的 test_dashboard 自 44c6adda 起就失敗（fixture 缺 TDM_CONFIG），不是本輪造成的。
 
 詳見 [REPORT](../results/ota_demo_001/REPORT.md)。
+
+### QMC ×2 跨 session 保留性（2026-12-11，靜態分析，離線）
+- **結論**：`agc_gain.py` 設定的 QMC 會跨 session 保留，只有 app 重新開機才會被 `XRFdc_Reset` 清除。依據是 app 75bc63fc 的呼叫圖、BOOT02 pcap 中 13 次 session 開始都沒有寫 RFDC，以及 block design 的 reset 接線。這一點還沒有上板讀回，板上狀態仍是 UNKNOWN。
+- **上板確認**：沿用 OTA_FAN_FIRST §5 QMC A/B 的 `after_qmc2_run.json`。
+- **demo 改法**：OTA_DEMO.md 列出 A（只改 demo-day，`--qmc-gain` 限 OTA，寫入後讀回、收尾 restore）與 B（改 native，fail-closed）。兩者都還沒有實作，等 A/B 結果再決定。
+
+詳見 [FINDINGS](../results/ota_demo_001/qmc_persistence_001/FINDINGS.md)。

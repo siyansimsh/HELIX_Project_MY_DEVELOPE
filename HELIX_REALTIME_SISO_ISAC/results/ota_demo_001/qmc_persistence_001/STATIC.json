@@ -1,0 +1,270 @@
+{
+ "schema": "QMC_PERSISTENCE_STATIC_V1",
+ "app_elf": {
+  "path": "research/HELIX_P3_INTEGRATED_BUILD_20261110_001/artifacts/boot_inputs/HELIX_freertos_directrf.75bc63fc1965874aa740148d979590cd50e8f08ba7aa13c81b4c556ab75e721b.elf",
+  "sha256": "75bc63fc1965874aa740148d979590cd50e8f08ba7aa13c81b4c556ab75e721b"
+ },
+ "objdump": "/home/lab609/Xilinx/2025.2/gnu/aarch64/lin/aarch64-linux/x86_64-petalinux-linux/usr/bin/aarch64-amd-linux/aarch64-amd-linux-objdump",
+ "block_design": {
+  "path": "research/HELIX_RX72_IDLE_VALID_BOOT_CANDIDATE_BUILD_001/candidate/project/HELIX_exact4900_bwlow_rx6_atomic_candidate_016/HELIX_exact4900_bwlow_rx6_atomic_candidate_016.srcs/sources_1/bd/design_1/design_1.bd",
+  "sha256": "f025b36fa64a2ec57952030466cf2e208cc3b838e2a96d8c5eb4b89513115d64"
+ },
+ "handlers": {
+  "initPlatform": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "setNCOfreq": {
+   "reachable_rfdc": [
+    "XRFdc_CheckBlockEnabled",
+    "XRFdc_CheckDigitalPathEnabled",
+    "XRFdc_ClrSetReg",
+    "XRFdc_GetCalibrationMode",
+    "XRFdc_GetMixerSettings",
+    "XRFdc_GetNyquistZone",
+    "XRFdc_IntResetInternalFIFOWidth",
+    "XRFdc_IsADCBlockEnabled",
+    "XRFdc_IsADCDigitalPathEnabled",
+    "XRFdc_IsDACBlockEnabled",
+    "XRFdc_IsHighSpeedADC",
+    "XRFdc_MTS_Sysref_Config",
+    "XRFdc_MTS_Sysref_Ctrl",
+    "XRFdc_RDReg",
+    "XRFdc_ResetInternalFIFOWidth",
+    "XRFdc_ResetNCOPhase",
+    "XRFdc_SetMixerSettings",
+    "XRFdc_UpdateEvent"
+   ],
+   "flagged": []
+  },
+  "setNyquistZone": {
+   "reachable_rfdc": [
+    "XRFdc_CheckBlockEnabled",
+    "XRFdc_CheckDigitalPathEnabled",
+    "XRFdc_GetCalibrationMode",
+    "XRFdc_IsADCBlockEnabled",
+    "XRFdc_IsADCDigitalPathEnabled",
+    "XRFdc_IsDACBlockEnabled",
+    "XRFdc_IsHighSpeedADC",
+    "XRFdc_RDReg",
+    "XRFdc_SetNyquistZone"
+   ],
+   "flagged": []
+  },
+  "setQMCsettings": {
+   "reachable_rfdc": [
+    "XRFdc_CheckBlockEnabled",
+    "XRFdc_CheckDigitalPathEnabled",
+    "XRFdc_ClrSetReg",
+    "XRFdc_GetConnectedIData",
+    "XRFdc_GetConnectedIQData",
+    "XRFdc_GetConnectedQData",
+    "XRFdc_IsADCBlockEnabled",
+    "XRFdc_IsADCDigitalPathEnabled",
+    "XRFdc_IsDACBlockEnabled",
+    "XRFdc_IsHighSpeedADC",
+    "XRFdc_RDReg",
+    "XRFdc_SetQMCSettings",
+    "XRFdc_UpdateEvent"
+   ],
+   "flagged": [
+    "XRFdc_SetQMCSettings"
+   ]
+  },
+  "writeReg": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "readReg": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "setFreezeCal": {
+   "reachable_rfdc": [
+    "XRFdc_CheckBlockEnabled",
+    "XRFdc_ClrSetReg",
+    "XRFdc_GetCalFreeze",
+    "XRFdc_IsADCBlockEnabled",
+    "XRFdc_IsDACBlockEnabled",
+    "XRFdc_IsHighSpeedADC",
+    "XRFdc_RDReg",
+    "XRFdc_SetCalFreeze"
+   ],
+   "flagged": []
+  },
+  "triggerTX": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "triggerRX": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "loadSSB": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "changeTXsplit": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "changeRXsplit": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "enableRX": {
+   "reachable_rfdc": [],
+   "flagged": []
+  },
+  "configUDPServer": {
+   "reachable_rfdc": [],
+   "flagged": []
+  }
+ },
+ "callers_of": {
+  "XRFdc_Reset": [
+   "conv_init -> XRFdc_Reset",
+   "init_drivers -> conv_init",
+   "main_thread -> init_drivers"
+  ],
+  "XRFdc_CfgInitialize": [
+   "RFDC_driver_init -> XRFdc_CfgInitialize",
+   "init_drivers -> RFDC_driver_init",
+   "main_thread -> init_drivers"
+  ],
+  "XRFdc_StartUp": [
+   "XRFdc_DynamicPLLConfig -> XRFdc_StartUp",
+   "XRFdc_SetTileClkSettings -> XRFdc_DynamicPLLConfig",
+   "XRFdc_SetClkDistribution -> XRFdc_SetTileClkSettings"
+  ],
+  "XRFdc_SetQMCSettings": [
+   "setQMCsettings -> XRFdc_SetQMCSettings"
+  ],
+  "conv_init": [
+   "init_drivers -> conv_init",
+   "main_thread -> init_drivers"
+  ],
+  "RFDC_driver_init": [
+   "init_drivers -> RFDC_driver_init",
+   "main_thread -> init_drivers"
+  ]
+ },
+ "bd_nets": {
+  "MTS_Block_adc_clk": [
+   "MTS_Block/adc_clk",
+   "axi_interconnect_7/M24_ACLK",
+   "axis_interconnect_0/S02_AXIS_ACLK",
+   "reset_block/slowest_sync_clk2",
+   "rx_blocks/s01_axis_aclk",
+   "tx_blocks/M05_AXIS_ACLK",
+   "usp_rf_data_converter_0/m2_axis_aclk"
+  ],
+  "adc_domain_aresetn": [
+   "reset_block/peripheral_aresetn2",
+   "axi_interconnect_7/M24_ARESETN",
+   "rx_blocks/Op1",
+   "rx_blocks/axi_resetn",
+   "usp_rf_data_converter_0/m2_axis_aresetn"
+  ],
+  "dac_domain_aresetn": [
+   "reset_block/peripheral_aresetn3",
+   "axi_interconnect_7/M17_ARESETN",
+   "axi_interconnect_7/M19_ARESETN",
+   "stream_manager_0/rf_aresetn",
+   "tx_blocks/aresetn",
+   "usp_rf_data_converter_0/s0_axis_aresetn"
+  ],
+  "rst_ps8_0_96M_peripheral_aresetn": [
+   "reset_block/peripheral_aresetn",
+   "axi_gpio_spi_mux/s_axi_aresetn",
+   "axi_interconnect_7/ARESETN",
+   "axi_interconnect_7/M00_ARESETN",
+   "axi_interconnect_7/M01_ARESETN",
+   "axi_interconnect_7/M02_ARESETN",
+   "axi_interconnect_7/M04_ARESETN",
+   "axi_interconnect_7/M05_ARESETN",
+   "axi_interconnect_7/M06_ARESETN",
+   "axi_interconnect_7/M07_ARESETN",
+   "axi_interconnect_7/M08_ARESETN",
+   "axi_interconnect_7/M09_ARESETN",
+   "axi_interconnect_7/M10_ARESETN",
+   "axi_interconnect_7/M11_ARESETN",
+   "axi_interconnect_7/M12_ARESETN",
+   "axi_interconnect_7/M13_ARESETN",
+   "axi_interconnect_7/M14_ARESETN",
+   "axi_interconnect_7/M15_ARESETN",
+   "axi_interconnect_7/M16_ARESETN",
+   "axi_interconnect_7/M18_ARESETN",
+   "axi_interconnect_7/M20_ARESETN",
+   "axi_interconnect_7/M21_ARESETN",
+   "axi_interconnect_7/M23_ARESETN",
+   "axi_interconnect_7/S00_ARESETN",
+   "eth_dma_internal/axi_resetn",
+   "rx_blocks/s00_axi_aresetn",
+   "rx_controlled_buffer_0/axi_lite_arst",
+   "tx_blocks/s00_axi_aresetn",
+   "udp_stack_0/s00_axi_aresetn",
+   "usp_rf_data_converter_0/s_axi_aresetn"
+  ],
+  "s_axis_aclk1_1": [
+   "MTS_Block/dac_clk",
+   "axi_interconnect_7/M17_ACLK",
+   "axi_interconnect_7/M19_ACLK",
+   "reset_block/slowest_sync_clk3",
+   "rx_controlled_buffer_0/aclk",
+   "stream_manager_0/rf_aclk",
+   "tx_blocks/aclk",
+   "usp_rf_data_converter_0/s0_axis_aclk"
+  ],
+  "zynq_ultra_ps_e_0_emio_gpio_o": [
+   "zynq_ultra_ps_e_0/emio_gpio_o",
+   "rx_blocks/Din",
+   "rx_reset/Din",
+   "tx_blocks/Din",
+   "tx_reset/Din"
+  ],
+  "zynq_ultra_ps_e_0_pl_clk0": [
+   "zynq_ultra_ps_e_0/pl_clk0",
+   "axi_gpio_spi_mux/s_axi_aclk",
+   "axi_interconnect_7/ACLK",
+   "axi_interconnect_7/M00_ACLK",
+   "axi_interconnect_7/M01_ACLK",
+   "axi_interconnect_7/M02_ACLK",
+   "axi_interconnect_7/M04_ACLK",
+   "axi_interconnect_7/M05_ACLK",
+   "axi_interconnect_7/M06_ACLK",
+   "axi_interconnect_7/M07_ACLK",
+   "axi_interconnect_7/M08_ACLK",
+   "axi_interconnect_7/M09_ACLK",
+   "axi_interconnect_7/M10_ACLK",
+   "axi_interconnect_7/M11_ACLK",
+   "axi_interconnect_7/M12_ACLK",
+   "axi_interconnect_7/M13_ACLK",
+   "axi_interconnect_7/M14_ACLK",
+   "axi_interconnect_7/M15_ACLK",
+   "axi_interconnect_7/M16_ACLK",
+   "axi_interconnect_7/M18_ACLK",
+   "axi_interconnect_7/M20_ACLK",
+   "axi_interconnect_7/M21_ACLK",
+   "axi_interconnect_7/M23_ACLK",
+   "axi_interconnect_7/S00_ACLK",
+   "eth_dma_internal/s_axi_lite_aclk",
+   "reset_block/slowest_sync_clk",
+   "rx_blocks/s00_axi_aclk",
+   "rx_controlled_buffer_0/axi_lite_clk",
+   "tx_blocks/s00_axi_aclk",
+   "udp_stack_0/s00_axi_aclk",
+   "usp_rf_data_converter_0/s_axi_aclk",
+   "zynq_ultra_ps_e_0/maxihpm1_fpd_aclk",
+   "zynq_ultra_ps_e_0/saxihp0_fpd_aclk"
+  ],
+  "zynq_ultra_ps_e_0_pl_resetn0": [
+   "zynq_ultra_ps_e_0/pl_resetn0",
+   "reset_block/ext_reset_in"
+  ]
+ },
+ "script": {
+  "path": "HELIX_REALTIME_SISO_ISAC/results/ota_demo_001/qmc_persistence_001/scripts/static.py",
+  "sha256": "f885978e2326716410a2ef7ace66b9fcee5da2a81564f40aeecea03ab73fd308"
+ }
+}
