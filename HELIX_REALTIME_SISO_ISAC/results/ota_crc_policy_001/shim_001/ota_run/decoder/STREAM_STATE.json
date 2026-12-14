@@ -1,0 +1,138 @@
+{
+  "schema": "HELIX_ROLLING_DECODER_STATE_V1",
+  "status": "FAILED",
+  "mode": "P3_CONTINUOUS_SESSION",
+  "submitted": 2,
+  "verified": 2,
+  "acknowledged": 2,
+  "confirmed_consumed": 0,
+  "crc_pass": 1,
+  "crc_gaps": 1,
+  "in_flight": 0,
+  "retired_generations": 0,
+  "slot_count": 2,
+  "retained_slots": [
+    {
+      "slot": 0,
+      "ordinal": 0,
+      "consumed": false,
+      "commit": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_crc_policy_001/shim_001/ota_run/decoder/jobs/SLOT_00/COMMIT.json",
+        "size_bytes": 8505,
+        "sha256": "82a51a20359e6d80001957305524c52179387cc08e7454bba7540e110bb41243"
+      }
+    },
+    {
+      "slot": 1,
+      "ordinal": 1,
+      "consumed": false,
+      "commit": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_crc_policy_001/shim_001/ota_run/decoder/jobs/SLOT_01/COMMIT.json",
+        "size_bytes": 7032,
+        "sha256": "c492863806f1183db37b818737bf87fd1571c2fa389e33f0b1fb4ff036683e57"
+      }
+    }
+  ],
+  "recent_jobs": [
+    {
+      "ordinal": 0,
+      "decode_job_id": "ROLL_6cd98c5892b24dd4_J0000000000000000",
+      "source_capture_id": "TDM3_1797252687476884750_B2_G1",
+      "raw_sha256": "f3b8f74e76492462332870835b641f2148089140a8c574518eb55b2ba005eb11",
+      "jpeg_sha256": "7ce04e7c15edbdcb50e462f7e14a780596a6fbbec42f94327e8b9af7d76698a6",
+      "tb_sha256": "69144e3847d0449d0f5f9a9539b40b21ce335c1c0fd410b2d0db0562863e4759",
+      "frame_state": "COMPLETE",
+      "frame_id": 1,
+      "host_job_to_validated_ms": 872.889828,
+      "crc_pass": true
+    },
+    {
+      "ordinal": 1,
+      "decode_job_id": "ROLL_6cd98c5892b24dd4_J0000000000000001",
+      "source_capture_id": "TDM3_1797252687476884750_B4_G1",
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780",
+      "jpeg_sha256": null,
+      "tb_sha256": null,
+      "frame_state": "CRC_GAP",
+      "frame_id": null,
+      "host_job_to_validated_ms": 366.175036,
+      "crc_pass": false
+    }
+  ],
+  "recent_job_capacity": 64,
+  "evicted_job_summaries": 0,
+  "recent_events": [
+    {
+      "event": "READY",
+      "host_monotonic_ns": 3977908107956200,
+      "prebound_jobs": 0
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3977915376396847,
+      "ordinal": 0,
+      "in_flight": 1,
+      "raw_sha256": "f3b8f74e76492462332870835b641f2148089140a8c574518eb55b2ba005eb11"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3977915376980330,
+      "ordinal": 0,
+      "slot": 0
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3977916249953020,
+      "ordinal": 0,
+      "in_flight": 0,
+      "crc_pass": true,
+      "frame_state": "COMPLETE"
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3977917505591259,
+      "ordinal": 1,
+      "in_flight": 1,
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3977917505801496,
+      "ordinal": 1,
+      "slot": 1
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3977917873433850,
+      "ordinal": 1,
+      "in_flight": 0,
+      "crc_pass": false,
+      "frame_state": "CRC_GAP"
+    }
+  ],
+  "event_capacity": 64,
+  "total_events": 7,
+  "frame_assembly": {
+    "frames_complete": 1,
+    "frames_dropped": 0,
+    "pending_frames": 0,
+    "fragments_accepted": 1,
+    "fragments_duplicate": 0,
+    "fragments_stale": 0,
+    "frame_id_jump_count": 0
+  },
+  "log": {
+    "total_bytes": 607,
+    "retained_bytes": 607,
+    "evicted_bytes": 0,
+    "capacity_bytes": 65536,
+    "reader_alive": false,
+    "error": null
+  },
+  "last_request_sha256": "76022351c6dbfa663cb915791fd485284f87709f6339a54b8d1a105f10b2b335",
+  "last_commit_sha256": "c492863806f1183db37b818737bf87fd1571c2fa389e33f0b1fb4ff036683e57",
+  "retention": "only current slot generations retain products; retired products are unavailable, never resolved by same-name paths",
+  "failure_reason": null,
+  "hardware_accessed": false,
+  "rf_operations": 0
+}

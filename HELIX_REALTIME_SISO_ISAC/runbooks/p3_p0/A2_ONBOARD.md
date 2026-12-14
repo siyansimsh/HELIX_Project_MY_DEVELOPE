@@ -404,6 +404,9 @@ show_status "$PWD/results/${BOOTSESSION}_a2_off_w64_r2/p3_run/P3_SESSION_RECEIPT
   - 確認天線沒有被碰歪；
   - 先讀一次 TRACK（`--expect on`）再重跑，新目錄名稱加 `_r2`／`_r3`；
   - 同一場連續 3 次 FAULT 就停止，跳到步驟 7。
+- 若某場以 FAULT `DRAIN_TERMINAL_COUNT_OR_TIMEOUT` 結束（Host 上傳晚於韌體的 25 ms 逾時；2026-12-14 `_a2_off_w64_r2` 的實例），比照上一條重跑，另外：
+  - FAULT 場次保留但不採用；收據的 `windows_seen`、`missing_iq`、`stamp_pops` 是上一個 burst 的殘值，不可引用；
+  - 重跑前先讀一次 TRACK，存成 `A2_TRACK_ON_before_rN.json`，結束後再存 `A2_TRACK_ON_post_rN.json`，作為該場的 `--track-pre`／`--track-post`。
 - 若讀回顯示 OFF 或 K 不符：表示 session 初始化重設了 TRACK_CFG，之後的場次不能當作 ON 的證據。停止並回報，不要重設後繼續湊數。
 
 ### 步驟 6：a2_track 讀回

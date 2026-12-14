@@ -1,0 +1,83 @@
+{
+  "mode": "PHYSICAL_CONDUCTED",
+  "session_id": "P3PDUA_20261214_BOOT01",
+  "started_ns": 3975928251526673,
+  "owner": {
+    "pid": 2819882,
+    "ppid": 2762212,
+    "start_ticks": 397591679
+  },
+  "ota_demo": {
+    "geometry": "雙 VERT2450 直接接板約 13 cm、垂直；無風扇；人員於天線前 1–2 m 走動",
+    "windows": 64,
+    "empty_burst_limit": 10
+  },
+  "uart": {
+    "process": {
+      "pid": 2819918,
+      "ppid": 2819882,
+      "start_ticks": 397592830
+    },
+    "file": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261214_P3PDUA_boot1/uart.tsv",
+    "log": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261214_P3PDUA_boot1/uart.log",
+    "initial_size": 0,
+    "argv": [
+      "sudo",
+      "-n",
+      "-u",
+      "lab609",
+      "-g",
+      "dialout",
+      "/home/lab609/.venv/bin/python3",
+      "-IB",
+      "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/lab_readiness_20261129_001/kit/uart_timestamp.py",
+      "log",
+      "--dev",
+      "/dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0",
+      "--out",
+      "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261214_P3PDUA_boot1/uart.tsv"
+    ],
+    "dev": 66306,
+    "inode": 22164560,
+    "worker": {
+      "pid": 2819920,
+      "ppid": 2819919,
+      "start_ticks": 397592830
+    },
+    "exit": 0
+  },
+  "pcap": {
+    "process": {
+      "pid": 2819921,
+      "ppid": 2819882,
+      "start_ticks": 397592846
+    },
+    "file": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261214_P3PDUA_boot1/control.pcap",
+    "log": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261214_P3PDUA_boot1/pcap.log",
+    "initial_size": 0,
+    "argv": [
+      "sudo",
+      "-n",
+      "tcpdump",
+      "-p",
+      "-n",
+      "-i",
+      "enp2s0",
+      "-s",
+      "0",
+      "-U",
+      "-w",
+      "-",
+      "host 192.168.5.128 or ether host 02:00:00:00:00:00"
+    ],
+    "dev": 66306,
+    "inode": 22164557,
+    "worker": {
+      "pid": 2819923,
+      "ppid": 2819922,
+      "start_ticks": 397592848
+    },
+    "interface": "enp2s0",
+    "exit": 0
+  }
+}

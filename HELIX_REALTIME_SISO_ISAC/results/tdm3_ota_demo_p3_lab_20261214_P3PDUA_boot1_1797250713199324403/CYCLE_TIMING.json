@@ -1,0 +1,184 @@
+{
+  "terminal": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261214_P3PDUA_boot1_1797250713199324403/TDM_RECEIPT.json",
+    "size_bytes": 4506,
+    "sha256": "031ce34f314c59ff5e285ec7b465f5cc9036e93184f5c2a65aea9f016239b759"
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "start_ns": 3976068373296448,
+      "end_ns": 3976070929763393,
+      "elapsed_s": 2.556466945,
+      "phases": [
+        {
+          "phase": "SENSE.native_handoff",
+          "burst": 1,
+          "elapsed_ms": 1523.387834
+        },
+        {
+          "phase": "rd.verify_compute_save",
+          "burst": 1,
+          "elapsed_ms": 516.533891
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 1,
+          "elapsed_ms": 357.655842
+        },
+        {
+          "phase": "event.persist",
+          "burst": 1,
+          "elapsed_ms": 51.386638
+        },
+        {
+          "phase": "latest.rename_and_sync",
+          "burst": 1,
+          "elapsed_ms": 28.649237
+        },
+        {
+          "phase": "event.persist",
+          "burst": 1,
+          "elapsed_ms": 53.097985
+        },
+        {
+          "phase": "latest.rename_and_sync",
+          "burst": 1,
+          "elapsed_ms": 24.519543
+        }
+      ]
+    },
+    {
+      "cycle": 2,
+      "start_ns": 3976070929943921,
+      "end_ns": 3976079296090632,
+      "elapsed_s": 8.366146711,
+      "phases": [
+        {
+          "phase": "SENSE.native_handoff",
+          "burst": 2,
+          "elapsed_ms": 969.622025
+        },
+        {
+          "phase": "encoder.slot_prepare_admit",
+          "burst": 3,
+          "elapsed_ms": 102.442552
+        },
+        {
+          "phase": "event.persist",
+          "burst": 2,
+          "elapsed_ms": 165.027937
+        },
+        {
+          "phase": "latest.rename_and_sync",
+          "burst": 2,
+          "elapsed_ms": 27.749966
+        },
+        {
+          "phase": "encoder.wait_verify_ack",
+          "burst": 3,
+          "elapsed_ms": 5399.222168
+        },
+        {
+          "phase": "encoder.verify_source",
+          "burst": 3,
+          "elapsed_ms": 1.131252
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 3,
+          "elapsed_ms": 192.315759
+        },
+        {
+          "phase": "encoder.overlapped_handoff",
+          "burst": 3,
+          "elapsed_ms": 6090.286844
+        },
+        {
+          "phase": "encoder.join",
+          "burst": 2,
+          "elapsed_ms": 5400.996635
+        },
+        {
+          "phase": "COMM.native_handoff",
+          "burst": 3,
+          "elapsed_ms": 433.957849
+        },
+        {
+          "phase": "decoder.source_verify",
+          "burst": 3,
+          "elapsed_ms": 2.115733
+        },
+        {
+          "phase": "decoder.source_revalidate",
+          "burst": 3,
+          "elapsed_ms": 2.534523
+        },
+        {
+          "phase": "decoder.source_revalidate",
+          "burst": 3,
+          "elapsed_ms": 1.77085
+        },
+        {
+          "phase": "decoder.slot_prepare_publish",
+          "burst": 3,
+          "elapsed_ms": 162.509263
+        },
+        {
+          "phase": "decoder.slot_commit",
+          "burst": 3,
+          "elapsed_ms": 1.499703
+        },
+        {
+          "phase": "decoder.ack_prepare",
+          "burst": 3,
+          "elapsed_ms": 0.009761
+        },
+        {
+          "phase": "decoder.wait_validate_ack",
+          "burst": 3,
+          "elapsed_ms": 1007.374804
+        },
+        {
+          "phase": "decoder.worker_receipt",
+          "burst": 3,
+          "elapsed_ms": 0.016711
+        },
+        {
+          "phase": "decoder.seal_generation",
+          "burst": 3,
+          "elapsed_ms": 4.77746
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 3,
+          "elapsed_ms": 84.881873
+        },
+        {
+          "phase": "comm.verify_group_commit",
+          "burst": 3,
+          "elapsed_ms": 105.379266
+        },
+        {
+          "phase": "event.persist",
+          "burst": 3,
+          "elapsed_ms": 51.103062
+        },
+        {
+          "phase": "latest.rename_and_sync",
+          "burst": 3,
+          "elapsed_ms": 27.766818
+        }
+      ]
+    }
+  ],
+  "all_cycle_s": {
+    "n": 2,
+    "mean": 5.461306828000001,
+    "p95": 8.0756627227
+  },
+  "warm_comm": null,
+  "warm_jpeg": null,
+  "warm_max_s": null,
+  "over_2s": 0
+}

@@ -7,6 +7,7 @@ from pathlib import Path
 from base import v23
 from controller import load,checked,descriptor,atomic_json,compute
 from comm_group import GroupProducts,sync_path
+from lease import request_stop
 from packed import Packed
 
 class Radio(v23.Radio):
@@ -62,10 +63,17 @@ class Radio(v23.Radio):
 class RollingProducts(GroupProducts):
     measure_signs = True
     ota_demo = False
+    crc_limit = None      # OTA demo only: consecutive CRC failures that stop the session
 
     def __init__(self,*args):
         super().__init__(*args)
         self.empty_bursts=[]
+        self.crc=dict(decoded=0,failures=0,consecutive=0,max_consecutive=0)
+        self.crc_failures=[]
+
+    def crc_summary(self):
+        c=self.crc
+        return dict(limit=self.crc_limit,**c,failure_ratio=c['failures']/c['decoded'] if c['decoded'] else None)
 
     def publish(self,receipt,txn=None):
         b=load(receipt)
@@ -135,9 +143,24 @@ class RollingProducts(GroupProducts):
                 positive=positive,negative=negative,undetermined=n-positive-negative,
                 quality=meta['quality'],reference_seq=meta.get('reference_seq'),signed_mask=signs or None)
         if event['state']=='PARTIAL':event['state']='DEGRADED'
-        if event.get('crc') is False:event['state']='FAULT'
+        failed=event.get('crc') is False
+        tolerate=self.ota_demo and self.crc_limit is not None
+        if failed:event['state']='DEGRADED' if tolerate else 'FAULT'
+        if tolerate and 'crc' in event:
+            # OTA demo only. The decoder verdict is untouched: a failed TB keeps crc False, carries
+            # no TB hash and leaves latest_frame on the last JPEG that passed.
+            c=self.crc
+            c['decoded']+=1
+            c['consecutive']=c['consecutive']+1 if failed else 0
+            c['failures']+=failed
+            c['max_consecutive']=max(c['max_consecutive'],c['consecutive'])
+            event['crc_policy']=self.crc_summary()
         super().event(event,began)
-        if event.get('crc') is False:raise ValueError('CRC_FAILURE')
+        if failed:
+            if not tolerate:raise ValueError('CRC_FAILURE')
+            self.crc_failures.append(dict(burst=event['polarity']['burst'],event=event['number'],frame_id=event['frame_id'],
+                chunk=event['chunk'],chunks=event['chunks'],consecutive=self.crc['consecutive'],receipt=event['receipt']['path']))
+            if self.crc['consecutive']>=self.crc_limit:request_stop(self.root,'CONSECUTIVE_CRC_FAILURES')
 
 
 class InjectionBoard(v23.P3BoardEmulator):

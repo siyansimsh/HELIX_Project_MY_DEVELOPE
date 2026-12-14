@@ -1,0 +1,71 @@
+{
+  "terminal": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_crc_policy_001/regression/cases/stop/TDM_RECEIPT.json",
+    "size_bytes": 2317,
+    "sha256": "a95c22a04aad485c5068e75b21353a7df57deb03a627e26ea8b0b7c38b00383d"
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "start_ns": 3978219195189315,
+      "end_ns": 3978221940066995,
+      "elapsed_s": 2.74487768,
+      "phases": [
+        {
+          "phase": "encoder.slot_prepare_admit",
+          "burst": 2,
+          "elapsed_ms": 6.221452
+        },
+        {
+          "phase": "SENSE.native_handoff",
+          "burst": 1,
+          "elapsed_ms": 2478.656349
+        },
+        {
+          "phase": "rd.verify_compute_save",
+          "burst": 1,
+          "elapsed_ms": 41.872376
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 1,
+          "elapsed_ms": 46.663852
+        },
+        {
+          "phase": "event.persist",
+          "burst": 1,
+          "elapsed_ms": 52.314828
+        },
+        {
+          "phase": "encoder.wait_verify_ack",
+          "burst": 2,
+          "elapsed_ms": 2397.899337
+        },
+        {
+          "phase": "latest.rename_and_sync",
+          "burst": 1,
+          "elapsed_ms": 123.282588
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 2,
+          "elapsed_ms": 236.157698
+        },
+        {
+          "phase": "encoder.overlapped_handoff",
+          "burst": 2,
+          "elapsed_ms": 2872.850462
+        }
+      ]
+    }
+  ],
+  "all_cycle_s": {
+    "n": 1,
+    "mean": 2.74487768,
+    "p95": 2.74487768
+  },
+  "warm_comm": null,
+  "warm_jpeg": null,
+  "warm_max_s": null,
+  "over_2s": 0
+}

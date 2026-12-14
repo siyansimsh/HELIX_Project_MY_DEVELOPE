@@ -1,0 +1,151 @@
+{
+  "terminal": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_crc_policy_001/regression/cases/crc/TDM_RECEIPT.json",
+    "size_bytes": 3722,
+    "sha256": "9cac35f617bde572964401dee57fd6c532c11b8321205153b6afcc68298356ca"
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "start_ns": 3978175100145131,
+      "end_ns": 3978182530947862,
+      "elapsed_s": 7.430802731,
+      "phases": [
+        {
+          "phase": "encoder.slot_prepare_admit",
+          "burst": 2,
+          "elapsed_ms": 4.377488
+        },
+        {
+          "phase": "SENSE.native_handoff",
+          "burst": 1,
+          "elapsed_ms": 1409.733358
+        },
+        {
+          "phase": "rd.verify_compute_save",
+          "burst": 1,
+          "elapsed_ms": 42.715598
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 1,
+          "elapsed_ms": 16.986436
+        },
+        {
+          "phase": "event.persist",
+          "burst": 1,
+          "elapsed_ms": 52.139279
+        },
+        {
+          "phase": "latest.rename_and_sync",
+          "burst": 1,
+          "elapsed_ms": 25.231762
+        },
+        {
+          "phase": "encoder.wait_verify_ack",
+          "burst": 2,
+          "elapsed_ms": 5215.149539
+        },
+        {
+          "phase": "encoder.verify_source",
+          "burst": 2,
+          "elapsed_ms": 1.276124
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 2,
+          "elapsed_ms": 191.955686
+        },
+        {
+          "phase": "encoder.overlapped_handoff",
+          "burst": 2,
+          "elapsed_ms": 5654.576379
+        },
+        {
+          "phase": "encoder.join",
+          "burst": 1,
+          "elapsed_ms": 4104.507001
+        },
+        {
+          "phase": "COMM.native_handoff",
+          "burst": 2,
+          "elapsed_ms": 493.765759
+        },
+        {
+          "phase": "decoder.source_verify",
+          "burst": 2,
+          "elapsed_ms": 2.408971
+        },
+        {
+          "phase": "decoder.source_revalidate",
+          "burst": 2,
+          "elapsed_ms": 5.396861
+        },
+        {
+          "phase": "decoder.source_revalidate",
+          "burst": 2,
+          "elapsed_ms": 13.147096
+        },
+        {
+          "phase": "decoder.slot_prepare_publish",
+          "burst": 2,
+          "elapsed_ms": 100.968068
+        },
+        {
+          "phase": "decoder.slot_commit",
+          "burst": 2,
+          "elapsed_ms": 1.290563
+        },
+        {
+          "phase": "decoder.ack_prepare",
+          "burst": 2,
+          "elapsed_ms": 0.009799
+        },
+        {
+          "phase": "decoder.wait_validate_ack",
+          "burst": 2,
+          "elapsed_ms": 846.380308
+        },
+        {
+          "phase": "decoder.worker_receipt",
+          "burst": 2,
+          "elapsed_ms": 0.016956
+        },
+        {
+          "phase": "decoder.seal_generation",
+          "burst": 2,
+          "elapsed_ms": 1.232123
+        },
+        {
+          "phase": "ipc.group_commit",
+          "burst": 2,
+          "elapsed_ms": 199.601748
+        },
+        {
+          "phase": "comm.verify_group_commit",
+          "burst": 2,
+          "elapsed_ms": 220.658567
+        },
+        {
+          "phase": "event.persist",
+          "burst": 2,
+          "elapsed_ms": 49.531279
+        },
+        {
+          "phase": "latest.rename_and_sync",
+          "burst": 2,
+          "elapsed_ms": 27.732574
+        }
+      ]
+    }
+  ],
+  "all_cycle_s": {
+    "n": 1,
+    "mean": 7.430802731,
+    "p95": 7.430802731
+  },
+  "warm_comm": null,
+  "warm_jpeg": null,
+  "warm_max_s": null,
+  "over_2s": 0
+}

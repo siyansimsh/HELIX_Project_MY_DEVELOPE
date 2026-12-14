@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "analyzer": "helix_host_backend",
+  "configuration": {
+    "active_subcarriers": 1740,
+    "bandwidth_mode": "BW_MODE_LOW",
+    "canonical_generation_gate": "PASS",
+    "code_blocks": 3,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "derivation": "MATLAB nrTBS/nrDLSCHInfo from public simParameters; exact golden coded bits/grid/packing",
+    "dmrs_re_count": 580,
+    "expected_rx_bytes": 97440,
+    "grid_bytes": 97440,
+    "grid_dimensions": [
+      1740,
+      14
+    ],
+    "grid_format": "LE_int16_I0_I1_Q0_Q1",
+    "layers": 1,
+    "ldpc_K": 7744,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "ncellid": 225,
+    "pdsch_symbol_allocation": [
+      0,
+      14
+    ],
+    "ptrs_re_count": 905,
+    "rnti": 1,
+    "rx_format": "LE_int16_I0_I1_Q0_Q1",
+    "rx_scale": 1024,
+    "rx_split": "SPLIT7_2x",
+    "subcarrier_spacing_khz": 30,
+    "symbols_per_slot": 14,
+    "tbs_bits": 21504,
+    "tbs_bytes": 2688,
+    "tx_scale": 16384,
+    "tx_split": "SPLIT7_2x",
+    "expected_grid_bytes": 97440,
+    "grid_scaling": 1024
+  },
+  "packets": [
+    {
+      "packet_index": 0,
+      "attempt_id": "ROLL_f4bf5aee29c44180_J0000000000000000",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "673c47181c2c8f0cd3f3219681b7474a3afbebb9c32221cc94d9e08ba1e822b4",
+      "crc_pass": false,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        1.0050317E+7,
+        1.0050317E+7,
+        1.0050317E+7
+      ],
+      "nr_tb_crc_remainder": 7.402602E+6,
+      "nr_tb_crc_pass": false,
+      "decoder_crc_error": true,
+      "ldpc_iterations": [
+        10,
+        10,
+        10
+      ],
+      "final_parity_check_errors": 30624,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 3076.5265556858876,
+      "dmrs_correlation": null,
+      "evm_rms_percent": 100,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "channel_product": "channel/Packet_0_channel.mat"
+    }
+  ],
+  "reference_payload_used_for_decoding": false
+}

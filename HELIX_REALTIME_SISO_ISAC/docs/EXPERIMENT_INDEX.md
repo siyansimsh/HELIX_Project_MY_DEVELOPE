@@ -3955,3 +3955,24 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - **demo 改法**：OTA_DEMO.md 列出 A（只改 demo-day，`--qmc-gain` 限 OTA，寫入後讀回、收尾 restore）與 B（改 native，fail-closed）。兩者都還沒有實作，等 A/B 結果再決定。
 
 詳見 [FINDINGS](../results/ota_demo_001/qmc_persistence_001/FINDINGS.md)。
+
+## 2026-12-14 OTA demo CRC 失敗政策（Host 端）— results/ota_crc_policy_001
+
+層級：離線 shim；以 12/14 OTA 場次 `…_1797250713199324403` 的 Burst 3 原始 IQ 注入，由正式解碼器判定。未連板、無 RF，不等於上板資格。
+
+- 單筆失敗（COMM 1、4）：繼續到 SECONDS_LIMIT，28/30 張發布。
+- 連續失敗：連 4 筆後通過，不停場；再連 5 筆，於第 5 筆停場，終因 CONSECUTIVE_CRC_FAILURES。
+- conducted 與 ota_run：第一筆失敗即 FAULT CRC_FAILURE，行為不變。
+
+詳見 [REPORT](../results/ota_crc_policy_001/REPORT.md)。
+
+## 2026-12-14 OTA lab：QMC A/B、風扇換檔、A2 OTA、demo 兩場（實板收據＋離線分析）
+
+層級：實板 OTA，四次開機（P3PDUA 三次、A2 一次），BOOT_GATE 全部 PASS。每種條件多為單場。總結與逐目錄清單：[LAB_20261214_SUMMARY](LAB_20261214_SUMMARY.md)；分析：[lab_20261214_analysis_001](../results/lab_20261214_analysis_001/REPORT.md)。
+
+- QMC ×2：`CLAMP_CONFIRMED`，+5.97 dB，SNR 不變。30 cm（QMC ×2、RX 經約 2 m 延長線）FAULT `NO_IQ_OR_WINDOWS`。
+- 風扇：1 檔雷達 88.3／錄音 89.4 Hz，4 檔 164.8／164.8 Hz。1 檔是把頻帶由 100–400 放寬到 60–400 Hz 之後才相符。
+- 干擾：路由器 2.4 GHz ch6，推論經 ADC 交錯鏡像落到 4894.6 MHz；不是二次諧波。
+- A2 OTA：缺 IQ 由 P3PDUA 的 15.0% burst 降到 0；人走動 +8.9 dB（7.3–10.4）。`_a2_off_w64_r2` 為 FAULT，不採用。
+- demo BOOT01：第一筆 COMM CRC 失敗停場。demo BOOT02：300 秒跑滿，JPEG 101、RD 103、DEGRADED 43、CRC 失敗 0/101。
+- 更正：BOOT02 天線實際為水平平放，不是收據寫的垂直（[GEOMETRY_NOTE](../results/p3_lab_20261214_P3PDUA_boot2/GEOMETRY_NOTE.md)）。

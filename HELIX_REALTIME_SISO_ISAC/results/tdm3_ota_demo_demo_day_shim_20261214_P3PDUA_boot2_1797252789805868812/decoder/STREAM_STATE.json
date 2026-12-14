@@ -1,0 +1,330 @@
+{
+  "schema": "HELIX_ROLLING_DECODER_STATE_V1",
+  "status": "COMPLETE_WITH_CRC_GAPS",
+  "mode": "P3_CONTINUOUS_SESSION",
+  "submitted": 6,
+  "verified": 6,
+  "acknowledged": 6,
+  "confirmed_consumed": 6,
+  "crc_pass": 1,
+  "crc_gaps": 5,
+  "in_flight": 0,
+  "retired_generations": 4,
+  "slot_count": 2,
+  "retained_slots": [
+    {
+      "slot": 0,
+      "ordinal": 4,
+      "consumed": true,
+      "commit": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261214_P3PDUA_boot2_1797252789805868812/decoder/jobs/SLOT_00/COMMIT.json",
+        "size_bytes": 7647,
+        "sha256": "902eba057a87a89eb63bc5bc5f4588d6163e3ce0bc12efd62f4b8f939eaa5095"
+      }
+    },
+    {
+      "slot": 1,
+      "ordinal": 5,
+      "consumed": true,
+      "commit": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261214_P3PDUA_boot2_1797252789805868812/decoder/jobs/SLOT_01/COMMIT.json",
+        "size_bytes": 7647,
+        "sha256": "39d01be640a87e11e2a344e030cf7aad610d30f512bad38e675e37c3287ff9de"
+      }
+    }
+  ],
+  "recent_jobs": [
+    {
+      "ordinal": 0,
+      "decode_job_id": "ROLL_2526d3dc843c45a6_J0000000000000000",
+      "source_capture_id": "TDM3_1797252790882196942_B2_G1",
+      "raw_sha256": "e8490ef2d5c564be95190491e851763aa58554b18c10eb5530dc532d6fa26345",
+      "jpeg_sha256": "5adfaa815c2b10d11986bfc09fa71ca3d3a64a7a69be16dacd3484ba76de2508",
+      "tb_sha256": "2e36555de63abc295b7acd5988cd773b8c45da61a98be725bab10e3cdd8714af",
+      "frame_state": "COMPLETE",
+      "frame_id": 1,
+      "host_job_to_validated_ms": 885.601832,
+      "crc_pass": true
+    },
+    {
+      "ordinal": 1,
+      "decode_job_id": "ROLL_2526d3dc843c45a6_J0000000000000001",
+      "source_capture_id": "TDM3_1797252790882196942_B4_G1",
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780",
+      "jpeg_sha256": null,
+      "tb_sha256": null,
+      "frame_state": "CRC_GAP",
+      "frame_id": null,
+      "host_job_to_validated_ms": 882.508833,
+      "crc_pass": false
+    },
+    {
+      "ordinal": 2,
+      "decode_job_id": "ROLL_2526d3dc843c45a6_J0000000000000002",
+      "source_capture_id": "TDM3_1797252790882196942_B6_G1",
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780",
+      "jpeg_sha256": null,
+      "tb_sha256": null,
+      "frame_state": "CRC_GAP",
+      "frame_id": null,
+      "host_job_to_validated_ms": 313.172304,
+      "crc_pass": false
+    },
+    {
+      "ordinal": 3,
+      "decode_job_id": "ROLL_2526d3dc843c45a6_J0000000000000003",
+      "source_capture_id": "TDM3_1797252790882196942_B8_G1",
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780",
+      "jpeg_sha256": null,
+      "tb_sha256": null,
+      "frame_state": "CRC_GAP",
+      "frame_id": null,
+      "host_job_to_validated_ms": 297.585036,
+      "crc_pass": false
+    },
+    {
+      "ordinal": 4,
+      "decode_job_id": "ROLL_2526d3dc843c45a6_J0000000000000004",
+      "source_capture_id": "TDM3_1797252790882196942_B10_G1",
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780",
+      "jpeg_sha256": null,
+      "tb_sha256": null,
+      "frame_state": "CRC_GAP",
+      "frame_id": null,
+      "host_job_to_validated_ms": 274.214899,
+      "crc_pass": false
+    },
+    {
+      "ordinal": 5,
+      "decode_job_id": "ROLL_2526d3dc843c45a6_J0000000000000005",
+      "source_capture_id": "TDM3_1797252790882196942_B12_G1",
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780",
+      "jpeg_sha256": null,
+      "tb_sha256": null,
+      "frame_state": "CRC_GAP",
+      "frame_id": null,
+      "host_job_to_validated_ms": 252.090181,
+      "crc_pass": false
+    }
+  ],
+  "recent_job_capacity": 64,
+  "evicted_job_summaries": 0,
+  "recent_events": [
+    {
+      "event": "READY",
+      "host_monotonic_ns": 3978013435026933,
+      "prebound_jobs": 0
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3978022586134375,
+      "ordinal": 0,
+      "in_flight": 1,
+      "raw_sha256": "e8490ef2d5c564be95190491e851763aa58554b18c10eb5530dc532d6fa26345"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3978022586326064,
+      "ordinal": 0,
+      "slot": 0
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3978023473133296,
+      "ordinal": 0,
+      "in_flight": 0,
+      "crc_pass": true,
+      "frame_state": "COMPLETE"
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3978024817846599,
+      "ordinal": 1,
+      "in_flight": 1,
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3978024818043391,
+      "ordinal": 1,
+      "slot": 1
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3978025702057534,
+      "ordinal": 1,
+      "in_flight": 0,
+      "crc_pass": false,
+      "frame_state": "CRC_GAP"
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3978027090349621,
+      "ordinal": 0,
+      "slot": 0
+    },
+    {
+      "event": "OWNED_SLOT_RETIRED",
+      "host_monotonic_ns": 3978027091887682,
+      "ordinal": 0,
+      "slot": 0
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3978027160707991,
+      "ordinal": 2,
+      "in_flight": 1,
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3978027160936010,
+      "ordinal": 2,
+      "slot": 0
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3978027475631055,
+      "ordinal": 2,
+      "in_flight": 0,
+      "crc_pass": false,
+      "frame_state": "CRC_GAP"
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3978028827681714,
+      "ordinal": 1,
+      "slot": 1
+    },
+    {
+      "event": "OWNED_SLOT_RETIRED",
+      "host_monotonic_ns": 3978028829915783,
+      "ordinal": 1,
+      "slot": 1
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3978028988237535,
+      "ordinal": 3,
+      "in_flight": 1,
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3978028988566283,
+      "ordinal": 3,
+      "slot": 1
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3978029287553509,
+      "ordinal": 3,
+      "in_flight": 0,
+      "crc_pass": false,
+      "frame_state": "CRC_GAP"
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3978030696194565,
+      "ordinal": 2,
+      "slot": 0
+    },
+    {
+      "event": "OWNED_SLOT_RETIRED",
+      "host_monotonic_ns": 3978030698092184,
+      "ordinal": 2,
+      "slot": 0
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3978030857360451,
+      "ordinal": 4,
+      "in_flight": 1,
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3978030857618554,
+      "ordinal": 4,
+      "slot": 0
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3978031134574132,
+      "ordinal": 4,
+      "in_flight": 0,
+      "crc_pass": false,
+      "frame_state": "CRC_GAP"
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3978032384858507,
+      "ordinal": 3,
+      "slot": 1
+    },
+    {
+      "event": "OWNED_SLOT_RETIRED",
+      "host_monotonic_ns": 3978032387448113,
+      "ordinal": 3,
+      "slot": 1
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3978032459752651,
+      "ordinal": 5,
+      "in_flight": 1,
+      "raw_sha256": "448153ab489b27af3975caf8361e46de8b27873fa833e6ac60ea2fe1484c4780"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3978032460776895,
+      "ordinal": 5,
+      "slot": 1
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3978032714459681,
+      "ordinal": 5,
+      "in_flight": 0,
+      "crc_pass": false,
+      "frame_state": "CRC_GAP"
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3978033407885992,
+      "ordinal": 4,
+      "slot": 0
+    },
+    {
+      "event": "SLOT_RELEASE_CONFIRMED",
+      "host_monotonic_ns": 3978033438360526,
+      "ordinal": 5,
+      "slot": 1
+    }
+  ],
+  "event_capacity": 64,
+  "total_events": 29,
+  "frame_assembly": {
+    "frames_complete": 1,
+    "frames_dropped": 0,
+    "pending_frames": 0,
+    "fragments_accepted": 1,
+    "fragments_duplicate": 0,
+    "fragments_stale": 0,
+    "frame_id_jump_count": 0
+  },
+  "log": {
+    "total_bytes": 0,
+    "retained_bytes": 0,
+    "evicted_bytes": 0,
+    "capacity_bytes": 65536,
+    "reader_alive": false,
+    "error": null
+  },
+  "last_request_sha256": "07ade51e6a0e6f4fcf4f909b711f5ef2d4405434aa6c9a1fce609daf8ec92b4b",
+  "last_commit_sha256": "39d01be640a87e11e2a344e030cf7aad610d30f512bad38e675e37c3287ff9de",
+  "retention": "only current slot generations retain products; retired products are unavailable, never resolved by same-name paths",
+  "failure_reason": null,
+  "hardware_accessed": false,
+  "rf_operations": 0
+}

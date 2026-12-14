@@ -418,6 +418,14 @@ class Day:
             ota=(f'OTA demo · 換線 {swap.get("answer","N/A")} · 幾何 {self.a.ota_geometry} · {self.a.windows} 窗 · '
                  f'空 burst {len(listed)}（連續上限 {self.a.empty_burst_limit}）'
                  +(' · '+', '.join(f'#{e["burst"]} {e["role"]}' for e in listed[:20]) if listed else '')+'\n\n')
+            crc=demo.get('crc')
+            if crc:
+                ratio=f'{100*crc["failure_ratio"]:.1f}%' if crc['decoded'] else 'N/A'
+                ota+=(f'COMM CRC · 失敗 {crc["failures"]}／{crc["decoded"]}（{ratio}）· 連續最大 {crc["max_consecutive"]}'
+                      f'（連續 {crc["limit"]} 次停場）'
+                      +(' · '+', '.join(f'#{e["burst"]}' for e in crc['failed'][:20]) if crc['failed'] else '')
+                      +(' …' if len(crc['failed'])>20 else '')+'\n\n')
+            else:ota+='COMM CRC · N/A\n\n'
         message=(f'# {self.session}\n\n{self.mode} · gate {verdict} · {reason}\n\n'+ota+
                  f'V3 {self.root.name} · 終因 {result.get("end_reason","N/A")}\n\n'
                  f'JPEG {result.get("jpeg_frames","N/A")}／RD {result.get("rd_maps","N/A")}／'

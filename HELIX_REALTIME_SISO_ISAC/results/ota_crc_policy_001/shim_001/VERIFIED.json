@@ -1,0 +1,144 @@
+[
+  {
+    "case": "single",
+    "status": "PASS",
+    "injected_comm": [
+      1,
+      4
+    ],
+    "comm": 30,
+    "failed_comm": [
+      1,
+      4
+    ],
+    "end": [
+      "STOPPED",
+      "SECONDS_LIMIT"
+    ],
+    "jpeg": 28,
+    "checks": {
+      "failures_are_the_injected_ones": true,
+      "each_replaced_burst_sent_both_windows": true,
+      "failed_tb_never_published": true,
+      "jpeg_count_is_the_passes": true,
+      "no_hardware": true,
+      "rx_off": true,
+      "decoder_counts": true,
+      "failures_degraded": true,
+      "event_counters": true,
+      "receipt_counters": true,
+      "decoder_finished": true,
+      "exit_0": true,
+      "native_config_unchanged": true,
+      "continued_to_time_limit": true,
+      "max_consecutive_1": true
+    }
+  },
+  {
+    "case": "consecutive",
+    "status": "PASS",
+    "injected_comm": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "comm": 11,
+    "failed_comm": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "end": [
+      "STOPPED",
+      "CONSECUTIVE_CRC_FAILURES"
+    ],
+    "jpeg": 2,
+    "checks": {
+      "failures_are_the_injected_ones": true,
+      "each_replaced_burst_sent_both_windows": true,
+      "failed_tb_never_published": true,
+      "jpeg_count_is_the_passes": true,
+      "no_hardware": true,
+      "rx_off": true,
+      "decoder_counts": true,
+      "failures_degraded": true,
+      "event_counters": true,
+      "receipt_counters": true,
+      "decoder_finished": true,
+      "exit_0": true,
+      "native_config_unchanged": true,
+      "stopped_at_the_fifth": true,
+      "four_in_a_row_did_not_stop": true,
+      "marker": true
+    }
+  },
+  {
+    "case": "conducted",
+    "status": "PASS",
+    "injected_comm": [
+      2
+    ],
+    "comm": 2,
+    "failed_comm": [
+      2
+    ],
+    "end": [
+      "FAULT",
+      "ValueError: CRC_FAILURE"
+    ],
+    "jpeg": 1,
+    "checks": {
+      "failures_are_the_injected_ones": true,
+      "each_replaced_burst_sent_both_windows": true,
+      "failed_tb_never_published": true,
+      "jpeg_count_is_the_passes": true,
+      "no_hardware": true,
+      "rx_off": true,
+      "decoder_counts": true,
+      "stopped_at_the_first": true,
+      "event_fault": true,
+      "no_policy_fields": true
+    }
+  },
+  {
+    "case": "ota_run",
+    "status": "PASS",
+    "injected_comm": [
+      2
+    ],
+    "comm": 2,
+    "failed_comm": [
+      2
+    ],
+    "end": [
+      "FAULT",
+      "ValueError: CRC_FAILURE"
+    ],
+    "jpeg": 1,
+    "checks": {
+      "failures_are_the_injected_ones": true,
+      "each_replaced_burst_sent_both_windows": true,
+      "failed_tb_never_published": true,
+      "jpeg_count_is_the_passes": true,
+      "no_hardware": true,
+      "rx_off": true,
+      "decoder_counts": true,
+      "stopped_at_the_first": true,
+      "event_fault": true,
+      "no_policy_fields": true
+    }
+  }
+]

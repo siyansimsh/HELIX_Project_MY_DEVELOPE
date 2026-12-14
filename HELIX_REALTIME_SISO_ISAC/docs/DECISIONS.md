@@ -228,3 +228,13 @@ V3 與 `scripts/demo-day` 的 `--jpeg-tbs` 預設為 1：手機取景 160×90，
 - 第一輪要求的逐 slot 相位扣除＋Hann＋中位數（new）會把同 bin 的短暫目標消掉，不作為預設。
 
 風扇 ±155～186 Hz 譜線只算初步證據（書擋氣流不降、金屬鍋擋 RF 降回對照），不在這次判定之內。[REPORT](../results/ota_boot02_rd2_20261210_001/REPORT.md)
+
+## 2026-12-14　OTA demo 的 COMM CRC 失敗改為保留影像並繼續（使用者同意）
+
+只在 `--ota-demo`（`demo-day --mode ota`／`ota-offline`）生效：CRC 失敗標 DEGRADED、該 TB 不發布、保留上一張影像；連續 5 筆才以 `CONSECUTIVE_CRC_FAILURES` 停場。CRC 判定本身沒有改。conducted 與 ota_run 維持 2026-12-08 的規則，一次失敗就停場。
+
+理由：12/14 首場 OTA demo 的第一筆 COMM 被外來脈衝干擾蓋住 DMRS 而失敗；離線重解當晚 QMC01 八場的 w1，46/960（4.8%）失敗，全都有干擾。照舊規則平均約 21 筆就會停場。[REPORT](../results/ota_crc_policy_001/REPORT.md)
+
+## 2026-12-14　A2 OTA 的 DRAIN 逾時 FAULT 比照 NO_IQ_OR_WINDOWS 重跑（使用者同意）
+
+`_a2_off_w64_r2` 因 Host 在 READY 後 25.36 ms 才上傳、超過韌體 25 ms 逾時而 FAULT。決定在同一次開機以 `_r3` 重跑；`_r2` 保留為 FAULT 收據，所有分析改用 `_r3`。規則已寫入 [A2_ONBOARD](../runbooks/p3_p0/A2_ONBOARD.md)。延遲的根本原因未確認。

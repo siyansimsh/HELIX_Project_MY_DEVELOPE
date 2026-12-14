@@ -100,6 +100,10 @@ class Camera(CameraGate):
             return self.budget.reason(self.budget.read(),'COMM',1,self.budget.encoding_tbs)
 
 
+# OTA demo only (--ota-demo): a CRC failure is DEGRADED and holds the last good JPEG; this many in a row stop it.
+CRC_FAILURE_LIMIT=5
+
+
 class FixtureStream:
     def __init__(self,paths):self.paths=paths
     def __iter__(self):return itertools.cycle(self.paths)
@@ -239,6 +243,7 @@ def run(a):
         # OTA demo natives: results/ota_demo_001 (the OTA natives above plus the empty-burst policy,
         # ota_demo_001/scripts/build_native.py). ota_run and conducted keep the builds above.
         cfg.update(ota_demo=dict(schema='P3_OTA_DEMO_V1',empty_burst_max_consecutive=a.empty_burst_limit),
+                   crc_policy=dict(schema='P3_OTA_DEMO_CRC_V1',max_consecutive=CRC_FAILURE_LIMIT),
                    build=descriptor(R/'ota_demo_001'/('native_a2' if a.image=='P3PDUA_A2' else 'native_p3pdua')/'BUILD_RECEIPT.json'))
     if real:
         gate_path=a.boot_dir/'BOOT_GATE/BOOT_GATE.json'; k1=a.boot_dir/'put_K1.json'; proof=load(gate_path)
@@ -336,6 +341,7 @@ def run(a):
             products=RollingProducts(root,config,dec,began,timing)
             if a.ota:products.measure_signs=False
             products.ota_demo=bool(a.ota_demo)
+            if a.ota_demo:products.crc_limit=cfg['crc_policy']['max_consecutive']
             gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,
                                                       renewable=True,camera_profile=cfg['camera_profile']))
             camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
@@ -498,7 +504,8 @@ def run(a):
         if cfg.get('ota_demo'):
             result.setdefault('ota_demo',dict(cfg['ota_demo'],empty_bursts=[]))
             result['ota_demo'].update(schema=cfg['ota_demo']['schema'],
-                published_empty_bursts=products.empty_bursts if products else [])
+                published_empty_bursts=products.empty_bursts if products else [],
+                crc=dict(products.crc_summary(),failed=products.crc_failures) if products else None)
         if isinstance(result.get('detail'),str) and result['detail'].startswith('DISK_LIMIT'):
             reason='DISK_LIMIT'
         result['end_reason']=result.get('first_error') or reason or result.get('detail','INPUT_END')
@@ -546,7 +553,8 @@ def parser():
     p.add_argument('--producer-jpeg',type=Path,action='append',help='cycle a JPEG through the existing /api/camera file producer')
     p.add_argument('--drop-seq',type=int,action='append',default=[])
     p.add_argument('--ota-demo',action='store_true',help='with --ota and --ota-geometry: live demo; an empty burst '
-                   '(no RX window, no IQ) is DEGRADED and the session continues, N consecutive ones stop it')
+                   '(no RX window, no IQ) is DEGRADED and the session continues, N consecutive ones stop it; '
+                   f'a COMM CRC failure likewise, {CRC_FAILURE_LIMIT} consecutive ones stop it')
     p.add_argument('--empty-burst-limit',type=int,default=10,help='with --ota-demo: consecutive empty bursts that stop the session')
     p.add_argument('--empty-burst',type=int,action='append',default=[],help='shim only: no RX window at this burst ordinal')
     p.add_argument('--extra-burst',type=int);p.add_argument('--fault-burst',type=int)

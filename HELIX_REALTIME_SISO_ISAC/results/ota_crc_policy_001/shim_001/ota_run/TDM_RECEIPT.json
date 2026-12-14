@@ -1,0 +1,108 @@
+{
+  "mode": "OFFLINE_SHIM",
+  "run_id": "TDM3_1797252687476884750",
+  "status": "FAULT",
+  "started_ns": 3977902574273555,
+  "polarity_enabled": false,
+  "first_error": "ValueError: CRC_FAILURE",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 463, in run\n    event=capture('COMM',txn['tx_waveform'],i,job,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 412, in capture\n    products.publish(path,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/capture.py\", line 119, in publish\n    else:super().publish(receipt,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002d/comm_group.py\", line 33, in publish\n    return Products.publish(self,receipt,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002b/controller.py\", line 131, in publish\n    self.event(event,began)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/capture.py\", line 160, in event\n    if not tolerate:raise ValueError('CRC_FAILURE')\nValueError: CRC_FAILURE\n",
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_crc_policy_001/shim_001/ota_run/p3_run/P3_SESSION_RECEIPT.json",
+    "size_bytes": 2938,
+    "sha256": "d0f193d6b1edf697bf7f446ff3e1f03d2c75b59122676aa422f0a9fa168bc93a"
+  },
+  "usage": {
+    "limits": {
+      "sensing_bursts": "60",
+      "communication_tbs": "60",
+      "sensing_copies": "64",
+      "communication_copies": "2",
+      "total_grids": "3960",
+      "seconds": "60"
+    },
+    "used": {
+      "sensing_bursts": "2",
+      "communication_tbs": "2",
+      "total_grids": "132"
+    },
+    "started_ns": "3977908301559517",
+    "observed_ns": "3977919020229377",
+    "deadline_ns": "3977968301559517",
+    "terminal": "true",
+    "reason": "OPERATOR_STOP"
+  },
+  "rx_enabled_after": "false",
+  "end_reason": "ValueError: CRC_FAILURE",
+  "replaced_before_taken": 0,
+  "pending_at_stop": {
+    "schema": "HELIX_CAMERA_FRAME_V1",
+    "source_id": "tdm-file-producer",
+    "frame_id": 4,
+    "camera_frame_id": 4,
+    "camera_unix_ns": 1797252702376476844,
+    "camera_performance_ms": 3977917428.65681,
+    "camera_clock": "browser Date.now/performance.now; unsynchronized with Host",
+    "host_received_monotonic_ns": 3977917430784427,
+    "jpeg_sha256": "c09914ba1987d31380e7f56275fed2995bd258c8a7541b54b773742488e90143",
+    "size_bytes": 2346,
+    "state": "QUEUED_HOST_ONLY_RF_NOT_SENT",
+    "rf_transmitted": false
+  },
+  "events": 4,
+  "degraded": 0,
+  "jpeg_frames": 1,
+  "rd_maps": 2,
+  "polarity_bursts": [
+    {
+      "burst": 1,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "OTA_NO_CALIBRATED_POLARITY_REFERENCE",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 2,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 2,
+      "quality": "OTA_NO_CALIBRATED_POLARITY_REFERENCE",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 3,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "OTA_NO_CALIBRATED_POLARITY_REFERENCE",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 4,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 2,
+      "quality": "OTA_NO_CALIBRATED_POLARITY_REFERENCE",
+      "reference_seq": null,
+      "signed_mask": null
+    }
+  ],
+  "terminal_ns": 3977928221332277,
+  "elapsed_s": 25.647058952,
+  "storage_peak_observed": 17174544,
+  "retired_payloads": 0,
+  "session_bytes_before_terminal": 22507536,
+  "disk_limit_bytes": 2147483648,
+  "external_logs": {}
+}

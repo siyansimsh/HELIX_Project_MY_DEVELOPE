@@ -1,0 +1,815 @@
+{
+  "schema": "AGC_GAIN_CLI_V1",
+  "action": "set",
+  "environment": "ota",
+  "image": "P3PDUA",
+  "board": "192.168.5.128:10000",
+  "started_ns": 1797243990786540407,
+  "read_blocks": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "notes": [
+    "A Vref written here is rewritten to 0x80000320 by the next session preflight.",
+    "QMC persists until it is restored or the board is power-cycled."
+  ],
+  "before": {
+    "agc": {
+      "word": "0x80000320",
+      "enable": true,
+      "vref": 800
+    },
+    "dsa_raw": [
+      27,
+      27
+    ],
+    "dsa_attenuation_db": [
+      0,
+      0
+    ],
+    "qmc": {
+      "0": {
+        "gain_code": 0,
+        "gain": 0.0,
+        "gain_enable": false,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": 0,
+        "event_source": 0
+      },
+      "1": {
+        "gain_code": 0,
+        "gain": 0.0,
+        "gain_enable": false,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": 0,
+        "event_source": 0
+      },
+      "2": {
+        "gain_code": 0,
+        "gain": 0.0,
+        "gain_enable": false,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": 0,
+        "event_source": 0
+      },
+      "3": {
+        "gain_code": 0,
+        "gain": 0.0,
+        "gain_enable": false,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": 0,
+        "event_source": 0
+      }
+    },
+    "qmc_registers": {
+      "0": {
+        "updt": "0x00000000",
+        "cfg": "0x00000000",
+        "offset": "0x00000000",
+        "gain": "0x00000000",
+        "phase": "0x00000000"
+      },
+      "1": {
+        "updt": "0x00000000",
+        "cfg": "0x00000000",
+        "offset": "0x00000000",
+        "gain": "0x00000000",
+        "phase": "0x00000000"
+      },
+      "2": {
+        "updt": "0x00000000",
+        "cfg": "0x00000000",
+        "offset": "0x00000000",
+        "gain": "0x00000000",
+        "phase": "0x00000000"
+      },
+      "3": {
+        "updt": "0x00000000",
+        "cfg": "0x00000000",
+        "offset": "0x00000000",
+        "gain": "0x00000000",
+        "phase": "0x00000000"
+      }
+    }
+  },
+  "before_raw": {
+    "agc": 2147484448,
+    "dsa": [
+      27,
+      27
+    ],
+    "qmc": {
+      "0": {
+        "updt": 0,
+        "cfg": 0,
+        "offset": 0,
+        "gain": 0,
+        "phase": 0
+      },
+      "1": {
+        "updt": 0,
+        "cfg": 0,
+        "offset": 0,
+        "gain": 0,
+        "phase": 0
+      },
+      "2": {
+        "updt": 0,
+        "cfg": 0,
+        "offset": 0,
+        "gain": 0,
+        "phase": 0
+      },
+      "3": {
+        "updt": 0,
+        "cfg": 0,
+        "offset": 0,
+        "gain": 0,
+        "phase": 0
+      }
+    }
+  },
+  "qmc_blocks": [
+    0,
+    1
+  ],
+  "written": {
+    "qmc": {
+      "gain": 1.9998,
+      "code": 16382,
+      "method": "app",
+      "app_changed_blocks": [
+        0,
+        1
+      ]
+    }
+  },
+  "after": {
+    "agc": {
+      "word": "0x80000320",
+      "enable": true,
+      "vref": 800
+    },
+    "dsa_raw": [
+      27,
+      27
+    ],
+    "dsa_attenuation_db": [
+      0,
+      0
+    ],
+    "qmc": {
+      "0": {
+        "gain_code": 16382,
+        "gain": 1.999755859375,
+        "gain_enable": true,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": -5,
+        "event_source": 2
+      },
+      "1": {
+        "gain_code": 16382,
+        "gain": 1.999755859375,
+        "gain_enable": true,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": -5,
+        "event_source": 2
+      },
+      "2": {
+        "gain_code": 0,
+        "gain": 0.0,
+        "gain_enable": false,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": 0,
+        "event_source": 0
+      },
+      "3": {
+        "gain_code": 0,
+        "gain": 0.0,
+        "gain_enable": false,
+        "phase_enable": false,
+        "phase_code": 0,
+        "offset": 0,
+        "event_source": 0
+      }
+    },
+    "qmc_registers": {
+      "0": {
+        "updt": "0x00000002",
+        "cfg": "0x00000001",
+        "offset": "0x00000FFB",
+        "gain": "0x00003FFE",
+        "phase": "0x00000000"
+      },
+      "1": {
+        "updt": "0x00000002",
+        "cfg": "0x00000001",
+        "offset": "0x00000FFB",
+        "gain": "0x00003FFE",
+        "phase": "0x00000000"
+      },
+      "2": {
+        "updt": "0x00000000",
+        "cfg": "0x00000000",
+        "offset": "0x00000000",
+        "gain": "0x00000000",
+        "phase": "0x00000000"
+      },
+      "3": {
+        "updt": "0x00000000",
+        "cfg": "0x00000000",
+        "offset": "0x00000000",
+        "gain": "0x00000000",
+        "phase": "0x00000000"
+      }
+    }
+  },
+  "after_raw": {
+    "agc": 2147484448,
+    "dsa": [
+      27,
+      27
+    ],
+    "qmc": {
+      "0": {
+        "updt": 2,
+        "cfg": 1,
+        "offset": 4091,
+        "gain": 16382,
+        "phase": 0
+      },
+      "1": {
+        "updt": 2,
+        "cfg": 1,
+        "offset": 4091,
+        "gain": 16382,
+        "phase": 0
+      },
+      "2": {
+        "updt": 0,
+        "cfg": 0,
+        "offset": 0,
+        "gain": 0,
+        "phase": 0
+      },
+      "3": {
+        "updt": 0,
+        "cfg": 0,
+        "offset": 0,
+        "gain": 0,
+        "phase": 0
+      }
+    }
+  },
+  "verdict": "PASS",
+  "reasons": [],
+  "transactions": [
+    {
+      "unix_ns": 1797243990786605351,
+      "command": "readReg 0xB0016000",
+      "op": "read",
+      "address": "0xB0016000",
+      "value": "0x80000320"
+    },
+    {
+      "unix_ns": 1797243990786757494,
+      "command": "readReg 0xB00DC244",
+      "op": "read",
+      "address": "0xB00DC244",
+      "value": "0x0000001B"
+    },
+    {
+      "unix_ns": 1797243990786801378,
+      "command": "readReg 0xB00DC248",
+      "op": "read",
+      "address": "0xB00DC248",
+      "value": "0x0000001B"
+    },
+    {
+      "unix_ns": 1797243990786855261,
+      "command": "readReg 0xB00DE0C8",
+      "op": "read",
+      "address": "0xB00DE0C8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990786985999,
+      "command": "readReg 0xB00DE0CC",
+      "op": "read",
+      "address": "0xB00DE0CC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990787038608,
+      "command": "readReg 0xB00DE0D0",
+      "op": "read",
+      "address": "0xB00DE0D0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990787270235,
+      "command": "readReg 0xB00DE0D4",
+      "op": "read",
+      "address": "0xB00DE0D4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990787316989,
+      "command": "readReg 0xB00DE0D8",
+      "op": "read",
+      "address": "0xB00DE0D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990787574022,
+      "command": "readReg 0xB00DE4C8",
+      "op": "read",
+      "address": "0xB00DE4C8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990787619889,
+      "command": "readReg 0xB00DE4CC",
+      "op": "read",
+      "address": "0xB00DE4CC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990787866928,
+      "command": "readReg 0xB00DE4D0",
+      "op": "read",
+      "address": "0xB00DE4D0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788140150,
+      "command": "readReg 0xB00DE4D4",
+      "op": "read",
+      "address": "0xB00DE4D4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788183231,
+      "command": "readReg 0xB00DE4D8",
+      "op": "read",
+      "address": "0xB00DE4D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788221888,
+      "command": "readReg 0xB00DE8C8",
+      "op": "read",
+      "address": "0xB00DE8C8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788258397,
+      "command": "readReg 0xB00DE8CC",
+      "op": "read",
+      "address": "0xB00DE8CC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788295533,
+      "command": "readReg 0xB00DE8D0",
+      "op": "read",
+      "address": "0xB00DE8D0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788331211,
+      "command": "readReg 0xB00DE8D4",
+      "op": "read",
+      "address": "0xB00DE8D4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788368793,
+      "command": "readReg 0xB00DE8D8",
+      "op": "read",
+      "address": "0xB00DE8D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788406594,
+      "command": "readReg 0xB00DECC8",
+      "op": "read",
+      "address": "0xB00DECC8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788443531,
+      "command": "readReg 0xB00DECCC",
+      "op": "read",
+      "address": "0xB00DECCC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788479288,
+      "command": "readReg 0xB00DECD0",
+      "op": "read",
+      "address": "0xB00DECD0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788521431,
+      "command": "readReg 0xB00DECD4",
+      "op": "read",
+      "address": "0xB00DECD4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788557221,
+      "command": "readReg 0xB00DECD8",
+      "op": "read",
+      "address": "0xB00DECD8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990788610445,
+      "command": "setQMCsettings 0 2 0 1 1.999800",
+      "op": "app_command"
+    },
+    {
+      "unix_ns": 1797243990838732370,
+      "command": "readReg 0xB0016000",
+      "op": "read",
+      "address": "0xB0016000",
+      "value": "0x80000320"
+    },
+    {
+      "unix_ns": 1797243990838773006,
+      "command": "readReg 0xB00DC244",
+      "op": "read",
+      "address": "0xB00DC244",
+      "value": "0x0000001B"
+    },
+    {
+      "unix_ns": 1797243990838803374,
+      "command": "readReg 0xB00DC248",
+      "op": "read",
+      "address": "0xB00DC248",
+      "value": "0x0000001B"
+    },
+    {
+      "unix_ns": 1797243990838849955,
+      "command": "readReg 0xB00DE0C8",
+      "op": "read",
+      "address": "0xB00DE0C8",
+      "value": "0x00000002"
+    },
+    {
+      "unix_ns": 1797243990838886253,
+      "command": "readReg 0xB00DE0CC",
+      "op": "read",
+      "address": "0xB00DE0CC",
+      "value": "0x00000001"
+    },
+    {
+      "unix_ns": 1797243990838923098,
+      "command": "readReg 0xB00DE0D0",
+      "op": "read",
+      "address": "0xB00DE0D0",
+      "value": "0x00000FFB"
+    },
+    {
+      "unix_ns": 1797243990838960284,
+      "command": "readReg 0xB00DE0D4",
+      "op": "read",
+      "address": "0xB00DE0D4",
+      "value": "0x00003FFE"
+    },
+    {
+      "unix_ns": 1797243990838996318,
+      "command": "readReg 0xB00DE0D8",
+      "op": "read",
+      "address": "0xB00DE0D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839033579,
+      "command": "readReg 0xB00DE4C8",
+      "op": "read",
+      "address": "0xB00DE4C8",
+      "value": "0x00000002"
+    },
+    {
+      "unix_ns": 1797243990839070951,
+      "command": "readReg 0xB00DE4CC",
+      "op": "read",
+      "address": "0xB00DE4CC",
+      "value": "0x00000001"
+    },
+    {
+      "unix_ns": 1797243990839107761,
+      "command": "readReg 0xB00DE4D0",
+      "op": "read",
+      "address": "0xB00DE4D0",
+      "value": "0x00000FFB"
+    },
+    {
+      "unix_ns": 1797243990839143965,
+      "command": "readReg 0xB00DE4D4",
+      "op": "read",
+      "address": "0xB00DE4D4",
+      "value": "0x00003FFE"
+    },
+    {
+      "unix_ns": 1797243990839180034,
+      "command": "readReg 0xB00DE4D8",
+      "op": "read",
+      "address": "0xB00DE4D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839216974,
+      "command": "readReg 0xB00DE8C8",
+      "op": "read",
+      "address": "0xB00DE8C8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839259630,
+      "command": "readReg 0xB00DE8CC",
+      "op": "read",
+      "address": "0xB00DE8CC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839295811,
+      "command": "readReg 0xB00DE8D0",
+      "op": "read",
+      "address": "0xB00DE8D0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839332673,
+      "command": "readReg 0xB00DE8D4",
+      "op": "read",
+      "address": "0xB00DE8D4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839369454,
+      "command": "readReg 0xB00DE8D8",
+      "op": "read",
+      "address": "0xB00DE8D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839405611,
+      "command": "readReg 0xB00DECC8",
+      "op": "read",
+      "address": "0xB00DECC8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839441800,
+      "command": "readReg 0xB00DECCC",
+      "op": "read",
+      "address": "0xB00DECCC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839478531,
+      "command": "readReg 0xB00DECD0",
+      "op": "read",
+      "address": "0xB00DECD0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839514047,
+      "command": "readReg 0xB00DECD4",
+      "op": "read",
+      "address": "0xB00DECD4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839550117,
+      "command": "readReg 0xB00DECD8",
+      "op": "read",
+      "address": "0xB00DECD8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839597799,
+      "command": "writeReg 0xB00DE0D8 0",
+      "op": "write",
+      "address": "0xB00DE0D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839601279,
+      "command": "writeReg 0xB00DE4D8 0",
+      "op": "write",
+      "address": "0xB00DE4D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990839604261,
+      "command": "writeReg 0xB00DFCB8 1",
+      "op": "write",
+      "address": "0xB00DFCB8",
+      "value": "0x00000001"
+    },
+    {
+      "unix_ns": 1797243990839607243,
+      "command": "readReg 0xB00DE0D8",
+      "op": "read",
+      "address": "0xB00DE0D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990840525733,
+      "command": "readReg 0xB00DE0CC",
+      "op": "read",
+      "address": "0xB00DE0CC",
+      "value": "0x00000001"
+    },
+    {
+      "unix_ns": 1797243990840618771,
+      "command": "readReg 0xB00DE4D8",
+      "op": "read",
+      "address": "0xB00DE4D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990840646516,
+      "command": "readReg 0xB00DE4CC",
+      "op": "read",
+      "address": "0xB00DE4CC",
+      "value": "0x00000001"
+    },
+    {
+      "unix_ns": 1797243990840688456,
+      "command": "readReg 0xB0016000",
+      "op": "read",
+      "address": "0xB0016000",
+      "value": "0x80000320"
+    },
+    {
+      "unix_ns": 1797243990840718843,
+      "command": "readReg 0xB00DC244",
+      "op": "read",
+      "address": "0xB00DC244",
+      "value": "0x0000001B"
+    },
+    {
+      "unix_ns": 1797243990840753786,
+      "command": "readReg 0xB00DC248",
+      "op": "read",
+      "address": "0xB00DC248",
+      "value": "0x0000001B"
+    },
+    {
+      "unix_ns": 1797243990840793116,
+      "command": "readReg 0xB00DE0C8",
+      "op": "read",
+      "address": "0xB00DE0C8",
+      "value": "0x00000002"
+    },
+    {
+      "unix_ns": 1797243990840834126,
+      "command": "readReg 0xB00DE0CC",
+      "op": "read",
+      "address": "0xB00DE0CC",
+      "value": "0x00000001"
+    },
+    {
+      "unix_ns": 1797243990840870753,
+      "command": "readReg 0xB00DE0D0",
+      "op": "read",
+      "address": "0xB00DE0D0",
+      "value": "0x00000FFB"
+    },
+    {
+      "unix_ns": 1797243990840906102,
+      "command": "readReg 0xB00DE0D4",
+      "op": "read",
+      "address": "0xB00DE0D4",
+      "value": "0x00003FFE"
+    },
+    {
+      "unix_ns": 1797243990840943355,
+      "command": "readReg 0xB00DE0D8",
+      "op": "read",
+      "address": "0xB00DE0D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990840977211,
+      "command": "readReg 0xB00DE4C8",
+      "op": "read",
+      "address": "0xB00DE4C8",
+      "value": "0x00000002"
+    },
+    {
+      "unix_ns": 1797243990841013632,
+      "command": "readReg 0xB00DE4CC",
+      "op": "read",
+      "address": "0xB00DE4CC",
+      "value": "0x00000001"
+    },
+    {
+      "unix_ns": 1797243990841047827,
+      "command": "readReg 0xB00DE4D0",
+      "op": "read",
+      "address": "0xB00DE4D0",
+      "value": "0x00000FFB"
+    },
+    {
+      "unix_ns": 1797243990841084992,
+      "command": "readReg 0xB00DE4D4",
+      "op": "read",
+      "address": "0xB00DE4D4",
+      "value": "0x00003FFE"
+    },
+    {
+      "unix_ns": 1797243990841120124,
+      "command": "readReg 0xB00DE4D8",
+      "op": "read",
+      "address": "0xB00DE4D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841158909,
+      "command": "readReg 0xB00DE8C8",
+      "op": "read",
+      "address": "0xB00DE8C8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841191891,
+      "command": "readReg 0xB00DE8CC",
+      "op": "read",
+      "address": "0xB00DE8CC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841228460,
+      "command": "readReg 0xB00DE8D0",
+      "op": "read",
+      "address": "0xB00DE8D0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841261710,
+      "command": "readReg 0xB00DE8D4",
+      "op": "read",
+      "address": "0xB00DE8D4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841297387,
+      "command": "readReg 0xB00DE8D8",
+      "op": "read",
+      "address": "0xB00DE8D8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841335694,
+      "command": "readReg 0xB00DECC8",
+      "op": "read",
+      "address": "0xB00DECC8",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841373655,
+      "command": "readReg 0xB00DECCC",
+      "op": "read",
+      "address": "0xB00DECCC",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841422404,
+      "command": "readReg 0xB00DECD0",
+      "op": "read",
+      "address": "0xB00DECD0",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841451213,
+      "command": "readReg 0xB00DECD4",
+      "op": "read",
+      "address": "0xB00DECD4",
+      "value": "0x00000000"
+    },
+    {
+      "unix_ns": 1797243990841486426,
+      "command": "readReg 0xB00DECD8",
+      "op": "read",
+      "address": "0xB00DECD8",
+      "value": "0x00000000"
+    }
+  ],
+  "finished_ns": 1797243990841561339
+}

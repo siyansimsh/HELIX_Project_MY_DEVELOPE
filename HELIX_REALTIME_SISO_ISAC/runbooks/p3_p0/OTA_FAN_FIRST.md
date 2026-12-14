@@ -97,7 +97,7 @@ port_free && "$PY" -B runbooks/p3_p0/agc_gain.py set  --environment ota --image 
 
 讀回時，`set_qmc2.json` 必須同時滿足：
 - `verdict=PASS`；
-- `qmc_blocks` 非空，預期為 `[0, 2]`；
+- `qmc_blocks` 為 `[0, 1]`（2026-12-14 實板讀回，與驅動原始碼一致）；
 - 這些 block 都是 `gain_code=16382`、`gain_enable=true`、`phase_enable=false`、`phase_code=0`；
 - `dsa_raw=[27, 27]`；
 - AGC 字仍是 `0x80000320`。
@@ -106,15 +106,17 @@ port_free && "$PY" -B runbooks/p3_p0/agc_gain.py set  --environment ota --image 
 
 ```bash
 port_free && "$PY" -B runbooks/p3_p0/agc_gain.py set --environment ota --image "$IMG" --qmc-gain 1.9998 \
-  --method reg --blocks 0,2 --output "$G/set_qmc2_reg.json"
+  --method reg --blocks 0,1 --output "$G/set_qmc2_reg.json"
 ```
 
-暫存器法的 block 依據是 rfdc_v11_1 對高速 I/Q ADC 的對應 `[0, 2]`。這個對應還沒有在實板觀察過；如果實板讀回不同，就停下來，不要改 block 重試。後面的 restore 要用實際生效的那份 set 收據。
+暫存器法的 block 依據是 rfdc_v11_1 對雙 converter tile、real 輸入 ADC 的對應 `[0, 1]`（`xrfdc_ap.c` 110–123 行），2026-12-14 已由 app 法在實板讀回確認。block 0、1 是同一顆 ADC 的兩個半速通道，位在混頻器之前，不是 I 與 Q 各一個，所以兩個必須設成相同的值。`[0, 2]` 是 I/Q 輸入時才有的對應，不適用這裡（舊版 runbook 誤寫）。如果實板讀回不是 `[0, 1]`，就停下來，不要改 block 重試。後面的 restore 要用實際生效的那份 set 收據。
 
 ```bash
 ota_run64 "$PWD/results/${BOOTSESSION}_qmc2_w64"
 show_status "$PWD/results/${BOOTSESSION}_qmc2_w64/p3_run/P3_SESSION_RECEIPT.json"
 port_free && "$PY" -B runbooks/p3_p0/agc_gain.py read --environment ota --image "$IMG" --expect-qmc 1.9998 --output "$G/after_qmc2_run.json"
+port_free && "$PY" -B runbooks/p3_p0/agc_gain.py set --environment ota --image "$IMG" --qmc-gain 1.0 --output "$G/set_qmc1.json" \
+  || echo "STOP：沒有設回 ×1。仍執行下一行 restore，之後斷電重開，不要接著跑 qmc1_w64_r2"
 port_free && "$PY" -B runbooks/p3_p0/agc_gain.py restore --environment ota --image "$IMG" --from "$G/set_qmc2.json" --output "$G/restore.json" \
   || echo "STOP：restore 不是 PASS，斷電前不要再跑 conducted"
 port_free && "$PY" -B runbooks/p3_p0/agc_gain.py read --environment ota --image "$IMG" --output "$G/after_restore.json"
@@ -123,7 +125,10 @@ show_status "$PWD/results/${BOOTSESSION}_qmc1_w64_r2/p3_run/P3_SESSION_RECEIPT.j
 ```
 
 - `after_qmc2_run.json` 為 PASS，表示整場 QMC2 期間設定都在；FAIL 就把 QMC2 這場標為設定不明，仍然照常 restore。
-- `after_restore.json` 的各 block 要回到 `before.json` 的值（冷開機是 gain code 8192、gain 未啟用）。
+- **先設回 ×1 再 restore。** `restore` 會先把更新來源寫回 0，才觸發 tile event；驅動不允許這種 ADC 使用來源 0（`xrfdc_ap.c` 181–190 行），所以暫存器可能讀回正確，實際增益卻還停在 ×2。這是風險推論，尚未在實板證實。`set_qmc1.json` 要是 PASS，且 block 0、1 為 gain 1.0、`gain_enable=true`。若 QMC2 用的是暫存器法，這一步也加上 `--method reg --blocks 0,1`。
+- restore 的 `--from` 一律用 QMC2 那份 set 收據，不要用 `set_qmc1.json`。
+- `after_restore.json` 的各 block 要回到 `before.json` 的值（2026-12-14 實板冷開機是 gain code 0、gain 未啟用；未啟用就等於 ×1）。
+- 以 `qmc1_w64_r2` 的位準確認實際增益：應與 `qmc1_w64` 相差 1 dB 以內；若高約 6 dB，就是 ×2 沒有解除。這項檢查只有在 QMC2 那場確實比 QMC1 高約 6 dB 時才有效；若 AGC 把增益吃回去，位準分辨不出 ×1 與 ×2。
 - 斷電重開也會回到冷開機值，但仍以 restore 收據為準。
 - conducted（換回同軸）之前必須先有 restore PASS；`set` 在 conducted 一律被拒絕。
 

@@ -35,7 +35,8 @@
 
    CFR 與其他診斷收在頁底「診斷」。
 6. 空 burst（某個 burst 完全沒有 RX 窗與 IQ）會標 DEGRADED，場次繼續；瀑布圖畫紅列，收據的 `ota_demo.empty_bursts` 逐筆記錄。連續 10 個空 burst 時，場次以 `CONSECUTIVE_EMPTY_BURSTS` 正常結束，不算 FAULT。灰列表示 aperture 不完整，不畫入 RD。
-7. 結束方式：dashboard「停止本場」或終端 Ctrl-C。保留終端直到摘要印出，再核對：終因、RX、Serve RESTORED，以及 OTA 那一行（換線、幾何、窗數、空 burst）。
+   COMM TB 的 CRC 失敗（12/14 追加）：標 DEGRADED（`CRC_GAP_HOLD`），該 TB 不發布，影像停在上一張，場次繼續。連續 5 筆失敗時，以 `CONSECUTIVE_CRC_FAILURES` 正常結束，不算 FAULT。筆數、比例、連續最大值寫在 SUMMARY、COMM 事件的 `crc_policy` 與收據的 `ota_demo.crc`。conducted 與 ota_run 仍是一次失敗就 FAULT。依據：[ota_crc_policy_001](../../results/ota_crc_policy_001/REPORT.md)。
+7. 結束方式：dashboard「停止本場」或終端 Ctrl-C。保留終端直到摘要印出，再核對：終因、RX、Serve RESTORED，以及 OTA 那一行（換線、幾何、窗數、空 burst）與「COMM CRC」那一行。
 
 **判讀。**
 - 走動時，±31 Hz 應在 RD 與瀑布圖都看得到。

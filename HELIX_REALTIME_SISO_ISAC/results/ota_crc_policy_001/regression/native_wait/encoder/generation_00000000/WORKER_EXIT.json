@@ -1,0 +1,7 @@
+{
+  "status": "STOP_FAILED",
+  "accepted_count": 0,
+  "error_identifier": "HELIX:Encoder:AbortRequested",
+  "error": "Error using assert\nCooperative encoder abort\n\nError in helix_realtime_encode_worker>await (line 92)\n assert(~isfile(fullfile(root,'ABORT.json')),'HELIX:Encoder:AbortRequested','Cooperative encoder abort');\n ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nError in helix_realtime_encode_worker (line 69)\n  ack_path=fullfile(root,'ipc',sprintf('ACK_%03d.json',k-1));await(ack_path,root,60);\n                                                             ^^^^^^^^^^^^^^^^^^^^^^^\nError in ring_worker (line 16)\n    helix_realtime_encode_worker(config);\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "hardware_accessed": false
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "HELIX_REALTIME_STATUS_V1",
+  "session_id": "TDM3_1797252659445123212",
+  "status": "STOPPED",
+  "mode": "P3_CONTINUOUS_SESSION",
+  "acquisition_mode": null,
+  "hardware_accessed": false,
+  "rf_operations": 0,
+  "video_status": "WAITING",
+  "frame": null,
+  "visualization": null,
+  "sensing": {
+    "status": "UNQUALIFIED",
+    "doppler_hz": null,
+    "reasons": [
+      "RF slow-time sampling and phase epoch unavailable"
+    ]
+  },
+  "camera": {
+    "accepted": 4,
+    "dropped_before_tx": 0,
+    "pending": 1,
+    "jpeg_bytes": 9422,
+    "latest": {
+      "schema": "HELIX_CAMERA_FRAME_V1",
+      "source_id": "tdm-file-producer",
+      "frame_id": 4,
+      "camera_frame_id": 4,
+      "camera_unix_ns": 1797252675809520622,
+      "camera_performance_ms": 3977890861.700604,
+      "camera_clock": "browser Date.now/performance.now; unsynchronized with Host",
+      "host_received_monotonic_ns": 3977890863289696,
+      "jpeg_sha256": "c09914ba1987d31380e7f56275fed2995bd258c8a7541b54b773742488e90143",
+      "size_bytes": 2346,
+      "state": "QUEUED_HOST_ONLY_RF_NOT_SENT",
+      "rf_transmitted": false
+    },
+    "rf_transmitted": 0,
+    "limit_frames": 4294967295,
+    "limit_jpeg_bytes": 9223372036854775807,
+    "consumed_by_host_encoder": 3,
+    "tx_adapter": "P3_CAMERA_OFFLINE_SHIM",
+    "host_input_sealed": false
+  },
+  "errors": [],
+  "events": [
+    {
+      "event": "CAMERA_INGRESS_HOST_ONLY",
+      "host_monotonic_ns": 3977874850947703,
+      "source_id": "tdm-file-preview",
+      "frame_id": 0,
+      "jpeg_sha256": "7ce04e7c15edbdcb50e462f7e14a780596a6fbbec42f94327e8b9af7d76698a6"
+    },
+    {
+      "event": "CAMERA_INGRESS_HOST_ONLY",
+      "host_monotonic_ns": 3977882400475399,
+      "source_id": "tdm-file-producer",
+      "frame_id": 1,
+      "jpeg_sha256": "7ce04e7c15edbdcb50e462f7e14a780596a6fbbec42f94327e8b9af7d76698a6"
+    },
+    {
+      "event": "CAMERA_INGRESS_HOST_ONLY",
+      "host_monotonic_ns": 3977882768570482,
+      "source_id": "tdm-file-producer",
+      "frame_id": 2,
+      "jpeg_sha256": "c09914ba1987d31380e7f56275fed2995bd258c8a7541b54b773742488e90143"
+    },
+    {
+      "event": "CAMERA_INGRESS_HOST_ONLY",
+      "host_monotonic_ns": 3977888684753558,
+      "source_id": "tdm-file-producer",
+      "frame_id": 3,
+      "jpeg_sha256": "7ce04e7c15edbdcb50e462f7e14a780596a6fbbec42f94327e8b9af7d76698a6"
+    },
+    {
+      "event": "CAMERA_INGRESS_HOST_ONLY",
+      "host_monotonic_ns": 3977890863592582,
+      "source_id": "tdm-file-producer",
+      "frame_id": 4,
+      "jpeg_sha256": "c09914ba1987d31380e7f56275fed2995bd258c8a7541b54b773742488e90143"
+    }
+  ],
+  "runtime": null,
+  "display_events": [],
+  "metrics": {
+    "replay_events": 0,
+    "unique_saved_acquisitions": 0,
+    "source_events": 0,
+    "unique_source_captures": 0,
+    "source_events_per_host_s": 0.0,
+    "replay_events_per_host_s": 0,
+    "browser_onload_reports": 0,
+    "queue_drops": {
+      "communication": 0,
+      "visualization": 0,
+      "sensing": 0
+    },
+    "live_fps": null,
+    "live_goodput_bps": null,
+    "live_rx_grid_rate": null,
+    "rf_to_browser_latency_ms": null,
+    "rd_update_rate_hz": 0
+  },
+  "timing": "Host monotonic only; replay cadence is not RF slow-time; camera/browser clocks unsynchronized",
+  "terminal": "STOPPED"
+}

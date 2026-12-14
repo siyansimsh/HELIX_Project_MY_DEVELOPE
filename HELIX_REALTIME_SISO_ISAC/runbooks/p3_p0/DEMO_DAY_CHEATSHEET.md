@@ -1,0 +1,183 @@
+# OTA live demo 當天指令表
+
+照順序做。標【授權】的動作，每次都要由當班操作者當場決定；前一次的同意不沿用。
+細節與判讀見 [OTA_DEMO.md](OTA_DEMO.md)，gate 判準見 [BOOT_GATE.md](BOOT_GATE.md)。
+
+**固定設定**
+
+| 項目 | 值 |
+|---|---|
+| 卡／K1 | P3PDUA（`af817d3b…`），`results/p3_card_p3pdua_20261214_002/put_K1.json` |
+| 幾何 | 雙 VERT2450 直接接板、相距約 13 cm、垂直；不用延長線、外接衰減 0 dB、無放大器 |
+| 每段 RF 上限 | 300 秒、300 SENSE（各 64 grids）、300 COMM（各 2 grids），合計 19,800 grids |
+| QMC 增益 | **待今晚 QMC 結果填入** |
+
+> **QMC 欄填好之前，用 ×1.0，不加任何 QMC 參數。** `demo-day` 目前沒有 `--qmc-gain` 選項。結果若支持加增益，要先照 OTA_DEMO.md「最小改法」實作並測試，再更新步驟 2 的指令。
+
+## A. 開始前（板子斷電）
+
+| 視窗 | 用途 |
+|---|---|
+| 終端 1 | 跑 `demo-day`，所有 yes/no 都在這裡回答；結束前不要關 |
+| 終端 2 | 唯讀檢查、收尾核對 |
+| 主機瀏覽器 | dashboard，投影給老師看 |
+| 手機 | 連上 Tailscale（與主機同一個 tailnet），當相機 |
+
+UART logger 和 tcpdump 由 `demo-day` 自己啟動。之前手動開的記錄器要先停掉。
+
+**1. 終端 2：檢查**（只看，不對任何程序採取動作）
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+ss -uan | grep -E ':1000[0-2]\b' && echo "STOP：UDP 1000x 被占用" || echo "UDP free"
+ss -tln | grep -E ':(8765|18765)\b' && echo "STOP：demo 埠被占用" || echo "demo 埠 free"
+ps -eo user,pid,etime,args | grep -E 'run_rf_stream|hw_server|uart_timestamp|tcpdump' | grep -v grep || echo "無相關程序"
+ls results/p3_card_p3pdua_20261214_002/restore*.json 2>/dev/null && echo "STOP：這張卡之後重寫過，K1 要換" || echo "K1 ok"
+```
+
+- 向學弟確認他沒有在用板卡。
+- 最後一行若印出 STOP，把步驟 2 的 `--k1` 改成最近一次 put P3PDUA 的 `put_K1.json`。
+
+接線確認為 conducted：**DAC → 10 dB → ADC**，不接天線。兩支 VERT2450 放在旁邊。
+
+## B. 上電與 gate
+
+**2. 終端 1：啟動** 【授權：sudo。用於記錄器與 Tailscale 8443】
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+scripts/demo-day --mode ota \
+  --k1 results/p3_card_p3pdua_20261214_002/put_K1.json \
+  --ota-geometry "雙 VERT2450 直接接板約 13 cm、垂直" \
+  --seconds 300 --upload-period 1.0
+```
+
+終端會印出 `L=`、`R=`、`BOOTSESSION=`，把 L 記下來。
+
+**3. 上電** 【授權：冷開機】
+看到「UART、tcpdump 已就緒，可以上電。」才上電，並在 120 秒內完成開機，否則本場逾時結束。
+
+**4. 回答 S4 四題** 【授權：RF，conducted，一次 16 grids、最多 60 秒】
+逐題核對後輸入 `yes`：獨占與 K1、接線、在場可斷電、RF 額度。
+
+## C. 換線與 OTA 授權
+
+**5. 換線** 【授權：接線切換】
+等終端印出「conducted gate PASS，RF 已停。現在換線…」才動手：
+
+1. 板子**保持供電**，不換卡。
+2. 拆下同軸線與 10 dB 衰減器。
+3. DAC、ADC 各直接接一支 VERT2450，垂直、相距約 13 cm。
+4. 人員與金屬物離開天線。
+5. 在終端 1 輸入 `yes`。輸入其他內容會結束本場。
+
+**6. 先接好手機，再回答 RF 授權。** 300 秒從最後一題答完開始算，所以手機先準備好。
+
+1. 主機瀏覽器開 `http://127.0.0.1:8765`。
+2. 手機掃 dashboard 上的 QR；或開 `https://eecslab609.tail367d1b.ts.net:8443/`，輸入畫面上的六位碼。
+3. 按「開始送圖」，允許相機。此時顯示「等待本場 READY」是正常的。
+
+**7. 回答 OTA 九題** 【授權：RF，OTA，300 秒、最多 19,800 grids】
+依序為：獨占、UART logger、tcpdump、UDP 埠、在場可停、K1、天線幾何、RF 額度、續期條件。任何一題不是 `yes`，就不會發射，本場結束。
+
+## D. 展示中
+
+- 主頁四格：接收影像、Range–Doppler、Doppler 瀑布圖、等化星座。
+- RD 保持預設的「MTI＋amp_mean」。只用 MTI 時，沒有人也會在 ±31 Hz 出現亮線。
+- 走動展示：離天線 1.2–1.5 m 以外來回走，看 ±31 Hz。
+- 紅列是空 burst，灰列是窗數不完整；零星出現時場次會繼續。
+- 狀態出現 `DEGRADED`／`CRC_GAP_HOLD`：這一筆影像沒通過 CRC，畫面**停在上一張通過的影像**，場次會繼續。零星出現屬正常，12/14 實測約 5%（外來脈衝干擾）。本場第一張之前就失敗時，影像區會是空的，等下一張即可。
+- **連續 5 筆** CRC 失敗才自動停場，見 F 節。中間只要有一筆通過就重新計數。
+
+**8. 續期** 【授權：每次再加 300 秒、最多 19,800 grids】
+剩 60 秒時，終端 1 會印「續期提示」。看到提示後才輸入 `yes` 或 `no`，提前輸入的內容會被丟掉。看到「續期 N 已生效」才算成功。答 `no` 或不回答，會在原期限正常結束。
+
+**立即停止：** dashboard「停止本場」或終端 1 按 Ctrl-C。沒有反應就直接斷電。
+
+## E. 結束、關機、還原
+
+**9. 正常結束。** 按 dashboard「停止本場」，或讓時間到。手機的「停止送圖」只會關相機，不會停 RF。
+等終端 1 印出摘要，核對：
+
+| 項目 | 應為 |
+|---|---|
+| 第一段 | `gate PASS · COMPLETE` |
+| 終因 | `DASHBOARD_STOP`、`CTRL_C` 或 `SECONDS_LIMIT` |
+| COMM CRC | 記下失敗筆數、比例、連續最大值；連續最大應小於 5 |
+| RX enabled after | `False` |
+| Serve | `RESTORED` |
+| 「清理未完成」 | 沒有出現 |
+
+**10. 板卡斷電。** RX 不是 `False` 或狀態不明時，也是先斷電。
+
+**11. 拆天線，接回 DAC → 10 dB → ADC。** 【授權：接線切換】 板子維持斷電。
+
+**12. 終端 2：核對收據**（L 換成步驟 2 印出的路徑）
+
+```bash
+L=/貼上步驟2印出的L
+cd "$L" && sha256sum --quiet -c SHA256SUMS.txt && echo "SHA ok"
+tailscale serve status
+```
+
+Serve 應該只剩原本的 443，沒有 8443。443 是學弟的網站，不要動。
+
+SD 卡留在板上，維持 P3PDUA，不必還原。若另外決定要還原成原卡 867e2b05，照 [A2_ONBOARD.md](A2_ONBOARD.md)「還原原卡」的做法，另行【授權：換卡／寫 SD】。
+
+## F. 常見失敗
+
+重跑都要從步驟 1 開始：斷電、接回 conducted、重新冷開機。gate 只接受剛開機的板子，不能在同一次開機內重跑 `demo-day`。新場會自動使用新目錄，冷開機、RF、換線都要重新【授權】。
+
+### gate FAIL
+
+終端印出「品質 FAIL，請斷電並依手冊冷卻後以新場重開。」
+
+1. 斷電，保留 L。接線還是 conducted，檢查接頭與 10 dB 衰減器。
+2. 從斷電起等**至少 5 分鐘**，記下實際時間。
+3. 從步驟 1 重跑【授權】。含第一次最多 3 次，第 3 次仍 FAIL 就停止。
+
+如果是 `PROCEDURE_STOP`、記錄器退出或 UART 逾時，這不是品質問題。先看 `$L/SUMMARY.md` 查明原因，不要直接重開。
+
+### CONSECUTIVE_EMPTY_BURSTS
+
+連續 10 個 burst 完全沒收到窗，場次自動正常結束，RF 已停。多半是直達路徑變弱，接收端失去同步。
+
+1. 核對摘要的 RX 為 `False`，然後斷電。
+2. 檢查天線：有沒有鎖緊、是否仍為 13 cm 且垂直、有沒有接到延長線。
+3. 清空天線周圍。12/10 的同類失敗發生在人太靠近天線、金屬鍋靠近 RX、距離拉到 0.5 m 以上時。
+4. 從步驟 1 重跑【授權】。不要在現場調高 `--empty-burst-limit`。
+
+若終因是 `NO_IQ_OR_WINDOWS` 之類的 FAULT，處理方式相同，但要另外記錄。
+
+### CONSECUTIVE_CRC_FAILURES
+
+連續 5 筆影像 TB 沒通過 CRC，場次自動正常結束，RF 已停。失敗的 TB 都沒有顯示出來。多半是干擾持續存在，或鏈路變差。
+
+1. 核對摘要的 RX 為 `False`，然後斷電。
+2. 看摘要的「COMM CRC」一行：失敗集中在最後幾筆，代表狀況突然變差；從頭就多，代表環境本來就差。
+3. 檢查天線（鎖緊、13 cm、垂直）並清空周圍。
+4. 降低路由器 2.4 GHz 的干擾（12/14 的干擾來源推論是 ch6 的 Wi-Fi beacon）：
+   - 首選：兩支天線改成水平平放、彼此平行、指向遠離路由器。這是初步證據，只有 12/14 BOOT02 單場觀察；直達訊號也可能變弱、缺窗變多。改了之後，步驟 2 的 `--ota-geometry` 字串也要把「垂直」改成實際擺法。
+   - 次選：關閉路由器的 2.4 GHz，或改用 5 GHz ch36–48。需要實驗室同意。
+   - 不要只換到 2.4 GHz 的 ch8–13，干擾仍會落在訊號頻帶內。
+5. 從步驟 1 重跑【授權】。
+
+這個容忍只在 `--mode ota`／`ota-offline` 有效。conducted 仍是一次 CRC 失敗就 `FAULT CRC_FAILURE`，請照 FAULT 處理，不要當成干擾略過。
+
+### 手機連不上
+
+影像中斷不影響感測；RD 與瀑布圖會繼續，可以先展示感測。
+
+| 現象 | 處理 |
+|---|---|
+| 網頁打不開 | 確認手機的 Tailscale 已連線，網址含 `https` 和 `:8443` |
+| 終端顯示 `8443 occupied` | 本場會在 OTA 發射前結束。找出是誰在用並協調，不要自行移除 |
+| 備用碼錯誤或已鎖定 | 錯 5 次會鎖住，改掃 QR |
+| 停在「等待本場 READY」 | 步驟 7 還沒答完，答完後會自動開始 |
+| 「需要 HTTPS 和相機權限」或相機被拒 | 在手機瀏覽器設定允許相機，在**同一個分頁**重新整理，再按「開始送圖」 |
+| 鎖屏或切換 App 後停止 | 回到同一個分頁，再按「開始送圖」 |
+| 分頁關掉了，或想換手機 | 配對碼每場只能用一次，本場無法重新配對；繼續展示感測，或重開新場【授權】 |
+
+### 摘要出現「清理未完成」或 `RESTORE_CONFLICT`
+
+先確認板卡已斷電，再照摘要列出的指令逐項核對。`RESTORE_CONFLICT` 表示 Tailscale 設定被別人改過，要先與對方核對差異，再決定是否清理。

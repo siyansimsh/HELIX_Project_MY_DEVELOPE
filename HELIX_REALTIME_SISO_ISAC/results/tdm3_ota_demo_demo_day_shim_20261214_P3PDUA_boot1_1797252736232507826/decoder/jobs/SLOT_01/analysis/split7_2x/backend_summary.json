@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "analyzer": "helix_host_backend",
+  "configuration": {
+    "active_subcarriers": 1740,
+    "bandwidth_mode": "BW_MODE_LOW",
+    "canonical_generation_gate": "PASS",
+    "code_blocks": 3,
+    "code_rate": "490/1024",
+    "code_rate_x1024": 490,
+    "derivation": "MATLAB nrTBS/nrDLSCHInfo from public simParameters; exact golden coded bits/grid/packing",
+    "dmrs_re_count": 580,
+    "expected_rx_bytes": 97440,
+    "grid_bytes": 97440,
+    "grid_dimensions": [
+      1740,
+      14
+    ],
+    "grid_format": "LE_int16_I0_I1_Q0_Q1",
+    "layers": 1,
+    "ldpc_K": 7744,
+    "modulation": "QPSK",
+    "n_re": 145,
+    "ncellid": 225,
+    "pdsch_symbol_allocation": [
+      0,
+      14
+    ],
+    "ptrs_re_count": 905,
+    "rnti": 1,
+    "rx_format": "LE_int16_I0_I1_Q0_Q1",
+    "rx_scale": 1024,
+    "rx_split": "SPLIT7_2x",
+    "subcarrier_spacing_khz": 30,
+    "symbols_per_slot": 14,
+    "tbs_bits": 21504,
+    "tbs_bytes": 2688,
+    "tx_scale": 16384,
+    "tx_split": "SPLIT7_2x",
+    "expected_grid_bytes": 97440,
+    "grid_scaling": 1024
+  },
+  "packets": [
+    {
+      "packet_index": 0,
+      "attempt_id": "ROLL_7525094107e34066_J0000000000000007",
+      "status": "decoded",
+      "error": "",
+      "expected_bytes": 97440,
+      "raw_sha256": "6b15da86c412eed0ca08517e316ed47fd93526d4498969111660c1645fa8ac59",
+      "crc_pass": true,
+      "bytes": 97440,
+      "complex_samples": 24360,
+      "decoded_bits": 21504,
+      "code_block_crc_errors": [
+        0,
+        0,
+        0
+      ],
+      "nr_tb_crc_remainder": 0,
+      "nr_tb_crc_pass": true,
+      "decoder_crc_error": false,
+      "ldpc_iterations": [
+        1,
+        1,
+        1
+      ],
+      "final_parity_check_errors": 0,
+      "ber": [],
+      "snr_db_unit_signal_assumption": 598.16137086558854,
+      "dmrs_correlation": 1.0000000000000004,
+      "evm_rms_percent": 0.47912217906219706,
+      "evm_stage": "MMSE+PTRS equalized PDSCH, decision-directed RMS",
+      "decoded_tb": {
+        "path": "decoded_tbs/Attempt_0.tb",
+        "sha256": "3851d29a73c9a768aac89679bd49636a069bba60d88d32614641592b7943bcd6",
+        "size_bytes": 2688
+      },
+      "channel_product": "channel/Packet_0_channel.mat"
+    }
+  ],
+  "reference_payload_used_for_decoding": false
+}

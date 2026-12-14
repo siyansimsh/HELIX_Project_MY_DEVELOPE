@@ -1,0 +1,95 @@
+{
+  "schema": "HELIX_ROLLING_DECODER_STATE_V1",
+  "status": "FAILED",
+  "mode": "P3_CONTINUOUS_SESSION",
+  "submitted": 1,
+  "verified": 1,
+  "acknowledged": 1,
+  "confirmed_consumed": 0,
+  "crc_pass": 0,
+  "crc_gaps": 1,
+  "in_flight": 0,
+  "retired_generations": 0,
+  "slot_count": 2,
+  "retained_slots": [
+    {
+      "slot": 0,
+      "ordinal": 0,
+      "consumed": false,
+      "commit": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_crc_policy_001/regression/cases/crc/decoder/jobs/SLOT_00/COMMIT.json",
+        "size_bytes": 7037,
+        "sha256": "d6e2b88a73a8d7c8ef75be47f46efa094a7482411a275735ba34763c3dae1f23"
+      }
+    }
+  ],
+  "recent_jobs": [
+    {
+      "ordinal": 0,
+      "decode_job_id": "ROLL_f4bf5aee29c44180_J0000000000000000",
+      "source_capture_id": "TDM3_1797252953634879108_B2_G1",
+      "raw_sha256": "673c47181c2c8f0cd3f3219681b7474a3afbebb9c32221cc94d9e08ba1e822b4",
+      "jpeg_sha256": null,
+      "tb_sha256": null,
+      "frame_state": "CRC_GAP",
+      "frame_id": null,
+      "host_job_to_validated_ms": 845.413567,
+      "crc_pass": false
+    }
+  ],
+  "recent_job_capacity": 64,
+  "evicted_job_summaries": 0,
+  "recent_events": [
+    {
+      "event": "READY",
+      "host_monotonic_ns": 3978174537626013,
+      "prebound_jobs": 0
+    },
+    {
+      "event": "JOB_PUBLISHED",
+      "host_monotonic_ns": 3978181353057307,
+      "ordinal": 0,
+      "in_flight": 1,
+      "raw_sha256": "673c47181c2c8f0cd3f3219681b7474a3afbebb9c32221cc94d9e08ba1e822b4"
+    },
+    {
+      "event": "REQUEST_PUBLISHED",
+      "host_monotonic_ns": 3978181353269218,
+      "ordinal": 0,
+      "slot": 0
+    },
+    {
+      "event": "JOB_VALIDATED_AND_ACKED",
+      "host_monotonic_ns": 3978182199727575,
+      "ordinal": 0,
+      "in_flight": 0,
+      "crc_pass": false,
+      "frame_state": "CRC_GAP"
+    }
+  ],
+  "event_capacity": 64,
+  "total_events": 4,
+  "frame_assembly": {
+    "frames_complete": 0,
+    "frames_dropped": 0,
+    "pending_frames": 0,
+    "fragments_accepted": 0,
+    "fragments_duplicate": 0,
+    "fragments_stale": 0,
+    "frame_id_jump_count": 0
+  },
+  "log": {
+    "total_bytes": 607,
+    "retained_bytes": 607,
+    "evicted_bytes": 0,
+    "capacity_bytes": 65536,
+    "reader_alive": false,
+    "error": null
+  },
+  "last_request_sha256": "80d44f92147a490affcc7a71b398ca815b7242a83b53759cbff2253fa83c5f49",
+  "last_commit_sha256": "d6e2b88a73a8d7c8ef75be47f46efa094a7482411a275735ba34763c3dae1f23",
+  "retention": "only current slot generations retain products; retired products are unavailable, never resolved by same-name paths",
+  "failure_reason": null,
+  "hardware_accessed": false,
+  "rf_operations": 0
+}

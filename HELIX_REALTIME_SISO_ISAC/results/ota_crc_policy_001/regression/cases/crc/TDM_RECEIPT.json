@@ -1,0 +1,103 @@
+{
+  "mode": "OFFLINE_SHIM",
+  "run_id": "TDM3_1797252953634879108",
+  "status": "FAULT",
+  "started_ns": 3978168735166388,
+  "polarity_enabled": false,
+  "first_error": "ValueError: CRC_FAILURE",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 463, in run\n    event=capture('COMM',txn['tx_waveform'],i,job,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 412, in capture\n    products.publish(path,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/capture.py\", line 119, in publish\n    else:super().publish(receipt,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002d/comm_group.py\", line 33, in publish\n    return Products.publish(self,receipt,txn)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002b/controller.py\", line 131, in publish\n    self.event(event,began)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/capture.py\", line 160, in event\n    if not tolerate:raise ValueError('CRC_FAILURE')\nValueError: CRC_FAILURE\n",
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/ota_crc_policy_001/regression/cases/crc/p3_run/P3_SESSION_RECEIPT.json",
+    "size_bytes": 2926,
+    "sha256": "ac653c99bd3b3673444d7a20594669ce9cb348ee73ad190d8b6bca86ace4d197"
+  },
+  "usage": {
+    "limits": {
+      "sensing_bursts": "100",
+      "communication_tbs": "100",
+      "sensing_copies": "16",
+      "communication_copies": "2",
+      "total_grids": "1800",
+      "seconds": "100"
+    },
+    "used": {
+      "sensing_bursts": "1",
+      "communication_tbs": "1",
+      "total_grids": "18"
+    },
+    "started_ns": "3978174729702216",
+    "observed_ns": "3978182719954040",
+    "deadline_ns": "3978274729702216",
+    "terminal": "true",
+    "reason": "OPERATOR_STOP"
+  },
+  "rx_enabled_after": "false",
+  "end_reason": "ValueError: CRC_FAILURE",
+  "replaced_before_taken": 0,
+  "pending_at_stop": {
+    "schema": "HELIX_CAMERA_FRAME_V1",
+    "source_id": "tdm-file-producer",
+    "frame_id": 3,
+    "camera_frame_id": 3,
+    "camera_unix_ns": 1797252966361783808,
+    "camera_performance_ms": 3978181413.963816,
+    "camera_clock": "browser Date.now/performance.now; unsynchronized with Host",
+    "host_received_monotonic_ns": 3978181414946584,
+    "jpeg_sha256": "95232c0e804cb0af13d849b1db9a09e0df0ccd60b2b2b018a67ac15186025ec6",
+    "size_bytes": 2278,
+    "state": "QUEUED_HOST_ONLY_RF_NOT_SENT",
+    "rf_transmitted": false
+  },
+  "events": 2,
+  "degraded": 0,
+  "jpeg_frames": 0,
+  "rd_maps": 1,
+  "polarity_bursts": [
+    {
+      "burst": 1,
+      "role": "SENSE",
+      "windows": 16,
+      "positive": 16,
+      "negative": 0,
+      "undetermined": 0,
+      "quality": "ORIGINAL",
+      "reference_seq": 2,
+      "signed_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "burst": 2,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 2,
+      "quality": "UNUSABLE_W1_REFERENCE",
+      "reference_seq": null,
+      "signed_mask": null
+    }
+  ],
+  "terminal_ns": 3978192889635482,
+  "elapsed_s": 24.154469308,
+  "storage_peak_observed": 2904080,
+  "retired_payloads": 0,
+  "session_bytes_before_terminal": 5578768,
+  "disk_limit_bytes": 2147483648,
+  "external_logs": {}
+}
