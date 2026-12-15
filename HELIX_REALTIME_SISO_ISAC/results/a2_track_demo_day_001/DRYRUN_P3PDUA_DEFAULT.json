@@ -1,0 +1,47 @@
+{
+  "schema": "A2_TRACK_DEMO_DAY_DRYRUN_V1",
+  "image": "P3PDUA",
+  "case": "normal",
+  "argv": [
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/scripts/demo-day",
+    "--mode",
+    "ota-offline",
+    "--port",
+    "0",
+    "--seconds",
+    "240",
+    "--ota-geometry",
+    "shim：雙 VERT2450 約 13 cm（離線預演，A2 TRACK）",
+    "--windows",
+    "64",
+    "--image",
+    "P3PDUA"
+  ],
+  "boot": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261215_P3PDUA_boot1",
+  "run": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261215_P3PDUA_boot1_1797328870607187752",
+  "returncode": 0,
+  "track_answer": null,
+  "answers_yes_no": 4,
+  "swap_prompt_answered": true,
+  "files": {
+    "A2_TRACK_AUTH": false,
+    "A2_TRACK_OFF_pre": false,
+    "A2_TRACK_ON_set": false,
+    "A2_TRACK_ON_post": false
+  },
+  "retention": {
+    "keep": 8,
+    "cap_mib": 2048
+  },
+  "checks": {
+    "sha256sums_ok": true,
+    "serve_never_left": true,
+    "no_track_question": true,
+    "no_track_files": true,
+    "summary_no_track": false,
+    "supervisor_exit_0": true,
+    "ran_v3": true
+  },
+  "status": "FAIL",
+  "summary": "# SHIM_20261215_BOOT01\n\nOFFLINE_SHIM · gate PASS · COMPLETE\n\nOTA demo · 換線 yes · 幾何 shim：雙 VERT2450 約 13 cm（離線預演，A2 TRACK） · 64 窗 · 空 burst 0（連續上限 10）\n\nCOMM CRC · 失敗 0／6（0.0%）· 連續最大 0（連續 5 次停場）\n\nV3 tdm3_ota_demo_demo_day_shim_20261215_P3PDUA_boot1_1797328870607187752 · 終因 DASHBOARD_STOP\n\nJPEG 6／RD 6／DEGRADED 0／取代 9\n\nJPEG ingress → 發布總年齡 平均 4.198 s，p95 6.820 s，最大 7.611 s (n=6)，未配對 0 張\n\n全場 JPEG 發布間隔 平均 1.749 s，p95 2.002 s，最大 2.046 s (n=5)\n\n暖態 JPEG 發布間隔 平均 1.731 s，p95 1.997 s，最大 2.046 s (n=4)\n\nRX enabled after False · Serve RESTORED\n\n記錄器退出 {'uart': 0, 'pcap': 0}\n"
+}

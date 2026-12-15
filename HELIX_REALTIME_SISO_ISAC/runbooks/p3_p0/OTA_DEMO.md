@@ -105,3 +105,38 @@
 - `after_qmc2_run.json` 讀回 1.9998：用 A。
 - 讀回 1.0：用 B。
 - QMC2 沒有改善位準或 PSS 餘裕：兩者都不做。
+
+## A2 映像：demo-day 自動設定 TRACK ON（12/15 追加）
+
+`--mode ota`（或 `ota-offline`）加上 `--image P3PDUA_A2` 時，conducted gate PASS、RF 已停之後，換線題之前，會多一題：
+
+```
+conducted gate PASS，RF 已停。A2 TRACK 將設為 ON（寫 PL 暫存器、不發 RF）？(yes/no)
+```
+
+- 只接受小寫 `yes`，不能重答。答其他內容，本場在換線前結束，不寫暫存器、不進 V3。
+- 答 `yes` 後，依序：確認 UDP 10000–10002 空閒、沒有 native（`p3_continuous_session`）在跑 → `a2_track.py read --expect off --k 2` → `set --mode on --k 2` → 確認讀回的 requested 與 applied 都是 `{enable: true, k: 2}`。任一步失敗，本場以 `A2_TRACK: …` 結束，不重試、不進 V3。
+- 收據存在開機目錄 L：`A2_TRACK_AUTH.json`（作答與前置檢查）、`A2_TRACK_OFF_pre.json`、`A2_TRACK_ON_set.json`。
+- V3 結束後（成功、FAULT、Ctrl-C 都一樣），在 Serve 移除與摘要之前執行 `read --expect on`，存成 `A2_TRACK_ON_post.json`。native 的 RX／清理沒有確認，或 10000–10002 仍被占用時，跳過這一步並在 SUMMARY 標 `SKIPPED`。讀回失敗只記錄在 SUMMARY，不改變 V3 的結果。
+- SUMMARY 多一行：
+  `A2 TRACK · 授權 yes · pre PASS（OFF K=2，DISABLED） · set PASS（ON K=2，SEARCH） · post PASS（ON K=2，…） · Δ misses …、losses …、early …、late …`。
+  差值是 set 與 post 讀回之間的 16 位元計數差，算法同 `a2_session_judge.py --track-pre/--track-post`，只報告、不作閘門。
+- 四份檔案都列入 `SHA256SUMS.txt`。
+- P3PDUA 映像與 conducted／offline 模式沒有這一題，行為不變。
+- TRACK 只能在剛開機的 OFF 狀態下設定。這一題答錯，或任一步失敗，都要斷電、重新冷開機。
+- 離線驗證：[a2_track_demo_day_001](../../results/a2_track_demo_day_001/REPORT.md)。`ota-offline` 連到 `test_a2_track.py` 的迴路模型，不碰板卡。
+
+## 保留全部 JPEG：`--keep` 與 `--renewals`（12/15 追加）
+
+- `--keep N`：原樣傳給 demo.py，預設 8，與 demo.py 相同。這個數字是保留幾組 COMM，每組包含 JPEG、TB、IQ 與 decode proof。要保留整場的 JPEG，用 `--keep 1000`。
+- `--renewals R`（預設 0）：磁碟上限要涵蓋幾次續期。demo-day 依 `--seconds`、`--extend`、R 和 `--keep` 算出 demo.py 的 `--disk-mib`，最小 2048 MiB。續期次數超過 R 時，會在用完上限時以 `DISK_LIMIT` 正常停場。
+- 估算依據：12/14 BOOT02（keep 8，300 秒）的用量峰值是 1,515,073,943 B（含計入的 control.pcap），約 4.8 MiB/s；12/15 m1 每組 COMM 1.75 MiB、每秒 0.37 個 COMM。公式：上限 = 1.25 ×（總秒數 × 5.0 + 保留組數 × 1.8）＋ 64 MiB。
+  | 參數 | 上限 |
+  |---|---|
+  | 預設（keep 8，續期 0） | 2048 MiB，與以前相同 |
+  | keep 8，續期 1 | 3832 MiB |
+  | keep 1000，續期 0 | 2209 MiB |
+  | keep 1000，續期 1 | 4354 MiB |
+- **注意**：以前的預設 2048 MiB 估計只夠約 400 秒。所以在預設設定下，第一次續期會在中途以 `DISK_LIMIT` 停場。要續期，就要加 `--renewals 1`。
+- 啟動前檢查 `results/` 的可用空間，至少要有上限再加 1024 MiB，不夠就拒絕啟動。
+- 只有 keep 或上限不是預設值時，demo-day 才會把 `--keep`／`--disk-mib` 傳給 demo.py，SUMMARY 也才會多一行「保留 COMM … 組 · 磁碟上限 … MiB」。

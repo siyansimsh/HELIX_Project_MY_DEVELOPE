@@ -5,13 +5,21 @@
 operator swaps to the two VERT2450 antennas (typed yes, SWAP.json records --ota-geometry), then one
 standalone V3 OTA demo session (demo.py --ota --ota-demo): decoded camera JPEG and RD on one link.
 Its RF authorization is the ordinary interactive OTA one (p3-session refuses --day-recorders for OTA).
-conducted and offline are unchanged."""
+conducted and offline are unchanged.
+
+--image P3PDUA_A2 with --mode ota / ota-offline: after the conducted gate (RF stopped) and before the
+swap prompt, one typed yes sets the A2 RX tracker ON with runbooks/p3_p0/a2_track.py (read OFF, set
+ON K=2, both read back; only TRACK_CFG is written, no RF). After V3 it is read back once more.
+ota-offline talks to the loopback TRACK_CFG model of test_a2_track.py instead of the board.
+
+--keep is passed to demo.py; --disk-mib for demo.py follows --keep and --renewals (disk_budget)."""
 import argparse
 from contextlib import ExitStack
 from datetime import datetime
 import fcntl
 import getpass
 import json
+import math
 import os
 from pathlib import Path
 import runpy
@@ -38,6 +46,33 @@ HIST=RESULTS/'p3_lab_20261208_P3PDUA_boot1'
 TTY='/dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0'
 FILTER='host 192.168.5.128 or ether host 02:00:00:00:00:00'
 PY=sys.executable
+A2_TRACK=PROJECT/'runbooks/p3_p0/a2_track.py'
+TRACK_FILES=('A2_TRACK_AUTH','A2_TRACK_OFF_pre','A2_TRACK_ON_set','A2_TRACK_ON_post')
+TRACK_QUESTION='A2 TRACK 將設為 ON（寫 PL 暫存器、不發 RF）？(yes/no)'
+NATIVE_PORTS=('10000','10001','10002')
+
+# demo.py defaults; demo-day passes --keep/--disk-mib only when they differ.
+DEMO_KEEP,DEMO_DISK_MIB=8,2048
+# Disk model, OTA demo. 12/14 BOOT02 (keep 8, 300 s): storage peak 1,515,073,943 B including the
+# charged control.pcap, i.e. 4.8 MiB/s. 12/15 m1: retired COMM groups 1.75 MiB each, 0.37 COMM frames/s.
+RATE_MIB_S,GROUP_MIB,COMM_FRAMES_S,MARGIN,FREE_HEADROOM_MIB=5.0,1.8,0.4,1.25,1024
+
+
+def disk_budget(seconds,extend,renewals,keep):
+    total=seconds+renewals*extend
+    groups=min(keep,math.ceil(total*COMM_FRAMES_S))
+    return max(DEMO_DISK_MIB,math.ceil(MARGIN*(total*RATE_MIB_S+groups*GROUP_MIB)+64))
+
+
+def udp_busy():
+    # Local or peer port 10000-10002 in any UDP socket on this host (a2_track binds 10000).
+    rows=sp.run(['ss','-H','-uan'],capture_output=True,text=True,check=True,timeout=15).stdout.splitlines()
+    return [r.strip() for r in rows if any(c.rsplit(':',1)[-1] in NATIVE_PORTS for c in r.split()[3:5])]
+
+
+def native_running():
+    rows=sp.run(['ps','-eo','pid,args'],capture_output=True,text=True,check=True,timeout=15).stdout.splitlines()
+    return [r.strip() for r in rows[1:] if 'p3_continuous_session' in r]
 
 
 def check_k1(source,boot,image='P3PDUA',real=True):
@@ -95,6 +130,10 @@ class Day:
         self.before=None
         self.terminal={}
         self.attempted_v3=False
+        self.a2=self.ota and args.image=='P3PDUA_A2'
+        self.track={}
+        self.track_written=False
+        self.track_model=None
 
     def check(self):
         if self.stop_reason:raise InterruptedError(self.stop_reason)
@@ -217,6 +256,79 @@ class Day:
         atomic_json(self.boot/'SWAP.json',record)
         if answer!='yes':raise InterruptedError('antenna swap not confirmed')
 
+    def typed_line(self,what):
+        line=''
+        while not line.endswith('\n'):
+            self.check()
+            if select.select([sys.stdin],[],[],.1)[0]:
+                chunk=os.read(sys.stdin.fileno(),256).decode(errors='replace')
+                if not chunk:raise EOFError('terminal closed during '+what)
+                line+=chunk
+        return line.strip()
+
+    def run_track(self,label,*args):
+        # One a2_track.py call, receipt A2_TRACK_<label>.json in the boot directory. No retry.
+        out=self.boot/f'A2_TRACK_{label}.json'
+        argv=[PY,'-B',A2_TRACK,*args,'--k','2','--output',out]
+        if not self.real:
+            argv+=['--host','127.0.0.2','--board','127.0.0.1','--port',str(self.track_model.port),'--timeout','1']
+        row=dict(argv=list(map(str,argv)),started_ns=time.time_ns())
+        self.track[label]=row
+        try:
+            proc=sp.run(argv,stdin=sp.DEVNULL,capture_output=True,text=True,timeout=40,start_new_session=True)
+            row.update(returncode=proc.returncode,output=(proc.stdout+proc.stderr).strip()[-400:])
+        except sp.TimeoutExpired:
+            row.update(returncode=None,output='timeout 40 s')
+        receipt=load(out) if out.is_file() else {}
+        row.update(receipt=str(out) if receipt else None,verdict=receipt.get('verdict','NO_RECEIPT'),
+                   after=receipt.get('after',{}))
+        return row
+
+    def track_on(self):
+        # A2 OTA only. The gate's native has ended (RX off, no RF); TRACK_CFG is still the power-on OFF.
+        self.phase='A2_TRACK'
+        gate=load(self.boot/'BOOT_GATE/BOOT_GATE.json')
+        if gate['verdict']!='PASS' or self.active is not None:raise ValueError('A2 TRACK needs a finished PASS gate')
+        print('conducted gate PASS，RF 已停。'+TRACK_QUESTION,flush=True)
+        record=dict(session_id=self.session,mode=self.mode,image=self.a.image,question=TRACK_QUESTION,
+                    question_ns=time.monotonic_ns(),operator=getpass.getuser(),rf_operations=0)
+        record.update(answer=self.typed_line('A2 TRACK question'),answer_ns=time.monotonic_ns())
+        atomic_json(self.boot/'A2_TRACK_AUTH.json',record)
+        if record['answer']!='yes':raise InterruptedError('A2 TRACK not authorized')
+        record.update(udp_1000x=udp_busy(),natives=native_running())
+        atomic_json(self.boot/'A2_TRACK_AUTH.json',record)
+        if record['udp_1000x'] or record['natives']:
+            raise RuntimeError('A2 TRACK precheck: UDP 10000-10002 in use or a native session is running')
+        if not self.real:
+            # Loopback TRACK_CFG model; the archived S4 wrote the LOW profile R0/R1 as on the board.
+            sys.path.insert(0,str(A2_TRACK.parent))
+            from test_a2_track import A2Model
+            self.track_model=A2Model()
+            self.track_model.r0,self.track_model.r1=10392,30945
+        pre=self.run_track('OFF_pre','read','--expect','off')
+        self.check()
+        if pre['verdict']!='PASS':raise RuntimeError(f'A2 TRACK OFF readback {pre["verdict"]}')
+        self.track_written=True
+        on=self.run_track('ON_set','set','--mode','on')
+        self.check()
+        want=dict(enable=True,k=2)
+        if on['verdict']!='PASS' or on['after'].get('requested')!=want or on['after'].get('applied')!=want:
+            raise RuntimeError(f'A2 TRACK set ON not confirmed ({on["verdict"]})')
+        print(f'A2 TRACK ON（K=2）已設定並讀回，追蹤器 {on["after"].get("tracker_state")}。',flush=True)
+
+    def track_post(self,native_verified):
+        # After V3 (any outcome) and before the power-off summary; never while a native may still run.
+        if not self.track_written:return
+        row=self.track.setdefault('ON_post',{})
+        if not native_verified:
+            row.update(verdict='SKIPPED',output='native RX/cleanup not verified');return
+        end=time.monotonic()+10
+        while native_running() and time.monotonic()<end:time.sleep(.2)
+        busy,natives=udp_busy(),native_running()
+        if busy or natives:
+            row.update(verdict='SKIPPED',output=f'UDP 10000-10002 {busy} native {natives}');return
+        self.run_track('ON_post','read','--expect','on')
+
     def snapshot(self,name):
         value=json.loads(run_cmd(['tailscale','serve','status','--json'],capture_output=True).stdout) if self.real else load(self.setup/'local-state.json')
         atomic_json(self.setup/(name+'.json'),value)
@@ -258,6 +370,8 @@ class Day:
             for k in self.a.inject_empty_burst:cmd+=['--empty-burst',str(k)]
         if self.real:cmd+=['--boot-dir',self.boot]
         if self.a.image!='P3PDUA':cmd+=['--image',self.a.image]
+        if (self.a.keep,self.a.disk_mib)!=(DEMO_KEEP,DEMO_DISK_MIB):
+            cmd+=['--keep',str(self.a.keep),'--disk-mib',str(self.a.disk_mib)]
         self.stage(cmd)
         self.attempted_v3=True
         def phone_ready():
@@ -311,6 +425,7 @@ class Day:
         term=active_dir/'p3_run/P3_SESSION_RECEIPT.json'
         started=(active_dir/'p3_run/AUTHORIZATION_CLAIM.json').exists() or (active_dir/'P3_SESSION_CONFIG.json').exists()
         alive=self.active is not None and self.active.poll() is None
+        native_verified=True
         # The native process has its own session and may outlive a failed Host.
         if active_dir.is_dir() and (alive or (started and not term.exists())):
             marker=active_dir/'STOP_REQUEST.json'
@@ -326,6 +441,7 @@ class Day:
                     os.killpg(self.active.pid,signal.SIGINT)
                 self.active.wait(timeout=55)
             except (OSError,sp.TimeoutExpired) as exc:
+                native_verified=False
                 failed('stage stop',exc,'ps -fp '+str(self.active.pid)+'  # 查核本場程序，必要時現場斷電')
         if self.attempted_v3 and (self.root/'TDM_RECEIPT.json').is_file():
             try:self.terminal=load(self.root/'TDM_RECEIPT.json')
@@ -340,7 +456,14 @@ class Day:
                     raise ValueError('RX or cleanup not verified')
                 self.terminal['rx_enabled_after']=False
             except (KeyError,ValueError,OSError) as exc:
+                native_verified=False
                 failed('native',exc,'cat '+shlex.quote(str(term))+'  # RX 未確認，必要時現場斷電')
+        if self.a2:
+            try:self.track_post(native_verified)
+            except (OSError,ValueError,sp.SubprocessError) as exc:
+                self.track.setdefault('ON_post',{}).update(verdict='ERROR',output=str(exc))
+            finally:
+                if self.track_model:self.track_model.close()
         try:self.remove()
         except (OSError,ValueError,sp.SubprocessError) as exc:
             checker=shlex.quote(str(RESULTS/'v3_phone_https_001/serve_check.py'))
@@ -382,6 +505,30 @@ class Day:
             try:self.stop_ticket()
             except (OSError,sp.SubprocessError) as exc:failed('sudo renewal',exc,'ps -fp '+str(self.ticket.pid))
         atomic_json(self.manifest,self.info)
+
+    def track_line(self):
+        auth=self.boot/'A2_TRACK_AUTH.json'
+        answer=load(auth).get('answer','N/A') if auth.is_file() else '未詢問'
+        def state(label):
+            row=self.track.get(label)
+            if not row:return 'N/A'
+            after=row.get('after') or {}
+            applied=after.get('applied')
+            text=row['verdict']
+            if applied:text+=f'（{"ON" if applied["enable"] else "OFF"} K={applied["k"]}，{after.get("tracker_state")}）'
+            return text
+        line=(f'A2 TRACK · 授權 {answer} · pre {state("OFF_pre")} · set {state("ON_set")} · post {state("ON_post")}')
+        pre,post=(self.track.get(k,{}).get('after') or {} for k in ('ON_set','ON_post'))
+        if all(f in pre for f in ('misses','late')) and all(f in post for f in ('misses','late')):
+            # Same arithmetic as a2_session_judge.track_delta: 16-bit counters, report only.
+            parts=[]
+            for f in ('misses','losses','early','late'):
+                parts.append(f'{f} {(int(post[f])-int(pre[f]))%2**16}'+('（回繞或重置）' if post[f]<pre[f] else ''))
+            line+=' · Δ '+'、'.join(parts)+'（set→post，只報告）'
+        for label in ('OFF_pre','ON_set','ON_post'):
+            row=self.track.get(label,{})
+            if row and row.get('verdict')!='PASS' and row.get('output'):line+=f'\n\n{label}: {row["output"]}'
+        return line
 
     def summary(self,reason):
         result=self.terminal
@@ -426,6 +573,10 @@ class Day:
                       +(' · '+', '.join(f'#{e["burst"]}' for e in crc['failed'][:20]) if crc['failed'] else '')
                       +(' …' if len(crc['failed'])>20 else '')+'\n\n')
             else:ota+='COMM CRC · N/A\n\n'
+            if self.a2:ota+=self.track_line()+'\n\n'
+        if (self.a.keep,self.a.disk_mib)!=(DEMO_KEEP,DEMO_DISK_MIB):
+            ota+=(f'保留 COMM {self.a.keep} 組 · 磁碟上限 {self.a.disk_mib} MiB'
+                  f'（{self.a.seconds} 秒＋續期 {self.a.renewals} 次 × {self.a.extend} 秒；超過時 DISK_LIMIT 停場）\n\n')
         message=(f'# {self.session}\n\n{self.mode} · gate {verdict} · {reason}\n\n'+ota+
                  f'V3 {self.root.name} · 終因 {result.get("end_reason","N/A")}\n\n'
                  f'JPEG {result.get("jpeg_frames","N/A")}／RD {result.get("rd_maps","N/A")}／'
@@ -444,7 +595,8 @@ class Day:
                gate.parent/'AUTH_DECLINED.json',gate.parent/'S4/p3_run/P3_SESSION_RECEIPT.json',
                self.root/'PRECHECK.json',self.root/'AUTH_DECLINED.json',self.root/'TDM_CONFIG.json',
                self.root/'TDM_RECEIPT.json',self.root/'REPLACED.jsonl',timing_path,self.root/'PUBLICATIONS.json',self.root/'p3_run/P3_SESSION_RECEIPT.json',
-               self.boot/'SWAP.json',self.root/'RF_AUTH.json',self.root/'INJECTIONS.json']
+               self.boot/'SWAP.json',self.root/'RF_AUTH.json',self.root/'INJECTIONS.json',
+               *(self.boot/(name+'.json') for name in TRACK_FILES)]
         files.extend(self.setup/(name+'.json') for name in ('before','pre_add','added','pre_remove','restored'))
         sums=self.boot/'SHA256SUMS.txt'
         try:
@@ -474,6 +626,7 @@ class Day:
                                                           passed=False,error=str(exc)))
                 raise
             self.gate()
+            if self.a2:self.track_on()
             if self.ota:self.swap()
             self.v3()
         except (OSError,ValueError,KeyError,sp.SubprocessError,RuntimeError,KeyboardInterrupt,EOFError,InterruptedError) as exc:
@@ -516,11 +669,20 @@ def main():
     p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,help='maximum QPSK TBs per camera JPEG')
     p.add_argument('--upload-period',type=float,default=1.0)
     p.add_argument('--port',type=int,default=8765)
+    p.add_argument('--keep',type=int,default=DEMO_KEEP,
+                   help='COMM groups demo.py keeps (JPEG, TB, IQ, decode proof); default 8 as demo.py')
+    p.add_argument('--renewals',type=int,default=0,
+                   help='renewals the demo.py disk budget covers; one more ends the session with DISK_LIMIT')
     a=p.parse_args()
     if not sys.stdin.isatty():p.error('請使用一個互動終端')
-    import math
     if not (1<=a.seconds<=900 and 1<=a.extend<=300 and a.sense_every>=1 and
             math.isfinite(a.upload_period) and a.upload_period>=.05 and 0<=a.port<=65535):p.error('invalid bounds')
+    if not (1<=a.keep<=100000 and 0<=a.renewals<=20):p.error('--keep 1..100000, --renewals 0..20')
+    a.disk_mib=disk_budget(a.seconds,a.extend,a.renewals,a.keep)
+    fs=os.statvfs(RESULTS)
+    free_mib=fs.f_bavail*fs.f_frsize//2**20
+    if free_mib<a.disk_mib+FREE_HEADROOM_MIB:
+        p.error(f'results/ 可用 {free_mib} MiB，少於本場磁碟上限 {a.disk_mib} MiB＋{FREE_HEADROOM_MIB} MiB；先清出空間')
     if a.mode in ('ota','ota-offline'):
         g=a.ota_geometry
         if not g or not g.strip() or '\n' in g or len(g)>200 or not 1<=a.empty_burst_limit<=1000:

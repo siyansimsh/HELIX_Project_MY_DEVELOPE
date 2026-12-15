@@ -51,10 +51,15 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 scripts/demo-day --mode ota \
   --k1 results/p3_card_p3pdua_20261214_002/put_K1.json \
   --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" \
-  --seconds 300 --upload-period 1.0
+  --seconds 300 --upload-period 1.0 --keep 1000 --renewals 1
 ```
 
 終端會印出 `L=`、`R=`、`BOOTSESSION=`，把 L 記下來。
+
+- `--keep 1000`：保留整場的 JPEG（還有 TB、IQ、decode proof），事後可以做完整重播。不加的話，只保留最後 8 張。
+- `--renewals 1`：讓磁碟上限涵蓋一次續期（4354 MiB）。不加時上限是 2048 MiB，估計約 400 秒就會以 `DISK_LIMIT` 停場，等於續期沒有用。
+- 啟動時，`results/` 的可用空間要大於上限再加 1 GiB，不夠會直接拒絕啟動。
+- **A2 卡**改用 G 節的指令。
 
 **3. 上電** 【授權：冷開機】
 看到「UART、tcpdump 已就緒，可以上電。」才上電，並在 120 秒內完成開機，否則本場逾時結束。
@@ -95,6 +100,7 @@ scripts/demo-day --mode ota \
 
 **8. 續期** 【授權：每次再加 300 秒、最多 19,800 grids】
 剩 60 秒時，終端 1 會印「續期提示」。看到提示後才輸入 `yes` 或 `no`，提前輸入的內容會被丟掉。看到「續期 N 已生效」才算成功。答 `no` 或不回答，會在原期限正常結束。
+續期次數超過步驟 2 的 `--renewals`，會在磁碟上限用完時以 `DISK_LIMIT` 正常停場（不是 FAULT）。
 
 **立即停止：** dashboard「停止本場」或終端 1 按 Ctrl-C。沒有反應就直接斷電。
 
@@ -179,17 +185,17 @@ SD 卡留在板上，維持 P3PDUA，不必還原。若另外決定要還原成�
 
 不符合任何一項，就照 F 節開頭重新冷開機。
 
-以下在 `/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC` 執行。`L`、`BOOTSESSION` 用步驟 2 印出的值；`M` 是這次開機的第幾場備援（m1、m2…），檔名都帶 `M`，避免蓋到 demo-day 的檔。
+以下在 `/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC` 執行。`L`、`BOOTSESSION` 用步驟 2 印出的值；`T` 是這次開機的第幾場備援（m1、m2…），檔名都帶 `T`，避免蓋到 demo-day 的檔。
 
 **(0) 終端 2：檢查**（只看）
 ```bash
-L=/貼上步驟2印出的L; BOOTSESSION=貼上步驟2印出的BOOTSESSION; M=m1
+L=/貼上步驟2印出的L; BOOTSESSION=貼上步驟2印出的BOOTSESSION; T=m1
 PY=/home/lab609/.venv/bin/python3; CK=results/v3_phone_https_001/serve_check.py
-R=results/${BOOTSESSION}_ota_demo_$M
+R=results/${BOOTSESSION}_ota_demo_$T
 ss -uan | grep -E ':1000[0-2]\b' && echo "STOP：UDP 1000x 被占用" || echo "UDP free"
 ss -tln | grep -E ':(8765|18765)\b' && echo "STOP：demo 埠被占用" || echo "demo 埠 free"
 ps -eo user,pid,args | grep -E 'demo-day|demo.py|uart_timestamp|tcpdump' | grep -v grep || echo "無相關程序"
-ls -d "$R" 2>/dev/null && echo "STOP：R 已存在，M 換下一個" || echo "R ok"
+ls -d "$R" 2>/dev/null && echo "STOP：R 已存在，T 換下一個" || echo "R ok"
 ```
 終端 3、4、1 開啟後，也要先執行第一行的變數設定。
 
@@ -198,20 +204,20 @@ ls -d "$R" 2>/dev/null && echo "STOP：R 已存在，M 換下一個" || echo "R 
 sudo -u lab609 -g dialout /home/lab609/.venv/bin/python3 -IB \
   results/lab_readiness_20261129_001/kit/uart_timestamp.py log \
   --dev /dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0 \
-  --out "$L/uart_$M.tsv"
+  --out "$L/uart_$T.tsv"
 ```
 
 **(2) 終端 4：tcpdump** 【授權：sudo】
 ```bash
-( set -C; sudo tcpdump -p -ni enp2s0 -s 0 -U -w - 'host 192.168.5.128 or ether host 02:00:00:00:00:00' > "$L/session_$M.pcap" )
+( set -C; sudo tcpdump -p -ni enp2s0 -s 0 -U -w - 'host 192.168.5.128 or ether host 02:00:00:00:00:00' > "$L/session_$T.pcap" )
 ```
 
 **(3) 終端 1：加上 Serve 8443** 【授權：sudo、Tailscale Serve】
 ```bash
 mkdir -p "$L/phone_serve"
-tailscale serve status --json > "$L/phone_serve/${M}_before.json" && $PY $CK vacant "$L/phone_serve/${M}_before.json"
+tailscale serve status --json > "$L/phone_serve/${T}_before.json" && $PY $CK vacant "$L/phone_serve/${T}_before.json"
 sudo tailscale serve --bg --https=8443 http://127.0.0.1:18765
-tailscale serve status --json > "$L/phone_serve/${M}_added.json" && $PY $CK added "$L/phone_serve/${M}_before.json" "$L/phone_serve/${M}_added.json"
+tailscale serve status --json > "$L/phone_serve/${T}_added.json" && $PY $CK added "$L/phone_serve/${T}_before.json" "$L/phone_serve/${T}_added.json"
 ```
 兩次核對都要印出 `PASS`。第一次就失敗，表示 8443 已被占用：停在這裡，不要加 Serve。
 
@@ -224,20 +230,20 @@ $PY -B results/demo_prep_003/demo.py "$R" \
   --windows 64 --empty-burst-limit 10 --seconds 300 --extend 300 --sense-every 1 \
   --upload-period 1.0 --jpeg-tbs 1 \
   --phone-origin https://eecslab609.tail367d1b.ts.net:8443 --phone-port 18765 --port 8765 \
-  --evidence-log "$L/uart_$M.tsv" --evidence-log "$L/session_$M.pcap"
+  --evidence-log "$L/uart_$T.tsv" --evidence-log "$L/session_$T.pcap"
 ```
 九題一樣只接受小寫 `yes`，這裡打錯也沒有重答。
 
 **(5) 終端 1：確認 RX 已關，再移除 Serve** 【授權：sudo】
 ```bash
 $PY -c 'import json,sys;d=json.load(open(sys.argv[1]));print({k:d.get(k) for k in ("status","end_reason","rx_enabled_after","cleanup_error","first_error")})' "$R/p3_run/P3_SESSION_RECEIPT.json"
-tailscale serve status --json > "$L/phone_serve/${M}_pre_remove.json" && $PY $CK added "$L/phone_serve/${M}_before.json" "$L/phone_serve/${M}_pre_remove.json" && sudo tailscale serve --bg --https=8443 http://127.0.0.1:18765 off
-tailscale serve status --json > "$L/phone_serve/${M}_restored.json" && $PY $CK restored "$L/phone_serve/${M}_before.json" "$L/phone_serve/${M}_restored.json"
+tailscale serve status --json > "$L/phone_serve/${T}_pre_remove.json" && $PY $CK added "$L/phone_serve/${T}_before.json" "$L/phone_serve/${T}_pre_remove.json" && sudo tailscale serve --bg --https=8443 http://127.0.0.1:18765 off
+tailscale serve status --json > "$L/phone_serve/${T}_restored.json" && $PY $CK restored "$L/phone_serve/${T}_before.json" "$L/phone_serve/${T}_restored.json"
 ```
 - `rx_enabled_after` 要是 `false`，最後一行要印出 `PASS restored`。不是 `false` 或不確定時，先斷電。
 - 移除前的 `added` 核對失敗，表示 Serve 被別人改過：**不要**執行 `off`，先與對方核對差異。
 
-**(6) 收尾**：板卡斷電，再到終端 3、4 按 Ctrl-C，把 tcpdump 印出的 captured／received／dropped 三個數字抄進 `$L/pcap_$M.txt`。
+**(6) 收尾**：板卡斷電，再到終端 3、4 按 Ctrl-C，把 tcpdump 印出的 captured／received／dropped 三個數字抄進 `$L/pcap_$T.txt`。
 
 **和 demo-day 的差別**：沒有 RECORDERS 綁定；開機目錄裡 demo-day 寫的 SUMMARY.md 和 SHA256SUMS.txt 不涵蓋這一場，摘要與雜湊要事後離線補上（12/15 的做法見 [lab_20261215_analysis_001](../../results/lab_20261215_analysis_001/REPORT.md)）。手機配對、dashboard、OTA 九題、續期、CRC 與空 burst 的規則都在 demo.py 裡，和 demo-day 相同。
 
@@ -258,3 +264,106 @@ tailscale serve status --json > "$L/phone_serve/${M}_restored.json" && $PY $CK r
 ### 摘要出現「清理未完成」或 `RESTORE_CONFLICT`
 
 先確認板卡已斷電，再照摘要列出的指令逐項核對。`RESTORE_CONFLICT` 表示 Tailscale 設定被別人改過，要先與對方核對差異，再決定是否清理。
+
+## G. A2 卡（P3PDUA_A2）
+
+用 A2 卡跑 demo，和 A–F 的差別只有五處：D0 換卡、步驟 2 的指令、步驟 4 和 5 之間多一題 TRACK、步驟 9 多核對一行、收尾換回 P3PDUA。其餘照 A–F。
+
+**`demo-day --mode ota --image P3PDUA_A2` 還沒有在實板上跑過**，只在離線預演通過（[a2_track_demo_day_001](../../results/a2_track_demo_day_001/REPORT.md)）。12/14 的 A2 OTA 是照 [A2_ONBOARD.md](A2_ONBOARD.md) 手動跑的。
+
+**變數**（每個新終端先貼一次。`DAY` 填 D0 換卡那天的日期，整晚固定，過了午夜也不改；`CB` 是目前卡上 P3PDUA 的寫卡目錄，卡片之後若換過，要改成最後一次 put 的目錄）
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+PY=/home/lab609/.venv/bin/python3; M=/mnt/sd; DAY=YYYYMMDD
+CB=results/p3_card_p3pdua_20261214_002
+C=results/p3_card_a2_ota_${DAY}_001
+CR=results/p3_card_p3pdua_${DAY}_002
+```
+
+**D0. 換成 A2 卡**（板子斷電）【授權：sudo、寫 SD】
+
+```bash
+sha256sum results/rx_tracking_a2_impl_001/route_001/BOOT_P3PDUA_A2.bin results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin
+# 必須依序是 9a90142c…9334、af817d3b…f4cb
+ls "$CB"/restore*.json 2>/dev/null && echo "STOP：$CB 已有 restore 收據" || echo ok
+mkdir -- "$C" && echo ok || echo "STOP：$C 已存在"
+```
+```bash
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M" && findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+# 必須看到 UUID 15FA-1B2F、vfat、rw
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA "$M" "$CB"        # 應印出 restore: verified 12 files, BOOT 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA "$M" "$CB"  # 應印出 K1 PASS 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA_A2 "$M" "$C"          # 應印出 put: verified 12 files, BOOT 9a90142c…
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA_A2 "$M" "$C"    # 應印出 K1 PASS 9a90142c…
+```
+```bash
+sudo umount "$M"; findmnt --mountpoint "$M" && echo "STOP：仍在掛載" || echo unmounted
+cat "$C/put_K1.json"   # status=PASS、method=O_DIRECT、image=P3PDUA_A2、verified_files=12、boot_sha256=9a90142c…
+```
+任何一步不符就停在那裡，保留 `CB`、`C` 和終端輸出。卡插回板子，板子維持斷電，接 conducted。
+
+**步驟 1**：最後一行改成檢查 `C`：`ls "$C"/restore*.json 2>/dev/null && echo "STOP：A2 卡已還原過" || echo "K1 ok"`。
+
+**步驟 2（A2）** 【授權：sudo】
+
+```bash
+scripts/demo-day --mode ota --image P3PDUA_A2 \
+  --k1 "$C/put_K1.json" \
+  --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" \
+  --seconds 300 --upload-period 1.0 --keep 1000 --renewals 1
+```
+
+BOOTSESSION 會是 `P3PDUA_A2_<日期>_BOOT<NN>`，L 是 `results/p3_lab_<日期>_P3PDUA_A2_boot<N>`。
+
+**4½. A2 TRACK 題** 【授權：寫 PL 暫存器 TRACK_CFG，不發 RF】
+S4 四題答完、gate PASS 後，終端會先印這一題，之後才是換線題：
+
+```
+conducted gate PASS，RF 已停。A2 TRACK 將設為 ON（寫 PL 暫存器、不發 RF）？(yes/no)
+```
+
+- 輸入 `yes` 後，終端應印出「A2 TRACK ON（K=2）已設定並讀回，追蹤器 SEARCH。」，接著出現換線題。
+- 這一題和換線題一樣不能重答。答其他內容會在換線前結束本場；任一步失敗也會以 `A2_TRACK: …` 結束。兩種情況都照 F 節開頭：斷電、重新冷開機。TRACK 只能在剛開機時設定。
+- 要提前完成 gate 等觀眾的話，先答完這一題，停在換線題等。
+
+**步驟 9（A2）**：摘要多一行，核對：
+
+| 項目 | 應為 |
+|---|---|
+| `A2 TRACK · 授權` | `yes` |
+| pre／set | `PASS（OFF K=2，DISABLED）`／`PASS（ON K=2，SEARCH）` |
+| post | `PASS（ON K=2，…）`。若是 `FAIL` 或 `SKIPPED`，照抄下來；這不影響 demo 的結果，但這一場不能當成 TRACK ON 的證據 |
+| `Δ misses、losses、early、late` | 照抄，只報告，不是判準 |
+
+`SHA256SUMS.txt` 會一併納入 `A2_TRACK_*.json`，步驟 12 的核對方式不變。
+
+**F 節「授權題打錯字」的備援（A2）**：只有 `$L/A2_TRACK_ON_set.json` 存在、verdict 為 `PASS`，才能使用，表示 TRACK 已經是 ON。指令有兩處要改：
+- 步驟 (4) 的 demo.py 加上 `--image P3PDUA_A2`；
+- 步驟 (5) 確認 RX 已關後，先讀回 TRACK，再移除 Serve：
+  ```bash
+  $PY -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_post_$T.json"
+  ```
+- TRACK 題本身打錯字時，TRACK 還是 OFF，不能用備援，要重新冷開機。
+
+**收尾：換回 P3PDUA**（步驟 10、11 之後，板子斷電）【授權：sudo、寫 SD】
+
+```bash
+sha256sum results/p3pduA_agc_fix_001/BOOT_P3PDUA.bin     # 必須是 af817d3b…f4cb
+mkdir -- "$CR" && echo ok || echo "STOP：$CR 已存在"
+sudo mount -o "rw,uid=$(id -u),gid=$(id -g)" UUID=15FA-1B2F "$M" && findmnt --mountpoint "$M" -o SOURCE,UUID,FSTYPE,OPTIONS
+```
+```bash
+"$PY" -B runbooks/p3_p0/card.py restore P3PDUA_A2 "$M" "$C"        # 應印出 restore: verified 12 files, BOOT 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py check-restore P3PDUA_A2 "$M" "$C"  # 應印出 K1 PASS 867e2b05…
+"$PY" -B runbooks/p3_p0/card.py put P3PDUA "$M" "$CR"              # 應印出 put: verified 12 files, BOOT af817d3b…
+"$PY" -B runbooks/p3_p0/card.py check-put P3PDUA "$M" "$CR"        # 應印出 K1 PASS af817d3b…
+```
+```bash
+sudo umount "$M"; findmnt --mountpoint "$M" && echo "STOP：仍在掛載" || echo unmounted
+cat "$C/restore_K1.json" "$CR/put_K1.json"
+```
+
+換回之後，P3PDUA 的 K1 是 `$CR/put_K1.json`，**本表的固定設定、步驟 1、步驟 2 都要跟著改**。

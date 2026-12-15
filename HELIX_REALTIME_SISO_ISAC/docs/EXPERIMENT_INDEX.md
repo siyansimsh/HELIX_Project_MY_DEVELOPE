@@ -3985,3 +3985,12 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - demo BOOT01：鏈路比 AB01 弱 5–8 dB，PSS 大量漏檢，FAULT `DRAIN_TERMINAL_COUNT_OR_TIMEOUT`（首窗晚於 25 ms，不是 Host 上傳延遲）。BOOT02、BOOT03 沒開到機；BOOT04 授權打錯字，沒有 RF。
 - BOOT04 m1（同一次開機直接用 demo.py，偏離 demo-day 手冊）：300 秒，JPEG 110、RD 106、CRC 0/110、DEGRADED 7（只缺 IQ）、未開窗 0%、發布間隔 2.61／3.35 s。
 - dashboard 重播：m1 最後 61 秒的 WebP 動畫；JPEG 只保留最後 8 張。
+
+## 2026-12-15 demo-day A2 TRACK 自動化與 `--keep`（離線）
+
+- [a2_track_demo_day_001](../results/a2_track_demo_day_001/REPORT.md)：`scripts/demo-day` 在 A2 OTA 下自動執行 TRACK 授權題與 read OFF、set ON、read ON，並新增 `--keep`／`--renewals` 磁碟預算。
+- 離線結果：
+  - A2：正常、拒答、UDP 占用三個情境都 PASS；
+  - P3PDUA：`ota-offline` 回歸兩項 PASS。`DRYRUN_P3PDUA_DEFAULT` 的 FAIL 是 driver 的檢查寫錯，收據保留，以 `_r2` 取代；
+  - conducted 的 offline：decline、udp-busy、normal 三項都 PASS。
+- 沒有上板、沒有 RF。

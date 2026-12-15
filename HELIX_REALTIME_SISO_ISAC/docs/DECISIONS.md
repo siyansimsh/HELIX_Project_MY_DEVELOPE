@@ -255,3 +255,13 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
 - 另開 commit，以 `git rm --cached` 取消追蹤這 27 個檔，磁碟上的檔案保留；
 - `.gitignore` 加入 `**/CREDENTIALS.json`、`**/RF_AUTH.json`、`**/RF_AUTH.json.*`、`**/phone_serve/`。白名單是用 `git add -f` 加入的，會繞過 .gitignore，所以真正的防線是下一項的掃描；
 - 新增 [secret_scan.py](../results/lab_20261215_analysis_001/scripts/secret_scan.py)，commit 與 push 前都要跑。它依檔名擋下以上幾類檔案，依內容擋下私鑰、Bearer、token 鍵值、各家金鑰與 email；另外也會比對磁碟上所有 CREDENTIALS.json 的 token 值，任何一個出現在待提交的檔案裡就擋下。以 `426856390d` 驗證時，抓到的正好是這 27 個檔。
+
+## 2026-12-15　demo-day 在 A2 映像下自動設定 TRACK ON，並可傳 `--keep`（使用者批准 Host 修改）
+
+- 只在 `--mode ota`／`ota-offline` 且 `--image P3PDUA_A2` 時生效：conducted gate PASS、RF 已停後，換線題之前，多一題「A2 TRACK 將設為 ON（寫 PL 暫存器、不發 RF）？(yes/no)」。
+  - 答 `yes` 才依序執行：檢查 UDP 10000–10002 與 native → `a2_track read --expect off` → `set --mode on --k 2` → 確認讀回為 ON K=2。
+  - 答錯或任一步失敗，就結束本場，不重試、不進 V3。
+  - V3 結束後再 `read --expect on`；SUMMARY 加一行 TRACK 前後狀態與計數差值。
+- `--keep` 採做法 A，原樣傳給 demo.py。新增 `--renewals`，demo.py 的 `--disk-mib` 依兩者計算；啟動前檢查磁碟空間。預設值的行為與以前相同。
+- 修改前的預設上限 2048 MiB 估計只夠約 400 秒，所以續期一次會以 `DISK_LIMIT` 停場。CHEATSHEET 步驟 2 改為加上 `--keep 1000 --renewals 1`。
+- 離線驗證與「只有實板才能驗證」的項目見 [a2_track_demo_day_001](../results/a2_track_demo_day_001/REPORT.md)。demo-day 的 A2 實板路徑，以及 `ota_demo_001/native_a2`，都還沒有在實板上跑過。
