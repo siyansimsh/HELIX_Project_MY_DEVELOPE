@@ -1,0 +1,136 @@
+{
+ "run": "tdm3_ota_demo_p3_lab_20261215_P3PDUA_A2_boot2_1797343449987533520",
+ "degraded": 6,
+ "receipt_degraded": 6,
+ "by_kind": {
+  "CRC": 1,
+  "MISSING_IQ": 0,
+  "EMPTY_BURST": 0,
+  "UNOPENED_WINDOW": 5,
+  "OTHER": 0
+ },
+ "events": [
+  {
+   "event": 43,
+   "name": "SENSE_0042",
+   "role": "SENSE",
+   "kind": "UNOPENED_WINDOW",
+   "delivery": null,
+   "requested": 64,
+   "stamps": 63,
+   "raw": 63,
+   "missing_iq": 0,
+   "burst_status": "PARTIAL",
+   "rd_map": true
+  },
+  {
+   "event": 69,
+   "name": "SENSE_0068",
+   "role": "SENSE",
+   "kind": "UNOPENED_WINDOW",
+   "delivery": null,
+   "requested": 64,
+   "stamps": 63,
+   "raw": 63,
+   "missing_iq": 0,
+   "burst_status": "PARTIAL",
+   "rd_map": true
+  },
+  {
+   "event": 171,
+   "name": "SENSE_0170",
+   "role": "SENSE",
+   "kind": "UNOPENED_WINDOW",
+   "delivery": null,
+   "requested": 64,
+   "stamps": 63,
+   "raw": 63,
+   "missing_iq": 0,
+   "burst_status": "PARTIAL",
+   "rd_map": true
+  },
+  {
+   "event": 210,
+   "name": "COMM_0209",
+   "role": "COMM",
+   "kind": "CRC",
+   "delivery": "CRC_GAP_HOLD",
+   "requested": 2,
+   "stamps": 2,
+   "raw": 2,
+   "missing_iq": 0,
+   "burst_status": "COMPLETE",
+   "rd_map": false
+  },
+  {
+   "event": 223,
+   "name": "SENSE_0222",
+   "role": "SENSE",
+   "kind": "UNOPENED_WINDOW",
+   "delivery": null,
+   "requested": 64,
+   "stamps": 62,
+   "raw": 62,
+   "missing_iq": 0,
+   "burst_status": "PARTIAL",
+   "rd_map": true
+  },
+  {
+   "event": 227,
+   "name": "SENSE_0226",
+   "role": "SENSE",
+   "kind": "UNOPENED_WINDOW",
+   "delivery": null,
+   "requested": 64,
+   "stamps": 63,
+   "raw": 63,
+   "missing_iq": 0,
+   "burst_status": "PARTIAL",
+   "rd_map": true
+  }
+ ],
+ "unopened_windows": 6,
+ "track_delta": {
+  "misses": 6,
+  "losses": 0,
+  "early": 129,
+  "late": 24
+ },
+ "unopened_equals_track_misses": true,
+ "crc_hold": {
+  "210": {
+   "burst": 209,
+   "frame_id": 263,
+   "event_crc_false": true,
+   "rx_tb_sha_none": true,
+   "delivery": "CRC_GAP_HOLD",
+   "jpeg_written_for_failed_frame": false,
+   "dashboard_loaded_failed_frame": false,
+   "event_frame_is_previous_published": true,
+   "previous_published_frame_id": 259,
+   "dashboard_next_load_frame_id": 265,
+   "screen_held_s": 6.281,
+   "failure_published_inside_hold": true,
+   "next_events": [
+    {
+     "event": 211,
+     "role": "SENSE",
+     "state": "COMPLETE",
+     "delivery": null,
+     "consecutive": null
+    },
+    {
+     "event": 212,
+     "role": "COMM",
+     "state": "COMPLETE",
+     "delivery": "FRAME_COMPLETE",
+     "consecutive": 0
+    }
+   ],
+   "run_end": "SECONDS_LIMIT",
+   "consecutive_at_end": 0,
+   "max_consecutive": 1,
+   "limit": 5
+  }
+ }
+}

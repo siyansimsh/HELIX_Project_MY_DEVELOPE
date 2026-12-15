@@ -265,3 +265,13 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
 - `--keep` 採做法 A，原樣傳給 demo.py。新增 `--renewals`，demo.py 的 `--disk-mib` 依兩者計算；啟動前檢查磁碟空間。預設值的行為與以前相同。
 - 修改前的預設上限 2048 MiB 估計只夠約 400 秒，所以續期一次會以 `DISK_LIMIT` 停場。CHEATSHEET 步驟 2 改為加上 `--keep 1000 --renewals 1`。
 - [離線預演](../results/a2_track_demo_day_001/REPORT.md)後，A2 demo-day 使用 `ota_demo_001/native_a2` 於 **12/15 實板首次通過**（300 s，CRC 失敗 0/83，DEGRADED 0，TRACK pre/set/post PASS）。見 [實板收據](../results/p3_lab_20261215_P3PDUA_A2_boot1/SUMMARY.md)。
+
+## 2026-12-15　secret_scan 改為 fail-closed（使用者指示）
+
+- 起因：commit `00e70ba520` 之前，把 CLAUDE.md 直接傳給 `--list`。每一行都被當成不存在的路徑，結果是掃了 0 bytes 卻判定 CLEAN；之後改用 `--range` 重掃才確認無誤。
+- 規則：以下任一情況，判定為 `NOT_SCANNED`（exit 3），不會判成 CLEAN，並在 stderr 列出原因。已看到的 findings 照樣寫進報告。
+  - 掃描檔案數為 0；
+  - 總 bytes 為 0；
+  - `--list` 裡有不存在的路徑，或 `--range` 的路徑在 B 中沒有 blob；
+  - `--token-root` 收不到任何已知 token。
+- 測試：`results/lab_20261215_analysis_001/scripts/test_secret_scan.py`，在暫存 git repo 中跑 11 項。

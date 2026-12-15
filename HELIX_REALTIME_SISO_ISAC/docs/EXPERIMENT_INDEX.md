@@ -3994,3 +3994,12 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - P3PDUA：`ota-offline` 回歸兩項 PASS。`DRYRUN_P3PDUA_DEFAULT` 的 FAIL 是 driver 的檢查寫錯，收據保留，以 `_r2` 取代；
   - conducted 的 offline：decline、udp-busy、normal 三項都 PASS。
 - 沒有上板、沒有 RF。
+
+## 2026-12-15 A2 BOOT02（無螢幕錄影）與三場比較（離線）
+
+- 實板場次：[A2 BOOT02 SUMMARY](../results/p3_lab_20261215_P3PDUA_A2_boot2/SUMMARY.md)、`tdm3_ota_demo_p3_lab_20261215_P3PDUA_A2_boot2_1797343449987533520`。300 s，JPEG 115、RD 118、CRC 失敗 1/116（#209）、DEGRADED 6，TRACK Δ misses 6、losses 0、early 129、late 24，發布間隔 2.52 s。
+- 離線分析：[lab_20261215_a2_boot2_analysis_001](../results/lab_20261215_a2_boot2_analysis_001/)；結論寫在 [LAB_20261215_SUMMARY §8.6](LAB_20261215_SUMMARY.md#86-a2-boot02無螢幕錄影)。
+  - 三場用同一套 compare.py 比較（m1、A2 BOOT01 有錄影、A2 BOOT02 無錄影）。A2 本身不慢：BOOT01 多出的 0.9 s 是同步寫入等待，BOOT02 沒有出現；主機磁碟計數顯示 BOOT01 有來自程式以外的寫入負載。
+  - DEGRADED 6 = 未開窗 5 個 burst（共 6 窗，等於 TRACK misses Δ）＋ CRC 1。#209 是干擾窗（第 2 窗 14 個符號全被蓋住，帶內高出約 21 dB）；CRC 容錯路徑行為正確。
+- `secret_scan.py` 改為 fail-closed（NOT_SCANNED，exit 3），新增 `test_secret_scan.py`，11 項 PASS。
+- 沒有上板、沒有 RF。

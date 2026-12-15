@@ -1,6 +1,6 @@
 # 2026-12-15 ZCU208 OTA lab 總結
 
-白天的 P3PDUA 天線 A/B 與 demo 詳見 [第一份離線報告](../results/lab_20261215_analysis_001/REPORT.md)。晚間另有 **A2 首次 demo-day 實板**，詳見 [§8](#8-a2-demo-day-首次實板)。兩場 300 秒 demo 都使用雙 VERT2450 水平直連約 13 cm。
+白天的 P3PDUA 天線 A/B 與 demo 詳見 [第一份離線報告](../results/lab_20261215_analysis_001/REPORT.md)。晚間另有 **A2 首次 demo-day 實板**，詳見 [§8](#8-a2-demo-day-首次實板)。兩場 300 秒 demo 都使用雙 VERT2450 水平直連約 13 cm。其後同一張 A2 卡再開機一次，跑了**無螢幕錄影的 A2 BOOT02**，詳見 [§8.6](#86-a2-boot02無螢幕錄影)。
 
 **晚間卡片維持 P3PDUA_A2，今晚不換回**。依操作者回報與 [P3PDUA restore](../results/p3_card_p3pdua_20261214_002/restore_K1.json)、[A2 put K1](../results/p3_card_a2_ota_20261215_001/put_K1.json) 更新。A2 的 BOOT SHA-256 為 `9a90142c7508421fd3fbf2b5a42f2da285143cf96422ce1e0c4b382a0fdd9334`。第一份報告的卡片狀態只適用於白天。本次分析只讀既有收據，沒有現場讀卡或確認電源。
 
@@ -14,7 +14,8 @@
 | demo BOOT02、BOOT03 | 沒有開到機（記錄器階段 Ctrl-C；UART 等不到開機訊息），沒有 RF |
 | demo BOOT04 | gate PASS，OTA 授權題打錯字（`ues`），V3 結束，沒有 RF |
 | **demo BOOT04 m1** | 同一次開機改用 demo.py，**跑滿 300 秒：JPEG 110、RD 106、CRC 0/110、DEGRADED 7、未開窗 0%** |
-| **A2 demo-day BOOT01** | 300 秒，JPEG 83、RD 83、CRC 失敗 0/83、DEGRADED 0、缺 IQ 0、TRACK 三步 PASS。發布較 m1 慢 0.898 s，主要差在檔案同步等待 |
+| **A2 demo-day BOOT01** | 300 秒，JPEG 83、RD 83、CRC 失敗 0/83、DEGRADED 0、缺 IQ 0、TRACK 三步 PASS。發布較 m1 慢 0.898 s，主要差在檔案同步等待（成因已由 BOOT02 判定為該場主機上的額外 I/O 負載，見下一列） |
+| **A2 demo-day BOOT02（無螢幕錄影）** | 300 秒，JPEG 115、RD 118、CRC 失敗 1/116（#209，干擾窗）、DEGRADED 6（未開窗 5、CRC 1）、TRACK Δ misses 6。發布間隔 **2.52 s**，與 m1 相當；BOOT01 多出的 0.9 s 沒有出現，A2 映像、native_a2、TRACK 與 keep 1000 都不是慢的原因 |
 | dashboard 重播 | m1 最後 61 秒的 WebP 動畫（[replay.webp](../results/lab_20261215_analysis_001/replay/replay.webp)） |
 
 ## 2. 開機與 BOOT_GATE
@@ -163,10 +164,15 @@ OTA_DEMO.md 的入口只有 `scripts/demo-day`，CHEATSHEET F 節要求重跑時
 | `p3_lab_20261215_P3PDUA_A2_boot1` | A2 開機、K1、gate、TRACK 與記錄器 |
 | `tdm3_ota_demo_p3_lab_20261215_P3PDUA_A2_boot1_1797335800934605094` | A2 OTA demo-day，300 秒 |
 | `lab_20261215_a2_analysis_001` | m1 與 A2 的離線比較、逐檔白名單 |
+| `p3_lab_20261215_P3PDUA_A2_boot2` | A2 BOOT02（無螢幕錄影）：開機、K1、gate、TRACK 與記錄器 |
+| `tdm3_ota_demo_p3_lab_20261215_P3PDUA_A2_boot2_1797343449987533520` | A2 BOOT02 OTA demo-day，300 秒 |
+| `lab_20261215_a2_boot2_analysis_001` | 三場比較（m1、A2 BOOT01、A2 BOOT02）、DEGRADED 分類、#209 干擾判定 |
 
 ## 8. A2 demo-day 首次實板
 
 **展示建議沿用 A2、TRACK ON K=2**。若展示以雷達瀑布圖和影像同時連續呈現為主，這場 A2 沒有空白列，且保留完整 JPEG，卡片也已在 A2。代價是這場影像平均慢 0.90 s、影像年齡多 1.27 s，300 秒內有效 RD 也少 23 張。若首要目標是每分鐘更多畫面與 RD 更新，m1 的 P3PDUA 實績較好。兩次開機、天線重接、Host 狀態、入口與保留設定都不同，單場不能證明 TRACK 消除了缺 IQ，也不能保證換回 P3PDUA 就恢復 2.61 s。
+
+> 上段的「代價」已被 [§8.6](#86-a2-boot02無螢幕錄影) 取代：無錄影的 A2 BOOT02 發布間隔 2.52 s，與 m1 的 2.61 s 相當。BOOT01 的 0.90 s 落差來自該場主機上的額外 I/O 負載，不是 A2 的代價。A2 BOOT02 則出現 5 個 SENSE 少開窗（瀑布圖空白 5 列），見 §8.6。
 
 ### 8.1 場次與收據
 
@@ -215,7 +221,12 @@ m1 的 7 列全是 `RD_SKIPPED`／`INCOMPLETE_APERTURE`，事件號 19、97、10
 - **主要差額落在 Host 同步寫入。** 將主線各段內的 Python／native fsync 時間取聯集，裁掉超出該段的部分，排除背景 encoder、相機和退休工作。每個間隔覆蓋 1,600.8 → 2,479.5 ms，增加 **878.7 ms**，約為淨差的 98%。其餘時間 1,012.8 → 1,032.3 ms。這是同時段觀測，無法直接當成可省時間。兩次發布中，SENSE 的 event＋LATEST 多 220.4 ms，COMM 多 177.7 ms。單看 COMM 證據批次會漏掉主要差額。
 - **native 交接增加 383.2 ms**，其中同步覆蓋增加 409.6 ms。扣掉同步覆蓋，SENSE 217.3 → 191.3 ms，COMM 15.0 → 14.6 ms。每輪 native 同步呼叫數同為 SENSE 10、COMM 3。單是 COMM 的 Host JOB 暫存檔同步已從 21.2 增至 143.0 ms。兩套 [native_p3pdua](../results/ota_demo_001/native_p3pdua/BUILD_RECEIPT.json) 和 [native_a2](../results/ota_demo_001/native_a2/BUILD_RECEIPT.json) 的 burst、drain、TDM、window census 來源雜湊相同，A2 多 BOOT profile header，兩份 `p3_session_main.cpp` 的差異限於第 67、208 行附近的映像資格判斷。沒有觀察到能解釋 0.9 s 的 A2 額外處理。
 - **同步變慢在首個 burst 前就出現。** native 計時起點前兩場各 47 次 Python fsync，中位數 23.4 → 136.5 ms。首末 JPEG 之間，`SYSTEM.jsonl` 的 nvme0n1 io_ticks 增量／經過時間約 59.6% → 88.0%，寫完成數 119.8 → 120.1 次/s。這是全機計數，沒有辨識出底層磁碟、檔案系統或其他負載的個別影響。沒有根據將慢速歸給特定程序。
-- **同機錄影（操作者補充）**。12/15 A2 場次有在實驗主機上螢幕錄影，12/15 P3PDUA m1 與 12/14 BOOT02 都沒有。錄影若與實驗資料寫入同一顆 NVMe，可能增加 I/O 競爭、拉長 fsync 等待。這項推論仍待驗證。下次 A2 場次關閉主機錄影，維持相同的 TRACK、keep 與窗數，比較首個 burst 前的 fsync、發布過程的同步等待及 JPEG 間隔。
+- **同機錄影（操作者補充；依 A2 BOOT02 結果改寫為結論）**。12/15 A2 BOOT01 有在實驗主機上螢幕錄影，P3PDUA m1、12/14 BOOT02 與 A2 BOOT02 都沒有。原推論「錄影與實驗資料寫入同一顆 NVMe，增加 I/O 競爭、拉長 fsync 等待」，原本列為待驗證，已用 A2 BOOT02 驗證，結論如下：
+  - **A2 本身不慢**：BOOT02 的 BOOT、native binary、build、K1、TRACK ON K=2、keep 1000、上限 4,354 MiB 與 64 窗都和 BOOT01 相同，只差沒有錄影。暖態發布間隔 2.496 s，m1 為 2.614 s，BOOT01 為 3.512 s。
+  - **慢的部分正是同步寫入**：每個間隔的同步覆蓋時間依序為 m1 1,600.8 ms、A2 BOOT01 2,479.5 ms、A2 BOOT02 1,429.1 ms；非同步部分三場都在 1,013–1,067 ms。
+  - **主機在 BOOT01 有額外的寫入負載**：native 開始前，Python fsync 中位數依序為 m1 23.4 ms、BOOT01 136.5 ms、BOOT02 24.8 ms；整顆 NVMe 的 busy 依序為 9.0%、95.9%、35.8%，flush 依序為每秒 3.5、34.9、13.6 次。session 期間，BOOT01 程式自己的 fsync 每秒最少（19.4 次，m1 26.6 次、BOOT02 27.3 次），裝置 flush 卻最多（每秒 21.9 次，另兩場 14.5、14.9 次），busy 88% 對 56–58%。
+  - **不能確定錄影是唯一來源**：diskstats 是整顆裝置的計數，無法逐程序歸因。錄影是操作者回報的唯一差異；換天線、開機次數等其他差異，都不會改變主機磁碟的負載。
+  - **作法**：展示時不在實驗主機上螢幕錄影（`bcea2f74f7` 已寫入手冊），需要錄影時改用另一台機器或手機。
 
 ### 8.4 keep 的影響與展示設定
 
@@ -237,4 +248,86 @@ m1 的 7 列全是 `RD_SKIPPED`／`INCOMPLETE_APERTURE`，事件號 19、97、10
 | 544–548 | 本頁、compare.py、兩份 JSON 及清單本身 |
 
 - 排除憑證、RF_AUTH、phone_serve、原始抓包、UART 原始記錄、相片、IQ、proof zip、SD 備份、整包 shim 場次及另外的 `scripts/test-p3pd-live-rd`、`src/helix_isac/capture/p3/rd_loop.py` 修改。原始 SHA 清單仍包含未列入的檔名。白名單供審閱，完整重算需原始場次、已綁定的 native 檔與本機 IQ。
-- [compare.py](../results/lab_20261215_a2_analysis_001/compare.py) 的 `radio` 與 `timing` 分別輸出上述兩份 JSON，單 CPU、nice 19 離線重算。§6 保留原始提案。[CHEATSHEET G 節](../runbooks/p3_p0/DEMO_DAY_CHEATSHEET.md#g-a2-卡p3pdua_a2)、[OTA_DEMO](../runbooks/p3_p0/OTA_DEMO.md) 與 [DECISIONS](DECISIONS.md) 已補記首次實板通過。今晚只驗證了這次正常結束的實板流程，未實測續期、寫入失敗或 CRC 連敗。
+- [compare.py](../results/lab_20261215_a2_analysis_001/compare.py) 的 `radio` 與 `timing` 分別輸出上述兩份 JSON，單 CPU、nice 19 離線重算。§6 保留原始提案。[CHEATSHEET G 節](../runbooks/p3_p0/DEMO_DAY_CHEATSHEET.md#g-a2-卡p3pdua_a2)、[OTA_DEMO](../runbooks/p3_p0/OTA_DEMO.md) 與 [DECISIONS](DECISIONS.md) 已補記首次實板通過。今晚只驗證了這次正常結束的實板流程，未實測續期、寫入失敗或 CRC 連敗。（補記：A2 BOOT02 實測了單筆 CRC 失敗的容錯路徑，見 §8.6；續期、寫入失敗與 CRC 連敗仍未實測。）
+
+### 8.6 A2 BOOT02（無螢幕錄影）
+
+**結論：A2 不慢。BOOT01 多出的 0.9 s 來自該場主機上的額外 I/O 負載。** 這場與 BOOT01 用同一張卡、同一套 BOOT、native binary、build、K1，TRACK、keep、上限與窗數也相同，只差沒有螢幕錄影。暖態發布間隔 2.496 s，m1 為 2.614 s。新現象是 6 個 SENSE 窗沒開（5 個 burst 標 DEGRADED，瀑布圖空白 5 列），以及 1 筆 CRC 失敗。CRC 失敗發生在干擾窗，容錯路徑的行為正確。
+
+#### 場次與收據
+
+- [外層 SUMMARY](../results/p3_lab_20261215_P3PDUA_A2_boot2/SUMMARY.md) 及同目錄 `BOOT_GATE/BOOT_GATE.json`（16/16 PASS，穩態 SNR 中位數 24.8 dB）、`K1_COPY.json`（指向 `p3_card_a2_ota_20261215_001/put_K1.json`，與 BOOT01 相同）、`SWAP.json`（幾何註記「無螢幕錄影」）、`A2_TRACK_*.json`。
+- TRACK：開始前讀到 OFF K=2；set 與 post 都是 ON K=2、SEARCH，三份 verdict 均 PASS。set → post 差值為 misses 6、losses 0、early 129、late 24。
+- [TDM 收據](../results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_A2_boot2_1797343449987533520/TDM_RECEIPT.json)：`SECONDS_LIMIT`，RX 已關，SENSE 118、COMM 116，共 7,784 grids。外部記錄用量峰值 1,797.2 MiB（上限 4,354 MiB）。
+
+#### 三場比較
+
+分析目錄是 [`lab_20261215_a2_boot2_analysis_001`](../results/lab_20261215_a2_boot2_analysis_001/)。[compare3.py](../results/lab_20261215_a2_boot2_analysis_001/compare3.py) 直接 import §8 的 `compare.py`，原檔未改，只在 timing 加了兩處處理：CRC 保留造成的不相鄰發布間隔，以及有 RD 的 DEGRADED SENSE。`selftest` 證明 m1、BOOT01 的輸出與已提交的 `TIMING.json`、`RADIO.json` 完全相同。
+
+| 指標 | P3PDUA m1 | A2 BOOT01（有錄影） | A2 BOOT02（無錄影） |
+|---|---:|---:|---:|
+| JPEG／有效 RD／CRC 失敗 | 110／106／0/110 | 83／83／0/83 | 115／118／1/116 |
+| SENSE 開窗 | 7,232/7,232 | 5,312/5,312 | 7,546/7,552（未開 6） |
+| SENSE 缺 IQ／COMM 缺 IQ | 44／0 | 0／0 | 0／0 |
+| DEGRADED | 7（RD_SKIPPED） | 0 | 6（未開窗 5、CRC 1） |
+| 瀑布圖空白列，全場／末 60 列 | 7/113／5/60 | 0/83／0/60 | 5/118／3/60 |
+| SENSE 訊號中位數 | −10.64 dB | −11.36 dB | −12.87 dB |
+| JPEG ingress 至發布，平均／p95 | 4.186／5.302 s | 5.455／6.247 s | 4.036／4.820 s |
+| 全場發布間隔，平均／p95 | 2.614／3.348 s | 3.512／4.148 s | 2.524／3.115 s（含 CRC 保留那一段 5.725 s） |
+
+逐段拆解如下。BOOT02 有 113 個相鄰間隔，CRC 保留的那一段跨兩輪，另計。
+
+| 每個間隔的互斥區段，平均 ms | m1 | BOOT01 | BOOT02 |
+|---|---:|---:|---:|
+| SENSE native 交接 | 841.2 | 1,104.9 | 723.8 |
+| RD 驗證、運算與存檔準備 | 477.7 | 537.0 | 528.4 |
+| SENSE 地圖批次同步 | 113.9 | 144.5 | 105.5 |
+| COMM native 交接 | 373.9 | 493.4 | 363.9 |
+| 解碼 slot 準備與發布 | 108.1 | 166.2 | 104.7 |
+| 解碼等待、驗證及 ACK（含 MATLAB） | 220.3 | 210.6 | 214.2 |
+| COMM 證據核對及批次持久化 | 240.5 | 225.2 | 227.1 |
+| 兩次 event.persist 與 LATEST 更新 | 188.2 | 586.3 | 178.8 |
+| 其餘 | 49.7 | 43.6 | 49.8 |
+| **合計** | **2,613.5** | **3,511.7** | **2,496.2** |
+| 其中同步覆蓋（聯集） | 1,600.8 | 2,479.5 | 1,429.1 |
+| 非同步部分 | 1,012.8 | 1,032.3 | 1,067.1 |
+
+- **BOOT01 慢的各段在 BOOT02 都回到 m1 的水準。** 例如：COMM 的 Host JOB 暫存檔同步 21.2／143.0／21.3 ms；SENSE、COMM 的 event.persist 66.3、67.7／233.5、205.3／62.2、62.1 ms。非同步部分三場相差不到 55 ms，MATLAB 工作 149.6／147.6／144.9 ms。
+- **主機磁碟指標**（`SYSTEM.jsonl`，整顆 nvme0n1，依序 m1／BOOT01／BOOT02）：
+  - native 開始前：Python fsync 中位數 23.4／136.5／24.8 ms，busy 9.0／95.9／35.8%，flush 每秒 3.5／34.9／13.6 次。
+  - session 期間：busy 58.2／88.1／55.9%，flush 每秒 14.5／21.9／14.9 次，寫入 7.2／6.0／7.5 MiB/s，native fsync 中位數 25.0／50.1／24.5 ms。
+  - BOOT01 程式自己發出的 fsync 每秒最少（26.6／19.4／27.3 次），裝置 flush 卻最多。可見那一場有來自程式以外的同步寫入負載。
+- **判讀**：「螢幕錄影造成同步寫入變慢」與資料一致：唯一回報的差異是錄影，拿掉之後這部分就消失。但計數是整顆裝置的，無法逐程序歸因，所以結論寫成「該場主機上的額外 I/O 負載」，錄影是最可能的來源。
+- 依此，§8 開頭「A2 慢 0.90 s」的代價不成立，展示可用 A2 加 `--keep 1000 --renewals 1`，主機上不要錄影。§8.4「不支持 keep 1000 是主因」也獲 BOOT02 支持：keep 1000 下 2.50 s。
+
+#### DEGRADED 6 的分類
+
+[degraded.py](../results/lab_20261215_a2_boot2_analysis_001/degraded.py) → [DEGRADED.json](../results/lab_20261215_a2_boot2_analysis_001/DEGRADED.json)
+
+| 類別 | 件數 | 事件 |
+|---|---:|---|
+| 未開窗（stamp 少於 requested，缺 IQ 0） | 5 | SENSE_0042、0068、0170、0226 各少 1 窗；SENSE_0222 少 2 窗；共 6 窗 |
+| CRC 失敗 | 1 | COMM_0209（事件 #210） |
+| 缺 IQ／空 burst／其他 | 0 | — |
+
+- **這 6 窗確實沒開，不是傳輸遺失。** 每個缺口都是相鄰 stamp 的 tick 差恰好 2 個時隙，seq 連續、lost 0，drain_received 等於 stamp 數。[sense_gaps.py](../results/lab_20261215_a2_boot2_analysis_001/sense_gaps.py) 的結果見 [SENSE_GAPS.json](../results/lab_20261215_a2_boot2_analysis_001/SENSE_GAPS.json)。缺口位置都在 burst 中段，不在頭尾。
+- **未開窗 6 = TRACK misses Δ 6。** [a2_tracker.vhd](../src/rtl/rx_tracking/a2_tracker.vhd) 在追蹤狀態下，只有在預期時隙 ±32 tick 內偵測到 PSS 候選，才發布（開窗）；偵測不到就累計一次 miss。K=2 時，連續兩次 miss 才計 loss；本場 losses 0，與每個缺口只差一窗相符。BOOT01 的 misses Δ 0，未開窗也是 0。
+- **找不到未開窗與干擾有關的證據。** 用 12/14 weak.py 的殘差法判定，本場 SENSE 受干擾的窗佔 4.29%（7,546 窗）。6 個缺口中只有 1 個的相鄰窗受干擾（burst 226 缺口後一窗，+18 dB），隨機情況下也有 8.4%。BOOT02 的 SENSE 訊號比 BOOT01 低 1.5 dB，但單場無法把 miss 歸因於訊號位準。
+- 這 5 個 burst 的 RD 地圖都有算出（RD 118）。dashboard 依 `INCOMPLETE_APERTURE` 不畫這幾列，所以瀑布圖空白 5 列。
+
+#### #209 CRC 失敗：干擾窗
+
+[comm_interference.py](../results/lab_20261215_a2_boot2_analysis_001/comm_interference.py) → [COMM_INTERFERENCE.json](../results/lab_20261215_a2_boot2_analysis_001/COMM_INTERFERENCE.json)
+
+- 方法：沿用 A/B 分析的頻段（帶內 k541–795、對照 k1100–1360）與門檻（任一符號超出 6 dB）。COMM 只有 2 窗，無法用模板，改以已知 TX 網格估通道，取 14 個符號的複數中位數。
+- **#209 是干擾窗。** 第 1 窗從第 9 個符號起，帶內高出 20–21 dB；decoder 實際使用的第 2 窗（`raw_sha256` 53b21099… 與第 2 窗相同）14 個符號全被蓋住，超出 19–22 dB，每個符號的 SINR 從約 16.7 dB 掉到約 3 dB。干擾至少連續約 0.68 ms，與 12/14 的 1.6 ms 長事件一致。decoder：CB0 通過、CB1 與 CB2 失敗，EVM 49.0%。
+- 全場 COMM 受干擾的窗佔 12/232（5.17%），與 A/B 的 4.3–5.4% 相當。decoder 使用的第 2 窗受干擾 5 次，其中 4 次仍通過 CRC（EVM 26.8–46.8%；#73 也是 14 個符號全被蓋住，EVM 46.8% 仍通過），1 次失敗（#209）。未受干擾的 111 次全部通過，EVM 中位數 16.3%，最大 17.7%。
+
+#### CRC 容錯路徑（OTA demo 規則）
+
+依 [DEGRADED.json](../results/lab_20261215_a2_boot2_analysis_001/DEGRADED.json) 的 `crc_hold`：
+
+- **沒有發布**：事件 #210 的 `crc` 為 false、`rx_tb_sha` 為 null、delivery 為 `CRC_GAP_HOLD`；`frames/` 沒有 frame 263 的 JPEG，dashboard 也沒有載入 263。
+- **畫面保留**：#210 帶的畫面仍是上一張 frame 259。dashboard 從載入 259 到載入 265 停了 6.281 s，#210 的發布時間落在這段期間內。
+- **繼續執行**：#211 SENSE COMPLETE，#212 COMM FRAME_COMPLETE，連續失敗計數歸 0；最大連續 1（上限 5），場次以 `SECONDS_LIMIT` 正常結束。
+- 只驗證了單筆失敗。連續 5 筆停場仍未在實板上觸發過。
