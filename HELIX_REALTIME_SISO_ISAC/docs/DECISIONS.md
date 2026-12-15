@@ -264,4 +264,4 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
   - V3 結束後再 `read --expect on`；SUMMARY 加一行 TRACK 前後狀態與計數差值。
 - `--keep` 採做法 A，原樣傳給 demo.py。新增 `--renewals`，demo.py 的 `--disk-mib` 依兩者計算；啟動前檢查磁碟空間。預設值的行為與以前相同。
 - 修改前的預設上限 2048 MiB 估計只夠約 400 秒，所以續期一次會以 `DISK_LIMIT` 停場。CHEATSHEET 步驟 2 改為加上 `--keep 1000 --renewals 1`。
-- 離線驗證與「只有實板才能驗證」的項目見 [a2_track_demo_day_001](../results/a2_track_demo_day_001/REPORT.md)。demo-day 的 A2 實板路徑，以及 `ota_demo_001/native_a2`，都還沒有在實板上跑過。
+- [離線預演](../results/a2_track_demo_day_001/REPORT.md)後，A2 demo-day 使用 `ota_demo_001/native_a2` 於 **12/15 實板首次通過**（300 s，CRC 失敗 0/83，DEGRADED 0，TRACK pre/set/post PASS）。見 [實板收據](../results/p3_lab_20261215_P3PDUA_A2_boot1/SUMMARY.md)。

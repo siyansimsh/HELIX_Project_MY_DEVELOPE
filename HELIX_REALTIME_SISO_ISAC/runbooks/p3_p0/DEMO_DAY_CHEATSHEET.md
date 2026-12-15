@@ -18,6 +18,8 @@
 
 ## A. 開始前（板子斷電）
 
+> **Demo 時不要在主機上螢幕錄影。** 開始前先關閉錄影，避免與實驗資料共用磁碟寫入。錄影對發布間隔的影響仍待驗證，見 [12/15 實驗總結 §8.3](../../docs/LAB_20261215_SUMMARY.md#83-每次-jpeg-更新慢在哪裡)。
+
 | 視窗 | 用途 |
 |---|---|
 | 終端 1 | 跑 `demo-day`，所有 yes/no 都在這裡回答；結束前不要關 |
@@ -269,7 +271,7 @@ tailscale serve status --json > "$L/phone_serve/${T}_restored.json" && $PY $CK r
 
 用 A2 卡跑 demo，和 A–F 的差別只有五處：D0 換卡、步驟 2 的指令、步驟 4 和 5 之間多一題 TRACK、步驟 9 多核對一行、收尾換回 P3PDUA。其餘照 A–F。
 
-**`demo-day --mode ota --image P3PDUA_A2` 還沒有在實板上跑過**，只在離線預演通過（[a2_track_demo_day_001](../../results/a2_track_demo_day_001/REPORT.md)）。12/14 的 A2 OTA 是照 [A2_ONBOARD.md](A2_ONBOARD.md) 手動跑的。
+**A2 demo-day 於 12/15 實板首次通過**（300 s，CRC 失敗 0/83，DEGRADED 0，TRACK pre/set/post PASS）。見 [實板收據](../../results/p3_lab_20261215_P3PDUA_A2_boot1/SUMMARY.md)與[離線預演](../../results/a2_track_demo_day_001/REPORT.md)。12/14 的 A2 OTA 是照 [A2_ONBOARD.md](A2_ONBOARD.md) 手動跑的。
 
 **變數**（每個新終端先貼一次。`DAY` 填 D0 換卡那天的日期，整晚固定，過了午夜也不改；`CB` 是目前卡上 P3PDUA 的寫卡目錄，卡片之後若換過，要改成最後一次 put 的目錄）
 

@@ -46,7 +46,7 @@
 
 **影像更新率。**
 - 64 窗下每個 SENSE burst 約 0.46 s（16 窗約 0.15 s）。
-- 影像間隔估計約 2.4 s，尚無實板量測。
+- 12/15 實板 JPEG 發布間隔平均／p95 為 P3PDUA m1 的 2.61／3.35 s、A2 demo-day 的 3.51／4.15 s。兩場主機負載不同，見 [實驗總結 §8](../../docs/LAB_20261215_SUMMARY.md#8-a2-demo-day-首次實板)。
 - 若太慢，加 `--sense-every 2`，以感測更新率換取影像更新率。
 
 **零 RF 預演。**
@@ -107,6 +107,8 @@
 - QMC2 沒有改善位準或 PSS 餘裕：兩者都不做。
 
 ## A2 映像：demo-day 自動設定 TRACK ON（12/15 追加）
+
+**A2 demo-day 於 12/15 實板首次通過**（300 s，CRC 失敗 0/83，DEGRADED 0，TRACK pre/set/post PASS）。[實板收據](../../results/p3_lab_20261215_P3PDUA_A2_boot1/SUMMARY.md)記錄終因為 `SECONDS_LIMIT`。
 
 `--mode ota`（或 `ota-offline`）加上 `--image P3PDUA_A2` 時，conducted gate PASS、RF 已停之後，換線題之前，會多一題：
 

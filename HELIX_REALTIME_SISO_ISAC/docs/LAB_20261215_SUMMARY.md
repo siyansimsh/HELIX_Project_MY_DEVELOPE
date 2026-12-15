@@ -215,6 +215,7 @@ m1 的 7 列全是 `RD_SKIPPED`／`INCOMPLETE_APERTURE`，事件號 19、97、10
 - **主要差額落在 Host 同步寫入。** 將主線各段內的 Python／native fsync 時間取聯集，裁掉超出該段的部分，排除背景 encoder、相機和退休工作。每個間隔覆蓋 1,600.8 → 2,479.5 ms，增加 **878.7 ms**，約為淨差的 98%。其餘時間 1,012.8 → 1,032.3 ms。這是同時段觀測，無法直接當成可省時間。兩次發布中，SENSE 的 event＋LATEST 多 220.4 ms，COMM 多 177.7 ms。單看 COMM 證據批次會漏掉主要差額。
 - **native 交接增加 383.2 ms**，其中同步覆蓋增加 409.6 ms。扣掉同步覆蓋，SENSE 217.3 → 191.3 ms，COMM 15.0 → 14.6 ms。每輪 native 同步呼叫數同為 SENSE 10、COMM 3。單是 COMM 的 Host JOB 暫存檔同步已從 21.2 增至 143.0 ms。兩套 [native_p3pdua](../results/ota_demo_001/native_p3pdua/BUILD_RECEIPT.json) 和 [native_a2](../results/ota_demo_001/native_a2/BUILD_RECEIPT.json) 的 burst、drain、TDM、window census 來源雜湊相同，A2 多 BOOT profile header，兩份 `p3_session_main.cpp` 的差異限於第 67、208 行附近的映像資格判斷。沒有觀察到能解釋 0.9 s 的 A2 額外處理。
 - **同步變慢在首個 burst 前就出現。** native 計時起點前兩場各 47 次 Python fsync，中位數 23.4 → 136.5 ms。首末 JPEG 之間，`SYSTEM.jsonl` 的 nvme0n1 io_ticks 增量／經過時間約 59.6% → 88.0%，寫完成數 119.8 → 120.1 次/s。這是全機計數，沒有辨識出底層磁碟、檔案系統或其他負載的個別影響。沒有根據將慢速歸給特定程序。
+- **同機錄影（操作者補充）**。12/15 A2 場次有在實驗主機上螢幕錄影，12/15 P3PDUA m1 與 12/14 BOOT02 都沒有。錄影若與實驗資料寫入同一顆 NVMe，可能增加 I/O 競爭、拉長 fsync 等待。這項推論仍待驗證。下次 A2 場次關閉主機錄影，維持相同的 TRACK、keep 與窗數，比較首個 burst 前的 fsync、發布過程的同步等待及 JPEG 間隔。
 
 ### 8.4 keep 的影響與展示設定
 
@@ -222,9 +223,9 @@ m1 的 7 列全是 `RD_SKIPPED`／`INCOMPLETE_APERTURE`，事件號 19、97、10
 - m1 保留末 8 張，退休 102 組、816 個檔案。204 次退休清單同步合計 22.72 s，與主線重疊，不能再加回主線。A2 留 83 張、退休 0 組。兩次 native 交接前的間隙合計 39.9 → 33.3 ms，交接結束到 product 開始合計約 1.0 → 0.5 ms。目錄掃描、retain、barrier 無獨立計時，這些間隙包含其他工作。decoder.slot_retire 為 worker slot 回收，平均 7.8 → 8.1 ms，和 COMM 群組保留分開。
 - 兩場尚未超過 8 張的前 7 個間隔已是 2.669 → 3.780 s，末 7 個為 2.542 → 3.709 s。**不支持 keep 1000 是主因**。有全程重播需求時沿用 `--keep 1000 --renewals 1`，本場計入外部記錄的用量峰值 1,276.6 MiB，上限 4,354 MiB。只看即時畫面且不需要完整留檔可用預設 8。縮小 keep 會丟掉較早的畫面及關聯證據，沒有量測支持可恢復 2.61 s。後續優先檢視 JOB、兩次事件發布和目錄同步，保留 CRC、SHA 與發布前證據完整性。
 
-### 8.5 離線重算與 commit 候選範圍
+### 8.5 離線重算與提交範圍
 
-[逐檔白名單](../results/lab_20261215_a2_analysis_001/commit_whitelist.txt) 以 repo 根目錄為基準，共 548 檔。只列候選，未 stage、未 commit。可按以下範圍審閱。
+[逐檔白名單](../results/lab_20261215_a2_analysis_001/commit_whitelist.txt) 以 repo 根目錄為基準，548 檔已提交於 `8fa2d6415d`。可按以下範圍審閱。
 
 | 行號 | 範圍 |
 |---|---|
@@ -236,4 +237,4 @@ m1 的 7 列全是 `RD_SKIPPED`／`INCOMPLETE_APERTURE`，事件號 19、97、10
 | 544–548 | 本頁、compare.py、兩份 JSON 及清單本身 |
 
 - 排除憑證、RF_AUTH、phone_serve、原始抓包、UART 原始記錄、相片、IQ、proof zip、SD 備份、整包 shim 場次及另外的 `scripts/test-p3pd-live-rd`、`src/helix_isac/capture/p3/rd_loop.py` 修改。原始 SHA 清單仍包含未列入的檔名。白名單供審閱，完整重算需原始場次、已綁定的 native 檔與本機 IQ。
-- [compare.py](../results/lab_20261215_a2_analysis_001/compare.py) 的 `radio` 與 `timing` 分別輸出上述兩份 JSON，單 CPU、nice 19 離線重算。§6 提案、[CHEATSHEET G 節](../runbooks/p3_p0/DEMO_DAY_CHEATSHEET.md#L272) 與 DECISIONS 晚間離線條目所述「尚未上板」屬於本場之前的狀態，提交前應核對時態。今晚只驗證了這次正常結束的實板流程，未實測續期、寫入失敗或 CRC 連敗。
+- [compare.py](../results/lab_20261215_a2_analysis_001/compare.py) 的 `radio` 與 `timing` 分別輸出上述兩份 JSON，單 CPU、nice 19 離線重算。§6 保留原始提案。[CHEATSHEET G 節](../runbooks/p3_p0/DEMO_DAY_CHEATSHEET.md#g-a2-卡p3pdua_a2)、[OTA_DEMO](../runbooks/p3_p0/OTA_DEMO.md) 與 [DECISIONS](DECISIONS.md) 已補記首次實板通過。今晚只驗證了這次正常結束的實板流程，未實測續期、寫入失敗或 CRC 連敗。
