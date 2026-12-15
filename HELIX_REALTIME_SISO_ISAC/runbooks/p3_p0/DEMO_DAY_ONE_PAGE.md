@@ -19,3 +19,5 @@
 6. 在 L 內執行 `sha256sum --quiet -c SHA256SUMS.txt` 可再查原始收據。配對資訊、pcap 與 Serve 配置留在本機。
 
 **零 RF 回歸**　在同一子專案執行 `scripts/test-demo-day --sense-every 1 --frames 30` 或 `scripts/test-demo-day --sense-every 2 --frames 6`。測試以 PTY 模擬在場回答，僅使用 localhost HTTPS、桌面 Chrome 與 MATLAB。互動預演的入口為 `scripts/demo-day --mode offline`。[實作與收據說明](../../docs/DEMO_DAY_DESIGN.md)
+
+已被 DEMO_DAY_A2_OTA.md 取代（A2、OTA），demo 當天不要用這份。

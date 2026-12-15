@@ -1,6 +1,6 @@
 # OTA demo 當天一頁指令表（P3PDUA_A2）
 
-本表只是把 [DEMO_DAY_CHEATSHEET.md](DEMO_DAY_CHEATSHEET.md) 照時間順序重新排版；指令都從該檔逐字複製，「來源」標的是該檔行號。兩者不一致時以 CHEATSHEET 為準。舊的 [DEMO_DAY_ONE_PAGE.md](DEMO_DAY_ONE_PAGE.md) 是 conducted／P3PDUA 版，當天不用。
+本表只是把 [DEMO_DAY_CHEATSHEET.md](DEMO_DAY_CHEATSHEET.md) 照時間順序重新排版；指令都從該檔逐字複製，「來源」標的是該檔行號。兩者不一致時以 CHEATSHEET 為準。舊的 [DEMO_DAY_ONE_PAGE.md](DEMO_DAY_ONE_PAGE.md) 是 conducted／P3PDUA 版，已被本表取代，demo 當天不要開那份。
 
 | 視窗 | 用途 |
 |---|---|
@@ -129,7 +129,8 @@ tailscale serve status
 | `CONSECUTIVE_EMPTY_BURSTS`（連續 10 個空 burst） | 自動正常結束、RF 已停。核對 RX `False` 後斷電；檢查天線鎖緊、13 cm、水平平行、沒有延長線；清空周圍；從第 1 節重跑。**不要在現場調高 `--empty-burst-limit`** | 156–163 |
 | `CONSECUTIVE_CRC_FAILURES`（連續 5 筆） | 自動正常結束、RF 已停。核對 RX `False` 後斷電；看摘要「COMM CRC」；檢查天線並清空周圍；降低路由器 2.4 GHz 干擾（首選確認水平平行，次選經實驗室同意關 2.4 GHz）；從第 1 節重跑 | 167–176 |
 | 手機連不上 | 感測照常，先展示 RD 與瀑布圖；細項見 CHEATSHEET「手機連不上」表 | 255–267 |
-| 全部失敗 | 播放事先準備的 demo 影片 | 使用者指定，CHEATSHEET 沒有此項 |
+| 全部失敗（首選） | 播投影片第 2 頁的影片 | 使用者指定，不是 CHEATSHEET 的指令 |
+| 全部失敗（備用） | `xdg-open ~/下載/demo_ota_a2_20261215.mp4` | 使用者指定，不是 CHEATSHEET 的指令 |
 
 ### 備援：OTA 九題打錯時，同一次開機改用 demo.py（偏離手冊，每步【授權】）
 
