@@ -3,13 +3,13 @@
 照順序做。標【授權】的動作，每次都要由當班操作者當場決定；前一次的同意不沿用。
 細節與判讀見 [OTA_DEMO.md](OTA_DEMO.md)，gate 判準見 [BOOT_GATE.md](BOOT_GATE.md)。
 
-> **授權題只接受完整的小寫 `yes`，打錯沒有重打的機會。** `y`、`Yes`、`ues` 都算拒絕：S4 四題與換線題會立刻結束本場；OTA 九題會記為 no，問完後結束本場。三種情況都不會發 RF。按 Enter 前先看一眼。OTA 九題打錯時的備援見 F 節「授權題打錯字」。
+> **授權題只接受完整的小寫 `yes`，打錯沒有重打的機會。** `y`、`Yes`、`ues` 都算拒絕：S4 四題、A2 TRACK 題與換線題會立刻結束本場；OTA 九題會記為 no，問完後結束本場。以上都不會發 RF。**續期題例外**：只接受 `yes`／`no`，其他輸入會要求重打。按 Enter 前先看一眼。OTA 九題打錯時的備援見 F 節「授權題打錯字」。
 
 **固定設定**
 
 | 項目 | 值 |
 |---|---|
-| 卡／K1 | P3PDUA（`af817d3b…`），`results/p3_card_p3pdua_20261214_002/put_K1.json` |
+| 卡／K1 | **P3PDUA_A2**（`9a90142c…`），`results/p3_card_a2_ota_20261215_001/put_K1.json`。12/15 D0 換成 A2 後沒有換回。舊的 P3PDUA K1 `results/p3_card_p3pdua_20261214_002` 已有 restore 收據，**已失效，不可再引用** |
 | 幾何 | 雙 VERT2450 直接接板、相距約 13 cm、水平平放、彼此平行、指向遠離路由器；不用延長線、外接衰減 0 dB、無放大器。12/15 同一次開機的 A/B：水平時路由器干擾比垂直低約 7 dB，受干擾窗的比例不變（約 4–5%），直達訊號不變（[LAB_20261215](../../docs/LAB_20261215_SUMMARY.md) §3） |
 | 每段 RF 上限 | 300 秒、300 SENSE（各 64 grids）、300 COMM（各 2 grids），合計 19,800 grids |
 | QMC 增益 | **×1.0**（12/14 QMC A/B：×2 只把訊號和雜訊一起放大，SNR 沒有變好） |
@@ -36,11 +36,12 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 ss -uan | grep -E ':1000[0-2]\b' && echo "STOP：UDP 1000x 被占用" || echo "UDP free"
 ss -tln | grep -E ':(8765|18765)\b' && echo "STOP：demo 埠被占用" || echo "demo 埠 free"
 ps -eo user,pid,etime,args | grep -E 'run_rf_stream|hw_server|uart_timestamp|tcpdump' | grep -v grep || echo "無相關程序"
-ls results/p3_card_p3pdua_20261214_002/restore*.json 2>/dev/null && echo "STOP：這張卡之後重寫過，K1 要換" || echo "K1 ok"
+ls results/p3_card_a2_ota_20261215_001/restore*.json 2>/dev/null && echo "STOP：A2 卡之後還原過，K1 要換" || echo "K1 ok"
+find results -maxdepth 1 -name 'p3_card_*' -newer results/p3_card_a2_ota_20261215_001/put_K1.json | grep . && echo "STOP：A2 put 之後又寫過卡，K1 與 --image 要換" || echo "沒有更新的寫卡目錄"
 ```
 
 - 向學弟確認他沒有在用板卡。
-- 最後一行若印出 STOP，把步驟 2 的 `--k1` 改成最近一次 put P3PDUA 的 `put_K1.json`。
+- 最後兩行任一印出 STOP，表示卡片換過：步驟 2 的 `--k1` 改成最後一次 put 的 `put_K1.json`，`--image` 改成那份 K1 的 `image`（P3PDUA 時去掉 `--image`）。不要退回 `results/p3_card_p3pdua_20261214_002`。
 
 接線確認為 conducted：**DAC → 10 dB → ADC**，不接天線。兩支 VERT2450 放在旁邊。
 
@@ -50,8 +51,8 @@ ls results/p3_card_p3pdua_20261214_002/restore*.json 2>/dev/null && echo "STOP�
 
 ```bash
 cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
-scripts/demo-day --mode ota \
-  --k1 results/p3_card_p3pdua_20261214_002/put_K1.json \
+scripts/demo-day --mode ota --image P3PDUA_A2 \
+  --k1 results/p3_card_a2_ota_20261215_001/put_K1.json \
   --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" \
   --seconds 300 --upload-period 1.0 --keep 1000 --renewals 1
 ```
@@ -61,13 +62,13 @@ scripts/demo-day --mode ota \
 - `--keep 1000`：保留整場的 JPEG（還有 TB、IQ、decode proof），事後可以做完整重播。不加的話，只保留最後 8 張。
 - `--renewals 1`：讓磁碟上限涵蓋一次續期（4354 MiB）。不加時上限是 2048 MiB，估計約 400 秒就會以 `DISK_LIMIT` 停場，等於續期沒有用。
 - 啟動時，`results/` 的可用空間要大於上限再加 1 GiB，不夠會直接拒絕啟動。
-- **A2 卡**改用 G 節的指令。
+- 卡上是 A2，所以步驟 4 與 5 之間多一題 TRACK（G 節 4½），步驟 9 多核對 TRACK 一行（G 節）。`--k1` 寫完整路徑，不依賴 G 節的變數。
 
 **3. 上電** 【授權：冷開機】
 看到「UART、tcpdump 已就緒，可以上電。」才上電，並在 120 秒內完成開機，否則本場逾時結束。
 
 **4. 回答 S4 四題** 【授權：RF，conducted，一次 16 grids、最多 60 秒】
-逐題核對後輸入 `yes`：獨占與 K1、接線、在場可斷電、RF 額度。任何一題不是 `yes`，本場立即結束。
+逐題核對後輸入 `yes`：獨占與 K1、接線、在場可斷電、RF 額度。任何一題不是 `yes`，本場立即結束。四題連同 S4 本身要在 6 分鐘內完成（demo-day 的 S4 上限 360 秒），不要停在這裡等觀眾。
 
 ## C. 換線與 OTA 授權
 
@@ -134,7 +135,7 @@ tailscale serve status
 
 Serve 應該只剩原本的 443，沒有 8443。443 是學弟的網站，不要動。
 
-SD 卡留在板上，維持 P3PDUA，不必還原。若另外決定要還原成原卡 867e2b05，照 [A2_ONBOARD.md](A2_ONBOARD.md)「還原原卡」的做法，另行【授權：換卡／寫 SD】。
+SD 卡留在板上，維持 P3PDUA_A2，不必還原。要換回 P3PDUA，照 G 節「收尾：換回 P3PDUA」；要還原成原卡 867e2b05，照 [A2_ONBOARD.md](A2_ONBOARD.md)「還原原卡」。兩者都另行【授權：換卡／寫 SD】，之後本表的固定設定、步驟 1、步驟 2 都要跟著改。
 
 ## F. 常見失敗
 
@@ -183,7 +184,8 @@ SD 卡留在板上，維持 P3PDUA，不必還原。若另外決定要還原成�
 **適用條件，全部成立才能用：**
 - 本次開機 gate PASS，終端 1 的 `demo-day` 已經結束；
 - 結束原因是授權未成立（`initial authorization declined or incomplete`），本次開機的 V3 **沒有發過 RF**；
-- 板子沒斷電，天線換好後沒有再動過。
+- 板子沒斷電，天線換好後沒有再動過；
+- A2 卡：`$L/A2_TRACK_ON_set.json` 存在、verdict 為 `PASS`（TRACK 已是 ON）。TRACK 題本身打錯字時 TRACK 仍是 OFF，不能用備援。
 
 不符合任何一項，就照 F 節開頭重新冷開機。
 
@@ -227,18 +229,19 @@ tailscale serve status --json > "$L/phone_serve/${T}_added.json" && $PY $CK adde
 手機照步驟 6 先接好，再回答九題。`--ota-geometry` 寫實際擺法。
 ```bash
 $PY -B results/demo_prep_003/demo.py "$R" \
-  --boot-dir "$L" --ota --ota-demo \
+  --boot-dir "$L" --ota --ota-demo --image P3PDUA_A2 --keep 1000 --disk-mib 4354 \
   --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" \
   --windows 64 --empty-burst-limit 10 --seconds 300 --extend 300 --sense-every 1 \
   --upload-period 1.0 --jpeg-tbs 1 \
   --phone-origin https://eecslab609.tail367d1b.ts.net:8443 --phone-port 18765 --port 8765 \
   --evidence-log "$L/uart_$T.tsv" --evidence-log "$L/session_$T.pcap"
 ```
-九題一樣只接受小寫 `yes`，這裡打錯也沒有重答。
+九題一樣只接受小寫 `yes`，這裡打錯也沒有重答。`--image P3PDUA_A2` 要和卡一致（P3PDUA 卡時去掉；少了它，demo.py 會因 gate 映像不符拒絕啟動）。`--keep 1000 --disk-mib 4354` 與步驟 2 的 `--keep 1000 --renewals 1` 相同；不加時只留最後 8 張、上限 2048 MiB，續期後約 400 秒就會 `DISK_LIMIT`。
 
 **(5) 終端 1：確認 RX 已關，再移除 Serve** 【授權：sudo】
 ```bash
 $PY -c 'import json,sys;d=json.load(open(sys.argv[1]));print({k:d.get(k) for k in ("status","end_reason","rx_enabled_after","cleanup_error","first_error")})' "$R/p3_run/P3_SESSION_RECEIPT.json"
+$PY -B runbooks/p3_p0/a2_track.py read --expect on --k 2 --output "$L/A2_TRACK_ON_post_$T.json"   # A2 卡，RX 已關之後
 tailscale serve status --json > "$L/phone_serve/${T}_pre_remove.json" && $PY $CK added "$L/phone_serve/${T}_before.json" "$L/phone_serve/${T}_pre_remove.json" && sudo tailscale serve --bg --https=8443 http://127.0.0.1:18765 off
 tailscale serve status --json > "$L/phone_serve/${T}_restored.json" && $PY $CK restored "$L/phone_serve/${T}_before.json" "$L/phone_serve/${T}_restored.json"
 ```
@@ -269,11 +272,13 @@ tailscale serve status --json > "$L/phone_serve/${T}_restored.json" && $PY $CK r
 
 ## G. A2 卡（P3PDUA_A2）
 
-用 A2 卡跑 demo，和 A–F 的差別只有五處：D0 換卡、步驟 2 的指令、步驟 4 和 5 之間多一題 TRACK、步驟 9 多核對一行、收尾換回 P3PDUA。其餘照 A–F。
+用 A2 卡跑 demo，和 P3PDUA 的差別有五處：D0 換卡、步驟 2 的指令、步驟 4 和 5 之間多一題 TRACK、步驟 9 多核對一行、收尾換回 P3PDUA。
+
+> **目前狀態（12/15 晚間之後）**：D0 已於 12/15 完成，卡上是 A2，K1 為 `results/p3_card_a2_ota_20261215_001/put_K1.json`；A–F 的固定設定、步驟 1、步驟 2 與 F 節備援都已改成 A2。**不要再跑 D0**（`CB` 已有 restore 收據，D0 第一段會印 STOP）。本節的 4½、步驟 9（A2）照用；D0、步驟 1／2（A2）與備援（A2）保留作為下次從 P3PDUA 換卡的範本。
 
 **A2 demo-day 於 12/15 實板首次通過**（300 s，CRC 失敗 0/83，DEGRADED 0，TRACK pre/set/post PASS）。見 [實板收據](../../results/p3_lab_20261215_P3PDUA_A2_boot1/SUMMARY.md)與[離線預演](../../results/a2_track_demo_day_001/REPORT.md)。12/14 的 A2 OTA 是照 [A2_ONBOARD.md](A2_ONBOARD.md) 手動跑的。
 
-**變數**（每個新終端先貼一次。`DAY` 填 D0 換卡那天的日期，整晚固定，過了午夜也不改；`CB` 是目前卡上 P3PDUA 的寫卡目錄，卡片之後若換過，要改成最後一次 put 的目錄）
+**變數**（只在換卡時用。每個新終端先貼一次。`DAY` 填 D0 換卡那天的日期，整晚固定，過了午夜也不改；`CB` 是當時卡上 P3PDUA 的寫卡目錄，要改成最後一次 put P3PDUA 的目錄。12/15 的值是 `DAY=20261215`，`C=results/p3_card_a2_ota_20261215_001`）
 
 ```bash
 cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
@@ -342,7 +347,7 @@ conducted gate PASS，RF 已停。A2 TRACK 將設為 ON（寫 PL 暫存器、不
 
 `SHA256SUMS.txt` 會一併納入 `A2_TRACK_*.json`，步驟 12 的核對方式不變。
 
-**F 節「授權題打錯字」的備援（A2）**：只有 `$L/A2_TRACK_ON_set.json` 存在、verdict 為 `PASS`，才能使用，表示 TRACK 已經是 ON。指令有兩處要改：
+**F 節「授權題打錯字」的備援（A2）**（12/15 起已併入 F 節的指令；以下保留作對照）：只有 `$L/A2_TRACK_ON_set.json` 存在、verdict 為 `PASS`，才能使用，表示 TRACK 已經是 ON。指令有兩處要改：
 - 步驟 (4) 的 demo.py 加上 `--image P3PDUA_A2`；
 - 步驟 (5) 確認 RX 已關後，先讀回 TRACK，再移除 Serve：
   ```bash
@@ -368,4 +373,4 @@ sudo umount "$M"; findmnt --mountpoint "$M" && echo "STOP：仍在掛載" || ech
 cat "$C/restore_K1.json" "$CR/put_K1.json"
 ```
 
-換回之後，P3PDUA 的 K1 是 `$CR/put_K1.json`，**本表的固定設定、步驟 1、步驟 2 都要跟著改**。
+換回之後，P3PDUA 的 K1 是 `$CR/put_K1.json`，**本表的固定設定、步驟 1、步驟 2 與 F 節備援都要跟著改**（去掉 `--image P3PDUA_A2`，K1 換成 `$CR/put_K1.json`）。12/15 決定今晚不換回，卡上維持 A2。

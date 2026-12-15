@@ -5,8 +5,8 @@
 基於 HELIX RFSoC 平台之即時單站 SISO OFDM 整合感測與通訊系統設計與實作
 
 > - **Status:** Experimental validation and thesis consolidation
-> - **Active branch:** `feature/20261113-realtime-siso-isac`
-> - **Evidence cutoff:** 2026-12-11 (UTC+8)
+> - **Active branch:** `feature/realtime-siso-isac` (renamed from `feature/20261113-realtime-siso-isac` on 2026-12-15)
+> - **Evidence cutoff:** 2026-12-15 (UTC+8)
 
 ---
 
@@ -86,9 +86,21 @@ Communication (COMM) and sensing (SENSE) share one RF chain through bounded time
 
 Run configurations and timing boundaries differ between sessions; see the subproject README before comparing.
 
-- **RX tracking (A2, conducted, 852.8 s):** 318/318 complete SENSE bursts, 4,770/4,770 exact RF intervals, 0 tracking loss. OTA qualification pending.
+- **RX tracking (A2, conducted, 852.8 s):** 318/318 complete SENSE bursts, 4,770/4,770 exact RF intervals, 0 tracking loss.
+- **RX tracking (A2, OTA, 12/14, 3 × 120 s):** complete 64-window bursts 79.0% (P3PDUA) → 95.8% (A2); bursts with opened windows but missing IQ 15.0% → 0. Walking vs. static +8.9 dB at ±31/±62 Hz (control +0.8 dB). See [LAB_20261214_SUMMARY §7](HELIX_REALTIME_SISO_ISAC/docs/LAB_20261214_SUMMARY.md).
 - **OTA human motion:** about +10 dB at ±31 Hz Doppler while walking versus static control.
 - **OTA fan (preliminary):** +8.6 dB band energy (±155–186 Hz) with fan on; an independent acoustic peak at 167.72 Hz is consistent. RPM reference and multi-speed tests pending.
+- **RFDC QMC ×2 (12/14, ×1/×2/×1):** level +5.97 dB (`CLAMP_CONFIRMED`), SNR not improved (16.8 → 16.6 dB), so the demo keeps ×1. See [qmc_judge.json](HELIX_REALTIME_SISO_ISAC/results/P3PDUA_20261214_QMC01_qmc_judge.json).
+
+**OTA live demo (phone camera, dual VERT2450 about 13 cm, 300 s each)**
+
+| Date | Hardware image | JPEG | RD maps | DEGRADED | CRC failures | Mean JPEG interval |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 | P3PDUA | 101 | 103 | 43 | 0/101 | 2.87 s |
+| 2026-12-15 (m1) | P3PDUA | 110 | 106 | 7 | 0/110 | 2.61 s |
+| 2026-12-15 (A2 BOOT02) | P3PDUA_A2 | 115 | 118 | 6 | 1/116 | 2.52 s |
+
+All three ended on the 300 s limit with RX disabled; a single CRC failure is held (last good frame stays on screen) and the session continues. Details: [LAB_20261214_SUMMARY](HELIX_REALTIME_SISO_ISAC/docs/LAB_20261214_SUMMARY.md), [LAB_20261215_SUMMARY](HELIX_REALTIME_SISO_ISAC/docs/LAB_20261215_SUMMARY.md) and the subproject README §7.
 
 ---
 
@@ -119,7 +131,7 @@ Raw IQ, pcap files, boot images and Vivado artifacts are kept outside Git, so a 
 
 ## Limitations and Next Steps
 
-- A2 tracking and the latest live demo still need OTA validation
+- OTA results come from one room, one antenna geometry and a few boots each; they are not a general OTA qualification
 - OTA synchronization margin (PSS detection at low signal level) is limited in the tested geometry
 - Fan micro-Doppler needs an independent RPM reference and repeated tests
 - Range bin spacing is about 2.87 m, so nearby targets are mainly separated by Doppler

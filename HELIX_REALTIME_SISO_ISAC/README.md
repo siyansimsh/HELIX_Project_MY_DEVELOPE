@@ -2,7 +2,7 @@
 
 **RFSoC-based Hardware–Software Co-Design for Integrated Sensing and Communication**
 
-> - **Evidence cutoff:** 2026-12-11 (UTC+8)
+> - **Evidence cutoff:** 2026-12-15 (UTC+8)
 > - **Active hardware:** P3PDUA / P3PDUA_A2
 > - **Active application:** V3 bounded TDM ISAC
 
@@ -32,8 +32,9 @@ Functional split   TX7.2x / RX7.2x    Host link        10 GbE / UDP
 | A2 RX tracking | Physical conducted | Single-boot PASS |
 | OTA human motion sensing | Physical OTA | Experimental evidence |
 | Fan micro-Doppler | Physical OTA + acoustic | Preliminary |
-| A2 OTA tracking, OTA live demo | Offline shim / replay | Physical validation pending |
-| RFDC QMC ×2 gain | Static analysis + offline | Physical A/B pending |
+| A2 OTA tracking | Physical OTA (12/14, one boot, 3 × 120 s) | Validated: missing-IQ bursts 15.0% → 0 |
+| OTA live demo (`demo-day --mode ota`) | Physical OTA (12/14, 12/15; P3PDUA and P3PDUA_A2) | Validated: 300 s runs, 101–115 JPEG |
+| RFDC QMC ×2 gain | Physical A/B (12/14, ×1/×2/×1) | Clamp confirmed, no SNR gain; demo uses ×1 |
 | Historical B architecture | Partial control-plane | Frozen |
 
 Validation applies only to the recorded image, software version, RF setup and scope. Passing one evidence level (unit test → offline shim → RTL sim → routed → conducted → OTA) does not qualify the next.
@@ -132,6 +133,21 @@ Host version history: V2 4.717 s → V2.1 3.397 s → V2.2 2.085 s → V2.3 1.82
 - **OTA walking (12/10, N = 64):** +10.7 dB at −31 Hz and +10.5 dB at +31 Hz versus static control. This shows motion sensing, not calibrated range or velocity.
 - **OTA fan:** band energy (±155–186 Hz) vs. FAN_OFF: FAN_ON +8.6 dB, BOOK shield +9.4 dB, METAL shield +1.5 dB. Acoustic Welch peak 167.72 Hz. RPM reference pending.
 
+### OTA results (2026-12-14 / 12-15)
+
+Dual VERT2450 antennas about 13 cm apart, no external attenuation, no amplifier, phone camera input, N = 64 sensing windows.
+
+| Date | Image | JPEG | RD maps | DEGRADED | CRC failures | Mean JPEG interval | Receipt |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 BOOT02 | P3PDUA | 101 | 103 | 43 | 0/101 | 2.87 s | [SUMMARY](results/p3_lab_20261214_P3PDUA_boot2/SUMMARY.md) |
+| 2026-12-15 BOOT04 m1 | P3PDUA | 110 | 106 | 7 | 0/110 | 2.61 s | [TDM_RECEIPT](results/P3PDUA_20261215_BOOT04_ota_demo_m1/TDM_RECEIPT.json) |
+| 2026-12-15 A2 BOOT01 | P3PDUA_A2 | 83 | 83 | 0 | 0/83 | 3.51 s (host screen recording) | [SUMMARY](results/p3_lab_20261215_P3PDUA_A2_boot1/SUMMARY.md) |
+| 2026-12-15 A2 BOOT02 | P3PDUA_A2 | 115 | 118 | 6 | 1/116 | 2.52 s | [SUMMARY](results/p3_lab_20261215_P3PDUA_A2_boot2/SUMMARY.md) |
+
+- **OTA live demo:** every run above ended on its 300 s limit with RX disabled. In OTA demo mode a single CRC failure is not published, the last good frame stays on screen and the session continues; five consecutive failures stop it. A2 BOOT02 exercised this once on hardware (held 6.3 s, then resumed). Screen recording on the Host slowed synchronous writes: the two A2 runs differ only in recording, 3.51 s vs 2.52 s. Details: [LAB_20261214_SUMMARY §8](docs/LAB_20261214_SUMMARY.md), [LAB_20261215_SUMMARY §4, §8](docs/LAB_20261215_SUMMARY.md), [three-run analysis](results/lab_20261215_a2_boot2_analysis_001/).
+- **A2 OTA tracking (12/14, 3 × 120 s):** complete 64-window bursts 79.0% (P3PDUA, 4 runs) → 95.8% (A2); bursts with opened windows but missing IQ 15.0% → 0. A2 does not recover windows with no PSS detection (unopened 0.42% → 0.10%, not credited to A2). Walking vs. static at ±31/±62 Hz: +8.9 dB (95% CI 7.3–10.4) vs. control +0.8 dB. Receipts: [LAB_20261214_SUMMARY §7](docs/LAB_20261214_SUMMARY.md), [walk_rd2](results/P3PDUA_A2_20261214_OTA01_walk_rd2/SUMMARY.tsv), runs `results/P3PDUA_A2_20261214_OTA01_a2_{off_w64,walk_w64,off_w64_r3}`.
+- **QMC ×2 (12/14, ×1/×2/×1):** received level +5.97 dB (theory 6.02 dB, ×1 drift 0.017 dB), judged `CLAMP_CONFIRMED`: AGC is already at maximum gain and does not absorb the extra gain. Signal and noise rise together, so SNR did not improve (16.8 dB at ×1, 16.6 dB at ×2). The demo therefore keeps QMC at ×1. Receipts: [LAB_20261214_SUMMARY §3](docs/LAB_20261214_SUMMARY.md), [qmc_judge.json](results/P3PDUA_20261214_QMC01_qmc_judge.json).
+
 Details: [EXPERIMENT_INDEX.md](docs/EXPERIMENT_INDEX.md).
 
 ---
@@ -148,14 +164,14 @@ scripts/demo-day --mode ota-offline --ota-geometry "雙 VERT2450 相距 13 cm"
 
 Physical conducted runs follow the demo-day runbook: image verification, exclusive hardware use, UART/pcap recording, cold-boot quality gate, bounded authorization, V3 session, controlled stop.
 
-Physical OTA uses `demo-day --mode ota` with an explicit `--ota-geometry`. It has passed offline rehearsal only.
+Physical OTA uses `demo-day --mode ota` with an explicit `--ota-geometry`. It ran on hardware on 12/14 (P3PDUA) and 12/15 (P3PDUA and P3PDUA_A2, with automatic A2 TRACK ON); see §7. Do not screen-record on the Host during a demo.
 
 All physical RF, card deployment, cabling or RFDC changes require separate operator authorization. The hardware is shared, so confirm exclusive use first.
 
 ## 9. Known Limitations
 
 - **OTA synchronization margin:** OTA grid power is well below conducted, so AGC may sit at its gain limit and PSS detection is sensitive to low amplitude. The ~2–4 dB margin is a model estimate, not a measurement.
-- **QMC gain:** a Host-controlled gain increase is under study; the physical ×1/×2/×1 comparison is pending.
+- **QMC gain:** ×2 clamps (+5.97 dB level, no SNR gain, see §7), so it is not a fix for weak OTA links; the demo uses ×1.
 - **OTA empty bursts:** in OTA demo mode only, a zero-stamp, zero-IQ burst is logged as DEGRADED, with a limit on consecutive empty bursts.
 - **Window identity:** UDP IQ has no in-band window ID, so pairing is `ORDERED_CANDIDATE`, not proof of a mismatch-free pairing.
 
