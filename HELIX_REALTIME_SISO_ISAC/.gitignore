@@ -14,3 +14,10 @@ __pycache__/
 # Simulator transcripts written when xvlog/xelab run from this directory.
 /xelab.*
 /xvlog.*
+
+# Per-session secrets and grants: dashboard/camera Bearer tokens, RF authorization
+# grants and Tailscale Serve snapshots. Never commit them, even with git add -f.
+**/CREDENTIALS.json
+**/RF_AUTH.json
+**/RF_AUTH.json.*
+**/phone_serve/

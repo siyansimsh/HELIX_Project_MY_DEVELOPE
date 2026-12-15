@@ -248,3 +248,10 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
 ## 2026-12-15　CHEATSHEET 收入同一次開機的 demo.py 備援與授權注意事項（使用者同意）
 
 上一則的備援流程經使用者同意，寫入 [DEMO_DAY_CHEATSHEET](../runbooks/p3_p0/DEMO_DAY_CHEATSHEET.md) F 節「授權題打錯字」。適用條件：gate PASS、V3 只因授權未成立而結束、沒有發過 RF、沒斷電、天線沒動。仍屬偏離手冊，每一步都要當場授權。同時補上：授權題只接受小寫 `yes` 且沒有重答機制、可以提前完成 gate 停在換線提示、SMA 手鎖緊、12/15 A/B 結果（約 7 dB）、QMC ×1.0。demo-day 程式沒有改。
+
+## 2026-12-15　已推送的 CREDENTIALS.json 不改寫歷史，改為取消追蹤並擋下（使用者決定）
+
+`426856390d`（已推送）收進 27 個 `ingress/CREDENTIALS.json`，內容是各場 dashboard／相機／控制的 Bearer token。這些 token 只在場次期間有效，服務在場次結束時就關閉了。決定**不改寫歷史**，改為：
+- 另開 commit，以 `git rm --cached` 取消追蹤這 27 個檔，磁碟上的檔案保留；
+- `.gitignore` 加入 `**/CREDENTIALS.json`、`**/RF_AUTH.json`、`**/RF_AUTH.json.*`、`**/phone_serve/`。白名單是用 `git add -f` 加入的，會繞過 .gitignore，所以真正的防線是下一項的掃描；
+- 新增 [secret_scan.py](../results/lab_20261215_analysis_001/scripts/secret_scan.py)，commit 與 push 前都要跑。它依檔名擋下以上幾類檔案，依內容擋下私鑰、Bearer、token 鍵值、各家金鑰與 email；另外也會比對磁碟上所有 CREDENTIALS.json 的 token 值，任何一個出現在待提交的檔案裡就擋下。以 `426856390d` 驗證時，抓到的正好是這 27 個檔。
