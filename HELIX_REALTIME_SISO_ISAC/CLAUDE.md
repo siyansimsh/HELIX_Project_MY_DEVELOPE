@@ -45,7 +45,7 @@ ps / ss / lsof 只用來查看，不對任何程序採取動作
 - 已消耗的 RECEIVE_CLAIM.json：results/isac_single_conducted_ready_20261112_00{2,3,4}
 - 歷史收據（含 FAILED）：不覆寫、不刪除；更正一律另存新檔
 - 自動產生的 docs/CURRENT_STATUS.md、HANDOFF_CURRENT.md、PROGRESS.md：不手改，不執行 recover-docs
-- 只有使用者明確授權時，才能推送 feature/20261113-realtime-siso-isac 這個分支；禁止 --all、--mirror 和 refs/codex/*
+- 只有使用者明確授權時，才能推送 feature/realtime-siso-isac 這個分支（2026-12-15 由 feature/20261113-realtime-siso-isac 改名，亦為 GitHub default branch）；禁止 --all、--mirror 和 refs/codex/*
 - 改寫歷史；禁用 git add -A／git add .（工作樹含 TB 級資料，只能白名單 add）
 - 共用 MATLAB worker 原檔、.lic 與 license 設定
 - 他人程序（例如 m114064552 的 run_rf_stream.py）及其埠、檔案
