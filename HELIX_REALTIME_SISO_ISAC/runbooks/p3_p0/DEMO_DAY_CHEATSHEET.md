@@ -3,16 +3,18 @@
 照順序做。標【授權】的動作，每次都要由當班操作者當場決定；前一次的同意不沿用。
 細節與判讀見 [OTA_DEMO.md](OTA_DEMO.md)，gate 判準見 [BOOT_GATE.md](BOOT_GATE.md)。
 
+> **授權題只接受完整的小寫 `yes`，打錯沒有重打的機會。** `y`、`Yes`、`ues` 都算拒絕：S4 四題與換線題會立刻結束本場；OTA 九題會記為 no，問完後結束本場。三種情況都不會發 RF。按 Enter 前先看一眼。OTA 九題打錯時的備援見 F 節「授權題打錯字」。
+
 **固定設定**
 
 | 項目 | 值 |
 |---|---|
 | 卡／K1 | P3PDUA（`af817d3b…`），`results/p3_card_p3pdua_20261214_002/put_K1.json` |
-| 幾何 | 雙 VERT2450 直接接板、相距約 13 cm、水平平放、彼此平行、指向遠離路由器；不用延長線、外接衰減 0 dB、無放大器。天線擺法依 12/14 BOOT02 單場觀察的初步證據，下次 lab 以 A/B 確認 |
+| 幾何 | 雙 VERT2450 直接接板、相距約 13 cm、水平平放、彼此平行、指向遠離路由器；不用延長線、外接衰減 0 dB、無放大器。12/15 同一次開機的 A/B：水平時路由器干擾比垂直低約 7 dB，受干擾窗的比例不變（約 4–5%），直達訊號不變（[LAB_20261215](../../docs/LAB_20261215_SUMMARY.md) §3） |
 | 每段 RF 上限 | 300 秒、300 SENSE（各 64 grids）、300 COMM（各 2 grids），合計 19,800 grids |
-| QMC 增益 | **待今晚 QMC 結果填入** |
+| QMC 增益 | **×1.0**（12/14 QMC A/B：×2 只把訊號和雜訊一起放大，SNR 沒有變好） |
 
-> **QMC 欄填好之前，用 ×1.0，不加任何 QMC 參數。** `demo-day` 目前沒有 `--qmc-gain` 選項。結果若支持加增益，要先照 OTA_DEMO.md「最小改法」實作並測試，再更新步驟 2 的指令。
+> **不加任何 QMC 參數。** `demo-day` 沒有 `--qmc-gain` 選項，預設就是 ×1.0。
 
 ## A. 開始前（板子斷電）
 
@@ -58,16 +60,18 @@ scripts/demo-day --mode ota \
 看到「UART、tcpdump 已就緒，可以上電。」才上電，並在 120 秒內完成開機，否則本場逾時結束。
 
 **4. 回答 S4 四題** 【授權：RF，conducted，一次 16 grids、最多 60 秒】
-逐題核對後輸入 `yes`：獨占與 K1、接線、在場可斷電、RF 額度。
+逐題核對後輸入 `yes`：獨占與 K1、接線、在場可斷電、RF 額度。任何一題不是 `yes`，本場立即結束。
 
 ## C. 換線與 OTA 授權
+
+**可以提前做到換線提示，停在那裡等。** 換線提示沒有逾時；出現時 conducted gate 已 PASS、RF 已停、RX 已關。所以可以在觀眾到場前先完成步驟 1–4，停在這一題，板子保持供電即可。手機要等換線答 `yes`、dashboard 啟動之後才能配對；300 秒從 OTA 九題答完才開始算。
 
 **5. 換線** 【授權：接線切換】
 等終端印出「conducted gate PASS，RF 已停。現在換線…」才動手：
 
 1. 板子**保持供電**，不換卡。
 2. 拆下同軸線與 10 dB 衰減器。
-3. DAC、ADC 各直接接一支 VERT2450，相距約 13 cm，水平平放、彼此平行、指向遠離路由器。
+3. DAC、ADC 各直接接一支 VERT2450，相距約 13 cm，水平平放、彼此平行、指向遠離路由器。**每個 SMA 接頭用手鎖緊到底，輕拉確認不會鬆動。** 12/15 BOOT01 重接天線後直達訊號弱了 5–8 dB、FAULT；m1 重新鎖緊後是當天最強的一場。
 4. 人員與金屬物離開天線。
 5. 在終端 1 輸入 `yes`。輸入其他內容會結束本場。
 
@@ -78,7 +82,7 @@ scripts/demo-day --mode ota \
 3. 按「開始送圖」，允許相機。此時顯示「等待本場 READY」是正常的。
 
 **7. 回答 OTA 九題** 【授權：RF，OTA，300 秒、最多 19,800 grids】
-依序為：獨占、UART logger、tcpdump、UDP 埠、在場可停、K1、天線幾何、RF 額度、續期條件。任何一題不是 `yes`，就不會發射，本場結束。
+依序為：獨占、UART logger、tcpdump、UDP 埠、在場可停、K1、天線幾何、RF 額度、續期條件。任何一題不是 `yes`，就不會發射，九題問完後本場結束；打錯的那一題不能重答。若 gate 已 PASS、只是打錯字，見 F 節「授權題打錯字」。
 
 ## D. 展示中
 
@@ -86,7 +90,7 @@ scripts/demo-day --mode ota \
 - RD 保持預設的「MTI＋amp_mean」。只用 MTI 時，沒有人也會在 ±31 Hz 出現亮線。
 - 走動展示：離天線 1.2–1.5 m 以外來回走，看 ±31 Hz。
 - 紅列是空 burst，灰列是窗數不完整；零星出現時場次會繼續。
-- 狀態出現 `DEGRADED`／`CRC_GAP_HOLD`：這一筆影像沒通過 CRC，畫面**停在上一張通過的影像**，場次會繼續。零星出現屬正常，12/14 實測約 5%（外來脈衝干擾）。本場第一張之前就失敗時，影像區會是空的，等下一張即可。
+- 狀態出現 `DEGRADED`／`CRC_GAP_HOLD`：這一筆影像沒通過 CRC，畫面**停在上一張通過的影像**，場次會繼續。零星出現屬正常，12/14 實測約 5%（外來脈衝干擾）；12/15 m1 為 0/110。本場第一張之前就失敗時，影像區會是空的，等下一張即可。
 - **連續 5 筆** CRC 失敗才自動停場，見 F 節。中間只要有一筆通過就重新計數。
 
 **8. 續期** 【授權：每次再加 300 秒、最多 19,800 grids】
@@ -126,7 +130,7 @@ SD 卡留在板上，維持 P3PDUA，不必還原。若另外決定要還原成�
 
 ## F. 常見失敗
 
-重跑都要從步驟 1 開始：斷電、接回 conducted、重新冷開機。gate 只接受剛開機的板子，不能在同一次開機內重跑 `demo-day`。新場會自動使用新目錄，冷開機、RF、換線都要重新【授權】。
+重跑都要從步驟 1 開始：斷電、接回 conducted、重新冷開機。gate 只接受剛開機的板子，不能在同一次開機內重跑 `demo-day`。新場會自動使用新目錄，冷開機、RF、換線都要重新【授權】。唯一的例外是下面的「授權題打錯字」。
 
 ### gate FAIL
 
@@ -157,12 +161,85 @@ SD 卡留在板上，維持 P3PDUA，不必還原。若另外決定要還原成�
 2. 看摘要的「COMM CRC」一行：失敗集中在最後幾筆，代表狀況突然變差；從頭就多，代表環境本來就差。
 3. 檢查天線（鎖緊、13 cm、水平平放、彼此平行、指向遠離路由器）並清空周圍。
 4. 降低路由器 2.4 GHz 的干擾（12/14 的干擾來源推論是 ch6 的 Wi-Fi beacon）：
-   - 首選：確認兩支天線是水平平放、彼此平行、指向遠離路由器。依 12/14 BOOT02 單場觀察的初步證據，下次 lab 以 A/B 確認；直達訊號也可能變弱、缺窗變多。若現場改了擺法，步驟 2 的 `--ota-geometry` 要寫實際擺法。
+   - 首選：確認兩支天線是水平平放、彼此平行、指向遠離路由器。12/15 A/B：水平時干擾低約 7 dB，但受干擾窗的比例不變，所以只能減輕、不能消除；同樣是水平，擺位與接頭不同也會差數 dB。若現場改了擺法，步驟 2 的 `--ota-geometry` 要寫實際擺法。
    - 次選：關閉路由器的 2.4 GHz，或改用 5 GHz ch36–48。需要實驗室同意。
    - 不要只換到 2.4 GHz 的 ch8–13，干擾仍會落在訊號頻帶內。
 5. 從步驟 1 重跑【授權】。
 
 這個容忍只在 `--mode ota`／`ota-offline` 有效。conducted 仍是一次 CRC 失敗就 `FAULT CRC_FAILURE`，請照 FAULT 處理，不要當成干擾略過。
+
+### 授權題打錯字：同一次開機改用 demo.py（偏離手冊）
+
+`demo-day` 不能重答，也不能沿用這次開機。若只是 OTA 九題打錯字，可以不斷電，直接用 `demo.py` 跑同一場 demo（12/15 BOOT04 m1 這樣跑過，300 秒、CRC 0/110）。這是**偏離手冊**的做法，每一步都要當場【授權】。
+
+**適用條件，全部成立才能用：**
+- 本次開機 gate PASS，終端 1 的 `demo-day` 已經結束；
+- 結束原因是授權未成立（`initial authorization declined or incomplete`），本次開機的 V3 **沒有發過 RF**；
+- 板子沒斷電，天線換好後沒有再動過。
+
+不符合任何一項，就照 F 節開頭重新冷開機。
+
+以下在 `/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC` 執行。`L`、`BOOTSESSION` 用步驟 2 印出的值；`M` 是這次開機的第幾場備援（m1、m2…），檔名都帶 `M`，避免蓋到 demo-day 的檔。
+
+**(0) 終端 2：檢查**（只看）
+```bash
+L=/貼上步驟2印出的L; BOOTSESSION=貼上步驟2印出的BOOTSESSION; M=m1
+PY=/home/lab609/.venv/bin/python3; CK=results/v3_phone_https_001/serve_check.py
+R=results/${BOOTSESSION}_ota_demo_$M
+ss -uan | grep -E ':1000[0-2]\b' && echo "STOP：UDP 1000x 被占用" || echo "UDP free"
+ss -tln | grep -E ':(8765|18765)\b' && echo "STOP：demo 埠被占用" || echo "demo 埠 free"
+ps -eo user,pid,args | grep -E 'demo-day|demo.py|uart_timestamp|tcpdump' | grep -v grep || echo "無相關程序"
+ls -d "$R" 2>/dev/null && echo "STOP：R 已存在，M 換下一個" || echo "R ok"
+```
+終端 3、4、1 開啟後，也要先執行第一行的變數設定。
+
+**(1) 終端 3：UART** 【授權：sudo】
+```bash
+sudo -u lab609 -g dialout /home/lab609/.venv/bin/python3 -IB \
+  results/lab_readiness_20261129_001/kit/uart_timestamp.py log \
+  --dev /dev/serial/by-id/usb-Xilinx_ZCU208_582512176741-if01-port0 \
+  --out "$L/uart_$M.tsv"
+```
+
+**(2) 終端 4：tcpdump** 【授權：sudo】
+```bash
+( set -C; sudo tcpdump -p -ni enp2s0 -s 0 -U -w - 'host 192.168.5.128 or ether host 02:00:00:00:00:00' > "$L/session_$M.pcap" )
+```
+
+**(3) 終端 1：加上 Serve 8443** 【授權：sudo、Tailscale Serve】
+```bash
+mkdir -p "$L/phone_serve"
+tailscale serve status --json > "$L/phone_serve/${M}_before.json" && $PY $CK vacant "$L/phone_serve/${M}_before.json"
+sudo tailscale serve --bg --https=8443 http://127.0.0.1:18765
+tailscale serve status --json > "$L/phone_serve/${M}_added.json" && $PY $CK added "$L/phone_serve/${M}_before.json" "$L/phone_serve/${M}_added.json"
+```
+兩次核對都要印出 `PASS`。第一次就失敗，表示 8443 已被占用：停在這裡，不要加 Serve。
+
+**(4) 終端 1：demo** 【授權：RF，OTA，300 秒、最多 19,800 grids；九題；續期每次另外授權】
+手機照步驟 6 先接好，再回答九題。`--ota-geometry` 寫實際擺法。
+```bash
+$PY -B results/demo_prep_003/demo.py "$R" \
+  --boot-dir "$L" --ota --ota-demo \
+  --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" \
+  --windows 64 --empty-burst-limit 10 --seconds 300 --extend 300 --sense-every 1 \
+  --upload-period 1.0 --jpeg-tbs 1 \
+  --phone-origin https://eecslab609.tail367d1b.ts.net:8443 --phone-port 18765 --port 8765 \
+  --evidence-log "$L/uart_$M.tsv" --evidence-log "$L/session_$M.pcap"
+```
+九題一樣只接受小寫 `yes`，這裡打錯也沒有重答。
+
+**(5) 終端 1：確認 RX 已關，再移除 Serve** 【授權：sudo】
+```bash
+$PY -c 'import json,sys;d=json.load(open(sys.argv[1]));print({k:d.get(k) for k in ("status","end_reason","rx_enabled_after","cleanup_error","first_error")})' "$R/p3_run/P3_SESSION_RECEIPT.json"
+tailscale serve status --json > "$L/phone_serve/${M}_pre_remove.json" && $PY $CK added "$L/phone_serve/${M}_before.json" "$L/phone_serve/${M}_pre_remove.json" && sudo tailscale serve --bg --https=8443 http://127.0.0.1:18765 off
+tailscale serve status --json > "$L/phone_serve/${M}_restored.json" && $PY $CK restored "$L/phone_serve/${M}_before.json" "$L/phone_serve/${M}_restored.json"
+```
+- `rx_enabled_after` 要是 `false`，最後一行要印出 `PASS restored`。不是 `false` 或不確定時，先斷電。
+- 移除前的 `added` 核對失敗，表示 Serve 被別人改過：**不要**執行 `off`，先與對方核對差異。
+
+**(6) 收尾**：板卡斷電，再到終端 3、4 按 Ctrl-C，把 tcpdump 印出的 captured／received／dropped 三個數字抄進 `$L/pcap_$M.txt`。
+
+**和 demo-day 的差別**：沒有 RECORDERS 綁定；開機目錄裡 demo-day 寫的 SUMMARY.md 和 SHA256SUMS.txt 不涵蓋這一場，摘要與雜湊要事後離線補上（12/15 的做法見 [lab_20261215_analysis_001](../../results/lab_20261215_analysis_001/REPORT.md)）。手機配對、dashboard、OTA 九題、續期、CRC 與空 burst 的規則都在 demo.py 裡，和 demo-day 相同。
 
 ### 手機連不上
 

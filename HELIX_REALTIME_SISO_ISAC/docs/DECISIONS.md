@@ -244,3 +244,7 @@ V3 與 `scripts/demo-day` 的 `--jpeg-tbs` 預設為 1：手機取景 160×90，
 BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，沒有 RF、沒有啟動 native。使用者決定不重新冷開機，在同一次開機直接執行 `results/demo_prep_003/demo.py --boot-dir results/p3_lab_20261215_P3PDUA_boot4 --ota --ota-demo …`（`P3PDUA_20261215_BOOT04_ota_demo_m1`）。UART、tcpdump、Tailscale 8443 Serve 改為手動，Serve 以 `serve_check.py` 核對 `vacant`、`added`、`restored`。
 
 理由：重接天線在 BOOT01 造成鏈路弱 5–8 dB；BOOT02、BOOT03 都沒開到機；同一次開機用 demo.py 跑 OTA 是 OTA_FAN_FIRST 的既有做法。這是對 OTA_DEMO.md／CHEATSHEET 的偏離，不是新的常規流程；要寫進 CHEATSHEET 當備援，需另行同意。[REPORT](../results/lab_20261215_analysis_001/REPORT.md)
+
+## 2026-12-15　CHEATSHEET 收入同一次開機的 demo.py 備援與授權注意事項（使用者同意）
+
+上一則的備援流程經使用者同意，寫入 [DEMO_DAY_CHEATSHEET](../runbooks/p3_p0/DEMO_DAY_CHEATSHEET.md) F 節「授權題打錯字」。適用條件：gate PASS、V3 只因授權未成立而結束、沒有發過 RF、沒斷電、天線沒動。仍屬偏離手冊，每一步都要當場授權。同時補上：授權題只接受小寫 `yes` 且沒有重答機制、可以提前完成 gate 停在換線提示、SMA 手鎖緊、12/15 A/B 結果（約 7 dB）、QMC ×1.0。demo-day 程式沒有改。
