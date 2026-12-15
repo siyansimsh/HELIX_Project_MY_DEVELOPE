@@ -1,0 +1,289 @@
+{
+  "mode": "PHYSICAL_OTA",
+  "run_id": "TDM3_1797323403980941777",
+  "status": "FAULT",
+  "started_ns": 4048619077408556,
+  "polarity_enabled": false,
+  "first_error": "DRAIN_TERMINAL_COUNT_OR_TIMEOUT",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 440, in run\n    sensed=capture('SENSE',cfg['waveform'],i)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py\", line 391, in capture\n    while not radio.poll_receipt(path):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/capture.py\", line 58, in poll_receipt\n    v23.v2.Radio.wait_for(self, path)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/demo.py\", line 95, in wait_for\n    raise RuntimeError(record['first_error'])\nRuntimeError: DRAIN_TERMINAL_COUNT_OR_TIMEOUT\n",
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/P3_SESSION_RECEIPT.json",
+    "size_bytes": 3501,
+    "sha256": "bc1b57f387f194a4a0809e7e03eef7b69a021d446d9c90415b151e3535d622ae"
+  },
+  "usage": {
+    "limits": {
+      "sensing_bursts": "300",
+      "communication_tbs": "300",
+      "sensing_copies": "64",
+      "communication_copies": "2",
+      "total_grids": "19800",
+      "seconds": "300"
+    },
+    "used": {
+      "sensing_bursts": "6",
+      "communication_tbs": "4",
+      "total_grids": "392"
+    },
+    "started_ns": "4048655832535063",
+    "observed_ns": "4048672706100486",
+    "deadline_ns": "4048955832535063",
+    "terminal": "true",
+    "reason": "FAULT"
+  },
+  "rx_enabled_after": "false",
+  "ota_demo": {
+    "empty_burst_max_consecutive": "10",
+    "empty_bursts_total": "7",
+    "empty_bursts": [
+      {
+        "burst": "2",
+        "role": "SENSE",
+        "consecutive": "1",
+        "observed_ns": "4048659337042765"
+      },
+      {
+        "burst": "3",
+        "role": "COMM",
+        "consecutive": "2",
+        "observed_ns": "4048665921864147"
+      },
+      {
+        "burst": "5",
+        "role": "COMM",
+        "consecutive": "1",
+        "observed_ns": "4048667689790806"
+      },
+      {
+        "burst": "6",
+        "role": "SENSE",
+        "consecutive": "2",
+        "observed_ns": "4048669307804294"
+      },
+      {
+        "burst": "7",
+        "role": "COMM",
+        "consecutive": "3",
+        "observed_ns": "4048670121723892"
+      },
+      {
+        "burst": "8",
+        "role": "SENSE",
+        "consecutive": "4",
+        "observed_ns": "4048670923411874"
+      },
+      {
+        "burst": "9",
+        "role": "COMM",
+        "consecutive": "5",
+        "observed_ns": "4048671691733935"
+      }
+    ],
+    "schema": "P3_OTA_DEMO_V1",
+    "published_empty_bursts": [
+      {
+        "burst": 2,
+        "role": "SENSE",
+        "event": 3,
+        "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/Burst_2/BURST.json"
+      },
+      {
+        "burst": 3,
+        "role": "COMM",
+        "event": 4,
+        "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/Burst_3/BURST.json"
+      },
+      {
+        "burst": 5,
+        "role": "COMM",
+        "event": 6,
+        "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/Burst_5/BURST.json"
+      },
+      {
+        "burst": 6,
+        "role": "SENSE",
+        "event": 7,
+        "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/Burst_6/BURST.json"
+      },
+      {
+        "burst": 7,
+        "role": "COMM",
+        "event": 8,
+        "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/Burst_7/BURST.json"
+      },
+      {
+        "burst": 8,
+        "role": "SENSE",
+        "event": 9,
+        "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/Burst_8/BURST.json"
+      },
+      {
+        "burst": 9,
+        "role": "COMM",
+        "event": 10,
+        "receipt": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot1_1797323298518576737/p3_run/Burst_9/BURST.json"
+      }
+    ],
+    "crc": {
+      "limit": 5,
+      "decoded": 0,
+      "failures": 0,
+      "consecutive": 0,
+      "max_consecutive": 0,
+      "failure_ratio": null,
+      "failed": []
+    }
+  },
+  "end_reason": "DRAIN_TERMINAL_COUNT_OR_TIMEOUT",
+  "replaced_before_taken": 8,
+  "pending_at_stop": {
+    "schema": "HELIX_CAMERA_FRAME_V1",
+    "source_id": "tdm-phone-da67a6dc45fb5327",
+    "frame_id": 14,
+    "camera_frame_id": 14,
+    "camera_unix_ns": 1797323457571000000,
+    "camera_performance_ms": 31761.0,
+    "camera_clock": "browser Date.now/performance.now; unsynchronized with Host",
+    "host_received_monotonic_ns": 4048672674307209,
+    "jpeg_sha256": "bb7478ce146d17d03f42520cc2c3b30425855774162e258c1f08282a5de01c0f",
+    "size_bytes": 2197,
+    "state": "QUEUED_HOST_ONLY_RF_NOT_SENT",
+    "rf_transmitted": false
+  },
+  "events": 10,
+  "degraded": 9,
+  "jpeg_frames": 0,
+  "rd_maps": 2,
+  "polarity_bursts": [
+    {
+      "burst": 1,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "OTA_NO_CALIBRATED_POLARITY_REFERENCE",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 2,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "UNPAIRED_OR_INSUFFICIENT_IQ",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 3,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 2,
+      "quality": "UNPAIRED_OR_INSUFFICIENT_IQ",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 4,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "OTA_NO_CALIBRATED_POLARITY_REFERENCE",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 5,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 2,
+      "quality": "UNPAIRED_OR_INSUFFICIENT_IQ",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 6,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "UNPAIRED_OR_INSUFFICIENT_IQ",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 7,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 2,
+      "quality": "UNPAIRED_OR_INSUFFICIENT_IQ",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 8,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "UNPAIRED_OR_INSUFFICIENT_IQ",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 9,
+      "role": "COMM",
+      "windows": 2,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 2,
+      "quality": "UNPAIRED_OR_INSUFFICIENT_IQ",
+      "reference_seq": null,
+      "signed_mask": null
+    },
+    {
+      "burst": 10,
+      "role": "SENSE",
+      "windows": 64,
+      "positive": 0,
+      "negative": 0,
+      "undetermined": 64,
+      "quality": "NO_PUBLISHED_MEASUREMENT",
+      "reference_seq": null,
+      "signed_mask": null
+    }
+  ],
+  "terminal_ns": 4048682078087190,
+  "elapsed_s": 63.000678811,
+  "storage_peak_observed": 7029594,
+  "retired_payloads": 0,
+  "session_bytes_before_terminal": 6426640,
+  "disk_limit_bytes": 2147483648,
+  "external_logs": {
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261215_P3PDUA_boot1/control.pcap": {
+      "inode": 22435424,
+      "last": 4279155,
+      "initial": 1735890,
+      "charged": 2543265
+    },
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261215_P3PDUA_boot1/uart.tsv": {
+      "inode": 22435427,
+      "last": 16349,
+      "initial": 8175,
+      "charged": 8174
+    }
+  }
+}

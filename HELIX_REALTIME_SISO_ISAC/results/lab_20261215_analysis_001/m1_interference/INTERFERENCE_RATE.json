@@ -1,0 +1,32 @@
+{
+ "schema": "OTA_INTERFERENCE_RATE_V1",
+ "in_band": "k541-795",
+ "control": "k1100-1360",
+ "hit": "any symbol, in-band excess minus control > 6 dB",
+ "note": "excess = band mean residual over the run noise floor; peak = strongest symbol in a hit window; CI resamples bursts",
+ "runs": {
+  "P3PDUA_20261215_BOOT04_ota_demo_m1": {
+   "bursts": 113,
+   "windows": 7188,
+   "signal_db": -10.64,
+   "noise_db": -29.22,
+   "windows_over_db": {
+    "3": 7.03,
+    "6": 5.73,
+    "10": 1.15,
+    "15": 0.0
+   },
+   "over6_ci95_pct": [
+    4.13,
+    7.55
+   ],
+   "hit_peak_excess_db": {
+    "median": 9.52,
+    "p90": 10.17,
+    "max": 10.76
+   },
+   "interference_abs_db": -19.7,
+   "interference_to_signal_db": -9.06
+  }
+ }
+}

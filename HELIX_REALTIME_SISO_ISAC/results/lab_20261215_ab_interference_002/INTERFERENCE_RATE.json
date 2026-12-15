@@ -1,0 +1,78 @@
+{
+ "schema": "OTA_INTERFERENCE_RATE_V1",
+ "in_band": "k541-795",
+ "control": "k1100-1360",
+ "hit": "any symbol, in-band excess minus control > 6 dB",
+ "note": "excess = band mean residual over the run noise floor; peak = strongest symbol in a hit window; CI resamples bursts",
+ "runs": {
+  "P3PDUA_20261215_AB01_ant_v_w64": {
+   "bursts": 120,
+   "windows": 7495,
+   "signal_db": -13.14,
+   "noise_db": -29.38,
+   "windows_over_db": {
+    "3": 4.43,
+    "6": 4.28,
+    "10": 4.12,
+    "15": 4.1
+   },
+   "over6_ci95_pct": [
+    2.84,
+    6.04
+   ],
+   "hit_peak_excess_db": {
+    "median": 24.97,
+    "p90": 25.59,
+    "max": 26.39
+   },
+   "interference_abs_db": -4.41,
+   "interference_to_signal_db": 8.73
+  },
+  "P3PDUA_20261215_AB01_ant_h_w64": {
+   "bursts": 120,
+   "windows": 7577,
+   "signal_db": -12.91,
+   "noise_db": -29.16,
+   "windows_over_db": {
+    "3": 4.8,
+    "6": 4.62,
+    "10": 4.58,
+    "15": 4.39
+   },
+   "over6_ci95_pct": [
+    2.92,
+    6.55
+   ],
+   "hit_peak_excess_db": {
+    "median": 17.75,
+    "p90": 18.36,
+    "max": 20.46
+   },
+   "interference_abs_db": -11.41,
+   "interference_to_signal_db": 1.5
+  },
+  "P3PDUA_20261215_AB01_ant_v_w64_r2": {
+   "bursts": 119,
+   "windows": 7538,
+   "signal_db": -13.55,
+   "noise_db": -29.31,
+   "windows_over_db": {
+    "3": 6.63,
+    "6": 5.37,
+    "10": 4.5,
+    "15": 4.35
+   },
+   "over6_ci95_pct": [
+    4.02,
+    6.94
+   ],
+   "hit_peak_excess_db": {
+    "median": 25.24,
+    "p90": 25.9,
+    "max": 27.09
+   },
+   "interference_abs_db": -4.07,
+   "interference_to_signal_db": 9.48
+  }
+ }
+}

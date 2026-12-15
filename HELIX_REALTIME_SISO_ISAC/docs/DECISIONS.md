@@ -238,3 +238,9 @@ V3 與 `scripts/demo-day` 的 `--jpeg-tbs` 預設為 1：手機取景 160×90，
 ## 2026-12-14　A2 OTA 的 DRAIN 逾時 FAULT 比照 NO_IQ_OR_WINDOWS 重跑（使用者同意）
 
 `_a2_off_w64_r2` 因 Host 在 READY 後 25.36 ms 才上傳、超過韌體 25 ms 逾時而 FAULT。決定在同一次開機以 `_r3` 重跑；`_r2` 保留為 FAULT 收據，所有分析改用 `_r3`。規則已寫入 [A2_ONBOARD](../runbooks/p3_p0/A2_ONBOARD.md)。延遲的根本原因未確認。
+
+## 2026-12-15　授權打錯字後，在同一次開機以 demo.py 跑 OTA demo（使用者當場決定）
+
+BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，沒有 RF、沒有啟動 native。使用者決定不重新冷開機，在同一次開機直接執行 `results/demo_prep_003/demo.py --boot-dir results/p3_lab_20261215_P3PDUA_boot4 --ota --ota-demo …`（`P3PDUA_20261215_BOOT04_ota_demo_m1`）。UART、tcpdump、Tailscale 8443 Serve 改為手動，Serve 以 `serve_check.py` 核對 `vacant`、`added`、`restored`。
+
+理由：重接天線在 BOOT01 造成鏈路弱 5–8 dB；BOOT02、BOOT03 都沒開到機；同一次開機用 demo.py 跑 OTA 是 OTA_FAN_FIRST 的既有做法。這是對 OTA_DEMO.md／CHEATSHEET 的偏離，不是新的常規流程；要寫進 CHEATSHEET 當備援，需另行同意。[REPORT](../results/lab_20261215_analysis_001/REPORT.md)

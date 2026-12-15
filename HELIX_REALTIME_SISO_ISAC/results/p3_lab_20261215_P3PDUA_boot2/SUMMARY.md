@@ -1,0 +1,21 @@
+# P3PDUA_20261215_BOOT02
+
+PHYSICAL_CONDUCTED · gate NOT_COMPLETED · INIT: SIGINT
+
+OTA demo · 換線 N/A · 幾何 雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器；換線後重新鎖緊 · 64 窗 · 空 burst 0（連續上限 10）
+
+COMM CRC · N/A
+
+V3 tdm3_ota_demo_p3_lab_20261215_P3PDUA_boot2_1797323907167212086 · 終因 N/A
+
+JPEG N/A／RD N/A／DEGRADED N/A／取代 N/A
+
+JPEG ingress → 發布總年齡 N/A (n=0)，未配對 0 張
+
+全場 JPEG 發布間隔 N/A (n=0)
+
+暖態 JPEG 發布間隔 N/A (n=0)
+
+RX enabled after N/A · Serve NOT_ADDED
+
+記錄器退出 {'uart': 0, 'pcap': 0}

@@ -3976,3 +3976,12 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - A2 OTA：缺 IQ 由 P3PDUA 的 15.0% burst 降到 0；人走動 +8.9 dB（7.3–10.4）。`_a2_off_w64_r2` 為 FAULT，不採用。
 - demo BOOT01：第一筆 COMM CRC 失敗停場。demo BOOT02：300 秒跑滿，JPEG 101、RD 103、DEGRADED 43、CRC 失敗 0/101。
 - 更正：BOOT02 天線實際為水平平放，不是收據寫的垂直（[GEOMETRY_NOTE](../results/p3_lab_20261214_P3PDUA_boot2/GEOMETRY_NOTE.md)）。
+
+## 2026-12-15 OTA lab：天線 A/B、demo BOOT01–04 與同一次開機的 demo.py 備援場（實板收據＋離線分析）
+
+層級：實板 OTA，P3PDUA `af817d3b`，沒有換卡。三次開機有發 RF（AB01、BOOT01、BOOT04），BOOT_GATE 都 PASS。總結：[LAB_20261215_SUMMARY](LAB_20261215_SUMMARY.md)；分析：[lab_20261215_analysis_001](../results/lab_20261215_analysis_001/REPORT.md)。
+
+- 天線 A/B（同一次開機，垂直→水平→垂直）：水平時干擾強度低約 7 dB，比例（4.3–5.4%）與訊號不變。12/14 的「低約 21 dB」更正為約 7 dB。
+- demo BOOT01：鏈路比 AB01 弱 5–8 dB，PSS 大量漏檢，FAULT `DRAIN_TERMINAL_COUNT_OR_TIMEOUT`（首窗晚於 25 ms，不是 Host 上傳延遲）。BOOT02、BOOT03 沒開到機；BOOT04 授權打錯字，沒有 RF。
+- BOOT04 m1（同一次開機直接用 demo.py，偏離 demo-day 手冊）：300 秒，JPEG 110、RD 106、CRC 0/110、DEGRADED 7（只缺 IQ）、未開窗 0%、發布間隔 2.61／3.35 s。
+- dashboard 重播：m1 最後 61 秒的 WebP 動畫；JPEG 只保留最後 8 張。
