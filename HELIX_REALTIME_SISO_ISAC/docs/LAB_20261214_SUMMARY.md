@@ -149,3 +149,28 @@ CRC 判定不變，conducted 與 ota_run 仍是一筆失敗就停。離線驗證
 | `p3_card_p3pdua_20261214_002` | 寫回 P3PDUA 卡 |
 | `p3_lab_20261214_P3PDUA_boot2`、`tdm3_ota_demo_p3_lab_20261214_P3PDUA_boot2_1797259094404322939` | demo 第二場 BOOT02 |
 | `lab_20261214_analysis_001` | 本次離線分析 |
+
+## 11. 勘誤與口徑說明（12/15 Codex 審查）
+
+本節為附加，上文不改。論文或簡報引用時以本節口徑為準。每一條都已用所列收據重新核對。
+
+1. **demo BOOT02 的 DEGRADED 43 依下表分類**，總數不變。§8 的「SENSE 無 RD 10」依有沒有未開窗再拆成 8＋2：
+
+   | 類別 | 筆數 | burst |
+   |---|---|---|
+   | SENSE 未開窗，仍產生 RD | 22 | 已開的窗都有 IQ |
+   | SENSE 未開窗，跳過 RD（`RD_SKIPPED`） | 8 | 18、50、62、90、102、116、148、190；其中 7 筆同時缺 IQ，只有 190 不缺（只開 1 窗） |
+   | SENSE 只缺 IQ，跳過 RD（`RD_SKIPPED`） | 2 | 8（缺 17 份）、184（缺 2 份），64 窗全開 |
+   | COMM 部分接收（`PARTIAL_HOLD`） | 8 | 85、91、111、131、141、167、173、187 |
+   | COMM 空 burst（`EMPTY_BURST`） | 3 | 117、157、211 |
+   | **合計** | **43** | |
+
+   - 分類規則：只要有未開窗（stamps < requested）就歸「未開窗」；否則有缺 IQ（raw < stamps）才歸「只缺 IQ」。
+   - [離線報告 §1](../results/lab_20261214_analysis_001/REPORT.md) 的「9 筆有開窗但缺 IQ」是另一種切法：缺 IQ 的 9 筆中，有 7 筆也有未開窗。兩者不矛盾，引用時用本表。
+   - 收據：`results/tdm3_ota_demo_p3_lab_20261214_P3PDUA_boot2_1797259094404322939/events/*.json` 的 `state`／`delivery`；逐 burst 的 requested／stamps／raw 取自 [WINDOW_CENSUS_P3PDUA.json](../results/lab_20261214_analysis_001/WINDOW_CENSUS_P3PDUA.json)。
+2. **A2 與缺 IQ：以「觀察到缺 IQ 為 0；PSS 漏檢仍存在」為準。** §1 表「A2 OTA」列與 §7 第一條「A2 消掉了缺 IQ 這一類」都改用這個口徑。
+   - A2 三場共 360 個 SENSE burst，有開窗但缺 IQ 的 burst 為 0；P3PDUA 四場為 72/480（15.0%）。
+   - 未開窗仍有 22 窗（0.10%），A2 不補 PSS 漏檢。
+   - 這是一間實驗室、一種擺位、每種條件一場的觀察。
+   - 12/15 兩場 A2 demo 也觀察到缺 IQ 為 0，BOOT02 有 6 窗未開，見 [LAB_20261215_SUMMARY §9](LAB_20261215_SUMMARY.md)。
+   - 收據：[離線報告 §4](../results/lab_20261214_analysis_001/REPORT.md)。

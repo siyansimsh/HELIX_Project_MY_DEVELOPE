@@ -331,3 +331,29 @@ m1 的 7 列全是 `RD_SKIPPED`／`INCOMPLETE_APERTURE`，事件號 19、97、10
 - **畫面保留**：#210 帶的畫面仍是上一張 frame 259。dashboard 從載入 259 到載入 265 停了 6.281 s，#210 的發布時間落在這段期間內。
 - **繼續執行**：#211 SENSE COMPLETE，#212 COMM FRAME_COMPLETE，連續失敗計數歸 0；最大連續 1（上限 5），場次以 `SECONDS_LIMIT` 正常結束。
 - 只驗證了單筆失敗。連續 5 筆停場仍未在實板上觸發過。
+
+## 9. 勘誤與口徑說明（12/15 Codex 審查）
+
+本節為附加，上文不改。論文或簡報引用時以本節口徑為準。每一條都已用所列收據重新核對。
+
+1. **A2 BOOT02 的發布間隔有兩種口徑。**
+   - 2.496 s：113 個一般間隔的平均，排除跨 CRC 保留的那一段（事件 #208 → #212，5.7245 s）。
+   - 2.524 s：全部 114 個間隔的平均（p95 3.115 s）。
+   - 講展示效能時用 **2.52 s**。上文 §1 表與 §8.6 表中的 2.52／2.524 s 是全部平均；§8.6 內文的 2.496 s 與「keep 1000 下 2.50 s」是排除後的平均。
+   - m1（2.614 s）與 BOOT01（3.512 s）沒有 CRC 失敗、沒有跨 CRC 的間隔，兩種口徑相同。
+   - 收據：[TIMING3.json](../results/lab_20261215_a2_boot2_analysis_001/TIMING3.json) 的 `A2_boot2_norec.timing`：`ms.interval`（n 113，平均 2,496.17 ms）、`all_intervals`（n 114，平均 2.5245 s）、`gaps[0].interval`（5,724.51 ms）。
+2. **A2 BOOT02 的 DEGRADED 6 = 5 個 SENSE burst（未開窗）＋ 1 個 COMM CRC 失敗（burst 209，事件 #210，`CRC_GAP_HOLD`）。**
+   - 5 個 SENSE burst 共 6 窗未開：burst 42、68、170、226 各 1 窗，burst 222 兩窗。
+   - 這 6 窗都沒有缺 IQ，與 TRACK Δ misses 6 相等。
+   - 上文「未開窗 5」指 burst 數，「6 個 SENSE 窗沒開」指窗數。
+   - 收據：[DEGRADED.json](../results/lab_20261215_a2_boot2_analysis_001/DEGRADED.json)、[SENSE_GAPS.json](../results/lab_20261215_a2_boot2_analysis_001/SENSE_GAPS.json)。
+3. **A2 與缺 IQ：以「觀察到缺 IQ 為 0；PSS 漏檢仍存在」為準**，不寫「A2 消掉了缺 IQ」。
+   - 12/15 的觀察：A2 BOOT01 缺 IQ 0、未開窗 0；A2 BOOT02 缺 IQ 0、未開窗 6 窗（5 個 burst）。
+   - 上文 §8「單場不能證明 TRACK 消除了缺 IQ」維持不變。
+   - 12/14 的對應說明見 [LAB_20261214_SUMMARY §11](LAB_20261214_SUMMARY.md)。
+4. **錄影的結論是「相符」，不是確定的因果。**
+   - A2 BOOT01 比 m1 多 0.898 s（2,613.5 → 3,511.7 ms）。其中 878.7 ms（約 0.88 s）落在同步寫入等待（同步覆蓋聯集 1,600.8 → 2,479.5 ms），與錄影造成的主機 I/O 負載相符。
+   - 但只有一組 A/B（BOOT01 有錄影、BOOT02 無錄影），而且 diskstats 是整顆 NVMe 的計數，無法逐程序歸因。
+   - 上文 §1 表「成因已由 BOOT02 判定」、§8 引言「落差來自該場主機上的額外 I/O 負載」、§8.3「依 A2 BOOT02 結果改寫為結論」、§8.6「結論：……來自該場主機上的額外 I/O 負載」，一律讀作「與額外 I/O 負載相符，錄影是最可能的來源，尚未確定因果」。
+   - 「展示時不在實驗主機上錄影」的操作建議不變。
+   - 收據：§8.6 逐段拆解表；[TIMING3.json](../results/lab_20261215_a2_boot2_analysis_001/TIMING3.json) 的 `A2_boot1_rec`、`m1_P3PDUA_norec`。
