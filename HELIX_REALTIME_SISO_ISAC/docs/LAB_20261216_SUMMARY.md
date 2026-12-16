@@ -74,7 +74,7 @@ OTA demo-day 的續期由終端機回答，邏輯在 [lease.py](../results/demo_
 
 ## 5. 待辦
 
-1. 下次彩排時，第 2 次續期提示出現後，**看到提示再輸入 `no`**，並在 SUMMARY 確認有 `declined_2.json`。
+1. **12/22 彩排驗證 decline 路徑**：第 2 次續期提示出現後，**看到提示再輸入 `no`**，並確認 `authorizations/declined_2.json` 存在、LEASE 曾進入 `DECLINED`。在此之前不改程式（使用者 12/16 決定）。
 2. 若需要真的續期兩次，`--renewals` 要設為 2，讓磁碟上限跟著放大；以 `--renewals 1` 跑滿 600 秒已用 84.6%。
 3. gate FAIL 之後，把實際斷電時刻記在 BOOT_NOTES，才能核對冷卻時間。
 
