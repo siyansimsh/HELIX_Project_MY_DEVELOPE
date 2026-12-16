@@ -4003,3 +4003,18 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - DEGRADED 6 = 未開窗 5 個 burst（共 6 窗，等於 TRACK misses Δ）＋ CRC 1。#209 是干擾窗（第 2 窗 14 個符號全被蓋住，帶內高出約 21 dB）；CRC 容錯路徑行為正確。
 - `secret_scan.py` 改為 fail-closed（NOT_SCANNED，exit 3），新增 `test_secret_scan.py`，11 項 PASS。
 - 沒有上板、沒有 RF。
+
+## 2026-12-16 demo-day 彩排：A2 BOOT01–03，續期 yes 路徑首次實板（實板收據）
+
+層級：實板 OTA，P3PDUA_A2 `9a90142c`，沒有換卡、沒有寫 SD。總結：[LAB_20261216_SUMMARY](LAB_20261216_SUMMARY.md)。
+
+- BOOT01：gate FAIL，導頻 SNR 中位數 12.50 dB、EVM 最大 29.37%，和 12/03 P3PDU BOOT03 同型。
+- BOOT02：S4 授權被拒，`PROCEDURE_STOP`，pcap 0 封包，沒有 RF。
+- BOOT03：gate PASS 25.48 dB，TRACK pre／set／post PASS。OTA demo 600 秒（300＋續期 300），JPEG 239、RD 240、CRC 0/239、DEGRADED 2（未開窗 2 窗，等於 TRACK misses Δ），發布間隔 2.474／3.120 s，`SECONDS_LIMIT`，Serve RESTORED，磁碟峰值 84.6%。[V3](../results/tdm3_ota_demo_p3_lab_20261216_P3PDUA_A2_boot3_1797429635156173760/) · [SUMMARY](../results/p3_lab_20261216_P3PDUA_A2_boot3/SUMMARY.md)
+- 續期：第 1 次 `yes` 生效（`renew_1.json`、`accepted_1.json`，native 確認 53 ms），是 OTA demo-day 續期第一次在實板生效。第 2 次提示有出現，但沒有 `declined_2.json`，答 no 的路徑尚未驗證。
+
+## 2026-12-16 P3PDUA_A2 實作與 XSim 證據盤點（離線）
+
+- [HW_EVIDENCE_INVENTORY_20261216](HW_EVIDENCE_INVENTORY_20261216.md)（Codex 撰寫）：A2 routed DCP、bitstream、BOOT 封裝、資源、時序、CDC、DRC 與三組 XSim 的路徑、SHA 和可引用數字，供論文引用。
+- 收錄前核對：文中 125 個路徑都存在；BOOT、bit、routed DCP、util.rpt、route_timing.rpt 與兩份封存測台的 SHA 相符；資源、WNS／WHS、DRC、CDC Critical、繞線數字與報告原行一致。功耗沒有報告；文末的 Vivado 補報告指令為未執行的草稿，執行前需另行授權。
+- 沒有開 Vivado、沒有上板。

@@ -275,3 +275,11 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
   - `--list` 裡有不存在的路徑，或 `--range` 的路徑在 B 中沒有 blob；
   - `--token-root` 收不到任何已知 token。
 - 測試：`results/lab_20261215_analysis_001/scripts/test_secret_scan.py`，在暫存 git repo 中跑 11 項。
+
+## 2026-12-16　論文引用以兩份 lab 總結的勘誤節為準（使用者指示）
+
+依 Codex 審查，在 [LAB_20261215_SUMMARY §9](LAB_20261215_SUMMARY.md) 與 [LAB_20261214_SUMMARY §11](LAB_20261214_SUMMARY.md) 附加「勘誤與口徑說明」，原文不改。要點：A2 BOOT02 的展示效能用 2.52 s（全部間隔）；12/15 A2 BOOT02 的 DEGRADED 6、12/14 BOOT02 的 DEGRADED 43 依勘誤分類；A2 寫成「觀察到缺 IQ 為 0；PSS 漏檢仍存在」；錄影寫成「與主機 I/O 負載相符，只有一組 A/B，不是確定因果」。子專案 README 第 147 行同步改為這個口徑。
+
+## 2026-12-16　demo 當天用 DEMO_DAY_A2_OTA.md，舊一頁卡標為已取代（使用者決定）
+
+新增 [DEMO_DAY_A2_OTA.md](../runbooks/p3_p0/DEMO_DAY_A2_OTA.md)，把 CHEATSHEET 依時間順序重排，指令逐字複製並標來源行號，不新增機制。原本命名為 DEMO_DAY_ONEPAGE.md，但和舊的 DEMO_DAY_ONE_PAGE.md 只差一個底線，容易開錯，所以改名。舊檔末尾附加「已被取代」一行，原文和其他文件裡的連結都不動。全部失敗時的備案（播投影片第 2 頁的影片，或 `xdg-open ~/下載/demo_ota_a2_20261215.mp4`）由使用者指定，不是 CHEATSHEET 的指令。
