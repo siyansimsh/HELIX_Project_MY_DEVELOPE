@@ -4018,3 +4018,16 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - [HW_EVIDENCE_INVENTORY_20261216](HW_EVIDENCE_INVENTORY_20261216.md)（Codex 撰寫）：A2 routed DCP、bitstream、BOOT 封裝、資源、時序、CDC、DRC 與三組 XSim 的路徑、SHA 和可引用數字，供論文引用。
 - 收錄前核對：文中 125 個路徑都存在；BOOT、bit、routed DCP、util.rpt、route_timing.rpt 與兩份封存測台的 SHA 相符；資源、WNS／WHS、DRC、CDC Critical、繞線數字與報告原行一致。功耗沒有報告；文末的 Vivado 補報告指令為未執行的草稿，執行前需另行授權。
 - 沒有開 Vivado、沒有上板。
+
+## 2026-12-17 評估「demo 當天只在場次結束時 fsync 一次」（loopback A/B，離線）
+
+- 報告：[fsync_eval_20261216_001](../results/fsync_eval_20261216_001/REPORT.md)。只做評估，未改原始碼。
+- 呼叫點盤點：native N1–N11、Python P1–P12，次數與時間取自 12/16 BOOT03 實板 trace。native fsync 每張 JPEG 合計 767 ms，全部是序列阻塞；其中 RF_RESERVATIONS（triggerTX 前）占 0.28 s。
+- loopback A/B（A1、B1、A2、B2，A2 OTA native、64 窗、--keep 1000、sense-every 1、upload-period 1.0、jpeg-tbs 1）：
+  - JPEG 發布間隔：嚴格模式 1.637 s，fsync 變成空操作後 0.484 s（−1.153 s）。
+  - image age：3.816 s → 1.187 s。
+  - 磁碟忙碌度：72% → 5%。
+  - 四場 SHA256SUMS 與逐事件核對全部 PASS，CRC 0 次失敗。
+- B 組的發布期只有 77 秒：150 秒的 SENSE／COMM 預算提前用完。
+- 建議 12/23 照現有版本跑。實板生效需要重建 native，因為 physical 模式拒絕 LD_PRELOAD，改動範圍是 4 個檔加一次重建，超過決策規則的範圍。
+- 沒有上板、沒有 RF、沒有 sudo，沒有動 tailscale serve。
