@@ -1,0 +1,145 @@
+#!/home/lab609/.venv/bin/python3
+"""scripts/demo-day plus an optional session-end durability mode. NOT used for the 12/23 demo
+(runbooks/p3_p0/DEFERRED_SYNC_NOTES.md). scripts/demo-day itself is loaded unchanged as a module.
+
+Every demo-day argument works as in scripts/demo-day. Two differences:
+  * P12: after demo-day writes SHA256SUMS.txt, this entry fsyncs it and the boot directory
+    (scripts/demo-day does not; with or without --deferred-sync);
+  * --deferred-sync (off by default):
+      - V3 runs results/demo_prep_004/demo.py --deferred-sync instead of demo_prep_003/demo.py
+        (Python fsync only for lease/renewal/STOP/authorization, one syncfs at session end);
+      - before SHA256SUMS.txt is computed, one more syncfs on the boot directory's filesystem;
+        a failure is listed under 清理未完成 and the exit code is nonzero;
+      - --disk-mib follows deferred_disk_budget(): COMM frames per second taken at the upload-period
+        ceiling (1/--upload-period) and the write rate scaled by the same factor. PROVISIONAL upper
+        bound from the loopback (results/fsync_eval_20261217_001); calibrate on the board.
+The RF authorization (seconds, SENSE/COMM/grids per second, renewals) is demo-day's and is not changed."""
+import ctypes
+import importlib.machinery
+import importlib.util
+import math
+import os
+from pathlib import Path
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+_loader = importlib.machinery.SourceFileLoader('demo_day', str(HERE / 'demo-day'))
+_spec = importlib.util.spec_from_loader('demo_day', _loader)
+dd = importlib.util.module_from_spec(_spec)
+_loader.exec_module(dd)
+
+DEMO_STRICT = dd.DEMO  # demo_prep_003/demo.py, captured before main() points dd.DEMO at demo_prep_004
+DEMO_DEFERRED = dd.RESULTS / 'demo_prep_004/demo.py'
+FLAG = '--deferred-sync'
+
+
+def deferred_disk_budget(seconds, extend, renewals, keep, upload_period):
+    """Provisional (loopback 12/17; calibrate on the board): demo-day's model with the COMM frame rate at
+    the upload-period ceiling and the write rate scaled by the same factor."""
+    frames_s = 1 / upload_period
+    rate = dd.RATE_MIB_S * frames_s / dd.COMM_FRAMES_S
+    total = seconds + renewals * extend
+    groups = min(keep, math.ceil(total * frames_s))
+    return max(dd.DEMO_DISK_MIB, math.ceil(dd.MARGIN * (total * rate + groups * dd.GROUP_MIB) + 64))
+
+
+def syncfs(path):
+    """One syncfs(2) on the filesystem holding path (same as demo_prep_004/demo.py). Returns (rc, errno)."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        rc = libc.syncfs(fd)
+        return rc, (ctypes.get_errno() if rc else 0)
+    finally:
+        os.close(fd)
+
+
+def sync_file_and_dir(path):
+    """P12: fsync one file and its directory."""
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def make_day(deferred, sync_call=None):
+    sync_call = sync_call or syncfs
+
+    class DeferredDay(dd.Day):
+        deferred_sync = deferred
+        events = None
+
+        def note(self, what):
+            if self.events is not None:
+                self.events.append(what)
+
+        def stage(self, cmd):
+            if self.deferred_sync and len(cmd) > 2 and Path(cmd[2]) == DEMO_STRICT:
+                raise ValueError('deferred V3 must start demo_prep_004')
+            if self.deferred_sync and len(cmd) > 2 and Path(cmd[2]) == DEMO_DEFERRED:
+                cmd = [*cmd, FLAG]
+            return super().stage(cmd)
+
+        def summary(self, reason):
+            if self.deferred_sync:
+                try:
+                    began = time.monotonic()
+                    rc, err = sync_call(self.boot)
+                    self.note(('syncfs', rc))
+                    if rc:
+                        raise OSError(err, 'syncfs before SHA256SUMS failed')
+                    print(f'場次結束 syncfs 完成（{time.monotonic() - began:.3f} s），接著計算 SHA256SUMS。', flush=True)
+                except OSError as exc:
+                    self.errors.append(f'session-end syncfs: {exc}')
+                    self.manual.append('sync  # 確認磁碟無誤後重算 SHA256SUMS')
+                reason += ' · 延後寫入 SESSION_END'
+            self.note(('summary', reason))
+            super().summary(reason)
+            sums = self.boot / 'SHA256SUMS.txt'
+            if sums.is_file():
+                try:
+                    sync_file_and_dir(sums)
+                    self.note(('p12_fsync', sums.name))
+                except OSError as exc:
+                    self.errors.append(f'SHA256SUMS fsync: {exc}')
+                    print(f'SHA256SUMS.txt fsync 失敗：{exc}', flush=True)
+
+    return DeferredDay
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if '-h' in argv or '--help' in argv:
+        print(__doc__, flush=True)
+    deferred = FLAG in argv
+    argv = [x for x in argv if x != FLAG]
+    if deferred:
+        dd.DEMO = DEMO_DEFERRED
+        upload = 1.0
+        for i, x in enumerate(argv):
+            value = (argv[i + 1] if x == '--upload-period' and i + 1 < len(argv) else
+                     x.split('=', 1)[1] if x.startswith('--upload-period=') else None)
+            if value is not None:
+                try:
+                    upload = float(value)
+                except ValueError:
+                    pass  # demo-day's own parser reports it
+        if not (math.isfinite(upload) and upload >= .05):
+            upload = 1.0  # demo-day's own parser rejects it
+        dd.disk_budget = lambda seconds, extend, renewals, keep: deferred_disk_budget(
+            seconds, extend, renewals, keep, upload)
+        print('延後寫入模式（--deferred-sync）：12/23 demo 不使用；中途 Python 不 fsync，場次結束 syncfs 一次。', flush=True)
+    dd.Day = make_day(deferred)
+    sys.argv = [sys.argv[0], *argv]
+    return dd.main()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

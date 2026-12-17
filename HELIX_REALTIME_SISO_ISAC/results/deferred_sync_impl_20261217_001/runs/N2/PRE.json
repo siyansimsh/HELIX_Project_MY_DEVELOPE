@@ -1,0 +1,44 @@
+{
+  "label": "N2",
+  "variant": "deferred",
+  "ports_busy": [],
+  "port_8443": [],
+  "natives": [],
+  "settle": {
+    "Dirty": 18,
+    "Writeback": 0,
+    "waited_s": 9.16672870516777e-05
+  },
+  "idle_disk_10s": {
+    "seconds": 10.011347535,
+    "util_pct": 2.5271323277461266,
+    "write_mb_s": 0.8857788593391388,
+    "write_iops": 19.0783507746842,
+    "flush_per_s": 0.7990932261647832,
+    "write_await_ms": 1.806282722513089
+  },
+  "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/scripts/demo-day-deferred",
+    "--deferred-sync",
+    "--mode",
+    "ota-offline",
+    "--image",
+    "P3PDUA_A2",
+    "--k1",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/fixtures/a2_offline_K1.json",
+    "--ota-geometry",
+    "loopback shim, no RF (deferred-sync compare)",
+    "--seconds",
+    "300",
+    "--upload-period",
+    "1.0",
+    "--keep",
+    "1000",
+    "--renewals",
+    "1",
+    "--port",
+    "0"
+  ]
+}

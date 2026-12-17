@@ -4042,3 +4042,14 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - 選出的最小改法：C 版本，只改 Python，不重建 native。檔案放法（新檔，或在原檔加參數）等使用者決定，之後才開始改程式。
 - 續期 yes／no、STOP、授權消費的保留規則在 loopback 沒有觸發，只用測試檔驗證過。
 - 前後核對：現有 native（`0d2d9499…`）、demo-day、demo_prep_003/demo.py 的 SHA 與 demo-day 參數定義都沒變。沒有上板、沒有 RF、沒有 sudo，沒有動 tailscale serve。
+
+## 2026-12-17 延後寫入（C 版本）實作與 loopback 驗證（離線，12/23 demo 不使用）
+
+- 報告：[deferred_sync_impl_20261217_001](../results/deferred_sync_impl_20261217_001/REPORT.md)；使用說明 [DEFERRED_SYNC_NOTES](../runbooks/p3_p0/DEFERRED_SYNC_NOTES.md)。
+- 新增 `results/demo_prep_004/demo.py`、`scripts/demo-day-deferred`，參數 `--deferred-sync` 預設關閉。現有的 demo-day、demo_prep_003/demo.py、native 一行都不改，SHA 鎖在測試裡。單元測試 24 項全部通過。
+- loopback ota-offline 300 秒，現有 demo-day（E2）對新模式（N3）：
+  - 暖態發布間隔 1.628 → 0.725 s；image age 3.681 → 1.694 s。
+  - CRC 0／180 對 0／300；demo-day 的 SHA256SUMS（27 檔）、量測端 SHA256SUMS、逐事件核對全部 PASS。
+- 續期 yes、續期 no、STOP 在 loopback 觸發，`DURABILITY.json` 與 Telemetry 都確認是真的 fsync。授權消費只在實板由 native 執行，native 沒有改。
+- 抓到並修正一個 bug（N2：V3 指令防護比對錯對象，V3 沒有啟動，也沒有 RF），已加回歸測試。中止的 E1 和失敗的 N2 都保留。
+- 前後核對：native 目錄 17 檔、demo-day、demo_prep_003/demo.py 的 SHA 與 demo-day 參數定義都沒變。沒有上板、沒有 RF、沒有 sudo，沒有動 tailscale serve。

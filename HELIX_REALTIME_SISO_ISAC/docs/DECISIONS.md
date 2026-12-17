@@ -283,3 +283,15 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
 ## 2026-12-16　demo 當天用 DEMO_DAY_A2_OTA.md，舊一頁卡標為已取代（使用者決定）
 
 新增 [DEMO_DAY_A2_OTA.md](../runbooks/p3_p0/DEMO_DAY_A2_OTA.md)，把 CHEATSHEET 依時間順序重排，指令逐字複製並標來源行號，不新增機制。原本命名為 DEMO_DAY_ONEPAGE.md，但和舊的 DEMO_DAY_ONE_PAGE.md 只差一個底線，容易開錯，所以改名。舊檔末尾附加「已被取代」一行，原文和其他文件裡的連結都不動。全部失敗時的備案（播投影片第 2 頁的影片，或 `xdg-open ~/下載/demo_ota_a2_20261215.mp4`）由使用者指定，不是 CHEATSHEET 的指令。
+
+## 2026-12-17　延後寫入先實作 C 版本，放在新檔；12/23 demo 用現有版本（使用者決定）
+
+依 [fsync_eval_20261217_001](../results/fsync_eval_20261217_001/REPORT.md) 選定 C 版本：只改 Python，不重建 native。使用者選擇放法甲：新增 `results/demo_prep_004/demo.py` 和 `scripts/demo-day-deferred`，現有的 `scripts/demo-day`、`demo_prep_003/demo.py`、`ota_demo_001/native_a2/` 一行都不改，12/23 照 DEMO_DAY_A2_OTA.md 用現有版本。規則：
+
+- `--deferred-sync` 預設關閉；續期、STOP、授權維持嚴格 fsync；native 和 RF 帳本不動；CRC、SHA 檢查不動。
+- P12 只放在新版本。
+- `disk_budget` 用暫定上界，之後要用實板校正。
+- RF 額度（300 SENSE／300 COMM／19,800 grids、300 秒）不改。
+- DEMO_DAY_A2_OTA.md 和 CHEATSHEET 不改，使用說明另寫在 [DEFERRED_SYNC_NOTES.md](../runbooks/p3_p0/DEFERRED_SYNC_NOTES.md)。
+
+實作與 loopback 驗證見 [deferred_sync_impl_20261217_001](../results/deferred_sync_impl_20261217_001/REPORT.md)。

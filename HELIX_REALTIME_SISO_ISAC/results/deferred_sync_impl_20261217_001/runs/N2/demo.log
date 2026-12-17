@@ -1,0 +1,54 @@
+延後寫入模式（--deferred-sync）：12/23 demo 不使用；中途 Python 不 fsync，場次結束 syncfs 一次。
+L=/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261217_P3PDUA_A2_boot3
+R=/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261217_P3PDUA_A2_boot3_1797493312252453283
+BOOTSESSION=SHIM_20261217_BOOT03
+UART、tcpdump 已就緒，可以上電。
+[OFFLINE_SHIM S4] 板卡由我獨占，HW Manager 未連，本卡已完成所列 K1 讀回及卸載、冷開後未換卡？ (yes/no) yes
+[OFFLINE_SHIM S4] 接線為 DAC → 10 dB → ADC，無天線或放大器？ (yes/no) yes
+[OFFLINE_SHIM S4] 我在場，可以 STOP 或立即斷電？ (yes/no) yes
+[OFFLINE_SHIM S4] 零 RF 預演，S4 1 × 16 grids，最多 60 秒 ？ (yes/no) yes
+PASS []
+conducted gate PASS，RF 已停。A2 TRACK 將設為 ON（寫 PL 暫存器、不發 RF）？(yes/no)
+yes
+A2 TRACK ON（K=2）已設定並讀回，追蹤器 SEARCH。
+conducted gate PASS，RF 已停。現在換線：移除 conducted 衰減路徑，接雙 VERT2450，外接衰減 0 dB、無放大器。幾何：loopback shim, no RF (deferred-sync compare)
+板卡保持供電、不換卡。換好後輸入 yes（其他輸入或 Ctrl-C 結束本場）：
+yes
+Exception in thread Thread-1 (serve):
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.10/threading.py", line 953, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/runbooks/p3_p0/test_a2_track.py", line 57, in serve
+    data, peer = self.sock.recvfrom(65535)
+OSError: [Errno 9] Bad file descriptor
+場次結束 syncfs 完成（0.142 s），接著計算 SHA256SUMS。
+# SHIM_20261217_BOOT03
+
+OFFLINE_SHIM · gate PASS · V3: deferred V3 must start demo_prep_004 · 延後寫入 SESSION_END
+
+OTA demo · 換線 yes · 幾何 loopback shim, no RF (deferred-sync compare) · 64 窗 · 空 burst 0（連續上限 10）
+
+COMM CRC · N/A
+
+A2 TRACK · 授權 yes · pre PASS（OFF K=2，DISABLED） · set PASS（ON K=2，SEARCH） · post PASS（ON K=2，SEARCH） · Δ misses 0、losses 0、early 0、late 0（set→post，只報告）
+
+保留 COMM 1000 組 · 磁碟上限 10789 MiB（300 秒＋續期 1 次 × 300 秒；超過時 DISK_LIMIT 停場）
+
+V3 tdm3_ota_demo_demo_day_shim_20261217_P3PDUA_A2_boot3_1797493312252453283 · 終因 N/A
+
+JPEG N/A／RD N/A／DEGRADED N/A／取代 N/A
+
+JPEG ingress → 發布總年齡 N/A (n=0)，未配對 0 張
+
+全場 JPEG 發布間隔 N/A (n=0)
+
+暖態 JPEG 發布間隔 N/A (n=0)
+
+RX enabled after N/A · Serve RESTORED
+
+記錄器退出 {'uart': 0, 'pcap': 0}
+
+/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261217_P3PDUA_A2_boot3/SUMMARY.md
+/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_day_shim_20261217_P3PDUA_A2_boot3/SHA256SUMS.txt
