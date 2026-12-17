@@ -246,3 +246,13 @@ COMM burst 的 IQ、`Grid.index.json`、`CAPTURE.ready.json` 在 native 端只 s
 | [AB_RESULTS.json](AB_RESULTS.json) | 四場的參數、環境、前後檢查與全部指標 |
 | [BOOT03_FSYNC_SITES.json](BOOT03_FSYNC_SITES.json) | 12/16 BOOT03 實板 trace 的逐呼叫點統計 |
 | `runs/<場次>/{METRICS.json, FSYNC_SITES.json, SHA256SUMS.txt, POST.json, demo.log}` | 每場結果。`session/`（共 3.8 GB）與 `PRE.json` 留在本機，未收入 commit |
+
+## 7. 後續（2026-12-17 附加，使用者決定）
+
+- **12/23 照現有版本跑。** 延後寫入（session 結束才 fsync）、P12、C／D 組補充量測，全部等報告之後再做。
+- **報告後實作時的順序：**
+  1. 先跑 C、D 組（見第 5 節，loopback、`--seconds 300`、交錯順序），用結果挑出最小改法：C 組收益 ≥ 0.5 s 就只改 Python；不足時才走含 native 重建的 D 版本。
+  2. 同一輪補上 P12：demo-day 寫出 `SHA256SUMS.txt` 後補 fsync。嚴格模式也要有。
+  3. 一起調整 demo-day 的 `disk_budget`。循環變快後，磁碟用量和 grid 消耗跟著變快（loopback B 組磁碟峰值 1,193 MiB，A 組約 700 MiB），不調整的話實板可能提早撞到 DISK_LIMIT。
+  4. 參數預設關閉（維持嚴格模式），先用實板彩排驗證，再決定是否在 demo 開啟。
+- 每場的 `runs/<場次>/session/`（共約 3.8 GB）保留在本機，尚未刪除，等使用者看過再決定。
