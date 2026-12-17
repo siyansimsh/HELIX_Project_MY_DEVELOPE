@@ -4053,3 +4053,22 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - 續期 yes、續期 no、STOP 在 loopback 觸發，`DURABILITY.json` 與 Telemetry 都確認是真的 fsync。授權消費只在實板由 native 執行，native 沒有改。
 - 抓到並修正一個 bug（N2：V3 指令防護比對錯對象，V3 沒有啟動，也沒有 RF），已加回歸測試。中止的 E1 和失敗的 N2 都保留。
 - 前後核對：native 目錄 17 檔、demo-day、demo_prep_003/demo.py 的 SHA 與 demo-day 參數定義都沒變。沒有上板、沒有 RF、沒有 sudo，沒有動 tailscale serve。
+
+## 2026-12-17 註記：demo_day_shim_20261217_P3PDUA_A2_boot1–4 都是 ota-offline loopback（不是實板）
+
+- 12/17 延後寫入驗證（[deferred_sync_impl_20261217_001](../results/deferred_sync_impl_20261217_001/REPORT.md)）期間，demo-day 和 demo-day-deferred 以 `--mode ota-offline` 產生了下列目錄。
+  - 目錄名稱是 `demo_day_shim_20261217_P3PDUA_A2_boot1`–`boot4`。demo-day 離線時用 `demo_day_shim_` 前綴，實板時才用 `p3_lab_`；12/17 沒有任何 `p3_lab_20261217_*` 目錄。
+  - 名稱裡的 `boot1`–`boot4`、SUMMARY 裡的 `SHIM_20261217_BOOT01`–`04`，只是 demo-day 的場次編號，不代表實板開機。
+- **全部沒有 RF、沒有上板、不是實板開機，也不是實板 gate 結果。**
+  - SUMMARY 的「gate PASS」是離線評分，對象是封存的 S4（`p3_lab_20261208_P3PDUA_boot1/BOOT_GATE/S4`），`rf_operations=0`。
+  - native 是 OFFLINE_SHIM。
+  - A2 TRACK 連的是 `test_a2_track.py` 的 loopback 模型。
+- **對應的場次：**
+
+| boot 目錄（results/） | 場次 | 入口 | V3 目錄（results/） | 結果 |
+|---|---|---|---|---|
+| `demo_day_shim_20261217_P3PDUA_A2_boot1` | E1 | 現有 `scripts/demo-day` | 沒有建立（`…boot1_1797492881542235385` 只是預定路徑） | 中止：驅動沒回答 S4 題目，送 SIGINT，S4: SIGINT |
+| `demo_day_shim_20261217_P3PDUA_A2_boot2` | E2 | 現有 `scripts/demo-day` | `tdm3_ota_demo_demo_day_shim_20261217_P3PDUA_A2_boot2_1797492978451149636` | COMPLETE，SECONDS_LIMIT，JPEG 180 |
+| `demo_day_shim_20261217_P3PDUA_A2_boot3` | N2 | `scripts/demo-day-deferred --deferred-sync` | 沒有建立（`…boot3_1797493312252453283` 只是預定路徑） | 失敗：V3 指令防護的 bug，V3 沒有啟動，已修正 |
+| `demo_day_shim_20261217_P3PDUA_A2_boot4` | N3 | `scripts/demo-day-deferred --deferred-sync` | `tdm3_ota_demo_demo_day_shim_20261217_P3PDUA_A2_boot4_1797493362416656405` | COMPLETE，SECONDS_LIMIT，JPEG 300 |
+| （沒有 boot 目錄） | S1 | 直接跑 `results/demo_prep_004/demo.py --deferred-sync`，沒有經過 demo-day | `deferred_sync_impl_20261217_001/runs/S1_renew_yes_no_stop/session` | 續期 yes／no、STOP 核對 PASS |
