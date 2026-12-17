@@ -256,3 +256,4 @@ COMM burst 的 IQ、`Grid.index.json`、`CAPTURE.ready.json` 在 native 端只 s
   3. 一起調整 demo-day 的 `disk_budget`。循環變快後，磁碟用量和 grid 消耗跟著變快（loopback B 組磁碟峰值 1,193 MiB，A 組約 700 MiB），不調整的話實板可能提早撞到 DISK_LIMIT。
   4. 參數預設關閉（維持嚴格模式），先用實板彩排驗證，再決定是否在 demo 開啟。
 - 每場的 `runs/<場次>/session/`（共約 3.8 GB）保留在本機，尚未刪除，等使用者看過再決定。
+- 實作前先確認：要重建的 A2 OTA native（`results/ota_demo_001/native_a2/p3_continuous_session`）是主機端程式，重建不需要動 PL、bitstream 或 SD 卡。
