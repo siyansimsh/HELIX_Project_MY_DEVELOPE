@@ -1,0 +1,1540 @@
+{
+ "order": [
+  "C1",
+  "A1",
+  "D1",
+  "A2",
+  "C2",
+  "D2"
+ ],
+ "summary": {
+  "jpeg_interval_mean_s": {
+   "A_strict": {
+    "runs": [
+     1.6331651731797754,
+     1.6144943473722224
+    ],
+    "mean_of_runs": 1.6238297602759988
+   },
+   "C_pyonly": {
+    "runs": [
+     0.824669460181208,
+     0.738524869590604
+    ],
+    "mean_of_runs": 0.781597164885906
+   },
+   "D_draft": {
+    "runs": [
+     0.5820143795,
+     0.5781037109865772
+    ],
+    "mean_of_runs": 0.5800590452432886
+   },
+   "C_minus_A": -0.8422325953900928,
+   "D_minus_A": -1.0437707150327102
+  },
+  "jpeg_interval_p95_s": {
+   "A_strict": {
+    "runs": [
+     2.0198260894,
+     1.9321435851499997
+    ],
+    "mean_of_runs": 1.975984837275
+   },
+   "C_pyonly": {
+    "runs": [
+     1.1391107744499998,
+     0.8844005360499999
+    ],
+    "mean_of_runs": 1.0117556552499998
+   },
+   "D_draft": {
+    "runs": [
+     0.6846082162,
+     0.6871650089
+    ],
+    "mean_of_runs": 0.68588661255
+   },
+   "C_minus_A": -0.9642291820250002,
+   "D_minus_A": -1.290098224725
+  },
+  "image_age_mean_s": {
+   "A_strict": {
+    "runs": [
+     3.709338135272223,
+     3.656151352807693
+    ],
+    "mean_of_runs": 3.682744744039958
+   },
+   "C_pyonly": {
+    "runs": [
+     1.957272839503333,
+     1.7262256362066668
+    ],
+    "mean_of_runs": 1.8417492378549998
+   },
+   "D_draft": {
+    "runs": [
+     1.3608311569833331,
+     1.3532654390166665
+    ],
+    "mean_of_runs": 1.3570482979999998
+   },
+   "C_minus_A": -1.8409955061849583,
+   "D_minus_A": -2.3256964460399585
+  },
+  "image_age_p95_s": {
+   "A_strict": {
+    "runs": [
+     4.451190294299999,
+     4.2270193828
+    ],
+    "mean_of_runs": 4.33910483855
+   },
+   "C_pyonly": {
+    "runs": [
+     2.5764514921000004,
+     1.9535913503000002
+    ],
+    "mean_of_runs": 2.2650214212
+   },
+   "D_draft": {
+    "runs": [
+     1.5460384165,
+     1.5149593277
+    ],
+    "mean_of_runs": 1.5304988721
+   },
+   "C_minus_A": -2.07408341735,
+   "D_minus_A": -2.80860596645
+  },
+  "fsync_all_union_ms_per_jpeg": {
+   "A_strict": {
+    "runs": [
+     1301.3619842921348,
+     1288.6945419555557
+    ],
+    "mean_of_runs": 1295.0282631238451
+   },
+   "C_pyonly": {
+    "runs": [
+     343.0650249395973,
+     259.1654287114094
+    ],
+    "mean_of_runs": 301.1152268255033
+   },
+   "D_draft": {
+    "runs": [
+     66.29328045637584,
+     62.602980077181215
+    ],
+    "mean_of_runs": 64.44813026677852
+   },
+   "C_minus_A": -993.9130362983418,
+   "D_minus_A": -1230.5801328570667
+  },
+  "disk_util_pct": {
+   "A_strict": {
+    "runs": [
+     71.07836800068928,
+     68.15776272713383
+    ],
+    "mean_of_runs": 69.61806536391155
+   },
+   "C_pyonly": {
+    "runs": [
+     35.17718116602719,
+     32.81039763449256
+    ],
+    "mean_of_runs": 33.99378940025987
+   },
+   "D_draft": {
+    "runs": [
+     11.57195861329361,
+     10.635494353799626
+    ],
+    "mean_of_runs": 11.103726483546618
+   },
+   "C_minus_A": -35.624275963651684,
+   "D_minus_A": -58.51433888036494
+  }
+ },
+ "runs": [
+  {
+   "label": "C1",
+   "variant": "C_pyonly",
+   "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/C1/session",
+    "--ota",
+    "--ota-demo",
+    "--ota-geometry",
+    "loopback shim, no RF (fsync eval)",
+    "--windows",
+    "64",
+    "--image",
+    "P3PDUA_A2",
+    "--keep",
+    "1000",
+    "--disk-mib",
+    "4096",
+    "--sense-every",
+    "1",
+    "--upload-period",
+    "1.0",
+    "--jpeg-tbs",
+    "1",
+    "--seconds",
+    "300",
+    "--extend",
+    "300",
+    "--port",
+    "0",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/000.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/001.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/002.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/003.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/004.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/005.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/006.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/007.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/008.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/009.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/010.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/011.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/012.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/013.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/014.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/015.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/016.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/017.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/018.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/019.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/020.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/021.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/022.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/023.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/024.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/025.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/026.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/027.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/028.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/029.jpg"
+   ],
+   "env_overrides": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONPATH": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site",
+    "HELIX_FSYNC_KEEP_LOG": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/C1/KEEP_SYNC.tsv"
+   },
+   "selective": {
+    "sitecustomize": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site/sitecustomize.py",
+    "sitecustomize_sha256": "15bab7740cecd5e7d4dd89b209cb734c3aa95fb996835490730e5b35de77d553"
+   },
+   "keep_sync": {
+    "calls": 12,
+    "failed": 0
+   },
+   "ports_busy_before": [],
+   "natives_before": [],
+   "settle_before": {
+    "Dirty": 0,
+    "Writeback": 0,
+    "waited_s": 0.00010219123214483261
+   },
+   "idle_disk_10s_before": {
+    "seconds": 10.009858284,
+    "util_pct": 1.6084143794257937,
+    "write_mb_s": 0.253292696865917,
+    "write_iops": 23.277052820261485,
+    "flush_per_s": 0.699310599750345,
+    "write_await_ms": 2.6909871244635193
+   },
+   "loadavg_before": [
+    "4.88",
+    "4.60",
+    "3.78"
+   ],
+   "rc": 0,
+   "wall_s": 315.42248562,
+   "ports_busy_after": [],
+   "natives_after": [],
+   "metrics": {
+    "label": "C1",
+    "status": "STOPPED",
+    "end_reason": "SECONDS_LIMIT",
+    "elapsed_s": 314.953791841,
+    "jpeg_frames": 300,
+    "rd_maps": 300,
+    "degraded": 0,
+    "events": 600,
+    "crc": {
+     "limit": 5,
+     "decoded": 300,
+     "failures": 0,
+     "consecutive": 0,
+     "max_consecutive": 0,
+     "failure_ratio": 0.0,
+     "failed": []
+    },
+    "replaced_before_taken": 0,
+    "storage_peak_bytes": 2500935696,
+    "jpeg_interval_warm_s": {
+     "n": 298,
+     "mean": 0.824669460181208,
+     "p95": 1.1391107744499998,
+     "max": 2.708111181,
+     "min": 0.578555055
+    },
+    "comm_cycle_warm_s": {
+     "n": 298,
+     "mean": 0.824669460181208,
+     "p95": 1.1391107744499998,
+     "max": 2.708111181,
+     "min": 0.578555055
+    },
+    "image_age_s": {
+     "n": 300,
+     "mean": 1.957272839503333,
+     "p95": 2.5764514921000004,
+     "max": 6.99964394,
+     "min": 1.41476027
+    },
+    "image_age_warm_s": {
+     "n": 299,
+     "mean": 1.9432592722909698,
+     "p95": 2.5573989157999995,
+     "max": 6.99964394,
+     "min": 1.41476027
+    },
+    "age_unmatched": 0,
+    "fsync": {
+     "window_s": 245.751499134,
+     "jpeg_intervals": 298,
+     "python_calls": 21123,
+     "python_sum_ms": 2709.225868,
+     "python_union_ms": 1839.113983,
+     "native_calls": 3892,
+     "native_sum_ms": 100687.454996,
+     "all_union_ms": 102233.377432,
+     "python_max_call_ms": 142.824893,
+     "native_max_call_ms": 1097.54784,
+     "python_calls_session": 21400,
+     "native_calls_session": 3931,
+     "python_sum_ms_per_jpeg": 9.091361973154362,
+     "python_union_ms_per_jpeg": 6.171523432885906,
+     "native_sum_ms_per_jpeg": 337.87736575838926,
+     "all_union_ms_per_jpeg": 343.0650249395973
+    },
+    "disk_warm": {
+     "seconds": 244.266303188,
+     "util_pct": 35.17718116602719,
+     "write_mb_s": 11.795239909872034,
+     "write_iops": 153.97129898450788,
+     "flush_per_s": 12.036044110993172,
+     "write_await_ms": 8.11730922626961,
+     "cpu_iowait_pct": 1.6203379785491452,
+     "cpu_busy_pct": 15.507008980384732,
+     "loadavg_end": [
+      "8.45",
+      "5.55",
+      "4.32"
+     ]
+    },
+    "sha256sums": {
+     "files": 8,
+     "verify_rc": 0,
+     "status": "PASS"
+    },
+    "evidence": {
+     "status": "PASS",
+     "checked": {
+      "receipt": 600,
+      "window_census": 600,
+      "rd": 600,
+      "frame": 599,
+      "decoder_proof": 300
+     },
+     "problems": []
+    }
+   }
+  },
+  {
+   "label": "A1",
+   "variant": "A_strict",
+   "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/A1/session",
+    "--ota",
+    "--ota-demo",
+    "--ota-geometry",
+    "loopback shim, no RF (fsync eval)",
+    "--windows",
+    "64",
+    "--image",
+    "P3PDUA_A2",
+    "--keep",
+    "1000",
+    "--disk-mib",
+    "4096",
+    "--sense-every",
+    "1",
+    "--upload-period",
+    "1.0",
+    "--jpeg-tbs",
+    "1",
+    "--seconds",
+    "300",
+    "--extend",
+    "300",
+    "--port",
+    "0",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/000.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/001.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/002.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/003.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/004.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/005.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/006.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/007.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/008.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/009.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/010.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/011.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/012.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/013.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/014.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/015.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/016.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/017.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/018.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/019.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/020.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/021.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/022.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/023.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/024.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/025.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/026.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/027.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/028.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/029.jpg"
+   ],
+   "env_overrides": {
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "selective": null,
+   "keep_sync": {
+    "calls": 0,
+    "failed": 0
+   },
+   "ports_busy_before": [],
+   "natives_before": [],
+   "settle_before": {
+    "Dirty": 10,
+    "Writeback": 0,
+    "waited_s": 8.107069879770279e-05
+   },
+   "idle_disk_10s_before": {
+    "seconds": 10.01058178,
+    "util_pct": 10.119291987842887,
+    "write_mb_s": 2.177177758393978,
+    "write_iops": 87.20771871063022,
+    "flush_per_s": 4.295454644395303,
+    "write_await_ms": 12.41008018327606
+   },
+   "loadavg_before": [
+    "4.80",
+    "5.07",
+    "4.24"
+   ],
+   "rc": 0,
+   "wall_s": 318.978686477,
+   "ports_busy_after": [],
+   "natives_after": [],
+   "metrics": {
+    "label": "A1",
+    "status": "STOPPED",
+    "end_reason": "SECONDS_LIMIT",
+    "elapsed_s": 318.517336266,
+    "jpeg_frames": 180,
+    "rd_maps": 180,
+    "degraded": 0,
+    "events": 360,
+    "crc": {
+     "limit": 5,
+     "decoded": 180,
+     "failures": 0,
+     "consecutive": 0,
+     "max_consecutive": 0,
+     "failure_ratio": 0.0,
+     "failed": []
+    },
+    "replaced_before_taken": 0,
+    "storage_peak_bytes": 1501380624,
+    "jpeg_interval_warm_s": {
+     "n": 178,
+     "mean": 1.6331651731797754,
+     "p95": 2.0198260894,
+     "max": 2.991794849,
+     "min": 1.259637591
+    },
+    "comm_cycle_warm_s": {
+     "n": 178,
+     "mean": 1.6331651731797754,
+     "p95": 2.0198260894,
+     "max": 2.991794849,
+     "min": 1.259637591
+    },
+    "image_age_s": {
+     "n": 180,
+     "mean": 3.709338135272223,
+     "p95": 4.451190294299999,
+     "max": 9.010968021,
+     "min": 2.894989562
+    },
+    "image_age_warm_s": {
+     "n": 179,
+     "mean": 3.6885011679944135,
+     "p95": 4.281729855199999,
+     "max": 9.010968021,
+     "min": 2.894989562
+    },
+    "age_unmatched": 0,
+    "fsync": {
+     "window_s": 290.703400826,
+     "jpeg_intervals": 178,
+     "python_calls": 12626,
+     "python_sum_ms": 1133280.006127,
+     "python_union_ms": 200939.252105,
+     "native_calls": 2335,
+     "native_sum_ms": 94439.774627,
+     "all_union_ms": 231642.433204,
+     "python_max_call_ms": 778.083457,
+     "native_max_call_ms": 327.783209,
+     "python_calls_session": 12903,
+     "native_calls_session": 2369,
+     "python_sum_ms_per_jpeg": 6366.7416074550565,
+     "python_union_ms_per_jpeg": 1128.8722028370787,
+     "native_sum_ms_per_jpeg": 530.5605316123596,
+     "all_union_ms_per_jpeg": 1301.3619842921348
+    },
+    "disk_warm": {
+     "seconds": 289.376368346,
+     "util_pct": 71.07836800068928,
+     "write_mb_s": 6.883554657159461,
+     "write_iops": 135.0110246503826,
+     "flush_per_s": 21.933373607104823,
+     "write_await_ms": 10.137602702910236,
+     "cpu_iowait_pct": 4.368898308029045,
+     "cpu_busy_pct": 15.024319911058612,
+     "loadavg_end": [
+      "10.73",
+      "8.43",
+      "5.97"
+     ]
+    },
+    "sha256sums": {
+     "files": 8,
+     "verify_rc": 0,
+     "status": "PASS"
+    },
+    "evidence": {
+     "status": "PASS",
+     "checked": {
+      "receipt": 360,
+      "window_census": 360,
+      "rd": 360,
+      "frame": 359,
+      "decoder_proof": 180
+     },
+     "problems": []
+    }
+   }
+  },
+  {
+   "label": "D1",
+   "variant": "D_draft",
+   "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/D1/session",
+    "--ota",
+    "--ota-demo",
+    "--ota-geometry",
+    "loopback shim, no RF (fsync eval)",
+    "--windows",
+    "64",
+    "--image",
+    "P3PDUA_A2",
+    "--keep",
+    "1000",
+    "--disk-mib",
+    "4096",
+    "--sense-every",
+    "1",
+    "--upload-period",
+    "1.0",
+    "--jpeg-tbs",
+    "1",
+    "--seconds",
+    "300",
+    "--extend",
+    "300",
+    "--port",
+    "0",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/000.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/001.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/002.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/003.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/004.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/005.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/006.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/007.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/008.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/009.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/010.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/011.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/012.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/013.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/014.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/015.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/016.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/017.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/018.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/019.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/020.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/021.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/022.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/023.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/024.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/025.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/026.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/027.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/028.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/029.jpg"
+   ],
+   "env_overrides": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONPATH": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site",
+    "HELIX_NOFSYNC_SO": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/keepsync.so",
+    "HELIX_FSYNC_KEEP_LOG": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/D1/KEEP_SYNC.tsv"
+   },
+   "selective": {
+    "sitecustomize": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site/sitecustomize.py",
+    "sitecustomize_sha256": "15bab7740cecd5e7d4dd89b209cb734c3aa95fb996835490730e5b35de77d553",
+    "preload": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/keepsync.so",
+    "preload_sha256": "e19a3529c8219f17cbe6851d73c6b0bd6997cd4706896dd0c296666a81ddec96"
+   },
+   "keep_sync": {
+    "calls": 616,
+    "failed": 0
+   },
+   "ports_busy_before": [],
+   "natives_before": [],
+   "settle_before": {
+    "Dirty": 16,
+    "Writeback": 0,
+    "waited_s": 6.867386400699615e-05
+   },
+   "idle_disk_10s_before": {
+    "seconds": 10.009496596,
+    "util_pct": 4.325891875252104,
+    "write_mb_s": 1.1007786350017956,
+    "write_iops": 25.575711779781496,
+    "flush_per_s": 1.698387110376115,
+    "write_await_ms": 5.203125
+   },
+   "loadavg_before": [
+    "8.04",
+    "7.96",
+    "5.87"
+   ],
+   "rc": 0,
+   "wall_s": 316.419890657,
+   "ports_busy_after": [],
+   "natives_after": [],
+   "metrics": {
+    "label": "D1",
+    "status": "STOPPED",
+    "end_reason": "SECONDS_LIMIT",
+    "elapsed_s": 315.963551087,
+    "jpeg_frames": 300,
+    "rd_maps": 300,
+    "degraded": 0,
+    "events": 600,
+    "crc": {
+     "limit": 5,
+     "decoded": 300,
+     "failures": 0,
+     "consecutive": 0,
+     "max_consecutive": 0,
+     "failure_ratio": 0.0,
+     "failed": []
+    },
+    "replaced_before_taken": 0,
+    "storage_peak_bytes": 2500866064,
+    "jpeg_interval_warm_s": {
+     "n": 298,
+     "mean": 0.5820143795,
+     "p95": 0.6846082162,
+     "max": 0.792175189,
+     "min": 0.444859112
+    },
+    "comm_cycle_warm_s": {
+     "n": 298,
+     "mean": 0.5820143795,
+     "p95": 0.6846082162,
+     "max": 0.792175189,
+     "min": 0.444859112
+    },
+    "image_age_s": {
+     "n": 300,
+     "mean": 1.3608311569833331,
+     "p95": 1.5460384165,
+     "max": 6.664525643,
+     "min": 1.055171345
+    },
+    "image_age_warm_s": {
+     "n": 299,
+     "mean": 1.345090113214047,
+     "p95": 1.5441644134999999,
+     "max": 6.664525643,
+     "min": 1.055171345
+    },
+    "age_unmatched": 0,
+    "fsync": {
+     "window_s": 173.440285091,
+     "jpeg_intervals": 298,
+     "python_calls": 21121,
+     "python_sum_ms": 3213.654887,
+     "python_union_ms": 2111.48299,
+     "native_calls": 3892,
+     "native_sum_ms": 17661.479495,
+     "all_union_ms": 19755.397576,
+     "python_max_call_ms": 221.968186,
+     "native_max_call_ms": 262.342769,
+     "python_calls_session": 21400,
+     "native_calls_session": 3931,
+     "python_sum_ms_per_jpeg": 10.784076802013423,
+     "python_union_ms_per_jpeg": 7.085513389261745,
+     "native_sum_ms_per_jpeg": 59.2667097147651,
+     "all_union_ms_per_jpeg": 66.29328045637584
+    },
+    "disk_warm": {
+     "seconds": 173.289593146,
+     "util_pct": 11.57195861329361,
+     "write_mb_s": 14.33452090747977,
+     "write_iops": 170.64498486695524,
+     "flush_per_s": 4.4722824142535025,
+     "write_await_ms": 1.8400459910047005,
+     "cpu_iowait_pct": 0.5221159619551502,
+     "cpu_busy_pct": 16.03708183587575,
+     "loadavg_end": [
+      "4.19",
+      "6.16",
+      "5.54"
+     ]
+    },
+    "sha256sums": {
+     "files": 8,
+     "verify_rc": 0,
+     "status": "PASS"
+    },
+    "evidence": {
+     "status": "PASS",
+     "checked": {
+      "receipt": 600,
+      "window_census": 600,
+      "rd": 600,
+      "frame": 599,
+      "decoder_proof": 300
+     },
+     "problems": []
+    }
+   }
+  },
+  {
+   "label": "A2",
+   "variant": "A_strict",
+   "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/A2/session",
+    "--ota",
+    "--ota-demo",
+    "--ota-geometry",
+    "loopback shim, no RF (fsync eval)",
+    "--windows",
+    "64",
+    "--image",
+    "P3PDUA_A2",
+    "--keep",
+    "1000",
+    "--disk-mib",
+    "4096",
+    "--sense-every",
+    "1",
+    "--upload-period",
+    "1.0",
+    "--jpeg-tbs",
+    "1",
+    "--seconds",
+    "300",
+    "--extend",
+    "300",
+    "--port",
+    "0",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/000.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/001.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/002.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/003.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/004.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/005.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/006.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/007.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/008.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/009.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/010.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/011.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/012.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/013.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/014.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/015.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/016.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/017.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/018.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/019.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/020.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/021.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/022.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/023.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/024.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/025.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/026.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/027.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/028.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/029.jpg"
+   ],
+   "env_overrides": {
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "selective": null,
+   "keep_sync": {
+    "calls": 0,
+    "failed": 0
+   },
+   "ports_busy_before": [],
+   "natives_before": [],
+   "settle_before": {
+    "Dirty": 3,
+    "Writeback": 0,
+    "waited_s": 7.511768490076065e-05
+   },
+   "idle_disk_10s_before": {
+    "seconds": 10.009654969,
+    "util_pct": 7.812457096891569,
+    "write_mb_s": 0.4472609709190867,
+    "write_iops": 16.1843740370388,
+    "flush_per_s": 0.8991318909466,
+    "write_await_ms": 1.2901234567901234
+   },
+   "loadavg_before": [
+    "3.21",
+    "5.05",
+    "5.22"
+   ],
+   "rc": 0,
+   "wall_s": 318.012260939,
+   "ports_busy_after": [],
+   "natives_after": [],
+   "metrics": {
+    "label": "A2",
+    "status": "STOPPED",
+    "end_reason": "SECONDS_LIMIT",
+    "elapsed_s": 317.507946029,
+    "jpeg_frames": 182,
+    "rd_maps": 182,
+    "degraded": 0,
+    "events": 364,
+    "crc": {
+     "limit": 5,
+     "decoded": 182,
+     "failures": 0,
+     "consecutive": 0,
+     "max_consecutive": 0,
+     "failure_ratio": 0.0,
+     "failed": []
+    },
+    "replaced_before_taken": 0,
+    "storage_peak_bytes": 1518796816,
+    "jpeg_interval_warm_s": {
+     "n": 180,
+     "mean": 1.6144943473722224,
+     "p95": 1.9321435851499997,
+     "max": 2.207497883,
+     "min": 1.167147874
+    },
+    "comm_cycle_warm_s": {
+     "n": 180,
+     "mean": 1.6144943473722224,
+     "p95": 1.9321435851499997,
+     "max": 2.207497883,
+     "min": 1.167147874
+    },
+    "image_age_s": {
+     "n": 182,
+     "mean": 3.656151352807693,
+     "p95": 4.2270193828,
+     "max": 8.436341036,
+     "min": 2.757132969
+    },
+    "image_age_warm_s": {
+     "n": 181,
+     "mean": 3.6364200948784533,
+     "p95": 4.194681683,
+     "max": 8.436341036,
+     "min": 2.757132969
+    },
+    "age_unmatched": 0,
+    "fsync": {
+     "window_s": 290.608982527,
+     "jpeg_intervals": 180,
+     "python_calls": 12782,
+     "python_sum_ms": 1172071.39316,
+     "python_union_ms": 201390.775281,
+     "native_calls": 2351,
+     "native_sum_ms": 95571.667414,
+     "all_union_ms": 231965.017552,
+     "python_max_call_ms": 313.581548,
+     "native_max_call_ms": 341.784048,
+     "python_calls_session": 13059,
+     "native_calls_session": 2390,
+     "python_sum_ms_per_jpeg": 6511.507739777778,
+     "python_union_ms_per_jpeg": 1118.83764045,
+     "native_sum_ms_per_jpeg": 530.9537078555555,
+     "all_union_ms_per_jpeg": 1288.6945419555557
+    },
+    "disk_warm": {
+     "seconds": 289.236313095,
+     "util_pct": 68.15776272713383,
+     "write_mb_s": 6.891065463641658,
+     "write_iops": 130.44696772776086,
+     "flush_per_s": 21.895590952025163,
+     "write_await_ms": 9.979777365491652,
+     "cpu_iowait_pct": 4.360446936690917,
+     "cpu_busy_pct": 11.507820697226796,
+     "loadavg_end": [
+      "8.77",
+      "7.39",
+      "6.19"
+     ]
+    },
+    "sha256sums": {
+     "files": 8,
+     "verify_rc": 0,
+     "status": "PASS"
+    },
+    "evidence": {
+     "status": "PASS",
+     "checked": {
+      "receipt": 364,
+      "window_census": 364,
+      "rd": 364,
+      "frame": 363,
+      "decoder_proof": 182
+     },
+     "problems": []
+    }
+   }
+  },
+  {
+   "label": "C2",
+   "variant": "C_pyonly",
+   "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/C2/session",
+    "--ota",
+    "--ota-demo",
+    "--ota-geometry",
+    "loopback shim, no RF (fsync eval)",
+    "--windows",
+    "64",
+    "--image",
+    "P3PDUA_A2",
+    "--keep",
+    "1000",
+    "--disk-mib",
+    "4096",
+    "--sense-every",
+    "1",
+    "--upload-period",
+    "1.0",
+    "--jpeg-tbs",
+    "1",
+    "--seconds",
+    "300",
+    "--extend",
+    "300",
+    "--port",
+    "0",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/000.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/001.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/002.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/003.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/004.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/005.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/006.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/007.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/008.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/009.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/010.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/011.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/012.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/013.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/014.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/015.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/016.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/017.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/018.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/019.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/020.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/021.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/022.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/023.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/024.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/025.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/026.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/027.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/028.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/029.jpg"
+   ],
+   "env_overrides": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONPATH": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site",
+    "HELIX_FSYNC_KEEP_LOG": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/C2/KEEP_SYNC.tsv"
+   },
+   "selective": {
+    "sitecustomize": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site/sitecustomize.py",
+    "sitecustomize_sha256": "15bab7740cecd5e7d4dd89b209cb734c3aa95fb996835490730e5b35de77d553"
+   },
+   "keep_sync": {
+    "calls": 12,
+    "failed": 0
+   },
+   "ports_busy_before": [],
+   "natives_before": [],
+   "settle_before": {
+    "Dirty": 16,
+    "Writeback": 0,
+    "waited_s": 7.051229476928711e-05
+   },
+   "idle_disk_10s_before": {
+    "seconds": 10.010572962,
+    "util_pct": 2.846989888409546,
+    "write_mb_s": 1.1833120886252826,
+    "write_iops": 26.172328096957933,
+    "flush_per_s": 1.0988382025440355,
+    "write_await_ms": 3.8625954198473282
+   },
+   "loadavg_before": [
+    "7.59",
+    "7.20",
+    "6.16"
+   ],
+   "rc": 0,
+   "wall_s": 315.347413177,
+   "ports_busy_after": [],
+   "natives_after": [],
+   "metrics": {
+    "label": "C2",
+    "status": "STOPPED",
+    "end_reason": "SECONDS_LIMIT",
+    "elapsed_s": 314.907143892,
+    "jpeg_frames": 300,
+    "rd_maps": 300,
+    "degraded": 0,
+    "events": 600,
+    "crc": {
+     "limit": 5,
+     "decoded": 300,
+     "failures": 0,
+     "consecutive": 0,
+     "max_consecutive": 0,
+     "failure_ratio": 0.0,
+     "failed": []
+    },
+    "replaced_before_taken": 0,
+    "storage_peak_bytes": 2500894736,
+    "jpeg_interval_warm_s": {
+     "n": 298,
+     "mean": 0.738524869590604,
+     "p95": 0.8844005360499999,
+     "max": 1.445471434,
+     "min": 0.586878753
+    },
+    "comm_cycle_warm_s": {
+     "n": 298,
+     "mean": 0.738524869590604,
+     "p95": 0.8844005360499999,
+     "max": 1.445471434,
+     "min": 0.586878753
+    },
+    "image_age_s": {
+     "n": 300,
+     "mean": 1.7262256362066668,
+     "p95": 1.9535913503000002,
+     "max": 6.825023995,
+     "min": 1.39176602
+    },
+    "image_age_warm_s": {
+     "n": 299,
+     "mean": 1.7115478131237456,
+     "p95": 1.9520485649,
+     "max": 6.825023995,
+     "min": 1.39176602
+    },
+    "age_unmatched": 0,
+    "fsync": {
+     "window_s": 220.080411138,
+     "jpeg_intervals": 298,
+     "python_calls": 21121,
+     "python_sum_ms": 3099.527905,
+     "python_union_ms": 2044.22282,
+     "native_calls": 3892,
+     "native_sum_ms": 75275.967,
+     "all_union_ms": 77231.297756,
+     "python_max_call_ms": 304.142323,
+     "native_max_call_ms": 930.075766,
+     "python_calls_session": 21400,
+     "native_calls_session": 3931,
+     "python_sum_ms_per_jpeg": 10.401100352348992,
+     "python_union_ms_per_jpeg": 6.859808120805369,
+     "native_sum_ms_per_jpeg": 252.60391610738256,
+     "all_union_ms_per_jpeg": 259.1654287114094
+    },
+    "disk_warm": {
+     "seconds": 219.256714903,
+     "util_pct": 32.81039763449256,
+     "write_mb_s": 12.969042691613788,
+     "write_iops": 167.87171155183802,
+     "flush_per_s": 12.889000919539606,
+     "write_await_ms": 2.693074686880213,
+     "cpu_iowait_pct": 1.3715459229513909,
+     "cpu_busy_pct": 14.011359260685406,
+     "loadavg_end": [
+      "4.09",
+      "5.73",
+      "5.80"
+     ]
+    },
+    "sha256sums": {
+     "files": 8,
+     "verify_rc": 0,
+     "status": "PASS"
+    },
+    "evidence": {
+     "status": "PASS",
+     "checked": {
+      "receipt": 600,
+      "window_census": 600,
+      "rd": 600,
+      "frame": 599,
+      "decoder_proof": 300
+     },
+     "problems": []
+    }
+   }
+  },
+  {
+   "label": "D2",
+   "variant": "D_draft",
+   "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/demo.py",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/D2/session",
+    "--ota",
+    "--ota-demo",
+    "--ota-geometry",
+    "loopback shim, no RF (fsync eval)",
+    "--windows",
+    "64",
+    "--image",
+    "P3PDUA_A2",
+    "--keep",
+    "1000",
+    "--disk-mib",
+    "4096",
+    "--sense-every",
+    "1",
+    "--upload-period",
+    "1.0",
+    "--jpeg-tbs",
+    "1",
+    "--seconds",
+    "300",
+    "--extend",
+    "300",
+    "--port",
+    "0",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/000.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/001.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/002.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/003.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/004.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/005.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/006.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/007.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/008.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/009.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/010.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/011.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/012.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/013.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/014.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/015.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/016.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/017.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/018.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/019.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/020.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/021.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/022.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/023.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/024.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/025.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/026.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/027.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/028.jpg",
+    "--producer-jpeg",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/mixed30_final/fixtures/029.jpg"
+   ],
+   "env_overrides": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONPATH": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site",
+    "HELIX_NOFSYNC_SO": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/keepsync.so",
+    "HELIX_FSYNC_KEEP_LOG": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/fsync_eval_20261217_001/runs/D2/KEEP_SYNC.tsv"
+   },
+   "selective": {
+    "sitecustomize": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/site/sitecustomize.py",
+    "sitecustomize_sha256": "15bab7740cecd5e7d4dd89b209cb734c3aa95fb996835490730e5b35de77d553",
+    "preload": "/tmp/claude-1000/s/939475947365/scratchpad/fsync2/keepsync.so",
+    "preload_sha256": "e19a3529c8219f17cbe6851d73c6b0bd6997cd4706896dd0c296666a81ddec96"
+   },
+   "keep_sync": {
+    "calls": 616,
+    "failed": 0
+   },
+   "ports_busy_before": [],
+   "natives_before": [],
+   "settle_before": {
+    "Dirty": 10,
+    "Writeback": 0,
+    "waited_s": 8.363835513591766e-05
+   },
+   "idle_disk_10s_before": {
+    "seconds": 10.010221502,
+    "util_pct": 4.105803252384415,
+    "write_mb_s": 2.1854397523200784,
+    "write_iops": 76.02229379719074,
+    "flush_per_s": 1.398570450933864,
+    "write_await_ms": 0.8922470433639947
+   },
+   "loadavg_before": [
+    "3.29",
+    "4.95",
+    "5.51"
+   ],
+   "rc": 0,
+   "wall_s": 315.877348127,
+   "ports_busy_after": [],
+   "natives_after": [],
+   "metrics": {
+    "label": "D2",
+    "status": "STOPPED",
+    "end_reason": "SECONDS_LIMIT",
+    "elapsed_s": 315.425927626,
+    "jpeg_frames": 300,
+    "rd_maps": 300,
+    "degraded": 0,
+    "events": 600,
+    "crc": {
+     "limit": 5,
+     "decoded": 300,
+     "failures": 0,
+     "consecutive": 0,
+     "max_consecutive": 0,
+     "failure_ratio": 0.0,
+     "failed": []
+    },
+    "replaced_before_taken": 0,
+    "storage_peak_bytes": 2500870160,
+    "jpeg_interval_warm_s": {
+     "n": 298,
+     "mean": 0.5781037109865772,
+     "p95": 0.6871650089,
+     "max": 0.795546627,
+     "min": 0.461167242
+    },
+    "comm_cycle_warm_s": {
+     "n": 298,
+     "mean": 0.5781037109865772,
+     "p95": 0.6871650089,
+     "max": 0.795546627,
+     "min": 0.461167242
+    },
+    "image_age_s": {
+     "n": 300,
+     "mean": 1.3532654390166665,
+     "p95": 1.5149593277,
+     "max": 6.838715101,
+     "min": 1.064802143
+    },
+    "image_age_warm_s": {
+     "n": 299,
+     "mean": 1.3368896623578594,
+     "p95": 1.5108304838,
+     "max": 6.838715101,
+     "min": 1.064802143
+    },
+    "age_unmatched": 0,
+    "fsync": {
+     "window_s": 172.274905874,
+     "jpeg_intervals": 298,
+     "python_calls": 21121,
+     "python_sum_ms": 3181.569,
+     "python_union_ms": 2098.566828,
+     "native_calls": 3892,
+     "native_sum_ms": 16567.576758,
+     "all_union_ms": 18655.688063,
+     "python_max_call_ms": 232.30376,
+     "native_max_call_ms": 216.471595,
+     "python_calls_session": 21400,
+     "native_calls_session": 3931,
+     "python_sum_ms_per_jpeg": 10.676406040268457,
+     "python_union_ms_per_jpeg": 7.042170563758389,
+     "native_sum_ms_per_jpeg": 55.59589516107382,
+     "all_union_ms_per_jpeg": 62.602980077181215
+    },
+    "disk_warm": {
+     "seconds": 172.18757672,
+     "util_pct": 10.635494353799626,
+     "write_mb_s": 14.256131311910595,
+     "write_iops": 164.2801445890515,
+     "flush_per_s": 4.0421034621550485,
+     "write_await_ms": 1.6828224979672641,
+     "cpu_iowait_pct": 0.4518454735182942,
+     "cpu_busy_pct": 15.383762168157737,
+     "loadavg_end": [
+      "4.19",
+      "4.59",
+      "5.26"
+     ]
+    },
+    "sha256sums": {
+     "files": 8,
+     "verify_rc": 0,
+     "status": "PASS"
+    },
+    "evidence": {
+     "status": "PASS",
+     "checked": {
+      "receipt": 600,
+      "window_census": 600,
+      "rd": 600,
+      "frame": 599,
+      "decoder_proof": 300
+     },
+     "problems": []
+    }
+   }
+  }
+ ]
+}

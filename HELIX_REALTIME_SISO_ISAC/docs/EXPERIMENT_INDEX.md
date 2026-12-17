@@ -4031,3 +4031,14 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - B 組的發布期只有 77 秒：150 秒的 SENSE／COMM 預算提前用完。
 - 建議 12/23 照現有版本跑。實板生效需要重建 native，因為 physical 模式拒絕 LD_PRELOAD，改動範圍是 4 個檔加一次重建，超過決策規則的範圍。
 - 沒有上板、沒有 RF、沒有 sudo，沒有動 tailscale serve。
+
+## 2026-12-17 fsync 延後寫入：C、D 組補充量測（loopback，離線）
+
+- 報告：[fsync_eval_20261217_001](../results/fsync_eval_20261217_001/REPORT.md)。未改原始碼，用外部 sitecustomize／LD_PRELOAD 選擇性攔截 fsync。
+- 六場依 C1、A1、D1、A2、C2、D2 交錯，每場 300 秒，參數同 12/16：
+  - 發布間隔平均：A 1.624 s，C（只有 Python 跳過，保留續期／STOP／授權）0.782 s（−0.842 s），D（另加 native，保留 RF 帳本／授權）0.580 s（−1.044 s）。
+  - image age 平均：3.683 → 1.842（C）、1.357 s（D）。
+  - 六場 SHA256SUMS 與逐事件核對全部 PASS，CRC 0 次失敗。
+- 選出的最小改法：C 版本，只改 Python，不重建 native。檔案放法（新檔，或在原檔加參數）等使用者決定，之後才開始改程式。
+- 續期 yes／no、STOP、授權消費的保留規則在 loopback 沒有觸發，只用測試檔驗證過。
+- 前後核對：現有 native（`0d2d9499…`）、demo-day、demo_prep_003/demo.py 的 SHA 與 demo-day 參數定義都沒變。沒有上板、沒有 RF、沒有 sudo，沒有動 tailscale serve。
