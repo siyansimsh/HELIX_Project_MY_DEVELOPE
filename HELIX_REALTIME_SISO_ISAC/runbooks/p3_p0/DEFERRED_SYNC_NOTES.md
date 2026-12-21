@@ -91,3 +91,29 @@ scripts/demo-day-deferred --deferred-sync --mode ota-offline --image P3PDUA_A2 \
 - `syncfs` 在 SHA256SUMS 之前執行，P12 在 SHA256SUMS 之後執行。
 - 磁碟上限的數值。
 - loopback 實際場次的續期 yes、續期 no、STOP 核對：[session_checks.py](../../results/deferred_sync_impl_20261217_001/scripts/session_checks.py)。
+
+## 6. 實板結果（2026-12-21，追加）
+
+> **12/23 demo 仍然使用現有的 `scripts/demo-day`**，照 [DEMO_DAY_A2_OTA.md](DEMO_DAY_A2_OTA.md) 執行，不使用 `--deferred-sync`。以上第 1–5 節保持原文不改；本節只追加 12/21 的實板結果。
+
+- **報告：**[deferred_sync_board_20261221_001/REPORT.md](../../results/deferred_sync_board_20261221_001/REPORT.md)；開機紀錄見 [LAB_20261221_SUMMARY.md](../../docs/LAB_20261221_SUMMARY.md)。
+- **場次：**
+  - A2 卡，OTA，`--seconds 300 --upload-period 1.0 --keep 1000 --renewals 1`。
+  - boot1 是嚴格（`demo-day`），boot3 是 `demo-day-deferred --mode ota … --deferred-sync`。
+  - boot2 手機沒連上，`DASHBOARD_STOP`，不列入比較。
+- **延後寫入在實板 ota 模式跑通：**
+  - boot3 `DURABILITY.json` 的 `syncfs.status` 是 PASS，耗時 0.053 s。
+  - 保留的 fsync 16 次，0 次失敗。
+  - 三場的開機目錄 `sha256sum -c` 都 PASS。
+- **boot1 → boot3（各 1 場）：**
+  - 暖態發布間隔 2.612 → 1.609 s。
+  - image age 4.110 → 2.536 s。
+  - fsync 聯集每張 JPEG 1,681 → 476 ms（native 856 → 469 ms）。
+  - 磁碟忙碌度 56.0 → 27.6%。
+  - CRC 失敗 1／112 → 4／186，DEGRADED 21／234 → 42／376（分母是 SENSE＋COMM 事件）。
+- **不能歸因：**各場只跑一次、OTA、通道不受控，以上差異不能歸因到延後寫入。
+- **第 4 節第 5 點（只有 loopback 驗證過）的更新：**
+  - 拒絕續期（`declined_1.json`，`decision: no`）已在實板驗證：嚴格、延後寫入各 1 次。
+  - STOP 保留規則在 boot2 觸發過一次。
+  - 磁碟實測 9.6 MiB/s，低於暫定上界 12.5 MiB/s；這是一個資料點，`deferred_disk_budget` 不改。
+  - 主機當機的風險（第 4 節第 1 點）仍未測。
