@@ -181,6 +181,17 @@ boot2 比其他兩場少一檔，是因為沒有 `REPLACED.jsonl`：那一場沒
 | boot2 | PASS（rc 0） | 0.063 s | 9（0） | 283 | LEASE.json、`initial.json`、**`STOP_REQUEST.json`**、`authorizations/`、END.json ×2、encoder、session 根目錄 |
 
 - 實板上的 `syncfs` 耗時（0.05–0.06 s）落在 loopback 的範圍內（0.02–0.17 s）。這段在 RF 停止之後才執行。
+- **boot3 有兩次 `syncfs`，兩個數字量的不是同一段（依程式碼確認）：**
+  - **DURABILITY.json 的 0.053 s：**V3 程序內的那一次。
+    - 程式：`results/demo_prep_004/demo.py` 的 `finish()`（第 133–149 行）。
+    - 時機：`v3.run(a)` 返回後執行，這時 native 已結束、收據已寫完。
+    - 量法：`time.monotonic_ns()` 夾住 `syncfs(root)`，對象是 V3 root 所在的檔案系統。
+  - **終端印出的 0.029 s：**demo-day-deferred 的那一次。
+    - 程式：`scripts/demo-day-deferred` 的 `DeferredDay.summary()`（第 93–98 行）。
+    - 時機：比前一次晚。V3 程序結束後，demo-day 先執行 `cleanup()`（停 V3、還原 Serve、停 UART／tcpdump 記錄器），再呼叫 `summary()`；這次 `syncfs` 在 SUMMARY.md 和 SHA256SUMS.txt 寫出之前。
+    - 量法：`time.monotonic()` 夾住 `syncfs(boot)`，對象是開機目錄所在的檔案系統。
+  - **兩次是同一個檔案系統**（兩個目錄的 `st_dev` 都是 66306）。所以第二次刷的是第一次之後新寫入的資料，例如 DURABILITY.json、Serve 快照、記錄器最後的寫入，以及同時間其他程序的寫入。
+  - **0.029 s 只出現在終端**，沒有寫進任何收據；這個值取自操作者記錄的終端輸出。
 - `TDM_RECEIPT.json` 不是 `FAULT SESSION_END_SYNC_FAILED`，兩場的 SUMMARY 都沒有「清理未完成」。
 
 ## 5. 拒絕續期：已在實板驗證
@@ -214,9 +225,10 @@ boot2 比其他兩場少一檔，是因為沒有 `REPLACED.jsonl`：那一場沒
 | 路徑 | 內容 | 收入 commit |
 |---|---|---|
 | `REPORT.md` | 本報告 | 是 |
-| `scripts/analyze.py` | 分析腳本（只讀 session） | 否（本機保留） |
-| `ANALYSIS.json` | 三場彙整數字 | 否 |
-| `runs/boot1_strict/`、`runs/boot3_deferred/` | `session` 符號連結、`METRICS.json`、`SHA256SUMS.txt` | 否 |
+| `scripts/analyze.py` | 分析腳本（只讀 session） | 是（follow-up commit） |
+| `ANALYSIS.json` | 三場彙整數字（24.6 KB） | 是（follow-up commit） |
+| `runs/boot1_strict/METRICS.json`、`runs/boot3_deferred/METRICS.json` | measure.py 輸出（2.7 KB、3.7 KB，都小於 100 KB） | 是（follow-up commit） |
+| `runs/*/session`、`runs/*/SHA256SUMS.txt` | 指向 V3 root 的符號連結；measure.py 產生的 session 部分 SHA 清單 | 否 |
 
 **session 原始資料留在本機，不收入 commit：**
 - `results/p3_lab_20261221_P3PDUA_A2_boot{1,2,3}`

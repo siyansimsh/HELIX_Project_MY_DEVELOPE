@@ -4072,3 +4072,20 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 | `demo_day_shim_20261217_P3PDUA_A2_boot3` | N2 | `scripts/demo-day-deferred --deferred-sync` | 沒有建立（`…boot3_1797493312252453283` 只是預定路徑） | 失敗：V3 指令防護的 bug，V3 沒有啟動，已修正 |
 | `demo_day_shim_20261217_P3PDUA_A2_boot4` | N3 | `scripts/demo-day-deferred --deferred-sync` | `tdm3_ota_demo_demo_day_shim_20261217_P3PDUA_A2_boot4_1797493362416656405` | COMPLETE，SECONDS_LIMIT，JPEG 300 |
 | （沒有 boot 目錄） | S1 | 直接跑 `results/demo_prep_004/demo.py --deferred-sync`，沒有經過 demo-day | `deferred_sync_impl_20261217_001/runs/S1_renew_yes_no_stop/session` | 續期 yes／no、STOP 核對 PASS |
+
+## 2026-12-21 延後寫入實板 A/B：A2 BOOT01–03，續期 no 路徑首次實板（實板收據）
+
+層級：實板 OTA，P3PDUA_A2 `9a90142c`，沒有換卡、沒有寫 SD。
+
+- **報告：**[deferred_sync_board_20261221_001](../results/deferred_sync_board_20261221_001/REPORT.md)。總結：[LAB_20261221_SUMMARY](LAB_20261221_SUMMARY.md)。
+- **共同條件：**
+  - K1：`p3_card_a2_ota_20261215_001/put_K1.json`。
+  - 天線：雙 VERT2450 直接接板約 13 cm，水平平放。
+  - 參數：`--seconds 300 --upload-period 1.0 --keep 1000 --renewals 1`。
+- 三場的開機目錄 `sha256sum -c` 都 PASS。
+- **場次：**
+  - **BOOT01（嚴格，`scripts/demo-day`）：**gate PASS 26.52 dB，TRACK PASS。300 秒，JPEG 111、RD 118、CRC 1/112、DEGRADED 21/234。暖態發布間隔 2.612／3.426 s，fsync 1,681 ms/JPEG，`SECONDS_LIMIT`，Serve RESTORED。續期答 no，留下 `declined_1.json`。[V3](../results/tdm3_ota_demo_p3_lab_20261221_P3PDUA_A2_boot1_1797850074145473252/) · [SUMMARY](../results/p3_lab_20261221_P3PDUA_A2_boot1/SUMMARY.md)
+  - **BOOT02（`scripts/demo-day-deferred --deferred-sync`）：**gate PASS 25.63 dB。**手機沒連上**，JPEG 0，RF 17.5 秒（SENSE 17、1,088 grids）後操作者按停止，**`DASHBOARD_STOP`，不納入比較**。收尾 syncfs PASS，STOP 的保留規則觸發一次。[V3](../results/tdm3_ota_demo_p3_lab_20261221_P3PDUA_A2_boot2_1797851847051438996/) · [SUMMARY](../results/p3_lab_20261221_P3PDUA_A2_boot2/SUMMARY.md)
+  - **BOOT03（`scripts/demo-day-deferred --deferred-sync`）：**gate PASS 28.59 dB，TRACK PASS。300 秒，JPEG 182、RD 189、CRC 4/186、DEGRADED 42/376。暖態發布間隔 1.609／2.406 s，fsync 476 ms/JPEG，`SECONDS_LIMIT`，Serve RESTORED。DURABILITY syncfs PASS 0.053 s。續期答 no，留下 `declined_1.json`。[V3](../results/tdm3_ota_demo_p3_lab_20261221_P3PDUA_A2_boot3_1797852289800172034/) · [SUMMARY](../results/p3_lab_20261221_P3PDUA_A2_boot3/SUMMARY.md)
+- **不能歸因：**各場只跑一次、OTA、通道不受控，差異不能歸因到延後寫入。
+- 12/23 demo 仍然使用 `scripts/demo-day`。

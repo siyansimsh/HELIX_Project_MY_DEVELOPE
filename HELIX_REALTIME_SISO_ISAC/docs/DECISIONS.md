@@ -295,3 +295,13 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
 - DEMO_DAY_A2_OTA.md 和 CHEATSHEET 不改，使用說明另寫在 [DEFERRED_SYNC_NOTES.md](../runbooks/p3_p0/DEFERRED_SYNC_NOTES.md)。
 
 實作與 loopback 驗證見 [deferred_sync_impl_20261217_001](../results/deferred_sync_impl_20261217_001/REPORT.md)。
+
+## 2026-12-21　deferred-sync 已在板上驗證（n=1），12/23 demo 仍用 scripts/demo-day（使用者決定）
+
+- **驗證結果：**`scripts/demo-day-deferred --deferred-sync` 已在實板 OTA 跑過一場有效場次（12/21 BOOT03）。
+  - 收尾 syncfs PASS，保留的 fsync 0 次失敗，SHA256SUMS PASS。
+  - 拒絕續期的收據 `declined_1.json` 正常寫出。
+  - 結果見 [deferred_sync_board_20261221_001](../results/deferred_sync_board_20261221_001/REPORT.md)。
+- **限制：**只有 n=1，OTA 通道不受控，差異不能歸因。
+- **12/23 demo 仍然使用 `scripts/demo-day`**，照 DEMO_DAY_A2_OTA.md 執行，不加 `--deferred-sync`。
+- **要不要改成預設，留到 demo 之後再決定。**
