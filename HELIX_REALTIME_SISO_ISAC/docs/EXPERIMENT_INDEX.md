@@ -4089,3 +4089,30 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - **BOOT03（`scripts/demo-day-deferred --deferred-sync`）：**gate PASS 28.59 dB，TRACK PASS。300 秒，JPEG 182、RD 189、CRC 4/186、DEGRADED 42/376。暖態發布間隔 1.609／2.406 s，fsync 476 ms/JPEG，`SECONDS_LIMIT`，Serve RESTORED。DURABILITY syncfs PASS 0.053 s。續期答 no，留下 `declined_1.json`。[V3](../results/tdm3_ota_demo_p3_lab_20261221_P3PDUA_A2_boot3_1797852289800172034/) · [SUMMARY](../results/p3_lab_20261221_P3PDUA_A2_boot3/SUMMARY.md)
 - **不能歸因：**各場只跑一次、OTA、通道不受控，差異不能歸因到延後寫入。
 - 12/23 demo 仍然使用 `scripts/demo-day`。
+
+## 2026-12-23 Joint V1 實作與 loopback 驗證（loopback，不是實板）
+
+層級：離線與 loopback。native 是 OFFLINE_SHIM（`rx_source='identity'`），沒有 RF、沒有上板、沒有 sudo，PL 與韌體沒改。
+
+- **報告：**[joint_v1_impl_20261223_001](../results/joint_v1_impl_20261223_001/REPORT.md)；雜湊 [SHA256SUMS.txt](../results/joint_v1_impl_20261223_001/SHA256SUMS.txt)。依據 [joint_grid_feasibility_20261223_001](../results/joint_grid_feasibility_20261223_001/REPORT.md)。
+- **新檔：**
+  - `results/demo_prep_005/`：native_joint（`ed0f0b9a82fcf252…`）、Host 與 viewer。
+  - 入口 `scripts/demo-day-joint`：只接受 `--mode ota-offline`。
+  - `scripts/demo-day`、demo_prep_003／004、`ota_demo_001/native_a2` 的 SHA 都沒變。
+- **A/B（各 300 s，producer 1.0 s）：**暖態影像間隔中位／平均／p95。
+  - T1 tdm：1.686／1.732／2.213 s，RD 0.573 Hz。
+  - J1 joint：1.641／1.620／1.974 s，RD 0.621 Hz。
+  - T2 tdm：1.704／1.749／2.156 s，RD 0.565 Hz。
+  - J2 joint：1.637／1.621／1.984 s，RD 0.619 Hz。
+  - 四場 CRC 失敗 0，DEGRADED 0。
+- **其他場次：**
+  - 負向案例 N1–N7 全部 PASS，都在扣 RF 額度前被擋下，其中 N7 是拿上一個 burst 的波形當 RD 參考。
+  - INJ：rd_state 與 comm_state 分開記錄。
+  - CRC5：連續 5 次 CRC 失敗後停止。
+  - RENEW：續期 yes／no 與 SIGINT 都正常。
+  - 測試 12／12 通過。
+- **C（正式 MATLAB worker，只讀 12/14 A2 原資料）：**
+  - OFF：w1 通過 118／120，和 crc.tsv 120／120 一致。
+  - WALK：w1 通過 118／120，和 crc.tsv 119／120 一致；不一致的是 B38（正式 worker 判通過，參考判失敗）。
+- **磁碟上限：**joint 300 s＋續期 1 次，每個 burst 保留 64 窗原始資料，上限 11,142 MiB。
+- **DJ1 目錄：**`results/demo_day_shim_20261223_P3PDUA_A2_boot1` 與 `results/tdm3_ota_demo_demo_day_shim_20261223_P3PDUA_A2_boot1_1798020857464085074` 是 12/23 的 `demo-day-joint --mode ota-offline` loopback 場次（120 s，rc 0），不是實板開機。

@@ -305,3 +305,16 @@ BOOT04 gate PASS 後，OTA 授權題打成 `ues`，V3 在授權階段結束，�
 - **限制：**只有 n=1，OTA 通道不受控，差異不能歸因。
 - **12/23 demo 仍然使用 `scripts/demo-day`**，照 DEMO_DAY_A2_OTA.md 執行，不加 `--deferred-sync`。
 - **要不要改成預設，留到 demo 之後再決定。**
+
+## 2026-12-23　Joint V1 只做離線，上板入口保持關閉（使用者決定）
+
+joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，現有的 `scripts/demo-day`、demo_prep_003／004、`ota_demo_001/native_a2` 都不改。既有的授權、STOP、續期、CRC、SHA 檢查全部保留，tdm 排程也保留供比較。使用者的四個決定：
+
+1. 沒有新 JPEG 時，改發 frame101 SENSE。這種 burst 標為備援，不計入 joint 統計，報告列出占比。
+2. 有缺窗但 w1 在，照樣解碼。
+3. 一個 JOINT 算 1 SENSE＋1 COMM＋64 grids。
+4. 這一期只接受 `ota-offline`。上板授權文字先寫成草稿 [BOARD_AUTH_DRAFT.md](../results/joint_v1_impl_20261223_001/BOARD_AUTH_DRAFT.md)，內容如實寫「同一個 TB 在一個 burst 內重播 64 次」與每段 grids 上限。上板入口等使用者看過結果才開。
+
+另外，RD 圖的距離軸以該 burst 的直達路徑為 0，標「相對直達路徑，cΔτ/2，每格 2.87 m，未做絕對校準」，對齊用整數格；這一項只改顯示與紀錄。
+
+開入口前還有一件事要決定：RF_AUTH 要不要記錄 joint，並由 native 核對兩者一致。這屬於授權流程的修改，本期沒做。結果見 [joint_v1_impl_20261223_001](../results/joint_v1_impl_20261223_001/REPORT.md)。

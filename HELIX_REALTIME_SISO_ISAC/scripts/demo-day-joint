@@ -1,0 +1,92 @@
+#!/home/lab609/.venv/bin/python3
+"""scripts/demo-day with the Joint V1 entry (results/demo_prep_005/demo.py). LOOPBACK ONLY in this phase:
+the board entry is not opened (results/joint_v1_impl_20261223_001/REPORT.md, BOARD_AUTH_DRAFT.md).
+
+    demo-day-joint --schedule joint|tdm --mode ota-offline --image P3PDUA_A2 --k1 <fixture> --ota-geometry '...' ...
+
+Every other demo-day argument works as in scripts/demo-day, which is loaded unchanged as a module.
+Differences:
+  * only --mode ota-offline is accepted (one line below; remove it only with the board authorization);
+  * V3 runs results/demo_prep_005/demo.py --schedule <tdm|joint> instead of demo_prep_003/demo.py;
+  * --disk-mib follows joint_disk_budget(): a JOINT burst keeps its 64-window IQ (as an OTA SENSE does),
+    so the bound is per burst, not per COMM group: (seconds + renewals x extend) bursts at most (native
+    SENSE quota 1/s), each BURST_BYTES of session files plus 64 grids of control.pcap at PCAP_BYTES_PER_GRID.
+    The same bound is used for --schedule tdm (its SENSE bursts dominate the same way).
+The RF authorization (seconds, SENSE/COMM/grids per second, renewals) is demo-day's and is not changed."""
+import importlib.machinery
+import importlib.util
+import math
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+_loader = importlib.machinery.SourceFileLoader('demo_day', str(HERE / 'demo-day'))
+_spec = importlib.util.spec_from_loader('demo_day', _loader)
+dd = importlib.util.module_from_spec(_spec)
+_loader.exec_module(dd)
+
+DEMO_003 = dd.DEMO
+DEMO_JOINT = dd.RESULTS / 'demo_prep_005/demo.py'
+SCHEDULES = ('joint', 'tdm')
+# Disk model (results/joint_v1_impl_20261223_001/REPORT.md section E). BURST_BYTES: loopback, session bytes per
+# JOINT burst (IQ pack, RD map, decode proof, encoder/decoder files). PCAP_BYTES_PER_GRID: 12/21 board boot3,
+# control.pcap growth 1,268,016,521 B over 12,470 grids.
+BURST_BYTES = 8_700_000
+PCAP_BYTES_PER_GRID = 101_686
+GRIDS_PER_BURST = 64
+FIXED_MIB = 160
+
+
+def joint_disk_budget(seconds, extend, renewals, keep):
+    bursts = seconds + renewals * extend
+    per_burst = BURST_BYTES + GRIDS_PER_BURST * PCAP_BYTES_PER_GRID
+    return max(dd.DEMO_DISK_MIB, math.ceil(dd.MARGIN * (bursts * per_burst / 2**20 + FIXED_MIB) + 64))
+
+
+def option(argv, name):
+    for i, x in enumerate(argv):
+        if x == name and i + 1 < len(argv):
+            return argv[i + 1], i
+        if x.startswith(name + '='):
+            return x.split('=', 1)[1], i
+    return None, None
+
+
+def make_day(schedule):
+    class JointDay(dd.Day):
+        def stage(self, cmd):
+            if len(cmd) > 2 and Path(cmd[2]) == DEMO_003:
+                raise ValueError('demo-day-joint must start demo_prep_005')
+            if len(cmd) > 2 and Path(cmd[2]) == DEMO_JOINT:
+                cmd = [*cmd, '--schedule', schedule]
+            return super().stage(cmd)
+    return JointDay
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if '-h' in argv or '--help' in argv:
+        print(__doc__, flush=True)
+        sys.argv = [sys.argv[0], *argv]
+        return dd.main()
+    schedule, at = option(argv, '--schedule')
+    if schedule not in SCHEDULES:
+        print('demo-day-joint: --schedule joint|tdm is required', file=sys.stderr)
+        return 2
+    del argv[at:at + (1 if '=' in argv[at] else 2)]
+    mode, _ = option(argv, '--mode')
+    if mode != 'ota-offline': print('demo-day-joint: this phase accepts only --mode ota-offline (board entry not opened)', file=sys.stderr); return 2
+    image, _ = option(argv, '--image')
+    if image != 'P3PDUA_A2':
+        print('demo-day-joint: --image P3PDUA_A2 is required (the Joint V1 native is the A2 OTA demo build)', file=sys.stderr)
+        return 2
+    dd.DEMO = DEMO_JOINT
+    dd.disk_budget = joint_disk_budget
+    dd.Day = make_day(schedule)
+    print(f'Joint V1 入口（--schedule {schedule}），只限 ota-offline loopback；不上板、不發 RF。', flush=True)
+    sys.argv = [sys.argv[0], *argv]
+    return dd.main()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,266 @@
+{
+  "passed": 12,
+  "failed": 0,
+  "tests": [
+    {
+      "test": "unchanged_files",
+      "verdict": "PASS",
+      "detail": {
+        "sha256": {
+          "results/demo_prep_003/demo.py": "8323b8b934d0841bcbf0ec00508f8fa4564a74f33f0a47561f73bb92d94f4122",
+          "results/ota_demo_001/native_a2/p3_continuous_session": "0d2d949920e7fffee6625c68457ac983e61b55d6137e73404d2342f765640944",
+          "results/demo_prep_003/ota.js": "b26d37b6ab5779d17b04053e2f5f6cacc3a56b8a2e5389a28646edb93631be95",
+          "results/demo_prep_001/web/app.js": "6c0211a14326a84baa6b7e7792ea71b46e933f4537064b0c9c1241067ff4540f",
+          "results/demo_prep_003/viewer.py": "d563272e8ea392448ad172df373a4bfa0aa3e8c300856296bc92be3c300fc007",
+          "results/demo_prep_003/ota_live.py": "5da2e43170ac1222cf9f64a33d716fc010fe324f62548309b2227c7da87604e9"
+        },
+        "newer_than_12_23": [],
+        "tracked_diff": [
+          "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py"
+        ]
+      },
+      "seconds": 0.036
+    },
+    {
+      "test": "joint_reference_identity",
+      "verdict": "PASS",
+      "detail": {
+        "joint_events": 36,
+        "rejected_wrong_references": 70
+      },
+      "seconds": 0.53
+    },
+    {
+      "test": "bind_joint_matches_decoded_source",
+      "verdict": "PASS",
+      "detail": {
+        "decoded_sources": 34
+      },
+      "seconds": 0.183
+    },
+    {
+      "test": "budget_joint_counts",
+      "verdict": "PASS",
+      "detail": "grids per JOINT 64; COMM or SENSE exhausted refuses JOINT",
+      "seconds": 0.0
+    },
+    {
+      "test": "injection_states",
+      "verdict": "PASS",
+      "detail": {
+        "states": {
+          "JOINT_0003": [
+            "COMPLETE",
+            "CRC_FAIL",
+            2,
+            3
+          ],
+          "JOINT_0004": [
+            "COMPLETE",
+            "CRC_FAIL",
+            2,
+            4
+          ],
+          "JOINT_0006": [
+            "DEGRADED",
+            "CRC_PASS",
+            6,
+            5
+          ],
+          "JOINT_0008": [
+            "EMPTY",
+            "EMPTY",
+            7,
+            7
+          ],
+          "JOINT_0010": [
+            "DEGRADED",
+            "NO_W1",
+            9,
+            9
+          ],
+          "JOINT_0012": [
+            "COMPLETE",
+            "CRC_FAIL",
+            11,
+            12
+          ]
+        },
+        "consecutive": [
+          [
+            "JOINT_0003",
+            1
+          ],
+          [
+            "JOINT_0004",
+            2
+          ],
+          [
+            "JOINT_0005",
+            0
+          ],
+          [
+            "JOINT_0006",
+            0
+          ]
+        ],
+        "crc5": "CONSECUTIVE_CRC_FAILURES"
+      },
+      "seconds": 0.001
+    },
+    {
+      "test": "renewal_and_stop",
+      "verdict": "PASS",
+      "detail": {
+        "authorizations": [
+          "accepted_1.json",
+          "declined_2.json",
+          "initial.json",
+          "renew_1.json"
+        ],
+        "usage": {
+          "sensing_bursts": "24",
+          "communication_tbs": "23",
+          "total_grids": "1536",
+          "joint_bursts": "23"
+        }
+      },
+      "seconds": 0.0
+    },
+    {
+      "test": "adjacent_waveforms_and_jpegs",
+      "verdict": "PASS",
+      "detail": {
+        "J1": {
+          "joint": 181,
+          "distinct_waveforms": 181,
+          "distinct_jpegs": 30,
+          "frames": 181
+        },
+        "J2": {
+          "joint": 181,
+          "distinct_waveforms": 181,
+          "distinct_jpegs": 30,
+          "frames": 181
+        },
+        "INJ": {
+          "joint": 36,
+          "distinct_waveforms": 36,
+          "distinct_jpegs": 30,
+          "frames": 31
+        },
+        "RENEW": {
+          "joint": 23,
+          "distinct_waveforms": 23,
+          "distinct_jpegs": 23,
+          "frames": 23
+        }
+      },
+      "seconds": 0.012
+    },
+    {
+      "test": "counting_one_joint_one_tb",
+      "verdict": "PASS",
+      "detail": {
+        "J1": {
+          "joint": 181,
+          "fallback_sense": 0,
+          "used": {
+            "sensing_bursts": "181",
+            "communication_tbs": "181",
+            "total_grids": "11584",
+            "joint_bursts": "181"
+          }
+        },
+        "J2": {
+          "joint": 181,
+          "fallback_sense": 0,
+          "used": {
+            "sensing_bursts": "181",
+            "communication_tbs": "181",
+            "total_grids": "11584",
+            "joint_bursts": "181"
+          }
+        },
+        "INJ": {
+          "joint": 36,
+          "fallback_sense": 0,
+          "used": {
+            "sensing_bursts": "36",
+            "communication_tbs": "36",
+            "total_grids": "2304",
+            "joint_bursts": "36"
+          }
+        },
+        "RENEW": {
+          "joint": 23,
+          "fallback_sense": 1,
+          "used": {
+            "sensing_bursts": "24",
+            "communication_tbs": "23",
+            "total_grids": "1536",
+            "joint_bursts": "23"
+          }
+        }
+      },
+      "seconds": 0.011
+    },
+    {
+      "test": "ota_panel_joint_and_axis",
+      "verdict": "PASS",
+      "detail": {
+        "rd_event": 36,
+        "gaps": {
+          "10": "INCOMPLETE_APERTURE iq=1 stamps=64",
+          "8": "EMPTY_BURST",
+          "6": "INCOMPLETE_APERTURE iq=63 stamps=64"
+        },
+        "taps_checked": 33
+      },
+      "seconds": 1.104
+    },
+    {
+      "test": "tdm_sense_direct_path",
+      "verdict": "PASS",
+      "detail": {
+        "T1": 20,
+        "T2": 20
+      },
+      "seconds": 0.815
+    },
+    {
+      "test": "dashboard_http",
+      "verdict": "PASS",
+      "detail": {
+        "api_joint_3": {
+          "image": 2,
+          "rd": 3
+        },
+        "counts": {
+          "joint": 5,
+          "fallback_sense": 0,
+          "sense": 0,
+          "comm": 0,
+          "fallback_share": 0.0,
+          "joint_crc_pass": 3,
+          "joint_rd_complete": 5
+        }
+      },
+      "seconds": 0.865
+    },
+    {
+      "test": "stages_recorded",
+      "verdict": "PASS",
+      "detail": {
+        "J1": {
+          "JOINT": 181
+        },
+        "T1": {
+          "SENSE": 170,
+          "COMM": 169
+        }
+      },
+      "seconds": 0.002
+    }
+  ]
+}

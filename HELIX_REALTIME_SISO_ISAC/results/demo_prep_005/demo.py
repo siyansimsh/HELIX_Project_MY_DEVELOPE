@@ -1,0 +1,697 @@
+"""Joint V1 entry (loopback only): demo_prep_003/demo.py plus --schedule tdm|joint.
+
+tdm   : 003's schedule (SENSE frame101 x N, then COMM camera TB x 2), on the Joint V1 native
+        (demo_prep_005/native_joint) without its 'joint' config block, so role JOINT is refused there.
+joint : each burst replays the latest encoded camera JPEG (exactly 1 TB, 1 grid, uploaded once) over the
+        N windows; receive ordinal 1 is decoded for the image and all N windows give the RD map, with this
+        burst's own grid as the reference. With no new JPEG (none pending, none encoding) a frame101 SENSE
+        is sent instead: fallback, marked joint_fallback, not counted in joint statistics.
+Both use the same classes (demo_prep_005/joint.py), dashboard (viewer.py) and limits. Offline only:
+--boot-dir is refused; the board entry is not opened in this phase.
+"""
+import argparse
+import csv
+import math
+from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
+import getpass
+import itertools
+import os
+from pathlib import Path
+import runpy
+import signal
+import sys
+import threading
+import time
+import traceback
+
+from base import D,R,v23
+from controller import CameraGate,checked,descriptor,load,atomic_json
+from capture import Radio,RollingProducts,InjectionBoard
+from comm_group import sync_path
+from encoder import Encoder
+from lease import Lease,request_stop,now,NS
+from role_budget import RoleBudget
+from helix_isac.communication.camera import jpeg_capture_profile
+from storage import Retention,DiskLimit
+from viewer import serve
+from camera_web import install_ready_endpoint
+from producer import send
+from helix_isac.storage import atomic_bytes
+from audit import stats
+from joint import SCHEMA,JointBudget,JointRetention,JointRadio,JointDecoder,JointProducts,JointBoard
+
+
+class Camera(CameraGate):
+    def __init__(self,camera,storage,root,budget,profile):
+        super().__init__(camera)
+        self.store,self.root=storage,root
+        self.budget=budget
+        self.profile=profile
+        self.phone_source=None
+        self.camera.enable_latest(root/'REPLACED.jsonl')
+        self.camera.max_frames=2**32-1
+        self.camera.max_bytes=2**63-1
+
+    def submit(self,jpeg,**identity):
+        identity['received_ns']=now()
+        if len(jpeg)>self.profile['max_bytes']:
+            raise ValueError('JPEG exceeds session byte limit')
+        with self.store.lock:
+            # Replacements consume only a short ledger line; charge a block of
+            # 256 lines in advance. Recheck full payload space at encoder claim.
+            if self.ready.is_set() and self.camera.accepted % 256 == 0:
+                try:self.store.admit(256*512)
+                except DiskLimit:
+                    request_stop(self.root,'DISK_LIMIT');raise OverflowError('session disk limit')
+            from_phone=self.phone_source is not None and identity['source_id']==self.phone_source
+            if self.ready.is_set() and identity['source_id']!='tdm-file-preview':
+                capacity=self.profile['bytes_per_tb']
+                count=(len(jpeg)+capacity-1)//capacity
+                protected=self.budget.encoding_tbs
+                why=self.budget.reason(self.budget.read(),'COMM',count,protected)
+                if why:raise OverflowError(why)
+            try:
+                if from_phone:
+                    with self.lock:
+                        if (not self.ready.is_set() or now()>=self.deadline or
+                                any((self.root/p).exists() for p in ('STOP_REQUEST.json','END.json','p3_run/P3_SESSION_RECEIPT.json'))):
+                            raise ValueError('phone camera outside READY')
+                        result=self.camera.submit(jpeg,**identity)
+                else:
+                    result=super().submit(jpeg,**identity)
+            except OSError:
+                request_stop(self.root,'CAMERA_INGRESS_IO_FAILED')
+                raise
+            return result
+
+    def take_pending(self):
+        with self.store.lock:
+            if not self.camera.pending:return None
+            count=self.queued_tbs()
+            if self.budget.reason(self.budget.read(),'COMM',count,self.budget.encoding_tbs):
+                return None
+            self.store.admit(3*self.camera.pending[0]['size_bytes']+128*1024)
+            frame=self.camera.claim_pending()
+            self.budget.encoding_tbs+=count
+        try:
+            return self.camera.persist_claim(frame)
+        except Exception:
+            with self.store.lock:self.budget.encoding_tbs-=count
+            request_stop(self.root,'CAMERA_PERSIST_FAILED')
+            raise
+
+    def queued_tbs(self):
+        if not self.camera.pending:return 0
+        capacity=self.profile['bytes_per_tb']
+        return (self.camera.pending[0]['size_bytes']+capacity-1)//capacity
+
+    def upload_reason(self):
+        with self.store.lock:
+            return self.budget.reason(self.budget.read(),'COMM',1,self.budget.encoding_tbs)
+
+
+# OTA demo only (--ota-demo): a CRC failure is DEGRADED and holds the last good JPEG; this many in a row stop it.
+CRC_FAILURE_LIMIT=5
+
+
+class FixtureStream:
+    def __init__(self,paths):self.paths=paths
+    def __iter__(self):return itertools.cycle(self.paths)
+    def __getitem__(self,i):return self.paths[i]
+
+
+def physical(root,cfg,recorders=None):
+    import subprocess
+    entry=v23.SUB/'scripts/p3-session'
+    b=cfg['limits']
+    argv=[sys.executable,'-B',entry,'authorize','--output',root/'RF_AUTH.json',
+        '--run-id',cfg['run_id'],'--session-id',cfg['session_id'],'--operator',getpass.getuser(),
+        '--card-readback',checked(cfg['k1']),'--max-seconds',str(b['seconds']),'--max-grids',str(b['total_grids']),
+        '--demo-bounds',str(b['sensing_bursts']),str(b['communication_tbs']),str(b['sensing_copies']),
+        '--demo-extension-seconds',str(cfg['extension_seconds'])]
+    if cfg['mode']=='PHYSICAL_OTA':
+        argv.extend(['--ota-boot-gate',checked(cfg['boot_gate'])])
+        if cfg.get('ota_geometry'):argv.extend(['--ota-geometry',cfg['ota_geometry']])
+    if recorders:argv.extend(['--day-recorders',recorders])
+    with subprocess.Popen(argv) as prompt:
+        while prompt.poll() is None:
+            if (root/'STOP_REQUEST.json').exists():
+                prompt.terminate()
+                raise InterruptedError('STOP during initial authorization')
+            time.sleep(.05)
+        if prompt.returncode:
+            raise InterruptedError('initial authorization declined or incomplete')
+    if (root/'STOP_REQUEST.json').exists():raise InterruptedError('STOP before preflight')
+    problems=runpy.run_path(str(entry))['preflight_host']()
+    if problems:raise RuntimeError(', '.join(problems))
+    return root/'RF_AUTH.json'
+
+
+def retain(store,receipt,event,job):
+    folder=receipt.parent
+    paths=[folder/'raw/iq.bin']
+    role=event['role']
+    frame=event.get('frame_id')
+    if role in ('SENSE','JOINT'):
+        for p in (store.root/'maps'/event['name']).glob('*.npy'):
+            store.display(p.name,p);paths.append(p)
+    if role in ('COMM','JOINT'):
+        if event.get('decoder_proof'):paths.append(Path(event['decoder_proof']['path']))
+        if event.get('delivery')=='FRAME_COMPLETE':
+            p=Path(event['frame']['path']);store.display('jpeg',p);paths.append(p)
+        info=load(job)
+        source=load(Path(info['job']['frame']['receipt']['path']))
+        paths.extend(Path(pin['path']) for pin in [source['jpeg'],*source['transport_blocks'],*info['job']['waveforms']])
+        paths.extend(Path(p['path']) for p in load(Path(info['admission']['path']))['inputs'])
+        rows=load(folder/'Grid.index.json')['rows']
+        if len(rows)==2 or role=='JOINT' and len(rows)>=2 and event.get('crc') is not None:
+            paths.append(store.root/'decoder/w1_cache'/(rows[1]['raw']['sha256']+'.bin'))
+    store.capture(role,event['name'],paths,frame)
+
+
+def summarize(root,products,result):
+    events=products.publications if products else []
+    atomic_json(root/'PUBLICATIONS.json',dict(clock='CLOCK_MONOTONIC',events=events))
+    comm=[e for e in events if e['role'] in ('COMM','JOINT')]
+    ingress={}
+    for path in (root/'ingress/camera').glob('*/*/FRAME.json'):
+        record=load(path)
+        ingress[record['frame_id']]=record
+    successful=[]
+    ages=[]
+    missing=[]
+    for publication in comm:
+        event=load(root/'events'/f"{publication['number']:04d}.json")
+        if event.get('delivery')!='FRAME_COMPLETE':continue
+        successful.append(publication)
+        record=ingress.get(event['frame_id'])
+        if record and record['jpeg_sha256']==event['frame']['sha256']:
+            ages.append((publication['published_ns']-record['host_received_monotonic_ns'])/NS)
+        else:
+            missing.append(event['frame_id'])
+    def intervals(rows):return [(b['published_ns']-a['published_ns'])/NS for a,b in zip(rows[1:],rows[2:])]
+    times=intervals(comm)
+    periods=intervals(successful)
+    atomic_json(root/'TIMING.json',dict(method='002c/audit.py adjacent COMM from publication 2 to 3',
+        cycle_s=stats(times),intervals_s=times,max_s=max(times,default=None),over_2s=sum(t>2 for t in times),
+        jpeg_interval_s=stats(periods),jpeg_intervals_s=periods,
+        jpeg_ingress_to_publication_s=ages,age_unmatched_frame_ids=missing))
+    result.update(events=len(events),degraded=sum(e['state']=='DEGRADED' for e in events),
+                  jpeg_frames=len(successful),rd_maps=products.maps if products else 0)
+    measured={}
+    for item in events:
+        if item['role'] in ('COMM','SENSE','JOINT'):
+            row=load(root/'events'/f"{item['number']:04d}.json")['polarity']
+            measured[row['burst']]=row
+    rows=[]
+    ledger=root/'RF_RESERVATIONS.tsv'
+    if ledger.exists():
+        with ledger.open() as stream:
+            for entry in csv.DictReader(stream,delimiter='\t'):
+                burst,n=int(entry['burst']),int(entry['copies'])
+                rows.append(measured.get(burst,dict(burst=burst,role=entry['role'],windows=n,
+                    positive=0,negative=0,undetermined=n,quality='NO_PUBLISHED_MEASUREMENT',
+                    reference_seq=None,signed_mask=None)))
+    result['polarity_bursts']=rows
+    result['joint']=joint_summary(root,events,result)
+
+
+def joint_summary(root,events,result):
+    """Image interval and RD rate, per schedule, from the publication clock. JOINT statistics exclude
+    fallback SENSE bursts; their share is listed (decision 1)."""
+    rows=[load(root/'events'/f"{e['number']:04d}.json") for e in events]
+    pub={e['number']:e['published_ns'] for e in events}
+    images=[r for r in rows if r.get('delivery')=='FRAME_COMPLETE']
+    maps=[r for r in rows if r['role'] in ('SENSE','JOINT') and r.get('rd_source') and r['rd_source']['event']==r['number']]
+    def gaps(sel):
+        t=[pub[r['number']] for r in sel]
+        return [(b-a)/NS for a,b in zip(t,t[1:])]
+    joint=[r for r in rows if r['role']=='JOINT']
+    fallback=[r for r in rows if r['role']=='SENSE' and r.get('joint_fallback')]
+    span=(max(pub.values())-min(pub.values()))/NS if len(pub)>1 else None
+    def count(sel,key,value):return sum(r.get(key)==value for r in sel)
+    out=dict(schema=SCHEMA+'_SUMMARY',schedule=load(root/'TDM_CONFIG.json').get('schedule','tdm'),
+        clock='published_ns of PUBLICATIONS.json (CLOCK_MONOTONIC)',
+        image_interval_s=stats(gaps(images)),image_intervals_s=gaps(images),images=len(images),
+        rd_interval_s=stats(gaps(maps)),rd_maps=len(maps),publication_span_s=span,
+        rd_rate_hz=(len(maps)-1)/span if span and len(maps)>1 else None,
+        image_rate_hz=(len(images)-1)/span if span and len(images)>1 else None,
+        joint=dict(bursts=len(joint),tbs=len(joint),grids=sum(int(r['aperture']) for r in joint),
+                   crc_pass=count(joint,'comm_state','CRC_PASS'),crc_fail=count(joint,'comm_state','CRC_FAIL'),
+                   no_w1=count(joint,'comm_state','NO_W1'),empty=count(joint,'comm_state','EMPTY'),
+                   rd_complete=count(joint,'rd_state','COMPLETE'),rd_degraded=count(joint,'rd_state','DEGRADED'),
+                   same_burst_frames=sum(1 for r in joint if r.get('delivery')=='FRAME_COMPLETE' and r.get('same_burst'))),
+        fallback_sense=dict(bursts=len(fallback),share=len(fallback)/(len(joint)+len(fallback)) if joint or fallback else None,
+                            reasons={k:sum(r['joint_fallback']['reason']==k for r in fallback)
+                                     for k in sorted({r['joint_fallback']['reason'] for r in fallback})}),
+        sense=sum(r['role']=='SENSE' and not r.get('joint_fallback') for r in rows),
+        comm=sum(r['role']=='COMM' for r in rows),
+        direct_path_raw_bins=sorted({r['direct_path']['raw_bin'] for r in rows if r.get('direct_path') and r['direct_path']['raw_bin'] is not None}),
+        native_usage=result.get('usage'),native_joint=None)
+    term=root/'p3_run/P3_SESSION_RECEIPT.json'
+    if term.is_file():out['native_joint']=load(term).get('joint')
+    atomic_json(root/'JOINT_SUMMARY.json',out)
+    return dict(schedule=out['schedule'],bursts=len(joint),fallback=len(fallback),images=len(images),rd_maps=len(maps))
+
+
+def run(a):
+    root=a.output.resolve()
+    if not root.is_relative_to(R) or root==R or not 1<=a.seconds<=900 or not 1<=a.extend<=300 or a.keep<1 or a.disk_mib<1:
+        raise ValueError('fresh results path, initial 1..900 s, renewal 1..300 s, positive retention and disk budget')
+    if a.sense_every < 1 or not math.isfinite(a.upload_period) or a.upload_period < .05:
+        raise ValueError('sense-every must be positive and upload-period at least 0.05 s')
+    if a.ota and (a.day_recorders or a.polarity_correct):
+        raise ValueError('standalone OTA uses the antenna questionnaire and uncorrected RD')
+    if a.ota_geometry is not None and not a.ota:
+        raise ValueError('--ota-geometry is only for --ota')
+    if a.ota_demo and (not a.ota or not a.ota_geometry or not 1<=a.empty_burst_limit<=1000):
+        raise ValueError('--ota-demo requires --ota, --ota-geometry and an empty-burst limit 1..1000')
+    if a.boot_dir is not None:
+        raise ValueError('demo_prep_005 is loopback only: the Joint V1 board entry is not opened')
+    if not (a.ota and a.ota_demo and a.image=='P3PDUA_A2'):
+        raise ValueError('demo_prep_005 runs the A2 OTA demo native: --ota --ota-demo --ota-geometry --image P3PDUA_A2')
+    if a.schedule=='joint' and (a.windows!=64 or a.jpeg_tbs!=1 or a.sense_every!=1):
+        raise ValueError('joint: --windows 64, --jpeg-tbs 1 (one TB per burst), --sense-every 1')
+    if (a.corrupt_w1 or a.drop_window or a.drop_from) and a.boot_dir is not None:raise ValueError('burst injections are shim only')
+    if not (math.isfinite(a.producer_period) and .055<=a.producer_period<=60):
+        raise ValueError('--producer-period 0.055..60 s')
+    real=a.boot_dir is not None
+    physical_mode='PHYSICAL_OTA' if a.ota else 'PHYSICAL_CONDUCTED'
+    if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or a.empty_burst or not sys.stdin.isatty()):
+        raise ValueError('physical mode requires a terminal and live camera, without shim injection')
+    if a.fixture and a.producer_jpeg:raise ValueError('select one HTTP producer input list')
+    files=a.producer_jpeg or a.fixture
+    if files and any(not path.is_file() for path in files):raise ValueError('producer JPEG missing')
+    logs=list(a.evidence_log)
+    if real:
+        logs.extend(p for p in (a.boot_dir/'session.pcap',a.boot_dir/'uart.tsv') if p.is_file())
+    cfg=dict(schema='P3_TDM_HOST_V2',version=3,mode=physical_mode if real else 'OFFLINE_SHIM',
+        run_id='TDM3_'+str(time.time_ns()),limits=v23.limits(a.seconds,a.seconds,a.windows,(a.windows+2)*a.seconds,a.seconds),
+        sense_every=a.sense_every,upload_period_s=a.upload_period,camera_profile=jpeg_capture_profile(a.jpeg_tbs),
+        extension_seconds=a.extend,waveform=descriptor(v23.rd.historical_tx()),polarity_enabled=a.polarity_correct,
+        camera_source='LOCAL_HTTP_FILE_PRODUCER' if files else 'EXTERNAL_CAMERA_HTTP',
+        charged_external_logs=sorted(set(str(p.resolve(strict=True)) for p in logs)),
+        comm_persistence='P3_COMM_GROUP_V1',storage_format='P3_IQ_PACK_V1',keep=a.keep,cap_bytes=a.disk_mib*1024**2,
+        build=descriptor(D/('native_ota' if a.ota else 'native_final')/'BUILD_RECEIPT.json'))
+    if a.image=='P3PDUA_A2':
+        # A2 OTA native: results/a2_host_001/ota (native_ota sources + the A2 edits, a2_native.py tdm --ota).
+        cfg.update(image=a.image,build=descriptor(R/('a2_host_001/ota' if a.ota else 'a2_host_001/tdm')/'BUILD_RECEIPT.json'))
+    if a.ota:cfg.update(rf_setup='VERT2450_OTA',sense_retention='ALL')
+    if a.ota_geometry is not None:cfg.update(ota_geometry=a.ota_geometry)
+    if a.ota_demo:
+        # OTA demo natives: results/ota_demo_001 (the OTA natives above plus the empty-burst policy,
+        # ota_demo_001/scripts/build_native.py). ota_run and conducted keep the builds above.
+        cfg.update(ota_demo=dict(schema='P3_OTA_DEMO_V1',empty_burst_max_consecutive=a.empty_burst_limit),
+                   crc_policy=dict(schema='P3_OTA_DEMO_CRC_V1',max_consecutive=CRC_FAILURE_LIMIT),
+                   build=descriptor(R/'ota_demo_001'/('native_a2' if a.image=='P3PDUA_A2' else 'native_p3pdua')/'BUILD_RECEIPT.json'))
+        # Joint V1: one native for both schedules (demo_prep_005/build_native_joint.py; native_a2 plus role JOINT).
+        cfg.update(build=descriptor(R/'demo_prep_005/native_joint/BUILD_RECEIPT.json'),schedule=a.schedule,
+                   producer_period_s=a.producer_period)
+        if a.schedule=='joint':
+            cfg.update(joint=dict(schema=SCHEMA,tbs_per_burst=1,replays=a.windows,decode_receive_ordinal=1,
+                                  fallback='FRAME101_SENSE_WHEN_NO_NEW_JPEG',
+                                  counting='1 JOINT = 1 SENSE + 1 COMM + sensing_copies grids'))
+    if real:
+        gate_path=a.boot_dir/'BOOT_GATE/BOOT_GATE.json'; k1=a.boot_dir/'put_K1.json'; proof=load(gate_path)
+        if (proof['verdict']!='PASS' or proof['image'] not in (('P3PDU','P3PDUA') if a.image=='P3PDUA' else (a.image,)) or
+                proof['boot_sha256']!=load(k1)['boot_sha256']):raise ValueError('current boot gate/K1 mismatch')
+        checked(proof['receipt'])
+        cfg.update(boot_gate=descriptor(gate_path),k1=descriptor(k1),boot_sha256=proof['boot_sha256'],session_id=proof['session'])
+    if a.phone_origin:
+        cfg.update(phone_origin=a.phone_origin,camera_source='LOCAL_FILE_AND_PHONE_HTTPS' if files else 'PHONE_HTTPS')
+    root.mkdir(exist_ok=False)
+    config=root/'TDM_CONFIG.json';atomic_json(config,cfg)
+    began=now()
+    result=dict(mode=cfg['mode'],run_id=cfg['run_id'],status='STARTING',started_ns=began,
+                polarity_enabled=cfg['polarity_enabled'])
+    store=JointRetention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'],keep_all_sense=a.ota)
+    radio=products=lease=gate=None
+    previous=signal.signal(signal.SIGINT,lambda *_:request_stop(root,'CTRL_C'))
+    def stopping():return (root/'STOP_REQUEST.json').exists()
+    try:
+        with ExitStack() as stack:
+            store.admit()
+            timing=stack.enter_context(v23.Telemetry(root))
+            # V3 seals more independent inodes per camera generation. Submitting their
+            # fsyncs together lets the filesystem service one journal commit.
+            timing.sync_workers=32
+            stack.callback(store.close)
+            for folder in ('retired','maps'):(root/folder).mkdir()
+            sync_path(root)
+            http=serve(root,a.port);thread=threading.Thread(target=http.serve_forever,daemon=True);thread.start()
+            stack.callback(http.server_close);stack.callback(http.shutdown)
+            atomic_json(root/'DASHBOARD.json',dict(origin=f'http://127.0.0.1:{http.server_port}'))
+            service=v23.DashboardService(root/'ingress',mode=v23.P3_SESSION,session_id=cfg['run_id'])
+            stack.callback(service.close)
+            service.pipeline.camera.connect_p3(cfg['mode'])
+            budget=JointBudget(root,cfg['limits'])
+            gate=Camera(service.pipeline.camera,store,root,budget,cfg['camera_profile'])
+            gate.upload_period_s=a.upload_period
+            service.pipeline.camera=gate;install_ready_endpoint(service,gate);service.start()
+            print(f"Dashboard http://127.0.0.1:{http.server_port}  相機 {service.origin}",flush=True)
+            phone=None
+            if a.phone_origin:
+                from helix_isac.backend.phone import PhoneCamera
+                phone=stack.enter_context(PhoneCamera(root,gate,a.phone_origin,service.origin,a.phone_port))
+                gate.phone_source=phone.source
+                if not a.day_recorders:http.phone=phone
+                print(f"手機 {phone.origin}/  請在本機 dashboard 掃 QR 或查看備用碼",flush=True)
+            feeder_errors=[]
+            if files:
+                def feed():
+                    try:send(root,FixtureStream(files),True,a.producer_period)
+                    except Exception as exc:
+                        if not stopping() and not (root/'END.json').exists() and (lease is None or now()<lease.deadline):
+                            feeder_errors.append(str(exc));request_stop(root,'FIXTURE_PRODUCER_ERROR')
+                producer=threading.Thread(target=feed,daemon=True);producer.start()
+            enc=Encoder(root/'encoder',v23.PROFILE,on_admitted=phone.encoder_admitted if phone else None);stack.callback(enc.close)
+            dec=JointDecoder(config,root/'decoder',timing);stack.callback(dec.close)
+            # The rolling decoder still checks its ACK deadline, ABORT, slot owner and release.
+            worker=dec.worker.read_text()
+            anchor='worker_deadline=worker_started_ns+int64(worker_timeout*1e9);'
+            if worker.count(anchor)!=1:raise ValueError('decoder idle deadline source')
+            atomic_bytes(dec.worker,worker.replace(anchor,"worker_deadline=intmax('int64');").encode())
+            identity=load(dec.root/'SOURCE_IDENTITY.json');identity['worker']=descriptor(dec.worker)
+            atomic_json(dec.root/'SOURCE_IDENTITY.json',identity)
+            with ThreadPoolExecutor(2) as pool:
+                warming=[pool.submit(owner.start) for owner in (enc,dec)]
+                for future in warming:future.result()
+            if stopping():raise InterruptedError('STOP before authorization')
+            if a.day_recorders:
+                manifest=a.day_recorders.resolve(strict=True)
+                if real and manifest!=a.boot_dir.resolve()/'RECORDERS.json':raise ValueError('recorder boot mismatch')
+                limit=now()+60*NS
+                ready_path=manifest.parent/'SERVE_READY.json'
+                while not ready_path.is_file():
+                    if stopping():raise InterruptedError('STOP before Serve')
+                    if now()>limit:raise TimeoutError('Serve not verified')
+                    time.sleep(.05)
+                served=load(ready_path)
+                if served['run_id']!=cfg['run_id'] or served['mode']!=cfg['mode']:raise ValueError('Serve run mismatch')
+                http.phone=phone
+                if not real:
+                    from helix_isac.capture.p3.day_precheck import four_answers
+                    four_answers(manifest,root/'PRECHECK.json','V3',cfg['run_id'],load(manifest)['session_id'],
+                                 cfg['mode'],f'預演 {a.seconds} 秒，SENSE/COMM {a.seconds}/{a.seconds}，{cfg["limits"]["total_grids"]} grids',
+                                 f'續期每次另答 yes，增加 {a.extend} 秒')
+            auth=physical(root,cfg,a.day_recorders) if real else None
+            deadline=load(auth)['deadline_ns'] if auth else now()+a.seconds*NS
+            (root/'authorizations').mkdir()
+            atomic_json(root/'authorizations/initial.json',dict(run_id=cfg['run_id'],mode=cfg['mode'],
+                deadline_ns=deadline,seconds=a.seconds,extension_seconds=a.extend,limits=cfg['limits'],
+                authorization=descriptor(auth) if auth else None))
+            board=None if real else stack.enter_context(JointBoard(root,a.drop_seq,a.extra_burst,a.fault_burst,a.empty_burst,a.corrupt_w1,a.drop_window,a.drop_from))
+            radio=JointRadio(root,cfg,deadline,auth,board);stack.callback(radio.close)
+            lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
+            enc.lease_deadline_ns=lambda:lease.deadline
+            products=JointProducts(root,config,dec,began,timing)
+            if a.ota:products.measure_signs=False
+            products.ota_demo=bool(a.ota_demo)
+            if a.ota_demo:products.crc_limit=cfg['crc_policy']['max_consecutive']
+            gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,
+                                                      renewable=True,camera_profile=cfg['camera_profile']))
+            camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
+            def prepare_camera(cycle,burst):
+                timing.cycle=cycle
+                timing.burst=burst
+                with timing.phase('encoder.overlapped_handoff'):
+                    # MATLAB can consume the atomic IPC handoff while these pinned files
+                    # flush. The future releases the RF job only after every inode is synced.
+                    started=now()
+                    with timing.batch('encoder','taken','encode_times'):
+                        result=v23.encode(gate,enc,None,cycle-1,root,timing,cfg['run_id'])
+                    if not isinstance(result,str):encode_log[str(result[0])]=dict(start_ns=started,end_ns=now())
+                    return result
+            encode_log={}
+            prepared=None
+            next_sense=None
+            def start_encoder(cycle, burst):
+                nonlocal prepared
+                with store.lock:
+                    if prepared is not None or not gate.camera.pending:
+                        return
+                    count=gate.queued_tbs()
+                    if budget.reason(budget.read(),'COMM',count,budget.encoding_tbs):
+                        return
+                    prepared=camera_pool.submit(prepare_camera,cycle,burst)
+
+            def capture(role,wave,cycle,job=None,txn=None,fallback=None):
+                nonlocal next_sense
+                store.admit()
+                binding=dict(encoded=descriptor(job),chunk=txn['chunk_index']) if job else {}
+                timing.burst=radio.index+1
+                with timing.phase(role+'.native_handoff'):
+                    with store.lock:
+                        state=budget.read()
+                        protected=gate.queued_tbs()+budget.encoding_tbs if role=='SENSE' else 0
+                        if role=='JOINT':protected=max(0,budget.encoding_tbs-1)
+                        reason=budget.reason(state,role,protected_tbs=protected)
+                        if reason:
+                            budget.note('dispatch_'+role,reason,state)
+                            return None
+                        if role=='SENSE' and next_sense and next_sense['index']==radio.index+1:
+                            request=next_sense
+                        else:
+                            request=radio.prepare_job(radio.index+1,role,wave,**binding)
+                        next_sense=None
+                        path=radio.submit(request)
+                        submitted=now()
+                        if role=='JOINT':
+                            # Decision 3: one JOINT is charged as one SENSE and one COMM.
+                            budget.issued['SENSE']+=1;budget.issued['COMM']+=1;budget.joints+=1
+                        else:budget.issued[role]+=1
+                        if role in ('COMM','JOINT'):budget.encoding_tbs-=1
+                    # Native admits one ordinal at a time. Keep the camera worker
+                    # available and observe STOP/deadline while that ordinal is open.
+                    while not radio.poll_receipt(path):
+                        state=budget.read()
+                        why=budget.native_wait(state,radio.index+1,role)
+                        if why:
+                            budget.note('native_wait_'+role,why,state,radio.index+1)
+                        if stopping():
+                            gate.ready.clear()
+                            budget.note('stop_pending_'+role,'SESSION_STOPPED',state,radio.index+1)
+                        elif not state['ended'] and now()<state['deadline']:
+                            # SENSE has one immutable waveform. Prepare its next ordinal in
+                            # memory, keeping dispatch behind the outstanding COMM/CRC result.
+                            if role=='COMM' and next_sense is None:
+                                with store.lock:
+                                    held=gate.queued_tbs()+budget.encoding_tbs
+                                    sense_blocked=budget.reason(state,'SENSE',protected_tbs=held)
+                                    if not sense_blocked:
+                                        next_sense=radio.prepare_job(radio.index+2,'SENSE',cfg['waveform'])
+                                    if why:budget.note('next_SENSE',sense_blocked or 'PREPARED',state,radio.index+2)
+                            start_encoder(cycle+(role=='COMM' or a.schedule=='joint'),radio.index+2)
+                        time.sleep(.01)
+                store.barrier()
+                products.hint=dict(job_submit_ns=submitted,encode=encode_log.pop(str(job),None) if job else None,
+                                   fallback=fallback,cycle=cycle)
+                products.publish(path,txn)
+                event=load(root/'LATEST.json')
+                retain(store,path,event,job)
+                return event
+
+            i=0
+            camera_jobs=0
+            def joint_cycle():
+                """One burst. JOINT when an encoded JPEG is ready or encoding (waits for it); a frame101 SENSE
+                fallback only when there is no new JPEG at all (decision 1)."""
+                nonlocal i,prepared,camera_jobs
+                with store.lock:
+                    state=budget.read()
+                    sense_reason=budget.reason(state,'SENSE',protected_tbs=budget.encoding_tbs+gate.queued_tbs())
+                    joint_reason=budget.reason(state,'JOINT',protected_tbs=max(0,budget.encoding_tbs-1))
+                    if sense_reason:budget.note('SENSE',sense_reason,state)
+                    if joint_reason:budget.note('JOINT',joint_reason,state)
+                    pending_tbs=gate.queued_tbs()
+                    camera_pending=pending_tbs and not budget.reason(state,'COMM',pending_tbs,budget.encoding_tbs)
+                if sense_reason and (joint_reason or (prepared is None and not camera_pending)):
+                    time.sleep(.025)
+                    return
+                i+=1
+                timing.cycle=i
+                with timing.phase('cycle'):
+                    start_encoder(i,radio.index+1)
+                    if prepared is None:
+                        if not sense_reason:capture('SENSE',cfg['waveform'],i,
+                                                    fallback='CAMERA_NOT_ADMITTED' if gate.camera.pending else 'NO_NEW_JPEG')
+                        return
+                    with timing.phase('encoder.join'):
+                        encoded=prepared.result()
+                        prepared=None
+                    if isinstance(encoded,str):
+                        products.event(dict(role='CAMERA',name=f'CAM_{i:04d}',state=encoded),now())
+                        if enc.rejected:
+                            skipped=load(enc.rejected)
+                            with store.lock:budget.encoding_tbs-=len(skipped['transport_blocks'])
+                            store.retire('encoder_hold_'+str(skipped['frame_id']),[
+                                Path(pin['path']) for pin in [skipped['jpeg'],*skipped['transport_blocks']]])
+                            enc.rejected=None
+                        return
+                    job,txns=encoded
+                    if len(txns)!=1:raise ValueError('joint burst carries exactly one TB')
+                    camera_jobs+=1
+                    if stopping():return
+                    event=capture('JOINT',txns[0]['tx_waveform'],i,job,txns[0])
+                    if event is None:
+                        with store.lock:budget.encoding_tbs-=1
+            try:
+                while a.schedule=='joint' and not stopping() and radio.proc.poll() is None:
+                    joint_cycle()
+                while a.schedule=='tdm' and not stopping() and radio.proc.poll() is None:
+                    with store.lock:
+                        state=budget.read()
+                        sense_reason=budget.reason(state,'SENSE',protected_tbs=budget.encoding_tbs+gate.queued_tbs())
+                        if sense_reason:budget.note('SENSE',sense_reason,state)
+                        comm_reason=budget.reason(state,'COMM')
+                        if comm_reason:budget.note('COMM',comm_reason,state)
+                        pending_tbs=gate.queued_tbs()
+                        camera_pending=pending_tbs and not budget.reason(state,'COMM',pending_tbs,budget.encoding_tbs)
+                    if sense_reason and prepared is None and (comm_reason or not camera_pending):
+                        time.sleep(.025)
+                        continue
+                    i+=1
+                    timing.cycle=i
+                    with timing.phase('cycle'):
+                        do_sense = not sense_reason and (
+                            (prepared is None and not camera_pending) or camera_jobs % a.sense_every == 0)
+                        start_encoder(i,radio.index+(2 if do_sense else 1))
+                        sensed=None
+                        if do_sense:
+                            sensed=capture('SENSE',cfg['waveform'],i)
+                        if stopping() or radio.proc.poll() is not None:break
+                        start_encoder(i,radio.index+1)
+                        if prepared is None:
+                            if sensed:
+                                products.event(dict(role='CAMERA',name=f'CAM_{i:04d}',state=comm_reason or 'NO_INPUT_HOLD'),now())
+                            continue
+                        with timing.phase('encoder.join'):
+                            encoded=prepared.result()
+                            prepared=None
+                        if isinstance(encoded,str):
+                            products.event(dict(role='CAMERA',name=f'CAM_{i:04d}',state=encoded),now())
+                            if enc.rejected:
+                                skipped=load(enc.rejected)
+                                with store.lock:budget.encoding_tbs-=len(skipped['transport_blocks'])
+                                store.retire('encoder_hold_'+str(skipped['frame_id']),[
+                                    Path(pin['path']) for pin in [skipped['jpeg'],*skipped['transport_blocks']]])
+                                enc.rejected=None
+                            continue
+                        job,txns=encoded
+                        camera_jobs+=1
+                        for offset,txn in enumerate(txns):
+                            if stopping():break
+                            event=capture('COMM',txn['tx_waveform'],i,job,txn)
+                            if event is None or event['state']=='DEGRADED':
+                                with store.lock:budget.encoding_tbs-=len(txns)-offset-int(event is not None)
+                                break
+            except v23.NativeEnded:pass
+            except InterruptedError as exc:
+                # The worker can observe an operator STOP or the acknowledged
+                # lease deadline before the scheduler sees native's terminal receipt.
+                if not stopping() and now()<lease.deadline:
+                    request_stop(root,'CONTROLLER_STOP')
+                    raise RuntimeError('unexpected I/O interruption') from exc
+            except DiskLimit:
+                request_stop(root,'DISK_LIMIT')
+                raise
+            except Exception:
+                request_stop(root,'CONTROLLER_STOP')
+                raise
+            finally:
+                with gate.lock:gate.ready.clear()
+            radio.end()
+            if radio.proc.wait(timeout=40):raise RuntimeError('native fault')
+            if lease.error or feeder_errors:raise RuntimeError(lease.error or feeder_errors[0])
+            dec.finish()
+            result['status']='COMPLETE'
+    except DiskLimit as exc:
+        request_stop(root,'DISK_LIMIT');result.update(status='STOPPED',detail=str(exc))
+    except InterruptedError as exc:result.update(status='STOPPED',detail=str(exc))
+    except BaseException as exc:
+        result.update(status='FAULT',first_error=f'{type(exc).__name__}: {exc}',traceback=traceback.format_exc())
+    finally:
+        signal.signal(signal.SIGINT,previous)
+        term=root/'p3_run/P3_SESSION_RECEIPT.json'
+        marker=root/'STOP_REQUEST.json'
+        reason=load(marker).get('reason','OPERATOR_STOP') if marker.is_file() and marker.stat().st_size else None
+        if term.is_file():
+            r=load(term);result.update(native=descriptor(term),usage=r['usage'],rx_enabled_after=r['rx_enabled_after'])
+            if r['status']=='FAULT':result.update(status='FAULT',first_error=r['first_error'] or r['cleanup_error'])
+            reason=reason or r['end_reason']
+            if 'ota_demo' in r:
+                listed=r['ota_demo'].get('empty_bursts') or []
+                result['ota_demo']=dict(r['ota_demo'],empty_bursts=listed if isinstance(listed,list) else [])
+        if cfg.get('ota_demo'):
+            result.setdefault('ota_demo',dict(cfg['ota_demo'],empty_bursts=[]))
+            result['ota_demo'].update(schema=cfg['ota_demo']['schema'],
+                published_empty_bursts=products.empty_bursts if products else [],
+                crc=dict(products.crc_summary(),failed=products.crc_failures) if products else None)
+        if isinstance(result.get('detail'),str) and result['detail'].startswith('DISK_LIMIT'):
+            reason='DISK_LIMIT'
+        result['end_reason']=result.get('first_error') or reason or result.get('detail','INPUT_END')
+        if result['status']=='COMPLETE' and reason not in (None,'INPUT_END'):result['status']='STOPPED'
+        result['replaced_before_taken']=gate.camera.dropped if gate else 0
+        if gate:
+            try:result['pending_at_stop']=gate.camera.finish_latest()
+            except OSError as exc:
+                result.update(status='FAULT',first_error=str(exc),end_reason='CAMERA_LEDGER_SYNC_FAILED')
+        summarize(root,products,result)
+        result.update(terminal_ns=now(),elapsed_s=(now()-began)/NS,storage_peak_observed=store.high_water,
+                      retired_payloads=store.retired,session_bytes_before_terminal=store.size(),disk_limit_bytes=store.cap)
+        try:store.external_usage()
+        except OSError as exc:result['external_final_observation_error']=str(exc)
+        result['external_logs']={str(p):row for p,row in store.logs.items()}
+        atomic_json(root/'TDM_RECEIPT.json',result)
+        if (root/'HOST_TIMES.jsonl').is_file():
+            from audit_v3 import report
+            report(root)
+    return result
+
+
+def parser():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('output',type=Path);p.add_argument('--boot-dir',type=Path)
+    p.add_argument('--seconds',type=int,default=300);p.add_argument('--extend',type=int,default=300)
+    p.add_argument('--windows',type=int,choices=(16,64),default=16)
+    p.add_argument('--ota',action='store_true',help='two VERT2450 antennas after the same conducted gate; without --boot-dir, rehearse with the shim')
+    p.add_argument('--day-recorders',type=Path,help=argparse.SUPPRESS)
+    p.add_argument('--sense-every',type=int,default=1)
+    p.add_argument('--image',choices=('P3PDUA','P3PDUA_A2'),default='P3PDUA',help='P3PDUA_A2 selects the A2 TDM native (with --ota: the A2 OTA native)')
+    p.add_argument('--ota-geometry',help='with --ota: actual geometry for the wiring question, recorded in RF_AUTH.json '
+                   '(default question text: 雙 VERT2450 約 13 cm)')
+    p.add_argument('--jpeg-tbs',type=int,choices=(1,2),default=1,
+                   help='maximum QPSK transport blocks per JPEG; use actual JPEG length for admission')
+    p.add_argument('--upload-period',type=float,default=1.0,help='phone capture period in seconds')
+    p.add_argument('--polarity-correct',action='store_true',help='also publish the signed-window SENSE RD map')
+    p.add_argument('--keep',type=int,default=8);p.add_argument('--disk-mib',type=int,default=2048)
+    p.add_argument('--evidence-log',type=Path,action='append',default=[],
+                   help='also charge growth of this operator-owned capture log to the session disk limit')
+    p.add_argument('--port',type=int,default=8765)
+    p.add_argument('--phone-origin',help='public HTTPS origin for the optional camera-only Serve proxy')
+    p.add_argument('--phone-port',type=int,default=18765,help='loopback camera backend for --phone-origin')
+    p.add_argument('--fixture',type=Path,action='append')
+    p.add_argument('--producer-jpeg',type=Path,action='append',help='cycle a JPEG through the existing /api/camera file producer')
+    p.add_argument('--drop-seq',type=int,action='append',default=[])
+    p.add_argument('--ota-demo',action='store_true',help='with --ota and --ota-geometry: live demo; an empty burst '
+                   '(no RX window, no IQ) is DEGRADED and the session continues, N consecutive ones stop it; '
+                   f'a COMM CRC failure likewise, {CRC_FAILURE_LIMIT} consecutive ones stop it')
+    p.add_argument('--empty-burst-limit',type=int,default=10,help='with --ota-demo: consecutive empty bursts that stop the session')
+    p.add_argument('--empty-burst',type=int,action='append',default=[],help='shim only: no RX window at this burst ordinal')
+    p.add_argument('--extra-burst',type=int);p.add_argument('--fault-burst',type=int)
+    p.add_argument('--schedule',choices=('tdm','joint'),required=True,
+                   help='tdm: SENSE then COMM (003); joint: one camera TB replayed over the burst for image and RD')
+    p.add_argument('--corrupt-w1',type=int,action='append',default=[],
+                   help='shim only: noise in receive ordinal 1 of this burst ordinal (CRC failure, RD windows kept)')
+    pair=lambda text:tuple(int(x) for x in text.split(':',1))
+    p.add_argument('--drop-window',type=pair,action='append',default=[],help='shim only, B:K: no IQ for window K of burst B (stamp kept)')
+    p.add_argument('--drop-from',type=pair,action='append',default=[],help='shim only, B:K: no IQ for windows >= K of burst B')
+    p.add_argument('--producer-period',type=float,default=.06,
+                   help='loopback file producer: seconds after the encoder takes a JPEG before the next (003: 0.06)')
+    return p
+
+if __name__=='__main__':
+    result=run(parser().parse_args())
+    print(result['status'],result['end_reason'],flush=True)
+    sys.exit(int(result['status']=='FAULT'))
