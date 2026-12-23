@@ -8,6 +8,8 @@
 
 **loopback 功能面全部通過，但上板入口依指示保持關閉，開入口前還有一件事要先決定。**
 
+> 後續（2026-12-23 晚間）：使用者核准由 RF_AUTH 記錄 P3_JOINT_V1、native 核對，並開放 `--mode conducted` 與 `--mode ota`。實作與 loopback 結果見 [joint_v1_board_entry_20261223_001](../joint_v1_board_entry_20261223_001/REPORT.md)。下面「能不能上板」一節描述的是當時的狀態。
+
 - **已驗證的部分：**
   - 計數：一個 JOINT 算 1 SENSE＋1 COMM＋64 grids，native、Host、RF_RESERVATIONS 三方一致。
   - 身分核對：7 個負向案例都在扣 RF 額度之前被擋下。
@@ -37,6 +39,7 @@
 
 - **joint 比 tdm 快一點：**
   - 影像與 RD 的頻率都高約 9%（0.62 對 0.57 Hz）。
+    - **更正（2026-12-23 晚間）：**影像更新率依暖態平均間隔計約 **+7%**（T1→J1 1.732→1.620 s、T2→J2 1.749→1.621 s，即 +6.9%、+7.9%）；RD 頻率約 **+9%**（0.573→0.621、0.565→0.619 Hz，即 +8.4%、+9.6%）。上一行的「影像頻率高約 9%」是用 (張數−1)／發布跨度算的，已被本更正取代。新一期的數字見 [joint_v1_board_entry_20261223_001](../joint_v1_board_entry_20261223_001/REPORT.md)。
   - 暖態間隔的平均短約 0.12 s，p95 短約 0.2 s。
   - joint 每張影像都和該 burst 的 RD 同源（181／181）。
 - **都是 loopback 的數字，不能直接當成實板結果：**
@@ -354,3 +357,5 @@ J2、T2 的數字相近，見 ANALYSIS.json。只量測，沒有做效能最佳�
     $PY -B scripts/control_compare.py <scratch dir>
 
 session 原始資料（runs/*/session、C_formal_w1/*/decoder 與 replay_w1）留在本機，沒有 commit。檔案雜湊見 [SHA256SUMS.txt](SHA256SUMS.txt)，共 69 筆：commit 的檔案、兩個 native binary，以及各 run 的 TDM_RECEIPT.json 與 JOINT_SUMMARY.json。在子專案根目錄執行 `sha256sum -c results/joint_v1_impl_20261223_001/SHA256SUMS.txt` 核對。REPORT.md 本身也列在其中，所以之後改報告要重算這一行。
+
+> 後續（2026-12-23 晚間）：`demo_prep_005/demo.py`、`joint.py`、`viewer.py` 與 `scripts/demo-day-joint` 在上板入口一期改過。本表保留 V1 的雜湊，對應 commit `bbfd07aeb8` 的版本，所以對現行檔案核對時這 4 行不符；其餘 65 行與 REPORT.md 都相符。新版的雜湊見 [joint_v1_board_entry_20261223_001/SHA256SUMS.txt](../joint_v1_board_entry_20261223_001/SHA256SUMS.txt)。

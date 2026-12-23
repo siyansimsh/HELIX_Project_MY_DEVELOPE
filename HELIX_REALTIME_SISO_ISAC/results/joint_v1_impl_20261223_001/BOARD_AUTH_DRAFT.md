@@ -2,6 +2,8 @@
 
 狀態：**草稿，上板入口未開。** `scripts/demo-day-joint` 只接受 `--mode ota-offline`，`demo_prep_005/demo.py` 拒絕 `--boot-dir`。本文件只提供文字，`scripts/p3-session` 沒有改。使用者看過 loopback 結果並另行決定後，才會接到授權流程。
 
+> 後續（2026-12-23 晚間）：本文第 2 節的兩段文字已由 `demo_prep_005/joint_authorize.py` 原樣用於 `--schedule joint` 的授權題目，RF_AUTH.json 記錄 `joint`（P3_JOINT_V1），由 native_joint2 核對；第 3 節第 1、2 項已依使用者決定完成。tdm 沿用 p3-session 原文字。見 [joint_v1_board_entry_20261223_001](../joint_v1_board_entry_20261223_001/REPORT.md)。下文保留草稿原文。
+
 ## 1. 每段的 RF 內容與上限
 
 以 300 秒一段、續期一次 300 秒為例。數字依 `--seconds S`、`--extend E` 等比例計算。native 上限的公式不變：SENSE＝COMM＝秒數，grids＝(64+2)×秒數。

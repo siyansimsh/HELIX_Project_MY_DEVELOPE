@@ -32,7 +32,9 @@ from storage import Retention
 from helix_isac.sensing import p3p_replay as rd
 
 SCHEMA='P3_JOINT_V1'
-VARIANT='JOINT_V1_A2'
+VARIANT='JOINT_V1_A2_AUTH'
+# Physical RF environments of the Joint V1 Host (both show the OTA demo panels and keep every burst).
+RF_SETUPS=('VERT2450_OTA','CONDUCTED_10DB')
 RANGE_M=float(rd.C/(2*rd.NSC*rd.SCS))
 AXIS_LABEL='相對直達路徑，cΔτ/2，每格 2.87 m，未做絕對校準'
 if f'{RANGE_M:.2f}'!='2.87':raise ValueError('range bin differs from the displayed 2.87 m')
@@ -202,7 +204,9 @@ class JointRetention(Retention):
 
 class JointRadio(Radio):
     """capture.Radio.__init__ with the native config 'joint' block (only when cfg has one) and the
-    Joint V1 build receipt. Same release, mode and OTA demo checks as Radio."""
+    Joint V1 build receipt (native_joint2). Same release, mode and demo-policy checks as Radio; the
+    physical mode must be one the build lists (PHYSICAL_OTA, PHYSICAL_CONDUCTED). A loopback test may pin
+    an authorization record (cfg shim_authorization) in the OFFLINE_SHIM config."""
     def __init__(self,root,cfg,deadline,auth,board):
         import subprocess
         self.root,self.index=root,0
@@ -212,15 +216,20 @@ class JointRadio(Radio):
         if cfg['mode']=='PHYSICAL_OTA':c['boot_gate']=cfg['boot_gate']
         if cfg.get('ota_demo'):c['ota_demo']=cfg['ota_demo']
         if cfg.get('joint'):c['joint']=dict(schema=SCHEMA)
+        if cfg.get('shim_authorization'):
+            if cfg['mode']!='OFFLINE_SHIM' or auth:raise ValueError('shim authorization is loopback only')
+            c['authorization']=cfg['shim_authorization']
         atomic_json(path,c)
         self.sha=descriptor(path)['sha256']
         release=load(checked(cfg['build']))
         if release.get('continuous_abi')!=3 or release['status']!='PASS':
             raise ValueError('requires V3 native')
-        if cfg.get('rf_setup')=='VERT2450_OTA' and release.get('physical_mode')!='PHYSICAL_OTA':
-            raise ValueError('OTA Host build receipt required')
+        if cfg['mode']!='OFFLINE_SHIM' and cfg['mode'] not in release.get('physical_modes',()):
+            raise ValueError('physical mode not in the build receipt')
+        if (cfg['mode']=='PHYSICAL_OTA')!=(cfg.get('rf_setup')=='VERT2450_OTA') and cfg['mode']!='OFFLINE_SHIM':
+            raise ValueError('RF setup and physical mode differ')
         if cfg.get('ota_demo') and (release.get('ota_demo',{}).get('schema')!=cfg['ota_demo']['schema'] or
-                                    cfg.get('rf_setup')!='VERT2450_OTA'):
+                                    cfg.get('rf_setup') not in RF_SETUPS):
             raise ValueError('OTA demo native build receipt required')
         if release.get('variant')!=VARIANT or release.get('joint',{}).get('schema')!=SCHEMA:
             raise ValueError('Joint V1 native build receipt required')
@@ -263,7 +272,7 @@ class JointProducts(RollingProducts):
         self.rd_source=None
         self.joint_counts=dict(JOINT=0,SENSE=0,FALLBACK_SENSE=0,COMM=0)
         self.direct=None
-        if self.settings.get('rf_setup')=='VERT2450_OTA':
+        if self.settings.get('rf_setup') in RF_SETUPS:
             import ota_live
             self.direct=ota_live
 

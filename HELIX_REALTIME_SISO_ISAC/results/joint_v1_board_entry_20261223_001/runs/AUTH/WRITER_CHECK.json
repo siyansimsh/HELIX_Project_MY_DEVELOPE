@@ -1,0 +1,58 @@
+{
+  "verdict": "PASS",
+  "draft": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/joint_v1_impl_20261223_001/BOARD_AUTH_DRAFT.md",
+  "k1": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_lab_20261222_P3PDUA_A2_boot2/put_K1.json",
+  "checks": {
+    "W1": {
+      "rc": 0,
+      "finite_replay_verbatim": true,
+      "renewal_verbatim": true,
+      "joint": {
+        "schema": "P3_JOINT_V1",
+        "tbs_per_burst": 1,
+        "replays": 64
+      },
+      "schema": "P3_TDM_RF_AUTH_V3",
+      "rf_environment": "CONDUCTED",
+      "questions": 8,
+      "confirmations": [
+        "board_exclusive",
+        "finite_replay",
+        "k1_card_confirmed",
+        "operator_present_for_rf_stop",
+        "packet_capture_running",
+        "terminal_renewal",
+        "uart_logger_running",
+        "udp_ports_free"
+      ],
+      "pass": true
+    },
+    "W2": {
+      "rc": 0,
+      "joint": false,
+      "original_text": true,
+      "joint_text": false,
+      "schema": "P3_TDM_RF_AUTH_V3",
+      "pass": true
+    },
+    "W1_W2_keys_differ_only_in": [
+      "joint"
+    ],
+    "W5": {
+      "real_sha": "2edde8c190cfcc2d5885537dab6ebfb56ad11cf538949bcdd409a25a6a867188",
+      "pass": true
+    },
+    "W6": {
+      "rc": 1,
+      "written": false,
+      "pass": true
+    },
+    "k1_unchanged": true
+  },
+  "files": {
+    "W1_joint.json": "7607d359e67e82a6626c3b5f92b960134070b531533c21f342ab73bdc0171b97",
+    "W2_tdm.json": "315cf66331f73e5cafce43ff5de104c537f038d1d2ed920b205c2f5893b70ee1",
+    "W3_joint_replays16.json": "e722d2b06c142a0d3210ad239c38032bd136bb95c9b66b963911c499111336d6",
+    "W4_joint_schema_v0.json": "4ce7affe58a4895da5d47d5f7318e17756008d1bfe8f265d449161376711c3aa"
+  }
+}

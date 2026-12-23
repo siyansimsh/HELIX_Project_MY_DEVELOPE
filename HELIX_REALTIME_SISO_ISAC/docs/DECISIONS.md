@@ -318,3 +318,18 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
 另外，RD 圖的距離軸以該 burst 的直達路徑為 0，標「相對直達路徑，cΔτ/2，每格 2.87 m，未做絕對校準」，對齊用整數格；這一項只改顯示與紀錄。
 
 開入口前還有一件事要決定：RF_AUTH 要不要記錄 joint，並由 native 核對兩者一致。這屬於授權流程的修改，本期沒做。結果見 [joint_v1_impl_20261223_001](../results/joint_v1_impl_20261223_001/REPORT.md)。
+
+## 2026-12-23 晚間　RF_AUTH 記錄 joint，開放 conducted 與 OTA 上板入口（使用者核准）
+
+- **授權紀錄：**`--schedule joint` 的 RF_AUTH 記錄 `P3_JOINT_V1`（1 TB、64 次重播），native 核對授權與 config 一致。使用者表示這視為修正授權紀錄，不另加其他檢查。
+- **入口：**`scripts/demo-day-joint` 開放 `--mode conducted` 與 `--mode ota`，支援 `--schedule joint|tdm`。
+  - joint 的授權文字用 [BOARD_AUTH_DRAFT.md](../results/joint_v1_impl_20261223_001/BOARD_AUTH_DRAFT.md) §2。
+  - tdm 沿用原文字。
+- **每次上板仍需使用者當場授權：**問題在終端逐題回答，續期每次重問。
+- **分段分析定義上板前固定，之後不改：**
+  - 同一場 0–100 s 無人、100–200 s 走動、200–300 s 無人，轉換前後各排除 5 s。
+  - 沿用 original 方法、直達 tap、±31 與 ±62 Hz 功率和、burst bootstrap 95% CI；備援 burst 不計入。
+  - 定義寫在 [segment_rd.py](../results/joint_v1_board_entry_20261223_001/scripts/segment_rd.py)（SHA `985f01c2…`），要改就另開新檔。
+- **更正上一期數字：**影像更新率依平均間隔約 +7%，RD 頻率約 +9%。
+
+結果見 [joint_v1_board_entry_20261223_001](../results/joint_v1_board_entry_20261223_001/REPORT.md)。

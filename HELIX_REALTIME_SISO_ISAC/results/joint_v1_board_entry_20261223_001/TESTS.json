@@ -1,0 +1,544 @@
+{
+  "passed": 20,
+  "failed": 0,
+  "tests": [
+    {
+      "test": "unchanged_files",
+      "verdict": "PASS",
+      "detail": {
+        "sha256": {
+          "results/demo_prep_003/demo.py": "8323b8b934d0841bcbf0ec00508f8fa4564a74f33f0a47561f73bb92d94f4122",
+          "results/ota_demo_001/native_a2/p3_continuous_session": "0d2d949920e7fffee6625c68457ac983e61b55d6137e73404d2342f765640944",
+          "results/demo_prep_003/ota.js": "b26d37b6ab5779d17b04053e2f5f6cacc3a56b8a2e5389a28646edb93631be95",
+          "results/demo_prep_001/web/app.js": "6c0211a14326a84baa6b7e7792ea71b46e933f4537064b0c9c1241067ff4540f",
+          "results/demo_prep_003/viewer.py": "d563272e8ea392448ad172df373a4bfa0aa3e8c300856296bc92be3c300fc007",
+          "results/demo_prep_003/ota_live.py": "5da2e43170ac1222cf9f64a33d716fc010fe324f62548309b2227c7da87604e9",
+          "results/demo_prep_003/lease.js": "db479b1098a4eaa1f3e92d79ad655d7ad5074b31c7067b279d90d2af571c3e73",
+          "scripts/p3-session": "2edde8c190cfcc2d5885537dab6ebfb56ad11cf538949bcdd409a25a6a867188",
+          "scripts/demo-day": "2871c3da0440bbbdf5f0349e9ced955215116f5b883cba4fde7aa1311ca19af1",
+          "results/a2_host_001/tdm/p3_session_main.cpp": "d3ec15ebc951b3122dbe0967c5a43719f3e6e0b06c34eeb50a4a9ff33b639fde",
+          "results/demo_prep_005/native_joint/p3_continuous_session": "ed0f0b9a82fcf2523617b36adf44940fbac2b988d4e4be2872fa688615de19ed"
+        },
+        "newer_than_12_23": [],
+        "tracked_diff": [
+          "HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/rd_loop.py"
+        ]
+      },
+      "seconds": 0.045
+    },
+    {
+      "test": "joint_reference_identity",
+      "verdict": "PASS",
+      "detail": {
+        "joint_events": 37,
+        "rejected_wrong_references": 72
+      },
+      "seconds": 0.516
+    },
+    {
+      "test": "bind_joint_matches_decoded_source",
+      "verdict": "PASS",
+      "detail": {
+        "decoded_sources": 35
+      },
+      "seconds": 0.182
+    },
+    {
+      "test": "budget_joint_counts",
+      "verdict": "PASS",
+      "detail": "grids per JOINT 64; COMM or SENSE exhausted refuses JOINT",
+      "seconds": 0.0
+    },
+    {
+      "test": "injection_states",
+      "verdict": "PASS",
+      "detail": {
+        "states": {
+          "JOINT_0003": [
+            "COMPLETE",
+            "CRC_FAIL",
+            2,
+            3
+          ],
+          "JOINT_0004": [
+            "COMPLETE",
+            "CRC_FAIL",
+            2,
+            4
+          ],
+          "JOINT_0006": [
+            "DEGRADED",
+            "CRC_PASS",
+            6,
+            5
+          ],
+          "JOINT_0008": [
+            "EMPTY",
+            "EMPTY",
+            7,
+            7
+          ],
+          "JOINT_0010": [
+            "DEGRADED",
+            "NO_W1",
+            9,
+            9
+          ],
+          "JOINT_0012": [
+            "COMPLETE",
+            "CRC_FAIL",
+            11,
+            12
+          ]
+        },
+        "consecutive": [
+          [
+            "JOINT_0003",
+            1
+          ],
+          [
+            "JOINT_0004",
+            2
+          ],
+          [
+            "JOINT_0005",
+            0
+          ],
+          [
+            "JOINT_0006",
+            0
+          ]
+        ],
+        "crc5": "CONSECUTIVE_CRC_FAILURES"
+      },
+      "seconds": 0.001
+    },
+    {
+      "test": "renewal_and_stop",
+      "verdict": "PASS",
+      "detail": {
+        "authorizations": [
+          "accepted_1.json",
+          "declined_2.json",
+          "initial.json",
+          "renew_1.json"
+        ],
+        "usage": {
+          "sensing_bursts": "24",
+          "communication_tbs": "23",
+          "total_grids": "1536",
+          "joint_bursts": "23"
+        }
+      },
+      "seconds": 0.0
+    },
+    {
+      "test": "adjacent_waveforms_and_jpegs",
+      "verdict": "PASS",
+      "detail": {
+        "J1": {
+          "joint": 180,
+          "distinct_waveforms": 180,
+          "distinct_jpegs": 30,
+          "frames": 180
+        },
+        "J2": {
+          "joint": 186,
+          "distinct_waveforms": 186,
+          "distinct_jpegs": 30,
+          "frames": 186
+        },
+        "INJ": {
+          "joint": 37,
+          "distinct_waveforms": 37,
+          "distinct_jpegs": 30,
+          "frames": 32
+        },
+        "RENEW": {
+          "joint": 23,
+          "distinct_waveforms": 23,
+          "distinct_jpegs": 23,
+          "frames": 23
+        }
+      },
+      "seconds": 0.011
+    },
+    {
+      "test": "counting_one_joint_one_tb",
+      "verdict": "PASS",
+      "detail": {
+        "J1": {
+          "joint": 180,
+          "fallback_sense": 1,
+          "used": {
+            "sensing_bursts": "181",
+            "communication_tbs": "180",
+            "total_grids": "11584",
+            "joint_bursts": "180"
+          }
+        },
+        "J2": {
+          "joint": 186,
+          "fallback_sense": 0,
+          "used": {
+            "sensing_bursts": "186",
+            "communication_tbs": "186",
+            "total_grids": "11904",
+            "joint_bursts": "186"
+          }
+        },
+        "INJ": {
+          "joint": 37,
+          "fallback_sense": 1,
+          "used": {
+            "sensing_bursts": "38",
+            "communication_tbs": "37",
+            "total_grids": "2432",
+            "joint_bursts": "37"
+          }
+        },
+        "RENEW": {
+          "joint": 23,
+          "fallback_sense": 1,
+          "used": {
+            "sensing_bursts": "24",
+            "communication_tbs": "23",
+            "total_grids": "1536",
+            "joint_bursts": "23"
+          }
+        }
+      },
+      "seconds": 0.011
+    },
+    {
+      "test": "ota_panel_joint_and_axis",
+      "verdict": "PASS",
+      "detail": {
+        "rd_event": 38,
+        "gaps": {
+          "10": "INCOMPLETE_APERTURE iq=1 stamps=64",
+          "8": "EMPTY_BURST",
+          "6": "INCOMPLETE_APERTURE iq=63 stamps=64"
+        },
+        "taps_checked": 34
+      },
+      "seconds": 1.119
+    },
+    {
+      "test": "tdm_sense_direct_path",
+      "verdict": "PASS",
+      "detail": {
+        "T1": 20,
+        "T2": 20
+      },
+      "seconds": 0.791
+    },
+    {
+      "test": "dashboard_http",
+      "verdict": "PASS",
+      "detail": {
+        "api_joint_3": {
+          "image": 2,
+          "rd": 3
+        },
+        "counts": {
+          "joint": 4,
+          "fallback_sense": 1,
+          "sense": 0,
+          "comm": 0,
+          "fallback_share": 0.2,
+          "joint_crc_pass": 2,
+          "joint_rd_complete": 4
+        }
+      },
+      "seconds": 0.863
+    },
+    {
+      "test": "stages_recorded",
+      "verdict": "PASS",
+      "detail": {
+        "J1": {
+          "SENSE": 1,
+          "JOINT": 180
+        },
+        "T1": {
+          "SENSE": 158,
+          "COMM": 158
+        }
+      },
+      "seconds": 0.002
+    },
+    {
+      "test": "native_build_diff",
+      "verdict": "PASS",
+      "detail": {
+        "binary": "aaa79f1e4bafc23b39b932923ded63a9e42a085e7f39aaeb2bdd49bce062bb36",
+        "edits": 6,
+        "identical_files": 8
+      },
+      "seconds": 0.001
+    },
+    {
+      "test": "auth_writer",
+      "verdict": "PASS",
+      "detail": {
+        "W1": true,
+        "W2": true,
+        "W1_W2_keys_differ_only_in": [
+          "joint"
+        ],
+        "W5": true,
+        "W6": true,
+        "k1_unchanged": true
+      },
+      "seconds": 0.001
+    },
+    {
+      "test": "native_auth_binding",
+      "verdict": "PASS",
+      "detail": {
+        "A_OK": {
+          "status": "STOPPED",
+          "end": "SECONDS_LIMIT",
+          "joint_bursts": "16"
+        },
+        "A_JT": {
+          "status": "FAULT",
+          "native": "P3C_STOP_BEFORE_BOARD: JOINT_AUTH_MISMATCH",
+          "reservations": 0
+        },
+        "A_TJ": {
+          "status": "FAULT",
+          "native": "P3C_STOP_BEFORE_BOARD: JOINT_AUTH_MISMATCH",
+          "reservations": 0
+        },
+        "A_R16": {
+          "status": "FAULT",
+          "native": "P3C_STOP_BEFORE_BOARD: JOINT_AUTH_MISMATCH",
+          "reservations": 0
+        },
+        "A_V0": {
+          "status": "FAULT",
+          "native": "P3C_STOP_BEFORE_BOARD: JOINT_AUTH_MISMATCH",
+          "reservations": 0
+        }
+      },
+      "seconds": 0.001
+    },
+    {
+      "test": "quota_end",
+      "verdict": "PASS",
+      "detail": {
+        "Q_SENSE": {
+          "status": "STOPPED",
+          "end": "SECONDS_LIMIT",
+          "used": {
+            "sensing_bursts": "40",
+            "communication_tbs": "0",
+            "total_grids": "2560"
+          },
+          "native_status": "STOPPED_BY_REQUEST_OR_BOUND"
+        },
+        "Q_COMM": {
+          "status": "STOPPED",
+          "end": "SECONDS_LIMIT",
+          "used": {
+            "sensing_bursts": "1",
+            "communication_tbs": "30",
+            "total_grids": "124"
+          },
+          "native_status": "STOPPED_BY_REQUEST_OR_BOUND"
+        },
+        "Q_COMM2": {
+          "status": "STOPPED",
+          "end": "SECONDS_LIMIT",
+          "used": {
+            "sensing_bursts": "1",
+            "communication_tbs": "37",
+            "total_grids": "138"
+          },
+          "native_status": "STOPPED_BY_REQUEST_OR_BOUND"
+        },
+        "Q_JOINT": {
+          "status": "STOPPED",
+          "end": "SECONDS_LIMIT",
+          "used": {
+            "sensing_bursts": "40",
+            "communication_tbs": "7",
+            "total_grids": "2560",
+            "joint_bursts": "7"
+          },
+          "native_status": "STOPPED_BY_REQUEST_OR_BOUND",
+          "joint": 7,
+          "fallback": 33,
+          "joint_refused": 0
+        },
+        "Q_COMM3": {
+          "native": "P3C_STOP_BEFORE_BOARD: V3_TIME_AND_ROLE_BOUNDS",
+          "p3_run": false
+        },
+        "test_role_budget": "PASS role quotas, pending reservations, grid protection, native wait, renewal, deadline and STOP"
+      },
+      "seconds": 0.604
+    },
+    {
+      "test": "demo_day_joint_runs",
+      "verdict": "PASS",
+      "detail": {
+        "DJ1": {
+          "end": "SECONDS_LIMIT",
+          "jpeg": 77,
+          "rd": 77,
+          "joint": {
+            "schedule": "joint",
+            "bursts": 77,
+            "fallback": 0,
+            "images": 77,
+            "rd_maps": 77
+          },
+          "sha256sums": "rc=0",
+          "wall_s": 144.9
+        },
+        "DT1": {
+          "end": "SECONDS_LIMIT",
+          "jpeg": 63,
+          "rd": 64,
+          "joint": {
+            "schedule": "tdm",
+            "bursts": 0,
+            "fallback": 0,
+            "images": 63,
+            "rd_maps": 64
+          },
+          "sha256sums": "rc=0",
+          "wall_s": 140.7
+        },
+        "DC1": {
+          "end": "SECONDS_LIMIT",
+          "jpeg": 78,
+          "rd": 78,
+          "joint": {
+            "schedule": "joint",
+            "bursts": 78,
+            "fallback": 0,
+            "images": 78,
+            "rd_maps": 78
+          },
+          "sha256sums": "rc=0",
+          "wall_s": 144.0
+        },
+        "DC2": {
+          "end": "SECONDS_LIMIT",
+          "jpeg": 70,
+          "rd": 70,
+          "joint": {
+            "schedule": "tdm",
+            "bursts": 0,
+            "fallback": 0,
+            "images": 70,
+            "rd_maps": 70
+          },
+          "sha256sums": "rc=0",
+          "wall_s": 144.5
+        }
+      },
+      "seconds": 0.001
+    },
+    {
+      "test": "mode_guard",
+      "verdict": "PASS",
+      "detail": {
+        "bogus": 2,
+        "no_schedule": 2,
+        "modes": "'conducted', 'ota', 'offline', 'ota-offline'",
+        "note": "conducted / ota not executed (no board)"
+      },
+      "seconds": 0.063
+    },
+    {
+      "test": "dashboard_wording",
+      "verdict": "PASS",
+      "detail": {
+        "DC1": {
+          "joint": true,
+          "replays": "64"
+        },
+        "DC2": {
+          "joint": false,
+          "replays": "null"
+        },
+        "J1": {
+          "joint": true,
+          "replays": "64"
+        },
+        "T1": {
+          "joint": false,
+          "replays": "null"
+        }
+      },
+      "seconds": 2.024
+    },
+    {
+      "test": "segment_analysis",
+      "verdict": "PASS",
+      "detail": {
+        "validate": {
+          "bursts": 229,
+          "max_rel": 3.9554636116752805e-16,
+          "contrast": 8.939305389580433
+        },
+        "T1": {
+          "A": 45,
+          "B": 50,
+          "C": 51,
+          "excluded": {
+            "TRANSITION_OR_OUTSIDE": 12
+          }
+        },
+        "J1": {
+          "A": 57,
+          "B": 55,
+          "C": 55,
+          "excluded": {
+            "FALLBACK_SENSE": 1,
+            "TRANSITION_OR_OUTSIDE": 13
+          }
+        },
+        "T2": {
+          "A": 53,
+          "B": 56,
+          "C": 53,
+          "excluded": {
+            "TRANSITION_OR_OUTSIDE": 12
+          }
+        },
+        "J2": {
+          "A": 60,
+          "B": 55,
+          "C": 56,
+          "excluded": {
+            "TRANSITION_OR_OUTSIDE": 12,
+            "STATUS_PARTIAL": 3
+          }
+        },
+        "T3": {
+          "A": 53,
+          "B": 55,
+          "C": 51,
+          "excluded": {
+            "TRANSITION_OR_OUTSIDE": 12
+          }
+        },
+        "J3": {
+          "A": 58,
+          "B": 57,
+          "C": 59,
+          "excluded": {
+            "TRANSITION_OR_OUTSIDE": 12
+          }
+        }
+      },
+      "seconds": 0.0
+    }
+  ]
+}

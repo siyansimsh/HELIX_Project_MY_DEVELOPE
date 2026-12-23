@@ -1,12 +1,19 @@
 #!/home/lab609/.venv/bin/python3
-"""scripts/demo-day with the Joint V1 entry (results/demo_prep_005/demo.py). LOOPBACK ONLY in this phase:
-the board entry is not opened (results/joint_v1_impl_20261223_001/REPORT.md, BOARD_AUTH_DRAFT.md).
+"""scripts/demo-day with the Joint V1 entry (results/demo_prep_005/demo.py, native_joint2).
 
-    demo-day-joint --schedule joint|tdm --mode ota-offline --image P3PDUA_A2 --k1 <fixture> --ota-geometry '...' ...
+    demo-day-joint --schedule joint|tdm --mode conducted|ota|offline|ota-offline --image P3PDUA_A2 --k1 <put_K1.json> ...
 
-Every other demo-day argument works as in scripts/demo-day, which is loaded unchanged as a module.
+Every other demo-day argument works as in scripts/demo-day, which is loaded unchanged as a module: the
+same recorders, conducted boot gate, (ota) antenna swap and A2 TRACK, Serve and SUMMARY/SHA256SUMS.
+conducted and ota touch the board and send RF; each run asks the operator in this terminal (sudo, the
+boot gate's questions, then V3's RF authorization questions; every renewal again). Nothing is answered
+in advance. offline and ota-offline are the zero-RF rehearsals.
 Differences:
-  * only --mode ota-offline is accepted (one line below; remove it only with the board authorization);
+  * --schedule joint|tdm is required and is passed to V3; joint's RF authorization uses the questions of
+    demo_prep_005/joint_authorize.py (BOARD_AUTH_DRAFT.md section 2) and RF_AUTH.json records
+    P3_JOINT_V1; tdm keeps the p3-session questions;
+  * conducted / offline V3 also get --windows and --empty-burst-limit (demo-day passes them only for OTA),
+    so both RF environments run the same 64-window demo pipeline;
   * V3 runs results/demo_prep_005/demo.py --schedule <tdm|joint> instead of demo_prep_003/demo.py;
   * --disk-mib follows joint_disk_budget(): a JOINT burst keeps its 64-window IQ (as an OTA SENSE does),
     so the bound is per burst, not per COMM group: (seconds + renewals x extend) bursts at most (native
@@ -28,6 +35,7 @@ _loader.exec_module(dd)
 DEMO_003 = dd.DEMO
 DEMO_JOINT = dd.RESULTS / 'demo_prep_005/demo.py'
 SCHEDULES = ('joint', 'tdm')
+MODES = ('conducted', 'ota', 'offline', 'ota-offline')
 # Disk model (results/joint_v1_impl_20261223_001/REPORT.md section E). BURST_BYTES: loopback, session bytes per
 # JOINT burst (IQ pack, RD map, decode proof, encoder/decoder files). PCAP_BYTES_PER_GRID: 12/21 board boot3,
 # control.pcap growth 1,268,016,521 B over 12,470 grids.
@@ -59,6 +67,8 @@ def make_day(schedule):
                 raise ValueError('demo-day-joint must start demo_prep_005')
             if len(cmd) > 2 and Path(cmd[2]) == DEMO_JOINT:
                 cmd = [*cmd, '--schedule', schedule]
+                if not self.ota:
+                    cmd += ['--windows', str(self.a.windows), '--empty-burst-limit', str(self.a.empty_burst_limit)]
             return super().stage(cmd)
     return JointDay
 
@@ -75,7 +85,9 @@ def main(argv=None):
         return 2
     del argv[at:at + (1 if '=' in argv[at] else 2)]
     mode, _ = option(argv, '--mode')
-    if mode != 'ota-offline': print('demo-day-joint: this phase accepts only --mode ota-offline (board entry not opened)', file=sys.stderr); return 2
+    if mode not in MODES:
+        print('demo-day-joint: --mode conducted|ota|offline|ota-offline', file=sys.stderr)
+        return 2
     image, _ = option(argv, '--image')
     if image != 'P3PDUA_A2':
         print('demo-day-joint: --image P3PDUA_A2 is required (the Joint V1 native is the A2 OTA demo build)', file=sys.stderr)
@@ -83,7 +95,10 @@ def main(argv=None):
     dd.DEMO = DEMO_JOINT
     dd.disk_budget = joint_disk_budget
     dd.Day = make_day(schedule)
-    print(f'Joint V1 入口（--schedule {schedule}），只限 ota-offline loopback；不上板、不發 RF。', flush=True)
+    if mode in ('conducted', 'ota'):
+        print(f'Joint V1 入口（--schedule {schedule}，--mode {mode}）：實板 RF。每一題都要在本終端由操作者輸入 yes。', flush=True)
+    else:
+        print(f'Joint V1 入口（--schedule {schedule}，--mode {mode}）：零 RF 預演，不上板。', flush=True)
     sys.argv = [sys.argv[0], *argv]
     return dd.main()
 

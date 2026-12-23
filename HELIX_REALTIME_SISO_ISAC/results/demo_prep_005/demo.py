@@ -1,4 +1,4 @@
-"""Joint V1 entry (loopback only): demo_prep_003/demo.py plus --schedule tdm|joint.
+"""Joint V1 entry: demo_prep_003/demo.py plus --schedule tdm|joint, on native_joint2.
 
 tdm   : 003's schedule (SENSE frame101 x N, then COMM camera TB x 2), on the Joint V1 native
         (demo_prep_005/native_joint) without its 'joint' config block, so role JOINT is refused there.
@@ -6,8 +6,16 @@ joint : each burst replays the latest encoded camera JPEG (exactly 1 TB, 1 grid,
         N windows; receive ordinal 1 is decoded for the image and all N windows give the RD map, with this
         burst's own grid as the reference. With no new JPEG (none pending, none encoding) a frame101 SENSE
         is sent instead: fallback, marked joint_fallback, not counted in joint statistics.
-Both use the same classes (demo_prep_005/joint.py), dashboard (viewer.py) and limits. Offline only:
---boot-dir is refused; the board entry is not opened in this phase.
+Both use the same classes (demo_prep_005/joint.py), dashboard (viewer.py) and limits.
+
+RF environment (both schedules): --ota (two VERT2450, its conducted boot gate, standalone questions) or,
+without --ota, conducted (DAC -> 10 dB -> ADC, demo-day --day-recorders questions). Both run the same Host
+pipeline: OTA demo panels, empty-burst and CRC policies, every burst's 64 windows kept.
+Authorization (12/23 decision): --schedule joint asks the questions of joint_authorize.py
+(BOARD_AUTH_DRAFT.md section 2) and RF_AUTH.json records joint = P3_JOINT_V1; --schedule tdm calls
+scripts/p3-session with its original questions and no joint record. native_joint2 refuses a config and
+authorization whose joint records differ (JOINT_AUTH_MISMATCH). Each board run still needs the operator's
+own answers in this terminal.
 """
 import argparse
 import csv
@@ -40,6 +48,7 @@ from producer import send
 from helix_isac.storage import atomic_bytes
 from audit import stats
 from joint import SCHEMA,JointBudget,JointRetention,JointRadio,JointDecoder,JointProducts,JointBoard
+import joint_authorize
 
 
 class Camera(CameraGate):
@@ -125,7 +134,9 @@ def physical(root,cfg,recorders=None):
     import subprocess
     entry=v23.SUB/'scripts/p3-session'
     b=cfg['limits']
-    argv=[sys.executable,'-B',entry,'authorize','--output',root/'RF_AUTH.json',
+    # joint: the same authorize with the joint questions and record (joint_authorize.py); tdm: p3-session.
+    writer=Path(joint_authorize.__file__).resolve() if cfg.get('joint') else entry
+    argv=[sys.executable,'-B',writer,'authorize','--output',root/'RF_AUTH.json',
         '--run-id',cfg['run_id'],'--session-id',cfg['session_id'],'--operator',getpass.getuser(),
         '--card-readback',checked(cfg['k1']),'--max-seconds',str(b['seconds']),'--max-grids',str(b['total_grids']),
         '--demo-bounds',str(b['sensing_bursts']),str(b['communication_tbs']),str(b['sensing_copies']),
@@ -134,6 +145,7 @@ def physical(root,cfg,recorders=None):
         argv.extend(['--ota-boot-gate',checked(cfg['boot_gate'])])
         if cfg.get('ota_geometry'):argv.extend(['--ota-geometry',cfg['ota_geometry']])
     if recorders:argv.extend(['--day-recorders',recorders])
+    if cfg.get('joint'):argv.append('--joint')
     with subprocess.Popen(argv) as prompt:
         while prompt.poll() is None:
             if (root/'STOP_REQUEST.json').exists():
@@ -261,24 +273,26 @@ def run(a):
         raise ValueError('fresh results path, initial 1..900 s, renewal 1..300 s, positive retention and disk budget')
     if a.sense_every < 1 or not math.isfinite(a.upload_period) or a.upload_period < .05:
         raise ValueError('sense-every must be positive and upload-period at least 0.05 s')
+    if a.polarity_correct:raise ValueError('demo_prep_005 publishes the uncorrected RD only')
     if a.ota and (a.day_recorders or a.polarity_correct):
         raise ValueError('standalone OTA uses the antenna questionnaire and uncorrected RD')
     if a.ota_geometry is not None and not a.ota:
         raise ValueError('--ota-geometry is only for --ota')
     if a.ota_demo and (not a.ota or not a.ota_geometry or not 1<=a.empty_burst_limit<=1000):
         raise ValueError('--ota-demo requires --ota, --ota-geometry and an empty-burst limit 1..1000')
-    if a.boot_dir is not None:
-        raise ValueError('demo_prep_005 is loopback only: the Joint V1 board entry is not opened')
-    if not (a.ota and a.ota_demo and a.image=='P3PDUA_A2'):
-        raise ValueError('demo_prep_005 runs the A2 OTA demo native: --ota --ota-demo --ota-geometry --image P3PDUA_A2')
+    if a.image!='P3PDUA_A2' or (a.ota and not a.ota_demo):
+        raise ValueError('demo_prep_005 runs the A2 demo native: --image P3PDUA_A2, and with --ota also --ota-demo --ota-geometry')
+    if not 1<=a.empty_burst_limit<=1000:raise ValueError('--empty-burst-limit 1..1000')
     if a.schedule=='joint' and (a.windows!=64 or a.jpeg_tbs!=1 or a.sense_every!=1):
         raise ValueError('joint: --windows 64, --jpeg-tbs 1 (one TB per burst), --sense-every 1')
-    if (a.corrupt_w1 or a.drop_window or a.drop_from) and a.boot_dir is not None:raise ValueError('burst injections are shim only')
+    if (a.corrupt_w1 or a.drop_window or a.drop_from or a.shim_authorization) and a.boot_dir is not None:
+        raise ValueError('burst injections and --shim-authorization are shim only')
     if not (math.isfinite(a.producer_period) and .055<=a.producer_period<=60):
         raise ValueError('--producer-period 0.055..60 s')
     real=a.boot_dir is not None
     physical_mode='PHYSICAL_OTA' if a.ota else 'PHYSICAL_CONDUCTED'
-    if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or a.empty_burst or not sys.stdin.isatty()):
+    if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or a.empty_burst or a.corrupt_w1 or a.drop_window
+                 or a.drop_from or a.shim_authorization or not sys.stdin.isatty()):
         raise ValueError('physical mode requires a terminal and live camera, without shim injection')
     if a.fixture and a.producer_jpeg:raise ValueError('select one HTTP producer input list')
     files=a.producer_jpeg or a.fixture
@@ -297,21 +311,21 @@ def run(a):
     if a.image=='P3PDUA_A2':
         # A2 OTA native: results/a2_host_001/ota (native_ota sources + the A2 edits, a2_native.py tdm --ota).
         cfg.update(image=a.image,build=descriptor(R/('a2_host_001/ota' if a.ota else 'a2_host_001/tdm')/'BUILD_RECEIPT.json'))
-    if a.ota:cfg.update(rf_setup='VERT2450_OTA',sense_retention='ALL')
+    # Both RF environments keep every burst (64 windows) and show the OTA demo panels.
+    cfg.update(rf_setup='VERT2450_OTA' if a.ota else 'CONDUCTED_10DB',sense_retention='ALL',dashboard='OTA_PANELS')
     if a.ota_geometry is not None:cfg.update(ota_geometry=a.ota_geometry)
-    if a.ota_demo:
-        # OTA demo natives: results/ota_demo_001 (the OTA natives above plus the empty-burst policy,
-        # ota_demo_001/scripts/build_native.py). ota_run and conducted keep the builds above.
-        cfg.update(ota_demo=dict(schema='P3_OTA_DEMO_V1',empty_burst_max_consecutive=a.empty_burst_limit),
-                   crc_policy=dict(schema='P3_OTA_DEMO_CRC_V1',max_consecutive=CRC_FAILURE_LIMIT),
-                   build=descriptor(R/'ota_demo_001'/('native_a2' if a.image=='P3PDUA_A2' else 'native_p3pdua')/'BUILD_RECEIPT.json'))
-        # Joint V1: one native for both schedules (demo_prep_005/build_native_joint.py; native_a2 plus role JOINT).
-        cfg.update(build=descriptor(R/'demo_prep_005/native_joint/BUILD_RECEIPT.json'),schedule=a.schedule,
-                   producer_period_s=a.producer_period)
-        if a.schedule=='joint':
-            cfg.update(joint=dict(schema=SCHEMA,tbs_per_burst=1,replays=a.windows,decode_receive_ordinal=1,
-                                  fallback='FRAME101_SENSE_WHEN_NO_NEW_JPEG',
-                                  counting='1 JOINT = 1 SENSE + 1 COMM + sensing_copies grids'))
+    # The OTA demo policies (empty bursts, CRC hold) in both RF environments.
+    cfg.update(ota_demo=dict(schema='P3_OTA_DEMO_V1',empty_burst_max_consecutive=a.empty_burst_limit),
+               crc_policy=dict(schema='P3_OTA_DEMO_CRC_V1',max_consecutive=CRC_FAILURE_LIMIT))
+    # Joint V1: one native for both schedules and both RF environments (build_native_joint2.py:
+    # native_a2 plus role JOINT, the authorization binding and PHYSICAL_CONDUCTED).
+    cfg.update(build=descriptor(R/'demo_prep_005/native_joint2/BUILD_RECEIPT.json'),schedule=a.schedule,
+               producer_period_s=a.producer_period)
+    if a.shim_authorization:cfg.update(shim_authorization=descriptor(a.shim_authorization.resolve(strict=True)))
+    if a.schedule=='joint':
+        cfg.update(joint=dict(schema=SCHEMA,tbs_per_burst=1,replays=a.windows,decode_receive_ordinal=1,
+                              fallback='FRAME101_SENSE_WHEN_NO_NEW_JPEG',
+                              counting='1 JOINT = 1 SENSE + 1 COMM + sensing_copies grids'))
     if real:
         gate_path=a.boot_dir/'BOOT_GATE/BOOT_GATE.json'; k1=a.boot_dir/'put_K1.json'; proof=load(gate_path)
         if (proof['verdict']!='PASS' or proof['image'] not in (('P3PDU','P3PDUA') if a.image=='P3PDUA' else (a.image,)) or
@@ -325,7 +339,7 @@ def run(a):
     began=now()
     result=dict(mode=cfg['mode'],run_id=cfg['run_id'],status='STARTING',started_ns=began,
                 polarity_enabled=cfg['polarity_enabled'])
-    store=JointRetention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'],keep_all_sense=a.ota)
+    store=JointRetention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'],keep_all_sense=True)
     radio=products=lease=gate=None
     previous=signal.signal(signal.SIGINT,lambda *_:request_stop(root,'CTRL_C'))
     def stopping():return (root/'STOP_REQUEST.json').exists()
@@ -392,9 +406,16 @@ def run(a):
                 http.phone=phone
                 if not real:
                     from helix_isac.capture.p3.day_precheck import four_answers
+                    b=cfg['limits']
+                    if cfg.get('joint'):
+                        budget_text='預演：'+joint_authorize.finite_replay(b['sensing_bursts'],b['sensing_copies'],
+                            b['communication_tbs'],b['total_grids'],b['seconds'],'零 RF（OFFLINE_SHIM）')
+                        renewal_text=joint_authorize.terminal_renewal(b['seconds'],a.extend,b['sensing_copies'])
+                    else:
+                        budget_text=f'預演 {a.seconds} 秒，SENSE/COMM {a.seconds}/{a.seconds}，{b["total_grids"]} grids'
+                        renewal_text=f'續期每次另答 yes，增加 {a.extend} 秒'
                     four_answers(manifest,root/'PRECHECK.json','V3',cfg['run_id'],load(manifest)['session_id'],
-                                 cfg['mode'],f'預演 {a.seconds} 秒，SENSE/COMM {a.seconds}/{a.seconds}，{cfg["limits"]["total_grids"]} grids',
-                                 f'續期每次另答 yes，增加 {a.extend} 秒')
+                                 cfg['mode'],budget_text,renewal_text)
             auth=physical(root,cfg,a.day_recorders) if real else None
             deadline=load(auth)['deadline_ns'] if auth else now()+a.seconds*NS
             (root/'authorizations').mkdir()
@@ -406,9 +427,9 @@ def run(a):
             lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
             enc.lease_deadline_ns=lambda:lease.deadline
             products=JointProducts(root,config,dec,began,timing)
-            if a.ota:products.measure_signs=False
-            products.ota_demo=bool(a.ota_demo)
-            if a.ota_demo:products.crc_limit=cfg['crc_policy']['max_consecutive']
+            products.measure_signs=False
+            products.ota_demo=True
+            products.crc_limit=cfg['crc_policy']['max_consecutive']
             gate.activate(root/'CAMERA_READY.json',dict(run_id=cfg['run_id'],issued_ns=now(),deadline_ns=deadline,
                                                       renewable=True,camera_profile=cfg['camera_profile']))
             camera_pool=stack.enter_context(ThreadPoolExecutor(max_workers=1,thread_name_prefix='camera-encode'))
@@ -687,6 +708,8 @@ def parser():
     pair=lambda text:tuple(int(x) for x in text.split(':',1))
     p.add_argument('--drop-window',type=pair,action='append',default=[],help='shim only, B:K: no IQ for window K of burst B (stamp kept)')
     p.add_argument('--drop-from',type=pair,action='append',default=[],help='shim only, B:K: no IQ for windows >= K of burst B')
+    p.add_argument('--shim-authorization',type=Path,help='loopback test only: pin this authorization record in '
+                   'the OFFLINE_SHIM native config; native_joint2 checks its joint record (JOINT_AUTH_MISMATCH)')
     p.add_argument('--producer-period',type=float,default=.06,
                    help='loopback file producer: seconds after the encoder takes a JPEG before the next (003: 0.06)')
     return p

@@ -4116,3 +4116,23 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - WALK：w1 通過 118／120，和 crc.tsv 119／120 一致；不一致的是 B38（正式 worker 判通過，參考判失敗）。
 - **磁碟上限：**joint 300 s＋續期 1 次，每個 burst 保留 64 窗原始資料，上限 11,142 MiB。
 - **DJ1 目錄：**`results/demo_day_shim_20261223_P3PDUA_A2_boot1` 與 `results/tdm3_ota_demo_demo_day_shim_20261223_P3PDUA_A2_boot1_1798020857464085074` 是 12/23 的 `demo-day-joint --mode ota-offline` loopback 場次（120 s，rc 0），不是實板開機。
+
+## 2026-12-23 Joint V1 上板入口：RF_AUTH 記錄 joint、開放 conducted 與 OTA（loopback，不是實板）
+
+層級：離線與 loopback（OFFLINE_SHIM），沒有 RF、沒有上板、沒有 sudo，PL 與韌體沒改。
+
+- **報告：**[joint_v1_board_entry_20261223_001](../results/joint_v1_board_entry_20261223_001/REPORT.md)；雜湊 [SHA256SUMS.txt](../results/joint_v1_board_entry_20261223_001/SHA256SUMS.txt)。
+- **改動：**
+  - native_joint2（`aaa79f1e…`）在 authorize() 第一步核對 RF_AUTH 的 `joint`（P3_JOINT_V1、1 TB、64 次）與 config，不符時 `P3C_STOP_BEFORE_BOARD: JOINT_AUTH_MISMATCH`；另接受 PHYSICAL_CONDUCTED。
+  - `demo_prep_005/joint_authorize.py`：joint 的授權問題用 BOARD_AUTH_DRAFT §2 文字；tdm 沿用 `scripts/p3-session`。
+  - `scripts/demo-day-joint` 開放 `--mode conducted|ota`；viewer 的「SENSE burst」字樣依排程顯示。
+- **測試 20／20 PASS：**
+  - 授權不一致的四種組合都在預留前被擋下；writer 文字與草稿逐字相同。
+  - SENSE 配額用完時正常結束（Q_SENSE、Q_JOINT）。
+  - COMM 配額在 V3 上限（COMM = 秒數）下到不了：Q_COMM 30／40、Q_COMM2 37／40；改成 COMM 12 時被 native `V3_TIME_AND_ROLE_BOUNDS` 拒絕。這部分只有單元測試涵蓋。
+  - demo-day-joint 四場（joint／tdm × ota-offline／offline）SHA256SUMS rc 0。
+- **A/B（n=3，300 s）：**joint 對 tdm 的影像更新率為 +14.1%、+6.3%、+10.0%（T1 有負載干擾），RD 頻率為 +14.6%、+6.7%、+11.6%。六場 CRC 失敗都是 0。
+- **分段分析定義已固定：**[segment_rd.py](../results/joint_v1_board_entry_20261223_001/scripts/segment_rd.py)（`985f01c2…`）。用 12/14 的 229 個 burst 重現 8.939 dB，PASS。
+- **loopback 場次目錄（不是實板開機）：**
+  - `results/demo_day_shim_20261223_P3PDUA_A2_boot2`～`boot6`，以及對應的 `results/tdm3_*_demo_day_shim_20261223_P3PDUA_A2_boot{2..6}_*`。
+  - boot2 是 DJ1 那場 MATLAB encoder 崩潰（`malloc(): unaligned tcache chunk detected`），已保留；boot6 是重跑。

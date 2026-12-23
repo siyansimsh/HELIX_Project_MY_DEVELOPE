@@ -5,7 +5,10 @@ Display and records only:
     SHA, rd_state / comm_state, and the JOINT / fallback SENSE counts up to event N;
   * both RD plots (OTA panel, ota.js; V1 heat map, app.js) label range relative to the burst's direct
     path (0), AXIS_LABEL. The served scripts are the 003 / 001 files with fixed text replacements,
-    each checked to match exactly once; the source SHA-256 is pinned below.
+    each checked to match exactly once; the source SHA-256 is pinned below;
+  * a conducted session (rf_setup CONDUCTED_10DB, dashboard OTA_PANELS) gets the same OTA panels as OTA;
+  * --schedule joint wording: lease.js says what one burst carries, the waterfall and the RD panel say
+    "burst" (JOINT and fallback SENSE rows) instead of "SENSE burst". tdm keeps the 003 wording.
 """
 import hashlib
 import json
@@ -20,8 +23,10 @@ V3=load_003('viewer')
 HERE=Path(__file__).resolve().parent
 OTA_JS=R/'demo_prep_003/ota.js'
 APP_JS=R/'demo_prep_001/web/app.js'
+LEASE_JS=R/'demo_prep_003/lease.js'
 PINS={OTA_JS:'b26d37b6ab5779d17b04053e2f5f6cacc3a56b8a2e5389a28646edb93631be95',
-      APP_JS:'6c0211a14326a84baa6b7e7792ea71b46e933f4537064b0c9c1241067ff4540f'}
+      APP_JS:'6c0211a14326a84baa6b7e7792ea71b46e933f4537064b0c9c1241067ff4540f',
+      LEASE_JS:'db479b1098a4eaa1f3e92d79ad655d7ad5074b31c7067b279d90d2af571c3e73'}
 LABEL_JS=json.dumps(AXIS_LABEL,ensure_ascii=False)
 
 OTA_EDITS=[
@@ -32,6 +37,17 @@ OTA_EDITS=[
      "(m.role === 'JOINT' ? 'JOINT burst ' : m.fallback ? 'SENSE（備援）burst ' : 'SENSE burst ')+m.burst+' · 波形 '+String(m.waveform_sha256).slice(0, 8), mode,"),
     ("'tap '+m.tap+'（'+m.tap_m.toFixed(1)+' m）',",
      "'距離：'+v.range_axis.label, '直達路徑原始格位 '+m.direct_raw_bin,"),
+    # Waterfall and empty RD panel: a joint session's rows are JOINT and fallback SENSE bursts.
+    ("c.fillText('尚無完整 aperture 的 SENSE burst', l, (t+b)/2);",
+     "c.fillText(window.JOINT_SCHEDULE ? '尚無完整 aperture 的 burst' : '尚無完整 aperture 的 SENSE burst', l, (t+b)/2);"),
+    ("' 個 SENSE burst · '+mode+",
+     "(window.JOINT_SCHEDULE ? ' 個 burst（JOINT 與備援 SENSE）· ' : ' 個 SENSE burst · ')+mode+"),
+]
+LEASE_EDITS=[
+    ("document.getElementById('sense-policy').textContent='每 '+lease.sense_every+' 張 JPEG 配 1 個 SENSE · RD 年齡 '+",
+     "document.getElementById('sense-policy').textContent=(window.JOINT_SCHEDULE ? 'joint：每個 burst 送 1 張 JPEG，'+"
+     "'同一個 TB 重播 '+window.JOINT_REPLAYS+' 次，影像與 RD 來自同一個 burst；沒有新 JPEG 時改發 frame101 SENSE' : "
+     "'每 '+lease.sense_every+' 張 JPEG 配 1 個 SENSE')+' · RD 年齡 '+"),
 ]
 APP_EDITS=[
     ("c.fillText('−36',l,h-6);c.fillText('0',(l+r)/2,h-6);c.fillText('+36 bin',r-50,h-6);",
@@ -41,6 +57,9 @@ APP_EDITS=[
 ]
 PAGE_EDITS=[
     ('直達 tap ±8 bin · ±300 Hz','直達路徑 ±8 格 · ±300 Hz'),
+]
+JOINT_PAGE_EDITS=[
+    ('每個 SENSE burst 直達 tap 的 Doppler 剖面','每個 burst（JOINT 與備援 SENSE）直達路徑的 Doppler 剖面'),
 ]
 JOINT_STRIP=('<section id="joint-strip" aria-live="polite"><strong id="joint-same">等待 burst</strong>'
              '<span id="joint-image"></span><span id="joint-rd"></span><span id="joint-state"></span>'
@@ -60,8 +79,17 @@ def edited(path,edits,prefix=''):
     return (prefix+text).encode()
 
 
-def page_edit(page):
-    for old,new in PAGE_EDITS:
+def schedule_js(root):
+    cfg=load(root/'TDM_CONFIG.json') if (root/'TDM_CONFIG.json').is_file() else {}
+    joint=bool(cfg.get('joint'))
+    return (f'window.JOINT_SCHEDULE={json.dumps(joint)};window.JOINT_REPLAYS='
+            f'{json.dumps((cfg.get("joint") or {}).get("replays"))};\n')
+
+
+def page_edit(page,cfg=None):
+    cfg=cfg or {}
+    if cfg.get('dashboard')=='OTA_PANELS' and 'class="board ota4"' not in page:page=V3.ota_page(page)
+    for old,new in PAGE_EDITS+(JOINT_PAGE_EDITS if cfg.get('joint') else []):
         if old in page:page=page.replace(old,new)
     for anchor in ('<div class="board ota4">','<div class="board">'):
         if page.count(anchor)==1:
@@ -110,14 +138,17 @@ def serve(root,port):
     class Handler(server.RequestHandlerClass):
         def send_body(self,data,kind):
             if kind.startswith('text/html') and urlsplit(self.path).path=='/':
-                data=page_edit(data.decode()).encode()
+                cfg=load(root/'TDM_CONFIG.json') if (root/'TDM_CONFIG.json').is_file() else {}
+                data=page_edit(data.decode(),cfg).encode()
             return super().send_body(data,kind)
 
         def do_GET(self):
             path=urlsplit(self.path).path
             try:
                 if path=='/ota.js':
-                    return self.send_body(edited(OTA_JS,OTA_EDITS),'text/javascript')
+                    return self.send_body(edited(OTA_JS,OTA_EDITS,schedule_js(root)),'text/javascript')
+                if path=='/lease.js':
+                    return self.send_body(edited(LEASE_JS,LEASE_EDITS,schedule_js(root)),'text/javascript')
                 if path=='/app.js':
                     return self.send_body(edited(APP_JS,APP_EDITS,f'const JOINT_RANGE_LABEL={LABEL_JS};\n'),'text/javascript')
                 if path=='/joint.js':

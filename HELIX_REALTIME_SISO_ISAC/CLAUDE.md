@@ -9,6 +9,7 @@ PFS／mailbox 順序已於 2026-11-24 以 XSim 驗證通過；CDC 首級與 rese
 camera→RF→decoder→Dashboard 串接、saved RF replay 離線驗證，以及 conducted 上板 runbook。
 依據：results/rebaseline_eval_001/REPORT.md；P3 協定依據：results/p3_init_contract_001/INIT_CONTRACT.md。
 OTA live demo 入口（2026-12-11）：scripts/demo-day --mode ota／ota-offline，--ota-geometry 必填；手冊 runbooks/p3_p0/OTA_DEMO.md。
+joint V1（2026-12-23）：入口 scripts/demo-day-joint --schedule joint|tdm，已開放 --mode conducted 與 --mode ota（另有零 RF 的 offline／ota-offline）；實作在 results/demo_prep_005（native_joint2），結果見 results/joint_v1_board_entry_20261223_001/REPORT.md。每次上板仍需使用者當場授權。
 
 ## 路線與範圍守則（2026-12-02，使用者同意）
 - P3 基線：BOOT 867e2b05（e81 FSBL／PMUFW＋P3 TX 預載 PL aeba6f5a＋app 75bc63fc），來源 research/HELIX_P3_INTEGRATED_BUILD_20261110_001。
