@@ -1,0 +1,16 @@
+id	path	lines	sha256	evidence
+R1	HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/stamp_from_trigger.sv	1-14	c49439ad652f9e9caf665aeac200af4e8a209310508e8b9abde499dd7188ca30	trigger_out 觸發時保留開窗邊緣的 previous_edge 並遞增 seq。
+R2	HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/telemetry.sv	15-19,31-34	1870f6e7a95c02c3eb0400519102d2aad9215cd4de344f039ecd989bc1e77feb	RF 域以 window_open 記錄 stamp，FIFO 欄位為 seq_rf 與 stamp。
+R3	HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/SSB_TOP_v2_wrp.vhd	294-301	65e0d142616491e3ccc631dca4ea72a4123b8b22a39a6b01da86f612a25687eb	window_open 對應 SSB_syncOut。
+R4	HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/overlay_sources/SSB_TOP_v2_wrp.vhd	277-290,399-409	af05821186a6fbc36b20f747f2de040b86708486c704300ce3e243f543ddc60e	A2 的 TX-valid 經同步，SSB_syncOut 接 window_open，syncIn 接 PSS 有效訊號。
+R5	HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/overlay_sources/telemetry.sv	15-22,37-40	c0d2ddc70bbc2527f87c02f16babeec0892b06ab3680a04fba6ccb4b38d69064	A2 使用相同開窗時間戳介面。
+R6	HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_packet_sync.vhd	124-133,171-185,198-208	421de77fca032c99f767868f2ea4cde3770bf73411c383aa983bdefd774214a4	同步事件鎖存到有效資料，selected_open 選原候選或 tracked_open，發出 syncOut。
+R7	HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_tracker.vhd	22-23,34-48,80-91	b237da38be8560c0e85db1ce82574da26d441c4161013752c5b61d818c6f134e	slot 123776、aperture 32。first candidate 鎖定相位，合格才在 aperture 發布，固定項無法單獨解釋跨 burst 變動。
+T1	HELIX_REALTIME_SISO_ISAC/src/rtl/rx_tracking/a2_tx_envelope.sv	1-12	7554941abf60c416e36fa15aacecf675475091ccbd15ee79a84535be313fcb32	TX-valid 電位經 xpm_cdc_single 進 RX，沒有輸出 TX 啟動時間。
+T2	HELIX_REALTIME_SISO_ISAC/results/rx_tracking_a2_impl_001/route_001/tx_to_rx_cdc.rpt	20-26	cd4586a778db79e53840f49b9c25e01a8716ba4aa84b5bf6d382300110162828	tx_observer/envelope 由 clk_out1 跨至 clk_out2。
+T3	HELIX_REALTIME_SISO_ISAC/src/rtl/p3plus/p3_event_bridge.sv	2-13,55-79	1301998e6493a138fd3af170669d380fcaa8bcd43f443bcececfc931e6e96779	TX bridge 的輸出包含完成計數與狀態，沒有 launch tick。
+H1	HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/tdm_session.hpp	64-84	a9f3d4174dd99a6f189237df852b8b5b40c030d8d39ccd36f03f3b77736095a4	start_ns 取自 run_burst 前的 mono()，capture_end_ns 亦為主機時鐘。
+H2	HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/drain.hpp	10-15	e965462d458f50e69233e83625ccd383caaeab5763b1c137f7249fdef9086b05	tx_start_ns 是 mono()，無法當成硬體有效首拍。
+H3	HELIX_REALTIME_SISO_ISAC/src/helix_isac/capture/p3/burst.hpp	45-55,65-79	7ef9f9c5ae4c7fb3f60cd5caf9741c0826316eb0fdcf5d53a1b2105938641f4a	保留 RX stamp.seq、tick、lost、tick_hz=245760000，配對為 ORDERED_CANDIDATE。
+A1	HELIX_REALTIME_SISO_ISAC/results/delay_origin_offline_20261222_001/measure.py	53-86,88-110	c18372fd1fba652ad7cc87caa71729633f5014be2b92be0c3d37c5f001a50693	001 的峰位、偶數窗原點、正號頻域對齊、共同靜態功率分母及四格定義。
+A2	HELIX_REALTIME_SISO_ISAC/results/fullgrid_rd_20261207_001/analyze.py	48-65	2916e1894d2209b8fb689ed9c033f78b52bbfab5e98506cadfef9bbbf9ef30fa	001 既有 IQ 讀法及 full_profile，未改估計器。

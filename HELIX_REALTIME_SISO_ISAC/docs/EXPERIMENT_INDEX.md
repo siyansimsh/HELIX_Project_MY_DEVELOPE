@@ -4136,3 +4136,20 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - **loopback 場次目錄（不是實板開機）：**
   - `results/demo_day_shim_20261223_P3PDUA_A2_boot2`～`boot6`，以及對應的 `results/tdm3_*_demo_day_shim_20261223_P3PDUA_A2_boot{2..6}_*`。
   - boot2 是 DJ1 那場 MATLAB encoder 崩潰（`malloc(): unaligned tcache chunk detected`），已保留；boot6 是重跑。
+
+## 2026-12-22 實板 A2 OTA 兩次開機（實板收據；2026-12-23 補登）
+
+- **總結：**[LAB_20261222_SUMMARY.md](LAB_20261222_SUMMARY.md)，只依收據寫成。入口是 `scripts/demo-day --mode ota --image P3PDUA_A2`，K1 `09b701de…`。
+- **BOOT01：**品質關卡 FAIL（pilot SNR 13.68 dB、EVM max 23.55%），停在 S4，沒有進到 V3。
+- **BOOT02：**品質關卡 PASS（26.57 dB、EVM 5.27%）；V3 300 s：
+  - SENSE 121／COMM 118、JPEG 108、RD 121、CRC 失敗 3／111、DEGRADED 24／239。
+  - 暖態發布間隔平均 2.549 s；續期在截止前 40.5 s 拒絕。
+  - SHA 29 檔 OK，Serve RESTORED。
+
+## 2026-12-22～23 離線分析目錄補登（只讀既有資料，不是新實板）
+
+- [thesis_evidence_audit_20261222_001](../results/thesis_evidence_audit_20261222_001/REPORT.md)：碩論實驗證據現況稽核（rev5，實板資料至 12/21）。
+- [delay_origin_offline_20261222_001](../results/delay_origin_offline_20261222_001/REPORT.md)：以每個 burst 的直達路徑為延遲原點；小數對齊沒有改善走動與靜止的 Doppler 對比（兩個 95% 區間都含零）。
+- [delay_origin_offline_20261222_002](../results/delay_origin_offline_20261222_002/REPORT.md)：延遲原點的時脈格與距離偏側；1 拍最吻合，缺同時基的 TX 起點與 RX 開窗時間，不能逐筆確認。
+- [joint_grid_feasibility_20261223_001](../results/joint_grid_feasibility_20261223_001/REPORT.md)：同一張 grid 兼作通訊與感測的可行性；12/14 frame101 窗 14,898／15,343 通過 CRC，全頻帶 WALK 對 OFF 為 8.94 dB。這份是 Joint V1 的依據。
+- 只 commit 報告、腳本和小型表格；單檔超過 1 MB 的檔案與原始資料不加。
