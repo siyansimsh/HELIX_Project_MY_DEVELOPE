@@ -410,3 +410,22 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
     - joint STRICT：每個 burst 10 次，與 native_joint2 相同。
     - tdm SESSION_END：COMM 的 WINDOWS.json 仍是即時 fsync。
   - 12/24 boot11 joint（實板）這 6 次 fsync 每個 burst 合計約 0.49 s；實際能省多少要上板才知道。
+- **第 4 項：處理時間（demo_prep_007/demo.py、joint7.py；量測在 joint_tuned_20261225_001/rd_slowdown）。**
+  - 變慢的原因：
+    - V3 由 demo-day／demo-day-joint 啟動，環境變數照原樣傳下去，沒有設 OPENBLAS_NUM_THREADS。
+    - 因此 numpy 使用 20 執行緒的 OpenBLAS。RD compute() 的時間大多花在 symbol_quality 的 256 次複數 norm。
+    - 歷來的 loopback 與 benchmark 腳本都有設 OPENBLAS_NUM_THREADS=1，所以一直沒看到這個問題。
+  - 同一批 18 個 12/24 存檔 burst、同一時段交替量測（主機 load average 8–10），compute() 中位數：
+    - 預設：532 ms（53–1051）；
+    - 單執行緒：56 ms（48–65）。
+  - 12/24 實板：
+    - 延後寫入的 boot10／11 四場：rd 中位數 380–505 ms，主機 CPU 忙碌 37–46%。
+    - 嚴格寫入的 boot6–9：rd 105–216 ms，CPU 忙碌 14–15%。
+    - 兩組差這麼多的機制未證實。今天主機負載高，嚴格寫入的 005 在 loopback 也有 694 ms；可見嚴格寫入一樣會受影響，只是負載不同而已。
+  - 修正：
+    - 007 demo.py 在 import numpy 之前設 OPENBLAS_NUM_THREADS=1，只影響 007 這個程序。
+    - RD 陣列逐位元相同（第 5 項）；metadata 只有 windows[].evm_pct 差 ≤3e-15（相對）。
+  - JOINT burst 的處理：
+    - RD 與 sensing7 在單一 worker 執行緒上計算，同時主執行緒做解碼（含重解）。兩邊都完成後，才在同一個 event 發布。
+    - 任一邊失敗時，會等另一邊停下再拋出錯誤。計時標籤沿用呼叫端的。
+    - `--serial-products` 可退回 005 的順序。

@@ -16,8 +16,15 @@ Re-decode (results/joint_redecode_20261224_001, validated offline on the 41 w1 C
 Event fields: crc (final, after re-decode), crc_w1 (w1 only), decode_window (file position that gave the final
 verdict), redecode (selection with scores, attempts with crc / tb sha / decode ms / proof, extra ms).
 The consecutive-CRC-failure stop of demo_prep_003 reads event['crc'], i.e. the final result; its limit (5) is unchanged.
+
+Concurrency (parallel = True, the default; demo.py --serial-products sets False = the 005 order): for a JOINT burst,
+the RD map (rd_product: same compute() call, files and checks) and the sensing7 computation run on one worker thread
+while this thread runs the decode (and any re-decode). The event is published once, after both have finished;
+a failure on either side is raised after both have stopped. Phase labels follow the caller (context copied).
 """
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+import contextvars
 import dataclasses
 import hashlib
 import json
@@ -211,9 +218,12 @@ def native_durability(root):
 class JointProducts7(JointProducts):
     """JointProducts with w1 re-decode. The RD part is JointProducts.publish_joint's, moved into rd_product()."""
     redecode = True
+    parallel = True
 
     def __init__(self, *args):
         super().__init__(*args)
+        self.sense_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='joint-rd')
+        self.motion_pre = None
         self.dmrs = dmrs_reference()
         self.crc_w1 = dict(decoded=0, failures=0)
         self.redecode_log = []
@@ -231,7 +241,11 @@ class JointProducts7(JointProducts):
     def sensing(self, event, number, fallback=False):
         """Display-only products for one SENSE / JOINT event: motion/NNNN.json (+ _static_removed_dB.npy)."""
         wave = event['joint']['waveform'] if event['role'] == 'JOINT' else self.settings['waveform']
-        return motion_record(self.root / 'motion', event, number, wave, self.floor, self.session_t, fallback)
+        pre, self.motion_pre = self.motion_pre, None
+        if pre is not None and pre[0] != event['receipt']['path']:
+            raise ValueError('precomputed motion belongs to another burst')
+        return motion_record(self.root / 'motion', event, number, wave, self.floor, self.session_t, fallback,
+                             computed=pre[1] if pre else None)
 
     def event(self, event, began):
         if event['role'] in ('SENSE', 'JOINT') and event.get('receipt'):
@@ -372,13 +386,41 @@ class JointProducts7(JointProducts):
         event = dict(role='JOINT', name=f'JOINT_{idx:04d}', aperture=n, state=b['status'], w0_ordinal=0,
                      receipt=descriptor(receipt), capture_end_ns=int(b['capture_end_ns']),
                      frame_id=frame, chunk=txn['chunk_index'], chunks=txn['total_chunks'], joint=ref)
-        t1 = now()
-        fields, _ = self.rd_product(folder, receipt, b, census, n, ref, event)
-        event.update(fields)
-        stages['rd_ms'] = (now() - t1) / 1e6
-        t2 = now()
-        self.communication(folder, event['receipt'], b, idx, txn, frame, ref, event)
-        stages['decode_ms'] = (now() - t2) / 1e6
+        if self.parallel:
+            cycle, burst = self.timing.cycle, self.timing.burst
+            sense_event = dict(name=event['name'], role='JOINT', receipt=event['receipt'])
+
+            def sense_side():
+                self.timing.cycle, self.timing.burst = cycle, burst
+                t1 = now()
+                fields, _ = self.rd_product(folder, receipt, b, census, n, ref, sense_event)
+                rd_ms = (now() - t1) / 1e6
+                pre = motion_compute(sense_event, ref['waveform'], self.floor)
+                return fields, rd_ms, pre
+
+            future = self.sense_pool.submit(contextvars.copy_context().run, sense_side)
+            t2 = now()
+            try:
+                self.communication(folder, event['receipt'], b, idx, txn, frame, ref, event)
+            except BaseException:
+                try:
+                    future.result()
+                except BaseException:
+                    pass
+                raise
+            stages['decode_ms'] = (now() - t2) / 1e6
+            fields, stages['rd_ms'], pre = future.result()
+            stages['rd_decode_wall_ms'] = (now() - t2) / 1e6
+            event.update(fields)
+            self.motion_pre = (event['receipt']['path'], pre)
+        else:
+            t1 = now()
+            fields, _ = self.rd_product(folder, receipt, b, census, n, ref, event)
+            event.update(fields)
+            stages['rd_ms'] = (now() - t1) / 1e6
+            t2 = now()
+            self.communication(folder, event['receipt'], b, idx, txn, frame, ref, event)
+            stages['decode_ms'] = (now() - t2) / 1e6
         if 'redecode' in event:
             stages['redecode_extra_ms'] = event['redecode']['extra_ms']
         if event['rd_delivery'] == 'RD_MAP':
@@ -395,9 +437,8 @@ class JointProducts7(JointProducts):
                     max_retries=MAX_RETRIES, stop_rule='final result, consecutive limit unchanged')
 
 
-def motion_record(out_dir, event, number, wave, floor, session_t, fallback=False):
-    """sensing7 products of one SENSE / JOINT event, written to out_dir/NNNN.json (+ NNNN_static_removed_dB.npy).
-    Used live by JointProducts7 and offline (joint_tuned_20261225_001) on saved sessions. Returns the event summary."""
+def motion_compute(event, wave, floor):
+    """The sensing7 computation of one SENSE / JOINT burst: (BURST.json, summary, crop, ms). No file is written."""
     t = now()
     folder = Path(event['receipt']['path']).parent
     b = load(folder / 'BURST.json')
@@ -405,6 +446,17 @@ def motion_record(out_dir, event, number, wave, floor, session_t, fallback=False
         summary, crop = dict(q_db=None, flags=['EMPTY'], reason='EMPTY_BURST'), None
     else:
         summary, crop = sensing7.product(folder, wave['path'], wave['sha256'], floor, b['status'])
+    return b, summary, crop, (now() - t) / 1e6
+
+
+def motion_record(out_dir, event, number, wave, floor, session_t, fallback=False, computed=None):
+    """sensing7 products of one SENSE / JOINT event, written to out_dir/NNNN.json (+ NNNN_static_removed_dB.npy).
+    Used live by JointProducts7 and offline (joint_tuned_20261225_001) on saved sessions. Returns the event summary.
+    computed: motion_compute()'s result when it already ran (on the RD worker); compute_ms then adds its time."""
+    t = now()
+    b, summary, crop, before_ms = computed or motion_compute(event, wave, floor)
+    if computed is None:
+        before_ms = 0.0
     summary.update(schema='P3_TUNED_MOTION_V1', event=number, name=event['name'], role=event['role'],
                    burst=int(b['burst']), t_s=session_t(b['start_ns']), fallback=fallback,
                    definition='sensing7.py / segment_rd.py q_b')
@@ -416,7 +468,7 @@ def motion_record(out_dir, event, number, wave, floor, session_t, fallback=False
             stream.flush()
             j5.os.fsync(stream.fileno())
         summary['static_removed'] = descriptor(path)
-    summary['compute_ms'] = round((now() - t) / 1e6, 3)
+    summary['compute_ms'] = round(before_ms + (now() - t) / 1e6, 3)
     atomic_json(Path(out_dir) / f'{number:04d}.json', summary)
     return {k: summary[k] for k in ('q_db', 'flags', 't_s', 'compute_ms') if k in summary}
 

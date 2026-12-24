@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -300,6 +301,98 @@ class NativeTuned(unittest.TestCase):
             self.assertEqual(n['immediate_by_kind']['/pN_run/Burst_N/BURST.tmp'], 2)
             (root / 'p3_run/P3_SESSION_RECEIPT.json').unlink()
             self.assertEqual(joint7.native_durability(root)['mode'], 'UNKNOWN')
+
+
+class ParallelProducts(unittest.TestCase):
+    """publish_joint: RD (+ sensing) on the worker while the decode runs; one event after both; failures wait."""
+    def make(self, rd_s=.2, dec_s=.3, rd_error=None, dec_error=None):
+        import threading
+        from concurrent.futures import ThreadPoolExecutor
+        p = object.__new__(joint7.JointProducts7)
+        p.parallel = True
+        p.sense_pool = ThreadPoolExecutor(max_workers=1)
+        p.annotation = dict(stages={})
+        p.motion_pre = None
+        p.log = []
+        p.timing = mock.Mock(cycle=3, burst=7)
+        p.root = Path('/x')
+        p.floor = None
+        p.number = 0
+        main = threading.get_ident()
+
+        def rd_product(*args):
+            p.log.append(('rd_start', threading.get_ident() != main, p.timing.burst))
+            time.sleep(rd_s)
+            if rd_error: raise rd_error
+            p.log.append(('rd_end',))
+            return dict(rd_state='COMPLETE', rd_delivery='RD_MAP'), True
+
+        def communication(folder, receipt, b, idx, txn, frame, ref, event):
+            p.log.append(('dec_start',))
+            time.sleep(dec_s)
+            if dec_error: raise dec_error
+            event.update(crc=True, crc_w1=True, comm_state='CRC_PASS')
+            p.log.append(('dec_end',))
+
+        def event(ev, began):
+            p.log.append(('event', dict(ev)))
+        p.rd_product, p.communication, p.event = rd_product, communication, event
+        return p
+
+    def call(self, p):
+        b = dict(burst='4', replay_copies='64', status='COMPLETE', capture_end_ns='1')
+        txn = dict(tx_waveform={}, frame=dict(frame_id=2), chunk_index=0, total_chunks=1)
+        ref = dict(waveform=dict(path='w', sha256='s'), waveform_sha256='s')
+        with mock.patch.object(joint7, 'load', return_value=dict(empty_burst=False)), \
+                mock.patch.object(joint7.j5, 'joint_reference', return_value=ref), \
+                mock.patch.object(joint7, 'motion_compute', return_value=('B', dict(q_db=-50.0), None, 1.0)), \
+                mock.patch.object(joint7, 'descriptor', return_value=dict(path='/x/BURST.json')):
+            joint7.JointProducts7.publish_joint(p, Path('/x/BURST.json'), txn, b)
+
+    def test_overlap_and_single_event_after_both(self):
+        p = self.make()
+        t = time.monotonic()
+        self.call(p)
+        wall = time.monotonic() - t
+        self.assertLess(wall, .45)                     # serial would be >= .5 s
+        names = [e[0] for e in p.log]
+        self.assertEqual(names[-1], 'event')
+        self.assertEqual(names.count('event'), 1)
+        self.assertLess(names.index('rd_end'), names.index('event'))
+        self.assertLess(names.index('dec_end'), names.index('event'))
+        self.assertEqual(p.log[0][1:], (True, 7))      # worker thread, caller's burst label
+        ev = p.log[-1][1]
+        self.assertEqual((ev['rd_state'], ev['comm_state'], ev['state']), ('COMPLETE', 'CRC_PASS', 'COMPLETE'))
+        self.assertEqual(p.motion_pre, ('/x/BURST.json', ('B', dict(q_db=-50.0), None, 1.0)))
+        st = p.annotation['stages']
+        self.assertTrue({'rd_ms', 'decode_ms', 'rd_decode_wall_ms'} <= set(st))
+
+    def test_decode_failure_waits_for_rd(self):
+        p = self.make(rd_s=.3, dec_s=.05, dec_error=RuntimeError('decoder'))
+        with self.assertRaisesRegex(RuntimeError, 'decoder'):
+            self.call(p)
+        self.assertIn(('rd_end',), p.log)              # the worker had finished before the error left
+        self.assertNotIn('event', [e[0] for e in p.log])
+
+    def test_rd_failure_raised_after_decode(self):
+        p = self.make(rd_s=.05, dec_s=.2, rd_error=ValueError('RD reference identity'))
+        with self.assertRaisesRegex(ValueError, 'RD reference identity'):
+            self.call(p)
+        self.assertIn(('dec_end',), p.log)
+        self.assertNotIn('event', [e[0] for e in p.log])
+
+    def test_serial_order_when_disabled(self):
+        p = self.make(rd_s=.05, dec_s=.05)
+        p.parallel = False
+        self.call(p)
+        names = [e[0] for e in p.log]
+        self.assertEqual(names, ['rd_start', 'rd_end', 'dec_start', 'dec_end', 'event'])
+
+    def test_blas_threads_set_before_numpy(self):
+        src = (HERE / 'demo.py').read_text()
+        self.assertLess(src.index("os.environ['OPENBLAS_NUM_THREADS']='1'"), src.index('import argparse'))
+        self.assertLess(src.index("os.environ['OPENBLAS_NUM_THREADS']='1'"), src.index('from base import'))
+        self.assertIn("JointProducts.parallel=not a.serial_products", src)
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
