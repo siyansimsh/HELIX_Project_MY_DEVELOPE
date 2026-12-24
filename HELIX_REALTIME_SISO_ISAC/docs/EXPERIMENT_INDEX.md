@@ -4232,3 +4232,9 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - [replay_video_20261224_001](../results/replay_video_20261224_001/REPORT.md)：正式 dashboard 依原時間重播 BOOT11 joint 的 60–175 s（無人到走動），headless Chrome 錄成 1920×1080、115 s 的 mp4（不進 git）。
   - 畫面標示「Replay of recorded session, 2026-12-24」；配對區、授權列、停止鍵隱藏；頁面文字與接收影像都檢查過，沒有 QR、配對碼、tailnet 網址。
   - 原始場次只讀，前後逐檔比對相同。
+
+## 2026-12-24 demo-day-joint 的 Serve 檢查只管 8443（離線與 loopback，不是實板）
+
+- [serve_scope_20261224_001](../results/serve_scope_20261224_001/REPORT.md)：其他埠或路徑的變動只記錄、不停場；8443 仍照舊檢查與清理，不使用 serve reset。
+  - 單元測試 16／16；demo_prep_006 18／18、demo_prep_004 24／24。
+  - ota-offline：OTHER（joint,tdm 延後寫入，中途多兩條 443 路徑）兩場完成、RESTORED、別人的路徑保留；SINGLE 同樣通過；OURS（本場 8443 被改）第 2 場開始前停下、RESTORE_CONFLICT、未動 8443。

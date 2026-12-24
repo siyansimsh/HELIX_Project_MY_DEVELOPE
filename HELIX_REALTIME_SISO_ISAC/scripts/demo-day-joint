@@ -50,8 +50,20 @@ Differences:
     must start non-interactively with a fresh preference folder (as the encoder does) and check out 5G Toolbox
     (matlab_5g_toolbox; nrCRCEncode runs). Otherwise the command stops with exit code 3 and asks the operator to
     log in with `matlab -nodisplay` first. MATLAB_PRECHECK.json in the boot directory records the result.
+  * Serve (results/serve_scope_20261224_001; scripts/demo-day and serve_check.py unchanged): only our own 8443 is
+    checked and cleaned up. Every check that demo-day (and --sequence) makes against the before snapshot is limited
+    to 8443: before must have no 8443 (else 8443_OCCUPIED, as before); afterwards 8443 must be exactly this demo's
+    entry (TCP 8443 HTTPS + Web <host>:8443 / -> 127.0.0.1:18765) or absent, as the step expects. A different 8443
+    stops the run as before. Changes to any other port or path (443, other handlers, Funnel of other ports) only
+    get a record, phone_serve/OTHER_CHANGES_<snapshot>.json (paths with the tailnet host masked, no values), a
+    terminal line and a SUMMARY line; they never stop a session or block cleanup. Cleanup removes only 8443 with
+    `tailscale serve --bg --https=8443 <backend> off` when 8443 is still ours (never `serve reset`); 8443 still
+    present afterwards, or a different 8443, is RESTORE_CONFLICT and nothing is touched. The printed manual command
+    uses `demo-day-joint --serve-port-check added|restored BEFORE CURRENT` (8443 only). Offline, the shim's removal
+    also drops only 8443 instead of restoring the whole before snapshot.
 The RF authorization (seconds, SENSE/COMM/grids per second, renewals) is demo-day's and is not changed."""
 import contextlib
+import copy
 import ctypes
 import importlib.machinery
 import importlib.util
@@ -59,6 +71,8 @@ import io
 import math
 import os
 from pathlib import Path
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -158,6 +172,98 @@ def write_mode(root, deferred):
             f'保留 fsync {d.get("kept_calls")} 次、略過 {d.get("skipped_calls")} 次）')
 
 
+SERVE_ORIGINAL = dd.SERVE  # results/v3_phone_https_001/serve_check.py, unchanged
+PORT = SERVE_ORIGINAL['PORT']
+SCOPED = ('TCP', 'Web', 'AllowFunnel')
+OURS = {('TCP', PORT): {'HTTPS': True},
+        ('Web', SERVE_ORIGINAL['HOST'] + ':' + PORT): {'Handlers': {'/': {'Proxy': SERVE_ORIGINAL['BACKEND']}}}}
+TAILNET = re.compile(r'[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.ts\.net')
+MASK = '<tailnet-host>'
+
+
+def split_port(config):
+    """(ours, rest) of a Serve status: every TCP[8443], Web[*:8443] and AllowFunnel[*:8443] entry at any depth (the
+    places serve_check.vacant looks), keyed by its path; rest is the status without them, emptied TCP / Web /
+    AllowFunnel objects dropped."""
+    rest, found = copy.deepcopy(config), {}
+
+    def walk(node, path):
+        for key in list(node):
+            value = node[key]
+            if not isinstance(value, dict):
+                continue
+            if key == 'TCP' and PORT in value:
+                found[(*path, key, PORT)] = value.pop(PORT)
+            if key in ('Web', 'AllowFunnel'):
+                for k in [k for k in value if k.endswith(':' + PORT)]:
+                    found[(*path, key, k)] = value.pop(k)
+            walk(value, (*path, key))
+            if key in SCOPED and not value:
+                del node[key]
+    walk(rest, ())
+    return found, rest
+
+
+def port_state(config):
+    """VACANT (no 8443), OURS (exactly this demo's 8443 entry) or OTHER."""
+    found = split_port(config)[0]
+    return 'VACANT' if not found else ('OURS' if found == OURS else 'OTHER')
+
+
+def scoped_verify(before, current, mode):
+    """serve_check.verify limited to 8443: before has no 8443 (unchanged rule); current's 8443 is exactly ours
+    (added) or absent (restored). Other ports and paths are not compared (see other_changes)."""
+    SERVE_ORIGINAL['vacant'](before)
+    state, want = port_state(current), ('OURS' if mode == 'added' else 'VACANT')
+    if state != want:
+        raise ValueError(f'Serve 8443 is {state}, expected {want}; inspect 8443 before changing anything')
+
+
+def mask(text):
+    return TAILNET.sub(MASK, str(text).replace(SERVE_ORIGINAL['HOST'], MASK))
+
+
+def leaves(node, path=()):
+    if isinstance(node, dict) and node:
+        for k, v in node.items():
+            yield from leaves(v, (*path, k))
+    elif path:
+        yield path, node
+
+
+def other_changes(before, current):
+    """Paths outside 8443 that differ between two Serve snapshots, tailnet host masked; values are not kept."""
+    a, b = dict(leaves(split_port(before)[1])), dict(leaves(split_port(current)[1]))
+    out = []
+    for p in sorted(set(a) | set(b), key=lambda x: [str(k) for k in x]):
+        kind = 'ADDED' if p not in a else 'REMOVED' if p not in b else 'CHANGED' if a[p] != b[p] else None
+        if kind:
+            out.append(dict(change=kind, path=[mask(k) for k in p]))
+    return out
+
+
+def describe(changes, limit=5):
+    text = '；'.join(f'{c["change"]} {"/".join(c["path"])}' for c in changes[:limit])
+    return text + (f'；另 {len(changes) - limit} 項' if len(changes) > limit else '')
+
+
+def serve_port_check(args):
+    """demo-day-joint --serve-port-check added|restored BEFORE CURRENT: the 8443-only check for the manual command."""
+    if len(args) != 3 or args[0] not in ('added', 'restored'):
+        print('demo-day-joint --serve-port-check added|restored BEFORE.json CURRENT.json', file=sys.stderr)
+        return 2
+    before, current = (dd.load(Path(x)) for x in args[1:])
+    try:
+        scoped_verify(before, current, args[0])
+    except ValueError as exc:
+        print('FAIL', args[0], exc, flush=True)
+        return 1
+    changes = other_changes(before, current)
+    print('PASS', args[0], '(8443 only)', f'· 8443 以外變動 {len(changes)} 項（只記錄）' + (f'：{describe(changes)}' if changes else ''),
+          flush=True)
+    return 0
+
+
 def option(argv, name):
     for i, x in enumerate(argv):
         if x == name and i + 1 < len(argv):
@@ -179,6 +285,7 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
 
     class JointDay(dd.Day):
         deferred_sync = deferred
+        serve_other, serve_other_last = (), None  # set per instance in __init__
 
         def __init__(self, args, stack):
             super().__init__(args, stack)
@@ -188,6 +295,7 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
             self.gate_profile, self.run_number = profile, 1
             self.runs, self.questions, self.run_terminals = [], [], {}
             self.boot_ns, self.sequence_end = None, None
+            self.serve_other, self.serve_other_last = [], None
             self.total_disk_mib = args.disk_mib
             if sequence:
                 # dd.main checked the free space against all sessions together; each V3 gets the per-session bound.
@@ -196,6 +304,85 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
         def recorders(self):
             super().recorders()
             self.boot_ns = time.monotonic_ns()  # right after the UART cold-boot line
+
+        def snapshot(self, name):
+            value = super().snapshot(name)
+            if self.before is not None and name != 'before':
+                self.note_other(name, value)
+            return value
+
+        def note_other(self, name, value):
+            # Outside 8443 only a record: never stops the session, never blocks cleanup.
+            changes = other_changes(self.before, value)
+            if not changes:
+                return
+            dd.atomic_json(self.setup / f'OTHER_CHANGES_{name}.json', dict(
+                schema='SERVE_OTHER_CHANGES_V1', snapshot=name, compared_with='before', scope='outside 8443',
+                action='RECORDED_ONLY', changes=changes))
+            self.serve_other = [*self.serve_other, dict(snapshot=name, changes=len(changes))]
+            if changes != self.serve_other_last:
+                print(f'Serve 8443 以外有變動（{len(changes)} 項，快照 {name}；只記錄、不停場、不清理）：{describe(changes)}',
+                      flush=True)
+            self.serve_other_last = changes
+
+        def serve_command(self, remove=False):
+            if remove and not self.real:
+                # Offline shim: drop only 8443, as `tailscale serve --https=8443 ... off` does (demo-day restores the
+                # whole before snapshot, which would also undo other changes).
+                state = dd.load(self.setup / 'local-state.json')
+                dd.atomic_json(self.setup / 'local-state.json', split_port(state)[1])
+                return None
+            return super().serve_command(remove)
+
+        def remove(self):
+            if self.before is None:
+                return
+            current = self.snapshot('pre_remove')
+            state = port_state(current)
+            if self.serve_status != '8443_OCCUPIED':
+                if state == 'OTHER' or (state == 'OURS' and not self.add_intent):
+                    self.serve_status = 'RESTORE_CONFLICT'
+                    raise ValueError(f'{self.serve_status}: Serve 8443 is {state}; 8443 not changed')
+                if state == 'OURS':
+                    self.serve_command(True)
+            restored = self.snapshot('restored')
+            if self.serve_status == '8443_OCCUPIED':
+                return  # 8443 was someone else's from the start: nothing was added, nothing is removed
+            if port_state(restored) != 'VACANT':
+                self.serve_status = 'RESTORE_CONFLICT'
+                raise ValueError(f'{self.serve_status}: Serve 8443 is {port_state(restored)} after removal')
+            self.serve_status = 'RESTORED'
+
+        def cleanup(self):
+            n = len(self.manual)
+            result = super().cleanup()
+            checker = shlex.quote(str(dd.RESULTS / 'v3_phone_https_001/serve_check.py'))
+            for i in range(n, len(self.manual)):
+                if self.real and checker in self.manual[i]:
+                    self.manual[i] = self.serve_manual()
+            return result
+
+        def serve_manual(self):
+            me = shlex.quote(str(Path(__file__).resolve()))
+            before = shlex.quote(str(self.setup / 'before.json'))
+            current = shlex.quote(str(self.setup / 'manual-current.json'))
+            cmd = (f'tailscale serve status --json > {current} && {dd.PY} -B {me} --serve-port-check added {before} {current} && '
+                   f'sudo tailscale serve --bg --https=8443 {SERVE_ORIGINAL["BACKEND"]} off && '
+                   f'tailscale serve status --json > {current} && {dd.PY} -B {me} --serve-port-check restored {before} {current}')
+            if self.serve_status == 'RESTORE_CONFLICT':
+                cmd = ('8443 不是本場加入的設定：先與第三方核對；只有 8443 回到本場的設定時才清理'
+                       '（只動 8443，不用 serve reset）。\n' + cmd)
+            return cmd
+
+        def other_files(self):
+            setup = getattr(self, 'setup', None)
+            return sorted(setup.glob('OTHER_CHANGES_*.json')) if setup else []
+
+        def serve_note(self):
+            if not self.serve_other:
+                return ''
+            return (f' · Serve 8443 以外變動 {len(self.serve_other)} 個快照（只記錄、未停場；'
+                    f'phone_serve/OTHER_CHANGES_*.json）')
 
         def since_boot(self, ns=None):
             if self.boot_ns is None:
@@ -430,8 +617,8 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
             self.session_end_sync()
             if not self.sequence or not self.runs:
                 root = self.root if self.attempted_v3 else None
-                super().summary(f'{text} · {write_mode(root, self.deferred_sync)} · {reason}')
-                extra = [self.boot / 'MATLAB_PRECHECK.json']
+                super().summary(f'{text} · {write_mode(root, self.deferred_sync)} · {reason}{self.serve_note()}')
+                extra = [self.boot / 'MATLAB_PRECHECK.json', *self.other_files()]
                 if root is not None:
                     extra.append(Path(root) / 'DURABILITY.json')
                 self.add_sums(extra)
@@ -484,7 +671,8 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
                       f'連續場次 {",".join(self.schedules)} · 已執行 {len(self.runs)} 場、正常結束 {done} 場 · '
                       f'{self.sequence_end or "N/A"} · {reason}\n\n'
                       f'寫入模式 {"延後寫入 SESSION_END（每場 DURABILITY.json，收尾先 syncfs 再算 SHA256SUMS）" if self.deferred_sync else "嚴格寫入（每次 fsync）"}\n\n'
-                      f'磁碟上限 合計 {self.total_disk_mib} MiB（每場 {self.a.disk_mib} MiB × {len(self.schedules)} 場）\n\n')
+                      f'磁碟上限 合計 {self.total_disk_mib} MiB（每場 {self.a.disk_mib} MiB × {len(self.schedules)} 場）\n\n'
+                      f'Serve {self.serve_status}{self.serve_note()}\n\n')
             if stopped:
                 header += POWER_OFF + '\n\n'
             if self.errors:
@@ -494,6 +682,7 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
             extra = [self.boot / 'SEQUENCE.json', summary, *sorted(self.boot.glob('SHA256SUMS_run*.txt')),
                      *sorted(self.boot.glob('A2_TRACK_ON_after_run*.json')), *sorted(self.boot.glob('SERVE_READY_run*.json')),
                      *sorted(self.setup.glob('run*_pre.json')), *sorted(self.setup.glob('run*_added.json')),
+                     *self.other_files(),
                      self.boot / 'MATLAB_PRECHECK.json', *(Path(r['root']) / 'DURABILITY.json' for r in self.runs)]
             for f in extra:
                 if f.is_file():
@@ -513,6 +702,8 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ['--serve-port-check']:
+        return serve_port_check(argv[1:])
     if '-h' in argv or '--help' in argv:
         print(__doc__, flush=True)
         sys.argv = [sys.argv[0], *argv]
@@ -569,6 +760,7 @@ def main(argv=None):
     print(f'MATLAB 檢查通過（{PRECHECK["seconds"]} s）。', flush=True)
     dd.DEMO = DEMO_DEFERRED if deferred else DEMO_JOINT
     dd.GATE = GATE_PROFILE
+    dd.SERVE = dict(SERVE_ORIGINAL, verify=scoped_verify)  # 8443 only; other changes are recorded by JointDay
     count = len(items)
     dd.disk_budget = (lambda *b: count * joint_disk_budget(*b)) if sequence is not None else joint_disk_budget
     dd.Day = make_day(items, profile, sequence is not None, fault_run, deferred)

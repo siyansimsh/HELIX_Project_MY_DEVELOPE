@@ -343,3 +343,16 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
 - **換到正常衰減器後回到 standard。**
 
 實作、回算與 loopback 見 [gate_profile_weak_atten_20261224_001](../results/gate_profile_weak_atten_20261224_001/REPORT.md)。
+
+## 2026-12-24　Serve 檢查只管我們自己的 8443（使用者決定）
+
+- **原因：**12/24 BOOT10 第 3 場在 RF 前停止，BOOT11 收尾記為 RESTORE_CONFLICT。兩次都是同主機的其他使用者改了 443 的路徑，我們的 8443 沒有變。
+- **決定：**只在 `scripts/demo-day-joint` 這層改，demo-day 本體與 serve_check.py 不改。
+  - 只檢查、只清理我們自己的 8443；
+  - 其他埠或路徑有變動時只記錄（phone_serve/OTHER_CHANGES_*.json，主機名稱遮蔽），不停場、不擋收尾。
+- **不變：**
+  - 8443 開場前被占用仍是 8443_OCCUPIED；
+  - 8443 與本場設定不符仍停場或記為 RESTORE_CONFLICT，而且不去動它；
+  - 移除仍是 `tailscale serve --bg --https=8443 <backend> off`，絕不使用 serve reset。
+
+實作與 ota-offline 測試見 [serve_scope_20261224_001](../results/serve_scope_20261224_001/REPORT.md)。
