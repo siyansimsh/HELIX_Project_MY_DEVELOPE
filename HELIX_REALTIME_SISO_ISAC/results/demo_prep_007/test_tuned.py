@@ -119,6 +119,56 @@ class Summary(unittest.TestCase):
         self.assertEqual(d7.CRC_FAILURE_LIMIT, 5)
 
 
+BOOT11 = R / 'tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot11_1798117678583428954'
+
+
+class Sensing(unittest.TestCase):
+    import sensing7 as s7
+
+    def test_segment_rd_pinned(self):
+        self.assertEqual(sha(self.s7.SEGMENT_RD), self.s7.SEGMENT_RD_SHA256)
+
+    @unittest.skipUnless(BOOT11.is_dir(), '12/24 session not present')
+    def test_q_identical_to_segment_rd(self):
+        spec = importlib.util.spec_from_file_location('segment_rd', self.s7.SEGMENT_RD)
+        seg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(seg)
+        done = 0
+        for b in (40, 60, 95, 120, 150):
+            folder = BOOT11 / 'p3_run' / f'Burst_{b}'
+            job = json.loads((BOOT11 / f'JOB_{b}.json').read_text())
+            want, why = seg.burst_q(folder, job['waveform']['path'], job['waveform']['sha256'])
+            raw, x, why7 = self.s7.admit(folder, job['waveform']['path'], job['waveform']['sha256'])
+            self.assertEqual(why, why7)
+            if want is None:
+                continue
+            m = self.s7.motion(raw, x)
+            self.assertEqual((m['q'], m['tap'], m['static']), (want['q'], want['tap'], want['static']))
+            self.assertEqual(m['crop'].shape, (64, 2 * self.s7.CROP + 1))
+            self.assertTrue(np.all(m['crop'][32] < -200))     # slow-time mean removed: zero-Doppler row is empty
+            done += 1
+        self.assertGreaterEqual(done, 3)
+
+    def test_noise_floor_is_causal(self):
+        f = self.s7.NoiseFloor()
+        quiet = np.full(64, 1.0)
+        self.assertEqual(f.judge(quiet)['bad_windows'], 0)
+        hit = quiet.copy(); hit[5] = 5.0
+        r = f.judge(hit)
+        self.assertEqual((r['bad_windows'], r['floor']), (1, 1.0))
+        self.assertEqual(len(f.history), 1)                  # a flagged burst does not move the floor
+        loud = np.full(64, 3.0)
+        self.assertEqual(f.judge(loud)['bad_windows'], 0)    # 3x < 4x floor
+
+    def test_fixed_scale_and_wording(self):
+        self.assertEqual(self.s7.COLOR_DB, (-80.0, -45.0))
+        js = (HERE / 'tuned.js').read_text()
+        sense = js[js.index('sensing panels'):]
+        for word in ('偵測到', '有人', '公尺', ' m/s', "'Hz", 'km/h', 'Math.max(...'):
+            self.assertNotIn(word, sense)
+        self.assertIn('不判定有無人', sense)
+        self.assertNotIn('autoscale', sense.lower())
+
 class DemoDayTuned(unittest.TestCase):
     def day(self, boot, tuned=True, deferred=False):
         cls = ddj.make_day(['joint'], 'standard', deferred=deferred, tuned=tuned, sync_call=lambda p: (0, 0))

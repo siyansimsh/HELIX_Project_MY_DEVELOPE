@@ -367,3 +367,20 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
   - 選窗只讀收到的格點與公開 DM-RS，不讀資料內容或正確答案。規則與 joint_redecode_20261224_001 的離線驗證相同；12/24 的 41 次失敗，live 選窗挑出的窗與離線完全相同（單元測試）。
   - 事件與 JOINT_SUMMARY.json 分開記 crc_w1（只用 w1）與 crc（含重解），並記錄採用第幾窗。
   - 連續失敗停場以重解後的最終結果計算，門檻 5 次不變。
+- **第 2 項：感測顯示（demo_prep_007/sensing7.py、viewer7.py、tuned.js）。**
+  - 原本的 RD 圖保留不動。另加「去除靜止背景」的 RD：每個 burst 先扣掉 64 窗的慢時間平均，再做與 segment_rd.py 相同的轉換。色階固定在 −80～−45 dB（相對直達 tap），不逐張正規化。
+  - 「移動強度」曲線就是 segment_rd.py 的 q_b，以 dB 顯示（SHA 釘選 985f01c2…）。存檔驗證：boot11 joint 129／129 與 per_burst.tsv 逐位元相同。
+  - 額外雜訊的標記方式：
+    - 逐窗殘差 mean|y−ĥx|² 與「前面最多 30 個未標記 burst 的中位數」比較（只用過去的資料）。
+    - 任一窗超過 4 倍就標 EXTRA_NOISE，曲線上畫成空心橘點，不連線。
+    - 不完整的 burst（segment_rd 不收）畫灰色刻度。
+  - 畫面只顯示數值，不寫「偵測到人」，也不標絕對距離或絕對速度。
+  - 存檔驗證（joint_tuned_20261225_001/sensing_eval；離線，不是實板）。走動段減靜止段，取乾淨 burst 的中位數：
+    - boot7 +4.1 dB，boot9 +2.0 dB，boot11 +3.7 dB；boot10 −0.5 dB，看不出差別。
+    - 走動 burst 高於靜止段 p90 的比例：boot7 36%、boot9 31%、boot10 20%、boot11 60%。乾淨的靜止段本身約 10%。
+  - 雜訊會讓曲線誤升：
+    - boot10、boot11 靜止段中被標記的 burst，比乾淨的高 +5.2／+3.4 dB；boot7、boot9 沒有升高。
+    - 所以被標記的點必須和乾淨的點分開畫。
+    - 標記數：boot10 69／218、boot11 47／159、boot9 41／173、boot7 9／182。
+  - 去除背景後的 RD 圖，每場都有一條固定在 Doppler +27 格的水平線，是固定干擾的痕跡，不是目標。
+  - 速度：離線計算中位數 70–76 ms。loopback live（未設 OPENBLAS_NUM_THREADS）中位數 131 ms，44／44 個 burst 都產生 motion 檔。

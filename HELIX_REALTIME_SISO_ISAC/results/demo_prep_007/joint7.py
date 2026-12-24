@@ -31,6 +31,7 @@ from joint import SCHEMA, JointRadio, JointDecoder, JointProducts
 from controller import load, descriptor, atomic_json, atomic_bytes
 from packed import Packed, cached_window
 from proof import seal
+import sensing7
 
 HERE = Path(__file__).resolve().parent
 DMRS = HERE / 'DMRS_PUBLIC.json'
@@ -144,6 +145,31 @@ class JointProducts7(JointProducts):
         self.dmrs = dmrs_reference()
         self.crc_w1 = dict(decoded=0, failures=0)
         self.redecode_log = []
+        self.floor = sensing7.NoiseFloor()
+        self.t0 = None
+        (self.root / 'motion').mkdir(exist_ok=True)
+
+    # ---- Sensing display (sensing7): q_b, static-removed RD, extra-noise flag ----
+    def session_t(self, start_ns):
+        if self.t0 is None:
+            init = load(self.root / 'authorizations/initial.json')
+            self.t0 = int(init['deadline_ns']) - int(init['seconds']) * 10**9
+        return round((int(start_ns) - self.t0) / 1e9, 3)
+
+    def sensing(self, event, number, fallback=False):
+        """Display-only products for one SENSE / JOINT event: motion/NNNN.json (+ _static_removed_dB.npy)."""
+        wave = event['joint']['waveform'] if event['role'] == 'JOINT' else self.settings['waveform']
+        return motion_record(self.root / 'motion', event, number, wave, self.floor, self.session_t, fallback)
+
+    def event(self, event, began):
+        if event['role'] in ('SENSE', 'JOINT') and event.get('receipt'):
+            number = self.number + 1
+            ann = self.annotation
+            fallback = event['role'] == 'SENSE' and bool(ann and ann['hint'].get('fallback'))
+            event['motion'] = self.sensing(event, number, fallback)
+            if ann is not None:
+                ann['stages']['motion_ms'] = event['motion']['compute_ms']
+        return super().event(event, began)
 
     # ---- Range-Doppler (unchanged arithmetic and files) ----
     def rd_product(self, folder, receipt, b, census, n, ref, event):
@@ -295,6 +321,32 @@ class JointProducts7(JointProducts):
                                                      max_consecutive=final['max_consecutive']),
                     recovered=sum(r['recovered'] for r in self.redecode_log), redecoded=len(self.redecode_log),
                     max_retries=MAX_RETRIES, stop_rule='final result, consecutive limit unchanged')
+
+
+def motion_record(out_dir, event, number, wave, floor, session_t, fallback=False):
+    """sensing7 products of one SENSE / JOINT event, written to out_dir/NNNN.json (+ NNNN_static_removed_dB.npy).
+    Used live by JointProducts7 and offline (joint_tuned_20261225_001) on saved sessions. Returns the event summary."""
+    t = now()
+    folder = Path(event['receipt']['path']).parent
+    b = load(folder / 'BURST.json')
+    if event.get('rd_state') == 'EMPTY' or event.get('delivery') == 'EMPTY_BURST':
+        summary, crop = dict(q_db=None, flags=['EMPTY'], reason='EMPTY_BURST'), None
+    else:
+        summary, crop = sensing7.product(folder, wave['path'], wave['sha256'], floor, b['status'])
+    summary.update(schema='P3_TUNED_MOTION_V1', event=number, name=event['name'], role=event['role'],
+                   burst=int(b['burst']), t_s=session_t(b['start_ns']), fallback=fallback,
+                   definition='sensing7.py / segment_rd.py q_b')
+    summary.pop('q', None)
+    if crop is not None:
+        path = Path(out_dir) / f'{number:04d}_static_removed_dB.npy'
+        with path.open('xb') as stream:
+            np.save(stream, crop, allow_pickle=False)
+            stream.flush()
+            j5.os.fsync(stream.fileno())
+        summary['static_removed'] = descriptor(path)
+    summary['compute_ms'] = round((now() - t) / 1e6, 3)
+    atomic_json(Path(out_dir) / f'{number:04d}.json', summary)
+    return {k: summary[k] for k in ('q_db', 'flags', 't_s', 'compute_ms') if k in summary}
 
 
 class JointBoard7(j5.JointBoard):
