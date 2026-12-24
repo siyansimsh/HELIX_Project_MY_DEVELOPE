@@ -10,6 +10,11 @@ camera→RF→decoder→Dashboard 串接、saved RF replay 離線驗證，以及
 依據：results/rebaseline_eval_001/REPORT.md；P3 協定依據：results/p3_init_contract_001/INIT_CONTRACT.md。
 OTA live demo 入口（2026-12-11）：scripts/demo-day --mode ota／ota-offline，--ota-geometry 必填；手冊 runbooks/p3_p0/OTA_DEMO.md。
 joint V1（2026-12-23）：入口 scripts/demo-day-joint --schedule joint|tdm，已開放 --mode conducted 與 --mode ota（另有零 RF 的 offline／ota-offline）；實作在 results/demo_prep_005（native_joint2），結果見 results/joint_v1_board_entry_20261223_001/REPORT.md。每次上板仍需使用者當場授權。
+demo-day-joint 選項（2026-12-24／25，預設行為皆與未加旗標時相同，詳見該腳本 docstring 與 docs/DECISIONS.md）：
+- --gate-profile standard|weak-atten：conducted boot gate 門檻；預設 standard＝原門檻。weak-atten 僅為 10 dB 衰減器劣化的暫時措施，統計與 standard 分開。
+- --sequence joint,tdm,...（僅 ota／ota-offline）：一次開機、一次 gate，依序跑多場獨立 V3 session；每場各自授權與 SUMMARY，FAULT 即停後續場次。
+- --deferred-sync：Python 端只對授權／續期／STOP／lease 即時 fsync，場次結束一次 syncfs，並寫 DURABILITY.json；SUMMARY 標明寫入模式，結果與嚴格寫入分開統計。
+- Serve 只檢查與清理我們自己的 8443（results/serve_scope_20261224_001）；其他埠或路徑變動只記錄不停場；絕不使用 tailscale serve reset。demo-day 本體與 serve_check.py 不改。
 
 ## 路線與範圍守則（2026-12-02，使用者同意）
 - P3 基線：BOOT 867e2b05（e81 FSBL／PMUFW＋P3 TX 預載 PL aeba6f5a＋app 75bc63fc），來源 research/HELIX_P3_INTEGRATED_BUILD_20261110_001。
