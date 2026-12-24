@@ -4210,3 +4210,11 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - **覆核：**[lab_20261224_review_002](../results/lab_20261224_review_002/REPORT.md)，含合併表（嚴格與延後分開）。
   - 12/24 全部 60 次 CRC 失敗時，w1 都被額外雜訊打到。
   - 不做 joint 與 tdm 的優劣結論。
+
+## 2026-12-24 joint 換時窗重解的離線驗證（不是實板，未接進 demo）
+
+- [joint_redecode_20261224_001](../results/joint_redecode_20261224_001/REPORT.md)：12/24 OTA joint 的 41 次 w1 CRC 失敗。
+  - 以 DM-RS SNR 選同一 burst 的其他窗，最多 3 次，用正式 helix_host_backend 解碼：41／41 救回，TB SHA 全部正確，false pass 0。
+  - BOOT09 joint 含重解後的連續失敗最大是 0，不會觸發停場（規則未改）。
+  - 估計即時多花：中位數 252 ms、最大 437 ms（只在失敗的 burst）。
+  - 「只用 w1」與「含重解」分開統計。
