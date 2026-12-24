@@ -132,8 +132,80 @@ class JointDecoder7(JointDecoder):
             return upstream
 
 
+NATIVE_DURABILITY = 'P3_NATIVE_DURABILITY_V1'
+NATIVE_MODES = ('STRICT', 'SESSION_END')
+
+
 class JointRadio7(JointRadio):
-    pass
+    """JointRadio.__init__ (demo_prep_005/joint.py) with one addition: when cfg has 'durability', the native config
+    gets durability.mode (STRICT or SESSION_END) and the build receipt must be the tuned native
+    (build_native_tuned.py: durability.schema P3_NATIVE_DURABILITY_V1). Every other line and check is 005's."""
+    def __init__(self, root, cfg, deadline, auth, board):
+        import os
+        import subprocess
+        v23 = j5.v23
+        self.root, self.index = root, 0
+        path = v23.v2.make_native_config(root, cfg, deadline, auth)
+        c = load(path)
+        c.update(schema='P3_DEMO_NATIVE_V3', extension_seconds=cfg['extension_seconds'])
+        if cfg['mode'] == 'PHYSICAL_OTA': c['boot_gate'] = cfg['boot_gate']
+        if cfg.get('ota_demo'): c['ota_demo'] = cfg['ota_demo']
+        if cfg.get('joint'): c['joint'] = dict(schema=SCHEMA)
+        if cfg.get('shim_authorization'):
+            if cfg['mode'] != 'OFFLINE_SHIM' or auth: raise ValueError('shim authorization is loopback only')
+            c['authorization'] = cfg['shim_authorization']
+        if cfg.get('durability'):
+            if cfg['durability'].get('mode') not in NATIVE_MODES: raise ValueError('native durability mode')
+            c['durability'] = dict(mode=cfg['durability']['mode'])
+        atomic_json(path, c)
+        self.sha = descriptor(path)['sha256']
+        release = load(j5.checked(cfg['build']))
+        if release.get('continuous_abi') != 3 or release['status'] != 'PASS':
+            raise ValueError('requires V3 native')
+        if cfg['mode'] != 'OFFLINE_SHIM' and cfg['mode'] not in release.get('physical_modes', ()):
+            raise ValueError('physical mode not in the build receipt')
+        if (cfg['mode'] == 'PHYSICAL_OTA') != (cfg.get('rf_setup') == 'VERT2450_OTA') and cfg['mode'] != 'OFFLINE_SHIM':
+            raise ValueError('RF setup and physical mode differ')
+        if cfg.get('ota_demo') and (release.get('ota_demo', {}).get('schema') != cfg['ota_demo']['schema'] or
+                                    cfg.get('rf_setup') not in j5.RF_SETUPS):
+            raise ValueError('OTA demo native build receipt required')
+        if release.get('variant') != j5.VARIANT or release.get('joint', {}).get('schema') != SCHEMA:
+            raise ValueError('Joint V1 native build receipt required')
+        if cfg.get('durability') and release.get('durability', {}).get('schema') != NATIVE_DURABILITY:
+            raise ValueError('tuned native build receipt required for durability.mode')
+        if bool(board) != (cfg['mode'] == 'OFFLINE_SHIM'): raise ValueError('native mode')
+        env = dict(os.environ, HELIX_TDM_SYNC_TRACE=str(root / 'native_sync.tsv'))
+        if board: env.update(LD_PRELOAD=str(j5.checked(release['shim'])), HELIX_P3_OFFLINE_SHIM_MAP=board.shim_map)
+        self.log = (root / 'native.log').open('x')
+        try:
+            self.proc = subprocess.Popen([j5.checked(release['binary']), '--offline-shim' if board else '--physical', path],
+                                         cwd=v23.SUB, env=env, stdout=self.log, stderr=subprocess.STDOUT,
+                                         start_new_session=True)
+        except BaseException:
+            self.log.close(); raise
+
+
+def native_durability(root):
+    """DURABILITY.json 'native' block: the native receipt's durability counts and the immediate fsync calls the
+    native made (native_sync.tsv, the --wrap=fsync trace), grouped by file kind."""
+    import csv
+    import re
+    receipt_path = root / 'p3_run' / 'P3_SESSION_RECEIPT.json'
+    receipt = load(receipt_path) if receipt_path.is_file() else None
+    counts, total = {}, 0
+    trace = root / 'native_sync.tsv'
+    if trace.is_file():
+        with trace.open(newline='') as f:
+            for row in csv.reader(f, delimiter='\t'):
+                if len(row) < 4: continue
+                rel = row[3][len(str(root)):] if row[3].startswith(str(root)) else row[3]
+                kind = re.sub(r'\d+', 'N', rel) or '/'
+                counts[kind] = counts.get(kind, 0) + 1
+                total += 1
+    d = (receipt or {}).get('durability')
+    return dict(receipt=descriptor(receipt_path) if receipt else None,
+                mode=d.get('mode') if d else 'UNKNOWN', deferred=d,
+                immediate_fsync_calls=total if trace.is_file() else None, immediate_by_kind=counts)
 
 
 class JointProducts7(JointProducts):

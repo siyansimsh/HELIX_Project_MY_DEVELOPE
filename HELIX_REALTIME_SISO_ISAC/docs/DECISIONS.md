@@ -384,3 +384,29 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
     - 標記數：boot10 69／218、boot11 47／159、boot9 41／173、boot7 9／182。
   - 去除背景後的 RD 圖，每場都有一條固定在 Doppler +27 格的水平線，是固定干擾的痕跡，不是目標。
   - 速度：離線計算中位數 70–76 ms。loopback live（未設 OPENBLAS_NUM_THREADS）中位數 131 ms，44／44 個 burst 都產生 motion 檔。
+- **第 3 項：native 延後寫檔（demo_prep_007/native_tuned；build_native_tuned.py，完整 diff 在 native_tuned/native_tuned.patch）。**
+  - native_joint2 原始碼加上 native config 的 `durability.mode`。
+    - 未設定或設為 STRICT 時，每一次 fsync 都與 native_joint2 相同。
+    - 其他值一律拒絕（DURABILITY_MODE），此時還沒碰板卡。
+    - `--tuned` 預設用 SESSION_END。007 加 `--native-durability STRICT` 可退回嚴格寫入。
+  - SESSION_END 只延後 SENSE／JOINT burst 的三個資料檔：
+    - raw/iq.bin 與 raw/ 目錄；
+    - WINDOWS.json 與 Burst 目錄；
+    - Grid.index.json 與 Burst 目錄。
+  - 這三個檔案的內容、檔名、O_EXCL 建立方式與寫入順序都不變，只是不做 fsync。場次結束時，由既有的 syncfs 一次寫入；syncfs 失敗就是 FAULT SESSION_END_SYNC_FAILED。
+  - 保留即時 fsync 的項目：
+    - RF_RESERVATIONS.tsv（TX 前記帳）；
+    - BURST.json（tmp、rename、目錄）；
+    - USAGE；
+    - AUTHORIZATION_CLAIM.json、RF_AUTH.json.consumed、續期的 accepted_N；
+    - WINDOW_FAULT.json、Grid_N.json、PREPARE_AND_PRIMING.json、建立目錄；
+    - TDM COMM burst 的 WINDOWS.json 與 COMM 群組（sync_unpublished_capture）；
+    - P3_SESSION_RECEIPT.json。
+    - Python 端 STOP／END／lease／授權沿用 006 的即時 fsync。
+  - P3_SESSION_RECEIPT.json 多一個 durability 區塊（模式、延後次數）。DURABILITY.json 多一個 native 區塊（模式、延後次數，以及 native_sync.tsv 記錄的即時 fsync 依檔案分類的次數）。
+  - RF 行為、計數、時序控制都沒有改。編譯指令與 native_joint2 相同，只換目錄；編譯 log 只差在行號；重編兩次 binary 都是 c828f69a。
+  - loopback 結果（shim，不是實板）：
+    - joint SESSION_END：每個 burst 即時 4 次、延後 6 次，syncfs PASS。
+    - joint STRICT：每個 burst 10 次，與 native_joint2 相同。
+    - tdm SESSION_END：COMM 的 WINDOWS.json 仍是即時 fsync。
+  - 12/24 boot11 joint（實板）這 6 次 fsync 每個 burst 合計約 0.49 s；實際能省多少要上板才知道。

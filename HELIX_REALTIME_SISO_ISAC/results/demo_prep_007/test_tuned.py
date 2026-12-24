@@ -228,10 +228,78 @@ class DemoDayTuned(unittest.TestCase):
                 R / 'demo_prep_006/demo.py': 'e08c826d1f2f93350fc0b7227b446446e65694861965ffc2a40817e007e0dd3f',
                 R / 'demo_prep_005/native_joint2/p3_continuous_session':
                     'aaa79f1e4bafc23b39b932923ded63a9e42a085e7f39aaeb2bdd49bce062bb36',
+                R / 'demo_prep_005/native_joint2/BUILD_RECEIPT.json':
+                    'a3710a0e37dabfc593d2fb388bc830951bb2c9b3919bb95f6780dfa08a90d4cb',
                 SUB / 'scripts/demo-day': '2871c3da0440bbbdf5f0349e9ced955215116f5b883cba4fde7aa1311ca19af1'}
         for path, want in pins.items():
             self.assertEqual(sha(path), want, path)
 
+
+
+class NativeTuned(unittest.TestCase):
+    """native_tuned = native_joint2 sources + build_native_tuned.EDITS, nothing else; demo uses it."""
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location('build_native_tuned', HERE / 'build_native_tuned.py')
+        self.b = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.b)
+        self.receipt = json.loads((HERE / 'native_tuned/BUILD_RECEIPT.json').read_text())
+
+    def test_sources_are_base_plus_edits_only(self):
+        base = json.loads((R / 'demo_prep_005/native_joint2/BUILD_RECEIPT.json').read_text())
+        self.assertEqual(self.receipt['base']['sha256'], sha(R / 'demo_prep_005/native_joint2/BUILD_RECEIPT.json'))
+        names = sorted(Path(p['path']).name for p in base['effective_sources'])
+        self.assertEqual(names, sorted(Path(p['path']).name for p in self.receipt['effective_sources']))
+        for name in names:
+            text = (R / 'demo_prep_005/native_joint2' / name).read_text()
+            for old, new in self.b.EDITS.get(name, ()):
+                text = self.b.once(text, old, new)
+            self.assertEqual(text, (HERE / 'native_tuned' / name).read_text(), name)
+        for pin in self.receipt['effective_sources'] + [self.receipt['binary'], self.receipt['patch']]:
+            self.assertEqual(sha(pin['path']), pin['sha256'], pin['path'])
+
+    def test_receipt_keeps_joint_release_fields(self):
+        base = json.loads((R / 'demo_prep_005/native_joint2/BUILD_RECEIPT.json').read_text())
+        for k in ('variant', 'joint', 'continuous_abi', 'physical_modes', 'ota_demo', 'shim', 'image'):
+            self.assertEqual(self.receipt[k], base[k], k)
+        self.assertEqual(self.receipt['durability']['schema'], joint7.NATIVE_DURABILITY)
+        self.assertEqual(self.receipt['durability']['default'], 'STRICT')
+        # only the three data files are touched; build commands are native_joint2's with the folder renamed
+        self.assertEqual([s['command'] for s in self.receipt['steps']],
+                         [[a.replace('demo_prep_005/native_joint2/', 'demo_prep_007/native_tuned/') for a in s['command']]
+                          for s in base['steps']])
+
+    def test_deferred_sites_are_data_files_only(self):
+        patch = (HERE / 'native_tuned/native_tuned.patch').read_text()
+        removed = [l for l in patch.splitlines() if l.startswith('-') and not l.startswith('---')]
+        self.assertEqual(len(removed), 3)
+        self.assertTrue(all('Grid.index' in l or 'idx' in l or 'WINDOWS.json' in l for l in removed))
+        for keep in ('RF_RESERVATIONS', 'BURST', 'USAGE', 'AUTHORIZATION', 'consumed', 'accepted_', 'WINDOW_FAULT',
+                     'P3_SESSION_RECEIPT', 'sync_unpublished_capture'):
+            self.assertNotIn(keep, '\n'.join(l for l in patch.splitlines() if l.startswith(('+', '-'))
+                                             and not l.startswith(('+++', '---', '+    r.put("durability'))), keep)
+
+    def test_demo_uses_tuned_native_session_end_by_default(self):
+        action = [x for x in d7.parser()._actions if x.dest == 'native_durability'][0]
+        self.assertEqual((action.default, tuple(action.choices)), ('SESSION_END', ('SESSION_END', 'STRICT')))
+        src = (HERE / 'demo.py').read_text()
+        self.assertIn("R/'demo_prep_007/native_tuned/BUILD_RECEIPT.json'", src)
+        self.assertIn("durability=dict(schema='P3_NATIVE_DURABILITY_V1',mode=a.native_durability)", src)
+
+    def test_native_durability_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'p3_run').mkdir()
+            (root / 'p3_run/P3_SESSION_RECEIPT.json').write_text(json.dumps(dict(durability=dict(
+                mode='SESSION_END', deferred_iq_bin='2', deferred_windows_json='2', deferred_grid_index_json='2',
+                deferred_fsync_calls='12'))))
+            (root / 'native_sync.tsv').write_text(''.join(f'1\t2\t0\t{root}/{p}\n' for p in
+                                                          ('RF_RESERVATIONS.tsv', 'p3_run/Burst_1/BURST.tmp',
+                                                           'p3_run/Burst_1', 'p3_run/Burst_2/BURST.tmp')))
+            n = joint7.native_durability(root)
+            self.assertEqual((n['mode'], n['immediate_fsync_calls']), ('SESSION_END', 4))
+            self.assertEqual(n['immediate_by_kind']['/pN_run/Burst_N/BURST.tmp'], 2)
+            (root / 'p3_run/P3_SESSION_RECEIPT.json').unlink()
+            self.assertEqual(joint7.native_durability(root)['mode'], 'UNKNOWN')
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

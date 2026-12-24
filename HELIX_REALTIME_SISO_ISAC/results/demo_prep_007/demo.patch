@@ -1,6 +1,6 @@
 --- demo_prep_005/demo.py	2026-12-23 22:12:50.189695641 +0800
-+++ demo_prep_007/demo.py	2026-12-25 03:12:09.747125519 +0800
-@@ -1,4 +1,16 @@
++++ demo_prep_007/demo.py	2026-12-25 03:30:07.750395637 +0800
+@@ -1,4 +1,21 @@
 -"""Joint V1 entry: demo_prep_003/demo.py plus --schedule tdm|joint, on native_joint2.
 +"""Joint V1 tuned entry (demo_prep_007): demo_prep_005/demo.py with the changes below; 005 is not modified.
 +
@@ -10,7 +10,12 @@
 +    only; events and JOINT_SUMMARY.json keep w1-only and final CRC apart; the consecutive-failure stop counts
 +    the final result with the same limit (5);
 +  * session-end durability always on (demo_prep_006 mechanism, loaded from its pinned file): Python fsync only
-+    for lease/renewal/STOP/authorization during the session, one syncfs at the end, DURABILITY.json.
++    for lease/renewal/STOP/authorization during the session, one syncfs at the end, DURABILITY.json;
++  * the tuned native (native_tuned, build_native_tuned.py: native_joint2 plus durability.mode). Default
++    --native-durability SESSION_END: the native skips the fsync of raw/iq.bin, WINDOWS.json and Grid.index.json of
++    SENSE/JOINT bursts, covered by the same session-end syncfs; authorization, RF_RESERVATIONS, BURST.json, USAGE,
++    STOP/END and the native receipt keep their immediate fsync. STRICT: every native fsync as native_joint2.
++    DURABILITY.json 'native' records the mode, the deferred counts and the immediate native fsync calls.
 +
 +The 005 text follows.
 +
@@ -18,7 +23,7 @@
  
  tdm   : 003's schedule (SENSE frame101 x N, then COMM camera TB x 2), on the Joint V1 native
          (demo_prep_005/native_joint) without its 'joint' config block, so role JOINT is refused there.
-@@ -33,6 +45,8 @@
+@@ -33,6 +50,8 @@
  import time
  import traceback
  
@@ -27,7 +32,7 @@
  from base import D,R,v23
  from controller import CameraGate,checked,descriptor,load,atomic_json
  from capture import Radio,RollingProducts,InjectionBoard
-@@ -42,13 +56,14 @@
+@@ -42,13 +61,14 @@
  from role_budget import RoleBudget
  from helix_isac.communication.camera import jpeg_capture_profile
  from storage import Retention,DiskLimit
@@ -39,11 +44,11 @@
  from audit import stats
  from joint import SCHEMA,JointBudget,JointRetention,JointRadio,JointDecoder,JointProducts,JointBoard
  import joint_authorize
-+from joint7 import JointRadio7 as JointRadio,JointDecoder7 as JointDecoder,JointProducts7 as JointProducts,JointBoard7
++from joint7 import JointRadio7 as JointRadio,JointDecoder7 as JointDecoder,JointProducts7 as JointProducts,JointBoard7,native_durability
  
  
  class Camera(CameraGate):
-@@ -179,6 +194,10 @@
+@@ -179,6 +199,10 @@
          rows=load(folder/'Grid.index.json')['rows']
          if len(rows)==2 or role=='JOINT' and len(rows)>=2 and event.get('crc') is not None:
              paths.append(store.root/'decoder/w1_cache'/(rows[1]['raw']['sha256']+'.bin'))
@@ -54,7 +59,7 @@
      store.capture(role,event['name'],paths,frame)
  
  
-@@ -260,13 +279,36 @@
+@@ -260,13 +284,36 @@
          sense=sum(r['role']=='SENSE' and not r.get('joint_fallback') for r in rows),
          comm=sum(r['role']=='COMM' for r in rows),
          direct_path_raw_bins=sorted({r['direct_path']['raw_bin'] for r in rows if r.get('direct_path') and r['direct_path']['raw_bin'] is not None}),
@@ -92,7 +97,7 @@
  def run(a):
      root=a.output.resolve()
      if not root.is_relative_to(R) or root==R or not 1<=a.seconds<=900 or not 1<=a.extend<=300 or a.keep<1 or a.disk_mib<1:
-@@ -285,13 +327,13 @@
+@@ -285,13 +332,13 @@
      if not 1<=a.empty_burst_limit<=1000:raise ValueError('--empty-burst-limit 1..1000')
      if a.schedule=='joint' and (a.windows!=64 or a.jpeg_tbs!=1 or a.sense_every!=1):
          raise ValueError('joint: --windows 64, --jpeg-tbs 1 (one TB per burst), --sense-every 1')
@@ -108,7 +113,17 @@
                   or a.drop_from or a.shim_authorization or not sys.stdin.isatty()):
          raise ValueError('physical mode requires a terminal and live camera, without shim injection')
      if a.fixture and a.producer_jpeg:raise ValueError('select one HTTP producer input list')
-@@ -422,7 +464,7 @@
+@@ -321,6 +368,9 @@
+     # native_a2 plus role JOINT, the authorization binding and PHYSICAL_CONDUCTED).
+     cfg.update(build=descriptor(R/'demo_prep_005/native_joint2/BUILD_RECEIPT.json'),schedule=a.schedule,
+                producer_period_s=a.producer_period)
++    # Tuned: the same native plus durability.mode (build_native_tuned.py; native_tuned.patch is the whole diff).
++    cfg.update(build=descriptor(R/'demo_prep_007/native_tuned/BUILD_RECEIPT.json'),
++               durability=dict(schema='P3_NATIVE_DURABILITY_V1',mode=a.native_durability))
+     if a.shim_authorization:cfg.update(shim_authorization=descriptor(a.shim_authorization.resolve(strict=True)))
+     if a.schedule=='joint':
+         cfg.update(joint=dict(schema=SCHEMA,tbs_per_burst=1,replays=a.windows,decode_receive_ordinal=1,
+@@ -422,7 +472,7 @@
              atomic_json(root/'authorizations/initial.json',dict(run_id=cfg['run_id'],mode=cfg['mode'],
                  deadline_ns=deadline,seconds=a.seconds,extension_seconds=a.extend,limits=cfg['limits'],
                  authorization=descriptor(auth) if auth else None))
@@ -117,7 +132,7 @@
              radio=JointRadio(root,cfg,deadline,auth,board);stack.callback(radio.close)
              lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
              enc.lease_deadline_ns=lambda:lease.deadline
-@@ -705,6 +747,8 @@
+@@ -705,16 +755,58 @@
                     help='tdm: SENSE then COMM (003); joint: one camera TB replayed over the burst for image and RD')
      p.add_argument('--corrupt-w1',type=int,action='append',default=[],
                     help='shim only: noise in receive ordinal 1 of this burst ordinal (CRC failure, RD windows kept)')
@@ -126,7 +141,12 @@
      pair=lambda text:tuple(int(x) for x in text.split(':',1))
      p.add_argument('--drop-window',type=pair,action='append',default=[],help='shim only, B:K: no IQ for window K of burst B (stamp kept)')
      p.add_argument('--drop-from',type=pair,action='append',default=[],help='shim only, B:K: no IQ for windows >= K of burst B')
-@@ -714,7 +758,40 @@
+     p.add_argument('--shim-authorization',type=Path,help='loopback test only: pin this authorization record in '
+                    'the OFFLINE_SHIM native config; native_joint2 checks its joint record (JOINT_AUTH_MISMATCH)')
++    p.add_argument('--native-durability',choices=('SESSION_END','STRICT'),default='SESSION_END',
++                   help='tuned native: SESSION_END defers the fsync of iq.bin/WINDOWS.json/Grid.index.json to the '
++                        'session-end syncfs (default); STRICT keeps every native fsync as native_joint2')
+     p.add_argument('--producer-period',type=float,default=.06,
                     help='loopback file producer: seconds after the encoder takes a JPEG before the next (003: 0.06)')
      return p
  
@@ -144,6 +164,10 @@
 +    record=load(root/'DURABILITY.json')
 +    record.update(entry=descriptor(Path(__file__)),base=descriptor(R/'demo_prep_005/demo.py'),
 +                  entry_006=descriptor(R/'demo_prep_006/demo.py'),variant='JOINT_V1_TUNED')
++    record['native']=native_durability(root)
++    record['rules']['native']=('native_tuned durability.mode '+record['native']['mode']+
++                               ': iq.bin, WINDOWS.json, Grid.index.json of SENSE/JOINT bursts deferred; others immediate')
++    result.setdefault('durability',{})['native_mode']=record['native']['mode']
 +    atomic_json(root/'DURABILITY.json',record)
 +    return result
 +

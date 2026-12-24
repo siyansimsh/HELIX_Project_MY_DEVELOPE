@@ -40,6 +40,9 @@ SCENARIOS = {
                   stop_after='declined_2.json'),
     'J60': dict(schedule='joint', seconds=60, extend=300, producer=.06),
     'T60': dict(schedule='tdm', seconds=60, extend=300, producer=.06),
+    # 007 only: tuned native with durability.mode STRICT (every native fsync as native_joint2).
+    'J60S': dict(schedule='joint', seconds=60, extend=300, producer=.06, extra=['--native-durability', 'STRICT']),
+    'T60S': dict(schedule='tdm', seconds=60, extend=300, producer=.06, extra=['--native-durability', 'STRICT']),
     'J180': dict(schedule='joint', seconds=180, extend=300, producer=1.0),
     'T180': dict(schedule='tdm', seconds=180, extend=300, producer=1.0),
 }

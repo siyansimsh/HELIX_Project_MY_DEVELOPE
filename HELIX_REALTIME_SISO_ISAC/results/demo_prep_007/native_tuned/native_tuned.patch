@@ -1,0 +1,77 @@
+diff -ru -x '*.o' -x '*.log' -x '*.map' -x p3_continuous_session -x '*.json' -x '*.patch' demo_prep_005/native_joint2/burst.hpp demo_prep_007/native_tuned/burst.hpp
+--- demo_prep_005/native_joint2/burst.hpp	2026-12-23 22:08:37.574748115 +0800
++++ demo_prep_007/native_tuned/burst.hpp	2026-12-25 03:29:11.262379483 +0800
+@@ -122,8 +122,8 @@
+     index.add_child("container",descriptor(packed_path));
+     index.add_child("rows",rows);
+     const auto idx=output/"Grid.index.json";
+-    if(s.pending_comm.empty()) campaign_a::exclusive_text(idx,campaign_a::json_text(index));
+-    else stage_text(idx,campaign_a::json_text(index));
++    if(s.pending_comm.empty() && !s.defer_data) campaign_a::exclusive_text(idx,campaign_a::json_text(index));
++    else {stage_text(idx,campaign_a::json_text(index)); if(s.pending_comm.empty()) ++s.deferred_index;}
+     s.stats.put_child("grid_index",descriptor(idx));
+     s.stats.put("index_persist_start_ns",index_start);
+     s.stats.put("index_persist_end_ns",mono());
+diff -ru -x '*.o' -x '*.log' -x '*.map' -x p3_continuous_session -x '*.json' -x '*.patch' demo_prep_005/native_joint2/drain.hpp demo_prep_007/native_tuned/drain.hpp
+--- demo_prep_005/native_joint2/drain.hpp	2026-12-23 22:08:37.574748115 +0800
++++ demo_prep_007/native_tuned/drain.hpp	2026-12-25 03:29:11.262379483 +0800
+@@ -80,8 +80,11 @@
+     packed.close();
+     require(!packed.fail(),"PACK_CLOSE");
+     if(s.pending_comm.empty()) {
++        if(s.defer_data) ++s.deferred_iq; // SESSION_END: the Host's session-end syncfs covers iq.bin and raw/
++        else {
+         fsync_file(packed_path);
+         campaign_a::sync_directory(record.raw_dir);
++        }
+     }
+     if(s.tdm) s.stats.put("raw_group_sync_ms",(mono()-raw_sync_start)/1e6);
+     const auto after = capture_nic_snapshot(hw.cfg.network_interface);
+diff -ru -x '*.o' -x '*.log' -x '*.map' -x p3_continuous_session -x '*.json' -x '*.patch' demo_prep_005/native_joint2/p3_session_main.cpp demo_prep_007/native_tuned/p3_session_main.cpp
+--- demo_prep_005/native_joint2/p3_session_main.cpp	2026-12-23 22:08:37.574748115 +0800
++++ demo_prep_007/native_tuned/p3_session_main.cpp	2026-12-25 03:29:11.262379483 +0800
+@@ -103,6 +103,9 @@
+     unsigned empty_max=0, empty_run=0; Json empty_list; bool empty_stop=false;
+     // Joint V1: role JOINT (one camera grid replayed sense_n times), only with config joint.
+     bool joint=false; unsigned joints=0; std::string current_role;
++    // demo_prep_007: durability.mode SESSION_END skips the fsync of raw/iq.bin, WINDOWS.json and
++    // Grid.index.json of SENSE/JOINT bursts; the Host syncs the filesystem once at session end.
++    bool defer_data=false; unsigned long deferred_iq=0, deferred_windows=0, deferred_index=0;
+     fs::path pending_comm;
+     #include "lease.inc"
+     std::optional<uint64_t> previous_burst_tick;
+@@ -160,6 +163,11 @@
+             require(config.get<std::string>("joint.schema")=="P3_JOINT_V1","JOINT_SCHEMA");
+             joint=true;
+         }
++        if(config.get_child_optional("durability")) {
++            const auto durability=config.get<std::string>("durability.mode");
++            require(durability=="STRICT"||durability=="SESSION_END","DURABILITY_MODE");
++            defer_data=durability=="SESSION_END";
++        }
+         if (tdm) {
+             sense_max=config.get<unsigned>("tdm.sensing_bursts");
+             comm_max=config.get<unsigned>("tdm.communication_tbs");
+@@ -525,6 +533,10 @@
+     if(S.empty_max) {r.put("ota_demo.empty_burst_max_consecutive",S.empty_max);
+         r.put("ota_demo.empty_bursts_total",S.empty_list.size()); r.add_child("ota_demo.empty_bursts",S.empty_list);}
+     if(S.joint) {r.put("joint.schema","P3_JOINT_V1"); r.put("joint.bursts",S.joints);}
++    r.put("durability.schema","P3_NATIVE_DURABILITY_V1"); r.put("durability.mode",S.defer_data?"SESSION_END":"STRICT");
++    r.put("durability.deferred_iq_bin",S.deferred_iq); r.put("durability.deferred_windows_json",S.deferred_windows);
++    r.put("durability.deferred_grid_index_json",S.deferred_index);
++    r.put("durability.deferred_fsync_calls",2*(S.deferred_iq+S.deferred_windows+S.deferred_index));
+     r.put("rd_bursts",S.rd_bursts);r.put("bursts_finished",S.bursts_finished);
+     r.put("replay_copies",S.copies); r.put("burst_drain",S.burst_drain);
+     r.put("initializations",1);r.put("rx_enabled_after",S.rx_enabled);r.put("session_seconds",(mono()-S.started)/1e9);
+diff -ru -x '*.o' -x '*.log' -x '*.map' -x p3_continuous_session -x '*.json' -x '*.patch' demo_prep_005/native_joint2/window_census.inc demo_prep_007/native_tuned/window_census.inc
+--- demo_prep_005/native_joint2/window_census.inc	2026-12-23 22:08:37.575748115 +0800
++++ demo_prep_007/native_tuned/window_census.inc	2026-12-25 03:29:11.262379483 +0800
+@@ -60,6 +60,7 @@
+     // A gap can be internal. Neither the first nor the last IQ is provably paired.
+     for(auto& row:drain_rows) {row.erase("stamp"); row.put("pairing","UNASSIGNED");}
+ }
+-campaign_a::exclusive_text(output/"WINDOWS.json",campaign_a::json_text(census));
++if(s.defer_data && s.pending_comm.empty()) {stage_text(output/"WINDOWS.json",campaign_a::json_text(census)); ++s.deferred_windows;}
++else campaign_a::exclusive_text(output/"WINDOWS.json",campaign_a::json_text(census));
+ s.stats.put("missing_iq",stamp_list.size()-count);
+ s.stats.put("windows_seen",stamp_list.size());
