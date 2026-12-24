@@ -4226,3 +4226,9 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - 場次之間的差別在 native 自己的 fsync：BOOT10 joint 188 ms，BOOT11 joint 471 ms。延後寫入只延後 Python 的 fsync。
   - BOOT11 tdm 約 270 s 起，整顆硬碟的 flush 由每秒 7–10 次升到 22–26 次，一直延續到 BOOT11 joint；多出的部分不是本場 fsync，來源無法判定（只有整顆硬碟的計數）。
   - 缺 kernel 內的 fsync 分解、逐程序 I/O、Dirty/Writeback 取樣。程式未修改。
+
+## 2026-12-24 BOOT11 joint 存檔重播 demo 影片（離線，不是實板）
+
+- [replay_video_20261224_001](../results/replay_video_20261224_001/REPORT.md)：正式 dashboard 依原時間重播 BOOT11 joint 的 60–175 s（無人到走動），headless Chrome 錄成 1920×1080、115 s 的 mp4（不進 git）。
+  - 畫面標示「Replay of recorded session, 2026-12-24」；配對區、授權列、停止鍵隱藏；頁面文字與接收影像都檢查過，沒有 QR、配對碼、tailnet 網址。
+  - 原始場次只讀，前後逐檔比對相同。
