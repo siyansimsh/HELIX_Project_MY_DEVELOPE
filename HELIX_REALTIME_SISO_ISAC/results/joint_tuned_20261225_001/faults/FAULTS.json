@@ -1,0 +1,457 @@
+{
+ "schema": "JOINT_TUNED_FAULTS_V1",
+ "entry": "demo_prep_007 (final code)",
+ "runs": [
+  {
+   "label": "f5_INJ",
+   "scenario": "w1 corrupt (bursts 3,4,12), window 10 of burst 6 missing, burst 8 empty, burst 10 without w1",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "exit_code": 0,
+   "native": {
+    "status": "STOPPED_BY_REQUEST_OR_BOUND",
+    "end_reason": "SECONDS_LIMIT",
+    "durability": {
+     "schema": "P3_NATIVE_DURABILITY_V1",
+     "mode": "SESSION_END",
+     "deferred_iq_bin": "45",
+     "deferred_windows_json": "45",
+     "deferred_grid_index_json": "45",
+     "deferred_fsync_calls": "270"
+    }
+   },
+   "syncfs": "PASS",
+   "syncfs_errno": 0,
+   "crc_split": {
+    "w1_only": {
+     "decoded": 42,
+     "passed": 39,
+     "failed": 3,
+     "max_consecutive_failures": 2
+    },
+    "with_redecode": {
+     "decoded": 42,
+     "passed": 42,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "redecoded": 3,
+    "recovered": 3,
+    "extra_ms": [
+     369.331,
+     399.643,
+     253.391
+    ],
+    "decode_window_of_passes": {
+     "1": 39,
+     "0": 3
+    },
+    "stop_rule": "consecutive final failures, limit unchanged"
+   },
+   "redecoded": [
+    {
+     "name": "JOINT_0003",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    },
+    {
+     "name": "JOINT_0004",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    },
+    {
+     "name": "JOINT_0012",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    }
+   ],
+   "not_passed": [
+    {
+     "name": "JOINT_0008",
+     "comm": "EMPTY",
+     "rd": "EMPTY",
+     "delivery": "EMPTY_BURST"
+    },
+    {
+     "name": "JOINT_0010",
+     "comm": "NO_W1",
+     "rd": "DEGRADED",
+     "delivery": "W1_MISSING_HOLD"
+    }
+   ],
+   "authorizations": [
+    "initial.json"
+   ],
+   "stop_request": false,
+   "end": true
+  },
+  {
+   "label": "f5_CRC5",
+   "scenario": "w1 corrupt in bursts 2..6 (5 consecutive w1 failures)",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "exit_code": 0,
+   "native": {
+    "status": "STOPPED_BY_REQUEST_OR_BOUND",
+    "end_reason": "SECONDS_LIMIT",
+    "durability": {
+     "schema": "P3_NATIVE_DURABILITY_V1",
+     "mode": "SESSION_END",
+     "deferred_iq_bin": "45",
+     "deferred_windows_json": "45",
+     "deferred_grid_index_json": "45",
+     "deferred_fsync_calls": "270"
+    }
+   },
+   "syncfs": "PASS",
+   "syncfs_errno": 0,
+   "crc_split": {
+    "w1_only": {
+     "decoded": 44,
+     "passed": 39,
+     "failed": 5,
+     "max_consecutive_failures": 5
+    },
+    "with_redecode": {
+     "decoded": 44,
+     "passed": 44,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "redecoded": 5,
+    "recovered": 5,
+    "extra_ms": [
+     357.041,
+     622.769,
+     273.996,
+     252.191,
+     254.019
+    ],
+    "decode_window_of_passes": {
+     "0": 5,
+     "1": 39
+    },
+    "stop_rule": "consecutive final failures, limit unchanged"
+   },
+   "redecoded": [
+    {
+     "name": "JOINT_0002",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    },
+    {
+     "name": "JOINT_0003",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    },
+    {
+     "name": "JOINT_0004",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    },
+    {
+     "name": "JOINT_0005",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    },
+    {
+     "name": "JOINT_0006",
+     "crc_w1": false,
+     "crc": true,
+     "window": 0,
+     "attempts": 2
+    }
+   ],
+   "not_passed": [],
+   "authorizations": [
+    "initial.json"
+   ],
+   "stop_request": false,
+   "end": true
+  },
+  {
+   "label": "f5_ALLBAD",
+   "scenario": "every window of bursts 2..6 corrupt",
+   "status": "STOPPED",
+   "end_reason": "CONSECUTIVE_CRC_FAILURES",
+   "exit_code": 0,
+   "native": {
+    "status": "STOPPED_BY_REQUEST_OR_BOUND",
+    "end_reason": "OPERATOR_STOP",
+    "durability": {
+     "schema": "P3_NATIVE_DURABILITY_V1",
+     "mode": "SESSION_END",
+     "deferred_iq_bin": "6",
+     "deferred_windows_json": "6",
+     "deferred_grid_index_json": "6",
+     "deferred_fsync_calls": "36"
+    }
+   },
+   "syncfs": "PASS",
+   "syncfs_errno": 0,
+   "crc_split": {
+    "w1_only": {
+     "decoded": 5,
+     "passed": 0,
+     "failed": 5,
+     "max_consecutive_failures": 5
+    },
+    "with_redecode": {
+     "decoded": 5,
+     "passed": 0,
+     "failed": 5,
+     "max_consecutive_failures": 5
+    },
+    "redecoded": 5,
+    "recovered": 0,
+    "extra_ms": [
+     1253.662,
+     1119.468,
+     1006.645,
+     1133.711,
+     1243.224
+    ],
+    "decode_window_of_passes": {},
+    "stop_rule": "consecutive final failures, limit unchanged"
+   },
+   "redecoded": [
+    {
+     "name": "JOINT_0002",
+     "crc_w1": false,
+     "crc": false,
+     "window": 33,
+     "attempts": 4
+    },
+    {
+     "name": "JOINT_0003",
+     "crc_w1": false,
+     "crc": false,
+     "window": 16,
+     "attempts": 4
+    },
+    {
+     "name": "JOINT_0004",
+     "crc_w1": false,
+     "crc": false,
+     "window": 51,
+     "attempts": 4
+    },
+    {
+     "name": "JOINT_0005",
+     "crc_w1": false,
+     "crc": false,
+     "window": 37,
+     "attempts": 4
+    },
+    {
+     "name": "JOINT_0006",
+     "crc_w1": false,
+     "crc": false,
+     "window": 11,
+     "attempts": 4
+    }
+   ],
+   "not_passed": [
+    {
+     "name": "JOINT_0002",
+     "comm": "CRC_FAIL",
+     "rd": "COMPLETE",
+     "delivery": "CRC_GAP_HOLD"
+    },
+    {
+     "name": "JOINT_0003",
+     "comm": "CRC_FAIL",
+     "rd": "COMPLETE",
+     "delivery": "CRC_GAP_HOLD"
+    },
+    {
+     "name": "JOINT_0004",
+     "comm": "CRC_FAIL",
+     "rd": "COMPLETE",
+     "delivery": "CRC_GAP_HOLD"
+    },
+    {
+     "name": "JOINT_0005",
+     "comm": "CRC_FAIL",
+     "rd": "COMPLETE",
+     "delivery": "CRC_GAP_HOLD"
+    },
+    {
+     "name": "JOINT_0006",
+     "comm": "CRC_FAIL",
+     "rd": "COMPLETE",
+     "delivery": "CRC_GAP_HOLD"
+    }
+   ],
+   "authorizations": [
+    "initial.json"
+   ],
+   "stop_request": true,
+   "end": true
+  },
+  {
+   "label": "f5_STOP",
+   "scenario": "operator STOP (SIGINT) at 20 s",
+   "status": "STOPPED",
+   "end_reason": "CTRL_C",
+   "exit_code": 0,
+   "native": {
+    "status": "STOPPED_BY_REQUEST_OR_BOUND",
+    "end_reason": "OPERATOR_STOP",
+    "durability": {
+     "schema": "P3_NATIVE_DURABILITY_V1",
+     "mode": "SESSION_END",
+     "deferred_iq_bin": "14",
+     "deferred_windows_json": "13",
+     "deferred_grid_index_json": "13",
+     "deferred_fsync_calls": "80"
+    }
+   },
+   "syncfs": "PASS",
+   "syncfs_errno": 0,
+   "crc_split": {
+    "w1_only": {
+     "decoded": 12,
+     "passed": 12,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "with_redecode": {
+     "decoded": 12,
+     "passed": 12,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "redecoded": 0,
+    "recovered": 0,
+    "extra_ms": [],
+    "decode_window_of_passes": {
+     "1": 12
+    },
+    "stop_rule": "consecutive final failures, limit unchanged"
+   },
+   "redecoded": [],
+   "not_passed": [],
+   "authorizations": [
+    "initial.json"
+   ],
+   "stop_request": true,
+   "end": true
+  },
+  {
+   "label": "f5_RENEW",
+   "scenario": "renewal yes, then no, then STOP",
+   "status": "STOPPED",
+   "end_reason": "CTRL_C",
+   "exit_code": 0,
+   "native": {
+    "status": "STOPPED_BY_REQUEST_OR_BOUND",
+    "end_reason": "OPERATOR_STOP",
+    "durability": {
+     "schema": "P3_NATIVE_DURABILITY_V1",
+     "mode": "SESSION_END",
+     "deferred_iq_bin": "27",
+     "deferred_windows_json": "26",
+     "deferred_grid_index_json": "26",
+     "deferred_fsync_calls": "158"
+    }
+   },
+   "syncfs": "PASS",
+   "syncfs_errno": 0,
+   "crc_split": {
+    "w1_only": {
+     "decoded": 25,
+     "passed": 25,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "with_redecode": {
+     "decoded": 25,
+     "passed": 25,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "redecoded": 0,
+    "recovered": 0,
+    "extra_ms": [],
+    "decode_window_of_passes": {
+     "1": 25
+    },
+    "stop_rule": "consecutive final failures, limit unchanged"
+   },
+   "redecoded": [],
+   "not_passed": [],
+   "authorizations": [
+    "accepted_1.json",
+    "declined_2.json",
+    "initial.json",
+    "renew_1.json"
+   ],
+   "stop_request": true,
+   "end": true
+  },
+  {
+   "label": "f5_SYNC",
+   "scenario": "session-end syncfs returns EIO",
+   "status": "FAULT",
+   "end_reason": "SESSION_END_SYNC_FAILED",
+   "exit_code": 1,
+   "native": {
+    "status": "STOPPED_BY_REQUEST_OR_BOUND",
+    "end_reason": "SECONDS_LIMIT",
+    "durability": {
+     "schema": "P3_NATIVE_DURABILITY_V1",
+     "mode": "SESSION_END",
+     "deferred_iq_bin": "30",
+     "deferred_windows_json": "30",
+     "deferred_grid_index_json": "30",
+     "deferred_fsync_calls": "180"
+    }
+   },
+   "syncfs": "FAILED",
+   "syncfs_errno": 5,
+   "crc_split": {
+    "w1_only": {
+     "decoded": 29,
+     "passed": 29,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "with_redecode": {
+     "decoded": 29,
+     "passed": 29,
+     "failed": 0,
+     "max_consecutive_failures": 0
+    },
+    "redecoded": 0,
+    "recovered": 0,
+    "extra_ms": [],
+    "decode_window_of_passes": {
+     "1": 29
+    },
+    "stop_rule": "consecutive final failures, limit unchanged"
+   },
+   "redecoded": [],
+   "not_passed": [],
+   "authorizations": [
+    "initial.json"
+   ],
+   "stop_request": false,
+   "end": true
+  }
+ ]
+}

@@ -19,7 +19,10 @@ OUT = HERE.parent
 SUB = OUT.parents[1]
 R = SUB / 'results'
 PY = '/home/lab609/.venv/bin/python3'
-ENTRIES = {'005': R / 'demo_prep_005/demo.py', '007': R / 'demo_prep_007/demo.py'}
+ENTRIES = {'005': R / 'demo_prep_005/demo.py', '007': R / 'demo_prep_007/demo.py',
+           '007syncfail': HERE / 'syncfail_entry.py',   # fault test: session-end syncfs returns EIO
+           '006': R / 'demo_prep_006/demo.py'}          # 12/24 --deferred-sync entry (run with --deferred-sync)
+ENTRY_ARGS = {'006': ['--deferred-sync']}
 FIXTURES = sorted((R / 'demo_prep_002/mixed30_final/fixtures').glob('*.jpg'))
 DISK_MIB = 11142
 COMMON = ['--ota', '--ota-demo', '--ota-geometry', 'loopback shim, no RF (joint tuned)', '--image', 'P3PDUA_A2',
@@ -39,6 +42,10 @@ SCENARIOS = {
     'RENEW': dict(schedule='joint', seconds=50, extend=30, producer=.06, answers=['yes', 'no'],
                   stop_after='declined_2.json'),
     'J60': dict(schedule='joint', seconds=60, extend=300, producer=.06),
+    # Operator STOP (SIGINT, as Ctrl-C in demo-day-joint) 20 s into a 60 s joint session.
+    'STOP': dict(schedule='joint', seconds=60, extend=300, producer=.06, stop_at=20),
+    # With ENTRY 007syncfail: a 30 s joint session whose session-end syncfs fails.
+    'SYNC': dict(schedule='joint', seconds=30, extend=300, producer=.06),
     'T60': dict(schedule='tdm', seconds=60, extend=300, producer=.06),
     # 007 only: tuned native with durability.mode STRICT (every native fsync as native_joint2).
     'J60S': dict(schedule='joint', seconds=60, extend=300, producer=.06, extra=['--native-durability', 'STRICT']),
@@ -69,7 +76,8 @@ def run(entry, label, name):
         (base / 'PRE.json').open('x').write(json.dumps(pre, indent=2, ensure_ascii=False))
         raise SystemExit(f'STOP: ports or native busy before {label}_{name}')
     argv = [PY, '-B', str(ENTRIES[entry]), str(root), '--schedule', s['schedule'], '--seconds', str(s['seconds']),
-            '--extend', str(s['extend']), '--producer-period', str(s['producer']), *COMMON, *s.get('extra', [])]
+            '--extend', str(s['extend']), '--producer-period', str(s['producer']), *COMMON, *s.get('extra', []),
+            *ENTRY_ARGS.get(entry, [])]
     for f in FIXTURES:
         argv += ['--producer-jpeg', str(f)]
     pre['argv'] = argv
@@ -94,6 +102,10 @@ def run(entry, label, name):
             answers.pop(0)
         if s.get('stop_after') and not answers and not stopped and (root / 'authorizations' / s['stop_after']).is_file():
             time.sleep(2)
+            proc.send_signal(signal.SIGINT)
+            timeline.append((round(time.monotonic() - began, 3), 'SIGINT (STOP)'))
+            stopped = True
+        if s.get('stop_at') and not stopped and time.monotonic() - began >= s['stop_at']:
             proc.send_signal(signal.SIGINT)
             timeline.append((round(time.monotonic() - began, 3), 'SIGINT (STOP)'))
             stopped = True

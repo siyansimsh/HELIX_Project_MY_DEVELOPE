@@ -4238,3 +4238,14 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - [serve_scope_20261224_001](../results/serve_scope_20261224_001/REPORT.md)：其他埠或路徑的變動只記錄、不停場；8443 仍照舊檢查與清理，不使用 serve reset。
   - 單元測試 16／16；demo_prep_006 18／18、demo_prep_004 24／24。
   - ota-offline：OTHER（joint,tdm 延後寫入，中途多兩條 443 路徑）兩場完成、RESTORED、別人的路徑保留；SINGLE 同樣通過；OURS（本場 8443 被改）第 2 場開始前停下、RESTORE_CONFLICT、未動 8443。
+
+## 2026-12-25 joint 備案版 --tuned（demo_prep_007；離線與 loopback，不是實板）
+
+- [joint_tuned_20261225_001](../results/joint_tuned_20261225_001/REPORT.md)：`scripts/demo-day-joint --tuned`；不加時仍是 12/24 的版本。
+  - 四項改動：w1 失敗後換時窗重解；感測顯示；native 延後寫檔（native_tuned）；OPENBLAS_NUM_THREADS=1 加上 RD 與解碼並行。
+  - 正確性：12/24 joint 存檔 678 個 burst，RD 陣列逐位元相同，解碼器的 w1 輸入相同；metadata 只有 evm_pct 差 ≤3e-15。
+  - 故障測試（w1 損壞、全部時窗損壞、缺窗、STOP、syncfs 失敗、續期）與 demo-day-joint ota-offline 都通過。
+  - 速度（loopback、producer 1.0 s，各 2 場）：
+    - 影像間隔中位數：joint 2.01 → 1.11 s，tdm 2.16 → 1.09 s。
+    - 手機到顯示中位數：joint 4.47 → 0.87 s，tdm 3.87 → 0.66 s。
+    - 不做 joint 與 tdm 的優劣結論。

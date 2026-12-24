@@ -429,3 +429,12 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
     - RD 與 sensing7 在單一 worker 執行緒上計算，同時主執行緒做解碼（含重解）。兩邊都完成後，才在同一個 event 發布。
     - 任一邊失敗時，會等另一邊停下再拋出錯誤。計時標籤沿用呼叫端的。
     - `--serial-products` 可退回 005 的順序。
+- **第 5 項：驗證（joint_tuned_20261225_001/REPORT.md；離線與 loopback，不是實板）。**
+  - 正確性：
+    - 12/24 joint 存檔 678 個 burst，RD 陣列與 live 逐位元相同；解碼器 w1 輸入相同，也與 live 的 w1_cache 相同。
+    - 沒有在 MATLAB 上重解存檔 burst，因為會寫入原 session 的 w1_cache。
+  - 故障測試六種情境都符合預期，demo-day-joint ota-offline 也通過。
+  - 速度：005 與 007 交替跑，joint 與 tdm 各 2 場；006 各 1 場當參考。
+    - 007 的影像間隔約 1.1 s，已碰到 producer 的 1.0 s 上限；005 是 2.0–2.2 s。
+    - 007 的 encode p95 比 006 高，原因未查。
+  - demo-day-joint 的 TUNED_TEXT 與 docstring 已改為完整列出四項改動，預設行為不變。

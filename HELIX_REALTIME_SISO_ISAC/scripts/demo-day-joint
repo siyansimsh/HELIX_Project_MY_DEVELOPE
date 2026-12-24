@@ -63,8 +63,10 @@ Differences:
     also drops only 8443 instead of restoring the whole before snapshot.
   * --tuned (off by default; works with --schedule or --sequence, any --mode and --gate-profile): V3 runs
     results/demo_prep_007/demo.py (the tuned joint version, its own native copy). It always uses session-end
-    durability (as --deferred-sync, so the boot-level syncfs before SHA256SUMS.txt applies too) and adds w1 CRC
-    window re-decode; see that file's docstring. SUMMARY names the version. Without --tuned nothing changes: the
+    durability (as --deferred-sync, so the boot-level syncfs before SHA256SUMS.txt applies too, and its native
+    native_tuned defers the fsync of the IQ, WINDOWS and index files), adds w1 CRC window re-decode, the
+    static-removed RD and q_b motion display, one-thread OpenBLAS and RD concurrent with the decode; see that file's
+    docstring. SUMMARY names the version. Without --tuned nothing changes: the
     12/24 entries (demo_prep_005, or demo_prep_006 with --deferred-sync) are started as before.
 The RF authorization (seconds, SENSE/COMM/grids per second, renewals) is demo-day's and is not changed."""
 import contextlib
@@ -95,7 +97,7 @@ DEMO_DEFERRED = dd.RESULTS / 'demo_prep_006/demo.py'
 DEMO_TUNED = dd.RESULTS / 'demo_prep_007/demo.py'
 FLAG = '--deferred-sync'
 TUNED = '--tuned'
-TUNED_TEXT = '版本 tuned（demo_prep_007：重解、延後寫入）'
+TUNED_TEXT = '版本 tuned（demo_prep_007：重解、移動強度顯示、延後寫入含 native、單執行緒 BLAS、RD 與解碼並行）'
 MATLAB = '/usr/local/MATLAB/R2025b/bin/matlab'  # scripts/helix_host/common.py MATLAB (the encoder's launcher)
 MATLAB_PROBE = ("assert(license('checkout','matlab_5g_toolbox')==1);c=nrCRCEncode(int8([1;0;1]),'24A');"
                 "assert(numel(c)==27);disp('HELIX_MATLAB_PRECHECK_OK');")
