@@ -4218,3 +4218,11 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - BOOT09 joint 含重解後的連續失敗最大是 0，不會觸發停場（規則未改）。
   - 估計即時多花：中位數 252 ms、最大 437 ms（只在失敗的 burst）。
   - 「只用 w1」與「含重解」分開統計。
+
+## 2026-12-24 capture 變慢的拆解（離線，只分析）
+
+- [capture_timing_20261224_001](../results/capture_timing_20261224_001/REPORT.md)：boot6–11 共 12 場 OTA，capture 逐 burst 拆成觸發、收資料、寫檔、各次 native fsync。
+  - 觸發、收資料、寫檔每場都約 33 ms；扣掉 native fsync 後的部分每場 186–213 ms。
+  - 場次之間的差別在 native 自己的 fsync：BOOT10 joint 188 ms，BOOT11 joint 471 ms。延後寫入只延後 Python 的 fsync。
+  - BOOT11 tdm 約 270 s 起，整顆硬碟的 flush 由每秒 7–10 次升到 22–26 次，一直延續到 BOOT11 joint；多出的部分不是本場 fsync，來源無法判定（只有整顆硬碟的計數）。
+  - 缺 kernel 內的 fsync 分解、逐程序 I/O、Dirty/Writeback 取樣。程式未修改。
