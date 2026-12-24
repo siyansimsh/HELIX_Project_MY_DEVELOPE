@@ -356,3 +356,14 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
   - 移除仍是 `tailscale serve --bg --https=8443 <backend> off`，絕不使用 serve reset。
 
 實作與 ota-offline 測試見 [serve_scope_20261224_001](../results/serve_scope_20261224_001/REPORT.md)。
+
+## 2026-12-25　joint 備案版 --tuned（demo_prep_007；使用者決定）
+
+- **目的：**做一個 joint demo 備案版，老師想看現場 demo 時用。本則取代先前「重解不接進 demo、native 不改」；使用者同意修改 native 主機程式的寫檔方式。
+- **切換：**`scripts/demo-day-joint --tuned` 才用 results/demo_prep_007；預設仍是 12/24 的版本（demo_prep_005，或加 --deferred-sync 時的 demo_prep_006）。003–006、現有 native、demo-day 都不修改。
+- **不變：**CRC、SHA、RF 上限、授權問題、停場規則。
+- **第 1 項：w1 CRC 失敗時換時窗重解。**
+  - 只在 w1 CRC 失敗時觸發。依 DM-RS 估計的 SNR 選同一 burst 的其他時窗，最多再解 3 次，第一次通過就停。
+  - 選窗只讀收到的格點與公開 DM-RS，不讀資料內容或正確答案。規則與 joint_redecode_20261224_001 的離線驗證相同；12/24 的 41 次失敗，live 選窗挑出的窗與離線完全相同（單元測試）。
+  - 事件與 JOINT_SUMMARY.json 分開記 crc_w1（只用 w1）與 crc（含重解），並記錄採用第幾窗。
+  - 連續失敗停場以重解後的最終結果計算，門檻 5 次不變。

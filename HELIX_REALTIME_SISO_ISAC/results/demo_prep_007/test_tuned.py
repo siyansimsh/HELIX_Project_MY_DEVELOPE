@@ -1,0 +1,187 @@
+"""Unit tests for demo_prep_007 (joint tuned) and scripts/demo-day-joint --tuned. No RF, no board, no session.
+
+Run: TMPDIR=<scratch> /home/lab609/.venv/bin/python3 -B results/demo_prep_007/test_tuned.py
+Reads (never writes) the 12/24 sessions and joint_redecode_20261224_001 when they are present."""
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+SUB = HERE.parents[1]
+R = SUB / 'results'
+_spec = importlib.util.spec_from_file_location('demo_prep_007_demo', HERE / 'demo.py')
+d7 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(d7)
+import joint7  # noqa: E402  (demo_prep_007, on sys.path through d7)
+
+_loader = importlib.machinery.SourceFileLoader('demo_day_joint', str(SUB / 'scripts/demo-day-joint'))
+_jspec = importlib.util.spec_from_loader('demo_day_joint', _loader)
+ddj = importlib.util.module_from_spec(_jspec)
+_loader.exec_module(ddj)
+dd = ddj.dd
+
+SELECTION = R / 'joint_redecode_20261224_001/SELECTION.json'
+G, N = 97440, 1740
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def synthetic_burst(noise_by_window, seed=7):
+    """A packed iq.bin whose DM-RS REs carry the public DM-RS times a flat channel plus per-window noise."""
+    sc, sy, ref = joint7.dmrs_reference()
+    rng = np.random.default_rng(seed)
+    out = bytearray()
+    for sigma in noise_by_window:
+        y = np.zeros((14, N), complex)
+        y[sy, sc] = ref * 900 / 1024
+        y += sigma * (rng.standard_normal((14, N)) + 1j * rng.standard_normal((14, N)))
+        y *= 1024
+        quad = np.empty((14 * N, 4), '<i2')
+        flat = y.reshape(-1)
+        # Same unpacking as dmrs_snr: (I0, I1, Q0, Q1) per two consecutive samples.
+        pairs = flat.reshape(-1, 2)
+        quad = np.stack([pairs[:, 0].real, pairs[:, 1].real, pairs[:, 0].imag, pairs[:, 1].imag], 1)
+        out += np.clip(np.round(quad), -32768, 32767).astype('<i2').tobytes()
+    return bytes(out)
+
+
+class Selection(unittest.TestCase):
+    def test_excludes_w1_and_orders_by_snr(self):
+        noise = [0.4, 0.01, 0.8, 0.05, 0.2, 0.1]
+        raw = synthetic_burst(noise)
+        picks, snr = joint7.select_windows(raw, joint7.dmrs_reference())
+        self.assertEqual(len(snr), len(noise))
+        self.assertEqual([k for k, _ in picks], [3, 5, 4])          # lowest noise first, w1 (position 1) never
+        self.assertTrue(all(k != 1 for k, _ in picks))
+        self.assertEqual(joint7.MAX_RETRIES, 3)
+
+    def test_fewer_windows_than_retries(self):
+        raw = synthetic_burst([0.1, 0.1])
+        picks, _ = joint7.select_windows(raw, joint7.dmrs_reference())
+        self.assertEqual([k for k, _ in picks], [0])
+
+    def test_selector_reads_only_the_received_grid(self):
+        # The selector's inputs are the packed IQ bytes and the public DM-RS: no TB, JPEG or waveform argument.
+        import inspect
+        self.assertEqual(list(inspect.signature(joint7.select_windows).parameters), ['raw', 'reference', 'exclude', 'limit'])
+        src = inspect.getsource(joint7.select_windows) + inspect.getsource(joint7.dmrs_snr)
+        for word in ('expected', 'jpeg', 'waveform', 'tb_sha', 'Grid.index'):
+            self.assertNotIn(word, src)
+
+    def test_pinned_dmrs(self):
+        self.assertEqual(sha(joint7.DMRS), joint7.DMRS_SHA256)
+        self.assertEqual(sha(R / 'joint_redecode_20261224_001/DMRS_PUBLIC.json'), joint7.DMRS_SHA256)
+
+    @unittest.skipUnless(SELECTION.is_file(), 'offline validation not present')
+    def test_same_candidates_as_offline_validation(self):
+        """The live selector picks the same windows as the offline validation for all 41 12/24 failures."""
+        items = json.loads(SELECTION.read_text())['items']
+        ref = joint7.dmrs_reference()
+        checked = 0
+        for item in items:
+            folder = R / item['session'] / 'p3_run' / f"Burst_{item['burst']}"
+            if not (folder / 'raw/iq.bin').is_file():
+                continue
+            picks, _ = joint7.select_windows((folder / 'raw/iq.bin').read_bytes(), ref)
+            self.assertEqual([k for k, _ in picks], [a['position'] for a in item['attempts'][1:]], item['event'])
+            checked += 1
+        self.assertEqual(checked, 41)
+
+
+class Summary(unittest.TestCase):
+    def test_crc_split_keeps_w1_and_final_apart(self):
+        rows = [dict(crc=True, crc_w1=True, decode_window=1),
+                dict(crc=True, crc_w1=False, decode_window=17, redecode=dict(recovered=True, extra_ms=250.0)),
+                dict(crc=False, crc_w1=False, decode_window=9, redecode=dict(recovered=False, extra_ms=900.0)),
+                dict(crc=None, comm_state='NO_W1')]
+        s = d7.crc_split(rows)
+        self.assertEqual(s['w1_only'], dict(decoded=3, passed=1, failed=2, max_consecutive_failures=2))
+        self.assertEqual(s['with_redecode'], dict(decoded=3, passed=2, failed=1, max_consecutive_failures=1))
+        self.assertEqual((s['redecoded'], s['recovered']), (2, 1))
+        self.assertEqual(s['decode_window_of_passes'], {'1': 1, '17': 1})
+
+    def test_stop_rule_counts_final_result(self):
+        # demo_prep_003 RollingProducts.event reads event['crc']; joint7 sets it to the final verdict.
+        import capture
+        src = Path(capture.__file__).read_text()
+        self.assertIn("failed=event.get('crc') is False", src)
+        self.assertEqual(d7.CRC_FAILURE_LIMIT, 5)
+
+
+class DemoDayTuned(unittest.TestCase):
+    def day(self, boot, tuned=True, deferred=False):
+        cls = ddj.make_day(['joint'], 'standard', deferred=deferred, tuned=tuned, sync_call=lambda p: (0, 0))
+        day = object.__new__(cls)
+        day.boot, day.errors, day.manual = boot, [], []
+        day.gate_profile, day.sequence, day.runs, day.attempted_v3 = 'standard', False, [], True
+        day.schedule, day.ota, day.run_number = 'joint', True, 1
+        day.root = boot / 'R'
+        day.root.mkdir()
+        return day
+
+    def test_v3_command(self):
+        seen = []
+        with mock.patch.object(dd.Day, 'stage', lambda day, cmd: seen.append(cmd)):
+            with tempfile.TemporaryDirectory() as tmp:
+                day = self.day(Path(tmp))
+                self.assertTrue(day.deferred_sync)
+                day.stage(['py', '-B', ddj.DEMO_TUNED, 'root'])
+                for other in (ddj.DEMO_JOINT, ddj.DEMO_DEFERRED):
+                    with self.assertRaises(ValueError):
+                        day.stage(['py', '-B', other, 'root'])
+                (Path(tmp) / 'x').mkdir()
+                plain = self.day(Path(tmp) / 'x', tuned=False)
+                with self.assertRaises(ValueError):
+                    plain.stage(['py', '-B', ddj.DEMO_TUNED, 'root'])
+        self.assertEqual(seen, [['py', '-B', ddj.DEMO_TUNED, 'root', '--schedule', 'joint']])
+
+    def test_main_wiring_default_unchanged(self):
+        saved = dd.DEMO, dd.disk_budget, dd.Day, dd.GATE, sys.argv
+        captured = {}
+
+        def fake_main():
+            captured.update(demo=dd.DEMO, day=dd.Day, argv=list(sys.argv))
+            return 0
+        try:
+            with mock.patch.object(dd, 'main', fake_main), \
+                    mock.patch.object(ddj, 'matlab_precheck', lambda *a: dict(passed=True, seconds=0.1)):
+                self.assertEqual(ddj.main(['--sequence', 'joint,tdm', '--mode', 'ota-offline', '--image', 'P3PDUA_A2',
+                                           '--tuned']), 0)
+                self.assertEqual(captured['demo'], ddj.DEMO_TUNED)
+                self.assertTrue(captured['day'].tuned_entry and captured['day'].deferred_sync)
+                self.assertNotIn('--tuned', captured['argv'])
+                self.assertEqual(ddj.main(['--schedule', 'joint', '--mode', 'ota', '--image', 'P3PDUA_A2']), 0)
+                self.assertEqual(captured['demo'], ddj.DEMO_JOINT)
+                self.assertFalse(captured['day'].tuned_entry or captured['day'].deferred_sync)
+                self.assertEqual(ddj.main(['--schedule', 'joint', '--mode', 'ota', '--image', 'P3PDUA_A2',
+                                           '--deferred-sync']), 0)
+                self.assertEqual(captured['demo'], ddj.DEMO_DEFERRED)
+                self.assertFalse(captured['day'].tuned_entry)
+        finally:
+            dd.DEMO, dd.disk_budget, dd.Day, dd.GATE, sys.argv = saved
+
+    def test_untouched_files(self):
+        pins = {R / 'demo_prep_005/demo.py': '95917434fafc9dea93a070c034d79078e03a8a91d39c4209e0a940192743825d',
+                R / 'demo_prep_005/joint.py': '367d9fb4d4e25a4a455949ea7fc68e243d6e60094ea008ac0ab14a2d1c0a58a8',
+                R / 'demo_prep_005/viewer.py': '235734d65181c3a4f6dc5d18ea168082db86e9cd1107286c5295fdc81ca20584',
+                R / 'demo_prep_006/demo.py': 'e08c826d1f2f93350fc0b7227b446446e65694861965ffc2a40817e007e0dd3f',
+                R / 'demo_prep_005/native_joint2/p3_continuous_session':
+                    'aaa79f1e4bafc23b39b932923ded63a9e42a085e7f39aaeb2bdd49bce062bb36',
+                SUB / 'scripts/demo-day': '2871c3da0440bbbdf5f0349e9ced955215116f5b883cba4fde7aa1311ca19af1'}
+        for path, want in pins.items():
+            self.assertEqual(sha(path), want, path)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

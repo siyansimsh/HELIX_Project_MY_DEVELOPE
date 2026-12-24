@@ -1,0 +1,170 @@
+--- demo_prep_005/demo.py	2026-12-23 22:12:50.189695641 +0800
++++ demo_prep_007/demo.py	2026-12-25 03:12:09.747125519 +0800
+@@ -1,4 +1,16 @@
+-"""Joint V1 entry: demo_prep_003/demo.py plus --schedule tdm|joint, on native_joint2.
++"""Joint V1 tuned entry (demo_prep_007): demo_prep_005/demo.py with the changes below; 005 is not modified.
++
++Started only by `scripts/demo-day-joint --tuned`; without --tuned demo-day-joint keeps the 12/24 entries.
++Changes (each listed in demo.patch against demo_prep_005/demo.py):
++  * w1 CRC failure -> window re-decode (joint7.py): up to 3 more windows of the same burst, chosen by DM-RS SNR
++    only; events and JOINT_SUMMARY.json keep w1-only and final CRC apart; the consecutive-failure stop counts
++    the final result with the same limit (5);
++  * session-end durability always on (demo_prep_006 mechanism, loaded from its pinned file): Python fsync only
++    for lease/renewal/STOP/authorization during the session, one syncfs at the end, DURABILITY.json.
++
++The 005 text follows.
++
++Joint V1 entry: demo_prep_003/demo.py plus --schedule tdm|joint, on native_joint2.
+ 
+ tdm   : 003's schedule (SENSE frame101 x N, then COMM camera TB x 2), on the Joint V1 native
+         (demo_prep_005/native_joint) without its 'joint' config block, so role JOINT is refused there.
+@@ -33,6 +45,8 @@
+ import time
+ import traceback
+ 
++# demo_prep_005's modules (base, joint, viewer, ...) are loaded unchanged from their directory.
++sys.path.insert(1,str(Path(__file__).resolve().parents[1]/'demo_prep_005'))
+ from base import D,R,v23
+ from controller import CameraGate,checked,descriptor,load,atomic_json
+ from capture import Radio,RollingProducts,InjectionBoard
+@@ -42,13 +56,14 @@
+ from role_budget import RoleBudget
+ from helix_isac.communication.camera import jpeg_capture_profile
+ from storage import Retention,DiskLimit
+-from viewer import serve
++from viewer7 import serve
+ from camera_web import install_ready_endpoint
+ from producer import send
+ from helix_isac.storage import atomic_bytes
+ from audit import stats
+ from joint import SCHEMA,JointBudget,JointRetention,JointRadio,JointDecoder,JointProducts,JointBoard
+ import joint_authorize
++from joint7 import JointRadio7 as JointRadio,JointDecoder7 as JointDecoder,JointProducts7 as JointProducts,JointBoard7
+ 
+ 
+ class Camera(CameraGate):
+@@ -179,6 +194,10 @@
+         rows=load(folder/'Grid.index.json')['rows']
+         if len(rows)==2 or role=='JOINT' and len(rows)>=2 and event.get('crc') is not None:
+             paths.append(store.root/'decoder/w1_cache'/(rows[1]['raw']['sha256']+'.bin'))
++        # Re-decode attempts (joint7): their cached windows and decoder proofs are charged with the burst.
++        for attempt in (event.get('redecode') or {}).get('attempts',[])[1:]:
++            paths.append(store.root/'decoder/w1_cache'/(rows[attempt['position']]['raw']['sha256']+'.bin'))
++            paths.append(Path(attempt['proof']))
+     store.capture(role,event['name'],paths,frame)
+ 
+ 
+@@ -260,13 +279,36 @@
+         sense=sum(r['role']=='SENSE' and not r.get('joint_fallback') for r in rows),
+         comm=sum(r['role']=='COMM' for r in rows),
+         direct_path_raw_bins=sorted({r['direct_path']['raw_bin'] for r in rows if r.get('direct_path') and r['direct_path']['raw_bin'] is not None}),
+-        native_usage=result.get('usage'),native_joint=None)
++        native_usage=result.get('usage'),native_joint=None,crc_split=crc_split(joint))
+     term=root/'p3_run/P3_SESSION_RECEIPT.json'
+     if term.is_file():out['native_joint']=load(term).get('joint')
+     atomic_json(root/'JOINT_SUMMARY.json',out)
+     return dict(schedule=out['schedule'],bursts=len(joint),fallback=len(fallback),images=len(images),rd_maps=len(maps))
+ 
+ 
++def crc_split(joint):
++    """JOINT CRC with w1 only and with re-decode (joint7), kept apart; decode_window counts the final verdict's window."""
++    decoded=[r for r in joint if r.get('crc') is not None]
++    w1=[r for r in decoded if 'crc_w1' in r]
++    hist={}
++    for r in decoded:
++        if r.get('crc'):hist[str(r.get('decode_window',1))]=hist.get(str(r.get('decode_window',1)),0)+1
++    def streak(values):
++        best=run=0
++        for ok in values:
++            run=0 if ok else run+1;best=max(best,run)
++        return best
++    return dict(w1_only=dict(decoded=len(w1),passed=sum(bool(r['crc_w1']) for r in w1),failed=sum(not r['crc_w1'] for r in w1),
++                             max_consecutive_failures=streak([r['crc_w1'] for r in w1])),
++                with_redecode=dict(decoded=len(decoded),passed=sum(bool(r['crc']) for r in decoded),
++                                   failed=sum(not r['crc'] for r in decoded),
++                                   max_consecutive_failures=streak([r['crc'] for r in decoded])),
++                redecoded=sum('redecode' in r for r in decoded),
++                recovered=sum(bool((r.get('redecode') or {}).get('recovered')) for r in decoded),
++                extra_ms=[r['redecode']['extra_ms'] for r in decoded if 'redecode' in r],
++                decode_window_of_passes=hist,stop_rule='consecutive final failures, limit unchanged')
++
++
+ def run(a):
+     root=a.output.resolve()
+     if not root.is_relative_to(R) or root==R or not 1<=a.seconds<=900 or not 1<=a.extend<=300 or a.keep<1 or a.disk_mib<1:
+@@ -285,13 +327,13 @@
+     if not 1<=a.empty_burst_limit<=1000:raise ValueError('--empty-burst-limit 1..1000')
+     if a.schedule=='joint' and (a.windows!=64 or a.jpeg_tbs!=1 or a.sense_every!=1):
+         raise ValueError('joint: --windows 64, --jpeg-tbs 1 (one TB per burst), --sense-every 1')
+-    if (a.corrupt_w1 or a.drop_window or a.drop_from or a.shim_authorization) and a.boot_dir is not None:
++    if (a.corrupt_w1 or a.corrupt_all or a.drop_window or a.drop_from or a.shim_authorization) and a.boot_dir is not None:
+         raise ValueError('burst injections and --shim-authorization are shim only')
+     if not (math.isfinite(a.producer_period) and .055<=a.producer_period<=60):
+         raise ValueError('--producer-period 0.055..60 s')
+     real=a.boot_dir is not None
+     physical_mode='PHYSICAL_OTA' if a.ota else 'PHYSICAL_CONDUCTED'
+-    if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or a.empty_burst or a.corrupt_w1 or a.drop_window
++    if real and (a.fixture or a.drop_seq or a.extra_burst or a.fault_burst or a.empty_burst or a.corrupt_w1 or a.corrupt_all or a.drop_window
+                  or a.drop_from or a.shim_authorization or not sys.stdin.isatty()):
+         raise ValueError('physical mode requires a terminal and live camera, without shim injection')
+     if a.fixture and a.producer_jpeg:raise ValueError('select one HTTP producer input list')
+@@ -422,7 +464,7 @@
+             atomic_json(root/'authorizations/initial.json',dict(run_id=cfg['run_id'],mode=cfg['mode'],
+                 deadline_ns=deadline,seconds=a.seconds,extension_seconds=a.extend,limits=cfg['limits'],
+                 authorization=descriptor(auth) if auth else None))
+-            board=None if real else stack.enter_context(JointBoard(root,a.drop_seq,a.extra_burst,a.fault_burst,a.empty_burst,a.corrupt_w1,a.drop_window,a.drop_from))
++            board=None if real else stack.enter_context(JointBoard7(root,a.drop_seq,a.extra_burst,a.fault_burst,a.empty_burst,a.corrupt_w1,a.drop_window,a.drop_from,a.corrupt_all))
+             radio=JointRadio(root,cfg,deadline,auth,board);stack.callback(radio.close)
+             lease=Lease(root,cfg,deadline,radio.sha,a.extend,gate).start();stack.callback(lease.close)
+             enc.lease_deadline_ns=lambda:lease.deadline
+@@ -705,6 +747,8 @@
+                    help='tdm: SENSE then COMM (003); joint: one camera TB replayed over the burst for image and RD')
+     p.add_argument('--corrupt-w1',type=int,action='append',default=[],
+                    help='shim only: noise in receive ordinal 1 of this burst ordinal (CRC failure, RD windows kept)')
++    p.add_argument('--corrupt-all',type=int,action='append',default=[],
++                   help='shim only (demo_prep_007): noise in every window of this burst ordinal (w1 and re-decode fail)')
+     pair=lambda text:tuple(int(x) for x in text.split(':',1))
+     p.add_argument('--drop-window',type=pair,action='append',default=[],help='shim only, B:K: no IQ for window K of burst B (stamp kept)')
+     p.add_argument('--drop-from',type=pair,action='append',default=[],help='shim only, B:K: no IQ for windows >= K of burst B')
+@@ -714,7 +758,40 @@
+                    help='loopback file producer: seconds after the encoder takes a JPEG before the next (003: 0.06)')
+     return p
+ 
++def _deferred():
++    """demo_prep_006/demo.py loaded by file (its pins of 004/005 are checked on load): SessionEndSync and syncfs."""
++    import importlib.util
++    spec=importlib.util.spec_from_file_location('demo_prep_006_demo',R/'demo_prep_006/demo.py')
++    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++    return module
++
++
++def finish(root,result,sync,d6,schedule,sync_call=None):
++    """One syncfs after run(), then DURABILITY.json (real fsync); demo_prep_006.finish with this entry named."""
++    result=d6.finish(root,result,sync,sync_call=sync_call or d6.syncfs,schedule=schedule)
++    record=load(root/'DURABILITY.json')
++    record.update(entry=descriptor(Path(__file__)),base=descriptor(R/'demo_prep_005/demo.py'),
++                  entry_006=descriptor(R/'demo_prep_006/demo.py'),variant='JOINT_V1_TUNED')
++    atomic_json(root/'DURABILITY.json',record)
++    return result
++
++
++def main(argv=None,sync_call=None):
++    a=parser().parse_args(argv)
++    d6=_deferred()
++    sync=d6.SessionEndSync()
++    sync.install()
++    try:
++        result=run(a)
++    finally:
++        sync.restore()
++    root=a.output.resolve()
++    if root.is_dir():
++        result=finish(root,result,sync,d6,a.schedule,sync_call)
++    return result
++
++
+ if __name__=='__main__':
+-    result=run(parser().parse_args())
++    result=main()
+     print(result['status'],result['end_reason'],flush=True)
+     sys.exit(int(result['status']=='FAULT'))
