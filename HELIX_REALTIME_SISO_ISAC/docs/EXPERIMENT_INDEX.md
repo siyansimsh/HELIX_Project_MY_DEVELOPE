@@ -4198,3 +4198,15 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - 額外雜訊窗 ≥ 10% 的分鐘只有 12/22 BOOT02 0–60 s 與 12/24 BOOT09 joint 240–300 s，兩段 r = 0.949。
   - 12/24 OTA 全部 40 次 CRC 失敗時，w1 都被額外雜訊打到（≥ +6 dB）。
   - 8 場 OTA 的分段走動對靜止都重算並列出（BOOT06 三場不可用）。
+
+## 2026-12-24 BOOT10、BOOT11（延後寫入，實板）與合併表
+
+層級：實板，OTA。兩次開機都是 `demo-day-joint --deferred-sync --gate-profile weak-atten --sequence …`。總結見 [LAB_20261224_SUMMARY.md](LAB_20261224_SUMMARY.md) 第 7 節。
+
+- **BOOT10：**joint、tdm 兩場完成。
+  - 第 3 場在 RF 前停止：同一台主機的 Tailscale Serve 在 443 多了他人的路徑，不是板卡問題。
+  - joint 約 250 s 後手機停止送圖，之後 50 個備援 SENSE，原因未確認。
+- **BOOT11：**tdm、joint 兩場完成。
+- **覆核：**[lab_20261224_review_002](../results/lab_20261224_review_002/REPORT.md)，含合併表（嚴格與延後分開）。
+  - 12/24 全部 60 次 CRC 失敗時，w1 都被額外雜訊打到。
+  - 不做 joint 與 tdm 的優劣結論。
