@@ -1,0 +1,161 @@
+{
+  "passed": 10,
+  "failed": 0,
+  "tests": [
+    {
+      "test": "unchanged_files",
+      "verdict": "PASS",
+      "detail": {
+        "runbooks/p3_p0/boot_gate.py": "64926cae383b5bb127a633b8edb629d5546e8c224346aec6cb73f6eab964d0be",
+        "scripts/demo-day": "2871c3da0440bbbdf5f0349e9ced955215116f5b883cba4fde7aa1311ca19af1",
+        "scripts/p3-session": "2edde8c190cfcc2d5885537dab6ebfb56ad11cf538949bcdd409a25a6a867188",
+        "results/demo_prep_003/demo.py": "8323b8b934d0841bcbf0ec00508f8fa4564a74f33f0a47561f73bb92d94f4122",
+        "results/demo_prep_005/demo.py": "95917434fafc9dea93a070c034d79078e03a8a91d39c4209e0a940192743825d",
+        "results/demo_prep_005/native_joint2/p3_continuous_session": "aaa79f1e4bafc23b39b932923ded63a9e42a085e7f39aaeb2bdd49bce062bb36"
+      }
+    },
+    {
+      "test": "wrapper_profiles",
+      "verdict": "PASS",
+      "detail": {
+        "standard": {
+          "min_median_pilot_snr_db": 23,
+          "max_evm_pct": 10,
+          "max_abs_phase_deg": 20
+        },
+        "weak_atten": {
+          "min_median_pilot_snr_db": 20,
+          "max_evm_pct": 14,
+          "max_abs_phase_deg": 20
+        }
+      }
+    },
+    {
+      "test": "rescore",
+      "verdict": "PASS",
+      "detail": {
+        "boots": 30,
+        "standard_flips_to_weak_pass": [
+          "p3_lab_20261224_P3PDUA_A2_boot2",
+          "p3_lab_20261224_P3PDUA_A2_boot3",
+          "p3_lab_20261224_P3PDUA_A2_boot5"
+        ],
+        "named": {
+          "p3_lab_20261224_P3PDUA_A2_boot2": "PASS",
+          "p3_lab_20261224_P3PDUA_A2_boot3": "PASS",
+          "p3_lab_20261224_P3PDUA_A2_boot5": "PASS",
+          "p3_lab_20261216_P3PDUA_A2_boot1": "FAIL",
+          "p3_lab_20261222_P3PDUA_A2_boot1": "FAIL"
+        }
+      }
+    },
+    {
+      "test": "cli_guards",
+      "verdict": "PASS",
+      "detail": {
+        "sequence_conducted": 2,
+        "sequence_offline": 2,
+        "sequence_and_schedule": 2,
+        "sequence_item": 2,
+        "sequence_long": 2,
+        "profile": 2,
+        "fault_real": 2,
+        "fault_single": 2,
+        "bogus_mode": 2,
+        "no_schedule": 2
+      }
+    },
+    {
+      "test": "weak_atten_joint",
+      "verdict": "PASS",
+      "detail": {
+        "end": "SECONDS_LIMIT",
+        "jpeg": 35,
+        "rd": 35,
+        "gate": "PASS",
+        "profile": "weak-atten"
+      }
+    },
+    {
+      "test": "weak_atten_tdm",
+      "verdict": "PASS",
+      "detail": {
+        "end": "SECONDS_LIMIT",
+        "jpeg": 33,
+        "rd": 34,
+        "gate": "PASS",
+        "profile": "weak-atten"
+      }
+    },
+    {
+      "test": "standard_default",
+      "verdict": "PASS",
+      "detail": {
+        "end": "SECONDS_LIMIT",
+        "jpeg": 2,
+        "rd": 60,
+        "gate": "PASS",
+        "profile": "standard"
+      }
+    },
+    {
+      "test": "sequence_three",
+      "verdict": "PASS",
+      "detail": {
+        "times": [
+          [
+            3.832,
+            82.74
+          ],
+          [
+            83.4,
+            163.774
+          ],
+          [
+            164.422,
+            242.945
+          ]
+        ],
+        "jpeg": [
+          40,
+          32,
+          37
+        ],
+        "disk": [
+          6791,
+          20373
+        ],
+        "phone": [
+          {
+            "200": 57,
+            "410": 1
+          },
+          {
+            "200": 57,
+            "410": 1
+          },
+          {
+            "200": 57,
+            "410": 1
+          }
+        ]
+      }
+    },
+    {
+      "test": "sequence_no_before_second",
+      "verdict": "PASS",
+      "detail": {
+        "end": "OPERATOR_NO_BEFORE_RUN_2",
+        "runs": 1
+      }
+    },
+    {
+      "test": "sequence_fault_stops",
+      "verdict": "PASS",
+      "detail": {
+        "end": "STOPPED_IN_RUN_2",
+        "run2": "P3_TX_FAULT_STOP_CAMPAIGN"
+      }
+    }
+  ]
+}

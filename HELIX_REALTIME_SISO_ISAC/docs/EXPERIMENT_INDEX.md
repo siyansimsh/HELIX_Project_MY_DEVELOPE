@@ -4153,3 +4153,26 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
 - [delay_origin_offline_20261222_002](../results/delay_origin_offline_20261222_002/REPORT.md)：延遲原點的時脈格與距離偏側；1 拍最吻合，缺同時基的 TX 起點與 RX 開窗時間，不能逐筆確認。
 - [joint_grid_feasibility_20261223_001](../results/joint_grid_feasibility_20261223_001/REPORT.md)：同一張 grid 兼作通訊與感測的可行性；12/14 frame101 窗 14,898／15,343 通過 CRC，全頻帶 WALK 對 OFF 為 8.94 dB。這份是 Joint V1 的依據。
 - 只 commit 報告、腳本和小型表格；單檔超過 1 MB 的檔案與原始資料不加。
+
+## 2026-12-24 demo-day-joint：開機門檻 profile（weak-atten）與同一次開機連續多場（loopback，不是實板）
+
+層級：離線回算與 loopback（ota-offline），沒有 RF、沒有上板、沒有 sudo。
+
+- **報告：**[gate_profile_weak_atten_20261224_001](../results/gate_profile_weak_atten_20261224_001/REPORT.md)。
+- **`--gate-profile standard|weak-atten`：**
+  - `demo_prep_005/boot_gate_profile.py` 原樣載入 `runbooks/p3_p0/boot_gate.py`（SHA 釘選），只換門檻並在收據記 profile。
+  - 回算 30 個既有 gate：standard 與原程式完全相同，與舊收據相差 ≤ 1e-9。weak-atten 下：
+    - 12/24 BOOT02、03、05 為 PASS；
+    - 12/16 BOOT01、12/22 BOOT01 為 FAIL；
+    - 其餘 25 個仍是 PASS。
+  - 舊收據未改。
+- **`--sequence joint,tdm,joint`（只限 ota／ota-offline）：**
+  - 一次 gate、一次 TRACK ON、一次換線，接著每場是獨立的 V3。
+  - 場間依序：確認 RX 已關、TRACK 讀回 ON K=2、問「準備第 N 場」。
+  - 任何一場 FAULT、RX 沒關或 TRACK 讀回不符，就停止後續場次並提示斷電。
+- **loopback 測試：**10／10 PASS；12/23 的 test_joint2 回歸 20／20。
+  - 三場各 60 s 完整跑完。
+  - 第 2 場前答 no 時正常收尾。
+  - 第 2 場 FAULT 時第 3 場沒有開始。
+  - 手機每場都經 8443 重新配對，前一場的 token 回 401。
+- **loopback 開機目錄（不是實板）：**`results/demo_day_shim_20261224_P3PDUA_A2_boot1`～`boot9`，以及對應的 `results/tdm3_ota_demo_demo_day_shim_20261224_*`。

@@ -1,0 +1,47 @@
+{
+  "label": "SEQ_FAULT",
+  "scenario": {
+    "args": [
+      "--sequence",
+      "joint,tdm,joint",
+      "--seconds",
+      "60",
+      "--shim-fault-run",
+      "2"
+    ],
+    "plan": [
+      "yes",
+      "yes"
+    ]
+  },
+  "ports_busy": [],
+  "port_8443": [],
+  "natives": [],
+  "argv": [
+    "/home/lab609/.venv/bin/python3",
+    "-B",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/scripts/demo-day-joint",
+    "--sequence",
+    "joint,tdm,joint",
+    "--seconds",
+    "60",
+    "--shim-fault-run",
+    "2",
+    "--mode",
+    "ota-offline",
+    "--image",
+    "P3PDUA_A2",
+    "--k1",
+    "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/tests/fixtures/a2_offline_K1.json",
+    "--upload-period",
+    "1.0",
+    "--keep",
+    "1000",
+    "--renewals",
+    "1",
+    "--port",
+    "0",
+    "--ota-geometry",
+    "loopback shim, no RF (demo-day-joint 12/24)"
+  ]
+}

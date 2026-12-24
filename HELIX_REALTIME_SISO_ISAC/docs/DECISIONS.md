@@ -333,3 +333,13 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
 - **更正上一期數字：**影像更新率依平均間隔約 +7%，RD 頻率約 +9%。
 
 結果見 [joint_v1_board_entry_20261223_001](../results/joint_v1_board_entry_20261223_001/REPORT.md)。
+
+## 2026-12-24　10 dB 衰減器劣化，開機門檻暫用 weak-atten（使用者決定，臨時措施）
+
+- **觀察：**10 dB 衰減器今天比以往多約 4～5 dB 損耗（RMS 約 300，以往約 511～585）。12/24 BOOT02、03、05 依 standard 判定 FAIL（SNR 中位數 21.7～22.4 dB，其中兩場 EVM 最大 10.4～10.7%）。
+- **決定：**門檻放寬由使用者決定，屬臨時措施。`scripts/demo-day-joint --gate-profile weak-atten`：SNR 中位數 ≥ 20 dB、每窗 EVM ≤ 14%，相位 ±20° 與其他檢查不變。
+- **預設不變：**預設仍是 standard（SNR 中位數 ≥ 23 dB、每窗 EVM ≤ 10%），判定與改動前一致。
+- **統計分開：**weak-atten 的結果不併入 standard 的開機統計；BOOT_GATE.json 記 `gate_statistics`。舊收據不改，舊的 FAIL 維持 FAIL。
+- **換到正常衰減器後回到 standard。**
+
+實作、回算與 loopback 見 [gate_profile_weak_atten_20261224_001](../results/gate_profile_weak_atten_20261224_001/REPORT.md)。

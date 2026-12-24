@@ -2,6 +2,8 @@
 """scripts/demo-day with the Joint V1 entry (results/demo_prep_005/demo.py, native_joint2).
 
     demo-day-joint --schedule joint|tdm --mode conducted|ota|offline|ota-offline --image P3PDUA_A2 --k1 <put_K1.json> ...
+    demo-day-joint --sequence joint,tdm,joint --mode ota|ota-offline ...     (several V3 sessions on one boot)
+    optional: --gate-profile standard|weak-atten   (default standard)
 
 Every other demo-day argument works as in scripts/demo-day, which is loaded unchanged as a module: the
 same recorders, conducted boot gate, (ota) antenna swap and A2 TRACK, Serve and SUMMARY/SHA256SUMS.
@@ -19,12 +21,33 @@ Differences:
     so the bound is per burst, not per COMM group: (seconds + renewals x extend) bursts at most (native
     SENSE quota 1/s), each BURST_BYTES of session files plus 64 grids of control.pcap at PCAP_BYTES_PER_GRID.
     The same bound is used for --schedule tdm (its SENSE bursts dominate the same way).
+  * --gate-profile: the conducted boot gate runs demo_prep_005/boot_gate_profile.py, i.e. the unchanged
+    runbooks/p3_p0/boot_gate.py with the profile's thresholds. standard (default) = the original thresholds
+    (median steady pilot SNR >= 23 dB, every window EVM <= 10 %, tap phase +-20 deg): the same verdict as before.
+    weak-atten = SNR median >= 20 dB, every window EVM <= 14 %, phase +-20 deg, all other checks unchanged; a
+    temporary measure for a degraded 10 dB attenuator (DECISIONS 2026-12-24); its results are kept apart from the
+    standard boot statistics (BOOT_GATE.json gate_statistics). BOOT_GATE.json and SUMMARY name the profile.
+  * --sequence S1,S2,... (ota / ota-offline only; each item joint or tdm): one boot, one gate, one A2 TRACK ON,
+    one antenna swap, then one independent V3 session per item, in order: its own R directory, RF_AUTH (V3
+    asks its OTA authorization questions again, with that schedule's wording), renewals and SUMMARY section.
+    UART, tcpdump and Serve 8443 stay up for the whole boot; only after the last session does the boot end.
+    After each session (except the last): RX enabled = False from the native receipt, A2 TRACK read back ON
+    with K=2, then "準備第 N 場" waits for yes (no: normal end). A FAULT, RX not off or a TRACK readback
+    mismatch stops the remaining sessions; the boot ends and the operator is told to power off. CRC
+    failures, DEGRADED and a normal end at the deadline are not FAULT. SEQUENCE.json records each session's
+    number and its times since the UART cold boot. The free-space check covers all sessions together
+    (sessions x the per-session --disk-mib, which each V3 still enforces for itself).
+    Without --sequence the behaviour is unchanged.
 The RF authorization (seconds, SENSE/COMM/grids per second, renewals) is demo-day's and is not changed."""
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
 import math
 from pathlib import Path
+import subprocess
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 _loader = importlib.machinery.SourceFileLoader('demo_day', str(HERE / 'demo-day'))
@@ -34,8 +57,16 @@ _loader.exec_module(dd)
 
 DEMO_003 = dd.DEMO
 DEMO_JOINT = dd.RESULTS / 'demo_prep_005/demo.py'
+GATE_PROFILE = dd.RESULTS / 'demo_prep_005/boot_gate_profile.py'
+_gspec = importlib.util.spec_from_file_location('boot_gate_profile', GATE_PROFILE)
+gp = importlib.util.module_from_spec(_gspec)
+_gspec.loader.exec_module(gp)
 SCHEDULES = ('joint', 'tdm')
+MAX_SEQUENCE = 10
+TRACK_WANT = dict(enable=True, k=2)
+POWER_OFF = '停止後續場次並收尾。收尾完成後請斷電，依手冊冷卻後再以新場重開。'
 MODES = ('conducted', 'ota', 'offline', 'ota-offline')
+SEQUENCE_MODES = ('ota', 'ota-offline')
 # Disk model (results/joint_v1_impl_20261223_001/REPORT.md section E). BURST_BYTES: loopback, session bytes per
 # JOINT burst (IQ pack, RD map, decode proof, encoder/decoder files). PCAP_BYTES_PER_GRID: 12/21 board boot3,
 # control.pcap growth 1,268,016,521 B over 12,470 grids.
@@ -51,6 +82,7 @@ def joint_disk_budget(seconds, extend, renewals, keep):
     return max(dd.DEMO_DISK_MIB, math.ceil(dd.MARGIN * (bursts * per_burst / 2**20 + FIXED_MIB) + 64))
 
 
+
 def option(argv, name):
     for i, x in enumerate(argv):
         if x == name and i + 1 < len(argv):
@@ -60,16 +92,290 @@ def option(argv, name):
     return None, None
 
 
-def make_day(schedule):
+def take(argv, name):
+    value, at = option(argv, name)
+    if at is not None:
+        del argv[at:at + (1 if '=' in argv[at] else 2)]
+    return value
+
+
+def make_day(schedules, profile, sequence=False, fault_run=None):
     class JointDay(dd.Day):
+        def __init__(self, args, stack):
+            super().__init__(args, stack)
+            self.schedules, self.schedule, self.sequence = list(schedules), schedules[0], sequence
+            self.gate_profile, self.run_number = profile, 1
+            self.runs, self.questions, self.run_terminals = [], [], {}
+            self.boot_ns, self.sequence_end = None, None
+            self.total_disk_mib = args.disk_mib
+            if sequence:
+                # dd.main checked the free space against all sessions together; each V3 gets the per-session bound.
+                args.disk_mib = joint_disk_budget(args.seconds, args.extend, args.renewals, args.keep)
+
+        def recorders(self):
+            super().recorders()
+            self.boot_ns = time.monotonic_ns()  # right after the UART cold-boot line
+
+        def since_boot(self, ns=None):
+            if self.boot_ns is None:
+                return None
+            return round(((time.monotonic_ns() if ns is None else ns) - self.boot_ns) / 1e9, 3)
+
         def stage(self, cmd):
+            if len(cmd) > 1 and Path(cmd[1]) == GATE_PROFILE:
+                cmd = [cmd[0], cmd[1], '--gate-profile', self.gate_profile, *cmd[2:]]
             if len(cmd) > 2 and Path(cmd[2]) == DEMO_003:
                 raise ValueError('demo-day-joint must start demo_prep_005')
             if len(cmd) > 2 and Path(cmd[2]) == DEMO_JOINT:
-                cmd = [*cmd, '--schedule', schedule]
+                cmd = [*cmd, '--schedule', self.schedule]
                 if not self.ota:
                     cmd += ['--windows', str(self.a.windows), '--empty-burst-limit', str(self.a.empty_burst_limit)]
+                if fault_run is not None and self.run_number == fault_run:
+                    cmd += ['--fault-burst', '2']  # loopback test only (ota-offline, checked in main)
             return super().stage(cmd)
+
+        def gate(self):
+            # Offline: demo-day writes BOOT_GATE.json itself; it gets the same profile fields as boot_gate_profile.py.
+            original = dd.atomic_json
+
+            def atomic_json(path, value):
+                if Path(path).name == 'BOOT_GATE.json':
+                    value = dict(value, gate_profile=self.gate_profile, gate_limits=dict(gp.PROFILES[self.gate_profile]),
+                                 gate_statistics=gp.STATISTICS[self.gate_profile])
+                return original(path, value)
+            dd.atomic_json = atomic_json
+            try:
+                return super().gate()
+            finally:
+                dd.atomic_json = original
+
+        def write_sequence(self):
+            dd.atomic_json(self.boot / 'SEQUENCE.json', dict(
+                session_id=self.session, mode=self.mode, sequence=self.schedules, gate_profile=self.gate_profile,
+                seconds=self.a.seconds, extend=self.a.extend, renewals=self.a.renewals,
+                per_session_disk_mib=self.a.disk_mib, total_disk_mib=self.total_disk_mib,
+                boot_reference='UART cold boot line (SD Driver initialized successfully), host CLOCK_MONOTONIC',
+                boot_monotonic_ns=self.boot_ns, runs=self.runs, questions=self.questions, end=self.sequence_end))
+
+        def v3(self):
+            if not self.sequence:
+                return super().v3()
+            for n, schedule in enumerate(self.schedules, 1):
+                if n > 1:
+                    if not self.ask_next(n, schedule):
+                        return
+                    self.root = dd.RESULTS / f'tdm3_ota_demo_{self.boot.name}_{time.time_ns()}'
+                    self.terminal, self.attempted_v3 = {}, False
+                    print(f'R={self.root}', flush=True)
+                self.run_number, self.schedule = n, schedule
+                print(f'第 {n}/{len(self.schedules)} 場（--schedule {schedule}）開始，開機後 {self.since_boot()} s。', flush=True)
+                row = dict(run=n, of=len(self.schedules), schedule=schedule, root=str(self.root),
+                           started_s_since_boot=self.since_boot())
+                self.runs.append(row)
+                self.write_sequence()
+                try:
+                    if n == 1:
+                        super().v3()
+                    else:
+                        self.v3_next(n)
+                except BaseException as exc:
+                    self.finish_row(row, f'{type(exc).__name__}: {exc}')
+                    self.sequence_end = f'STOPPED_IN_RUN_{n}'
+                    self.write_sequence()
+                    if isinstance(exc, (InterruptedError, KeyboardInterrupt)):
+                        print(f'第 {n} 場已停止（{exc}），不再進行後續場次。', flush=True)
+                    else:
+                        print(f'第 {n} 場未正常結束（{exc}）。' + POWER_OFF, flush=True)
+                    raise
+                self.finish_row(row, None)
+                if n < len(self.schedules):
+                    self.between(n, row)
+                self.write_sequence()
+            self.sequence_end = 'ALL_RUNS_ENDED'
+            self.write_sequence()
+
+        def finish_row(self, row, error):
+            self.run_terminals[row['run']] = dict(self.terminal)
+            receipt = self.root / 'TDM_RECEIPT.json'
+            t = dd.load(receipt) if receipt.is_file() else {}
+            row.update(ended_s_since_boot=self.since_boot(), status=t.get('status'), end_reason=t.get('end_reason'),
+                       outcome='ENDED' if error is None else 'STOPPED', error=error)
+            initial = self.root / 'authorizations/initial.json'
+            if initial.is_file():
+                i = dd.load(initial)
+                row['rf_authorized_start_s_since_boot'] = self.since_boot(int(i['deadline_ns']) - int(i['seconds']) * 10**9)
+
+        def between(self, n, row):
+            # After session n and before asking for n+1: RX off from the native receipt, then A2 TRACK still ON, K=2.
+            self.phase = 'BETWEEN'
+            term = self.root / 'p3_run/P3_SESSION_RECEIPT.json'
+            end = time.monotonic() + 8
+            while not term.exists() and time.monotonic() < end:
+                time.sleep(.1)
+            native = dd.load(term) if term.exists() else {}
+            row['rx_enabled_after'] = native.get('rx_enabled_after')
+            if str(native.get('rx_enabled_after')).lower() != 'false' or native.get('cleanup_error', 'missing'):
+                row['between'] = 'RX_NOT_CONFIRMED_OFF'
+                self.sequence_end = f'STOPPED_AFTER_RUN_{n}'
+                self.write_sequence()
+                print(f'第 {n} 場之後 RX 未確認關閉。' + POWER_OFF, flush=True)
+                raise RuntimeError(f'run {n}: RX not confirmed off')
+            self.terminal['rx_enabled_after'] = False
+            self.run_terminals[n] = dict(self.terminal)
+            end = time.monotonic() + 10
+            while dd.native_running() and time.monotonic() < end:
+                time.sleep(.2)
+            busy, natives = dd.udp_busy(), dd.native_running()
+            track = (self.run_track(f'ON_after_run{n:02}', 'read', '--expect', 'on')
+                     if not busy and not natives else dict(verdict='SKIPPED', output=f'UDP {busy} native {natives}'))
+            after = track.get('after') or {}
+            row['track_readback'] = dict(verdict=track['verdict'], applied=after.get('applied'),
+                                         tracker_state=after.get('tracker_state'))
+            if track['verdict'] != 'PASS' or after.get('applied') != TRACK_WANT:
+                row['between'] = 'TRACK_READBACK_MISMATCH'
+                self.sequence_end = f'STOPPED_AFTER_RUN_{n}'
+                self.write_sequence()
+                print(f'第 {n} 場之後 A2 TRACK 讀回不符（{track["verdict"]}，{after.get("applied")}）。' + POWER_OFF, flush=True)
+                raise RuntimeError(f'run {n}: A2 TRACK readback {track["verdict"]}')
+            row['between'] = 'RX_OFF_TRACK_ON'
+
+        def ask_next(self, n, schedule):
+            self.phase = 'NEXT'
+            question = (f'第 {n - 1} 場已結束：RX enabled = False，A2 TRACK 讀回 ON（K=2）。準備第 {n} 場'
+                        f'（{n}/{len(self.schedules)}，--schedule {schedule}，{self.a.seconds} 秒）？'
+                        f'輸入 yes 繼續，no 收尾 (yes/no)')
+            print(question, flush=True)
+            record = dict(run=n, schedule=schedule, question=question, question_s_since_boot=self.since_boot())
+            record.update(answer=self.typed_line('next session question'), answer_s_since_boot=self.since_boot())
+            self.questions.append(record)
+            if record['answer'] != 'yes':
+                self.sequence_end = f'OPERATOR_{"NO" if record["answer"] == "no" else "NOT_YES"}_BEFORE_RUN_{n}'
+                self.write_sequence()
+                print(f'第 {n} 場不開始，正常收尾。', flush=True)
+                return False
+            self.write_sequence()
+            return True
+
+        def v3_command(self):
+            # The same V3 command as demo-day's v3() for an OTA session.
+            a = self.a
+            cmd = [dd.PY, '-B', dd.DEMO, self.root, '--seconds', str(a.seconds), '--extend', str(a.extend),
+                   '--sense-every', str(a.sense_every), '--upload-period', str(a.upload_period),
+                   '--jpeg-tbs', str(a.jpeg_tbs), '--phone-origin', self.origin, '--phone-port', '18765',
+                   '--port', str(a.port), '--evidence-log', self.boot / 'control.pcap',
+                   '--ota', '--ota-demo', '--ota-geometry', a.ota_geometry, '--windows', str(a.windows),
+                   '--empty-burst-limit', str(a.empty_burst_limit)]
+            for k in a.inject_empty_burst:
+                cmd += ['--empty-burst', str(k)]
+            if self.real:
+                cmd += ['--boot-dir', self.boot]
+            if a.image != 'P3PDUA':
+                cmd += ['--image', a.image]
+            if (a.keep, a.disk_mib) != (dd.DEMO_KEEP, dd.DEMO_DISK_MIB):
+                cmd += ['--keep', str(a.keep), '--disk-mib', str(a.disk_mib)]
+            return cmd
+
+        def v3_next(self, n):
+            # Serve 8443 stays as added for session 1 (self.before is still the pre-add snapshot); the next V3's
+            # phone backend binds the same 127.0.0.1:18765, so the phone reconnects and pairs with this session.
+            self.phase = 'V3'
+            tag = f'run{n:02}'
+            dd.SERVE['verify'](self.before, self.snapshot(tag + '_pre'), 'added')
+            self.stage(self.v3_command())
+            self.attempted_v3 = True
+
+            def phone_ready():
+                if self.active.poll() is not None:
+                    raise RuntimeError('V3 stopped before Serve')
+                return (self.root / 'PHONE_SERVICE.json').is_file()
+            self.wait(phone_ready, 60, 'phone startup')
+            phone = dd.load(self.root / 'PHONE_SERVICE.json')
+            run = dd.load(self.root / 'TDM_CONFIG.json')['run_id']
+            if phone != dict(session=run, origin=self.origin, listen='127.0.0.1', port=18765):
+                raise ValueError('phone service identity')
+            dd.SERVE['verify'](self.before, self.snapshot(tag + '_added'), 'added')
+            dd.atomic_json(self.boot / f'SERVE_READY_{tag}.json', dict(run_id=run, mode=self.mode, serve='KEPT_FROM_RUN_01'))
+            while self.active.poll() is None:
+                self.check()
+                time.sleep(.1)
+            code = self.active.returncode
+            self.active = None
+            self.terminal = dd.load(self.root / 'TDM_RECEIPT.json')
+            if code or self.terminal['status'] == 'FAULT' or 'native' not in self.terminal:
+                raise RuntimeError(self.terminal['end_reason'])
+
+        def summary(self, reason):
+            text = '開機門檻 ' + gp.TEXT[self.gate_profile]
+            if not self.sequence or not self.runs:
+                return super().summary(f'{text} · {reason}')
+            last = self.runs[-1]['run']
+            saved = (self.root, self.terminal, self.attempted_v3, self.track.get('ON_post'))
+            sections, sums, outputs = [], {}, []
+            for row in self.runs:
+                n = row['run']
+                self.root, self.attempted_v3 = Path(row['root']), True
+                self.terminal = saved[1] if n == last else self.run_terminals.get(n, {})
+                post = saved[3] if n == last else self.track.get(f'ON_after_run{n:02}')
+                if post is None:
+                    self.track.pop('ON_post', None)
+                else:
+                    self.track['ON_post'] = post
+                run_reason = 'COMPLETE' if not row.get('error') else 'V3: ' + row['error']
+                if n == last and reason != 'COMPLETE' and not row.get('error'):
+                    run_reason += ' · 收尾 ' + reason
+                captured = io.StringIO()
+                with contextlib.redirect_stdout(captured):
+                    super().summary(f'第 {n}/{len(self.schedules)} 場 {row["schedule"]} · {text} · {run_reason}')
+                outputs.append(captured.getvalue())
+                body = (self.boot / 'SUMMARY.md').read_text()
+                (self.boot / f'SUMMARY_run{n:02}.md').write_text(body)
+                for line in (self.boot / 'SHA256SUMS.txt').read_text().splitlines():
+                    digest, name = line.split('  ', 1)
+                    sums[f'SUMMARY_run{n:02}.md' if name == 'SUMMARY.md' else name] = digest
+                (self.boot / 'SHA256SUMS.txt').rename(self.boot / f'SHA256SUMS_run{n:02}.txt')
+                times = (f'開機後 {row.get("started_s_since_boot")} s 開始'
+                         f'（RF 授權起點 {row.get("rf_authorized_start_s_since_boot", "N/A")} s）、'
+                         f'{row.get("ended_s_since_boot")} s 結束')
+                between = row.get('between')
+                sections.append(f'## 第 {n}/{len(self.schedules)} 場 · {row["schedule"]} · {Path(row["root"]).name}\n\n'
+                                f'{times}' + (f' · 場後檢查 {between}' if between else '') + '\n\n'
+                                + body.split('\n', 2)[2])
+            self.root, self.terminal, self.attempted_v3 = saved[:3]
+            if saved[3] is None:
+                self.track.pop('ON_post', None)
+            else:
+                self.track['ON_post'] = saved[3]
+            gate = self.boot / 'BOOT_GATE/BOOT_GATE.json'
+            verdict = dd.load(gate).get('verdict', 'N/A') if gate.is_file() else 'NOT_COMPLETED'
+            done = sum(1 for r in self.runs if r.get('outcome') == 'ENDED')
+            # Power off after a FAULT / error in a session or a failed between-session check (not after STOP or no).
+            stopped = any((r.get('error') and not r['error'].startswith(('InterruptedError', 'KeyboardInterrupt')))
+                          or r.get('between') in ('RX_NOT_CONFIRMED_OFF', 'TRACK_READBACK_MISMATCH') for r in self.runs)
+            header = (f'# {self.session}\n\n{self.mode} · gate {verdict} · {text}\n\n'
+                      f'連續場次 {",".join(self.schedules)} · 已執行 {len(self.runs)} 場、正常結束 {done} 場 · '
+                      f'{self.sequence_end or "N/A"} · {reason}\n\n'
+                      f'磁碟上限 合計 {self.total_disk_mib} MiB（每場 {self.a.disk_mib} MiB × {len(self.schedules)} 場）\n\n')
+            if stopped:
+                header += POWER_OFF + '\n\n'
+            if self.errors:
+                header += '清理未完成\n\n' + '\n'.join(self.errors) + '\n\n' + '\n'.join(self.manual) + '\n\n'
+            summary = self.boot / 'SUMMARY.md'
+            summary.write_text(header + '\n'.join(sections))
+            extra = [self.boot / 'SEQUENCE.json', summary, *sorted(self.boot.glob('SHA256SUMS_run*.txt')),
+                     *sorted(self.boot.glob('A2_TRACK_ON_after_run*.json')), *sorted(self.boot.glob('SERVE_READY_run*.json')),
+                     *sorted(self.setup.glob('run*_pre.json')), *sorted(self.setup.glob('run*_added.json'))]
+            for f in extra:
+                if f.is_file():
+                    sums[str(f.relative_to(self.boot))] = dd.descriptor(f)['sha256']
+            out = self.boot / 'SHA256SUMS.txt'
+            out.write_text(''.join(f'{d}  {name}\n' for name, d in sums.items()))
+            check = subprocess.run(['sha256sum', '--quiet', '-c', out.name], cwd=self.boot, check=False)
+            message = summary.read_text()
+            if check.returncode:
+                self.errors.append('SHA256 verification failed')
+                message += '\nSHA 未完成；逐場 SHA256SUMS_runNN.txt 與下列輸出供核對：\n\n' + '\n'.join(outputs)
+                summary.write_text(message)
+            print(message, summary, out, sep='\n', flush=True)
     return JointDay
 
 
@@ -79,26 +385,53 @@ def main(argv=None):
         print(__doc__, flush=True)
         sys.argv = [sys.argv[0], *argv]
         return dd.main()
-    schedule, at = option(argv, '--schedule')
-    if schedule not in SCHEDULES:
-        print('demo-day-joint: --schedule joint|tdm is required', file=sys.stderr)
+    schedule = take(argv, '--schedule')
+    sequence = take(argv, '--sequence')
+    profile = take(argv, '--gate-profile') or 'standard'
+    fault_run = take(argv, '--shim-fault-run')
+    if sequence is None and schedule not in SCHEDULES:
+        print('demo-day-joint: --schedule joint|tdm is required (or --sequence for --mode ota / ota-offline)', file=sys.stderr)
         return 2
-    del argv[at:at + (1 if '=' in argv[at] else 2)]
     mode, _ = option(argv, '--mode')
     if mode not in MODES:
         print('demo-day-joint: --mode conducted|ota|offline|ota-offline', file=sys.stderr)
         return 2
+    if profile not in gp.PROFILES:
+        print('demo-day-joint: --gate-profile standard|weak-atten', file=sys.stderr)
+        return 2
+    if sequence is not None:
+        items = sequence.split(',')
+        if schedule is not None:
+            print('demo-day-joint: give --schedule or --sequence, not both', file=sys.stderr)
+            return 2
+        if mode not in SEQUENCE_MODES:
+            print('demo-day-joint: --sequence is only for --mode ota / ota-offline', file=sys.stderr)
+            return 2
+        if not 1 <= len(items) <= MAX_SEQUENCE or any(x not in SCHEDULES for x in items):
+            print(f'demo-day-joint: --sequence is 1..{MAX_SEQUENCE} comma-separated joint|tdm', file=sys.stderr)
+            return 2
+    else:
+        items = [schedule]
+    if fault_run is not None:
+        if mode != 'ota-offline' or sequence is None or not fault_run.isdigit() or not 1 <= int(fault_run) <= len(items):
+            print('demo-day-joint: --shim-fault-run is a loopback test option (ota-offline with --sequence)', file=sys.stderr)
+            return 2
+        fault_run = int(fault_run)
     image, _ = option(argv, '--image')
     if image != 'P3PDUA_A2':
         print('demo-day-joint: --image P3PDUA_A2 is required (the Joint V1 native is the A2 OTA demo build)', file=sys.stderr)
         return 2
     dd.DEMO = DEMO_JOINT
-    dd.disk_budget = joint_disk_budget
-    dd.Day = make_day(schedule)
+    dd.GATE = GATE_PROFILE
+    count = len(items)
+    dd.disk_budget = (lambda *b: count * joint_disk_budget(*b)) if sequence is not None else joint_disk_budget
+    dd.Day = make_day(items, profile, sequence is not None, fault_run)
+    what = f'--sequence {",".join(items)}' if sequence is not None else f'--schedule {items[0]}'
     if mode in ('conducted', 'ota'):
-        print(f'Joint V1 入口（--schedule {schedule}，--mode {mode}）：實板 RF。每一題都要在本終端由操作者輸入 yes。', flush=True)
+        print(f'Joint V1 入口（{what}，--mode {mode}）：實板 RF。每一題都要在本終端由操作者輸入 yes。', flush=True)
     else:
-        print(f'Joint V1 入口（--schedule {schedule}，--mode {mode}）：零 RF 預演，不上板。', flush=True)
+        print(f'Joint V1 入口（{what}，--mode {mode}）：零 RF 預演，不上板。', flush=True)
+    print('開機門檻 ' + gp.TEXT[profile], flush=True)
     sys.argv = [sys.argv[0], *argv]
     return dd.main()
 
