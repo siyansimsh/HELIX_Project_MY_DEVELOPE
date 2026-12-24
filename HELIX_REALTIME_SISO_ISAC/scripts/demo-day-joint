@@ -38,15 +38,30 @@ Differences:
     number and its times since the UART cold boot. The free-space check covers all sessions together
     (sessions x the per-session --disk-mib, which each V3 still enforces for itself).
     Without --sequence the behaviour is unchanged.
+  * --deferred-sync (off by default; works with --schedule or --sequence, any --mode and --gate-profile):
+      - V3 runs results/demo_prep_006/demo.py --deferred-sync, i.e. demo_prep_005/demo.py unchanged with
+        demo_prep_004's session-end durability mechanism: Python fsync only for lease/renewal/STOP/authorization
+        during the session, one syncfs at session end and DURABILITY.json in every session root;
+      - before SHA256SUMS.txt is computed, one more syncfs on the boot directory's filesystem (a failure is listed
+        under 清理未完成 and the exit code is nonzero); after it, SHA256SUMS.txt and its directory are fsynced;
+      - the disk bound is joint_disk_budget() as without the flag (already one burst per second at most).
+    Every SUMMARY (and each session section) names the write mode: 延後寫入 SESSION_END or 嚴格寫入.
+  * MATLAB check before power-on: before anything else (no boot directory, no recorders, no sudo), MATLAB R2025b
+    must start non-interactively with a fresh preference folder (as the encoder does) and check out 5G Toolbox
+    (matlab_5g_toolbox; nrCRCEncode runs). Otherwise the command stops with exit code 3 and asks the operator to
+    log in with `matlab -nodisplay` first. MATLAB_PRECHECK.json in the boot directory records the result.
 The RF authorization (seconds, SENSE/COMM/grids per second, renewals) is demo-day's and is not changed."""
 import contextlib
+import ctypes
 import importlib.machinery
 import importlib.util
 import io
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = Path(__file__).resolve().parent
@@ -57,6 +72,16 @@ _loader.exec_module(dd)
 
 DEMO_003 = dd.DEMO
 DEMO_JOINT = dd.RESULTS / 'demo_prep_005/demo.py'
+DEMO_DEFERRED = dd.RESULTS / 'demo_prep_006/demo.py'
+FLAG = '--deferred-sync'
+MATLAB = '/usr/local/MATLAB/R2025b/bin/matlab'  # scripts/helix_host/common.py MATLAB (the encoder's launcher)
+MATLAB_PROBE = ("assert(license('checkout','matlab_5g_toolbox')==1);c=nrCRCEncode(int8([1;0;1]),'24A');"
+                "assert(numel(c)==27);disp('HELIX_MATLAB_PRECHECK_OK');")
+MATLAB_TIMEOUT_S = 180
+MATLAB_LOGIN = ('MATLAB 無法非互動啟動或 5G Toolbox 不可用（常見原因：MathWorks 登入過期）。尚未上電、未碰板卡。'
+                '請先在本機終端執行 matlab -nodisplay 完成登入並結束 MATLAB，再重跑同一條指令。')
+STRICT_TEXT = '寫入 嚴格（每次 fsync）'
+PRECHECK = {}
 GATE_PROFILE = dd.RESULTS / 'demo_prep_005/boot_gate_profile.py'
 _gspec = importlib.util.spec_from_file_location('boot_gate_profile', GATE_PROFILE)
 gp = importlib.util.module_from_spec(_gspec)
@@ -83,6 +108,56 @@ def joint_disk_budget(seconds, extend, renewals, keep):
 
 
 
+def matlab_precheck(binary=MATLAB, timeout=MATLAB_TIMEOUT_S):
+    """Start MATLAB once like the encoder (-batch, fresh MATLAB_PREFDIR) and check 5G Toolbox. No board, no RF."""
+    began, began_unix = time.monotonic_ns(), time.time_ns()
+    with tempfile.TemporaryDirectory(prefix='helix_matlab_precheck_') as prefs:
+        try:
+            run = subprocess.run([binary, '-batch', MATLAB_PROBE], stdin=subprocess.DEVNULL, capture_output=True,
+                                 timeout=timeout, env=dict(os.environ, MATLAB_PREFDIR=prefs), check=False)
+            rc, out = run.returncode, (run.stdout + run.stderr).decode(errors='replace')
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            rc, out = None, f'{type(exc).__name__}: {exc}'
+    ok = rc == 0 and 'HELIX_MATLAB_PRECHECK_OK' in out
+    return dict(schema='HELIX_MATLAB_PRECHECK_V1', binary=str(binary), probe=MATLAB_PROBE, returncode=rc,
+                passed=ok, seconds=round((time.monotonic_ns() - began) / 1e9, 3), start_unix_ns=began_unix,
+                output_tail=out[-2000:], hardware_accessed=False, rf_operations=0)
+
+
+def syncfs(path):
+    """One syncfs(2) on the filesystem holding path (as demo_prep_004/demo.py). Returns (rc, errno)."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        rc = libc.syncfs(fd)
+        return rc, (ctypes.get_errno() if rc else 0)
+    finally:
+        os.close(fd)
+
+
+def sync_file_and_dir(path):
+    """P12 of scripts/demo-day-deferred: fsync one file and its directory."""
+    for target, flags in ((path, os.O_RDONLY), (path.parent, os.O_RDONLY | os.O_DIRECTORY)):
+        fd = os.open(target, flags | os.O_CLOEXEC)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def write_mode(root, deferred):
+    """SUMMARY text for one session's write mode, from its DURABILITY.json (deferred) or the strict default."""
+    if not deferred:
+        return STRICT_TEXT
+    path = Path(root) / 'DURABILITY.json' if root else None
+    if path is None or not path.is_file():
+        return '寫入 延後（SESSION_END；本場沒有 DURABILITY.json）'
+    d = dd.load(path)
+    s = d.get('syncfs', {})
+    return (f'寫入 延後（SESSION_END，syncfs {s.get("status")} {s.get("seconds", 0):.3f} s，'
+            f'保留 fsync {d.get("kept_calls")} 次、略過 {d.get("skipped_calls")} 次）')
+
+
 def option(argv, name):
     for i, x in enumerate(argv):
         if x == name and i + 1 < len(argv):
@@ -99,10 +174,16 @@ def take(argv, name):
     return value
 
 
-def make_day(schedules, profile, sequence=False, fault_run=None):
+def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False, sync_call=None):
+    sync_call = sync_call or syncfs
+
     class JointDay(dd.Day):
+        deferred_sync = deferred
+
         def __init__(self, args, stack):
             super().__init__(args, stack)
+            if PRECHECK:
+                dd.atomic_json(self.boot / 'MATLAB_PRECHECK.json', PRECHECK)
             self.schedules, self.schedule, self.sequence = list(schedules), schedules[0], sequence
             self.gate_profile, self.run_number = profile, 1
             self.runs, self.questions, self.run_terminals = [], [], {}
@@ -126,8 +207,12 @@ def make_day(schedules, profile, sequence=False, fault_run=None):
                 cmd = [cmd[0], cmd[1], '--gate-profile', self.gate_profile, *cmd[2:]]
             if len(cmd) > 2 and Path(cmd[2]) == DEMO_003:
                 raise ValueError('demo-day-joint must start demo_prep_005')
-            if len(cmd) > 2 and Path(cmd[2]) == DEMO_JOINT:
+            if len(cmd) > 2 and Path(cmd[2]) in (DEMO_JOINT, DEMO_DEFERRED):
+                if Path(cmd[2]) != (DEMO_DEFERRED if self.deferred_sync else DEMO_JOINT):
+                    raise ValueError('V3 entry does not match --deferred-sync')
                 cmd = [*cmd, '--schedule', self.schedule]
+                if self.deferred_sync:
+                    cmd.append(FLAG)
                 if not self.ota:
                     cmd += ['--windows', str(self.a.windows), '--empty-burst-limit', str(self.a.empty_burst_limit)]
                 if fault_run is not None and self.run_number == fault_run:
@@ -304,10 +389,53 @@ def make_day(schedules, profile, sequence=False, fault_run=None):
             if code or self.terminal['status'] == 'FAULT' or 'native' not in self.terminal:
                 raise RuntimeError(self.terminal['end_reason'])
 
+        def session_end_sync(self):
+            if not self.deferred_sync:
+                return
+            try:
+                began = time.monotonic()
+                rc, err = sync_call(self.boot)
+                if rc:
+                    raise OSError(err, 'syncfs before SHA256SUMS failed')
+                print(f'場次結束 syncfs 完成（{time.monotonic() - began:.3f} s），接著計算 SHA256SUMS。', flush=True)
+            except OSError as exc:
+                self.errors.append(f'session-end syncfs: {exc}')
+                self.manual.append('sync  # 確認磁碟無誤後重算 SHA256SUMS')
+
+        def add_sums(self, files):
+            """Append these files to SHA256SUMS.txt and verify the whole list again."""
+            out = self.boot / 'SHA256SUMS.txt'
+            files = [f for f in files if f.is_file()]
+            if not out.is_file() or not files:
+                return
+            names = {line.split('  ', 1)[1] for line in out.read_text().splitlines() if '  ' in line}
+            lines = [f'{dd.descriptor(f)["sha256"]}  {os.path.relpath(f, self.boot)}\n' for f in files
+                     if os.path.relpath(f, self.boot) not in names]
+            with out.open('a') as h:
+                h.writelines(lines)
+            if subprocess.run(['sha256sum', '--quiet', '-c', out.name], cwd=self.boot, check=False).returncode:
+                self.errors.append('SHA256 verification failed')
+
+        def p12(self):
+            sums = self.boot / 'SHA256SUMS.txt'
+            if self.deferred_sync and sums.is_file():
+                try:
+                    sync_file_and_dir(sums)
+                except OSError as exc:
+                    self.errors.append(f'SHA256SUMS fsync: {exc}')
+                    print(f'SHA256SUMS.txt fsync 失敗：{exc}', flush=True)
+
         def summary(self, reason):
             text = '開機門檻 ' + gp.TEXT[self.gate_profile]
+            self.session_end_sync()
             if not self.sequence or not self.runs:
-                return super().summary(f'{text} · {reason}')
+                root = self.root if self.attempted_v3 else None
+                super().summary(f'{text} · {write_mode(root, self.deferred_sync)} · {reason}')
+                extra = [self.boot / 'MATLAB_PRECHECK.json']
+                if root is not None:
+                    extra.append(Path(root) / 'DURABILITY.json')
+                self.add_sums(extra)
+                return self.p12()
             last = self.runs[-1]['run']
             saved = (self.root, self.terminal, self.attempted_v3, self.track.get('ON_post'))
             sections, sums, outputs = [], {}, []
@@ -325,7 +453,8 @@ def make_day(schedules, profile, sequence=False, fault_run=None):
                     run_reason += ' · 收尾 ' + reason
                 captured = io.StringIO()
                 with contextlib.redirect_stdout(captured):
-                    super().summary(f'第 {n}/{len(self.schedules)} 場 {row["schedule"]} · {text} · {run_reason}')
+                    super().summary(f'第 {n}/{len(self.schedules)} 場 {row["schedule"]} · {text} · '
+                                    f'{write_mode(row["root"], self.deferred_sync)} · {run_reason}')
                 outputs.append(captured.getvalue())
                 body = (self.boot / 'SUMMARY.md').read_text()
                 (self.boot / f'SUMMARY_run{n:02}.md').write_text(body)
@@ -354,6 +483,7 @@ def make_day(schedules, profile, sequence=False, fault_run=None):
             header = (f'# {self.session}\n\n{self.mode} · gate {verdict} · {text}\n\n'
                       f'連續場次 {",".join(self.schedules)} · 已執行 {len(self.runs)} 場、正常結束 {done} 場 · '
                       f'{self.sequence_end or "N/A"} · {reason}\n\n'
+                      f'寫入模式 {"延後寫入 SESSION_END（每場 DURABILITY.json，收尾先 syncfs 再算 SHA256SUMS）" if self.deferred_sync else "嚴格寫入（每次 fsync）"}\n\n'
                       f'磁碟上限 合計 {self.total_disk_mib} MiB（每場 {self.a.disk_mib} MiB × {len(self.schedules)} 場）\n\n')
             if stopped:
                 header += POWER_OFF + '\n\n'
@@ -363,10 +493,11 @@ def make_day(schedules, profile, sequence=False, fault_run=None):
             summary.write_text(header + '\n'.join(sections))
             extra = [self.boot / 'SEQUENCE.json', summary, *sorted(self.boot.glob('SHA256SUMS_run*.txt')),
                      *sorted(self.boot.glob('A2_TRACK_ON_after_run*.json')), *sorted(self.boot.glob('SERVE_READY_run*.json')),
-                     *sorted(self.setup.glob('run*_pre.json')), *sorted(self.setup.glob('run*_added.json'))]
+                     *sorted(self.setup.glob('run*_pre.json')), *sorted(self.setup.glob('run*_added.json')),
+                     self.boot / 'MATLAB_PRECHECK.json', *(Path(r['root']) / 'DURABILITY.json' for r in self.runs)]
             for f in extra:
                 if f.is_file():
-                    sums[str(f.relative_to(self.boot))] = dd.descriptor(f)['sha256']
+                    sums[os.path.relpath(f, self.boot)] = dd.descriptor(f)['sha256']
             out = self.boot / 'SHA256SUMS.txt'
             out.write_text(''.join(f'{d}  {name}\n' for name, d in sums.items()))
             check = subprocess.run(['sha256sum', '--quiet', '-c', out.name], cwd=self.boot, check=False)
@@ -376,6 +507,7 @@ def make_day(schedules, profile, sequence=False, fault_run=None):
                 message += '\nSHA 未完成；逐場 SHA256SUMS_runNN.txt 與下列輸出供核對：\n\n' + '\n'.join(outputs)
                 summary.write_text(message)
             print(message, summary, out, sep='\n', flush=True)
+            self.p12()
     return JointDay
 
 
@@ -389,6 +521,9 @@ def main(argv=None):
     sequence = take(argv, '--sequence')
     profile = take(argv, '--gate-profile') or 'standard'
     fault_run = take(argv, '--shim-fault-run')
+    matlab_bin = take(argv, '--shim-matlab-bin')
+    deferred = FLAG in argv
+    argv = [x for x in argv if x != FLAG]
     if sequence is None and schedule not in SCHEDULES:
         print('demo-day-joint: --schedule joint|tdm is required (or --sequence for --mode ota / ota-offline)', file=sys.stderr)
         return 2
@@ -417,21 +552,34 @@ def main(argv=None):
             print('demo-day-joint: --shim-fault-run is a loopback test option (ota-offline with --sequence)', file=sys.stderr)
             return 2
         fault_run = int(fault_run)
+    if matlab_bin is not None and mode not in ('offline', 'ota-offline'):
+        print('demo-day-joint: --shim-matlab-bin is a loopback test option (offline / ota-offline)', file=sys.stderr)
+        return 2
     image, _ = option(argv, '--image')
     if image != 'P3PDUA_A2':
         print('demo-day-joint: --image P3PDUA_A2 is required (the Joint V1 native is the A2 OTA demo build)', file=sys.stderr)
         return 2
-    dd.DEMO = DEMO_JOINT
+    print('上電前檢查 MATLAB（非互動啟動、5G Toolbox）…', flush=True)
+    PRECHECK.clear()
+    PRECHECK.update(matlab_precheck(matlab_bin or MATLAB))
+    if not PRECHECK['passed']:
+        print(f'MATLAB 檢查失敗（returncode {PRECHECK["returncode"]}，{PRECHECK["seconds"]} s）。{MATLAB_LOGIN}', flush=True)
+        print(PRECHECK['output_tail'][-600:], flush=True)
+        return 3
+    print(f'MATLAB 檢查通過（{PRECHECK["seconds"]} s）。', flush=True)
+    dd.DEMO = DEMO_DEFERRED if deferred else DEMO_JOINT
     dd.GATE = GATE_PROFILE
     count = len(items)
     dd.disk_budget = (lambda *b: count * joint_disk_budget(*b)) if sequence is not None else joint_disk_budget
-    dd.Day = make_day(items, profile, sequence is not None, fault_run)
+    dd.Day = make_day(items, profile, sequence is not None, fault_run, deferred)
     what = f'--sequence {",".join(items)}' if sequence is not None else f'--schedule {items[0]}'
     if mode in ('conducted', 'ota'):
         print(f'Joint V1 入口（{what}，--mode {mode}）：實板 RF。每一題都要在本終端由操作者輸入 yes。', flush=True)
     else:
         print(f'Joint V1 入口（{what}，--mode {mode}）：零 RF 預演，不上板。', flush=True)
     print('開機門檻 ' + gp.TEXT[profile], flush=True)
+    print('寫入模式 ' + ('延後寫入（--deferred-sync）：中途 Python 只為租約／續期／STOP／授權 fsync，每場結束 syncfs 一次，'
+                     'CRC、SHA、RF 上限、授權與停場規則不變。' if deferred else '嚴格寫入（每次 fsync）。'), flush=True)
     sys.argv = [sys.argv[0], *argv]
     return dd.main()
 
