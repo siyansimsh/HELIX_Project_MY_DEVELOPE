@@ -4176,3 +4176,25 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - 第 2 場 FAULT 時第 3 場沒有開始。
   - 手機每場都經 8443 重新配對，前一場的 token 回 401。
 - **loopback 開機目錄（不是實板）：**`results/demo_day_shim_20261224_P3PDUA_A2_boot1`～`boot9`，以及對應的 `results/tdm3_ota_demo_demo_day_shim_20261224_*`。
+
+## 2026-12-24 九次開機（A2，conducted 與 OTA，joint V1 首次上板）
+
+層級：實板。conducted 為 BOOT02–04；OTA 為 BOOT05–09（gate 在 conducted 下做完再換線）。總結：[LAB_20261224_SUMMARY.md](LAB_20261224_SUMMARY.md)。
+
+- **BOOT01：**USB-UART 未接，recorders 階段失敗，gate 沒有執行。
+- **BOOT02、03、05：**standard gate FAIL（21.76／22.42／21.70 dB）；weak-atten 回算為 PASS，收據維持 FAIL。
+- **BOOT04：**conducted tdm 300 s，CRC 0／174。實際是無衰減器直連（授權題答 10 dB），見開機目錄的 OPERATOR_TOPOLOGY_CORRECTION.md；不和 10 dB 場次比較。
+- **BOOT06：**weak-atten，`--sequence joint,tdm,joint`，三場完成。操作者隨意走動、開風扇、第 1 場轉過天線，不可用於走動／靜止比較。
+- **BOOT07：**joint、tdm 兩場完成。B−(A∪C)：joint +13.0 dB、tdm +13.9 dB。
+- **BOOT08：**tdm 完成（B−(A∪C) +2.3 dB）。第 2 場 joint 因 MATLAB 登入過期，在 RF 前失敗。
+- **BOOT09：**tdm 完成（+3.6 dB [−1.0, 6.6]）。joint CRC 17／171，約 256 s 後惡化，連續 5 次失敗停場；B−(A∪C) +10.8 dB [5.1, 14.6]。兩場手機都用行動網路。
+- **環境：**ZCU208 旁一直開著 ASUS Wi-Fi 路由器（實驗室網路靠它，不能關）。OTA 額外雜訊的首要懷疑為鄰近的 Wi-Fi 路由器，未做關閉對照，因此未證實。
+
+## 2026-12-24 上板後的事後探索性分析（只讀既有資料，不是新實板）
+
+- [joint_board_20261224_001](../results/joint_board_20261224_001/README.md)：使用者當晚的分析，含 crc_time_check.py、noise_hits.py、noise_hits.txt、TSV、SEGMENTS.json；其中 demo_day_shim 段落是零 RF 排練，不列入。
+- [lab_20261224_review_001](../results/lab_20261224_review_001/REPORT.md)：獨立覆核。
+  - OTA 15 場都有同一組頻帶的額外雜訊（r ≥ 0.979）；conducted BOOT04 只有 w0 固定位置的平坦現象。
+  - 額外雜訊窗 ≥ 10% 的分鐘只有 12/22 BOOT02 0–60 s 與 12/24 BOOT09 joint 240–300 s，兩段 r = 0.949。
+  - 12/24 OTA 全部 40 次 CRC 失敗時，w1 都被額外雜訊打到（≥ +6 dB）。
+  - 8 場 OTA 的分段走動對靜止都重算並列出（BOOT06 三場不可用）。
