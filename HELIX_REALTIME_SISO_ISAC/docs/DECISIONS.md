@@ -438,3 +438,13 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
     - 007 的影像間隔約 1.1 s，已碰到 producer 的 1.0 s 上限；005 是 2.0–2.2 s。
     - 007 的 encode p95 比 006 高，原因未查。
   - demo-day-joint 的 TUNED_TEXT 與 docstring 已改為完整列出四項改動，預設行為不變。
+- **12/25 dashboard 版面（demo_prep_007；只改前端顯示，joint_tuned_20261225_001/REPORT.md 第 10 節）。**
+  - 版面：
+    - 1920×1080 第一屏不捲動：一行狀態，下面是接收影像與原有 RD；
+    - 第二排是移動強度（dB）與 Doppler 瀑布圖，第三排是星座；
+    - 去除背景 RD、q_b 定義與細節列移入預設收起的「診斷」。
+  - 狀態行的 RD burst 取 RD panel 實際畫的 burst（/api/ota rd.burst），不取事件的 rd_source，因為最新 burst 不完整時 panel 會沿用上一個完整的 burst。TDM 分開顯示兩個 burst 編號。
+  - 新圖的 canvas 像素等於顯示尺寸 × DPR，字級 14 px。
+  - 新舊前端交替 loopback（各 4 場、開著瀏覽器）：影像間隔沒有變慢。
+  - 計算、CRC、SHA、RF、授權、停場都沒改。
+- **12/25 更正：**去除背景 RD 的 Doppler +27 格水平線 = 27 × 31.024 ≈ 837.6 Hz，就是 12/10 已記錄的固定單邊 spur（ota_fan_20261210_001），不是 Wi-Fi 干擾。上面第 2 項與 REPORT 第 8 節的原句保留，以 REPORT 第 9 節為準。

@@ -164,11 +164,59 @@ class Sensing(unittest.TestCase):
     def test_fixed_scale_and_wording(self):
         self.assertEqual(self.s7.COLOR_DB, (-80.0, -45.0))
         js = (HERE / 'tuned.js').read_text()
-        sense = js[js.index('sensing panels'):]
+        sense = js[js.index('// Motion strength q_b'):]
         for word in ('偵測到', '有人', '公尺', ' m/s', "'Hz", 'km/h', 'Math.max(...'):
             self.assertNotIn(word, sense)
         self.assertIn('不判定有無人', sense)
         self.assertNotIn('autoscale', sense.lower())
+
+class Layout(unittest.TestCase):
+    """12/25 layout (display only): the served page is 003's OTA page, then 005's and 007's page edits."""
+    @classmethod
+    def setUpClass(cls):
+        import viewer7
+        cls.v7 = viewer7
+        v5 = viewer7.v5
+        page = (v5.V3.viewer.v2.V1 / 'web/index.html').read_text().replace('</nav>',
+            '<button id="stop" type="button">停止本場</button></nav><p role="status" id="lease"></p>'
+            '<p id="polarity-status">RD 極性校正：開啟</p><p id="sense-policy"></p><section id="pairing" hidden>'
+            '<img id="pair-qr" alt="手機配對 QR"><span id="pair-pin"></span></section>'
+            '<strong id="session-fault" role="alert" hidden></strong><p id="rf-usage"></p>')
+        page = v5.V3.ota_page(page)
+        cls.page = viewer7.page_edit(v5.page_edit(page, {'dashboard': 'OTA_PANELS', 'joint': {'schedule': 'joint'}}))
+
+    def test_order(self):
+        p = self.page
+        at = [p.index(x) for x in ('id="tuned-status"', 'id="frame"', 'id="otard"', 'id="tuned-curve"', 'id="wf"',
+                                   'id="iq"', '<details id="diag">', 'id="tuned-map"', 'id="tuned-definition"')]
+        self.assertEqual(at, sorted(at))
+        self.assertNotIn('<details id="diag" open', p)
+        for moved in ('id="joint-strip"', 'id="polarity-status"', 'id="sense-policy"', 'id="tuned-strip"'):
+            self.assertEqual(p.count(moved), 1)
+            self.assertGreater(p.index(moved), p.index('<details id="diag">'))
+
+    def test_ids_unique_and_titles(self):
+        import re
+        ids = re.findall(r'id="([^"]+)"', self.page)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn('<h2>移動強度（dB）</h2>', self.page)
+        self.assertIn('Σ|x|²', self.page[self.page.index('id="tuned-definition"'):])
+
+    def test_canvas_backing_follows_display(self):
+        js = (HERE / 'tuned.js').read_text()
+        self.assertIn('cv.width = Math.round(w*s)', js)
+        self.assertIn("c.font = '14px sans-serif'", js)
+        self.assertNotRegex(js, r"font = '(1[0-3]|[0-9])px")
+
+    def test_tdm_counts_comm(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'events').mkdir()
+            for k, (role, crc) in enumerate((('COMM', True), ('SENSE', None), ('COMM', False)), 1):
+                (root / 'events' / f'{k:04d}.json').write_text(json.dumps({'role': role, 'crc': crc}))
+            c = self.v7.Counts(root).upto(3)
+            self.assertEqual((c['with_redecode']['decoded'], c['with_redecode']['passed']), (2, 1))
+
 
 class DemoDayTuned(unittest.TestCase):
     def day(self, boot, tuned=True, deferred=False):

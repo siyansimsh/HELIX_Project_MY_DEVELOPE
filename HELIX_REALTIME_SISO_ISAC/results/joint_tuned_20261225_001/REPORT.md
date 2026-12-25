@@ -150,3 +150,68 @@ CRC、SHA、RF 上限、授權問題、停場規則都不變。連續失敗停�
   - boot10 看不出走動與靜止的差別。
   - 每場去除背景後的 RD 都有一條 Doppler +27 格的固定水平線（固定干擾）。
   - 干擾來源首要懷疑為鄰近的 Wi-Fi 路由器，未做關閉對照，因此未證實。
+
+## 9. 更正（2026-12-25，附加；上文原句保留）
+
+第 8 節「感測顯示的限制」把去除背景 RD 的 Doppler +27 格水平線寫成「固定干擾」，並接著寫「干擾來源首要懷疑為鄰近的 Wi-Fi 路由器」。這兩句**對這條線不成立，已被本節取代**：
+
+- **頻率：**64 窗的 Doppler 格寬為 31.024 Hz，+27 格 = 27 × 31.024 ≈ **837.6 Hz**。
+- **來源：**這就是 12/10 已記錄的固定單邊 spur，不是 Wi-Fi 干擾。12/10 的紀錄見 [ota_fan_20261210_001/REPORT.md](../ota_fan_20261210_001/REPORT.md)「全 range 頻譜」一段與 docs/EXPERIMENT_INDEX.md 的 spur 列。當時的觀察：
+  - 64 窗位於 +837.6 Hz，16 窗位於 +868.7 Hz；
+  - 鏡像頻率在底噪；
+  - 跨 range 平坦、加性；
+  - 風扇開與關的位準相同。
+- **本次存檔的核對（唯讀，sensing/<boot>_joint/motion 的 *_static_removed_dB.npy，逐格取各 burst 的中位數）：**
+
+  | 場次 | burst 數 | +27 列 49 個距離格的範圍 | +26 列 | +28 列 | −27 列（鏡像） | 其他列中位數 |
+  |---|---|---|---|---|---|---|
+  | boot7 | 120 | −63.6～−61.7 dB | −67.8 | −72.0 | −75.2 | −75.1 |
+  | boot9 | 139 | −70.9～−68.9 dB | −74.1 | −76.5 | −77.7 | −77.7 |
+  | boot10 | 206 | −63.1～−61.5 dB | −68.1 | −72.7 | −76.2 | −76.2 |
+  | boot11 | 141 | −63.2～−62.2 dB | −68.1 | −72.2 | −74.9 | −74.9 |
+
+  - 每隔 5 個 burst 取樣、找距離平均最強的列：boot11 29／29、boot10 40／42、boot7 23／24、boot9 22／28 落在 +27。
+  - 特徵與 12/10 的描述一致：跨距離平坦（49 格只差 1.0～2.0 dB）、單邊（鏡像在底噪）、比其他列高 7～13 dB。
+- **未知的部分：**
+  - 837.6 Hz spur 的物理來源仍未查明；12/10 只排除了風扇。
+  - 額外雜訊 burst（EXTRA_NOISE 標記）的來源本報告沒有判定，本節也不改變這一點。
+
+## 10. Dashboard 版面調整（2026-12-25，附加；只改前端顯示）
+
+- **改動範圍：**只改 demo_prep_007 的 viewer7.py（頁面版面與 CSS；TDM 的 CRC 顯示計數加入 COMM）與 tuned.js（繪圖）。
+  - 沒有改任何計算、CRC、SHA、RF、授權或停場邏輯；demo.py、joint7.py、sensing7.py、native 都沒動。
+  - 003–006、native_joint2、demo-day 也沒有改。
+- **版面：**
+  - 第一屏：一行狀態，下面左邊是接收影像、右邊是原有的 RD（MTI＋amp_mean、±8 格、±300 Hz，ota.js 不變）。
+  - 第二排：移動強度（dB）曲線與 Doppler 瀑布圖。第三排：等化星座。
+  - 去除背景 RD、q_b 完整定義、joint／tuned 細節、RD 極性與感測策略行，都移到「診斷」，預設收起。
+- **狀態行：**
+  - joint：影像與 RD panel 實際畫的是同一個 burst 時顯示「影像與 RD 來自同一個 burst（N）」，否則分開顯示兩個 burst 編號；另有 CRC 通過數／總數、重解救回數、連續失敗數／5。
+  - TDM：分開顯示影像 burst 與 RD burst，重解欄顯示「TDM 不適用」。
+  - RD burst 取自 /api/ota 的 rd.burst，也就是 RD panel 實際畫的那個 burst。不用事件記錄的 rd_source，因為最新 burst 不完整時 panel 會沿用上一個完整的 burst。
+    - 例：boot11 tdm 事件 185，rd_source 是 185（INCOMPLETE_APERTURE），panel 畫的是 183。狀態行顯示「RD burst 183（最新 burst 185：INCOMPLETE_APERTURE …）」。
+- **兩張新圖：**
+  - canvas 像素依顯示尺寸 × devicePixelRatio 設定，座標字 14 px，不再被拉伸。
+  - 曲線標題改為「移動強度（dB）」。
+- **第一屏量測（1920×1080、縮放 1、不捲動，[scripts/screenshot_layout.py](scripts/screenshot_layout.py)，結果在 [screenshots_layout/LAYOUT.json](screenshots_layout/LAYOUT.json)）：**
+  - 重播畫面：影像、RD 與兩者說明行的最低點 1003 px。
+  - 顯示授權行、RF 用量行與停止鍵的 live 形態：1014 px。
+  - loopback live 的實際頁面（[speed_layout/live/](speed_layout/live/)）同樣是 1014 px。
+  - 所有 canvas 的像素尺寸都等於顯示尺寸；診斷預設收起。
+  - 截圖：boot11 joint t150、t290，boot11 tdm t150，各附一張「診斷展開」的整頁補充圖。
+    - boot11 tdm 的感測產物由 offline_sensing.py 另算到 [sensing_layout/boot11_tdm](sensing_layout/boot11_tdm/SOURCE.json)，原 session 前後逐檔 SHA-256 相同。
+    - t290（事件 153）的 RD 幾乎全暗，舊版截圖同一事件也一樣（底噪 −74.1 dBc），屬資料本身，與版面無關。
+- **影像間隔（loopback 60 s、producer 0.06 s，每場都開 headless 瀏覽器在 dashboard 上）：**
+  - 方法：舊前端（git HEAD 的 viewer7.py／tuned.js，在 scratchpad 執行）與新前端依「舊、新、新、舊」交替，joint 與 tdm 各 4 場；腳本在 [scripts/layout_ab/](scripts/layout_ab/)。
+
+  | 排程 | 前端 | 影像間隔中位數／p95 | 手機到顯示中位數 |
+  |---|---|---|---|
+  | joint | 舊 | 0.650／0.860 s | 1.891 s |
+  | joint | 新 | 0.634／0.872 s | 1.847 s |
+  | tdm | 舊 | 0.751／1.071 s | 1.905 s |
+  | tdm | 新 | 0.769／1.032 s | 1.908 s |
+
+  - 各場中位數：joint 舊 0.653、0.644，新 0.648、0.619；tdm 舊 0.769、0.736，新 0.772、0.755。
+  - 新舊差異落在同版本兩場之間的差距內，看不出變慢。8 場都是 SECONDS_LIMIT 正常結束，CRC 失敗 0。
+  - 收據：[speed_layout/SPEED_AB_OLD.json](speed_layout/SPEED_AB_OLD.json)、[SPEED_AB_NEW.json](speed_layout/SPEED_AB_NEW.json)。
+- **測試：**test_tuned.py 28／28，含新增的 4 項版面測試。

@@ -7,8 +7,8 @@ Display and records only (no control):
     SENSE / JOINT events up to N with their flags (EXTRA_NOISE, INCOMPLETE, EMPTY, fallback), and the static-removed
     RD crop of the latest such event up to N, with the fixed colour scale. Values only: nothing is labelled as a
     detection, and the axes are bin indices (no absolute range or velocity);
-  * /tuned.js draws the strip and the two sensing panels under the Joint V1 strip; it follows the same event as
-    the other panels.
+  * /tuned.js draws the status line, the motion-strength panel and, inside the diagnostics, the tuned / joint detail
+    strips and the static-removed RD; it follows the same event as the other panels. Layout: see page_edit.
 serve(root, port, motion_dir=None): motion_dir replaces root/motion (offline replay of sessions recorded before
 demo_prep_007, whose products are computed afterwards into another directory; the session itself is only read).
 """
@@ -23,28 +23,79 @@ from controller import load
 import sensing7
 
 HERE = Path(__file__).resolve().parent
-TUNED_STRIP = ('<section id="tuned-strip" aria-live="polite"><strong id="tuned-crc">CRC 等待 burst</strong>'
-               '<span id="tuned-window"></span></section>'
-               '<section id="tuned-sense"><figure><figcaption id="tuned-map-title">去除靜止背景的 RD</figcaption>'
-               '<canvas id="tuned-map" width="520" height="300"></canvas></figure>'
-               '<figure><figcaption id="tuned-curve-title">移動強度 q_b</figcaption>'
-               '<canvas id="tuned-curve" width="620" height="300"></canvas></figure>'
-               '<p id="tuned-note"></p></section>')
-TUNED_CSS = ('<style>#tuned-strip{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 10px;'
-             'padding:8px 12px;border:1px solid #33464d;border-radius:6px;font-size:.9rem}'
-             '#tuned-strip .warn{color:#e8b56a}#tuned-sense{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 10px;'
-             'padding:8px 12px;border:1px solid #33464d;border-radius:6px}#tuned-sense figure{margin:0}'
-             '#tuned-sense figcaption{font-size:.85rem;margin-bottom:4px}#tuned-note{flex-basis:100%;margin:0;font-size:.8rem;opacity:.8}'
+# ---- Layout (12/25 revision; display only). First screen at 1920x1080 without scrolling: one status line, then the
+# received image (left) and the existing Range-Doppler panel (right, MTI + amp_mean, +-8 bins, +-300 Hz, ota.js).
+# Second row: motion strength q_b (left) and the Doppler waterfall (right); third row: equalized constellation.
+# The static-removed RD, the q_b definition, the joint / tuned detail strips, the RD polarity and sense-policy lines
+# move into the existing "診斷" <details> (closed by default). Element ids are unchanged, so app.js, ota.js,
+# lease.js and joint.js (005/003 files, not modified) still find them.
+TUNED_STATUS = ('<section id="tuned-status" aria-live="polite"><strong id="ts-source">等待 burst</strong>'
+                '<span id="ts-crc"></span><span id="ts-recovered"></span><span id="ts-streak"></span></section>')
+CURVE_PANEL = ('<article id="tuned-curve-panel"><h2>移動強度（dB）</h2><canvas id="tuned-curve" '
+               'aria-label="移動強度 q_b 隨時間（dB）"></canvas><p id="tuned-curve-info">等待感測 burst</p></article>')
+DEFINITION = ('移動強度 q_b（與 results/joint_v1_board_entry_20261223_001/scripts/segment_rd.py 相同定義，sensing7.py 逐位元驗證）：每個 burst 先算各窗的通道 '
+              'h[w,k] = Σ y·conj(x) / Σ|x|²，沿 64 窗做 FFT 得 f，再沿子載波做 IFFT 得距離剖面功率 P；直達 tap = argmax P[0]；'
+              'q_b = (P[+1]+P[+2]+P[−1]+P[−2]) / P[0]，都取直達 tap，即 Doppler ±1、±2 格功率和除以靜態（0 Doppler）功率，以 dB 顯示。'
+              '曲線軸固定 −62～−22 dB。只顯示數值，不判定有無人，不標絕對距離或速度。')
+TUNED_DIAG = ('<section id="tuned-diag"><h2>本版細節（tuned）</h2>'
+              '<section id="tuned-strip" aria-live="polite"><strong id="tuned-crc">CRC 等待 burst</strong>'
+              '<span id="tuned-window"></span></section>'
+              '{joint_strip}{polarity}{policy}'
+              '<figure id="tuned-map-figure"><figcaption id="tuned-map-title">去除靜止背景的 RD</figcaption>'
+              '<canvas id="tuned-map" aria-label="去除靜止背景的 Range–Doppler（固定色階）"></canvas></figure>'
+              '<p id="tuned-definition">' + DEFINITION + '</p><p id="tuned-note"></p></section>')
+TUNED_CSS = ('<style>'
+             'header,main{max-width:1880px}header{padding:6px 20px}header h1{font-size:1.6rem}main{padding:0 20px 20px}'
+             'nav{margin:6px 0;gap:14px}#lease,#rf-usage{margin:2px 0}'
+             '#tuned-status{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;margin:4px 0 0;padding:6px 12px;'
+             'border:1px solid #33464d;border-radius:6px;font-size:1.15rem}#tuned-status strong{color:#7fd8bd}'
+             '#tuned-status strong.split{color:#e8b56a}#tuned-status .warn{color:#e8b56a}'
+             '.board.ota4.tuned{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}'
+             '.board.tuned article{padding:10px 14px}.board.tuned article h2{margin-bottom:6px}'
+             '.board.tuned .ota-ctl{margin:0 0 6px}'
+             # First row: the RD panel has its control row (~65 px) above the canvas, so the two heights differ by that much and
+             # both columns end together, leaving room for the lease / RF-usage lines of a live session (1080 - 1010 px).
+             '.board.tuned .photo{height:clamp(300px,calc(100vh - 390px),820px)}'
+             '.board.tuned #otard{height:clamp(240px,calc(100vh - 455px),760px)}'
+             '.board.tuned #tuned-curve,.board.tuned #wf{height:340px}.board.tuned #iq{height:320px}'
+             '#tuned-diag{margin:10px 0;padding:8px 12px;border:1px solid #33464d;border-radius:6px}'
+             '#tuned-diag h2{font-size:1rem;margin:0 0 6px}#tuned-diag p{font-size:.9rem}'
+             '#tuned-strip,#joint-strip{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0;font-size:.9rem}'
+             '#tuned-strip .warn{color:#e8b56a}#tuned-map-figure{margin:8px 0}'
+             '#tuned-map-figure figcaption{font-size:.9rem;margin-bottom:4px}'
+             '#tuned-map{width:min(100%,900px);height:460px}'
              '</style>')
 
 
+def _once(page, old, new, what):
+    if page.count(old) != 1:
+        raise ValueError(what + ' anchor')
+    return page.replace(old, new)
+
+
+def _cut(page, start, end, what):
+    """Remove the one element that starts with `start` and ends at the first `end` after it; return (page, element)."""
+    i = page.find(start)
+    if i < 0 or page.count(start) != 1:
+        raise ValueError(what + ' anchor')
+    j = page.index(end, i) + len(end)
+    return page[:i] + page[j:], page[i:j]
+
+
 def page_edit(page):
-    anchor = '</section>'
-    start = page.find('<section id="joint-strip"')
-    if start < 0:
-        raise ValueError('joint strip anchor')
-    end = page.index(anchor, start) + len(anchor)
-    page = page[:end] + TUNED_STRIP + page[end:]
+    page, joint_strip = _cut(page, '<section id="joint-strip"', '</section>', 'joint strip')
+    page, polarity = _cut(page, '<p id="polarity-status">', '</p>', 'polarity status')
+    page, policy = _cut(page, '<p id="sense-policy">', '</p>', 'sense policy')
+    page = _once(page, '<div class="board ota4">', TUNED_STATUS + '<div class="board ota4 tuned">', 'OTA board')
+    page = _once(page, '<p id="otardinfo">等待感測 burst</p></article>',
+                 '<p id="otardinfo">等待感測 burst</p></article>' + CURVE_PANEL, 'RD panel')
+    i = page.find('<details id="diag"><summary>')
+    if i < 0:
+        raise ValueError('diagnostics anchor')
+    j = page.index('</summary>', i) + len('</summary>')
+    page = (page[:i] + '<details id="diag"><summary>診斷：去除靜止背景的 RD、移動強度定義、burst 與 CRC 細節、CFR、V1 RD 熱圖、'
+            '指標（預設收起）</summary>' + TUNED_DIAG.format(joint_strip=joint_strip, polarity=polarity, policy=policy)
+            + page[j:])
     return page.replace('</head>', TUNED_CSS + '<script defer src="/tuned.js"></script></head>')
 
 
@@ -64,7 +115,8 @@ class Counts:
 
     def upto(self, n):
         rows = [self.row(k) for k in range(1, n + 1)]
-        joint = [r for r in rows if r[0] == 'JOINT' and r[1] is not None]
+        # JOINT CRC (joint schedule) or COMM CRC (tdm schedule, which has no re-decode); display counts only.
+        joint = [r for r in rows if r[0] in ('JOINT', 'COMM') and r[1] is not None]
         w1 = [r for r in joint if r[2] is not None]
 
         def streak(values):

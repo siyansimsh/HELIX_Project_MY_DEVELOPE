@@ -4249,3 +4249,9 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
     - 影像間隔中位數：joint 2.01 → 1.11 s，tdm 2.16 → 1.09 s。
     - 手機到顯示中位數：joint 4.47 → 0.87 s，tdm 3.87 → 0.66 s。
     - 不做 joint 與 tdm 的優劣結論。
+  - 12/25 版面調整（只改前端）：
+    - 1920×1080 第一屏是狀態行加影像與 RD；感測細節收進「診斷」。
+    - 截圖在 screenshots_layout/（boot11 joint t150／t290、tdm t150）。
+    - 新舊前端交替 loopback：影像間隔中位數 joint 0.650 → 0.634 s、tdm 0.751 → 0.769 s，差異在同版本兩場的差距內。
+    - 見 REPORT 第 10 節。
+  - 12/25 更正：Doppler +27 格線是 837.6 Hz 固定 spur（12/10 已記錄），不是 Wi-Fi；見 REPORT 第 9 節。
