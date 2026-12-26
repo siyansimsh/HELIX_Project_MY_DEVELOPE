@@ -4255,3 +4255,11 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
     - 新舊前端交替 loopback：影像間隔中位數 joint 0.650 → 0.634 s、tdm 0.751 → 0.769 s，差異在同版本兩場的差距內。
     - 見 REPORT 第 10 節。
   - 12/25 更正：Doppler +27 格線是 837.6 Hz 固定 spur（12/10 已記錄），不是 Wi-Fi；見 REPORT 第 9 節。
+
+## 2026-12-26 joint RD 參考網格對照（12/24 BOOT11 存檔，離線，不是實板）
+
+- [joint_grid_reference_20261226_001](../results/joint_grid_reference_20261226_001/REPORT.md)：同一份 IQ 分別用三種參考網格算 RD：(a) 該 burst 自己的網格、(b) frame101、(c) 前一個 JOINT 網格。
+  - live 的 158 個 JOINT RD 紀錄，參考網格 158／158 都是自己的網格。
+  - 統計 139 個 64 窗收齊的 burst（中位數）：(b) 的直達路徑對遠距離底噪差距少 17.1 dB，(c) 少 10.6 dB。底噪不變，損失來自相干增益，只用網格預測的損失與實測相差 ≤1.9 dB。
+  - 錯配誤差落在 0 Hz，所以 MTI 圖上看不到那條線，但整張圖離底噪近了 10–17 dB。burst 72（走動）的 q_b 幾乎不變。
+  - burst 數重算：joint 有 JOINT 158（64 slot，CRC 154／158）與備援 SENSE 1；tdm 有 SENSE 168（64 slot）與 COMM 168（2 slot，CRC 160，失敗 6，未解碼 1，另有 1 個預留未完成）。
