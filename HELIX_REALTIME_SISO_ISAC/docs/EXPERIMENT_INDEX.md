@@ -4263,3 +4263,21 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - 統計 139 個 64 窗收齊的 burst（中位數）：(b) 的直達路徑對遠距離底噪差距少 17.1 dB，(c) 少 10.6 dB。底噪不變，損失來自相干增益，只用網格預測的損失與實測相差 ≤1.9 dB。
   - 錯配誤差落在 0 Hz，所以 MTI 圖上看不到那條線，但整張圖離底噪近了 10–17 dB。burst 72（走動）的 q_b 幾乎不變。
   - burst 數重算：joint 有 JOINT 158（64 slot，CRC 154／158）與備援 SENSE 1；tdm 有 SENSE 168（64 slot）與 COMM 168（2 slot，CRC 160，失敗 6，未解碼 1，另有 1 個預留未完成）。
+
+## 2026-12-28／29 USB webcam 影像來源（demo_prep_007 --webcam；loopback 與零 RF 預演，不是實板）
+
+- [webcam_20261228_001](../results/webcam_20261228_001/REPORT.md)：本機沒有 webcam，用 GStreamer 測試圖樣走同一支程式；dashboard 以 headless 1920×1080 開著。
+  - wc3：joint／tdm 各 60 s（upload 1.0 與 0.06）和拔除 90 s，共 6 場，都是 STOPPED SECONDS_LIMIT。擷取到顯示中位數 1.0–1.5 s，p95 1.4–2.6 s；每場最大值 6–7 s 都是第一張圖。
+  - 拔除與恢復：
+    - tdm 接回後 0.73 s 發布。
+    - joint 的 wc3_JUNPLUG 在接回前就用完 SENSE 配額（既有規則：配額＝秒數），所以加跑 wc4_JUNPLUG2，接回後 0.92 s 發布、1.28 s 顯示。
+  - wc5：與 007 檔案 producer 同時段交替。同為 0.06 s 週期時影像間隔相同（joint 0.49 vs 0.47 s，tdm 0.56 vs 0.57 s）；ingress→發布中位數 webcam 0.86–1.05 s，檔案 1.32–1.34 s。
+  - analyze.py 第一版對循環 fixture 的 SHA join 有誤（12/25 abn 的 p95 被算成 21–26 s），已修正並重算為 2.6–2.9 s。
+  - demo-day-joint `--mode ota-offline --sequence joint,tdm --tuned --webcam test-pattern`：兩場都完成，8443 從頭到尾沒有出現。
+  - Ctrl-C：STOPPED CTRL_C，收據完整。
+  - 失敗場次保留：
+    - wc1：舊開機的 STOP_ALL。
+    - wc2_J60：MATLAB encoder 啟動時崩潰。
+    - wc2_T60／J60F：MTU 1500。
+  - 開機後 MATLAB：encoder 20 次、decoder 19 次、非互動檢查 2 次，崩潰 1 次。
+  - Host 測試多出 9 項系統執行檔釘選不符（12/08、12/13、12/15 的系統套件自動升級），與本次改動無關。

@@ -1,0 +1,885 @@
+{
+ "method": "Per run (session/ of each run; every clock is the Host CLOCK_MONOTONIC):\n  image_interval_s          gaps between FRAME_COMPLETE publications (PUBLICATIONS.json published_ns), first gap\n                            dropped (warm), as joint_tuned_20261225_001/scripts/speed_analysis.py;\n  ingress_to_publication_s  published_ns - host_received_monotonic_ns of the same JPEG (ingress FRAME.json, joined by\n                            SHA-256 to the LAST reception at or before that publication: the file producer cycles 30\n                            fixtures, so one SHA is received many times; the first version took an arbitrary one and\n                            gave 007 p95 of 21-26 s, superseded 12/29): the 12/25 \"phone_to_display\" definition;\n  ingress_to_display_s      display_loads onload_host_ns (dashboard <img> onload, browser report) - host_received;\n  capture_to_display_s / capture_to_publication_s / capture_to_ingress_s  (webcam only; WEBCAM.jsonl capture_ns =\n                            when the JPEG left GStreamer's pipe; publication from STAGES.jsonl as WEBCAM.json);\n  rd_interval_s, fallback SENSE bursts, CRC, and for UNPLUG runs the outage window from WEBCAM.jsonl with what was\n  published inside it (images, fallback SENSE, RD maps) and the time from replug to the first new image displayed.\nUsage: analyze.py OUT_JSON RUN_DIR [RUN_DIR ...]   (OUT_JSON written with mode 'x')\n",
+ "runs": [
+  {
+   "run": "wc3_J60",
+   "schedule": "joint",
+   "camera_source": "USB_WEBCAM",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 29,
+   "rd_maps": 60,
+   "fallback_sense": 31,
+   "joint_bursts": 29,
+   "crc": {
+    "decoded": 29,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 27,
+    "median": 0.9666,
+    "p95": 1.0826,
+    "max": 1.1144
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.3927,
+    "p95": 0.7234,
+    "max": 0.9165
+   },
+   "ingress_to_publication_s": {
+    "n": 29,
+    "median": 0.7556,
+    "p95": 2.1197,
+    "max": 6.4748
+   },
+   "ingress_to_display_s": {
+    "n": 28,
+    "median": 1.2529,
+    "p95": 2.5328,
+    "max": 6.5985
+   },
+   "displayed": 28,
+   "capture_to_ingress_s": {
+    "n": 29,
+    "median": 0.0248,
+    "p95": 0.0687,
+    "max": 0.0708
+   },
+   "capture_to_publication_s": {
+    "n": 29,
+    "median": 0.7779,
+    "p95": 2.187,
+    "max": 6.5375
+   },
+   "capture_to_display_s": {
+    "n": 28,
+    "median": 1.2894,
+    "p95": 2.6001,
+    "max": 6.6613
+   },
+   "unmatched": 0,
+   "receipt_webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+     "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc3_J60/session/WEBCAM.json",
+     "size_bytes": 9818,
+     "sha256": "301861624285d600b440a1048f5ac40a56e70ec91d8ca47dc46fad405493b366"
+    },
+    "accepted": 60,
+    "disconnects": 0,
+    "capture_to_display_s": {
+     "n": 28,
+     "median": 1.2893926115,
+     "p95": 2.600111085,
+     "max": 6.66129813
+    },
+    "capture_to_publication_s": {
+     "n": 29,
+     "median": 0.777874632,
+     "p95": 2.186977139,
+     "max": 6.537543458
+    }
+   },
+   "driver_timeline": [
+    [
+     5.962,
+     43689718613990,
+     "CAMERA_READY seen"
+    ]
+   ],
+   "gst_left_running": [],
+   "browser": {
+    "samples": 120,
+    "phone_words_max": 0,
+    "camera_text": [
+     "影像來源：USB webcam（接在 Host）"
+    ],
+    "outage_shown_samples": 0,
+    "status_bottom_px": 226,
+    "shots": [
+     "live_t020.png",
+     "live_t045.png"
+    ]
+   }
+  },
+  {
+   "run": "wc3_T60",
+   "schedule": "tdm",
+   "camera_source": "USB_WEBCAM",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 56,
+   "rd_maps": 60,
+   "fallback_sense": 0,
+   "joint_bursts": 0,
+   "crc": {
+    "decoded": 56,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 54,
+    "median": 1.002,
+    "p95": 1.0861,
+    "max": 1.1499
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.4348,
+    "p95": 0.768,
+    "max": 0.8055
+   },
+   "ingress_to_publication_s": {
+    "n": 56,
+    "median": 0.4758,
+    "p95": 1.1204,
+    "max": 5.9799
+   },
+   "ingress_to_display_s": {
+    "n": 55,
+    "median": 0.9916,
+    "p95": 1.3967,
+    "max": 6.4894
+   },
+   "displayed": 55,
+   "capture_to_ingress_s": {
+    "n": 56,
+    "median": 0.0174,
+    "p95": 0.0564,
+    "max": 0.0966
+   },
+   "capture_to_publication_s": {
+    "n": 56,
+    "median": 0.5031,
+    "p95": 1.1533,
+    "max": 6.0151
+   },
+   "capture_to_display_s": {
+    "n": 55,
+    "median": 1.009,
+    "p95": 1.4293,
+    "max": 6.5247
+   },
+   "unmatched": 0,
+   "receipt_webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+     "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc3_T60/session/WEBCAM.json",
+     "size_bytes": 16407,
+     "sha256": "4a538a18b320f0926a56a89d478616a161ef9cecbf72952217a8403bbee84eb6"
+    },
+    "accepted": 60,
+    "disconnects": 0,
+    "capture_to_display_s": {
+     "n": 55,
+     "median": 1.009007384,
+     "p95": 1.429344554,
+     "max": 6.524677286
+    },
+    "capture_to_publication_s": {
+     "n": 56,
+     "median": 0.5030616925,
+     "p95": 1.153288628,
+     "max": 6.015141938
+    }
+   },
+   "driver_timeline": [
+    [
+     5.382,
+     43811334281762,
+     "CAMERA_READY seen"
+    ]
+   ],
+   "gst_left_running": [],
+   "browser": {
+    "samples": 120,
+    "phone_words_max": 0,
+    "camera_text": [
+     "影像來源：USB webcam（接在 Host）"
+    ],
+    "outage_shown_samples": 0,
+    "status_bottom_px": 226,
+    "shots": [
+     "live_t020.png",
+     "live_t045.png"
+    ]
+   }
+  },
+  {
+   "run": "wc3_J60F",
+   "schedule": "joint",
+   "camera_source": "USB_WEBCAM",
+   "upload_period_s": 0.06,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 59,
+   "rd_maps": 60,
+   "fallback_sense": 1,
+   "joint_bursts": 59,
+   "crc": {
+    "decoded": 59,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 57,
+    "median": 0.5089,
+    "p95": 0.6801,
+    "max": 0.698
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.5102,
+    "p95": 0.6835,
+    "max": 0.7146
+   },
+   "ingress_to_publication_s": {
+    "n": 59,
+    "median": 1.0867,
+    "p95": 1.3488,
+    "max": 6.2438
+   },
+   "ingress_to_display_s": {
+    "n": 36,
+    "median": 1.4405,
+    "p95": 2.2532,
+    "max": 6.6067
+   },
+   "displayed": 36,
+   "capture_to_ingress_s": {
+    "n": 59,
+    "median": 0.0194,
+    "p95": 0.0394,
+    "max": 0.0503
+   },
+   "capture_to_publication_s": {
+    "n": 59,
+    "median": 1.1033,
+    "p95": 1.3727,
+    "max": 6.2704
+   },
+   "capture_to_display_s": {
+    "n": 36,
+    "median": 1.4508,
+    "p95": 2.256,
+    "max": 6.6333
+   },
+   "unmatched": 0,
+   "receipt_webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+     "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc3_J60F/session/WEBCAM.json",
+     "size_bytes": 17044,
+     "sha256": "bf4aac6fda8e1d5bdc59a0d9fdcea345650cc509e2b0926a93a94672b89d202c"
+    },
+    "accepted": 546,
+    "disconnects": 0,
+    "capture_to_display_s": {
+     "n": 36,
+     "median": 1.4507980765,
+     "p95": 2.255983195,
+     "max": 6.633334964
+    },
+    "capture_to_publication_s": {
+     "n": 59,
+     "median": 1.103304783,
+     "p95": 1.372719257,
+     "max": 6.270353509
+    }
+   },
+   "driver_timeline": [
+    [
+     5.235,
+     43933584426704,
+     "CAMERA_READY seen"
+    ]
+   ],
+   "gst_left_running": [],
+   "browser": {
+    "samples": 120,
+    "phone_words_max": 0,
+    "camera_text": [
+     "影像來源：USB webcam（接在 Host）"
+    ],
+    "outage_shown_samples": 0,
+    "status_bottom_px": 226,
+    "shots": [
+     "live_t020.png",
+     "live_t045.png"
+    ]
+   }
+  },
+  {
+   "run": "wc3_T60F",
+   "schedule": "tdm",
+   "camera_source": "USB_WEBCAM",
+   "upload_period_s": 0.06,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 60,
+   "rd_maps": 60,
+   "fallback_sense": 0,
+   "joint_bursts": 0,
+   "crc": {
+    "decoded": 60,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 58,
+    "median": 0.5913,
+    "p95": 0.7176,
+    "max": 0.7615
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.5813,
+    "p95": 0.7593,
+    "max": 0.8058
+   },
+   "ingress_to_publication_s": {
+    "n": 60,
+    "median": 0.9159,
+    "p95": 1.0982,
+    "max": 5.9638
+   },
+   "ingress_to_display_s": {
+    "n": 40,
+    "median": 1.3021,
+    "p95": 1.6771,
+    "max": 6.0425
+   },
+   "displayed": 40,
+   "capture_to_ingress_s": {
+    "n": 60,
+    "median": 0.0175,
+    "p95": 0.0367,
+    "max": 0.0559
+   },
+   "capture_to_publication_s": {
+    "n": 60,
+    "median": 0.9308,
+    "p95": 1.1158,
+    "max": 5.9844
+   },
+   "capture_to_display_s": {
+    "n": 40,
+    "median": 1.3117,
+    "p95": 1.7071,
+    "max": 6.0631
+   },
+   "unmatched": 0,
+   "receipt_webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+     "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc3_T60F/session/WEBCAM.json",
+     "size_bytes": 17351,
+     "sha256": "5ae7cd4cd3f23bb39013734fcbf87d22ccf03afeda1577cc307490da6e2de58c"
+    },
+    "accepted": 601,
+    "disconnects": 0,
+    "capture_to_display_s": {
+     "n": 40,
+     "median": 1.311659583,
+     "p95": 1.707104837,
+     "max": 6.063070433
+    },
+    "capture_to_publication_s": {
+     "n": 60,
+     "median": 0.930816913,
+     "p95": 1.115794549,
+     "max": 5.984369384
+    }
+   },
+   "driver_timeline": [
+    [
+     5.638,
+     44056248081578,
+     "CAMERA_READY seen"
+    ]
+   ],
+   "gst_left_running": [],
+   "browser": {
+    "samples": 120,
+    "phone_words_max": 0,
+    "camera_text": [
+     "影像來源：USB webcam（接在 Host）"
+    ],
+    "outage_shown_samples": 0,
+    "status_bottom_px": 226,
+    "shots": [
+     "live_t020.png",
+     "live_t045.png"
+    ]
+   }
+  },
+  {
+   "run": "wc3_JUNPLUG",
+   "schedule": "joint",
+   "camera_source": "USB_WEBCAM",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 27,
+   "rd_maps": 90,
+   "fallback_sense": 63,
+   "joint_bursts": 27,
+   "crc": {
+    "decoded": 27,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 25,
+    "median": 0.966,
+    "p95": 1.1486,
+    "max": 1.2141
+   },
+   "rd_interval_s": {
+    "n": 88,
+    "median": 0.3554,
+    "p95": 0.7254,
+    "max": 0.8781
+   },
+   "ingress_to_publication_s": {
+    "n": 27,
+    "median": 0.7713,
+    "p95": 1.7949,
+    "max": 6.2837
+   },
+   "ingress_to_display_s": {
+    "n": 25,
+    "median": 1.3898,
+    "p95": 2.0791,
+    "max": 2.1519
+   },
+   "displayed": 25,
+   "capture_to_ingress_s": {
+    "n": 27,
+    "median": 0.0254,
+    "p95": 0.0324,
+    "max": 0.0339
+   },
+   "capture_to_publication_s": {
+    "n": 27,
+    "median": 0.7983,
+    "p95": 1.8136,
+    "max": 6.2923
+   },
+   "capture_to_display_s": {
+    "n": 25,
+    "median": 1.4157,
+    "p95": 2.0964,
+    "max": 2.1706
+   },
+   "unmatched": 0,
+   "receipt_webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+     "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc3_JUNPLUG/session/WEBCAM.json",
+     "size_bytes": 9566,
+     "sha256": "781d034cbeb893e46b40bcb79262a20fc222f85249e40bd4ba4354e2fa53a947"
+    },
+    "accepted": 71,
+    "disconnects": 1,
+    "capture_to_display_s": {
+     "n": 25,
+     "median": 1.415712814,
+     "p95": 2.096415866,
+     "max": 2.170561218
+    },
+    "capture_to_publication_s": {
+     "n": 27,
+     "median": 0.798338353,
+     "p95": 1.813619528,
+     "max": 6.292345307
+    }
+   },
+   "driver_timeline": [
+    [
+     5.711,
+     44178602193918,
+     "CAMERA_READY seen"
+    ],
+    [
+     35.752,
+     44208643358430,
+     "UNPLUG (presence removed)"
+    ],
+    [
+     55.803,
+     44228694615827,
+     "REPLUG (presence created)"
+    ]
+   ],
+   "gst_left_running": [],
+   "outage": {
+    "reason": "DEVICE_MISSING",
+    "unplug_to_detected_s": 0.059670914,
+    "replug_to_connected_s": 0.415224455,
+    "seconds": 20.406810938,
+    "published_inside": {
+     "images": 1,
+     "fallback_sense": 35,
+     "sense": 35,
+     "joint": 1,
+     "rd_maps": 36
+    },
+    "images_inside_detail": [
+     {
+      "event": 55,
+      "t_after_detect_s": 0.746688841
+     }
+    ],
+    "replug_to_first_image_published_s": null,
+    "replug_to_first_image_displayed_s": null
+   },
+   "browser": {
+    "samples": 150,
+    "phone_words_max": 0,
+    "camera_text": [
+     "影像來源：USB webcam（接在 Host）"
+    ],
+    "outage_shown_samples": 20,
+    "status_bottom_px": 226,
+    "shots": [
+     "live_t020.png",
+     "live_t040.png",
+     "live_t070.png"
+    ]
+   }
+  },
+  {
+   "run": "wc3_TUNPLUG",
+   "schedule": "tdm",
+   "camera_source": "USB_WEBCAM",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 67,
+   "rd_maps": 89,
+   "fallback_sense": 0,
+   "joint_bursts": 0,
+   "crc": {
+    "decoded": 67,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 65,
+    "median": 0.9975,
+    "p95": 1.0982,
+    "max": 20.3703
+   },
+   "rd_interval_s": {
+    "n": 87,
+    "median": 0.3007,
+    "p95": 0.7841,
+    "max": 0.9563
+   },
+   "ingress_to_publication_s": {
+    "n": 67,
+    "median": 0.497,
+    "p95": 0.817,
+    "max": 6.0056
+   },
+   "ingress_to_display_s": {
+    "n": 65,
+    "median": 1.0636,
+    "p95": 1.4471,
+    "max": 1.8326
+   },
+   "displayed": 65,
+   "capture_to_ingress_s": {
+    "n": 67,
+    "median": 0.0489,
+    "p95": 0.0566,
+    "max": 0.0578
+   },
+   "capture_to_publication_s": {
+    "n": 67,
+    "median": 0.5473,
+    "p95": 0.8548,
+    "max": 6.0383
+   },
+   "capture_to_display_s": {
+    "n": 65,
+    "median": 1.1191,
+    "p95": 1.4956,
+    "max": 1.8681
+   },
+   "unmatched": 0,
+   "receipt_webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+     "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc3_TUNPLUG/session/WEBCAM.json",
+     "size_bytes": 19330,
+     "sha256": "3a6c1f5427acec0934b98a486fe52cafe691b3afa816724036f5d5c401fc97ee"
+    },
+    "accepted": 71,
+    "disconnects": 1,
+    "capture_to_display_s": {
+     "n": 65,
+     "median": 1.119117285,
+     "p95": 1.495611249,
+     "max": 1.868072187
+    },
+    "capture_to_publication_s": {
+     "n": 67,
+     "median": 0.54734114,
+     "p95": 0.854838041,
+     "max": 6.038263886
+    }
+   },
+   "driver_timeline": [
+    [
+     5.022,
+     44330676624178,
+     "CAMERA_READY seen"
+    ],
+    [
+     35.076,
+     44360730671895,
+     "UNPLUG (presence removed)"
+    ],
+    [
+     55.118,
+     44380772062326,
+     "REPLUG (presence created)"
+    ]
+   ],
+   "gst_left_running": [],
+   "outage": {
+    "reason": "DEVICE_MISSING",
+    "unplug_to_detected_s": 0.040875593,
+    "replug_to_connected_s": 0.281061497,
+    "seconds": 20.281576335,
+    "published_inside": {
+     "images": 1,
+     "fallback_sense": 0,
+     "sense": 40,
+     "joint": 0,
+     "rd_maps": 40
+    },
+    "images_inside_detail": [
+     {
+      "event": 102,
+      "t_after_detect_s": 0.365145699
+     }
+    ],
+    "replug_to_first_image_published_s": 0.734941367,
+    "replug_to_first_image_displayed_s": 0.810199436
+   },
+   "browser": {
+    "samples": 150,
+    "phone_words_max": 0,
+    "camera_text": [
+     "影像來源：USB webcam（接在 Host）"
+    ],
+    "outage_shown_samples": 20,
+    "status_bottom_px": 226,
+    "shots": [
+     "live_t020.png",
+     "live_t040.png",
+     "live_t070.png"
+    ]
+   }
+  },
+  {
+   "run": "abn1_J60",
+   "schedule": "joint",
+   "camera_source": "LOCAL_HTTP_FILE_PRODUCER",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 59,
+   "rd_maps": 60,
+   "fallback_sense": 1,
+   "joint_bursts": 59,
+   "crc": {
+    "decoded": 59,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 57,
+    "median": 0.6481,
+    "p95": 0.9094,
+    "max": 1.4868
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.6574,
+    "p95": 0.9094,
+    "max": 1.4868
+   },
+   "ingress_to_publication_s": {
+    "n": 59,
+    "median": 1.928,
+    "p95": 2.8853,
+    "max": 7.2416
+   },
+   "ingress_to_display_s": {
+    "n": 45,
+    "median": 2.2651,
+    "p95": 3.175,
+    "max": 7.6112
+   },
+   "displayed": 45,
+   "capture_to_ingress_s": null,
+   "capture_to_publication_s": null,
+   "capture_to_display_s": null,
+   "unmatched": 0,
+   "receipt_webcam": null,
+   "driver_timeline": [],
+   "gst_left_running": null
+  },
+  {
+   "run": "abn2_J60",
+   "schedule": "joint",
+   "camera_source": "LOCAL_HTTP_FILE_PRODUCER",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 59,
+   "rd_maps": 60,
+   "fallback_sense": 1,
+   "joint_bursts": 59,
+   "crc": {
+    "decoded": 59,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 57,
+    "median": 0.6185,
+    "p95": 0.8721,
+    "max": 1.3917
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.6224,
+    "p95": 0.9035,
+    "max": 1.3917
+   },
+   "ingress_to_publication_s": {
+    "n": 59,
+    "median": 1.7963,
+    "p95": 2.6619,
+    "max": 7.5711
+   },
+   "ingress_to_display_s": {
+    "n": 41,
+    "median": 2.1939,
+    "p95": 2.8672,
+    "max": 7.5327
+   },
+   "displayed": 41,
+   "capture_to_ingress_s": null,
+   "capture_to_publication_s": null,
+   "capture_to_display_s": null,
+   "unmatched": 0,
+   "receipt_webcam": null,
+   "driver_timeline": [],
+   "gst_left_running": null
+  },
+  {
+   "run": "abn1_T60",
+   "schedule": "tdm",
+   "camera_source": "LOCAL_HTTP_FILE_PRODUCER",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 60,
+   "rd_maps": 60,
+   "fallback_sense": 0,
+   "joint_bursts": 0,
+   "crc": {
+    "decoded": 60,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 58,
+    "median": 0.772,
+    "p95": 1.0339,
+    "max": 1.2221
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.7954,
+    "p95": 1.0175,
+    "max": 1.3942
+   },
+   "ingress_to_publication_s": {
+    "n": 60,
+    "median": 1.9158,
+    "p95": 2.9092,
+    "max": 7.2886
+   },
+   "ingress_to_display_s": {
+    "n": 53,
+    "median": 2.3763,
+    "p95": 4.1445,
+    "max": 7.5426
+   },
+   "displayed": 53,
+   "capture_to_ingress_s": null,
+   "capture_to_publication_s": null,
+   "capture_to_display_s": null,
+   "unmatched": 0,
+   "receipt_webcam": null,
+   "driver_timeline": [],
+   "gst_left_running": null
+  },
+  {
+   "run": "abn2_T60",
+   "schedule": "tdm",
+   "camera_source": "LOCAL_HTTP_FILE_PRODUCER",
+   "upload_period_s": 1.0,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "images": 60,
+   "rd_maps": 60,
+   "fallback_sense": 0,
+   "joint_bursts": 0,
+   "crc": {
+    "decoded": 60,
+    "failed": 0
+   },
+   "image_interval_s": {
+    "n": 58,
+    "median": 0.7547,
+    "p95": 1.0304,
+    "max": 1.1625
+   },
+   "rd_interval_s": {
+    "n": 58,
+    "median": 0.7749,
+    "p95": 1.003,
+    "max": 1.1132
+   },
+   "ingress_to_publication_s": {
+    "n": 60,
+    "median": 1.893,
+    "p95": 2.6238,
+    "max": 7.0141
+   },
+   "ingress_to_display_s": {
+    "n": 51,
+    "median": 2.3709,
+    "p95": 3.1576,
+    "max": 7.296
+   },
+   "displayed": 51,
+   "capture_to_ingress_s": null,
+   "capture_to_publication_s": null,
+   "capture_to_display_s": null,
+   "unmatched": 0,
+   "receipt_webcam": null,
+   "driver_timeline": [],
+   "gst_left_running": null
+  }
+ ]
+}

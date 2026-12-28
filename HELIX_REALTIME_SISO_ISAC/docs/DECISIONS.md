@@ -448,3 +448,20 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
   - 新舊前端交替 loopback（各 4 場、開著瀏覽器）：影像間隔沒有變慢。
   - 計算、CRC、SHA、RF、授權、停場都沒改。
 - **12/25 更正：**去除背景 RD 的 Doppler +27 格水平線 = 27 × 31.024 ≈ 837.6 Hz，就是 12/10 已記錄的固定單邊 spur（ota_fan_20261210_001），不是 Wi-Fi 干擾。上面第 2 項與 REPORT 第 8 節的原句保留，以 REPORT 第 9 節為準。
+
+## 2026-12-28／29　demo 影像來源改為接在 Host 的 USB webcam（指導教授要求；使用者指示）
+
+- **入口**：`scripts/demo-day-joint --tuned --webcam /dev/videoN`，joint、tdm、`--sequence` 都能用。沒加時行為不變。
+  - 不啟動手機頁面、配對、QR 與 Tailscale Serve 8443，也不檢查它們。`camera_source=USB_WEBCAM`。
+  - 實作在 demo_prep_007（webcam.py、webcam.js、webcam_probe.py；demo.py 與 viewer7.py 只在 `--webcam` 時改變行為）。
+  - PL、韌體、解碼、感測、CRC／SHA、RF 授權與停場邏輯都沒改。
+- **擷取**：本機沒有 ffmpeg 與 OpenCV，用已安裝的 GStreamer（gst-launch-1.0）加 Pillow，沒有安裝套件。
+  - 裁切、縮放、大小上限與手機相同（160×90、一個 TB）；只送最新一張，週期為 `--upload-period`。
+- **擷取時間**：JPEG 最後一個 byte 從 GStreamer 管線讀出時的主機 CLOCK_MONOTONIC，與 dashboard 的 onload 時間同一個時鐘。不含曝光、USB 與 GStreamer 處理。
+- **webcam 中斷**：既有規則照舊（joint 送 frame101 SENSE）；接回後自動恢復。在 loopback 中驗證過（joint 0.92 s 發布、tdm 0.73 s）。
+- **STOP_ALL**：12/28 14:09 重開機後，11/18 舊開機的 `state/runtime/STOP_ALL.json` 讓 decoder 一啟動就停。
+  - 使用者決定以 `mv -n` 改名另存為 `STOP_ALL.json.stale_boot_03274987`，內容不變。
+  - demo-day-joint 開場前（任何授權問題之前）檢查它的 boot_id：與目前開機不同就停下、說明原因並印出改名指令，不自動改名。check_stop 與停場邏輯都沒改。
+- **MTU**：重開機後 enp2s0 回到 1500，由使用者以 sudo 改回 9000。runbook DEMO_DAY_A2_OTA.md 追加第 7 節「主機重開機後」（MTU、STOP_ALL、開板前先跑 60 秒 loopback）。
+- **MATLAB 崩潰**：12/28 encoder 啟動時崩潰 1 次（`malloc(): unaligned tcache chunk detected`）。依使用者指示只回報，不改啟動方式。
+- 結果見 results/webcam_20261228_001/REPORT.md（OFFLINE_SHIM loopback，不是實板；真 webcam 尚未測試）。

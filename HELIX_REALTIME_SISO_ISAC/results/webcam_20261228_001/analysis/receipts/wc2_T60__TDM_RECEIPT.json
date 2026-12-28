@@ -1,0 +1,96 @@
+{
+  "mode": "OFFLINE_SHIM",
+  "run_id": "TDM3_1798459973943455625",
+  "status": "FAULT",
+  "started_ns": 21782048376244,
+  "polarity_enabled": false,
+  "first_error": "RX route MTU cannot carry 8192-byte UDP payload without IP fragmentation",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_007/demo.py\", line 673, in run\n    sensed=capture('SENSE',cfg['waveform'],i)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_007/demo.py\", line 578, in capture\n    while not radio.poll_receipt(path):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/capture.py\", line 58, in poll_receipt\n    v23.v2.Radio.wait_for(self, path)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/demo.py\", line 95, in wait_for\n    raise RuntimeError(record['first_error'])\nRuntimeError: RX route MTU cannot carry 8192-byte UDP payload without IP fragmentation\n",
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_T60/session/p3_run/P3_SESSION_RECEIPT.json",
+    "size_bytes": 2074,
+    "sha256": "e17410009f846c532eda6b0802f08d9e6cb25ed2f181c06099af9f48854a6d9d"
+  },
+  "usage": {
+    "limits": {
+      "sensing_bursts": "60",
+      "communication_tbs": "60",
+      "sensing_copies": "64",
+      "communication_copies": "2",
+      "total_grids": "3960",
+      "seconds": "60"
+    },
+    "used": {
+      "sensing_bursts": "0",
+      "communication_tbs": "0",
+      "total_grids": "0"
+    },
+    "started_ns": "21787766521501",
+    "observed_ns": "21788615052479",
+    "deadline_ns": "21847766521501",
+    "terminal": "true",
+    "reason": "FAULT"
+  },
+  "rx_enabled_after": "false",
+  "ota_demo": {
+    "empty_burst_max_consecutive": "10",
+    "empty_bursts_total": "0",
+    "empty_bursts": [],
+    "schema": "P3_OTA_DEMO_V1",
+    "published_empty_bursts": [],
+    "crc": {
+      "limit": 5,
+      "decoded": 0,
+      "failures": 0,
+      "consecutive": 0,
+      "max_consecutive": 0,
+      "failure_ratio": null,
+      "failed": []
+    }
+  },
+  "end_reason": "RX route MTU cannot carry 8192-byte UDP payload without IP fragmentation",
+  "replaced_before_taken": 0,
+  "pending_at_stop": null,
+  "events": 0,
+  "degraded": 0,
+  "jpeg_frames": 0,
+  "rd_maps": 0,
+  "polarity_bursts": [],
+  "joint": {
+    "schedule": "tdm",
+    "bursts": 0,
+    "fallback": 0,
+    "images": 0,
+    "rd_maps": 0
+  },
+  "webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_T60/session/WEBCAM.json",
+      "size_bytes": 2715,
+      "sha256": "ef7e1e41a3868e2c4576575fb2e352791b7e7e6a24e0e69d151fad83918ce2ae"
+    },
+    "accepted": 1,
+    "disconnects": 0,
+    "capture_to_display_s": {
+      "n": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+    },
+    "capture_to_publication_s": {
+      "n": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "terminal_ns": 21798325359277,
+  "elapsed_s": 16.27698315,
+  "storage_peak_observed": 344064,
+  "retired_payloads": 0,
+  "session_bytes_before_terminal": 2019328,
+  "disk_limit_bytes": 11683233792,
+  "external_logs": {}
+}

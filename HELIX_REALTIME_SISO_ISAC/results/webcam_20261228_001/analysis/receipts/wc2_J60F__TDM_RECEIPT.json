@@ -1,0 +1,110 @@
+{
+  "mode": "OFFLINE_SHIM",
+  "run_id": "TDM3_1798460096596991681",
+  "status": "FAULT",
+  "started_ns": 21904701877129,
+  "polarity_enabled": false,
+  "first_error": "RX route MTU cannot carry 8192-byte UDP payload without IP fragmentation",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_007/demo.py\", line 652, in run\n    joint_cycle()\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_007/demo.py\", line 628, in joint_cycle\n    if not sense_reason:capture('SENSE',cfg['waveform'],i,\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_007/demo.py\", line 578, in capture\n    while not radio.poll_receipt(path):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/capture.py\", line 58, in poll_receipt\n    v23.v2.Radio.wait_for(self, path)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_002/demo.py\", line 95, in wait_for\n    raise RuntimeError(record['first_error'])\nRuntimeError: RX route MTU cannot carry 8192-byte UDP payload without IP fragmentation\n",
+  "native": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_J60F/session/p3_run/P3_SESSION_RECEIPT.json",
+    "size_bytes": 2139,
+    "sha256": "8252666d2219a853a16831632dabae07a0a0804b3e2e46cb46fe037f9c0c40a1"
+  },
+  "usage": {
+    "limits": {
+      "sensing_bursts": "60",
+      "communication_tbs": "60",
+      "sensing_copies": "64",
+      "communication_copies": "2",
+      "total_grids": "3960",
+      "seconds": "60"
+    },
+    "used": {
+      "sensing_bursts": "0",
+      "communication_tbs": "0",
+      "total_grids": "0",
+      "joint_bursts": "0"
+    },
+    "started_ns": "21910598208359",
+    "observed_ns": "21911435475215",
+    "deadline_ns": "21970598208359",
+    "terminal": "true",
+    "reason": "FAULT"
+  },
+  "rx_enabled_after": "false",
+  "ota_demo": {
+    "empty_burst_max_consecutive": "10",
+    "empty_bursts_total": "0",
+    "empty_bursts": [],
+    "schema": "P3_OTA_DEMO_V1",
+    "published_empty_bursts": [],
+    "crc": {
+      "limit": 5,
+      "decoded": 0,
+      "failures": 0,
+      "consecutive": 0,
+      "max_consecutive": 0,
+      "failure_ratio": null,
+      "failed": []
+    }
+  },
+  "end_reason": "RX route MTU cannot carry 8192-byte UDP payload without IP fragmentation",
+  "replaced_before_taken": 6,
+  "pending_at_stop": {
+    "schema": "HELIX_CAMERA_FRAME_V1",
+    "source_id": "usb-webcam",
+    "frame_id": 8,
+    "camera_frame_id": 8,
+    "camera_unix_ns": 1798460103280175134,
+    "camera_performance_ms": 21911366.280978,
+    "camera_clock": "browser Date.now/performance.now; unsynchronized with Host",
+    "host_received_monotonic_ns": 21911385837509,
+    "jpeg_sha256": "d01cbb67f1e61d4516532b1feaa74d67e29eb9adeb60b3e8570f46528bd99f7e",
+    "size_bytes": 2463,
+    "state": "QUEUED_HOST_ONLY_RF_NOT_SENT",
+    "rf_transmitted": false
+  },
+  "events": 0,
+  "degraded": 0,
+  "jpeg_frames": 0,
+  "rd_maps": 0,
+  "polarity_bursts": [],
+  "joint": {
+    "schedule": "joint",
+    "bursts": 0,
+    "fallback": 0,
+    "images": 0,
+    "rd_maps": 0
+  },
+  "webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_J60F/session/WEBCAM.json",
+      "size_bytes": 2773,
+      "sha256": "49a6d6bc033ead9958c4a78255c241098d59b189b0846db4e5303f193287a633"
+    },
+    "accepted": 8,
+    "disconnects": 0,
+    "capture_to_display_s": {
+      "n": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+    },
+    "capture_to_publication_s": {
+      "n": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "terminal_ns": 21921239770036,
+  "elapsed_s": 16.537892986,
+  "storage_peak_observed": 344064,
+  "retired_payloads": 0,
+  "session_bytes_before_terminal": 2031616,
+  "disk_limit_bytes": 11683233792,
+  "external_logs": {}
+}

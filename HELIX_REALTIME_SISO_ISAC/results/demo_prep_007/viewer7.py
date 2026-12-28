@@ -9,6 +9,10 @@ Display and records only (no control):
     detection, and the axes are bin indices (no absolute range or velocity);
   * /tuned.js draws the status line, the motion-strength panel and, inside the diagnostics, the tuned / joint detail
     strips and the static-removed RD; it follows the same event as the other panels. Layout: see page_edit.
+USB webcam sessions (TDM_CONFIG camera_source USB_WEBCAM, demo.py --webcam; webcam.py): webcam_page adds the source line
+「影像來源：USB webcam（接在 Host）」 and capture -> display median / p95 to the status line, an outage notice on the image,
+and /webcam.js, which polls /api/webcam (webcam.LatencyView); the hidden pairing image loses its alt text, so the page
+has no phone wording. Other sessions get exactly the page above.
 serve(root, port, motion_dir=None): motion_dir replaces root/motion (offline replay of sessions recorded before
 demo_prep_007, whose products are computed afterwards into another directory; the session itself is only read).
 """
@@ -21,6 +25,7 @@ import numpy as np
 import viewer as v5          # demo_prep_005/viewer.py
 from controller import load
 import sensing7
+import webcam
 
 HERE = Path(__file__).resolve().parent
 # ---- Layout (12/25 revision; display only). First screen at 1920x1080 without scrolling: one status line, then the
@@ -97,6 +102,27 @@ def page_edit(page):
             '指標（預設收起）</summary>' + TUNED_DIAG.format(joint_strip=joint_strip, polarity=polarity, policy=policy)
             + page[j:])
     return page.replace('</head>', TUNED_CSS + '<script defer src="/tuned.js"></script></head>')
+
+
+WEBCAM_STATUS = ('<span id="ts-camera">' + webcam.SOURCE_TEXT + '</span>'
+                 '<span id="ts-webcam-latency">擷取到顯示：等待影像</span>')
+WEBCAM_CSS = ('<style>.board.tuned .photo{position:relative}'
+              '#webcam-outage{position:absolute;left:12px;right:12px;top:12px;margin:0;padding:10px 14px;z-index:2;'
+              'background:rgba(90,31,31,.92);color:#ffe3c2;border:1px solid #e8b56a;border-radius:6px;font-size:1.25rem}'
+              '#tuned-status #ts-camera{color:#cfe6ee}#tuned-status #ts-webcam-latency.warn{color:#e8b56a}</style>')
+
+
+def webcam_page(page, cfg):
+    """USB webcam additions (display only) on the tuned page."""
+    joint = cfg.get('schedule') == 'joint'
+    outage = ('<p id="webcam-outage" role="alert" hidden>影像中斷：USB webcam 沒有新畫面'
+              + ('，本場改送固定網格 SENSE（既有退回規則），重新接上後自動恢復' if joint else '，重新接上後自動恢復')
+              + '<span id="webcam-outage-reason"></span></p>')
+    page = _once(page, '<img id="pair-qr" alt="手機配對 QR">', '<img id="pair-qr" alt="">', 'pairing image')
+    page = _once(page, '<span id="ts-streak"></span></section>', '<span id="ts-streak"></span>' + WEBCAM_STATUS
+                 + '</section>', 'status line')
+    page = _once(page, '<div class="photo">', '<div class="photo">' + outage, 'image panel')
+    return page.replace('</head>', WEBCAM_CSS + '<script defer src="/webcam.js"></script></head>')
 
 
 class Counts:
@@ -189,6 +215,7 @@ def serve(root, port, motion_dir=None):
     server = v5.serve(root, port)
     counts = Counts(root)
     sensing = Sensing(root, motion_dir)
+    latency = webcam.LatencyView(root)
     joint_handler = server.RequestHandlerClass
 
     class Handler(joint_handler):
@@ -196,13 +223,23 @@ def serve(root, port, motion_dir=None):
             if kind.startswith('text/html') and urlsplit(self.path).path == '/':
                 # 005's page edit first (as its own send_body does), then the tuned strip below the joint strip.
                 cfg = load(root / 'TDM_CONFIG.json') if (root / 'TDM_CONFIG.json').is_file() else {}
-                data = page_edit(v5.page_edit(data.decode(), cfg)).encode()
+                data = page_edit(v5.page_edit(data.decode(), cfg))
+                if cfg.get('camera_source') == 'USB_WEBCAM':
+                    data = webcam_page(data, cfg)
+                data = data.encode()
                 return super(joint_handler, self).send_body(data, kind)
             return super().send_body(data, kind)
 
         def do_GET(self):
             path = urlsplit(self.path).path
             try:
+                if path in ('/webcam.js', '/api/webcam'):
+                    cfg = load(root / 'TDM_CONFIG.json') if (root / 'TDM_CONFIG.json').is_file() else {}
+                    if cfg.get('camera_source') != 'USB_WEBCAM':
+                        return self.send_error(404)
+                    if path == '/webcam.js':
+                        return self.send_body(HERE.joinpath('webcam.js').read_bytes(), 'text/javascript')
+                    return self.send_body(json.dumps(latency.state(), allow_nan=False).encode(), 'application/json')
                 if path == '/tuned.js':
                     return self.send_body(HERE.joinpath('tuned.js').read_bytes(), 'text/javascript')
                 if path == '/api/sensing':

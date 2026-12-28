@@ -68,6 +68,22 @@ Differences:
     static-removed RD and q_b motion display, one-thread OpenBLAS and RD concurrent with the decode; see that file's
     docstring. SUMMARY names the version. Without --tuned nothing changes: the
     12/24 entries (demo_prep_005, or demo_prep_006 with --deferred-sync) are started as before.
+  * --webcam DEVICE (12/28; only with --tuned; joint, tdm and --sequence; every --mode): the image comes from a USB
+    webcam on this Host (e.g. /dev/video0) instead of the phone page. V3 gets --webcam DEVICE in place of
+    --phone-origin / --phone-port; no phone page, pairing, QR or Tailscale Serve 8443 is started, added, verified
+    or removed (no Serve snapshot is taken; SUMMARY says Serve NOT_USED_WEBCAM), and V3 does not wait for
+    PHONE_SERVICE.json or SERVE_READY.json. The device is checked (exists, readable and writable by this user,
+    gst-launch-1.0 present) before the MATLAB check and the boot. demo_prep_007/webcam.py posts the newest frame
+    to the session's local /api/camera (160x90, one TB, every --upload-period); losing the webcam pauses the images
+    (joint sends its fixed-grid SENSE fallback) and it resumes when the device is back. SUMMARY gives the source
+    and capture -> display median / p95 per session; WEBCAM.json joins SHA256SUMS. `--webcam test-pattern` (GStreamer
+    videotestsrc, same program) is for --mode offline / ota-offline only. Without --webcam nothing changes.
+Before anything else (MATLAB check, boot, any RF authorization question; every --mode), state/runtime/STOP_ALL.json is
+checked (12/28): when it exists and its requester boot_id is not this boot's (/proc/sys/kernel/random/boot_id), the
+run stops with an explanation and the rename command for the operator. The host CLOCK_MONOTONIC restarts at each
+boot, so a stop requested on an earlier boot carries a larger monotonic time than any new session and the existing
+encoder / decoder check_stop would stop every session at warm-up. Nothing is renamed automatically; check_stop and
+the stop logic are unchanged; a STOP_ALL.json of the current boot changes nothing here.
 The RF authorization (seconds, SENSE/COMM/grids per second, renewals) is demo-day's and is not changed."""
 import contextlib
 import copy
@@ -75,6 +91,7 @@ import ctypes
 import importlib.machinery
 import importlib.util
 import io
+import json
 import math
 import os
 from pathlib import Path
@@ -97,6 +114,8 @@ DEMO_DEFERRED = dd.RESULTS / 'demo_prep_006/demo.py'
 DEMO_TUNED = dd.RESULTS / 'demo_prep_007/demo.py'
 FLAG = '--deferred-sync'
 TUNED = '--tuned'
+WEBCAM = '--webcam'
+WEBCAM_TEST = 'test-pattern'
 TUNED_TEXT = '版本 tuned（demo_prep_007：重解、移動強度顯示、延後寫入含 native、單執行緒 BLAS、RD 與解碼並行）'
 MATLAB = '/usr/local/MATLAB/R2025b/bin/matlab'  # scripts/helix_host/common.py MATLAB (the encoder's launcher)
 MATLAB_PROBE = ("assert(license('checkout','matlab_5g_toolbox')==1);c=nrCRCEncode(int8([1;0;1]),'24A');"
@@ -290,12 +309,82 @@ def take(argv, name):
     return value
 
 
-def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False, sync_call=None, tuned=False):
+STOP_ALL = dd.PROJECT / 'state/runtime/STOP_ALL.json'
+BOOT_ID = Path('/proc/sys/kernel/random/boot_id')
+
+
+def stale_stop_all(marker=None, boot_id=None):
+    """None when there is no STOP_ALL.json or it belongs to the current boot; else the operator message (Chinese)
+    with the rename command. Read only."""
+    marker, boot_id = marker or STOP_ALL, boot_id or BOOT_ID
+    if not marker.exists():
+        return None
+    current = boot_id.read_text().strip()
+    try:
+        value = json.loads(marker.read_text())
+        theirs = (value.get('requester_identity') or {}).get('boot_id')
+    except (OSError, ValueError, AttributeError) as exc:
+        value, theirs = {}, None
+        why = f'無法讀出它的 boot_id（{type(exc).__name__}）'
+    else:
+        why = f'它的 boot_id {theirs} 與目前開機 {current} 不同' if theirs else '它沒有記錄 boot_id'
+    if theirs == current:
+        return None
+    tag = (theirs or 'unknown')[:8]
+    target = marker.with_name(f'{marker.name}.stale_boot_{tag}')
+    return (f'停止：{marker} 不是本次開機留下的停止標記（{why}）。\n'
+            f'主機每次開機單調時鐘從 0 起算；舊標記的 requested_host_monotonic_ns '
+            f'{value.get("requested_host_monotonic_ns", "N/A")} 屬於別次開機的時鐘，不能和本次比較（本次開機至今 '
+            f'{time.monotonic_ns()} ns）。它大於本場的建立時間時，編碼器／解碼器的 check_stop 會在暖機就停下本場'
+            f'（實板與預演都一樣）。本入口不改名、不改停場邏輯。\n'
+            f'確認沒有任何場次在用之後，由操作者自行改名保存（不刪除）：\n'
+            f'  mv -n {shlex.quote(str(marker))} {shlex.quote(str(target))}\n'
+            f'改名後重新執行本指令。')
+
+
+def webcam_problem(device, mode):
+    """None when --webcam DEVICE can start in this mode, else the reason (checked before the MATLAB check and boot)."""
+    if device == WEBCAM_TEST:
+        return None if mode in ('offline', 'ota-offline') else 'test-pattern is for --mode offline / ota-offline only'
+    if not device.startswith('/dev/'):
+        return 'give the V4L2 device path, e.g. /dev/video0'
+    if not os.path.exists(device):
+        return f'{device} not present (plug the webcam in; ls /dev/video*)'
+    if not os.access(device, os.R_OK | os.W_OK):
+        import getpass
+        user = getpass.getuser()
+        return (f'{device} not readable/writable by {user}（沒有讀寫權限）；修正（需你自己用 sudo）：'
+                f'暫時 sudo setfacl -m u:{user}:rw {device}，或永久 sudo usermod -aG video {user} 後重新登入；'
+                f'詳細原因：results/demo_prep_007/webcam_probe.py {device}')
+    import shutil
+    if not shutil.which('gst-launch-1.0'):
+        return 'gst-launch-1.0 (GStreamer) not found'
+    return None
+
+
+def webcam_text(root):
+    """SUMMARY line part: source and capture -> display of one session (WEBCAM.json, else the TDM_RECEIPT block)."""
+    path = Path(root) / 'WEBCAM.json' if root else None
+    if path is None or not path.is_file():
+        return '影像來源 USB webcam（WEBCAM.json 未產生）'
+    w = dd.load(path)
+
+    def dist(d, label):
+        if not d or not d.get('n'):
+            return f'{label} N/A'
+        return f'{label} 中位數 {d["median"]:.3f} s／p95 {d["p95"]:.3f} s（{d["n"]} 張）'
+    return (f'影像來源 USB webcam（{w["webcam"]["device"]}）· {dist(w["capture_to_display_s"], "擷取到顯示")} · '
+            f'{dist(w["capture_to_publication_s"], "擷取到發布")} · 中斷 {w["disconnects"]} 次')
+
+
+def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False, sync_call=None, tuned=False,
+             webcam=None):
     sync_call = sync_call or syncfs
 
     class JointDay(dd.Day):
         deferred_sync = deferred or tuned
         tuned_entry = tuned
+        webcam_device = webcam
         serve_other, serve_other_last = (), None  # set per instance in __init__
 
         def __init__(self, args, stack):
@@ -308,6 +397,8 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
             self.boot_ns, self.sequence_end = None, None
             self.serve_other, self.serve_other_last = [], None
             self.total_disk_mib = args.disk_mib
+            if self.webcam_device is not None:
+                self.serve_status = 'NOT_USED_WEBCAM'
             if sequence:
                 # dd.main checked the free space against all sessions together; each V3 gets the per-session bound.
                 args.disk_mib = joint_disk_budget(args.seconds, args.extend, args.renewals, args.keep)
@@ -443,7 +534,7 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
 
         def v3(self):
             if not self.sequence:
-                return super().v3()
+                return super().v3() if self.webcam_device is None else self.v3_webcam(1)
             for n, schedule in enumerate(self.schedules, 1):
                 if n > 1:
                     if not self.ask_next(n, schedule):
@@ -458,7 +549,9 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
                 self.runs.append(row)
                 self.write_sequence()
                 try:
-                    if n == 1:
+                    if self.webcam_device is not None:
+                        self.v3_webcam(n)
+                    elif n == 1:
                         super().v3()
                     else:
                         self.v3_next(n)
@@ -541,16 +634,21 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
             return True
 
         def v3_command(self):
-            # The same V3 command as demo-day's v3() for an OTA session.
+            # The same V3 command as demo-day's v3() for an OTA session; with --webcam, also for conducted / offline
+            # (--day-recorders as demo-day), and --webcam DEVICE in place of --phone-origin / --phone-port.
             a = self.a
+            camera = (['--phone-origin', self.origin, '--phone-port', '18765'] if self.webcam_device is None
+                      else ['--webcam', self.webcam_device])
             cmd = [dd.PY, '-B', dd.DEMO, self.root, '--seconds', str(a.seconds), '--extend', str(a.extend),
                    '--sense-every', str(a.sense_every), '--upload-period', str(a.upload_period),
-                   '--jpeg-tbs', str(a.jpeg_tbs), '--phone-origin', self.origin, '--phone-port', '18765',
-                   '--port', str(a.port), '--evidence-log', self.boot / 'control.pcap',
-                   '--ota', '--ota-demo', '--ota-geometry', a.ota_geometry, '--windows', str(a.windows),
-                   '--empty-burst-limit', str(a.empty_burst_limit)]
-            for k in a.inject_empty_burst:
-                cmd += ['--empty-burst', str(k)]
+                   '--jpeg-tbs', str(a.jpeg_tbs),
+                   *([] if self.ota or self.webcam_device is None else ['--day-recorders', self.manifest]),
+                   *camera, '--port', str(a.port), '--evidence-log', self.boot / 'control.pcap']
+            if self.ota or self.webcam_device is None:
+                cmd += ['--ota', '--ota-demo', '--ota-geometry', a.ota_geometry, '--windows', str(a.windows),
+                        '--empty-burst-limit', str(a.empty_burst_limit)]
+                for k in a.inject_empty_burst:
+                    cmd += ['--empty-burst', str(k)]
             if self.real:
                 cmd += ['--boot-dir', self.boot]
             if a.image != 'P3PDUA':
@@ -558,6 +656,20 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
             if (a.keep, a.disk_mib) != (dd.DEMO_KEEP, dd.DEMO_DISK_MIB):
                 cmd += ['--keep', str(a.keep), '--disk-mib', str(a.disk_mib)]
             return cmd
+
+        def v3_webcam(self, n):
+            """--webcam: demo-day's V3 steps without the Serve / phone ones (no snapshot, add, verify or wait)."""
+            self.phase = 'V3'
+            self.stage(self.v3_command())
+            self.attempted_v3 = True
+            while self.active.poll() is None:
+                self.check()
+                time.sleep(.1)
+            code = self.active.returncode
+            self.active = None
+            self.terminal = dd.load(self.root / 'TDM_RECEIPT.json')
+            if code or self.terminal['status'] == 'FAULT' or 'native' not in self.terminal:
+                raise RuntimeError(self.terminal['end_reason'])
 
         def v3_next(self, n):
             # Serve 8443 stays as added for session 1 (self.before is still the pre-add snapshot); the next V3's
@@ -629,12 +741,13 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
             if self.tuned_entry:
                 text += ' · ' + TUNED_TEXT
             self.session_end_sync()
+            cam = (lambda root: ' · ' + webcam_text(root)) if self.webcam_device is not None else (lambda root: '')
             if not self.sequence or not self.runs:
                 root = self.root if self.attempted_v3 else None
-                super().summary(f'{text} · {write_mode(root, self.deferred_sync)} · {reason}{self.serve_note()}')
+                super().summary(f'{text} · {write_mode(root, self.deferred_sync)}{cam(root)} · {reason}{self.serve_note()}')
                 extra = [self.boot / 'MATLAB_PRECHECK.json', *self.other_files()]
                 if root is not None:
-                    extra.append(Path(root) / 'DURABILITY.json')
+                    extra += [Path(root) / 'DURABILITY.json', Path(root) / 'WEBCAM.json']
                 self.add_sums(extra)
                 return self.p12()
             last = self.runs[-1]['run']
@@ -655,7 +768,7 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
                 captured = io.StringIO()
                 with contextlib.redirect_stdout(captured):
                     super().summary(f'第 {n}/{len(self.schedules)} 場 {row["schedule"]} · {text} · '
-                                    f'{write_mode(row["root"], self.deferred_sync)} · {run_reason}')
+                                    f'{write_mode(row["root"], self.deferred_sync)}{cam(row["root"])} · {run_reason}')
                 outputs.append(captured.getvalue())
                 body = (self.boot / 'SUMMARY.md').read_text()
                 (self.boot / f'SUMMARY_run{n:02}.md').write_text(body)
@@ -697,7 +810,8 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
                      *sorted(self.boot.glob('A2_TRACK_ON_after_run*.json')), *sorted(self.boot.glob('SERVE_READY_run*.json')),
                      *sorted(self.setup.glob('run*_pre.json')), *sorted(self.setup.glob('run*_added.json')),
                      *self.other_files(),
-                     self.boot / 'MATLAB_PRECHECK.json', *(Path(r['root']) / 'DURABILITY.json' for r in self.runs)]
+                     self.boot / 'MATLAB_PRECHECK.json', *(Path(r['root']) / 'DURABILITY.json' for r in self.runs),
+                     *(Path(r['root']) / 'WEBCAM.json' for r in self.runs)]
             for f in extra:
                 if f.is_file():
                     sums[os.path.relpath(f, self.boot)] = dd.descriptor(f)['sha256']
@@ -730,6 +844,7 @@ def main(argv=None):
     tuned = TUNED in argv
     deferred = FLAG in argv or tuned
     argv = [x for x in argv if x not in (FLAG, TUNED)]
+    webcam = take(argv, WEBCAM)
     if sequence is None and schedule not in SCHEDULES:
         print('demo-day-joint: --schedule joint|tdm is required (or --sequence for --mode ota / ota-offline)', file=sys.stderr)
         return 2
@@ -765,6 +880,18 @@ def main(argv=None):
     if image != 'P3PDUA_A2':
         print('demo-day-joint: --image P3PDUA_A2 is required (the Joint V1 native is the A2 OTA demo build)', file=sys.stderr)
         return 2
+    if webcam is not None:
+        if not tuned:
+            print('demo-day-joint: --webcam needs --tuned (the demo_prep_007 entry)', file=sys.stderr)
+            return 2
+        problem = webcam_problem(webcam, mode)
+        if problem:
+            print(f'demo-day-joint: --webcam {webcam}: {problem}', file=sys.stderr)
+            return 2
+    stale = stale_stop_all()
+    if stale:
+        print(stale, flush=True)
+        return 2
     print('上電前檢查 MATLAB（非互動啟動、5G Toolbox）…', flush=True)
     PRECHECK.clear()
     PRECHECK.update(matlab_precheck(matlab_bin or MATLAB))
@@ -778,7 +905,7 @@ def main(argv=None):
     dd.SERVE = dict(SERVE_ORIGINAL, verify=scoped_verify)  # 8443 only; other changes are recorded by JointDay
     count = len(items)
     dd.disk_budget = (lambda *b: count * joint_disk_budget(*b)) if sequence is not None else joint_disk_budget
-    dd.Day = make_day(items, profile, sequence is not None, fault_run, deferred, tuned=tuned)
+    dd.Day = make_day(items, profile, sequence is not None, fault_run, deferred, tuned=tuned, webcam=webcam)
     what = f'--sequence {",".join(items)}' if sequence is not None else f'--schedule {items[0]}'
     if mode in ('conducted', 'ota'):
         print(f'Joint V1 入口（{what}，--mode {mode}）：實板 RF。每一題都要在本終端由操作者輸入 yes。', flush=True)
@@ -787,6 +914,9 @@ def main(argv=None):
     print('開機門檻 ' + gp.TEXT[profile], flush=True)
     if tuned:
         print(TUNED_TEXT + '：CRC、SHA、RF 上限、授權問題與停場規則不變。', flush=True)
+    if webcam is not None:
+        print(f'影像來源 USB webcam（{webcam}，接在 Host）：不啟動手機頁面、配對、QR 與 Tailscale Serve 8443，也不檢查它們。',
+              flush=True)
     print('寫入模式 ' + ('延後寫入（--deferred-sync）：中途 Python 只為租約／續期／STOP／授權 fsync，每場結束 syncfs 一次，'
                      'CRC、SHA、RF 上限、授權與停場規則不變。' if deferred else '嚴格寫入（每次 fsync）。'), flush=True)
     sys.argv = [sys.argv[0], *argv]

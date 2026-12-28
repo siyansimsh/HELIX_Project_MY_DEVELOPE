@@ -1,0 +1,88 @@
+{
+  "port_8443_before": [],
+  "port_8443_after": [],
+  "words": {
+    "手機": 1,
+    "phone": 0,
+    "Phone": 0,
+    "QR": 1,
+    "配對": 3,
+    "pairing": 0,
+    "8443": 1,
+    "tailscale": 0,
+    "Serve": 4
+  },
+  "word_lines": [
+    "影像來源 USB webcam（test-pattern，接在 Host）：不啟動手機頁面、配對、QR 與 Tailscale Serve 8443，也不檢查它們。",
+    "Serve NOT_USED_WEBCAM",
+    "JPEG ingress → 發布總年齡 平均 0.977 s，p95 1.659 s，最大 6.196 s (n=23)，未配對 0 張",
+    "RX enabled after False · Serve NOT_USED_WEBCAM",
+    "JPEG ingress → 發布總年齡 平均 0.604 s，p95 0.808 s，最大 6.011 s (n=56)，未配對 0 張",
+    "RX enabled after False · Serve NOT_USED_WEBCAM"
+  ],
+  "sessions": [
+    {
+      "root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261229_P3PDUA_A2_boot1_1798482703276501651",
+      "camera_source": "USB_WEBCAM",
+      "status": "STOPPED",
+      "end_reason": "SECONDS_LIMIT",
+      "webcam": {
+        "camera_source": "USB_WEBCAM",
+        "device": "test-pattern",
+        "receipt": {
+          "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261229_P3PDUA_A2_boot1_1798482703276501651/WEBCAM.json",
+          "size_bytes": 8188,
+          "sha256": "955941777c632002a68a7903af417cc15b66029b0b160c2ec75c609c449255e0"
+        },
+        "accepted": 60,
+        "disconnects": 0,
+        "capture_to_display_s": {
+          "n": 0,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "capture_to_publication_s": {
+          "n": 23,
+          "median": 0.683548823,
+          "p95": 1.725649397,
+          "max": 6.218365891
+        }
+      },
+      "webcam_json": true,
+      "phone_service": false
+    },
+    {
+      "root": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261229_P3PDUA_A2_boot1_1798482781332065404",
+      "camera_source": "USB_WEBCAM",
+      "status": "STOPPED",
+      "end_reason": "SECONDS_LIMIT",
+      "webcam": {
+        "camera_source": "USB_WEBCAM",
+        "device": "test-pattern",
+        "receipt": {
+          "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_demo_day_shim_20261229_P3PDUA_A2_boot1_1798482781332065404/WEBCAM.json",
+          "size_bytes": 16004,
+          "sha256": "d41a511672d8a8a12f8fb013de2934176f737a54d22319ebf1b016602cd72a9f"
+        },
+        "accepted": 60,
+        "disconnects": 0,
+        "capture_to_display_s": {
+          "n": 0,
+          "median": null,
+          "p95": null,
+          "max": null
+        },
+        "capture_to_publication_s": {
+          "n": 56,
+          "median": 0.528854198,
+          "p95": 1.213675894,
+          "max": 6.065161861
+        }
+      },
+      "webcam_json": true,
+      "phone_service": false
+    }
+  ],
+  "rc": 0
+}

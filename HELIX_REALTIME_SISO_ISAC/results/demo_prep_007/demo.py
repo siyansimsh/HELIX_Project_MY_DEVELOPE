@@ -15,6 +15,12 @@ Changes (each listed in demo.patch against demo_prep_005/demo.py):
     SENSE/JOINT bursts, covered by the same session-end syncfs; authorization, RF_RESERVATIONS, BURST.json, USAGE,
     STOP/END and the native receipt keep their immediate fsync. STRICT: every native fsync as native_joint2.
     DURABILITY.json 'native' records the mode, the deferred counts and the immediate native fsync calls.
+  * --webcam DEVICE (12/28; webcam.py): a USB webcam on this Host as the camera instead of the phone page; camera_source
+    USB_WEBCAM; not with --phone-origin / --producer-jpeg / --fixture. The webcam posts the newest frame to the same
+    local /api/camera ingress with the producer's authorization; with --day-recorders the Serve wait (SERVE_READY.json)
+    is skipped because no Serve is used. --webcam test-pattern (no device, shim or physical rehearsal of the program)
+    uses GStreamer's videotestsrc in place of v4l2src. WEBCAM.json and result['webcam']: capture to display,
+    median / p95. Without --webcam nothing changes.
 
 The 005 text follows.
 
@@ -76,6 +82,8 @@ from helix_isac.storage import atomic_bytes
 from audit import stats
 from joint import SCHEMA,JointBudget,JointRetention,JointRadio,JointDecoder,JointProducts,JointBoard
 import joint_authorize
+import json
+import webcam
 from joint7 import JointRadio7 as JointRadio,JointDecoder7 as JointDecoder,JointProducts7 as JointProducts,JointBoard7,native_durability
 
 
@@ -350,6 +358,16 @@ def run(a):
                  or a.drop_from or a.shim_authorization or not sys.stdin.isatty()):
         raise ValueError('physical mode requires a terminal and live camera, without shim injection')
     if a.fixture and a.producer_jpeg:raise ValueError('select one HTTP producer input list')
+    if a.webcam is not None:
+        if a.phone_origin or a.producer_jpeg or a.fixture:
+            raise ValueError('--webcam replaces the phone and file producers: not with --phone-origin, --producer-jpeg or --fixture')
+        if not webcam.gst_binary():raise ValueError('--webcam needs gst-launch-1.0 (GStreamer)')
+        if a.webcam==webcam.TEST_PATTERN and a.boot_dir is not None:
+            raise ValueError('--webcam test-pattern is for the shim only; physical sessions need the webcam device')
+        if a.webcam_test_presence is not None and (a.webcam!=webcam.TEST_PATTERN or a.boot_dir is not None):
+            raise ValueError('--webcam-test-presence is shim only, with --webcam test-pattern')
+        why=webcam.check_device(a.webcam,a.webcam_test_presence)
+        if why:raise ValueError(f'--webcam {a.webcam}: {why}')
     files=a.producer_jpeg or a.fixture
     if files and any(not path.is_file() for path in files):raise ValueError('producer JPEG missing')
     logs=list(a.evidence_log)
@@ -394,6 +412,9 @@ def run(a):
         cfg.update(boot_gate=descriptor(gate_path),k1=descriptor(k1),boot_sha256=proof['boot_sha256'],session_id=proof['session'])
     if a.phone_origin:
         cfg.update(phone_origin=a.phone_origin,camera_source='LOCAL_FILE_AND_PHONE_HTTPS' if files else 'PHONE_HTTPS')
+    if a.webcam is not None:
+        cfg.update(camera_source='USB_WEBCAM',webcam=webcam.describe(a.webcam,cfg['camera_profile'],a.upload_period,
+                                                                    a.webcam_test_presence))
     root.mkdir(exist_ok=False)
     config=root/'TDM_CONFIG.json';atomic_json(config,cfg)
     began=now()
@@ -401,6 +422,7 @@ def run(a):
                 polarity_enabled=cfg['polarity_enabled'])
     store=JointRetention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'],keep_all_sense=True)
     radio=products=lease=gate=None
+    cam=None
     previous=signal.signal(signal.SIGINT,lambda *_:request_stop(root,'CTRL_C'))
     def stopping():return (root/'STOP_REQUEST.json').exists()
     try:
@@ -424,6 +446,11 @@ def run(a):
             gate.upload_period_s=a.upload_period
             service.pipeline.camera=gate;install_ready_endpoint(service,gate);service.start()
             print(f"Dashboard http://127.0.0.1:{http.server_port}  相機 {service.origin}",flush=True)
+            if a.webcam is not None:
+                # Capture starts now (warm while the encoder and decoder start); posts begin at CAMERA_READY.json.
+                cam=webcam.Webcam(root,a.webcam,a.upload_period,cfg['camera_profile'],a.webcam_test_presence).start()
+                stack.callback(cam.close)
+                print(f"{webcam.SOURCE_TEXT}  {a.webcam}",flush=True)
             phone=None
             if a.phone_origin:
                 from helix_isac.backend.phone import PhoneCamera
@@ -457,12 +484,14 @@ def run(a):
                 if real and manifest!=a.boot_dir.resolve()/'RECORDERS.json':raise ValueError('recorder boot mismatch')
                 limit=now()+60*NS
                 ready_path=manifest.parent/'SERVE_READY.json'
-                while not ready_path.is_file():
+                # --webcam: no Serve is added for this run, so there is nothing to wait for.
+                while a.webcam is None and not ready_path.is_file():
                     if stopping():raise InterruptedError('STOP before Serve')
                     if now()>limit:raise TimeoutError('Serve not verified')
                     time.sleep(.05)
-                served=load(ready_path)
-                if served['run_id']!=cfg['run_id'] or served['mode']!=cfg['mode']:raise ValueError('Serve run mismatch')
+                if a.webcam is None:
+                    served=load(ready_path)
+                    if served['run_id']!=cfg['run_id'] or served['mode']!=cfg['mode']:raise ValueError('Serve run mismatch')
                 http.phone=phone
                 if not real:
                     from helix_isac.capture.p3.day_precheck import four_answers
@@ -720,6 +749,17 @@ def run(a):
             except OSError as exc:
                 result.update(status='FAULT',first_error=str(exc),end_reason='CAMERA_LEDGER_SYNC_FAILED')
         summarize(root,products,result)
+        if cfg.get('webcam'):
+            # Display only: a failure here is recorded, it does not change the session status.
+            try:
+                record=webcam.receipt(root,cfg)
+                with (root/'WEBCAM.json').open('x') as f:f.write(json.dumps(record,indent=1,allow_nan=False))
+                result['webcam']=dict(camera_source=cfg['camera_source'],device=cfg['webcam']['device'],
+                    receipt=descriptor(root/'WEBCAM.json'),accepted=record['accepted'],disconnects=record['disconnects'],
+                    capture_to_display_s=record['capture_to_display_s'],
+                    capture_to_publication_s=record['capture_to_publication_s'])
+            except Exception as exc:
+                result['webcam']=dict(camera_source=cfg['camera_source'],receipt_error=f'{type(exc).__name__}: {exc}')
         result.update(terminal_ns=now(),elapsed_s=(now()-began)/NS,storage_peak_observed=store.high_water,
                       retired_payloads=store.retired,session_bytes_before_terminal=store.size(),disk_limit_bytes=store.cap)
         try:store.external_usage()
@@ -755,6 +795,10 @@ def parser():
     p.add_argument('--phone-port',type=int,default=18765,help='loopback camera backend for --phone-origin')
     p.add_argument('--fixture',type=Path,action='append')
     p.add_argument('--producer-jpeg',type=Path,action='append',help='cycle a JPEG through the existing /api/camera file producer')
+    p.add_argument('--webcam',help="USB webcam V4L2 device on this Host (e.g. /dev/video0) instead of the phone page; "
+                   "'test-pattern' runs the same program on GStreamer videotestsrc (webcam.py)")
+    p.add_argument('--webcam-test-presence',type=Path,help='shim only, with --webcam test-pattern: this path stands in '
+                   'for the device node (remove it to unplug, create it to plug in again)')
     p.add_argument('--drop-seq',type=int,action='append',default=[])
     p.add_argument('--ota-demo',action='store_true',help='with --ota and --ota-geometry: live demo; an empty burst '
                    '(no RX window, no IQ) is DEGRADED and the session continues, N consecutive ones stop it; '

@@ -228,3 +228,55 @@ tailscale serve status --json > "$L/phone_serve/${T}_restored.json" && $PY $CK r
 - **停下來**：`rx_enabled_after` 不是 `false` 或不確定 → 先斷電。移除前的 `added` 核對失敗表示 Serve 被別人改過 → **不要**執行 `off`，先與對方核對（第 248–249 行）。
 
 **(6) 收尾**：板卡斷電，再到終端 3、4 按 Ctrl-C，把 tcpdump 印出的 captured／received／dropped 三個數字抄進 `$L/pcap_$T.txt`（第 251 行）。備援場的摘要與雜湊要事後離線補上（第 253 行）。
+
+---
+
+## 7. 主機重開機後（開板之前、步驟 1 之前做；2026-12-29 追加）
+
+12/28 14:09 主機重開機後遇到兩件事，詳見 [results/webcam_20261228_001/REPORT.md](../../results/webcam_20261228_001/REPORT.md)：
+
+- **MTU**：enp2s0 回到 1500。NetworkManager 的設定是 9000，但網卡沒連線（板子沒開）時不會套用。native 需要 ≥ 8220，否則會以 `RX route MTU cannot carry 8192-byte UDP payload` 拒絕啟動，loopback 也一樣。
+- **STOP_ALL**：`state/runtime/STOP_ALL.json` 是 11/18 舊開機留下的。它記錄的時鐘值大於新開機的時鐘，decoder 一啟動就停（`DecoderStopped`）。
+
+**終端 2**（只看）
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+uptime -s; cat /proc/sys/kernel/random/boot_id
+cat /sys/class/net/enp2s0/mtu                    # 要 9000
+sysctl net.core.rmem_max net.core.wmem_max       # 都要 134217728（/etc/sysctl.d/99-helix-network.conf，開機自動套用）
+```
+
+MTU 不是 9000 時【授權：sudo】：
+
+```bash
+sudo ip link set dev enp2s0 mtu 9000 && cat /sys/class/net/enp2s0/mtu
+```
+
+**STOP_ALL**（只看，不會改名）：
+
+```bash
+/home/lab609/.venv/bin/python3 -c '
+import json, pathlib
+p = pathlib.Path("state/runtime/STOP_ALL.json"); b = open("/proc/sys/kernel/random/boot_id").read().strip()
+if not p.exists(): print("STOP_ALL 不存在：OK")
+else:
+    o = (json.loads(p.read_text()).get("requester_identity") or {}).get("boot_id")
+    print("STOP_ALL 屬於本次開機：這是真的停場要求，先查是誰發的，不要移走" if o == b
+          else "STOP_ALL 是別次開機（%s）留下的，改名另存：mv -n %s %s.stale_boot_%s" % (o, p, p, (o or "unknown")[:8]))'
+```
+
+- `demo-day-joint` 開場前（任何授權問題之前）會自己做這個檢查。遇到別次開機的 STOP_ALL 會停下來，並印出同一行 `mv -n` 指令，不會自動改名。原版 `demo-day` 不做這個檢查，只能靠這一步。
+- 只有確認是別次開機留下的，才用 `mv -n` 改名另存；不要刪除。
+
+**60 秒 loopback**（不發 RF、不開板；終端 1）
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+/home/lab609/.venv/bin/python3 -B results/webcam_20261228_001/scripts/run_webcam.py test-pattern reboot_$(date +%m%d_%H%M) J60
+```
+
+- 用 GStreamer 測試圖樣當影像，走 joint loopback 60 秒，同時會用到 native shim、MATLAB encoder／decoder 與 dashboard。webcam 已接上時，可把 `test-pattern` 換成 `/dev/video0`。結果放在 `results/webcam_20261228_001/runs/reboot_<時間>_J60/`。
+- **預期**：約 2 分鐘後印出 `STOPPED SECONDS_LIMIT`。
+- **停下來，不要開板**：印出 `FAULT`（例如 MTU、`DecoderStopped`、`MATLAB encoder exited`），或 `STOP: ports or native busy`。12/28 出現過一次 MATLAB 啟動時崩潰（`malloc(): unaligned tcache chunk detected`），原因未查明：先回報並保留收據，不要改啟動方式。
+- 都通過後，再從步驟 1 開始。

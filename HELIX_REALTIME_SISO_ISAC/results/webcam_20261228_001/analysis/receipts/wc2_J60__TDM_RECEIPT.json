@@ -1,0 +1,61 @@
+{
+  "mode": "OFFLINE_SHIM",
+  "run_id": "TDM3_1798459851564600233",
+  "status": "FAULT",
+  "started_ns": 21659669963255,
+  "polarity_enabled": false,
+  "first_error": "RuntimeError: MATLAB encoder exited: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_J60/session/encoder/matlab.log",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_007/demo.py\", line 480, in run\n    for future in warming:future.result()\n  File \"/usr/lib/python3.10/concurrent/futures/_base.py\", line 458, in result\n    return self.__get_result()\n  File \"/usr/lib/python3.10/concurrent/futures/_base.py\", line 403, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.10/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/encoder.py\", line 66, in start\n    self.wait(self.root/'READY.json',lambda r:r['status']=='READY')\n  File \"/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_003/encoder.py\", line 54, in wait\n    if self.proc.poll() is not None:raise RuntimeError('MATLAB encoder exited: '+str(self.root/'matlab.log'))\nRuntimeError: MATLAB encoder exited: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_J60/session/encoder/matlab.log\n",
+  "ota_demo": {
+    "schema": "P3_OTA_DEMO_V1",
+    "empty_burst_max_consecutive": 10,
+    "empty_bursts": [],
+    "published_empty_bursts": [],
+    "crc": null
+  },
+  "end_reason": "RuntimeError: MATLAB encoder exited: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_J60/session/encoder/matlab.log",
+  "replaced_before_taken": 0,
+  "pending_at_stop": null,
+  "events": 0,
+  "degraded": 0,
+  "jpeg_frames": 0,
+  "rd_maps": 0,
+  "polarity_bursts": [],
+  "joint": {
+    "schedule": "joint",
+    "bursts": 0,
+    "fallback": 0,
+    "images": 0,
+    "rd_maps": 0
+  },
+  "webcam": {
+    "camera_source": "USB_WEBCAM",
+    "device": "test-pattern",
+    "receipt": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/webcam_20261228_001/runs/wc2_J60/session/WEBCAM.json",
+      "size_bytes": 2700,
+      "sha256": "79527cce86e601387516a6cf9524e43e8774e754b9590bab3201b130622f12d3"
+    },
+    "accepted": 0,
+    "disconnects": 0,
+    "capture_to_display_s": {
+      "n": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+    },
+    "capture_to_publication_s": {
+      "n": 0,
+      "median": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "terminal_ns": 21670000772639,
+  "elapsed_s": 10.330809462,
+  "storage_peak_observed": 8192,
+  "retired_payloads": 0,
+  "session_bytes_before_terminal": 1011712,
+  "disk_limit_bytes": 11683233792,
+  "external_logs": {}
+}
