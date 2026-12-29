@@ -4289,3 +4289,13 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - 自相關每 1.39 µs 的小峰來自 PT-RS（k mod 24＝0、每個符號同值）：小峰位置＝(N＋CP) − m·N/24；只把網格的 PT-RS 換成隨機，合成波形的小峰就消失。
   - 星座中心那團點是網格的 178 個空格（SSB 區塊內）：\|r\|<0.35 的 160 點中 159 點是空格。排除空格後盲估 EVM 10.8 %；資料輔助 11.6 %（17 個判錯全在 +15.2 MHz 單音附近）。
   - TX 網格檔是 I0 I1 Q0 Q1 每 4 個一組，誤當 I／Q 交錯會看不到 PT-RS。沒有 CRC／BER，不做 RF／ADC 全鏈資格認定。
+
+## 2026-12-29 joint 先等新影像（`--joint-image-wait`，demo_prep_007；loopback，測試圖樣，不是實板）
+
+- [webcam_20261228_001 第 12 節](../results/webcam_20261228_001/REPORT.md)：wc7，upload 1.0 s，三場都以 SECONDS_LIMIT 結束，rc 0。
+  - wc7_J120（joint 120 s）：116 JOINT、備援 0；影像間隔中位數 0.997 s（p95 1.139 s）；擷取到顯示中位數 1.24 s（p95 1.66 s）；CRC 116/116；配額 116/120，最後一個 burst 在 119.5 s。
+  - wc7_JUNPLUG3（joint 120 s，30–50 s 拔除）：96 JOINT、備援 11（全部在中斷期間，開始時間間隔中位數 1.805 s）；接回後 1.06 s 發布、1.17 s 顯示；CRC 96/96；配額 108/120。
+  - wc7_T60（tdm 60 s，程式沒改）：影像間隔 0.991 s；SENSE 配額在 elapsed 40.1 s 用完（wc3_T60 為 39.2 s）。
+  - 對照 wc3_J60：29 JOINT、31 備援，配額在 elapsed 38.9 s 用完。
+  - wc7_J120 用的 demo.py SHA 是 cac5f306…；wc7_JUNPLUG3 與 wc7_T60 用的是 bbd97b04…。兩者只差 docstring。
+  - 分析：analysis/WAIT_wc7.json、COMPARE_wc7.json、BOARD_IDLE_GAPS.json；截圖 screenshots/wc7_J120_joint_t060.png。

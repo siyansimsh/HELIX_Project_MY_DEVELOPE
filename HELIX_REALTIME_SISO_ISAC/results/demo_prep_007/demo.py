@@ -21,6 +21,11 @@ Changes (each listed in demo.patch against demo_prep_005/demo.py):
     is skipped because no Serve is used. --webcam test-pattern (no device, shim or physical rehearsal of the program)
     uses GStreamer's videotestsrc in place of v4l2src. WEBCAM.json and result['webcam']: capture to display,
     median / p95. Without --webcam nothing changes.
+  * --joint-image-wait SECONDS (12/29; only with --webcam and --schedule joint; default 1.5, 0..5): with no new JPEG
+    the joint scheduler waits for the next one, up to this long, before the frame101 fallback SENSE; the timer
+    restarts after every burst. 0 restores the immediate fallback. Recorded in TDM_CONFIG joint.image_wait_s and
+    joint.fallback, and in TDM_RECEIPT joint_image_wait (waits ended by an image / by the limit). tdm, and joint
+    without --webcam, are unchanged.
 
 The 005 text follows.
 
@@ -32,6 +37,10 @@ joint : each burst replays the latest encoded camera JPEG (exactly 1 TB, 1 grid,
         N windows; receive ordinal 1 is decoded for the image and all N windows give the RD map, with this
         burst's own grid as the reference. With no new JPEG (none pending, none encoding) a frame101 SENSE
         is sent instead: fallback, marked joint_fallback, not counted in joint statistics.
+        With --webcam (12/29) the scheduler first waits for the next JPEG, at most --joint-image-wait seconds
+        (default 1.5, 0 = the immediate fallback above), and then applies the same rule; the timer restarts
+        after every burst. Native's TDM loop waits for JOB_i without a timeout (tdm_session.hpp run_tdm), so the
+        longer gap between bursts reaches no native, firmware or lease time limit (webcam_20261228_001 REPORT).
 Both use the same classes (demo_prep_005/joint.py), dashboard (viewer.py) and limits.
 
 RF environment (both schedules): --ota (two VERT2450, its conducted boot gate, standalone questions) or,
@@ -158,6 +167,7 @@ class Camera(CameraGate):
 
 # OTA demo only (--ota-demo): a CRC failure is DEGRADED and holds the last good JPEG; this many in a row stop it.
 CRC_FAILURE_LIMIT=5
+JOINT_IMAGE_WAIT_S=1.5   # --webcam joint: longest wait for the next JPEG before the fallback SENSE
 
 
 class FixtureStream:
@@ -368,6 +378,12 @@ def run(a):
             raise ValueError('--webcam-test-presence is shim only, with --webcam test-pattern')
         why=webcam.check_device(a.webcam,a.webcam_test_presence)
         if why:raise ValueError(f'--webcam {a.webcam}: {why}')
+    if a.joint_image_wait is not None and (a.webcam is None or a.schedule!='joint'):
+        raise ValueError('--joint-image-wait is only for --webcam with --schedule joint')
+    if a.webcam is not None and a.schedule=='joint':
+        if a.joint_image_wait is None:a.joint_image_wait=JOINT_IMAGE_WAIT_S
+        if not (math.isfinite(a.joint_image_wait) and 0<=a.joint_image_wait<=5):
+            raise ValueError('--joint-image-wait 0..5 s')
     files=a.producer_jpeg or a.fixture
     if files and any(not path.is_file() for path in files):raise ValueError('producer JPEG missing')
     logs=list(a.evidence_log)
@@ -412,6 +428,10 @@ def run(a):
         cfg.update(boot_gate=descriptor(gate_path),k1=descriptor(k1),boot_sha256=proof['boot_sha256'],session_id=proof['session'])
     if a.phone_origin:
         cfg.update(phone_origin=a.phone_origin,camera_source='LOCAL_FILE_AND_PHONE_HTTPS' if files else 'PHONE_HTTPS')
+    if a.webcam is not None and a.schedule=='joint':
+        # Webcam joint: wait for the next JPEG before the fallback SENSE (native ignores these two keys).
+        cfg['joint'].update(fallback='FRAME101_SENSE_AFTER_IMAGE_WAIT' if a.joint_image_wait else
+                            'FRAME101_SENSE_WHEN_NO_NEW_JPEG',image_wait_s=a.joint_image_wait)
     if a.webcam is not None:
         cfg.update(camera_source='USB_WEBCAM',webcam=webcam.describe(a.webcam,cfg['camera_profile'],a.upload_period,
                                                                     a.webcam_test_presence))
@@ -423,6 +443,8 @@ def run(a):
     store=JointRetention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'],keep_all_sense=True)
     radio=products=lease=gate=None
     cam=None
+    image_wait_ns=int(a.joint_image_wait*NS) if a.joint_image_wait else 0
+    waits=[]                 # --webcam joint: (seconds waited, 'IMAGE' | 'TIMEOUT')
     previous=signal.signal(signal.SIGINT,lambda *_:request_stop(root,'CTRL_C'))
     def stopping():return (root/'STOP_REQUEST.json').exists()
     try:
@@ -605,6 +627,7 @@ def run(a):
 
             i=0
             camera_jobs=0
+            waiting=[None]
             def joint_cycle():
                 """One burst. JOINT when an encoded JPEG is ready or encoding (waits for it); a frame101 SENSE
                 fallback only when there is no new JPEG at all (decision 1)."""
@@ -620,6 +643,19 @@ def run(a):
                 if sense_reason and (joint_reason or (prepared is None and not camera_pending)):
                     time.sleep(.025)
                     return
+                if image_wait_ns:
+                    # --webcam: no new JPEG yet. Return to the loop (STOP, Ctrl-C, native exit at the deadline or
+                    # on FAULT end it) every 5 ms until one arrives or the wait expires; the timer restarts
+                    # after every burst. Then the existing rule applies (JOINT, or the fallback SENSE).
+                    t=now()
+                    if prepared is None and not camera_pending:
+                        if waiting[0] is None:waiting[0]=t
+                        if t-waiting[0]<image_wait_ns:
+                            time.sleep(.005)
+                            return
+                        waits.append(((t-waiting[0])/NS,'TIMEOUT'))
+                    elif waiting[0] is not None:waits.append(((t-waiting[0])/NS,'IMAGE'))
+                    waiting[0]=None
                 i+=1
                 timing.cycle=i
                 with timing.phase('cycle'):
@@ -749,6 +785,11 @@ def run(a):
             except OSError as exc:
                 result.update(status='FAULT',first_error=str(exc),end_reason='CAMERA_LEDGER_SYNC_FAILED')
         summarize(root,products,result)
+        if a.webcam is not None and a.schedule=='joint':
+            spent=sorted(w for w,_ in waits)
+            result['joint_image_wait']=dict(limit_s=a.joint_image_wait,rule=cfg['joint']['fallback'],waits=len(waits),
+                ended_by_image=sum(o=='IMAGE' for _,o in waits),timed_out=sum(o=='TIMEOUT' for _,o in waits),
+                median_s=spent[len(spent)//2] if spent else None,max_s=spent[-1] if spent else None)
         if cfg.get('webcam'):
             # Display only: a failure here is recorded, it does not change the session status.
             try:
@@ -797,6 +838,9 @@ def parser():
     p.add_argument('--producer-jpeg',type=Path,action='append',help='cycle a JPEG through the existing /api/camera file producer')
     p.add_argument('--webcam',help="USB webcam V4L2 device on this Host (e.g. /dev/video0) instead of the phone page; "
                    "'test-pattern' runs the same program on GStreamer videotestsrc (webcam.py)")
+    p.add_argument('--joint-image-wait',type=float,
+                   help='with --webcam and --schedule joint: with no new JPEG, wait up to this many seconds for one before '
+                   'the frame101 fallback SENSE (default 1.5; 0 = the original immediate fallback; at most 5)')
     p.add_argument('--webcam-test-presence',type=Path,help='shim only, with --webcam test-pattern: this path stands in '
                    'for the device node (remove it to unplug, create it to plug in again)')
     p.add_argument('--drop-seq',type=int,action='append',default=[])

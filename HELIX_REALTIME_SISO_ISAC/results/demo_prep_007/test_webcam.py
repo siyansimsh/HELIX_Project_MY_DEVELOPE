@@ -535,5 +535,66 @@ class Access(unittest.TestCase):
                 self.assertEqual(probe.main(['test-pattern', '--out', str(Path(tmp) / 'q')]), 3)
 
 
+class JointImageWait(unittest.TestCase):
+    """--joint-image-wait (12/29): webcam joint waits for the next JPEG before the fallback SENSE."""
+    def args(self, *extra, schedule='joint'):
+        return d7.parser().parse_args([str(R / 'claude_webcam_argtest_absent'), '--schedule', schedule, '--windows', '64',
+                                       '--image', 'P3PDUA_A2', *extra])
+
+    def test_option_rules(self):
+        self.assertIsNone(self.args().joint_image_wait)
+        self.assertEqual(d7.JOINT_IMAGE_WAIT_S, 1.5)
+        for extra, schedule, text in ((['--joint-image-wait', '1'], 'joint', 'only for --webcam'),
+                                      (['--webcam', 'test-pattern', '--joint-image-wait', '1'], 'tdm', 'only for --webcam'),
+                                      (['--webcam', 'test-pattern', '--joint-image-wait', '6'], 'joint', '0..5'),
+                                      (['--webcam', 'test-pattern', '--joint-image-wait', '-1'], 'joint', '0..5'),
+                                      (['--webcam', 'test-pattern', '--joint-image-wait', 'nan'], 'joint', '0..5')):
+            with self.assertRaisesRegex(ValueError, text):
+                d7.run(self.args(*extra, schedule=schedule))
+        self.assertFalse((R / 'claude_webcam_argtest_absent').exists())
+
+    def test_source_keeps_other_paths(self):
+        src = (HERE / 'demo.py').read_text()
+        # The wait exists only when --webcam joint set image_wait_ns; tdm and the phone / file paths keep 0.
+        self.assertIn("image_wait_ns=int(a.joint_image_wait*NS) if a.joint_image_wait else 0", src)
+        self.assertIn("if a.webcam is not None and a.schedule=='joint':", src)
+        tdm = src[src.index("while a.schedule=='tdm'"):src.index('except v23.NativeEnded')]
+        self.assertNotIn('image_wait', tdm)
+        self.assertNotIn('waiting', tdm)
+
+    def test_demo_day_passes_it_to_joint_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            day = DemoDayWebcam.day(self, Path(tmp), schedules=('joint', 'tdm'))
+            self.assertNotIn('--joint-image-wait', [str(x) for x in day.v3_command()])
+            day.joint_image_wait = '1.5'
+            cmd = [str(x) for x in day.v3_command()]
+            self.assertEqual(cmd[cmd.index('--joint-image-wait') + 1], '1.5')
+            day.schedule = 'tdm'
+            self.assertNotIn('--joint-image-wait', [str(x) for x in day.v3_command()])
+
+    def test_demo_day_checks(self):
+        saved = dd.DEMO, dd.disk_budget, dd.Day, dd.GATE, sys.argv
+        captured = {}
+
+        def fake_main():
+            captured.update(day=dd.Day, argv=list(sys.argv))
+            return 0
+        try:
+            with mock.patch.object(dd, 'main', fake_main), \
+                    mock.patch.object(ddj, 'matlab_precheck', lambda *a: dict(passed=True, seconds=0.1)):
+                base = ['--schedule', 'joint', '--mode', 'ota-offline', '--image', 'P3PDUA_A2', '--tuned']
+                self.assertEqual(ddj.main([*base, '--joint-image-wait', '1']), 2)                          # no --webcam
+                self.assertEqual(ddj.main([*base, '--webcam', 'test-pattern', '--joint-image-wait', '9']), 2)
+                self.assertEqual(ddj.main([*base, '--webcam', 'test-pattern', '--joint-image-wait', 'x']), 2)
+                self.assertFalse(captured)
+                self.assertEqual(ddj.main([*base, '--webcam', 'test-pattern', '--joint-image-wait', '2']), 0)
+                self.assertEqual(captured['day'].joint_image_wait, '2')
+                self.assertNotIn('--joint-image-wait', captured['argv'])
+                self.assertEqual(ddj.main([*base, '--webcam', 'test-pattern']), 0)
+                self.assertIsNone(captured['day'].joint_image_wait)
+        finally:
+            dd.DEMO, dd.disk_budget, dd.Day, dd.GATE, sys.argv = saved
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -280,3 +280,34 @@ cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
 - **預期**：約 2 分鐘後印出 `STOPPED SECONDS_LIMIT`。
 - **停下來，不要開板**：印出 `FAULT`（例如 MTU、`DecoderStopped`、`MATLAB encoder exited`），或 `STOP: ports or native busy`。12/28 出現過一次 MATLAB 啟動時崩潰（`malloc(): unaligned tcache chunk detected`），原因未查明：先回報並保留收據，不要改啟動方式。
 - 都通過後，再從步驟 1 開始。
+
+## 8. USB webcam 上板（`--webcam`，joint 先等新影像；2026-12-29 追加）
+
+影像來源改用接在 Host 的 USB webcam 時，不啟動手機頁面、QR 與 Tailscale Serve 8443。細節與測試結果見 [results/webcam_20261228_001/REPORT.md](../../results/webcam_20261228_001/REPORT.md) 第 9、12 節。
+
+**開板前**（不發 RF）：先完成第 7 節，再確認 webcam 抓得到：
+
+```bash
+cd /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC
+/home/lab609/.venv/bin/python3 -B results/demo_prep_007/webcam_probe.py /dev/video0
+```
+
+- 成功時會印出 `FRAME_160x90.jpg` 的路徑，打開看畫面。
+- 印出 `[DEVICE_NO_PERMISSION]` 時，照它印出的 sudo 指令自己修；印出 `[DEVICE_MISSING]` 時，檢查 USB 線與 `ls /dev/video*`。
+
+**上板**（需當場授權；每一題都由操作者輸入 yes）：
+
+```bash
+scripts/demo-day-joint --mode ota --sequence joint,tdm --tuned --webcam /dev/video0 --joint-image-wait 1.5 --gate-profile weak-atten --image P3PDUA_A2 --k1 results/p3_card_a2_ota_20261215_001/put_K1.json --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" --seconds 300 --upload-period 1.0 --keep 1000 --renewals 1
+```
+
+- `--joint-image-wait 1.5`：joint 沒有新影像時最多等 1.5 s，新圖一到就送 JOINT，逾時才送一個固定網格的備援 SENSE。不寫時預設也是 1.5 s；`0` 會回到 12/28 的立即備援。tdm 場不受影響。
+- 開場訊息應出現「影像來源 USB webcam（/dev/video0，接在 Host）」與「joint 等新影像最多 1.5 秒」。卡片仍需是 A2，K1 與 `--image` 依 CHEATSHEET 核對。
+
+**joint 場的預期**（loopback 數字；實板 burst 較慢，實際節奏要看當天）：
+
+- 第一張圖出來之後，狀態行大多顯示「影像與 RD 來自同一個 burst（N）」，影像約每 1 秒一張。
+- 授權用量的「感測 burst」會隨秒數成長，不會在場次中途用完。
+- 拔掉 webcam：畫面顯示紅色中斷提示，RD 繼續由備援 SENSE 更新，約 1.8 s 一個（1.5 s 等待加上 burst 本身）；接回後約 1 s 恢復，場次不會停。
+
+**停下來回報**：出現 `FAULT`；狀態行長時間停在「影像 burst X · RD burst Y」，而 webcam 並沒有中斷；或感測 burst 在場次中途就用完。

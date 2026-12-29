@@ -465,3 +465,22 @@ joint 用新檔實作：`results/demo_prep_005/` 與 `scripts/demo-day-joint`，
 - **MTU**：重開機後 enp2s0 回到 1500，由使用者以 sudo 改回 9000。runbook DEMO_DAY_A2_OTA.md 追加第 7 節「主機重開機後」（MTU、STOP_ALL、開板前先跑 60 秒 loopback）。
 - **MATLAB 崩潰**：12/28 encoder 啟動時崩潰 1 次（`malloc(): unaligned tcache chunk detected`）。依使用者指示只回報，不改啟動方式。
 - 結果見 results/webcam_20261228_001/REPORT.md（OFFLINE_SHIM loopback，不是實板；真 webcam 尚未測試）。
+
+## 2026-12-29　`--tuned --webcam` 的 joint 先等新影像，逾時才送備援 SENSE（使用者指示）
+
+- **問題**：wc3_J60（upload 1.0 s）有 29 個 JOINT、31 個備援 SENSE。沒有新 JPEG 時 joint 會立刻送 frame101 SENSE，所以 joint 變得像 TDM；SENSE 配額在 elapsed 38.9 s 就用完（最後一個 burst 在 33.0 s，場次長 60 s）。
+- **決定**：只在 `--webcam` 加 `--schedule joint` 時生效。joint 沒有新 JPEG 就先等，新圖一到就送 JOINT。等超過上限才照既有規則送一個備援 SENSE，之後重新計時。
+  - 等待中每 5 ms 回到主迴圈，所以 STOP、Ctrl-C、到期與 FAULT 照舊可以立即反應。
+  - 上限選項為 `--joint-image-wait`：預設 1.5 s，範圍 0–5，0 等於原本的立即備援。上限寫進 TDM_CONFIG 的 `joint.image_wait_s`，每次等待的長度與結束原因寫進收據的 `joint_image_wait`。
+  - 不變的部分：沒加 `--webcam` 時、TDM、PL、韌體、native、解碼、感測、CRC／SHA、RF 授權額度與停場規則。
+- **逾時檢查**：burst 之間多等最多 1.5 s，不會觸發任何逾時。依據：
+  - native run_tdm 等 JOB 的迴圈沒有逾時，只看 STOP／END／deadline；await_job 與 await_credit 的逾時只在非 TDM 分支。
+  - 每個 burst 的 guard 與 replay 計時從 job 被接受後才開始。
+  - lease 在等待中照常續期。
+  - 12/21–24 的 17 場有 burst 的實板 session 中，burst 間最長閒置 0.94–6.79 s，沒有任何一場因逾時結束。
+  - 詳見 webcam REPORT 第 12.3 節與 analysis/BOARD_IDLE_GAPS.json。
+- **loopback 結果**（測試圖樣，OFFLINE_SHIM，不是實板）：
+  - joint 120 s：116 個 JOINT、0 個備援，配額 116/120，最後一個 burst 在 119.5 s。
+  - 拔除 20 s 再接回：11 個備援，全部在中斷期間；兩個備援的開始時間相隔約 1.8 s（1.5 s 等待加上 burst 本身）。接回後 1.06 s 發布影像、1.17 s 顯示。
+  - tdm 60 s：與 wc3 相同。
+- 結果見 results/webcam_20261228_001/REPORT.md 第 12 節；上板指令已改為加上 `--joint-image-wait 1.5`。實板與真 webcam 仍是 UNKNOWN。

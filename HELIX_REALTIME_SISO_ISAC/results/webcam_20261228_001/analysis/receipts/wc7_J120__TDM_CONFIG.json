@@ -1,0 +1,123 @@
+{
+  "schema": "P3_TDM_HOST_V2",
+  "version": 3,
+  "mode": "OFFLINE_SHIM",
+  "run_id": "TDM3_1798513402509581536",
+  "limits": {
+    "sensing_bursts": 120,
+    "communication_tbs": 120,
+    "sensing_copies": 64,
+    "communication_copies": 2,
+    "total_grids": 7920,
+    "seconds": 120
+  },
+  "sense_every": 1,
+  "upload_period_s": 1.0,
+  "camera_profile": {
+    "jpeg_tbs": 1,
+    "max_bytes": 2544,
+    "bytes_per_tb": 2544,
+    "width": 160,
+    "height": 90
+  },
+  "extension_seconds": 300,
+  "waveform": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/p3_replay_test_003/inputs/frame101_Waveform_0.bin",
+    "size_bytes": 97440,
+    "sha256": "1ad8311218a3e8c30b6138b7d371e2b2e12d48ff130a6a088a7b087e08afa5a2"
+  },
+  "polarity_enabled": false,
+  "camera_source": "USB_WEBCAM",
+  "charged_external_logs": [],
+  "comm_persistence": "P3_COMM_GROUP_V1",
+  "storage_format": "P3_IQ_PACK_V1",
+  "keep": 1000,
+  "cap_bytes": 11683233792,
+  "build": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/demo_prep_007/native_tuned/BUILD_RECEIPT.json",
+    "size_bytes": 9487,
+    "sha256": "9a7c52dc0b29db0dc387b335b36348628ef90f06f6e4cadf2d616fa185ed567b"
+  },
+  "image": "P3PDUA_A2",
+  "rf_setup": "VERT2450_OTA",
+  "sense_retention": "ALL",
+  "dashboard": "OTA_PANELS",
+  "ota_geometry": "loopback shim, no RF (USB webcam)",
+  "ota_demo": {
+    "schema": "P3_OTA_DEMO_V1",
+    "empty_burst_max_consecutive": 10
+  },
+  "crc_policy": {
+    "schema": "P3_OTA_DEMO_CRC_V1",
+    "max_consecutive": 5
+  },
+  "schedule": "joint",
+  "producer_period_s": 0.06,
+  "durability": {
+    "schema": "P3_NATIVE_DURABILITY_V1",
+    "mode": "SESSION_END"
+  },
+  "host_tuning": {
+    "openblas_num_threads": "1",
+    "joint_products": "PARALLEL"
+  },
+  "joint": {
+    "schema": "P3_JOINT_V1",
+    "tbs_per_burst": 1,
+    "replays": 64,
+    "decode_receive_ordinal": 1,
+    "fallback": "FRAME101_SENSE_AFTER_IMAGE_WAIT",
+    "counting": "1 JOINT = 1 SENSE + 1 COMM + sensing_copies grids",
+    "image_wait_s": 1.5
+  },
+  "webcam": {
+    "schema": "HELIX_USB_WEBCAM_V1",
+    "device": "test-pattern",
+    "test_pattern": true,
+    "source_id": "usb-webcam",
+    "test_presence": null,
+    "gst_launch": "/usr/bin/gst-launch-1.0",
+    "pipeline": [
+      "-q",
+      "videotestsrc",
+      "is-live=true",
+      "pattern=smpte",
+      "!",
+      "video/x-raw,width=640,height=480,framerate=30/1",
+      "!",
+      "timeoverlay",
+      "halignment=center",
+      "valignment=center",
+      "font-desc=Sans 72",
+      "!",
+      "videoconvert",
+      "!",
+      "video/x-raw,format=I420",
+      "!",
+      "decodebin",
+      "!",
+      "videoconvert",
+      "!",
+      "videorate",
+      "max-rate=15",
+      "!",
+      "videoscale",
+      "!",
+      "video/x-raw,width=320,pixel-aspect-ratio=1/1",
+      "!",
+      "jpegenc",
+      "quality=90",
+      "!",
+      "fdsink",
+      "fd=1"
+    ],
+    "capture_point": "Host time.monotonic_ns() (CLOCK_MONOTONIC) when the last byte of the JPEG has been read from the GStreamer pipe; excludes camera exposure, USB transfer and GStreamer decode/scale/encode before it",
+    "frame_rule": "phone.js cover crop to camera_profile, quality ladder 80,65,50,36,24,13,6,1 <= camera_profile max_bytes",
+    "width": 160,
+    "height": 90,
+    "max_bytes": 2544,
+    "upload_period_s": 1.0,
+    "send": "LATEST_ONLY_NO_QUEUE",
+    "on_loss": "DISCONNECTED: no POST; joint FRAME101_SENSE_WHEN_NO_NEW_JPEG; restart every 1 s"
+  }
+}

@@ -78,6 +78,9 @@ Differences:
     (joint sends its fixed-grid SENSE fallback) and it resumes when the device is back. SUMMARY gives the source
     and capture -> display median / p95 per session; WEBCAM.json joins SHA256SUMS. `--webcam test-pattern` (GStreamer
     videotestsrc, same program) is for --mode offline / ota-offline only. Without --webcam nothing changes.
+  * --joint-image-wait SECONDS (12/29; only with --webcam): joint sessions wait up to this long for the next webcam
+    JPEG before the fixed-grid SENSE fallback (demo.py default 1.5 s when omitted; 0 = the immediate fallback;
+    at most 5). Passed to the joint sessions' V3 command only; tdm is unchanged.
 Before anything else (MATLAB check, boot, any RF authorization question; every --mode), state/runtime/STOP_ALL.json is
 checked (12/28): when it exists and its requester boot_id is not this boot's (/proc/sys/kernel/random/boot_id), the
 run stops with an explanation and the rename command for the operator. The host CLOCK_MONOTONIC restarts at each
@@ -378,13 +381,14 @@ def webcam_text(root):
 
 
 def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False, sync_call=None, tuned=False,
-             webcam=None):
+             webcam=None, image_wait=None):
     sync_call = sync_call or syncfs
 
     class JointDay(dd.Day):
         deferred_sync = deferred or tuned
         tuned_entry = tuned
         webcam_device = webcam
+        joint_image_wait = image_wait
         serve_other, serve_other_last = (), None  # set per instance in __init__
 
         def __init__(self, args, stack):
@@ -655,6 +659,8 @@ def make_day(schedules, profile, sequence=False, fault_run=None, deferred=False,
                 cmd += ['--image', a.image]
             if (a.keep, a.disk_mib) != (dd.DEMO_KEEP, dd.DEMO_DISK_MIB):
                 cmd += ['--keep', str(a.keep), '--disk-mib', str(a.disk_mib)]
+            if self.joint_image_wait is not None and self.schedule == 'joint':
+                cmd += ['--joint-image-wait', self.joint_image_wait]
             return cmd
 
         def v3_webcam(self, n):
@@ -845,6 +851,7 @@ def main(argv=None):
     deferred = FLAG in argv or tuned
     argv = [x for x in argv if x not in (FLAG, TUNED)]
     webcam = take(argv, WEBCAM)
+    image_wait = take(argv, '--joint-image-wait')
     if sequence is None and schedule not in SCHEDULES:
         print('demo-day-joint: --schedule joint|tdm is required (or --sequence for --mode ota / ota-offline)', file=sys.stderr)
         return 2
@@ -888,6 +895,14 @@ def main(argv=None):
         if problem:
             print(f'demo-day-joint: --webcam {webcam}: {problem}', file=sys.stderr)
             return 2
+    if image_wait is not None:
+        try:
+            ok = webcam is not None and 0 <= float(image_wait) <= 5
+        except ValueError:
+            ok = False
+        if not ok:
+            print('demo-day-joint: --joint-image-wait 0..5 s, only with --webcam', file=sys.stderr)
+            return 2
     stale = stale_stop_all()
     if stale:
         print(stale, flush=True)
@@ -905,7 +920,8 @@ def main(argv=None):
     dd.SERVE = dict(SERVE_ORIGINAL, verify=scoped_verify)  # 8443 only; other changes are recorded by JointDay
     count = len(items)
     dd.disk_budget = (lambda *b: count * joint_disk_budget(*b)) if sequence is not None else joint_disk_budget
-    dd.Day = make_day(items, profile, sequence is not None, fault_run, deferred, tuned=tuned, webcam=webcam)
+    dd.Day = make_day(items, profile, sequence is not None, fault_run, deferred, tuned=tuned, webcam=webcam,
+                      image_wait=image_wait)
     what = f'--sequence {",".join(items)}' if sequence is not None else f'--schedule {items[0]}'
     if mode in ('conducted', 'ota'):
         print(f'Joint V1 入口（{what}，--mode {mode}）：實板 RF。每一題都要在本終端由操作者輸入 yes。', flush=True)
@@ -917,6 +933,8 @@ def main(argv=None):
     if webcam is not None:
         print(f'影像來源 USB webcam（{webcam}，接在 Host）：不啟動手機頁面、配對、QR 與 Tailscale Serve 8443，也不檢查它們。',
               flush=True)
+        if 'joint' in items:
+            print(f'joint 等新影像最多 {image_wait or 1.5} 秒，逾時才送固定網格的備援 SENSE。', flush=True)
     print('寫入模式 ' + ('延後寫入（--deferred-sync）：中途 Python 只為租約／續期／STOP／授權 fsync，每場結束 syncfs 一次，'
                      'CRC、SHA、RF 上限、授權與停場規則不變。' if deferred else '嚴格寫入（每次 fsync）。'), flush=True)
     sys.argv = [sys.argv[0], *argv]

@@ -1,0 +1,374 @@
+{
+ "method": "--joint-image-wait (12/29): burst mix, fallback timing, SENSE quota and the dashboard source line per run.\nMeasured values only; nothing in a session is written. Complements analyze.py (intervals and latency).\n\nPer run (session/; Host CLOCK_MONOTONIC throughout):\n  bursts            native p3_run/Burst_*/BURST.json: role, start_ns. In a joint session every native SENSE burst is\n                    the fixed-grid fallback (demo.py joint_cycle), so fallback = SENSE bursts there.\n  fallback split    before the first JOINT burst (opening, no JPEG yet), inside webcam outages (WEBCAM.jsonl STATE\n                    DISCONNECTED .. CONNECTED), and the rest (\"steady\").\n  fallback spacing  start-to-start of consecutive fallback SENSE bursts inside outages / in the opening.\n  quota             (rf_window_s / last_burst_start_s: native clock from usage.started_ns.) TDM_RECEIPT usage: sensing_bursts used / limit (1 JOINT = 1 SENSE + 1 COMM). When all were used:\n                    elapsed_s of the SENSE/JOINT event that used the last one (demo.py's clock from its own start, the\n                    definition of REPORT 5.x '38.9 s'), against the receipt's elapsed_s (session length).\n  source line       browser/LIVE.json 'source' (dashboard ts-source, sampled ~1 s): share of samples reading\n                    '影像與 RD 來自同一個 burst' from 5 s after the first JOINT to the RF deadline (after it the\n                    session's HTTP server closes and the page reads 'Failed to fetch'), outside outages (+3 s after each).\n  wait receipt      TDM_RECEIPT joint_image_wait and TDM_CONFIG joint.fallback / joint.image_wait_s.\nUsage: analyze_wait.py OUT_JSON RUN_DIR [RUN_DIR ...]   (OUT_JSON written with mode 'x')\n",
+ "runs": [
+  {
+   "run": "wc7_J120",
+   "schedule": "joint",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "joint_cfg": {
+    "fallback": "FRAME101_SENSE_AFTER_IMAGE_WAIT",
+    "image_wait_s": 1.5
+   },
+   "joint_image_wait": {
+    "limit_s": 1.5,
+    "rule": "FRAME101_SENSE_AFTER_IMAGE_WAIT",
+    "waits": 113,
+    "ended_by_image": 113,
+    "timed_out": 0,
+    "median_s": 0.290244978,
+    "max_s": 0.388107313
+   },
+   "bursts": {
+    "total": 116,
+    "joint": 116,
+    "sense": 0
+   },
+   "fallback": {
+    "opening": 0,
+    "outage": 0,
+    "steady": 0
+   },
+   "first_joint_after_start_s": 5.4,
+   "joint_spacing_s": {
+    "n": 115,
+    "median": 0.999,
+    "min": 0.531,
+    "max": 1.182
+   },
+   "fallback_spacing_opening_s": null,
+   "fallback_spacing_outage_s": null,
+   "outages": [],
+   "quota": {
+    "limit": 120,
+    "used": 116,
+    "joint": 116,
+    "all_used_at_elapsed_s": null,
+    "session_elapsed_s": 134.7,
+    "rf_window_s": 120.0,
+    "last_burst_start_s": 119.5
+   },
+   "source_line": {
+    "samples": 109,
+    "same_burst": 108,
+    "other": 1,
+    "other_text": [
+     "影像 burst 74 · RD burst 73（最新 burst 74：INCOMPLETE_APERTURE iq=40 stamps=64）"
+    ]
+   }
+  },
+  {
+   "run": "wc7_JUNPLUG3",
+   "schedule": "joint",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "joint_cfg": {
+    "fallback": "FRAME101_SENSE_AFTER_IMAGE_WAIT",
+    "image_wait_s": 1.5
+   },
+   "joint_image_wait": {
+    "limit_s": 1.5,
+    "rule": "FRAME101_SENSE_AFTER_IMAGE_WAIT",
+    "waits": 103,
+    "ended_by_image": 92,
+    "timed_out": 11,
+    "median_s": 0.328690716,
+    "max_s": 1.504885829
+   },
+   "bursts": {
+    "total": 107,
+    "joint": 96,
+    "sense": 11
+   },
+   "fallback": {
+    "opening": 0,
+    "outage": 11,
+    "steady": 0
+   },
+   "first_joint_after_start_s": 5.3,
+   "joint_spacing_s": {
+    "n": 95,
+    "median": 0.999,
+    "min": 0.554,
+    "max": 20.469
+   },
+   "fallback_spacing_opening_s": null,
+   "fallback_spacing_outage_s": {
+    "n": 10,
+    "median": 1.805,
+    "min": 1.784,
+    "max": 1.867
+   },
+   "outages": [
+    {
+     "seconds": 20.18,
+     "fallback": 11
+    }
+   ],
+   "quota": {
+    "limit": 120,
+    "used": 108,
+    "joint": 97,
+    "all_used_at_elapsed_s": null,
+    "session_elapsed_s": 134.4,
+    "rf_window_s": 120.0,
+    "last_burst_start_s": 119.0
+   },
+   "source_line": {
+    "samples": 86,
+    "same_burst": 86,
+    "other": 0,
+    "other_text": []
+   }
+  },
+  {
+   "run": "wc7_T60",
+   "schedule": "tdm",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "joint_cfg": {
+    "fallback": null,
+    "image_wait_s": null
+   },
+   "joint_image_wait": null,
+   "bursts": {
+    "total": 116,
+    "joint": 0,
+    "sense": 60
+   },
+   "fallback": null,
+   "first_joint_after_start_s": null,
+   "joint_spacing_s": null,
+   "fallback_spacing_opening_s": null,
+   "fallback_spacing_outage_s": null,
+   "outages": [],
+   "quota": {
+    "limit": 60,
+    "used": 60,
+    "joint": 0,
+    "all_used_at_elapsed_s": 40.1,
+    "session_elapsed_s": 75.2,
+    "rf_window_s": 60.0,
+    "last_burst_start_s": 59.5
+   },
+   "source_line": null
+  },
+  {
+   "run": "wc3_J60",
+   "schedule": "joint",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "joint_cfg": {
+    "fallback": "FRAME101_SENSE_WHEN_NO_NEW_JPEG",
+    "image_wait_s": null
+   },
+   "joint_image_wait": null,
+   "bursts": {
+    "total": 60,
+    "joint": 29,
+    "sense": 31
+   },
+   "fallback": {
+    "opening": 1,
+    "outage": 0,
+    "steady": 30
+   },
+   "first_joint_after_start_s": 5.45,
+   "joint_spacing_s": {
+    "n": 28,
+    "median": 0.986,
+    "min": 0.583,
+    "max": 1.223
+   },
+   "fallback_spacing_opening_s": null,
+   "fallback_spacing_outage_s": null,
+   "outages": [],
+   "quota": {
+    "limit": 60,
+    "used": 60,
+    "joint": 29,
+    "all_used_at_elapsed_s": 38.9,
+    "session_elapsed_s": 74.5,
+    "rf_window_s": 60.0,
+    "last_burst_start_s": 33.0
+   },
+   "source_line": {
+    "samples": 49,
+    "same_burst": 6,
+    "other": 43,
+    "other_text": [
+     "影像 burst 7 · RD burst 8",
+     "影像 burst 9 · RD burst 10",
+     "影像 burst 13 · RD burst 14",
+     "影像 burst 17 · RD burst 18",
+     "影像 burst 19 · RD burst 20",
+     "影像 burst 21 · RD burst 22",
+     "影像 burst 23 · RD burst 24",
+     "影像 burst 25 · RD burst 26"
+    ]
+   }
+  },
+  {
+   "run": "wc3_JUNPLUG",
+   "schedule": "joint",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "joint_cfg": {
+    "fallback": "FRAME101_SENSE_WHEN_NO_NEW_JPEG",
+    "image_wait_s": null
+   },
+   "joint_image_wait": null,
+   "bursts": {
+    "total": 90,
+    "joint": 27,
+    "sense": 63
+   },
+   "fallback": {
+    "opening": 1,
+    "outage": 35,
+    "steady": 27
+   },
+   "first_joint_after_start_s": 5.52,
+   "joint_spacing_s": {
+    "n": 26,
+    "median": 0.995,
+    "min": 0.51,
+    "max": 1.169
+   },
+   "fallback_spacing_opening_s": null,
+   "fallback_spacing_outage_s": {
+    "n": 34,
+    "median": 0.31,
+    "min": 0.258,
+    "max": 0.472
+   },
+   "outages": [
+    {
+     "seconds": 20.41,
+     "fallback": 35
+    }
+   ],
+   "quota": {
+    "limit": 90,
+    "used": 90,
+    "joint": 27,
+    "all_used_at_elapsed_s": 48.4,
+    "session_elapsed_s": 103.9,
+    "rf_window_s": 90.0,
+    "last_burst_start_s": 42.9
+   },
+   "source_line": {
+    "samples": 55,
+    "same_burst": 5,
+    "other": 50,
+    "other_text": [
+     "影像 burst 10 · RD burst 12",
+     "影像 burst 13 · RD burst 14",
+     "影像 burst 15 · RD burst 16",
+     "影像 burst 17 · RD burst 19",
+     "影像 burst 22 · RD burst 23",
+     "影像 burst 24 · RD burst 25",
+     "影像 burst 27 · RD burst 28",
+     "影像 burst 29 · RD burst 30"
+    ]
+   }
+  },
+  {
+   "run": "wc4_JUNPLUG2",
+   "schedule": "joint",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "joint_cfg": {
+    "fallback": "FRAME101_SENSE_WHEN_NO_NEW_JPEG",
+    "image_wait_s": null
+   },
+   "joint_image_wait": null,
+   "bursts": {
+    "total": 120,
+    "joint": 47,
+    "sense": 73
+   },
+   "fallback": {
+    "opening": 1,
+    "outage": 26,
+    "steady": 46
+   },
+   "first_joint_after_start_s": 5.36,
+   "joint_spacing_s": {
+    "n": 46,
+    "median": 0.991,
+    "min": 0.595,
+    "max": 8.323
+   },
+   "fallback_spacing_opening_s": null,
+   "fallback_spacing_outage_s": {
+    "n": 25,
+    "median": 0.276,
+    "min": 0.244,
+    "max": 0.401
+   },
+   "outages": [
+    {
+     "seconds": 8.16,
+     "fallback": 26
+    }
+   ],
+   "quota": {
+    "limit": 120,
+    "used": 120,
+    "joint": 47,
+    "all_used_at_elapsed_s": 63.1,
+    "session_elapsed_s": 134.1,
+    "rf_window_s": 120.0,
+    "last_burst_start_s": 57.8
+   },
+   "source_line": {
+    "samples": 98,
+    "same_burst": 71,
+    "other": 27,
+    "other_text": [
+     "影像 burst 44 · RD burst 45",
+     "影像 burst 46 · RD burst 48",
+     "影像 burst 49 · RD burst 50",
+     "影像 burst 51 · RD burst 53",
+     "影像 burst 54 · RD burst 55",
+     "影像 burst 56 · RD burst 57",
+     "影像 burst 64 · RD burst 65",
+     "影像 burst 66 · RD burst 67"
+    ]
+   }
+  },
+  {
+   "run": "wc3_T60",
+   "schedule": "tdm",
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "joint_cfg": {
+    "fallback": null,
+    "image_wait_s": null
+   },
+   "joint_image_wait": null,
+   "bursts": {
+    "total": 116,
+    "joint": 0,
+    "sense": 60
+   },
+   "fallback": null,
+   "first_joint_after_start_s": null,
+   "joint_spacing_s": null,
+   "fallback_spacing_opening_s": null,
+   "fallback_spacing_outage_s": null,
+   "outages": [],
+   "quota": {
+    "limit": 60,
+    "used": 60,
+    "joint": 0,
+    "all_used_at_elapsed_s": 39.2,
+    "session_elapsed_s": 74.2,
+    "rf_window_s": 60.0,
+    "last_burst_start_s": 59.5
+   },
+   "source_line": null
+  }
+ ]
+}

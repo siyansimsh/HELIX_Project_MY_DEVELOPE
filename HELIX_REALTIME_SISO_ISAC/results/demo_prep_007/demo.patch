@@ -1,6 +1,6 @@
 --- demo_prep_005/demo.py	2026-12-23 22:12:50.189695641 +0800
-+++ demo_prep_007/demo.py	2026-12-28 18:39:22.058709829 +0800
-@@ -1,4 +1,30 @@
++++ demo_prep_007/demo.py	2026-12-29 11:03:35.849008553 +0800
+@@ -1,4 +1,35 @@
 -"""Joint V1 entry: demo_prep_003/demo.py plus --schedule tdm|joint, on native_joint2.
 +"""Joint V1 tuned entry (demo_prep_007): demo_prep_005/demo.py with the changes below; 005 is not modified.
 +
@@ -25,6 +25,11 @@
 +    is skipped because no Serve is used. --webcam test-pattern (no device, shim or physical rehearsal of the program)
 +    uses GStreamer's videotestsrc in place of v4l2src. WEBCAM.json and result['webcam']: capture to display,
 +    median / p95. Without --webcam nothing changes.
++  * --joint-image-wait SECONDS (12/29; only with --webcam and --schedule joint; default 1.5, 0..5): with no new JPEG
++    the joint scheduler waits for the next one, up to this long, before the frame101 fallback SENSE; the timer
++    restarts after every burst. 0 restores the immediate fallback. Recorded in TDM_CONFIG joint.image_wait_s and
++    joint.fallback, and in TDM_RECEIPT joint_image_wait (waits ended by an image / by the limit). tdm, and joint
++    without --webcam, are unchanged.
 +
 +The 005 text follows.
 +
@@ -32,7 +37,18 @@
  
  tdm   : 003's schedule (SENSE frame101 x N, then COMM camera TB x 2), on the Joint V1 native
          (demo_prep_005/native_joint) without its 'joint' config block, so role JOINT is refused there.
-@@ -17,6 +43,11 @@
+@@ -6,6 +37,10 @@
+         N windows; receive ordinal 1 is decoded for the image and all N windows give the RD map, with this
+         burst's own grid as the reference. With no new JPEG (none pending, none encoding) a frame101 SENSE
+         is sent instead: fallback, marked joint_fallback, not counted in joint statistics.
++        With --webcam (12/29) the scheduler first waits for the next JPEG, at most --joint-image-wait seconds
++        (default 1.5, 0 = the immediate fallback above), and then applies the same rule; the timer restarts
++        after every burst. Native's TDM loop waits for JOB_i without a timeout (tdm_session.hpp run_tdm), so the
++        longer gap between bursts reaches no native, firmware or lease time limit (webcam_20261228_001 REPORT).
+ Both use the same classes (demo_prep_005/joint.py), dashboard (viewer.py) and limits.
+ 
+ RF environment (both schedules): --ota (two VERT2450, its conducted boot gate, standalone questions) or,
+@@ -17,6 +52,11 @@
  authorization whose joint records differ (JOINT_AUTH_MISMATCH). Each board run still needs the operator's
  own answers in this terminal.
  """
@@ -44,7 +60,7 @@
  import argparse
  import csv
  import math
-@@ -33,6 +64,8 @@
+@@ -33,6 +73,8 @@
  import time
  import traceback
  
@@ -53,7 +69,7 @@
  from base import D,R,v23
  from controller import CameraGate,checked,descriptor,load,atomic_json
  from capture import Radio,RollingProducts,InjectionBoard
-@@ -42,13 +75,16 @@
+@@ -42,13 +84,16 @@
  from role_budget import RoleBudget
  from helix_isac.communication.camera import jpeg_capture_profile
  from storage import Retention,DiskLimit
@@ -71,7 +87,15 @@
  
  
  class Camera(CameraGate):
-@@ -179,6 +215,10 @@
+@@ -122,6 +167,7 @@
+ 
+ # OTA demo only (--ota-demo): a CRC failure is DEGRADED and holds the last good JPEG; this many in a row stop it.
+ CRC_FAILURE_LIMIT=5
++JOINT_IMAGE_WAIT_S=1.5   # --webcam joint: longest wait for the next JPEG before the fallback SENSE
+ 
+ 
+ class FixtureStream:
+@@ -179,6 +225,10 @@
          rows=load(folder/'Grid.index.json')['rows']
          if len(rows)==2 or role=='JOINT' and len(rows)>=2 and event.get('crc') is not None:
              paths.append(store.root/'decoder/w1_cache'/(rows[1]['raw']['sha256']+'.bin'))
@@ -82,7 +106,7 @@
      store.capture(role,event['name'],paths,frame)
  
  
-@@ -260,13 +300,36 @@
+@@ -260,13 +310,36 @@
          sense=sum(r['role']=='SENSE' and not r.get('joint_fallback') for r in rows),
          comm=sum(r['role']=='COMM' for r in rows),
          direct_path_raw_bins=sorted({r['direct_path']['raw_bin'] for r in rows if r.get('direct_path') and r['direct_path']['raw_bin'] is not None}),
@@ -120,7 +144,7 @@
  def run(a):
      root=a.output.resolve()
      if not root.is_relative_to(R) or root==R or not 1<=a.seconds<=900 or not 1<=a.extend<=300 or a.keep<1 or a.disk_mib<1:
-@@ -285,16 +348,26 @@
+@@ -285,16 +358,32 @@
      if not 1<=a.empty_burst_limit<=1000:raise ValueError('--empty-burst-limit 1..1000')
      if a.schedule=='joint' and (a.windows!=64 or a.jpeg_tbs!=1 or a.sense_every!=1):
          raise ValueError('joint: --windows 64, --jpeg-tbs 1 (one TB per burst), --sense-every 1')
@@ -146,10 +170,16 @@
 +            raise ValueError('--webcam-test-presence is shim only, with --webcam test-pattern')
 +        why=webcam.check_device(a.webcam,a.webcam_test_presence)
 +        if why:raise ValueError(f'--webcam {a.webcam}: {why}')
++    if a.joint_image_wait is not None and (a.webcam is None or a.schedule!='joint'):
++        raise ValueError('--joint-image-wait is only for --webcam with --schedule joint')
++    if a.webcam is not None and a.schedule=='joint':
++        if a.joint_image_wait is None:a.joint_image_wait=JOINT_IMAGE_WAIT_S
++        if not (math.isfinite(a.joint_image_wait) and 0<=a.joint_image_wait<=5):
++            raise ValueError('--joint-image-wait 0..5 s')
      files=a.producer_jpeg or a.fixture
      if files and any(not path.is_file() for path in files):raise ValueError('producer JPEG missing')
      logs=list(a.evidence_log)
-@@ -321,6 +394,11 @@
+@@ -321,6 +410,11 @@
      # native_a2 plus role JOINT, the authorization binding and PHYSICAL_CONDUCTED).
      cfg.update(build=descriptor(R/'demo_prep_005/native_joint2/BUILD_RECEIPT.json'),schedule=a.schedule,
                 producer_period_s=a.producer_period)
@@ -161,25 +191,31 @@
      if a.shim_authorization:cfg.update(shim_authorization=descriptor(a.shim_authorization.resolve(strict=True)))
      if a.schedule=='joint':
          cfg.update(joint=dict(schema=SCHEMA,tbs_per_burst=1,replays=a.windows,decode_receive_ordinal=1,
-@@ -334,6 +412,9 @@
+@@ -334,6 +428,13 @@
          cfg.update(boot_gate=descriptor(gate_path),k1=descriptor(k1),boot_sha256=proof['boot_sha256'],session_id=proof['session'])
      if a.phone_origin:
          cfg.update(phone_origin=a.phone_origin,camera_source='LOCAL_FILE_AND_PHONE_HTTPS' if files else 'PHONE_HTTPS')
++    if a.webcam is not None and a.schedule=='joint':
++        # Webcam joint: wait for the next JPEG before the fallback SENSE (native ignores these two keys).
++        cfg['joint'].update(fallback='FRAME101_SENSE_AFTER_IMAGE_WAIT' if a.joint_image_wait else
++                            'FRAME101_SENSE_WHEN_NO_NEW_JPEG',image_wait_s=a.joint_image_wait)
 +    if a.webcam is not None:
 +        cfg.update(camera_source='USB_WEBCAM',webcam=webcam.describe(a.webcam,cfg['camera_profile'],a.upload_period,
 +                                                                    a.webcam_test_presence))
      root.mkdir(exist_ok=False)
      config=root/'TDM_CONFIG.json';atomic_json(config,cfg)
      began=now()
-@@ -341,6 +422,7 @@
+@@ -341,6 +442,9 @@
                  polarity_enabled=cfg['polarity_enabled'])
      store=JointRetention(root,a.keep,cfg['cap_bytes'],cfg['charged_external_logs'],keep_all_sense=True)
      radio=products=lease=gate=None
 +    cam=None
++    image_wait_ns=int(a.joint_image_wait*NS) if a.joint_image_wait else 0
++    waits=[]                 # --webcam joint: (seconds waited, 'IMAGE' | 'TIMEOUT')
      previous=signal.signal(signal.SIGINT,lambda *_:request_stop(root,'CTRL_C'))
      def stopping():return (root/'STOP_REQUEST.json').exists()
      try:
-@@ -364,6 +446,11 @@
+@@ -364,6 +468,11 @@
              gate.upload_period_s=a.upload_period
              service.pipeline.camera=gate;install_ready_endpoint(service,gate);service.start()
              print(f"Dashboard http://127.0.0.1:{http.server_port}  相機 {service.origin}",flush=True)
@@ -191,7 +227,7 @@
              phone=None
              if a.phone_origin:
                  from helix_isac.backend.phone import PhoneCamera
-@@ -397,12 +484,14 @@
+@@ -397,12 +506,14 @@
                  if real and manifest!=a.boot_dir.resolve()/'RECORDERS.json':raise ValueError('recorder boot mismatch')
                  limit=now()+60*NS
                  ready_path=manifest.parent/'SERVE_READY.json'
@@ -209,7 +245,7 @@
                  http.phone=phone
                  if not real:
                      from helix_isac.capture.p3.day_precheck import four_answers
-@@ -422,10 +511,11 @@
+@@ -422,10 +533,11 @@
              atomic_json(root/'authorizations/initial.json',dict(run_id=cfg['run_id'],mode=cfg['mode'],
                  deadline_ns=deadline,seconds=a.seconds,extension_seconds=a.extend,limits=cfg['limits'],
                  authorization=descriptor(auth) if auth else None))
@@ -222,10 +258,43 @@
              products=JointProducts(root,config,dec,began,timing)
              products.measure_signs=False
              products.ota_demo=True
-@@ -659,6 +749,17 @@
+@@ -515,6 +627,7 @@
+ 
+             i=0
+             camera_jobs=0
++            waiting=[None]
+             def joint_cycle():
+                 """One burst. JOINT when an encoded JPEG is ready or encoding (waits for it); a frame101 SENSE
+                 fallback only when there is no new JPEG at all (decision 1)."""
+@@ -530,6 +643,19 @@
+                 if sense_reason and (joint_reason or (prepared is None and not camera_pending)):
+                     time.sleep(.025)
+                     return
++                if image_wait_ns:
++                    # --webcam: no new JPEG yet. Return to the loop (STOP, Ctrl-C, native exit at the deadline or
++                    # on FAULT end it) every 5 ms until one arrives or the wait expires; the timer restarts
++                    # after every burst. Then the existing rule applies (JOINT, or the fallback SENSE).
++                    t=now()
++                    if prepared is None and not camera_pending:
++                        if waiting[0] is None:waiting[0]=t
++                        if t-waiting[0]<image_wait_ns:
++                            time.sleep(.005)
++                            return
++                        waits.append(((t-waiting[0])/NS,'TIMEOUT'))
++                    elif waiting[0] is not None:waits.append(((t-waiting[0])/NS,'IMAGE'))
++                    waiting[0]=None
+                 i+=1
+                 timing.cycle=i
+                 with timing.phase('cycle'):
+@@ -659,6 +785,22 @@
              except OSError as exc:
                  result.update(status='FAULT',first_error=str(exc),end_reason='CAMERA_LEDGER_SYNC_FAILED')
          summarize(root,products,result)
++        if a.webcam is not None and a.schedule=='joint':
++            spent=sorted(w for w,_ in waits)
++            result['joint_image_wait']=dict(limit_s=a.joint_image_wait,rule=cfg['joint']['fallback'],waits=len(waits),
++                ended_by_image=sum(o=='IMAGE' for _,o in waits),timed_out=sum(o=='TIMEOUT' for _,o in waits),
++                median_s=spent[len(spent)//2] if spent else None,max_s=spent[-1] if spent else None)
 +        if cfg.get('webcam'):
 +            # Display only: a failure here is recorded, it does not change the session status.
 +            try:
@@ -240,18 +309,21 @@
          result.update(terminal_ns=now(),elapsed_s=(now()-began)/NS,storage_peak_observed=store.high_water,
                        retired_payloads=store.retired,session_bytes_before_terminal=store.size(),disk_limit_bytes=store.cap)
          try:store.external_usage()
-@@ -694,6 +795,10 @@
+@@ -694,6 +836,13 @@
      p.add_argument('--phone-port',type=int,default=18765,help='loopback camera backend for --phone-origin')
      p.add_argument('--fixture',type=Path,action='append')
      p.add_argument('--producer-jpeg',type=Path,action='append',help='cycle a JPEG through the existing /api/camera file producer')
 +    p.add_argument('--webcam',help="USB webcam V4L2 device on this Host (e.g. /dev/video0) instead of the phone page; "
 +                   "'test-pattern' runs the same program on GStreamer videotestsrc (webcam.py)")
++    p.add_argument('--joint-image-wait',type=float,
++                   help='with --webcam and --schedule joint: with no new JPEG, wait up to this many seconds for one before '
++                   'the frame101 fallback SENSE (default 1.5; 0 = the original immediate fallback; at most 5)')
 +    p.add_argument('--webcam-test-presence',type=Path,help='shim only, with --webcam test-pattern: this path stands in '
 +                   'for the device node (remove it to unplug, create it to plug in again)')
      p.add_argument('--drop-seq',type=int,action='append',default=[])
      p.add_argument('--ota-demo',action='store_true',help='with --ota and --ota-geometry: live demo; an empty burst '
                     '(no RX window, no IQ) is DEGRADED and the session continues, N consecutive ones stop it; '
-@@ -705,16 +810,60 @@
+@@ -705,16 +854,60 @@
                     help='tdm: SENSE then COMM (003); joint: one camera TB replayed over the burst for image and RD')
      p.add_argument('--corrupt-w1',type=int,action='append',default=[],
                     help='shim only: noise in receive ordinal 1 of this burst ordinal (CRC failure, RD windows kept)')

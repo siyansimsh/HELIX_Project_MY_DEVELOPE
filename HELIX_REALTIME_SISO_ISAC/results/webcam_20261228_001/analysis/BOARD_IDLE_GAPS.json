@@ -1,0 +1,271 @@
+{
+ "method": "Idle time between bursts in the physical (board) V3 sessions of 12/21-12/24, read-only.\n\nPurpose (12/29, --joint-image-wait): the webcam joint scheduler may now leave up to 1.5 s (plus the normal Host\noverhead) between two bursts. Native's TDM loop waits for JOB_i with no timeout (code), and the firmware's own limits\nare not visible from the Host, so this lists how long the board already sat idle between bursts inside sessions\nthat ended normally.\n\nGap = native BURST.json start_ns of burst i+1 - capture_end_ns of burst i (p3_run/Burst_*/BURST.json for SENSE /\nJOINT, CAPTURE.ready.json for COMM), Host CLOCK_MONOTONIC. Sessions: results/tdm3_*_p3_lab_202612{21..24}_* whose\nTDM_CONFIG.json mode is PHYSICAL_OTA or PHYSICAL_CONDUCTED.\nUsage: board_idle_gaps.py OUT_JSON   (mode 'x')\n",
+ "sessions": [
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261221_P3PDUA_A2_boot1_1797850074145473252",
+   "schedule": null,
+   "mode": "PHYSICAL_OTA",
+   "bursts": 234,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 6.79,
+   "top3_s": [
+    1.63,
+    2.05,
+    6.79
+   ],
+   "gaps_over_1p5_s": 4
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261221_P3PDUA_A2_boot2_1797851847051438996",
+   "schedule": null,
+   "mode": "PHYSICAL_OTA",
+   "bursts": 17,
+   "status": "STOPPED",
+   "end_reason": "DASHBOARD_STOP",
+   "max_gap_s": 0.94,
+   "top3_s": [
+    0.82,
+    0.82,
+    0.94
+   ],
+   "gaps_over_1p5_s": 0
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261221_P3PDUA_A2_boot3_1797852289800172034",
+   "schedule": null,
+   "mode": "PHYSICAL_OTA",
+   "bursts": 376,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 4.36,
+   "top3_s": [
+    1.29,
+    1.78,
+    4.36
+   ],
+   "gaps_over_1p5_s": 2
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261222_P3PDUA_A2_boot2_1797935730858547203",
+   "schedule": null,
+   "mode": "PHYSICAL_OTA",
+   "bursts": 239,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.81,
+   "top3_s": [
+    1.71,
+    2.23,
+    5.81
+   ],
+   "gaps_over_1p5_s": 9
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot10_1798115877474811565",
+   "schedule": "joint",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 218,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 4.88,
+   "top3_s": [
+    1.71,
+    1.83,
+    4.88
+   ],
+   "gaps_over_1p5_s": 10
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot10_1798116415174841030",
+   "schedule": "tdm",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 429,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 6.14,
+   "top3_s": [
+    1.37,
+    1.64,
+    6.14
+   ],
+   "gaps_over_1p5_s": 2
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot11_1798117176866981905",
+   "schedule": "tdm",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 335,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.24,
+   "top3_s": [
+    1.49,
+    1.62,
+    5.24
+   ],
+   "gaps_over_1p5_s": 2
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot11_1798117678583428954",
+   "schedule": "joint",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 159,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 3.9,
+   "top3_s": [
+    1.76,
+    2.0,
+    3.9
+   ],
+   "gaps_over_1p5_s": 15
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot6_1798106713093870505",
+   "schedule": "joint",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 356,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 4.7,
+   "top3_s": [
+    2.12,
+    2.17,
+    4.7
+   ],
+   "gaps_over_1p5_s": 27
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot6_1798107506892834219",
+   "schedule": "tdm",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 274,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.8,
+   "top3_s": [
+    1.63,
+    1.7,
+    5.8
+   ],
+   "gaps_over_1p5_s": 4
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot6_1798107861550018857",
+   "schedule": "joint",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 175,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.88,
+   "top3_s": [
+    2.18,
+    3.09,
+    5.88
+   ],
+   "gaps_over_1p5_s": 10
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot7_1798108756544113543",
+   "schedule": "joint",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 182,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.75,
+   "top3_s": [
+    1.63,
+    1.93,
+    5.75
+   ],
+   "gaps_over_1p5_s": 9
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot7_1798109210521727748",
+   "schedule": "tdm",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 277,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.48,
+   "top3_s": [
+    1.5,
+    1.72,
+    5.48
+   ],
+   "gaps_over_1p5_s": 3
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot8_1798110236541799542",
+   "schedule": "tdm",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 282,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.57,
+   "top3_s": [
+    1.18,
+    1.33,
+    5.57
+   ],
+   "gaps_over_1p5_s": 1
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot8_1798110693067358295",
+   "schedule": "joint",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 0,
+   "status": "FAULT",
+   "end_reason": "RuntimeError: MATLAB encoder exited: /home/lab609/HELIX_Project_My_Develope/HELIX_REALTIME_SISO_ISAC/results/tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot8_1798110693067358295/encoder/matlab.log",
+   "max_gap_s": null,
+   "top3_s": [],
+   "gaps_over_1p5_s": 0
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot9_1798111604813042936",
+   "schedule": "tdm",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 286,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 5.46,
+   "top3_s": [
+    1.41,
+    1.5,
+    5.46
+   ],
+   "gaps_over_1p5_s": 1
+  },
+  {
+   "session": "tdm3_ota_demo_p3_lab_20261224_P3PDUA_A2_boot9_1798112023207624201",
+   "schedule": "joint",
+   "mode": "PHYSICAL_OTA",
+   "bursts": 173,
+   "status": "STOPPED",
+   "end_reason": "CONSECUTIVE_CRC_FAILURES",
+   "max_gap_s": 5.47,
+   "top3_s": [
+    2.11,
+    2.13,
+    5.47
+   ],
+   "gaps_over_1p5_s": 15
+  },
+  {
+   "session": "tdm3_phone_day_p3_lab_20261224_P3PDUA_A2_boot4_1798100646024780712",
+   "schedule": "joint",
+   "mode": "PHYSICAL_CONDUCTED",
+   "bursts": 175,
+   "status": "STOPPED",
+   "end_reason": "SECONDS_LIMIT",
+   "max_gap_s": 6.57,
+   "top3_s": [
+    2.57,
+    2.68,
+    6.57
+   ],
+   "gaps_over_1p5_s": 19
+  }
+ ]
+}

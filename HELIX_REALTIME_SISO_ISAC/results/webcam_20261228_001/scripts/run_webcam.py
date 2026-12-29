@@ -47,6 +47,10 @@ SCENARIOS = {
     # fallback SENSE while the webcam is out is ~0.3 s apart, so JUNPLUG had no burst left at the replug. JUNPLUG2
     # unplugs early and briefly so bursts remain after the replug (recovery visible).
     'JUNPLUG2': dict(schedule='joint', seconds=120, upload=1.0, unplug=(10, 18), shots=(12, 20, 32)),
+    # added 12/29 for --joint-image-wait (demo.py default 1.5 s with --webcam joint): a long joint session, and a
+    # 20 s outage so the fallback SENSE spacing (~1.5 s expected) is visible.
+    'J120': dict(schedule='joint', seconds=120, upload=1.0, shots=(30, 60, 100)),
+    'JUNPLUG3': dict(schedule='joint', seconds=120, upload=1.0, unplug=(30, 50), shots=(25, 40, 60)),
 }
 
 

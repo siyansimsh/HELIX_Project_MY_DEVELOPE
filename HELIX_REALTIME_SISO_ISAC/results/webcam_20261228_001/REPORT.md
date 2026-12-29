@@ -4,6 +4,7 @@
 
 ## 1. 結論
 
+- **12/29 更新：webcam 的 joint 改為先等新影像。** 沒有新 JPEG 時最多等 1.5 s（`--joint-image-wait`），逾時才照既有規則送備援 SENSE。loopback 的 joint 120 s：JOINT 116、備援 SENSE 0，配額用到最後 1 秒。詳見第 12 節；以下各節是 12/28–29 上午的原始結果。
 - `scripts/demo-day-joint --tuned --webcam /dev/videoN` 在 joint 與 tdm 都能用，也能搭配 `--sequence`。使用 `--webcam` 時：
   - 不啟動手機頁面、配對、QR 與 Tailscale Serve 8443，也不檢查它們。
   - SUMMARY 記 `Serve NOT_USED_WEBCAM`，`camera_source` 為 `USB_WEBCAM`。
@@ -84,7 +85,7 @@
 - 擷取 → ingress 中位數 0.02–0.05 s。
 - 「影像間隔」在 upload 1.0 時就是 1.0 s，由送圖週期決定。shim 的 joint burst 比 1 s 快，沒有新圖的 burst 依既有規則改送 frame101 SENSE。這就是 wc3_J60 有 31 個備援的原因；upload 0.06 時只有 1 個。
 - **SENSE 配額**：shim 的 joint 會在秒數到之前用完 SENSE 配額（`limits.sensing_bursts`＝秒數；JOINT 與備援 SENSE 各算 1）。
-  - wc3_J60 在 38.9 s 用完，007 的 abn1_J60 在 54.8 s 用完；之後到 SECONDS_LIMIT 前沒有新 burst。這是既有規則，webcam 沒改。
+  - wc3_J60 在 38.9 s 用完，007 的 abn1_J60 在 54.8 s 用完；之後到 SECONDS_LIMIT 前沒有新 burst。這是既有規則，webcam 沒改。（12/29：webcam 的 joint 已改為先等新影像，配額撐到場次結束，見第 12 節。）
   - 實板 12/24 的 joint 300 s 只用了 159／300（JOINT 158＋備援 1）。實板上 webcam 長時間中斷時，備援 SENSE 多快會用完配額，沒有量過（UNKNOWN）；既有的續期是另加 300 SENSE。
 
 ### 5.2 拔除與恢復（第 7 項）
@@ -254,9 +255,13 @@ wc2_J60 的崩潰：
 
 ## 9. 上板用的一行指令（需當場授權；不要在未授權時執行）
 
+12/29 版（加 `--joint-image-wait 1.5`，只影響 joint 場；不寫時預設也是 1.5 s，寫出來是為了讓指令與收據一目了然）：
+
 ```bash
-scripts/demo-day-joint --mode ota --sequence joint,tdm --tuned --webcam /dev/video0 --gate-profile weak-atten --image P3PDUA_A2 --k1 results/p3_card_a2_ota_20261215_001/put_K1.json --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" --seconds 300 --upload-period 1.0 --keep 1000 --renewals 1
+scripts/demo-day-joint --mode ota --sequence joint,tdm --tuned --webcam /dev/video0 --joint-image-wait 1.5 --gate-profile weak-atten --image P3PDUA_A2 --k1 results/p3_card_a2_ota_20261215_001/put_K1.json --ota-geometry "雙 VERT2450 直接接板約 13 cm、水平平放、彼此平行、指向遠離路由器" --seconds 300 --upload-period 1.0 --keep 1000 --renewals 1
 ```
+
+（已被上面的 12/29 版取代：12/28 版沒有 `--joint-image-wait`，當時的 demo.py 會立即送備援 SENSE。）
 
 前提：
 - enp2s0 MTU 9000。
@@ -280,5 +285,102 @@ scripts/demo-day-joint --mode ota --sequence joint,tdm --tuned --webcam /dev/vid
 
 - 真 webcam：沒有測過。包括 v4l2src 實際協商到的格式與 fps、uaccess ACL、拔插時 /dev/videoN 編號是否改變、曝光造成的延遲。
 - 擷取時間點之前的延遲（曝光、USB、GStreamer）沒有計入，也沒有量測。
-- 實板上 joint 的備援 SENSE 頻率，以及 webcam 長時間中斷時 SENSE 配額的消耗速度：UNKNOWN。
+- 實板上 joint 的備援 SENSE 頻率，以及 webcam 長時間中斷時 SENSE 配額的消耗速度：UNKNOWN。（12/29：loopback 上中斷期間約 1.8 s 一個，第 12 節；實板仍未量。）
 - 所有數字都來自 OFFLINE_SHIM loopback，不代表實板或 RF 的表現。
+
+## 12. joint 先等新影像（`--joint-image-wait`，12/29）
+
+**問題**：12/28 版在沒有新 JPEG 時立刻送備援 SENSE。以 wc3_J60（upload 1.0 s）為例：
+- JOINT 29 個、備援 SENSE 31 個，joint 變得像 TDM；
+- SENSE 配額（＝秒數）在 38.9 s 用完。以 native 時鐘看，60 s 的 RF 視窗中最後一個 burst 在第 33.0 s 開始，之後沒有任何 burst；
+- dashboard 穩定後，只有 6／49 次取樣顯示「影像與 RD 來自同一個 burst」。
+
+**改法**（只在 `--webcam` 且 `--schedule joint` 時生效；tdm、沒加 `--webcam` 的 joint 都不變）：
+- 沒有新 JPEG 時，排程每 5 ms 回到主迴圈一次，看新圖到了沒有；主迴圈本來就會檢查 STOP（含 Ctrl-C）、native 是否還在（到期與 FAULT）以及配額，所以等待期間仍會立即回應。
+- 新圖一到就照原路徑送 JOINT；等滿上限仍沒有新圖，才照既有規則送一個 frame101 備援 SENSE。每個 burst 之後重新計時。
+- 上限是 `--joint-image-wait`：預設 1.5 s，範圍 0–5，0 等於 12/28 的立即備援。寫進收據：
+  - TDM_CONFIG：`joint.image_wait_s`，以及 `joint.fallback`（`FRAME101_SENSE_AFTER_IMAGE_WAIT`）；
+  - TDM_RECEIPT：`joint_image_wait`，包含等待次數、因新圖結束或逾時的次數、中位數與最大值。
+- 這兩個 config 欄位 native 不讀（native 只檢查 `joint.schema`、`tbs_per_burst`、`replays`），授權也只綁這三個欄位，所以 RF 授權額度與停場規則都不變。
+
+### 12.1 改了哪些檔
+
+| 檔案 | 內容 |
+|---|---|
+| `results/demo_prep_007/demo.py`、`demo.patch` | `--joint-image-wait`、`JOINT_IMAGE_WAIT_S=1.5`、joint_cycle 的等待、收據欄位；docstring 變更清單加一項。demo.patch 重新產生，套到 005 可逐 byte 重現 |
+| `scripts/demo-day-joint` | `--joint-image-wait`（只能搭配 `--webcam`，0–5），只加在 joint 場的 V3 指令；開場訊息印出等待上限 |
+| `results/demo_prep_007/test_webcam.py` | 新增 4 項（共 25 項） |
+| `results/webcam_20261228_001/scripts/` | `run_webcam.py` 新增 J120、JUNPLUG3 兩個場景；新增 `analyze_wait.py`（burst 組成、備援時間、配額、狀態行）與 `board_idle_gaps.py`（實板 burst 間隔） |
+| `runbooks/p3_p0/DEMO_DAY_A2_OTA.md` | 文末追加第 8 節 |
+
+### 12.2 多等最多 1.5 s 會不會觸發逾時（第 3 項）
+
+依程式碼逐項確認：
+
+- **native**：TDM／joint 走 `run_tdm`（p3_session_main.cpp 第 425–426 行）。它等下一個 `JOB_i.json` 的迴圈沒有逾時，每 1 ms 只檢查 STOP、END 與到期（native_tuned/tdm_session.hpp 第 45–54 行）。
+  - 有逾時的 `await_job`（`input.timeout_ms`，`RUNTIME_JOB_TIMEOUT_NO_RETRY`）與 `await_credit` 只在非 TDM 分支（第 443、446 行），這裡不會呼叫。
+- **burst 內的時限**：guard 輪詢 25 ms、fragmenter、`REPLAY_SETTING_TIMEOUT` 都是 job 到達之後才開始計時，burst 之間的閒置不算在內。每個 burst 結束後 native 會 `disable_rx()`，所以閒置時 RX 是關的。
+- **lease**：native 等待時呼叫的 `stop_requested()` 會順便執行 `renew_if_available()`，續期照常處理。Python 的 Lease 每 0.05 s 檢查一次，只看續期與到期，沒有閒置時限。
+- **MATLAB**：decoder 的閒置時限已在 demo.py 改為 intmax（第 472–475 行，既有）。encoder 在任何停圖期間本來就會閒置，例如 12/28 wc4 的 8 s 中斷。
+- **韌體**：`run_tdm` 在 burst 之間不送任何控制命令給板子。韌體內部有沒有閒置時限，從 Host 看不到，所以改看實板證據（`analysis/BOARD_IDLE_GAPS.json`）：
+  - 12/21–12/24 有 burst 的 17 場實板 session，burst 之間的最大閒置是 0.94–6.79 s，單場最多有 27 次超過 1.5 s；
+  - 這些場次的結束原因只有 SECONDS_LIMIT、DASHBOARD_STOP 與一次 CONSECUTIVE_CRC_FAILURES，沒有逾時；
+  - 另一場 0 個 burst，是開場時 MATLAB encoder 崩潰，與閒置無關。
+
+  新做法的閒置是 1.5 s 加上原本的開銷。loopback 中最長的是：拔除期間備援 SENSE 開始時間相隔 1.87 s，JOINT 之間相隔 1.18 s，都低於實板已經出現過的值。
+
+**結論**：native 與 lease 依程式碼不會逾時；韌體依實板紀錄，閒置到 6.8 s 都沒有出問題。新做法在實板上的實際表現仍待上板驗證。
+
+### 12.3 loopback 結果（wc7，12/29 11:03–11:11，test-pattern，upload 1.0 s，headless dashboard）
+
+以 12/28 版的 wc3／wc4 為對照。配額一欄用 demo.py 的經過時間；「最後 burst」用 native 時鐘，從 RF 視窗開始算。
+
+| 場次 | JOINT | 備援 SENSE | 影像間隔中位數（p95） | 擷取到顯示中位數／p95 | SENSE 配額 | 最後 burst／RF 視窗 |
+|---|---|---|---|---|---|---|
+| **wc7_J120**（joint 120 s） | 116 | **0** | 0.997 s（1.139） | 1.24／1.66 s（114 張） | 116／120，沒用完 | 119.5／120 s |
+| **wc7_JUNPLUG3**（joint 120 s，第 30–50 s 拔除） | 96 | 11，全在中斷期間 | 1.004 s（1.108） | 1.24／1.68 s（93 張） | 108／120，沒用完 | 119.0／120 s |
+| **wc7_T60**（tdm 60 s） | — | — | 0.991 s（1.113） | 1.07／1.74 s（54 張） | SENSE 60／60，40.1 s 用完 | 59.5／60 s |
+| wc3_J60（12/28 版，joint 60 s） | 29 | 31 | 0.967 s（1.083） | 1.29／2.60 s（28 張） | 60／60，38.9 s 用完 | 33.0／60 s |
+| wc3_JUNPLUG（12/28 版，拔除 20 s） | 27 | 63（中斷期間 35） | 0.966 s（1.149） | 1.42／2.10 s（25 張） | 90／90，48.4 s 用完 | 42.9／90 s |
+| wc3_T60（12/28 版，tdm 60 s） | — | — | 1.002 s（1.086） | 1.01／1.43 s（55 張） | SENSE 60／60，39.2 s 用完 | 59.5／60 s |
+
+超過 2.6 s 的延遲只出現在各場的第一張圖（最大 5.99–6.66 s），要等 encoder 第一次產生波形；wc7 三場的擷取到發布已逐張確認，第二大的值 ≤ 1.98 s。wc3 的間隔與延遲取自 `analysis/COMPARE_wc3.json`。
+
+- **開場**：J120 與 JUNPLUG3 的第一個 JOINT 都在開場後約 5.3–5.4 s，第一張圖在等待上限內就到了，所以開場也沒有送備援 SENSE。
+  - J120 的 113 次等待全部因新圖結束，中位數 0.29 s，最長 0.39 s。
+- **CRC**：J120 為 116／116，JUNPLUG3 為 96／96。
+- **拔除期間（JUNPLUG3，20.2 s）**：
+  - 共送 11 個備援 SENSE（收據顯示 11 次等待逾時），前後兩個的開始時間相隔 1.78–1.87 s，中位數 1.81 s。這是 1.5 s 的等待再加上一個 SENSE burst 本身約 0.3 s；12/28 版同樣情況是 0.31 s 一個（wc3_JUNPLUG，中斷期間 35 個）。
+  - 接回後 1.06 s 發布新圖、1.17 s 顯示。
+- **tdm**：程式路徑沒改（測試會檢查 tdm 迴圈不含等待程式碼）。配額照舊在 40.1 s 用完，wc3_T60 是 39.2 s；之後只剩 COMM。
+- **已知的 shim 現象**：J120 有 1 個 JOINT（burst 74）只收到 40／64 個 IQ 視窗，RD 依既有規則跳過（INCOMPLETE_APERTURE），JUNPLUG3 也有 1 個。12/28 的 wc3_TUNPLUG、wc4_JUNPLUG2、wc5w_J60F 與 12/25 的 007 場次都出現過，與這次修改無關。
+- 收據：`analysis/WAIT_wc7.json`（analyze_wait.py）、`analysis/COMPARE_wc7.json`（analyze.py），以及 `analysis/receipts/wc7_*`。
+
+### 12.4 Dashboard（第 4 項，頁面沒改）
+
+狀態行在影像所在的 burst 等於 RD 所在的 burst 時，才顯示「影像與 RD 來自同一個 burst（N）」（demo_prep_007/tuned.js 第 56–57 行）。
+
+統計範圍是瀏覽器約每秒一次的取樣，從第一個 JOINT 後 5 s 到 RF 截止，排除中斷期間：
+- **wc7_J120**：108／109 次顯示同一個 burst。唯一的例外是上面 burst 74 的 RD 被跳過，那一刻 RD 停在 burst 73。
+- **wc7_JUNPLUG3**：86／86 次。中斷期間依既有規則顯示紅色中斷提示，接回後恢復。
+- **12/28 版的 wc3_J60**：6／49 次。
+
+RF 截止後，session 的 HTTP 伺服器關閉，頁面顯示「Failed to fetch」，因此不計入。
+
+截圖：
+- `screenshots/wc7_J120_joint_t060.png`（穩定後，狀態行「影像與 RD 來自同一個 burst（52）」，感測 burst 53／120、秒數 56.5／120）；
+- `screenshots/wc7_JUNPLUG3_joint_outage_t040.png`（中斷中）；
+- `screenshots/wc7_JUNPLUG3_joint_recovered_t060.png`（接回後）。
+
+### 12.5 測試
+
+- `test_webcam.py` 25／25 項通過，比 12/28 多 4 項：選項規則、tdm 與非 webcam 路徑不含等待、demo-day-joint 只把選項加在 joint 場、demo-day-joint 的參數檢查。
+- `test_tuned.py` 28／28、006 18／18、004 24／24、serve_scope 16／16 都通過。
+- Host `scripts/test` 共 1131 項，1 failure、10 errors，與 12/29 上午相同（test_runner 2 項加系統執行檔釘選 9 項），沒有新增。
+- 版本：wc7_J120 開跑時，demo.py 的內容是加入 docstring 變更清單項目之前的版本（SHA-256 `cac5f306…`）；JUNPLUG3 與 T60 用的是最終版（`bbd97b04…`）。兩版只差 docstring。
+
+### 12.6 未驗證
+
+- 實板上 JOINT 的實際節奏：實板 burst 比 shim 慢，12/24 的 joint 300 s 只有 159 個 burst。
+- 實板上 1.5 s 等待與韌體的互動。依實板紀錄，閒置到 6.8 s 都沒有出問題，但這次的版本還沒上過板。
+- 真 webcam 仍未測。
