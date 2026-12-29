@@ -4299,3 +4299,14 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - 對照 wc3_J60：29 JOINT、31 備援，配額在 elapsed 38.9 s 用完。
   - wc7_J120 用的 demo.py SHA 是 cac5f306…；wc7_JUNPLUG3 與 wc7_T60 用的是 bbd97b04…。兩者只差 docstring。
   - 分析：analysis/WAIT_wc7.json、COMPARE_wc7.json、BOARD_IDLE_GAPS.json；截圖 screenshots/wc7_J120_joint_t060.png。
+
+## 2026-12-29 更正：12/24 BOOT04 的排程是 joint，不是 tdm（只讀原始資料）
+
+- 上方「2026-12-24」一節的「**BOOT04：**conducted tdm 300 s」應為 **conducted joint 300 s**，原句保留；CRC 0／174 與直連更正不變。
+- 依據：V3 session `tdm3_phone_day_p3_lab_20261224_P3PDUA_A2_boot4_1798100646024780712`。
+  - TDM_CONFIG.json 的 `schedule` 是 `joint`（`P3_JOINT_V1`）。
+  - RF_RESERVATIONS.tsv 有 174 個 JOINT 和 1 個 SENSE，每個都是 64 窗；config_sha256 等於本場 P3_SESSION_CONFIG.json 的 SHA。
+  - TDM_RECEIPT 記錄 174 個 JOINT、1 個備援。
+  - review_001 的 bursts.tsv 同樣是 174 個 JOINT＋1 個 SENSE。
+  - 目錄名的 `tdm3_` 是共用前綴，不代表排程。
+- 同時以附加方式更正 [LAB_20261224_SUMMARY.md](LAB_20261224_SUMMARY.md) 第 1 節與第 3 節表格。

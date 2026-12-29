@@ -41,6 +41,7 @@
   - BOOT02、03、05、06 是 21.7–22.4 dB；
   - BOOT07、08、09 是 26.0–28.0 dB。
   - 原因沒有記錄，未知。
+- **12/29 更正（BOOT04 排程）：**上表 BOOT04 列的「tdm 300 s 完成」應為 **joint 300 s 完成**（174 個 JOINT＋1 個備援 SENSE），原句保留。依據見第 3 節表格下方的更正。
 
 ## 2. 開機與 BOOT_GATE
 
@@ -81,6 +82,16 @@
 | 08-2 | joint | 450.5／—／465.3 s | `RuntimeError: MATLAB encoder exited` | 0／0／0／0 | — | — | — | — |
 | 09-1 | tdm | 52.4／94.4／404.9 s | SECONDS_LIMIT | 139／143／20／154 | 3／142（1） | 0 | 2.109／2.558 s | 3.547／4.376 s |
 | 09-2 | joint | 410.3／441.3／746.7 s | **CONSECUTIVE_CRC_FAILURES** | 154／173／38／120 | **17／171（5）** | 0 | 1.806／2.897 s | 3.853／5.068 s |
+
+- **12/29 更正（04 列的排程）：**表中 04 列的「tdm（conducted 直連）」應為 **joint（conducted 直連）**，原句保留；同列其他數字不變。
+  - 依據（只讀 V3 session `tdm3_phone_day_p3_lab_20261224_P3PDUA_A2_boot4_1798100646024780712` 的原始資料）：
+    - TDM_CONFIG.json（SHA `2440b307…`）：`schedule` 是 `joint`，`joint.schema` 是 `P3_JOINT_V1`，備援規則為 `FRAME101_SENSE_WHEN_NO_NEW_JPEG`。`build` 指向 demo_prep_005/native_joint2。
+    - RF_RESERVATIONS.tsv（SHA `749e581b…`）：175 列，其中 174 個 JOINT、1 個 SENSE（第 1 個 burst），每列都是 64 窗。175 列的 config_sha256 都等於本場 P3_SESSION_CONFIG.json 的 SHA（`625f4d6b…`）。
+    - TDM_RECEIPT.json：`joint.schedule` 是 `joint`，174 個 JOINT、1 個備援；用量 `joint_bursts` 174、`sensing_bursts` 175、`total_grids` 11200（＝175×64）。
+    - RF_AUTH.json 帶有 `P3_JOINT_V1`。
+    - [lab_20261224_review_001](../results/lab_20261224_review_001/REPORT.md) 的 noise/…boot4…/bursts.tsv 一樣是 174 個 JOINT＋1 個 SENSE、全部 64 窗。
+  - 目錄名開頭的 `tdm3_` 是所有 V3 session 共用的前綴，不代表排程。
+  - 表下方「joint 與 tdm 的暖態發布間隔」只比較 OTA 各場，原本就沒有算入 04，所以數字不受這項更正影響。
 
 - 各場的 RX enabled after 都是 False，Serve 都是 RESTORED，記錄器退出碼 uart 0、pcap 0。
 - 場間檢查：BOOT06–09 每場結束都是 `RX_OFF_TRACK_ON`（RX 已關、TRACK 讀回 ON K=2）。
