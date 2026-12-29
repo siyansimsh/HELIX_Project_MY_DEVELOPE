@@ -4281,3 +4281,11 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
     - wc2_T60／J60F：MTU 1500。
   - 開機後 MATLAB：encoder 20 次、decoder 19 次、非互動檢查 2 次，崩潰 1 次。
   - Host 測試多出 9 項系統執行檔釘選不符（12/08、12/13、12/15 的系統套件自動升級），與本次改動無關。
+
+## 2026-12-28／29 OFDM 波形驗證（10/15 A02_RX8 線纜擷取，離線；不是空中傳輸，也不是獨立儀器）
+
+- [ofdm_check_20261228_001](../results/ofdm_check_20261228_001/REPORT.md)：A02_RX8_FIRST_LIVE_001 的 Packet_0.bin（SHA 與 POSTRUN_REPORT 相符），由板子自己的 ADC 擷取；conducted，標稱 30 dB（依 ATTENUATION_CORRECTION_20261015，不是原紀錄的 20 dB）；BOOT 94f36a5a（不是 P3）。
+  - 重跑 ~/ofdm_check/ofdm_check.py：自相關峰 2048 點、14 個 CP、盲估 EVM 13.1 %，重跑圖與原圖逐 byte 相同。
+  - 自相關每 1.39 µs 的小峰來自 PT-RS（k mod 24＝0、每個符號同值）：小峰位置＝(N＋CP) − m·N/24；只把網格的 PT-RS 換成隨機，合成波形的小峰就消失。
+  - 星座中心那團點是網格的 178 個空格（SSB 區塊內）：\|r\|<0.35 的 160 點中 159 點是空格。排除空格後盲估 EVM 10.8 %；資料輔助 11.6 %（17 個判錯全在 +15.2 MHz 單音附近）。
+  - TX 網格檔是 I0 I1 Q0 Q1 每 4 個一組，誤當 I／Q 交錯會看不到 PT-RS。沒有 CRC／BER，不做 RF／ADC 全鏈資格認定。
