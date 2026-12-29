@@ -15,6 +15,10 @@ demo-day-joint 選項（2026-12-24／25，預設行為皆與未加旗標時相�
 - --sequence joint,tdm,...（僅 ota／ota-offline）：一次開機、一次 gate，依序跑多場獨立 V3 session；每場各自授權與 SUMMARY，FAULT 即停後續場次。
 - --deferred-sync：Python 端只對授權／續期／STOP／lease 即時 fsync，場次結束一次 syncfs，並寫 DURABILITY.json；SUMMARY 標明寫入模式，結果與嚴格寫入分開統計。
 - Serve 只檢查與清理我們自己的 8443（results/serve_scope_20261224_001）；其他埠或路徑變動只記錄不停場；絕不使用 tailscale serve reset。demo-day 本體與 serve_check.py 不改。
+- --webcam <裝置>（2026-12-28／29，需搭配 --tuned，joint 與 tdm 皆可）：影像來源改為接在 Host 的 USB webcam（camera_source＝USB_WEBCAM），不啟動也不檢查手機頁面、配對、QR 與 Tailscale Serve 8443。
+  實作在 results/demo_prep_007（webcam.py；webcam_probe.py 可先確認裝置並存一張 160×90 JPEG），結果見 results/webcam_20261228_001/REPORT.md。
+  webcam 中斷時依既有規則退回固定網格 SENSE，接回後自動恢復。目前只用測試圖樣在 loopback 驗證，真的 webcam 與實板仍是 UNKNOWN。
+- 開場前（RF 授權之前）若 STOP_ALL.json 的 boot_id 不屬於目前開機就停下並印出改名指令，不自動改名。主機重開機後的檢查（MTU 9000、STOP_ALL、先跑 60 秒 loopback）見 runbooks/p3_p0/DEMO_DAY_A2_OTA.md 第 7 節。
 
 ## 路線與範圍守則（2026-12-02，使用者同意）
 - P3 基線：BOOT 867e2b05（e81 FSBL／PMUFW＋P3 TX 預載 PL aeba6f5a＋app 75bc63fc），來源 research/HELIX_P3_INTEGRATED_BUILD_20261110_001。
@@ -83,7 +87,10 @@ repo 根目錄其他資料夾（HELIX、HELIX_2022_license_run*、fpga、arm_bar
 - state/CHECKPOINT.json 的 status_summary 只能用 `helix-isac checkpoint --status-summary <JSON>` 更新（2026-11-24 新增），
   不手動修改；目前內容來源為 docs/status_summary/STATUS_SUMMARY_20261130_LAB.json。timing 細節以 docs/RX_BOARD_TIMING_REVIEW.md
   文末「RTL 完整重建（rtl_rebuild_004）」與「升格紀錄」為準。
-- Host 測試（scripts/test）目前只有 test_runner 2 項失敗：歷史 gate 釘選的是更早的 cli.py SHA，屬既有問題，列在 unresolved。
+- Host 測試（scripts/test，2026-12-29 實測 1131 項）：1 failure、10 errors，共 11 項，皆為既有問題、與現行程式無關；測試與釘選都沒改。
+  - test_runner 2 項：歷史 gate 釘選的是更早的 cli.py SHA，列在 unresolved。
+  - 歷史證據測試 9 項：系統執行檔 SHA 與釘選不符（/usr/bin/python3.10 6 項、x86_64-linux-gnu-g++-11 2 項、cc1plus 1 項）。
+    原因是系統自動升級（dpkg.log：python3.10 於 12/08，gcc／g++-11 於 12/13、12/15）。詳見 results/webcam_20261228_001/REPORT.md。
 - results/（約 1 TB）與 state/generations/（約 19 GB）被 .gitignore 排除、沒有 git 備份，由使用者自行備份，不要動。
 
 ## results/ 去重（2026-11-24）
