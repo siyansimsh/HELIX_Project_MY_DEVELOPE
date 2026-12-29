@@ -4310,3 +4310,4 @@ lab 當場產生的 `P3PDUA_20261210_BOOT02_{walk_rd,walk_drift_rd,walk_rd2,fan_
   - review_001 的 bursts.tsv 同樣是 174 個 JOINT＋1 個 SENSE。
   - 目錄名的 `tdm3_` 是共用前綴，不代表排程。
 - 同時以附加方式更正 [LAB_20261224_SUMMARY.md](LAB_20261224_SUMMARY.md) 第 1 節與第 3 節表格。
+- [lab_20261224_review_001/REPORT.md](../results/lab_20261224_review_001/REPORT.md) 第 109 行 CRC 表的「BOOT04 conducted tdm」也應為 **joint**，表中數字不變。那份 REPORT.md 的 SHA 記錄在同目錄的 SHA256SUMS.txt（`42573984…`），所以不在原檔更正，記在這裡。

@@ -42,6 +42,11 @@
   - BOOT07、08、09 是 26.0–28.0 dB。
   - 原因沒有記錄，未知。
 - **12/29 更正（BOOT04 排程）：**上表 BOOT04 列的「tdm 300 s 完成」應為 **joint 300 s 完成**（174 個 JOINT＋1 個備援 SENSE），原句保留。依據見第 3 節表格下方的更正。
+- **12/29 更正（BOOT02–05 的入口）：**共同條件中「BOOT02–05 是 `scripts/demo-day`」與上表 BOOT04 列的「demo-day conducted」，原句保留，以本條為準：
+  - **BOOT04 的入口是 `scripts/demo-day-joint --schedule joint`**（conducted，standard 門檻；當時還沒有 `--gate-profile`）。
+    - 依據：本場 TDM_CONFIG.json 的 `build` 指向 demo_prep_005/native_joint2，`schedule` 是 `joint`。`scripts/demo-day` 執行的是 demo_prep_003/demo.py，不會產生 joint。
+    - 12/23 版的 demo-day-joint（c67f4faa0a）沿用 demo-day 的 SUMMARY 格式，所以當晚只看 SUMMARY 格式會誤判成 demo-day。
+  - **BOOT02、03、05 的入口無法從收據確認。**這三次 gate 都沒過，沒有 V3 session；開機目錄（BOOT_GATE、BOOT_NOTES、RECORDERS、SUMMARY 等）也沒有記錄用的是哪個入口。
 
 ## 2. 開機與 BOOT_GATE
 
