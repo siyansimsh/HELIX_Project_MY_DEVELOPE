@@ -18,6 +18,7 @@ demo-day-joint 選項（2026-12-24／25，預設行為皆與未加旗標時相�
 - --webcam <裝置>（2026-12-28／29，需搭配 --tuned，joint 與 tdm 皆可）：影像來源改為接在 Host 的 USB webcam（camera_source＝USB_WEBCAM），不啟動也不檢查手機頁面、配對、QR 與 Tailscale Serve 8443。
   實作在 results/demo_prep_007（webcam.py；webcam_probe.py 可先確認裝置並存一張 160×90 JPEG），結果見 results/webcam_20261228_001/REPORT.md。
   webcam 中斷時依既有規則退回固定網格 SENSE，接回後自動恢復。目前只用測試圖樣在 loopback 驗證，真的 webcam 與實板仍是 UNKNOWN。
+  joint 沒有新影像時先等 --joint-image-wait（預設 1.5 s，0–5，0＝原本的立即備援；2026-12-29），逾時才送備援 SENSE，結果見同一份 REPORT 第 12 節。
 - 開場前（RF 授權之前）若 STOP_ALL.json 的 boot_id 不屬於目前開機就停下並印出改名指令，不自動改名。主機重開機後的檢查（MTU 9000、STOP_ALL、先跑 60 秒 loopback）見 runbooks/p3_p0/DEMO_DAY_A2_OTA.md 第 7 節。
 
 ## 路線與範圍守則（2026-12-02，使用者同意）
