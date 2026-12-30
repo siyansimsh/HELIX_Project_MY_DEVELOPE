@@ -1,0 +1,150 @@
+{
+  "task_id": "HELIX_MP4_QPSK_THREE_CHUNK_PSS_LIVE_001",
+  "case_id": "MP4_RX72_CHUNK",
+  "rx_split": "SPLIT7_2x",
+  "boot_sha256": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28",
+  "execution_authorized": false,
+  "output_root": "/home/lab609/HELIX_Project_My_Develope/results/operator_campaigns/HELIX_MP4_QPSK_THREE_CHUNK_PSS_LIVE_001/PENDING",
+  "network_interface": "enp2s0",
+  "profile": {
+    "rf_mhz": 4900,
+    "attenuation_db": 10,
+    "bw": "BW_MODE_LOW",
+    "scs_khz": 30,
+    "n_re": 145,
+    "modulation": "QPSK",
+    "rate_x1024": 490,
+    "ssb_sync": 10392,
+    "tx_split": "SPLIT7_2x"
+  },
+  "budget": {
+    "processes": 1,
+    "tx_reservations": 2,
+    "triggerTX": 2,
+    "triggerRX": 1,
+    "retry": false
+  },
+  "parent_plan": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/live_pss_candidate_prep_001/application_plan_native_001/plan.json",
+  "parent_plan_sha256": "e2f4fe3298602b89724b9b3156fa8d0403bd96b9ec4b96c1baf3b401c57238e8",
+  "capture_contract": {
+    "bytes": 97440,
+    "data_datagrams": [
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      8192,
+      7328
+    ],
+    "complex_samples": 24360,
+    "packing": "LE signed int16 I0,I1,Q0,Q1; RX grid scale 1024",
+    "full_attempt_pcap_required": true
+  },
+  "chunk_index": 0,
+  "application_plan": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/live_pss_candidate_prep_001/application_plan_native_001/plan.json",
+    "size_bytes": 11704,
+    "sha256": "e2f4fe3298602b89724b9b3156fa8d0403bd96b9ec4b96c1baf3b401c57238e8"
+  },
+  "measured_waveform": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/live_pss_candidate_prep_001/application_plan_native_001/waveforms/Waveform_0.bin",
+    "size_bytes": 97440,
+    "sha256": "87aedf1340a9c9c209146ae0b6130f414d6ad144c7b3798fcc317b19a1bb6793"
+  },
+  "measured_text": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/acquisition_001/waveform_text/Waveform_0.txt",
+    "size_bytes": 313967,
+    "sha256": "fb742d2a63b886dc352f6df5247895988d491e8d4d8056d83617b31814370621"
+  },
+  "expected_tb": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/live_pss_candidate_prep_001/application_plan_native_001/application_inputs/Chunk_0.tb",
+    "size_bytes": 2688,
+    "sha256": "ac479fdec39650a72f8fdafe51adc7f88a6db411121edcbb2249b7576e4bb9b4"
+  },
+  "priming_waveform": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/exact4900_candidate_fix/build_abr_cc_successor/campaigns/HELIX_MP4_RF_APPLICATION_BRIDGE_001/application_plan/profile/canonical_waveform.bin",
+    "size_bytes": 97440,
+    "sha256": "b16cfc06ad881b0ca3d8a4b3dcbd8dbd6c8c3afc1950669bb4297bd0e443e29b"
+  },
+  "batch_id_policy": "DYNAMIC_PROPOSAL_AUTHORIZATION_RUN_CONTEXT_V1",
+  "total_chunks": 3,
+  "boot_image": {
+    "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_P3_INTEGRATED_BUILD_20261110_001/artifacts/BOOT_HELIX_P3_GRID_PRELOAD_E81_001.bin",
+    "size_bytes": 35106632,
+    "sha256": "867e2b05b92118efc8bca96a351a74ff835b2c5ee69c0ad373a0cfb6fec29a28"
+  },
+  "offset_bytes": 0,
+  "valid_length_bytes": 2624,
+  "file_sha256": "e92bb50c9ec11c912a33efde8b61b5332a52817f46b1fd6595c8f1c19348f7df",
+  "file_id": "e92bb50c9ec11c912a33efde8b61b533",
+  "host_application_profile": {
+    "profile_id": "HELIX_RX72X_QPSK_BASELINE_V1",
+    "profile_contract": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_MP4_THREE_CHUNK_AV_HOST_INTEGRATION_001/live_pss_candidate_prep_001/application_plan_native_001/profile/phy_contract.json",
+      "size_bytes": 862,
+      "sha256": "9267c94ca39741d971db0d353d4ca376cfe5107a32cf44fe99c33fd814144f77"
+    },
+    "application_plan_sha256": "e2f4fe3298602b89724b9b3156fa8d0403bd96b9ec4b96c1baf3b401c57238e8",
+    "modulation": "QPSK",
+    "tbs_bytes": 2688,
+    "code_blocks": 3,
+    "native_init_scope": "QPSK_3CB_NATIVE_INIT_AND_HOST_GRID",
+    "live_qualification": "NOT_RUN"
+  },
+  "live_qualification": "NOT_RUN",
+  "native_profile_scope": "INITIALIZATION_ONLY_NOT_APPLICATION_PHY",
+  "observer": {
+    "contract": "HELIX_LOW_TIME_OBSERVER_BOUND_V1",
+    "header": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_E1_ATTENUATION_ENTRY_20261108_001/acquisition_001/observer.hpp",
+      "size_bytes": 7773,
+      "sha256": "3dcd91184782a97aaefc515ca93a09cec2165ab720ccaf86a243cf21ebb3940d"
+    },
+    "inherited_mock_receipt": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/research/HELIX_BW_COMPARISON_CRC_ROOTCAUSE_MP4_001/tx_source_level_review_001/low_time_observer_001/BUILD_AND_TEST_RECEIPT.json",
+      "size_bytes": 11296,
+      "sha256": "b4cf97e365e636466a48a088f8ca652a85ae3d878f7602de55fc385a50f0b959"
+    },
+    "recorder_capacity": 16384,
+    "single_thread_only": true,
+    "extra_tx_rx": 0,
+    "trace_name": "LOW_TIME_OBSERVER.csv",
+    "metadata_name": "LOW_TIME_OBSERVER.csv.meta.json",
+    "dump_position": "AFTER_ORIGINAL_ACQUIRE_OR_CAUGHT_CLEANUP",
+    "overflow_policy": "DROP_OBSERVATIONS_ONLY_NO_ADDED_STOP_OR_WAIT",
+    "clock_scope": "HOST_MONOTONIC_WITH_NON_HOT_BRACKETED_REALTIME_ANCHORS"
+  },
+  "e1_contract": {
+    "contract": "HELIX_E1_ATTENUATION_STATUS_V1",
+    "profile_attenuation_semantics": "FIXED_TX_PAD_DB",
+    "physical_total_source": "SESSION_PHYSICAL_SETUP",
+    "status_reads_per_phase": 13,
+    "tx_pad_db": 10,
+    "allowed_rx_added_pad_db": [
+      0,
+      10
+    ],
+    "allowed_total_attenuation_db": [
+      10,
+      20
+    ],
+    "plan_attenuation_field": "FIXED_TX_PAD_ONLY_TOTAL_FROM_CURRENT_PHYSICAL_SETUP",
+    "status_position": [
+      "AFTER_CONFIG_BASELINE_BEFORE_PRIMING",
+      "AFTER_RECEIVE_BEFORE_DISABLE_RX"
+    ],
+    "status_phases": [
+      "baseline_post_config_pre_priming",
+      "post_receive_pre_disable"
+    ],
+    "retry": 0,
+    "ila": false
+  },
+  "candidate": "HELIX_P3_GRID_PRELOAD_E81_001"
+}

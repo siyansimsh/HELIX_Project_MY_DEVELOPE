@@ -1,0 +1,276 @@
+{
+  "contract": "HELIX_EXECUTION_PLAN_V1",
+  "scope": "OFFLINE_ONLY_NOT_RF_VALIDATED",
+  "requested": {
+    "profile": "exact4900_bwlow",
+    "modulation": "QPSK",
+    "n_re": 145,
+    "tx_split": "7.2x",
+    "rx_split": "7.2x"
+  },
+  "resolved": {
+    "phy": {
+      "modulation": "QPSK",
+      "n_re": 145,
+      "active_subcarriers": 1740,
+      "symbols_per_slot": 14,
+      "grid_dimensions": [
+        1740,
+        14
+      ],
+      "subcarrier_spacing_khz": 30,
+      "bandwidth_mode": "BW_MODE_LOW",
+      "tx_split": "SPLIT7_2x",
+      "rx_split": "SPLIT7_2x",
+      "code_rate_x1024": 490,
+      "code_rate": "490/1024",
+      "tbs_bits": 21504,
+      "tbs_bytes": 2688,
+      "code_blocks": 3,
+      "ldpc_K": 7744,
+      "grid_bytes": 97440,
+      "expected_rx_bytes": 97440,
+      "rx_format": "LE_int16_I0_I1_Q0_Q1",
+      "rx_scale": 1024,
+      "tx_scale": 16384,
+      "grid_format": "LE_int16_I0_I1_Q0_Q1",
+      "dmrs_re_count": 580,
+      "ptrs_re_count": 905,
+      "pdsch_symbol_allocation": [
+        0,
+        14
+      ],
+      "layers": 1,
+      "rnti": 1,
+      "ncellid": 225,
+      "canonical_generation_gate": "PASS",
+      "derivation": "MATLAB nrTBS/nrDLSCHInfo from public simParameters; exact golden coded bits/grid/packing"
+    },
+    "rf": {
+      "profile": "4p9-hfb-4to5",
+      "center_frequency_mhz": 4900,
+      "rfdc_sample_rate_mhz": 3932.16,
+      "physical_nyquist_zone": 3,
+      "nyquist_api_value": 1,
+      "nyquist_parity": "odd",
+      "dac_nco_request_mhz": 4900,
+      "adc_nco_request_mhz": -4900,
+      "dac_effective_nco_mhz": 967.84,
+      "adc_effective_nco_mhz": -967.84,
+      "expected_dac_nco_word_hex": "0x3F02AAAAAAAA",
+      "expected_adc_nco_word_hex": "0xC0FD55555556",
+      "xm655_path": "HFB-4TO5",
+      "path_min_mhz": 4000,
+      "path_max_mhz": 5000,
+      "nominal_lower_edge_mhz": 4873.9,
+      "nominal_upper_edge_mhz": 4926.1,
+      "intended_environment": "conducted",
+      "physical_port_mapping_status": "OWNER_ATTESTED_CONDUCTED_PATH_FIXED",
+      "physical_port_mapping": {
+        "tx_sma": "DAC01",
+        "rx_sma": "ADC01",
+        "route": "XM655_DAC01_TO_ADC01_CONDUCTED",
+        "dc_block": "XM655_NATIVE",
+        "evidence_kind": "PROJECT_OWNER_ATTESTATION_PLUS_A2_TX_OFF_RECEIPT",
+        "reconfirmation_policy": "DO_NOT_REASK_UNLESS_PHYSICAL_COMPONENT_OR_PATH_CHANGES"
+      }
+    },
+    "baseline": true,
+    "tx_contract": {
+      "split": "SPLIT7_2x",
+      "format": "LE_int16_I0_I1_Q0_Q1",
+      "scale": 16384,
+      "artifact": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+        "size_bytes": 313960,
+        "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+      },
+      "generated_grid_scale_applies_only_to": "SPLIT7_2x"
+    },
+    "rx_contract": {
+      "split": "SPLIT7_2x",
+      "format": "LE_int16_I0_I1_Q0_Q1",
+      "scale": 1024,
+      "expected_bytes": 97440
+    },
+    "hardware_identity": {
+      "historical_evidence_root": "results/operator_campaigns/fresh016_live_rx_monitor_phase1p5_nonintrusive_validation_001",
+      "current_session": null,
+      "current_boot": null
+    },
+    "transport_contract": {
+      "expected_bytes": 97440,
+      "mss": 8192,
+      "expected_datagrams": 12,
+      "expected_fragment_shape": [
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        7328
+      ]
+    },
+    "artifacts": {
+      "public_phy.mat": {
+        "path": "profile/public_phy.mat",
+        "size_bytes": 3519,
+        "sha256": "0cc9d00a8c6b4e19243f1e37f70fc862e536f40c511efe74466835b25a927c16"
+      },
+      "ptrs.mat": {
+        "path": "profile/ptrs.mat",
+        "size_bytes": 466,
+        "sha256": "7aa025b3d510ccc1f9a45d3fa251e5d4fa97c69ed568a10a70da8acb10ae6ff1"
+      },
+      "tx_model.mat": {
+        "path": "profile/tx_model.mat",
+        "size_bytes": 20337,
+        "sha256": "56e1bb9d0a2503328424b969e9aca5d99142e183482c88803abaf0c394a7d754"
+      },
+      "canonical.tb": {
+        "path": "profile/canonical.tb",
+        "size_bytes": 2688,
+        "sha256": "abb6c05f86e9dc5c8817f54997396c9ee68895d5f41e35ba34a5877f501c1e1b"
+      },
+      "canonical_waveform.bin": {
+        "path": "profile/canonical_waveform.bin",
+        "size_bytes": 97440,
+        "sha256": "b16cfc06ad881b0ca3d8a4b3dcbd8dbd6c8c3afc1950669bb4297bd0e443e29b"
+      },
+      "phy_contract.json": {
+        "path": "profile/phy_contract.json",
+        "size_bytes": 862,
+        "sha256": "9267c94ca39741d971db0d353d4ca376cfe5107a32cf44fe99c33fd814144f77"
+      },
+      "ssb.txt": {
+        "path": "provenance/ssb.txt",
+        "size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+      },
+      "tx_artifact.txt": {
+        "path": "provenance/tx_artifact.txt",
+        "size_bytes": 313960,
+        "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+      }
+    },
+    "backend_identities": {
+      "matlab/helix_host_backend.m": "7b717c8a8dc474398f18216d26f04e529a5fe3cb1d55cd7452d7c9278e014e30",
+      "matlab/analyze_runner_split7_2x.m": "69e6a067c6d988cd1de6b4b1a27f8d08ddf1210160ccec742fdc7801fba1eb1d",
+      "matlab/p0_decode_rx7_2x.m": "57e8f62ecb8382910dd3f8da834cef4c9aace3ee68b0897273e82be8392626f3",
+      "scripts/helix_p0_protocol.py": "19af51921d5c6577977f80df7f7e404e6a54862932b3165b6fd645a840542237"
+    },
+    "source_identities": {
+      "template": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+        "size_bytes": 751001,
+        "sha256": "8a371386b7c9e1258d751aedeb7b5a25ce4e886653f219aebc9b653379737262"
+      },
+      "public_source": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data_BW_LOW_4P9/QPSK/N_RE_145_RATE_490/slotFR2_CH1_NRE145.mat",
+        "size_bytes": 7750,
+        "sha256": "1c8d4efc12c51062ea94f7ceb9ba7ceee32eb0914c479ad931f41d43a1d65336"
+      },
+      "ssb": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_SSB_TX1.txt",
+        "size_bytes": 10378,
+        "sha256": "2620454e33e4bc7fc84206564de696a17b197119245b6c4776cb0fe869f74175"
+      },
+      "tx": {
+        "path": "/home/lab609/HELIX_Project_My_Develope/matlab/TX_data/QPSK/N_RE_145_RATE_490/slotFR2_CH1_7.2x_TX1.txt",
+        "size_bytes": 313960,
+        "sha256": "fa1fe8b1c1e3e6bc07d2633f8b6cd1363eeb3fd481eee0bdce7bd1ce90c8c42c"
+      }
+    },
+    "capability": {
+      "encoding": "IMPLEMENTED",
+      "decoder": {
+        "decoder": "matlab/helix_host_backend.m",
+        "algorithm_source": "matlab/analyze_runner_split7_2x.m",
+        "byte_export_source": "matlab/p0_decode_rx7_2x.m",
+        "support": "parameterized Host decode; profile-specific offline validation required"
+      },
+      "offline_status": "GENERATION_CONTRACT_PASS_DECODE_PENDING",
+      "live_scope": "Fresh016 same operator-attested boot, fixed canonical payload, exact4900 BW_LOW conducted20dB monitor OFF/ON; no multi-payload or cold-boot proof",
+      "live_ready": false,
+      "reason": "new session/observer/authorization/eligibility required; historical runner is campaign-bound",
+      "synchronization": "baseline 10392 recipe only"
+    },
+    "recipe": {
+      "id": "per_attempt_rx_disabled_priming_1plus1_barrier",
+      "schedule": "independent per-attempt 1 priming + 1 measured; NOT one 1+N",
+      "runtime_ssb_sync": 10392,
+      "completion_barrier": {
+        "address": "0xB000A000",
+        "bit": 0,
+        "transition": "0->1",
+        "meaning": "TX fragmentation completion, not RF idle"
+      },
+      "priming_rx_enabled": false,
+      "priming_capture": null,
+      "priming_assembler_eligible": false
+    },
+    "live_prerequisites": [
+      "new explicit operator authorization and finite TX budget",
+      "new operator-attested boot/session identity and BOOT SHA",
+      "current UART/PCAP observers",
+      "original cold-boot/live eligibility or explicit revised gate",
+      "reviewed non-campaign-bound acquisition adapter for this plan"
+    ],
+    "catalog": {
+      "path": "provenance/waveform_catalog.json",
+      "size_bytes": 91135,
+      "sha256": "ef6b95b82f0c2ddb18f7f5193fcee04564bcba707336a4a6bffe01530443d892"
+    }
+  },
+  "schedule": {
+    "priming": 1,
+    "measured": 1,
+    "planned_tx_reservations": 2,
+    "actual_tx_reservations": 0
+  },
+  "execution_authorized": false,
+  "application": {
+    "contract": "HLXAPPV1_SHARED_RECEIPT_V3",
+    "kind": "bytes",
+    "file_id": "04ff4cdf1109d0d4739e88987b2d35fe",
+    "size_bytes": 1339,
+    "sha256": "04ff4cdf1109d0d4739e88987b2d35fef147346e8c4e131177780f635808d133",
+    "total_chunks": 1,
+    "payload_lengths": [
+      1339
+    ],
+    "transport_block_bytes": 2688,
+    "payload_capacity": 2624,
+    "tbs": [
+      {
+        "path": "application_inputs/Chunk_0.tb",
+        "size_bytes": 2688,
+        "sha256": "fe86c61a1fdf6bca972ca5323a83b140ceabb6c26b725bace4c1487fb83d7d18"
+      }
+    ],
+    "waveforms": [
+      {
+        "path": "waveforms/Waveform_0.bin",
+        "size_bytes": 97440,
+        "sha256": "cc1db089662474b7d04f3835f9dfa96ade071e132a5ac53df0a701d9e474d05e"
+      }
+    ],
+    "input_media": null,
+    "original": {
+      "path": "application_inputs/original.bin",
+      "size_bytes": 1339,
+      "sha256": "04ff4cdf1109d0d4739e88987b2d35fef147346e8c4e131177780f635808d133"
+    },
+    "framing_source": {
+      "path": "/home/lab609/HELIX_Project_My_Develope/scripts/helix_p0_protocol.py",
+      "size_bytes": 38004,
+      "sha256": "19af51921d5c6577977f80df7f7e404e6a54862932b3165b6fd645a840542237"
+    }
+  }
+}
